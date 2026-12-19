@@ -16,13 +16,13 @@ extern u8* scratchpadWorkPointer;
  */
 extern SVECTOR scratchpadVectors[];
 
-extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
-extern s16 D_1F800026; /* @source 0x1F800026 @kind data */
+extern s16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 /* Shared frame counter of the main executable; its low three bits, reached
@@ -141,16 +141,16 @@ void renderShadedSteppingDepth(
     off = (acc << 1) + 8 + band / 4;
     edge = base - acc * 8;
     vec[0].vx = xSpan - off;
-    D_1F800016 = ySpan - off;
-    D_1F800018 = edge + spread;
+    scratchpadEdgeYState = ySpan - off;
+    scratchpadEdgeZState = edge + spread;
     vec[1].vx = xSpan + off;
-    D_1F80001E = ySpan - off;
+    scratchpadMidYState = ySpan - off;
     D_1F800020 = edge;
     vec[2].vx = xSpan - off;
     D_1F800028 = edge;
-    D_1F800026 = ySpan + off;
+    scratchpadBandYState = ySpan + off;
     vec[3].vx = xSpan + off;
-    D_1F80002E = ySpan + off;
+    scratchpadFarYState = ySpan + off;
     D_1F800030 = edge - spread;
     RotTransPers4(vec + 1, vec + 2, vec + 3, vec, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, (long*)&prim->x0, &p,

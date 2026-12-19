@@ -5,9 +5,9 @@ extern u16 *scratchpadWorkRecord;
 /* @source 0x80144F28 @kind data */
 extern u8 exeFlagBank;
 /* @source 0x8015B5A8 */
-extern void func_8015B5A8(void *flag_bank, u8 bit_index);
+extern void clearSharedFlagBit(void *flag_bank, u8 bit_index);
 /* @source 0x8015507C */
-extern void func_8015507C(s32 arg0, s32 arg1);
+extern void activateCellPrimitives(s32 arg0, s32 arg1);
 /* @source 0x80196070 */
 extern void stateClearWorkHead(void);
 
@@ -59,8 +59,8 @@ void stateFlagBitSubmit(
   u16 *work;
 
   work = scratchpadWorkRecord;
-  func_8015B5A8(&exeFlagBank, ((u8 *)work)[0xB]);
+  clearSharedFlagBit(&exeFlagBank, ((u8 *)work)[0xB]);
   work = scratchpadWorkRecord;
-  func_8015507C((s16)work[0x1B], (s16)work[0x1D]);
+  activateCellPrimitives((s16)work[0x1B], (s16)work[0x1D]);
   stateClearWorkHead();
 }

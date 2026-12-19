@@ -18,11 +18,11 @@ void initializePanelMessageRun(void) {
   u8 index;
 
   cursor = (u8*)scratchpadWorkPointer;
-  cursor[0x4Bu] = D_801E1F20[cursor[6u]][cursor[0x4Au]];
+  cursor[0x4Bu] = panelMessageIndexTable[cursor[6u]][cursor[0x4Au]];
 
   next = (u8*)scratchpadWorkPointer;
   index = next[0x4Bu];
-  entry_word = D_801E1E78[index].word_04;
+  entry_word = panelMessageEntryTable[index].word_04;
   next[0x49u] = 0u;
   countdown = (u8*)scratchpadWorkPointer;
   *(s16*)(next + 0x58u) = 0;

@@ -5,8 +5,8 @@ void clearQueuedSlotState(void);
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind the
  * same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it keeps
  * its address-qualified name, which the target's generated undefined-syms map
- * binds through the row D_801462E8 = 0x801462E8. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+ * binds through the row battleFlagsState = 0x801462E8. */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEFA4
  * @behavior Overlay work handler, entry 2 of this overlay's leading 24-word code
@@ -26,7 +26,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction.
  */
 void stateRaiseFlagCall(void) {
-  volatile u16 *flags = &D_801462E8;
+  volatile u16 *flags = &battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

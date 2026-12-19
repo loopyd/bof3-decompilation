@@ -2,13 +2,13 @@
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern s16 scratchpadVectors;
-extern s16 D_1F800016;
-extern s16 D_1F800018;
-extern u16 D_1F800034;
+extern s16 scratchpadEdgeYState;
+extern s16 scratchpadEdgeZState;
+extern u16 projectedScreenPairState;
 extern u16 workScreenY;
-extern s32 D_80145EC4;
-extern s32 D_80145EC8;
-extern s16 D_80145ECE;
+extern s32 sharedPositionXState;
+extern s32 sharedPositionYState;
+extern s16 sharedPositionDistanceState;
 
 /* @source 0x801F8640
  * @behavior Projects the shared camera position and azimuth words at
@@ -36,11 +36,11 @@ void projectSharedCoordinatesInto(
   u8* cursor;
 
   vtx = (SVECTOR*)&scratchpadVectors;
-  sxy = (long*)&D_1F800034;
+  sxy = (long*)&projectedScreenPairState;
 
-  vtx->vx = (s16)(D_80145EC4 >> 9) - 0x4000;
-  D_1F800016 = (s16)(D_80145EC8 >> 9) - 0x4000;
-  D_1F800018 = (s16)(-D_80145ECE / 2);
+  vtx->vx = (s16)(sharedPositionXState >> 9) - 0x4000;
+  scratchpadEdgeYState = (s16)(sharedPositionYState >> 9) - 0x4000;
+  scratchpadEdgeZState = (s16)(-sharedPositionDistanceState / 2);
 
   otz = RotTransPers(vtx, sxy, &depth, &flag);
   record = scratchpadWorkPointer;

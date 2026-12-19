@@ -9,7 +9,7 @@ extern s32 GetGraphType(void);
  * SHISU overlay only calls it, with a clipped 16-bit rectangle and a zero flag
  * word, to fill the inner area of the frame this body builds.
  * @source 0x801AEBA0 @kind function */
-extern void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
+extern void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 
 /* @source 0x801D6090
  * @behavior Translucent frame of the SHISU overlay: it reserves the 0x10-by-0x10
@@ -25,8 +25,8 @@ extern void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
  *           reserves a 0x100-by-0x100 texture window, installs a draw mode that
  *           references it and fills the inner rectangle from (arg0 plus 2, arg1
  *           plus 2) with width arg2 minus 4 and height arg3 minus 4 through
- *           func_801AEBA0. GetGraphType, SetDrawMode, SetPolyFT4, SetSemiTrans,
- *           GetClut, appendRenderPrim and func_801AEBA0 are main-executable calls;
+ *           fillFlatRectangle. GetGraphType, SetDrawMode, SetPolyFT4, SetSemiTrans,
+ *           GetClut, appendRenderPrim and fillFlatRectangle are main-executable calls;
  *           the payload names this span only from the jal at 0x801D306C inside
  *           func_801D2DA8, which passes the two halfwords at 0x4 and 0x6 of the
  *           panelTaskRoot record, the width 0x118, the height 0x13 and the scratch
@@ -260,5 +260,5 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, 0xf, texture_window);
     appendRenderPrim(1u, 0x0cu);
-    func_801AEBA0((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4), (s16)(arg3 - 4), 0);
+    fillFlatRectangle((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4), (s16)(arg3 - 4), 0);
 }

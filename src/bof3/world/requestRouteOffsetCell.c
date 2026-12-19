@@ -29,11 +29,11 @@ extern u8 D_80147A92[]; /* @source 0x80147A92 @kind data */
 extern u8 D_80147A60[]; /* @source 0x80147A60 @kind table */
 
 /* Shared route-step table: entry i holds the first-coordinate step at
- * D_80181B00 and the second-coordinate step at D_80181B01, two bytes per
+ * walkStepXTable and the second-coordinate step at walkStepYTable, two bytes per
  * entry, so the original indexes it with the route byte times two. Both loads
  * are unsigned here. */
-extern u8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern u8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
@@ -42,13 +42,13 @@ extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* Base of the shared 0x140-byte front-end record table and the pointer cell
  * that publishes the record the front end currently works on. */
-extern World02Area11113FrontEndRecord D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern World02Area11113FrontEndRecord* D_80146250; /* @source 0x80146250 @kind unknown */
+extern World02Area11113FrontEndRecord partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern World02Area11113FrontEndRecord* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Record published through the global pointer cell at 0x80148210; this body
  * reads its halfword at +0x0A, writes it back after the request call and then
  * takes six units off it. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared front-end request helper: takes the published record, a work-mode
  * byte, the selected cell slot, a one-byte argument word and a sub-command. */
@@ -111,9 +111,9 @@ void requestRouteOffsetCell(
   route = SPAD_PTR_SLOT(u8, 0x44)[8] & 0x7;
   colHalf =
       (*(s16*)(D_80147A92 + SPAD_PTR_SLOT(u8, 0x44)[0x18] * 0x98) - 0xB1) / 2;
-  col = D_80181B01[route * 2] + colHalf;
+  col = walkStepYTable[route * 2] + colHalf;
   row = (*(s16*)(D_80147A8E + SPAD_PTR_SLOT(u8, 0x44)[0x18] * 0x98) - 0xB) / 2 +
-      D_80181B00[route * 2];
+      walkStepXTable[route * 2];
   if ((u8)row < 7) {
     col = (u8)col;
     if ((u8)col < 7) {
@@ -126,12 +126,12 @@ void requestRouteOffsetCell(
       }
       slot = code - 1;
       if (slot < 4) {
-        ordinal = (u8)(D_80146250 - D_80145E90 + 1);
-        saved = D_80148210[5];
-        func_801AC768(D_80148210, 7, slot, ordinal, 0xC);
-        D_80148210[5] = saved;
+        ordinal = (u8)(publishedWorkRecordState - partyWorkRecordTable + 1);
+        saved = workCounterRecordState[5];
+        func_801AC768(workCounterRecordState, 7, slot, ordinal, 0xC);
+        workCounterRecordState[5] = saved;
         D_80147A60[slot * 0x98] = SPAD_PTR_SLOT(u8, 0x44)[8] & 0x7;
-        D_80148210[5] -= 6;
+        workCounterRecordState[5] -= 6;
       }
     }
   }

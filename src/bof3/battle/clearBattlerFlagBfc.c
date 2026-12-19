@@ -2,13 +2,13 @@
 
 /* @source 0x8009E04C
  * @behavior Applies the 0xBFC flags value to the active battler index byte
- *   D_80146394 through stateClearStatusBits, then runs the selection-input pass
+ *   damageTargetIndexState through stateClearStatusBits, then runs the selection-input pass
  *   stateRefreshFlagStatus.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void clearBattlerFlagBfc(void) {
-  stateClearStatusBits(D_80146394, 0xBFC);
+  stateClearStatusBits(damageTargetIndexState, 0xBFC);
   stateRefreshFlagStatus();
 }

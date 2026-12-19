@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern void func_800A9610(u8 selector, s32 flags); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 selector, s32 flags); /* @source 0x800A9610 @kind function */
 
 /* @source 0x801EFF1C
  * @behavior Subtracts 5 from work word 0x20. When work word 0x14 is 0x30,
@@ -22,7 +22,7 @@ void decrementWorkAdvanceWork(void) {
   work = (u32 *)g_battle_work;
   work[8] -= 5;
   if (work[5] == 0x30) {
-    func_800A9610(D_80146384, 0x10);
+    raiseBattlerStatusFlag(D_80146384, 0x10);
   }
   step = (u32 *)g_battle_work;
   if ((step[5] += 2) == 0xC0) {

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 extern s8 D_801F5378[]; /* @source 0x801F5378 @kind data */
 
 /* @source 0x801F426C
@@ -28,7 +28,7 @@ void stateAdvanceScaledOffsets(void) {
     first = work[0x0a] & 0x0f;
     second = work[0x0a] & 0x0f;
     *(s32*)(work + 0x34) += D_801F5378[first] << 11;
-    shared = D_80146884;
+    shared = workRecordCursorState;
     *(s32*)(work + 0x38) -= D_801F5378[second] << 11;
     *(u16*)(shared + 0x7e) -= 2;
   } else {

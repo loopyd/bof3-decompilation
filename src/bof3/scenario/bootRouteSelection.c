@@ -6,10 +6,10 @@
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
-extern u16 D_801448FC;
-extern u8  D_801448FF;
-extern u32 D_80144900;
-extern u32 D_80144904;
+extern u16 frontSeedState;
+extern u8  frontKindState;
+extern u32 frontContextAState;
+extern u32 frontContextBState;
 extern s8  D_80146872;
 extern u8  D_8014832E;
 
@@ -23,11 +23,11 @@ void bootRouteSelection(void) {
   dispatchSceneHandler(0u);
   D_8014832E = 0x1fu;
   resolveFrontSelection(4u, 0x1a0000u, 0x88000u, 5u);
-  D_801448FC = 4u;
-  D_80144900 = 0x1a0000u;
+  frontSeedState = 4u;
+  frontContextAState = 0x1a0000u;
   D_80146258 |= 0x240u;
-  D_80144904 = 0x88000u;
-  D_801448FF = 5u;
+  frontContextBState = 0x88000u;
+  frontKindState = 5u;
   func_80161BBC(6u);
 
   while (!func_80162D00()) {

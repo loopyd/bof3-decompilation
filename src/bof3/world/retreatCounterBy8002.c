@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s32 D_801468BC;
+extern s32 scenarioBandBoundTable;
 
 /* @source 0x801F2ED0
  * @behavior Overlay step: retreats the target-local 32-bit word counter at
@@ -13,7 +13,7 @@ void retreatCounterBy800(void) {
   s32* counter;
   s32 value;
 
-  counter = &D_801468BC;
+  counter = &scenarioBandBoundTable;
   value = *counter;
   value -= 0x800;
   *counter = value;

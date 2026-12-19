@@ -34,7 +34,7 @@ extern u8 D_801F2E58[];
 extern u8* D_1F800044;
 
 /* Shared front-end action dispatcher of the main executable. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 
 /* @source 0x801F2D4C
  * @behavior Entry 3 of the overlay's work-step handler run at 0x801F2E44, the
@@ -48,7 +48,7 @@ void func_80150224(u32 arg0);
  *           publishes mode 2 in the shared status byte 0x80149333 and adds four
  *           times the signed byte to the shared halfword D_8014932A, wrapping
  *           modulo 65536. On the frame the countdown reaches zero it calls the
- *           main executable's front-end action dispatcher func_80150224 with
+ *           main executable's front-end action dispatcher startFrontendAction with
  *           argument 1, stores the mode constant 2 into the shared mode byte
  *           0x80143BB0 and advances the reloaded record byte 0x01 to 4, handing
  *           the run on to entry 4 at 0x801F2DFC. Takes no arguments, reads only
@@ -75,7 +75,7 @@ void stateCountdownTableStep(void) {
   count = (u8)(work[9] - 1u);
   work[9] = count;
   if (count == 0u) {
-    func_80150224(1);
+    startFrontendAction(1);
     again = D_1F800044;
     D_80143BB0 = 2;
     again[1] = 4u;

@@ -12,7 +12,7 @@ void stateApplyCoordinateDeltas(void)
 {
   struct GameWorkArea* work;
 
-  D_801C80C8[g_game_work->unk_06]();
+  coordinateApplyHandlerTable[g_game_work->unk_06]();
   work = g_game_work;
   *(u16*)((u8*)work + 0x2E) += *(s32*)((u8*)work + 0x0C);
   *(u16*)((u8*)work + 0x30) -= *(s32*)((u8*)work + 0x10);

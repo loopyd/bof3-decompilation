@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 
 /* @source 0x801F3C98
@@ -46,7 +46,7 @@ void stateGatedStepAdvance(void) {
     slots = SPAD_PTR_TABLE(u8);
     slots[0x11][0x01] = 0x0D;
   } else {
-    status = &D_80146865;
+    status = &scenarioWindowState;
     if (*status == 0xFF || D_80146866 == 0x80) {
       next = SPAD_PTR_SLOT(u8, 0x44);
       next[1] = 0x17;

@@ -26,7 +26,7 @@
  * selected step icon - sprite D_801E2114[step word 0x3C] - at (x + 0x3D, y +
  * 6), draws the status icon row through renderWidePanelFrame,
  * and formats the selected step word 0x3C plus one through the "%d/6" rodata
- * string D_801D0C08 into the shared 0x80145AD4 buffer, submitting it at (x +
+ * string stepCounterFormatStrings into the shared 0x80145AD4 buffer, submitting it at (x +
  * 0xCA, y + 0x92) through drawGlyphString.
  * @source 0x801D72E4
  * @status exact
@@ -168,7 +168,7 @@ void renderEntryStripEntry(s32 x,
                     PSX_PTR(u16, 0x80010000u)[D_801E2114[FIELD_REF(
                         u16, scratchpadWorkPointer, 0x3C)]]);
   renderWidePanelFrame(x, y);
-  sprintf((char*)D_80145AD4, (const char*)D_801D0C08,
+  sprintf((char*)D_80145AD4, (const char*)stepCounterFormatStrings,
           FIELD_REF(u16, scratchpadWorkPointer, 0x3C) + 1);
   drawGlyphString((s16)(x + 0xCA), (s16)(y + 0x92), 0, D_80145AD4);
 }

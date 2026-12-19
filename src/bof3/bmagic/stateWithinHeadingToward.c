@@ -6,7 +6,7 @@
  * instead of writing the cell twice, which is the form the shape sibling
  * applyHelper60ToBattleRecordThenAdvanceWorkByte2WhenWorkWithin20000OfRecord
  * BmagicMagic02003_801EFA70 took. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle work pointer in main RAM, outside this overlay image. Splat
  * binds the address through the encoded symbol name, so no target-map row is
@@ -87,7 +87,7 @@ void stateWithinHeadingToward(
   s32 heading;
   u8 *step;
 
-  recordCell = &D_8014638C;
+  recordCell = &battleSourceRecordState;
   func_800AF2B4(*recordCell, 0x60);
   if (func_800AF66C(*recordCell, 0xC000)) {
     record = record801EB4E0;

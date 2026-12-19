@@ -24,11 +24,11 @@ extern u8 D_8014832E;
 /* Shared gate halfword of the main executable: the arm at sub-state 0x11 waits
  * for it to read 0.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared main-RAM byte of the main executable: the closing arm clears it.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the request arms store the
  * next-window byte into it and the closing arm clears it.
@@ -41,7 +41,7 @@ extern u8 D_80146866;
 extern u8 D_80146867;
 
 /* Shared scenario flag word of the main executable: every request that arms a
- * scenario bit passes it to func_8015B580 as the flag word.
+ * scenario bit passes it to setSharedFlagBit as the flag word.
  * @source 0x8014686C @kind data */
 extern u32 D_8014686C;
 
@@ -76,7 +76,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared scenario flag helper at 0x8015B580: the arms that leave the walker
  * pass it the shared flag word and the bit to set.
  * @source 0x8015B580 @kind function */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared overlay reset helper at 0x801C601C of the main executable: the arm at
  * sub-state 0x0E runs it with the window selector the original encodes as 4.
@@ -86,12 +86,12 @@ extern void func_801C601C(u32 arg0);
 /* Shared front-end release helper at 0x8015C058: sub-states 1, 6 and 0x1E run
  * it before they clear the window byte or the whole state.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared front-end cue queue at 0x8015DF18: sub-state 0x0C queues cue 0x20E
  * through it.
  * @source 0x8015DF18 @kind function */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Shared front-end mode setter at 0x8014ECAC: the arm at sub-state 0x10 sets
  * mode 0xD through it.
@@ -101,12 +101,12 @@ extern void setFrontLocalMode(u16 arg0);
 /* Shared action trigger at 0x80150224: sub-states 5 and 0x12 run it with the
  * action ids 0xB and 0x17.
  * @source 0x80150224 @kind function */
-extern void func_80150224(s32 action_id);
+extern void startFrontendAction(s32 action_id);
 
 /* Shared front-end teardown helper at 0x8015C088: sub-state 0x0A runs it with
  * no arguments before it sets mode bit 0x08.
  * @source 0x8015C088 @kind function */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* Shared mode-and-effect selector at 0x801BE1B0: sub-state 0x0A passes it 0x10.
  * @source 0x801BE1B0 @kind function */
@@ -145,27 +145,27 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * shared mode halfword D_80146258 and request a front-end context through the
  * shared setter resolveFrontSelection (0x8019FA28) with the 16-bit seed 0xBC and the
  * request kinds 0x8F, 0x91, 0x92, 0x93 and 0x94. Sub-states 5 and 0x12 run the
- * shared action trigger func_80150224 (0x80150224) with the action ids 0xB and
+ * shared action trigger startFrontendAction (0x80150224) with the action ids 0xB and
  * 0x17 and arm the shared byte D_80143BB0 with 2; sub-states 6 and 0x13 poll
- * that byte and either return or release the front-end through func_8015C058
- * (0x8015C058). Sub-state 0x0A runs func_8015C088, sets mode bit 0x08 and runs
+ * that byte and either return or release the front-end through releaseFrontendOverlay
+ * (0x8015C058). Sub-state 0x0A runs startFrontendSession, sets mode bit 0x08 and runs
  * func_801BE1B0 with 0x10, sub-state 0x0C queues cue 0x20E through
- * func_8015DF18 and runs func_80161C20(0x8F, 0x64, 8), sub-state 0x0E runs the
+ * queueFrontendCue and runs activateFrontendSelection(0x8F, 0x64, 8), sub-state 0x0E runs the
  * shared overlay reset helper func_801C601C with selector 4, sub-state 0x10
  * waits for progress 5 and sets front-end mode 0xD through setFrontLocalMode, and
- * sub-state 0x11 waits for the shared gate halfword D_80143C40 to read 0 before
+ * sub-state 0x11 waits for the shared gate halfword frontModeGateState to read 0 before
  * it clears D_8014832E. Sub-state 0x14 clears D_80143BB0, flips bit 0x80 of
  * D_80146258, runs func_8015D404(0, 0) and func_8015D404(0, 1),
- * func_8015B580(D_8014686C, 0x2C) and func_801C16B8, and then selects one more
+ * setSharedFlagBit(D_8014686C, 0x2C) and func_801C16B8, and then selects one more
  * flag request per masked value of D_80145024 through the second, twelve-entry
  * absolute jump table at 0x801F6F8C: masked values 7, 8, 9, 0x0A and 0x0D
- * through 0x12 pass func_8015B580 the bits 0x32 through 0x3B in that order,
+ * through 0x12 pass setSharedFlagBit the bits 0x32 through 0x3B in that order,
  * while masked values 0x0B and 0x0C, and every value outside 7 through 0x12,
  * fall straight to the shared tail that stores 9 in D_80146866, requests context
  * kind 0x94 and arms D_80143F1F with 0x8B. Sub-state 0x1D arms D_8014832E with
  * 0x1F and steps to 0x1E, and sub-state 0x1E waits for progress 1, publishes ten
  * func_801A4BC0 (0x801A4BC0) cell entries, toggles 0x28 of D_80146258, releases
- * the front-end through func_8015C058 and clears the progress, the two window
+ * the front-end through releaseFrontendOverlay and clears the progress, the two window
  * bytes and the record index before it falls out of the switch; that exit, and
  * the ones of sub-states 1 and 6, run the trailing stores that clear D_80146875
  * and D_80146874 and so return the overlay to the idle entry of its handler run.
@@ -197,12 +197,12 @@ void stepFrontEndSubstates(void) {
       return;
     }
     D_80146258 |= 0x80;
-    func_8015B580(D_8014686C, 0x2A);
+    setSharedFlagBit(D_8014686C, 0x2A);
     D_80146866 = 7;
-    func_8015C058();
+    releaseFrontendOverlay();
     break;
   case 5:
-    func_80150224(0xB);
+    startFrontendAction(0xB);
     D_80143BB0 = 2;
     D_80146875 = 6;
     return;
@@ -210,11 +210,11 @@ void stepFrontEndSubstates(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146866 = 7;
     break;
   case 10:
-    func_8015C088();
+    startFrontendSession();
     D_80146258 |= 8;
     func_801BE1B0(0x10);
     D_80146875 = 0xB;
@@ -238,8 +238,8 @@ void stepFrontEndSubstates(void) {
     }
     *progress = 5;
     D_80146875 = 0xD;
-    func_8015DF18(0x20E);
-    func_80161C20(0x8F, 0x64, 8);
+    queueFrontendCue(0x20E);
+    activateFrontendSelection(0x8F, 0x64, 8);
     return;
   }
   case 13: {
@@ -250,7 +250,7 @@ void stepFrontEndSubstates(void) {
     *progress = 0;
     D_80146866 = 0;
     D_80146875 = 0xE;
-    func_8015B580(D_8014686C, 0x2B);
+    setSharedFlagBit(D_8014686C, 0x2B);
     D_80143F1F = 0xFF;
     resolveFrontSelection(0xBC, 0x120000, 0x70000, 0x92);
     D_80143F1F = 0x8F;
@@ -281,14 +281,14 @@ void stepFrontEndSubstates(void) {
     D_80146875 = 0x11;
     return;
   case 17:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_8014832E = 0;
     D_80146875 = 0x12;
     return;
   case 18:
-    func_80150224(0x17);
+    startFrontendAction(0x17);
     D_80143BB0 = 2;
     D_80146875 = 0x13;
     return;
@@ -309,38 +309,38 @@ void stepFrontEndSubstates(void) {
     D_80146258 ^= 0x80;
     func_8015D404(0, 0);
     func_8015D404(0, 1);
-    func_8015B580(D_8014686C, 0x2C);
+    setSharedFlagBit(D_8014686C, 0x2C);
     func_801C16B8();
     switch (D_80145024 & 0x7F) {
     case 7:
-      func_8015B580(D_8014686C, 0x32);
+      setSharedFlagBit(D_8014686C, 0x32);
       break;
     case 8:
-      func_8015B580(D_8014686C, 0x33);
+      setSharedFlagBit(D_8014686C, 0x33);
       break;
     case 9:
-      func_8015B580(D_8014686C, 0x34);
+      setSharedFlagBit(D_8014686C, 0x34);
       break;
     case 10:
-      func_8015B580(D_8014686C, 0x35);
+      setSharedFlagBit(D_8014686C, 0x35);
       break;
     case 13:
-      func_8015B580(D_8014686C, 0x36);
+      setSharedFlagBit(D_8014686C, 0x36);
       break;
     case 14:
-      func_8015B580(D_8014686C, 0x37);
+      setSharedFlagBit(D_8014686C, 0x37);
       break;
     case 15:
-      func_8015B580(D_8014686C, 0x38);
+      setSharedFlagBit(D_8014686C, 0x38);
       break;
     case 16:
-      func_8015B580(D_8014686C, 0x39);
+      setSharedFlagBit(D_8014686C, 0x39);
       break;
     case 17:
-      func_8015B580(D_8014686C, 0x3A);
+      setSharedFlagBit(D_8014686C, 0x3A);
       break;
     case 18:
-      func_8015B580(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x3B);
       break;
     }
     D_80146866 = 9;
@@ -367,9 +367,9 @@ void stepFrontEndSubstates(void) {
     func_801A4BC0(0x1C, 3, 0xC0);
     func_801A4BC0(0x1D, 3, 0xC0);
     D_80146258 ^= 0x28;
-    func_8015C058();
+    releaseFrontendOverlay();
     *progress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     break;

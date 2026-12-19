@@ -11,17 +11,17 @@ void func_800AB910(void); /* @source 0x800AB910 */
  * pointer, 0x801463A0 the selection halfword pair inside the local work record
  * at +0x118 and 0x80146394 the actor byte the pass resolves damage for; each
  * address is bound as its own symbol because the original reaches it as its own
- * displacement (`sw %lo(D_8014639C)`, `lw %lo(D_801463A0)`). The 0x801463A0
+ * displacement (`sw %lo(selectionRecordPointerState)`, `lw %lo(selectionResultPointerState)`). The 0x801463A0
  * cell is volatile: the original reloads it for the +0x06 and +0x08 clears
  * instead of forwarding the pointer it just stored. */
-extern u8*  D_8014639C;   /* @source 0x8014639C @kind data */
-extern s16* volatile D_801463A0; /* @source 0x801463A0 @kind data */
-extern volatile u8 D_80146394; /* @source 0x80146394 @kind unknown */
+extern u8*  selectionRecordPointerState;   /* @source 0x8014639C @kind data */
+extern s16* volatile selectionResultPointerState; /* @source 0x801463A0 @kind data */
+extern volatile u8 damageTargetIndexState; /* @source 0x80146394 @kind unknown */
 /* Damage-gate halfwords the status handlers accumulate into; this pass folds
  * 0x801463D8 into the local work record flags at +0x80 and clears it, and
  * 0x801463DA is the companion target-status gate the same handlers raise. */
 extern u16  D_801463D8;   /* @source 0x801463D8 @kind unknown */
-extern u16  D_801463DA;   /* @source 0x801463DA @kind unknown */
+extern u16  targetStatusGateState;   /* @source 0x801463DA @kind unknown */
 /* In-payload destination of the 0x20-byte selection block copy above the
  * 0x801EC2EE cue halfword. */
 extern u8   D_801EC2E8[]; /* @source 0x801EC2E8 @kind data */
@@ -54,7 +54,7 @@ typedef struct Battle03SelectionBlock {
  * accumulated 0x801463D8 gate into record halfword +0x80 and clears it. For a
  * positive +0x11C it submits work effect variant 0 when +0x88 is nonzero, or
  * else raises record bit 0x4000 (from the +0x128 bit 2 test), submits variant 1
- * while +0x128 has no bit 2 and runs func_80196718 on the scratch work; a
+ * while +0x128 has no bit 2 and runs submitBattleRecord on the scratch work; a
  * negative +0x11C or +0x11E raises front-end cue 0x206. Finally, while the
  * battle global halfword 0x801462E8 has no 0x2000 bit, mode 1 and mode 4 with
  * the 0x801CA71C kind mask bit 0x800 call func_800AB834/func_800AB910 and the
@@ -85,32 +85,32 @@ void resolveDamagePendingEffects(void) {
   s32                next;
 
   work = D_1F800044;
-  record = D_80146250;
-  D_801463DA = 0;
+  record = publishedWorkRecordState;
+  targetStatusGateState = 0;
   D_801463D8 = 0;
-  D_80146394 = work->unk_05;
-  D_8014639C = (u8*)work;
-  D_801463A0 = (s16*)((u8*)record + 0x118);
+  damageTargetIndexState = work->unk_05;
+  selectionRecordPointerState = (u8*)work;
+  selectionResultPointerState = (s16*)((u8*)record + 0x118);
   record->unk_11c = 0;
-  D_801463A0[3] = 0;
-  *(u8*)(D_801463A0 + 4) = 0;
+  selectionResultPointerState[3] = 0;
+  *(u8*)(selectionResultPointerState + 4) = 0;
   *(Battle03SelectionBlock*)D_801EC2E8 =
-      *(Battle03SelectionBlock*)((u8*)D_80146250 + 0x90);
-  record = D_80146250;
+      *(Battle03SelectionBlock*)((u8*)publishedWorkRecordState + 0x90);
+  record = publishedWorkRecordState;
   if ((record->unk_80 & 0x800u) != 0u) {
-    D_801EC2EE = 1;
+    averageBonusState = 1;
   }
   if ((record->unk_124 & 1u) != 0u) {
-    next = D_801EC303 + 0x19;
+    next = damageNegationThresholdState + 0x19;
     if (next >= 0x64) {
       next = 0x64;
     }
-    D_801EC303 = (u8)next;
+    damageNegationThresholdState = (u8)next;
   }
   switch (*(u8*)&battleActionMode) {
   case 1u:
-    D_801463A0[2] =
-        stateResolvedDamageTarget(actingBattlerIndex, D_80146394);
+    selectionResultPointerState[2] =
+        stateResolvedDamageTarget(actingBattlerIndex, damageTargetIndexState);
     break;
   case 4u:
   case 5u:
@@ -119,19 +119,19 @@ void resolveDamagePendingEffects(void) {
   default:
     break;
   }
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if (((record->unk_120 & 1u) != 0u) && ((s16)record->unk_11c == 0)) {
     D_1F800044->unk_02 = 3;
     return;
   }
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if ((record->unk_124 & 0x200u) == 0u) {
     switch (*(u8*)&battleActionMode) {
     case 1u:
       forwardSelectedEffectId();
       break;
     case 4u:
-      if ((D_801CA718[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 4u) == 0u) {
+      if ((selectionKindFlagsTable[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 4u) == 0u) {
         forwardSelectedEffectId();
       }
       break;
@@ -145,16 +145,16 @@ void resolveDamagePendingEffects(void) {
       break;
     }
   }
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if ((record->unk_120 & 1u) != 0u) {
     func_800AAC88((s16)record->unk_11c, D_1F800044->unk_05);
-    record = D_80146250;
+    record = publishedWorkRecordState;
   }
   if ((record->unk_120 & 2u) != 0u) {
     setupActionTargetSlot((s16)record->unk_11e, D_1F800044->unk_05);
   }
   gate = &D_801463D8;
-  record = D_80146250;
+  record = publishedWorkRecordState;
   record->unk_80 |= *gate;
   *gate = 0;
   if ((s16)record->unk_11c > 0) {
@@ -164,18 +164,18 @@ void resolveDamagePendingEffects(void) {
       } else {
         record->unk_80 = 0x4000u;
       }
-      record = D_80146250;
+      record = publishedWorkRecordState;
       if ((record->unk_128 & 2u) == 0u) {
         submitCurrentWorkEffect(1u);
       }
-      func_80196718(D_1F800044);
+      submitBattleRecord(D_1F800044);
     } else {
       submitCurrentWorkEffect(0u);
     }
   }
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if (((s16)record->unk_11c < 0) || ((s16)record->unk_11e < 0)) {
-    func_8015D71C(0x206u);
+    requestResourceSelector(0x206u);
   }
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x2000u) == 0u) {
     if (*(u8*)&battleActionMode == 1u) {
@@ -183,7 +183,7 @@ void resolveDamagePendingEffects(void) {
       func_800AB910();
     }
     if (*(u8*)&battleActionMode == 4u) {
-      if ((D_801CA71C[(u32)BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
+      if ((selectionKindMaskTable[(u32)BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
         func_800AB834();
         func_800AB910();
       }

@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* Shared route-step table: entry i holds the first-coordinate step at
- * D_80181B00 and the second-coordinate step at D_80181B01, two bytes per
+ * walkStepXTable and the second-coordinate step at walkStepYTable, two bytes per
  * entry, so the original indexes it with the route byte times two. Both loads
  * are unsigned here. */
-extern u8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern u8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
@@ -14,7 +14,7 @@ extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* Record published through the global pointer cell at 0x80148210: this body
  * stores its step byte at +7 and sets bit 0x40 in its flags byte at +0. */
-extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared facing halfword, cleared together with the work record's facing word
  * at +0x14, the same pair the reset step at 0x801F564C clears. */
@@ -23,7 +23,7 @@ extern u16 D_80149330; /* @source 0x80149330 @kind data */
 /* Shared helper taking the published record's route byte. The owning main
  * executable target still carries this range as raw assembly, so the address
  * keeps its address-anchored name. */
-void func_801C5DFC(u8 route);
+void updateViewForMode(u8 route);
 
 /* @source 0x801F3BC0
  * @behavior Walks the shared route-step table out of the grid cell of the
@@ -88,11 +88,11 @@ void walkUntilBlockedCount(
   col = (u32)(*(s16*)(record + 0x3A) - 0xB1) >> 1;
   route = record[8] & 7;
 route_step:
-  row += D_80181B00[route * 2];
+  row += walkStepXTable[route * 2];
   if ((u8)row >= 7) {
     goto route_done;
   }
-  col += D_80181B01[route * 2];
+  col += walkStepYTable[route * 2];
   if ((u8)col >= 7) {
     goto route_done;
   }
@@ -111,9 +111,9 @@ route_step:
   goto route_step;
 route_done:
   if (steps) {
-    D_80148210[7] = steps + 1;
-    func_801C5DFC(SPAD_PTR_TABLE(u8)[0x11][8]);
-    D_80148210[0] |= 0x40;
+    workCounterRecordState[7] = steps + 1;
+    updateViewForMode(SPAD_PTR_TABLE(u8)[0x11][8]);
+    workCounterRecordState[0] |= 0x40;
     D_80149330 = 0;
     record = SPAD_PTR_TABLE(u8)[0x11];
     *(u32*)(record + 0x14) = 0;

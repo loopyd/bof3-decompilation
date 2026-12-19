@@ -17,15 +17,15 @@ extern u8* scratchpadWorkPointer;
  */
 extern SVECTOR scratchpadVectors[];
 
-extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* The projected screen pair RotTransPers writes at 0x1F800034 and the ring
  * reads back as two unsigned halfwords at +0 and +2 of one base held in a
  * callee-saved register across the whole pass loop.
  * @source 0x1F800034 @kind data
  */
-extern u16 D_1F800034[];
+extern u16 projectedScreenPairState[];
 
 /* Shared frame counter of the main executable; its low bit selects which of
  * the two tint bytes this frame carries.
@@ -143,9 +143,9 @@ void renderRadialCellsArgument(
   edge = -(distance / 2);
   vec = scratchpadVectors;
   vec->vx = xSpan;
-  D_1F800016 = ySpan;
-  D_1F800018 = edge;
-  RotTransPers(vec, (long*)D_1F800034, &p, &flag);
+  scratchpadEdgeYState = ySpan;
+  scratchpadEdgeZState = edge;
+  RotTransPers(vec, (long*)projectedScreenPairState, &p, &flag);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0x2A5;
@@ -162,12 +162,12 @@ void renderRadialCellsArgument(
     SetSemiTrans(prim, 1);
     phase = i << 7;
     *(u16*)(prim + 8) =
-        D_1F800034[0] + ((mathSineFixed(phase) * scale) >> 14);
+        projectedScreenPairState[0] + ((mathSineFixed(phase) * scale) >> 14);
     cy = mathCosineFixed(phase);
     prim[4] = (scale ^ 0x3F) << 1;
     prim[5] = ((scale ^ 0x3F) << 1) * (D_80143E6C & 1);
     prim[6] = (scale ^ 0x3F) * (D_80143E6C & 1);
-    *(u16*)(prim + 0xA) = D_1F800034[1] + (((cy * scale) >> 15) + 8);
+    *(u16*)(prim + 0xA) = projectedScreenPairState[1] + (((cy * scale) >> 15) + 8);
     linkGridPrimitive(*(s32*)(scratchpadWorkPointer + 0x34), *(s32*)(scratchpadWorkPointer + 0x38), 2,
                   0xC);
     i++;

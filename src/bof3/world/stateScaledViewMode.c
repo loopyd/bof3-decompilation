@@ -4,13 +4,13 @@
 extern u8* D_1F800044;
 
 /* @source 0x80148210 @kind unknown */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* @source 0x80146258 @kind data */
 extern u16 D_80146258;
 
 /* @source 0x801ABBA8 @kind function */
-extern void func_801ABBA8(u8* record, u8 level);
+extern void armFrontendRecord(u8* record, u8 level);
 
 /* @source 0x801F3B24
  * @behavior Overlay handler word at 0x801F4908, entry 5 of the pointer run
@@ -20,7 +20,7 @@ extern void func_801ABBA8(u8* record, u8 level);
  *           shifts it right by 15. When that value is zero it skips the arming
  *           block. Otherwise it stores level 1 into work-record byte +8,
  *           stores the absolute value of the shifted difference into byte +7 of
- *           the record published through 0x80148210, and calls func_801ABBA8
+ *           the record published through 0x80148210, and calls armFrontendRecord
  *           with the published record and a fresh load of work byte +8 as the
  *           level. On both paths it sets bit 3 of the shared world-flag
  *           halfword 0x80146258 and returns. It takes no arguments, returns
@@ -41,8 +41,8 @@ void stateScaledViewMode(void) {
   if (value != 0) {
     D_1F800044[8] = 1;
     magnitude = (value >= 0) ? value : -value;
-    D_80148210[7] = magnitude;
-    func_801ABBA8(D_80148210, D_1F800044[8]);
+    workCounterRecordState[7] = magnitude;
+    armFrontendRecord(workCounterRecordState, D_1F800044[8]);
   }
   D_80146258 |= 8;
 }

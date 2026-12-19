@@ -26,7 +26,7 @@ void seedEffectEntryFrom(
 
 /* Shared EXE-side cue dispatcher; the constant argument seeds a caller's
  * channel refresh, so the call-site width is the narrow constant form. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Clears the lead byte of the 0x18-byte-stride record table at 0x800E4800. */
 void stateClearTableHead(void);
@@ -95,7 +95,7 @@ void stateClearTableHead(void);
  * before the halfword advance puts its load ahead of the `lhu` and lets the
  * delay-slot filler place that store in the `jal` slot, which is this body's
  * order. The countdown group and the re-arm are the statement sequence of the
- * exact same-target sibling 0x801F3368, whose `func_8015DF18` cue call after
+ * exact same-target sibling 0x801F3368, whose `queueFrontendCue` cue call after
  * `D_1F800044[1]++` is the shape that puts the state-byte store in the jal
  * delay slot here. The effect-entry walk is the statement sequence of the
  * exact area17213 lift named above, with this body's 0x10 bound.
@@ -139,6 +139,6 @@ void retreatExtentZReseed(
       entry += 0x2Cu;
       index += 1u;
     } while (index < 0x10u);
-    func_8015DF18(0x215);
+    queueFrontendCue(0x215);
   }
 }

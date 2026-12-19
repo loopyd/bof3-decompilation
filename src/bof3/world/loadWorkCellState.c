@@ -9,8 +9,8 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  * world overlays. Both lie outside this overlay's payload and are D_<ADDRESS>
  * names, so the generated undefined-syms map binds them and no target-map row
  * is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Per-index cell tables of this overlay's own data span at 0x801F3A90. Each is
  * an interior word of that reviewed run and a D_<ADDRESS> name, so the
@@ -40,8 +40,8 @@ void renderMirroredGraphType(void);
  *           increments so the next dispatch takes entry 1, and the progress
  *           halfword at 0x30 is cleared.
  *           The route byte then selects the axis the window test uses: when
- *           it is non-zero the shared camera word D_80145EC8 is compared with
- *           the new halfword 0x3A, and when it is zero D_80145EC4 is compared
+ *           it is non-zero the shared camera word sharedPositionYState is compared with
+ *           the new halfword 0x3A, and when it is zero sharedPositionXState is compared
  *           with the new halfword 0x36. Both build that halfword's cell
  *           centre (((halfword + 1) << 16) | 0x8000) and take the absolute
  *           difference; when it exceeds 0x8000 the camera is outside and the
@@ -102,25 +102,25 @@ void loadWorkCellState(
   if (FIELD_REF(u8, gate, 0x08) != 0) {
     s32 diff;
 
-    diff = D_80145EC8 - (((FIELD_REF(s16, gate, 0x3A) + 1) << 16) | 0x8000);
+    diff = sharedPositionYState - (((FIELD_REF(s16, gate, 0x3A) + 1) << 16) | 0x8000);
     diff = __builtin_abs(diff);
     if (diff > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 diff;
 
-    diff = D_80145EC4 - (((FIELD_REF(s16, gate, 0x36) + 1) << 16) | 0x8000);
+    diff = sharedPositionXState - (((FIELD_REF(s16, gate, 0x36) + 1) << 16) | 0x8000);
     diff = __builtin_abs(diff);
     if (diff > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

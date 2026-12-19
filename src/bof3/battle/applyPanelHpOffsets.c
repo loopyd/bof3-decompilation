@@ -2,13 +2,13 @@
 
 /* @source 0x801E9FDC
  * @behavior Recomposes the active panel halfwords +0x04/+0x06 from the
- * D_80145E90 local work record selected by panel byte +0x0A: halfword +0x04 is
+ * partyWorkRecordTable local work record selected by panel byte +0x0A: halfword +0x04 is
  * the record signed halfword +0x2E plus the signed byte at panelXOffsets indexed by
  * (record byte +0x08) * 2 + (record byte +0x79) * 8, plus panelEdgeBias while that
  * record byte +0x08 is 0 or 3 and panelDefaultBias otherwise; halfword +0x06 is the
  * record unsigned halfword +0x30 plus that same index byte at panelYOffsets
  * sign-extended plus 0xC. While the selection gate byte 0x801462EF is set, a
- * queued slot byte D_801EB4D8 with no 0xC0 bits that equals panel byte +0x0A, or
+ * queued slot byte activeSelectionSlotState with no 0xC0 bits that equals panel byte +0x0A, or
  * that has bit 0x80 set, forwards panel halfwords +0x04/+0x06 and panel byte
  * +0x0A to renderShadowedBattlerHp and returns; otherwise panel byte
  * +0x0F is cleared and panel byte +0x03 is decremented.
@@ -35,18 +35,18 @@ void applyPanelHpOffsets(void) {
 
   panel = battlePanelRoot;
   index = panel[0xA];
-  b0 = D_80145E98[index * 0x140];
+  b0 = recordGameModeTable[index * 0x140];
   b1 = workRecordField79Table[index * 0x140];
-  *(s16*)&panel[4] = *(s16*)&D_80145EBE[index * 0x140] +
+  *(s16*)&panel[4] = *(s16*)&recordPosXTable[index * 0x140] +
                      *(s8*)&panelXOffsets[b1 * 8 + b0 * 2] +
                      (b0 == 0 || b0 == 3 ? panelEdgeBias : panelDefaultBias);
 
   *(s16*)&((u8*)battlePanelRoot)[6] =
-      *(u16*)&D_80145EC0[((u8*)battlePanelRoot)[0xA] * 0x140] +
+      *(u16*)&recordPosYTable[((u8*)battlePanelRoot)[0xA] * 0x140] +
       (s8)panelYOffsets[b1 * 8 + b0 * 2] + 12;
 
   if (battleSelectionGate != 0) {
-    flags = *D_801EB4D8;
+    flags = *activeSelectionSlotState;
     if ((flags & 0xC0) == 0) {
       if (flags != ((u8*)battlePanelRoot)[0xA]) {
         ((u8*)battlePanelRoot)[0xF] = 0;

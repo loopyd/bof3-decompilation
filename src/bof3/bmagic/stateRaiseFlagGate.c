@@ -5,12 +5,12 @@ void clearQueuedSlotState(void);
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
  * keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Guard byte at 0x801EC2E4. The battle overlay lifts read and write the same
  * word as a plain byte and establish no role for it, so it keeps its
  * address-qualified name. */
-extern u8 D_801EC2E4; /* @source 0x801EC2E4 @kind unknown */
+extern u8 panelRingGuardState; /* @source 0x801EC2E4 @kind unknown */
 
 /* @source 0x801EEF58
  * @behavior Reads the shared battle byte at 0x801EC2E4 with an unsigned byte
@@ -29,8 +29,8 @@ extern u8 D_801EC2E4; /* @source 0x801EC2E4 @kind unknown */
  * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction and moving the guard target.
  */
 void stateRaiseFlagGate(void) {
-  if (D_801EC2E4 == 0) {
-    volatile u16 *flags = &D_801462E8;
+  if (panelRingGuardState == 0) {
+    volatile u16 *flags = &battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

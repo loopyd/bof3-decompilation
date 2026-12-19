@@ -22,7 +22,7 @@ typedef struct BmagicMagic03903CounterRecord {
   u8 unk_03[9];
 } BmagicMagic03903CounterRecord;
 
-extern BmagicMagic03903CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern BmagicMagic03903CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 
 /* @source 0x801EF320
  * @behavior Per-frame step of this overlay's work byte 2 handler, entry 4 of the
@@ -58,10 +58,10 @@ extern BmagicMagic03903CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind t
  */
 void incrementCountersCounterIs(void) {
   g_battle_work[9]++;
-  D_80145BD6[g_battle_work[0xB]].counter_00 -= 2;
-  D_80145BD6[g_battle_work[0xB]].counter_01 -= 2;
-  D_80145BD6[g_battle_work[0xB]].counter_02 -= 2;
-  if (D_80145BD6[g_battle_work[0xB]].counter_00 == 0) {
+  battleCounterRecordTable[g_battle_work[0xB]].counter_00 -= 2;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_01 -= 2;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_02 -= 2;
+  if (battleCounterRecordTable[g_battle_work[0xB]].counter_00 == 0) {
     g_battle_work[2]++;
   }
 }

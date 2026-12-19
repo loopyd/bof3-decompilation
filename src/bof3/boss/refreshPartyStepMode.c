@@ -12,7 +12,7 @@ extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
 /* Shared battle byte the handlers of this family stamp while they run; the
  * sibling boss013/16 handler writes it after its own flag-bit-two work and the
  * boss022/13 entry setup writes 0x6A into it. */
-extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind unknown */
 
 /* Base of the 0x140-stride local work records the battle code keeps for the
  * three party battlers. Byte +0x00 holds the record's activity bit 0x1, byte
@@ -21,7 +21,7 @@ extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
  * 0x4000 picks the record's other region base. The original addresses every one
  * of those bytes through the array symbol rather than through the record
  * pointer, so the fields keep the array spelling here. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Scratchpad work-record pointer cell: the battle code publishes the record it
  * is working on here and every access reaches it through this cell. */
@@ -80,42 +80,42 @@ void refreshPartyStepMode(
   u16 flag;
 
   if ((battleStateFlags & 0x2) != 0) {
-    rec = &D_80145E90[0x0];
+    rec = &partyWorkRecordTable[0x0];
     if ((rec[0] & 0x1) != 0) {
-      clearBattlerActionFlags(D_80145E90[0x5]);
-      flag = FIELD_REF(u16, D_80145E90, 0x80);
+      clearBattlerActionFlags(partyWorkRecordTable[0x5]);
+      flag = FIELD_REF(u16, partyWorkRecordTable, 0x80);
       g_battle_work = rec;
       if ((flag & 0x4000) != 0) {
-        func_8014D5F0(D_80145E90[0x8] + 0x1C, 0x800F0800u, 0x1800);
+        func_8014D5F0(partyWorkRecordTable[0x8] + 0x1C, 0x800F0800u, 0x1800);
       } else {
-        func_8014D5F0(D_80145E90[0x8] + 0x4, 0x800F0800u, 0x1800);
+        func_8014D5F0(partyWorkRecordTable[0x8] + 0x4, 0x800F0800u, 0x1800);
       }
     }
-    rec = &D_80145E90[0x140];
+    rec = &partyWorkRecordTable[0x140];
     if ((rec[0] & 0x1) != 0) {
-      clearBattlerActionFlags(D_80145E90[0x145]);
-      flag = FIELD_REF(u16, D_80145E90, 0x1C0);
+      clearBattlerActionFlags(partyWorkRecordTable[0x145]);
+      flag = FIELD_REF(u16, partyWorkRecordTable, 0x1C0);
       g_battle_work = rec;
       if ((flag & 0x4000) != 0) {
-        func_8014D5F0(D_80145E90[0x148] + 0x1C, 0x800F0800u, 0x1800);
+        func_8014D5F0(partyWorkRecordTable[0x148] + 0x1C, 0x800F0800u, 0x1800);
       } else {
-        func_8014D5F0(D_80145E90[0x148] + 0x4, 0x800F0800u, 0x1800);
+        func_8014D5F0(partyWorkRecordTable[0x148] + 0x4, 0x800F0800u, 0x1800);
       }
     }
-    rec = &D_80145E90[0x280];
+    rec = &partyWorkRecordTable[0x280];
     if ((rec[0] & 0x1) != 0) {
-      clearBattlerActionFlags(D_80145E90[0x285]);
-      flag = FIELD_REF(u16, D_80145E90, 0x300);
+      clearBattlerActionFlags(partyWorkRecordTable[0x285]);
+      flag = FIELD_REF(u16, partyWorkRecordTable, 0x300);
       g_battle_work = rec;
       if ((flag & 0x4000) != 0) {
-        func_8014D5F0(D_80145E90[0x288] + 0x1C, 0x800F0800u, 0x1800);
+        func_8014D5F0(partyWorkRecordTable[0x288] + 0x1C, 0x800F0800u, 0x1800);
       } else {
-        func_8014D5F0(D_80145E90[0x288] + 0x4, 0x800F0800u, 0x1800);
+        func_8014D5F0(partyWorkRecordTable[0x288] + 0x4, 0x800F0800u, 0x1800);
       }
     }
     D_80146875 = 0xF;
     initModeTuple530();
-    D_80145029 = 0xFF;
+    frontSelectionState = 0xFF;
   } else {
     initModeTuple520();
   }

@@ -11,11 +11,11 @@ extern u8 recordTable[];
  * this body seeds it from its first argument.
  * @source 0x80143FC9 @kind unknown
  */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* Row byte 5, the entry handler selector seeded with 0x34.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 0x0B, written 1 after the row is seeded. The other claim bodies of
  * this family clear it instead, so its role is not established.
  * @source 0x80143FD3 @kind unknown
@@ -33,7 +33,7 @@ extern u8 effectGridYCoordinates[];
  * reference.
  * @source 0x80144006 @kind unknown
  */
-extern u8 D_80144006[];
+extern u8 entryHeightThresholdTable[];
 
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
@@ -104,11 +104,11 @@ void claimRecordDistanceMarked(
   if (index != 0xFFu) {
     row = (u32)index * 0x74u;
     recordTable[row] = 1;
-    D_80143FCD[row] = 0x34;
-    D_80143FC9[row] = state;
+    frontEntryHandlerState[row] = 0x34;
+    entryStateTable[row] = state;
     *(s32*)(effectGridXCoordinates + row) = x << 16;
     *(s32*)(effectGridYCoordinates + row) = y << 16;
-    *(s16*)(D_80144006 + row) =
+    *(s16*)(entryHeightThresholdTable + row) =
         sampleMapHeight(*(s32*)(effectGridXCoordinates + row), y << 16) + 0x200;
     D_80143FD3[row] = 1;
   }

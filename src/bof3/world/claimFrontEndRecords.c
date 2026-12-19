@@ -12,7 +12,7 @@ extern u8 recordTable[];
  * the selector 0xA6 three times.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 0x06, seeded with 1, 0 and 2 in the three claims. Its role is not
  * established in this payload, so it stays described by offset and value.
  * @source 0x80143FCE @kind unknown
@@ -22,13 +22,13 @@ extern u8 D_80143FCE[];
  * against the 0x98-byte record table at 0x80146888.
  * @source 0x80143FCF @kind unknown
  */
-extern u8 D_80143FCF[];
+extern u8 entryLimitTable[];
 
 /* Work-record pointer cell of the shared main executable: 0x80146884 publishes
  * the pointer to the current one of the 0x98-byte records at 0x80146888.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 /* Shared work-record table of the shared main executable, 0x98 bytes per
  * record. This body uses the base only, as the anchor of the byte difference
  * the pointer cell above is measured against.
@@ -85,10 +85,10 @@ void claimFrontEndRecords(
 
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;
-    D_80143FCD[offset] = 0xa6u;
+    frontEntryHandlerState[offset] = 0xa6u;
     D_80143FCE[offset] = 1u;
-    D_80143FCF[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
+    entryLimitTable[offset] =
+        (u8)(-(s32)(((u32)workRecordCursorState - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
   index = findFreeRecord();
@@ -97,10 +97,10 @@ void claimFrontEndRecords(
 
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;
-    D_80143FCD[offset] = 0xa6u;
+    frontEntryHandlerState[offset] = 0xa6u;
     D_80143FCE[offset] = 0u;
-    D_80143FCF[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
+    entryLimitTable[offset] =
+        (u8)(-(s32)(((u32)workRecordCursorState - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
   index = findFreeRecord();
@@ -109,10 +109,10 @@ void claimFrontEndRecords(
 
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;
-    D_80143FCD[offset] = 0xa6u;
+    frontEntryHandlerState[offset] = 0xa6u;
     D_80143FCE[offset] = 2u;
-    D_80143FCF[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
+    entryLimitTable[offset] =
+        (u8)(-(s32)(((u32)workRecordCursorState - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
 }

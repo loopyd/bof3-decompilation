@@ -2,7 +2,7 @@
 
 /* Shared record-submit helper at 0x80196718: submits the record it is handed.
  * include/bof3/battle/battle03_internal.h declares
- * `void func_80196718(void* arg0)`, and the exact bmagic siblings
+ * `void submitBattleRecord(void* arg0)`, and the exact bmagic siblings
  * decrementWorkByte9ThenSubmitRecordStoreEffectByteASetByte9To8AndAdvanceWork
  * Byte1OnZeroBmagicMagic16203_801EEFA0 and
  * submitRecordStoreEffectByteBClearWorkByte9ThenAdvanceWorkByte1BmagicMagic
@@ -10,24 +10,24 @@
  * headers belong to other targets, so the prototype stays source-local. This
  * target's still-asm span incrementRecordCountersSubmit keeps the generated
  * undefined_funcs_auto.txt row alive, so no map row is needed. */
-void func_80196718(void* arg0);
+void submitBattleRecord(void* arg0);
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte.
  * include/bof3/battle/battle03_internal.h declares
- * `s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)`, and
+ * `s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)`, and
  * the exact sibling
  * decrementWorkByte9ThenSubmitRecordStoreEffectByteASetByte9To8AndAdvanceWork
  * Byte1OnZeroBmagicMagic16203_801EEFA0 passes the same 0/0/0/1 argument
  * quadruple and stores the low return byte in the work object too. */
-extern s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Battle record published at 0x8014638C: this body reads the pointer once,
  * hands it to both shared calls and keeps it in $s0 across the first one. Its
  * role is not proven, so the name stays address-anchored and the generated
  * undefined_syms_auto.txt row keeps binding it, held alive by this target's
  * still-asm spans stateInitSubmitRecords and incrementRecordCountersSubmit. */
-extern u8* D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8* battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's
  * map row. The cell is read once per access group because a byte store through
@@ -45,7 +45,7 @@ extern u8* g_battle_work; /* @source 0x1F800044 @kind data */
  *           returns without further work while the truncated value stays
  *           non-zero. Only when the countdown reaches zero does it set the
  *           record's byte 0x5C to one, submit that record through
- *           func_80196718, submit its positional effect through func_8019651C
+ *           submitBattleRecord, submit its positional effect through submitPositionEffect
  *           with the 0/0/0 offsets and mode 1 and store the low return byte,
  *           the submitted effect byte, in the work object's byte 0xA. It then
  *           re-reads the work object and sets its mode byte 0x9 to 8, re-reads
@@ -53,7 +53,7 @@ extern u8* g_battle_work; /* @source 0x1F800044 @kind data */
  *           read-modify-write. The work-object cell is re-read for each of the
  *           three tail stores, so the original keeps three separate cell loads
  *           after the countdown group. The 0x20-byte frame holds $ra, $s0 and
- *           the stack slot of the fifth func_8019651C argument. The function
+ *           the stack slot of the fifth submitPositionEffect argument. The function
  *           takes no arguments, returns nothing and reads or writes no other
  *           state.
  *
@@ -74,11 +74,11 @@ void stateCountdownSubmitEffect(
     void) {
   u8* record;
 
-  record = D_8014638C;
+  record = battleSourceRecordState;
   if (--g_battle_work[9] == 0) {
     record[0x5C] = 1;
-    func_80196718(record);
-    g_battle_work[0xA] = func_8019651C(record, 0, 0, 0, 1);
+    submitBattleRecord(record);
+    g_battle_work[0xA] = submitPositionEffect(record, 0, 0, 0, 1);
     g_battle_work[9] = 8;
     g_battle_work[1]++;
   }

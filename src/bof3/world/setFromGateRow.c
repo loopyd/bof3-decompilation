@@ -4,23 +4,23 @@ extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
 extern u8 uiMode; /* @source 0x801448EB @kind unknown */
 extern u8 fairyProgress; /* @source 0x801448EC @kind unknown */
-extern u8 D_801448ED; /* @source 0x801448ED @kind unknown */
-extern u8 *D_80148208; /* @source 0x80148208 @kind unknown */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind unknown */
+extern u8 *workRecordPointerState; /* @source 0x80148208 @kind unknown */
 extern u8 D_801F3940[]; /* @source 0x801F3940 @kind table */
 extern u8 D_801F3941[]; /* @source 0x801F3941 @kind table */
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F3674
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on
  *           every path (`ori v0,0,0xFFFF`, `sh`), and only while the shared
  *           gate byte at 0x801490C7 equals 3 (`lb`, so the cell is s8) runs the
- *           shared front-end startup helper func_8015C088 and then writes the
+ *           shared front-end startup helper startFrontendSession and then writes the
  *           shared state-entry tuple: 0x801448EB = 0x0A, 0x801448EC = 5 and
  *           0x801448ED = 0xFF, each from its own `addiu`. It then copies the two
  *           bytes of the row the gate byte selects from the payload-resident
  *           stride-2 row table at 0x801F3940 into the words at +0x18 and +0x1C
- *           of the record pointer held at D_80148208; the second copy takes the
+ *           of the record pointer held at workRecordPointerState; the second copy takes the
  *           0x801F3941 byte of the same row. The gate byte is read again for
  *           that second row, which the fixed-address accessor at that use site
  *           reproduces. The gate load is hoisted above the status store, `bne`
@@ -66,12 +66,12 @@ void setFromGateRow(
 
   D_801490A8 = 0xFFFF;
   if (D_801490C7 == 3) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0xA;
     fairyProgress = 0x5;
-    D_801448ED = 0xFF;
+    fairySlotIndexState = 0xFF;
   }
-  record = D_80148208;
+  record = workRecordPointerState;
   *(u32 *)(record + 0x18) = D_801F3940[D_801490C7 * 2];
   *(u32 *)(record + 0x1C) = D_801F3941[PSX_REF(s8, 0x801490C7u) * 2];
 }

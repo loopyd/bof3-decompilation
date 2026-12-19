@@ -6,7 +6,7 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 /* Scratchpad vector anchor at 0x1F800018. The four corner depths are stored
  * directly at 0x1F800018, 0x1F800020, 0x1F800028 and 0x1F800030, and the
  * corner vector deck at 0x1F800014 is derived from this anchor. */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* Signed one-byte scale table of this overlay's own data run at 0x801F3920:
  * the record byte at offset 0x0A indexes its nonzero sign entries to scale the
@@ -119,7 +119,7 @@ void renderRecordQuad(void) {
     SPAD_REF(s16, 0x1Eu) = SPAD_REF(s16, 0x2Eu) = value;
   }
 
-  vz = &D_1F800018;
+  vz = &scratchpadEdgeZState;
   vx = (s16*)((u8*)vz - 4);
   depthWork = SPAD_ADDR(u8, 0x44u);
   depthWork = *(u8**)depthWork;

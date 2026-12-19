@@ -17,12 +17,12 @@ extern s32 func_801BE0C0(s32 x, s32 y, u8 mode);
 /* Record pointer cell of the shared main executable that publishes the record
  * this handler adopts; byte +0x13C of that record indexes the slot flag table
  * 0x80144974. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Shared record table of the main executable based at 0x80145E90: the probe
  * answer scales by 0x140 bytes per record. Byte +0x13C of a record indexes the
  * slot flag table. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Slot flag view of the shared record table at 0x80144974: each record is 0xA4
  * bytes and the only field this function reads is the halfword at offset 0,
@@ -34,7 +34,7 @@ typedef struct SlotFlagView {
 } SlotFlagView;
 
 /* @source 0x80144974 @kind table */
-extern SlotFlagView D_80144974[];
+extern SlotFlagView inputRecordFlagTable[];
 
 /* Shared record gate of the main executable; a nonzero low byte skips the
  * flag lookup and the two follow-up calls. */
@@ -98,13 +98,13 @@ void probeRecordAlongOffsets(void) {
     }
     offset = ((target << 2) + target) << 6;
     saved = D_1F800044;
-    record = &D_80145E90[offset];
-    D_80146250 = record;
+    record = &partyWorkRecordTable[offset];
+    publishedWorkRecordState = record;
     D_1F800044 = record;
     if ((func_801C38F4(record[0x13C], 3, 8) & 0xFF) == 0) {
-      candidate = D_80146250;
+      candidate = publishedWorkRecordState;
       index = candidate[0x13C];
-      if ((D_80144974[index].flags_00 & 0x20) == 0) {
+      if ((inputRecordFlagTable[index].flags_00 & 0x20) == 0) {
         func_801C308C(2);
       }
       func_801C2E34(5);

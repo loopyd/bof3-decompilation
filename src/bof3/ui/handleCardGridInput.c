@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
 /* Direction helper of the resident executable. */
-extern s32 func_8014E640(u32 arg0); /* @source 0x8014E640 */
+extern s32 decodePadDirection(u32 arg0); /* @source 0x8014E640 */
 
 /* Cue dispatcher of the resident executable. */
-extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Shared pressed-pad state halfword of the main executable. */
 extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* First byte of the overlay text table blob selects the 96-byte grid block. */
-extern u8 T_801DAAA8; /* @source 0x801DAAA8 @kind data */
+extern u8 cardGridResourceTable; /* @source 0x801DAAA8 @kind data */
 
 /* The selected 96-cell byte table base of this overlay. */
 extern u8 D_801DAAAC[]; /* @source 0x801DAAAC @kind data */
@@ -28,7 +28,7 @@ extern u8 D_801F294E; /* @source 0x801F294E @kind data */
 
 /* @source 0x801DA114
  * @behavior Input handler for the card grid of this overlay. It reads the pad
- *           through func_8014E640 on the masked halfword 0x80145AA8, locates
+ *           through decodePadDirection on the masked halfword 0x80145AA8, locates
  *           the current cell in the 96-byte block of 0x801DAAAC selected by
  *           byte 0 of 0x801DAAA8 using cursor column 0x801DB0D4 and row
  *           0x801DB0D8, and moves the cursor on direction bits 0x1000, 0x4000,
@@ -64,27 +64,27 @@ s32 handleCardGridInput(void) {
   s32 count;
   s32 i;
 
-  dirs = func_8014E640(GAME_FRONT_PAD_STATE & 0xF00F);
-  cell = D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4;
+  dirs = decodePadDirection(GAME_FRONT_PAD_STATE & 0xF00F);
+  cell = D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4;
 
   if ((dirs & 0x1000) != 0) {
-    func_8015DF18(0x100);
+    queueFrontendCue(0x100);
     do {
       D_801DB0D8 = D_801DB0D8 - 1;
       if (D_801DB0D8 < 0) {
         D_801DB0D8 = 7;
       }
-    } while (*(D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+    } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
   } else if ((dirs & 0x4000) != 0) {
-    func_8015DF18(0x100);
+    queueFrontendCue(0x100);
     do {
       D_801DB0D8 = D_801DB0D8 + 1;
       if (D_801DB0D8 >= 8) {
         D_801DB0D8 = 0;
       }
-    } while (*(D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+    } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
   } else if ((dirs & 0x8000) != 0) {
-    func_8015DF18(0x100);
+    queueFrontendCue(0x100);
     if (*cell != 0 && *cell < 6) {
       D_801DB0D4 = 9;
     } else {
@@ -93,10 +93,10 @@ s32 handleCardGridInput(void) {
         if (D_801DB0D4 < 0) {
           D_801DB0D4 = 11;
         }
-      } while (*(D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+      } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
     }
   } else if ((dirs & 0x2000) != 0) {
-    func_8015DF18(0x100);
+    queueFrontendCue(0x100);
     if (*cell != 0 && *cell < 6) {
       D_801DB0D4 = 0;
     } else {
@@ -105,27 +105,27 @@ s32 handleCardGridInput(void) {
         if (D_801DB0D4 >= 12) {
           D_801DB0D4 = 0;
         }
-      } while (*(D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
+      } while (*(D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4) == 0);
     }
   }
 
-  cell = D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4;
+  cell = D_801DAAAC + cardGridResourceTable * 96 + D_801DB0D8 * 12 + D_801DB0D4;
   if ((GAME_FRONT_PAD_STATE & 0x40) != 0) {
     switch (*cell) {
     case 1:
       if (D_801DB0D0 < 4) {
-        func_8015DF18(0x103);
+        queueFrontendCue(0x103);
         D_801DB0D0 = D_801DB0D0 + 1;
       } else {
-        func_8015DF18(0x107);
+        queueFrontendCue(0x107);
       }
       break;
     case 2:
       if (D_801DB0D0 != 0) {
-        func_8015DF18(0x103);
+        queueFrontendCue(0x103);
         D_801DB0D0 = D_801DB0D0 - 1;
       } else {
-        func_8015DF18(0x107);
+        queueFrontendCue(0x107);
       }
       break;
     case 3:
@@ -135,7 +135,7 @@ s32 handleCardGridInput(void) {
       GAME_FRONT_PAD_STATE = GAME_FRONT_PAD_STATE | 0x800;
       break;
     default:
-      func_8015DF18(0x103);
+      queueFrontendCue(0x103);
       D_801DB080[D_801DB0D0] = *cell;
       if (D_801DB0D0 < 4) {
         D_801DB0D0 = D_801DB0D0 + 1;
@@ -146,14 +146,14 @@ s32 handleCardGridInput(void) {
 
   if ((GAME_FRONT_PAD_STATE & 0x20) != 0 || (dirs & 0xA) != 0) {
     if (D_801DB0D0 < 4) {
-      func_8015DF18(0x101);
+      queueFrontendCue(0x101);
       D_801DB0D0 = D_801DB0D0 + 1;
     }
     return 0;
   }
   if ((GAME_FRONT_PAD_STATE & 0x80) != 0 || (dirs & 0x4) != 0 || (dirs & 0x1) != 0) {
     if (D_801DB0D0 != 0) {
-      func_8015DF18(0x101);
+      queueFrontendCue(0x101);
       D_801DB0D0 = D_801DB0D0 - 1;
     }
     return 0;
@@ -165,12 +165,12 @@ s32 handleCardGridInput(void) {
         D_801DB0D0 = D_801DB0D0 - 1;
       }
     }
-    func_8015DF18(0x106);
+    queueFrontendCue(0x106);
     D_801DB080[D_801DB0D0] = 0xFF;
     return 0;
   }
   if ((GAME_FRONT_PAD_STATE & 0x800) != 0) {
-    func_8015DF18(0x104);
+    queueFrontendCue(0x104);
     count = 5;
     i = 4;
     while (i >= 0) {

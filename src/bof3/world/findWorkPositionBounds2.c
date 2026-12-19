@@ -3,15 +3,15 @@
 /* Word +0x34 of the 0x140-byte-stride local work records based at 0x80145E90:
  * the first word of the record's position pair, addressed here through a byte
  * offset so both words keep their own symbol base. The caller of this query
- * computes that record base as D_80145E90 + index * 0x140 and publishes it at
+ * computes that record base as partyWorkRecordTable + index * 0x140 and publishes it at
  * 0x1F800044 before asking for the index.
  * @source 0x80145EC4 @kind unknown
  */
-extern u8 D_80145EC4[];
+extern u8 sharedPositionXState[];
 /* Word +0x38 of the same work records: the second word of the position pair.
  * @source 0x80145EC8 @kind unknown
  */
-extern u8 D_80145EC8[];
+extern u8 sharedPositionYState[];
 
 /* Five-byte bounds records of the table at 0x801F3B9C. Byte +0 and byte +2
  * bound the +0x34 word, byte +1 and byte +3 bound the +0x38 word, and byte +4
@@ -46,8 +46,8 @@ u8 findWorkPositionBounds(u8 index) {
   i = 0;
   record = 0;
   offset = index * 0x140;
-  first = *(s32 *)(D_80145EC4 + offset);
-  second = *(s32 *)(D_80145EC8 + offset);
+  first = *(s32 *)(sharedPositionXState + offset);
+  second = *(s32 *)(sharedPositionYState + offset);
   for (; i < 2; i++, record += 5) {
     if (first >= ((s32)D_801F3B9C[record] << 16) &&
         ((s32)D_801F3B9E[record] << 16) >= first &&

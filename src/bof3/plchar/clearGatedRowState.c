@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  */
 extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* Shared gate byte D_80149332: other overlays test it for zero before advancing
  * a work record, but its role is not established, so it stays address-anchored.
  * @source 0x80149332 @kind unknown
@@ -27,7 +27,7 @@ extern u8 D_80149332;
  * and its role here is not established, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared no-argument update helper of the main executable, outside this
  * payload. Splat binds its address through this target's generated
@@ -75,9 +75,9 @@ void clearGatedRowState(
 
   work = D_1F800044;
   index = (u32)work[0x0B] * 0x74u;
-  if ((recordTable[index] == 0 || D_80143FC9[index] == 1) && D_80149332 == 0) {
+  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && D_80149332 == 0) {
     work[0x2B] = 0;
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
   }
   advanceFrontWorkSequence();
 }

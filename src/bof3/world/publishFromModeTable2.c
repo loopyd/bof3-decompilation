@@ -3,7 +3,7 @@
 /* First shared work base this overlay publishes as the scratchpad cursor.
  * @source 0x80145E90 @kind unknown
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* Scratchpad work-pointer cell: the original re-materialises the cell for the
  * publish and again after the call, so the cell keeps its volatile form.
  * @source 0x1F800044 @kind data
@@ -15,9 +15,9 @@ extern u8* volatile D_1F800044;
  */
 extern u8 D_80144F5A;
 /* The published base's own +0x2E halfword. @source 0x80145EBE @kind unknown */
-extern s16 D_80145EBE;
+extern s16 recordPosXTable;
 /* The published base's own +0x30 halfword. @source 0x80145EC0 @kind unknown */
-extern s16 D_80145EC0;
+extern s16 recordPosYTable;
 /* Mode table this payload's kind-1/2/3 seeders read: byte 0x144 inside the
  * 0x801F5724 tail blob, the row four of the six seeders of this overlay share.
  * @source 0x801F5868 @kind table
@@ -30,15 +30,15 @@ extern u8 D_801F5868[];
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F5200
- * @behavior Publishes the first shared work base D_80145E90 as the scratchpad
+ * @behavior Publishes the first shared work base partyWorkRecordTable as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 1 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 1 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the selector-indexed byte
  *           D_801F5868[D_80144F5A] and halfwords +0x2E/+0x30 =
- *           D_80145EBE/D_80145EC0, which are the published base's own
+ *           recordPosXTable/recordPosYTable, which are the published base's own
  *           +0x2E/+0x30; unless the call reports 0xFF the returned record index
  *           is stored in work byte +0x0B, the byte the byte-2 handlers of this
  *           overlay read. Takes no arguments and returns nothing. No jal
@@ -70,8 +70,8 @@ void publishFromModeTable(
     void) {
   u8 result;
 
-  D_1F800044 = D_80145E90;
-  result = func_8015CB18(1, 0, D_801F5868[D_80144F5A], D_80145EBE, D_80145EC0);
+  D_1F800044 = partyWorkRecordTable;
+  result = seedFrontendRecord(1, 0, D_801F5868[D_80144F5A], recordPosXTable, recordPosYTable);
   if (result != 0xFF) {
     D_1F800044[0xB] = result;
   }

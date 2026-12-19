@@ -12,11 +12,11 @@ extern u8 D_80146329;     /* @source 0x80146329 @kind unknown */
  * 0x800C2760 compares with 0x15 in its mode-2 arm and that this handler prints
  * as 0x15 minus itself, and the mode byte 0x801462E0 the same dispatcher reads
  * for its mode-3 arm. */
-extern u32 D_801463D0; /* @source 0x801463D0 @kind unknown */
+extern u32 battleTurnCounterState; /* @source 0x801463D0 @kind unknown */
 extern u8 D_801462E0;  /* @source 0x801462E0 @kind unknown */
 
 /* The shared text buffer the game formats names and counts into. */
-extern u8 D_801490F8[]; /* @source 0x801490F8 @kind data */
+extern u8 sharedTextStrings[]; /* @source 0x801490F8 @kind data */
 
 /* In-payload text runs. 0x800C184C is the four-byte format "%2d" in the
  * leading textbin row 0x800C1804; 0x800C32A8 is the run "turns" 0xFF "left",
@@ -33,7 +33,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  * run drawer 0x8014F800 taking two more arguments with the run pointer on the
  * stack, and the shared helper 0x801E5988. */
 extern void func_801D8270(s16 arg0, s16 arg1);
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
@@ -71,9 +71,9 @@ void renderTurnsLeftBack(void) {
   char* buffer;
 
   func_801D8270(0x6b, 0x10);
-  buffer = (char*)D_801490F8;
-  sprintf(buffer, (const char*)D_800C184C, 0x15 - D_801463D0);
-  func_8014FF0C(0x70, 0x12, 4, buffer);
+  buffer = (char*)sharedTextStrings;
+  sprintf(buffer, (const char*)D_800C184C, 0x15 - battleTurnCounterState);
+  drawTextBufferAt(0x70, 0x12, 4, buffer);
   drawEncodedTextAt(0x80, 0x12, 0, 0xa, (u32)D_800C32A8);
   if (D_80148603 != 0 || (D_80146329 & 0x02) != 0) {
     g_battle_work[1]--;

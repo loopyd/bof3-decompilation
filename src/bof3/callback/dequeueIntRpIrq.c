@@ -5,7 +5,7 @@
  * vendored libapi.h. */
 extern void SysDeqIntRP(int pri, void* rp);
 
-/* @behavior dequeues priority-1 interrupt registration point D_8018DB40 under
+/* @behavior dequeues priority-1 interrupt registration point intRpDequeueState under
  * a critical section and returns 1.
  * @source 0x8017F27C
  * @status exact
@@ -14,7 +14,7 @@ extern void SysDeqIntRP(int pri, void* rp);
  */
 int dequeueIntRpIrq(void) {
   EnterCriticalSection();
-  SysDeqIntRP(1, D_8018DB40);
+  SysDeqIntRP(1, intRpDequeueState);
   ExitCriticalSection();
   return 1;
 }

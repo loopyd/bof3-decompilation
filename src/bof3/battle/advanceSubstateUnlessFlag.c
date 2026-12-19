@@ -11,7 +11,7 @@ void advanceSubstateUnlessFlag(void) {
 
     work = SPAD_PTR_SLOT(Battle03LocalWork, 0x44);
     work->unk_03++;
-    if (!(D_80146250->unk_80 & 4)) {
+    if (!(publishedWorkRecordState->unk_80 & 4)) {
         forwardSelectedPresentationOffset();
     }
 }

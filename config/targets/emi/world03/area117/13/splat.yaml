@@ -36,7 +36,7 @@ segments:
     - c
     - stateRouteCameraDraw
     - '@source: src/bof3/world/stateRouteCameraDraw2.c'
-    - '@behavior: Byte-2 state handler entry 0 of the six-entry handler table based at 0x801F4624: clears the work record halfword at offset 0x30 and probes flag 0x0C of the shared flag bank at 0x80144ED0 through the resident tester 0x8015B5D4. When that flag is clear it stamps 0x50 into the byte at offset 0x01 of the two map cells at 21 and 22 times the shared stride byte at 0x80104000 above the resident map base pointer word 0x8014931C and stores 5 into the record state byte at offset 0x02; when the flag is set it stamps 0xA1 into those same two cells, increments the record state byte, and, when D_80145EC4 lies within 0x8000 of 0x28000 and D_80145EC8 lies within 0x10000 of 0x150000 or 0x160000, writes -0x100 into the record halfword at offset 0x30 and 3 into the state byte. Every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
+    - '@behavior: Byte-2 state handler entry 0 of the six-entry handler table based at 0x801F4624: clears the work record halfword at offset 0x30 and probes flag 0x0C of the shared flag bank at 0x80144ED0 through the resident tester 0x8015B5D4. When that flag is clear it stamps 0x50 into the byte at offset 0x01 of the two map cells at 21 and 22 times the shared stride byte at 0x80104000 above the resident map base pointer word 0x8014931C and stores 5 into the record state byte at offset 0x02; when the flag is set it stamps 0xA1 into those same two cells, increments the record state byte, and, when sharedPositionXState lies within 0x8000 of 0x28000 and sharedPositionYState lies within 0x10000 of 0x150000 or 0x160000, writes -0x100 into the record halfword at offset 0x30 and 3 into the state byte. Every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
   - - 520
     - asm
     - gatePositionStateCue
@@ -49,7 +49,7 @@ segments:
     - c
     - stateCameraOutsideFixed
     - '@source: src/bof3/world/stateCameraOutsideFixed2.c'
-    - '@behavior: Byte-2 state handler entry 3 of the six-entry handler table based at 0x801F4624: when the shared camera coordinate word D_80145EC4 lies more than 0x18000 from 0x28000, or D_80145EC8 lies more than 0x18000 from both 0x150000 and 0x160000, stores 4 into the work record state byte at offset 0x02 of the record published at the scratchpad pointer cell 0x1F800044; when the shared overlay state byte at 0x8014933B reads nonzero it stores 3 into that same state byte; every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
+    - '@behavior: Byte-2 state handler entry 3 of the six-entry handler table based at 0x801F4624: when the shared camera coordinate word sharedPositionXState lies more than 0x18000 from 0x28000, or sharedPositionYState lies more than 0x18000 from both 0x150000 and 0x160000, stores 4 into the work record state byte at offset 0x02 of the record published at the scratchpad pointer cell 0x1F800044; when the shared overlay state byte at 0x8014933B reads nonzero it stores 3 into that same state byte; every path finishes by calling the overlay record draw routine at 0x801F314C. Takes no arguments and returns nothing.'
   - - 1060
     - c
     - incrementNonNegativeDraw
@@ -147,7 +147,7 @@ segments:
     - c
     - syncAgainstBoundsMirror
     - '@source: src/bof3/world/syncAgainstBoundsMirror2.c'
-    - '@behavior: per-frame work-record sync: clears bit 0x2000 of D_80146258, walks the D_80146254 records at D_80145E90, publishes each record to D_80146250 and scratchpad 0x1F800044, queries queryPositionBoundsIndex at 0x801F4110 for its six-byte bounds record at 0x801F558C, activates records with kind byte 0x801F5590 and flag id 0x801F5591 through func_8015B5D4 and func_8014D8D4, runs func_801C2538, func_801C2710, func_801B0DFC and func_8014D978 on active paths, restores the saved cursor and clears bit 0x2000 again when D_80143BB0 holds 5.'
+    - '@behavior: per-frame work-record sync: clears bit 0x2000 of D_80146258, walks the D_80146254 records at partyWorkRecordTable, publishes each record to publishedWorkRecordState and scratchpad 0x1F800044, queries queryPositionBoundsIndex at 0x801F4110 for its six-byte bounds record at 0x801F558C, activates records with kind byte 0x801F5590 and flag id 0x801F5591 through testSharedFlagBit and func_8014D8D4, runs func_801C2538, func_801C2710, func_801B0DFC and func_8014D978 on active paths, restores the saved cursor and clears bit 0x2000 again when D_80143BB0 holds 5.'
   - - 6452
     - asm
     - matchFacingFlagCue

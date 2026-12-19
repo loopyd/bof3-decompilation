@@ -21,7 +21,7 @@ extern u8 fairyProgress;
 /* Leading mode byte of the main-RAM game-mode record table 0x80145E98[], read
  * here with `lbu` and compared against 7 and 3.
  * @source 0x80145E98 @kind data */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 /* Shared main-RAM flag bank of the main executable, used only as the base
  * argument of the shared flag tester and setter. Splat binds the address
@@ -36,9 +36,9 @@ extern u8 exeFlagBank;
  * @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 
-void func_8015C088(void);
-void func_8015B580(void* flag_bank, u8 bit_index);
-s32 func_8015B5D4(u32 bank, s32 flag);
+void startFrontendSession(void);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
+s32 testSharedFlagBit(u32 bank, s32 flag);
 
 /* @source 0x801F53A4
  * @behavior Overlay request that starts the shared state entry 0x25 from one
@@ -51,14 +51,14 @@ s32 func_8015B5D4(u32 bank, s32 flag);
  *   0x8F..0x91: first the one bounded by the x edges 0x88000/0xB80000 with the
  *   first argument's high half in 9..11, then the one bounded by 0xF8000 and
  *   0x128000 with that half in 0x10..0x12. Every match runs the shared
- *   front-end startup helper func_8015C088, stores 0x25 into uiMode and
+ *   front-end startup helper startFrontendSession, stores 0x25 into uiMode and
  *   stores the arm's progress step into fairyProgress: 0 for the side-4 window,
  *   0xA and 0x14 for the two side-5 windows. The 0x14 arm also sets flag 0x7E
- *   of the main-RAM flag bank through func_8015B580, which it reaches as 0x63D
+ *   of the main-RAM flag bank through setSharedFlagBit, which it reaches as 0x63D
  *   bytes past the state byte, and clears bits 0x10 and 0x1000 of D_80146258;
  *   those two arms return 1. When neither window
  *   matched, the request returns 0 as soon as the shared flag tester
- *   func_8015B5D4 reports that same flag 0x7E as set. Otherwise it takes the
+ *   testSharedFlagBit reports that same flag 0x7E as set. Otherwise it takes the
  *   two mode-gated corner points: the pair 0x208000/0x900000 with the game-mode
  *   byte reading 7 starts progress 0x32 and returns 1, while the pair
  *   0x218000/0x900000 with that byte reading 3 stores progress 0x3C without
@@ -71,7 +71,7 @@ s32 func_8015B5D4(u32 bank, s32 flag);
  *
  * Name evidence: uiMode is the shared state selector and fairyProgress the
  * progress byte of the same tuple, D_80143F03 the front-side byte the sibling
- * overlay requests return on, and func_8015C088 the shared front-end startup
+ * overlay requests return on, and startFrontendSession the shared front-end startup
  * helper of that family, so the body is one of the family's
  * startStateEntry<entry>Progress<step> requests. It stores five progress
  * steps, 0, 0xA, 0x14, 0x32 and 0x3C, and 0x25 is the entry every arm
@@ -105,7 +105,7 @@ s32 audioSidePackedRanges(
          (u32)((arg0 >> 16) - 3) < 3u) ||
         (arg0 == 0x28000 && (u32)((arg1 >> 16) - 0x71) < 3u) ||
         (arg0 == 0x58000 && (u32)((arg1 >> 16) - 0x71) < 3u)) {
-      func_8015C088();
+      startFrontendSession();
       uiMode = 0x25;
       fairyProgress = 0;
       return 1;
@@ -116,7 +116,7 @@ s32 audioSidePackedRanges(
          (u32)((arg0 >> 16) - 9) < 3u) ||
         (arg0 == 0x88000 && (u32)((arg1 >> 16) - 0x8F) < 3u) ||
         (arg0 == 0xB8000 && (u32)((arg1 >> 16) - 0x8F) < 3u)) {
-      func_8015C088();
+      startFrontendSession();
       uiMode = 0x25;
       fairyProgress = 0x0A;
       return 1;
@@ -125,24 +125,24 @@ s32 audioSidePackedRanges(
          (u32)((arg0 >> 16) - 0x10) < 3u) ||
         (arg0 == 0xF8000 && (u32)((arg1 >> 16) - 0x8F) < 3u) ||
         (arg0 == 0x128000 && (u32)((arg1 >> 16) - 0x8F) < 3u)) {
-      func_8015C088();
+      startFrontendSession();
       state = &uiMode;
       *state = 0x25;
       fairyProgress = 0x14;
-      func_8015B580(state + 0x63D, 0x7E);
+      setSharedFlagBit(state + 0x63D, 0x7E);
       D_80146258 &= 0xEFEF;
       return 1;
     }
-    if (func_8015B5D4((u32)&exeFlagBank, 0x7E) != 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x7E) != 0) {
       return 0;
     }
-    if (arg0 == 0x208000 && arg1 == 0x900000 && D_80145E98 == 7) {
-      func_8015C088();
+    if (arg0 == 0x208000 && arg1 == 0x900000 && recordGameModeTable == 7) {
+      startFrontendSession();
       uiMode = 0x25;
       fairyProgress = 0x32;
       return 1;
     }
-    if (arg0 == 0x218000 && arg1 == 0x900000 && D_80145E98 == 3) {
+    if (arg0 == 0x218000 && arg1 == 0x900000 && recordGameModeTable == 3) {
       uiMode = 0x25;
       fairyProgress = 0x3C;
     }

@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145029;         /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState;         /* @source 0x80145029 @kind unknown */
 extern u16 D_80146258;        /* @source 0x80146258 @kind unknown */
-extern u8 D_801462ED;         /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState;         /* @source 0x801462ED @kind unknown */
 extern u8 battleStateFlags;         /* @source 0x80146328 @kind unknown */
-extern u32 D_8014632C;        /* @source 0x8014632C @kind unknown */
+extern u32 templateAmountAccumulatorState;        /* @source 0x8014632C @kind unknown */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
-extern u16 D_801EB6B6;        /* @source 0x801EB6B6 @kind unknown */
+extern u16 enemyDisplayedExpTable;        /* @source 0x801EB6B6 @kind unknown */
 extern u16 D_801EB7CE;        /* @source 0x801EB7CE @kind unknown */
 extern u8 D_801EB860;         /* @source 0x801EB860 @kind unknown */
 
@@ -72,10 +72,10 @@ void setupBattleSumApply(
     void) {
   if (battleStateFlags & 0x2) {
     g_ScenarioProgress = 0x14;
-    D_8014632C = D_801EB6B6 + D_801EB7CE;
+    templateAmountAccumulatorState = enemyDisplayedExpTable + D_801EB7CE;
     initModeTuple510();
   } else {
-    if (D_801462ED & 0x40) {
+    if (battlePhaseFlagState & 0x40) {
       D_1F800044 = &D_801EB860;
       applyMainLookupRecord(0xF9);
       D_1F800044[0x24] &= 0xFE;
@@ -85,6 +85,6 @@ void setupBattleSumApply(
     g_ScenarioProgress = 0x50;
     initModeTuple530();
   }
-  D_80145029 = 0x31;
+  frontSelectionState = 0x31;
   D_80146258 &= 0xFF7F;
 }

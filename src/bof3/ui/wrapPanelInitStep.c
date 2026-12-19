@@ -13,13 +13,13 @@ void wrapPanelInitStep(void) {
 
   *p = val;
   if (val == 0) {
-    D_801483E5 = 7;
-    D_801483E6 = 14;
-    D_801483E4 = 1;
-    D_801483EF = 0xFF;
-    D_801483E8 = 200;
-    D_801483EE = 0;
-    D_801483EA = 63;
+    commandRowCountState = 7;
+    commandRowPitchState = 14;
+    shopCommandModeState = 1;
+    commandSelectorFlagState = 0xFF;
+    commandOriginXState = 200;
+    commandRowIndexState = 0;
+    commandOriginYState = 63;
     D_80148652++;
   }
 }

@@ -14,7 +14,7 @@ extern void claimOwnerLocalCount(
  *   claimOwnerLocalCount with the slot
  *   index, the number of records claimed so far and the row byte as the class
  *   id that pass forwards to setupClassPanelRecord and publishClassRulePair. After the walk it
- *   copies the counter D_801462F2 into D_801462F3, the countdown that
+ *   copies the counter D_801462F2 into remainingBattlerCountState, the countdown that
  *   clearBattlerFlagsAndDecrement462F3 decrements as each battler finishes.
  * @status exact
  * @match 100.00
@@ -29,7 +29,7 @@ extern void claimOwnerLocalCount(
  *
  * Shape evidence: the body is transcribed from the exact sibling
  * setupBattlerActiveSlots (0x800ABC30), which walks
- * eight slots of one record table and seeds the same D_801462F3 countdown; it
+ * eight slots of one record table and seeds the same remainingBattlerCountState countdown; it
  * supplies the statement order, the u8 loop locals and the store order, while
  * this span's own bytes supply the fixed 0x800E4000 row base, the row stride 9,
  * the 0xFF empty marker and the callee. Two spellings came from this span's own
@@ -61,5 +61,5 @@ void claimOwnerSlotsRow(void) {
     }
     i++;
   }
-  D_801462F3 = D_801462F2;
+  remainingBattlerCountState = D_801462F2;
 }

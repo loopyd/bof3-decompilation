@@ -37,7 +37,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  * copyRecordPositionPairOnFrameParityElseAddStepPairThenDecrementWorkByte9AndO
  * nZeroInvokeBattleHelpersWhenWorkByteBIsZeroAndAdvanceWorkByte2Bmagic
  * Magic00800_801F1090 declares. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* @source 0x801F1804
  * @behavior Entry 1, entry 4 and entry 7 of the ten-entry handler run at
@@ -57,7 +57,7 @@ void func_800A9820(u8 arg0);
  *           countdown reaches zero. On zero it invokes the shared helper
  *           func_800AFC98 with the constant pair (2, 0), the 2 filling that
  *           test's branch delay slot, then forwards the shared battle byte
- *           0x80146384 to the helper func_800A9820, and finally re-reads the
+ *           0x80146384 to the helper markBattlerTargetReady, and finally re-reads the
  *           pointer cell and increments work byte 2 with a byte-width add,
  *           moving dispatch to the next entry of the run. The 0x18-byte frame
  *           only keeps $ra at 0x10 across the calls; the function takes no
@@ -84,7 +84,7 @@ void callReadinessBattleHelpers2(void) {
   stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
     func_800AFC98(2, 0);
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     g_battle_work[2]++;
   }
 }

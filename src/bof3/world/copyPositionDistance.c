@@ -11,7 +11,7 @@ extern u8* workCursorPointer;
  * that sits 0x5F0 bytes before the record the cell currently points at.
  * @source 0x80146884 @kind unknown
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Shared distance helper of the main executable: it takes the signed 16.16
  * position word pair of a record and answers their planar distance, which this
@@ -46,7 +46,7 @@ extern s32 sampleMapHeight(s32 coord_x, s32 coord_y);
  *           with `addiu` and reaches both copied words as 0x34/0x38
  *           displacements of it, so the subtraction takes its own statement on
  *           the pointer local. Spelling the whole base as one expression
- *           (`source = D_80146884 - 0x5F0;`) folded the offset into the two
+ *           (`source = workRecordCursorState - 0x5F0;`) folded the offset into the two
  *           loads as -0x5BC/-0x5B8 displacements of the raw cell value and
  *           measured 11/23 instructions at 80 bytes.
  * @status exact
@@ -61,7 +61,7 @@ void copyPositionDistance(
   s32 y;
   s32 distance;
 
-  source = D_80146884;
+  source = workRecordCursorState;
   source -= 0x5F0;
   work = workCursorPointer;
   *(s32*)(work + 0x34) = *(s32*)(source + 0x34);

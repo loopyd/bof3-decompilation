@@ -7,7 +7,7 @@
  * folds the address into each load and loses the callee-saved base the original
  * builds ahead of the return-address store. Each load still re-reads the cell,
  * because the helper may republish the record. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle work record pointer cell in main RAM, read for the second
  * helper call only. Splat's generated undefined-syms map already binds the
@@ -78,7 +78,7 @@ void advanceMotionCountdown(void) {
   u8 count;
   s32 step;
 
-  recordCell = &D_8014638C;
+  recordCell = &battleSourceRecordState;
   func_800AF4A0(*recordCell, 0x1800, 0);
   work = D_1F800044;
   count = (u8)(work[9] - 1);

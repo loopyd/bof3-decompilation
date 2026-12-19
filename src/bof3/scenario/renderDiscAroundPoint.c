@@ -33,7 +33,7 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * 0x1C-byte-stride table and passes the record in $a0 after the state handler.
  * The per-iteration body repeats the exact sibling
  * renderGivenFadingBlack
- * of this same target word for word: cursor reload, func_8017A97C,
+ * of this same target word for word: cursor reload, seedTrianglePrimitive,
  * SetSemiTrans with one, the coordinate stores at +0x08, +0x0A, +0x10, +0x12,
  * +0x18 and +0x1A, the chained colour triples emitted rim first, and the append
  * through appendRenderPrim with classes 1 and 0x1C; only the iteration bound and
@@ -76,7 +76,7 @@ void renderDiscAroundPoint(
   phase = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     prim->x0 = screen[0];

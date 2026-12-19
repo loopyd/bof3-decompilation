@@ -16,12 +16,12 @@ extern u8* D_1F800044;
  * @source 0x80143FC8 @kind bss */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Shared EXE-side cue dispatcher. The original widens the record's unsigned
  * halfword at +0x2C with `lhu` and adds 0x100 with `addiu`, so the call-site
  * width is the wider u32 form rather than the u16 one. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 
 /* Shared EXE-side work-sequence selector; the original narrows the computed
  * sequence id with `srl`, leaving no `andi` before the call. */
@@ -90,11 +90,11 @@ void adjustEvenSequenceCue(
 
   if (D_1F800044[0xb] != 0xffu) {
     recordTable[(u32)D_1F800044[0xb] * 0x74u] = 1u;
-    D_80143FCD[(u32)D_1F800044[0xb] * 0x74u] = 0x1bu;
+    frontEntryHandlerState[(u32)D_1F800044[0xb] * 0x74u] = 0x1bu;
   }
 
   func_8014D8D4((u8)((D_1F800044[0x8] >> 1) + 0x42));
-  func_8015DF18(*(u16*)(D_1F800044 + 0x2c) + 0x100);
+  queueFrontendCue(*(u16*)(D_1F800044 + 0x2c) + 0x100);
 
   D_1F800044[0x2]++;
 }

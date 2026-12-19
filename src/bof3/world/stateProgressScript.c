@@ -6,7 +6,7 @@
  * neighbouring lifts and the remaining asm, so no target-map row is added.
  * @source 0x801448EE @kind data
  */
-extern u16 D_801448EE;
+extern u16 frontendCountdownState;
 
 /* Shared progress byte of the same state-entry tuple.
  * @source 0x801448EB @kind data
@@ -46,11 +46,11 @@ extern u16 D_801490A4;
  * 0x80145EC4/0x80145EC8 into 0x80149308/0x8014930C.
  * @source 0x80145EC4 @kind data
  */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind data */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80149308 @kind data */
-extern u32 D_80149308;
+extern u32 renderPairXState;
 /* @source 0x8014930C @kind data */
 extern u32 D_8014930C;
 
@@ -88,11 +88,11 @@ extern u8 D_801F4DB2[];
 /* Shared front-end and flag helpers of the main executable, outside this
  * payload; this target's generated undefined_funcs_auto.txt binds their
  * addresses, so the raw names stay and no map row is owed. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
-void func_80150224(s32 action_id);
-void func_8015B580(u32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+void startFrontendAction(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void func_801C601C(u32 arg0);
 
 /* In-payload run emitter of this target at 0x801F4300. */
@@ -107,7 +107,7 @@ void queueMarkerRun(u8* record, u8 mode);
  *           0x801BE1B0 with 5 whenever the phase byte D_80143BB0 does not read
  *           2, then clears uiMode and fairyProgress. State 0x0A requests 3
  *           through 0x80150224, stores 2 into D_80143BB0, clears the countdown
- *           halfword D_801448EE, stores 0x0B into fairyProgress and raises bits 0
+ *           halfword frontendCountdownState, stores 0x0B into fairyProgress and raises bits 0
  *           to 2 of the mode halfword D_80146258. State 0x0B stores 0x0C into
  *           fairyProgress while D_80143BB0 does not read 2. State 0x0C increments
  *           the countdown halfword and, while that halfword stays below 0x1C2,
@@ -181,16 +181,16 @@ void stateProgressScript(
   switch (fairyProgress) {
   case 0:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       func_801BE1B0(5);
       uiMode = 0;
       fairyProgress = 0;
     }
     break;
   case 10:
-    func_80150224(3);
+    startFrontendAction(3);
     D_80143BB0 = 2;
-    D_801448EE = 0;
+    frontendCountdownState = 0;
     fairyProgress = 0xB;
     D_80146258 |= 7;
     break;
@@ -201,7 +201,7 @@ void stateProgressScript(
     break;
   case 12:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown + 1;
       if (*countdown < 0x1C2) {
@@ -218,7 +218,7 @@ void stateProgressScript(
       u8* phase = &D_80143BB0;
 
       if (*phase != 2) {
-        func_80150224(4);
+        startFrontendAction(4);
         *phase = 2;
         func_801C601C(2);
         fairyProgress = 0xE;
@@ -227,22 +227,22 @@ void stateProgressScript(
     break;
   case 14:
     if (g_ScenarioProgress == 1) {
-      func_8015B580((u32)&exeFlagBank, 0x7A);
+      setSharedFlagBit((u32)&exeFlagBank, 0x7A);
       queueMarkerRun(D_801F4D9E, 0);
       queueMarkerRun(D_801F4D9E + 5, 0);
-      D_801448EE = 0x3C;
+      frontendCountdownState = 0x3C;
       fairyProgress = 0xF;
     }
     break;
   case 15:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
         fairyProgress = 0x10;
-        D_80149308 = D_80145EC4;
-        D_8014930C = D_80145EC8;
+        renderPairXState = sharedPositionXState;
+        D_8014930C = sharedPositionYState;
       }
     }
     break;
@@ -255,17 +255,17 @@ void stateProgressScript(
     }
     break;
   case 20:
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     D_80146258 &= 0xFFF8;
     break;
   case 30:
-    if (func_8015B5D4((u32)&exeFlagBank, 0x7B) == 0) {
-      func_8015B580((u32)&exeFlagBank, 0x7B);
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x7B) == 0) {
+      setSharedFlagBit((u32)&exeFlagBank, 0x7B);
       queueMarkerRun(D_801F4DA8, 0);
       queueMarkerRun(D_801F4DA8 + 5, 0);
-      D_801448EE = 0x3C;
+      frontendCountdownState = 0x3C;
       fairyProgress = 0x1F;
     } else {
       fairyProgress = 0x14;
@@ -273,7 +273,7 @@ void stateProgressScript(
     break;
   case 31:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
@@ -282,11 +282,11 @@ void stateProgressScript(
     }
     break;
   case 40:
-    if (func_8015B5D4((u32)&exeFlagBank, 0x7C) == 0) {
-      func_8015B580((u32)&exeFlagBank, 0x7C);
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x7C) == 0) {
+      setSharedFlagBit((u32)&exeFlagBank, 0x7C);
       queueMarkerRun(D_801F4DB2, 0);
       queueMarkerRun(D_801F4DB2 + 5, 0);
-      D_801448EE = 0x3C;
+      frontendCountdownState = 0x3C;
       fairyProgress = 0x29;
     } else {
       fairyProgress = 0x14;
@@ -294,7 +294,7 @@ void stateProgressScript(
     break;
   case 41:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
@@ -305,13 +305,13 @@ void stateProgressScript(
   case 50:
     if (g_ScenarioProgress == 1) {
       modeAt8014933 = 1;
-      D_801448EE = 0x3C;
+      frontendCountdownState = 0x3C;
       fairyProgress = 0x33;
     }
     break;
   case 51:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {

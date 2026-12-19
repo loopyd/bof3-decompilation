@@ -12,5 +12,5 @@
  */
 void dispatchWorldSlotHandler3(void)
 {
-    D_801C7F5C[queryCurrentWorldIndex()].handlers[3]();
+    worldSlotRecordTable[queryCurrentWorldIndex()].handlers[3]();
 }

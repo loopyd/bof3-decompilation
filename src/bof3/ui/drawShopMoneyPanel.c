@@ -47,7 +47,7 @@ extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
  *           the s32 amount through sprintf into the shared text buffer
  *           D_80145AD4 with this EMI's "%7d" format string D_801D0D08, draws
  *           that buffer at (x + 0x14, y + 4) through the shared text drawer
- *           func_8014FF0C, submits the texture handle D_801E58B0 at
+ *           drawTextBufferAt, submits the texture handle D_801E58B0 at
  *           (x + 0x4C, y + 4) through drawEncodedTextAt with the constant 0xFF as
  *           the fourth argument, then submits three tile-record streams
  *           through drawSpriteRecordTable: the first stream D_801E555C once at (x, y),
@@ -63,7 +63,7 @@ void drawShopMoneyPanel(u16 x, u16 y, s32 arg2, s32 amount) {
 
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x10, 0, clutBank);
   sprintf((char*)D_80145AD4, D_801D0D08, amount);
-  func_8014FF0C((s16)(x + 0x14), (s16)(y + 4), 0, D_80145AD4);
+  drawTextBufferAt((s16)(x + 0x14), (s16)(y + 4), 0, D_80145AD4);
   drawEncodedTextAt((s16)(x + 0x4C), (s16)(y + 4), 0, 0xFF, (u32)D_801E58B0);
   drawSpriteRecordTable((s16)x, (s16)y, D_801E555C, 0);
   for (i = 0; i < 11; i++) {

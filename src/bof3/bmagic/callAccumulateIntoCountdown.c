@@ -3,7 +3,7 @@
 /* Shared battle record pointer in main RAM, outside this overlay's image.
  * Splat's generated undefined-syms map already binds the address, so the name
  * needs no target-map row. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name at the
  * address, so the D_ spelling auto-binds with no map row, as it does for the
@@ -41,7 +41,7 @@ void callAccumulateIntoCountdown(void) {
   s32 step;
   u8 count;
 
-  func_800AF4A0(D_8014638C, 0x3800, 0);
+  func_800AF4A0(battleSourceRecordState, 0x3800, 0);
   work = D_1F800044;
   step = *(s32 *)(work + 0x14) + *(s32 *)(work + 0x20);
   work[9]--;

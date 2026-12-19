@@ -2,9 +2,9 @@
 
 extern u16 D_80146876;
 /* @source 0x80145ECE @kind data */
-extern u16 D_80145ECE;
+extern u16 sharedPositionDistanceState;
 /* @source 0x8014600E @kind data */
-extern u16 D_8014600E;
+extern u16 progressMapHeightState;
 /* Signed steps -1, 0, 1, 0 at indices 0 through 3.
  * @source 0x801FD004 @kind table
  */
@@ -25,7 +25,7 @@ void stateAdvanceCameraPulse(void) {
     u16* first;
 
     index = D_80146876 & 3;
-    first = &D_80145ECE;
+    first = &sharedPositionDistanceState;
     *first += signedStepTable[index] * 16;
-    D_8014600E += signedStepTable[index] * 16;
+    progressMapHeightState += signedStepTable[index] * 16;
 }

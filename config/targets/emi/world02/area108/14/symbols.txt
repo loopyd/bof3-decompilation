@@ -1,7 +1,7 @@
 workScreenX = 0x1F800034;
 workScreenY = 0x1F800036;
 workRecordSlot = 0x1F800044;
-D_80146865 = 0x80146865;
+scenarioWindowState = 0x80146865;
 appendRenderPrim = 0x8014E5A0;
 stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C44;

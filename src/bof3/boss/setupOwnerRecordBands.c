@@ -12,12 +12,12 @@ void func_800AC870(u8 id, u8* band, s32 mode); /* @source 0x800AC870 */
 
 /* Shared battle flag byte above the battle flag halfword 0x801462E8; its bit
  * 0x1 and bit 0x2 select the two owner records this setup hook starts. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* The two enemy work record bands of the shared battle segment. 0x801EB748 is
  * exactly one 0x118-byte record stride above 0x801EB630, so these are owner
  * records 1 and 2 of the same run; only their addresses are taken here. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind unknown */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind unknown */
 extern u8 D_801EB748[]; /* @source 0x801EB748 @kind unknown */
 
 /* @source 0x800C2F74
@@ -49,9 +49,9 @@ void setupOwnerRecordBands(
     void) {
   u8* flags;
 
-  flags = &D_801462ED;
+  flags = &battlePhaseFlagState;
   if ((*flags & 0x1) != 0) {
-    func_800AC870(1, D_801EB630, 0);
+    func_800AC870(1, enemyReserveRecordsTable, 0);
   }
   func_800AC844(1);
   if ((*flags & 0x2) != 0) {

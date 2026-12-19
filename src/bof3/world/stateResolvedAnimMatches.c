@@ -24,7 +24,7 @@ extern u16 D_80145AB6;
  * settled path raises. Its role beyond that byte is not established.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Route offset tables of the shared main executable: eight-byte records holding
  * the first-coordinate offset at 0x80181B94 and the second-coordinate offset at
@@ -34,9 +34,9 @@ extern u8* D_80146250;
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Slot view of the shared work-record array: the byte at 0x80146890 is field
  * 0x08 of the 0x98-byte work record, the route byte the facing tables are
@@ -52,7 +52,7 @@ typedef struct Area12114SlotView {
 } Area12114SlotView;
 
 /* @source 0x80146890 @kind data */
-extern Area12114SlotView D_80146890[];
+extern Area12114SlotView workRecordRouteTable[];
 
 s32 slotRotatingUntilHolds(
     s32 x, s32 y, u8 slot);
@@ -91,12 +91,12 @@ void stateResolvedAnimMatches(
   }
   work = scratchpadWorkRecord;
   route = work[8];
-  x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
-  y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
+  x = *(s32*)(work + 0x34) + routeOffsetXTable[route * 2] * 2;
+  y = *(s32*)(work + 0x38) + routeOffsetYTable[route * 2] * 2;
   slot = findProjectedWorkSlot(x, y, 1);
   if ((D_80145AA4 & D_80145AB6) != 0 &&
-      scratchpadWorkRecord[8] == (D_80146890[(u8)slot].route_00 & 7)) {
-    D_80146890[(u8)slot].anim_6C |= 1;
+      scratchpadWorkRecord[8] == (workRecordRouteTable[(u8)slot].route_00 & 7)) {
+    workRecordRouteTable[(u8)slot].anim_6C |= 1;
     return;
   }
   if ((slotRotatingUntilHolds(
@@ -107,6 +107,6 @@ void stateResolvedAnimMatches(
   gateEntityViewScale();
   scratchpadWorkRecord[9] -= 1;
   func_801B0DFC();
-  D_80146250[0x12B] = 1;
+  publishedWorkRecordState[0x12B] = 1;
   scratchpadWorkRecord[2] = 1;
 }

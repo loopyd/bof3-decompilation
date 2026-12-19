@@ -10,13 +10,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Scratchpad halfword cells. The body materializes 0x1F800000 and
  * 0x1F800014 as symbol base addresses (`lui` plus `addiu`) and keeps the first
  * live across the whole loop, so both bind by name. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. No in-image
  * symbol names it, so it keeps its address name. */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase in the fixed-point scale that the `>> 12` products below
@@ -102,7 +102,7 @@ void renderTrianglesTintedTimes(
     s32 i;
     s32 shade;
 
-    cells = &D_1F800000;
+    cells = &scratchpadTypeFlagsTable;
     *cells = g_battle_work[0xA];
 
     point = &scratchpadVectors;
@@ -126,7 +126,7 @@ void renderTrianglesTintedTimes(
     i = 1;
     do {
         primitive = (POLY_G3 *)g_PrimCursor;
-        func_8017A97C(primitive);
+        seedTrianglePrimitive(primitive);
         SetSemiTrans(primitive, 1);
 
         primitive->x0 = *(u16 *)(g_battle_work + 0x2E);

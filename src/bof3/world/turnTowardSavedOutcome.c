@@ -27,7 +27,7 @@ extern u16 D_80145AB6;
  * arms, and byte 0x13C indexes the slot flag table.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared status halfwords tested by the entry gates: bit 0x100 of the first and
  * bit 0x40 of the second stop the step, and a nonzero third one enables the
@@ -38,7 +38,7 @@ extern u16 D_80146258;
 /* @source 0x8014625A @kind unknown */
 extern u16 D_8014625A;
 /* @source 0x8014625C @kind unknown */
-extern u16 D_8014625C;
+extern u16 frontendRouteSelectorState;
 
 /* Slot flag view of the shared record table at 0x80144974: each record is 0xA4
  * bytes and the only field this function reads is the halfword at offset 0,
@@ -51,7 +51,7 @@ typedef struct Area12114SlotFlagView {
 } Area12114SlotFlagView;
 
 /* @source 0x80144974 @kind table */
-extern Area12114SlotFlagView D_80144974[];
+extern Area12114SlotFlagView inputRecordFlagTable[];
 
 s32 workTowardResolvedSlot(
     void);
@@ -138,9 +138,9 @@ void turnTowardSavedOutcome(
   if (scratchpadWorkRecord[0xA] != 0) {
     return;
   }
-  if (D_8014625C != 0) {
-    if ((D_80144974[D_80146250[0x13C]].flags_00 & 0x20) == 0) {
-      D_80146250[0x12A] = 0;
+  if (frontendRouteSelectorState != 0) {
+    if ((inputRecordFlagTable[publishedWorkRecordState[0x13C]].flags_00 & 0x20) == 0) {
+      publishedWorkRecordState[0x12A] = 0;
     }
   }
   if ((func_801B6674() & 0xFF) != 0) {
@@ -162,7 +162,7 @@ void turnTowardSavedOutcome(
        ((D_80145AA4 & D_80145AB6) == 0)) ||
       (scratchpadWorkRecord[0xB] == 0x40)) {
     scratchpadWorkRecord[8] = saved;
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
     stateMode3Work();
     scratchpadWorkRecord[9] = 0;
     scratchpadWorkRecord[2] = 0;
@@ -207,16 +207,16 @@ void turnTowardSavedOutcome(
   switch (step) {
     case 0:
       if ((s8)func_801BDF08() != 0) {
-        D_80146250[0x12B] = 0;
+        publishedWorkRecordState[0x12B] = 0;
         scratchpadWorkRecord[2] = 0;
         stateResolvedAnimMatches();
         return;
       }
       stateModeMaskOverlap();
-      if (D_80146250[0x11C] == 4 &&
+      if (publishedWorkRecordState[0x11C] == 4 &&
           scratchpadWorkRecord[8] != saved) {
         scratchpadWorkRecord[8] = saved;
-        D_80146250[0x12B] = 0;
+        publishedWorkRecordState[0x12B] = 0;
         scratchpadWorkRecord[2] = 0;
         return;
       }
@@ -224,14 +224,14 @@ void turnTowardSavedOutcome(
       func_801C4C48();
       scratchpadWorkRecord[9] -= 1;
       func_801B0DFC();
-      D_80146250[0x12B] = 1;
+      publishedWorkRecordState[0x12B] = 1;
       scratchpadWorkRecord[2] = 1;
       return;
     case 1:
     case 0xFF:
       scratchpadWorkRecord[8] = saved;
-      D_80146250[0x12B] = 0;
-      D_80146250[0x11C] = 3;
+      publishedWorkRecordState[0x12B] = 0;
+      publishedWorkRecordState[0x11C] = 3;
       scratchpadWorkRecord[9] = 0;
       scratchpadWorkRecord[2] = 0;
       return;

@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * other battle lifts use; the +1 and +2 relocations are the reviewed sibling
  * symbols 0x80145BD7 and 0x80145BD8 of the same table.
  */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 
@@ -51,12 +51,12 @@ void incrementRampRecordCounters(void) {
 
   g_battle_work[9]++;
   offset = g_battle_work[0xB] * 12;
-  D_80145BD6[offset] += 2;
+  battleCounterRecordTable[offset] += 2;
   offset = g_battle_work[0xB] * 12;
   D_80145BD7[offset] += 2;
   offset = g_battle_work[0xB] * 12;
   D_80145BD8[offset] += 2;
-  if ((s8)D_80145BD6[g_battle_work[0xB] * 12] == 0x10) {
+  if ((s8)battleCounterRecordTable[g_battle_work[0xB] * 12] == 0x10) {
     g_battle_work[2]++;
   }
 }

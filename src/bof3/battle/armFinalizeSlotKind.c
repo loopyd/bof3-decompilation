@@ -13,14 +13,14 @@ void armFinalizeSlotKind(void)
     u8 *slot;
     u16 kind;
 
-    slot = D_801EB4D8;
+    slot = activeSelectionSlotState;
     kind = *(u16 *)(slot + 2);
-    if ((D_801CA718[kind].flags & 0x20) != 0) {
+    if ((selectionKindFlagsTable[kind].flags & 0x20) != 0) {
         slot[0] = 0x40;
     } else {
         slot[0] = 0x80;
     }
     D_801462E4 = 1;
-    D_80145AC8 = 0;
+    panelExitHighState = 0;
     battleSelectionGate = 1;
 }

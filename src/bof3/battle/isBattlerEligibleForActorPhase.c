@@ -24,27 +24,27 @@ u8 isBattlerActorEligible(u32 arg0) {
 
   index = (u8)arg0;
   if (index < 3u) {
-    if ((D_80145E90[index].flags_00 & 1u) == 0u) {
+    if ((partyWorkRecordTable[index].flags_00 & 1u) == 0u) {
       return 0u;
     }
-    if ((D_80145E90[index].unk_80 & 0x4944u) != 0u) {
+    if ((partyWorkRecordTable[index].unk_80 & 0x4944u) != 0u) {
       return 0u;
     }
     if ((suppressionCountdown != 0u) &&
-        ((D_80145E90[index].unk_128 & 0x10u) == 0u)) {
+        ((partyWorkRecordTable[index].unk_128 & 0x10u) == 0u)) {
       return 0u;
     }
     state = actorPhaseExclusion;
     phase = 2u;
   } else {
-    if ((D_801EB630[(u8)(arg0 - 3u)].unk_00 & 1u) == 0u) {
+    if ((enemyReserveRecordsTable[(u8)(arg0 - 3u)].unk_00 & 1u) == 0u) {
       return 0u;
     }
-    if ((D_801EB630[(u8)(arg0 - 3u)].unk_82 & 0x4144u) != 0u) {
+    if ((enemyReserveRecordsTable[(u8)(arg0 - 3u)].unk_82 & 0x4144u) != 0u) {
       return 0u;
     }
     if ((suppressionCountdown != 0u) &&
-        ((D_801EB630[(u8)(arg0 - 3u)].unk_104 & 0x10u) == 0u)) {
+        ((enemyReserveRecordsTable[(u8)(arg0 - 3u)].unk_104 & 0x10u) == 0u)) {
       return 0u;
     }
     state = actorPhaseExclusion;

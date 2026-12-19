@@ -14,7 +14,7 @@
  * that scale. */
 
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x1F800044 @kind data */
 extern u8* D_1F800044;
 
@@ -36,7 +36,7 @@ extern u8* D_1F800044;
 void stateWorkBy8000Work(void) {
   u8* work;
 
-  if (D_80146250[0x79] == 2) {
+  if (publishedWorkRecordState[0x79] == 2) {
     work = D_1F800044;
     *(u32*)(work + 0x34) += 0x8000;
   }

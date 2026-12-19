@@ -10,7 +10,7 @@ extern void (*D_801E1CD4[])(void); /* @source 0x801E1CD4 @kind data */
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchCursorModeTable, D_801E1D20);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchCursorModeTable, modePanelHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 1 through the
  * third local handler table at 0x801E1D78.
@@ -19,7 +19,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchCursorModeTable, D_801E1
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable4, D_801E1D78);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable4, parametersPanelHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 1 through the
  * local handler table at 0x801E1D80.
@@ -28,7 +28,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable4, D_801E1D78);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable5, D_801E1D80);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable5, slotTransitionHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 1 through the
  * local handler table at 0x801E1D8C.
@@ -37,7 +37,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable5, D_801E1D80);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchTable1d8c, D_801E1D8C);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchTable1d8c, panelCueHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 1 through the
  * local handler table at 0x801E1F78.
@@ -46,7 +46,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchTable1d8c, D_801E1D8C);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable6, D_801E1F78);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable6, entrySlideHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 1 through the
  * local handler table at 0x801E1D10.
@@ -64,7 +64,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, callWorkStepTable3, D_801E1D10);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable13, D_801E21E0);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable13, selectionPhaseHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 2 through the
  * local handler table at 0x801E2340.
@@ -73,7 +73,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable13, D_801E21E0)
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable26, D_801E2340);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable26, entryPhaseHandlerTable);
 
 /* @behavior dispatches the scratch cursor mode byte at offset 2 through the
  * local handler table at 0x801E2348.
@@ -82,7 +82,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable26, D_801E2340)
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable27, D_801E2348);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, callWorkStepTable27, entryStartHandlerTable);
 
 
 /* @source 0x801D0C98

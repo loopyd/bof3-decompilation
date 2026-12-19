@@ -22,23 +22,23 @@ typedef struct BmagicMagic06000LocalPanelRow {
 /* Local panel record array in main RAM, outside this overlay's image. Bound
  * through this target's generated undefined_syms_auto.txt, which already
  * carries 0x801EB6AC, so no target-map row is added. */
-extern BmagicMagic06000LocalPanelRow D_801EB6AC[]; /* @source 0x801EB6AC @kind table */
+extern BmagicMagic06000LocalPanelRow localPanelRecordTable[]; /* @source 0x801EB6AC @kind table */
 
 /* Row offset 0x7A of the 0x140-byte work-record table based at 0x80145E90, the
- * rows the plchar lifts index as D_80145E90[i * 0x140] and the bmagic magic069
+ * rows the plchar lifts index as partyWorkRecordTable[i * 0x140] and the bmagic magic069
  * sibling seedWorkHalfwords2EAnd30FromSelectedBattlerRecordClassDeltaSubmitRecordStoreEffectByteAAdvanceWorkByte2BmagicMagic06903_801EF564
  * selects as party entries. The original scales the selector byte by 0x140 at
  * this access instead of forming the row base, so the field keeps its own
  * address-derived symbol, the flat-symbol family the exact sibling
  * renderNameResultLabels uses
  * for row offsets 0x74 and 0x79. */
-extern u8 D_80145F0A[]; /* @source 0x80145F0A @kind table */
+extern u8 partyRollThresholdTable[]; /* @source 0x80145F0A @kind table */
 
 /* Party work-record selection byte in main RAM, outside this overlay's image.
  * The bmagic magic151 sibling
  * selectWorkRecordClearFlag40ThenAdvanceWorkByte1AndClearWorkBytes2And3BmagicMagic15103_801EF2A0
  * reads the same byte. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Battle target selector byte in main RAM, outside this overlay's image. The
  * -3 here is this overlay's local panel record base offset, the same reduction
@@ -56,8 +56,8 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  *           queueing two action slots. It forms a signed delta between a party
  *           work record byte and the battle target panel record halfword: the
  *           byte at row offset 0x7A of the 0x140-byte work-record table based at
- *           0x80145E90, selected by the byte D_80146374 and reached as the flat
- *           symbol D_80145F0A plus the scaled index, minus the unsigned
+ *           0x80145E90, selected by the byte actingBattlerIndexState and reached as the flat
+ *           symbol partyRollThresholdTable plus the scaled index, minus the unsigned
  *           halfword at row offset 0x0C of the 0x118-byte local panel record at
  *           0x801EB6AC, selected by the battle target selector byte D_80146384
  *           less three. It turns that delta into a threshold on a sixteen-step
@@ -104,7 +104,7 @@ void raiseTargetDeltaRoll(void) {
   s32 threshold;
   u8 flag;
 
-  value = D_80145F0A[D_80146374 * 0x140] - D_801EB6AC[D_80146384 - 3].unk_0C;
+  value = partyRollThresholdTable[actingBattlerIndexState * 0x140] - localPanelRecordTable[D_80146384 - 3].unk_0C;
   threshold = 0x10;
   if (value < 0xF) {
     threshold = 0xE;
@@ -131,7 +131,7 @@ void raiseTargetDeltaRoll(void) {
   flag = checkTargetKindFlag();
   if (flag != 0) {
     SPAD_PTR_SLOT(u8, 0x44u)[4] = 1;
-  } else if (value && (D_801EB6AC[D_80146384 - 3].unk_03 != 0)) {
+  } else if (value && (localPanelRecordTable[D_80146384 - 3].unk_03 != 0)) {
     raiseTargetKindFlag();
     SPAD_PTR_SLOT(u8, 0x44u)[4] = 1;
   } else {

@@ -11,6 +11,6 @@
 void dispatchSlotColors(void) {
   Battle03DispatchTable handlers;
 
-  handlers = D_801D0F2C;
-  handlers.handlers[((volatile u8*)D_801EC2E0)[1]]();
+  handlers = slotColorsHandlersTable;
+  handlers.handlers[((volatile u8*)queuedSlotState)[1]]();
 }

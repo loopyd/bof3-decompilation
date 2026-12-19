@@ -19,10 +19,10 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * reaches each field as a flat symbol plus the scaled offset. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM flag byte raised to 1 after the halfword span rewrite. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable slot allocator: claims one entry with class 1 and the
  * passed size and returns its index, which this body truncates to a byte. The
@@ -31,7 +31,7 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable helper invoked with selector 0x100 at the tail. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEC5C
  * @behavior First handler of the two-entry dispatch run that dispatchWorkState
@@ -90,7 +90,7 @@ void stateSeedWorkSlots(void) {
     D_801EC331[slotOffset] = 0;
     D_801EC334[slotOffset] = count;
     queued = g_battle_work;
-    *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+    *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
     queued[0xB]++;
   }
   count = 0;
@@ -99,6 +99,6 @@ void stateSeedWorkSlots(void) {
   for (; count < 0x100; count++) {
     target[count] = source[count];
   }
-  D_80145988 = 1;
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
 }

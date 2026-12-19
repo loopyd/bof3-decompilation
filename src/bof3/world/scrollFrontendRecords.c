@@ -13,7 +13,7 @@ extern u32 D_80149310;
  * scroll request and the second is passed unchanged to the distance helper.
  * @source 0x80149308 @kind data
  */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 /* @source 0x8014930C @kind data */
 extern s32 D_8014930C;
 
@@ -26,7 +26,7 @@ extern u16 D_80149320;
 /* Shared view-origin word the scroll request steps beside the mirror pair.
  * @source 0x80143F7C @kind data
  */
-extern s32 D_80143F7C;
+extern s32 viewOriginXState;
 
 /* Halfword that receives the signed distance answer of the moved view pair.
  * @source 0x80143F86 @kind data
@@ -44,13 +44,13 @@ extern u16 D_80143F86;
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
 extern u8 effectGridYCoordinates[];
 /* @source 0x80144006 @kind unknown */
-extern u8 D_80144006[];
+extern u8 entryHeightThresholdTable[];
 
 /* Shared first work-record position pair and its distance halfword; the tail
  * of this body steps the first coordinate and refreshes the distance exactly
@@ -61,7 +61,7 @@ extern s32 D_80147A8C;
 /* @source 0x80147A90 @kind data */
 extern s32 D_80147A90;
 /* @source 0x80147A96 @kind data */
-extern u16 D_80147A96;
+extern u16 workDistanceState;
 
 /* Fixed-point distance helper of the main executable: answers the signed
  * halfword distance between the two 16.16 coordinates passed.
@@ -135,30 +135,30 @@ void scrollFrontendRecords(void) {
 
   i = 0;
   if (D_80149310 == 0x63FFu) {
-    s32* origin = &D_80149308;
-    s32* view = &D_80143F7C;
+    s32* origin = &renderPairXState;
+    s32* view = &viewOriginXState;
     s32* record;
 
     D_80149310 = 0x77FFu;
     *origin += -0x140000;
     D_80149320 = (u16)(D_80149320 - 0x14);
     *view += -0x140000;
-    distance = sampleMapHeight(D_80149308, D_8014930C);
+    distance = sampleMapHeight(renderPairXState, D_8014930C);
     D_80143F86 = (u16)distance;
     func_80154FD8(distance);
     func_80154698();
     for (; i < 20; i++) {
       row = (u32)i * 0x74u;
-      if ((recordTable[row] & 1) && D_80143FCD[row] == 0x37u) {
+      if ((recordTable[row] & 1) && frontEntryHandlerState[row] == 0x37u) {
         x = *(s32*)(effectGridXCoordinates + row);
         y = *(s32*)(effectGridYCoordinates + row);
         x += -0x140000;
         *(s32*)(effectGridXCoordinates + row) = x;
-        *(s16*)(D_80144006 + row) = sampleMapHeight(x, y);
+        *(s16*)(entryHeightThresholdTable + row) = sampleMapHeight(x, y);
       }
     }
     record = &D_80147A8C;
     *record += -0x140000;
-    D_80147A96 = (u16)sampleMapHeight(*record, D_80147A90);
+    workDistanceState = (u16)sampleMapHeight(*record, D_80147A90);
   }
 }

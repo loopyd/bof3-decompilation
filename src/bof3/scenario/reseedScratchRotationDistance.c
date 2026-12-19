@@ -19,7 +19,7 @@ void reseedScratchRotationDistance(void) {
   ((u8*)scratchpadWorkPointer)[0x0b] = (u8)(rand() & 0x0f);
   ((u8*)scratchpadWorkPointer)[0x09] = 0;
   ((u8*)scratchpadWorkPointer)[0x0a] = 0;
-  source = D_801D2744;
+  source = orbitOriginPointerState;
   scratchpadWorkPointer->unk_34 = *(s32*)(source + 0x34);
   coord_y = *(s32*)(source + 0x38);
   scratchpadWorkPointer->unk_38 = coord_y;

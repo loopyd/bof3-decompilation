@@ -14,11 +14,11 @@ extern void dispatchSoundCue(u32 cue_id);
  * words to their projection helpers, and the payload entry of this overlay
  * publishes them as the player position. */
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80145ECC @kind unknown */
-extern u32 D_80145ECC;
+extern u32 sharedPositionDepthState;
 
 /* @source 0x801D0C48
  * @behavior Entry 0 of the overlay step-handler code-pointer run at
@@ -58,9 +58,9 @@ void stateOriginTripleArm(void) {
   u32 origin_z;
 
   work = D_1F800044;
-  *(u32*)(work + 0x64) = D_80145EC4;
-  *(u32*)(work + 0x68) = D_80145EC8;
-  origin_z = D_80145ECC;
+  *(u32*)(work + 0x64) = sharedPositionXState;
+  *(u32*)(work + 0x68) = sharedPositionYState;
+  origin_z = sharedPositionDepthState;
   work[9] = 8;
   next = D_1F800044;
   *(u16*)(work + 0x2E) = 0;

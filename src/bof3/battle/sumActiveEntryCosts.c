@@ -22,7 +22,7 @@ void sumActiveEntryCosts(void)
   if (entryCount != 0) {
     accumulator = accumulatorAddress;
     do {
-      *accumulator += entryCostTable[D_801463C4[listIndex]];
+      *accumulator += entryCostTable[activeEntryListState[listIndex]];
       listIndex++;
     } while (listIndex < activeListMatchCount);
   }

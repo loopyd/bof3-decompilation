@@ -11,7 +11,7 @@
  *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
  *           0x13) and the main-RAM CLUT-bank byte clutBank as the fifth
  *           argument, then submits the texture row 0x1C at row 0x16 through
- *           drawEncodedTextAt with the value returned by func_801502D0(0xA4).
+ *           drawEncodedTextAt with the value returned by resolveTextHandle(0xA4).
  *           When the saved-state byte is the -1 sentinel both cells stay
  *           untouched.
  * @status exact
@@ -25,7 +25,7 @@
  * `D_80148652 += 1` folds to `lui`/`lbu %lo` plus a second `lui`/`sb %lo`
  * instead (dimTilePhaseStep1).
  *
- * The texture row call passes the func_801502D0 result as its fifth argument
+ * The texture row call passes the resolveTextHandle result as its fifth argument
  * in place, not through a local: the original keeps that value in $v0 and
  * stores it into the outgoing argument slot in the delay slot of the
  * drawEncodedTextAt `jal`, while the sibling func_801D41EC, which reads the same
@@ -40,6 +40,6 @@ void appendDimRedrawStrip(void) {
     *subStep += 1;
   } else if (D_8014865C != -1) {
     renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
-    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA4));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, resolveTextHandle(0xA4));
   }
 }

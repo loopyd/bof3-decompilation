@@ -20,12 +20,12 @@ u8 checkReferenceUnderGates(void) {
 
   matchesBounds = 0;
   do {
-    sample = D_80143FC9;
+    sample = entryStateTable;
     test = 4;
     if (sample != test) {
       break;
     }
-    sample = D_801E3208;
+    sample = activeRecordIndexState;
     test = 0xFF;
     if (sample != test) {
       break;
@@ -34,7 +34,7 @@ u8 checkReferenceUnderGates(void) {
     if (test != 0) {
       break;
     }
-    sample = D_80145E92;
+    sample = workRecordTypeTable;
     test = 3;
     if (sample != test) {
       break;
@@ -64,7 +64,7 @@ u8 checkReferenceUnderGates(void) {
       break;
     }
     counterDifference = workRecord->counter_3E;
-    test = D_80144006;
+    test = entryHeightThresholdTable;
     counterDifference -= test;
     if (counterDifference < 0) {
       counterDifference = -counterDifference;

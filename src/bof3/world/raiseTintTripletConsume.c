@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
-extern u8* D_80146884; /* @source 0x80146884 @kind data */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind data */
 extern void func_80196670(u8 arg0);
 
 /* @source 0x801F4C28
@@ -35,7 +35,7 @@ void raiseTintTripletConsume(void) {
 
   record = workRecordSlot;
   if ((*(u32*)(record + 0x5c) & 0xffffff00) == 0xd0d0d000) {
-    func_80196670(D_80146884[0x93]);
+    func_80196670(workRecordCursorState[0x93]);
     workRecordSlot[0] &= 0xdf;
     workRecordSlot[0x5c] = 0;
     cursor = workRecordSlot;
@@ -44,7 +44,7 @@ void raiseTintTripletConsume(void) {
     cursor[0x5d] = 0;
     workRecordSlot[4] = 0;
   } else {
-    work = D_80146884;
+    work = workRecordCursorState;
     *(u16*)(work + 0x7e) -= 2;
   }
 }

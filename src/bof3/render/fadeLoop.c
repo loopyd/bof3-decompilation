@@ -31,12 +31,12 @@ void fadeLoop(s32 a0, s32 a1, s32 a2) {
     yieldCallbackSlotScheduler(1);
   }
   if (n > 0) {
-    D_80143E05[2] = 0;
-    D_80143E05[1] = 0;
-    D_80143E05[0] = 0;
-    D_80143D75[2] = 0;
-    D_80143D75[1] = 0;
-    D_80143D75[0] = 0;
+    fadeAuxChannelState[2] = 0;
+    fadeAuxChannelState[1] = 0;
+    fadeAuxChannelState[0] = 0;
+    fadeChannelState[2] = 0;
+    fadeChannelState[1] = 0;
+    fadeChannelState[0] = 0;
   }
   exitCurrentCallbackThread();
 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind data */
 extern s8 scenarioState; /* @source 0x80146870 @kind data */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 
@@ -45,7 +45,7 @@ s32 selectStateMatchedArguments(u16 arg0,
   if (arg1 != 0xE) {
     return 0;
   }
-  if (D_80145E98 == 1) {
+  if (recordGameModeTable == 1) {
     if (scenarioState >= 8) {
       uiMode = 0x1A;
     } else {

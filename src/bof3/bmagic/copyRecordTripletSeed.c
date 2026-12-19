@@ -9,7 +9,7 @@
  * and copyWorkWordTripletAndClearByte9ThenAdvanceWorkByte2BmagicMagic04103_801EF484
  * copy from the record they read through 0x801EB4E0; the record layout is
  * shared, the address is this target's own. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. Declared as a named cell symbol, the form the exact siblings use: the
@@ -40,7 +40,7 @@ void copyRecordTripletSeed(void) {
   u8 *step;
   u32 value;
 
-  source = D_8014638C;
+  source = battleSourceRecordState;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

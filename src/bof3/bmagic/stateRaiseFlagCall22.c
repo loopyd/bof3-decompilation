@@ -5,7 +5,7 @@ void clearQueuedSlotState(void);
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
  * keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF728
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8
@@ -21,7 +21,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void stateRaiseFlagCall2(void) {
-  u16 *flags = (u16 *)&D_801462E8;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

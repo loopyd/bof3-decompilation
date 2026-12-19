@@ -1,10 +1,10 @@
-D_1F800004 = 0x1F800004;
-D_1F80000C = 0x1F80000C;
-D_1F800016 = 0x1F800016;
-D_1F800018 = 0x1F800018;
-D_1F80001E = 0x1F80001E;
-D_1F800026 = 0x1F800026;
-D_1F80002E = 0x1F80002E;
+scratchpadAngleState = 0x1F800004;
+scratchpadCentreYState = 0x1F80000C;
+scratchpadEdgeYState = 0x1F800016;
+scratchpadEdgeZState = 0x1F800018;
+scratchpadMidYState = 0x1F80001E;
+scratchpadBandYState = 0x1F800026;
+scratchpadFarYState = 0x1F80002E;
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
 dispatchLocalHandlers = 0x801EEC04;

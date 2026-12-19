@@ -2,7 +2,7 @@
 
 extern s8 D_80146872;
 
-/* D_80146872 selects one of three handlers at 0x801FCFD4 in T_801FCF84.
+/* D_80146872 selects one of three handlers at 0x801FCFD4 in routeLookupRecordTable.
  * Their addresses are 0x801F8DE4, 0x801F8E00 and 0x801F92F4. The next
  * word at 0x801FCFE0 points to noopHandler.
  * @source 0x801FCFD4 @kind table

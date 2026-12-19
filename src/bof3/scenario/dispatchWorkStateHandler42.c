@@ -19,7 +19,7 @@ extern Scena1500FrameHandler D_801FE5B0[];
  * shape is the same as the dispatchers at 0x801F6F38 (run entry 0),
  * 0x801F77F8 (run entry 5) and 0x801F7AA8 (run entry 9) of this same overlay. No
  * word inside this overlay stores its address; the in-image reference is the
- * shared handler-pointer word 0x801C7EEC inside the data blob D_801C7C70 of the
+ * shared handler-pointer word 0x801C7EEC inside the data blob frontEntryHandlerTable of the
  * concurrently loaded etc/game overlay.
  * @status exact
  * @match 100.00

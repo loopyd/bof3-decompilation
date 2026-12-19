@@ -4,10 +4,10 @@
  * original takes it with a single `lw` and compares it with `slt`, so the cell
  * keeps its 32-bit signed width.
  * @source 0x80149308 @kind unknown */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 
 /* @source 0x801F3348
- * @behavior Loads the shared X channel D_80149308 and, while it is at most
+ * @behavior Loads the shared X channel renderPairXState and, while it is at most
  *   0x2E0000, stores it into the X field at offset 0x34 of the work record
  *   reached through the pointer slot at 0x1F800044. No calls, no frame and no
  *   stack use; the only memory events are the `lw` of the channel, the `lw` of
@@ -31,7 +31,7 @@ void copySharedXWork(void) {
   s32 value;
   u8* work;
 
-  value = D_80149308;
+  value = renderPairXState;
   if (value <= 0x2E0000) {
     work = SPAD_PTR_SLOT(u8, 0x44);
     *(s32*)(work + 0x34) = value;

@@ -4,7 +4,7 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 s32 queueFrontEndPrimary(s32 arg0);
 
 /* @source 0x801FC944
@@ -12,7 +12,7 @@ s32 queueFrontEndPrimary(s32 arg0);
  * reaches it through the jal at 0x801FC77C, forwarding both incoming packed
  * record words unchanged, so the body saves $a0 in $s1 and $a1 in $s0 before
  * any call and never writes either. It first waits through the shared
- * two-stage helper func_8015B5D4(D_8014686C, 0x15); when that reports nonzero
+ * two-stage helper testSharedFlagBit(D_8014686C, 0x15); when that reports nonzero
  * it returns 0. It then requires the second packed record word to equal the
  * literal 0x418000 (lui/ori pair, so the comparison is against a built
  * constant and not a table entry) and returns 0 when it differs. Finally it
@@ -33,7 +33,7 @@ s32 queueFrontEndPrimary(s32 arg0);
  * @residual none
  */
 s32 requestPrimaryQueueEnd(s32 arg0, s32 arg1) {
-  if (func_8015B5D4(D_8014686C, 0x15) != 0) {
+  if (testSharedFlagBit(D_8014686C, 0x15) != 0) {
     return 0;
   }
 

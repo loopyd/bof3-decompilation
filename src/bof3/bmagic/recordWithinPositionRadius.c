@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the cell is declared signed here at the s16 width that load shows; other
  * lifts read other widths of the same address at their own use sites, and
  * nothing in this overlay stores it. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind unknown */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind unknown */
 
 /* @source 0x801EFDD4
  * @behavior Radial proximity predicate between the position record passed in
@@ -29,9 +29,9 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind unknown */
  *           channel is not read, so the test is horizontal. Leaf with no
  *           frame, no calls and no stores. Its boundary is the entry and the
  *           jr $ra at 0x801EFE30; the two in-image callers are the jal at
- *           0x801EF100 in setupRadiusPoolRecords, which passes D_801EB630 + 117 * index,
+ *           0x801EF100 in setupRadiusPoolRecords, which passes enemyReserveRecordsTable + 117 * index,
  *           and the jal at 0x801EF218 in the same function, which passes
- *           D_80145E90 + 320 * index, and both branch on the result as a 0/1
+ *           partyWorkRecordTable + 320 * index, and both branch on the result as a 0/1
  *           flag. The 0x64-byte body is byte-identical to the already-exact
  *           MAGIC218.EMI#3 0x801EF70C lift, which supplied the shape.
  * @status exact
@@ -51,7 +51,7 @@ s32 recordWithinPositionRadius(u8 *record) {
   work_z = *(s32 *)(work + 0x38) >> 9;
   dz = (*(s32 *)(record + 0x38) >> 9) - work_z;
   horizontal = dx * dx + dz * dz;
-  radius = D_1F800000;
+  radius = scratchpadTypeFlagsTable;
   /* The shifted work value is dead after dz; reuse it for the radius product
    * while keeping the halfword load in its own scalar, the allocation the
    * original shows (mflo into $a2, then $a1, then the halfword). */

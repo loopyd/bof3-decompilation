@@ -7,7 +7,7 @@
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
@@ -23,7 +23,7 @@ extern u8* scratchpadWorkPointer;
  * reads and writes back the halfword at its +0x0A offset through one base.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
@@ -84,7 +84,7 @@ void publishIndexSeedPosition(void) {
 
   if (scratchpadWorkPointer[0x0B] != 0xFFu) {
     recordTable[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 1u;
-    D_80143FCD[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0xA7u;
+    frontEntryHandlerState[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0xA7u;
 
     work = scratchpadWorkPointer;
     *(u32*)(effectGridXCoordinates + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x34);
@@ -92,6 +92,6 @@ void publishIndexSeedPosition(void) {
     *(u32*)(effectRowGridSamples + (u32)work[0x0B] * 0x74u) =
         *(u32*)(work + 0x3C) + 0x1000000u;
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

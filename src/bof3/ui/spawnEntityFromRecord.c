@@ -23,12 +23,12 @@ extern void selectActiveWorkSequence(u32 flag);
 #define ENTITY_SLOT_SIZE  0x98
 
 /* Scratchpad spawn counter and packed entry word, read through the reviewed
- * D_1F800000 symbol so the original lui/addiu pair is reproduced. The counter
+ * scratchpadTypeFlagsTable symbol so the original lui/addiu pair is reproduced. The counter
  * is tested and indexed through its signed halfword view; only the final
  * increment reads it unsigned. */
 #define ENTITY_COUNT_S16 (counter_state->count)
-#define ENTITY_COUNT_U16 (*(u16*)&(((struct SpawnScratchState*)D_1F800000)->count))
-#define ENTITY_ENTRY_DATA (((struct SpawnScratchState*)D_1F800000)->entry_data)
+#define ENTITY_COUNT_U16 (*(u16*)&(((struct SpawnScratchState*)scratchpadTypeFlagsTable)->count))
+#define ENTITY_ENTRY_DATA (((struct SpawnScratchState*)scratchpadTypeFlagsTable)->entry_data)
 
 /* Persistent per-entity spawn field of the 0x98-byte record array at
  * 0x80146888. Each field is addressed through its own canonical symbol so the
@@ -76,7 +76,7 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
   u8                   check;
   u8                   route_byte;
 
-  counter_state = (struct SpawnScratchState*)D_1F800000;
+  counter_state = (struct SpawnScratchState*)scratchpadTypeFlagsTable;
   slot = ENTITY_COUNT_S16;
   if (slot >= ENTITY_SLOT_COUNT) {
     return;

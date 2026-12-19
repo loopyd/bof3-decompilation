@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern void func_8017AA80(void *primitive); /* @source 0x8017AA80 @kind function */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
@@ -43,7 +43,7 @@ void renderGreyCircleLines(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graphValue, 0);
   GpuAppendPrim(3, 0xC);
   work = SPAD_PTR_SLOT(u8, 0x44u);
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = FIELD_REF(u16, work, 0x2E);
   SPAD_REF(u16, 0x02u) = FIELD_REF(u16, work, 0x30);
   SPAD_REF(u16, 0x0Au) = work[0xA];

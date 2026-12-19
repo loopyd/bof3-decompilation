@@ -11,13 +11,13 @@ s32 mathCosineFixed(s32 angle);
 
 /* Shared three-vertex primitive seed helper at 0x8017A97C, called on the fresh
  * cursor primitive of every wedge before the semi-transparency arm. */
-void func_8017A97C(void* primitive);
+void seedTrianglePrimitive(void* primitive);
 
 /* @source 0x801F34C8
  * @behavior Emits the eight translucent gouraud wedges of one rotated end cap
  *           around the screen halfword point handed in the first two arguments.
  *           Each of the eight steps takes the primitive cursor, seeds it
- *           through func_8017A97C and turns semi-transparency on, then writes
+ *           through seedTrianglePrimitive and turns semi-transparency on, then writes
  *           the three vertices of a POLY_G3: the centre pair itself, and the
  *           point the passed extent (third argument, signed halfword) reaches
  *           along the cosine and sine of the current 12-bit phase, then the
@@ -44,7 +44,7 @@ void renderBeamEndFan(s16 arg0, s16 arg1, s16 arg2, u16 arg3) {
   phase = arg3;
   for (i = 0; i < 8; i++) {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = arg0;
     prim->y0 = arg1;

@@ -17,3 +17,5 @@ WEAK_SYMBOL_AT(selectMode35Branch, 0x800c253c);
 WEAK_SYMBOL_AT(selectMode41Branch, 0x800c2820);
 WEAK_SYMBOL_AT(selectPairByParity, 0x800c20bc);
 WEAK_SYMBOL_AT(stateStepDataTable, 0x800c2c38);
+WEAK_SYMBOL_AT(battleSetupPhaseState, 0x80145fa8);
+WEAK_SYMBOL_AT(battleActionModeState, 0x80146375);

@@ -98,7 +98,7 @@ segments:
     - c
     - queryRecordIndexPosition
     - '@source: src/bof3/world/queryRecordIndexPosition.c'
-    - '@behavior: Returns the index of the first live 0x140-byte work record at D_80145E90 whose scaled position, its +0xC/+0x10 words times the +9 scale byte added to its +0x34/+0x38 words, lies within (byte +0x70 + 3) << 15 of the given point on both axes, and -1 when D_80146254 is zero or no record matches.'
+    - '@behavior: Returns the index of the first live 0x140-byte work record at partyWorkRecordTable whose scaled position, its +0xC/+0x10 words times the +9 scale byte added to its +0x34/+0x38 words, lies within (byte +0x70 + 3) << 15 of the given point on both axes, and -1 when D_80146254 is zero or no record matches.'
   - - 4428
     - asm
     - selectStatusOrState

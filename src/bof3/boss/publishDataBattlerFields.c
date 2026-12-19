@@ -17,7 +17,7 @@ extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Battle mode byte the main program publishes at 0x801462EA; this archive
  * family's other step handlers test it against the mode values they serve. */
-extern u8 D_801462EA; /* @source 0x801462EA @kind data */
+extern u8 battleModeState; /* @source 0x801462EA @kind data */
 
 /* SCENA06 seeds maximum HP, power and defense along with the corresponding
  * base values at +0x20. This handler copies the active values. */
@@ -85,7 +85,7 @@ void publishDataBattlerFields(
   FIELD_REF(void *, work, 0xE8u) = &D_800C318C;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
   advanceFrontWorkSequence();
-  if (D_801462EA == 0x1Au) {
+  if (battleModeState == 0x1Au) {
     setupClassPanelRecord(0, queryFindIdentityIndex(0x59u));
     battleCurrentEnemyWork[0x7F] = 1;
     battleCurrentEnemyWork[0xF0] = 0x1E;

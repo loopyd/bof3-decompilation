@@ -13,7 +13,7 @@ u8 scanTriggerTableSubmit(u16 arg0, u32 arg1) {
   u16  id;
   u32  last;
 
-  table = (u32*)D_800B6178[arg1 & 0xffu];
+  table = (u32*)triggerPointerTable[arg1 & 0xffu];
   if (table != (u32*)0) {
     entry = table;
     if (*entry != 0xffffffffu) {

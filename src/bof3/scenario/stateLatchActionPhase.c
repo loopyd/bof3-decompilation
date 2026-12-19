@@ -27,7 +27,7 @@ extern u16 D_80146876;
  * it starts the action its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared front-end startup helper of the main executable, outside this payload.
  * Declared void in this translation unit because the shipped bytes materialise
@@ -37,7 +37,7 @@ extern void func_80150224(s32 arg0);
  * declaration produces there.
  * @source 0x8015C088 @kind function
  */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* @source 0x801FCE18
  * @behavior Word 0 of the overlay's four-word no-argument handler run at 0x801FD038
@@ -49,8 +49,8 @@ extern void func_8015C088(void);
  * the payload targets 0x801FCE18, so it takes no arguments.
  *
  * It starts the front-end action 0x19 through the shared action helper
- * func_80150224, latches the shared front-end phase byte D_80143BB0 to 2, runs
- * the shared front-end startup helper func_8015C088, and then requests primary
+ * startFrontendAction, latches the shared front-end phase byte D_80143BB0 to 2, runs
+ * the shared front-end startup helper startFrontendSession, and then requests primary
  * scene state 7 by storing 7 in the shared state byte D_80146874, clears the
  * shared sub-state byte D_80146875 and arms the shared countdown D_80146876
  * with 0x1E (30) in the original order 0x1E, then 7, then 0. It answers
@@ -75,9 +75,9 @@ extern void func_8015C088(void);
  * @residual none
  */
 void stateLatchActionPhase(void) {
-  func_80150224(0x19);
+  startFrontendAction(0x19);
   D_80143BB0 = 2;
-  func_8015C088();
+  startFrontendSession();
   D_80146876 = 0x1E;
   D_80146874 = 7;
   D_80146875 = 0;

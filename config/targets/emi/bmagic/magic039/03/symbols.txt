@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-D_801463C0 = 0x801463C0;
+battleKindState = 0x801463C0;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC34;
 setupActionSlotsBands = 0x801EEC94;
@@ -22,5 +22,5 @@ renderAboveWidthGraded = 0x801EF758;
 renderWorkObjectMatrix = 0x801EF9F4;
 renderSteppingRandProfile = 0x801EFAA4;
 renderGradedBlackScaled = 0x801F0054;
-D_801F0404 = 0x801F0404;
-D_801F0424 = 0x801F0424;
+recordHandlerTable = 0x801F0404;
+workStepHandlersTable = 0x801F0424;

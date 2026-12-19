@@ -13,9 +13,9 @@ extern u32 stampMapBase;
 /* @source 0x80143D44 @kind unknown */
 extern u8  D_80143D44;
 /* @source 0x80143D75 @kind unknown */
-extern u8  D_80143D75[];
+extern u8  fadeChannelState[];
 /* @source 0x80143E05 @kind unknown */
-extern u8  D_80143E05[];
+extern u8  fadeAuxChannelState[];
 /* @source 0x80143D48 @kind unknown */
 extern u8  D_80143D48[];
 /* @source 0x80143E68 @kind unknown */
@@ -39,6 +39,6 @@ extern u8 D_8018B300;
 
 /* Function-local data for dequeueIntRpIrq. */
 /* @source 0x8018DB40 @kind unknown */
-extern u32 D_8018DB40[];
+extern u32 intRpDequeueState[];
 
 #endif

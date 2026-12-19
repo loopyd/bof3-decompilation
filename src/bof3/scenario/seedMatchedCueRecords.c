@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 extern u8 D_80143FD3[];
 extern u8 D_80143FFE[];
-extern u8 D_80144002[];
+extern u8 headerCounterState[];
 typedef struct {
   u16 w0;
   u16 w1;
@@ -15,7 +15,7 @@ extern SeedEntry D_801FDE40[];
 extern u16 D_80146876;
 
 u8 findFreeRecord(void);
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801FC094
  * @behavior Seeds the cue records matching the current countdown halfword. It
@@ -26,7 +26,7 @@ void func_8015DF18(u32 cue);
  * 0x80143FC8 plus index * 0x74 with byte 0 = 1, byte 5 = 0x18, byte 0x0B =
  * 0x18, the entry's two unsigned halfwords at +0 and +2 into the record
  * halfwords at +0x36 and +0x3A, and queues cue 0x202 + (i % 3) through
- * func_8015DF18. It takes no arguments, returns nothing, and its 0x28-byte
+ * queueFrontendCue. It takes no arguments, returns nothing, and its 0x28-byte
  * frame keeps $ra and $s0-$s3.
  * @status exact
  * @match 100.00
@@ -50,7 +50,7 @@ void seedMatchedCueRecords(void) {
       recordTable[offset] = 1;
       *(u16*)(recordTable + offset + 0x36) = D_801FDE40[i].w0;
       *(u16*)(recordTable + offset + 0x3A) = D_801FDE40[i].w1;
-      func_8015DF18(0x202 + ((u32)i % 3));
+      queueFrontendCue(0x202 + ((u32)i % 3));
     }
     i++;
   } while (i < 0xC);

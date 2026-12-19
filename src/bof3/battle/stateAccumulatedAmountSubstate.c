@@ -2,7 +2,7 @@
 
 extern u16 D_80145AA4;
 extern u8 D_801462E4;
-extern s32 D_8014632C;
+extern s32 templateAmountAccumulatorState;
 extern u16 amountDrainStep; /* @source 0x801463B0 @kind data */
 
 /* EXE-side EMI loader ready test: the same-target dispatchers at 0x801EEFCC and
@@ -49,14 +49,14 @@ void stateAccumulatedAmountSubstate(void) {
   u8 next;
 
   if ((D_80145AA4 != 0) && (func_80162D00() != 0)) {
-    amount = &D_8014632C;
+    amount = &templateAmountAccumulatorState;
     func_801DD59C(*amount);
     next = D_801462E4;
     *amount = 0;
     D_801462E4 = next + 1;
     return;
   }
-  amount = &D_8014632C;
+  amount = &templateAmountAccumulatorState;
   if (*amount - amountDrainStep > 0) {
     func_801DD59C(amountDrainStep);
     *amount = *amount - amountDrainStep;

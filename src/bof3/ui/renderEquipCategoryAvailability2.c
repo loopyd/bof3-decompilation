@@ -21,13 +21,13 @@ typedef struct ShopEquipCategoryAvailabilityTask {
 } ShopEquipCategoryAvailabilityTask;
 
 /* The two parallel equipment lists of the main executable, selected by the
- * category byte: D_801C893C carries the entry ids the row walk emits and
- * D_801C8950 the byte drawn beside each id. Both are work RAM of the main
+ * category byte: equipmentCategoryIdsTable carries the entry ids the row walk emits and
+ * equipmentCategoryMarksTable the byte drawn beside each id. Both are work RAM of the main
  * executable and hold no initialized word in the image.
  * @source 0x801C893C @kind table */
-extern u8* D_801C893C[];
+extern u8* equipmentCategoryIdsTable[];
 /* @source 0x801C8950 @kind table */
-extern u8* D_801C8950[];
+extern u8* equipmentCategoryMarksTable[];
 
 /* The counter format of this overlay's leading data blob at payload byte 0x220:
  * the run "%3d/%3d", filled with the category's entry count and its capacity.
@@ -98,13 +98,13 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           drawFramedTexturedPanel with the +0x09 byte as the shade and the shared
  *           CLUT-bank byte clutBank, asks func_801AFD10 for the row window
  *           with the +0x0B byte, the two stack bytes and the +0x12 halfword,
- *           and offsets both equipment lists D_801C893C and D_801C8950 of the
+ *           and offsets both equipment lists equipmentCategoryIdsTable and equipmentCategoryMarksTable of the
  *           +0x0A category by that answer. The returned visible row count plus
  *           nine rows are emitted 13 pixels apart from y plus the signed byte
  *           the query returned. A zero entry emits nothing. Every other entry
  *           is tested once: when the +0x09 byte is zero, func_801AF494 with the
  *           +0x08 byte, the character record
- *           D_80181B10[D_80144F5A[(s8)D_80148656[0]]] and the category marks
+ *           fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState[0]]] and the category marks
  *           the entry unavailable when it answers zero; a nonzero +0x09 byte
  *           marks it unavailable outright. An unavailable entry takes the shade
  *           7 and the row flag 1, an available one the shade 0 and the flag 0,
@@ -113,7 +113,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           zero when bits 4 and up of the signed +0x12 halfword are 0xF and
  *           the visible row count otherwise. Each row carries the category byte
  *           and the entry id, and the byte drawn beside it is 1 for category 4
- *           and the parallel byte of D_801C8950 otherwise. An entry the +0x0D
+ *           and the parallel byte of equipmentCategoryMarksTable otherwise. An entry the +0x0D
  *           or the +0x0C byte selects is emitted twice, once at 0x1A below the
  *           row origin with shade 7 and row flag 1 when its shade is not
  *           already 7, and once at 0x18 below it with its own shade and flag;
@@ -141,7 +141,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           0x50, y plus 0x90), 0x1C from x plus 0x58 to x plus 0x80, 0x1D at
  *           (x plus 0x88, y plus 0x90), and the two corner pieces 0x32 at
  *           (x plus 8, y) and 0x33 at (x plus 0x90, y) only for category 4, all
- *           with flag 1, before the entry list D_801C893C[+0x0A], the +0x0B
+ *           with flag 1, before the entry list equipmentCategoryIdsTable[+0x0A], the +0x0B
  *           byte, the two coordinates (x plus 0x90, y plus 0x18) and the grid
  *           parameters 9, 0x20 or 0x80 and 0x74 reach func_801AFA1C.
  * @status exact
@@ -170,8 +170,8 @@ void renderEquipCategoryAvailability(PanelTask* task) {
                 view->unk_09, clutBank);
   offset = (u8)func_801AFD10(&view->unk_0B, &row, &rowCount,
                              &view->unk_12);
-  rows = D_801C893C[view->unk_0A] + offset;
-  marks = D_801C8950[view->unk_0A] + offset;
+  rows = equipmentCategoryIdsTable[view->unk_0A] + offset;
+  marks = equipmentCategoryMarksTable[view->unk_0A] + offset;
   rowY = view->y + (s8)row;
   i = 0;
   while ((u8)i < rowCount + 9) {
@@ -180,7 +180,7 @@ void renderEquipCategoryAvailability(PanelTask* task) {
       if (view->unk_09 != 0) {
         flag = 1;
       } else if ((u8)func_801AF494(view->unk_08,
-                                   D_80181B10[D_80144F5A[(s8)D_80148656[0]]],
+                                   fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState[0]]],
                                    view->unk_0A, *rows) == 0) {
         flag = 1;
       }
@@ -280,7 +280,7 @@ void renderEquipCategoryAvailability(PanelTask* task) {
     func_801AF2A0((s16)(view->x + 0x90), (s16)view->y, 0x33, 1);
   }
 
-  func_801AFA1C(D_801C893C[view->unk_0A], view->unk_0B,
+  func_801AFA1C(equipmentCategoryIdsTable[view->unk_0A], view->unk_0B,
                 (s16)(view->x + 0x90), (s16)(view->y + 0x18), 9,
                 view->unk_0A == 4 ? 0x20 : 0x80, 0x74);
 }

@@ -51,7 +51,7 @@ segments:
     - c
     - stateInitRecordSprite
     - '@source: src/bof3/boss/stateInitRecordSprite.c'
-    - '@behavior: Entry 1 of the byte-3 handler run based at 0x800C1EBC: raises bit 0x400 of the shared main-program halfword D_801462E8, calls the shared readiness helper stepActiveWorkSequence, clears the 0x80-by-0x100 rectangle at (0x340, 0x100) through clearRenderRect and sends selector 0x601 to func_8015D71C. It then seeds the scratchpad work record published at 0x1F800044: saves the staged anchor halfwords at 0x2E and 0x30 into the record words at 0x18 and 0x1C, writes 0x32 and 0x41 into those staged anchors, clears record word 0x20, raises bits 0x8 and 0x80 of record byte 0x24, passes the record unsigned halfword at 0x20 to the sprite render helper at 0x800C1C08 and finally writes 2 into record byte 3 so the byte-3 dispatcher reaches entry 2 at 0x800C1A24.'
+    - '@behavior: Entry 1 of the byte-3 handler run based at 0x800C1EBC: raises bit 0x400 of the shared main-program halfword battleFlagsState, calls the shared readiness helper stepActiveWorkSequence, clears the 0x80-by-0x100 rectangle at (0x340, 0x100) through clearRenderRect and sends selector 0x601 to requestResourceSelector. It then seeds the scratchpad work record published at 0x1F800044: saves the staged anchor halfwords at 0x2E and 0x30 into the record words at 0x18 and 0x1C, writes 0x32 and 0x41 into those staged anchors, clears record word 0x20, raises bits 0x8 and 0x80 of record byte 0x24, passes the record unsigned halfword at 0x20 to the sprite render helper at 0x800C1C08 and finally writes 2 into record byte 3 so the byte-3 dispatcher reaches entry 2 at 0x800C1A24.'
   - - 548
     - c
     - renderCounterPairStep

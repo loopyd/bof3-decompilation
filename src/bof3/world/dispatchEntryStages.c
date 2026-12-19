@@ -15,7 +15,7 @@ extern u8 uiMode;
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
 /* @source 0x80143C40 @kind data */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-side byte that gates the first arm. */
 /* @source 0x80143F03 @kind data */
@@ -23,7 +23,7 @@ extern u8 D_80143F03;
 
 /* Shared flag byte that gates the mode-0xB arm. */
 /* @source 0x80145FBB @kind data */
-extern u8 D_80145FBB;
+extern u8 workRecordKindTable;
 
 /* Shared main-RAM flag bank the mode-3 arm clears bit 0x74 of. */
 /* @source 0x80144F28 @kind data */
@@ -32,11 +32,11 @@ extern u8 exeFlagBank;
 /* Shared front-end helpers of the main executable, outside this payload; this
  * target's generated undefined_funcs_auto.txt binds their addresses. */
 void setFrontLocalMode(u16 local_mode);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void func_801C16B8(void);
-void func_80150224(s32 action_id);
-void func_8015C058(void);
-void func_8015B580(void* flag_bank, u8 bit_index);
+void startFrontendAction(s32 action_id);
+void releaseFrontendOverlay(void);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F3B4C
@@ -45,15 +45,15 @@ void func_801BE1B0(u32 arg0);
  *           20 and 21 have bodies and every other slot returns untouched.
  *           Mode 0 runs setFrontLocalMode(8) and advances to 1 when the shared
  *           front-side byte 0x80143F03 reads 3, and otherwise runs the shared
- *           release helper func_8015C058 and clears uiMode and the mode
+ *           release helper releaseFrontendOverlay and clears uiMode and the mode
  *           byte. Mode 1, while the shared halfword 0x80143C40 reads zero,
- *           queues cue 0x202 through func_8015DF18, runs func_801C16B8,
+ *           queues cue 0x202 through queueFrontendCue, runs func_801C16B8,
  *           requests local mode 9 through setFrontLocalMode and advances to 2.
  *           Mode 2, while that halfword reads zero, requests area action 1
- *           through func_80150224, latches the shared phase byte 0x80143BB0 to
+ *           through startFrontendAction, latches the shared phase byte 0x80143BB0 to
  *           2 and advances to 3. Mode 3, while that phase byte differs from 2,
  *           releases the overlay, clears flag 0x74 of the shared flag bank
- *           0x80144F28 through func_8015B580 and clears uiMode and the mode
+ *           0x80144F28 through setSharedFlagBit and clears uiMode and the mode
  *           byte. Mode 10, while the shared byte 0x80145FBB reads zero,
  *           releases the overlay, runs func_801BE1B0(0) and clears that byte
  *           pair. Mode 20 requests action 2, latches the phase byte to 2 and
@@ -76,25 +76,25 @@ void dispatchEntryStages(void) {
       setFrontLocalMode(8);
       fairyProgress = 1;
     } else {
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       fairyProgress = 0;
     }
     break;
   case 1:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
-    func_8015DF18(0x202);
+    queueFrontendCue(0x202);
     func_801C16B8();
     setFrontLocalMode(9);
     fairyProgress = 2;
     break;
   case 2:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
-    func_80150224(1);
+    startFrontendAction(1);
     D_80143BB0 = 2;
     fairyProgress = 3;
     break;
@@ -102,22 +102,22 @@ void dispatchEntryStages(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
-    func_8015B580(&exeFlagBank, 0x74);
+    releaseFrontendOverlay();
+    setSharedFlagBit(&exeFlagBank, 0x74);
     uiMode = 0;
     fairyProgress = 0;
     break;
   case 10:
-    if (D_80145FBB != 0) {
+    if (workRecordKindTable != 0) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     func_801BE1B0(0);
     uiMode = 0;
     fairyProgress = 0;
     break;
   case 20:
-    func_80150224(2);
+    startFrontendAction(2);
     D_80143BB0 = 2;
     fairyProgress = 21;
     break;
@@ -125,7 +125,7 @@ void dispatchEntryStages(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     break;

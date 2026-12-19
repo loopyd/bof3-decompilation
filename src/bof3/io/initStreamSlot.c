@@ -2,7 +2,7 @@
 
 extern u8           D_800E4800;
 extern volatile u32 D_80146454;
-extern volatile u32 D_80146464;
+extern volatile u32 loaderTransferBaseState;
 extern volatile u32 D_80146468;
 extern volatile u8  D_80146481;
 extern volatile u8  D_80146482;
@@ -12,9 +12,9 @@ extern volatile u8  D_80146489;
 extern volatile u8  D_8014648B;
 extern volatile u8  D_80146494;
 extern u8           D_80146498[];
-extern volatile u8  D_801464A0[];
+extern volatile u8  streamSlotStateTable[];
 extern volatile u32 D_80146678;
-extern u8           D_80146840;
+extern u8           loaderSetupState;
 extern volatile u32 D_80146808;
 extern volatile u32 D_80146858;
 extern volatile u32 D_8014685C;
@@ -41,14 +41,14 @@ void initStreamSlot(u32 slot_id) {
   D_80146486 = 0;
   D_80146488 = 1;
   D_80146489 = 0;
-  D_80146464 = cdBase;
+  loaderTransferBaseState = cdBase;
 
   do {
-    D_801464A0[slot_index] = 0xff;
+    streamSlotStateTable[slot_index] = 0xff;
     slot_index += 1;
   } while (slot_index < 0x18);
 
-  if (D_80146840 == 2) {
+  if (loaderSetupState == 2) {
     if (CdSync(1, D_80146498) != 0) {
       if ((D_80146498[0] & 0xe0) != 0) {
         D_8014648B = 1;
@@ -58,7 +58,7 @@ void initStreamSlot(u32 slot_id) {
 
   max_lba = D_8014685C;
   current_lba = D_80146858;
-  D_80146840 = 1;
+  loaderSetupState = 1;
   if (max_lba < current_lba) {
     D_8014685C = current_lba;
   }

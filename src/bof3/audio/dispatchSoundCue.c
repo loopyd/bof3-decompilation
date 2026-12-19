@@ -29,271 +29,271 @@ void dispatchSoundCue(u32 cue_id) {
 
   hi = (cue_id & 0xF00) >> 8;
   lo8 = cue_id & 0xFF;
-  D_8018B408 = (s16)hi;
-  D_8018B404 = (s16)lo8;
+  currentCueHandlerState = (s16)hi;
+  currentCueRowState = (s16)lo8;
   saved = cue_id;
   soundCueHandlerTable[hi](cue_id);
 
-  if (D_8018B3F4 == 0x80) {
-    switch (D_8018B3E4) {
+  if (cueVolumeEnableState == 0x80) {
+    switch (cueLayerCountState) {
     case 3:
-      fade = D_8018B3A4;
-      lo = D_8018B39C * (0x80 - fade);
+      fade = outerFadeState;
+      lo = outerLeftVolumeState * (0x80 - fade);
       if (lo < 0) {
         lo += 0x7F;
       }
-      D_8018B39C = (s16)(lo >> 7);
-      product = D_8018B3A0 * fade;
+      outerLeftVolumeState = (s16)(lo >> 7);
+      product = outerRightVolumeState * fade;
       fade = product;
       shifted = fade >> 7;
       if (fade < 0) {
         fade += 0x7F;
         shifted = fade >> 7;
       }
-      D_8018B3A0 = (s16)shifted;
+      outerRightVolumeState = (s16)shifted;
       /* fallthrough */
     case 2:
-      fade = D_8018B37C;
-      lo = D_8018B374 * (0x80 - fade);
+      fade = middleFadeState;
+      lo = middleLeftVolumeState * (0x80 - fade);
       if (lo < 0) {
         lo += 0x7F;
       }
-      D_8018B374 = (s16)(lo >> 7);
-      product = D_8018B378 * fade;
+      middleLeftVolumeState = (s16)(lo >> 7);
+      product = middleRightVolumeState * fade;
       fade = product;
       shifted = fade >> 7;
       if (fade < 0) {
         fade += 0x7F;
         shifted = fade >> 7;
       }
-      D_8018B378 = (s16)shifted;
+      middleRightVolumeState = (s16)shifted;
       /* fallthrough */
     case 1:
-      fade = D_8018B354;
-      lo = D_8018B34C * (0x80 - fade);
+      fade = innerFadeState;
+      lo = innerLeftVolumeState * (0x80 - fade);
       if (lo < 0) {
         lo += 0x7F;
       }
-      D_8018B34C = (s16)(lo >> 7);
-      product = D_8018B350 * fade;
+      innerLeftVolumeState = (s16)(lo >> 7);
+      product = innerRightVolumeState * fade;
       fade = product;
       shifted = fade >> 7;
       if (fade < 0) {
         fade += 0x7F;
         shifted = fade >> 7;
       }
-      D_8018B350 = (s16)shifted;
+      innerRightVolumeState = (s16)shifted;
       /* fallthrough */
     case 0:
-      fade = D_8018B32C;
-      lo = D_8018B324 * (0x80 - fade);
+      fade = baseFadeState;
+      lo = channelLeftVolumeState * (0x80 - fade);
       if (lo < 0) {
         lo += 0x7F;
       }
-      D_8018B324 = (s16)(lo >> 7);
-      product = D_8018B328 * fade;
+      channelLeftVolumeState = (s16)(lo >> 7);
+      product = channelRightVolumeState * fade;
       fade = product;
       shifted = fade >> 7;
       if (fade < 0) {
         fade += 0x7F;
         shifted = fade >> 7;
       }
-      D_8018B328 = (s16)shifted;
+      channelRightVolumeState = (s16)shifted;
     }
     top = saved & 0xF000;
     if (top == 0) {
-      D_8018B3D8 = 0x17FF;
-      D_8018B3DC = 0x17FF;
+      cueLeftVolumeState = 0x17FF;
+      cueRightVolumeState = 0x17FF;
     }
   }
 
-  if (D_8018232A == 0) {
-    switch (D_8018B3E4) {
+  if (cueVoiceGateState == 0) {
+    switch (cueLayerCountState) {
     case 3:
-      result = SsUtKeyOnV(D_8018B390, D_8018B30C, D_8018B380,
-                          D_8018B388, D_8018B38C,
-                          D_8018B398, D_8018B39C,
-                          D_8018B3A0);
-      D_8018B394 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(outerVoiceState, cueVabIdState, outerProgramState,
+                          outerToneState, outerNoteState,
+                          outerFineState, outerLeftVolumeState,
+                          outerRightVolumeState);
+      outerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 2:
-      result = SsUtKeyOnV(D_8018B368, D_8018B30C, D_8018B358,
-                          D_8018B360, D_8018B364,
-                          D_8018B370, D_8018B374,
-                          D_8018B378);
-      D_8018B36C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(middleVoiceState, cueVabIdState, middleProgramState,
+                          middleToneState, middleNoteState,
+                          middleFineState, middleLeftVolumeState,
+                          middleRightVolumeState);
+      middleVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 1:
-      result = SsUtKeyOnV(D_8018B340, D_8018B30C, D_8018B330,
-                          D_8018B338, D_8018B33C,
-                          D_8018B348, D_8018B34C,
-                          D_8018B350);
-      D_8018B344 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(innerVoiceState, cueVabIdState, innerProgramState,
+                          innerToneState, innerNoteState,
+                          innerFineState, innerLeftVolumeState,
+                          innerRightVolumeState);
+      innerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 0:
-      result = SsUtKeyOnV(D_8018B318, D_8018B30C, D_8018B308,
-                          D_8018B310, D_8018B314,
-                          D_8018B320, D_8018B324,
-                          D_8018B328);
-      D_8018B31C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(channelVoiceState, cueVabIdState, channelProgramState,
+                          channelToneState, channelNoteState,
+                          channelFineState, channelLeftVolumeState,
+                          channelRightVolumeState);
+      keyOnResultState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
-      D_8018232A = -1;
-      D_8018B3F0 = (u16)D_8018B318;
-      D_8018B3EC = D_8018B3E8;
+      cueVoiceGateState = -1;
+      acceptedCueVoiceState = (u16)channelVoiceState;
+      previousCueArbitrationState = currentCueArbitrationState;
       return;
     }
     return;
   }
 
-  if ((s16)D_8018B3F0 != D_8018B318) {
-    switch (D_8018B3E4) {
+  if ((s16)acceptedCueVoiceState != channelVoiceState) {
+    switch (cueLayerCountState) {
     case 3:
-      result = SsUtKeyOnV(D_8018B390, D_8018B30C, D_8018B380,
-                          D_8018B388, D_8018B38C,
-                          D_8018B398, D_8018B39C,
-                          D_8018B3A0);
-      D_8018B394 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(outerVoiceState, cueVabIdState, outerProgramState,
+                          outerToneState, outerNoteState,
+                          outerFineState, outerLeftVolumeState,
+                          outerRightVolumeState);
+      outerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 2:
-      result = SsUtKeyOnV(D_8018B368, D_8018B30C, D_8018B358,
-                          D_8018B360, D_8018B364,
-                          D_8018B370, D_8018B374,
-                          D_8018B378);
-      D_8018B36C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(middleVoiceState, cueVabIdState, middleProgramState,
+                          middleToneState, middleNoteState,
+                          middleFineState, middleLeftVolumeState,
+                          middleRightVolumeState);
+      middleVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 1:
-      result = SsUtKeyOnV(D_8018B340, D_8018B30C, D_8018B330,
-                          D_8018B338, D_8018B33C,
-                          D_8018B348, D_8018B34C,
-                          D_8018B350);
-      D_8018B344 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(innerVoiceState, cueVabIdState, innerProgramState,
+                          innerToneState, innerNoteState,
+                          innerFineState, innerLeftVolumeState,
+                          innerRightVolumeState);
+      innerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 0:
-      result = SsUtKeyOnV(D_8018B318, D_8018B30C, D_8018B308,
-                          D_8018B310, D_8018B314,
-                          D_8018B320, D_8018B324,
-                          D_8018B328);
-      D_8018B31C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(channelVoiceState, cueVabIdState, channelProgramState,
+                          channelToneState, channelNoteState,
+                          channelFineState, channelLeftVolumeState,
+                          channelRightVolumeState);
+      keyOnResultState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
-      D_8018B3F0 = (u16)D_8018B318;
-      D_8018B3EC = D_8018B3E8;
+      acceptedCueVoiceState = (u16)channelVoiceState;
+      previousCueArbitrationState = currentCueArbitrationState;
     }
     return;
   }
 
-  if ((s16)D_8018B3EC <= (s16)D_8018B3E8) {
-    switch (D_8018B3E4) {
+  if ((s16)previousCueArbitrationState <= (s16)currentCueArbitrationState) {
+    switch (cueLayerCountState) {
     case 3:
-      result = SsUtKeyOnV(D_8018B390, D_8018B30C, D_8018B380,
-                          D_8018B388, D_8018B38C,
-                          D_8018B398, D_8018B39C,
-                          D_8018B3A0);
-      D_8018B394 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(outerVoiceState, cueVabIdState, outerProgramState,
+                          outerToneState, outerNoteState,
+                          outerFineState, outerLeftVolumeState,
+                          outerRightVolumeState);
+      outerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 2:
-      result = SsUtKeyOnV(D_8018B368, D_8018B30C, D_8018B358,
-                          D_8018B360, D_8018B364,
-                          D_8018B370, D_8018B374,
-                          D_8018B378);
-      D_8018B36C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(middleVoiceState, cueVabIdState, middleProgramState,
+                          middleToneState, middleNoteState,
+                          middleFineState, middleLeftVolumeState,
+                          middleRightVolumeState);
+      middleVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 1:
-      result = SsUtKeyOnV(D_8018B340, D_8018B30C, D_8018B330,
-                          D_8018B338, D_8018B33C,
-                          D_8018B348, D_8018B34C,
-                          D_8018B350);
-      D_8018B344 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(innerVoiceState, cueVabIdState, innerProgramState,
+                          innerToneState, innerNoteState,
+                          innerFineState, innerLeftVolumeState,
+                          innerRightVolumeState);
+      innerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 0:
-      result = SsUtKeyOnV(D_8018B318, D_8018B30C, D_8018B308,
-                          D_8018B310, D_8018B314,
-                          D_8018B320, D_8018B324,
-                          D_8018B328);
-      D_8018B31C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3DC, D_8018B3DC);
+      result = SsUtKeyOnV(channelVoiceState, cueVabIdState, channelProgramState,
+                          channelToneState, channelNoteState,
+                          channelFineState, channelLeftVolumeState,
+                          channelRightVolumeState);
+      keyOnResultState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueRightVolumeState, cueRightVolumeState);
       }
-      D_8018B3F0 = (u16)D_8018B318;
-      D_8018B3EC = D_8018B3E8;
+      acceptedCueVoiceState = (u16)channelVoiceState;
+      previousCueArbitrationState = currentCueArbitrationState;
     }
     return;
   }
 
-  cue_id = (s32)(s16)D_8018B3F0;
-  if (D_8018E140[(s32)cue_id] == 0) {
-    switch (D_8018B3E4) {
+  cue_id = (s32)(s16)acceptedCueVoiceState;
+  if (voiceKeyStatusTable[(s32)cue_id] == 0) {
+    switch (cueLayerCountState) {
     case 3:
-      result = SsUtKeyOnV(D_8018B390, D_8018B30C, D_8018B380,
-                          D_8018B388, D_8018B38C,
-                          D_8018B398, D_8018B39C,
-                          D_8018B3A0);
-      D_8018B394 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(outerVoiceState, cueVabIdState, outerProgramState,
+                          outerToneState, outerNoteState,
+                          outerFineState, outerLeftVolumeState,
+                          outerRightVolumeState);
+      outerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 2:
-      result = SsUtKeyOnV(D_8018B368, D_8018B30C, D_8018B358,
-                          D_8018B360, D_8018B364,
-                          D_8018B370, D_8018B374,
-                          D_8018B378);
-      D_8018B36C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(middleVoiceState, cueVabIdState, middleProgramState,
+                          middleToneState, middleNoteState,
+                          middleFineState, middleLeftVolumeState,
+                          middleRightVolumeState);
+      middleVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 1:
-      result = SsUtKeyOnV(D_8018B340, D_8018B30C, D_8018B330,
-                          D_8018B338, D_8018B33C,
-                          D_8018B348, D_8018B34C,
-                          D_8018B350);
-      D_8018B344 = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(innerVoiceState, cueVabIdState, innerProgramState,
+                          innerToneState, innerNoteState,
+                          innerFineState, innerLeftVolumeState,
+                          innerRightVolumeState);
+      innerVoiceHandleState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
       /* fallthrough */
     case 0:
-      result = SsUtKeyOnV(D_8018B318, D_8018B30C, D_8018B308,
-                          D_8018B310, D_8018B314,
-                          D_8018B320, D_8018B324,
-                          D_8018B328);
-      D_8018B31C = result;
-      if (D_8018B3F4 == 0x80) {
-        SsUtSetDetVVol(result, D_8018B3D8, D_8018B3DC);
+      result = SsUtKeyOnV(channelVoiceState, cueVabIdState, channelProgramState,
+                          channelToneState, channelNoteState,
+                          channelFineState, channelLeftVolumeState,
+                          channelRightVolumeState);
+      keyOnResultState = result;
+      if (cueVolumeEnableState == 0x80) {
+        SsUtSetDetVVol(result, cueLeftVolumeState, cueRightVolumeState);
       }
-      D_8018B3F0 = (u16)D_8018B318;
-      D_8018B3EC = D_8018B3E8;
+      acceptedCueVoiceState = (u16)channelVoiceState;
+      previousCueArbitrationState = currentCueArbitrationState;
     }
   }
 }

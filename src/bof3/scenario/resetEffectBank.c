@@ -25,7 +25,7 @@ typedef struct Scena00EffectBank80140000 {
 void resetEffectBank(void) {
   u8 flags;
 
-  func_80166E88(10, 0xff, 0xff, 0);
+  armEffectGroup(10, 0xff, 0xff, 0);
   flags = SCENA00_EFFECT_BANK->byte_4f59;
   SCENA00_EFFECT_BANK->byte_4f5a = 0xffu;
   SCENA00_EFFECT_BANK->byte_4f5b = 0xffu;
@@ -36,5 +36,5 @@ void resetEffectBank(void) {
   SCENA00_EFFECT_BANK->byte_6254 = 0u;
   SCENA00_EFFECT_BANK->byte_4f59 = (u8)(flags | 7u);
 
-  func_801C187C(10);
+  tearEffectById(10);
 }

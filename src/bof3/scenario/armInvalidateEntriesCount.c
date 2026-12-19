@@ -8,8 +8,8 @@ extern u8 D_80144F5E;
 extern u8 D_80144F5F;
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 
 /* @source 0x801FA0B4
  * @behavior Entry 1 of the four-word primary-state request handler run at
@@ -18,13 +18,13 @@ void func_801C187C(s32 arg0);
  * (0x801FA010) indexes with the sign-extended byte findPendingWorldRecord(&D_801FA228,
  * 1, ...) returns; no in-image `jal` targets it and its only image word is
  * 0x801FA0B4 at 0x801FA234. It first re-arms the overlay effect group for the
- * ids 0, 1 and 5 through func_80166E88(0, 1, 5, 0) - a0 zeroed, a1=1 and a2=5
+ * ids 0, 1 and 5 through armEffectGroup(0, 1, 5, 0) - a0 zeroed, a1=1 and a2=5
  * materialised before the jal and a3 zeroed in that call's delay slot - then
  * writes 0xFF into the six consecutive shared bytes D_80144F5A through
  * D_80144F5F, both three-byte entries of the per-mode record run at 0x80144F5A
  * that the shop and game targets index as D_80144F5A[], clears the shared
  * live work-record count byte D_80146254, and finally runs the per-id effect
- * teardown func_801C187C for the ids 0 and 1 in that order. It reads no memory
+ * teardown tearEffectById for the ids 0 and 1 in that order. It reads no memory
  * of its own, takes no arguments, consumes no result and nothing sets $v0; the
  * 0x18-byte frame only keeps $ra at 0x10 across the three calls, the single
  * 0xFF is materialised once in $v0 and reused by all six stores, each of those
@@ -42,7 +42,7 @@ void func_801C187C(s32 arg0);
  * @residual none
  */
 void armInvalidateEntriesCount(void) {
-  func_80166E88(0, 1, 5, 0);
+  armEffectGroup(0, 1, 5, 0);
   D_80144F5A = 0xFF;
   D_80144F5B = 0xFF;
   D_80144F5C = 0xFF;
@@ -50,6 +50,6 @@ void armInvalidateEntriesCount(void) {
   D_80144F5E = 0xFF;
   D_80144F5F = 0xFF;
   D_80146254 = 0;
-  func_801C187C(0);
-  func_801C187C(1);
+  tearEffectById(0);
+  tearEffectById(1);
 }

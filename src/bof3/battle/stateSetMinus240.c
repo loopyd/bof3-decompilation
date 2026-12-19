@@ -10,6 +10,6 @@
 void stateSetMinus240(void) {
   s16* ptr;
 
-  ptr = D_8014639C.record;
+  ptr = selectionRecordPointerState.record;
   *(ptr + 2) = -240;
 }

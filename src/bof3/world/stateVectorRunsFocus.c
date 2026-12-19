@@ -17,7 +17,7 @@ extern u8 stateVectorXCoordinates[];
 /* @source 0x801F3B38 @kind data */
 extern u8 renderMarkerLayers[];
 /* @source 0x801F3B3C @kind data */
-extern s16 D_801F3B3C[];
+extern s16 vectorDepthCoordinateTable[];
 
 /* Shared overlay gate byte; bit 2 keeps this overlay's record drawer active. */
 /* @source 0x8014832E @kind data */
@@ -101,7 +101,7 @@ void stateVectorRunsFocus(
         ((stateVectorXCoordinates[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7) + 0x38;
     FIELD_REF(s32, work, 0x38) =
         (renderMarkerLayers[FIELD_REF(u8, work, 0x0B)] - 0x80) << 7;
-    FIELD_REF(s32, work, 0x3C) = D_801F3B3C[FIELD_REF(u8, work, 0x0B)];
+    FIELD_REF(s32, work, 0x3C) = vectorDepthCoordinateTable[FIELD_REF(u8, work, 0x0B)];
     FIELD_REF(u8, work, 0x02) = FIELD_REF(u8, work, 0x02) + 1;
   }
   if ((D_8014832E & 4) != 0) {

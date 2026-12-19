@@ -38,7 +38,7 @@ void publishClampedScrollIntegrate(void) {
   targetWord = *(s32*)(next + 0x38u);
   scrollWord = *(s32*)(next + 0x10u);
   if (targetWord == scrollWord) {
-    func_8015DF18(513);
+    queueFrontendCue(513);
     flags = (u8*)scratchpadWorkPointer;
     flags[9u] = 0u;
     serial = (u8*)scratchpadWorkPointer;
@@ -54,14 +54,14 @@ void publishClampedScrollIntegrate(void) {
     }
     selectActiveWorkSequence(4);
   } else {
-    if (targetWord == scrollWord + D_801E1D58[next[6u]].first) {
-      *(volatile s32*)(next + 0x20u) = D_801E1D58[next[6u]].second;
+    if (targetWord == scrollWord + scrollStepPairTable[next[6u]].first) {
+      *(volatile s32*)(next + 0x20u) = scrollStepPairTable[next[6u]].second;
     }
 
     state = (u8*)scratchpadWorkPointer;
     integratedStep = *(s32*)(state + 0x14u) + *(s32*)(state + 0x20u);
     *(volatile s32*)(state + 0x14u) = integratedStep;
-    if ((*(s32*)(state + 0x10u) + D_801E1D58[state[6u]].first) <
+    if ((*(s32*)(state + 0x10u) + scrollStepPairTable[state[6u]].first) <
             *(s32*)(state + 0x38u) &&
         integratedStep < 0) {
       *(volatile s32*)(state + 0x14u) = 0;

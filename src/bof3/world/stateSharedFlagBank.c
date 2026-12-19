@@ -9,11 +9,11 @@ extern u8 exeFlagBank;
 /* Shared bit-set helper of the main executable (byte bank, flag index), outside
  * this payload and reached from this body only. This target's generated
  * undefined-funcs map binds the address. */
-void func_8015B580(void* arg0, s32 arg1);
+void setSharedFlagBit(void* arg0, s32 arg1);
 
 /* @source 0x801F3608
  * @behavior Overlay wrapper: sets bit 0x45 of the shared main-RAM flag bank
- *           exeFlagBank through the shared flag setter func_8015B580 and returns
+ *           exeFlagBank through the shared flag setter setSharedFlagBit and returns
  *           nothing. No `jal` in this payload names it; the payload's script
  *           blob lists the address as the third of the nine handler words at
  *           0x801F4EF0, so the entry order comes from the blob and the
@@ -31,7 +31,7 @@ void func_8015B580(void* arg0, s32 arg1);
  * and the flag index are 0x80144F28 and 0x45.
  *
  * Name evidence: the action is the one this target's exact lift of 0x801F3B20
- * records first, `func_8015B580(&exeFlagBank, 0x45)`, so the name states the
+ * records first, `setSharedFlagBit(&exeFlagBank, 0x45)`, so the name states the
  * write rather than a game-state role, which no bytes here establish. The
  * neighbouring counter steps 0x801F3630 and 0x801F3658 touch other shared
  * cells, so no shared role joins this body to them.
@@ -47,5 +47,5 @@ void func_8015B580(void* arg0, s32 arg1);
  * only at offset 0xA08 of this target's payload.
  */
 void stateSharedFlagBank(void) {
-  func_8015B580(&exeFlagBank, 0x45);
+  setSharedFlagBit(&exeFlagBank, 0x45);
 }

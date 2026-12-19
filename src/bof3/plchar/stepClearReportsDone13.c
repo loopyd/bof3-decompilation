@@ -13,7 +13,7 @@ extern u8* D_1F800044;
  * established in this overlay, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Front-end phase byte of the shared main executable. The handlers of this
  * overlay store 2 into it to mark the phase busy, so the zero test here is a
@@ -93,5 +93,5 @@ extern void advanceFrontWorkSequence(void);
  */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
-    D_1F800044, D_80146250, D_80143BB0,
+    D_1F800044, publishedWorkRecordState, D_80143BB0,
     stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

@@ -15,5 +15,5 @@ void drawFlagStatus(void) {
   value = D_80146867;
   text_buffer = (char*)D_80145AD4;
   sprintf(text_buffer, (const char*)selectThresholdStatus, value);
-  func_8014FF0C(0xd1, 0xa3, 0, text_buffer);
+  drawTextBufferAt(0xd1, 0xa3, 0, text_buffer);
 }

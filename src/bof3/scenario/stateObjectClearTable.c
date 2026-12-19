@@ -9,7 +9,7 @@ extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 /* @source 0x8015DF18 @kind unknown
  * Resident front-end sound-cue dispatcher; consumes one u32 cue id.
  */
-extern void func_8015DF18(u32 cue_id);
+extern void queueFrontendCue(u32 cue_id);
 void stateClearWorkTable128(void);
 
 /* @source 0x801F73FC
@@ -47,5 +47,5 @@ void stateObjectClearTable(void) {
   stateClearWorkTable128();
   state = workObjectPointer;
   state[1]++;
-  func_8015DF18(0x202);
+  queueFrontendCue(0x202);
 }

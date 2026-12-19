@@ -2,12 +2,12 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800024; /* @source 0x1F800024 @kind data */
 
 s32 mathSineFixed(s32 phase);
 s32 mathCosineFixed(s32 phase);
-void func_8017A97C(void *prim);
+void seedTrianglePrimitive(void *prim);
 s32 GetGraphType(void);
 
 /* @source 0x801EFA48
@@ -53,7 +53,7 @@ void renderSixtyRadiusTimes(void) {
   GpuAppendPrim(2, 0xC);
 
   work = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = *(s32 *)(work + 0x14);
   SPAD_REF(u16, 0x04u) = work[9] << 2;
   next = &D_1F800024;
@@ -69,7 +69,7 @@ void renderSixtyRadiusTimes(void) {
 
   for (; step < 0x41; step++) {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     phase = step << 6;
     shape[0].vx = 0;

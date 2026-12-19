@@ -5,7 +5,7 @@ extern s8 D_801490C7;
 /* @source 0x801490A8 @kind data */
 extern u16 D_801490A8;
 /* @source 0x801F294C @kind data */
-extern u8 D_801F294C;
+extern u8 overlayStepGroupState;
 
 /* @source 0x801F3DDC
  * @behavior Reads the shared gate byte D_801490C7. When it is zero, stores
@@ -18,9 +18,9 @@ extern u8 D_801F294C;
 void stateGateDualStore(void) {
   if (D_801490C7 == 0) {
     D_801490A8 = 0xFFFF;
-    D_801F294C = 0;
+    overlayStepGroupState = 0;
   } else {
     D_801490A8 = 0xF7;
-    D_801F294C = 4;
+    overlayStepGroupState = 4;
   }
 }

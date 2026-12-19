@@ -20,7 +20,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * selector/context bundle resolveFrontSelection(9, 0x570000, 0x40000, 7) - selection
  * seed 9, the channel pair 0x570000/0x40000 and kind 7 - then clears the shared
  * main-RAM byte D_80144E90 and the scenario progress word at 0x80146864 (the
- * four bytes g_ScenarioProgress, D_80146865, D_80146866 and D_80146867) and
+ * four bytes g_ScenarioProgress, scenarioWindowState, D_80146866 and D_80146867) and
  * advances the progress byte to 1 for the next frame. Takes no arguments,
  * returns nothing, and the 0x18-byte frame only keeps $ra across the two calls.
  * It carries the same boot shape as the exact siblings bootScenarioState

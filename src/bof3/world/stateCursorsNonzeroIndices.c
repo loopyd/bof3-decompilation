@@ -1,8 +1,8 @@
 #include "bof3/world/area03004_internal.h"
 
 /* @source 0x801DDE2C
- * @behavior Updates D_801E3210 to D_801E2720 + 20 * D_80145026 when that
- * index byte is nonzero, and setupFrontScriptHooks to D_801E2748 + 10 * D_80145028
+ * @behavior Updates limitRecordPointerState to modePanelRecordTable + 20 * lowerEquipmentIndexState when that
+ * index byte is nonzero, and setupFrontScriptHooks to frontScriptRecordTable + 10 * upperEquipmentIndexState
  * when that index byte is nonzero. Leaves each cursor unchanged for a
  * zero index.
  * @status exact
@@ -13,13 +13,13 @@ void stateCursorsNonzeroIndices(void)
 {
     u8 index;
 
-    index = D_80145026;
+    index = lowerEquipmentIndexState;
     if (index != 0) {
-        D_801E3210 = &D_801E2720[index * 20];
+        limitRecordPointerState = &modePanelRecordTable[index * 20];
     }
 
-    index = D_80145028;
+    index = upperEquipmentIndexState;
     if (index != 0) {
-        setupFrontScriptHooks = (s8*)&D_801E2748[index * 10];
+        setupFrontScriptHooks = (s8*)&frontScriptRecordTable[index * 10];
     }
 }

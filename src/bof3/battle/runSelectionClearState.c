@@ -15,7 +15,7 @@ extern u8 enemyStatModifiers[][0x118]; /* @source 0x801EB738 @kind table */
  *   stat modifiers at record +0x08, clears bits 0x8000 and 0x10000 of the word at
  *   +0x00, and clears bits 0x40, 0x80, 0x100, 0x200, 0x800, 0x1000, 0x2000 and
  *   0x40000 of the word at +0x04; every index use re-reads the selected byte
- *   D_80146394. It then calls func_800A9BD8 with the selected byte. Other selection
+ *   damageTargetIndexState. It then calls func_800A9BD8 with the selected byte. Other selection
  *   handlers set these flags.
  * @status exact
  * @match 100.00
@@ -37,29 +37,29 @@ void runSelectionClearState(void)
   u8 i;
 
   stateRefreshFlagStatus();
-  if (((u8 *)&D_80146394)[0] < 3) {
+  if (((u8 *)&damageTargetIndexState)[0] < 3) {
     i = 0;
     do {
-      partyStatModifiers[((u8 *)&D_80146394)[0]][i] = 0;
+      partyStatModifiers[((u8 *)&damageTargetIndexState)[0]][i] = 0;
       i++;
     } while (i < 8);
-    sel = &D_80146394;
+    sel = &damageTargetIndexState;
     clearMask = 0xFFFE7FFF;
-    D_80145FB4[sel[0]].unk_00 &= clearMask;
+    battlerGuardFlagTable[sel[0]].unk_00 &= clearMask;
     clearMask = 0xFFFBC43F;
     battlerFlagRecords[sel[0]].flags_00 &= clearMask;
   } else {
     i = 0;
     do {
-      offset = ((u8 *)&D_80146394)[0] - 3;
+      offset = ((u8 *)&damageTargetIndexState)[0] - 3;
       enemyStatModifiers[offset][i] = 0;
       i++;
     } while (i < 8);
-    sel = &D_80146394;
+    sel = &damageTargetIndexState;
     clearMask = 0xFFFE7FFF;
-    D_801EB730[sel[0] - 3].unk_00 &= clearMask;
+    enemyGuardFlagsTable[sel[0] - 3].unk_00 &= clearMask;
     clearMask = 0xFFFBC43F;
-    D_801EB734[sel[0] - 3].word_00 &= clearMask;
+    enemyStatusFlagsTable[sel[0] - 3].word_00 &= clearMask;
   }
   func_800A9BD8(sel[0]);
 }

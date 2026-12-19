@@ -2,7 +2,7 @@
 extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x801D28DC
- * @behavior Call func_8014D8D4 with 2 when D_8014421C is negative and with 3 otherwise.
+ * @behavior Call func_8014D8D4 with 2 when transitionStatusState is negative and with 3 otherwise.
  * Copy the selected record's x, y and unsigned halfword counter to the current
  * work record, then step the pair sequence and update the work scroll words.
  * @status exact
@@ -29,12 +29,12 @@ void copySelectedCounterScroll(void) {
   u8* work;
   u8 recordIndex;
 
-  if (D_8014421C < 0) {
+  if (transitionStatusState < 0) {
     func_8014D8D4(2);
   } else {
     func_8014D8D4(3);
   }
-  recordIndex = D_801E3208;
+  recordIndex = activeRecordIndexState;
   work = scratchpadWorkPointer;
   *(s32*)(work + 0x34) = workRecordTable[recordIndex].x_34;
   *(s32*)(work + 0x38) = workRecordTable[recordIndex].y_38;

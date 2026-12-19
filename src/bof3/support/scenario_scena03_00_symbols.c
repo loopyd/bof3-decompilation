@@ -5,3 +5,4 @@
 WEAK_SYMBOL_AT(applyMainLookupRecord, 0x8014dd3c);
 WEAK_SYMBOL_AT(appendRenderPrim, 0x8014e5a0);
 WEAK_SYMBOL_AT(findPendingWorldRecord, 0x801a7ad8);
+WEAK_SYMBOL_AT(routeLookupRecordTable, 0x801fcf84);

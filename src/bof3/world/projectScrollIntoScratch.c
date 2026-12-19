@@ -21,27 +21,27 @@ extern volatile World03Area11513Scratch* scratchpadWorkPointer; /* @source 0x1F8
  * multiplied by before the product is rounded to a halfword.
  * @source 0x80145E99 @kind unknown
  */
-extern u8 D_80145E99;
+extern u8 workRecordScaleState;
 
 /* First scroll word, scaled by the shared fraction above.
  * @source 0x80145E9C @kind unknown
  */
-extern s32 D_80145E9C;
+extern s32 scaledPositionXState;
 
 /* Second scroll word, scaled by the same fraction.
  * @source 0x80145EA0 @kind unknown
  */
-extern s32 D_80145EA0;
+extern s32 scaledPositionYState;
 
 /* Scroll base the first scaled word is added to.
  * @source 0x80145EC4 @kind unknown
  */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 
 /* Scroll base the second scaled word is added to.
  * @source 0x80145EC8 @kind unknown
  */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 
 /* Shared flag halfword whose bit 0x1000 selects the fourth state value.
  * @source 0x8014625A @kind unknown
@@ -83,9 +83,9 @@ void projectScrollIntoScratch(
   s16 y;
   u8 code;
 
-  scale = D_80145E99;
-  x = (D_80145EC4 + D_80145E9C * scale) >> 16;
-  y = (D_80145EC8 + D_80145EA0 * scale) >> 16;
+  scale = workRecordScaleState;
+  x = (sharedPositionXState + scaledPositionXState * scale) >> 16;
+  y = (sharedPositionYState + scaledPositionYState * scale) >> 16;
 
   scratch = scratchpadWorkPointer;
   scratch->unk_0c = x;

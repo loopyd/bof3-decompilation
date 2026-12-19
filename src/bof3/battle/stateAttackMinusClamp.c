@@ -3,9 +3,9 @@
 /* @source 0x800A0D64
  * @behavior Selection-action handler, entry 104 of the battle selection-action
  *   table selectionActionHandlerTable. Stores into the signed halfword at byte +0x04 of the
- *   selection record pointer D_8014639C.record the value mathScaledDamageRoll scales
- *   from the 0x14-row table byte D_801CA71B[battleStateCode * 0x14] for the active
- *   battler byte actingBattlerWorkIndex and the selected battler byte D_80146394 with
+ *   selection record pointer selectionRecordPointerState.record the value mathScaledDamageRoll scales
+ *   from the 0x14-row table byte selectionActionPercentTable[battleStateCode * 0x14] for the active
+ *   battler byte actingBattlerWorkIndex and the selected battler byte damageTargetIndexState with
  *   element flag 0, subtracts the selected battler's work-record halfword - the
  *   0x140-stride party work record halfword at 0x80145F26 while that byte is
  *   below 3, otherwise the 0x118-stride enemy work record halfword at
@@ -19,7 +19,7 @@
  */
 /* Matching notes. Two shapes were measured here. The result store must be a
  * volatile halfword write: through a plain `s16 *` view gcc hoists the
- * post-call re-read of D_80146394 above the store and both load-delay slots of
+ * post-call re-read of damageTargetIndexState above the store and both load-delay slots of
  * the original tail disappear. The post-call re-read is also wider than a byte
  * local: read through the header's `volatile u8` cell the assignment to a wide
  * local costs an `andi 0xff`, which the original does not have, so the byte is
@@ -36,16 +36,16 @@ void stateAttackMinusClamp(void) {
   index = battleStateCode;
   /* The index leaves battleStateCode before the call arguments are read, so the
    * leading loads stay on their named cells instead of a shared base. */
-  *(volatile s16 *)&D_8014639C.record[2] =
-      mathScaledDamageRoll(actingBattlerWorkIndex, D_80146394, D_801CA71B[index * 0x14], 0);
-  selection = *(u8 *)&D_80146394;
+  *(volatile s16 *)&selectionRecordPointerState.record[2] =
+      mathScaledDamageRoll(actingBattlerWorkIndex, damageTargetIndexState, selectionActionPercentTable[index * 0x14], 0);
+  selection = *(u8 *)&damageTargetIndexState;
   if (selection < 3) {
-    D_8014639C.record[2] -= *(u16*)(D_80145F26 + selection * 0x140u);
+    selectionRecordPointerState.record[2] -= *(u16*)(partyDefenseStatTable + selection * 0x140u);
   } else {
     rebased = selection - 3;
-    D_8014639C.record[2] -= *(u16*)(D_801EB6C4 + rebased * 0x118u + 0x12);
+    selectionRecordPointerState.record[2] -= *(u16*)(enemyHpTable + rebased * 0x118u + 0x12);
   }
-  record = D_8014639C.record;
+  record = selectionRecordPointerState.record;
   if (record[2] < 0) {
     record[2] = 0;
   }

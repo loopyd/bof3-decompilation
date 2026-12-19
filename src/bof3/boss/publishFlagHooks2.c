@@ -17,12 +17,12 @@ s32 noopStub2(void);
 /* Shared hook slots. 0x801463A4 and 0x801463A8 are the battle hooks the battle
  * step loads and calls: the battle overlay header
  * include/bof3/battle/battle03_internal.h binds both as handler cells, and its
- * own lifts call the loaded pointers, D_801463A4 from
- * submitBattlerRecordsAndStartPhaseStream and D_801463A8 from
+ * own lifts call the loaded pointers, battleFrontHookState from
+ * submitBattlerRecordsAndStartPhaseStream and battleFrontendHookState from
  * startSelectionEmiStreamAndAdvanceState. 0x801463AC is the third slot of the
  * same trio, written by every boss overlay of this archive family. */
-extern Boss03816Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss03816Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss03816Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss03816Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss03816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1B7C
@@ -43,7 +43,7 @@ extern Boss03816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishFlagHooks2(void) {
-  D_801463A4 = initModeFlagBit;
-  D_801463A8 = noopHandler8;
+  battleFrontHookState = initModeFlagBit;
+  battleFrontendHookState = noopHandler8;
   D_801463AC = (Boss03816Handler)noopStub2;
 }

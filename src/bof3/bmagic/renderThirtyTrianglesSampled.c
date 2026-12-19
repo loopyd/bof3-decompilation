@@ -2,12 +2,12 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C @kind function */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C @kind function */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801EFB2C
@@ -46,7 +46,7 @@ void renderThirtyTrianglesSampled(void)
     s32 y;
     s32 sample;
 
-    radius = &D_1F800000;
+    radius = &scratchpadTypeFlagsTable;
     sample = mathCosineFixed(0x800) * 30;
     *radius = (sample * g_battle_work[9]) >> 12;
     next = &D_1F800024;
@@ -78,7 +78,7 @@ void renderThirtyTrianglesSampled(void)
         SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
         linkGridPrimitive(x, y, 2, 0xC);
         prim = (POLY_G3 *)g_PrimCursor;
-        func_8017A97C(prim);
+        seedTrianglePrimitive(prim);
         SetSemiTrans(prim, 1);
         work = g_battle_work;
         if (work[2] == 3) {

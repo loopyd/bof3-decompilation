@@ -11,7 +11,7 @@
  * 0x2A1, latches the frontend mode byte to 2 and advances the fairy progress
  * byte once func_80163EA0 reports a nonzero low byte; state 2, unless the
  * frontend mode byte already reads 2, queues the frontend cue (published
- * index, 100, 8) through func_80161C20, clears the low three bits of the
+ * index, 100, 8) through activateFrontendSelection, clears the low three bits of the
  * shared front/world flag word, clears the UI selection state and dispatches
  * the current task variant resource; any other selector returns without side
  * effects.
@@ -29,23 +29,23 @@ void stateProgressSelectionStep(void) {
   {
     u32 value = frontSelection;
 
-    D_801F2944[1] = value;
+    selectionGatePairState[1] = value;
     value = value << 2;
     func_8015D404(D_80181EBA[value], D_80181EBA[value + 1u]);
-    func_801636A0(D_801F2944[0] == 0 ? 8 : 10, 1);
+    func_801636A0(selectionGatePairState[0] == 0 ? 8 : 10, 1);
     fairyProgress[0] += 1;
     break;
   }
   case 1:
     if ((u8)func_80163EA0() != 0) {
-      func_80150224(0x2A1);
+      startFrontendAction(0x2A1);
       D_80143BB0 = 2;
       *progress += 1;
     }
     break;
   case 2:
     if (D_80143BB0 != 2) {
-      func_80161C20(D_801F2944[1], 100, 8);
+      activateFrontendSelection(selectionGatePairState[1], 100, 8);
       D_8014625A &= 0xFFF8u;
       clearUiSelectionState();
       callCurrentTaskVariant();

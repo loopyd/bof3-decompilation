@@ -6,7 +6,7 @@
  * sibling lift subtractWorkColorTripletBy16ThenCopyRecordTripletAndAdvanceWork
  * Byte2WhenGlobalWorkByteBIs1ChannelIs80AndHelperReadyBmagicMagic01500_801F1088
  * read word 0x3C of that record to seed the work object in the same way. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Battle record pointer in main RAM, outside this overlay's image, held in the
  * word at 0x8014637C. This overlay's assembly loads that word, so the generated
@@ -115,13 +115,13 @@ void callSignNegativeBelow(void) {
 
   object = D_1F800044;
   if (*(s32 *)(object + 0x14) < 0) {
-    if (*(s32 *)(object + 0x3C) < *(s32 *)(D_8014638C + 0x3C)) {
+    if (*(s32 *)(object + 0x3C) < *(s32 *)(battleSourceRecordState + 0x3C)) {
       object[0] |= 0x20;
       D_1F800044[0x5C] = 1;
       D_1F800044[0x5D] = 0;
       D_1F800044[0x5E] = 0;
       D_1F800044[0x5F] = 0;
-      source = (s32 *)D_8014638C;
+      source = (s32 *)battleSourceRecordState;
       target = (s32 *)D_1F800044;
       target[15] = source[15];
       ((u8 *)target)[2]++;

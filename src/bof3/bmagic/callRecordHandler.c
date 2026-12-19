@@ -12,7 +12,7 @@
  * map row owns, so the references bind through the harness address encoding.
  */
 extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
-extern void (*D_801F0404[])(void); /* @source 0x801F0404 @kind data */
+extern void (*recordHandlerTable[])(void); /* @source 0x801F0404 @kind data */
 
 /* @source 0x801EF340
  * @behavior Selects and runs one step of the current bmagic work record. The
@@ -30,5 +30,5 @@ extern void (*D_801F0404[])(void); /* @source 0x801F0404 @kind data */
  * @residual none
  */
 void callRecordHandler(void) {
-  D_801F0404[D_801F1054[1]]();
+  recordHandlerTable[D_801F1054[1]]();
 }

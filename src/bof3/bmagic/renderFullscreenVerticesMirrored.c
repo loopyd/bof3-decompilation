@@ -18,7 +18,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * byte re-reads instead of folding the low half into the displacement, so the
  * spelling below works through a byte pointer. The generated
  * undefined_syms_auto.txt row already binds the address. */
-extern u32 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad byte cell at 0x1F80000C, the second tint word the body publishes.
  * The two byte re-reads take this cell through its own address symbol while the
@@ -26,7 +26,7 @@ extern u32 D_1F800008; /* @source 0x1F800008 @kind data */
  * as lui $at / sw %lo($at) and each re-read as lui / lbu %lo; spelling both
  * through the constant folds them into one materialized address register and
  * costs three instructions. A D_<ADDRESS> declaration binds on its own. */
-extern u8 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u8 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Shared main-executable graph-type query bound by this target's generated
  * support file; it takes no arguments and returns the integer graph type. */
@@ -118,11 +118,11 @@ void renderFullscreenVerticesMirrored(
   }
 
   work = g_battle_work;
-  shade = &D_1F800008;
+  shade = &scratchpadWidthState;
   *shade = work[9];
   prim->r0 = prim->r3 = (SPAD_REF(u32, 0xCu) = work[9] << 3);
-  prim->g0 = prim->g3 = D_1F80000C;
-  prim->b0 = prim->b3 = D_1F80000C;
+  prim->g0 = prim->g3 = scratchpadCentreYState;
+  prim->b0 = prim->b3 = scratchpadCentreYState;
   prim->r1 = prim->r2 = *(u8 *)shade;
   prim->g1 = prim->g2 = *(u8 *)shade;
   prim->b1 = prim->b2 = *(u8 *)shade;

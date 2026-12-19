@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * and the spelling is the one the other bmagic lifts of this record use. The
  * halfword 0x3E read here is the record field the exact sibling lifts of this
  * body copy into the work record before projecting it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared screen matrix composed under the freshly built work record transform.
  * Every access is a matrix base handed to MulMatrix2, so the local declaration
@@ -59,7 +59,7 @@ void projectPositionInstallTransform(
   translation[0] = 0;
   rotation[0] = (s16)(*(s32 *)(work + 0x34) >> 9) - 0x4000;
   rotation[1] = (s16)(*(s32 *)(work + 0x38) >> 9) - 0x4000;
-  record = D_8014638C;
+  record = battleSourceRecordState;
   rotation[2] = (s16)(-*(s16 *)(record + 0x3E) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);

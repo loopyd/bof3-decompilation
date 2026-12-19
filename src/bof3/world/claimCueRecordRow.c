@@ -2,7 +2,7 @@
 
 /* Shared key byte of the main executable whose low nibble selects a cue table
  * entry. */
-extern volatile u8 D_80145E98; /* @source 0x80145E98 @kind unknown */
+extern volatile u8 recordGameModeTable; /* @source 0x80145E98 @kind unknown */
 
 /* Shared main-RAM flag bank the claim tests and arms through the three flag
  * helpers below. */
@@ -26,10 +26,10 @@ extern u8 recordTable[]; /* @source 0x80143FC8 @kind unknown */
  * 0x8015B5F4 sets it, 0x8015B580 clears it, 0x8015DF18 queues a cue and
  * 0x8019601C allocates the next free front-end record index (0xFF when the
  * table is full). */
-u32  func_8015B5D4(void* flag_bank, u8 bit_index);
+u32  testSharedFlagBit(void* flag_bank, u8 bit_index);
 void func_8015B5F4(void* flag_bank, u8 bit_index);
-void func_8015B580(void* flag_bank, u8 bit_index);
-void func_8015DF18(u16 cue);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void queueFrontendCue(u16 cue);
 s32  findFreeRecord(void);
 
 /* @source 0x801F4F60
@@ -39,12 +39,12 @@ s32  findFreeRecord(void);
  *           for the first one whose bytes 0 and 1 equal the two arguments and
  *           whose byte 2 masked with 0x0F equals the shared key byte
  *           0x80145E98; if none matches it returns 0. On a match it returns 0
- *           when the shared flag tester func_8015B5D4 reports bank
+ *           when the shared flag tester testSharedFlagBit reports bank
  *           &exeFlagBank bit 0x1C set, otherwise it arms the matching entry's
  *           own flag bit through func_8015B5F4, queues cue 0x206 through
- *           func_8015DF18, and asks the allocator findFreeRecord for a
+ *           queueFrontendCue, and asks the allocator findFreeRecord for a
  *           front-end record index. When that answer is not 0xFF it clears
- *           bank bit 0x1C through func_8015B580 and seeds the 0x74-byte-stride
+ *           bank bit 0x1C through setSharedFlagBit and seeds the 0x74-byte-stride
  *           record row at 0x80143FC8: byte 0 to 1, byte 1 to 0, byte 5 to
  *           0x18, byte 0x0B to 0x1B, and the entry's bytes 0 and 1 as
  *           halfwords at +0x36 and +0x3A. Both the seeded and the table-full
@@ -64,7 +64,7 @@ s32 claimCueRecordRow(s32 arg0, s32 arg1) {
   i = 0;
   arg0 &= 0xFF;
   arg1 &= 0xFF;
-  key = &D_80145E98;
+  key = &recordGameModeTable;
   for (; i < 4; i++) {
     if (arg0 == D_801F63CC[i].field_00 &&
         arg1 == D_801F63CC[i].field_01 &&
@@ -75,14 +75,14 @@ s32 claimCueRecordRow(s32 arg0, s32 arg1) {
   if (i == 4) {
     return 0;
   }
-  if (func_8015B5D4(&exeFlagBank, 0x1C) != 0) {
+  if (testSharedFlagBit(&exeFlagBank, 0x1C) != 0) {
     return 0;
   }
   func_8015B5F4(&exeFlagBank, D_801F63CC[i].field_03);
-  func_8015DF18(0x206);
+  queueFrontendCue(0x206);
   slot = (u8)findFreeRecord();
   if (slot != 0xFF) {
-    func_8015B580(&exeFlagBank, 0x1C);
+    setSharedFlagBit(&exeFlagBank, 0x1C);
     row = (u32)slot * 0x74;
     recordTable[row + 5] = 0x18;
     recordTable[row + 0x0B] = 0x1B;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801F08B4
@@ -89,7 +89,7 @@ void stateHeaderTintConditional(void) {
   step = g_battle_work;
   step[2]++;
   if (g_battle_work[0xB] == 0) {
-    func_8015DF18(0x100);
+    queueFrontendCue(0x100);
   }
   selectActiveWorkSequence(g_battle_work[0xB]);
 }

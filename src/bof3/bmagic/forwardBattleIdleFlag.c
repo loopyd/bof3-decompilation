@@ -4,7 +4,7 @@
  * No map row of this target or of the shared PsyQ maps binds that address, so
  * the callee is bound by this tagged prototype, the spelling the exact sibling
  * lifts of the neighbouring magic overlays use for the same call. */
-extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 @kind function */
 
 /* Shared no-argument helper of the main executable at 0x801E5988. This target's
  * generated undefined_funcs_auto.txt bound the address while this span was still
@@ -22,7 +22,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * original reads and writes it at halfword width (lhu / ori 0x4 / sh), so the
  * declared width is an unsigned halfword and the read-modify-write keeps the
  * volatile spelling the exact sibling lift of this body measures. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF060
  * @behavior Entry 3 (the last) of the four-entry work byte 1 handler run at
@@ -35,7 +35,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           and tests the work object's unsigned byte 0xB (lbu / bnez). While
  *           that byte is nonzero the handler returns without writing anything.
  *           At zero it forwards the unsigned battle byte at 0x80146384 to the
- *           shared main-executable helper func_800A9820 (lbu $a0 / jal), raises
+ *           shared main-executable helper markBattlerTargetReady (lbu $a0 / jal), raises
  *           mask 0x4 in the shared battle halfword at 0x801462E8 (lhu / ori 0x4
  *           / sh) and then calls the shared no-argument helper clearQueuedSlotState.
  *           The 0x18-byte frame keeps only $ra at 0x10; the handler takes no
@@ -53,8 +53,8 @@ void forwardBattleIdleFlag(
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

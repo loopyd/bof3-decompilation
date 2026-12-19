@@ -18,8 +18,8 @@ extern u8 D_80143F03;
 extern u8 D_80145024;
 
 /* Shared scenario flag word at 0x8014686C, read with lw: it is the bank whose
- * bits the probes func_8015B5D4 test and the set and clear helpers
- * func_8015B580 and func_8015B5A8 arm.
+ * bits the probes testSharedFlagBit test and the set and clear helpers
+ * setSharedFlagBit and clearSharedFlagBit arm.
  * @source 0x8014686C @kind data */
 extern u32 D_8014686C;
 
@@ -31,7 +31,7 @@ extern u8 D_80144EB8;
 /* Shared route byte at 0x80146865, cleared by the arms that finish a route
  * step.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared route byte at 0x80146866, read with lbu and cleared by the arms that
  * finish a route step; the 0x64 arm switches on it and the 0x29 and 0x31 arms
@@ -77,12 +77,12 @@ extern u16 D_80146258;
 /* Shared signed word at 0x80145ECC, read with lw: the 0x76 arm only seeds its
  * field records while it reads above 0x2000000.
  * @source 0x80145ECC @kind data */
-extern s32 D_80145ECC;
+extern s32 sharedPositionDepthState;
 
 /* Scratchpad byte at 0x1F800000: the 0x76 arm publishes the slot query answer
  * there and then indexes the shared record run with a fresh read of it.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Base of the shared field-record run at 0x80143FC8, walked here at the
  * 0x74-byte stride the sibling lifts of the same table use: the 0x76 arm seeds
@@ -93,16 +93,16 @@ extern u8 recordTable[];
 /* Arm byte at +5 of that same record, which the 0x76 arm stores 0x96 and then
  * 0x95 into, referenced at its own address.
  * @source 0x80143FCD @kind data */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Shared flag tester of the shared EXE image: nonzero when the bit is set. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared flag setter of the shared EXE image. */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared flag clearer of the shared EXE image. */
-extern void func_8015B5A8(u32 arg0, s32 arg1);
+extern void clearSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared front-end handler runner of the shared EXE image, and the two shared
  * scenario handler dispatchers that run one handler of the active scenario's
@@ -123,7 +123,7 @@ extern s32 findFreeRecord(void);
  * callStateHandler2 (0x801F78D0) leaves
  * state 2 for the primary state this body armed. The arms 0x25, 0x27, 0x29,
  * 0x35, 0x37, 0x45, 0x31, 0x64, 0x76 and 0x77 each probe the shared flag word
- * D_8014686C (0x8014686C) with func_8015B5D4 and, where the probed step is
+ * D_8014686C (0x8014686C) with testSharedFlagBit and, where the probed step is
  * ready, clear the effect bank byte D_8014832E (0x8014832E), arm the primary
  * state byte D_80146874 (0x80146874) and the sub-state byte D_80146875
  * (0x80146875), clear the scenario progress byte g_ScenarioProgress
@@ -134,15 +134,15 @@ extern s32 findFreeRecord(void);
  * arms through a compare tree, the 0x45 arm leaving phase 10 in place and the
  * 0x31 arm leaving phase 9 in place). The 0x25 arm is the only one that sets a
  * bit of the second bank D_80144EB8 (0x80144EB8), bit 0x3E, before it clears
- * bit 0x2F of D_8014686C through func_8015B580. The 0x76 arm is the only one
+ * bit 0x2F of D_8014686C through setSharedFlagBit. The 0x76 arm is the only one
  * that seeds the shared field-record run recordTable (0x80143FC8): it publishes
- * the slot query answer of findFreeRecord in the scratchpad byte D_1F800000
+ * the slot query answer of findFreeRecord in the scratchpad byte scratchpadTypeFlagsTable
  * (0x1F800000), seeds the record at the 0x74-byte stride unless the answer
  * reads 0xFF, stores the arm byte 0x96 in its +5 byte, and repeats once with
- * arm byte 0x95 while the shared signed word D_80145ECC (0x80145ECC) still
+ * arm byte 0x95 while the shared signed word sharedPositionDepthState (0x80145ECC) still
  * reads above 0x2000000. The last arm groups the pending world ids 0x2D, 0x41,
  * 0x57, 0x10 and 0x73, which only clear the progress byte and the three shared
- * route bytes D_80146865, D_80146866 and D_80146867. Its 0x28-byte frame holds
+ * route bytes scenarioWindowState, D_80146866 and D_80146867. Its 0x28-byte frame holds
  * $ra and the four saved registers the record seeding keeps live. No in-image
  * jal targets the address; the overlay reaches this body only as the word the
  * state dispatcher and the loader publish, and the two absolute jump tables the
@@ -156,12 +156,12 @@ void statePendingIdSteps(void) {
   s32 state;
 
   if (D_80143F00 == 0x25) {
-    if (func_8015B5D4(D_8014686C, 0x2E) != 0 &&
-        func_8015B5D4(D_8014686C, 0x2F) == 0) {
-      func_8015C088();
-      func_8015B580((u32)&D_80144EB8, 0x3E);
+    if (testSharedFlagBit(D_8014686C, 0x2E) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x2F) == 0) {
+      startFrontendSession();
+      setSharedFlagBit((u32)&D_80144EB8, 0x3E);
       D_80146258 |= 8;
-      func_8015B580(D_8014686C, 0x2F);
+      setSharedFlagBit(D_8014686C, 0x2F);
       D_80146874 = 0xF;
       D_8014832E = 0;
       D_80146875 = 0xA;
@@ -210,13 +210,13 @@ void statePendingIdSteps(void) {
     }
   }
   if (D_80143F00 == 0x27) {
-    if (func_8015B5D4(D_8014686C, 0x30) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x30) == 0) {
       func_801C601C(2);
     }
-    if (func_8015B5D4(D_8014686C, 0x36) != 0 &&
-        func_8015B5D4(D_8014686C, 0x31) != 0 && D_80143F03 == 0 &&
-        func_8015B5D4(D_8014686C, 0x34) == 0) {
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 0x36) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x31) != 0 && D_80143F03 == 0 &&
+        testSharedFlagBit(D_8014686C, 0x34) == 0) {
+      startFrontendSession();
       D_80146875 = 0x46;
       g_ScenarioProgress = 0;
       D_80146874 = 0xF;
@@ -224,33 +224,33 @@ void statePendingIdSteps(void) {
     }
   }
   if (D_80143F00 == 0x29) {
-    if (func_8015B5D4(D_8014686C, 0x32) == 0) {
-      func_8015B580(D_8014686C, 0x32);
+    if (testSharedFlagBit(D_8014686C, 0x32) == 0) {
+      setSharedFlagBit(D_8014686C, 0x32);
       D_8014832E = 0;
-      func_8015C088();
+      startFrontendSession();
       D_80146875 = 0x3C;
       g_ScenarioProgress = 0;
       D_80146874 = 0xF;
     }
-    if (D_80146866 == 1 && func_8015B5D4(D_8014686C, 0x38) != 0 &&
+    if (D_80146866 == 1 && testSharedFlagBit(D_8014686C, 0x38) != 0 &&
         D_80143F03 == 0) {
       D_80146258 |= 8;
       D_8014832E = 0;
-      func_8015C088();
+      startFrontendSession();
       D_80146875 = 0x6E;
       g_ScenarioProgress = 0;
       D_80146874 = 0xF;
     }
   }
   if (D_80143F00 == 0x35) {
-    if (func_8015B5D4(D_8014686C, 0x2E) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x2E) == 0) {
       func_801C601C(2);
     }
   }
   if (D_80143F00 == 0x37) {
-    if (func_8015B5D4(D_8014686C, 4) != 0 &&
-        func_8015B5D4(D_8014686C, 5) == 0) {
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 4) != 0 &&
+        testSharedFlagBit(D_8014686C, 5) == 0) {
+      startFrontendSession();
       D_80149333 = 2;
       D_80146874 = 3;
       D_8014832E = 0;
@@ -286,7 +286,7 @@ void statePendingIdSteps(void) {
     }
   }
   if (D_80143F00 == 0x45) {
-    if (func_8015B5D4(D_8014686C, 0) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0) == 0) {
       D_8014832E = 0;
       D_80146874 = 1;
       D_80146875 = 0;
@@ -306,8 +306,8 @@ void statePendingIdSteps(void) {
     }
   }
   if (D_80143F00 == 0x31) {
-    if (func_8015B5D4(D_8014686C, 2) != 0 &&
-        func_8015B5D4(D_8014686C, 3) == 0) {
+    if (testSharedFlagBit(D_8014686C, 2) != 0 &&
+        testSharedFlagBit(D_8014686C, 3) == 0) {
       func_801C601C(2);
       switch (D_80145024 & 0x7F) {
       case 7:
@@ -324,13 +324,13 @@ void statePendingIdSteps(void) {
         break;
       }
     }
-    if (func_8015B5D4(D_8014686C, 6) != 0 &&
-        func_8015B5D4(D_8014686C, 7) == 0) {
+    if (testSharedFlagBit(D_8014686C, 6) != 0 &&
+        testSharedFlagBit(D_8014686C, 7) == 0) {
       D_8014832E = 0;
       D_80146874 = 4;
       D_80146875 = 0;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
     }
@@ -339,8 +339,8 @@ void statePendingIdSteps(void) {
       D_80149333 = 2;
       D_8014932C += 0xB80;
     }
-    if (D_80143F03 == 1 && func_8015B5D4(D_8014686C, 0x1E) == 0) {
-      func_8015B5A8(D_8014686C, 0x11);
+    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x1E) == 0) {
+      clearSharedFlagBit(D_8014686C, 0x11);
     }
   }
   if (D_80143F00 == 0x64) {
@@ -350,9 +350,9 @@ void statePendingIdSteps(void) {
     case 1:
       break;
     case 2:
-      if (func_8015B5D4(D_8014686C, 0x38) != 0 && D_80143F03 == state) {
+      if (testSharedFlagBit(D_8014686C, 0x38) != 0 && D_80143F03 == state) {
         D_8014832E = 0;
-        func_8015C088();
+        startFrontendSession();
         D_80146875 = 0x78;
         g_ScenarioProgress = 0;
         D_80146874 = 0xF;
@@ -361,64 +361,64 @@ void statePendingIdSteps(void) {
     }
   }
   if (D_80143F00 == 0x76 && D_80143F03 == 4) {
-    if (func_8015B5D4(D_8014686C, 0x13) == 0) {
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 0x13) == 0) {
+      startFrontendSession();
       D_80146874 = 7;
       D_80146875 = 0;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      D_1F800000[0] = findFreeRecord();
-      if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-        recordTable[(u32)D_1F800000[0] * 0x74] = 1;
-        D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x96;
+      scratchpadTypeFlagsTable[0] = findFreeRecord();
+      if ((scratchpadTypeFlagsTable[0] & 0xFFu) != 0xFFu) {
+        recordTable[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 1;
+        frontEntryHandlerState[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 0x96;
       }
-      if (D_80145ECC <= 0x2000000) {
-        D_1F800000[0] = findFreeRecord();
-        if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-          recordTable[(u32)D_1F800000[0] * 0x74] = 1;
-          D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x95;
+      if (sharedPositionDepthState <= 0x2000000) {
+        scratchpadTypeFlagsTable[0] = findFreeRecord();
+        if ((scratchpadTypeFlagsTable[0] & 0xFFu) != 0xFFu) {
+          recordTable[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 1;
+          frontEntryHandlerState[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 0x95;
         }
       }
     } else {
-      s32 *timer = &D_80145ECC;
+      s32 *timer = &sharedPositionDepthState;
 
       if (*timer <= 0x2000000) {
-        D_1F800000[0] = findFreeRecord();
-        if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-          recordTable[(u32)D_1F800000[0] * 0x74] = 1;
-          D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x96;
+        scratchpadTypeFlagsTable[0] = findFreeRecord();
+        if ((scratchpadTypeFlagsTable[0] & 0xFFu) != 0xFFu) {
+          recordTable[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 1;
+          frontEntryHandlerState[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 0x96;
         }
         if (*timer <= 0x2000000) {
-          D_1F800000[0] = findFreeRecord();
-          if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-            recordTable[(u32)D_1F800000[0] * 0x74] = 1;
-            D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x95;
+          scratchpadTypeFlagsTable[0] = findFreeRecord();
+          if ((scratchpadTypeFlagsTable[0] & 0xFFu) != 0xFFu) {
+            recordTable[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 1;
+            frontEntryHandlerState[(u32)scratchpadTypeFlagsTable[0] * 0x74] = 0x95;
           }
         }
       }
     }
   }
   if (D_80143F00 == 0x77) {
-    if (D_80143F03 == 2 && func_8015B5D4(D_8014686C, 0x3D) != 0 &&
-        func_8015B5D4(D_8014686C, 0x16) == 0) {
+    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 0x3D) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x16) == 0) {
       D_80146258 |= 8;
       D_8014832E = 0;
-      func_8015C088();
+      startFrontendSession();
       D_80146874 = 8;
       D_80146875 = 0x1E;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015B580(D_8014686C, 0x16);
+      setSharedFlagBit(D_8014686C, 0x16);
     }
   }
   if (D_80143F00 == 0x2D || D_80143F00 == 0x41 || D_80143F00 == 0x57 ||
       D_80143F00 == 0x10 || D_80143F00 == 0x73) {
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
   }

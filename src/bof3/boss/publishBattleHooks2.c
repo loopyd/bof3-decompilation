@@ -8,7 +8,7 @@ typedef void (*Boss00413Handler)(void);
  * stores 0x32 into D_80146875, and otherwise increments D_80146875 before
  * calling func_801DDF28. The second is the battle setup routine: it tests the
  * same bit and calls func_800AC844(2) and func_800AC844(3) while it is set,
- * and on the clear path runs func_800AC870(2, D_801EB630, 1) and
+ * and on the clear path runs func_800AC870(2, enemyReserveRecordsTable, 1) and
  * func_800AC754(2), publishes and clears the 0x1F800044 work record through
  * applyMainLookupRecord(0x5F) and selectActiveWorkSequence(1), and copies the
  * D_801EB688/D_801EB68A and D_801EB7A0/D_801EB7A2 pairs into that record. The
@@ -21,8 +21,8 @@ s32  dispatchHookMode2(u8);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss00413Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss00413Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss00413Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss00413Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1FB0
@@ -33,7 +33,7 @@ extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * otherwise increments D_80146875 before calling func_801DDF28) into
  * 0x801463A4, the setup routine setupOwner2PairRecord (calls
  * func_800AC844(2) and func_800AC844(3) on the set path, and on the clear path
- * func_800AC870(2, D_801EB630, 1), func_800AC754(2), the 0x1F800044 work record
+ * func_800AC870(2, enemyReserveRecordsTable, 1), func_800AC754(2), the 0x1F800044 work record
  * publication through applyMainLookupRecord(0x5F) and selectActiveWorkSequence(1), and the
  * D_801EB688/D_801EB68A and D_801EB7A0/D_801EB7A2 record copies) into
  * 0x801463A8, and the byte-masked step dispatcher dispatchHookMode2 into
@@ -47,7 +47,7 @@ extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks2(void) {
-  D_801463A4 = stateBattleModeSwitch2;
-  D_801463A8 = setupOwner2PairRecord;
+  battleFrontHookState = stateBattleModeSwitch2;
+  battleFrontendHookState = setupOwner2PairRecord;
   D_801463AC = (Boss00413Handler)dispatchHookMode2;
 }

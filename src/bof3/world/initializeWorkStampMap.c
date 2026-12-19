@@ -5,7 +5,7 @@ extern u8* workRecordCursor1F800044;
 /* @source 0x8014496D @kind unknown */
 extern u8 stampGateRecordId;
 /* @source 0x80146871 @kind unknown */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x80104000 @kind unknown */
 extern u8 stampRowStride;
 /* @source 0x8014931C @kind unknown */
@@ -54,7 +54,7 @@ extern void selectActiveWorkSequence(u32 flag);
 void initializeWorkStampMap(void) {
   u8 index;
 
-  if (stampGateRecordId == 9 || (D_80146871 & 1) != 0) {
+  if (stampGateRecordId == 9 || (sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
     return;
   }

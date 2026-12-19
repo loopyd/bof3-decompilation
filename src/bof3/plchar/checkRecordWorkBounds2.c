@@ -12,7 +12,7 @@ extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
 extern u8 effectGridYCoordinates[];
 /* @source 0x80144006 @kind unknown */
-extern u8 D_80144006[];
+extern u8 entryHeightThresholdTable[];
 
 /* Work-record table of the shared main-executable data segment: 0x140-byte
  * records based at 0x80145E90, counted by the byte at 0x80146254. This overlay
@@ -20,7 +20,7 @@ extern u8 D_80144006[];
  * of its own, so the record stays a byte view here.
  * @source 0x80145E90 @kind table
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80146254 @kind unknown */
 extern u8 D_80146254;
 
@@ -62,9 +62,9 @@ u8 checkRecordWorkBounds(u8 slot) {
 
   for (i = 1; i < D_80146254; i++) {
     row = (u32)slot * 0x74u;
-    work = &D_80145E90[i * 0x140];
+    work = &partyWorkRecordTable[i * 0x140];
     if (matchesProjectedWorkBounds(*(s32*)(effectGridXCoordinates + row), *(s32*)(effectGridYCoordinates + row),
-                      (s16)(*(u16*)(D_80144006 + row) + 0x200), 1, work) != 0) {
+                      (s16)(*(u16*)(entryHeightThresholdTable + row) + 0x200), 1, work) != 0) {
       return 1;
     }
   }

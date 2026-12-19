@@ -10,7 +10,7 @@
 void titleSetup(void) {
   u16 state;
 
-  func_80161808(2u);
+  resetLayoutBank(2u);
   emi_stream_init_slot(0x25fu);
 
   while (!func_80162D00()) {
@@ -18,7 +18,7 @@ void titleSetup(void) {
   }
 
   gameStagePaletteBank();
-  func_80161C20(0x8du, 100u,
+  activateFrontendSelection(0x8du, 100u,
                                 (GAME_FRONT_PALETTE_STAGE_SERIAL += 1u, 8u));
 
   state = GAME_FRONT_STATE;

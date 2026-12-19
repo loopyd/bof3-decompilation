@@ -3,7 +3,7 @@
 /* Overlay-wide step cell group. Byte 0 indexes the ten-entry handler run at
  * 0x801DAD68 through dispatchStepHandler; byte 1 selects a handler of the same
  * run through the views entered at 0x801DAD74 and 0x801DAD7C. */
-extern u8 D_801F294C[]; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState[]; /* @source 0x801F294C @kind data */
 
 /* Handler-pointer run entered at stepHandlerTable + 3 (0x801DAD74). */
 extern void (*D_801DAD74[])(void); /* @source 0x801DAD74 @kind table */
@@ -20,5 +20,5 @@ extern void (*D_801DAD74[])(void); /* @source 0x801DAD74 @kind table */
  * @residual none
  */
 void dispatchSubstepHandler(void) {
-    D_801DAD74[D_801F294C[1]]();
+    D_801DAD74[overlayStepGroupState[1]]();
 }

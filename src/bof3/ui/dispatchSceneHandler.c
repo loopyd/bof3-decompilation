@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchSceneHandler(u8 index) {
-  D_801CD4C0[scenarioState.scenario_id][index]();
+  scenarioSceneHandlerTable[scenarioState.scenario_id][index]();
 }

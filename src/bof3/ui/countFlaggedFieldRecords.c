@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014496F[]; /* @source 0x8014496F @kind data */
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F @kind data */
 
 /* @source 0x801D92B0
  * @behavior Counts records with bit 0 set in the seven bytes at 0x8014496F
@@ -19,7 +19,7 @@ u8 countFlaggedFieldRecords(void) {
     offset = 0;
     i = 0;
 next_record:
-    if ((D_8014496F[offset] & 1) != 0) {
+    if ((fieldRecordFlagTable[offset] & 1) != 0) {
         count++;
     }
     offset += 0xA4;

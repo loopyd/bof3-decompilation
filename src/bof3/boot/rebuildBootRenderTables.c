@@ -1,13 +1,13 @@
 #include "bof3/core/slus_internal.h"
 
-extern u8   D_80142CC0[];
-extern u8   D_80142CC4[];
-extern u8   D_80142CE0[];
+extern u8   bootSlotHeaderTable[];
+extern u8   renderCellTable[];
+extern u8   bootPacketArenaTable[];
 extern u32  g_PrimCursor;
 extern u8   bootPacketHeadTable[];
 extern u32* bootOrderingTableHeads[];
-extern u32  D_801459F8;
-extern u32  D_801459FC;
+extern u32  bootReadBufferState;
+extern u32  bootArenaLimitState;
 
 /* @behavior rebuilds the active boot-frame ordering-table and packet-pointer
  * tables, then restores the two fixed packet arena bounds.
@@ -40,15 +40,15 @@ void rebuildBootRenderTables(void) {
 
   index = 0;
   buffer_index = D_80143D44;
-  packet = D_80142CE0;
+  packet = bootPacketArenaTable;
   table_offset = (buffer_index + 4) << 3;
   do {
-    *(u32*)(D_80142CC0 + table_offset) = 0;
-    *(u32*)(D_80142CC4 + table_offset) = (u32)(packet + (buffer_index << 3));
+    *(u32*)(bootSlotHeaderTable + table_offset) = 0;
+    *(u32*)(renderCellTable + table_offset) = (u32)(packet + (buffer_index << 3));
     packet += 0x30;
     table_offset += 0x30;
   } while (++index < 0x38);
 
-  D_801459F8 = 0x800e4800;
-  D_801459FC = 0x800f5000;
+  bootReadBufferState = 0x800e4800;
+  bootArenaLimitState = 0x800f5000;
 }

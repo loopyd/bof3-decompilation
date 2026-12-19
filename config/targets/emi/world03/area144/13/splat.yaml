@@ -79,7 +79,7 @@ segments:
     - c
     - renderWorkRecordFan
     - '@source: src/bof3/world/renderWorkRecordFan.c'
-    - '@behavior: Overlay triangle-fan drawer called by stepWorkRecordHandlers with one work record of the six-record 0x1C-byte-stride table at 0x800E4800: it arms the draw mode for GetTPage(0, 1, 0x380, 0x100) on g_PrimCursor, appends a 0xC-byte draw-mode packet with the ordering class in record byte 0x1B, then emits four semi-transparent POLY_G3 packets at that same class, each using the projected screen pair at record offset 0x10 as vertex 0 and two of the other four projected pairs as vertices 1 and 2 in the sequence (0, 4), (4, 0xC), (0xC, 8) and (8, 0), with the record colour triplet from offsets 0x14 through 0x16 on vertex 0 and its halves on both rim vertices; each 0x1C-byte packet is seeded through func_8017A97C and SetSemiTrans and appended through GpuAppendPrim.'
+    - '@behavior: Overlay triangle-fan drawer called by stepWorkRecordHandlers with one work record of the six-record 0x1C-byte-stride table at 0x800E4800: it arms the draw mode for GetTPage(0, 1, 0x380, 0x100) on g_PrimCursor, appends a 0xC-byte draw-mode packet with the ordering class in record byte 0x1B, then emits four semi-transparent POLY_G3 packets at that same class, each using the projected screen pair at record offset 0x10 as vertex 0 and two of the other four projected pairs as vertices 1 and 2 in the sequence (0, 4), (4, 0xC), (0xC, 8) and (8, 0), with the record colour triplet from offsets 0x14 through 0x16 on vertex 0 and its halves on both rim vertices; each 0x1C-byte packet is seeded through seedTrianglePrimitive and SetSemiTrans and appended through GpuAppendPrim.'
   - - 2300
     - c
     - stepWorkRecordHandlers
@@ -94,12 +94,12 @@ segments:
     - c
     - stateFrontScriptGate
     - '@source: src/bof3/world/stateFrontScriptGate.c'
-    - '@behavior: Overlay handler word at 0x801F48F8, entry 1 of the local pointer run based at 0x801F48F4: it walks flag bits 0x17 through 0x1B of the shared work context 0x8014686C through the flag tester func_8015B5D4 and acts on the first clear bit, writing the per-state script index into byte 3 of the shared front record at 0x80148210 from the shared class byte 0x80145F09, setting the bit through func_8015B580 when the class byte selects it, and finally storing 0xFFFE into the front record halfword 0x0A.'
+    - '@behavior: Overlay handler word at 0x801F48F8, entry 1 of the local pointer run based at 0x801F48F4: it walks flag bits 0x17 through 0x1B of the shared work context 0x8014686C through the flag tester testSharedFlagBit and acts on the first clear bit, writing the per-state script index into byte 3 of the shared front record at 0x80148210 from the shared class byte 0x80145F09, setting the bit through setSharedFlagBit when the class byte selects it, and finally storing 0xFFFE into the front record halfword 0x0A.'
   - - 3616
     - c
     - stateScaledViewBand
     - '@source: src/bof3/world/stateScaledViewBand.c'
-    - '@behavior: Overlay handler word at 0x801F48FC, entry 2 of the local pointer run based at 0x801F48F4: it forms (0x1D8000 minus the work record coordinate word 0x38) shifted right by 15, returns untouched when that scale is zero, otherwise stores its absolute value into byte 7 of the front record at 0x80148210, stores level 1 when the scale is negative or level 5 when nonnegative into work record byte 8 and arms func_801ABBA8 with the published record and that level.'
+    - '@behavior: Overlay handler word at 0x801F48FC, entry 2 of the local pointer run based at 0x801F48F4: it forms (0x1D8000 minus the work record coordinate word 0x38) shifted right by 15, returns untouched when that scale is zero, otherwise stores its absolute value into byte 7 of the front record at 0x80148210, stores level 1 when the scale is negative or level 5 when nonnegative into work record byte 8 and arms armFrontendRecord with the published record and that level.'
   - - 3764
     - c
     - advanceWorkCounter
@@ -114,7 +114,7 @@ segments:
     - c
     - stateScaledViewMode
     - '@source: src/bof3/world/stateScaledViewMode.c'
-    - '@behavior: Overlay handler word at 0x801F4908, entry 5 of the local pointer run based at 0x801F48F4: it forms (0x1C0000 minus the work record coordinate word 0x38) shifted right by 15, and when that scale is nonzero stores level 1 into work record byte 8, stores the absolute scale into byte 7 of the front record at 0x80148210, re-reads the work record level byte and arms func_801ABBA8 with the published record and that level; on every path it sets bit 3 (0x08) of the shared mode halfword 0x80146258.'
+    - '@behavior: Overlay handler word at 0x801F4908, entry 5 of the local pointer run based at 0x801F48F4: it forms (0x1C0000 minus the work record coordinate word 0x38) shifted right by 15, and when that scale is nonzero stores level 1 into work record byte 8, stores the absolute scale into byte 7 of the front record at 0x80148210, re-reads the work record level byte and arms armFrontendRecord with the published record and that level; on every path it sets bit 3 (0x08) of the shared mode halfword 0x80146258.'
   - - 4012
     - c
     - claimStoreIndexLower

@@ -30,7 +30,7 @@ void serviceScratchWorkCursor(void) {
   state->unk_1c += 0x1199u;
 
   if (--((WorkareaSelectState*)scratchpadWorkPointer)->timer_09 == 0) {
-    func_8015DF18(0x20D);
+    queueFrontendCue(0x20D);
     ((WorkareaSelectState*)scratchpadWorkPointer)->mode_01++;
   }
 }

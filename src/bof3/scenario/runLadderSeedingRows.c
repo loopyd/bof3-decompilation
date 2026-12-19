@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
 extern s16 D_801492DA;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
@@ -21,8 +21,8 @@ void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F9800
  * @behavior Slot 16 of the 31-word code-pointer run at 0x801FE288 (pointer
@@ -48,8 +48,8 @@ void func_8015C058(void);
  *   cells except the word -0x2AA at +0x64 and the word 0x200 at +0x6C, then
  *   advances to 6. Slot 6, once the progress byte reads 0x31, sets scenario flag
  *   bits 0x12 and 0x13 of the shared flag word D_8014686C (0x8014686C) through
- *   func_8015B580, releases the overlay through the shared release helper
- *   func_8015C058 and clears the shared bytes 0x80146865, 0x80146866 and
+ *   setSharedFlagBit, releases the overlay through the shared release helper
+ *   releaseFrontendOverlay and clears the shared bytes 0x80146865, 0x80146866 and
  *   0x80146867, the sub-state byte and D_80146874 (0x80146874), in that order.
  *   It takes no arguments and returns nothing; its 0x18-byte frame keeps only
  *   $ra, the sub-state byte is read once before the frame is grown, and every
@@ -102,17 +102,17 @@ void runLadderSeedingRows(void) {
     break;
   case 2:
     object_index = findFreeRecord();
-    scratch = &D_1F800000;
+    scratch = &scratchpadTypeFlagsTable;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
     recordTable[(u32)object_index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-    *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2BA;
-    *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-    *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0x260;
-    D_80143FD1[(u32)*scratch * 0x74u] = 0x14u;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+    *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2BA;
+    *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+    *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x260;
+    frontEntryValueTable[(u32)*scratch * 0x74u] = 0x14u;
     D_80146875 = 3;
     break;
   case 3:
@@ -129,25 +129,25 @@ void runLadderSeedingRows(void) {
     break;
   case 5:
     object_index = findFreeRecord();
-    scratch = &D_1F800000;
+    scratch = &scratchpadTypeFlagsTable;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
     recordTable[(u32)object_index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-    *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
-    *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-    *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0x200;
-    D_80143FD1[(u32)*scratch * 0x74u] = 0x14u;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+    *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2AA;
+    *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+    *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x200;
+    frontEntryValueTable[(u32)*scratch * 0x74u] = 0x14u;
     D_80146875 = 6;
     break;
   case 6:
     if (g_ScenarioProgress == 0x31) {
-      func_8015B580(D_8014686C, 0x12);
-      func_8015B580(D_8014686C, 0x13);
-      func_8015C058();
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x12);
+      setSharedFlagBit(D_8014686C, 0x13);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;

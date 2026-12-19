@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Shared no-argument update helper of the main executable, outside this
@@ -20,7 +20,7 @@ extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
 /* Shared battle byte at 0x80146384 of the main executable: the zero-extended
- * byte the helper func_800A9820 consumes, the same argument the exact sibling
+ * byte the helper markBattlerTargetReady consumes, the same argument the exact sibling
  * raiseFlag4ThenForwardBattleByteAndInvokeHelperBmagicMagic05703_801EFEEC
  * forwards. Its role is not established here, so it keeps its address-derived
  * name; this target's generated undefined-syms map already binds the address. */
@@ -47,7 +47,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  *           at 0x1F800044 (lui $v0,0x1F80 / lw $v0,0x44($v0)) and read the
  *           object's unsigned byte 0x0B; when that byte is exactly 7 it loads
  *           the shared battle byte at 0x80146384 (lui $a0,%hi / lbu %lo) and
- *           passes it to the helper func_800A9820, which returns no value that
+ *           passes it to the helper markBattlerTargetReady, which returns no value that
  *           the body reads. Every non-zero answer then reaches the same tail:
  *           the body loads the shared battle work record pointer at 0x801EB4E0
  *           once, decrements that record's byte 0x0B at byte width (lbu 0xB /
@@ -76,7 +76,7 @@ void callForwardBattleGlobal(
   if (advanceFrontWorkSequence()) {
     work = D_1F800044;
     if (work[0xB] == 7) {
-      func_800A9820(D_80146384);
+      markBattlerTargetReady(D_80146384);
     }
     record801EB4E0[0xB]--;
     clearQueuedSlotState();

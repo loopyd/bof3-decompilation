@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern void* D_80146884; /* @source 0x80146884 @kind data */
+extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2E44
  * @behavior Entry 6 of the target handler table at 0x801F37AC: runs the shared
@@ -26,9 +26,9 @@ void runStartupAnimIncrement(
     void) {
   u8* record;
 
-  func_8015C088();
-  record = D_80146884;
+  startFrontendSession();
+  record = workRecordCursorState;
   record[0x74] &= ~1u;
-  record = D_80146884;
+  record = workRecordCursorState;
   *(u16*)(record + 0x7E) += 1;
 }

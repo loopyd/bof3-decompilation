@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shared work record pointer cell. @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* Shared scenario-progress cell; this handler touches only its low byte.
  * @source 0x80146864 @kind unknown
  */
@@ -19,7 +19,7 @@ extern u32 g_ScenarioProgress;
  * @residual none
  */
 void stateProgressClear(void) {
-  if (D_80146250[0x79] == 0) {
+  if (publishedWorkRecordState[0x79] == 0) {
     *(u8 *)&g_ScenarioProgress += 1;
   }
 }

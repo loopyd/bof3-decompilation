@@ -4,12 +4,12 @@
  * @source 0x801DE018
  * @behavior Refreshes the AREA030 message textAdvanceState through saveUpdateTextAdvance, then
  * walks the four text slots: each textSlot's current character is read through its
- * D_801E28F4 record pointer at the D_801E31E0 counter and classified with the
- * D_801E31F0 textAdvanceState byte and the D_801E31E4 textSlot slotTimer into an action 0/1/2;
+ * textSlotRecordTable record pointer at the textSlotCounterTable counter and classified with the
+ * textAdvanceState textAdvanceState byte and the textSlotTimerTable textSlot slotTimer into an action 0/1/2;
  * action 1 advances the counter with a 12-frame slotTimer reload while the current
  * character has no 0x80 terminator bit, otherwise it publishes the textSlot index
- * D_801E28F8[slotByteOffset] plus the record byte 0x0F into the message textAdvanceState at
- * D_80143FCF once that sum reaches the signed publishedLimit there (also storing the
+ * textSlotIndexTable[slotByteOffset] plus the record byte 0x0F into the message textAdvanceState at
+ * entryLimitTable once that sum reaches the signed publishedLimit there (also storing the
  * record byte 0x10 at +3) and resets the textSlot; action 2 resets the textSlot pair.
  * @status exact
  * @match 100.00
@@ -26,10 +26,10 @@ void stateTextCompletedLimit(void) {
   saveUpdateTextAdvance();
 
   one = 1;
-  publishedLimit = &D_80143FCF;
-  slotCount = D_801E31E0;
-  slotTimer = D_801E31E4;
-  textSlot = D_801E28F4;
+  publishedLimit = &entryLimitTable;
+  slotCount = textSlotCounterTable;
+  slotTimer = textSlotTimerTable;
+  textSlot = textSlotRecordTable;
   slotByteOffset = 0;
 
   do {
@@ -46,7 +46,7 @@ void stateTextCompletedLimit(void) {
         slotTimer[0] = slotTimer[0] - 1;
       } while (0);
     }
-    textAdvanceState = D_801E31F0;
+    textAdvanceState = textAdvanceState;
     if (textAdvanceState == one) {
       if (slotCount[0] == 0) {
         slotAction = 1;
@@ -70,10 +70,10 @@ void stateTextCompletedLimit(void) {
       if ((textSlot->text[slotCount[0]] & 0x80) != 0) {
         u8 *limitRecord;
 
-        limitRecord = D_801E3210;
+        limitRecord = limitRecordPointerState;
 
-        if ((D_801E28F8[slotByteOffset] + *(s8 *)(limitRecord + 0xF)) >= publishedLimit[0]) {
-          publishedLimit[0] = D_801E28F8[slotByteOffset] + *(s8 *)(limitRecord + 0xF);
+        if ((textSlotIndexTable[slotByteOffset] + *(s8 *)(limitRecord + 0xF)) >= publishedLimit[0]) {
+          publishedLimit[0] = textSlotIndexTable[slotByteOffset] + *(s8 *)(limitRecord + 0xF);
           do {
             publishedLimit[3] = limitRecord[0x10];
           } while (0);
@@ -94,5 +94,5 @@ void stateTextCompletedLimit(void) {
     } while (0);
     textSlot++;
     slotByteOffset += 8;
-  } while ((s32)slotCount < (s32)D_801E31E4);
+  } while ((s32)slotCount < (s32)textSlotTimerTable);
 }

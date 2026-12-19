@@ -28,7 +28,7 @@ void selectLocalCleanupSubstate(void) {
 
   advanceRankedLocalCounter(D_1F800044->unk_05);
   clearBattlerActionFlags(D_1F800044->unk_05);
-  work = D_80146250;
+  work = publishedWorkRecordState;
   if ((work->unk_124 & 4u) != 0u) {
     D_1F800044->unk_09 = 30u;
     D_1F800044->unk_03 = 1u;
@@ -57,16 +57,16 @@ void selectLocalCleanupSubstate(void) {
     --*count;
     index = 0u;
     do {
-      D_80146250->pad_12c[index] = 0u;
+      publishedWorkRecordState->pad_12c[index] = 0u;
       ++index;
     } while (index < 8u);
-    cleanupWork = D_80146250;
+    cleanupWork = publishedWorkRecordState;
     cleanupWork->unk_121 = 0u;
     cleanupWork->unk_128 &= 0xfffb84ffu;
-    D_80146250->unk_136 = 0u;
-    D_80146250->unk_137 = 0u;
-    D_80146250->unk_138 = 0u;
-    D_80146250->unk_139 = 0u;
+    publishedWorkRecordState->unk_136 = 0u;
+    publishedWorkRecordState->unk_137 = 0u;
+    publishedWorkRecordState->unk_138 = 0u;
+    publishedWorkRecordState->unk_139 = 0u;
     func_800A9BD8(D_1F800044->unk_05);
     if (allLocalRecordsReady() != 0u || availableLocalCount == 0u) {
       ready = &battleStateFlags;
@@ -77,12 +77,12 @@ void selectLocalCleanupSubstate(void) {
         flaggedActorIndex == D_1F800044->unk_05) {
       *lateFlags &= 0xbfffu;
     }
-    if ((D_80146250->unk_128 & 1u) != 0u) {
+    if ((publishedWorkRecordState->unk_128 & 1u) != 0u) {
 substate4:
       D_1F800044->unk_03 = 4u;
     } else {
       clearPendingBit(D_1F800044->unk_05);
-      finalWork = D_80146250;
+      finalWork = publishedWorkRecordState;
       finalWork->unk_124 &= ~0x70u;
       finalWork->unk_124 &= ~0x200u;
       D_1F800044->unk_01 = 3u;

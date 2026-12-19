@@ -18,7 +18,7 @@ void submitIndexedBlockCopy(u32 variant);
  * unresolved: the exact lifts that call it treat it as a two-value request
  * helper, so the parameters stay structural. This target's generated
  * undefined-funcs map binds the address, so no map row is added. */
-extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
+extern void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 
 /* @source 0x801F465C
  * @behavior Overlay step handler, entry 14 of the work-byte-2 handler table at
@@ -34,7 +34,7 @@ extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
  *           (byte 0x09 / 5) + 7 on every tick whose byte 0x09 is a multiple of
  *           five, advances byte 0x09 by one through a fresh cell read, and
  *           finally re-reads the cell to pass the shared request helper
- *           func_8015507C the selector 0x42 and the level (halfword 0x32 / 6) +
+ *           activateCellPrimitives the selector 0x42 and the level (halfword 0x32 / 6) +
  *           0x18 truncated to 16 bits. Takes no arguments, returns nothing and
  *           uses a 0x20-byte frame that keeps the return address at 0x18. The
  *           role of the halfword at 0x32 beyond that countdown, and of the
@@ -72,5 +72,5 @@ void stateCountdownGateStep(
   stepCursor[9]++;
   levelCursor = scratchpadWorkPointer;
   level = (s16) * (u16*)(levelCursor + 0x32) / 6 + 0x18;
-  func_8015507C(0x42, level);
+  activateCellPrimitives(0x42, level);
 }

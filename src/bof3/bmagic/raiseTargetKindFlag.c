@@ -14,7 +14,7 @@ typedef struct BmagicMagic06000LocalPanelRow {
 /* Local panel record array in main RAM, outside this overlay's image. Bound
  * through this target's generated undefined_syms_auto.txt, which the two
  * sibling lifts above resolve the same way, so no target-map row is added. */
-extern BmagicMagic06000LocalPanelRow D_801EB6AC[]; /* @source 0x801EB6AC @kind table */
+extern BmagicMagic06000LocalPanelRow localPanelRecordTable[]; /* @source 0x801EB6AC @kind table */
 
 /* Per-kind flag words in main RAM, 256 bits over eight words, indexed by the
  * record's kind byte the same way the battle lifts index the neighbouring flag
@@ -51,6 +51,6 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 void raiseTargetKindFlag(void) {
   u8 kind;
 
-  kind = D_801EB6AC[D_80146384 - 3].kind;
+  kind = localPanelRecordTable[D_80146384 - 3].kind;
   D_80144FA0[kind >> 5] |= 1u << (kind & 0x1F);
 }

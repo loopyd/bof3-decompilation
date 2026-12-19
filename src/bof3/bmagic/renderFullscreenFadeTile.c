@@ -16,7 +16,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * binds the address, so no target-map row is needed. The cell holds 15 times
  * work-object byte 9 between that store and the two reads that follow the
  * tile's own stores. */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind unknown */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind unknown */
 
 /* Shared main-executable graph-type query bound by this target's generated
  * support file; it takes no arguments and returns the integer graph type. */
@@ -90,7 +90,7 @@ void renderFullscreenFadeTile(
   tile->x0 = 0;
   tile->h = 0xF0;
   work = D_1F800044;
-  shade = &D_1F800002;
+  shade = &scratchpadParamState;
   *shade = work[9] * 15;
   tile->r0 = *shade;
   tile->g0 = *shade;

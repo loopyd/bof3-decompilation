@@ -12,12 +12,12 @@ extern u8* D_1F800044;
  * 0x0A this handler consumes two units of. Declared as the paired handler
  * declares it so the halfword field keeps its word stride; the two byte fields
  * are reached through a byte pointer. */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Pointer cell of the shared 0x140-byte work-record table at 0x80145E90; the
  * distance the two are divided by is the record index of that table. */
-extern u8* D_80146250;
-extern u8 D_80145E90[];
+extern u8* publishedWorkRecordState;
+extern u8 partyWorkRecordTable[];
 
 /* Shared resident distance routine: takes the coordinate pair and returns its
  * distance, which the callers narrow to a signed halfword. */
@@ -62,9 +62,9 @@ void stateMotionReleaseSeed(void) {
   *(s32*)(D_1F800044 + 0x14) = 0;
   D_1F800044[4] = 1;
   selectActiveWorkSequence(0x3B);
-  ((u8*)D_80148210)[0] |= 0x40;
+  ((u8*)workCounterRecordState)[0] |= 0x40;
   index =
-      (s32)((((u32)((u8*)D_80146250 - (u8*)D_80145E90)) * 0xCCCCCCCDu)) >> 6;
-  ((u8*)D_80148210)[1] = (u8)(index * 0x14);
-  D_80148210[5] -= 2;
+      (s32)((((u32)((u8*)publishedWorkRecordState - (u8*)partyWorkRecordTable)) * 0xCCCCCCCDu)) >> 6;
+  ((u8*)workCounterRecordState)[1] = (u8)(index * 0x14);
+  workCounterRecordState[5] -= 2;
 }

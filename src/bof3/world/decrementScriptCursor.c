@@ -16,7 +16,7 @@ extern u8 D_80143BB0;
  * form.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F3D40
  * @behavior State handler of this overlay, reached through the word 0x801F6610,
@@ -35,6 +35,6 @@ extern u16* D_80148210;
  */
 void decrementScriptCursor(void) {
   if (D_80143BB0 == 5) {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

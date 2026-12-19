@@ -19,6 +19,6 @@ void activateTaskRandomLabel(u8 task_index) {
   }
 
   offset = narrow_task_index * 0x98;
-  D_8014688E[offset] = 1;
+  ownerScanRecordTable[offset] = 1;
   taskLabelCodes[offset / 2] = value + 0xC2;
 }

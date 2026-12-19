@@ -14,8 +14,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * re-reads the phase around the second vertex pair. The original materialises
  * the phase cell address once and keeps it live across the loop, so the pair
  * stays two named rows. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* The two interleaved coefficient bytes of the fan tint, at 0x801F0B9C and
  * 0x801F0B9D inside the fourteen-word code-pointer run this overlay stores at
@@ -40,7 +40,7 @@ s32 mathCosineFixed(s32 arg0);
  * drawTranslucentFanOfSixteenGouraudTrianglesFromOriginAtRadius100TintedBy
  * WorkByte9WeightedEightTwoOneBmagicMagic00603_801F0790 gives its own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -114,7 +114,7 @@ void renderFanCoefficientTint(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  phase = (s16 *)&D_1F800004;
+  phase = (s16 *)&scratchpadAngleState;
   *phase = 0;
   SPAD_REF(u16, 0x00) = 0x18;
 
@@ -130,7 +130,7 @@ void renderFanCoefficientTint(
   cells = (u16 *)(phase - 2);
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     prim->x0 = centreX;

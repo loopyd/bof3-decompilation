@@ -4,7 +4,7 @@
  * @behavior shop work-block step counter shared by the phase steps
  *           commitSlotRowFlag, rollbackSlotRowStep and retreatSlotRowStep: submits the
  *           texture row 0x1C at row 0x14 through drawEncodedTextAt, passing the
- *           value returned by func_801502D0(work byte + 0x63) as its fifth
+ *           value returned by resolveTextHandle(work byte + 0x63) as its fifth
  *           argument, then counts the shared frame timer phaseTimer down by
  *           one. When that countdown reaches zero, or the shared pad state
  *           GAME_FRONT_PAD_STATE is nonzero, it re-arms phaseTimer with 0x3C, advances
@@ -25,7 +25,7 @@ u32 tickPhaseTimerAdvance(u8* arg0, u8 arg1) {
   volatile u8* timer;
   u8           value;
 
-  drawEncodedTextAt(0x1C, 0x14, 0, 0xFF, func_801502D0(*arg0 + 0x63));
+  drawEncodedTextAt(0x1C, 0x14, 0, 0xFF, resolveTextHandle(*arg0 + 0x63));
   timer = &phaseTimer;
   value = *timer - 1;
   *timer = value;

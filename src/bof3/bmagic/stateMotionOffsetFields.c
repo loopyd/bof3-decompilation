@@ -16,18 +16,18 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * words to work words 0xC and 0x10 and stores the sums into work words 0x34 and
  * 0x38, so the pair is read here at scalar width, once per sum, and its role
  * stays address-anchored. */
-extern u32 D_80149308; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C; /* @source 0x8014930C @kind unknown */
 
 /* Shared main-executable helpers, all outside this overlay image and bound by
  * this target's generated undefined_funcs_auto.txt rows. func_800AFD9C is
  * invoked first with no argument set up and its result discarded, func_801DD350
  * takes the scratchpad work pointer whose step words this body has just seeded,
- * and func_8015DF18 takes the cue 0x100 this body passes in the first argument
+ * and queueFrontendCue takes the cue 0x100 this body passes in the first argument
  * register. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801EF38C
  * @behavior Seeds the scratchpad work object for one stage of a battle-magic
@@ -40,7 +40,7 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  *           body publishes the absolute position pair: work word 0x34 takes the
  *           shared word 0x80149308 plus work word 0xC and work word 0x38 takes
  *           the shared word 0x8014930C plus work word 0x10, the second sum
- *           filling the call delay slot of func_8015DF18, which is invoked with
+ *           filling the call delay slot of queueFrontendCue, which is invoked with
  *           cue 0x100. Finally the body re-reads the cell for each access group
  *           of the rearm: work byte 0xB takes 0x34 and work word 0x14 takes
  *           0x2FFF through the first re-read, work byte 9 is cleared through the
@@ -71,7 +71,7 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  *           Representation: the two position sums are written through the work
  *           pointer's byte view, one pointer read for both stores. Measured
  *           contrast on this span: the element form
- *           position[13] = D_80149308 + position[3] with a u32 pointer local
+ *           position[13] = renderPairXState + position[3] with a u32 pointer local
  *           scored 39/48 instructions and 188 bytes, leaving first difference at
  *           +0x28 where the compiler hoisted the second pair load, the second
  *           step load and the cue argument above the first store, and dropping
@@ -92,9 +92,9 @@ void stateMotionOffsetFields(void) {
   work[4] = 0;
   func_801DD350((u8 *)work);
   position = g_battle_work;
-  *(u32 *)(position + 0x34) = D_80149308 + *(u32 *)(position + 0xC);
+  *(u32 *)(position + 0x34) = renderPairXState + *(u32 *)(position + 0xC);
   *(u32 *)(position + 0x38) = D_8014930C + *(u32 *)(position + 0x10);
-  func_8015DF18(0x100);
+  queueFrontendCue(0x100);
   rearm = (u32 *)g_battle_work;
   ((u8 *)rearm)[0xB] = 0x34;
   rearm[5] = 0x2FFF;

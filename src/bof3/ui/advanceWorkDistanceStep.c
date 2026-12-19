@@ -21,7 +21,7 @@ extern s32 sampleMapHeight(s32 x, s32 y);
  * overlay's payload, so they belong to the shared image; the second is already
  * bound by the shared map, the first carries only this origin tag.
  */
-extern s32 D_80149308; /* @source 0x80149308 @kind data */
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
 
 /* The offset 0x3C cell of the first UI work record based at 0x801DA048, a
@@ -67,8 +67,8 @@ void advanceWorkDistanceStep(void)
     s32 *ramp = &D_801DA084;
 
     *ramp += 0x200000;
-    if ((sampleMapHeight(D_80149308, D_8014930C) << 16) < *ramp) {
-        *ramp = sampleMapHeight(D_80149308, D_8014930C) << 16;
+    if ((sampleMapHeight(renderPairXState, D_8014930C) << 16) < *ramp) {
+        *ramp = sampleMapHeight(renderPairXState, D_8014930C) << 16;
         D_801DA04E = 1;
     } else {
         D_801DA04E = 0;

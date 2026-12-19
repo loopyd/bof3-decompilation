@@ -15,9 +15,9 @@ void storeHalvedAction66Modifier(void)
 
   battleState = 4;
   selection = actingBattlerWorkIndex;
-  battler = D_80146394;
-  power = D_801CA71B[0x66 * 0x14];
+  battler = damageTargetIndexState;
+  power = selectionActionPercentTable[0x66 * 0x14];
   battleStateCode = 0x66;
-  D_8014639C.record[2] = mathScaledDamageRoll(selection, battler, power, 0);
-  D_8014639C.record[2] /= 2;
+  selectionRecordPointerState.record[2] = mathScaledDamageRoll(selection, battler, power, 0);
+  selectionRecordPointerState.record[2] /= 2;
 }

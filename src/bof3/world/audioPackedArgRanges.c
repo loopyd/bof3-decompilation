@@ -3,7 +3,7 @@
 extern u8 uiMode;
 extern u8 fairyProgress;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2F58
  * @behavior Overlay entry that starts shared state entry 0x3A at progress 0x0A
@@ -12,7 +12,7 @@ void func_8015C088(void);
  *   0x17..0x1C (the `addiu -0x17` / `sltiu 6` pair), then does the same for the
  *   second argument against 0x33..0x38 (`sra $v0,$a1,16`, `addiu -0x33`,
  *   `sltiu 6`) and returns 0 when that also fails. On a match it runs the shared
- *   front-end startup helper func_8015C088() and then stores 0x3A into the state
+ *   front-end startup helper startFrontendSession() and then stores 0x3A into the state
  *   selector uiMode and 0x0A into the progress byte fairyProgress, returning 1.
  *   The 0x18-byte frame only keeps $ra across the call: the $ra store fills the
  *   first range test's branch delay slot, each byte store materialises the
@@ -47,7 +47,7 @@ s32 audioPackedArgRanges(
   if ((u32)((arg1 >> 16) - 0x33) >= 6u) {
     return 0;
   }
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x3A;
   fairyProgress = 0xA;
   return 1;

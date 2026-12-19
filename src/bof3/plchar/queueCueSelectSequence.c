@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  * adjustEvenRouteByteThenAdvanceStepWhenRouteSampleAbove64ElseClaimWorkProbeLayersSelectSequence42PlcharPlp02500_801CE770
  * of this family declares the same word argument and passes the same
  * expression. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * original passes the sequence ((work byte 8 - 1) / 2 + 0x42) truncated to a
@@ -32,7 +32,7 @@ u32 func_8014D8D4(u8 arg0);
  *           work byte 3 reads zero. It reads the work record published at the
  *           scratchpad pointer cell 0x1F800044 and, in order, queues the cue
  *           taken from the record's unsigned halfword 0x2C plus 0x100 through
- *           func_8015DF18, selects the shared work sequence
+ *           queueFrontendCue, selects the shared work sequence
  *           ((record byte 8 - 1) / 2 + 0x42) truncated to a byte through
  *           func_8014D8D4, arms the countdown byte 0x0A with 8 and sets the
  *           dispatch byte 3 to 1. Both calls answer nothing it keeps; it has no
@@ -57,7 +57,7 @@ u32 func_8014D8D4(u8 arg0);
  */
 void queueCueSelectSequence(
     void) {
-  func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+  queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xA] = 8;
   D_1F800044[3] = 1;

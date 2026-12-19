@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's in-image code pointer run fills 0x800C2180 through 0x800C21C7:
- * the reviewed `textbin` row T_800C2180 holds its first sixteen words and the
+ * the reviewed `textbin` row workStepHandlerTable holds its first sixteen words and the
  * row labelled workStepHandlerTail its last two, which are code pointers too. The run
  * is only referenced here. This dispatcher indexes it from the word 0x800C2190,
  * an interior word of it, so the run stays two reviewed rows and this

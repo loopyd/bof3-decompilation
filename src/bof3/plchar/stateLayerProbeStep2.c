@@ -13,7 +13,7 @@ extern u8* D_1F800044;
  * layer position query of this step only while this byte reads nonzero.
  * @source 0x1F800000 @kind data
  */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Layer probe offset words of the shared main-executable data section: one
  * first-coordinate and one second-coordinate offset per probed layer, added to
@@ -102,7 +102,7 @@ void stateLayerProbeStep(
   x = *(s32*)(D_1F800044 + 0x34) + D_80181BAC;
   y = *(s32*)(D_1F800044 + 0x38) + D_80181BB0;
   sample = func_80154F78(x, y, 3);
-  if (D_1F800000[0] != 0 && (s16)sample >= 0x41) {
+  if (scratchpadTypeFlagsTable[0] != 0 && (s16)sample >= 0x41) {
     if (*(s16*)(D_1F800044 + 0x3E) < (s16)func_80154F28(x, y)) {
       D_1F800044[0x2B] = 0;
     }
@@ -110,7 +110,7 @@ void stateLayerProbeStep(
   x = *(s32*)(D_1F800044 + 0x34) + D_80181BBC;
   y = *(s32*)(D_1F800044 + 0x38) + D_80181BC0;
   sample = func_80154F78(x, y, 5);
-  if (D_1F800000[0] != 0 && (s16)sample >= 0x41) {
+  if (scratchpadTypeFlagsTable[0] != 0 && (s16)sample >= 0x41) {
     if (*(s16*)(D_1F800044 + 0x3E) < (s16)func_80154F28(x, y)) {
       D_1F800044[0x2B] = 0;
     }

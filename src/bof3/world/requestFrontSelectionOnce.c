@@ -23,9 +23,9 @@ extern u8 uiMode;
 extern s8 fairyProgress;
 /* Shared context words of the main executable the bundle is seeded from. */
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 
 /* Shared front selector/context setter at 0x8019FA28: seeds a front selector
  * context with a selection seed, two context words and a kind.
@@ -34,7 +34,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F5E1C
  * @behavior Guarded one-shot front selection request. It returns at once while
@@ -43,7 +43,7 @@ void func_8015C058(void);
  *           gates are open it publishes the front selector bundle: the seed
  *           halfword D_80145048 takes the shared halfword D_80143F00, and the
  *           context words D_80145040 and D_80145044 take the shared words
- *           D_80145EC4 and D_80145EC8. It then requests selection 0x62 with
+ *           sharedPositionXState and sharedPositionYState. It then requests selection 0x62 with
  *           context 0x380000 and 0x2C0000 of kind 1 through 0x8019FA28, runs
  *           the shared overlay release helper 0x8015C058, and clears the state
  *           entry byte uiMode and the gating sub-state byte fairyProgress.
@@ -77,11 +77,11 @@ void requestFrontSelectionOnce(void) {
   if (D_80143BB0 == 2) {
     return;
   }
-  D_80145040 = D_80145EC4;
-  D_80145044 = D_80145EC8;
+  D_80145040 = sharedPositionXState;
+  D_80145044 = sharedPositionYState;
   D_80145048 = D_80143F00;
   resolveFrontSelection(0x62, 0x380000, 0x2C0000, 1);
-  func_8015C058();
+  releaseFrontendOverlay();
   uiMode = 0;
   *gate = 0;
 }

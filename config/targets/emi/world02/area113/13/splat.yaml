@@ -29,17 +29,17 @@ segments:
     - c
     - stateStatusModeGate
     - '@source: src/bof3/world/stateStatusModeGate5.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 4 into the shared status halfword D_801490A8; when the gate byte is zero it reads the shared byte D_801454EC and stores 3 into D_801490A8 while that byte is below 6, or 2 while it is 6 or more. The 4 and 3 paths then store 6 into the shared mode byte at 0x801D4285; the 2 path leaves that byte alone.'
+    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 4 into the shared status halfword D_801490A8; when the gate byte is zero it reads the shared byte statusSelectorState and stores 3 into D_801490A8 while that byte is below 6, or 2 while it is 6 or more. The 4 and 3 paths then store 6 into the shared mode byte at 0x801D4285; the 2 path leaves that byte alone.'
   - - 96
     - c
     - setHandlerIndex3Gate
     - '@source: src/bof3/world/setHandlerIndex3Gate.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the shared handler index byte D_801D4286; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
+    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the shared handler index byte handlerIndexState; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 144
     - c
     - setHandlerIndex5Gate
     - '@source: src/bof3/world/setHandlerIndex5Gate.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 5 into the shared handler index byte D_801D4286; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
+    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 5 into the shared handler index byte handlerIndexState; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 192
     - c
     - stateModeIndex6Gate

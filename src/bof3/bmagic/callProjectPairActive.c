@@ -20,7 +20,7 @@ extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * re-reads it twice, each read a fresh `lui $v1` plus `lh $v1` pair rather than
  * a live base, so it is bound as its own cell and not through the phase
  * pointer. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Work-byte-2 handler table of this state, based at 0x801F0684: entry 0 =
  * 0x801F0018, entry 1 = 0x801F0070, entry 2 = 0x801F00DC, entry 3 =
@@ -61,7 +61,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared main-executable helper called once the work object is active and its
  * position pair has been projected. Unlifted and unnamed, so it keeps its raw
  * name; this caller passes no arguments and reads no result. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's draw routine at 0x801F01A4: it reads the work record words
  * 0x34 and 0x38 this body projects into, links the sprite primitive and emits
@@ -123,16 +123,16 @@ void callProjectPairActive(
     phase = (s16 *)&D_1F80000E;
     *phase = ((gate_record[9] * 3) & 0x3F) << 6;
     sample = mathSineFixed((D_80143E6C & 0xF) << 6);
-    D_1F800000 = *(s32 *)(g_battle_work + 0xC) + ((sample << 4) >> 12);
+    scratchpadTypeFlagsTable = *(s32 *)(g_battle_work + 0xC) + ((sample << 4) >> 12);
     sample = mathCosineFixed(*phase);
     *(s32 *)(g_battle_work + 0x34) =
-        *(s32 *)(record801EB4E0 + 0x34) + ((sample * D_1F800000) >> 3);
+        *(s32 *)(record801EB4E0 + 0x34) + ((sample * scratchpadTypeFlagsTable) >> 3);
     sample = mathSineFixed(*phase);
     angle = (D_80143E6C & 0x3F) << 6;
     *(s32 *)(g_battle_work + 0x38) =
-        *(s32 *)(record801EB4E0 + 0x38) + ((sample * D_1F800000) >> 3);
+        *(s32 *)(record801EB4E0 + 0x38) + ((sample * scratchpadTypeFlagsTable) >> 3);
     *(s32 *)(g_battle_work + 0x38) += (mathCosineFixed(angle) << 7) >> 3;
-    func_800AF764();
+    updateBattleWorkPass();
     renderTintedTextureQuad();
   }
 }

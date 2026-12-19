@@ -1,6 +1,6 @@
 g_battle_work = 0x1F800044;
-func_800A9610 = 0x800A9610;
-func_8019651C = 0x8019651C;
+raiseBattlerStatusFlag = 0x800A9610;
+submitPositionEffect = 0x8019651C;
 clearQueuedSlotState = 0x801E5988;
 dispatchLocalHandlers = 0x801EEC04;
 stateSeedWorkPosition = 0x801EEC5C;

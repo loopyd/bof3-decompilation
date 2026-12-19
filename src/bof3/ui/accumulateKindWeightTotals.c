@@ -30,12 +30,12 @@ void accumulateKindWeightTotals(void) {
   *total_a = 0;
   fairyKind11WeightTotal = 0;
 
-  weight = D_801F2706;
+  weight = slotGreenChannelTable;
   offset = 0;
   end = weight + 540;
   do {
     if (((volatile u8*)fairyRecords)[offset] != 0) {
-      address_or_kind = D_801455C9[offset];
+      address_or_kind = fairyRecordKindTable[offset];
 
       if (address_or_kind == match_a) {
         *total_a = *total_a + *weight;

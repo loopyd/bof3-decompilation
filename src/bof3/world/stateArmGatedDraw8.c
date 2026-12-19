@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 
@@ -37,7 +37,7 @@ void stateArmGatedDraw(
     void) {
   u8* record;
 
-  if (D_801454F2 != 0 && SPAD_PTR_SLOT(u8, 0x44)[0x0B] != 0) {
+  if (workGateModeState != 0 && SPAD_PTR_SLOT(u8, 0x44)[0x0B] != 0) {
     return;
   }
   if (D_80143BB0 == 2) {

@@ -50,7 +50,7 @@ segments:
     - c
     - resetAndAdvanceScratch
     - '@source: src/bof3/world/resetAndAdvanceScratch.c'
-    - '@behavior: entry-3 handler of the overlay entry table (workStepHandlers): clears D_80147A58 and increments scratch-work byte 0x01.'
+    - '@behavior: entry-3 handler of the overlay entry table (workStepHandlers): clears selectedWorkRecordTable and increments scratch-work byte 0x01.'
   - - 472
     - c
     - callWorkReset
@@ -135,7 +135,7 @@ segments:
     - c
     - drawSpinLine
     - '@source: src/bof3/world/drawSpinLine.c'
-    - '@behavior: spin-line drawer: repoints the scratch cursor at D_80147A58, builds the view matrix through func_8015B410 and func_8015B4B0 inside a PushMatrix/PopMatrix pair, then walks the leading signed count byte''s 0x28-byte quad records of the source table, emits a semi-transparent 0x1c-byte LINE_F4 per record with the colour argument in its three colour bytes, projects the record''s four packed corners through RotTransPers and appends the primitive only when one of the quad''s two projectedEdgeCrossProduct cross products is positive.'
+    - '@behavior: spin-line drawer: repoints the scratch cursor at selectedWorkRecordTable, builds the view matrix through func_8015B410 and func_8015B4B0 inside a PushMatrix/PopMatrix pair, then walks the leading signed count byte''s 0x28-byte quad records of the source table, emits a semi-transparent 0x1c-byte LINE_F4 per record with the colour argument in its three colour bytes, projects the record''s four packed corners through RotTransPers and appends the primitive only when one of the quad''s two projectedEdgeCrossProduct cross products is positive.'
   - - 5464
     - c
     - projectedEdgeCrossProduct

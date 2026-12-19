@@ -2,20 +2,20 @@
 
 /* Shared record-submit helper at 0x80196718: submits the battle record it is
  * handed. include/bof3/battle/battle03_internal.h declares
- * `void func_80196718(void* arg0)`, and the sibling
+ * `void submitBattleRecord(void* arg0)`, and the sibling
  * decrementWorkByte9ThenSubmitRecordStoreEffectByte9AndAdvanceWorkByte1OnZero
  * BmagicMagic04103_801EEE14 of this overlay calls the same address with that
  * same one-argument shape. That header belongs to another target, so the
  * prototype stays source-local and the link binds the address through the
  * generated undefined_funcs_auto.txt row. */
-void func_80196718(void* arg0);
+void submitBattleRecord(void* arg0);
 
 /* Shared battle-byte helper at 0x800AF814, invoked with the zero-extended
  * shared battle byte at 0x80146384 (the original emits lbu $a0,%lo(D_80146384)
  * immediately before the jal, so the argument is one byte wide). No include/
  * header declares it and its role is not proven, so the name stays
  * address-anchored. */
-extern void func_800AF814(u8 arg0);
+extern void completeBattlerTarget(u8 arg0);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays;
  * this target's map binds it at 0x1F800044. The original re-materialises the
@@ -28,7 +28,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * byte 0x9. The original scales that byte by the stride into a byte offset
  * (sll/addu/sll through $at) and folds the +1 and +2 displacements of the
  * second and third counters into this symbol's own address
- * (lui $at,%hi(D_80145BD6 + 0x1) / lbu %lo(D_80145BD6 + 0x1)($at)), so the
+ * (lui $at,%hi(battleCounterRecordTable + 0x1) / lbu %lo(battleCounterRecordTable + 0x1)($at)), so the
  * source keeps one base plus a constant displacement rather than distinct
  * 0x80145BD7/0x80145BD8 rows. This target's exact sibling
  * incrementWorkByte9RecordCountersThenAdvanceWorkByteAAndWorkByte1WhenWorkByte
@@ -36,16 +36,16 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * displacements for the byte-9 index.
  * @source 0x80145BD6 @kind table
  */
-extern u8 D_80145BD6[];
+extern u8 battleCounterRecordTable[];
 
 /* Battle record published at 0x8014638C: this body loads the word once and
- * hands the loaded pointer to func_80196718. Its role is not proven, so the
+ * hands the loaded pointer to submitBattleRecord. Its role is not proven, so the
  * name stays address-anchored and the link binds it through the generated
  * undefined_syms_auto.txt row. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle byte at 0x80146384: the zero-extended byte this body passes to
- * func_800AF814. It lives outside this overlay, so it keeps its address-
+ * completeBattlerTarget. It lives outside this overlay, so it keeps its address-
  * qualified name and the link binds it through the generated
  * undefined_syms_auto.txt row. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
@@ -58,13 +58,13 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  *           re-reads the cell and the index byte for each of the remaining two
  *           counters and subtracts 1 from the selected record's byte 0x1 and
  *           byte 0x2, the second one addressed through the folded
- *           D_80145BD6 + 0x1 relocation. Finally it re-reads the cell once more,
+ *           battleCounterRecordTable + 0x1 relocation. Finally it re-reads the cell once more,
  *           decrements the work object's byte at offset 0xA (lbu / addiu -1 /
  *           sb), zero-extends that stored byte with andi 0xFF and returns
  *           through the shared epilogue while the value stays non-zero (bnez).
  *           Only when that countdown reaches zero does it submit the battle
- *           record published at 0x8014638C through func_80196718, pass the
- *           shared battle byte at 0x80146384 to func_800AF814 and advance the
+ *           record published at 0x8014638C through submitBattleRecord, pass the
+ *           shared battle byte at 0x80146384 to completeBattlerTarget and advance the
  *           work object's state byte at offset 0x1, which steps the overlay work
  *           byte 1 dispatcher at 0x801EF190. The 0x18-byte frame keeps only $ra
  *           across the two calls. Reached through word 4 of the overlay code
@@ -93,14 +93,14 @@ void decrementCountersForwardReaches(void) {
   u32 offset;
 
   offset = g_battle_work[9] * 12;
-  D_80145BD6[offset] -= 2;
+  battleCounterRecordTable[offset] -= 2;
   offset = g_battle_work[9] * 12;
-  D_80145BD6[offset + 1] -= 1;
+  battleCounterRecordTable[offset + 1] -= 1;
   offset = g_battle_work[9] * 12;
-  D_80145BD6[offset + 2] -= 1;
+  battleCounterRecordTable[offset + 2] -= 1;
   if (--g_battle_work[0xA] == 0) {
-    func_80196718(D_8014638C);
-    func_800AF814(D_80146384);
+    submitBattleRecord(battleSourceRecordState);
+    completeBattlerTarget(D_80146384);
     g_battle_work[1]++;
   }
 }

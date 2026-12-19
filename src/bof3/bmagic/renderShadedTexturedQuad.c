@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * shifted left three through it and reads the cell back through that pointer
  * for each of the three colour bytes because the primitive stores may alias
  * the cell. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Shared primitive linker at 0x80155A08, called with the work object's
  * projection words 0x34 and 0x38, kind 1 and packet sizes 0xC and 0x28. */
@@ -69,7 +69,7 @@ void renderShadedTexturedQuad(void) {
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
     linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 1, 0xC);
 
-    shade = &D_1F800006;
+    shade = &scratchpadExtentState;
     primitive = (POLY_FT4 *)g_PrimCursor;
     *shade = g_battle_work[9] << 3;
     x = *(u16 *)(g_battle_work + 0x2E);

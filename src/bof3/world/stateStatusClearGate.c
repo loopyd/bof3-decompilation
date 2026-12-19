@@ -11,7 +11,7 @@ extern u8 fairyProgress;
  * through that table. */
 extern void (*statusModeHandlerTable[])(void); /* @source 0x801F64B8 @kind data */
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F5B50
  * @behavior Overlay handler: stores 0xFFFF into the shared status halfword at
@@ -48,7 +48,7 @@ void stateStatusClearGate(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x2D;
     fairyProgress = 0;
   }

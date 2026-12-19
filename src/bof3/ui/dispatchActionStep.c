@@ -5,7 +5,7 @@
  * body; byte 1 selects a handler of the 0x801DAD74 view of the ten-entry run
  * through dispatchSubstepHandler and of the 0x801DAE00 run through
  * dispatchActionSubstep. */
-extern u8 D_801F294C[]; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState[]; /* @source 0x801F294C @kind data */
 
 /* Five handler pointers, 0x801DADEC through 0x801DADFC, in this overlay's
  * trailing textbin run: the step 0 handler 0x801D5D98 and the byte-1 dispatch
@@ -26,5 +26,5 @@ extern void (*D_801DADEC[])(void); /* @source 0x801DADEC @kind table */
  * @residual none
  */
 void dispatchActionStep(void) {
-    D_801DADEC[D_801F294C[0]]();
+    D_801DADEC[overlayStepGroupState[0]]();
 }

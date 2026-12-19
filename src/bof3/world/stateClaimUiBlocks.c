@@ -12,12 +12,12 @@ extern u8 recordTable[];
  * 0x92.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 0x29, seeded with 6. Its role is not established in this payload,
  * so it stays described by offset and value.
  * @source 0x80143FF1 @kind unknown
  */
-extern u8 D_80143FF1[];
+extern u8 entryTagTable[];
 /* Row halfword 0x2E, seeded with 0. The sibling handler seeder of
  * emi/world04/area197/13 at 0x801F4050 copies this halfword from the work
  * record at the same offset instead.
@@ -37,7 +37,7 @@ extern u8 D_80143FD3[];
  * the pointer to the current one of the 0x98-byte records at 0x80146888.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 /* Shared work-record table of the shared main executable, 0x98 bytes per
  * record. This body uses the base only, as the anchor of the byte difference
  * the pointer cell above is measured against.
@@ -100,12 +100,12 @@ void stateClaimUiBlocks(void) {
   if (index != 0xffu) {
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;
-    D_80143FCD[offset] = 0x92u;
+    frontEntryHandlerState[offset] = 0x92u;
     *(s16*)(D_80143FF8 + offset) = -0x1e;
-    D_80143FF1[offset] = 6u;
+    entryTagTable[offset] = 6u;
     D_80143FF6[offset / sizeof(u16)] = 0u;
     D_80143FD3[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
+        (u8)(-(s32)(((u32)workRecordCursorState - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
   func_801A4BC0(2, 0x21, 0x89);

@@ -3,7 +3,7 @@
 /* @source 0x801F9470
  * @behavior Eight-iteration translucent Gouraud fan emitter. Each iteration
  * re-reads the primitive published at g_PrimCursor, stamps it through
- * func_8017A97C, marks it semi-transparent through SetSemiTrans with one, and
+ * seedTrianglePrimitive, marks it semi-transparent through SetSemiTrans with one, and
  * writes the caller centre pair (read as two unsigned halfwords through the
  * first argument pointer) into the first vertex at +0x08 and +0x0A. The second
  * vertex pair at +0x10 and +0x12 is that centre offset by the radius-scaled
@@ -55,7 +55,7 @@ void renderGivenFadingBlack(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     prim->x0 = center[0];

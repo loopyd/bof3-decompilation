@@ -12,19 +12,19 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80143E6C has its low nibble clear, it reseeds D_80146867 with 1 << (rand()
  * % 3) and, when that byte leaves 0/1, bumps the shared mode byte D_80146866 by
  * 0x10; state 0 raises flag 0x80 in the mode word D_80146258, runs
- * func_8015B580(D_8014686C, 0..3), arms D_80146876 = 0x90 and advances to state
+ * setSharedFlagBit(D_8014686C, 0..3), arms D_80146876 = 0x90 and advances to state
  * 1; states 1 and 2 count D_80146876 down while publishing (count * 8) in
  * D_8014932C and, at zero, store 2 in D_80149333, clear D_8014932C and advance
  * to state 3; state 3, on progress byte 0xC, arms D_80146876 = 0x3C, clears the
  * mode byte and advances to state 4; state 4 counts that word down, and once it
  * expires stores state 5, increments the scenario progress byte and then, while
- * the mode byte is non-zero, decrements it and steps D_80147A96 by the signed
- * D_801FCA4C nibble entry (frames D_80143E6C & 0xF) times 4; state 5 first
+ * the mode byte is non-zero, decrements it and steps workDistanceState by the signed
+ * frameIndexedStepTable nibble entry (frames D_80143E6C & 0xF) times 4; state 5 first
  * re-arms the countdown and advances to state 6 on progress byte 0x11 and then
- * repeats that mode-byte decrement/D_80147A96 step; state 6 counts down and, at
+ * repeats that mode-byte decrement/workDistanceState step; state 6 counts down and, at
  * zero, stores the object byte findFreeRecord() in scratchpad 0x1F800000 and,
  * unless that byte is 0xFF, seeds that object's 0x74-byte row at 0x80143FC8
- * (+0 = 1, +5 = 0x1E, the D_80145EC4/D_80145EC8 word pair at +0x34/+0x38, the
+ * (+0 = 1, +5 = 0x1E, the sharedPositionXState/sharedPositionYState word pair at +0x34/+0x38, the
  * sampleMapHeight distance of that pair scaled by 0x10000 at +0x3C and 0 at
  * +0x29), then reloads the countdown with 0x84, advances the progress byte and
  * requests state 7; state 7 counts down and, at exactly 0x20, runs
@@ -33,20 +33,20 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * sets progress byte 0x14 and reloads 0x40 frames before requesting state 10;
  * state 9, on progress byte 0x14, runs func_80164020(0, 1) and arms 0x25C
  * frames before requesting state 10; state 10 counts down and, at zero, runs
- * func_8015B580(D_8014686C, 4), seeds the front selector context
+ * setSharedFlagBit(D_8014686C, 4), seeds the front selector context
  * (0x18, 0x630000, 0x110000, 3) through resolveFrontSelection, stores 9/0xFF in
  * D_80143F1D/D_80143F1E and advances to state 11; state 11, while the gate word
  * frontModeGate is clear, stores progress byte 1 and advances to state 12; state
  * 12, on progress byte 4 once func_80162D00 reports ready, queues the frontend
- * cue func_80161C20(3, 0x69, 8) and advances to state 13; state 13, on progress
+ * cue activateFrontendSelection(3, 0x69, 8) and advances to state 13; state 13, on progress
  * byte 5, arms 0x20 frames and advances to state 14; state 14 counts down while
- * adding the signed D_801FCA4C nibble entry (frames D_80143E6C & 0xF) shifted
- * by 11 to D_801469EC and subtracting it from D_801469F0, advancing to state 15
- * at zero; state 15, on progress byte 7, passes the D_80145EC4/D_80145EC8 pair
- * with 1 to func_801BFE34, runs func_801C7A54(1) and func_8015B580(D_8014686C,
+ * adding the signed frameIndexedStepTable nibble entry (frames D_80143E6C & 0xF) shifted
+ * by 11 to workPointXState and subtracting it from workPointYState, advancing to state 15
+ * at zero; state 15, on progress byte 7, passes the sharedPositionXState/sharedPositionYState pair
+ * with 1 to func_801BFE34, runs func_801C7A54(1) and setSharedFlagBit(D_8014686C,
  * 5) before advancing to state 16; state 16 is not handled (its jump-table
  * slot is the switch default) and state 17 increments the scenario progress
- * byte, runs func_8015C058 and func_801BE1B0(6) and clears D_80146874 and
+ * byte, runs releaseFrontendOverlay and func_801BE1B0(6) and clears D_80146874 and
  * D_80146875.
  * @source 0x801FA7D8
  * @status exact
@@ -68,10 +68,10 @@ void stateCameraStageChain(void) {
     switch (D_80146875) {
     case 0:
         D_80146258 |= 0x80u;
-        func_8015B580(D_8014686C, 0);
-        func_8015B580(D_8014686C, 1);
-        func_8015B580(D_8014686C, 2);
-        func_8015B580(D_8014686C, 3);
+        setSharedFlagBit(D_8014686C, 0);
+        setSharedFlagBit(D_8014686C, 1);
+        setSharedFlagBit(D_8014686C, 2);
+        setSharedFlagBit(D_8014686C, 3);
         D_80146876 = 0x90u;
         D_80146875 = 1u;
         break;
@@ -121,9 +121,9 @@ void stateCameraStageChain(void) {
             break;
         }
 
-        table_value = D_801FCA4C[D_80143E6C & 0xFu];
+        table_value = frameIndexedStepTable[D_80143E6C & 0xFu];
         *mode = (u8)(*mode - 1u);
-        world = (u16 *)&D_80147A96;
+        world = (u16 *)&workDistanceState;
         *world = (u16)(*world + (s32)((u32)(s32)(s8)table_value << 2));
         break;
     }
@@ -142,8 +142,8 @@ void stateCameraStageChain(void) {
         }
 
         D_80146866 = (u8)(D_80146866 - 1u);
-        world = (u16 *)&D_80147A96;
-        table_value = D_801FCA4C[D_80143E6C & 0xFu];
+        world = (u16 *)&workDistanceState;
+        table_value = frameIndexedStepTable[D_80143E6C & 0xFu];
         *world = (u16)(*world + (s32)((u32)(s32)(s8)table_value << 2));
         break;
     }
@@ -159,23 +159,23 @@ void stateCameraStageChain(void) {
         }
 
         object_index = findFreeRecord();
-        scratch = &D_1F800000;
+        scratch = &scratchpadTypeFlagsTable;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
             u32 seed;
 
             recordTable[(u32)object_index * 0x74u] = 1u;
-            D_80143FCD[(u32)*scratch * 0x74u] = 0x1eu;
+            frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x1eu;
             seed = (u32)(effectGridXCoordinates + (u32)*scratch * 0x74u);
-            *(s32 *)seed = D_80145EC4;
+            *(s32 *)seed = sharedPositionXState;
             seed = (u32)(effectGridYCoordinates + (u32)*scratch * 0x74u);
-            *(s32 *)seed = D_80145EC8;
+            *(s32 *)seed = sharedPositionYState;
             *(s32 *)(effectRowGridSamples + (u32)*scratch * 0x74u) =
                 sampleMapHeight(*(s32 *)(effectGridXCoordinates + (u32)*scratch * 0x74u),
                               *(s32 *)(effectGridYCoordinates + (u32)*scratch * 0x74u)) << 16;
             seed = *scratch;
-            D_80143FF1[seed * 0x74u] = 0u;
+            entryTagTable[seed * 0x74u] = 0u;
         }
 
         *counter = 0x84u;
@@ -232,7 +232,7 @@ void stateCameraStageChain(void) {
             break;
         }
 
-        func_8015B580(D_8014686C, 4);
+        setSharedFlagBit(D_8014686C, 4);
         resolveFrontSelection(0x18u, 0x630000u, 0x110000u, 3u);
         D_80143F1D = 9u;
         D_80143F1E = 0xffu;
@@ -249,7 +249,7 @@ void stateCameraStageChain(void) {
 
     case 12:
         if (*(u8 *)&g_ScenarioProgress == 4u && func_80162D00() != 0) {
-            func_80161C20(3u, 0x69, 8);
+            activateFrontendSelection(3u, 0x69, 8);
             D_80146875 = 0xdu;
         }
         break;
@@ -267,13 +267,13 @@ void stateCameraStageChain(void) {
 
         if (remaining != 0u) {
             u32  index = remaining & 0xfu;
-            s32 *accum = (s32 *)&D_801469EC;
+            s32 *accum = (s32 *)&workPointXState;
             s32  delta;
 
-            *accum += (s32)((u32)(s32)(s8)D_801FCA4C[index] << 11);
-            delta = (s32)((u32)(s32)(s8)D_801FCA4C[index] << 11);
+            *accum += (s32)((u32)(s32)(s8)frameIndexedStepTable[index] << 11);
+            delta = (s32)((u32)(s32)(s8)frameIndexedStepTable[index] << 11);
             *counter = (u16)(remaining - 1u);
-            D_801469F0 -= delta;
+            workPointYState -= delta;
             break;
         }
 
@@ -286,15 +286,15 @@ void stateCameraStageChain(void) {
             break;
         }
 
-        func_801BFE34(D_80145EC4, D_80145EC8, 1);
+        func_801BFE34(sharedPositionXState, sharedPositionYState, 1);
         func_801C7A54(1);
-        func_8015B580(D_8014686C, 5);
+        setSharedFlagBit(D_8014686C, 5);
         D_80146875 = 0x10u;
         break;
 
     case 17:
         *(u8 *)&g_ScenarioProgress += 1;
-        func_8015C058();
+        releaseFrontendOverlay();
         func_801BE1B0(6u);
         D_80146874 = 0u;
         D_80146875 = 0u;

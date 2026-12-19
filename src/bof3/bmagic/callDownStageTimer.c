@@ -40,7 +40,7 @@ extern u8 D_801EFADC[]; /* @source 0x801EFADC @kind data */
 /* One-argument overlay helper whose argument every caller in this tree sets to
  * an encoded constant, here 0x100. Bound by this target's generated
  * undefined_funcs_auto.txt row. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* The two phase handlers this body seeds into its local table, both following
  * spans of this overlay: 0x801EF7A0 is lifted as
@@ -72,7 +72,7 @@ void incrementNegativeOtherwiseDecrement(
  *           to zero. On zero it holds one work-observer pointer across an
  *           increment of the stage index byte 0x09 and a reload of the countdown
  *           from the stage table at 0x801EFADC indexed by the new stage, then
- *           invokes func_8015D71C with the selector 0x100, the countdown store
+ *           invokes requestResourceSelector with the selector 0x100, the countdown store
  *           filling the call delay slot. After the call it compares the stage
  *           index with 3: below 3 it clears phase byte 0x03 so the next frame
  *           starts the ramp again, and at 3, the last stage, it increments byte
@@ -113,7 +113,7 @@ void callDownStageTimer(
     stage = (u8)(work[0x09] + 1);
     work[0x09] = stage;
     work[0x0A] = D_801EFADC[stage];
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     if (g_battle_work[0x09] == 3) {
       record801EB4E0[0x02] += 1;
       g_battle_work[0x0A] = 0xFF;

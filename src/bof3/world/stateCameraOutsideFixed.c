@@ -5,8 +5,8 @@
 /* Shared camera coordinate words of the main executable, both outside this
  * overlay's payload. Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Shared overlay state byte of the main executable, outside this overlay's
  * payload. This step only reads it, so it is bound with a plain byte extern. */
@@ -19,11 +19,11 @@ extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
  *           camera lies outside that window, stores 4 into the work record's
  *           state byte at offset 0x02, the byte the overlay's byte-2
  *           dispatcher indexes. The camera is outside when the absolute
- *           difference between D_80145EC4 and 0x428000 exceeds 0x18000, or
- *           when the absolute differences between D_80145EC8 and both
+ *           difference between sharedPositionXState and 0x428000 exceeds 0x18000, or
+ *           when the absolute differences between sharedPositionYState and both
  *           0x3E0000 and 0x3F0000 exceed 0x18000. The original materialises
  *           0x18000 once and reuses it for all three comparisons, and it reads
- *           D_80145EC8 once for the two tests that share it. The work record
+ *           sharedPositionYState once for the two tests that share it. The work record
  *           comes from the scratchpad pointer cell 0x1F800044, which is read
  *           once, after the comparison chain. Takes no arguments, calls
  *           nothing and returns nothing; leaf with no frame.
@@ -38,9 +38,9 @@ void stateCameraOutsideFixed(
   if (modeAt8014933 != 0) {
     return;
   }
-  if (abs(D_80145EC4 - 0x428000) > 0x18000 ||
-      (abs(D_80145EC8 - 0x3E0000) > 0x18000 &&
-       abs(D_80145EC8 - 0x3F0000) > 0x18000)) {
+  if (abs(sharedPositionXState - 0x428000) > 0x18000 ||
+      (abs(sharedPositionYState - 0x3E0000) > 0x18000 &&
+       abs(sharedPositionYState - 0x3F0000) > 0x18000)) {
     work = *(u8**)SPAD_ADDR(u8, 0x44u);
     work[2] = 4;
   }

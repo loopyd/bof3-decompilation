@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 extern s32 GetGraphType(void);
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
@@ -42,7 +42,7 @@ void renderPartialFlatLines(void) {
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
     GpuAppendPrim(5, 0xC);
-    initialRadius = &D_1F800000;
+    initialRadius = &scratchpadTypeFlagsTable;
     seedEdge = &scratchpadVectors;
     *seedEdge = (mathSineFixed(0) * *initialRadius) >> 12;
     SPAD_REF(s16, 0x16u) = (mathCosineFixed(0) * *initialRadius) >> 12;

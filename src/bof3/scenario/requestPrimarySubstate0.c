@@ -3,7 +3,7 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FDA2C
  * @behavior Calls the shared helper at 0x8015C088, then requests primary
@@ -17,7 +17,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimarySubstate0(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0xF;
   D_80146874 = 0xB;
 }

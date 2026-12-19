@@ -1,7 +1,7 @@
 #include "bof3/ui/shop00_internal.h"
 
 /* @source 0x801E1D84
- * @behavior orders the main-RAM 128-slot skill-notes bank D_8014546C by
+ * @behavior orders the main-RAM 128-slot skill-notes bank skillNotesBankTable by
  *           ability cost after normalizing it; it is the mirror twin of the
  *           sibling sortSkillNotesCost with the cost comparison
  *           reversed. It first runs the scanner normalizeSkillBankPairs over the bank,
@@ -31,7 +31,7 @@ void orderSkillNotesCost(u32 arg0) {
 
   normalizeSkillBankPairs();
   for (i = 0; i < 0x7F; i++) {
-    p = D_8014546C;
+    p = skillNotesBankTable;
     for (j = 0; j < 0x7F - i; j++) {
       q = p + 1;
       if (*p != 0 && *q != 0 &&

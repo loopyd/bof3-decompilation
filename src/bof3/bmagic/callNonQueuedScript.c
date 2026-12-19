@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * are 0, 1 and 2 and enemy panel slots are 3 and above, the split the exact
  * lifts of this target use for the same compare against 3. Read once for that
  * compare and once as the enemy work index statePublishEnemyWork takes. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Party record table in main RAM, outside this overlay's image: the
  * 0x140-byte-stride party rows the battle targets own, read here at byte 1 of
@@ -35,7 +35,7 @@ extern u8 D_80146374; /* @source 0x80146374 @kind data */
  * Magic00800_801EED5C used for the same table. Splat binds the address through
  * this target's generated undefined_syms_auto.txt, which the remaining asm span
  * at 0x801F18F4 still references. */
-extern u8 D_80145E91[]; /* @source 0x80145E91 @kind table */
+extern u8 workRecordGateTable[]; /* @source 0x80145E91 @kind table */
 
 /* Enemy record table in main RAM, outside this overlay's image: the
  * 0x118-byte-stride enemy rows, read here at byte 1 of the row whose index is
@@ -82,7 +82,7 @@ void selectActiveWorkSequence(u8 arg0);
  * same two byte-wide parameters the exact sibling lift
  * addWord0CToWord34AndWord10ToWord38And4ToTintTripletThenDecrementWorkByte9And
  * OnZeroDecrementGlobalWorkByteBOrClearFlag20ResetWorkAdvanceWorkByte2
- * BmagicMagic01703_801EF460 uses at its own statePublishEnemyWork(D_80146374, 2) site. */
+ * BmagicMagic01703_801EF460 uses at its own statePublishEnemyWork(actingBattlerIndexState, 2) site. */
 void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257C @kind data */
 
 /* Shared seed helper of the main executable at 0x800AFF98, outside this
@@ -165,10 +165,10 @@ void callNonQueuedScript(void) {
   if (checkBattlerInactiveFlag4000(battle[0]) == 0) {
     selector = battle[0];
     if (selector < 3) {
-      if (D_80145E91[selector * 0x140] == 6) {
+      if (workRecordGateTable[selector * 0x140] == 6) {
         return;
       }
-      if (D_80146374 < 3) {
+      if (actingBattlerIndexState < 3) {
         selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
@@ -176,7 +176,7 @@ void callNonQueuedScript(void) {
         *(u16 *)&D_80145A7C[slot * 2] = 0;
       } else {
         g_battle_work[0x4B] = 0xFF;
-        statePublishEnemyWork(D_80146374, 2);
+        statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
@@ -186,7 +186,7 @@ void callNonQueuedScript(void) {
       if (D_801EB631[(selector - 3) * 0x118] == 6) {
         return;
       }
-      if (D_80146374 < 3) {
+      if (actingBattlerIndexState < 3) {
         selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
@@ -194,7 +194,7 @@ void callNonQueuedScript(void) {
         *(u16 *)&D_80145A7C[slot * 2] = 0;
       } else {
         g_battle_work[0x4B] = 0xFF;
-        statePublishEnemyWork(D_80146374, 2);
+        statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;

@@ -11,11 +11,11 @@ extern u8 countdownEntryYOffsets[];
  * to 0x40 for the battlers two and three while word +0x128 of the record
  * published at 0x801EBF08 carries bit 0x2. For the battler indices zero through
  * four, skipping the selected battler byte 0x801462F4, it submits through
- * func_801644D8 an entry positioned at the anchor plus the byte offsets at
+ * drawIconSpriteAt an entry positioned at the anchor plus the byte offsets at
  * 0x801EAE94/0x801EAE95 less half that battler's countdown byte 0x801462FC and
  * sized countdown plus 0x10 in both dimensions. It then repeats the width code
  * for the selected battler while that byte is below five and, when that
- * battler's countdown is zero, submits the same func_801644D8 entry without the
+ * battler's countdown is zero, submits the same drawIconSpriteAt entry without the
  * countdown inset and size 0x10; otherwise, and for the extra battlers five and
  * six while their countdown bytes are non-zero, it draws through
  * drawBattlerCountdownTile the same inset position with countdown plus 0x10 as
@@ -35,48 +35,48 @@ void drawBattlerCountdownEntries(s16 anchorX, s16 anchorY) {
   mode = 0;
   index = 0;
   do {
-    if (index != D_801462F4) {
+    if (index != selectedActorIndexState) {
       mode = 0x80;
       if ((u8)(index - 2) < 2u) {
         if ((FIELD_REF(u32, g_BtlMessageSlot, 0x128u) & 2u) != 0u) {
           mode = 0x40;
         }
       }
-      func_801644D8(index,
+      drawIconSpriteAt(index,
                     anchorX + countdownEntryXOffsets[index * 2] -
-                        (D_801462FC[index] >> 1),
+                        (actorCountdownTable[index] >> 1),
                     anchorY + countdownEntryYOffsets[index * 2] -
-                        (D_801462FC[index] >> 1),
-                    D_801462FC[index] + 0x10, D_801462FC[index] + 0x10, mode);
+                        (actorCountdownTable[index] >> 1),
+                    actorCountdownTable[index] + 0x10, actorCountdownTable[index] + 0x10, mode);
     }
     index++;
   } while (index < 5u);
 
-  if (D_801462F4 < 5u) {
+  if (selectedActorIndexState < 5u) {
     mode = 0x80;
-    if ((u8)(D_801462F4 - 2) < 2u) {
+    if ((u8)(selectedActorIndexState - 2) < 2u) {
       if ((FIELD_REF(u32, g_BtlMessageSlot, 0x128u) & 2u) != 0u) {
         mode = 0x40;
       }
     }
   }
 
-  countdown = D_801462FC[D_801462F4];
+  countdown = actorCountdownTable[selectedActorIndexState];
   if (countdown == 0u) {
-    func_801644D8(D_801462F4,
-                  anchorX + countdownEntryXOffsets[D_801462F4 * 2],
-                  anchorY + countdownEntryYOffsets[D_801462F4 * 2], 0x10, 0x10,
+    drawIconSpriteAt(selectedActorIndexState,
+                  anchorX + countdownEntryXOffsets[selectedActorIndexState * 2],
+                  anchorY + countdownEntryYOffsets[selectedActorIndexState * 2], 0x10, 0x10,
                   mode);
   } else {
-    drawBattlerCountdownTile(D_801462F4,
-                  (u16)(anchorX + countdownEntryXOffsets[D_801462F4 * 2] -
+    drawBattlerCountdownTile(selectedActorIndexState,
+                  (u16)(anchorX + countdownEntryXOffsets[selectedActorIndexState * 2] -
                         (countdown >> 1)),
-                  (u16)(anchorY + countdownEntryYOffsets[D_801462F4 * 2] -
+                  (u16)(anchorY + countdownEntryYOffsets[selectedActorIndexState * 2] -
                         (countdown >> 1)),
                   (u8)(countdown + 0x10), (u8)(countdown + 0x10), mode);
   }
 
-  extra = &D_801462FC[5];
+  extra = &actorCountdownTable[5];
   countdown = extra[0];
   if (countdown != 0u) {
     drawBattlerCountdownTile(5,

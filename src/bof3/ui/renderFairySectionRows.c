@@ -41,7 +41,7 @@ extern u16 D_80010076; /* @source 0x80010076 @kind data */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x8014FF0C */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* @source 0x801D0F50 */
 extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
@@ -59,7 +59,7 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
  *           0x80010076 on the same base. It prints the section's entry count, the
  *           shared count byte at 0x80145E5C, through the overlay format "%2d" at
  *           0x801D0C0C into the shared text buffer at 0x80145AD4 and submits that
- *           buffer through func_8014FF0C at (arg0 + 0x6C, arg1 + 0x14), then
+ *           buffer through drawTextBufferAt at (arg0 + 0x6C, arg1 + 0x14), then
  *           submits the section title at (arg0 + 0x84, arg1 + 0x14) with mask 7:
  *           the plural "faeries" at 0x801D196C, or the singular "fairy" at
  *           0x801D1974 once the count byte reads 1. It then walks up to 0x14
@@ -83,7 +83,7 @@ void renderFairySectionRows(s16 arg0, s16 arg1, u8 arg2) {
     renderRowIconSprite(arg0 + 8, arg1 + 0x14, 0);
     drawEncodedTextAt(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010076);
     sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, COMMU00_PENDING_QUEUE_COUNT);
-    func_8014FF0C(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
+    drawTextBufferAt(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
     if (COMMU00_PENDING_QUEUE_COUNT == 1) {
         drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1974);
     } else {

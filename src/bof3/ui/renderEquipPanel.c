@@ -12,7 +12,7 @@ extern const AccessoryObject ACCESSORY_OBJECTS[];
 /* Field table of the main executable, outside this EMI payload: eight 164-byte
  * records, one per party slot, that the index argument selects.
  * @source 0x80144968 @kind data */
-extern u8 D_80144968[];
+extern u8 characterRecordTable[];
 
 /* Six-byte per-slot id table of this overlay, inside its trailing data blob
  * (bytes 08 0A 09 0B 0C 0C): the id func_801AEA80 arms each of the six equipped
@@ -37,7 +37,7 @@ extern void renderPanelBacking(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
  * panel and the constant arguments 0, 16, 16 and 0x80 it is called with at the
  * shop copy of this panel too.
  * @source 0x801644D8 @kind unknown */
-extern void func_801644D8(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawIconSpriteAt(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 
 /* Main-exe equipment-icon cell helper, called once per equipped-item slot with
@@ -56,9 +56,9 @@ extern u32 func_801AF20C(const void* arg0);
 /* @source 0x801D2F64
  * @behavior Equipment panel of the BATE overlay: it draws the panel backing
  *           through this overlay's drawer renderPanelBacking at (x, y) with the size
- *           pair 9/10, selects the 164-byte field record D_80144968[index]
+ *           pair 9/10, selects the 164-byte field record characterRecordTable[index]
  *           whose item bytes it then reads, draws the 16x16 icon through
- *           func_801644D8 at (x+7, y+5) with the constants 16, 16 and 0x80 and
+ *           drawIconSpriteAt at (x+7, y+5) with the constants 16, 16 and 0x80 and
  *           the EQUIP caption D_801D8B40 through drawEncodedTextAt at (x+0x2E, y+7)
  *           with the mask 0xFF. It next selects the six equipped-item records
  *           of that field record - the weapon record of WEAPON_OBJECTS for
@@ -95,9 +95,9 @@ void renderEquipPanel(s16 x, s16 y, u8 index) {
   u16 row;
 
   renderPanelBacking(x, y, 9, 10);
-  record = &D_80144968[index * 164];
+  record = &characterRecordTable[index * 164];
   drawEncodedTextAt((s16)(x + 0x2E), (s16)(y + 7), 0, 0xFF, (u32)D_801D8B40);
-  func_801644D8(0, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
+  drawIconSpriteAt(0, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
   cells[0] = &WEAPON_OBJECTS[record[0x0E]];
   cells[1] = &ARMOR_OBJECTS[record[0x0F]];
   cells[2] = &ARMOR_OBJECTS[record[0x10]];

@@ -22,7 +22,7 @@ extern void (*D_801F07E8[])(void); /* @source 0x801F07E8 @kind data */
 /* Shared main-executable update pass at 0x800AF764. The payload calls it once
  * per active step with no arguments and no result; the generated
  * undefined_funcs_auto.txt row for that address binds it. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's own translucent Gouraud fan draw pass at 0x801F04BC, lifted
  * exact as
@@ -45,7 +45,7 @@ renderJitteredScreenFan(void);
  *   0x801F07E8 with no arguments and no index bound, then re-reads the cell
  *   because the handler may republish it. Only when the reloaded record bytes 0
  *   and 2 are both non-zero does the arm run: it calls the shared
- *   main-executable update pass func_800AF764, re-reads the cell a third time,
+ *   main-executable update pass updateBattleWorkPass, re-reads the cell a third time,
  *   moves the unsigned halfword at offset 0x2E by minus 0x10 when the record
  *   byte at offset 0xB equals 1 and by plus 0x10 otherwise, subtracts 0xC from
  *   the unsigned halfword at offset 0x30 and then calls this overlay's draw pass
@@ -71,7 +71,7 @@ void callInvokeUpdateShift(
   D_801F07E8[stepWork[2]]();
   gateWork = g_battle_work;
   if (gateWork[0] != 0 && gateWork[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     shiftWork = g_battle_work;
     /* The original duplicates both halfword loads into each arm of the byte
      * 0xB test instead of hoisting them above the branch, which is why the

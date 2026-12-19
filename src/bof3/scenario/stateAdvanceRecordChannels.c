@@ -13,17 +13,17 @@ void stateAdvanceRecordChannels(void)
     s32 value;
     s16* output;
     u16* companion;
-    u8* outputs = D_80147BD8;
-    u8* companions = D_80147AA8;
+    u8* outputs = channelRecordPointerState;
+    u8* companions = companionRecordPointerState;
 
 #define UPDATE_CHANNEL(n) \
-    value = route63LookupTable[i][n] + D_801FCA90[i][n]; \
+    value = route63LookupTable[i][n] + recordChannelDeltaTable[i][n]; \
     route63LookupTable[i][n] = value; \
     output[(n) + 1] = value >> 16
 #define SUBTRACT_CHANNEL(n) \
-    companion[(n) + 1] -= D_801FD5D0[i][n]
+    companion[(n) + 1] -= recordChannelOffsetTable[i][n]
 
-    for (i = 0; i < *D_80147BDC; i++) {
+    for (i = 0; i < *activeRecordCountState; i++) {
         output = (s16*)(outputs + i * 0x28);
         UPDATE_CHANNEL(0);
         UPDATE_CHANNEL(1);

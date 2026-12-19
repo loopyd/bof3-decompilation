@@ -9,7 +9,7 @@ extern volatile u8 localBattlerCount;
  * 32-bit displacements (`lui $at,%hi(X)` + `addu $at,$at,index*0x140` + load
  * `%lo(X)($at)`), so the field keeps its own address-derived symbol and the
  * byte it reads later is spelled as an offset from this base: that load's
- * folded symbol is D_80145F0A, row offset 0x7A, the byte after the party byte
+ * folded symbol is partyRollThresholdTable, row offset 0x7A, the byte after the party byte
  * at 0x79. */
 extern u8 D_80145F04[]; /* @source 0x80145F04 @kind table */
 
@@ -40,12 +40,12 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* The second shared text submitter at 0x8014FF0C: same pen position and run
  * pointer, but no mask argument. Declared here for its address. */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* The EXE texture-row handle lookup at 0x801502D0: answers the handle of one
  * row of the loaded texture bank, which the submitter above draws as its
  * fifth argument. Declared here for its address. */
-extern u32 func_801502D0(u32 row);
+extern u32 resolveTextHandle(u32 row);
 
 /* The overlay remaining-experience readout at 0x801F0BB0, lifted as
  * sumRemainingLevelExp: it takes a local battler index byte
@@ -106,15 +106,15 @@ void renderBattlerExpList(void) {
       offset = (u8)i * 0x140;
       drawEncodedTextAt(0x19, y, 0, 5, (u32)&D_80145F04[offset]);
       if (D_80145F04[offset + 6] == 0x63) {
-        drawEncodedTextAt(0x55, y, 0, 0xff, func_801502D0(0x41));
+        drawEncodedTextAt(0x55, y, 0, 0xff, resolveTextHandle(0x41));
       } else {
         sprintf((char *)buffer, (const char *)D_801EEC44,
                 sumRemainingLevelExp(i));
-        func_8014FF0C(0x50, y, 0, buffer);
-        drawEncodedTextAt(0x85, y, 0, 0xff, func_801502D0(0x15));
+        drawTextBufferAt(0x50, y, 0, buffer);
+        drawEncodedTextAt(0x85, y, 0, 0xff, resolveTextHandle(0x15));
         sprintf((char *)buffer, (const char *)D_801EEC48,
                 D_80145F04[offset + 6] + 1);
-        func_8014FF0C(0x118, y, 0, buffer);
+        drawTextBufferAt(0x118, y, 0, buffer);
       }
       i += 1;
       y += 0x10;

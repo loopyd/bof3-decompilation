@@ -42,24 +42,24 @@ void resolveSlotRecordStates(void) {
   slot = 0;
   slot_off = 0;
   for (; slot < 8; slot++, slot_off += 8) {
-    if (D_801457A8[slot_off] != 9) {
+    if (localSlotKindTable[slot_off] != 9) {
       continue;
     }
     record = 0;
     arg_off = slot_off;
-    state = &D_801455CA[0];
+    state = &fairyRecordStateTable[0];
     active = state - 2;
     w = 0;
     k = 0;
     for (; record < 60; record++, k += 8, w += 9, active += 8, state += 8) {
-      if (*active == 0 || D_801455C9[k] != slot + 1) {
+      if (*active == 0 || fairyRecordKindTable[k] != slot + 1) {
         continue;
       }
       if (D_8014502C - *(u32*)(D_801455CC + k) >=
-          (u32)((D_801457A9[arg_off] + 1) * 6)) {
+          (u32)((localSlotVariantTable[arg_off] + 1) * 6)) {
         if (*state < 2) {
-        chance = (u8)(D_801457A9[arg_off] * 2 + 1) * 10 -
-                 D_801F2705[w] * (D_801457A9[arg_off] * 2 + 1);
+        chance = (u8)(localSlotVariantTable[arg_off] * 2 + 1) * 10 -
+                 slotRedWeightTable[w] * (localSlotVariantTable[arg_off] * 2 + 1);
         roll = rand() & 0x7F;
         if (roll > 100) {
           roll = roll - 100;
@@ -69,7 +69,7 @@ void resolveSlotRecordStates(void) {
             *state = 3;
           } else {
             *active = 0;
-            D_80145E30[removalQueueCount] = record | 0x80;
+            removalQueueTable[removalQueueCount] = record | 0x80;
             removalQueueCount = removalQueueCount + 1;
             continue;
           }
@@ -78,13 +78,13 @@ void resolveSlotRecordStates(void) {
           if (roll > 100) {
             roll = roll - 100;
           }
-          if (roll < ((u8*)thresholds)[D_801457A9[arg_off]]) {
+          if (roll < ((u8*)thresholds)[localSlotVariantTable[arg_off]]) {
             *state = 3;
           } else {
             *state = 2;
           }
         }
-        ((u8*)D_80145E60)[pendingQueueAppendIndex * 2] = 2;
+        ((u8*)pendingNotificationTable)[pendingQueueAppendIndex * 2] = 2;
         ((u8*)D_80145E61)[pendingQueueAppendIndex * 2] = record;
         pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
         }

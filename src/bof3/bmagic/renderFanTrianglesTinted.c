@@ -5,7 +5,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801F030C
@@ -48,7 +48,7 @@ void renderFanTrianglesTinted(void) {
     radius = 32;
     do {
         primitive = (POLY_G3 *)g_PrimCursor;
-        func_8017A97C(primitive);
+        seedTrianglePrimitive(primitive);
         SetSemiTrans(primitive, 1);
         primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2E);
         primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30);

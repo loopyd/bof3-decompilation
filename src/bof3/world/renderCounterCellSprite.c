@@ -25,7 +25,7 @@ void renderCounterCellSprite(s16 x, s16 y, u8 drawMode) {
   primitive->clut = 0x7a40;
   primitive->x0 = x;
   primitive->y0 = y;
-  primitive->u0 = D_801E1D0C[((u32)D_80143E6C >> 3) & 3];
+  primitive->u0 = counterCellTextureTable[((u32)D_80143E6C >> 3) & 3];
   primitive->v0 = 0x48;
   GpuAppendPrim(drawMode, 0x10);
 }

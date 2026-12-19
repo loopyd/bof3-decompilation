@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 void stateTurnAccumulateStep(
     void);
@@ -80,7 +80,7 @@ s32 stepTowardWithinMove(
     }
     work[8] = next;
     scratchpadWorkRecord[8] &= 7;
-    D_80145E98 = scratchpadWorkRecord[8];
+    recordGameModeTable = scratchpadWorkRecord[8];
     scratchpadWorkRecord[9] = 8;
     stateTurnAccumulateStep();
     scratchpadWorkRecord[1] = 2;

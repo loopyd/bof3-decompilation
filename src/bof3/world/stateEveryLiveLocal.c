@@ -10,7 +10,7 @@ extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
  * walks it with the live count below and a 0x140-byte stride, so the records
  * are live local records; the roles of their individual fields are not
  * established here and the name stays address-anchored. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Shared live-record count byte at 0x80146254. The walk re-reads it for every
  * loop test, and it is also the guard that skips the second walk entirely. */
@@ -96,7 +96,7 @@ void stateEveryLiveLocal(
   i = 0;
   if (D_80146254 != 0) {
     do {
-      local = D_80145E90 + (i & 0xFF) * 0x140;
+      local = partyWorkRecordTable + (i & 0xFF) * 0x140;
       workRecordSlot = local;
       local[0x29] = 5;
       func_8014D290();

@@ -17,7 +17,7 @@ s32 checkMatchingSlotCount(void) {
 
   for (; candidateValue < 0x4E; candidateValue++) {
     for (slotIndex = 0; slotIndex < 0x80; slotIndex++) {
-      if (D_8014504C[slotIndex] == candidateValue && D_8014524C[slotIndex] == 0x63) {
+      if (slotCandidateValueTable[slotIndex] == candidateValue && slotCompanionValueTable[slotIndex] == 0x63) {
         matchingCount = matchingCount + 1;
       }
     }

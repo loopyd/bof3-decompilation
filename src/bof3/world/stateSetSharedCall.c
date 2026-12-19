@@ -2,11 +2,11 @@
 
 extern u8 modeAt8014933;
 
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F5A58
  * @behavior Stores 1 in the shared byte at 0x8014933B, then calls
- *           func_8015DF18 with 0x202. The shared byte's finer role and the
+ *           queueFrontendCue with 0x202. The shared byte's finer role and the
  *           callee's purpose are unverified here; inherited cue vocabulary
  *           is not role proof. Takes no arguments and returns nothing.
  * @status exact
@@ -15,5 +15,5 @@ void func_8015DF18(u16 cue);
  */
 void stateSetSharedCall(void) {
   modeAt8014933 = 1;
-  func_8015DF18(0x202);
+  queueFrontendCue(0x202);
 }

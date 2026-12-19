@@ -46,22 +46,22 @@ void stateSelectedListPad(
     s32 count;
 
     pad = &GAME_FRONT_PAD_STATE;
-    direction = func_8014E640(*pad & 0x5000);
-    if (*pad & D_80145AC4) {
+    direction = decodePadDirection(*pad & 0x5000);
+    if (*pad & padCancelMaskState) {
         cue = 0x106;
         goto finish_selection;
     }
 
-    if ((D_80144287 & 1) == 0) {
+    if ((panelFlagState & 1) == 0) {
         drawEncodedTextAt(
             0x1D, 0x14, 0, 0xFFu, 0x80010000u + (u32)D_800100A6);
 
-        if (*pad & D_80145AC2) {
+        if (*pad & confirmPadMaskState) {
             sampled_record = D_801451CC[D_801442B6];
             if (D_801C9E8A[(u8)sampled_record * 0x14] == 0x0B) {
                 record = (u8)sampled_record;
-                func_801665A0(3, (u8)sampled_record, 1, 0);
-                selected = &D_80145028;
+                setSlotGroupValue(3, (u8)sampled_record, 1, 0);
+                selected = &upperEquipmentIndexState;
                 previous = *selected;
                 if (previous != 0) {
                     addGroupedEntryQuantity(3, previous, 1, 0);
@@ -73,12 +73,12 @@ void stateSelectedListPad(
 
         if (direction & 0x1000) {
             if (D_8014428C != 0) {
-                func_8015DF18(0x100);
+                queueFrontendCue(0x100);
                 D_8014428C = (s32)((u32)D_8014428C - 1u);
             }
         } else if (direction & 0x4000) {
             if (D_8014428C < (s32)((u32)D_80144298 - 1u)) {
-                func_8015DF18(0x100);
+                queueFrontendCue(0x100);
                 D_8014428C = (s32)((u32)D_8014428C + 1u);
             }
         }
@@ -89,7 +89,7 @@ void stateSelectedListPad(
         } else {
             selectedRecordValueState = 0xFFFF;
         }
-        func_801647C4(0xA8, (u16)((u32)D_8014428C * 13u + 0x5Au), 0);
+        drawCursorMarker(0xA8, (u16)((u32)D_8014428C * 13u + 0x5Au), 0);
         return;
     }
 
@@ -98,25 +98,25 @@ void stateSelectedListPad(
 
     if (D_8014428A == 0) {
         buttons = *pad;
-        if (buttons & D_80145AC2) {
+        if (buttons & confirmPadMaskState) {
             sampled_record = D_801451CC[D_801442BA];
             if (D_801C9E8A[(u8)sampled_record * 0x14] != 0x0A) {
                 goto selection_confirmed;
             }
 
-            selected = &D_80145026;
+            selected = &lowerEquipmentIndexState;
             if (*selected == (u8)sampled_record) {
                 goto selection_confirmed;
             }
 
             record = (u8)sampled_record;
-            func_801665A0(3, (u8)sampled_record, 1, 0);
+            setSlotGroupValue(3, (u8)sampled_record, 1, 0);
             previous = *selected;
             if (previous != 0) {
                 addGroupedEntryQuantity(3, previous, 1, 0);
             }
             *selected = record;
-            D_80145027 = 1;
+            equipmentChangedState = 1;
 
             row = 0;
             count = 0;
@@ -145,8 +145,8 @@ selection_confirmed:
     cue = 0x103;
 
 finish_selection:
-    func_8015DF18(cue);
-    flag = &D_80144287;
+    queueFrontendCue(cue);
+    flag = &panelFlagState;
     flags = *flag;
     work = scratchpadWorkPointer;
     *flag = flags & 0xFD;
@@ -161,14 +161,14 @@ navigate_second_record:
             position = D_80144290;
             if (position == 0) {
                 if (D_801442B8 != 0) {
-                    func_8015DF18(0x100);
+                    queueFrontendCue(0x100);
                     padIndexGate = 4;
                     page = D_801442B8;
                     D_8014428A = 3;
                     D_801442B8 = page - 1;
                 }
             } else {
-                func_8015DF18(0x100);
+                queueFrontendCue(0x100);
                 D_80144290 = (s32)((u32)D_80144290 - 1u);
             }
         } else if (direction & 0x4000) {
@@ -182,14 +182,14 @@ navigate_second_record:
                 page = D_801442B8;
                 limit = D_8014429C;
                 if (page + 8 < limit) {
-                    func_8015DF18(0x100);
+                    queueFrontendCue(0x100);
                     page_after_cue = D_801442B8;
                     padIndexGate = 0;
                     D_8014428A = 3;
                     D_801442B8 = page_after_cue + 1;
                 }
             } else if (position < D_8014429C) {
-                func_8015DF18(0x100);
+                queueFrontendCue(0x100);
                 D_80144290 = (s32)((u32)D_80144290 + 1u);
             }
         } else if (buttons & 4) {
@@ -202,13 +202,13 @@ navigate_second_record:
                 D_801442B8 = 0;
                 if (previous_page == 0) {
                     if (D_80144290 != 0) {
-                        func_8015DF18(0x100);
+                        queueFrontendCue(0x100);
                         D_80144290 = 0;
                     }
                     goto publish_second_record;
                 }
             }
-            func_8015DF18(0x100);
+            queueFrontendCue(0x100);
         } else if (buttons & 8) {
             s32 limit;
             u16 next_page;
@@ -223,15 +223,15 @@ navigate_second_record:
                     D_801442B8 = next_page;
                     if (next_page == previous_page) {
                         if (D_80144290 < 8) {
-                            func_8015DF18(0x100);
+                            queueFrontendCue(0x100);
                             D_80144290 = 8;
                         }
                         goto publish_second_record;
                     }
                 }
-                func_8015DF18(0x100);
+                queueFrontendCue(0x100);
             } else if (D_80144290 < limit) {
-                func_8015DF18(0x100);
+                queueFrontendCue(0x100);
                 D_80144290 = D_8014429C;
             }
         }
@@ -244,7 +244,7 @@ publish_second_record:
     } else {
         selectedRecordValueState = 0xFFFF;
     }
-    func_801647C4(0xA8, (u16)((u32)D_80144290 * 13u + 0x5Au), 0);
+    drawCursorMarker(0xA8, (u16)((u32)D_80144290 * 13u + 0x5Au), 0);
     return;
 
 

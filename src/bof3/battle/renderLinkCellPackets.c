@@ -8,7 +8,7 @@
  * cursor back by rows * stride bytes. Otherwise, for each of rows iterations it
  * finds the largest remaining key in list[0..rows), clears that key, ORs the
  * low 24 bits of the packet at packet + best * stride into the code word of the
- * packet cell held by the cell's render table entry (D_80142CC4), and stores
+ * packet cell held by the cell's render table entry (renderCellTable), and stores
  * that packet back into the entry.
  * @source 0x800AF0F8
  * @status partial
@@ -62,9 +62,9 @@ void renderLinkCellPackets(u32 pos0, u32 pos1, s32 *list, u8 *packet, u8 rows,
       if (list[best] != 0) {
         list[best] = 0;
         slot = (s32 *)(packet + best * stride);
-        cell = *(s32 **)(D_80142CC4 + offset);
+        cell = *(s32 **)(renderCellTable + offset);
         *cell = (*cell & 0xFF000000) | ((u32)slot & 0xFFFFFF);
-        *(s32 **)(D_80142CC4 + offset) = slot;
+        *(s32 **)(renderCellTable + offset) = slot;
       }
       row++;
     }

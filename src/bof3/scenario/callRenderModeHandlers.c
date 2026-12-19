@@ -15,5 +15,5 @@ void NO_SIBLING_CALLS callRenderModeHandlers(void) {
 
   scratch = SPAD_PTR_SLOT(ScenarioSce10effScratch, 0x44u);
   state_index = ((u8*)scratch)[2];
-  D_801D2708[state_index]();
+  renderModeEntryTable[state_index]();
 }

@@ -92,5 +92,5 @@ segments:
     - '@behavior: while the shared overlay state byte 0x8014933B is nonzero, projects the scratchpad work record position pair through RotTransPers into 0x1F800034, arms draw mode 0x2A5 or 0xB5 with dither 1, advances record byte +9 by 4 and runs three passes that emit sixty-four line primitives through func_8017AA80 around the projected centre plus sixteen primitives through prepareCursorPrimitive with phases offset by the signed table 0x801F3BA4 and the shared frame counter; after the passes it re-arms draw mode with dither 0 and clears 0x8014933B when the final pass shade reaches zero.'
   - - 3576
     - textbin
-    - D_801F39F8
+    - radialPhaseOffsetTable
 - - 4007

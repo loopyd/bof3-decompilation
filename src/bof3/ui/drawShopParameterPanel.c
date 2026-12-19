@@ -53,9 +53,9 @@ extern void func_80164D2C(u8 arg0, u8 arg1, u8 arg2, u8* arg3, u16* arg4);
 
 extern int sprintf(char* buffer, const char* format, ...);
 
-/* One 164-byte entry of the shared field record table D_80144968 selected by
+/* One 164-byte entry of the shared field record table characterRecordTable selected by
  * the record index; only the fields this body reads are named. The record id
- * at +5 is the value D_80181B10 maps a list entry back to and the byte this
+ * at +5 is the value fieldRecordIndexTable maps a list entry back to and the byte this
  * panel hands to the icon wrapper, and the three attribute halfwords are the
  * values formatted beside the "Pwr", "Def" and "Agl" captions.
  * @source 0x80144968 @kind table */
@@ -111,7 +111,7 @@ void drawShopParameterPanel(u16 x, u16 y, u8 index, u8 mode, u8 arg4) {
   u8 flag;
   u8 i;
 
-  record = (ShopParameterPanelRecord*)(D_80144968 + index * 164);
+  record = (ShopParameterPanelRecord*)(characterRecordTable + index * 164);
 
   /* The group 0 arm carries the out-of-range default as well, so the compiler
    * guards the run with one unsigned bound and shares that arm's body. */

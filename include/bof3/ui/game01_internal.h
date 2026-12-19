@@ -96,7 +96,7 @@ typedef struct GameFrontGlyphGeometry {
  * id. */
 extern GameFrontGlyphGeometry glyphGeometryTable[];
 
-void func_8014BA04(void);
+void seedFrameDispatchState(void);
 void updateBanner(void);
 void updateWindows(void);
 void clearAllRecords(void);

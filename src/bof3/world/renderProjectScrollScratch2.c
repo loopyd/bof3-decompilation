@@ -16,15 +16,15 @@ typedef struct RenderProjectScrollScratchState {
 /* @source 0x1F800044 @kind unknown */
 extern volatile RenderProjectScrollScratchState* D_1F800044;
 /* @source 0x80145E99 @kind unknown */
-extern u8 D_80145E99;
+extern u8 workRecordScaleState;
 /* @source 0x80145E9C @kind unknown */
-extern s32 D_80145E9C;
+extern s32 scaledPositionXState;
 /* @source 0x80145EA0 @kind unknown */
-extern s32 D_80145EA0;
+extern s32 scaledPositionYState;
 /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 /* @source 0x8014625A @kind unknown */
 extern u16 D_8014625A;
 /* @source 0x801F4F64 @kind unknown */
@@ -52,9 +52,9 @@ void renderProjectScrollScratch(void) {
   s16 y;
   u8 code;
 
-  scale = D_80145E99;
-  x = (D_80145EC4 + D_80145E9C * scale) >> 16;
-  y = (D_80145EC8 + D_80145EA0 * scale) >> 16;
+  scale = workRecordScaleState;
+  x = (sharedPositionXState + scaledPositionXState * scale) >> 16;
+  y = (sharedPositionYState + scaledPositionYState * scale) >> 16;
 
   scratch = D_1F800044;
   scratch->unk_0c = x;

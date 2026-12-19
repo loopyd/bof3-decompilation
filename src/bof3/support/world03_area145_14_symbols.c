@@ -9,3 +9,4 @@ WEAK_SYMBOL_AT(requestPhaseGatedCue, 0x801f2e58);
 WEAK_SYMBOL_AT(checkFlag45Bounds, 0x801f43dc);
 WEAK_SYMBOL_AT(seedPositionAdvance, 0x801f2cd4);
 WEAK_SYMBOL_AT(copyAndTerminateRecord, 0x801f4288);
+WEAK_SYMBOL_AT(candidateRecordTextTable, 0x801f568c);

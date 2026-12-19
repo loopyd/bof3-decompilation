@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F2C84
  * @behavior Loads the shared gate byte at 0x801490C7 with a signed byte read
@@ -21,7 +21,7 @@ extern u8 D_801D4286;
  *           which are entries of their payload's word handler tables; the index
  *           constant 3 is corroborated by the 0x801D4286 handler-index consumer
  *           in emi/etc/sisyou/00 (exact lift src/bof3/ui/func_801D2688.c
- *           dispatches through D_801D41FC[D_801D4286]). This payload holds no
+ *           dispatches through masterBaseStepTable[handlerIndexState]). This payload holds no
  *           in-image pointer to 0x801F2C84, so the boundary rests on the body's
  *           own `jr $ra` return and on the neighbouring Splat rows.
  * @status exact
@@ -30,7 +30,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex3Gate(void) {
   if (D_801490C7 != 0) {
-    D_801D4286 = 3;
+    handlerIndexState = 3;
   }
   D_801490A8 = 0xFFFF;
 }

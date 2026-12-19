@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the two phase-zero products read the radius through that register. The cell
  * is stored as a halfword and read back with a signed load for both products,
  * which is why the scale is taken through an (s16 *) view. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad third fan vertex at 0x1F800024. The original materializes this
  * address once and keeps it in a callee-saved register across the second
@@ -32,7 +32,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 /* Shared primitive seed helper, called on the fresh cursor primitive of every
  * step before this body writes its fields. No in-image symbol names 0x8017A97C,
  * so it keeps its address name. */
-void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
@@ -59,7 +59,7 @@ s32 mathCosineFixed(s32 arg0);
  *           phase zero, each scaled by the signed radius and shifted right 12.
  *           It emits eight triangles, one per 0x200 step of the 0x1000 circle,
  *           so the eight wedges close the ring. A triangle is a
- *           semi-transparent gouraud POLY_G3 seeded by func_8017A97C whose
+ *           semi-transparent gouraud POLY_G3 seeded by seedTrianglePrimitive whose
  *           vertices are the origin, the previous ring point and the current
  *           ring point; the current point is the sampler pair of the step phase
  *           scaled by the radius and shifted right 12, and it becomes the next
@@ -115,7 +115,7 @@ void renderTintedTriangleFan(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   next = &D_1F800024;
   *cells = (g_battle_work[9] + 6) * 10;
   *(u16 *)0x1F800008 = g_battle_work[0xA] * 6;
@@ -127,7 +127,7 @@ void renderTintedTriangleFan(
   tint = cells;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     shape[0].vx = 0;

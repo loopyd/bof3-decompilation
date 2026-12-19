@@ -8,13 +8,13 @@
  * sibling func_801EEF24 right after this function selects it the same way.
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added here. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Acting battler byte in main RAM, outside this overlay's image. The battle
  * targets own the address; this lift only reads it as the work-record index,
  * exactly as func_801EEF24 does when it publishes the record for the next
  * handler. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Scratchpad work-object pointer cell, already bound by this target's map row
  * g_battle_work = 0x1F800044. Declared as a named symbol rather than through
@@ -36,9 +36,9 @@ u32 func_8014D8D4(u8 arg0);
  *           (0x801EEEA8, 0x801EEF24, 0x801EF388, 0x801EF484, 0x801EF2A0) and
  *           also entry 0 of the three-entry table at 0x801EEC10 that
  *           dispatchWorkPhase copies (0x801EEEA8, 0x801EEF24, 0x801EF070). It
- *           reads the acting battler byte D_80146374, saves the scratchpad
+ *           reads the acting battler byte actingBattlerIndexState, saves the scratchpad
  *           work-object pointer cell 0x1F800044, and publishes the
- *           0x140-byte-stride local work record D_80145E90 + battler * 0x140
+ *           0x140-byte-stride local work record partyWorkRecordTable + battler * 0x140
  *           at that cell. It selects the work sequence through func_8014D8D4
  *           with the new record's byte 8 plus 0x3C as the sequence id, then
  *           restores the previously published work object and advances that
@@ -55,9 +55,9 @@ void publishRecordSelectSequence(
   u8 *record;
   u8 index;
 
-  index = D_80146374;
+  index = actingBattlerIndexState;
   saved = g_battle_work;
-  record = &D_80145E90[index * 0x140];
+  record = &partyWorkRecordTable[index * 0x140];
   g_battle_work = record;
   func_8014D8D4((u8)(record[8] + 0x3C));
   g_battle_work = saved;

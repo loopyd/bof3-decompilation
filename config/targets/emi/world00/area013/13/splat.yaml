@@ -40,7 +40,7 @@ segments:
     - c
     - stateScaledViewPolarity
     - '@source: src/bof3/world/stateScaledViewPolarity.c'
-    - '@behavior: loads the work record published at scratchpad pointer cell 0x1F800044, forms the signed difference between 0x1C8000 and its word at +0x34, stores level 3 into work byte 8 when that difference is nonnegative and level 7 when negative, stores the absolute difference divided by 0x8000 into byte 7 of the record published at 0x80148210, and when that byte is nonzero calls func_801ABBA8 with the published record and a fresh load of work byte 8'
+    - '@behavior: loads the work record published at scratchpad pointer cell 0x1F800044, forms the signed difference between 0x1C8000 and its word at +0x34, stores level 3 into work byte 8 when that difference is nonnegative and level 7 when negative, stores the absolute difference divided by 0x8000 into byte 7 of the record published at 0x80148210, and when that byte is nonzero calls armFrontendRecord with the published record and a fresh load of work byte 8'
   - - 392
     - asm
     - publishVerticalDistance

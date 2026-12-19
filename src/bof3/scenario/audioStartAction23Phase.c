@@ -7,7 +7,7 @@ extern u8 D_80145024;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -21,9 +21,9 @@ extern u8 D_80146875;
 /* Shared main-RAM decision halfword whose bit 1 gates sub-state 0. */
 extern u16 D_801490A4;
 
-void func_80150224(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F96E0
  * @behavior Overlay primary-state handler reached only indirectly (through the
@@ -32,7 +32,7 @@ void func_8015C058(void);
  * overlay-local jump table at 0x801F6DCC (payload offset 0x1CC). In sub-state
  * 0, once bit 1 of the shared decision halfword D_801490A4 is set, it masks the
  * shared front-end byte D_80145024 with 0x7F and starts audio action 0x23 when
- * that value is 1 or 0x24 when it is 2 through func_80150224; any other value
+ * that value is 1 or 0x24 when it is 2 through startFrontendAction; any other value
  * abandons the case, and the recognised one latches the shared phase byte
  * D_80143BB0 to 2 and advances the sub-state to 1. In sub-state 1, when
  * g_ScenarioProgress reads 2 while D_80143BB0 no longer reads 2 it advances the
@@ -40,7 +40,7 @@ void func_8015C058(void);
  * sub-state to 4. In sub-state 2 it starts audio action 0x25, latches
  * D_80143BB0 to 2 and advances the sub-state to 3. In sub-state 3, once
  * D_80143BB0 no longer reads 2, it runs the shared overlay release helper
- * func_8015C058, clears g_ScenarioProgress, D_80146865, D_80146866, D_80146867,
+ * releaseFrontendOverlay, clears g_ScenarioProgress, scenarioWindowState, D_80146866, D_80146867,
  * the sub-state byte and the shared primary state byte D_80146874. In sub-state
  * 4, once g_ScenarioProgress reads 0x14, it sets bit 0x1A of the shared flag
  * word D_8014686C, runs the same release tail and clears the same six bytes.
@@ -61,7 +61,7 @@ void func_8015C058(void);
  * which is what keeps its address in $s0 across the two calls. The name records
  * the evidenced action-0x23
  * start that opens the handler, matching the audioStartActionN Phase naming of
- * the exact siblings that open through func_80150224.
+ * the exact siblings that open through startFrontendAction.
  * @status exact
  * @match 100.00
  * @residual none
@@ -72,10 +72,10 @@ void audioStartAction23Phase(void) {
     if ((D_801490A4 & 2) != 0) {
       switch (D_80145024 & 0x7F) {
       case 1:
-        func_80150224(0x23);
+        startFrontendAction(0x23);
         break;
       case 2:
-        func_80150224(0x24);
+        startFrontendAction(0x24);
         break;
       default:
         return;
@@ -94,15 +94,15 @@ void audioStartAction23Phase(void) {
     }
     break;
   case 2:
-    func_80150224(0x25);
+    startFrontendAction(0x25);
     D_80143BB0 = 2;
     D_80146875 = 3;
     break;
   case 3:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;
@@ -112,10 +112,10 @@ void audioStartAction23Phase(void) {
   case 4: {
     u8* progress = &g_ScenarioProgress;
     if (*progress == 0x14) {
-      func_8015B580(D_8014686C, 0x1A);
-      func_8015C058();
+      setSharedFlagBit(D_8014686C, 0x1A);
+      releaseFrontendOverlay();
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;

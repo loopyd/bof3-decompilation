@@ -10,7 +10,7 @@ extern u8* scratchpadWorkPointer;
  * consumes two units of.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 /* Front-end record table of the shared main executable: 0x74-byte rows based at
  * 0x80143FC8. The original re-materialises the `%hi` half of each field's own
  * symbol and adds the scaled row offset in place, so this body declares every
@@ -23,7 +23,7 @@ extern u8 recordTable[];
  * 0xA3.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 0x06, seeded with 1. Its role is not established in this payload, so
  * it stays described by offset and value.
  * @source 0x80143FCE @kind unknown
@@ -33,7 +33,7 @@ extern u8 D_80143FCE[];
  * payload.
  * @source 0x80143FCF @kind unknown
  */
-extern u8 D_80143FCF[];
+extern u8 entryLimitTable[];
 /* Row byte 0x0B, seeded with 1 here; the sibling lifts of this table store the
  * current work record's slot in the same byte.
  * @source 0x80143FD3 @kind unknown
@@ -98,12 +98,12 @@ void claimSlotPointerConsume(
 
   if (scratchpadWorkPointer[0xb] != 0xffu) {
     recordTable[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
-    D_80143FCD[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0xa3u;
+    frontEntryHandlerState[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0xa3u;
     D_80143FCE[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
-    D_80143FCF[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0u;
+    entryLimitTable[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0u;
     D_80143FD3[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
     *(u32*)(D_80144014 + (u32)scratchpadWorkPointer[0xb] * 0x74u) = (u32)scratchpadWorkPointer;
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

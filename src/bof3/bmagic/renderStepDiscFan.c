@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Scratchpad radius word at 0x1F800000. This body publishes the constant
  * 0x1C0 with a word store and re-reads the cell as a signed word after each
  * sampler call, because those calls may rewrite it. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad next-sample halfword at 0x1F800024, written once before the loop
  * through a register base and carried forward as the third vertex pair. */
@@ -18,7 +18,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* @source 0x801EFDDC
@@ -83,7 +83,7 @@ void renderStepDiscFan(
   s32 i;
   s32 one;
 
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = 0x1C0;
 
   next = &D_1F800024;
@@ -116,7 +116,7 @@ void renderStepDiscFan(
                   *(s32 *)(g_battle_work + 0x38), 2, 0xC);
     prim = (POLY_G3 *)g_PrimCursor;
     i++;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     work = g_battle_work;
     *tint = work[0xA] << 3;

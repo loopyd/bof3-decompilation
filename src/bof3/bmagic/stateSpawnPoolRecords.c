@@ -41,7 +41,7 @@ u8 reservePool32(void);
  * by this target's generated undefined_funcs_auto.txt. The handler family
  * passes it a constant selector; here the selector is 0x100 or 0x101, chosen by
  * bit 0 of work byte 0x04. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* Main-executable helper at 0x8014D6B8, outside this overlay's image and bound
  * by this target's generated undefined_funcs_auto.txt. The original passes the
@@ -81,7 +81,7 @@ extern void selectActiveWorkSequence(s32 arg0); /* @source 0x8014D6B8 */
  *   testing the stored byte truncated to eight bits (andi $v0,$v0,0xFF /
  *   bnez), so the spawn body below runs only on the tick that countdown reaches
  *   zero. On that tick it re-reads the cell and passes 0x100 or 0x101 to
- *   func_8015D71C according to bit 0 of work byte 0x04, clears work byte 0x04,
+ *   requestResourceSelector according to bit 0 of work byte 0x04, clears work byte 0x04,
  *   and in an eight-iteration loop claims a free record of the pool at
  *   0x801F0578 through reservePool32,
  *   skipping the iteration when the claim returns 0xFF. For a claimed record it
@@ -135,7 +135,7 @@ void stateSpawnPoolRecords(void) {
   words[0x0F] = *(s32 *)(record801EB4E0 + 0x3C) + vz;
   ((u8 *)words)[0x0B] += 8;
   if (--g_battle_work[0x09] == 0) {
-    func_8015D71C((g_battle_work[0x04] & 1) ? 0x101 : 0x100);
+    requestResourceSelector((g_battle_work[0x04] & 1) ? 0x101 : 0x100);
     g_battle_work[0x04] = 0;
     for (slot = 0; slot < 8; slot++) {
       index = reservePool32();

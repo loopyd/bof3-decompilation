@@ -7,7 +7,7 @@ extern u8 D_80146875;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -30,15 +30,15 @@ extern u8 recordTable[];
  */
 extern u8 exeFlagBank;
 
-void func_80150224(s32 arg0);
-void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_8015DF18(u32 arg0);
+void startFrontendAction(s32 arg0);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void queueFrontendCue(u32 arg0);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
 void func_801BE1B0(u32 arg0);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 u8 findFreeRecord(void);
 
 /* @source 0x801FB014
@@ -48,32 +48,32 @@ u8 findFreeRecord(void);
  *           the shared primary scene state byte D_80146874. It steps the
  *           shared secondary scene state byte D_80146875 through a nine-entry
  *           case table: every value above 8 falls to the epilogue. State 0
- *           requests func_80150224 mode 0xC, latches the shared front-end
+ *           requests startFrontendAction mode 0xC, latches the shared front-end
  *           phase byte D_80143BB0 to 2 and arms secondary state 1; state 1
  *           runs only while that phase byte reads anything but 2, arms
  *           func_801A4BC0(0x5D, 0x2E, 0), claims one front-end record through
  *           findFreeRecord and, unless the claim reads 0xFF, writes 1 to byte 0
  *           and 0x45 to byte +5 of the 0x74-byte row the claimed index selects
  *           in the table at 0x80143FC8, then publishes the shared flag word
- *           D_8014686C to func_8015B5A8 mode 0x26 and func_8015B580 mode 0x2D
+ *           D_8014686C to clearSharedFlagBit mode 0x26 and setSharedFlagBit mode 0x2D
  *           before arming secondary state 2; state 2 advances to 3 once
- *           func_8015B5D4 mode 0x2D reads zero; state 3 arms secondary state 4
+ *           testSharedFlagBit mode 0x2D reads zero; state 3 arms secondary state 4
  *           while that predicate with mode 0x26 is non-zero and 6 otherwise;
  *           state 4 arms func_801A4BC0(0x5D, 0x2E, 0x51), publishes the shared
- *           flag bank at 0x80144F28 through func_8015B580 mode 0x2F, runs
- *           func_8015DF18 mode 0x201 and func_801BE1B0 mode 1 and arms
+ *           flag bank at 0x80144F28 through setSharedFlagBit mode 0x2F, runs
+ *           queueFrontendCue mode 0x201 and func_801BE1B0 mode 1 and arms
  *           secondary state 5; state 5, at progress 1, publishes D_8014686C
- *           with mode 0x27, runs func_8015DF18 mode 0x204, queues
- *           func_80161C20(0x5B, 0x64, 8) and joins the reset tail; state 6
+ *           with mode 0x27, runs queueFrontendCue mode 0x204, queues
+ *           activateFrontendSelection(0x5B, 0x64, 8) and joins the reset tail; state 6
  *           arms func_801A4BC0(0x5D, 0x2E, 0x51) and either arms secondary
  *           state 7, or, when mode 0x25 is answered, publishes the flag bank
- *           with mode 0x2F, runs func_8015DF18 modes 0x201 and 0x204, queues
+ *           with mode 0x2F, runs queueFrontendCue modes 0x201 and 0x204, queues
  *           the same 0x5B/0x64/8 cue, runs func_801BE1B0 mode 2, publishes
  *           D_8014686C with mode 0x25 and arms secondary state 8; state 7
  *           publishes the flag bank with mode 0x2F and clears the progress
  *           byte; state 8 does the same at progress 1. States 5, 7 and 8 join
- *           one reset tail that clears D_80146865..D_80146867, runs
- *           func_8015C058 and clears both scene state bytes. The 0x18-byte
+ *           one reset tail that clears scenarioWindowState..D_80146867, runs
+ *           releaseFrontendOverlay and clears both scene state bytes. The 0x18-byte
  *           frame keeps only $ra across the calls, the state-byte load and its
  *           bound test are hoisted above the frame setup, and the nine-word
  *           case table sits in the overlay rodata slot at 0x801F70BC.
@@ -84,7 +84,7 @@ u8 findFreeRecord(void);
 void runPrimaryState13Phases(void) {
   switch (D_80146875) {
     case 0:
-      func_80150224(0xC);
+      startFrontendAction(0xC);
       D_80143BB0 = 2u;
       D_80146875 = 1u;
       break;
@@ -106,14 +106,14 @@ void runPrimaryState13Phases(void) {
         record[5] = 0x45u;
       }
 
-      func_8015B5A8(D_8014686C, 0x26);
-      func_8015B580(D_8014686C, 0x2D);
+      clearSharedFlagBit(D_8014686C, 0x26);
+      setSharedFlagBit(D_8014686C, 0x2D);
       D_80146875 = 2u;
       break;
     }
 
     case 2:
-      if (func_8015B5D4(D_8014686C, 0x2D) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x2D) != 0) {
         break;
       }
 
@@ -121,7 +121,7 @@ void runPrimaryState13Phases(void) {
       break;
 
     case 3:
-      if (func_8015B5D4(D_8014686C, 0x26) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x26) != 0) {
         D_80146875 = 4u;
       } else {
         D_80146875 = 6u;
@@ -130,8 +130,8 @@ void runPrimaryState13Phases(void) {
 
     case 4:
       func_801A4BC0(0x5D, 0x2E, 0x51);
-      func_8015B580((u32)&exeFlagBank, 0x2F);
-      func_8015DF18(0x201);
+      setSharedFlagBit((u32)&exeFlagBank, 0x2F);
+      queueFrontendCue(0x201);
       func_801BE1B0(1u);
       D_80146875 = 5u;
       break;
@@ -141,13 +141,13 @@ void runPrimaryState13Phases(void) {
         break;
       }
 
-      func_8015B580(D_8014686C, 0x27);
-      func_8015DF18(0x204);
-      func_80161C20(0x5B, 0x64, 8);
-      D_80146865 = 0u;
+      setSharedFlagBit(D_8014686C, 0x27);
+      queueFrontendCue(0x204);
+      activateFrontendSelection(0x5B, 0x64, 8);
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       break;
@@ -155,26 +155,26 @@ void runPrimaryState13Phases(void) {
     case 6:
       func_801A4BC0(0x5D, 0x2E, 0x51);
 
-      if (func_8015B5D4(D_8014686C, 0x25) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x25) == 0) {
         D_80146875 = 7u;
       } else {
-        func_8015B580((u32)&exeFlagBank, 0x2F);
-        func_8015DF18(0x201);
-        func_8015DF18(0x204);
-        func_80161C20(0x5B, 0x64, 8);
+        setSharedFlagBit((u32)&exeFlagBank, 0x2F);
+        queueFrontendCue(0x201);
+        queueFrontendCue(0x204);
+        activateFrontendSelection(0x5B, 0x64, 8);
         func_801BE1B0(2u);
-        func_8015B5A8(D_8014686C, 0x25);
+        clearSharedFlagBit(D_8014686C, 0x25);
         D_80146875 = 8u;
       }
       break;
 
     case 7:
-      func_8015B5A8((u32)&exeFlagBank, 0x2F);
+      clearSharedFlagBit((u32)&exeFlagBank, 0x2F);
       g_ScenarioProgress = 0u;
-      D_80146865 = 0u;
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       break;
@@ -184,11 +184,11 @@ void runPrimaryState13Phases(void) {
         break;
       }
 
-      func_8015B5A8((u32)&exeFlagBank, 0x2F);
-      D_80146865 = 0u;
+      clearSharedFlagBit((u32)&exeFlagBank, 0x2F);
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       break;

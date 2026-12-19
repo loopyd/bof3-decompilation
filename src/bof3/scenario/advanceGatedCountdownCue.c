@@ -5,7 +5,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 void rebuildTrailHeadings(u8* buffer);
 void renderTrailFan(u8* buffer);
 void func_80196070(void);
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F7FA4
  * @behavior Entry 5 of the twelve-word handler run at 0x801FDDC0 and word 3 of
@@ -36,7 +36,7 @@ void advanceGatedCountdownCue(void) {
     if (workPointerCell[6] == 0) {
       func_80196070();
     } else {
-      func_8015DF18(0x204);
+      queueFrontendCue(0x204);
       workPointerCell[9] = 0x20;
       workPointerCell[2]++;
     }

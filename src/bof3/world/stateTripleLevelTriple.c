@@ -11,20 +11,20 @@ extern u8* scratchpadWorkPointer;
  * counter record this step advances.
  * @source 0x80146884 @kind unknown
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 /* Base of the 12-byte counter records selected by the work record's byte 0x93:
  * bytes 0x0, 0x1 and 0x2 are the three counters, and the original reaches the
  * second and third through their own generated symbols at 0x80145BD7 and
  * 0x80145BD8.
  * @source 0x80145BD6 @kind table
  */
-extern u8 D_80145BD6[];
+extern u8 battleCounterRecordTable[];
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 /* Pointer cell of the shared record whose halfword 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F4B0C
  * @behavior Per-frame step of the scratch work record published through the
@@ -58,15 +58,15 @@ void stateTripleLevelTriple(
    * the register the halfword load cannot use, which is what lets the original
    * fill that load's delay slot and costs eight bytes when the read is left
    * after the store. */
-  work = D_80146884;
+  work = workRecordCursorState;
   *(u16*)(record + 0x3e) += 8;
   offset = work[0x93] * 12;
-  level = *(s8*)(D_80145BD6 + offset);
+  level = *(s8*)(battleCounterRecordTable + offset);
   if (level < 0x1e) {
-    *(s8*)(D_80145BD6 + offset) = level + 2;
-    offset = D_80146884[0x93] * 12;
+    *(s8*)(battleCounterRecordTable + offset) = level + 2;
+    offset = workRecordCursorState[0x93] * 12;
     D_80145BD7[offset] += 2;
-    offset = D_80146884[0x93] * 12;
+    offset = workRecordCursorState[0x93] * 12;
     D_80145BD8[offset] += 2;
   } else {
     record[0] |= 0x20;
@@ -78,5 +78,5 @@ void stateTripleLevelTriple(
     *(s8*)(levels + 0x5d) = -0x40;
     scratchpadWorkPointer[4] = 1;
   }
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

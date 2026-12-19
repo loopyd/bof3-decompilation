@@ -12,14 +12,14 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * samples of every triangle are multiplied by. The original publishes it with
  * the absolute `lui $at` plus `sh` form and reloads it with `lh` off the register
  * that this body derives by subtracting 6 from its 0x1F800006 tint pointer. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint halfword at 0x1F800006, the green and blue drive of the
  * primitive colour triplet, published once before the fan through the pointer
  * this body keeps in a saved register. Its neighbour at 0x1F800008, the red
  * drive, is published through a literal-address constant instead, the absolute
  * `lui $at` plus `sh` form the compiler emits for a direct fixed-address store. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Scratchpad x halfword of the carried rim point at 0x1F800024, seeded before
  * the loop and rewritten by every pass; its y neighbour at 0x1F800026 is
@@ -30,7 +30,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 /* Shared primitive seed helper for the 0x1C-byte POLY_G3 the fan emits: it sits
  * between the cursor read and SetSemiTrans, the position the exact bmagic draw
  * siblings give their own seed helper. */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C @kind function */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C @kind function */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine of a
  * 12-bit phase in the fixed-point scale the `>> 12` products below divide out.
@@ -116,17 +116,17 @@ void renderFadingTriangleFan(
   GpuAppendPrim(5, 0xC);
 
   if (g_battle_work[2] >= 2) {
-    D_1F800000 = ((g_battle_work[9] * 4 + 0x210) * mathCosineFixed(0x800)) >> 12;
+    scratchpadTypeFlagsTable = ((g_battle_work[9] * 4 + 0x210) * mathCosineFixed(0x800)) >> 12;
   } else {
-    D_1F800000 = (((mathCosineFixed(0x800) * 3) << 4) * g_battle_work[9]) >> 12;
+    scratchpadTypeFlagsTable = (((mathCosineFixed(0x800) * 3) << 4) * g_battle_work[9]) >> 12;
   }
-  tint = &D_1F800006;
+  tint = &scratchpadExtentState;
   *tint = g_battle_work[0xA] * 8;
   SPAD_REF(u16, 8) = g_battle_work[0xA] * 6;
 
   next = &D_1F800024;
   *next = (mathSineFixed(0) * SPAD_REF(s16, 0x00u)) >> 12;
-  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)&D_1F800000) >> 12;
+  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)&scratchpadTypeFlagsTable) >> 12;
 
   SPAD_REF(u16, 0x28u) = 0;
   SPAD_REF(u16, 0x20u) = 0;
@@ -136,7 +136,7 @@ void renderFadingTriangleFan(
   cells = tint - 3;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     phase = i << 8;

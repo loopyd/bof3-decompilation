@@ -11,15 +11,15 @@ extern s32 D_80147A8C; /* @source 0x80147A8C @kind data */
 extern s32 D_80147A90; /* @source 0x80147A90 @kind data */
 
 /* Shared route-step table: entry i holds the first-coordinate step at
- * D_80181B00 and the second-coordinate step at D_80181B01, two bytes per
+ * walkStepXTable and the second-coordinate step at walkStepYTable, two bytes per
  * entry, so the original indexes it with the route byte times two. Both step
  * bytes are read unsigned here and sign-extended at use. */
-extern u8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern u8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Record published through the global pointer cell at 0x80148210: byte 4
  * gates the step-vector seed. */
-extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared fixed-point distance helper of the resident executable. */
 s32 sampleMapHeight(s32 x, s32 y);
@@ -83,14 +83,14 @@ void seedWorkStepVector(void) {
   route = workRecordSlot[8] & 7;
   off = *(s32*)(workRecordSlot + 0x18) * 0x98;
   posX = *(s32*)((u8*)&D_80147A8C + off);
-  x = (posX & 0xFFFF) | (((posX >> 16) + ((s16)(D_80181B00[route * 2] << 8) >> 7)) << 16);
+  x = (posX & 0xFFFF) | (((posX >> 16) + ((s16)(walkStepXTable[route * 2] << 8) >> 7)) << 16);
   posY = *(s32*)((u8*)&D_80147A90 + off);
-  y = (posY & 0xFFFF) | (((posY >> 16) + ((s16)(D_80181B01[route * 2] << 8) >> 7)) << 16);
+  y = (posY & 0xFFFF) | (((posY >> 16) + ((s16)(walkStepYTable[route * 2] << 8) >> 7)) << 16);
   dx = x - *(s32*)(workRecordSlot + 0x34);
   dy = y - *(s32*)(workRecordSlot + 0x38);
   delta = sampleMapHeight(x, y);
   delta -= *(u16*)(workRecordSlot + 0x3E);
-  if (D_80148210[4] != 0) {
+  if (workCounterRecordState[4] != 0) {
     count = 0x20;
     qx = dx / count;
     qy = dy / count;

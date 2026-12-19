@@ -54,7 +54,7 @@ extern s8 scenarioState;
  * unsigned halfword 0x7E of the record it publishes.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Shared record selector of the main executable, outside this payload: it
  * answers the index of a free 0x74-byte row of the table at 0x80143FC8, or 0xFF
@@ -67,10 +67,10 @@ s32 findFreeRecord(void);
 /* Shared frontend cue dispatcher of the main executable; the cue id arrives
  * zero-extended in the first argument register.
  */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Shared flag-bit helper of the main executable. */
-void func_8015B580(void* bitmap, s32 bit_index);
+void setSharedFlagBit(void* bitmap, s32 bit_index);
 
 /* @source 0x801F31F8
  * @behavior Overlay step handler. It asks the shared record selector
@@ -80,9 +80,9 @@ void func_8015B580(void* bitmap, s32 bit_index);
  *   into record byte 0x05, the word 0x410000 at 0x34, the word 0x2000000 at
  *   0x3C, the halfword 0x58 at 0x2C, byte 0x12 at 0x07, occupancy byte 1 at
  *   0x00, the word 0x3C8000 at 0x38, byte 1 at 0x09, byte 0 at 0x06 and byte 6
- *   at 0x29; it then queues frontend cue 0x202 through func_8015DF18. After the
+ *   at 0x29; it then queues frontend cue 0x202 through queueFrontendCue. After the
  *   cue it sets one bit of the shared flag bank 0x80144F28 through
- *   func_8015B580: bit 0x20 when the shared route halfword 0x80143F00 reads
+ *   setSharedFlagBit: bit 0x20 when the shared route halfword 0x80143F00 reads
  *   0x60, otherwise bit 0x21 while the signed scenario byte 0x80146870 reads
  *   below 7, and bit 0x22 once that byte reads 7 or more. When the selector
  *   answers 0xFF instead it lowers the unsigned halfword 0x7E of the work
@@ -145,15 +145,15 @@ void claimQueueFlagLower(
     recordTable[index].unk_09 = one;
     recordTable[index].unk_06 = 0;
     recordTable[index].unk_29 = 6;
-    func_8015DF18(0x202);
+    queueFrontendCue(0x202);
     if (D_80143F00 == 0x60) {
-      func_8015B580(exeFlagBank, 0x20);
+      setSharedFlagBit(exeFlagBank, 0x20);
     } else if (scenarioState < 7) {
-      func_8015B580(exeFlagBank, 0x21);
+      setSharedFlagBit(exeFlagBank, 0x21);
     } else {
-      func_8015B580(exeFlagBank, 0x22);
+      setSharedFlagBit(exeFlagBank, 0x22);
     }
   } else {
-    *(u16*)(D_80146884 + 0x7E) -= 2;
+    *(u16*)(workRecordCursorState + 0x7E) -= 2;
   }
 }

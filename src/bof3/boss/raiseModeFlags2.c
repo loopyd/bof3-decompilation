@@ -6,11 +6,11 @@
  * bits raised here; 0x80146328 is the shared battle flag byte the sibling lifts
  * of this overlay raise and 0x801462ED the phase flag byte five above the shared
  * battle flag halfword 0x801462E8. */
-extern u16 D_801EB6B2; /* @source 0x801EB6B2 @kind unknown */
+extern u16 enemyStatusFlagTable; /* @source 0x801EB6B2 @kind unknown */
 extern u16 D_801EB7CA; /* @source 0x801EB7CA @kind unknown */
 extern u16 D_801EB8E2; /* @source 0x801EB8E2 @kind unknown */
 extern u8 battleStateFlags;  /* @source 0x80146328 @kind unknown */
-extern u8 D_801462ED;  /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState;  /* @source 0x801462ED @kind unknown */
 
 /* Overlay mode starter startOverlayMode (0x800C2AA4) of this payload: mode 5
  * runs it unconditionally and mode 0 runs it once the battle flag byte is
@@ -49,7 +49,7 @@ void startOverlayMode(void);
 s32 raiseModeFlags2(u8 mode) {
   switch (mode) {
   case 0:
-    if ((D_801EB6B2 & 0x4000) != 0) {
+    if ((enemyStatusFlagTable & 0x4000) != 0) {
       u8* battle_flags;
       u8 battle_value;
 
@@ -62,7 +62,7 @@ s32 raiseModeFlags2(u8 mode) {
       u8 phase_value;
       u8 battle_value;
 
-      phase_flags = &D_801462ED;
+      phase_flags = &battlePhaseFlagState;
       phase_value = *phase_flags | 0x2;
       battle_value = battleStateFlags | 0x2;
       *phase_flags = phase_value;
@@ -73,7 +73,7 @@ s32 raiseModeFlags2(u8 mode) {
       u8 phase_value;
       u8 battle_value;
 
-      phase_flags = &D_801462ED;
+      phase_flags = &battlePhaseFlagState;
       phase_value = *phase_flags | 0x1;
       battle_value = battleStateFlags | 0x1;
       *phase_flags = phase_value;

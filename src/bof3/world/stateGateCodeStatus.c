@@ -18,7 +18,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
 
 /* Main-exe setter: the helper group, the new value, 1 and 0. Its result is
  * discarded here. */
-extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F3BCC
  * @behavior Overlay status selector driven by the shared gate byte areaMode and
@@ -28,7 +28,7 @@ extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           table 0, whether the codes 0x49, 0x3F, 0x27 and 0x1D are all
  *           present, comparing each masked 0xFFFF answer with zero; the first
  *           absent code selects status 0x63. When all four codes answer
- *           nonzero it calls the main-exe setter func_801665A0 for each code in
+ *           nonzero it calls the main-exe setter setSlotGroupValue for each code in
  *           that same order with group 0, the code, 1 and 0, stores 0x62 into
  *           the shared status halfword areaStatusCode and returns ahead of the
  *           mode byte store. Both the gated path and the absent-code path store
@@ -44,7 +44,7 @@ extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * are the same shared gate and status cells the exact siblings stateStatusModeGate
  * and stateWaitClaimFlag use, which pair a nonzero gate with 0x64 and the
  * shared mode byte 6; this span adds the four-code mapper gate through
- * func_8016628C and the matching func_801665A0 setter calls, with status 0x63
+ * func_8016628C and the matching setSlotGroupValue setter calls, with status 0x63
  * for an absent code and 0x62 for the complete four-code set. The range opens
  * on its own prologue, ends on its own jr ra at 0x801F3CCC, and the next
  * declared function starts at 0x801F3CD4.
@@ -57,10 +57,10 @@ void stateGateCodeStatus(void) {
         (u16)func_8016628C(0, 0x3F, 0) != 0 &&
         (u16)func_8016628C(0, 0x27, 0) != 0 &&
         (u16)func_8016628C(0, 0x1D, 0) != 0) {
-      func_801665A0(0, 0x49, 1, 0);
-      func_801665A0(0, 0x3F, 1, 0);
-      func_801665A0(0, 0x27, 1, 0);
-      func_801665A0(0, 0x1D, 1, 0);
+      setSlotGroupValue(0, 0x49, 1, 0);
+      setSlotGroupValue(0, 0x3F, 1, 0);
+      setSlotGroupValue(0, 0x27, 1, 0);
+      setSlotGroupValue(0, 0x1D, 1, 0);
       areaStatusCode = 0x62;
       return;
     }

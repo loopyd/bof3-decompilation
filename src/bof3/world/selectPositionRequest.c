@@ -17,9 +17,9 @@ extern u8 D_801F531D[];
 /* @source 0x801F532C @kind unknown */
 extern u8 D_801F532C[];
 /* @source 0x80144FE4 @kind unknown */
-extern u8 D_80144FE4[];
+extern u8 entryAvailabilityTable[];
 /* @source 0x801490D8 @kind data */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 /* @source 0x801490E4 @kind unknown */
 extern u8 itemNameTerminator[];
 /* @source 0x80143BB0 @kind unknown */
@@ -27,25 +27,25 @@ extern u8 D_80143BB0;
 /* @source 0x801448EB @kind data */
 extern u8 uiMode;
 /* @source 0x801448ED @kind unknown */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 /* @source 0x80145EC6 @kind unknown */
-extern s16 D_80145EC6[];
+extern s16 sharedScrollXState[];
 /* @source 0x80145ECA @kind unknown */
-extern s16 D_80145ECA;
+extern s16 sharedScrollYState;
 
-void func_8015C058(void);
-void func_8015C088(void);
-void func_80150224(s32 arg0);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
+void startFrontendAction(s32 arg0);
 u8* getEquipRecordBase(s32 arg0, u8 arg1);
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 
 /* @source 0x801F2C38
  * @behavior When the shared mode byte at 0x801448EC is 0 it calls the shared
- *           func_8015C088 helper, probes the shared scroll pair at
+ *           startFrontendSession helper, probes the shared scroll pair at
  *           0x80145EC6/0x80145ECA through readMapCellCode, and then either
  *           searches the local 0x801F51BC table for the entry whose key equals
  *           the shared 0x80143F10 halfword and starts the halfword at its
- *           0x80146870 column through func_80150224, or scans the four-byte
+ *           0x80146870 column through startFrontendAction, or scans the four-byte
  *           rows at 0x801F4DA4 for the row whose first byte equals
  *           0x80145EC6 and whose second byte equals 0x80145ECA and uses that
  *           row's fourth byte to select one of the three five-byte records at
@@ -54,10 +54,10 @@ extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
  *           0x80144FE4 is clear, or copied from the local 0x801F532C table
  *           (code 0x16) or from getEquipRecordBase(0, code + 0x38) otherwise,
  *           clearing the byte at 0x801490E4 plus the record offset, and
- *           action (selection + 0x16) is started through func_80150224; every
+ *           action (selection + 0x16) is started through startFrontendAction; every
  *           path then writes 2 to the shared phase byte at 0x80143BB0 and
  *           increments the mode byte; when the shared mode byte is 1 and the
- *           phase byte is not 2 it calls the shared func_8015C058 helper and
+ *           phase byte is not 2 it calls the shared releaseFrontendOverlay helper and
  *           clears 0x801448EB, the mode byte and 0x801448ED.
  * @status exact
  * @match 100.00
@@ -79,8 +79,8 @@ void selectPositionRequest(void) {
 
   switch (*(s8*)fairyProgress) {
   case 0:
-    func_8015C088();
-    code = (u8)readMapCellCode(D_80145EC6[0], D_80145ECA);
+    startFrontendSession();
+    code = (u8)readMapCellCode(sharedScrollXState[0], sharedScrollYState);
     if (code == 0xA1) {
       for (index = 0; index < 0xB; index++) {
         offset = index * 32;
@@ -91,11 +91,11 @@ void selectPositionRequest(void) {
       column = scenarioState * 2;
       entry = (const s16*)D_801F51BC;
       column = column + (s32)((const u8*)entry + index * 32);
-      func_80150224(*(const s16*)column);
+      startFrontendAction(*(const s16*)column);
     } else {
       row = &D_801F4DA4[0][0];
       while (1) {
-        if (D_80145EC6[0] == row[0] && D_80145EC6[2] == row[1]) {
+        if (sharedScrollXState[0] == row[0] && sharedScrollXState[2] == row[1]) {
           break;
         }
         row += 4;
@@ -108,14 +108,14 @@ void selectPositionRequest(void) {
       }
       count = 1;
       record_offset = 0;
-      dst = D_801490D8;
+      dst = itemNameStrings;
       codes = &D_801F531D[index * 5];
     recordLoop:
       code = *codes;
       if (code == 0xFF) {
         goto recordsDone;
       }
-      if (D_80144FE4[code] != 0) {
+      if (entryAvailabilityTable[code] != 0) {
         if (code == 0x16) {
           src = D_801F532C;
         } else {
@@ -143,7 +143,7 @@ void selectPositionRequest(void) {
         goto recordLoop;
       }
     recordsDone:
-      func_80150224((s16)(index + 0x16));
+      startFrontendAction((s16)(index + 0x16));
     }
     D_80143BB0 = 2;
     fairyProgress[0] = fairyProgress[0] + 1;
@@ -152,10 +152,10 @@ void selectPositionRequest(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress[0] = 0;
-    D_801448ED = 0;
+    fairySlotIndexState = 0;
     break;
   }
 }

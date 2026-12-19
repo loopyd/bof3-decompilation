@@ -5,34 +5,34 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
-extern u8 D_801490D8[]; /* @source 0x801490D8 @kind data */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind data */
 extern u8 itemNameTerminator; /* @source 0x801490E4 @kind data */
 
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 extern u8* getEquipRecordBase(s32 arg0, u8 arg1);
 extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-extern void func_80150284(u32 arg0);
-extern void func_8015B580(void* flag_bank, u8 bit_index);
-extern void func_8015C058(void);
+extern void playMainCue(u32 arg0);
+extern void setSharedFlagBit(void* flag_bank, u8 bit_index);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801F2C7C
  * @behavior Three-stage handler on the shared state byte fairyProgress, which is
  *           read with `lb` at 0x801F2C90, so the cell is declared s8: stage 0
  *           stores 0x0A into the shared scenario progress byte
  *           g_ScenarioProgress, dispatches sound cue 0x10D through
- *           func_8015DF18 and stores 1 into the state byte; stage 1 runs only
+ *           queueFrontendCue and stores 1 into the state byte; stage 1 runs only
  *           while g_ScenarioProgress reads 0x0B, resolves the name for entry 0
  *           of stream 0x59 through getEquipRecordBase, copies its twelve bytes into
- *           the shared name buffer D_801490D8 with a narrow byte-index loop,
+ *           the shared name buffer itemNameStrings with a narrow byte-index loop,
  *           clears the terminator cell itemNameTerminator, and when the shared cue gate
  *           addGroupedEntryQuantity(0, 0x59, 1, 0) answers nonzero, dispatches sound cue
- *           0x106 through func_8015DF18, starts action selector 2 through
- *           func_80150284 and sets flag bit 0x68 of the shared flag bank
- *           exeFlagBank through func_8015B580, otherwise starts action selector
- *           3 through func_80150284; both arms then store 2 into the shared
+ *           0x106 through queueFrontendCue, starts action selector 2 through
+ *           playMainCue and sets flag bit 0x68 of the shared flag bank
+ *           exeFlagBank through setSharedFlagBit, otherwise starts action selector
+ *           3 through playMainCue; both arms then store 2 into the shared
  *           front-end mode byte D_80143BB0 and into the state byte; stage 2
  *           only while D_80143BB0 differs from the state byte calls the shared
- *           release helper func_8015C058 and clears g_ScenarioProgress,
+ *           release helper releaseFrontendOverlay and clears g_ScenarioProgress,
  *           uiMode and the state byte. Any other state value returns
  *           without touching memory. Takes no arguments, returns nothing and
  *           builds a 0x18-byte frame keeping $ra at 0x14 and $s0 at 0x10 (the
@@ -42,7 +42,7 @@ extern void func_8015C058(void);
  * 0x801448EC whose three stages gate on and advance the shared scenario
  * progress byte g_ScenarioProgress (0x0A, 0x0B and clear), resolve the stage
  * name and cue selector through the shared name helper getEquipRecordBase and cue
- * gate addGroupedEntryQuantity into the shared twelve-byte name buffer D_801490D8, and
+ * gate addGroupedEntryQuantity into the shared twelve-byte name buffer itemNameStrings, and
  * latch the shared front-end mode byte 0x80143BB0 to 2. Those cell and helper
  * roles are the ones the exact lifts stateProgressSequence,
  * stateGateStatusSelect, stateEquipmentNameSelector and claimMapCellRecord4
@@ -77,22 +77,22 @@ void stateScenarioProgressStep(void) {
   switch (state) {
   case 0:
     g_ScenarioProgress = 0xA;
-    func_8015DF18(0x10D);
+    queueFrontendCue(0x10D);
     *progress = 1;
     break;
   case 1:
     if (g_ScenarioProgress == 0xB) {
       name = getEquipRecordBase(0, 0x59);
       for (i = 0; i < 12; i++) {
-        D_801490D8[i] = name[i];
+        itemNameStrings[i] = name[i];
       }
       itemNameTerminator = 0;
       if (addGroupedEntryQuantity(0, 0x59, 1, 0) != 0) {
-        func_8015DF18(0x106);
-        func_80150284(2);
-        func_8015B580(&exeFlagBank, 0x68);
+        queueFrontendCue(0x106);
+        playMainCue(2);
+        setSharedFlagBit(&exeFlagBank, 0x68);
       } else {
-        func_80150284(3);
+        playMainCue(3);
       }
       D_80143BB0 = 2;
       fairyProgress = 2;
@@ -100,7 +100,7 @@ void stateScenarioProgressStep(void) {
     break;
   case 2:
     if (D_80143BB0 != state) {
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0;
       uiMode = 0;
       *progress = 0;

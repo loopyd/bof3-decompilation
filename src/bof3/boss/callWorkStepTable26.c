@@ -10,7 +10,7 @@
  * three-word step run the sibling dispatcher 0x800C198C selects from begins, so
  * this declaration binds only the word the scaled index is added to and the
  * reviewed row stays one span. */
-extern void (*D_800C1B18[])(void); /* @source 0x800C1B18 @kind data */
+extern void (*workStepDispatchTable[])(void); /* @source 0x800C1B18 @kind data */
 
 /* @source 0x800C18F0
  * @behavior Overlay state dispatch on work-record byte 1, the second entry
@@ -42,4 +42,4 @@ extern void (*D_800C1B18[])(void); /* @source 0x800C1B18 @kind data */
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1,
                       callWorkStepTable2,
-                      D_800C1B18);
+                      workStepDispatchTable);

@@ -6,7 +6,7 @@ extern void func_8014E528(void); /* @source 0x8014E528 */
 extern void func_80158E50(void); /* @source 0x80158E50 */
 extern void func_8015CD00(void); /* @source 0x8015CD00 */
 extern void func_8015CE70(void); /* @source 0x8015CE70 */
-extern void func_80161808(u32 layout_bank); /* @source 0x80161808 */
+extern void resetLayoutBank(u32 layout_bank); /* @source 0x80161808 */
 extern void SsUtSetReverbDepth(short depth, short mode);
 extern void SsSetRVol(short rvol, short cdvol);
 extern void installCallbackSlot(int slot_index, GameCallbackEntry callback);
@@ -24,14 +24,14 @@ extern u8  D_801448D8[]; /* @source 0x801448D8 @kind data */
 extern u8  D_80144950; /* @source 0x80144950 @kind unknown */
 extern u8  D_80144951; /* @source 0x80144951 @kind unknown */
 extern u8  clutBank; /* @source 0x80144952 @kind unknown */
-extern u8  D_80144953; /* @source 0x80144953 @kind unknown */
+extern u8  spriteGridIndexState; /* @source 0x80144953 @kind unknown */
 extern u8  D_80144954; /* @source 0x80144954 @kind unknown */
-extern u8  D_80144955; /* @source 0x80144955 @kind unknown */
+extern u8  commandStripGateState; /* @source 0x80144955 @kind unknown */
 extern u8  D_80144956; /* @source 0x80144956 @kind unknown */
 extern u8  paletteStageSerial; /* @source 0x80145988 @kind unknown */
-extern u32 D_801459F0; /* @source 0x801459F0 @kind data */
+extern u32 dispatchContextState; /* @source 0x801459F0 @kind data */
 extern u32 tableMainLookupRecords; /* @source 0x801459F4 @kind data */
-extern u16 D_80145AB4[]; /* @source 0x80145AB4 @kind data */
+extern u16 markerLayerMaskTable[]; /* @source 0x80145AB4 @kind data */
 extern u16 D_80146258; /* @source 0x80146258 @kind unknown */
 extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
 extern u8  D_8014933E; /* @source 0x8014933E @kind unknown */
@@ -60,7 +60,7 @@ void initMainLookupState(void) {
   clearRenderRect(0, 0, 0x400, 0x200);
   yieldCallbackSlotScheduler(1);
   func_8015CD00();
-  func_80161808(0);
+  resetLayoutBank(0);
   initStreamSlot(0x261);
   while (isEmiLoaderReady() == 0) {
     yieldCallbackSlotScheduler(1);
@@ -79,12 +79,12 @@ void initMainLookupState(void) {
   D_80144950 = 1;
   D_80144951 = 0;
   clutBank = 0;
-  D_80144953 = 0;
+  spriteGridIndexState = 0;
   D_80144954 = 0;
-  D_80144955 = 0;
+  commandStripGateState = 0;
   D_80144956 = 0;
   i = 0;
-  dst16 = D_80145AB4;
+  dst16 = markerLayerMaskTable;
   src16 = D_8017F56C;
   for (; i < 9; i++) {
     *dst16 = *src16;
@@ -96,14 +96,14 @@ void initMainLookupState(void) {
   func_8014E528();
   D_8014832E = 0x1F;
   D_8014933E = 6;
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
   tableMainLookupRecords = 0x800E3804;
   D_80143E07 = 0;
   D_80143E06 = 0;
-  D_80143E05[0] = 0;
+  fadeAuxChannelState[0] = 0;
   D_80143D77 = 0;
   D_80143D76 = 0;
-  D_80143D75[0] = 0;
+  fadeChannelState[0] = 0;
   func_8014E284();
   paletteStageSerial++;
   installCallbackSlot(1, (GameCallbackEntry)&D_8014EC64);

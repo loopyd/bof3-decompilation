@@ -12,10 +12,10 @@ void clearBattleRecordPrefix(void)
   u8 i;
 
   for (i = 0; i < 8; i++) {
-    D_801EB630[i].unk_00 = 0;
-    D_801EB630[i].unk_01 = 0;
-    D_801EB630[i].unk_02 = 0;
-    D_801EB630[i].unk_03 = 0;
-    D_801EB630[i].unk_04 = 0;
+    enemyReserveRecordsTable[i].unk_00 = 0;
+    enemyReserveRecordsTable[i].unk_01 = 0;
+    enemyReserveRecordsTable[i].unk_02 = 0;
+    enemyReserveRecordsTable[i].unk_03 = 0;
+    enemyReserveRecordsTable[i].unk_04 = 0;
   }
 }

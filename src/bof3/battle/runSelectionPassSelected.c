@@ -16,8 +16,8 @@ void runSelectionPassSelected(void)
   stateRefreshFlagStatus();
   index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3) {
-    D_80145FB0[index].flags |= 0x8000;
+    battleActiveRecordState[index].flags |= 0x8000;
   } else {
-    D_801EB72C[index - 3].flags |= 0x8000;
+    enemyReserveStatusState[index - 3].flags |= 0x8000;
   }
 }

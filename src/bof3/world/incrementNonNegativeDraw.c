@@ -4,7 +4,7 @@ void gatePositionStateCue(void);
 void renderDistanceSizedQuad(void);
 extern u8* D_1F800044;
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
-extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 @kind function */
+extern void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 @kind function */
 
 /* @source 0x801F3024
  * @behavior Byte-2 state handler entry 4 of the six-entry handler table based
@@ -66,7 +66,7 @@ void incrementNonNegativeDraw(
     }
     resumedWork[2] = 1;
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
   }
   renderDistanceSizedQuad();

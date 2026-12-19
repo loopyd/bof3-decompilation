@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * clearRecordPoolBytes0To2PublishRecordPoseSetGlobalByte80145988ToOneCopy16HalfwordsSettingBit15RequestResource1ThenAdvanceHandlerIndexBmagicMagic08103_801EED44,
  * both lifted exact in emi/bmagic/magic081/03, and this body reads the same
  * word here. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Shared resource request helper at 0x8014D6B8, outside this overlay's image.
  * Plchar lifts and the bmagic siblings named above call it as the resource
@@ -63,13 +63,13 @@ void copySavedPointerAll(void) {
     u8 *saved;
     u8 *next;
 
-    record = D_801EC2E0;
+    record = queuedSlotState;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(*(u8 **)(record + 0x74) + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(*(u8 **)(record + 0x74) + 0x38);
     *(s32 *)(work + 0x3C) = *(s32 *)(*(u8 **)(record + 0x74) + 0x3C) + 0x1000000;
     clearActiveRecordFlags();
-    next = D_801EC2E0;
+    next = queuedSlotState;
     saved = g_battle_work;
     g_battle_work = *(u8 **)(next + 0x74);
     selectActiveWorkSequence(1);

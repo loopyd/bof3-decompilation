@@ -33,13 +33,13 @@ extern u8 fairyProgress; /* @source 0x801448EC @kind data */
  * returns nonzero when the bit its second argument selects is set in the bank
  * its first argument addresses. The exact World04Area169 neighbour above
  * declares the same prototype. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F49F0
  * @behavior Requires the shared front-side byte D_80143F03 to read zero and
  *           the main-RAM flag bank exeFlagBank to hold bit 0x8F while bit 0x90
  *           stays clear, both read through the shared flag tester
- *           func_8015B5D4. Only on that path it stores 0x980 into the shared
+ *           testSharedFlagBit. Only on that path it stores 0x980 into the shared
  *           halfword D_8014932C, then requests shared state entry 0x20 through
  *           uiMode with progress 0x1E in fairyProgress; a nonzero front-side
  *           byte, a clear 0x8F bit or a set 0x90 bit reaches the shared
@@ -63,10 +63,10 @@ void setFSet90Clear(
     return;
   }
   bank = exeFlagBank;
-  if (func_8015B5D4((u32)bank, 0x8F) == 0) {
+  if (testSharedFlagBit((u32)bank, 0x8F) == 0) {
     return;
   }
-  if (func_8015B5D4((u32)bank, 0x90) != 0) {
+  if (testSharedFlagBit((u32)bank, 0x90) != 0) {
     return;
   }
   D_8014932C = 0x980;

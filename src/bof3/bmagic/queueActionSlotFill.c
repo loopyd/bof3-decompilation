@@ -29,16 +29,16 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * record base, so every addressed field keeps its own flat symbol: byte +0x01
  * and the words at +0x34, +0x38, +0x3C and +0x74 of one entry. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable helpers, both outside every payload lifted here. The
  * first takes no arguments and returns nothing; the slot allocator at
  * 0x801E590C returns the index of the entry it claimed, or 0xFF when the pool
  * holds no free entry. */
-void func_800AF764(void); /* @source 0x800AF764 */
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Overlay routine that follows this body in the payload and stays an asm
@@ -56,7 +56,7 @@ void stateInsertPairSample(void); /* @source 0x801F02A0 */
  *           the 0x18-byte frame is created. While the work object's byte 0x0A
  *           is below 0x10 the body counts up: it adds one to work byte 0x0B and
  *           one to work byte 0x0A through a second read of the cell, then calls
- *           the shared helper func_800AF764 with the byte-0x0A store filling
+ *           the shared helper updateBattleWorkPass with the byte-0x0A store filling
  *           that call delay slot and calls the overlay routine stateInsertPairSample.
  *           On the frames where the low two bits of the shared counter at
  *           0x80143E6C are clear - every fourth frame - it claims an action slot
@@ -95,7 +95,7 @@ void queueActionSlotFill(void) {
     work[0xB]++;
     workAdvance = g_battle_work;
     workAdvance[0xA]++;
-    func_800AF764();
+    updateBattleWorkPass();
     stateInsertPairSample();
   }
   if ((D_80143E6C & 3) == 0) {
@@ -105,8 +105,8 @@ void queueActionSlotFill(void) {
       record = record801EB4E0;
       D_801EC331[offset] = 1;
       slotWork = g_battle_work;
-      *(u32 *)&D_801EC3A4[offset] = (u32)record;
-      *(u32 *)&D_801EC364[offset] = *(u32 *)(slotWork + 0x34);
+      *(u32 *)&actionSlotPointerTable[offset] = (u32)record;
+      *(u32 *)&slotTargetXTable[offset] = *(u32 *)(slotWork + 0x34);
       *(u32 *)&D_801EC368[offset] = *(u32 *)(slotWork + 0x38);
       recordCount = record801EB4E0;
       *(u32 *)&D_801EC36C[offset] = *(u32 *)(slotWork + 0x3C);

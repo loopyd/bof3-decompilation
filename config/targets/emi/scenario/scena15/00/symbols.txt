@@ -84,6 +84,6 @@ initializeMixedTrio = 0x801FE4CC;
 stateArmEffect784Tail = 0x801FE520;
 noopHandler3 = 0x801FE574;
 workStepHandlers = 0x801FE57C;
-T_801FE5DC = 0x801FE5DC;
+scenarioStateHandlerTable = 0x801FE5DC;
 recordCallbackTail = 0x801FE6FC;
 recordActionSelectors = 0x801FE71C;

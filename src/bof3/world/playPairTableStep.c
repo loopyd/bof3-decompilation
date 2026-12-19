@@ -20,7 +20,7 @@ extern void* selectedRecordPointerTable[];
  * materialises the cell again.
  * @source 0x80148210 @kind data
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Three-entry table of pointers at the end of this payload, one per pair table.
  * Every pointed-to table holds eight two-byte records, the shape the resident
@@ -34,7 +34,7 @@ extern u8* D_801F6748[];
  * offset.
  * @source 0x80145E98 @kind unknown
  */
-extern u8 D_80145E98[];
+extern u8 recordGameModeTable[];
 
 /* Resident overlay helper of this payload: indexes the record table it is given
  * by twice its second argument, requests the first byte of that record through
@@ -80,12 +80,12 @@ void playPairTableStep(
   u8* cursor;
   u16 offset;
 
-  work = D_80148210;
+  work = workCounterRecordState;
   states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   script = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   cursor = script + offset;
   audioPlayPairRecord(
-      D_801F6748[cursor[2]], D_80145E98[0] ^ 4);
-  *(u16*)(D_80148210 + 0xA) += 1;
+      D_801F6748[cursor[2]], recordGameModeTable[0] ^ 4);
+  *(u16*)(workCounterRecordState + 0xA) += 1;
 }

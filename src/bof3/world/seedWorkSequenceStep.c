@@ -30,16 +30,16 @@ void seedWorkSequenceStep(void) {
   FIELD_REF(u8, scratchpadWorkPointer, 0x24u) = 0;
   FIELD_REF(u8, scratchpadWorkPointer, 0x29u) = 5;
 
-  scratchpadWorkPointer->unk_0c = (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][0];
-  scratchpadWorkPointer->unk_10 = (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1];
-  scratchpadWorkPointer->unk_34 = D_80145EC4;
-  scratchpadWorkPointer->unk_38 = D_80145EC8;
+  scratchpadWorkPointer->unk_0c = (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0];
+  scratchpadWorkPointer->unk_10 = (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][1];
+  scratchpadWorkPointer->unk_34 = sharedPositionXState;
+  scratchpadWorkPointer->unk_38 = sharedPositionYState;
 
   if (scratchpadWorkPointer->unk_04[2] != 0) {
     FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -=
-        (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][0] >> 13;
+        (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0] >> 13;
     stepped = FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -
-              ((s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1] >> 13);
+              ((s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][1] >> 13);
     FIELD_REF(u16, scratchpadWorkPointer, 0x3au) = stepped;
 
     if (scratchpadWorkPointer->unk_04[2] == 1) {
@@ -57,11 +57,11 @@ void seedWorkSequenceStep(void) {
     }
   }
 
-  FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -= (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][0] >> 9;
-  FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -= (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1] >> 9;
+  FIELD_REF(u16, scratchpadWorkPointer, 0x36u) -= (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][0] >> 9;
+  FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -= (s16)partyOffsetPairTable[scratchpadWorkPointer->unk_04[4]][1] >> 9;
   scratchpadWorkPointer->unk_0b = 0;
   scratchpadWorkPointer->mode = scratchpadWorkPointer->mode + 1;
-  selectActiveWorkSequence(D_801F51C8[scratchpadWorkPointer->unk_04[4]][0]);
-  FIELD_REF(u8, scratchpadWorkPointer, 0x2au) = D_801F51C8[scratchpadWorkPointer->unk_04[4]][1];
+  selectActiveWorkSequence(workSequencePairTable[scratchpadWorkPointer->unk_04[4]][0]);
+  FIELD_REF(u8, scratchpadWorkPointer, 0x2au) = workSequencePairTable[scratchpadWorkPointer->unk_04[4]][1];
   func_8014D290();
 }

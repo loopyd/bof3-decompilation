@@ -7,17 +7,17 @@ typedef struct Boss01316FieldRecord {
   u32 words_00[41];
 } Boss01316FieldRecord;
 
-extern Boss01316FieldRecord D_80144968[]; /* @source 0x80144968 @kind unknown */
+extern Boss01316FieldRecord characterRecordTable[]; /* @source 0x80144968 @kind unknown */
 
 /* Record index of local battler slot 1. The original spells the address as a
- * byte of its own, one above the D_80181B10 index array the battle and shop
+ * byte of its own, one above the fieldRecordIndexTable index array the battle and shop
  * lifts use, so this reference keeps that address instead of indexing the
  * array. */
 extern u8 D_80181B11; /* @source 0x80181B11 @kind data */
 
 /* The shared name slot the bounded string copy at 0x801501E4 writes into; the
  * equipment-name lift copies record names here with its own bounded count. */
-extern u8 D_801490D8[]; /* @source 0x801490D8 @kind data */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind data */
 
 /* Overlay step countdown byte this payload's data run holds: the installer
  * publishHooksSeedCountdown seeds it and stateStepCountdownFire decrements it;
@@ -33,12 +33,12 @@ extern u8 D_800C25FC; /* @source 0x800C25FC @kind data */
 /* Shared battle flag byte four above the battle flag halfword 0x801462E8; the
  * sibling lifts of this overlay test its bit 0x40 and set its bits 0x2 and 0x8,
  * and this hook raises bit 0x40 after its countdown-expiry work. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* Shared acting battler byte at 0x80146374: the shared battle code indexes
  * the battler record arrays with it, so the sibling hooks treat it as the
  * acting record index; this hook takes its mode-1 arm only while it is zero. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle target code byte at 0x80146384; this hook tests its 0x40 bit
  * on the mode-1 arm and the sibling step handler writes 4 into it. */
@@ -47,7 +47,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 /* Shared byte the original stores 0 into before starting a front-end action;
  * sibling lifts of this archive family treat it as the target mode byte and
  * its role is not established further here. */
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
 
 /* Shared byte the main program latches to 2 before starting a front-end
  * action; the sibling lifts of this overlay store 2 here before every such
@@ -56,7 +56,7 @@ extern u8 D_8014864C; /* @source 0x8014864C @kind data */
 
 /* Shared enemy presence halfwords one 0x118-byte record stride apart in the
  * enemy work segment; this hook tests bit 0x2000 of either on its mode-0 arm. */
-extern u16 D_801EB6B2; /* @source 0x801EB6B2 @kind unknown */
+extern u16 enemyStatusFlagTable; /* @source 0x801EB6B2 @kind unknown */
 extern u16 D_801EB7CA; /* @source 0x801EB7CA @kind unknown */
 
 /* Shared record 0x801EB860 this hook publishes into the scratchpad pointer
@@ -86,10 +86,10 @@ typedef struct Boss01316WorkTail {
  * bounded string copy, 0x801502D0 resolves a cue texture id, 0x801DE560
  * queues an event row, 0x801C1254 is the shared battle transition helper and
  * 0x8014D6B8 requests a resource by id. */
-void func_80150224(s32 action); /* @source 0x80150224 */
+void startFrontendAction(s32 action); /* @source 0x80150224 */
 void func_801D9484(void); /* @source 0x801D9484 */
-void func_801501E4(void *destination, void *source, u32 count); /* @source 0x801501E4 */
-u32 func_801502D0(u32 texture_id); /* @source 0x801502D0 */
+void copyBoundedString(void *destination, void *source, u32 count); /* @source 0x801501E4 */
+u32 resolveTextHandle(u32 texture_id); /* @source 0x801502D0 */
 void setupEventDispatchSlot(u8 kind, u8 arg1, u8 arg2, u8 row, u32 texture); /* @source 0x801DE560 */
 void func_801C1254(u32 arg0, u32 arg1); /* @source 0x801C1254 */
 void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
@@ -106,7 +106,7 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  * first halfword short-circuiting the second. Mode 1, only while the acting
  * battler byte 0x80146374 reads zero, bit 0x40 of 0x80146384 is set and bit
  * 0x1 of 0x801462ED is clear, stores 0 into 0x80146375, latches 2 into
- * 0x8014864C and starts front-end action 0x27 through func_80150224. Mode 2,
+ * 0x8014864C and starts front-end action 0x27 through startFrontendAction. Mode 2,
  * only while bit 0x40 of 0x801462ED is clear and the overlay step countdown
  * byte 0x800C26E0 reads zero, runs the UI battler-name setup sequence: it
  * initializes the battle UI bundle slot 0 through 0x801D9484, copies eight
@@ -139,26 +139,26 @@ s32 dispatchBattleHookMode(u8 mode) {
 
   switch (mode) {
   case 0:
-    if ((D_801EB6B2 & 0x2000u) != 0 || (D_801EB7CA & 0x2000u) != 0) {
-      u8 *flags = &D_801462ED;
+    if ((enemyStatusFlagTable & 0x2000u) != 0 || (D_801EB7CA & 0x2000u) != 0) {
+      u8 *flags = &battlePhaseFlagState;
 
       *flags |= 0x8;
     }
     break;
   case 1:
-    if (D_80146374 == 0 && (D_80146384 & 0x40u) != 0 &&
-        (D_801462ED & 0x1u) == 0) {
-      D_80146375 = 0;
+    if (actingBattlerIndexState == 0 && (D_80146384 & 0x40u) != 0 &&
+        (battlePhaseFlagState & 0x1u) == 0) {
+      battleActionModeState = 0;
       D_8014864C = 2;
-      func_80150224(0x27);
+      startFrontendAction(0x27);
     }
     break;
   case 2:
-    phase_flags = &D_801462ED;
+    phase_flags = &battlePhaseFlagState;
     if ((*phase_flags & 0x40u) == 0 && D_800C26E0 == 0) {
       func_801D9484();
-      func_801501E4(D_801490D8, &D_80144968[D_80181B11], 8u);
-      texture = func_801502D0(0x25u);
+      copyBoundedString(itemNameStrings, &characterRecordTable[D_80181B11], 8u);
+      texture = resolveTextHandle(0x25u);
       setupEventDispatchSlot(2u, 0u, 0u, 0x2du, texture);
       D_800C26E0 = 0;
       D_1F800044 = &D_801EB860;

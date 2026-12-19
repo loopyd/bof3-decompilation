@@ -109,9 +109,9 @@ void stateLocalPanelRule(u8 *work, u8 *rule) {
   }
   func_800A9BD8(work[5]);
   if (*(u16 *)(work + 0x94) != 0 && *(s16 *)(rule + 6) != 0 &&
-      D_801EB5A8 < 8) {
-    D_801ED9B0[D_801EB5A8].owner_index = work[5] - 3;
-    D_801ED9B0[D_801EB5A8].panel_id = *(u16 *)(rule + 6);
-    D_801EB5A8++;
+      panelEntryCountState < 8) {
+    localPanelEntryTable[panelEntryCountState].owner_index = work[5] - 3;
+    localPanelEntryTable[panelEntryCountState].panel_id = *(u16 *)(rule + 6);
+    panelEntryCountState++;
   }
 }

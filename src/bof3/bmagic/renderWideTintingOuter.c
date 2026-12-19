@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
 s32 mathSineFixed(s32 phase);
@@ -51,14 +51,14 @@ void renderWideTintingOuter(void) {
   GpuAppendPrim(2, 0xC);
 
   work = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = *(u32 *)(work + 0x14);
-  D_1F800002 = *(u32 *)(work + 0x14) + 0x80;
+  scratchpadParamState = *(u32 *)(work + 0x14) + 0x80;
   SPAD_REF(u16, 0x04u) = work[9] << 2;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * D_1F800002) >> 12;
+  mid->vx = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * scratchpadParamState) >> 12;
   SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * *radius) >> 12;
   SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * *radius) >> 12;
 

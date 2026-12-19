@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/setupTextWindowState.c",
 ]
 support_sources = [
+    "src/bof3/support/area093_13_symbols.c",
     "src/bof3/support/area093_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area093_13_psyq.c"

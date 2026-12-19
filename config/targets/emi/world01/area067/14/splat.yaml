@@ -155,22 +155,22 @@ segments:
     - c
     - publishBaseSeedEnd
     - '@source: src/bof3/world/publishBaseSeedEnd.c'
-    - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through func_8015CB18 with the mode-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_80145EBE/D_80145EC0, storing the returned index in work byte +0xB unless the call reports 0xFF'
+    - '@behavior: publishes the shared work base partyWorkRecordTable as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through seedFrontendRecord with the mode-indexed byte of the payload byte table at 0x801F4644 and the halfwords recordPosXTable/recordPosYTable, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5540
     - c
     - seedSlot1Kind3Record
     - '@source: src/bof3/world/seedSlot1Kind3Record.c'
-    - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through func_8015CB18 with the mode-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_80145FFE/D_80146000, storing the returned index in work byte +0xB unless the call reports 0xFF'
+    - '@behavior: publishes the second shared work base D_80145FD0 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through seedFrontendRecord with the mode-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_80145FFE/D_80146000, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5668
     - c
     - seedSlot2Kind3Record
     - '@source: src/bof3/world/seedSlot2Kind3Record2.c'
-    - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through func_8015CB18 with the party-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_8014613E/D_80146140, storing the returned index in work byte +0xB unless the call reports 0xFF'
+    - '@behavior: publishes the third shared work base D_80146110 as the scratchpad work cursor at 0x1F800044 and seeds one kind-3 front-end record through seedFrontendRecord with the party-indexed byte of the payload byte table at 0x801F4644 and the halfwords D_8014613E/D_80146140, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5796
     - c
     - seedSlot0Kind1Record
     - '@source: src/bof3/world/seedSlot0Kind1Record.c'
-    - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and seeds one kind-1 front-end record through func_8015CB18 with the mode-indexed byte of the payload mode table at 0x801F464C and the halfwords D_80145EBE/D_80145EC0, storing the returned index in work byte +0xB unless the call reports 0xFF'
+    - '@behavior: publishes the shared work base partyWorkRecordTable as the scratchpad work cursor at 0x1F800044 and seeds one kind-1 front-end record through seedFrontendRecord with the mode-indexed byte of the payload mode table at 0x801F464C and the halfwords recordPosXTable/recordPosYTable, storing the returned index in work byte +0xB unless the call reports 0xFF'
   - - 5924
     - asm
     - seedSlot1Kind1Record

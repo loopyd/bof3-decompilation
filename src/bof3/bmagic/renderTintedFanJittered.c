@@ -12,12 +12,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the absolute-constant form and reaches it inside the loop through the
  * pointer `radius`, which it builds once before the loop. The generated
  * undefined_syms_auto.txt row for 0x1F800000 covers the name. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive before this body writes its fields. It keeps its raw name and the
  * generated undefined_funcs_auto.txt row for that address. */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: both return the sample
  * of a 12-bit phase in the same fixed-point scale as the `>> 12` products
@@ -65,7 +65,7 @@ void renderTintedFanJittered(void) {
   s32 tpage;
   s32 i;
 
-  D_1F800000 = (rand() & 7) + g_battle_work[0xA] * 4;
+  scratchpadTypeFlagsTable = (rand() & 7) + g_battle_work[0xA] * 4;
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
   } else {
@@ -73,13 +73,13 @@ void renderTintedFanJittered(void) {
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   i = 0;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu);
     primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);

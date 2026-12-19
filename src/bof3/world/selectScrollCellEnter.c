@@ -10,14 +10,14 @@ typedef struct World02Area11113WorkRecord {
 /* Shared scroll pair of the exe-resident world state: the halfword at
  * 0x80145EC6 and the halfword four bytes later at 0x80145ECA, both read here
  * with `lh` so they are signed halfwords. */
-extern s16 D_80145EC6[]; /* @source 0x80145EC6 @kind data */
-extern s16 D_80145ECA; /* @source 0x80145ECA @kind data */
+extern s16 sharedScrollXState[]; /* @source 0x80145EC6 @kind data */
+extern s16 sharedScrollYState; /* @source 0x80145ECA @kind data */
 
 /* The three shared mode bytes the overlay's entry states seed: 0x801448EB is
  * the state selector, 0x801448EC and 0x801448ED are its two companion bytes. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 fairyProgress; /* @source 0x801448EC @kind data */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
@@ -25,10 +25,10 @@ extern u8 D_801448ED; /* @source 0x801448ED @kind data */
 extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* Base of the shared 0x98-byte work-record table. */
-extern World02Area11113WorkRecord D_80147A58[]; /* @source 0x80147A58 @kind bss */
+extern World02Area11113WorkRecord selectedWorkRecordTable[]; /* @source 0x80147A58 @kind bss */
 
 /* Shared front-end startup helper, called last by the overlay's entry states. */
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F4510
  * @behavior Area entry that turns the shared scroll pair into a packed-map
@@ -96,8 +96,8 @@ void selectScrollCellEnter(
   u8 code;
   u8 slot;
 
-  col = (D_80145ECA - 0xB1) / 2;
-  row = (D_80145EC6[0] - 0xB) / 2;
+  col = (sharedScrollYState - 0xB1) / 2;
+  row = (sharedScrollXState[0] - 0xB) / 2;
   half = (row & 0xFF) >> 1;
   if (row & 1) {
     cell = (const u8*)D_801F5C18 + (col & 0xFF) * 4;
@@ -107,9 +107,9 @@ void selectScrollCellEnter(
     code = cell[half] >> 4;
   }
   slot = code - 1;
-  D_801448ED = slot;
+  fairySlotIndexState = slot;
   uiMode = 0x11;
   fairyProgress = value;
-  D_80147A58[slot].bytes[8] = value;
-  func_8015C088();
+  selectedWorkRecordTable[slot].bytes[8] = value;
+  startFrontendSession();
 }

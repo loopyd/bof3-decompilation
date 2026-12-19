@@ -14,7 +14,7 @@ extern u8 recordTable[];
  * body seeds the handler 0x37 seeder's selector value.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 0x06, cleared by this body.
  * @source 0x80143FCE @kind unknown
  */
@@ -22,15 +22,15 @@ extern u8 D_80143FCE[];
 /* Row byte 0x07, seeded with 0x12.
  * @source 0x80143FCF @kind unknown
  */
-extern u8 D_80143FCF[];
+extern u8 entryLimitTable[];
 /* Row byte 0x09, seeded with 1.
  * @source 0x80143FD1 @kind unknown
  */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* Row byte 0x29, seeded with 6.
  * @source 0x80143FF1 @kind unknown
  */
-extern u8 D_80143FF1[];
+extern u8 entryTagTable[];
 /* Row halfword 0x2C, seeded with 0x58; its role is not established in this
  * payload, so it stays described by offset and value.
  * @source 0x80143FF4 @kind unknown
@@ -66,7 +66,7 @@ extern s8 scenarioState;
  * the neighbouring world lifts read at that offset.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 /* Main-RAM flag bank of the shared main executable; this body raises one of its
  * bits 0x20, 0x21 or 0x22.
  * @source 0x80144F28 @kind data
@@ -82,11 +82,11 @@ extern u8 findFreeRecord(void);
 
 /* Sound-cue dispatcher of the shared main executable; it takes a cue id and
  * discards any result. */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* Flag-bank setter of the shared main executable: raises one bit of the bank it
  * is given. */
-extern void func_8015B580(void* flag_bank, u8 bit_index);
+extern void setSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F3188
  * @behavior Handler of this overlay's step table: it claims one front-end
@@ -97,7 +97,7 @@ extern void func_8015B580(void* flag_bank, u8 bit_index);
  *           +0x05, the fixed position triple 0x410000/0x3C8000/0x2000000 at
  *           +0x34/+0x38/+0x3C, the halfword 0x58 at +0x2C, then 0x12 at +0x07,
  *           1 at +0x09, 0 at +0x06 and 6 at +0x29, in that store order - then
- *           submits sound cue 0x202 through func_8015DF18 and raises one bit of
+ *           submits sound cue 0x202 through queueFrontendCue and raises one bit of
  *           the main-RAM flag bank 0x80144F28: bit 0x20 when the pending world
  *           id 0x80143F00 reads 0x60, otherwise bit 0x21 while the signed
  *           scenario-state byte 0x80146870 reads below 7 and bit 0x22 from 7
@@ -130,27 +130,27 @@ void stateFixedPendingBump(
   if (index != 0xffu) {
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;
-    D_80143FCD[offset] = 0x37u;
+    frontEntryHandlerState[offset] = 0x37u;
     *(u32*)(effectGridXCoordinates + offset) = 0x410000;
     *(u32*)(effectGridYCoordinates + offset) = 0x3C8000;
     *(u32*)(effectRowGridSamples + offset) = 0x2000000;
     *(u16*)(D_80143FF4 + offset) = 0x58u;
-    D_80143FCF[offset] = 0x12u;
-    D_80143FD1[offset] = 1u;
+    entryLimitTable[offset] = 0x12u;
+    frontEntryValueTable[offset] = 1u;
     D_80143FCE[offset] = 0u;
-    D_80143FF1[offset] = 6u;
+    entryTagTable[offset] = 6u;
 
-    func_8015DF18(0x202u);
+    queueFrontendCue(0x202u);
 
     if (D_80143F00 == 0x60) {
-      func_8015B580(exeFlagBank, 0x20);
+      setSharedFlagBit(exeFlagBank, 0x20);
     } else if (scenarioState < 7) {
-      func_8015B580(exeFlagBank, 0x21);
+      setSharedFlagBit(exeFlagBank, 0x21);
     } else {
-      func_8015B580(exeFlagBank, 0x22);
+      setSharedFlagBit(exeFlagBank, 0x22);
     }
   } else {
-    record = D_80146884;
+    record = workRecordCursorState;
     *(u16*)(record + 0x7E) -= 2;
   }
 }

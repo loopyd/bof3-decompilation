@@ -16,16 +16,16 @@ u8 checkBattlerInactiveFlag4000(u8 arg0) {
 
   blocked = 0u;
   if (arg0 < 3u) {
-    if ((D_80145E90[arg0].flags_00 & 1u) == 0u) {
+    if ((partyWorkRecordTable[arg0].flags_00 & 1u) == 0u) {
       return 1u;
     }
-    flags = D_80145E90[arg0].unk_80 & 0x4000u;
+    flags = partyWorkRecordTable[arg0].unk_80 & 0x4000u;
   } else {
     arg0 = (arg0 - 3u) & 0xffu;
-    if ((D_801EB630[arg0].unk_00 & 1u) == 0u) {
+    if ((enemyReserveRecordsTable[arg0].unk_00 & 1u) == 0u) {
       return 1u;
     }
-    flags = D_801EB630[arg0].unk_82 & 0x4000u;
+    flags = enemyReserveRecordsTable[arg0].unk_82 & 0x4000u;
   }
 
   if (flags != 0u) {

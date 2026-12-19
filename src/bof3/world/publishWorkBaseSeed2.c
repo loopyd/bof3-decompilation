@@ -3,7 +3,7 @@
 /* First shared work base this overlay publishes as the scratchpad cursor.
  * @source 0x80145E90 @kind unknown
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* Scratchpad work-pointer cell: the original re-materialises the cell for the
  * publish and again after the call, so the cell keeps its volatile form.
  * @source 0x1F800044 @kind data
@@ -15,9 +15,9 @@ extern u8* volatile D_1F800044;
  */
 extern u8 D_80144F5A;
 /* @source 0x80145EBE @kind unknown */
-extern s16 D_80145EBE;
+extern s16 recordPosXTable;
 /* @source 0x80145EC0 @kind unknown */
-extern s16 D_80145EC0;
+extern s16 recordPosYTable;
 /* Byte table inside this payload's 0x801F5724 tail data blob, indexed by the
  * shared selector byte. @source 0x801F5874 @kind table
  */
@@ -29,14 +29,14 @@ extern u8 modeRowTable[];
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F5114
- * @behavior Publishes the first shared work base D_80145E90 as the scratchpad
+ * @behavior Publishes the first shared work base partyWorkRecordTable as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 4 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 4 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = modeRowTable[D_80144F5A] and halfwords
- *           +0x2E/+0x30 = D_80145EBE/D_80145EC0, which are the published
+ *           +0x2E/+0x30 = recordPosXTable/recordPosYTable, which are the published
  *           base's own +0x2E/+0x30; unless the call reports 0xFF the returned
  *           record index is stored in work byte +0x0B. Takes no arguments and
  *           returns nothing.
@@ -47,7 +47,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * Name and shape evidence: this overlay ships six members of the same seeder
  * family, all reached only through the entry-pointer run at 0x801F6330 in the
  * tail data blob. They differ in exactly the literals this body carries: the
- * published base with its selector byte and forwarded halfword pair (D_80145E90
+ * published base with its selector byte and forwarded halfword pair (partyWorkRecordTable
  * /0xF5A/0x5EBE/0x5EC0 here, 0x80145FD0/0xF5B/0x5FFE/0x6000 at 0x801F52D0 and
  * 0x801F53EC, 0x80146110/0xF5C/0x613E/0x6140 at 0x801F5350 and 0x801F546C) and
  * the record kind literal (4 here, 1 at 0x801F5200 and 0x801F53EC and
@@ -69,8 +69,8 @@ void publishWorkBaseSeed(
     void) {
   u8 result;
 
-  D_1F800044 = D_80145E90;
-  result = func_8015CB18(4, 0, modeRowTable[D_80144F5A], D_80145EBE, D_80145EC0);
+  D_1F800044 = partyWorkRecordTable;
+  result = seedFrontendRecord(4, 0, modeRowTable[D_80144F5A], recordPosXTable, recordPosYTable);
   if (result != 0xFF) {
     D_1F800044[0xB] = result;
   }

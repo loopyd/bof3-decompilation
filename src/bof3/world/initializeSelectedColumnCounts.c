@@ -53,7 +53,7 @@ void initializeSelectedColumnCounts(void) {
       do {
         record = (u8*)&workRecordTable[recordIndex];
         scratchpadWorkPointer = record;
-        D_80146884 = (Area030WorkRecord*)record;
+        workRecordCursorState = (Area030WorkRecord*)record;
         record[0] = 0x21;
 
         seedWork = scratchpadWorkPointer;
@@ -62,7 +62,7 @@ void initializeSelectedColumnCounts(void) {
         seedWork[6] = (u8)column;
 
         pendingAmount = rand() & 0xFF;
-        amountLimit = (u32)D_80146884;
+        amountLimit = (u32)workRecordCursorState;
         amountWork = scratchpadWorkPointer;
         *(u16*)(amountLimit + 0x90u) = pendingAmount;
         amountRecord = (u8*)amountLimit;
@@ -71,7 +71,7 @@ void initializeSelectedColumnCounts(void) {
           amountLimit = pendingAmount << 3;
           amountLimit += pendingAmount;
           amountLimit <<= 2;
-          amountLimit = *((u8*)D_801E2AB8 + amountLimit + 0x1Fu);
+          amountLimit = *((u8*)areaScaleRecordTable + amountLimit + 0x1Fu);
           sampledAmount = *(u16*)(amountRecord + 0x90u);
           if (amountLimit < (u16)sampledAmount) {
             pendingAmount = amountLimit >> 1;
@@ -88,20 +88,20 @@ void initializeSelectedColumnCounts(void) {
           break;
         }
 
-        range = D_80146884;
+        range = workRecordCursorState;
         scaleWork = scratchpadWorkPointer;
         scaleOffset = scaleWork[6] * sizeof(Area030ScaleRecord);
         amount = *(u16*)((u8*)range + 0x90u);
-        scaled = (s32)*((u8*)D_801E2AB8 + scaleOffset + 0x1Eu) *
+        scaled = (s32)*((u8*)areaScaleRecordTable + scaleOffset + 0x1Eu) *
                  (((s32)amount * 10) /
-                  (s32)*((u8*)D_801E2AB8 + scaleOffset + 0x1Fu));
+                  (s32)*((u8*)areaScaleRecordTable + scaleOffset + 0x1Fu));
         scaled /= 10;
         range->limit_8C = (s16)scaled;
         range->value_8E = (s16)scaled;
 
         slot = scaleWork[6];
         if (slot != 0x15u) {
-          amountLimit = D_801E2AB8[slot].limit;
+          amountLimit = areaScaleRecordTable[slot].limit;
           if (*(u16*)((u8*)range + 0x90u) == amountLimit) {
             retryCount = (u8)(amountLimit / 10u);
             i = 0;
@@ -111,7 +111,7 @@ void initializeSelectedColumnCounts(void) {
                 if ((rand() & 1) == 0) {
                   break;
                 }
-                retryRange = D_80146884;
+                retryRange = workRecordCursorState;
                 *(u16*)((u8*)retryRange + 0x90u) += 1;
                 i++;
               } while (i <= attempts);

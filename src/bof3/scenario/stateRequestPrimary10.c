@@ -1,7 +1,7 @@
 #include "bof3/scenario/scena06_state.h"
 
 /* @source 0x801FD11C
- * @behavior Runs helper func_8015C088, clears the progress byte at 0x80146864
+ * @behavior Runs helper startFrontendSession, clears the progress byte at 0x80146864
  * and shared bytes 0x80146865..0x80146867, clears the secondary sub-state byte
  * D_80146875, then requests primary state 0xA through D_80146874. The constant
  * is materialised once in $v0 and reused by that store, the 0x18-byte frame

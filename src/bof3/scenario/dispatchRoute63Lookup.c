@@ -9,7 +9,7 @@ typedef void (*Scena0300Route63LookupHandler)(void);
 s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB);
 
 /* One five-byte lookup record at 0x801FD030, inside the overlay data blob
- * T_801FCF84: route key 0x63, coordinates 0x23 and 0x4F, flags 0x01 and span
+ * routeLookupRecordTable: route key 0x63, coordinates 0x23 and 0x4F, flags 0x01 and span
  * count 1.
  * @source 0x801FD030 @kind table
  */

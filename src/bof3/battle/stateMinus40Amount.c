@@ -8,6 +8,6 @@
  * @residual none
  */
 void stateMinus40Amount(void) {
-  ((volatile u8*)D_8014639C.record)[8] = 2;
-  D_8014639C.record[3] = -0x28;
+  ((volatile u8*)selectionRecordPointerState.record)[8] = 2;
+  selectionRecordPointerState.record[3] = -0x28;
 }

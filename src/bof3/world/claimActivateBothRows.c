@@ -5,7 +5,7 @@
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Scratchpad halfword that publishes the work-record index being activated. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* This overlay's own pair of 0x11-byte activation rows in the payload's
  * trailing table data, starting at payload offset 0x222C. The first row starts
@@ -70,7 +70,7 @@ void claimActivateBothRows(
     return;
   }
   entry = D_801F4E2C;
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   workRecordTable[second * 152] = 1;
   *scratch = first;
   func_801A4D54(entry);

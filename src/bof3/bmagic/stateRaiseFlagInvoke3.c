@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * generated undefined_syms_auto.txt already binds. The original materializes
  * the address once (lui/addiu) and keeps it in $v1 across the read-modify-write,
  * which the local pointer below reproduces. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEF84
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once
@@ -37,7 +37,7 @@ void stateRaiseFlagInvoke(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    u16 *flags = (u16 *)&D_801462E8;
+    u16 *flags = (u16 *)&battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

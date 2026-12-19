@@ -12,20 +12,20 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * stores every cell as a word: the absolute-constant form for the first fill
  * and one saved base at 0x1F800004 with -4, 0, +4 and +8 offsets inside the
  * loop, so the four cells are bound by name and reached through `cell`. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad halfword cells of the band block. The original keeps one saved
  * base at 0x1F800024 and addresses every cell as a displacement of it, so the
  * block is bound at its middle cell and read through `band`. */
-extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern u16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern u16 D_1F800026; /* @source 0x1F800026 @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern u16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
@@ -96,14 +96,14 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
   long depth;
   long flag;
 
-  vertical = &D_1F800000;
+  vertical = &scratchpadTypeFlagsTable;
   *vertical = arg1 / 2;
-  D_1F800004 = (g_battle_work[0xB] & 0xF) << 8;
-  D_1F800008 = g_battle_work[0xA] << 3;
-  D_1F80000C = g_battle_work[0xA] * 13;
-  sample = mathSineFixed(D_1F800004);
-  D_1F800018 = 0;
-  D_1F800016 = (sample * *vertical) >> 12;
+  scratchpadAngleState = (g_battle_work[0xB] & 0xF) << 8;
+  scratchpadWidthState = g_battle_work[0xA] << 3;
+  scratchpadCentreYState = g_battle_work[0xA] * 13;
+  sample = mathSineFixed(scratchpadAngleState);
+  scratchpadEdgeZState = 0;
+  scratchpadEdgeYState = (sample * *vertical) >> 12;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
@@ -115,7 +115,7 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
   i = 1;
   band = &D_1F800024;
   shape = (SVECTOR *)(band - 8);
-  cell = &D_1F800004;
+  cell = &scratchpadAngleState;
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
   z = -0x30;
@@ -181,10 +181,10 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800016 = D_1F800016 - arg0;
-    D_1F80001E = D_1F80001E - arg0;
-    D_1F800026 = D_1F800026 - arg0;
-    D_1F80002E = D_1F80002E - arg0;
+    scratchpadEdgeYState = scratchpadEdgeYState - arg0;
+    scratchpadMidYState = scratchpadMidYState - arg0;
+    scratchpadBandYState = scratchpadBandYState - arg0;
+    scratchpadFarYState = scratchpadFarYState - arg0;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
@@ -217,10 +217,10 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800016 = D_1F800016 + arg0 * 2;
-    D_1F80001E = D_1F80001E + arg0 * 2;
-    D_1F800026 = D_1F800026 + arg0 * 2;
-    D_1F80002E = D_1F80002E + arg0 * 2;
+    scratchpadEdgeYState = scratchpadEdgeYState + arg0 * 2;
+    scratchpadMidYState = scratchpadMidYState + arg0 * 2;
+    scratchpadBandYState = scratchpadBandYState + arg0 * 2;
+    scratchpadFarYState = scratchpadFarYState + arg0 * 2;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
@@ -253,10 +253,10 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800016 = D_1F800016 + arg0;
-    D_1F80001E = D_1F80001E + arg0;
-    D_1F800026 = D_1F800026 + arg0;
-    D_1F80002E = D_1F80002E + arg0;
+    scratchpadEdgeYState = scratchpadEdgeYState + arg0;
+    scratchpadMidYState = scratchpadMidYState + arg0;
+    scratchpadBandYState = scratchpadBandYState + arg0;
+    scratchpadFarYState = scratchpadFarYState + arg0;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
@@ -289,6 +289,6 @@ void renderJitteredQuadBands(s16 arg0, s16 arg1, s16 arg2) {
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
     z -= 0x30;
     i++;
-    D_1F800016 = D_1F800016 - arg0 * 2;
+    scratchpadEdgeYState = scratchpadEdgeYState - arg0 * 2;
   } while (i < 0x18);
 }

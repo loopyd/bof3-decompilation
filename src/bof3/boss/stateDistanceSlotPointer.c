@@ -31,7 +31,7 @@ extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  * queueTwoLinkedSlotsCopyRecordTripletsThenInvokeHelperAt100AndAdvanceWork
  * Byte1BmagicMagic07803_801EECFC clears it to 0. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Slot allocator of the battle image at 0x801E590C, outside this overlay and
  * bound through this target's generated undefined_funcs_auto.txt. It returns
@@ -114,6 +114,6 @@ void stateDistanceSlotPointer(
   slot = (u8)claimFreeActionSlot(3, 2) * 0x78;
   D_801EC331[slot] = 1;
   published = boss028CurrentRecordState;
-  *(u8 **)&D_801EC3A4[slot] = published;
+  *(u8 **)&actionSlotPointerTable[slot] = published;
   published[2]++;
 }

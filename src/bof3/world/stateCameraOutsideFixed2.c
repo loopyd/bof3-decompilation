@@ -2,16 +2,16 @@
 
 #include <stdlib.h>
 
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 void renderDistanceSizedQuad(void);
 
 /* @source 0x801F2F5C
  * @behavior Byte-2 state handler entry 3 of the six-entry handler table based
- *           at 0x801F4624: when the shared camera coordinate word D_80145EC4
- *           lies more than 0x18000 from 0x28000, or D_80145EC8 lies more than
+ *           at 0x801F4624: when the shared camera coordinate word sharedPositionXState
+ *           lies more than 0x18000 from 0x28000, or sharedPositionYState lies more than
  *           0x18000 from both 0x150000 and 0x160000, it stores 4 into the work
  *           record state byte at offset 0x02 of the record published at the
  *           scratchpad pointer cell 0x1F800044; when the shared overlay state
@@ -28,9 +28,9 @@ void renderDistanceSizedQuad(void);
 void stateCameraOutsideFixed(void) {
   u8* work;
 
-  if (abs(D_80145EC4 - 0x28000) > 0x18000 ||
-      (abs(D_80145EC8 - 0x150000) > 0x18000 &&
-       abs(D_80145EC8 - 0x160000) > 0x18000)) {
+  if (abs(sharedPositionXState - 0x28000) > 0x18000 ||
+      (abs(sharedPositionYState - 0x150000) > 0x18000 &&
+       abs(sharedPositionYState - 0x160000) > 0x18000)) {
     work = D_1F800044;
     work[2] = 4;
   }

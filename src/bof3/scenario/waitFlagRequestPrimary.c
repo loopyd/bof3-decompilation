@@ -8,9 +8,9 @@ extern u8 D_80146875;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801FBC78
  * @behavior Word 16 (the word stored at 0x801FE42C) of the seventeen-word
@@ -23,8 +23,8 @@ void func_8015C058(void);
  * calls: sub-state 0 runs the shared helper func_801BE1B0(2) and advances the
  * sub-state byte to 1; sub-state 1, once the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) reads 3, sets scenario flag bit 0x24 of the
- * shared flag word D_8014686C (0x8014686C, read with lw) through func_8015B580,
- * runs the shared release helper func_8015C058 and then clears the sub-state
+ * shared flag word D_8014686C (0x8014686C, read with lw) through setSharedFlagBit,
+ * runs the shared release helper releaseFrontendOverlay and then clears the sub-state
  * byte and the primary state byte D_80146874 back to zero, which ends the state;
  * every other sub-state value does nothing. It takes no arguments, reads no
  * other state and writes no other byte, and its 0x18-byte frame only keeps $ra
@@ -47,8 +47,8 @@ void waitFlagRequestPrimary(void) {
     if (g_ScenarioProgress != 3u) {
       break;
     }
-    func_8015B580(D_8014686C, 0x24);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 0x24);
+    releaseFrontendOverlay();
     *state = 0u;
     D_80146874 = 0u;
     break;

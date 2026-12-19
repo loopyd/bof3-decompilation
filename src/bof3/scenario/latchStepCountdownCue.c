@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_801FDFC4;
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F86BC
  * @behavior Handler entry for one work-table record: it advances the record
@@ -26,7 +26,7 @@ void latchStepCountdownCue(u8* object) {
     object[2] = object[4];
     object[1]++;
     if (D_801FDFC4 == 0) {
-      func_8015DF18(0x200);
+      queueFrontendCue(0x200);
       D_801FDFC4 = 1;
     }
   }

@@ -8,11 +8,11 @@ extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 /* Shared work-record arming helper of the resident executable. It takes the
  * record published through 0x80148210 and the selected work level byte and
  * returns nothing. */
-extern void func_801ABBA8(u8* record, u8 level); /* @source 0x801ABBA8 */
+extern void armFrontendRecord(u8* record, u8 level); /* @source 0x801ABBA8 */
 
 /* Pointer cell of the shared work record armed by this handler. The cells at
  * +0, +4 and +7 are handled as unsigned bytes. */
-extern u8* D_80148210; /* @source 0x80148210 @kind data */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* Scratchpad pointer cell holding the work record whose bytes +7 and +8 this
  * handler reads and updates. Every access re-loads the pointer from its fixed
@@ -26,7 +26,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           0x40 of shared record byte +0, raises bit 0x08 of work byte +7 and
  *           requests level | 8 through selectActiveWorkSequence. It then stores 2 into
  *           shared record byte +7, selects 3 when the saved work level equals
- *           7 and 7 otherwise, arms the shared record through func_801ABBA8
+ *           7 and 7 otherwise, arms the shared record through armFrontendRecord
  *           with that selection in each selection arm, and writes the
  *           selection back to work byte +8. Takes no arguments and returns
  *           nothing; the 0x18-byte frame saves only the return address and the
@@ -50,18 +50,18 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 void stateApplySelection(void) {
   u8 level;
 
-  D_80148210[4] = 1;
+  workCounterRecordState[4] = 1;
   level = D_1F800044[8] & 7;
-  D_80148210[0] |= 0x40;
+  workCounterRecordState[0] |= 0x40;
   D_1F800044[7] |= 8;
   selectActiveWorkSequence(level | 8);
-  D_80148210[7] = 2;
+  workCounterRecordState[7] = 2;
   if (level == 7) {
     level = 3;
-    func_801ABBA8(D_80148210, level);
+    armFrontendRecord(workCounterRecordState, level);
   } else {
     level = 7;
-    func_801ABBA8(D_80148210, level);
+    armFrontendRecord(workCounterRecordState, level);
   }
   D_1F800044[8] = level;
 }

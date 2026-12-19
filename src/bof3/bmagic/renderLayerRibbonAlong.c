@@ -2,12 +2,12 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
@@ -58,14 +58,14 @@ void renderLayerRibbonAlong(void) {
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, mode, 0);
     GpuAppendPrim(2, 0xC);
     work = g_battle_work;
-    seed = &D_1F800002;
+    seed = &scratchpadParamState;
     *seed = 8;
     red = FIELD_REF(s8, work, 0x5D) * 15;
-    D_1F800006 = (FIELD_REF(s32, work, 0x14) + 0x800) & 0xFFF;
+    scratchpadExtentState = (FIELD_REF(s32, work, 0x14) + 0x800) & 0xFFF;
     green = FIELD_REF(s8, work, 0x5D) * 12;
     blue = FIELD_REF(s8, work, 0x5D) * 6;
-    D_1F800008 = FIELD_REF(u16, work, 0x2E);
-    D_1F80000A = FIELD_REF(u16, work, 0x30);
+    scratchpadWidthState = FIELD_REF(u16, work, 0x2E);
+    scratchpadCentreXState = FIELD_REF(u16, work, 0x30);
     blue_edge = red;
     point = seed - 1;
     for (; i < g_battle_work[0xA] + 1; i++) {
@@ -136,15 +136,15 @@ void renderLayerRibbonAlong(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         edge_phase = (point[2] + 0x400) & 0xFFF;
-        prim->x1 = D_1F80000C + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
+        prim->x1 = scratchpadCentreYState + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
         prim->y1 = D_1F80000E + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
-        prim->x0 = D_1F80000C + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->x0 = scratchpadCentreYState + ((mathSineFixed(edge_phase) << 3) >> 12);
         prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        edge_phase = (D_1F800006 + 0x400) & 0xFFF;
-        prim->x3 = D_1F800008 + ((mathSineFixed(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->y3 = D_1F80000A + ((mathCosineFixed(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->x2 = D_1F800008 + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y2 = D_1F80000A + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        edge_phase = (scratchpadExtentState + 0x400) & 0xFFF;
+        prim->x3 = scratchpadWidthState + ((mathSineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
+        prim->y3 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
+        prim->x2 = scratchpadWidthState + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y2 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->r0 = green;
         prim->g0 = blue;
         prim->b0 = blue_edge;
@@ -178,16 +178,16 @@ void renderLayerRibbonAlong(void) {
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
-        edge_phase = (D_1F800004 - 0x400) & 0xFFF;
-        prim->x0 = D_1F80000C + ((mathSineFixed(edge_phase) << 3) >> 12);
+        edge_phase = (scratchpadAngleState - 0x400) & 0xFFF;
+        prim->x0 = scratchpadCentreYState + ((mathSineFixed(edge_phase) << 3) >> 12);
         prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        edge_phase = (D_1F800006 - 0x400) & 0xFFF;
-        prim->x2 = D_1F800008 + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y2 = D_1F80000A + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        prim->x1 = D_1F80000C;
+        edge_phase = (scratchpadExtentState - 0x400) & 0xFFF;
+        prim->x2 = scratchpadWidthState + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y2 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        prim->x1 = scratchpadCentreYState;
         prim->y1 = D_1F80000E;
-        prim->x3 = D_1F800008;
-        prim->y3 = D_1F80000A;
+        prim->x3 = scratchpadWidthState;
+        prim->y3 = scratchpadCentreXState;
         prim->r1 = red;
         prim->g1 = red;
         prim->b1 = red;
@@ -221,16 +221,16 @@ void renderLayerRibbonAlong(void) {
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
-        edge_phase = (D_1F800004 - 0x400) & 0xFFF;
-        prim->x0 = D_1F80000C + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
+        edge_phase = (scratchpadAngleState - 0x400) & 0xFFF;
+        prim->x0 = scratchpadCentreYState + ((mathSineFixed(edge_phase) * (s16)point[0]) >> 12);
         prim->y0 = D_1F80000E + ((mathCosineFixed(edge_phase) * (s16)point[0]) >> 12);
-        prim->x1 = D_1F80000C + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->x1 = scratchpadCentreYState + ((mathSineFixed(edge_phase) << 3) >> 12);
         prim->y1 = D_1F80000E + ((mathCosineFixed(edge_phase) << 3) >> 12);
-        edge_phase = (D_1F800006 - 0x400) & 0xFFF;
-        prim->x2 = D_1F800008 + ((mathSineFixed(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->y2 = D_1F80000A + ((mathCosineFixed(edge_phase) * (s16)D_1F800002) >> 12);
-        prim->x3 = D_1F800008 + ((mathSineFixed(edge_phase) << 3) >> 12);
-        prim->y3 = D_1F80000A + ((mathCosineFixed(edge_phase) << 3) >> 12);
+        edge_phase = (scratchpadExtentState - 0x400) & 0xFFF;
+        prim->x2 = scratchpadWidthState + ((mathSineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
+        prim->y2 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) * (s16)scratchpadParamState) >> 12);
+        prim->x3 = scratchpadWidthState + ((mathSineFixed(edge_phase) << 3) >> 12);
+        prim->y3 = scratchpadCentreXState + ((mathCosineFixed(edge_phase) << 3) >> 12);
         prim->r1 = green;
         prim->g1 = blue;
         prim->b1 = blue_edge;

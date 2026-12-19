@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u32 D_80145EC4[]; /* @source 0x80145EC4 @kind table */
+extern u32 sharedPositionXState[]; /* @source 0x80145EC4 @kind table */
 
 /* Per-record update helper of this payload at 0x801F2F60: reads the record's
  * signed phase halfword at +0x10 and its halfword amplitude at +0x12, adds the
@@ -20,7 +20,7 @@ void renderFadingGouraudRing(u8* record);
  *           0 is armed: halfword +0x10 = 0, halfword +0x12 = 0x10, bytes +0x17
  *           and +0x16 = 0x20, and the sub-phase byte +0x15 is incremented to 1.
  *           A record in sub-phase 1 copies the shared three-word position
- *           descriptor D_80145EC4, D_80145EC8 and D_80145ECC + 0x800000 into
+ *           descriptor sharedPositionXState, sharedPositionYState and sharedPositionDepthState + 0x800000 into
  *           its words +0x00, +0x04 and +0x08, advances the phase halfword at
  *           +0x10 by 8, decrements the 0x20 countdown at +0x17, clears the
  *           state byte +0x14 once the +0x16 countdown reaches zero and calls
@@ -70,9 +70,9 @@ u8 stateRecordsReportActive(void) {
           FIELD_REF(u8, record, 0x15) += 1;
           break;
         case 1:
-          FIELD_REF(u32, record, 0x00) = D_80145EC4[0];
-          FIELD_REF(u32, record, 0x04) = D_80145EC4[1];
-          FIELD_REF(u32, record, 0x08) = D_80145EC4[2] + 0x800000u;
+          FIELD_REF(u32, record, 0x00) = sharedPositionXState[0];
+          FIELD_REF(u32, record, 0x04) = sharedPositionXState[1];
+          FIELD_REF(u32, record, 0x08) = sharedPositionXState[2] + 0x800000u;
           FIELD_REF(u16, record, 0x10) += 8;
           FIELD_REF(u8, record, 0x17) -= 1;
           if (--FIELD_REF(u8, record, 0x16) == 0) {

@@ -16,12 +16,12 @@
 void activateTaskKindLabel(u8 task_index, u8 record_kind_index) {
   commu00ScratchTask->active = 1;
 
-  if ((villageExpansionTier == 7 && D_801457A9[(record_kind_index & 0xFF) * 8] != 0) ||
+  if ((villageExpansionTier == 7 && localSlotVariantTable[(record_kind_index & 0xFF) * 8] != 0) ||
       (listEntryCount == 0xA &&
-       D_801457A9[(record_kind_index & 0xFF) * 8] == 0)) {
+       localSlotVariantTable[(record_kind_index & 0xFF) * 8] == 0)) {
     taskLabelCodes[(task_index & 0xFF) * 76] = 0xCC;
   } else {
     taskLabelCodes[(task_index & 0xFF) * 76] =
-        D_801457A9[(record_kind_index & 0xFF) * 8] + 0xC8;
+        localSlotVariantTable[(record_kind_index & 0xFF) * 8] + 0xC8;
   }
 }

@@ -10,7 +10,7 @@
 s32 selectUiMode23Issued(Commu00TaskSlot *task) {
   currentTask = task;
   uiMode = 0x17;
-  func_8015C088();
+  startFrontendSession();
   uiMode23Issued = 1;
   return 0;
 }

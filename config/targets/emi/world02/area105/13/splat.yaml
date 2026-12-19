@@ -61,7 +61,7 @@ segments:
     - c
     - stepReleaseOverlayChange
     - '@source: src/bof3/world/stepReleaseOverlayChange.c'
-    - '@behavior: steps the shared front-end mode byte 0x801448EC through this overlay''s two-mode area-entry sequence; mode 0 requests area action 1 through func_80150224, latches the shared phase byte 0x80143BB0 to 2 and advances the mode byte to 1, and mode 1, once that phase byte differs from 2, releases the overlay through func_8015C058 and clears the shared state-entry byte 0x801448EB together with the mode byte.'
+    - '@behavior: steps the shared front-end mode byte 0x801448EC through this overlay''s two-mode area-entry sequence; mode 0 requests area action 1 through startFrontendAction, latches the shared phase byte 0x80143BB0 to 2 and advances the mode byte to 1, and mode 1, once that phase byte differs from 2, releases the overlay through releaseFrontendOverlay and clears the shared state-entry byte 0x801448EB together with the mode byte.'
   - - 1552
     - asm
     - requestModeThresholdState

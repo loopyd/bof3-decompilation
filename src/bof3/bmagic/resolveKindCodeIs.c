@@ -3,12 +3,12 @@
 /* Shared battle state byte outside this overlay. The battle entry routines
  * store 4 into it when a battle starts (src/bof3/battle/func_8009F52C.c), so
  * the guard below keeps the kind mapping off every other battle phase. */
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
 
 /* Shared battle kind halfword outside this overlay. The sibling battle lifts
  * read it as the selected battle kind
  * (src/bof3/bmagic/resolveKindResultCodeBmagicMagic03903_801EEF3C.c). */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* @source 0x801EF34C
  * @behavior Reads the battle state byte at 0x80146375 once. While it is not
@@ -40,8 +40,8 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
 u8 resolveKindCodeIs(void) {
   u16 kind;
 
-  if (D_80146375 == 4) {
-    kind = D_801463C0;
+  if (battleActionModeState == 4) {
+    kind = battleKindState;
     switch (kind) {
       case 0x1E:
         return 1;
@@ -60,8 +60,8 @@ u8 resolveKindCodeIs(void) {
       case 0xC0:
         return 0;
     }
-  } else if (D_801463C0 == 0x112) {
-    D_801463C0 = 0x5A;
+  } else if (battleKindState == 0x112) {
+    battleKindState = 0x5A;
     return 0;
   }
   return 3;

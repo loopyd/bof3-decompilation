@@ -31,14 +31,14 @@ s32 checkRecordCountGate(void) {
     return 1;
   }
   one = 1;
-  flag = D_80145FD1;
+  flag = countGateFlagState;
   if (flag != one && flag != 6) {
     return 1;
   }
   if (mode != 3) {
     return 1;
   }
-  flag = D_80146111;
+  flag = modeGateFlagState;
   if (flag == one || flag == 6) {
     return 1;
   }

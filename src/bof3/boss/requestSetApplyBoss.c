@@ -22,7 +22,7 @@ extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 @kind 
  * undefined_funcs_auto.txt row. It takes one byte tag, a work byte in the bmagic
  * lifts that call it and the battle state byte in the boss lifts, and is not
  * part of any payload here, so its body stays outside this lift. */
-extern void func_800A9820(u8 state); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 state); /* @source 0x800A9820 @kind function */
 
 /* @source 0x800C1A54
  * @behavior Entry 0 of this overlay's work-byte-2 code pointer run whose base
@@ -35,7 +35,7 @@ extern void func_800A9820(u8 state); /* @source 0x800A9820 @kind function */
  *           It requests resource 2 through the shared main-executable helper
  *           selectActiveWorkSequence, writes the constant 0x80 to the main-RAM battle state
  *           byte 0x80146384, runs the shared main-executable state handler
- *           func_800A9820 with that same 0x80, and finally takes the work record
+ *           markBattlerTargetReady with that same 0x80, and finally takes the work record
  *           pointer published at the scratchpad cell 0x1F800044, increments that
  *           record's step byte 2 by one at byte width and stores it back, which
  *           hands the next frame of the run to entry 1 at 0x800C1AA0. The two
@@ -52,6 +52,6 @@ void requestSetApplyBoss(
     void) {
   selectActiveWorkSequence(2);
   D_80146384 = 0x80;
-  func_800A9820(0x80);
+  markBattlerTargetReady(0x80);
   boss028CurrentRecordState[2]++;
 }

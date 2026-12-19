@@ -4,9 +4,9 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
 extern void func_800AFC98(s32 arg0, s32 arg1); /* @source 0x800AFC98 @kind function */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C @kind function */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 @kind function */
-extern void func_800A9820(u8 index); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 index); /* @source 0x800A9820 @kind function */
 
 /* @source 0x801EFD28
  * @behavior Adds scratchpad work word 0x20 into word 0x14 and accumulates
@@ -39,7 +39,7 @@ void integrateGrowHeadingForward(void) {
     }
     if (--D_1F800044[9] == 0) {
         func_800AFC98(2, 0);
-        func_8015D71C(0x203);
+        requestResourceSelector(0x203);
         motion = D_1F800044;
         record = record801EB4E0;
         *(s32 *)(motion + 0x14) = 0x40;
@@ -48,7 +48,7 @@ void integrateGrowHeadingForward(void) {
             *(s32 *)(record + 0x34) - *(s32 *)(motion + 0x34),
             *(s32 *)(record + 0x38) - *(s32 *)(motion + 0x38));
         *(s32 *)(D_1F800044 + 0xC) = heading;
-        func_800A9820(D_80146384);
+        markBattlerTargetReady(D_80146384);
         D_1F800044[9] = 0x10;
         D_1F800044[2]++;
     }

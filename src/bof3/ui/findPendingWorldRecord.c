@@ -39,7 +39,7 @@ s8 findPendingWorldRecord(u8* table, u8 count, u8 coord_a, u8 coord_b) {
     matched:
       category = record[0] & 0xF;
       if (category != 8) {
-        if (category != D_80145E98[0].field_00) {
+        if (category != recordGameModeTable[0].field_00) {
           break;
         }
       }

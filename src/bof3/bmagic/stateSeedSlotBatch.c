@@ -18,8 +18,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * addressed field keeps its own flat symbol: the state byte at +0x01, the slot
  * index byte at +0x0A and the pointer word at +0x74 of one entry. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared halfword channel at 0x801492D8, in the main executable and outside
  * this overlay payload, so the target's generated undefined_syms_auto.txt
@@ -34,7 +34,7 @@ extern u16 D_801492D8; /* @source 0x801492D8 @kind unknown */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable effect resource helper, reached with resource 0x101. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF148
  * @behavior Per-frame work-handler step of this overlay, entry three of the
@@ -45,7 +45,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           word 0x3C plus that word 0x14 into work word 0x3C; the same loaded
  *           pointer then supplies the unsigned byte 9 countdown (lbu / addiu -1 /
  *           sb / andi 0xFF / bnez), so the rest of the body runs only when that
- *           countdown reaches zero. On zero it calls func_8015D71C(0x101) and
+ *           countdown reaches zero. On zero it calls requestResourceSelector(0x101) and
  *           then claims eight action slots in a loop with (1, 0x60): each
  *           iteration truncates the claimed index to a byte, scales it by the
  *           0x78-byte slot stride and writes state byte 2 into the entry's
@@ -79,7 +79,7 @@ void stateSeedSlotBatch(void) {
   *(s32 *)(work + 0x14) -= *(s32 *)(work + 0x20);
   *(s32 *)(work + 0x3C) = *(s32 *)(record + 0x3C) + *(s32 *)(work + 0x14);
   if (--work[9] == 0) {
-    func_8015D71C(0x101);
+    requestResourceSelector(0x101);
     for (index = 0; index < 8; index++) {
       slot = (u8)func_801E590C(1u, 0x60u);
       slotOffset = slot << 4;
@@ -87,9 +87,9 @@ void stateSeedSlotBatch(void) {
       slotOffset <<= 3;
       published = record801EB4E0;
       D_801EC331[slotOffset] = 2;
-      D_801EC33B[slotOffset] = index;
+      actionSlotSelectorTable[slotOffset] = index;
       queued = record801EB4E0;
-      *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+      *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
       queued[0xB]++;
     }
     half = &D_801492D8;

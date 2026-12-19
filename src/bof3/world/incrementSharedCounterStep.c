@@ -9,7 +9,7 @@
  * @residual none
  */
 void incrementSharedCounterStep(void) {
-    u8 *counter = &D_801440B1;
+    u8 *counter = &selectionCounterState;
 
     *counter = *counter + 1;
     func_8014D8D4(1);

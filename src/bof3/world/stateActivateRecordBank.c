@@ -11,7 +11,7 @@ extern u8 D_80144F56; /* @source 0x80144F56 @kind unknown */
  * six-record runs of 0x11-byte records that follow it. */
 extern u8 *D_801F3A08[]; /* @source 0x801F3A08 @kind table */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 s32 func_8015CA48(void);
 void func_801A4D54(void *arg0);
 
@@ -74,10 +74,10 @@ void stateActivateRecordBank(
 
   base = D_80144982;
   code = base[0];
-  if (func_8015B5D4((u32)(base + 0x5A6), 0x77) != 0) {
+  if (testSharedFlagBit((u32)(base + 0x5A6), 0x77) != 0) {
     return;
   }
-  if (func_8015B5D4((u32)(base + 0x576), 0x0A) == 0) {
+  if (testSharedFlagBit((u32)(base + 0x576), 0x0A) == 0) {
     if (code < 9) {
       if (code < 5) {
         bank = D_80144F56 >= 5;

@@ -80,12 +80,12 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           inset at (x+3, y+3) through drawFramedTexturedPanel with the shade 0 and the
  *           shared CLUT-bank byte clutBank, asks func_801AFD10 for the row
  *           window with the +0x0A byte, the two stack bytes and the halfword at
- *           +0x0D, and offsets the 128-slot skill-notes bank D_8014546C by that
+ *           +0x0D, and offsets the 128-slot skill-notes bank skillNotesBankTable by that
  *           answer. The returned visible row count plus nine rows are emitted
  *           13 pixels apart from y plus the signed byte the query returned. A
  *           zero entry emits nothing; every other entry is one ability kind:
  *           the icon func_801660DC returns and the 20-byte ability object
- *           D_801CA70C[kind] reach func_801AF930 at (x+7, y+0x1A or y+0x18).
+ *           abilityRecordTable[kind] reach func_801AF930 at (x+7, y+0x1A or y+0x18).
  *           The row the +0x0A byte plus the walk index selects is emitted
  *           twice - a shadow emission with shade 7 and flag 1 at 0x1A below the
  *           row origin, then its own emission at 0x18 with shade 2 when it
@@ -110,7 +110,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           (x, y+0x90), 0x1A along the bottom from x plus 8 to x plus 72,
  *           0x1B at (x+0x50, y+0x90), 0x1C from x plus 0x58 to x plus 0x80 and
  *           0x1D at (x+0x88, y+0x90), all with flag 1, before the note bank
- *           D_8014546C, the +0x0A byte, the two coordinates (x+0x90, y+0x18)
+ *           skillNotesBankTable, the +0x0A byte, the two coordinates (x+0x90, y+0x18)
  *           and the grid parameters 9, 0x80 and 0x74 reach func_801AFA1C.
  * @status exact
  * @match 100.00
@@ -215,6 +215,6 @@ void renderNoteListPanel(PanelTask* task) {
     i++;
   } while (i < 6);
   func_801AF2A0((s16)(view->x + 0x88), (s16)(view->y + 0x90), 0x1D, 1);
-  func_801AFA1C(D_8014546C, view->unk_0A, (s16)(view->x + 0x90),
+  func_801AFA1C(skillNotesBankTable, view->unk_0A, (s16)(view->x + 0x90),
                 (s16)(view->y + 0x18), 9, 0x80, 0x74);
 }

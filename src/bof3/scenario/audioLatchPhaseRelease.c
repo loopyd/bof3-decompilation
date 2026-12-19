@@ -23,21 +23,21 @@ extern u8 D_80146875;
  * it starts the action its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 /* Shared front-end release helper of the main executable, outside this payload.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801FCD9C
  * @behavior Two-step handler over the shared sub-state byte D_80146875
  * (0x80146875): it takes that byte's address once into a local pointer, reads it
  * with `lbu` once as the switch selector and runs one of two sequences over it.
- * Sub-state 0 starts action 0x34 through the shared action helper func_80150224
+ * Sub-state 0 starts action 0x34 through the shared action helper startFrontendAction
  * (0x80150224), latches the shared front-end phase byte D_80143BB0
  * (0x80143BB0) to 2 and advances the sub-state byte to 1. Sub-state 1 returns
  * while that phase byte still reads 2 and, once it differs, runs the shared
- * front-end release helper func_8015C058 (0x8015C058), clears the sub-state byte
+ * front-end release helper releaseFrontendOverlay (0x8015C058), clears the sub-state byte
  * and requests primary scenario state 6 by storing 6 in the shared primary state
  * byte D_80146874 (0x80146874). Any other sub-state value returns without
  * touching any byte. It takes no arguments and returns nothing, and its
@@ -73,13 +73,13 @@ void audioLatchPhaseRelease(void) {
 
   switch (*substate) {
   case 0:
-    func_80150224(0x34);
+    startFrontendAction(0x34);
     D_80143BB0 = 2;
     *substate = 1;
     break;
   case 1:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       *substate = 0;
       D_80146874 = 6;
     }

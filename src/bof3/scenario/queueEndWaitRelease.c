@@ -12,18 +12,18 @@ extern u8 D_80146875;
 
 /* Front-end mode request of the main executable, outside this payload: it
  * consumes the caller mode id and this body sets nothing but $a0 for it. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F8264
  * @behavior Runs two states over the shared sub-state byte D_80146875
  * (0x80146875), which it reads once through one address taken into a local
  * pointer and therefore keeps in $s0 for the whole body. State 0 queues the
- * front-end mode 0x3E through the shared request func_80150224, arms the shared
+ * front-end mode 0x3E through the shared request startFrontendAction, arms the shared
  * primary mode byte D_80143BB0 (0x80143BB0, read with lbu in state 1) with 2
  * and advances the sub-state byte to 1. State 1, once that mode byte leaves 2,
- * runs the shared overlay release helper func_8015C058 and clears the sub-state
+ * runs the shared overlay release helper releaseFrontendOverlay and clears the sub-state
  * byte and the signed shared primary state byte D_80146874 (0x80146874) back to
  * zero, ending the state. Every other sub-state value returns without touching
  * the tail, and both moving states end in the epilogue. It takes no arguments
@@ -50,7 +50,7 @@ void queueEndWaitRelease(void) {
 
   switch (*state) {
   case 0:
-    func_80150224(0x3E);
+    startFrontendAction(0x3E);
     D_80143BB0 = 2;
     *state = 1;
     return;
@@ -58,7 +58,7 @@ void queueEndWaitRelease(void) {
     if (D_80143BB0 == 2u) {
       return;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     *state = 0;
     D_80146874 = 0;
     return;

@@ -17,7 +17,7 @@ void initializePickedEntryHandler(void) {
   u8 rowSelector;
 
   rowWork = (u8*)scratchpadWorkPointer;
-  if (D_801E1F20[rowWork[6u]][3u] != 0u) {
+  if (panelMessageIndexTable[rowWork[6u]][3u] != 0u) {
     entryIndex = (s8)findFreeRecord();
     if (entryIndex != -1) {
       recordTable[entryIndex].flags_00 = 1u;
@@ -31,7 +31,7 @@ void initializePickedEntryHandler(void) {
     dispatchWork = (u8*)scratchpadWorkPointer;
     dispatchWork[1u] = 6u;
   } else {
-    rowWork[0x4Bu] = D_801E1F20[rowWork[6u]][0u];
+    rowWork[0x4Bu] = panelMessageIndexTable[rowWork[6u]][0u];
     dispatchWork = (u8*)scratchpadWorkPointer;
     dispatchWork[1u] = (u8)(dispatchWork[1u] + 1u);
   }

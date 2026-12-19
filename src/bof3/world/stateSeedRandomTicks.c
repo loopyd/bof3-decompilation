@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146871 @kind data */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x80143E6C @kind data */
 extern u32 D_80143E6C;
 typedef struct Area06513FrontEndRecord {
@@ -20,7 +20,7 @@ typedef struct Area06513FrontEndRecord {
 /* @source 0x80143FC8 @kind data */
 extern Area06513FrontEndRecord recordTable[];
 /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC4[];
+extern s32 sharedPositionXState[];
 /* @source 0x80196070 */
 extern void stateClearWorkHead(void);
 /* @source 0x8019601C */
@@ -51,7 +51,7 @@ void stateSeedRandomTicks(void) {
   s32 count;
   s32* source;
 
-  if ((D_80146871 & 1) != 0) {
+  if ((sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -62,7 +62,7 @@ void stateSeedRandomTicks(void) {
   masked = value & 0x33;
   count = (s32)(value & 3);
   shaped = masked >> 4;
-  source = D_80145EC4;
+  source = sharedPositionXState;
   for (i = 0; i < count; i++) {
     index = findFreeRecord();
     if (index == 0xFF) {

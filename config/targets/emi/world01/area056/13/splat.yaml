@@ -47,7 +47,7 @@ segments:
     - c
     - dispatchGateFrontendCue
     - '@source: src/bof3/world/dispatchGateFrontendCue.c'
-    - '@behavior: stores the no-gate sentinel 0xFFFF into the shared status halfword D_801490A8, then re-reads the shared gate byte D_801490C7 per test: a zero gate arms the shared front-end request record (gate byte to 2, type byte to 7, selector byte to 0) and calls func_8015507C over the shared scroll pair D_80145EC6/D_80145ECA, a gate of 1 submits the shared flag bank D_80144EA0 bit 0x0E through func_8015B580, and any gate other than 2 queues front-end cue 0x208 through func_8015DF18.'
+    - '@behavior: stores the no-gate sentinel 0xFFFF into the shared status halfword D_801490A8, then re-reads the shared gate byte D_801490C7 per test: a zero gate arms the shared front-end request record (gate byte to 2, type byte to 7, selector byte to 0) and calls activateCellPrimitives over the shared scroll pair sharedScrollXState/sharedScrollYState, a gate of 1 submits the shared flag bank D_80144EA0 bit 0x0E through setSharedFlagBit, and any gate other than 2 queues front-end cue 0x208 through queueFrontendCue.'
   - - 1188
     - c
     - writeGate0Status9Match
@@ -77,7 +77,7 @@ segments:
     - c
     - statePublishFrontendRequest
     - '@source: src/bof3/world/statePublishFrontendRequest.c'
-    - '@behavior: entry 13 of the area056/13 overlay step table at 0x801F3804: stores the no-gate sentinel 0xFFFF into the shared status halfword D_801490A8 and, while the shared gate byte D_801490C7 equals 1, arms the shared front-end request record (gate byte D_80145E91 to 2, type byte D_80145E92 to 7, selector byte D_80145E93 to 0) and calls func_8015507C over the shared scroll pair D_80145EC6/D_80145ECA.'
+    - '@behavior: entry 13 of the area056/13 overlay step table at 0x801F3804: stores the no-gate sentinel 0xFFFF into the shared status halfword D_801490A8 and, while the shared gate byte D_801490C7 equals 1, arms the shared front-end request record (gate byte workRecordGateTable to 2, type byte workRecordTypeTable to 7, selector byte frontendRequestSelectorState to 0) and calls activateCellPrimitives over the shared scroll pair sharedScrollXState/sharedScrollYState.'
   - - 1536
     - c
     - stateStatusScrollFlag

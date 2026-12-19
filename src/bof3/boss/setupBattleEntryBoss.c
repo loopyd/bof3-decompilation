@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
-extern u8 D_80145029;         /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState;         /* @source 0x80145029 @kind unknown */
 extern u8 battleModeState;         /* @source 0x80146255 @kind unknown */
 extern u8 D_80146325;         /* @source 0x80146325 @kind unknown */
 extern u8 battleStateFlags;         /* @source 0x80146328 @kind unknown */
@@ -26,7 +26,7 @@ void setupBattleEntryBoss(void) {
 
   g_ScenarioProgress = 12;
   battleModeState = 3;
-  D_80145029 = 0x6A;
+  frontSelectionState = 0x6A;
   battleModeState = 3;
   flags = &battleStateFlags;
   *flags |= 8;

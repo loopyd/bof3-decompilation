@@ -13,7 +13,7 @@ void runSelectionPanelTasks(void) {
   u8* ptr;
 
   taskIndex = 0x10;
-  base = D_80148330;
+  base = uiWorkHeadState;
   do {
     ptr = (u8*)((u32)taskIndex * 0x24u + (u32)base);
     panelTaskRoot = (PanelTask*)ptr;

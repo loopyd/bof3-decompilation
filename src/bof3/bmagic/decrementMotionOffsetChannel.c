@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 
@@ -38,7 +38,7 @@ void decrementMotionOffsetChannel(void) {
     work[4] = 0xFFF10000;
     func_801DD350((u8 *)work);
     position = (u32 *)g_battle_work;
-    position[13] = D_80149308[0] + position[3];
+    position[13] = renderPairXState[0] + position[3];
     position[14] = D_8014930C[0] + position[4];
     depth = *(u32 *)(record801EB4E0 + 0x3C);
     position[3] = 0x8000;

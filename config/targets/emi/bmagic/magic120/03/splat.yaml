@@ -63,7 +63,7 @@ segments:
     - c
     - stateStepRaiseFlag
     - '@source: src/bof3/bmagic/stateStepRaiseFlag.c'
-    - '@behavior: Decrements work-object byte B, increments work byte 9 and, when that stored byte reaches 0x18, passes the shared battle target byte at 0x80146384 with the constant 0x10 to func_800A9610 and then advances work byte 2.'
+    - '@behavior: Decrements work-object byte B, increments work byte 9 and, when that stored byte reaches 0x18, passes the shared battle target byte at 0x80146384 with the constant 0x10 to raiseBattlerStatusFlag and then advances work byte 2.'
   - - 1908
     - c
     - incrementWorkAdvanceWork4

@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80181B1A;
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FBF18
@@ -17,8 +17,8 @@ void func_801C1630(void);
  * reaches the address. In source statement order it reads the unsigned byte
  * index D_80181B1A, clears bit 0 of the byte at 0x8014496F plus 0xA4 times that
  * index, re-arms the three-entry overlay effect group for ids 7, 4 and 8
- * through func_80166E88(7, 4, 8, 0), clears the shared live-local work-record
- * count byte D_80146254, runs the per-id effect teardown func_801C187C for ids
+ * through armEffectGroup(7, 4, 8, 0), clears the shared live-local work-record
+ * count byte D_80146254, runs the per-id effect teardown tearEffectById for ids
  * 7, 4 and 8 in that order, and finishes with the no-argument helper
  * func_801C1630. The 0xA4 stride is the shared field-record table anchored at
  * 0x80144968, where 0x8014496F is a record's +7 flag byte, as the scena01 and
@@ -48,11 +48,11 @@ void stateIndexedGroupSlots(void) {
   s32 offset;
 
   offset = D_80181B1A * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
-  func_80166E88(7, 4, 8, 0);
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
+  armEffectGroup(7, 4, 8, 0);
   D_80146254 = 0;
-  func_801C187C(7);
-  func_801C187C(4);
-  func_801C187C(8);
+  tearEffectById(7);
+  tearEffectById(4);
+  tearEffectById(8);
   func_801C1630();
 }

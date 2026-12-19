@@ -14,7 +14,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. It lives outside this overlay, so it keeps its
+ * markBattlerTargetReady consumes. It lives outside this overlay, so it keeps its
  * address-qualified name. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
@@ -30,7 +30,7 @@ extern u8 stepActiveWorkSequence(void);
  * takes the battle target byte zero-extended in one register argument. The
  * exact sibling forwardBattleByteThenRaiseFlag4AndInvokeHelperBmagic
  * Magic01000_801EEF58 declares the same prototype. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* Shared battle helper of the main executable, outside this overlay's image,
  * unlifted and not semantically named anywhere in the tree, so it keeps its
@@ -62,7 +62,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           rest of the body runs only when that countdown reaches zero. On
  *           zero it reads the shared battle byte 0x80146384 with an unsigned
  *           byte load, passes it zero-extended to the shared battle helper
- *           func_800A9820, then invokes the shared battle helper func_800AFC98
+ *           markBattlerTargetReady, then invokes the shared battle helper func_800AFC98
  *           with the immediates 2 and 4, the second of which fills that call's
  *           delay slot. Finally it re-reads the scratchpad cell and increments
  *           work byte 2 with a byte-width add, moving the run to index 5 at
@@ -87,7 +87,7 @@ void callBattleHelpersGlobal(void) {
   if (record801EB4E0[0xB] == 1) {
     stepActiveWorkSequence();
     if (--D_1F800044[9] == 0) {
-      func_800A9820(D_80146384);
+      markBattlerTargetReady(D_80146384);
       func_800AFC98(2, 4);
       D_1F800044[2]++;
     }

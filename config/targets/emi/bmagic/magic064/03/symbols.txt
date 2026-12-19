@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-func_80196718 = 0x80196718;
+submitBattleRecord = 0x80196718;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC7C;
 stateAdvanceDispatch = 0x801EECDC;

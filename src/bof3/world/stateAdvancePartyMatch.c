@@ -7,7 +7,7 @@ extern u8 D_80146254; /* @source 0x80146254 @kind unknown */
  * read here as the flat +0x79 word the payload's own lui/addiu pair names. */
 extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F434C
  * @behavior Walks the live 0x140-byte local work records of the run at
@@ -49,7 +49,7 @@ void stateAdvancePartyMatch(void) {
   count = D_80146254;
   if (count != 0) {
     state = 4;
-    record = D_80148210;
+    record = workCounterRecordState;
     do {
       offset = (u8)i * 0x140;
       if (workRecordField79Table[offset] == state) {

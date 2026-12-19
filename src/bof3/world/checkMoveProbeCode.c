@@ -8,7 +8,7 @@ struct GameWorkArea;
  * only access here is the pointer the movement probe below consumes.
  * @source 0x80146884 @kind data
  */
-extern struct GameWorkArea* D_80146884;
+extern struct GameWorkArea* workRecordCursorState;
 
 /* Movement probe of the shared main executable, outside this payload: it adds
  * the movement offsets selected by the work-area route byte to the work-area
@@ -42,7 +42,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  * @residual none
  */
 s32 checkMoveProbeCode(s32 col, s32 row) {
-    if (checkRouteMovement(D_80146884) != 0) {
+    if (checkRouteMovement(workRecordCursorState) != 0) {
         if ((readMapCellCode(col, row) & 0xFF) != 0x89) {
             return 1;
         }

@@ -13,7 +13,7 @@ extern u8* D_1F800044;
  * position query of this step only while this byte reads nonzero.
  * @source 0x1F800000 @kind data
  */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Movement offset tables of the shared main-executable data section: eight-byte
  * records holding the first-coordinate offset at 0x80181B94 and the
@@ -23,10 +23,10 @@ extern u8 D_1F800000[];
  * their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table
  */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Layer probe offset words of the shared main-executable data section: one
  * first-coordinate and one second-coordinate offset per probed layer, added to
@@ -69,7 +69,7 @@ u32 func_8014D8D4(u8 arg0);
 
 /* Shared main-executable cue request helper: this body passes the work halfword
  * 0x2C with 0x100 set. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 
 /* @source 0x801CE770
  * @behavior Work-step handler of the front-end work object read through the
@@ -107,7 +107,7 @@ void func_8015DF18(u32 arg0);
  *           func_80154F28 for the layer point and clears the claim byte again
  *           when the signed reference halfword 0x3E is below that answer. It
  *           then requests the cue (work halfword 0x2C + 0x100) through
- *           func_8015DF18, selects the shared work sequence ((byte 8 - 1) / 2 +
+ *           queueFrontendCue, selects the shared work sequence ((byte 8 - 1) / 2 +
  *           0x42) truncated to a byte, and arms byte 0x0A with 5. Both arms join
  *           on a shared tail that clears the step sign byte 0x0B and increments
  *           the step counter byte 0x02. The subtraction leaves both divisions
@@ -139,10 +139,10 @@ void routeSampleProbeSequence(
       }
     }
   }
-  x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[D_1F800044[8] * 2];
-  y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[D_1F800044[8] * 2];
+  x = *(s32*)(D_1F800044 + 0x34) + routeOffsetXTable[D_1F800044[8] * 2];
+  y = *(s32*)(D_1F800044 + 0x38) + routeOffsetYTable[D_1F800044[8] * 2];
   sample = func_80154F78(x, y, D_1F800044[8]);
-  if (D_1F800000[0] != 0 && (s16)sample >= 0x41) {
+  if (scratchpadTypeFlagsTable[0] != 0 && (s16)sample >= 0x41) {
     func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x46));
     D_1F800044[2] = D_1F800044[2] + 1;
   } else {
@@ -150,7 +150,7 @@ void routeSampleProbeSequence(
     x = *(s32*)(D_1F800044 + 0x34) + D_80181BAC;
     y = *(s32*)(D_1F800044 + 0x38) + D_80181BB0;
     sample = func_80154F78(x, y, 3);
-    if (D_1F800000[0] != 0 && (s16)sample >= 0x41) {
+    if (scratchpadTypeFlagsTable[0] != 0 && (s16)sample >= 0x41) {
       if (*(s16*)(D_1F800044 + 0x3E) < (s16)func_80154F28(x, y)) {
         D_1F800044[0x2B] = 0;
       }
@@ -158,12 +158,12 @@ void routeSampleProbeSequence(
     x = *(s32*)(D_1F800044 + 0x34) + D_80181BBC;
     y = *(s32*)(D_1F800044 + 0x38) + D_80181BC0;
     sample = func_80154F78(x, y, 5);
-    if (D_1F800000[0] != 0 && (s16)sample >= 0x41) {
+    if (scratchpadTypeFlagsTable[0] != 0 && (s16)sample >= 0x41) {
       if (*(s16*)(D_1F800044 + 0x3E) < (s16)func_80154F28(x, y)) {
         D_1F800044[0x2B] = 0;
       }
     }
-    func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+    queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
     func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
     D_1F800044[0xA] = 5;
   }

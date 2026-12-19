@@ -21,7 +21,7 @@ extern u8 *D_801F17B4; /* @source 0x801F17B4 @kind data */
  * and 4. The two higher triplet cells are published through literal constants
  * instead, the absolute `lui $at` plus `sh` form the compiler emits for a
  * direct fixed-address store. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared grid-cell primitive linker: it resolves the (x, y) cell through the
  * shared cell-size pair at 0x80159320/0x80159322, links the primitive at
@@ -38,7 +38,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * drawRadialRingOfSixteenPrimitivesTintedByWorkByte9SwappingChannelOrderAt
  * BattleKind50BmagicMagic05003_801EF898 binds at 0x8017AA30, which the
  * compiler places after the primitive cursor read and before SetSemiTrans. */
-extern void func_8017AA94(void *arg0); /* @source 0x8017AA94 */
+extern void stampPrimitiveHeader(void *arg0); /* @source 0x8017AA94 */
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below, and this body takes the
@@ -68,7 +68,7 @@ s32 GetGraphType(void);
  *           the low five bits of the counter shifted left 7 into the
  *           scratchpad phase cell at 0x1F800006 and so step the phase by a
  *           quarter turn each time. Every iteration takes a fresh g_PrimCursor
- *           primitive, seeds it through func_8017AA94 and marks it
+ *           primitive, seeds it through stampPrimitiveHeader and marks it
  *           semi-transparent, copies the published centre into the primitive
  *           halfwords 0x08 and 0x0A, adds the mathCosineFixed and mathSineFixed
  *           samples of the re-read phase cell, scaled by the second argument
@@ -113,7 +113,7 @@ void renderSpokesPublishedCenter(
   linkGridPrimitive(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
                 0xC);
 
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   *tint = ((u8 *)D_801F17B4)[5] * 6;
   *(u16 *)0x1F80000A = ((u8 *)D_801F17B4)[5] * 6;
   *(u16 *)0x1F80000C = ((u8 *)D_801F17B4)[5] * 6;
@@ -124,7 +124,7 @@ void renderSpokesPublishedCenter(
   i = arg0 & 0xFFFF;
   while (i < (arg0 & 0xFFFF) + 0x20) {
     primitive = g_PrimCursor;
-    func_8017AA94(primitive);
+    stampPrimitiveHeader(primitive);
     SetSemiTrans(primitive, 1);
 
     *phase = (i & 0x1F) << 7;

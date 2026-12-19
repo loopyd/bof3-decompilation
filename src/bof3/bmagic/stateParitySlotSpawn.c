@@ -26,10 +26,10 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * and +0x02 and the words at +0x34, +0x38, +0x3C and +0x74 of one entry. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared slot allocator of the main executable: returns the index of the entry
  * it claimed, or 0xFF when the pool holds no free entry. 0x41 is the slot class
@@ -94,11 +94,11 @@ void stateParitySlotSpawn(void) {
         D_801EC331[offset] = 0;
         D_801EC332[offset] = 0;
         record = record801EB4E0;
-        *(u32 *)&D_801EC364[offset] = *(u32 *)(record + 0x34);
+        *(u32 *)&slotTargetXTable[offset] = *(u32 *)(record + 0x34);
         *(u32 *)&D_801EC368[offset] = *(u32 *)(record + 0x38);
         record = (u8 *)(*(u32 *)(record + 0x3C));
         slotWork = g_battle_work;
-        *(u32 *)&D_801EC3A4[offset] = (u32)slotWork;
+        *(u32 *)&actionSlotPointerTable[offset] = (u32)slotWork;
         *(u32 *)&D_801EC36C[offset] = (u32)record;
         slotWork[9]++;
       }

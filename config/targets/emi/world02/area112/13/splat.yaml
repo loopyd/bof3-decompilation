@@ -61,7 +61,7 @@ segments:
     - c
     - stateClearFieldSubmit
     - '@source: src/bof3/world/stateClearFieldSubmit4.c'
-    - '@behavior: Clears byte 0x48 of the scratchpad work record and submits the reloaded record through func_80196718.'
+    - '@behavior: Clears byte 0x48 of the scratchpad work record and submits the reloaded record through submitBattleRecord.'
   - - 2668
     - asm
     - startPriorityPartyAction

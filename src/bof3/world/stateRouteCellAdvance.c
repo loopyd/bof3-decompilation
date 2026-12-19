@@ -8,8 +8,8 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared camera coordinate words of the main executable, outside this overlay
  * payload; Splat binds them through this target's generated undefined-syms
  * map. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Route-entry lookup tables of this overlay payload. D_801F58AC and
  * D_801F58AD are byte tables read at the doubled halfword index, and
@@ -41,10 +41,10 @@ void renderAxisSplitScaled(void);
  *           2, and stores (-answer) / 2 minus the unsigned halfword
  *           D_801F58A0[index] into the record halfword at 0x3E. A third record
  *           reload feeds the camera gate: with route byte 8 non-zero it compares
- *           D_80145EC8 against the cell centre of halfword 0x3A and then checks
- *           the 0x10000 window of halfword 0x36 against D_80145EC4, while with
- *           route byte 8 zero it compares D_80145EC4 against the cell centre of
- *           0x36 and then the window of 0x3A against D_80145EC8. Inside that
+ *           sharedPositionYState against the cell centre of halfword 0x3A and then checks
+ *           the 0x10000 window of halfword 0x36 against sharedPositionXState, while with
+ *           route byte 8 zero it compares sharedPositionXState against the cell centre of
+ *           0x36 and then the window of 0x3A against sharedPositionYState. Inside that
  *           window the handler stores 0xC0 into the record halfword at 0x30
  *           and 3 into record byte 2, selecting the next handler entry; every
  *           path ends by calling renderAxisSplitScaled and restoring the
@@ -102,25 +102,25 @@ void stateRouteCellAdvance(void) {
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

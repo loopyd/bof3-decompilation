@@ -15,7 +15,7 @@ void adoptSelectedRecord(void) {
 
   work = scratchpadWorkPointer;
   index = *(s32 *)(work + 0x18);
-  value = *(s32 *)(D_80147A58 + index * 152 + 0x54);
+  value = *(s32 *)(selectedWorkRecordTable + index * 152 + 0x54);
 
   work[1] = 1;
   *(s32 *)(work + 0x54) = value;

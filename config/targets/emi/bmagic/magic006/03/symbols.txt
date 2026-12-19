@@ -1,6 +1,6 @@
-D_1F800002 = 0x1F800002;
-D_1F800004 = 0x1F800004;
-D_1F800006 = 0x1F800006;
+scratchpadParamState = 0x1F800002;
+scratchpadAngleState = 0x1F800004;
+scratchpadExtentState = 0x1F800006;
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;

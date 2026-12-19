@@ -35,14 +35,14 @@ extern u8 D_801F4228[]; /* @source 0x801F4228 @kind data */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared flag tester and resident distance helper of the main executable. */
-extern s32 func_8015B5D4(u32 flag_base, s32 bit_index); /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 flag_base, s32 bit_index); /* @source 0x8015B5D4 */
 extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function */
 
 /* @source 0x801F2EA8
  * @behavior Stamps the map cell grids for the work run that the scratchpad
  *           work record halfword 0x36 selects. It first tests the flag bit the
  *           work record halfword 0x34 names in the shared main-RAM flag bank
- *           0x80144F28 through the shared flag tester func_8015B5D4.
+ *           0x80144F28 through the shared flag tester testSharedFlagBit.
  *           For run zero it walks the first band of the four 4-byte band
  *           records at 0x801F4218 column-major and writes the byte mask 0x11
  *           (zero when work byte 2 reads 2) into the byte map grid the shared
@@ -107,7 +107,7 @@ void stampRunCellGrids(void) {
   u8* fillSrc;
 
   cell = 0;
-  flag = func_8015B5D4((u32)&exeFlagBank, *(u16*)(D_1F800044 + 0x34));
+  flag = testSharedFlagBit((u32)&exeFlagBank, *(u16*)(D_1F800044 + 0x34));
   if (*(s16*)(D_1F800044 + 0x36) == 0) {
     for (col = D_801F4218[(*(s16*)(D_1F800044 + 0x36)) << 2];
          col < D_801F421A[(*(s16*)(D_1F800044 + 0x36)) << 2]; col++) {

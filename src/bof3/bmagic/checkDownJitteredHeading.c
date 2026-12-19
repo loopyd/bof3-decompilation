@@ -2,12 +2,12 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 
 /* @source 0x801EF3FC
@@ -40,19 +40,19 @@ void checkDownJitteredHeading(void) {
 
     if (--g_battle_work[9] == 0) {
         func_800AFD9C();
-        func_800AF764();
+        updateBattleWorkPass();
         work = g_battle_work;
         record = record801EB4E0;
-        previousX = &D_1F80000C;
+        previousX = &scratchpadCentreYState;
         *previousX = *(u16 *)(work + 0x2E);
         D_1F80000E = *(u16 *)(work + 0x30);
         *(u16 *)(work + 0x2E) = *(u16 *)(record + 0x2E);
-        D_1F800008 = *(u16 *)(work + 0x2E);
+        scratchpadWidthState = *(u16 *)(work + 0x2E);
         y = *(u16 *)(record + 0x30);
         *(u16 *)(work + 0x30) = y;
-        D_1F80000A = y;
+        scratchpadCentreXState = y;
         heading = func_8017A138(
-            *(s16 *)previousX - *(s16 *)&D_1F800008,
+            *(s16 *)previousX - *(s16 *)&scratchpadWidthState,
             *(s16 *)&D_1F80000E - (s16)y);
         headingWork = g_battle_work;
         *(s32 *)(headingWork + 0x14) = heading;

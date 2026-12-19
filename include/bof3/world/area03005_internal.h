@@ -12,9 +12,9 @@ extern void (*handlerTable[])(void); /* @source 0x800F71F0 @kind table */
 /* Local frontend-entry bytes written by the setup entry at 0x800F50B4: an entry
  * flag cleared on entry (0x800F723C), the companion record index returned by
  * func_800F66D4 (0x800F7240), and a mode byte set to 1 (0x800F7244). */
-extern u8 D_800F723C; /* @source 0x800F723C @kind unknown */
-extern u8 D_800F7240; /* @source 0x800F7240 @kind unknown */
-extern u8 D_800F7244; /* @source 0x800F7244 @kind unknown */
+extern u8 frontEntryFlagState; /* @source 0x800F723C @kind unknown */
+extern u8 entryRecordIndexState; /* @source 0x800F7240 @kind unknown */
+extern u8 frontEntryModeState; /* @source 0x800F7244 @kind unknown */
 
 /* Shared gate halfword outside the AREA030/05 image, read by the phase-1
  * entry restartPhaseOnGate (lhu at 0x800F5110) and by the AREA030 companion target

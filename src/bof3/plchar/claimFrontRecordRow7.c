@@ -18,7 +18,7 @@ extern u8* D_1F800044;
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Record allocator of the shared EXE image, outside this payload: it answers
  * the index of the next free 0x74-byte row of the front-end record table, or
@@ -35,7 +35,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the
  * cue id in a whole word, the call passing the work halfword 0x2C biased by
  * 0x100 without narrowing or masking it. */
-void func_8015DF18(u32 cue_id);
+void queueFrontendCue(u32 cue_id);
 
 /* @source 0x801CE820
  * @behavior Overlay step of the front-end work object read through the
@@ -49,7 +49,7 @@ void func_8015DF18(u32 cue_id);
  *           the row offset from a fresh read of the work byte, so the whole
  *           multiply-by-0x74 chain runs twice. The body then hands the cue id
  *           0x100 plus the work halfword 0x2C to the cue dispatcher
- *           func_8015DF18, clears the work byte 0x07 and increments the work
+ *           queueFrontendCue, clears the work byte 0x07 and increments the work
  *           step counter byte 0x02. It takes no arguments and returns nothing.
  *           The 0x18-byte frame keeps $ra at 0x10, the 0xFF test carries the
  *           first shift of the row chain in its delay slot and the cue bias is
@@ -75,9 +75,9 @@ void claimFrontRecordRow(
     D_1F800044[0x0B] = findFreeRecord();
     if (D_1F800044[0x0B] != 0xFFu) {
       recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1;
-      D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 0x3A;
+      frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 0x3A;
     }
-    func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+    queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
     D_1F800044[0x07] = 0;
     D_1F800044[0x02] += 1;
   }

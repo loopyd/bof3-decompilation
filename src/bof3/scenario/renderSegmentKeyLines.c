@@ -4,7 +4,7 @@
 /* Projection helpers of the resident game overlay. */
 void func_801AFE18(void);
 void func_801AFF04(const void* arg0, void* arg1);
-void func_8017AA94(void* arg0);
+void stampPrimitiveHeader(void* arg0);
 void appendRenderPrim(u8 arg0, u8 arg1);
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
@@ -25,7 +25,7 @@ extern s32 D_801FA2D8[]; /* @source 0x801FA2D8 @kind data */
  *           the body lerps each pair by its first masked byte fraction over 16
  *           with an arithmetic shift, projects the record start point and the
  *           lerped point through func_801AFF04 into the two endpoint slots of a
- *           LINE_G2 stamped by func_8017AA94 and marked semi-transparent, and
+ *           LINE_G2 stamped by stampPrimitiveHeader and marked semi-transparent, and
  *           sets the endpoint colours from the second masked byte intensity and
  *           bit 0 of the shared frame counter D_80143E6C: first endpoint r/g are
  *           (0x80 + 4 * parity) * intensity >> 8 and the second endpoint r/g
@@ -51,7 +51,7 @@ void renderSegmentKeyLines(u8 fraction, u8 intensity) {
   i = 0;
   do {
     line = (LINE_G2*)g_PrimCursor;
-    func_8017AA94(line);
+    stampPrimitiveHeader(line);
     SetSemiTrans(line, 1);
     point.vx = ((D_801FA2D0[i * 8] - D_801FA2C0[i][0]) * fraction >> 4) +
         D_801FA2C0[i][0];

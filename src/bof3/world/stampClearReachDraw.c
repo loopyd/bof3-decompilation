@@ -8,7 +8,7 @@ extern u8 exeFlagBank;
 void renderVertexTriplesScaled(
     s32 arg0, s32 arg1);
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F361C
  * @behavior Handler at word 0 of the overlay state-byte-2 dispatch run based
@@ -59,7 +59,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  */
 void stampClearReachDraw(
     void) {
-  if (func_8015B5D4((u32)&exeFlagBank, 0x5A) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x5A) != 0) {
     u8* work = SPAD_PTR_SLOT(u8, 0x44u);
 
     FIELD_REF(u16, work, 0x30) = 0x80;

@@ -12,7 +12,7 @@ extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 /* Scratchpad screen pair at 0x1F800034: the center x in entry 0, the center y
  * in entry 1, and the projected screen pair of the second loop in entries 6
  * and 7. */
-extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
+extern u16 projectedScreenPairState[]; /* @source 0x1F800034 @kind data */
 
 /* Scratchpad rotated quad vector at 0x1F800024 that the second loop fills and
  * RotTransPers projects into the center scratch pair at 0x1F800040. */
@@ -148,8 +148,8 @@ void renderRotatedPanelGrid(s32 mode) {
   s32 pad2[2];
 
   v = scratchpadVectors;
-  D_1F800034[0] = (u16)((FIELD_REF(s32, D_1F800044, 0x34) >> 9) - 0x4000);
-  D_1F800034[1] = (u16)((FIELD_REF(s32, D_1F800044, 0x38) >> 9) - 0x4000);
+  projectedScreenPairState[0] = (u16)((FIELD_REF(s32, D_1F800044, 0x34) >> 9) - 0x4000);
+  projectedScreenPairState[1] = (u16)((FIELD_REF(s32, D_1F800044, 0x38) >> 9) - 0x4000);
   angle1 = 0;
   angle2 = 0x100;
   i = 0;
@@ -158,24 +158,24 @@ void renderRotatedPanelGrid(s32 mode) {
       prim = (POLY_GT4*)g_PrimCursor;
       func_8017A9E0(prim);
       SetSemiTrans(prim, 1);
-      v[0].vx = (s16)(D_1F800034[0] +
+      v[0].vx = (s16)(projectedScreenPairState[0] +
                       (s16)((mathSineFixed(angle1) >> 8) * D_801F4150[j]));
-      v[0].vy = (s16)(D_1F800034[1] +
+      v[0].vy = (s16)(projectedScreenPairState[1] +
                       (s16)((mathCosineFixed(angle1) >> 8) * D_801F4150[j]));
       v[0].vz = (s16)(-(D_801F415C[j] << 5));
-      v[1].vx = (s16)(D_1F800034[0] +
+      v[1].vx = (s16)(projectedScreenPairState[0] +
                       (s16)((mathSineFixed(angle2) >> 8) * D_801F4150[j]));
-      v[1].vy = (s16)(D_1F800034[1] +
+      v[1].vy = (s16)(projectedScreenPairState[1] +
                       (s16)((mathCosineFixed(angle2) >> 8) * D_801F4150[j]));
       v[1].vz = (s16)(-(D_801F415C[j] << 5));
-      v[2].vx = (s16)(D_1F800034[0] +
+      v[2].vx = (s16)(projectedScreenPairState[0] +
                       (s16)((mathSineFixed(angle1) >> 8) * D_801F4150[j + 1]));
-      v[2].vy = (s16)(D_1F800034[1] +
+      v[2].vy = (s16)(projectedScreenPairState[1] +
                       (s16)((mathCosineFixed(angle1) >> 8) * D_801F4150[j + 1]));
       v[2].vz = (s16)(-(D_801F415C[j + 1] << 5));
-      v[3].vx = (s16)(D_1F800034[0] +
+      v[3].vx = (s16)(projectedScreenPairState[0] +
                       (s16)((mathSineFixed(angle2) >> 8) * D_801F4150[j + 1]));
-      v[3].vy = (s16)(D_1F800034[1] +
+      v[3].vy = (s16)(projectedScreenPairState[1] +
                       (s16)((mathCosineFixed(angle2) >> 8) * D_801F4150[j + 1]));
       v[3].vz = (s16)(-(D_801F415C[j + 1] << 5));
       RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0,
@@ -254,27 +254,27 @@ void renderRotatedPanelGrid(s32 mode) {
       value = angle1;
       value += j << 7;
       D_1F800024.vx =
-          (s16)(D_1F800034[0] +
+          (s16)(projectedScreenPairState[0] +
                 (s16)((mathSineFixed(value) >> 8) * D_801F4150[8]));
       D_1F800024.vy =
-          (s16)(D_1F800034[1] +
+          (s16)(projectedScreenPairState[1] +
                 (s16)((mathCosineFixed(value) >> 8) * D_801F4150[8]));
       D_1F800024.vz = (s16)(-(D_801F415C[8] << 5));
-      RotTransPers(&D_1F800024, (long*)((u8*)D_1F800034 + 0xC), &p, &flag);
+      RotTransPers(&D_1F800024, (long*)((u8*)projectedScreenPairState + 0xC), &p, &flag);
       size = (abs(3 - ((D_80143E6C + i / 2) & 7)) + 0x10) * 0x1194 /
                  (D_8014932C + 0x1194) +
              (j << 3);
       prim = (POLY_GT4*)g_PrimCursor;
       SetPolyFT4((POLY_FT4*)prim);
       SetShadeTex((POLY_FT4*)prim, 0);
-      ((POLY_FT4*)prim)->x0 = (s16)(D_1F800034[6] - size);
-      ((POLY_FT4*)prim)->y0 = (s16)(D_1F800034[7] - size);
-      ((POLY_FT4*)prim)->x1 = (s16)(D_1F800034[6] + size);
-      ((POLY_FT4*)prim)->y1 = (s16)(D_1F800034[7] - size);
-      ((POLY_FT4*)prim)->x2 = (s16)(D_1F800034[6] - size);
-      ((POLY_FT4*)prim)->y2 = (s16)(D_1F800034[7] + size);
-      ((POLY_FT4*)prim)->x3 = (s16)(D_1F800034[6] + size);
-      ((POLY_FT4*)prim)->y3 = (s16)(D_1F800034[7] + size);
+      ((POLY_FT4*)prim)->x0 = (s16)(projectedScreenPairState[6] - size);
+      ((POLY_FT4*)prim)->y0 = (s16)(projectedScreenPairState[7] - size);
+      ((POLY_FT4*)prim)->x1 = (s16)(projectedScreenPairState[6] + size);
+      ((POLY_FT4*)prim)->y1 = (s16)(projectedScreenPairState[7] - size);
+      ((POLY_FT4*)prim)->x2 = (s16)(projectedScreenPairState[6] - size);
+      ((POLY_FT4*)prim)->y2 = (s16)(projectedScreenPairState[7] + size);
+      ((POLY_FT4*)prim)->x3 = (s16)(projectedScreenPairState[6] + size);
+      ((POLY_FT4*)prim)->y3 = (s16)(projectedScreenPairState[7] + size);
       SetSemiTrans((POLY_FT4*)prim, 1);
       ((POLY_FT4*)prim)->u0 = 0xE0;
       ((POLY_FT4*)prim)->v0 = 0x30;

@@ -17,7 +17,7 @@ void decrementEntrySpriteCountdown(void) {
   countdownWork[9] = countdownWork[9] - 1;
   submitPanelPair(0, 78);
   configureSpriteClut((s16)(scratchpadWorkPointer[9] * 0x30 + 0x80), 91,
-                      workRecordTable[D_801E3208].unk_02[4]);
+                      workRecordTable[activeRecordIndexState].unk_02[4]);
   countdownWork = scratchpadWorkPointer;
   if (countdownWork[9] == 0) {
     countdownWork[9] = 4;

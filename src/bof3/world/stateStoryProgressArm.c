@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* @source 0x801F2D88
  * @behavior Overlay state handler, entry 3 of the handler table at 0x801F3FF4
  *           that the local dispatcher
  *           dispatchStateByte1Table3ff4World01Area06813 selects from with the
  *           work record's byte at +1: clears the shared story-progress byte
- *           D_80146865, then arms that state byte of the work record published
+ *           scenarioWindowState, then arms that state byte of the work record published
  *           at the scratchpad pointer cell 0x1F800044 with 1, the index of the
  *           handler selectSequence111Step. The pointer cell is read once and that
  *           pointer serves the state store, which fills the return delay slot,
@@ -22,6 +22,6 @@ void stateStoryProgressArm(void) {
   u8* record;
 
   record = SPAD_PTR_SLOT(u8, 0x44);
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   record[1] = 1;
 }

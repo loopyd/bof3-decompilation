@@ -16,15 +16,15 @@ void resolveLocalMode4State(void) {
   u16*               flags;
   u16                index;
 
-  work = D_80146250;
+  work = publishedWorkRecordState;
   if (work->unk_119 == 4u) {
     work->unk_8a -= modeDecrement;
   }
   flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
   *flags |= 0x800u;
-  D_80146250->unk_119 = 0u;
+  publishedWorkRecordState->unk_119 = 0u;
   index = BATTLE_GLOBAL_HALF_63C0;
-  if (D_801CA71C[index].mask_00 & 0x800u) {
+  if (selectionKindMaskTable[index].mask_00 & 0x800u) {
     D_1F800044->unk_02++;
   } else {
     localReadyOrHelper2();

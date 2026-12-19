@@ -23,25 +23,25 @@ extern volatile u8 D_801F35D8[];
  * @source 0x1F800014 @kind data */
 extern s16 scratchpadVectors;
 /* @source 0x1F800016 @kind data */
-extern s16 D_1F800016;
+extern s16 scratchpadEdgeYState;
 /* @source 0x1F800018 @kind data */
-extern s16 D_1F800018;
+extern s16 scratchpadEdgeZState;
 /* @source 0x1F80001C @kind data */
 extern s16 D_1F80001C;
 /* @source 0x1F80001E @kind data */
-extern s16 D_1F80001E;
+extern s16 scratchpadMidYState;
 /* @source 0x1F800020 @kind data */
 extern s16 D_1F800020;
 /* @source 0x1F800024 @kind data */
 extern s16 D_1F800024;
 /* @source 0x1F800026 @kind data */
-extern s16 D_1F800026;
+extern s16 scratchpadBandYState;
 /* @source 0x1F800028 @kind data */
 extern s16 D_1F800028;
 /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002C;
+extern s16 scratchpadFarXState;
 /* @source 0x1F80002E @kind data */
-extern s16 D_1F80002E;
+extern s16 scratchpadFarYState;
 /* @source 0x1F800030 @kind data */
 extern s16 D_1F800030;
 
@@ -127,18 +127,18 @@ void drawLayeredTexturedQuad(
   long depth;
   long flag;
 
-  vz = (s16 *)&D_1F800018;
+  vz = (s16 *)&scratchpadEdgeZState;
   rec0 = D_1F800044;
   if (rec0[8] != 0) {
     value = ((*(s16*)(rec0 + 0x3A) - 0x80) << 7) | 0x40;
-    D_1F80002E = value;
-    D_1F800026 = value;
-    D_1F80001E = value;
-    D_1F800016 = value;
+    scratchpadFarYState = value;
+    scratchpadBandYState = value;
+    scratchpadMidYState = value;
+    scratchpadEdgeYState = value;
     i = 0;
   } else {
     value = ((*(s16*)(rec0 + 0x36) - 0x80) << 7) | 0x40;
-    D_1F80002C = value;
+    scratchpadFarXState = value;
     D_1F800024 = value;
     D_1F80001C = value;
     scratchpadVectors = value;

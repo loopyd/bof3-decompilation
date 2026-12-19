@@ -6,13 +6,13 @@ extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC338[]; /* @source 0x801EC338 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC33A[]; /* @source 0x801EC33A @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 */
 
 /* @source 0x801EEE24
  * @behavior Increments scratchpad work byte 9 modulo 256. At 16, claims two
@@ -43,32 +43,32 @@ void incrementSlotsCopyPose(void) {
         index = (u8)claimFreeActionSlot(1, 3) * 0x78;
         slotWork = g_battle_work;
         D_801EC331[index] = 0;
-        D_801EC33B[index] = 0;
+        actionSlotSelectorTable[index] = 0;
         record = record801EB4E0;
-        *(u8 **)&D_801EC3A4[index] = slotWork;
+        *(u8 **)&actionSlotPointerTable[index] = slotWork;
         selector = record[8];
         D_801EC339[index] = 0;
         D_801EC33A[index] = 0;
         D_801EC338[index] = (selector + 2) & 3;
         firstPose = g_battle_work;
-        *(u32 *)&D_801EC364[index] = *(u32 *)(firstPose + 0x34);
+        *(u32 *)&slotTargetXTable[index] = *(u32 *)(firstPose + 0x34);
         *(u32 *)&D_801EC368[index] = *(u32 *)(firstPose + 0x38);
         *(u16 *)&D_801EC36E[index] = *(u16 *)(firstPose + 0x3E);
         index = (u8)claimFreeActionSlot(1, 3) * 0x78;
         slotWork = g_battle_work;
         D_801EC331[index] = 0;
-        D_801EC33B[index] = 1;
+        actionSlotSelectorTable[index] = 1;
         record = record801EB4E0;
-        *(u8 **)&D_801EC3A4[index] = slotWork;
+        *(u8 **)&actionSlotPointerTable[index] = slotWork;
         selector = record[8];
         D_801EC339[index] = 0;
         D_801EC33A[index] = 0;
         D_801EC338[index] = (selector + 2) & 3;
         secondPose = g_battle_work;
-        *(u32 *)&D_801EC364[index] = *(u32 *)(secondPose + 0x34);
+        *(u32 *)&slotTargetXTable[index] = *(u32 *)(secondPose + 0x34);
         *(u32 *)&D_801EC368[index] = *(u32 *)(secondPose + 0x38);
         *(u16 *)&D_801EC36E[index] = *(u16 *)(secondPose + 0x3E);
-        func_8015DF18(0x101);
+        queueFrontendCue(0x101);
         g_battle_work[1]++;
     }
 }

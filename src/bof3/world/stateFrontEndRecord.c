@@ -11,7 +11,7 @@ extern u8* scratchpadWorkPointer;
  * struct base.
  * @source 0x80143FC9 @kind unknown
  */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* @source 0x80144025 @kind unknown */
 extern u8 D_80144025[];
 /* @source 0x80144026 @kind unknown */
@@ -35,7 +35,7 @@ extern u8 D_80144026[];
  */
 void stateFrontEndRecord(
     void) {
-  D_80143FC9[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 3u;
+  entryStateTable[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 3u;
   D_80144025[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0x70u;
   D_80144026[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0x30u;
 }

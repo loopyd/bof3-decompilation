@@ -9,14 +9,14 @@ extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Head mode/cursor byte of the shared UI work block; the commu work-block
  * initialiser 0x801D16A4 arms it to 2. */
-extern u8 D_80148333; /* @source 0x80148333 @kind data */
+extern u8 uiOwnerModeState; /* @source 0x80148333 @kind data */
 
 /* Shared frontend mode byte the commit path latches. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Overlay step byte the enclosing handler run advances once its request
  * completes. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* Shaded backdrop rectangle painter: x, y, width, height, shade and the CLUT
  * bank byte. Both leading coordinates are 16-bit, the width the same call sites
@@ -32,7 +32,7 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
 extern void func_80158E50(void); /* @source 0x80158E50 */
 
 /* Shared action/entry starter taking an action id. */
-extern void func_80150224(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801D11DC
  * @behavior Advances the overlay's panel step byte at 0x801D1774 while it is
@@ -46,7 +46,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
  *           With the shared UI work block still unarmed, its head mode/cursor
  *           byte at 0x80148333 reading zero, it also begins one shared
  *           front-end frame/update slice through func_80158E50, starts action
- *           0x5F through func_80150224, latches the shared frontend mode byte at
+ *           0x5F through startFrontendAction, latches the shared frontend mode byte at
  *           0x80143BB0 to 2 and advances the overlay step byte at 0x801F294C by
  *           one. The advanced step value is read before the mode byte is
  *           latched and written after it. It takes no arguments and returns no
@@ -67,12 +67,12 @@ void renderSlidingStartUnless(void) {
     drawFramedTexturedPanel(0x14, 0x12 - D_801D1774 * 12, 0x118, 0x13, 0xF2,
                   clutBank);
     func_801AED54(0x16, 0x14 - D_801D1774 * 12, 0x113, 0xF, 0);
-    if (D_80148333 != 0) {
+    if (uiOwnerModeState != 0) {
         return;
     }
     func_80158E50();
-    func_80150224(0x5F);
-    step = D_801F294C;
+    startFrontendAction(0x5F);
+    step = overlayStepGroupState;
     D_80143BB0 = 2;
-    D_801F294C = step + 1;
+    overlayStepGroupState = step + 1;
 }

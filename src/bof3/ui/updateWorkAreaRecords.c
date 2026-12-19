@@ -3,8 +3,8 @@
 /* @behavior Runs one update pass over the 30 entity work records at
  * workRecordTable when the world flag 0x400 of D_8014625A is clear. Each active
  * record is published as the active work-area pointer (both the scratchpad
- * cell and D_80146884) and handled by its record byte 0x09, its
- * D_801468FC flags and its step table D_801C83D8; the record byte 0x06 == 10
+ * cell and workRecordCursorState) and handled by its record byte 0x09, its
+ * workRecordAnimationTable flags and its step table D_801C83D8; the record byte 0x06 == 10
  * rows skip the second half. The D_80143F22 mirror is copied into D_80146878
  * after the full walk.
  * @source 0x801A06D8
@@ -30,13 +30,13 @@ void updateWorkAreaRecords(void) {
     offset = index * 0x98;
     record = (u8*)workRecordTable + offset;
     g_game_work = (struct GameWorkArea*)record;
-    D_80146884 = record;
+    workRecordCursorState = record;
     if ((record[0] & 1) == 0) {
       continue;
     }
     SPAD_REF(u8, 3u) = 0;
-    if (record[0x09] == 0 && (D_801468FC[offset] & 0x20) != 0) {
-      if ((D_801468FC[offset] & 0x10) == 0) {
+    if (record[0x09] == 0 && (workRecordAnimationTable[offset] & 0x20) != 0) {
+      if ((workRecordAnimationTable[offset] & 0x10) == 0) {
         func_801A18C8();
         goto after_first;
       }
@@ -50,9 +50,9 @@ void updateWorkAreaRecords(void) {
       D_80146901[offset] = work->route_index_08 & 7;
       work = g_game_work;
       if ((work->unk_07 & 2) == 0) {
-        work->route_index_08 = (D_80145E98[0].field_00 ^ 4) & 7;
+        work->route_index_08 = (recordGameModeTable[0].field_00 ^ 4) & 7;
       }
-      func_8015BAC4(g_game_work->route_index_08 & 7);
+      selectRouteResource(g_game_work->route_index_08 & 7);
       if (g_game_work->unk_01 == 0x0A) {
         D_80146901[offset] |= 1;
       }
@@ -78,7 +78,7 @@ void updateWorkAreaRecords(void) {
       continue;
     }
     offset = index * 0x98;
-    value = D_801468FC[offset];
+    value = workRecordAnimationTable[offset];
     if ((value & 0x40) != 0) {
       if ((work->unk_07 & 0x20) != 0) {
         index++;
@@ -94,8 +94,8 @@ void updateWorkAreaRecords(void) {
       continue;
     }
     if ((value & 0x8) != 0) {
-      func_8015BAC4(work->route_index_08);
-      D_801468FC[offset] &= 0xF7;
+      selectRouteResource(work->route_index_08);
+      workRecordAnimationTable[offset] &= 0xF7;
       index++;
       continue;
     }

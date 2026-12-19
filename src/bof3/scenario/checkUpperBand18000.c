@@ -3,19 +3,19 @@
 /* @source 0x80143F03 @kind unknown */
 extern u8 D_80143F03;
 /* @source 0x801468BC @kind unknown */
-extern s32 D_801468BC[];
+extern s32 scenarioBandBoundTable[];
 /* @source 0x801468C0 @kind unknown */
 extern s32 D_801468C0[];
 /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 extern void stateRequestPrimary(void);
 
 /* @source 0x801FC0F4
  * @behavior When D_80143F03 is zero, test the shared signed word pair against
- * bounds from the selected 152-byte-stride record. D_80145EC4 must lie within
- * 0x18000 of the indexed word at 0x801468BC. D_80145EC8 must lie between
+ * bounds from the selected 152-byte-stride record. sharedPositionXState must lie within
+ * 0x18000 of the indexed word at 0x801468BC. sharedPositionYState must lie between
  * the indexed word at 0x801468C0 plus 0x10000 and that word plus 0x40000,
  * inclusively. If all tests pass, call the helper that sets progress 0x1F
  * and requests primary state 7. The caller passes index 5; only its low byte
@@ -35,13 +35,13 @@ void checkUpperBand18000(u8 index) {
         return;
     }
     offset = index * 38;
-    bound = D_801468BC[offset];
-    current = D_80145EC4;
+    bound = scenarioBandBoundTable[offset];
+    current = sharedPositionXState;
     if (bound + 0x18000 < current || current < bound - 0x18000) {
         return;
     }
     second_bound = D_801468C0[offset];
-    second_current = D_80145EC8;
+    second_current = sharedPositionYState;
     if (second_current < second_bound + 0x10000 || second_bound + 0x40000 < second_current) {
         return;
     }

@@ -2,17 +2,17 @@
 
 /* @source 0x801DE200
  * @behavior shop sub-step handler reached as entry 0 of the sub-step table
- *           D_801E5BFC, which the phase dispatcher dispatchUiSubTable2 indexes with
+ *           slotListSetupTable, which the phase dispatcher dispatchUiSubTable2 indexes with
  *           the UI sub-step byte D_80148652: it reads the visible-list length
  *           through func_801BDB7C(0), clears the off-screen count byte
  *           D_801E6250 and appends the id byte (record offset +5) of every one
- *           of the eight 164-byte field records of D_80144968 whose low flag bit
- *           D_8014496F is set and whose id the visible list D_80144F5A does not
+ *           of the eight 164-byte field records of characterRecordTable whose low flag bit
+ *           fieldRecordFlagTable is set and whose id the visible list D_80144F5A does not
  *           already hold. It then sets the first byte of the three slot pairs
  *           D_801E6248 to 1 for the visible slots and clears the unused ones to
  *           0, sets the sibling byte D_801E6249 of every slot the off-screen
  *           list fills to 1, re-arms the saved selection cursor pair
- *           D_8014865A/D_8014865D with the 0x7F no-slot sentinel and the current
+ *           D_8014865A/selectionSlotIndexState with the 0x7F no-slot sentinel and the current
  *           pair D_80148658/D_80148659 with kind 0 slot 0, re-arms the pair byte
  *           D_801E6254 with 0xFF, arms the frame timer phaseTimer with 3,
  *           advances the UI sub-step byte and switches the frontend-local mode
@@ -40,14 +40,14 @@ void rebuildShopSlotLists(void) {
   count = func_801BDB7C(0);
   D_801E6250 = 0;
   for (i = 0; i < 8; i++) {
-    if ((D_8014496F[i * 0xA4] & 1) != 0) {
+    if ((fieldRecordFlagTable[i * 0xA4] & 1) != 0) {
       for (slot = 0; slot < count; slot++) {
-        if (D_80144968[i * 0xA4 + 5] == D_80144F5A[slot]) {
+        if (characterRecordTable[i * 0xA4 + 5] == D_80144F5A[slot]) {
           break;
         }
       }
       if (slot == count) {
-        D_801E6244[D_801E6250++] = D_80144968[i * 0xA4 + 5];
+        D_801E6244[D_801E6250++] = characterRecordTable[i * 0xA4 + 5];
       }
     }
   }
@@ -69,7 +69,7 @@ void rebuildShopSlotLists(void) {
     D_801E6249[offset] = 1;
   }
   D_8014865A = 0x7F;
-  D_8014865D = 0x7F;
+  selectionSlotIndexState = 0x7F;
   D_801E6254 = 0xFF;
   D_80148658 = 0;
   D_80148659 = 0;

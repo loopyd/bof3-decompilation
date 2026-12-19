@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 /* Work-record pointer cell of the shared main executable, outside this
  * overlay's image: the tail of this step arms the record it publishes and then
  * re-reads the cell for the byte it stores. */
-extern u8* D_80148210; /* @source 0x80148210 @kind data */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* One projected position word, written whole by the projector at 0x801F3980.
  * Only its low halfword is read here; the high halfword is written and never
@@ -36,7 +36,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
 /* Shared front-end arming helper of the main executable: it takes the work
  * record and the level byte to arm it with. */
 /* @source 0x801ABBA8 */
-extern void func_801ABBA8(u8* record, u8 level);
+extern void armFrontendRecord(u8* record, u8 level);
 
 /* @source 0x801F43B0
  * @behavior Projects the work position into two words through 0x801F3980 and
@@ -85,6 +85,6 @@ void probeLeftColumnCodes(
       readMapCellCode(((u16*)&proj_x)[1], ((u16*)&proj_y)[1]) & 0xFF;
   func_801A4BC0(((u16*)&proj_x)[1], ((u16*)&proj_y)[1], 0x11);
   D_1F800044[8] = 7;
-  func_801ABBA8(D_80148210, 7);
-  D_80148210[7] = 2;
+  armFrontendRecord(workCounterRecordState, 7);
+  workCounterRecordState[7] = 2;
 }

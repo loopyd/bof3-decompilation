@@ -3,7 +3,7 @@
 extern s8 uiMode;
 extern s8 fairyProgress;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F3E54
  * @behavior Runs the shared front-end startup helper at 0x8015C088, then
@@ -22,7 +22,7 @@ void func_8015C088(void);
  */
 void stateEntry24SetProgress(s8 progress)
 {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x24;
   fairyProgress = progress;
 }

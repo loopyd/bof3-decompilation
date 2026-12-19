@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Scratchpad angle halfword at 0x1F800004. The original keeps a pointer to this
  * cell in a saved register, stores the shifted work byte 0xB through it and
  * hands the same cell to the cosine sampler. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay image and
  * already bound by this target's generated undefined_syms_auto.txt. Words 0x34
@@ -63,7 +63,7 @@ void projectAngleCountdownRelease(void) {
   u8 counter;
 
   work = g_battle_work;
-  angle = &D_1F800004;
+  angle = &scratchpadAngleState;
   direction = work[0xB];
   *(s32 *)(work + 0x0C) += 1;
   *angle = direction << 9;

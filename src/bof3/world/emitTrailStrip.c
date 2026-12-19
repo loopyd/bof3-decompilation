@@ -24,7 +24,7 @@ void emitTrailStrip(const void* arg0) {
   i = 0u;
   do {
     line = (LINE_G2*)WORLD00_AREA027_PRIMITIVE_PTR;
-    func_8017AA94(line);
+    stampPrimitiveHeader(line);
     SetSemiTrans(line, 1);
 
     j = i + 1u;

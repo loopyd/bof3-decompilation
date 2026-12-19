@@ -16,8 +16,8 @@ s32  noopStub(void);
 /* Shared hook slots. 0x801463A4 and 0x801463A8 head the trio every boss overlay
  * of this archive family publishes, and 0x801463AC is the third slot of that
  * same trio. */
-extern Boss01516Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss01516Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss01516Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss01516Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss01516Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C18F0
@@ -38,8 +38,8 @@ extern Boss01516Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks9(void) {
-  D_801463A4 =
+  battleFrontHookState =
       initModeProgress4B;
-  D_801463A8 = invokeHelperArg;
+  battleFrontendHookState = invokeHelperArg;
   D_801463AC = (Boss01516Handler)noopStub;
 }

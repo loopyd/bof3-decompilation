@@ -21,7 +21,7 @@ extern u8 D_801F4A74[];
  */
 extern s16 D_801F4A78[];
 
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 
 /* @source 0x801F3E78
  * @behavior Overlay party-scan action starter of the 0x1E to 0x21 action group:
@@ -30,7 +30,7 @@ void func_80150224(s32 arg0);
  *           live 0x140-byte-stride local work records for one whose party byte
  *           (+0x79, at workRecordField79Table) equals it. On the first match it starts that
  *           candidate's front-end action - the paired halfword entry of the
- *           local table at 0x801F4A78 through func_80150224 - publishes phase 2
+ *           local table at 0x801F4A78 through startFrontendAction - publishes phase 2
  *           in the shared front-end phase byte D_80143BB0 and returns, so the
  *           lowest candidate index whose party is present wins and no scan runs
  *           at all while the record count is zero. The record count is read once
@@ -68,7 +68,7 @@ void stateCallPartyMatch2(
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
       if (workRecordField79Table[offset] == D_801F4A74[i]) {
-        func_80150224(D_801F4A78[i]);
+        startFrontendAction(D_801F4A78[i]);
         D_80143BB0 = 2;
         return;
       }

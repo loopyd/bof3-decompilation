@@ -43,15 +43,15 @@ typedef struct World00Area032WorkRecord {
 /* @source 0x1F800000 @kind unknown — signed work-record slot index that
  * func_801A4D54 resolves into the 0x80146888 table and publishes at
  * 0x80146884; stateArmEffectPair stores the two selected cursor ids there. */
-extern u16 D_1F800000;
+extern u16 scratchpadTypeFlagsTable;
 /* @source 0x1F800014 @kind unknown */
 extern s16 scratchpadVectors;
 /* @source 0x1F800016 @kind unknown */
-extern s16 D_1F800016;
+extern s16 scratchpadEdgeYState;
 /* @source 0x1F800018 @kind unknown */
-extern s16 D_1F800018;
+extern s16 scratchpadEdgeZState;
 /* @source 0x1F800034 @kind unknown */
-extern u16 D_1F800034;
+extern u16 projectedScreenPairState;
 /* @source 0x1F800036 @kind unknown */
 extern u16 workScreenY;
 /* @source 0x1F800044 @kind unknown */
@@ -63,22 +63,22 @@ extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
 extern u8 fairyProgress;
 /* @source 0x801448ED @kind unknown */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 /* @source 0x80145E90 @kind unknown — work base published as the scratchpad
  * cursor by publishWorkBaseGate. */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 /* @source 0x80145ECE @kind unknown */
-extern s16 D_80145ECE;
+extern s16 sharedPositionDistanceState;
 /* @source 0x80146884 @kind unknown */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 /* @source 0x80146888 @kind unknown */
 extern u8 workRecordTable[];
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x801490A8 @kind unknown */
 extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
@@ -91,7 +91,7 @@ extern void (*recordHandlerTable[])(void);
 extern void (*scratchHandlerTable[])(void);
 /* @source 0x801F3F8C @kind unknown — local data script that stateArmEffectPair
  * hands to func_801A4D54 while activating the two selected work records. */
-extern u8 D_801F3F8C[];
+extern u8 effectPairScriptTable[];
 /* @source 0x801F4900 @kind table */
 extern void (*cursorPaletteHandlers[])(void);
 /* @source 0x801F4908 @kind table */
@@ -105,13 +105,13 @@ void stateClearWorkHead(void);
 u8 func_8015CA48(void);
 
 /* @source 0x801A4D54 — activates one 0x80146888 work record from the signed
- * slot index at D_1F800000 and the data script handed in arg0, publishing the
+ * slot index at scratchpadTypeFlagsTable and the data script handed in arg0, publishing the
  * record at 0x80146884 and as the scratch cursor at 0x1F800044. */
 void func_801A4D54(void* arg0);
 
 /* Shared work-record submitter; submitWorkRecordPair hands it the 0x98-byte record of
  * workRecordTable selected by a scratch cursor byte. */
-void func_80196718(void* arg0);
+void submitBattleRecord(void* arg0);
 
 /* Shared work-record effect submitter; stateAdvanceLevelRamp hands it the effect byte at
  * 0x93 of the current work record at 0x80146884. Every caller loads that byte
@@ -124,8 +124,8 @@ u8 findFreeRecord(void);
 /* Positional-effect submitter; the caller-visible byte result and the five
  * arguments are fixed by the call sites at 0x801F3844 and 0x801DDAB4. The
  * callee body is not in the SLUS image (file offset 0xFFD1C is zero-filled). */
-s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_8017A97C(void* arg0);
+s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void seedTrianglePrimitive(void* arg0);
 void markPaletteRowEntries(void);
 
 /* Cursor level-state query: the argument is the signed level delta applied to
@@ -139,7 +139,7 @@ s32 mathCosineFixed(s32 arg0);
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
  * renderMaxRadiusDown
  * with cue id 0x203 while scratch work byte 9 reads 0xD7. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 void renderGouraudFanTriangles(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4);
 

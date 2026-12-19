@@ -30,20 +30,20 @@ extern u8 clutBank;
  * of the two mapping tables below, so the original loads it twice with two
  * different extensions.
  * @source 0x80148656 @kind data */
-extern u8 D_80148656;
+extern u8 shopWorkBlockState;
 
 /* The two mapping tables of the main executable the row walk chains to reach a
- * character record: D_80181B10[D_80144F5A[character]] is that record index.
+ * character record: fieldRecordIndexTable[D_80144F5A[character]] is that record index.
  * @source 0x80144F5A @kind table */
 extern const u8 D_80144F5A[];
 /* @source 0x80181B10 @kind table */
-extern const u8 D_80181B10[];
+extern const u8 fieldRecordIndexTable[];
 
 /* The ability-object bank of the main executable at the shared header address
  * 0x801CA70C, bound here as a byte base because this body only forms the
  * address of the 20-byte entry the row's kind byte selects.
  * @source 0x801CA70C @kind table */
-extern const u8 D_801CA70C[];
+extern const u8 abilityRecordTable[];
 
 /* The category caption table of this payload's trailing blob: the four pointers
  * to the runs "HEAL", "ASSIST", "ATTACK" and "SKILL", selected by the task byte
@@ -127,12 +127,12 @@ extern int strlen(const char *arg0);
  *   first ten entries. A zero entry emits nothing; every other entry is one
  *   ability kind, and its row is emitted at x+7 and 13 pixels below the panel
  *   origin per walk step: the selectable-entry test checkAbilitySelectable(+0x08 byte,
- *   D_80148656) is read through its low byte, giving the shade 7 when that byte
+ *   shopWorkBlockState) is read through its low byte, giving the shade 7 when that byte
  *   is zero and 0 otherwise, overridden to 2 on the row the +0x0D byte names.
  *   The row then carries the icon func_801660DC returns for the kind, the
- *   ability-object entry of the shared bank D_801CA70C at 20 bytes per kind, and
+ *   ability-object entry of the shared bank abilityRecordTable at 20 bytes per kind, and
  *   the level func_80166A10(character index, kind, 0) reports, where the
- *   character index is D_80181B10[D_80144F5A[D_80148656]]; all three reach
+ *   character index is fieldRecordIndexTable[D_80144F5A[shopWorkBlockState]]; all three reach
  *   func_801AF930 as its icon, entry and level arguments. The rows the +0x0D and
  *   +0x0C bytes name are emitted twice - once at 0x1A below the row origin with
  *   the shade 7 and the row flag 1 when the computed shade is not 7, and once at
@@ -196,14 +196,14 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
   i = 0;
   do {
     if (*p != 0) {
-      dim = (u8)checkAbilitySelectable(task->unk_08, D_80148656) < 1;
+      dim = (u8)checkAbilitySelectable(task->unk_08, shopWorkBlockState) < 1;
       shade = -dim & 7;
       if (i == task->unk_0D) {
         shade = 2;
       }
       icon = func_801660DC(*p);
-      entry = (u8 *)(D_801CA70C + *p * 20);
-      count = func_80166A10(D_80181B10[D_80144F5A[(s8)D_80148656]], *p, 0);
+      entry = (u8 *)(abilityRecordTable + *p * 20);
+      count = func_80166A10(fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState]], *p, 0);
       if (i == task->unk_0D || i == task->unk_0C) {
         if ((u8)shade != 7) {
           func_801AF930((s16)(task->x + 7), (s16)(rowY + 0x1A), 7, icon, entry,

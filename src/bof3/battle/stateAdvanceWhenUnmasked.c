@@ -2,7 +2,7 @@
 
 /* @source 0x800AD930
  * @behavior Decrements scratchpad work byte 2 while the mode byte at
- * selectionSubstate is not 0xFF; when bit 0 of D_80148624 is clear, advances work
+ * selectionSubstate is not 0xFF; when bit 0 of cursorVisibleFlagState is clear, advances work
  * byte 1 and clears work byte 2.
  * @status exact
  * @match 100.00
@@ -17,7 +17,7 @@ void stateAdvanceWhenUnmasked(void)
   if (selectionSubstate != 0xFF) {
     g_battle_work[2]--;
   }
-  if ((D_80148624 & 1) == 0) {
+  if ((cursorVisibleFlagState & 1) == 0) {
     g_battle_work[1]++;
     g_battle_work[2] = 0;
   }

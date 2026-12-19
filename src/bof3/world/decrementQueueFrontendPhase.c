@@ -15,7 +15,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay payload. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Overlay draw routine of this payload at 0x801F31AC, lifted at
  * src/bof3/world/renderTexturedCellQuads.c. Its one argument is a signed byte
@@ -31,7 +31,7 @@ void renderTexturedCellQuads(s32 arg0);
  *           halfword and tests the stored value as a signed halfword: while
  *           that value stays above zero the handler only draws. Once the
  *           countdown reaches zero or below, the front-end phase byte
- *           D_80143BB0 gates the sound cue 0x201 through func_8015DF18, which
+ *           D_80143BB0 gates the sound cue 0x201 through queueFrontendCue, which
  *           fires only while that byte is zero, and the record state byte at
  *           offset 0x02 is set to 1 so the next dispatch leaves this entry. The
  *           draw then re-reads the pointer cell, reads the signed record
@@ -76,7 +76,7 @@ void decrementQueueFrontendPhase(
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
     work = D_1F800044;
     work[2] = 1;

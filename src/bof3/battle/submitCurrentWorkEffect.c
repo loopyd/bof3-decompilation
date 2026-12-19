@@ -11,5 +11,5 @@ void submitCurrentWorkEffect(u32 arg0) {
   u32 masked = arg0 & 0xffu;
   const volatile u16* table = workEffectIds;
   u32 index = masked * 3u;
-  func_8015DF18((&table[index])[BATTLE_LOCAL_HALF_2C(BATTLE_LOCAL_WORK_PTR)]);
+  queueFrontendCue((&table[index])[BATTLE_LOCAL_HALF_2C(BATTLE_LOCAL_WORK_PTR)]);
 }

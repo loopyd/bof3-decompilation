@@ -21,17 +21,17 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * `lui $s0` plus `addiu $s0` pair and keeps it in a saved register across the
  * two sampler calls, because the projected turn store and the later sampler
  * argument both go through that one base. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad centre halfword 0x1F800000, published through a direct
  * fixed-address store and re-read as a signed halfword before each of the two
  * products the position pair accumulates. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad halfwords 0x1F800006 and 0x1F800008, which receive the updated
  * position pair for the draw routines this handler calls. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared frame counter in main RAM, outside this overlay's image. This
  * target's generated undefined-syms map already binds the address because the
@@ -48,7 +48,7 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
 
 /* Shared main-executable sound request helper at 0x8015D71C, invoked with a
  * 0x100 or 0x101 selector. Unlifted and unnamed, so it keeps its raw name. */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C @kind function */
 
 /* This overlay's two draw routines at 0x801EF584 and 0x801EF750, called in
  * that order once the position pair is on screen. Unlifted, so they keep their
@@ -95,21 +95,21 @@ void incrementSampledPlaySound(void) {
 
   g_battle_work[0xB]++;
   sample = mathSineFixed((g_battle_work[0xB] & 0x3F) << 6);
-  turn_centre = &D_1F800004;
+  turn_centre = &scratchpadAngleState;
   *turn_centre = *(s32 *)(g_battle_work + 0x14) + ((sample << 7) >> 12);
-  D_1F800000 = *(s32 *)(g_battle_work + 0xC);
+  scratchpadTypeFlagsTable = *(s32 *)(g_battle_work + 0xC);
   sample = mathSineFixed(*turn_centre);
-  *(u16 *)(g_battle_work + 0x2E) += (sample * D_1F800000) >> 12;
+  *(u16 *)(g_battle_work + 0x2E) += (sample * scratchpadTypeFlagsTable) >> 12;
   sample = mathCosineFixed(*turn_centre);
-  *(u16 *)(g_battle_work + 0x30) += (sample * D_1F800000) >> 12;
-  D_1F800006 = *(u16 *)(g_battle_work + 0x2E);
-  D_1F800008 = *(u16 *)(g_battle_work + 0x30);
+  *(u16 *)(g_battle_work + 0x30) += (sample * scratchpadTypeFlagsTable) >> 12;
+  scratchpadExtentState = *(u16 *)(g_battle_work + 0x2E);
+  scratchpadWidthState = *(u16 *)(g_battle_work + 0x30);
   if (g_battle_work[0xA] < g_battle_work[0x3] + 6) {
     g_battle_work[0xA] += 2;
   }
   if (--g_battle_work[9] == 0) {
     if (D_80143E6C & 1) {
-      func_8015D71C((g_battle_work[1] & 1) ? 0x100 : 0x101);
+      requestResourceSelector((g_battle_work[1] & 1) ? 0x100 : 0x101);
     }
     g_battle_work[0xB] = 0;
     g_battle_work[2]++;

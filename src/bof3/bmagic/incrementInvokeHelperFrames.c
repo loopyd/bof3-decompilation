@@ -14,7 +14,7 @@ extern u8 *g_battle_work;
  * the sibling handlers pass as 0x100/0x102; splat binds 0x8015D71C through this
  * target's generated undefined_funcs_auto.txt, so no target-map row is needed.
  */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF020
  * @behavior Third entry (index 2) of this overlay's six-word step-handler run
@@ -30,7 +30,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           truncation supplies the tested value and the byte is not re-read.
  *           Only when the count wraps to a multiple of 0x20 - which the arm's
  *           own clear makes every 32nd frame - the handler invokes the
- *           main-executable helper func_8015D71C with selector 0x101, clears
+ *           main-executable helper requestResourceSelector with selector 0x101, clears
  *           work byte 0xA and increments work byte 0x01 by one at byte width,
  *           advancing the dispatcher to the next entry of the run. Both cell
  *           reads after the call are required, one for the clear and one for
@@ -59,7 +59,7 @@ void incrementInvokeHelperFrames(
   countdown = (u8)(g_battle_work[0xA] + 1);
   g_battle_work[0xA] = countdown;
   if ((countdown & 0x1F) == 0) {
-    func_8015D71C(0x101);
+    requestResourceSelector(0x101);
     g_battle_work[0xA] = 0;
     g_battle_work[1] += 1;
   }

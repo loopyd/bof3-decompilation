@@ -28,7 +28,7 @@ u8 checkBattlerMaskPresent(u16 required_mask) {
     return 0;
   }
   if (battleState == 4) {
-    result = D_801CA71C[battleStateCode].mask & required_mask;
+    result = selectionKindMaskTable[battleStateCode].mask & required_mask;
     if (result != 0) {
       return 1;
     }
@@ -48,7 +48,7 @@ u8 checkBattlerMaskPresent(u16 required_mask) {
   if ((mask & 0x100) != 0) {
     return 0;
   }
-  if ((D_801C90EB[D_80145F12[index * 320] * 24] & mask) != 0) {
+  if ((battlerKindMaskTable[battlerKindTable[index * 320] * 24] & mask) != 0) {
     return 1;
   }
   return 0;

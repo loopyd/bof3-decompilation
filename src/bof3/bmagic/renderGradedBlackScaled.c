@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * callee-saved register for the loop, and reaches the three published colour
  * halfwords as offsets -0x6, -0x4 and -0x2 of it, so the cell is a live pointer
  * base rather than three separate absolute addresses. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Scratchpad fan cell at 0x1F800024, the x halfword this body publishes before
  * entering the loop and then carries forward each pass. The original forms this
@@ -35,7 +35,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * three rows are separate symbols and the three-byte stride is what selects the
  * record. The block lives in this payload's trailing read-only subsegment, so
  * only the sub-span is bound here by its address label. */
-extern u8 D_801F0404[]; /* @source 0x801F0404 @kind table */
+extern u8 recordHandlerTable[]; /* @source 0x801F0404 @kind table */
 extern u8 D_801F0405[]; /* @source 0x801F0405 @kind table */
 extern u8 D_801F0406[]; /* @source 0x801F0406 @kind table */
 
@@ -49,7 +49,7 @@ s32 mathCosineFixed(s32 arg0);
  * SetSemiTrans, the position the exact bmagic fan siblings give their own seed
  * helper. The payload names 0x8017A97C only from spans of this draw group, so
  * the tag carries the address. */
-void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -98,7 +98,7 @@ s32 GetGraphType(void);
  *           The loop runs sixteen passes with the phase advancing by 0x100 each
  *           time, one sixteenth of the 0x1000 turn, so the wedges span the whole
  *           circle at one radius. Each pass takes a fresh g_PrimCursor
- *           primitive, seeds it through func_8017A97C, marks it
+ *           primitive, seeds it through seedTrianglePrimitive, marks it
  *           semi-transparent, clears the origin vertex pair, carries the
  *           previous pass sample pair into the second vertex, and fills the
  *           third vertex pair with the mathSineFixed and mathCosineFixed samples
@@ -155,17 +155,17 @@ void renderGradedBlackScaled(
   work = g_battle_work;
   *(u16 *)0x1F800006 = 0x88;
   if (work[9] < 0x10) {
-    *(u16 *)0x1F800000 = D_801F0404[work[4] * 3] * work[9];
+    *(u16 *)0x1F800000 = recordHandlerTable[work[4] * 3] * work[9];
     *(u16 *)0x1F800002 = D_801F0405[work[4] * 3] * work[9];
     *(u16 *)0x1F800004 = D_801F0406[work[4] * 3] * work[9];
   } else {
-    *(u16 *)0x1F800000 = D_801F0404[work[4] * 3] << 4;
+    *(u16 *)0x1F800000 = recordHandlerTable[work[4] * 3] << 4;
     *(u16 *)0x1F800002 = D_801F0405[work[4] * 3] << 4;
     *(u16 *)0x1F800004 = D_801F0406[work[4] * 3] << 4;
   }
 
   next = &D_1F800024;
-  cell = &D_1F800006;
+  cell = &scratchpadExtentState;
   *next = (mathSineFixed(0) * *(s16 *)cell) >> 12;
   *(u16 *)0x1F800026 = (mathCosineFixed(0) * *(s16 *)cell) >> 12;
   *(u16 *)0x1F800028 = 0;
@@ -177,7 +177,7 @@ void renderGradedBlackScaled(
   radius = cell;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     phase = i << 8;

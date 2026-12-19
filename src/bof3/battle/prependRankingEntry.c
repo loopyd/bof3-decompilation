@@ -14,5 +14,5 @@ void prependRankingEntry(s8 arg0) {
   index_ptr = &rankingCursor;
   index = *index_ptr - 1;
   *index_ptr = index;
-  (&D_8014630C)[index] = arg0;
+  (&rankedOwnerListTable)[index] = arg0;
 }

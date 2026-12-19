@@ -9,13 +9,13 @@ extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle state byte the boss overlays store their state constant into. */
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
 
 /* Main-executable helper at 0x8015D71C, invoked here with the selector 0x602.
  * Its answer is dead at this site - the body returns without reading it - so the
  * declaration carries no return value. Splat binds 0x8015D71C through this
  * target's generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x800C1A00
  * @behavior Entry 2 of the twelve-word handler run based at 0x800C1FEC, the
@@ -50,8 +50,8 @@ void publishExpiryBattleState(
   work = battleCurrentEnemyWork;
   if (FIELD_REF(u16, work, 0x94u) == 0xFFFFu) {
     spad = scratchpadWorkPointer;
-    D_80146375 = 3;
+    battleActionModeState = 3;
     spad[4] = 0;
-    func_8015D71C(0x602);
+    requestResourceSelector(0x602);
   }
 }

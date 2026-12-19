@@ -6,7 +6,7 @@
  * the address in this target, so the generated undefined_funcs_auto.txt no
  * longer binds it after the handler moved to C; the target map row supplies the
  * weak address binding. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers
  * and handlers and named the same way by the exact bmagic siblings. The
@@ -47,7 +47,7 @@ void decrementCallAdvance(void) {
   countdown = work[9] - 1;
   work[9] = countdown;
   if (countdown == 0) {
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     g_battle_work[1]++;
   }
 }

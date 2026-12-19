@@ -5,7 +5,7 @@ void stateClearRecordClaims(void);
 /* Cue submission of the main executable, outside this overlay's payload: takes
  * the cue id in $a0 and returns nothing. This target's generated
  * undefined_funcs_auto.txt binds the address. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* Shared published work-pointer cell: the original re-materialises the cell
  * address and reloads the pointer for each of the two access groups below. The
@@ -62,5 +62,5 @@ void stateTableArmQueue(
   work[9] = 0x40;
   state = D_1F800044;
   state[2]++;
-  func_8015DF18(0x20C);
+  queueFrontendCue(0x20C);
 }

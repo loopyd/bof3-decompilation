@@ -7,7 +7,7 @@ extern s8 D_80146872;
 
 void reinitializeAllKeepFlagged(void);
 void replaceMatchingCodes(void);
-void func_8015B580(void* bitmap, u8 bit_index);
+void setSharedFlagBit(void* bitmap, u8 bit_index);
 
 /* @source 0x801FA2D0
  * @behavior Clears the byte at 0x80144EC8 and the scenario-progress word at
@@ -28,5 +28,5 @@ void stateProgressEnter(void) {
   D_80146872 = 1;
   reinitializeAllKeepFlagged();
   replaceMatchingCodes();
-  func_8015B580(state + 0x60, 0x43);
+  setSharedFlagBit(state + 0x60, 0x43);
 }

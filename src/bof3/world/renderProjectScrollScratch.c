@@ -22,9 +22,9 @@ void NO_SIBLING_CALLS renderProjectScrollScratch(void) {
   s16 y;
   u8 code;
 
-  scale = D_80145E99;
-  x = (D_80145EC4 + D_80145E9C * scale) >> 16;
-  y = (D_80145EC8 + D_80145EA0 * scale) >> 16;
+  scale = workRecordScaleState;
+  x = (sharedPositionXState + scaledPositionXState * scale) >> 16;
+  y = (sharedPositionYState + scaledPositionYState * scale) >> 16;
 
   scratch = scratchpadWorkPointer;
   scratch->unk_0c = x;
@@ -53,5 +53,5 @@ void NO_SIBLING_CALLS renderProjectScrollScratch(void) {
     }
   }
 
-  D_801F5100[WORLD00_AREA016_SCRATCH_PTR->mode]();
+  scratchModeHandlerTable[WORLD00_AREA016_SCRATCH_PTR->mode]();
 }

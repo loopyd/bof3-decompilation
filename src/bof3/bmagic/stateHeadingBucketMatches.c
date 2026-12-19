@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 
@@ -23,7 +23,7 @@ void stateHeadingBucketMatches(void) {
   u8 *compareWork;
   s32 heading;
 
-  record = D_8014638C;
+  record = battleSourceRecordState;
   work = g_battle_work;
   heading = func_8017A138(*(s32 *)(record + 0x38) - *(s32 *)(work + 0x38),
                           *(s32 *)(record + 0x34) - *(s32 *)(work + 0x34));

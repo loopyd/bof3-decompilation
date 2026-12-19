@@ -21,18 +21,18 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * enemy records by selector minus 3, so the unsigned compare against 3 below
  * splits the two record arrays. Splat binds the address through this target's
  * generated undefined_syms_auto.txt. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Party record array at 0x80145E90, in main executable RAM outside this
  * overlay's image, scaled by the 0x140-byte party stride. The 0x74-byte head
  * this body copies out of it is the same record image the exact sibling above
  * copies into the same slot store at 0x801EF7C8. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Enemy record array at 0x801EB630, in main executable RAM outside this
  * overlay's image, scaled by the 0x118-byte enemy stride; the acting battler
  * selector minus three indexes it. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Queued slot store at 0x801EC330 in main executable RAM, whose 0x78-byte
  * stride this body scales the allocated index by to reach the copy destination.
@@ -40,13 +40,13 @@ extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
  * $at,$at,offset` + `sb|sw %lo(ADDR)($at)`, so every addressed field keeps its
  * own flat symbol rather than one shared record base: bytes +0x01, +0x02, +0x05,
  * +0x06 and +0x0B and the pointer word at +0x74. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
 extern u8 D_801EC336[]; /* @source 0x801EC336 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared slot-4 event dispatcher of the battle overlays at 0x800AEF98, outside
  * this overlay's image and owned by the battle targets. This lift only calls
@@ -147,18 +147,18 @@ void stateActingOrdinalStat(
   func_800AEF98(0xC, 2);
   for (i = 0; i < 3; i++) {
     slot = claimFreeActionSlot(1, 0x1F);
-    selector = D_80146374;
+    selector = actingBattlerIndexState;
     if (selector < 3) {
       BmagicMagic00800QueuedRecordHead *src =
-          (BmagicMagic00800QueuedRecordHead *)&D_80145E90[selector * 0x140];
+          (BmagicMagic00800QueuedRecordHead *)&partyWorkRecordTable[selector * 0x140];
       BmagicMagic00800QueuedRecordHead *dst =
-          (BmagicMagic00800QueuedRecordHead *)&D_801EC330[(u8)slot * 0x78];
+          (BmagicMagic00800QueuedRecordHead *)&queuedSlotStoreTable[(u8)slot * 0x78];
       *dst = *src;
     } else {
       BmagicMagic00800QueuedRecordHead *src =
-          (BmagicMagic00800QueuedRecordHead *)&D_801EB630[(selector - 3) * 0x118];
+          (BmagicMagic00800QueuedRecordHead *)&enemyReserveRecordsTable[(selector - 3) * 0x118];
       BmagicMagic00800QueuedRecordHead *dst =
-          (BmagicMagic00800QueuedRecordHead *)&D_801EC330[(u8)slot * 0x78];
+          (BmagicMagic00800QueuedRecordHead *)&queuedSlotStoreTable[(u8)slot * 0x78];
       *dst = *src;
     }
     offset = (u8)slot * 0x78;
@@ -167,9 +167,9 @@ void stateActingOrdinalStat(
     D_801EC336[offset] = 1;
     D_801EC332[offset] = 0;
     D_801EC335[offset] = 0x1F;
-    D_801EC33B[offset] = i;
+    actionSlotSelectorTable[offset] = i;
     work2 = g_battle_work;
-    *(u32 *)&D_801EC3A4[offset] = (u32)published;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
     work2[0xB] += 1;
   }
   g_battle_work[0x27] = (u8)func_800AFB48(record801EB4E0);

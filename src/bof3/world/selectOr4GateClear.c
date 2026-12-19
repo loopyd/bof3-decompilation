@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x8015C088 @kind function */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 /* @source 0x801490C7 @kind data */
 extern s8 areaMode;
 /* @source 0x801490A8 @kind data */
@@ -11,7 +11,7 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 /* @source 0x80148208 @kind data */
-extern u8 *D_80148208;
+extern u8 *workRecordPointerState;
 
 /* @source 0x801F3AF4
  * @behavior When the signed shared gate byte is nonzero, stores status 0x4C.
@@ -35,10 +35,10 @@ void selectOr4GateClear(void) {
   u8 *record;
 
   if (areaMode == 0) {
-    func_8015C088();
+    startFrontendSession();
     D_80146874 = 8;
     if (areaStatusCode == 0x44) {
-      record = D_80148208;
+      record = workRecordPointerState;
       D_80146875 = 8;
       areaStatusCode = 0x4B;
       *(u16 *)(record + 0x7E) += 1;

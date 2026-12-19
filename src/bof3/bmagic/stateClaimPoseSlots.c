@@ -7,11 +7,11 @@ extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC338[]; /* @source 0x801EC338 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC33A[]; /* @source 0x801EC33A @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern void func_8015D104(u32 arg0, u32 arg1); /* @source 0x8015D104 */
 extern void func_8015D228(u32 arg0); /* @source 0x8015D228 */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
@@ -48,15 +48,15 @@ void stateClaimPoseSlots(void) {
             slotWork = g_battle_work;
             D_801EC331[index] = 3;
             D_801EC334[index] = i & 1;
-            *(u8 **)&D_801EC3A4[index] = slotWork;
+            *(u8 **)&actionSlotPointerTable[index] = slotWork;
             record = record801EB4E0;
             selector = record[8];
             D_801EC339[index] = (i >> 1) * 8 + 1;
             D_801EC33A[index] = 0;
-            D_801EC33B[index] = i >> 1;
+            actionSlotSelectorTable[index] = i >> 1;
             D_801EC338[index] = (selector + 2) & 3;
             pose = g_battle_work;
-            *(u32 *)&D_801EC364[index] = *(u32 *)(pose + 0x34);
+            *(u32 *)&slotTargetXTable[index] = *(u32 *)(pose + 0x34);
             *(u32 *)&D_801EC368[index] = *(u32 *)(pose + 0x38);
             *(u16 *)&D_801EC36E[index] = *(u16 *)(pose + 0x3E);
         }

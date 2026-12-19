@@ -18,13 +18,13 @@ extern u8 *D_801F21F0; /* @source 0x801F21F0 @kind data */
  * the triplet 0x1F800008/0x1F80000A/0x1F80000C at 0, 2 and 4. The two higher
  * triplet cells are published through literal constants instead, the absolute
  * `lui $at` plus `sh` form the compiler emits for a direct fixed-cell store. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared primitive seed helper. The payload holds no other reference to
  * 0x8017AA94, and the target's generated undefined-function table carries the
  * address, so no map row is owed. The body calls it with the primitive it has
  * just read from g_PrimCursor, immediately before SetSemiTrans. */
-extern void func_8017AA94(void *arg0); /* @source 0x8017AA94 */
+extern void stampPrimitiveHeader(void *arg0); /* @source 0x8017AA94 */
 
 /* Shared grid-cell primitive linker: it resolves the (x, y) cell through the
  * shared cell-size pair, links the primitive at g_PrimCursor with the given kind
@@ -73,7 +73,7 @@ s32 GetGraphType(void);
  *           the counter shifted left 7 into the scratchpad phase cell at
  *           0x1F800006 and so step the phase by a quarter turn each time. Every
  *           iteration takes a fresh g_PrimCursor primitive, seeds it through
- *           func_8017AA94 and marks it semi-transparent, copies the published
+ *           stampPrimitiveHeader and marks it semi-transparent, copies the published
  *           centre into the primitive halfwords 0x08 and 0x0A, adds the
  *           mathCosineFixed and mathSineFixed samples of the re-read phase cell,
  *           scaled by the second argument and shifted right 12, into the
@@ -115,7 +115,7 @@ void renderRotatedSpokesPublished(
                 0xC);
 
   record = D_801F21F0;
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   *tint = record[5] * 6;
   *(u16 *)0x1F80000A = record[5] * 6;
   *(u16 *)0x1F80000C = record[5] * 6;
@@ -131,7 +131,7 @@ void renderRotatedSpokesPublished(
      * loop compare against the copy of it kept in a saved register. */
     do {
       primitive = g_PrimCursor;
-      func_8017AA94(primitive);
+      stampPrimitiveHeader(primitive);
       SetSemiTrans(primitive, 1);
 
       *phase = (i & 0x1F) << 7;

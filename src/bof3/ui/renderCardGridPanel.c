@@ -9,7 +9,7 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           u32 arg4); /* @source 0x8014F800 */
 
 /* Cursor submitter of the resident executable. */
-extern void func_801647C4(u16 arg0, u16 arg1,
+extern void drawCursorMarker(u16 arg0, u16 arg1,
                           s32 arg2); /* @source 0x801647C4 */
 
 /* Shared clut byte of the panels the resident executable paints. */
@@ -20,7 +20,7 @@ typedef struct {
   u8 name[4][5];
 } LabelCells;
 
-extern LabelCells D_801D0C3C; /* @source 0x801D0C3C @kind table */
+extern LabelCells thresholdIconTable; /* @source 0x801D0C3C @kind table */
 
 /* The selected 96-cell byte table base of this overlay. */
 extern u8 D_801DAAAC[]; /* @source 0x801DAAAC @kind data */
@@ -37,7 +37,7 @@ extern u8 D_801DAAAC[]; /* @source 0x801DAAAC @kind data */
  *           the cell byte to draw the Next, Back, Quit or End labels with
  *           masks 4, 4, 2 and 2. After columns four and nine the cursor advances
  *           0x1C instead of 0x14. A final marker is placed through
- *           func_801647C4 at x plus 6 plus twenty per column, plus eight past
+ *           drawCursorMarker at x plus 6 plus twenty per column, plus eight past
  *           column five and plus another eight past column ten, minus twenty on
  *           column eleven past row two, on y plus 8 plus fourteen per row.
  *           Nothing is returned.
@@ -54,7 +54,7 @@ void renderCardGridPanel(u8 record, s16 x, s16 y, u8 cursor_col,
   s16 px;
   s16 py;
 
-  labels = D_801D0C3C;
+  labels = thresholdIconTable;
   drawFramedTexturedPanel((u16)x, (u16)y, 0x110, 0x7B, 0, clutBank);
   cell = D_801DAAAC + record * 96;
   py = y + 6;
@@ -101,5 +101,5 @@ void renderCardGridPanel(u8 record, s16 x, s16 y, u8 cursor_col,
   if (cursor_col == 11 && cursor_row >= 3) {
     px -= 20;
   }
-  func_801647C4((u16)px, (u16)py, 0);
+  drawCursorMarker((u16)px, (u16)py, 0);
 }

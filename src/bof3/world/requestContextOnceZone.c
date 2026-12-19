@@ -17,7 +17,7 @@ extern u32 D_80145044; /* @source 0x80145044 @kind data */
 
 /* Shared front-end cue dispatcher at 0x8015DF18; the cue id arrives
  * zero-extended, as the other area175 lifts in this target declare it. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Shared front selector request at 0x8019FA28: it copies the seed and the two
  * context words into the shared front-selection cells, resolves the pending
@@ -36,7 +36,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   0x14..0x17 the entry is inside the trigger zone, and any other position
  *   stores 1 into the latch byte 0x801455C7 and returns 0. Inside the zone the
  *   body only acts while that latch still reads nonzero: it clears the latch,
- *   queues front-end cue 0x20C through func_8015DF18 and then requests the
+ *   queues front-end cue 0x20C through queueFrontendCue and then requests the
  *   pending front selector context through resolveFrontSelection, passing the shared
  *   seed halfword 0x80145048, the shared context words 0x80145040 and
  *   0x80145044 and kind 4. The function returns 0 on every path.
@@ -80,7 +80,7 @@ s32 requestContextOnceZone(
     latch = &D_801455C7;
     if (*latch != 0) {
       *latch = 0;
-      func_8015DF18(0x20C);
+      queueFrontendCue(0x20C);
       resolveFrontSelection(D_80145048, D_80145040, D_80145044, 4);
     }
   } else {

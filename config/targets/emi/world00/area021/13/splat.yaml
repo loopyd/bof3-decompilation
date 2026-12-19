@@ -42,7 +42,7 @@ segments:
     - c
     - publishCountStatus
     - '@source: src/bof3/world/publishCountStatus.c'
-    - '@behavior: Entry handler that publishes the shared status halfword 0x801490A8 from the signed shared gate byte 0x801490C7. While the gate byte is nonzero it increments the shared byte 0x80146867 and publishes 0x31 unless the masked count reaches 8, in which case it clears that byte and publishes 0x34. When the gate byte is zero it asks func_8016628C for code 3 (table 0, mode 0) and publishes 0x32 when absent; when present it forms an amount of ten plus ten times the shared byte 0x80146867 (ten when zero), formats it with sprintf into the shared text buffer 0x801490F8 through the payload-local format 0x801F2C04, publishes 0x30, then calls func_8016666C(amount, 0), func_801665A0(0, 3, 1, 0) and func_8015B580(D_8014686C, 0x12) before returning.'
+    - '@behavior: Entry handler that publishes the shared status halfword 0x801490A8 from the signed shared gate byte 0x801490C7. While the gate byte is nonzero it increments the shared byte 0x80146867 and publishes 0x31 unless the masked count reaches 8, in which case it clears that byte and publishes 0x34. When the gate byte is zero it asks func_8016628C for code 3 (table 0, mode 0) and publishes 0x32 when absent; when present it forms an amount of ten plus ten times the shared byte 0x80146867 (ten when zero), formats it with sprintf into the shared text buffer 0x801490F8 through the payload-local format 0x801F2C04, publishes 0x30, then calls func_8016666C(amount, 0), setSlotGroupValue(0, 3, 1, 0) and setSharedFlagBit(D_8014686C, 0x12) before returning.'
   - - 412
     - textbin
     - D_801F2D9C

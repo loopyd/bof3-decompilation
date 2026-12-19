@@ -12,12 +12,12 @@ typedef struct World03Area11513MarkerEntry {
 /* Shared mask word tested against the two six-entry layer pairs.
  * @source 0x80145AB4 @kind unknown
  */
-extern u16 D_80145AB4;
+extern u16 markerLayerMaskTable;
 
 /* Shared mask word tested against the eight-entry third layer.
  * @source 0x80145AC0 @kind unknown
  */
-extern u16 D_80145AC0;
+extern u16 panelGateMaskState;
 
 /* Shared gate halfword whose bit 0x4000 selects the fourth layer.
  * @source 0x80146258 @kind unknown
@@ -109,7 +109,7 @@ void renderMarkerLayersAppend(
     emitSemiTransSprite(
         (s16)(arg0 + 0x30), (s16)arg1, 1);
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (stateSpriteLayerTable[i].mask)) {
+      if (markerLayerMaskTable & (stateSpriteLayerTable[i].mask)) {
         emitSemiTransSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
             (u8)(stateSpriteLayerTable[i].field_02 + 1));
@@ -118,7 +118,7 @@ void renderMarkerLayersAppend(
     }
   } else {
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (stateSpriteLayerTable[i].mask)) {
+      if (markerLayerMaskTable & (stateSpriteLayerTable[i].mask)) {
         emitSemiTransSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
             stateSpriteLayerTable[i].field_02);
@@ -131,7 +131,7 @@ void renderMarkerLayersAppend(
     emitSemiTransSprite(
         (s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (stateSpriteLayerTable[i].mask)) {
+      if (panelGateMaskState & (stateSpriteLayerTable[i].mask)) {
         emitSemiTransSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
             (u8)(stateSpriteLayerTable[i].field_02 + 1));
@@ -140,7 +140,7 @@ void renderMarkerLayersAppend(
     }
   } else {
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (stateSpriteLayerTable[i].mask)) {
+      if (panelGateMaskState & (stateSpriteLayerTable[i].mask)) {
         emitSemiTransSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
             stateSpriteLayerTable[i].field_02);

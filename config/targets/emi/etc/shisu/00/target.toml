@@ -49,6 +49,7 @@ support_sources = [
     "src/bof3/ui/dispatchStateHandlerRun.c",
     "src/bof3/ui/initializeUiRecordState.c",
     "src/bof3/support/shisu_00_psyq.c",
+    "src/bof3/support/emi_etc_shisu_00_symbols.c",
 ]
 psyq_source = "src/bof3/support/shisu_00_psyq.c"
 

@@ -31,7 +31,7 @@ typedef struct WorkRecord {
 } WorkRecord;
 
 /* Shared primitive seed helper that prepares the packet at g_PrimCursor. */
-extern void func_8017A97C(void* primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void* primitive); /* @source 0x8017A97C */
 
 /* @source 0x801F3124
  * @behavior Overlay triangle-fan drawer called by stepWorkRecordHandlers with
@@ -45,7 +45,7 @@ extern void func_8017A97C(void* primitive); /* @source 0x8017A97C */
  *           0x10 as vertex 0 and two of the other four pairs as vertices 1 and
  *           2 in the sequence (offset 0, offset 4), (offset 4, offset 0xC),
  *           (offset 0xC, offset 8) and (offset 8, offset 0). It seeds the
- *           primitive through func_8017A97C and SetSemiTrans, copies the three
+ *           primitive through seedTrianglePrimitive and SetSemiTrans, copies the three
  *           4-byte screen pairs with lwl/lwr and swl/swr word moves, writes the
  *           record colour triplet at offsets 0x14, 0x15 and 0x16 into vertex 0
  *           and its half values into both rim vertices, and appends each
@@ -64,7 +64,7 @@ void renderWorkRecordFan(WorkRecord* record) {
   GpuAppendPrim(record->order, 0xC);
 
   prim = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(prim);
+  seedTrianglePrimitive(prim);
   SetSemiTrans(prim, 1);
   *(WorkScreenPair*)((u8*)prim + 8) = *record->p4;
   *(WorkScreenPair*)((u8*)prim + 0x10) = *record->p0;
@@ -84,7 +84,7 @@ void renderWorkRecordFan(WorkRecord* record) {
   GpuAppendPrim(record->order, 0x1C);
 
   prim = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(prim);
+  seedTrianglePrimitive(prim);
   SetSemiTrans(prim, 1);
   *(WorkScreenPair*)((u8*)prim + 8) = *record->p4;
   *(WorkScreenPair*)((u8*)prim + 0x10) = *record->p1;
@@ -104,7 +104,7 @@ void renderWorkRecordFan(WorkRecord* record) {
   GpuAppendPrim(record->order, 0x1C);
 
   prim = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(prim);
+  seedTrianglePrimitive(prim);
   SetSemiTrans(prim, 1);
   *(WorkScreenPair*)((u8*)prim + 8) = *record->p4;
   *(WorkScreenPair*)((u8*)prim + 0x10) = *record->p3;
@@ -124,7 +124,7 @@ void renderWorkRecordFan(WorkRecord* record) {
   GpuAppendPrim(record->order, 0x1C);
 
   prim = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(prim);
+  seedTrianglePrimitive(prim);
   SetSemiTrans(prim, 1);
   *(WorkScreenPair*)((u8*)prim + 8) = *record->p4;
   *(WorkScreenPair*)((u8*)prim + 0x10) = *record->p2;

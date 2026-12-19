@@ -9,7 +9,7 @@
  * iteration counter in record byte 0x04 and the slot number 1 then 2 in record
  * byte 0x02 (bytes 0x00 = 1, 0x05 = 0x69, 0x01 = 2, 0x03 = 0 in both groups);
  * finally clears work byte 0x0B, increments work byte 0x01 and queues cue
- * 0x203 through func_8015DF18.
+ * 0x203 through queueFrontendCue.
  * @status exact
  * @match 100.00
  * @residual none
@@ -18,7 +18,7 @@ void stateEndRecordsQueue(void) {
   u8 index;
   u8 i;
 
-  D_801D2744 = (u8*)scratchpadWorkPointer;
+  orbitOriginPointerState = (u8*)scratchpadWorkPointer;
 
   index = findFreeRecord();
   recordTable[index].flags_00 = 1;
@@ -49,5 +49,5 @@ void stateEndRecordsQueue(void) {
 
   ((u8*)scratchpadWorkPointer)[0x0b] = 0;
   ((u8*)scratchpadWorkPointer)[1]++;
-  func_8015DF18(0x203);
+  queueFrontendCue(0x203);
 }

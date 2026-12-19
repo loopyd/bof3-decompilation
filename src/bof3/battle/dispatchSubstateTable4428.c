@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchSubstateTable4428(void) {
-  D_800B4428[D_801462E3]();
+  delegatingSubstateTable[D_801462E3]();
 }

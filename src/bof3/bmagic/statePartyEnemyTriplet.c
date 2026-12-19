@@ -12,7 +12,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * targets own the address; this lift only reads it to separate a party battler
  * (below three) from an enemy, exactly as the battle lifts read it when they
  * select the 0x140-stride party record or the 0x118-stride enemy record. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -48,7 +48,7 @@ void statePartyEnemyTriplet(
   u8 *record;
   u8 *work;
 
-  if (D_80146374 < 3u) {
+  if (actingBattlerIndexState < 3u) {
     step = D_1F800044;
     next = step[2] + 1;
   } else {

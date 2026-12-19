@@ -10,7 +10,7 @@
  * @match 100.00
  * @residual none
  * Live audit is instruction- and byte-exact: 22/22 instructions, 88 bytes.
- * The indexed record form (`D_801CD224[i].world_id` / `.context_seed`, 4-byte
+ * The indexed record form (`worldContextSeedTable[i].world_id` / `.context_seed`, 4-byte
  * stride, bound `i < 10`) reproduces the original's strength-reduced byte-offset
  * induction variable (`addiu v1,v1,4` / `slti v0,v1,0x28`) and the two symbol-
  * relative `lui $at` address materializations; the mapped id is committed to the
@@ -23,8 +23,8 @@ void lookupWorldContextSeed(void)
 
     world_id = D_80143F00;
     for (i = 0; i < 10; i++) {
-        if (world_id == D_801CD224[i].world_id) {
-            D_80143F10 = D_801CD224[i].context_seed;
+        if (world_id == worldContextSeedTable[i].world_id) {
+            D_80143F10 = worldContextSeedTable[i].context_seed;
             break;
         }
     }

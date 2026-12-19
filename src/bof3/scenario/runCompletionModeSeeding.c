@@ -17,7 +17,7 @@ extern u16 D_80143B90;
  * the scripted motion runs only while it reads 0.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end mode byte of the main executable: the selector-context kind
  * arms branch on whether it reads 3.
@@ -35,7 +35,7 @@ extern u8 g_ScenarioProgress;
  * set to 5 by the progress 0x64 arms.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: cleared by the release arms and
  * set to 5 by the progress seeding arms.
@@ -87,7 +87,7 @@ extern u8 D_80148698;
  * tail.
  * @source 0x80148699 @kind data
  */
-extern u8 D_80148699;
+extern u8 chargeAmountState;
 
 /* Shared front-end mode helper of the main executable.
  * @source 0x8014ECAC @kind function
@@ -97,7 +97,7 @@ extern void setFrontLocalMode(u16 arg0);
 /* Shared front-end release helper of the main executable.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared four-argument state request helper of the main executable.
  * @source 0x8015D554 @kind function
@@ -107,7 +107,7 @@ extern void func_8015D554(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 /* Shared front-end cue queue helper of the main executable.
  * @source 0x80161C20 @kind function
  */
-extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* Shared two-argument helper of the main executable.
  * @source 0x801636A0 @kind function
@@ -146,20 +146,20 @@ extern void func_801C16B8(void);
  * stores 5 in D_80146866 (0x80146866), sets front-end mode 0xD through
  * setFrontLocalMode (0x8014ECAC) and advances the sub-state byte to 0x14; then a
  * second check of the same progress byte at 0x65 clears it together with
- * D_80146865 (0x80146865) and D_80146866, runs the front-end release helper
- * func_8015C058 (0x8015C058), clears the sub-state byte and requests primary
+ * scenarioWindowState (0x80146865) and D_80146866, runs the front-end release helper
+ * releaseFrontendOverlay (0x8015C058), clears the sub-state byte and requests primary
  * state 0 by clearing D_80146874 (0x80146874).
  *
  * Sub-state 2 returns while D_80143BB0 (0x80143BB0) reads 2; otherwise it
  * reads g_ScenarioProgress: at 0xC8 it stores -2 in the shared signed byte
  * D_8014865C (0x8014865C), stores 1 in D_80148698 (0x80148698), stores 7 in
  * the shared halfword D_80143B90 (0x80143B90), clears D_80148650 (0x80148650)
- * and D_80148699 (0x80148699) and advances the sub-state byte to 3; at 0xC9 it
- * clears the progress byte, D_80146865 and D_80146866 and joins the release
- * tail that runs func_8015C058 and clears D_80146875 and D_80146874.
+ * and chargeAmountState (0x80148699) and advances the sub-state byte to 3; at 0xC9 it
+ * clears the progress byte, scenarioWindowState and D_80146866 and joins the release
+ * tail that runs releaseFrontendOverlay and clears D_80146875 and D_80146874.
  *
  * Sub-states 3 and 7 share one arm: while D_80143BB0 reads 0 they clear
- * g_ScenarioProgress, D_80146865, D_80146866 and D_80146867 (0x80146867) and
+ * g_ScenarioProgress, scenarioWindowState, D_80146866 and D_80146867 (0x80146867) and
  * join the same release tail.
  *
  * Sub-state 5 reads g_ScenarioProgress through a local pointer: at 0x64 it
@@ -172,9 +172,9 @@ extern void func_801C16B8(void);
  *
  * Sub-state 6 returns unless g_ScenarioProgress reads 1; otherwise it stores
  * -2 in D_8014865C, stores 1 in D_80148698, stores 7 in D_80143B90, clears
- * D_80148650 and D_80148699 and advances the sub-state byte to 7.
+ * D_80148650 and chargeAmountState and advances the sub-state byte to 7.
  *
- * Sub-state 0x14 returns while the shared header gate halfword D_80143C40
+ * Sub-state 0x14 returns while the shared header gate halfword frontModeGateState
  * (0x80143C40) reads nonzero; otherwise it clears the shared effect bank byte
  * D_8014832E (0x8014832E), runs func_801C16B8, advances the sub-state byte to
  * 0x15 and requests func_8015D554 (0x8015D554) with (0, 0, 4, 0x1E).
@@ -183,9 +183,9 @@ extern void func_801C16B8(void);
  * the low byte of func_80163EA0 (0x80163EA0) is nonzero. Sub-state 0x17
  * returns unless D_80146254 reads 3; otherwise it advances the sub-state byte
  * to 0x18, seeds resolveFrontSelection with seed 5, context words 0x510000 and
- * 0x80000 and kind 0x85, and queues front-end cue func_80161C20 (0x80161C20)
+ * 0x80000 and kind 0x85, and queues front-end cue activateFrontendSelection (0x80161C20)
  * with selection id 7, level 0x64 and shape 8. Sub-state 0x18 returns unless
- * g_ScenarioProgress reads 1; otherwise it clears D_80146865 and D_80146866
+ * g_ScenarioProgress reads 1; otherwise it clears scenarioWindowState and D_80146866
  * and runs the release tail.
  *
  * The function takes no arguments and returns nothing; its 0x18-byte frame
@@ -220,16 +220,16 @@ void runCompletionModeSeeding(void) {
     }
     if (*progress == 0x65) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
     break;
   }
   case 0x14:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
@@ -252,13 +252,13 @@ void runCompletionModeSeeding(void) {
     }
     D_80146875 = 0x18;
     resolveFrontSelection(5, 0x510000, 0x80000, 0x85);
-    func_80161C20(7, 0x64, 8);
+    activateFrontendSelection(7, 0x64, 8);
     break;
   case 0x18:
     if (g_ScenarioProgress == 1) {
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -275,13 +275,13 @@ void runCompletionModeSeeding(void) {
       D_80148698 = 1;
       D_80143B90 = 7;
       D_80148650 = 0;
-      D_80148699 = 0;
+      chargeAmountState = 0;
       D_80146875 = 3;
     } else if (*progress == 0xC9) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -307,9 +307,9 @@ void runCompletionModeSeeding(void) {
     release_progress = &g_ScenarioProgress;
     if (*release_progress == 0x65) {
       *release_progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -323,17 +323,17 @@ void runCompletionModeSeeding(void) {
     D_80148698 = 1;
     D_80143B90 = 7;
     D_80148650 = 0;
-    D_80148699 = 0;
+    chargeAmountState = 0;
     D_80146875 = 7;
     break;
   case 3:
   case 7:
     if (D_80143BB0 == 0) {
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }

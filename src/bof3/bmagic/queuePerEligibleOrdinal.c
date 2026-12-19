@@ -5,22 +5,22 @@
  * Byte 0 is the acting battler and byte 0x10 the second selection byte; both are
  * compared against the scanned battler selector, so the pair keeps one base and
  * two displacements. */
-extern u8 D_80146374[]; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind data */
 
 /* Local party record arrays at 0x80145E90 plus a byte offset scaled by the
  * 0x140-byte party stride: the status halfword at +0x80, the halfword at +0x9A
  * and the flag word at +0x128. The original reaches each as one flat symbol
  * scaled by the stride, so every field keeps its own base. */
-extern u8 D_80145F10[]; /* @source 0x80145F10 @kind data */
-extern u8 D_80145F2A[]; /* @source 0x80145F2A @kind data */
+extern u8 partyStatusFlagsTable[]; /* @source 0x80145F10 @kind data */
+extern u8 partyBandThresholdTable[]; /* @source 0x80145F2A @kind data */
 extern u8 battlerFlagRecords[]; /* @source 0x80145FB8 @kind data */
 
 /* Enemy record arrays at 0x801EB630 plus a byte offset scaled by the
  * 0x118-byte enemy stride: the status halfword at +0x82, the halfword at +0xAA
  * and the flag word at +0x104. */
-extern u8 D_801EB6B2[]; /* @source 0x801EB6B2 @kind data */
+extern u8 enemyStatusFlagTable[]; /* @source 0x801EB6B2 @kind data */
 extern u8 D_801EB6DA[]; /* @source 0x801EB6DA @kind data */
-extern u8 D_801EB734[]; /* @source 0x801EB734 @kind data */
+extern u8 enemyStatusFlagsTable[]; /* @source 0x801EB734 @kind data */
 
 /* Shared battle record pointer cell at 0x801EB4E0 in main executable RAM. The
  * word it holds is published into the claimed slot at +0x74 and the record byte
@@ -35,8 +35,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * the pointer word at +0x74 of one entry. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable helpers, both outside this payload. The battler
  * availability test reports a nonzero value for an inactive battler or one whose
@@ -96,7 +96,7 @@ void queuePerEligibleOrdinal(
   created = 0u;
   index = 0;
   {
-    u8 *selection = D_80146374;
+    u8 *selection = actingBattlerIndexState;
 
     sel = 3;
     do {
@@ -104,15 +104,15 @@ void queuePerEligibleOrdinal(
       if (((u8)checkBattlerInactiveFlag4000((u8)sel) == 0u) && (selection[0] != sel) &&
           (selection[0x10] != sel) &&
           ((*(u16 *)&D_801EB6DA[offset] < 2u) ||
-           ((*(u16 *)&D_801EB6B2[offset] & 0x20u) != 0u) ||
-           ((*(u32 *)&D_801EB734[offset] & 0x4000u) != 0u))) {
+           ((*(u16 *)&enemyStatusFlagTable[offset] & 0x20u) != 0u) ||
+           ((*(u32 *)&enemyStatusFlagsTable[offset] & 0x4000u) != 0u))) {
         slot = (u8)claimFreeActionSlot(1u, 0x39u);
         slotOffset = slot * 0x78u;
         record = record801EB4E0;
         D_801EC331[slotOffset] = 2;
         D_801EC334[slotOffset] = created;
-        D_801EC33B[slotOffset] = sel;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)record;
+        actionSlotSelectorTable[slotOffset] = sel;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)record;
         created++;
         record801EB4E0[0xB]++;
       }
@@ -124,10 +124,10 @@ void queuePerEligibleOrdinal(
   index = 0;
   do {
     offset = index * 0x140;
-    if (((u8)checkBattlerInactiveFlag4000((u8)index) == 0u) && (D_80146374[0] != index) &&
-        (D_80146374[0x10] != index) &&
-        ((*(u16 *)&D_80145F2A[offset] < 2u) ||
-         ((*(u16 *)&D_80145F10[offset] & 0x20u) != 0u) ||
+    if (((u8)checkBattlerInactiveFlag4000((u8)index) == 0u) && (actingBattlerIndexState[0] != index) &&
+        (actingBattlerIndexState[0x10] != index) &&
+        ((*(u16 *)&partyBandThresholdTable[offset] < 2u) ||
+         ((*(u16 *)&partyStatusFlagsTable[offset] & 0x20u) != 0u) ||
          ((*(u32 *)&battlerFlagRecords[offset] & 0x4000u) != 0u) ||
          ((*(u32 *)&battlerFlagRecords[offset] & 1u) != 0u))) {
       slot = (u8)claimFreeActionSlot(1u, 0x39u);
@@ -135,8 +135,8 @@ void queuePerEligibleOrdinal(
       record = record801EB4E0;
       D_801EC331[slotOffset] = 2;
       D_801EC334[slotOffset] = created;
-      D_801EC33B[slotOffset] = index;
-      *(u32 *)&D_801EC3A4[slotOffset] = (u32)record;
+      actionSlotSelectorTable[slotOffset] = index;
+      *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)record;
       created++;
       record801EB4E0[0xB]++;
     }

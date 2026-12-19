@@ -14,8 +14,8 @@ s32  dispatchBattleHookMode(u8 mode);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle step
  * loads and calls (jalr); 0x801463AC is the third slot of the same trio, written
  * by every boss overlay of this archive family. */
-extern Boss01316Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss01316Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss01316Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss01316Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss01316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* Jump table of the six switch bodies inside dispatchBattleHookMode: the function masks
@@ -55,8 +55,8 @@ extern u8 D_800C26E0; /* @source 0x800C26E0 @kind data */
  * @residual none
  */
 void publishHooksSeedCountdown(void) {
-  D_801463A4 = setupBattleSumApply;
-  D_801463A8 = setupBattleOwnerRecords;
+  battleFrontHookState = setupBattleSumApply;
+  battleFrontendHookState = setupBattleOwnerRecords;
   D_801463AC = (Boss01316Handler)dispatchBattleHookMode;
   D_800C26E0 = (rand() & 2) + 8;
 }

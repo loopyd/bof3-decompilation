@@ -7,8 +7,8 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_80150224(s32 arg0);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801FC778
  * @behavior Primary state 22 handler of this overlay, reached through word 22
@@ -18,10 +18,10 @@ void func_8015C058(void);
  * and that table word is its only image reference. It drives the shared
  * sub-state byte D_80146875 (0x80146875) through two steps and returns without
  * touching anything for any other sub-state value. Sub-state 0 starts action
- * 0x4C through the shared action helper func_80150224 (0x80150224), latches the
+ * 0x4C through the shared action helper startFrontendAction (0x80150224), latches the
  * shared phase byte D_80143BB0 (0x80143BB0) to 2 and advances the sub-state byte
  * to 1. Sub-state 1 waits while that phase byte reads 2 and, once it changes, runs
- * the shared front-end release helper func_8015C058 (0x8015C058), clears the
+ * the shared front-end release helper releaseFrontendOverlay (0x8015C058), clears the
  * sub-state byte and requests primary scene state 0 in the shared primary state
  * byte D_80146874 (0x80146874). It takes no arguments and returns nothing, and
  * its 0x18-byte frame keeps $ra across the two calls and $s0 for the sub-state
@@ -35,7 +35,7 @@ void func_8015C058(void);
  * sub-state 1 is the source statement order. The seed is the exact in-target
  * sibling audioStartAction84Phase
  * (0x801FC2F0): these 36 words differ from that body at exactly three of them,
- * the action id immediate passed to func_80150224 (0x4C here, 0x84 there) and
+ * the action id immediate passed to startFrontendAction (0x4C here, 0x84 there) and
  * the two absolute `j` words, each shifted by the -0x488 delta between the two
  * spans, so this was a relocation-different twin and not a clone. The same three
  * differences hold against audioStartAction26Phase
@@ -51,13 +51,13 @@ void audioStartAction4C(void) {
 
   switch (*substate) {
   case 0:
-    func_80150224(0x4C);
+    startFrontendAction(0x4C);
     D_80143BB0 = 2;
     *substate = 1;
     break;
   case 1:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       *substate = 0;
       D_80146874 = 0;
     }

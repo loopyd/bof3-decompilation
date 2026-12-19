@@ -9,7 +9,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * passes its effect byte at +0x93 to the shared helper 0x80196670 when the
  * tint channels reach the floor and consumes two units of its countdown
  * halfword at +0x7E on the non-floor arm. */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* Shared helper at 0x80196670, outside this overlay payload, called with the
  * shared work record's effect byte at +0x93 when the tint reaches the floor. */
@@ -65,7 +65,7 @@ extern void func_80196670(u8 arg0); /* @source 0x80196670 */
  * channel arms spell the cell expression inline. The call-arm reload order -
  * the shared record's effect byte, then work byte 0x00 through a fresh cell
  * read, then work byte 0x04 through another fresh cell read - also follows
- * raiseTintTripletConsume, whose floor arm passes D_80146884 byte 0x93 to the
+ * raiseTintTripletConsume, whose floor arm passes workRecordCursorState byte 0x93 to the
  * same helper 0x80196670 and stores zero into byte +0x04. The 0x30-byte frame
  * with $ra at 0x28 and the opening cell load before the frame setup follow
  * stateAdvanceLevelRamp. This span's own statements are the +0x800 updates of
@@ -115,11 +115,11 @@ void stepTintRearmFloor(
   *(u32*)(work + 0x40) += 0x800;
   *(u32*)(work + 0x44) += 0x800;
   if ((*(u32*)(work + 0x5C) & 0xFFFFFF00u) == 0x80808000u) {
-    func_80196670(D_80146884[0x93]);
+    func_80196670(workRecordCursorState[0x93]);
     D_1F800044[0x00] |= 0x40;
     D_1F800044[0x04] = 0;
   } else {
-    cell = D_80146884;
+    cell = workRecordCursorState;
     *(u16*)(cell + 0x7E) -= 2;
   }
 }

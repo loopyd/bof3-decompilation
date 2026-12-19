@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FD4EC
  * @behavior Overlay state-request handler: it first runs the shared front-end
- * startup helper func_8015C088 (0x8015C088), then requests secondary sub-state
+ * startup helper startFrontendSession (0x8015C088), then requests secondary sub-state
  * 0x1E in the shared sub-state byte D_80146875, clears the shared bytes
  * 0x80146865, 0x80146866 and 0x80146867, and requests primary scene state 2 in
  * the shared state byte D_80146874. Takes no arguments and returns nothing;
@@ -34,9 +34,9 @@ void func_8015C088(void);
  * @residual none
  */
 void requestSceneSubstate(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0x1E;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146874 = 2;

@@ -13,8 +13,8 @@ void submitEnemyScriptBlock(u32 arg0) {
 
   arg0 &= 0xff;
   shift = 2;
-  data = D_801490D8;
-  func_801501E4(data,
+  data = itemNameStrings;
+  copyBoundedString(data,
                  (u32)(battlerScriptFields + (((((arg0 << 3) + arg0) << shift) - arg0)
                                       << 3)),
                  8u);

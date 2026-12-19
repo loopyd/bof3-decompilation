@@ -9,7 +9,7 @@
  * ((arg0 * mathCosineFixed(0x4F)) >> 8, (arg0 * mathSineFixed(0x4F)) >> 8, 0) is
  * built from the first argument, which the callers grow from 0 toward 0x60 as
  * the flare's radius. The primitive published at g_PrimCursor is then stamped
- * through func_8017A97C inside a PushMatrix/PopMatrix pair with the view matrix
+ * through seedTrianglePrimitive inside a PushMatrix/PopMatrix pair with the view matrix
  * built by func_8015B410 and func_8015B4B0, the shape is projected by
  * RotTransPers3 into that primitive's vertex pairs at offsets 0x08/0x10/0x18,
  * the primitive's three colour triples are written with the fixed bytes 0x28 at
@@ -60,7 +60,7 @@ void renderEntryFlare(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
   shape[2].vz = 0;
 
   prim = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(prim);
+  seedTrianglePrimitive(prim);
   PushMatrix();
   func_8015B410(&matrix);
   func_8015B4B0(&matrix);

@@ -13,15 +13,15 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the record it points to and copies it into work byte 0x08; its role is not
  * proven, so the name stays address-anchored, exactly as the exact siblings on
  * this target declare it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Signed main-RAM words installed as the work-object target pair at 0x34 and
  * 0x38. The battle lift func_801DF3F8 stores the same two words into the same
  * two work words on its "place" branch, and the distance helper below consumes
  * the pair, so they are read as signed words here; neither role is proven, so
  * both names stay address-anchored. */
-extern s32 D_80143F24; /* @source 0x80143F24 @kind unknown */
-extern s32 D_80143F28; /* @source 0x80143F28 @kind unknown */
+extern s32 workPositionXState; /* @source 0x80143F24 @kind unknown */
+extern s32 workPositionYState; /* @source 0x80143F28 @kind unknown */
 
 /* Fields of the shared 0x78-byte action-slot store pool at 0x801EC330. The
  * original reaches each field through its own flat symbol (lui $at,%hi(SYM) +
@@ -31,17 +31,17 @@ extern s32 D_80143F28; /* @source 0x80143F28 @kind unknown */
  * through the same symbol) and the pointer word at +0x74. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable helpers, all outside this overlay image. The distance
  * helper's two-argument signed-halfword prototype is the one the scenario,
  * world, battle and bmagic lifts declare for this address. The slot allocator at
  * 0x801E590C returns the index of the entry it claimed, and this body does not
- * test its 0xFF "pool full" answer. func_8015D71C takes one literal and returns
+ * test its 0xFF "pool full" answer. requestResourceSelector takes one literal and returns
  * nothing. */
 extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EFAAC
  * @behavior Entry index 0 of the six-word handler run at 0x801EEC38, which the
@@ -72,7 +72,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           of the two byte stamps. The closing group increments work byte 0x0B
  *           through its own cell read, taken before the pointer-word store so
  *           that store's delay slot carries the byte load, and invokes
- *           func_8015D71C with 0x102. Frame 0x18 with $ra
+ *           requestResourceSelector with 0x102. Frame 0x18 with $ra
  *           at 0x10, because of the three calls; takes no arguments, returns
  *           nothing and reads or writes no other state. The roles of 0x8014638C
  *           and of the two 0x80143F2x words beyond their position-pair and
@@ -92,10 +92,10 @@ void copyTargetDistancePointer(
   u32 offset;
 
   work = g_battle_work;
-  work[8] = D_8014638C[8];
+  work[8] = battleSourceRecordState[8];
   work = g_battle_work;
-  target = D_80143F28;
-  *(u32 *)(work + 0x34) = (u32)D_80143F24;
+  target = workPositionYState;
+  *(u32 *)(work + 0x34) = (u32)workPositionXState;
   *(u32 *)(work + 0x38) = (u32)target;
   distance = sampleMapHeight((s32) * (u32 *)(work + 0x34), target);
   work = g_battle_work;
@@ -108,7 +108,7 @@ void copyTargetDistancePointer(
   D_801EC331[offset] = 2;
   D_801EC339[offset] = 1;
   armWork = g_battle_work;
-  *(u32 *)&D_801EC3A4[offset] = (u32)slotWork;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)slotWork;
   armWork[0x0B]++;
-  func_8015D71C(0x102);
+  requestResourceSelector(0x102);
 }

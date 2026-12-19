@@ -26,8 +26,8 @@ void stateSeedTrailQuad(void) {
   u8 *state;
 
   work = scratchpadWorkPointer;
-  *(u16 *)(work + 0x2E) = *(u16 *)(D_80147A58 + 0x2E) + (s8)D_801FC9E8[0];
-  *(u16 *)(work + 0x30) = *(u16 *)(D_80147A58 + 0x30) + (s8)D_801FC9E8[1];
+  *(u16 *)(work + 0x2E) = *(u16 *)(selectedWorkRecordTable + 0x2E) + (s8)trailCursorOffsetTable[0];
+  *(u16 *)(work + 0x30) = *(u16 *)(selectedWorkRecordTable + 0x30) + (s8)trailCursorOffsetTable[1];
   *(u8 *)(work + 0x09) = 0;
   flags = scratchpadWorkPointer;
   *(u8 *)(flags + 0x06) = 0x20;

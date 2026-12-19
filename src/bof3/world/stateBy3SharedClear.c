@@ -8,18 +8,18 @@ extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. This span advances its published halfword +0x0A, the same halfword
  * the already exact sibling 0x801F43B8 advanced by the same amount. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared flag tester of the main executable, outside this overlay's payload:
  * returns nonzero when the bit its second argument selects is set in the bank
  * its first argument addresses. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F40F4
  * @behavior Entry 9 of the 25-entry overlay handler table at 0x801F6830 of
  *           this payload, published by the word at 0x801F6854. Probes bit
  *           0x4B of the shared main-RAM flag bank 0x80144F28 through the
- *           shared flag tester func_8015B5D4 and, only while that bit reads
+ *           shared flag tester testSharedFlagBit and, only while that bit reads
  *           clear, adds 3 to the published halfword +0x0A of the front-end
  *           record reached through the pointer cell 0x80148210. A set bit
  *           leaves the record untouched and returns at once. Takes no
@@ -34,7 +34,7 @@ extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
  * @residual none
  */
 void stateBy3SharedClear(void) {
-  if (func_8015B5D4((u32)exeFlagBank, 0x4B) == 0) {
-    D_80148210[5] += 3;
+  if (testSharedFlagBit((u32)exeFlagBank, 0x4B) == 0) {
+    workCounterRecordState[5] += 3;
   }
 }

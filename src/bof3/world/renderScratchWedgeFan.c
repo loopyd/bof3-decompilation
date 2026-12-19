@@ -15,7 +15,7 @@ void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 s32 mathCosineFixed(s32 arg0);
 s32 mathSineFixed(s32 arg0);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* @source 0x801F36C0
  * @behavior Overlay semi-transparent Gouraud wedge fan: arms the draw mode for
@@ -66,7 +66,7 @@ void renderScratchWedgeFan(u8* position, s16 extent, s32 flags) {
   index = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = screen[0].x;
     prim->y0 = screen[0].y;

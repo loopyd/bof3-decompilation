@@ -5,7 +5,7 @@
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared main-EXE front-end mode dispatcher, outside this payload. */
-extern void func_80150224(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801F71DC
  * @behavior Work-object step handler of this overlay, the word at 0x801FBF00:
@@ -20,7 +20,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
  * 0) clears and bumpWorkRecordBytes5D5E5FOverCountdownThenAdvanceProgressAndWorkByte1ScenarioScena1300_801F7A1C
  * ramps by 8. It then re-reads the cell and stores 0x33 into the object's mode
  * byte 0x0B, re-reads the cell again and passes that byte, loaded unsigned, to
- * the shared front-end dispatcher func_80150224, latches the shared front-end
+ * the shared front-end dispatcher startFrontendAction, latches the shared front-end
  * phase byte D_80143BB0 to 2, and finally re-reads the cell once more and moves
  * the object's dispatch byte 0x01 to 1, so the next frame runs entry 1
  * (0x801F7248), which waits on that same phase byte before it arms the object's
@@ -44,7 +44,7 @@ void stateTintQueueEnd(void) {
       PSX_REF(u8*, SPAD_BASE + slot_offset)[0x5E] =
           PSX_REF(u8*, SPAD_BASE + slot_offset)[0x5F] = 0;
   PSX_REF(u8*, SPAD_BASE + slot_offset)[0xB] = 0x33;
-  func_80150224(PSX_REF(u8*, SPAD_BASE + slot_offset)[0xB]);
+  startFrontendAction(PSX_REF(u8*, SPAD_BASE + slot_offset)[0xB]);
   D_80143BB0 = 2;
   PSX_REF(u8*, SPAD_BASE + slot_offset)[1] = 1;
 }

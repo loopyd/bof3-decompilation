@@ -19,7 +19,7 @@ extern u32 D_80143B90;
  * target's own address.
  * @source 0x801EB6B2 @kind data
  */
-extern u16 D_801EB6B2;
+extern u16 enemyStatusFlagTable;
 
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
@@ -57,7 +57,7 @@ void renderBandGateAdvance(
   u8* stepCursor;
   u32 ticks;
 
-  if (D_80143B90 == 0x00050005u && (D_801EB6B2 & 0x4000) != 0) {
+  if (D_80143B90 == 0x00050005u && (enemyStatusFlagTable & 0x4000) != 0) {
     work = scratchpadWorkPointer;
     work[2]++;
   }

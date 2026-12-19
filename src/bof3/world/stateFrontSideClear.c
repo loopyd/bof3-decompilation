@@ -14,15 +14,15 @@ extern u8 fairyProgress;
 
 /* Shared flag tester and UI refresh of the main executable. */
 /* @source 0x8015B5D4 @kind function */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
 /* @source 0x8015C088 @kind function */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* @source 0x801F3A28
  * @behavior Requires the shared front-side byte D_80143F03 to read 1 and flag
  *           0x74 of the main-RAM flag bank exeFlagBank to be clear, which it
- *           reads through the shared flag tester func_8015B5D4. Only on that
- *           path it runs the shared UI refresh func_8015C088 once, writes 0x2F
+ *           reads through the shared flag tester testSharedFlagBit. Only on that
+ *           path it runs the shared UI refresh startFrontendSession once, writes 0x2F
  *           to the shared state-entry byte uiMode and clears the shared
  *           progress byte fairyProgress, then returns 1; a front-side byte other
  *           than 1 or a set flag returns 0 and touches nothing else. Takes no
@@ -37,10 +37,10 @@ s32 stateFrontSideClear(
   if (D_80143F03 != 1) {
     return 0;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x74) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x74) != 0) {
     return 0;
   }
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x2F;
   fairyProgress = 0;
   return 1;

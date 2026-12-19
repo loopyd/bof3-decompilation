@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 
 /* Draws the work halfword as a signed 16-bit screen coordinate. */
 void renderMarkerLayersAppend(
@@ -26,7 +26,7 @@ void stateWorkWhen454Draw(
     void) {
   u8* record;
 
-  if (D_801454F2 == 2) {
+  if (workGateModeState == 2) {
     SPAD_PTR_SLOT(u8, 0x44)[2] = 3;
   }
   record = SPAD_PTR_SLOT(u8, 0x44);

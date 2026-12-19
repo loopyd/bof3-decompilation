@@ -16,7 +16,7 @@ extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the two claim arms publish the index
  * findFreeRecord answers there and re-read it for every record store, because a
  * store through the record table may alias the slot itself. */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 /* Signed shared byte cell the second claim arm publishes the allocator answer
  * into, and re-reads for every record store of its own. */
 extern s8 D_80146873[];
@@ -45,12 +45,12 @@ extern u8 recordTable[];
  * claim arms and with 0x22 by the signed-byte claim arm.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 9, the entry state byte seeded with 0x38 by the two scratchpad claim
  * arms.
  * @source 0x80143FD1 @kind unknown
  */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* Row word 0x34, the first coordinate of the seeded position pair.
  * @source 0x80143FFC @kind unknown
  */
@@ -67,15 +67,15 @@ extern u8 effectRowGridSamples[];
  * arms fill with a negative constant.
  * @source 0x8014402C @kind unknown
  */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* Row word 0x68, the fifth word of the seeded row.
  * @source 0x80144030 @kind unknown
  */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* Row word 0x6C, the sixth word of the seeded row.
  * @source 0x80144034 @kind unknown
  */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
@@ -91,9 +91,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801FB268
  * @behavior Word 7 (the word stored at 0x801FCFFC) of the nine-word primary
@@ -140,9 +140,9 @@ void func_8015C058(void);
  * bank byte to 0x1F, advances to 11 and adds one to the progress byte.
  * Sub-state 11 waits for progress 0x2F and advances to 12. Sub-state 12
  * advances to 13 without touching any other cell. Sub-state 13 waits for
- * progress 0x34, runs the shared overlay release helper func_8015C058, sets
+ * progress 0x34, runs the shared overlay release helper releaseFrontendOverlay, sets
  * scenario flag bit 0x1D of the shared flag word D_8014686C through
- * func_8015B580, clears the progress byte, the sub-state byte and the primary
+ * setSharedFlagBit, clears the progress byte, the sub-state byte and the primary
  * state byte D_80146874, and clears bit 0x80 of the shared mode halfword
  * D_80146258.
  * It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and
@@ -226,15 +226,15 @@ void runPrimaryState7Countdown(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
-      *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x32E;
-      *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
-      *(s32 *)(D_80144034 + (u32)slot[0] * 0x74u) = D_801492DC;
-      D_80143FD1[(u32)slot[0] * 0x74u] = 0x38;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x13;
+      *(s32 *)(entryOriginXTable + (u32)slot[0] * 0x74u) = -0x32E;
+      *(s32 *)(entryOriginYTable + (u32)slot[0] * 0x74u) = D_801492DA;
+      *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = D_801492DC;
+      frontEntryValueTable[(u32)slot[0] * 0x74u] = 0x38;
     }
     D_80146875 = 6;
     break;
@@ -247,7 +247,7 @@ void runPrimaryState7Countdown(void) {
     signedSlot[0] = signedIndex;
     if (signedIndex != -1) {
       recordTable[(u32)signedIndex * 0x74u] = 1;
-      D_80143FCD[(u32)signedSlot[0] * 0x74u] = 0x22;
+      frontEntryHandlerState[(u32)signedSlot[0] * 0x74u] = 0x22;
       *(u32 *)(effectGridXCoordinates + (u32)signedSlot[0] * 0x74u) = 0x230000;
       *(u32 *)(effectGridYCoordinates + (u32)signedSlot[0] * 0x74u) = 0x4F0000;
       *(u32 *)(effectRowGridSamples + (u32)signedSlot[0] * 0x74u) = 0x4800000;
@@ -259,15 +259,15 @@ void runPrimaryState7Countdown(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
-      *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x2AA;
-      *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
-      *(s32 *)(D_80144034 + (u32)slot[0] * 0x74u) = D_801492DC;
-      D_80143FD1[(u32)slot[0] * 0x74u] = 0x38;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x13;
+      *(s32 *)(entryOriginXTable + (u32)slot[0] * 0x74u) = -0x2AA;
+      *(s32 *)(entryOriginYTable + (u32)slot[0] * 0x74u) = D_801492DA;
+      *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = D_801492DC;
+      frontEntryValueTable[(u32)slot[0] * 0x74u] = 0x38;
     }
     D_80146875 = 8;
     break;
@@ -315,8 +315,8 @@ void runPrimaryState7Countdown(void) {
     if (*closingProgress != 0x34u) {
       break;
     }
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x1D);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x1D);
     *closingProgress = 0;
     D_80146874 = 0;
     D_80146875 = 0;

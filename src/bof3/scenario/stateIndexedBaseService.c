@@ -9,7 +9,7 @@ extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
  * image and bound by this target's generated undefined_syms_auto.txt. The role
  * of the single record published from this base is not established by this
  * body, so the name stays address-anchored. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Shared main-executable service that consumes the record published through the
  * scratchpad pointer cell. Its callers disagree on the signature (see the note
@@ -99,8 +99,8 @@ void stateIndexedBaseService(
   record[0x29] = 2;
   func_8014D290();
 
-  D_1F800044 = D_80145E90;
-  D_80145E90[0x29] = 2;
+  D_1F800044 = partyWorkRecordTable;
+  partyWorkRecordTable[0x29] = 2;
   func_8014D290();
 
   D_1F800044 = saved;

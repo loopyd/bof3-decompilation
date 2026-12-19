@@ -16,7 +16,7 @@ typedef struct {
   u8 rgb[4][3];
 } Commu0208ChannelPalette;
 
-extern Commu0208ChannelPalette D_801D0C30; /* @source 0x801D0C30 @kind data */
+extern Commu0208ChannelPalette decorationCoordTable; /* @source 0x801D0C30 @kind data */
 
 /* @source 0x801D851C
  * @behavior Emits one coloured bar of the record stat panel at the shared
@@ -42,7 +42,7 @@ void drawGradientBar(s16 x, s16 y, s32 width, u8 channel) {
   u8 *rgb;
   u32 brightness;
 
-  palette = D_801D0C30;
+  palette = decorationCoordTable;
   brightness = 0x80;
   prim = (POLY_G4 *)g_PrimCursor;
   SetPolyG4(prim);

@@ -16,7 +16,7 @@ u8 localBattlerMeetsThresholds(u32 arg0, u32 arg1, u32 arg2) {
     value = arg0 << 2;
     value += arg0;
     value <<= 6;
-    value = ((Battle03LocalHalfRecord*)((u8*)D_80145F28 + value))->half_00;
+    value = ((Battle03LocalHalfRecord*)((u8*)partyRankingValueTable + value))->half_00;
   } while (0);
   if ((s32)value >= (s32)(arg1 << 1)) {
     return (arg2 & 0xffffu) <= value;

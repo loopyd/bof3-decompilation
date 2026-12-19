@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind unknown */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind unknown */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 extern u16 D_801F4E04; /* @source 0x801F4E04 @kind unknown */
 extern u8 D_801F4E10; /* @source 0x801F4E10 @kind unknown */
 extern u16 D_801F4E14; /* @source 0x801F4E14 @kind unknown */
@@ -18,12 +18,12 @@ extern u16 D_801F4E14; /* @source 0x801F4E14 @kind unknown */
  *           overlay's halfword D_801F4E14 by the pan entry handler
  *           stepCoordinatePairByFaceButtonAndArmState12World01Area06813 at
  *           0x801F30B0: for each of the eight face-button or diagonal-pair
- *           values it republishes the first 0x140-byte work record D_80145E90
- *           as both the shared record pointer D_80146250 and the scratchpad
+ *           values it republishes the first 0x140-byte work record partyWorkRecordTable
+ *           as both the shared record pointer publishedWorkRecordState and the scratchpad
  *           work cursor at 0x1F800044, steps the party coordinate pair by
  *           0x800 in the cached direction - 0x1000/0x3000 add 0x800 to
- *           D_80145EC8, 0x4000/0xC000 subtract it, 0x2000/0x6000 subtract
- *           0x800 from D_80145EC4 and 0x8000/0x9000 add it, every direction
+ *           sharedPositionYState, 0x4000/0xC000 subtract it, 0x2000/0x6000 subtract
+ *           0x800 from sharedPositionXState and 0x8000/0x9000 add it, every direction
  *           inverted from that entry handler - restores the previously
  *           published cursor, and finally arms the record byte at +0x01 with
  *           0xB, index 11 of the 0x801F4004 table and index 15 of the
@@ -57,10 +57,10 @@ void stepCachedPanSnap(void) {
   if (frame >= 8) {
     slots = SPAD_PTR_TABLE(u8);
     previous = slots[0x11];
-    D_80146250 = D_80145E90;
-    slots[0x11] = D_80145E90;
-    D_80145EC8 &= -0x1000;
-    D_80145EC4 &= -0x1000;
+    publishedWorkRecordState = partyWorkRecordTable;
+    slots[0x11] = partyWorkRecordTable;
+    sharedPositionYState &= -0x1000;
+    sharedPositionXState &= -0x1000;
     slots = SPAD_PTR_TABLE(u8);
     slots[0x11] = previous;
     previous[0x01] = 0xF;
@@ -72,9 +72,9 @@ void stepCachedPanSnap(void) {
     case 0x3000:
       slots = SPAD_PTR_TABLE(u8);
       previous = slots[0x11];
-      D_80146250 = D_80145E90;
-      slots[0x11] = D_80145E90;
-      D_80145EC8 += 0x800;
+      publishedWorkRecordState = partyWorkRecordTable;
+      slots[0x11] = partyWorkRecordTable;
+      sharedPositionYState += 0x800;
       slots = SPAD_PTR_TABLE(u8);
       slots[0x11] = previous;
       break;
@@ -82,9 +82,9 @@ void stepCachedPanSnap(void) {
     case 0x6000:
       slots = SPAD_PTR_TABLE(u8);
       previous = slots[0x11];
-      D_80146250 = D_80145E90;
-      slots[0x11] = D_80145E90;
-      D_80145EC4 -= 0x800;
+      publishedWorkRecordState = partyWorkRecordTable;
+      slots[0x11] = partyWorkRecordTable;
+      sharedPositionXState -= 0x800;
       slots = SPAD_PTR_TABLE(u8);
       slots[0x11] = previous;
       break;
@@ -92,9 +92,9 @@ void stepCachedPanSnap(void) {
     case 0xC000:
       slots = SPAD_PTR_TABLE(u8);
       previous = slots[0x11];
-      D_80146250 = D_80145E90;
-      slots[0x11] = D_80145E90;
-      D_80145EC8 -= 0x800;
+      publishedWorkRecordState = partyWorkRecordTable;
+      slots[0x11] = partyWorkRecordTable;
+      sharedPositionYState -= 0x800;
       slots = SPAD_PTR_TABLE(u8);
       slots[0x11] = previous;
       break;
@@ -102,9 +102,9 @@ void stepCachedPanSnap(void) {
     case 0x9000:
       slots = SPAD_PTR_TABLE(u8);
       previous = slots[0x11];
-      D_80146250 = D_80145E90;
-      slots[0x11] = D_80145E90;
-      D_80145EC4 += 0x800;
+      publishedWorkRecordState = partyWorkRecordTable;
+      slots[0x11] = partyWorkRecordTable;
+      sharedPositionXState += 0x800;
       slots = SPAD_PTR_TABLE(u8);
       slots[0x11] = previous;
       break;

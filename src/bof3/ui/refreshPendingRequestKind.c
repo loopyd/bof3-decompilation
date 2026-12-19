@@ -1,6 +1,6 @@
 #include "bof3/ui/game00_internal.h"
 
-/* @behavior searches the eleven u16 context-seed entries of D_801C8384 for the
+/* @behavior searches the eleven u16 context-seed entries of acceptedContextSeedTable for the
  * current context seed D_80143F10, stores request kind 11 (0xB) into the pending
  * request kind byte D_80143F1D on a hit, and otherwise stores 1 after the table
  * has been exhausted.
@@ -22,7 +22,7 @@ void refreshPendingRequestKind(void) {
   i = 0;
   seed = *(u16*)&D_80143F10;
   for (; i < 11; i++) {
-    if (seed == D_801C8384[i]) {
+    if (seed == acceptedContextSeedTable[i]) {
       D_80143F1D = 11;
       return;
     }

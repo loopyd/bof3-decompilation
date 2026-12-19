@@ -13,7 +13,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad angle halfword at 0x1F800004: the published angle from work byte
  * 0xB and the signed sample input for the second rotator. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared main-executable phase samplers, bound by this target's generated
  * undefined-funcs map; the first samples the published angle and the second
@@ -46,7 +46,7 @@ extern int rand(void);
  *           no arguments and returns nothing; the 0x18-byte frame keeps $ra at
  *           0x14 and $s0 at 0x10. Shape evidence: this body is the exact
  *           family sibling stateSeedRandomPose without that sibling's request
- *           of func_8015D71C(0x101) when work byte 0xB is clear; the payload
+ *           of requestResourceSelector(0x101) when work byte 0xB is clear; the payload
  *           comparison of all 398 binaries under out/binaries found only this
  *           target's own offset 0xE18, so no byte-identical twin exists and
  *           the clone route was declined. The roles of the work fields stay
@@ -70,7 +70,7 @@ void stateSeedRandomMotion(void) {
         return;
     }
     work2 = g_battle_work;
-    angle = &D_1F800004;
+    angle = &scratchpadAngleState;
     direction = work2[0xB] & 15;
     *(s32 *)(work2 + 0x0C) = 8;
     *angle = (u8)direction << 8;

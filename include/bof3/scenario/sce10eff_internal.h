@@ -35,16 +35,16 @@ typedef struct ScenarioSce10effRecord {
 } ScenarioSce10effRecord;
 
 /* @source 0x1F800000 @kind unknown */
-extern volatile s32 D_1F800000;
+extern volatile s32 scratchpadTypeFlagsTable;
 
 /* @source 0x1F800004 @kind unknown */
-extern volatile s32 D_1F800004;
+extern volatile s32 scratchpadAngleState;
 
 /* @source 0x1F800008 @kind unknown */
-extern volatile s32 D_1F800008;
+extern volatile s32 scratchpadWidthState;
 
 /* @source 0x1F80000C @kind unknown */
-extern volatile s32 D_1F80000C;
+extern volatile s32 scratchpadCentreYState;
 
 /* @source 0x1F800014 @kind unknown */
 extern SVECTOR scratchpadVectors;
@@ -53,16 +53,16 @@ extern SVECTOR scratchpadVectors;
  * builder loads and rewrites between projections. */
 
 /* @source 0x1F800016 @kind unknown */
-extern u16 D_1F800016;
+extern u16 scratchpadEdgeYState;
 
 /* @source 0x1F80001E @kind unknown */
-extern u16 D_1F80001E;
+extern u16 scratchpadMidYState;
 
 /* @source 0x1F800026 @kind unknown */
-extern u16 D_1F800026;
+extern u16 scratchpadBandYState;
 
 /* @source 0x1F80002E @kind unknown */
-extern u16 D_1F80002E;
+extern u16 scratchpadFarYState;
 
 /* @source 0x1F800044 @kind unknown */
 extern ScenarioSce10effScratch* scratchpadWorkPointer;
@@ -71,28 +71,28 @@ extern ScenarioSce10effScratch* scratchpadWorkPointer;
 extern ScenarioSce10effRecord recordTable[];
 
 /* @source 0x801D2708 @kind table */
-extern void (*D_801D2708[])(void);
+extern void (*renderModeEntryTable[])(void);
 
 /* @source 0x801D2714 @kind table */
-extern void (*D_801D2714[])(void);
+extern void (*bandModeStepTable[])(void);
 
 /* @source 0x801D2724 @kind table */
 extern void (*D_801D2724[])(void);
 
 /* @source 0x801D2734 @kind table */
-extern void (*D_801D2734[])(void);
+extern void (*radialModeStepTable[])(void);
 
 /* @source 0x801D2744 @kind unknown */
-extern u8* D_801D2744;
+extern u8* orbitOriginPointerState;
 
 s16 sampleMapHeight(s32 arg0, s32 arg1);
 void stateEndRecordsQueue(void);
 void stateWorkFlagsWork(void);
 void callRenderModeHandlers(void);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void prepareCursorPrimitive(void* arg0);
-void func_8017A97C(void* arg0);
-void func_8017AA94(void* arg0);
+void seedTrianglePrimitive(void* arg0);
+void stampPrimitiveHeader(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 u8 findFreeRecord(void);

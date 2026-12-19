@@ -12,14 +12,14 @@ s32 noopStub(void);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss03316Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss03316Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss03316Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss03316Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss03316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1D70
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
  * selectBattleModeTuple (state switch: tests the 0x6 bits of battleStateFlags and, while any
- * is set, calls func_800AC934 for channel 0, publishes D_80145EC4/D_80145EC8
+ * is set, calls func_800AC934 for channel 0, publishes sharedPositionXState/sharedPositionYState
  * into 0x80149308/0x8014930C, stores 8 into D_80146875 and calls func_801DDED8,
  * and otherwise calls func_801DDF00) into 0x801463A4, the inert
  * noopHandler3 into 0x801463A8, and the zero-result
@@ -34,7 +34,7 @@ extern Boss03316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishHooksStateSwitch(void) {
-  D_801463A4 = selectBattleModeTuple;
-  D_801463A8 = noopHandler3;
+  battleFrontHookState = selectBattleModeTuple;
+  battleFrontendHookState = noopHandler3;
   D_801463AC = (Boss03316Handler)noopStub;
 }

@@ -7,12 +7,12 @@
  * their prototypes. */
 extern s32  mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern s32  mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_8017A97C(void* prim); /* @source 0x8017A97C @kind function */
+extern void seedTrianglePrimitive(void* prim); /* @source 0x8017A97C @kind function */
 
 /* @source 0x801F3600
  * @behavior Eight-iteration translucent Gouraud fan emitter. Each iteration
  *           re-reads the primitive published at g_PrimCursor, stamps it through
- *           func_8017A97C, marks it semi-transparent through SetSemiTrans with
+ *           seedTrianglePrimitive, marks it semi-transparent through SetSemiTrans with
  *           one, and writes the caller centre pair (read as two unsigned
  *           halfwords through the first argument pointer) into the first vertex
  *           at +0x08 and +0x0A. The second vertex pair at +0x10 and +0x12 is
@@ -61,7 +61,7 @@ void renderGivenFadingBlack(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     prim->x0 = center[0];

@@ -11,7 +11,7 @@ s32 requestArmPackedMatch(s32 arg0, s32 arg1);
  * forwards its own two incoming packed record words unchanged (no argument
  * register is set up anywhere in its body, and the callee consumes both: it
  * matches the first word's high half against the record kinds 0x0E..0x11 and
- * the second against 0x490000, then runs func_8015C088 and requests the shared
+ * the second against 0x490000, then runs startFrontendSession and requests the shared
  * primary state 8 with sub-state 2, D_80146874 = 8 / D_80146875 = 2 /
  * D_80146876 = 0x1E) and returns the sign-extended low byte of that result, so
  * it reports 1 only on that path; for every other route value it reports 0,

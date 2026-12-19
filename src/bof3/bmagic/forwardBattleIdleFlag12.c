@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. It lives outside this overlay, so it keeps its
+ * markBattlerTargetReady consumes. It lives outside this overlay, so it keeps its
  * address-qualified name and binds through the target's generated
  * undefined-symbol table, which the still-unlifted sibling at 0x801EF1A4 in
  * this payload also references. */
@@ -13,13 +13,13 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
  * keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF2DC
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once and
  * returns immediately when the work object's unsigned byte at offset 0xB is
  * non-zero. Otherwise it loads the shared battle byte at 0x80146384 unsigned
- * and passes it to the shared helper func_800A9820, raises bit 0x4 of the shared
+ * and passes it to the shared helper markBattlerTargetReady, raises bit 0x4 of the shared
  * battle global halfword at 0x801462E8 (unsigned halfword load, ori, halfword
  * store) and then invokes the shared helper clearQueuedSlotState. It takes no
  * arguments, returns nothing and writes no other state; the 0x18-byte frame only
@@ -38,8 +38,8 @@ void forwardBattleIdleFlag(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

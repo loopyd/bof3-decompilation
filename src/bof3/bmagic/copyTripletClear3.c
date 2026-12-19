@@ -8,7 +8,7 @@
  * seedWorkObjectFromBattleRecordAndAdvanceWorkByte2BmagicMagic04500_801EF4A4
  * copies from the record it reads through 0x801EB4E0; the record layout is
  * shared, the address is this target's own. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound by this target's map. Declared as
  * a named symbol so every access is a lui plus offset load: the original
@@ -38,7 +38,7 @@ void copyTripletClear(void) {
   u8 *step;
   u32 value;
 
-  source = D_8014638C;
+  source = battleSourceRecordState;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

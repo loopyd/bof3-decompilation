@@ -11,11 +11,11 @@ extern u8* scratchpadWorkRecord;
 /* Shared position word of the main executable copied into record offset 0x34.
  * @source 0x80145EC4 @kind unknown
  */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* Shared position word of the main executable copied into record offset 0x38.
  * @source 0x80145EC8 @kind unknown
  */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* Stride-4 signed halfword pair table of this payload's own textbin tail: the
  * two halfwords of row k sit at 0x801F54E4 + 4k and + 4k + 2, and facing byte
  * 0x08 of the work record selects the row. Column 0 seeds record word 0x0C and
@@ -83,8 +83,8 @@ void stateFacingPairResource(
   record = scratchpadWorkRecord;
   FIELD_REF(s32, record, 0x0C) = (s16)D_801F54E4[record[0x08]][0];
   FIELD_REF(s32, record, 0x10) = (s16)D_801F54E4[record[0x08]][1];
-  FIELD_REF(u32, record, 0x34) = D_80145EC4;
-  FIELD_REF(u32, record, 0x38) = D_80145EC8;
+  FIELD_REF(u32, record, 0x34) = sharedPositionXState;
+  FIELD_REF(u32, record, 0x38) = sharedPositionYState;
 
   if (record[0x06] != 0) {
     FIELD_REF(u16, record, 0x36) -= (s16)D_801F54E4[record[0x08]][0] >> 13;

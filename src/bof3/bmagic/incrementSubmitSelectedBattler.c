@@ -2,25 +2,25 @@
 
 /* Shared record-submit helper at 0x80196718: submits the record it is handed.
  * include/bof3/battle/battle03_internal.h declares
- * `void func_80196718(void* arg0)`, and the exact bmagic siblings
+ * `void submitBattleRecord(void* arg0)`, and the exact bmagic siblings
  * submitRecordStoreEffectByteBClearWorkByte9ThenAdvanceWorkByte1BmagicMagic01000_801EEC80
  * and decrementWorkByte9ThenSubmitRecordStoreEffectByteASetByte9To8AndAdvance-
  * WorkByte1OnZeroBmagicMagic16203_801EEFA0 call the same address with the same
  * one-argument shape. That header belongs to another target, so the prototype
  * stays source-local. */
-void func_80196718(void *arg0);
+void submitBattleRecord(void *arg0);
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte.
  * include/bof3/battle/battle03_internal.h declares
- * `s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)` and
+ * `s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)` and
  * the exact sibling submitRecordStoreEffectByteBClearWorkByte9ThenAdvanceWork-
  * Byte1BmagicMagic01000_801EEC80 passes the same kind of five-argument call
  * from a 0x20-byte frame whose stack slot carries the fourth offset. This body
  * forwards the record it just submitted and the offsets 6, 4, 8 and 0, and
  * ignores the returned byte. No asm span of this overlay references the address
  * after this lift, so the target map row binds it. */
-s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's
  * map. The cell is re-read for every access group because a byte store through
@@ -43,8 +43,8 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * emi/battle/battle03 apply to the same two bases. The still-asm span
  * func_801EED60 references both addresses, so Splat's generated
  * undefined_syms_auto.txt binds them and no target-map row is needed. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 
 /* @source 0x801EEF7C
  * @behavior Overlay work-step handler of the record published at the scratchpad
@@ -56,8 +56,8 @@ extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
  *           battler record of the shared target byte at 0x80146384: indices
  *           below three take the 0x140-byte-stride party entries at 0x80145E90,
  *           the rest the 0x118-byte-stride enemy entries at 0x801EB2E8. The
- *           selected record is submitted through func_80196718, kept in $s0
- *           across that call, then handed to func_8019651C with the offsets 6,
+ *           selected record is submitted through submitBattleRecord, kept in $s0
+ *           across that call, then handed to submitPositionEffect with the offsets 6,
  *           4, 8 and 0, whose fifth argument lives in this function's 0x20-byte
  *           frame at $sp+0x10. It then re-reads the work cell, clears byte 9,
  *           re-reads it once more and advances byte 1 by one. The function takes
@@ -89,12 +89,12 @@ void incrementSubmitSelectedBattler(void) {
   g_battle_work[9] = value;
   if (value == 0x10) {
     if (D_80146384 < 3u) {
-      record = (u8 *)D_80145E90 + D_80146384 * 0x140u;
+      record = (u8 *)partyWorkRecordTable + D_80146384 * 0x140u;
     } else {
-      record = D_801EB2E8 + D_80146384 * 0x118u;
+      record = battlerWorkRecordsTable + D_80146384 * 0x118u;
     }
-    func_80196718(record);
-    func_8019651C(record, 6, 4, 8, 0);
+    submitBattleRecord(record);
+    submitPositionEffect(record, 6, 4, 8, 0);
     g_battle_work[9] = 0;
     g_battle_work[1]++;
   }

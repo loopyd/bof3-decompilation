@@ -15,7 +15,7 @@ extern u16 D_80146258;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -27,8 +27,8 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -61,7 +61,7 @@ void publishWorkBaseFront(u8 arg0);
  * Sub-state 5, once the shared phase byte D_80143BB0 reads zero, stores 5 into
  * g_ScenarioProgress and advances to 6. Sub-state 6, once g_ScenarioProgress
  * reads 5, sets bit 0x32 of the flag word, runs the shared overlay release
- * helper func_8015C058 and clears D_80146865, D_80146866, D_80146867,
+ * helper releaseFrontendOverlay and clears scenarioWindowState, D_80146866, D_80146867,
  * D_80146875 and the shared primary state byte D_80146874. It takes no
  * arguments and returns nothing; the 0x18-byte frame keeps $ra and $s0 (the
  * loaded progress byte reused as the mode-1 compare value in sub-state 2)
@@ -97,7 +97,7 @@ void stateModeContext4E(void) {
   case 2:
     if (g_ScenarioProgress == 1) {
       D_80146875 = 3;
-      func_8015B580(D_8014686C, 0x30);
+      setSharedFlagBit(D_8014686C, 0x30);
       D_80146258 |= 8;
       switch (D_80145024 & 0x7F) {
       case 1:
@@ -112,7 +112,7 @@ void stateModeContext4E(void) {
   case 3:
     if (g_ScenarioProgress == 0xA) {
       D_80146875 = 4;
-      func_8015B580(D_8014686C, 0x31);
+      setSharedFlagBit(D_8014686C, 0x31);
       D_80146258 ^= 8;
       switch (D_80145024 & 0x7F) {
       case 1:
@@ -150,9 +150,9 @@ void stateModeContext4E(void) {
     break;
   case 6:
     if (g_ScenarioProgress == 5) {
-      func_8015B580(D_8014686C, 0x32);
-      func_8015C058();
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x32);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;

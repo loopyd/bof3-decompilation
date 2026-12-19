@@ -27,7 +27,7 @@ extern s16 partyCandidateActionTable[];
 /* Shared front-end action starter of the main executable, outside this payload:
  * it starts the action whose id it is given. Prototype form and argument type
  * follow the exact sibling that reaches it from the same family. */
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 
 /* @source 0x801F4100
  * @behavior Checks party IDs 5, 8, 2 and 4 in that order against the live
@@ -48,7 +48,7 @@ void startPriorityPartyAction(void) {
       offset = j * 0x140;
       if (workRecordField79Table[offset] ==
           actionPartyCandidates[i]) {
-        func_80150224(partyCandidateActionTable[i]);
+        startFrontendAction(partyCandidateActionTable[i]);
         D_80143BB0 = 2;
         return;
       }

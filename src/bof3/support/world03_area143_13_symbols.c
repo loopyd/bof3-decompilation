@@ -8,3 +8,4 @@ WEAK_SYMBOL_AT(latchInitialStateProgress, 0x801f3e00);
 WEAK_SYMBOL_AT(advanceConditionalState, 0x801f2cb4);
 WEAK_SYMBOL_AT(handleGatedPositionWindow, 0x801f3d78);
 WEAK_SYMBOL_AT(stepStaggeredRamp, 0x801f3278);
+WEAK_SYMBOL_AT(handlerIndexState, 0x801d4286);

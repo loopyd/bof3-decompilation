@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* @source 0x801F43DC
  * @behavior Overlay handler: clears the middle-high bit pair (bits 5 and 4,
@@ -10,7 +10,7 @@ extern u8 D_80146865;
  * @residual none
  */
 void stateClearBitPair2(void) {
-  u8* shared_byte = &D_80146865;
+  u8* shared_byte = &scenarioWindowState;
 
   *shared_byte &= 0xCFu;
 }

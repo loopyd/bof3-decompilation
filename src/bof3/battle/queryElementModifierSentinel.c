@@ -22,26 +22,26 @@ s16 queryElementModifierSentinel(s32 battler_index, s32 selection_mask)
 
   if ((u32)battler_index < 3u) {
     if (selection_mask & 0x40) {
-      result = sentinelModifierTable[D_80145F35[(u32)battler_index * 0x140u]];
+      result = sentinelModifierTable[modifierSelectorLowTable[(u32)battler_index * 0x140u]];
     }
     if (selection_mask & 0x80) {
-      result = sentinelModifierTable[D_80145F36[(u32)battler_index * 0x140u]];
+      result = sentinelModifierTable[modifierSelectorMidTable[(u32)battler_index * 0x140u]];
     }
     if (selection_mask & 0x100) {
-      result = sentinelModifierTable[D_80145F37[(u32)battler_index * 0x140u]];
+      result = sentinelModifierTable[modifierSelectorHighTable[(u32)battler_index * 0x140u]];
     }
   } else {
     if (selection_mask & 0x40) {
       offset = (u32)(battler_index - 3) * 0x118u;
-      result = sentinelModifierTable[D_801EB6E5[offset]];
+      result = sentinelModifierTable[enemyModifierLowTable[offset]];
     }
     if (selection_mask & 0x80) {
       offset = (u32)(battler_index - 3) * 0x118u;
-      result = sentinelModifierTable[D_801EB6E6[offset]];
+      result = sentinelModifierTable[enemyModifierMiddleTable[offset]];
     }
     if (selection_mask & 0x100) {
       offset = (u32)(battler_index - 3) * 0x118u;
-      result = sentinelModifierTable[D_801EB6E7[offset]];
+      result = sentinelModifierTable[enemyModifierHighTable[offset]];
     }
   }
 

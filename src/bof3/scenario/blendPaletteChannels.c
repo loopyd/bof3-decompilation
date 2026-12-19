@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* @source 0x801FCA3C
  * @behavior Overlay palette helper: it rewrites the shadow palette block at
  * 0x80037800, 0x20 rows of 0x100 halfwords, skipping row 0xB, and publishes 1
- * in the shared palette-stage serial D_80145988. For each halfword it splits
+ * in the shared palette-stage serial paletteStageSerialState. For each halfword it splits
  * the low 15 bits into three 5-bit channels and keeps bit 15 as the flag. When
  * the low byte of its first argument is non-zero it flattens every colour by
  * replicating the signed average of the three channels into all three fields;
@@ -79,6 +79,6 @@ s32 blendPaletteChannels(u32 arg0) {
     row++;
   } while ((row & 0xffu) < 0x20u);
 
-  D_80145988 = 1u;
+  paletteStageSerialState = 1u;
   return 1;
 }

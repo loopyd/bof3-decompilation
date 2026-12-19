@@ -27,11 +27,11 @@ void projectSharedCoordinatesInto(
   u8*      cursor;
 
   vtx = (SVECTOR*)&scratchpadVectors;
-  sxy = (long*)&D_1F800034;
+  sxy = (long*)&projectedScreenPairState;
 
-  vtx->vx = (s16)(D_80145EC4 >> 9) - 0x4000;
-  D_1F800016 = (s16)(D_80145EC8 >> 9) - 0x4000;
-  D_1F800018 = (s16)(-D_80145ECE / 2);
+  vtx->vx = (s16)(sharedPositionXState >> 9) - 0x4000;
+  scratchpadEdgeYState = (s16)(sharedPositionYState >> 9) - 0x4000;
+  scratchpadEdgeZState = (s16)(-sharedPositionDistanceState / 2);
 
   otz = RotTransPers(vtx, sxy, &depth, &flag);
   record = scratchpadWorkPointer;

@@ -16,8 +16,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * $s3 for the loop and reaches the radius and the four tint cells at -0x4 and
  * +0x6..+0xC off that register, so the pair stays two live named rows and the
  * loop works through them. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared phase samplers of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
@@ -31,7 +31,7 @@ s32 mathCosineFixed(s32 arg0);
  * drawTranslucentFanOfSixteenGouraudTrianglesFromOriginAtRadius100TintedBy
  * WorkByte9WeightedEightTwoOneBmagicMagic00603_801F0790 gives its own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -97,7 +97,7 @@ void renderFanTrianglesAround(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  phase = (s16 *)&D_1F800004;
+  phase = (s16 *)&scratchpadAngleState;
   *phase = 0;
   SPAD_REF(u16, 0x00) = 0x10;
 
@@ -113,7 +113,7 @@ void renderFanTrianglesAround(
   cells = (u16 *)(phase - 2);
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     prim->x0 = centreX;

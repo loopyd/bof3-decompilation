@@ -14,9 +14,9 @@
  * written from its own bytes. */
 
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F307C
  * @behavior Overlay per-frame handler: reads mode byte 0x79 of the work record
@@ -39,7 +39,7 @@ extern u16* D_80148210;
  * @residual none
  */
 void stateAdvanceModeCounter(void) {
-  if (D_80146250[0x79] == 2) {
-    D_80148210[5] += 1;
+  if (publishedWorkRecordState[0x79] == 2) {
+    workCounterRecordState[5] += 1;
   }
 }

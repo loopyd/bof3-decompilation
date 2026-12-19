@@ -11,15 +11,15 @@ void runQueuedSlotHandlers(void) {
   Battle03FourDispatchTable handlers = advanceWorkExtentTick;
   s32 i = 0;
   Battle03Handler* table = handlers.handlers;
-  u8* slot = (u8*)D_801EC330;
+  u8* slot = (u8*)queuedSlotStoreTable;
   s32 offset = 0;
 
   for (; i < 48; i++) {
-    if (*(u8*)((u8*)D_801EC330 + offset) != 0u) {
+    if (*(u8*)((u8*)queuedSlotStoreTable + offset) != 0u) {
       volatile Battle03LocalWork* work = (volatile Battle03LocalWork*)
-          *(u32*)((u8*)D_801EC330 + offset + 0x74);
+          *(u32*)((u8*)queuedSlotStoreTable + offset + 0x74);
 
-      D_801EC2E0 = (Battle03QueuedSlot*)slot;
+      queuedSlotState = (Battle03QueuedSlot*)slot;
       D_1F800044 = (Battle03LocalWork*)slot;
       record801EB4E0 = work;
       table[slot[6]]();

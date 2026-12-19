@@ -25,14 +25,14 @@ extern u16 D_80146876;
 /* Shared effect bank byte the sequence arms arm and clear, and the shared
  * mode-index byte sub-state 16 hands to the shared cue helper. */
 extern u8 D_8014832E;
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 /* Shared counter halfword sub-state 5 advances by 0x40 together with the
  * status byte that selects mode 2. */
 extern u16 D_8014932C;
 extern u8 D_80149333;
 /* Shared effect pair sub-state 17 writes before running the shared effect
  * chain. */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 extern s32 D_8014930C;
 /* Shared coordinate halfword the two seeding arms copy into the seeded
  * record. */
@@ -43,7 +43,7 @@ extern u32 D_80145548;
 /* Shared front-end allocator answer byte: the claim arms publish the index
  * findFreeRecord answers there and re-read it for every record store, because a
  * store through the record table may alias the slot itself. */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body addresses every field through its own
@@ -56,24 +56,24 @@ extern u8 recordTable[];
  * 0x15 seeding arms, with 0x23 by sub-state 10 and with 0x25 by sub-state 19.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 9, the entry state byte seeded with 0x10 by sub-state 4 and with
  * 0x3C by the shared 0x15 arm.
  * @source 0x80143FD1 @kind unknown
  */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* Row word 0x64, the fourth word of the seeded row.
  * @source 0x8014402C @kind unknown
  */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* Row word 0x68, the fifth word of the seeded row.
  * @source 0x80144030 @kind unknown
  */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* Row word 0x6C, the sixth word of the seeded row.
  * @source 0x80144034 @kind unknown
  */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
@@ -89,14 +89,14 @@ void setFrontLocalMode(u16 local_mode);
 /* Shared two-word effect chain helper. */
 void func_80153DE8(void);
 /* Shared sound-cue helper. */
-void func_8015DF18(s32 arg0);
+void queueFrontendCue(s32 arg0);
 /* Shared sound cue and timer helper pair. */
-void func_80161CD0(u8 arg0, s32 arg1, s32 arg2);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void triggerFrontendSelectionCue(u8 arg0, s32 arg1, s32 arg2);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared overlay teardown helper the closing arm ends with. */
 void func_801A78F8(void);
 /* Overlay work-slot spawner at 0x801FC1D0: places one overlay object in the
@@ -165,18 +165,18 @@ void stateAdvanceCameraToggle(void);
  * 0x15 they claim the same two work slots through claimSlotIndexedPosition(0)
  * and claimSlotIndexedPosition(1) and do not advance. Sub-state 16, once
  * progress reads 0x17, clears the effect bank byte D_8014832E, runs
- * func_80161CD0(D_80145029, 0x64, 8) and advances to 0x11. Sub-state 17 stores
- * 0x240000 and 0x4A0000 in D_80149308 and D_8014930C, runs func_80153DE8,
+ * triggerFrontendSelectionCue(frontSelectionState, 0x64, 8) and advances to 0x11. Sub-state 17 stores
+ * 0x240000 and 0x4A0000 in renderPairXState and D_8014930C, runs func_80153DE8,
  * arms the countdown with 0xA and advances to 0x12. Sub-state 18 ticks the
  * countdown and, once it reads zero, arms the effect bank byte with 0x1F, runs
- * setFrontLocalMode(1), adds one to the progress byte, runs func_80161C20(0x49,
+ * setFrontLocalMode(1), adds one to the progress byte, runs activateFrontendSelection(0x49,
  * 0x64, 8) and advances to 0x13. Sub-state 19, once progress reads 0x1C, asks
  * the allocator for a front-end record index, publishes it in scratchpad byte
  * 0 and, unless it reads 0xFF, seeds byte 0 = 1 and byte 5 = 0x25 of the
  * record it selects, then advances to 0x14. Sub-state 20, once progress reads
- * 0x27, runs func_80161CD0(0x49, 0x64, 8), func_80161C20(0x51, 0x64, 8),
- * func_8015B580(D_8014686C, 0x1E), func_8015B580((u32)&D_80145548, 6) and
- * func_8015C058, clears the progress byte, the primary state byte and the
+ * 0x27, runs triggerFrontendSelectionCue(0x49, 0x64, 8), activateFrontendSelection(0x51, 0x64, 8),
+ * setSharedFlagBit(D_8014686C, 0x1E), setSharedFlagBit((u32)&D_80145548, 6) and
+ * releaseFrontendOverlay, clears the progress byte, the primary state byte and the
  * sub-state byte and ends with func_801A78F8.
  * It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra and
  * $s0, which the countdown arms hold the countdown address in while they tick
@@ -247,15 +247,15 @@ void runPrimaryState8Camera(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
-      *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x344;
-      *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
-      *(s32 *)(D_80144034 + (u32)slot[0] * 0x74u) = 0x192;
-      D_80143FD1[(u32)slot[0] * 0x74u] = 0x10;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x13;
+      *(s32 *)(entryOriginXTable + (u32)slot[0] * 0x74u) = -0x344;
+      *(s32 *)(entryOriginYTable + (u32)slot[0] * 0x74u) = D_801492DA;
+      *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = 0x192;
+      frontEntryValueTable[(u32)slot[0] * 0x74u] = 0x10;
     }
     D_80146876 = 0x10;
     D_80146875 = 5;
@@ -293,7 +293,7 @@ void runPrimaryState8Camera(void) {
 
     value = *countdown;
     if (value == 0x20u) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
       D_80146875 = 8;
       break;
     }
@@ -326,7 +326,7 @@ void runPrimaryState8Camera(void) {
 
     value = *countdown;
     if (value == 0x50u) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
       D_80146875 = 0xA;
       break;
     }
@@ -343,14 +343,14 @@ void runPrimaryState8Camera(void) {
 
     value = *countdown;
     if (value == 0x90u) {
-      func_8015DF18(0x204);
+      queueFrontendCue(0x204);
       D_80146875 = 0xB;
       index = findFreeRecord();
-      slot = D_1F800000;
+      slot = scratchpadTypeFlagsTable;
       slot[0] = index;
       if (index != 0xFFu) {
         recordTable[(u32)index * 0x74u] = 1;
-        D_80143FCD[(u32)slot[0] * 0x74u] = 0x23;
+        frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x23;
       }
       break;
     }
@@ -368,8 +368,8 @@ void runPrimaryState8Camera(void) {
     value = *countdown;
     if (value == 0xA0u) {
       D_80146875 = 0xC;
-      func_8015DF18(0x201);
-      func_8015DF18(0x205);
+      queueFrontendCue(0x201);
+      queueFrontendCue(0x205);
       break;
     }
     if ((value & 1u) != 0u) {
@@ -385,8 +385,8 @@ void runPrimaryState8Camera(void) {
 
     value = *countdown;
     if (value == 0x110u) {
-      func_8015DF18(0x202);
-      func_8015DF18(0x206);
+      queueFrontendCue(0x202);
+      queueFrontendCue(0x206);
       D_80146875 = 0xD;
       break;
     }
@@ -418,15 +418,15 @@ void runPrimaryState8Camera(void) {
   case 15:
     if (g_ScenarioProgress == 0x15u) {
       index = findFreeRecord();
-      slot = D_1F800000;
+      slot = scratchpadTypeFlagsTable;
       slot[0] = index;
       if (index != 0xFFu) {
         recordTable[(u32)index * 0x74u] = 1;
-        D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
-        *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x2AA;
-        *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
-        *(s32 *)(D_80144034 + (u32)slot[0] * 0x74u) = 0x200;
-        D_80143FD1[(u32)slot[0] * 0x74u] = 0x3C;
+        frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x13;
+        *(s32 *)(entryOriginXTable + (u32)slot[0] * 0x74u) = -0x2AA;
+        *(s32 *)(entryOriginYTable + (u32)slot[0] * 0x74u) = D_801492DA;
+        *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = 0x200;
+        frontEntryValueTable[(u32)slot[0] * 0x74u] = 0x3C;
       }
       D_80146875 = 0x10;
       break;
@@ -441,11 +441,11 @@ void runPrimaryState8Camera(void) {
       break;
     }
     D_8014832E = 0;
-    func_80161CD0(D_80145029, 0x64, 8);
+    triggerFrontendSelectionCue(frontSelectionState, 0x64, 8);
     D_80146875 = 0x11;
     break;
   case 17:
-    D_80149308 = 0x240000;
+    renderPairXState = 0x240000;
     D_8014930C = 0x4A0000;
     func_80153DE8();
     D_80146876 = 0xA;
@@ -463,7 +463,7 @@ void runPrimaryState8Camera(void) {
     setFrontLocalMode(1);
     progress = &g_ScenarioProgress;
     *progress = *progress + 1;
-    func_80161C20(0x49, 0x64, 8);
+    activateFrontendSelection(0x49, 0x64, 8);
     D_80146875 = 0x13;
     break;
   }
@@ -472,11 +472,11 @@ void runPrimaryState8Camera(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x25;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x25;
     }
     D_80146875 = 0x14;
     break;
@@ -486,11 +486,11 @@ void runPrimaryState8Camera(void) {
     if (*progress != 0x27u) {
       break;
     }
-    func_80161CD0(0x49, 0x64, 8);
-    func_80161C20(0x51, 0x64, 8);
-    func_8015B580(D_8014686C, 0x1E);
-    func_8015B580((u32)&D_80145548, 6);
-    func_8015C058();
+    triggerFrontendSelectionCue(0x49, 0x64, 8);
+    activateFrontendSelection(0x51, 0x64, 8);
+    setSharedFlagBit(D_8014686C, 0x1E);
+    setSharedFlagBit((u32)&D_80145548, 6);
+    releaseFrontendOverlay();
     *progress = 0;
     D_80146874 = 0;
     D_80146875 = 0;

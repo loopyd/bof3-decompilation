@@ -25,13 +25,13 @@ void stateAdvancePanelAccumulators(void) {
 
   work = SPAD_PTR_SLOT(struct GameWorkArea, 0x44u);
   if (work->pad_09[0] != 0) {
-    acc = &D_801481E8;
-    *acc += D_801481F8;
-    D_801481EC += D_801481FC;
-    D_801481F0 += D_80148200;
+    acc = &panelAxisXState;
+    *acc += panelDeltaXState;
+    panelAxisYState += panelDeltaYState;
+    panelAxisZState += panelDeltaZState;
     D_801492D8 = *acc >> 16;
-    D_801492DA = D_801481EC >> 16;
-    D_801492DC = D_801481F0 >> 16;
+    D_801492DA = panelAxisYState >> 16;
+    D_801492DC = panelAxisZState >> 16;
     work->pad_09[0]--;
   } else {
     work->unk_01 = 2;

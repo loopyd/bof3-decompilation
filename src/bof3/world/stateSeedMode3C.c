@@ -13,12 +13,12 @@ extern u8 stateHandlerData[]; /* @source 0x801F3504 @kind data */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F2FD0
  * @behavior Publishes the third shared work base D_80146110 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 3 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 3 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the mode-indexed byte of the table at
  *           0x801F3504 (indexed by the shared party-id byte D_80144F5C) and
  *           halfwords +0x2E/+0x30 = D_8014613E/D_80146140; unless the call
@@ -27,7 +27,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           address: its only in-image reference is the code-pointer word at
  *           0x801F52B8, the third entry of the handler run 0x801F52B0 that
  *           lists 0x801F2ED0/0x801F2F50/0x801F2FD0/0x801F3050 in address order
- *           inside this payload's T_801F5204 textbin blob, so the state
+ *           inside this payload's stateEntryPointerTable textbin blob, so the state
  *           dispatcher reaches it indirectly.
  * @status exact
  * @match 100.00
@@ -46,7 +46,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * and stateSeedMode3B
  * show the same body over the first and second of the three work bases, party-id
  * bytes and forwarded halfword pairs, and the boss overlay installer 0x800C1B0C
- * walks D_80145E90/D_80145FD0/D_80146110 as its three channel groups, so
+ * walks partyWorkRecordTable/D_80145FD0/D_80146110 as its three channel groups, so
  * D_80146110, D_80144F5C and the two +0x2E/+0x30 halfwords D_8014613E/D_80146140
  * all belong to the same party member. The mode table is this payload's own
  * 0x801F3504 span, which the generated name spells as a function although the
@@ -59,7 +59,7 @@ void stateSeedMode3C(
   u8 result;
 
   workRecordCursor1F800044 = D_80146110;
-  result = func_8015CB18(3, 0, stateHandlerData[D_80144F5C], D_8014613E, D_80146140);
+  result = seedFrontendRecord(3, 0, stateHandlerData[D_80144F5C], D_8014613E, D_80146140);
   if (result != 0xFF) {
     workRecordCursor1F800044[0xB] = result;
   }

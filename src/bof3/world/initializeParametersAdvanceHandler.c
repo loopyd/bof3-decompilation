@@ -15,11 +15,11 @@ void initializeParametersAdvanceHandler(void) {
   u32* clearWords;
   u8* dispatchWork;
 
-  scratchpadWorkPointer[0x24u] = D_80143FEC[0u];
-  scratchpadWorkPointer[0x25u] = D_80143FEC[1u];
-  scratchpadWorkPointer[0x26u] = D_80143FEC[2u];
-  scratchpadWorkPointer[0x27u] = D_80143FEC[3u];
-  scratchpadWorkPointer[0x28u] = D_80143FEC[4u];
+  scratchpadWorkPointer[0x24u] = entryParameterTable[0u];
+  scratchpadWorkPointer[0x25u] = entryParameterTable[1u];
+  scratchpadWorkPointer[0x26u] = entryParameterTable[2u];
+  scratchpadWorkPointer[0x27u] = entryParameterTable[3u];
+  scratchpadWorkPointer[0x28u] = entryParameterTable[4u];
   scratchpadWorkPointer[0x29u] = 5u;
 
   seedWork = (u8*)scratchpadWorkPointer;

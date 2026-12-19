@@ -97,7 +97,7 @@ extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 
 /* Text submitter of the main executable: the row position, the alignment, the
  * number of cells and the cell run. This payload only calls it.
  * @source 0x8014FC90 */
-extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8 *arg4);
 
 /* Primitive-append helper of the main executable: the ordering-table slot and
@@ -123,7 +123,7 @@ extern s32 mathSineFixed(s32 phase);
  * unnamed: it stamps the packet it is given as the Gouraud triangle the panel
  * fills. This payload only calls it.
  * @source 0x8017A97C */
-extern void func_8017A97C(void *arg0);
+extern void seedTrianglePrimitive(void *arg0);
 
 /* Panel icon emitter of this overlay, a shared panel template wrapper that is
  * already lifted exact in this target. The original zero-extends both icon
@@ -139,7 +139,7 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           panel at (x + 3, y + 3) through drawFramedTexturedPanel with the shade 0 and
  *           the shared CLUT-bank byte clutBank, and takes the record the
  *           selector byte indexes with a 0x14-byte stride. The record label is
- *           submitted through func_8014FC90 at (x + 0x27 - labelLen * 4,
+ *           submitted through drawStyledTextRun at (x + 0x27 - labelLen * 4,
  *           y + 0x28) as a labelLen-cell run with the alignment 0, so it is
  *           right aligned on the panel. The slot count is 1 for the selector 0,
  *           2 for the selectors 1 through 3 and 3 for every other selector. The
@@ -148,7 +148,7 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           backdrop-marker vertices in D_801D8F18 with the horizontal term
  *           shifted down by 11 and the vertical term by 12. Those vertices fill
  *           one Gouraud triangle taken from g_PrimCursor and stamped by
- *           func_8017A97C: the three vertex pairs at (x + 0x26, y + 0x17) plus
+ *           seedTrianglePrimitive: the three vertex pairs at (x + 0x26, y + 0x17) plus
  *           the rotated offsets, the red and green bytes of each vertex set to
  *           that vertex's rotated y shifted left by three and biased by -0x61,
  *           the blue bytes zero, and the 0x1C-byte packet appended at slot 1
@@ -212,7 +212,7 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
     iconId = D_801D0D18;
     drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x45, 0x30, 0, clutBank);
     record = &table.entry[index & 0xFF];
-    func_8014FC90((s16)(x + 0x27 - record->labelLen * 4), (s16)(y + 0x28), 0,
+    drawStyledTextRun((s16)(x + 0x27 - record->labelLen * 4), (s16)(y + 0x28), 0,
                   record->labelLen, record->label);
     switch (index) {
     case 0:
@@ -234,7 +234,7 @@ void renderRotatingIconPanel(u16 x, u16 y, u8 index, u8 mask,
                            D_801D8B9C[i].y * mathCosineFixed(angle)) >> 12;
     }
     marker = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(marker);
+    seedTrianglePrimitive(marker);
     marker->x0 = x + 0x26 + D_801D8F18[0].x;
     marker->y0 = y + 0x17 + D_801D8F18[0].y;
     marker->x1 = x + 0x26 + D_801D8F18[1].x;

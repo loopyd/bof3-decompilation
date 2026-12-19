@@ -7,7 +7,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                           u8 context_kind);
 
 /* The 0x74-byte row at recordTable is seeded through one extern base per field
- * (D_80143FCD/D_80143FD1 and the word bases D_8014402C/D_80144030/D_80144034)
+ * (frontEntryHandlerState/frontEntryValueTable and the word bases entryOriginXTable/entryOriginYTable/entryOriginZTable)
  * because the original re-materialises `lui at,0x8014` for every statement: a
  * single struct base lets the compiler fold the trailing stores into one
  * base+offset chain. Same spelling as the exact scena00 row seeders.
@@ -16,14 +16,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @behavior Runs the secondary SCENA16 controller selected by the state byte
  * D_80146875 through a twelve-entry absolute jump table: state 0, while the gate
  * word frontModeGate is clear, runs setFrontLocalMode(1), func_8016C0C0(0, 0) and
- * func_80161C20(6, 0x50, 8), raises flag 0x80 in the mode word D_80146258 and
+ * activateFrontendSelection(6, 0x50, 8), raises flag 0x80 in the mode word D_80146258 and
  * advances; state 1 draws the 0x7A/0x64 window from D_80010020 over the shared
  * VRAM base and, while the gate word is clear, clears D_80146876 and advances;
  * state 2 counts D_80146876 up, runs func_8016C0C0(counter, counter),
  * re-draws that window and, at 0x7F, runs
  * setFrontLocalMode(0), clears the counter and advances; state 3 keeps re-drawing
  * that window while the gate word is set and otherwise arms effect bank 0x1F in
- * D_8014832E, runs func_8015C088/func_8015C100/setFrontLocalMode(1), stores 1 in
+ * D_8014832E, runs startFrontendSession/func_8015C100/setFrontLocalMode(1), stores 1 in
  * D_80146867, clears D_80146876 and advances; state 4 at D_80146867 = 0x54 runs
  * setFrontLocalMode(0) and advances; state 5, while the gate word is clear, clears
  * D_8014832E, runs setFrontLocalMode(1) and advances; state 6 draws the 0x50/0x50
@@ -39,7 +39,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_801492DC at +0x64/+0x68/+0x6C, +9 = 0x60) before advancing; state 11, at
  * D_80146867 = 0x60, seeds the front selector context
  * resolveFrontSelection(0x1F, 0x70000, 0x140000, 0), stores 0xFF in D_80143F1D, runs
- * func_80161CD0(6, 0x50, 0x40), clears D_80146866 and D_80146875 and sets
+ * triggerFrontendSelectionCue(6, 0x50, 0x40), clears D_80146866 and D_80146875 and sets
  * D_80146874 to 3. States 0 through 10 advance D_80146875; states 0, 4, 5,
  * 8, 9 and 10 use its address. The row writes re-read the scratchpad index.
  * @source 0x801F7230
@@ -58,7 +58,7 @@ void runSecondaryState2Controller(void) {
       if (frontModeGate == 0u) {
         setFrontLocalMode(1u);
         func_8016C0C0(0, 0);
-        func_80161C20(6u, 0x50, 8);
+        activateFrontendSelection(6u, 0x50, 8);
         next = &D_80146875;
         step = *next;
         flags = D_80146258;
@@ -97,7 +97,7 @@ void runSecondaryState2Controller(void) {
         break;
       }
       D_8014832E = 0x1fu;
-      func_8015C088();
+      startFrontendSession();
       func_8015C100();
       setFrontLocalMode(1u);
       ((u8 *)&g_ScenarioProgress)[3] = 1u;
@@ -184,17 +184,17 @@ void runSecondaryState2Controller(void) {
       }
 
       object_index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) =
             (s32)((s16)D_801492D8 + 0x180);
-        *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-        *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0x60u;
+        *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+        *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0x60u;
       }
 
       next = &D_80146875;
@@ -206,7 +206,7 @@ void runSecondaryState2Controller(void) {
       if (((u8 *)&g_ScenarioProgress)[3] == 0x60u) {
         resolveFrontSelection(0x1fu, 0x70000u, 0x140000u, 0u);
         D_80143F1D = 0xffu;
-        func_80161CD0(6u, 0x50, 0x40);
+        triggerFrontendSelectionCue(6u, 0x50, 0x40);
         ((u8 *)&g_ScenarioProgress)[2] = 0u;
         D_80146874 = 3;
         D_80146875 = 0u;

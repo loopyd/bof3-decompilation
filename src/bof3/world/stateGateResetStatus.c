@@ -2,7 +2,7 @@
 
 extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
 extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
-extern u8 *D_80148208;
+extern u8 *workRecordPointerState;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
@@ -10,7 +10,7 @@ extern u8 D_80146875;
  * @behavior Reads the shared gate byte areaMode with a signed byte read
  *           (`lb`, so the cell is s8). When the gate byte is zero it stores
  *           0xFFFF into the shared status halfword areaStatusCode (`ori v0,0,0xFFFF`,
- *           `sh`), publishes the work record pointer cell D_80148208 into a
+ *           `sh`), publishes the work record pointer cell workRecordPointerState into a
  *           register and increments that record's unsigned halfword at offset
  *           0x7E in place (`lhu`, `addiu` 1, `sh`), then requests primary state
  *           0xD and sub-state 8 by storing 0xD into D_80146874 and 8 into
@@ -29,7 +29,7 @@ void stateGateResetStatus(
   u8 *record;
 
   if (areaMode == 0) {
-    record = D_80148208;
+    record = workRecordPointerState;
     areaStatusCode = 0xFFFF;
     *(u16 *)(record + 0x7E) += 1;
     D_80146874 = 0xD;

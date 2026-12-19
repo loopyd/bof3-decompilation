@@ -30,7 +30,7 @@ void renderSlideEntryPanel(void) {
     renderLabeledStatusCells(88 + sliding[9] * 45, 40, 0);
   } else {
     renderFilledInsetBorder(20, 18, 280, 19, 0);
-    if (D_80145E93 >= 3u) {
+    if (frontendRequestSelectorState >= 3u) {
       mode = scratchpadWorkPointer;
       mask = (u8)(1u << mode[6]);
     } else {
@@ -44,13 +44,13 @@ void renderSlideEntryPanel(void) {
   submitPanelPair((s16)(-(pair[9] * 80)), 78);
   entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
-  if (D_80144FE4[index] != 0) {
+  if (entryAvailabilityTable[index] != 0) {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, (u8)index);
     sprite = scratchpadWorkPointer;
     {
       s16 sprite_index = FIELD_REF(s16, sprite, 0x3E);
 
-      renderSlidingAmountSummary((u8)sprite_index, D_80144FE4[sprite_index], sprite[9]);
+      renderSlidingAmountSummary((u8)sprite_index, entryAvailabilityTable[sprite_index], sprite[9]);
     }
   } else {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, 255);

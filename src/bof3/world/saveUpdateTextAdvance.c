@@ -10,10 +10,10 @@
  */
 void saveUpdateTextAdvance(void)
 {
-  D_801E31F4 = D_801E31F0;
+  savedTextAdvanceState = textAdvanceState;
   if ((GAME_FRONT_PAD_STATE & 0xE040) != 0) {
-    D_801E31F0 = 1;
+    textAdvanceState = 1;
   } else {
-    D_801E31F0 = 0;
+    textAdvanceState = 0;
   }
 }

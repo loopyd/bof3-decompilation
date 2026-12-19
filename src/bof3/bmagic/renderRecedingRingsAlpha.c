@@ -10,12 +10,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * callee-saved register for the whole body and reaches the sampler amplitude at
  * 0x1F800000 as that pointer's word below, so both cells are addressed through
  * this one binding. */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad fade cell at 0x1F800008. The primitive byte stores that follow the
  * publish go through the cursor pointer, so every read of the cell after them
  * reloads it, the form the original emits. */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad vertex array at 0x1F800014: four SVECTORs the body samples into
  * and projects from. The third vertex at 0x1F800024 is that array plus two
@@ -126,7 +126,7 @@ void renderRecedingRingsAlpha(
   s32 n;
   s32 one;
 
-  base = &D_1F800004;
+  base = &scratchpadAngleState;
   shape = &scratchpadVectors;
   next = shape + 2;
   one = 1;
@@ -198,7 +198,7 @@ void renderRecedingRingsAlpha(
                     &depth, &flag);
       a = g_battle_work[9] - off;
       if (a > 0) {
-        fade = &D_1F800008;
+        fade = &scratchpadWidthState;
         *fade = a;
         if (a < 5) {
           *fade = a * 0x30;

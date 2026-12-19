@@ -16,7 +16,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * both into the same work-object words 0x34/0x38 that this entry fills. Splat
  * binds both addresses through this target's generated undefined_syms_auto.txt,
  * so no target-map row is needed. */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Shared battle work pointer in main RAM. The sibling bmagic lifts read the same
@@ -28,7 +28,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Helper of the main executable at 0x8015D71C. The world lifts declare the same
  * one-argument prototype and pass a constant selector. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* @source 0x801F05FC
  * @behavior Entry 0 of the five-entry work-state table at 0x801EEC70
@@ -78,7 +78,7 @@ void stateMotionChannelFields(void) {
   tint = (s8 *)g_battle_work;
   tint[0x5F] = value;
   words = (u32 *)g_battle_work;
-  words[13] = D_80149308[0];
+  words[13] = renderPairXState[0];
   words[14] = D_8014930C[0];
   words[15] = ((u32 *)record801EB4E0)[15];
   ((u8 *)words)[0x48] = 2;
@@ -86,7 +86,7 @@ void stateMotionChannelFields(void) {
   words[17] = 0x28000u;
   tilt = g_battle_work;
   tilt[0x27] = record801EB4E0[0x27];
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
   countdown = g_battle_work;
   countdown[9] = 0x20;
   step = g_battle_work;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 /* @source 0x801F3450 */
 extern void stateApplySelection(void);
 
@@ -36,12 +36,12 @@ void stateInvokeHelperAdvance(void) {
         value = 7;
         break;
       default:
-        D_80148210[5] += 2;
+        workCounterRecordState[5] += 2;
         return;
     }
     work[8] = value;
     stateApplySelection();
   } else {
-    D_80148210[5] += 2;
+    workCounterRecordState[5] += 2;
   }
 }

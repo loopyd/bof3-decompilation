@@ -17,12 +17,12 @@ extern u8 D_80146914[];
 /* Scratchpad cursor cell that every overlay step reads its current work slot
  * from, and the shared main-executable copy of the same pointer. */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u8 *D_80146884;
+extern u8 *workRecordCursorState;
 
 /* Shared 0x140-byte work-record array of the main executable, entered at the
  * two words holding one record's world coordinates. */
-extern u8 D_80145EC4[];
-extern u8 D_80145EC8[];
+extern u8 sharedPositionXState[];
+extern u8 sharedPositionYState[];
 
 s32 func_8015CA48(void);
 void func_801A4AA8(void);
@@ -87,7 +87,7 @@ s32 claimSlotIndexedPosition(s32 arg0) {
   offset = (u8)index * 0x98;
   slot = &workRecordTable[offset];
   scratchpadWorkPointer = slot;
-  D_80146884 = slot;
+  workRecordCursorState = slot;
 
   func_801A4AA8();
   applyMainLookupRecord(0x67);
@@ -95,10 +95,10 @@ s32 claimSlotIndexedPosition(s32 arg0) {
   scratchpadWorkPointer[0] = 1;
 
   position_offset = (u8)arg0 * 0x140;
-  coord_x = PSX_REF(s32, D_80145EC4 + position_offset) + 0x8000;
+  coord_x = PSX_REF(s32, sharedPositionXState + position_offset) + 0x8000;
   FIELD_REF(s32, scratchpadWorkPointer, 0x34) = coord_x;
   PSX_REF(s32, D_80146908 + offset) = coord_x;
-  coord_y = PSX_REF(s32, D_80145EC8 + position_offset);
+  coord_y = PSX_REF(s32, sharedPositionYState + position_offset);
   FIELD_REF(s32, scratchpadWorkPointer, 0x38) = coord_y;
   PSX_REF(s32, D_8014690C + offset) = coord_y;
   PSX_REF(s32, D_80146910 + offset) = 0;

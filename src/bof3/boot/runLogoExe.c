@@ -1,8 +1,8 @@
 #include "bof3/core/slus_internal.h"
 
-extern u32    D_80143EA0;
-extern u32    D_80143EA4;
-extern u_long D_80143DB8;
+extern u32    logoExecEntryState;
+extern u32    logoExecAuxState;
+extern u_long bootReturnOrderingTable;
 
 /* @behavior loads and transfers control to LOGO.EXE, then restores the boot
  * rendering path after the loaded executable returns.
@@ -17,9 +17,9 @@ void runLogoExe(void) {
 
   resourceLoadImageFile(logoExePathStrings);
 
-  exec_state = &D_80143EA0;
+  exec_state = &logoExecEntryState;
   *exec_state = 0x801FF000;
-  D_80143EA4 = 0;
+  logoExecAuxState = 0;
 
   StopCallback();
   PadStop();
@@ -29,7 +29,7 @@ void runLogoExe(void) {
   ExitCriticalSection();
   initBootDiscEvents();
 
-  ordering_table = &D_80143DB8;
+  ordering_table = &bootReturnOrderingTable;
   ClearOTag(ordering_table, 8);
   DrawOTag(ordering_table);
   ordering_table += 0x24;

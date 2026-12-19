@@ -6,7 +6,7 @@ void clearQueuedSlotState(void);
  * image, which the generated undefined_syms_auto.txt row of this target already
  * names, so the name needs no target-map row. The original reads it unsigned,
  * ors 0x4 and stores it back, the store filling the helper call's delay slot. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF02C
  * @behavior Entry 1 of the two-entry local handler pair built by
@@ -32,7 +32,7 @@ extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           occurs in no other span of this tree, so no byte-identical sibling
  *           exists. The boundary comes from this overlay's own Splat segment,
  *           whose next entry starts at 0x801EF080. Representation note: the
- *           direct `D_801462E8 |= 4` spelling measured 16/21 instructions
+ *           direct `battleFlagsState |= 4` spelling measured 16/21 instructions
  *           (72.73%) because it folds the halfword address into the load's base
  *           and re-materialises it into $at for the store, while taking the cell
  *           through a local pointer keeps one base register live and fills the
@@ -46,7 +46,7 @@ void raiseFlagInvokeHelper(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if ((*(u32 *)(work + 0x8) & 0xFF00FF00u) == 0) {
-    u16 *flags = &D_801462E8;
+    u16 *flags = &battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

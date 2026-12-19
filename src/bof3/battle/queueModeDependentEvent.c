@@ -30,15 +30,15 @@ void queueModeDependentEvent(void) {
   u32         id;
   u8*         table = local_18;
 
-  __builtin_memcpy(local_18, D_801D0C98, sizeof(local_18));
-  mode = D_801463D0;
+  __builtin_memcpy(local_18, modeEventIdsTable, sizeof(local_18));
+  mode = battleTurnCounterState;
 
   if (mode == 1u) {
-    id = func_801502D0(table[rand() & 1]);
+    id = resolveTextHandle(table[rand() & 1]);
   } else if ((mode != 0u) && (mode < 5u)) {
-    id = func_801502D0(local_18[2 + (rand() & 1)]);
+    id = resolveTextHandle(local_18[2 + (rand() & 1)]);
   } else {
-    id = func_801502D0(local_18[4 + (rand() & 1)]);
+    id = resolveTextHandle(local_18[4 + (rand() & 1)]);
   }
   overwriteEventSlot(0u, 2u, 0u, 0u, 0xffu, id);
 }

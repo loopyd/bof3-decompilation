@@ -33,7 +33,7 @@ segments:
     - c
     - stateSelectFlagBand
     - '@source: src/bof3/world/stateSelectFlagBand.c'
-    - '@behavior: Handler index 0 of the overlay state-byte-2 handler table at 0x801F42DC: copies the low byte of the work record halfword at 0x36 into record byte 0x0B, tests the flag named by the band tables D_801F42CC and D_801F42D0 at the D_80144E88 bank through func_8015B5D4, and either stores handler 3 into record byte 0x02 and bandPositionTable[0x0B] plus 2 into record word 0x38 or increments handler byte 0x02, stores bandPositionTable[0x0B] into record word 0x38 and queues two shared UI markers at x 0x29 with size 0x50; both paths store -0x2B80 into record word 0x34, scale word 0x38 to (word << 7) - 0x4040 and call renderStepBandQuads and renderFixedOffsetQuad.'
+    - '@behavior: Handler index 0 of the overlay state-byte-2 handler table at 0x801F42DC: copies the low byte of the work record halfword at 0x36 into record byte 0x0B, tests the flag named by the band tables D_801F42CC and D_801F42D0 at the scenarioFlagBankTable bank through testSharedFlagBit, and either stores handler 3 into record byte 0x02 and bandPositionTable[0x0B] plus 2 into record word 0x38 or increments handler byte 0x02, stores bandPositionTable[0x0B] into record word 0x38 and queues two shared UI markers at x 0x29 with size 0x50; both paths store -0x2B80 into record word 0x34, scale word 0x38 to (word << 7) - 0x4040 and call renderStepBandQuads and renderFixedOffsetQuad.'
   - - 424
     - asm
     - advanceFlaggedSubstep
@@ -89,17 +89,17 @@ segments:
     - c
     - stateGateStepStatus
     - '@source: src/bof3/world/stateGateStepStatus.c'
-    - '@behavior: latches 0xFFFF into the shared status halfword areaStatusCode, then reads the shared gate byte areaMode: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 1 and stores 0x0A into the shared area status byte D_80146865, and once the gate byte is set it runs the same helper with 2 and stores 0x14 there instead.'
+    - '@behavior: latches 0xFFFF into the shared status halfword areaStatusCode, then reads the shared gate byte areaMode: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 1 and stores 0x0A into the shared area status byte scenarioWindowState, and once the gate byte is set it runs the same helper with 2 and stores 0x14 there instead.'
   - - 3744
     - c
     - stateGateStepRecord
     - '@source: src/bof3/world/stateGateStepRecord.c'
-    - '@behavior: latches 0xFFFF into the shared status halfword areaStatusCode, then reads the shared gate byte areaMode: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 3 and yields 0x1E, and once the gate byte is set it runs the same helper with 4, clears the byte the work-record pointer cell D_80148208 addresses and yields 0x28; both arms converge on one sb of that value to the shared area status byte D_80146865.'
+    - '@behavior: latches 0xFFFF into the shared status halfword areaStatusCode, then reads the shared gate byte areaMode: while that byte is zero it runs the shared front-end step helper 0x801BE1B0 with 3 and yields 0x1E, and once the gate byte is set it runs the same helper with 4, clears the byte the work-record pointer cell workRecordPointerState addresses and yields 0x28; both arms converge on one sb of that value to the shared area status byte scenarioWindowState.'
   - - 3848
     - c
     - setEntryGateClear
     - '@source: src/bof3/world/setEntryGateClear6.c'
-    - '@behavior: stores 0xFFFF into the shared status halfword areaStatusCode on every path; when the shared gate byte areaMode is zero it writes the state-entry tuple uiMode = 0x0A, fairyProgress = 0 and D_801448ED = 0xFF.'
+    - '@behavior: stores 0xFFFF into the shared status halfword areaStatusCode on every path; when the shared gate byte areaMode is zero it writes the state-entry tuple uiMode = 0x0A, fairyProgress = 0 and fairySlotIndexState = 0xFF.'
   - - 3912
     - c
     - stateWaitClaimFlag
@@ -109,7 +109,7 @@ segments:
     - c
     - stateGateCodeStatus
     - '@source: src/bof3/world/stateGateCodeStatus.c'
-    - '@behavior: Overlay status selector: reads the shared gate byte areaMode and stores status 0x64 when it is set; when the gate byte is zero it probes the codes 0x49, 0x3F, 0x27 and 0x1D through the shared mapper func_8016628C, stores status 0x63 when any code is absent, otherwise sets all four codes through func_801665A0 and stores status 0x62 without touching the mode byte; the gated and absent-code paths both store the selected status into areaStatusCode and 6 into the shared mode index byte at 0x801D4285.'
+    - '@behavior: Overlay status selector: reads the shared gate byte areaMode and stores status 0x64 when it is set; when the gate byte is zero it probes the codes 0x49, 0x3F, 0x27 and 0x1D through the shared mapper func_8016628C, stores status 0x63 when any code is absent, otherwise sets all four codes through setSlotGroupValue and stores status 0x62 without touching the mode byte; the gated and absent-code paths both store the selected status into areaStatusCode and 6 into the shared mode index byte at 0x801D4285.'
   - - 4308
     - c
     - setHandlerIndex3Gate

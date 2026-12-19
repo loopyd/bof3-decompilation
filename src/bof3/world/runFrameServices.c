@@ -1,7 +1,7 @@
 #include "bof3/world/area03004_internal.h"
 
 /* @behavior runs the shared frame-service chain of the AREA030 overlay frame:
- * func_801527E4, func_801BDAB8, stateScrollActiveRecords, publishActiveWorkRecord and func_8014BA54
+ * updateWorldSceneFrame, func_801BDAB8, stateScrollActiveRecords, publishActiveWorkRecord and finishFrameServices
  * are called in that order and the function returns. The GAME.EMI entry-0
  * front-end substate-4 handler func_801985C8 calls it inside both of its wait
  * loops (direct jals at 0x80198614 and 0x80198694, each loop iteration followed
@@ -13,9 +13,9 @@
  * @residual none
  */
 void runFrameServices(void) {
-    func_801527E4();
+    updateWorldSceneFrame();
     func_801BDAB8();
     stateScrollActiveRecords();
     publishActiveWorkRecord();
-    func_8014BA54();
+    finishFrameServices();
 }

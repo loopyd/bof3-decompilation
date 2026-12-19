@@ -34,9 +34,9 @@ void statePrimaryStageChain(void) {
       }
 
       func_8016C0C0(0, 0);
-      func_80150224(0x10u);
+      startFrontendAction(0x10u);
       D_80143BB0 = 2u;
-      func_80161C20(6u, 0x5a, 8);
+      activateFrontendSelection(6u, 0x5a, 8);
       D_80146876 = 0u;
       D_80146875 = 1u;
       D_80146258 |= 0x80u;
@@ -56,7 +56,7 @@ void statePrimaryStageChain(void) {
 
       func_8016C0C0(0x7f, 0x7f);
       D_8014832E = 0x1fu;
-      func_8015C088();
+      startFrontendSession();
       func_8015C100();
       setFrontLocalMode(1u);
       D_80146867 = 1u;
@@ -75,7 +75,7 @@ void statePrimaryStageChain(void) {
     case 3:
       if (frontModeGate == 0u) {
         D_8014832E = 0u;
-        func_80150224(0x11u);
+        startFrontendAction(0x11u);
         D_80143BB0 = 2u;
         D_80146875 = 4u;
       }
@@ -106,17 +106,17 @@ void statePrimaryStageChain(void) {
       }
 
       object_index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) =
             (s32)((s16)D_801492D8 + 0x180);
-        *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-        *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0x60u;
+        *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+        *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0x60u;
       }
 
       D_80146875 = 7u;
@@ -127,7 +127,7 @@ void statePrimaryStageChain(void) {
       if (D_80146867 == 0x60u) {
         resolveFrontSelection(0x1fu, 0x70000u, 0x140000u, 0u);
         D_80143F1D = 0xffu;
-        func_80161CD0(6u, 0x5a, 0x40);
+        triggerFrontendSelectionCue(6u, 0x5a, 0x40);
         D_80146874 = 3u;
         D_80146875 = 0u;
       }

@@ -2,14 +2,14 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
-extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
+extern SVECTOR scratchpadFarXState; /* @source 0x1F80002C @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
@@ -62,22 +62,22 @@ void renderFadeTexturedQuads(void)
 
     band = 24;
     count = 1;
-    shade = &D_1F800006 + 1;
-    radii = &D_1F800006 - 2;
+    shade = &scratchpadExtentState + 1;
+    radii = &scratchpadExtentState - 2;
     shape = &D_1F80001C - 1;
     row = 96;
     lower_row = 64;
     lower_phase = 0xB80;
     do {
         work = g_battle_work;
-        D_1F800006 = 129;
-        D_1F800008 = 129;
+        scratchpadExtentState = 129;
+        scratchpadWidthState = 129;
         if (count - 1 < work[9] - 16) {
-            D_1F800006 = work[9] - 15 - count;
-            if (D_1F800006 < 17) {
-                D_1F800006 = 129 - (D_1F800006 << 3);
+            scratchpadExtentState = work[9] - 15 - count;
+            if (scratchpadExtentState < 17) {
+                scratchpadExtentState = 129 - (scratchpadExtentState << 3);
             } else {
-                D_1F800006 = 1;
+                scratchpadExtentState = 1;
             }
         }
         if (count < g_battle_work[9] - 16) {
@@ -91,10 +91,10 @@ void renderFadeTexturedQuads(void)
         radii[0] = (mathCosineFixed(lower_phase) * radii[-1]) >> 12;
         radii[1] = (mathCosineFixed(band << 7) * radii[-1]) >> 12;
         D_1F80001C.vx = (mathSineFixed(0) * radii[0]) >> 12;
-        D_1F80001E = (mathCosineFixed(0) * radii[0]) >> 12;
-        D_1F800018 = D_1F800020 = (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
-        D_1F80002C.vx = (mathSineFixed(0) * radii[1]) >> 12;
-        D_1F80002E = (mathCosineFixed(0) * radii[1]) >> 12;
+        scratchpadMidYState = (mathCosineFixed(0) * radii[0]) >> 12;
+        scratchpadEdgeZState = D_1F800020 = (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
+        scratchpadFarXState.vx = (mathSineFixed(0) * radii[1]) >> 12;
+        scratchpadFarYState = (mathCosineFixed(0) * radii[1]) >> 12;
         D_1F800028 = D_1F800030 = (u32)(mathSineFixed(band << 7) * radii[-1]) >> 12;
         saved_row = lower_row;
         i = 1;

@@ -44,13 +44,13 @@ void drawBattleLocalPanel(void)
                 *bank);
 
   sel = &entryCostAccumulator;
-  panel_count = (PSX_REF(u16, (u32)D_801EBF08 + 0x8Au) < *sel) ? 7 : 0;
-  func_8014FF0C((s16)(BATTLE_PANEL_BOX->x + 0x88),
+  panel_count = (PSX_REF(u16, (u32)battleMessageSlotState + 0x8Au) < *sel) ? 7 : 0;
+  drawTextBufferAt((s16)(BATTLE_PANEL_BOX->x + 0x88),
                 (s16)(BATTLE_PANEL_BOX->y + 0xC), panel_count,
                 &battleApParamStrings);
   sprintf((char *)D_80145AD4, (const char *)&battlePanelIndexFormat,
           *sel);
-  func_8014FF0C((s16)(BATTLE_PANEL_BOX->x + 0xA0),
+  drawTextBufferAt((s16)(BATTLE_PANEL_BOX->x + 0xA0),
                 (s16)(BATTLE_PANEL_BOX->y + 0xC), panel_count,
                 D_80145AD4);
 
@@ -67,6 +67,6 @@ void drawBattleLocalPanel(void)
                        PSX_REF(u8, 0x801462E7u) * 0x1E);
       cursor_y = (u16)(BATTLE_PANEL_BOX->y + 0x2C + ((u8)substate << 5));
     }
-    func_801647C4(cursor_x, cursor_y, 0);
+    drawCursorMarker(cursor_x, cursor_y, 0);
   }
 }

@@ -34,14 +34,14 @@ void renderRandomRadialBands(void) {
   s32           projected;
   s32           depth;
 
-  base = (s32*)&D_1F800000;
+  base = (s32*)&scratchpadTypeFlagsTable;
   *base = 0x40;
-  D_1F800004 = (s32)((s32)(((((u8*)scratchpadWorkPointer)[0x0b]) + 2) & 0x0fu) << 8);
-  D_1F80000C = ((u8*)scratchpadWorkPointer)[0x0a];
-  *(s32*)&D_1F800008 = rand() & 0x3f;
+  scratchpadAngleState = (s32)((s32)(((((u8*)scratchpadWorkPointer)[0x0b]) + 2) & 0x0fu) << 8);
+  scratchpadCentreYState = ((u8*)scratchpadWorkPointer)[0x0a];
+  *(s32*)&scratchpadWidthState = rand() & 0x3f;
   i = 1;
   scratchpadVectors.vx = 0;
-  rotation_or_product = mathSineFixed(D_1F800004) * *base;
+  rotation_or_product = mathSineFixed(scratchpadAngleState) * *base;
   scratchpadVectors.vz = 0;
   stage = (s32*)(base + 1);
   count_or_ready = stage[2];
@@ -59,16 +59,16 @@ void renderRandomRadialBands(void) {
     appendRenderPrim(2, 0x0c);
 
     prim = g_PrimCursor;
-    func_8017AA94(prim);
+    stampPrimitiveHeader(prim);
     SetSemiTrans(prim, 1);
 
     RotTransPers(&scratchpadVectors, (long*)(prim + 8), (long*)&projected,
                  (long*)&depth);
 
     if (rand() & 1) {
-      D_1F800000 = (rand() & 0x3f) + 0x80;
+      scratchpadTypeFlagsTable = (rand() & 0x3f) + 0x80;
     } else {
-      D_1F800000 = 0x80 - (rand() & 0x3f);
+      scratchpadTypeFlagsTable = 0x80 - (rand() & 0x3f);
     }
 
     phase = (s32)((s32)(((((u8*)scratchpadWorkPointer)[0x0b]) + i + 2) & 0x0fu) << 8);

@@ -4,13 +4,13 @@
  * with a zero-extending halfword load before the frame is created. It lies
  * outside this EMI payload and keeps the original `lhu` width.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared sprite-grid index byte of the main executable, handed straight to the
  * overlay sprite emitter renderSpriteGrid. The original reads it with `lbu` into
  * the first argument register ahead of the frame setup.
  * @source 0x80144953 @kind unknown */
-extern u8 D_80144953;
+extern u8 spriteGridIndexState;
 
 /* Shared UI byte of the main executable that this overlay arms with 1 on the
  * phase change and that its handlers never read back. Owned by the shared map,
@@ -51,9 +51,9 @@ extern void renderMasterListPanel(s32 x, s32 y);
  *           which callUiPhaseTable indexes with the shared UI
  *           phase byte, and the same drawing pair its sibling func_801D2190
  *           opens with. It reads the shared front-end effect-busy gate halfword
- *           D_80143C40 once at entry. While that gate is set the handler only
+ *           frontModeGateState once at entry. While that gate is set the handler only
  *           redraws the shared screen: it passes the shared sprite-grid index
- *           byte D_80144953 to this overlay sprite emitter renderSpriteGrid and
+ *           byte spriteGridIndexState to this overlay sprite emitter renderSpriteGrid and
  *           then draws this overlay panel at the fixed coordinates 0x37, 0x37
  *           through renderMasterListPanel. Once the gate is clear it resets the shared
  *           UI phase state instead of drawing: the per-frame phase timer
@@ -67,13 +67,13 @@ extern void renderMasterListPanel(s32 x, s32 y);
  * @residual none
  */
 void updateUiPhaseState(void) {
-  if (D_80143C40 == 0) {
+  if (frontModeGateState == 0) {
     D_80148654 = 0;
     D_80148650 = 1;
     D_80148651 = 0;
     D_80148652 = 0;
   } else {
-    renderSpriteGrid(D_80144953);
+    renderSpriteGrid(spriteGridIndexState);
     renderMasterListPanel(0x37, 0x37);
   }
 }

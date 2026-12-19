@@ -29,9 +29,9 @@ void decrementCountdownResourceSelect(void) {
     return;
   }
 
-  if (D_80146865 == 1) {
+  if (scenarioWindowState == 1) {
     D_80146866 = 5;
-    D_80146865 = 2;
+    scenarioWindowState = 2;
     g_areaWork->mode = 6;
     return;
   }

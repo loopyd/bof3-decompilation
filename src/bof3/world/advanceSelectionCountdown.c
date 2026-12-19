@@ -6,7 +6,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared countdown halfword that the scenario code steps. */
 extern u16 D_80146876; /* @source 0x80146876 @kind data */
 /* Shared record pointer whose +0x0A halfword is the active step's countdown. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F2E60
  * @behavior Overlay handler and entry 1 of both two-word work-byte-0x04 handler
@@ -41,6 +41,6 @@ void advanceSelectionCountdown(void) {
     D_1F800044[4] = 0;
     D_1F800044[0xA] = 0;
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

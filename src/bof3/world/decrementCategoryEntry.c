@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
-u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F5BAC
- * @behavior Calls func_801665A0(1, 71, 1, 0) to subtract one from the count
+ * @behavior Calls setSlotGroupValue(1, 71, 1, 0) to subtract one from the count
  *           for entry 71 in category 1. The callee scans up to 128 IDs,
  *           clears the ID if its count reaches zero and leaves the lists
  *           unchanged if the entry is absent or its count is insufficient.
@@ -14,5 +14,5 @@ u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * @residual none
  */
 void decrementCategoryEntry(void) {
-  func_801665A0(1, 71, 1, 0);
+  setSlotGroupValue(1, 71, 1, 0);
 }

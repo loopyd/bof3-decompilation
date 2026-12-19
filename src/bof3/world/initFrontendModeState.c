@@ -21,7 +21,7 @@ extern u8 D_80147ACF; /* @source 0x80147ACF @kind unknown */
  * byte this initializer arms after the mode setup. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 fairyProgress; /* @source 0x801448EC @kind data */
-extern u16 D_801448EE; /* @source 0x801448EE @kind data */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 
 /* Shared main-executable front-end mode switch outside this payload, called
  * with the mode class 0 or 1 this initializer selects. */
@@ -36,7 +36,7 @@ extern void func_801C601C(s32 mode); /* @source 0x801C601C @kind function */
  *           D_80147ACF and calls func_801C601C with 0; any nonzero mode stores
  *           the same 0x48000 into D_80147A8C, 0x640000 into D_80147A90,
  *           writes 2 into D_80147ACF and calls func_801C601C with 1. Both arms
- *           then store 0x96 into the countdown halfword D_801448EE, 0x27 into
+ *           then store 0x96 into the countdown halfword frontendCountdownState, 0x27 into
  *           the byte uiMode and the argument's low byte into the progress
  *           byte fairyProgress. Takes one unsigned byte argument; the 0x18-byte
  *           frame saves $ra at 0x14 and $s0 at 0x10, $s0 holding the argument
@@ -63,7 +63,7 @@ void initFrontendModeState(u8 mode) {
     D_80147ACF = 2;
     func_801C601C(1);
   }
-  D_801448EE = 0x96;
+  frontendCountdownState = 0x96;
   uiMode = 0x27;
   fairyProgress = mode;
 }

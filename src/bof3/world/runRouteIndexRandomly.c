@@ -11,9 +11,9 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * a match, sets the work-record handler byte 0x01 to 3 and leaves through that
  * pair. With the gate clear it rolls rand() once and reuses the single roll.
  * While the entry latch D_801E3200 is clear, the record signed counter 0x3E is
- * zero, the roll low two bits are clear, the phase byte D_80145E92 is not 4
+ * zero, the roll low two bits are clear, the phase byte workRecordTypeTable is not 4
  * and record byte 0x06 is not 0x16, it arms the latch, loads the entry
- * halfword 0x12 of the D_801E2AB8 scale record selected by record byte 0x06
+ * halfword 0x12 of the areaScaleRecordTable scale record selected by record byte 0x06
  * through applyMainLookupRecord, queues cue 0x206 unless record flag 0x80 is
  * set, clears record flag bit 5 and record bytes 0x2A/0x48, selects
  * active-work sequence 0 through selectActiveWorkSequence(0), advances handler
@@ -72,11 +72,11 @@ void runRouteIndexRandomly(
       if (D_801E3200 == 0) {
         gateWork = scratchpadWorkPointer;
         if (*(s16*)(gateWork + 0x3E) == 0 && (initialRoll & 3) == 0 &&
-            D_80145E92 != 4 && gateWork[6] != 0x16) {
+            workRecordTypeTable != 4 && gateWork[6] != 0x16) {
           D_801E3200 = 1;
-          applyMainLookupRecord(D_801E2AB8[gateWork[6]].entry_12);
+          applyMainLookupRecord(areaScaleRecordTable[gateWork[6]].entry_12);
           if ((scratchpadWorkPointer[0] & 0x80) == 0) {
-            func_8015DF18(0x206);
+            queueFrontendCue(0x206);
           }
           flags = scratchpadWorkPointer;
           flags[0] = (u8)(flags[0] & 0xDF);
@@ -118,7 +118,7 @@ void runRouteIndexRandomly(
           if (roll & 0x20) {
             counter = *(s16*)(rateWork + 0x3E);
             if (counter != 0 &&
-                -(((s32)D_801E2AB8[rateWork[6]].unk_1A) << 8) >=
+                -(((s32)areaScaleRecordTable[rateWork[6]].unk_1A) << 8) >=
                     counter + 0x20) {
               *(s32*)(rateWork + 0x14) = 2;
             }
@@ -126,7 +126,7 @@ void runRouteIndexRandomly(
             counter = *(s16*)(rateWork + 0x3E);
             if (counter - 0x20 >= distance &&
                 counter - 0x20 >=
-                    -((((s32)D_801E2AB8[rateWork[6]].unk_1A) + 1) << 8)) {
+                    -((((s32)areaScaleRecordTable[rateWork[6]].unk_1A) + 1) << 8)) {
               *(s32*)(rateWork + 0x14) = -2;
             }
           }

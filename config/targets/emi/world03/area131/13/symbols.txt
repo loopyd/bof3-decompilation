@@ -1,7 +1,7 @@
 uiMode = 0x801448EB;
-D_80145E98 = 0x80145E98;
-D_80146865 = 0x80146865;
-D_801468BC = 0x801468BC;
+recordGameModeTable = 0x80145E98;
+scenarioWindowState = 0x80146865;
+scenarioBandBoundTable = 0x801468BC;
 counter2 = 0x8014932A;
 seedRecordWithSubstate = 0x801F2C40;
 seedRecordWithoutSubstate = 0x801F2CE0;

@@ -15,5 +15,5 @@ void renderFixedSelectedMessage(void) {
   renderFilledInsetBorder(20, 18, 280, 19, 0);
   cursor = (u8*)scratchpadWorkPointer;
   messageIndex = cursor[0x4Bu];
-  drawEncodedTextAt(29, 20, 0, D_801E1E78[messageIndex].byte_00, D_801E1E78[messageIndex].word_04);
+  drawEncodedTextAt(29, 20, 0, panelMessageEntryTable[messageIndex].byte_00, panelMessageEntryTable[messageIndex].word_04);
 }

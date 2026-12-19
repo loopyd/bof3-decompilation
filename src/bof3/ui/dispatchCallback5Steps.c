@@ -8,7 +8,7 @@
  * @residual none
  */
 void dispatchCallback5Steps(void) {
-  GameEntry0DispatchSet handlers = D_80195F44;
+  GameEntry0DispatchSet handlers = dispatchCallbackHandlerTable;
 
   handlers.handlers[g_game_work->field_04]();
 }

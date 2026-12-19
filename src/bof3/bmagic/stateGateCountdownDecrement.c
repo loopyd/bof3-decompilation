@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * target-map row. */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
-void func_800A9820(u8 slot);
+void markBattlerTargetReady(u8 slot);
 void clearQueuedSlotState(void);
 
 /* @source 0x801EF2E4
@@ -52,7 +52,7 @@ void clearQueuedSlotState(void);
  */
 void stateGateCountdownDecrement(void) {
   if (g_battle_work[0x0B] == 0) {
-    func_800A9820(g_battle_work[0x04]);
+    markBattlerTargetReady(g_battle_work[0x04]);
     record801EB4E0[0x0B]--;
     clearQueuedSlotState();
   }

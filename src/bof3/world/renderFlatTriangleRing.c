@@ -38,7 +38,7 @@ void renderFlatTriangleRing(VECTOR* center, s32 scale, s32 start_angle, s32 xofs
     linkGridPrimitive(center->vx + xofs, center->vy + yofs, 0, 0x18);
 
     prim = (POLY_F3*)g_PrimCursor;
-    func_8017A954(prim);
+    initFlatTrianglePacket(prim);
     SetSemiTrans(prim, 1);
 
     prim->x0 = screen[0].x;

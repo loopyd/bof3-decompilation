@@ -29,24 +29,24 @@ extern u8 clutBank;
 /* Shared work byte of the main executable: this body sign-extends it as the
  * index of the two mapping tables below.
  * @source 0x80148656 @kind data */
-extern u8 D_80148656;
+extern u8 shopWorkBlockState;
 
 /* The two mapping tables of the main executable the availability test chains to
- * reach a character record: D_80181B10[D_80144F5A[character]] is that record
+ * reach a character record: fieldRecordIndexTable[D_80144F5A[character]] is that record
  * index.
  * @source 0x80144F5A @kind table */
 extern const u8 D_80144F5A[];
 /* @source 0x80181B10 @kind table */
-extern const u8 D_80181B10[];
+extern const u8 fieldRecordIndexTable[];
 
 /* The two parallel equipment lists of the main executable, selected by the
- * category byte: D_801C893C carries the entry ids the row walk emits and
- * D_801C8950 the byte drawn beside each id. Both are work RAM of the main
+ * category byte: equipmentCategoryIdsTable carries the entry ids the row walk emits and
+ * equipmentCategoryMarksTable the byte drawn beside each id. Both are work RAM of the main
  * executable and hold no initialized word in the image.
  * @source 0x801C893C @kind table */
-extern u8 *D_801C893C[];
+extern u8 *equipmentCategoryIdsTable[];
 /* @source 0x801C8950 @kind table */
-extern u8 *D_801C8950[];
+extern u8 *equipmentCategoryMarksTable[];
 
 /* Shared sprintf work buffer of the main executable: the category counter is
  * formatted here and then handed to the line-text drawer.
@@ -151,12 +151,12 @@ extern void func_801AFA1C(const u8 *arg0, u8 arg1, s16 arg2, s16 arg3,
  *   0x99 by 0x9A inset at (x plus 3, y plus 3) through drawFramedTexturedPanel with the
  *   +0x09 byte as the shade and the shared CLUT-bank byte, asks func_801AFD10
  *   for the row window with the +0x0B byte, the two stack bytes and the +0x12
- *   halfword, and offsets both equipment lists D_801C893C and D_801C8950 of the
+ *   halfword, and offsets both equipment lists equipmentCategoryIdsTable and equipmentCategoryMarksTable of the
  *   +0x0A category by that answer. The returned visible row count plus nine
  *   rows are emitted 13 pixels apart from y plus the signed byte the query
  *   returned. A zero entry emits nothing. Every other entry is tested once:
  *   when the +0x09 byte is zero, func_801AF494 with the +0x08 byte, the
- *   character record D_80181B10[D_80144F5A[D_80148656]] and the category marks
+ *   character record fieldRecordIndexTable[D_80144F5A[shopWorkBlockState]] and the category marks
  *   the entry unavailable when it answers zero; a nonzero +0x09 byte marks it
  *   unavailable outright. An unavailable entry takes the shade 7 and the row
  *   flag 1, an available one the shade 0 and the flag 0, and the shade becomes
@@ -165,7 +165,7 @@ extern void func_801AFA1C(const u8 *arg0, u8 arg1, s16 arg2, s16 arg3,
  *   and up of the signed +0x12 halfword are 0xF and the visible row count
  *   otherwise. Each row carries the category byte and the entry id, and the
  *   byte drawn beside it is 1 for the category 4 and the parallel byte of
- *   D_801C8950 otherwise. An entry the +0x0D or the +0x0C byte selects is
+ *   equipmentCategoryMarksTable otherwise. An entry the +0x0D or the +0x0C byte selects is
  *   emitted twice, once at 0x1A below the row origin with the shade 7 and the
  *   row flag 1 when its shade is not already 7, and once at 0x18 below it with
  *   its own shade and its own flag; every other entry is emitted once at 0x1A
@@ -190,7 +190,7 @@ extern void func_801AFA1C(const u8 *arg0, u8 arg1, s16 arg2, s16 arg3,
  *   plus 72, 0x1B at (x plus 0x50, y plus 0x90), 0x1C from x plus 0x58 to x
  *   plus 0x80, 0x1D at (x plus 0x88, y plus 0x90), and the two corner pieces
  *   0x32 at (x plus 8, y) and 0x33 at (x plus 0x90, y) only for the category 4,
- *   all with the flag 1, before the entry list D_801C893C[+0x0A], the +0x0B
+ *   all with the flag 1, before the entry list equipmentCategoryIdsTable[+0x0A], the +0x0B
  *   byte, the two coordinates (x plus 0x90, y plus 0x18) and the grid
  *   parameters 9, 0x20 or 0x80 and 0x74 reach func_801AFA1C. No jal and no word
  *   of this payload names the span, so an outside caller invokes it as an
@@ -239,8 +239,8 @@ void renderEquipCategoryAvailability(
   drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A,
                 task->unk_09, clutBank);
   offset = (u8)func_801AFD10(&task->unk_0B, &row, &rowCount, &task->unk_12);
-  rows = D_801C893C[task->unk_0A] + offset;
-  marks = D_801C8950[task->unk_0A] + offset;
+  rows = equipmentCategoryIdsTable[task->unk_0A] + offset;
+  marks = equipmentCategoryMarksTable[task->unk_0A] + offset;
   rowY = task->y + (s8)row;
   i = 0;
   while ((u8)i < rowCount + 9) {
@@ -249,7 +249,7 @@ void renderEquipCategoryAvailability(
       if (task->unk_09 == 0) {
         flag = 0;
         if ((u8)func_801AF494(task->unk_08,
-                              D_80181B10[D_80144F5A[(s8)D_80148656]],
+                              fieldRecordIndexTable[D_80144F5A[(s8)shopWorkBlockState]],
                               task->unk_0A, *rows) == 0) {
           flag = 1;
         }
@@ -351,7 +351,7 @@ void renderEquipCategoryAvailability(
     func_801AF2A0((s16)(task->x + 0x90), (s16)task->y, 0x33, 1);
   }
 
-  func_801AFA1C(D_801C893C[task->unk_0A], task->unk_0B,
+  func_801AFA1C(equipmentCategoryIdsTable[task->unk_0A], task->unk_0B,
                 (s16)(task->x + 0x90), (s16)(task->y + 0x18), 9,
                 task->unk_0A == 4 ? 0x20 : 0x80, 0x74);
 }

@@ -17,11 +17,11 @@ extern u8 D_8014832E;
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
 extern SVECTOR D_1F800024; /* @source 0x1F800024 @kind data */
-extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
+extern SVECTOR scratchpadFarXState; /* @source 0x1F80002C @kind data */
 
 /* The scratchpad screen pair at 0x1F800034/0x1F800036 the pass offsets into the
  * four quad corners. */
-extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
+extern u16 projectedScreenPairState[]; /* @source 0x1F800034 @kind data */
 
 /* Per-quad column tables of the local pass table at 0x801F5994: four corner
  * depth bytes, the corner-order flag byte at 0x801F5998, and the per-pass
@@ -93,8 +93,8 @@ void renderIndexedQuadPass(
   if ((D_8014832E & 4) == 0) {
     return;
   }
-  D_1F800034[0] = (u16)((*(s32*)(scratchpadWorkPointer + 0x34) >> 9) - 0x4000);
-  D_1F800034[1] = (u16)((*(s32*)(scratchpadWorkPointer + 0x38) >> 9) - 0x4000);
+  projectedScreenPairState[0] = (u16)((*(s32*)(scratchpadWorkPointer + 0x34) >> 9) - 0x4000);
+  projectedScreenPairState[1] = (u16)((*(s32*)(scratchpadWorkPointer + 0x38) >> 9) - 0x4000);
   i = 0;
   do {
     if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -109,30 +109,30 @@ void renderIndexedQuadPass(
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    scratchpadVectors[0].vx = D_1F800034[0] + ((i & 3) << 7) - 0x40;
-    scratchpadVectors[0].vy = D_1F800034[1] + ((i >> 2) << 7) - 0x40;
-    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
+    scratchpadVectors[0].vx = projectedScreenPairState[0] + ((i & 3) << 7) - 0x40;
+    scratchpadVectors[0].vy = projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40;
+    distance = sampleMapHeight(((s16)(projectedScreenPairState[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
     scratchpadVectors[0].vz = -distance / 2 - ((D_801F5994[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
-    scratchpadVectors[1].vx = D_1F800034[0] + ((i & 3) << 7) + 0x40;
-    scratchpadVectors[1].vy = D_1F800034[1] + ((i >> 2) << 7) - 0x40;
-    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
+    scratchpadVectors[1].vx = projectedScreenPairState[0] + ((i & 3) << 7) + 0x40;
+    scratchpadVectors[1].vy = projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40;
+    distance = sampleMapHeight(((s16)(projectedScreenPairState[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(projectedScreenPairState[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
     scratchpadVectors[1].vz = -distance / 2 - ((D_801F5995[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
-    scratchpadVectors[2].vx = D_1F800034[0] + ((i & 3) << 7) - 0x40;
-    scratchpadVectors[2].vy = D_1F800034[1] + ((i >> 2) << 7) + 0x40;
-    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
+    scratchpadVectors[2].vx = projectedScreenPairState[0] + ((i & 3) << 7) - 0x40;
+    scratchpadVectors[2].vy = projectedScreenPairState[1] + ((i >> 2) << 7) + 0x40;
+    distance = sampleMapHeight(((s16)(projectedScreenPairState[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(projectedScreenPairState[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
     scratchpadVectors[2].vz = -distance / 2 - ((D_801F5996[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
-    scratchpadVectors[3].vx = D_1F800034[0] + ((i & 3) << 7) + 0x40;
-    scratchpadVectors[3].vy = D_1F800034[1] + ((i >> 2) << 7) + 0x40;
-    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
+    scratchpadVectors[3].vx = projectedScreenPairState[0] + ((i & 3) << 7) + 0x40;
+    scratchpadVectors[3].vy = projectedScreenPairState[1] + ((i >> 2) << 7) + 0x40;
+    distance = sampleMapHeight(((s16)(projectedScreenPairState[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(projectedScreenPairState[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
     scratchpadVectors[3].vz = -distance / 2 - ((D_801F5997[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
     if (D_801F5998[i << 3] != 0) {
       RotTransPers4(&scratchpadVectors[0], &D_1F80001C,
-                    &D_1F800024, &D_1F80002C,
+                    &D_1F800024, &scratchpadFarXState,
                     (long*)&prim->x1, (long*)&prim->x0,
                     (long*)&prim->x3, (long*)&prim->x2, &depth, &flag);
     } else {
       RotTransPers4(&scratchpadVectors[0], &D_1F80001C,
-                    &D_1F800024, &D_1F80002C,
+                    &D_1F800024, &scratchpadFarXState,
                     (long*)&prim->x0, (long*)&prim->x1,
                     (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     }

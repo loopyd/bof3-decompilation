@@ -30,7 +30,7 @@ s32 mathSineFixed(s32 arg0);
 
 /* Shared primitive opener of the main executable: seeds the cursor primitive
  * as a POLY_G3 before this body fills its three vertices. */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 void appendRenderPrim(u8 arg0, u8 arg1);
 
@@ -43,7 +43,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
  *           converted first halfword plus the low bit of the shared frame
  *           counter 0x80143E6C as the signed radius. It then runs 32 passes of
  *           one semi-transparent POLY_G3 emission at the g_PrimCursor primitive:
- *           each pass seeds the primitive through func_8017A97C, turns
+ *           each pass seeds the primitive through seedTrianglePrimitive, turns
  *           semi-transparency on, writes the projected centre as vertex 0,
  *           turns the phase by 0x80, takes vertex 1 at the current phase and
  *           vertex 2 at the already advanced phase through mathCosineFixed for x
@@ -85,7 +85,7 @@ void renderRadialTriangleFan(
   radius = (s16)(screen[2].x + (D_80143E6C & 1));
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     do {
       next = angle + 0x80;

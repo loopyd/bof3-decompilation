@@ -14,7 +14,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * shared advanceFrontWorkSequence helper on the highlight frames. It then draws every
  * cell of the table: the highlighted cell through the shaded text request
  * drawEncodedTextAt three pixels above its row at the shade equal to the cell
- * value, and every other cell through the text drawer func_8014FC90 at the
+ * value, and every other cell through the text drawer drawStyledTextRun at the
  * shade three times the cell value inside the selected row or 7 minus the cell
  * value elsewhere, each as the one-character run of the two-entry run table
  * 0x801E2070 indexed by that value. Columns step 0x0C0000 and rows 0x0D0000 of
@@ -85,11 +85,11 @@ phase_ready:
           drawEncodedTextAt(xpos >> 16, highlightYpos >> 16, value, 1,
                         (u32)(u8*)((value * 2) + (u32)runs));
         } else {
-          func_8014FC90(xpos >> 16, ypos >> 16, (u8)(*cell * 3), 1,
+          drawStyledTextRun(xpos >> 16, ypos >> 16, (u8)(*cell * 3), 1,
                         (u8*)((*cell * 2) + (u32)runs));
         }
       } else {
-        func_8014FC90(xpos >> 16, ypos >> 16, (u8)(7 - value), 1,
+        drawStyledTextRun(xpos >> 16, ypos >> 16, (u8)(7 - value), 1,
                       (u8*)((value * 2) + (u32)runs));
       }
       xpos = xpos + 0xC0000;

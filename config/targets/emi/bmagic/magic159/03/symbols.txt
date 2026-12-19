@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-func_800AF764 = 0x800AF764;
+updateBattleWorkPass = 0x800AF764;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkState = 0x801EEC04;
 stateInitWorkTable = 0x801EEC5C;

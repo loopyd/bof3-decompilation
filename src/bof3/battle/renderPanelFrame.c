@@ -5,7 +5,7 @@
  * EMI payload: the byte selects a 16-colour sub-palette row and the table
  * holds the 15-bit colour entries of that row. */
 extern u8 clutBank;
-extern u16 D_80033A08[];
+extern u16 clutPaletteTable[];
 
 /* Shared primitive helpers of the main executable. drawQuadTemplateColor emits one
  * flat four-point quadrangle from the template row its third argument selects,
@@ -27,7 +27,7 @@ extern void func_801DA4B4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4,
  *   its x origin, its width, its y origin plus two and its height, and its
  *   three colour bytes are the red, green and blue channels of the first
  *   colour entry of the 16-colour sub-palette row the shared CLUT bank byte
- *   clutBank selects in D_80033A08; each channel is read with its own
+ *   clutBank selects in clutPaletteTable; each channel is read with its own
  *   palette access. The tile is marked semi-transparent and appended at slot
  *   1 as 0x10 bytes. The same colour is then expanded once into three bytes
  *   and reused: the quadrangle sits at the origin with template rows 8 and 9,
@@ -66,16 +66,16 @@ void renderPanelFrame(s32 x, s32 y, s32 width, s32 height) {
   tile->h = height;
 
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  tile->r0 = (*(u16*)((u8*)D_80033A08 + paletteOffset) & 0x1F) << 3;
+  tile->r0 = (*(u16*)((u8*)clutPaletteTable + paletteOffset) & 0x1F) << 3;
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  tile->g0 = (*(u16*)((u8*)D_80033A08 + paletteOffset) >> 2) & 0xF8;
+  tile->g0 = (*(u16*)((u8*)clutPaletteTable + paletteOffset) >> 2) & 0xF8;
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  tile->b0 = (*(u16*)((u8*)D_80033A08 + paletteOffset) >> 7) & 0xF8;
+  tile->b0 = (*(u16*)((u8*)clutPaletteTable + paletteOffset) >> 7) & 0xF8;
   SetSemiTrans(tile, 1);
   GpuAppendPrim(1, 0x10);
 
   paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
-  color = *(u16*)((u8*)D_80033A08 + paletteOffset);
+  color = *(u16*)((u8*)clutPaletteTable + paletteOffset);
   r = (color & 0x1F) << 3;
   g = (color >> 2) & 0xF8;
   b = (color >> 7) & 0xF8;

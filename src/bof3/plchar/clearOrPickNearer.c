@@ -14,7 +14,7 @@ extern s8 scenarioState;
  * other byte of it.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Scratchpad work-object pointer cell of the shared main executable. The
  * original loads the cell afresh before every store of the body, so the source
@@ -70,4 +70,4 @@ extern s32 func_801B2D00(u8 index);
  */
 PLCHAR_DEFINE_NEAREST_ROUTE_REARM(
     clearOrPickNearer,
-    scenarioState, D_80146250, D_1F800044, func_801B2D00)
+    scenarioState, publishedWorkRecordState, D_1F800044, func_801B2D00)

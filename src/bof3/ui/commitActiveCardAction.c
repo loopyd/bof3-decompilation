@@ -10,21 +10,21 @@ extern u8 D_801DB0B4; /* @source 0x801DB0B4 @kind data */
 extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind data */
 
 /* First shared work buffer of the main executable. */
-extern u8 D_801490D8[]; /* @source 0x801490D8 @kind data */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind data */
 
 /* Second shared work buffer of the main executable. */
-extern u8 D_801490F8[]; /* @source 0x801490F8 @kind data */
+extern u8 sharedTextStrings[]; /* @source 0x801490F8 @kind data */
 
 /* Frontend mode byte of the main executable. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Step group of this overlay. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 extern u8 D_801F294D; /* @source 0x801F294D @kind data */
 extern u8 D_801F294E; /* @source 0x801F294E @kind data */
 
 /* Action starter of the main executable. */
-extern void func_80150224(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 extern u8 findActiveRecordSlot(u8 ordinal);
 
@@ -40,7 +40,7 @@ extern u8 findActiveRecordSlot(u8 ordinal);
  *           work run at 0x801DB080 into the buffer at 0x801490F8, and in the
  *           third five-byte loop writes the first five bytes of that run back
  *           over the record row, replacing a zero work byte with 0xFF. Action
- *           0xF5 is then started through func_80150224, the frontend mode byte
+ *           0xF5 is then started through startFrontendAction, the frontend mode byte
  *           at 0x80143BB0 is latched to 2, and the step group at 0x801F294C is
  *           set to 3 with its bytes 1 and 2 cleared. Nothing is returned.
  * @status exact
@@ -55,15 +55,15 @@ void commitActiveCardAction(void) {
   for (i = 4; i >= 0; i--) {
     if (D_801457E8[findActiveRecordSlot(D_801DB0B4)][i] == 0xFF &&
         trim == 0) {
-      D_801490D8[i] = 0;
+      itemNameStrings[i] = 0;
     } else {
       trim = 1;
-      D_801490D8[i] = D_801457E8[findActiveRecordSlot(D_801DB0B4)][i];
+      itemNameStrings[i] = D_801457E8[findActiveRecordSlot(D_801DB0B4)][i];
     }
   }
-  D_801490D8[5] = 0;
+  itemNameStrings[5] = 0;
   for (i = 0; i < 6; i++) {
-    D_801490F8[i] = D_801DB080[i];
+    sharedTextStrings[i] = D_801DB080[i];
   }
   for (i = 0; i < 5; i++) {
     if (D_801DB080[i] == 0) {
@@ -72,9 +72,9 @@ void commitActiveCardAction(void) {
       D_801457E8[findActiveRecordSlot(D_801DB0B4)][i] = D_801DB080[i];
     }
   }
-  func_80150224(0xF5);
+  startFrontendAction(0xF5);
   D_80143BB0 = 2;
-  D_801F294C = 3;
+  overlayStepGroupState = 3;
   D_801F294D = 0;
   D_801F294E = 0;
 }

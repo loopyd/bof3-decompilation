@@ -26,8 +26,8 @@ extern u8 findFreeRecord(void); /* @source 0x8019601C */
  * row offset separately for every store, so each field keeps its own address
  * symbol. */
 extern u8 recordTable[]; /* @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FC9[]; /* @source 0x80143FC9 @kind unknown */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind unknown */
+extern u8 entryStateTable[]; /* @source 0x80143FC9 @kind unknown */
 extern u8 D_80143FCA[]; /* @source 0x80143FCA @kind unknown */
 extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind unknown */
@@ -89,8 +89,8 @@ void stateCountdownSeedRecord(void) {
     if (index != 0xFF) {
       row = (u32)index * 0x74u;
       recordTable[row] = 1u;
-      D_80143FCD[row] = 0x18u;
-      D_80143FC9[row] = 0x58u;
+      frontEntryHandlerState[row] = 0x18u;
+      entryStateTable[row] = 0x58u;
       D_80143FCA[row] = 0u;
       work = scratchpadWorkRecord;
       *(u32*)(effectGridXCoordinates + row) = (u32)D_801F4614[work[0x0B]].first << 12;

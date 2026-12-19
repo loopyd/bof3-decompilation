@@ -7,7 +7,7 @@ extern u8 D_80145024;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -21,10 +21,10 @@ extern u8 D_80146875;
 /* Shared main-RAM decision halfword whose bit 1 gates sub-states 0, 1 and 15. */
 extern u16 D_801490A4;
 
-void func_80150224(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -39,7 +39,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * epilogue untouched. Sub-state 0, once bit 1 of the shared decision halfword
  * D_801490A4 is set, dispatches D_80145024 & 0x7F: mode 1 advances the sub-state
  * to 0xF and mode 2 advances it to 1. Sub-state 1, once D_801490A4 bit 1 is
- * set, starts audio action 0x20 through func_80150224, latches the shared phase
+ * set, starts audio action 0x20 through startFrontendAction, latches the shared phase
  * byte D_80143BB0 to 2 and advances the sub-state to 2. Sub-state 2, once
  * D_80143BB0 reads anything other than 2, advances the sub-state to 3.
  * Sub-state 3 tests g_ScenarioProgress: value 0x2B takes the shared arm that
@@ -47,15 +47,15 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80143BB0 differs from 2; value 0x2C stores 0x32 into g_ScenarioProgress and
  * advances the sub-state to 5 while D_80143BB0 differs from 2. Sub-state 4, when
  * g_ScenarioProgress reads 0x2E and D_80143BB0 differs from 2, clears
- * g_ScenarioProgress, D_80146865, D_80146866 and D_80146867, runs the shared
- * overlay release helper func_8015C058 and clears the sub-state byte D_80146875
+ * g_ScenarioProgress, scenarioWindowState, D_80146866 and D_80146867, runs the shared
+ * overlay release helper releaseFrontendOverlay and clears the sub-state byte D_80146875
  * and the shared primary state byte D_80146874. Sub-state 5, when
  * g_ScenarioProgress reads 0x33 and D_80143BB0 differs from 2, sets D_80146866
  * and the sub-state byte to 6, sets bits 0x17 and clears bit 0x16 of the shared
  * flag word D_8014686C, and requests resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3).
  * Sub-state 6, when g_ScenarioProgress reads 2, runs the same clear-release tail
  * as sub-state 4 without clearing g_ScenarioProgress. Sub-state 15, once
- * D_801490A4 bit 1 is set, starts audio action 0x1F through func_80150224,
+ * D_801490A4 bit 1 is set, starts audio action 0x1F through startFrontendAction,
  * latches D_80143BB0 to 2 and advances the sub-state to 0x11. Sub-state 17 tests
  * g_ScenarioProgress: value 0x2B takes the shared arm (0x2D and sub-state 4)
  * while D_80143BB0 differs from 2, and value 0x2C stores 0x32 into
@@ -95,7 +95,7 @@ void audioStartAction20Phase(void) {
     break;
   case 1:
     if ((D_801490A4 & 2) != 0) {
-      func_80150224(0x20);
+      startFrontendAction(0x20);
       D_80143BB0 = 2;
       D_80146875 = 2;
     }
@@ -124,10 +124,10 @@ void audioStartAction20Phase(void) {
     u8* progress = &g_ScenarioProgress;
     if (*progress == 0x2E && D_80143BB0 != 2) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -137,24 +137,24 @@ void audioStartAction20Phase(void) {
     if (g_ScenarioProgress == 0x33 && D_80143BB0 != 2) {
       D_80146866 = 6;
       D_80146875 = 6;
-      func_8015B580(D_8014686C, 0x17);
-      func_8015B5A8(D_8014686C, 0x16);
+      setSharedFlagBit(D_8014686C, 0x17);
+      clearSharedFlagBit(D_8014686C, 0x16);
       resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3);
     }
     break;
   case 6:
     if (g_ScenarioProgress == 2) {
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
     break;
   case 15:
     if ((D_801490A4 & 2) != 0) {
-      func_80150224(0x1F);
+      startFrontendAction(0x1F);
       D_80143BB0 = 2;
       D_80146875 = 0x11;
     }
@@ -178,8 +178,8 @@ void audioStartAction20Phase(void) {
     if (g_ScenarioProgress == 0x33 && D_80143BB0 != 2) {
       D_80146866 = 5;
       D_80146875 = 6;
-      func_8015B580(D_8014686C, 0x16);
-      func_8015B5A8(D_8014686C, 0x17);
+      setSharedFlagBit(D_8014686C, 0x16);
+      clearSharedFlagBit(D_8014686C, 0x17);
       resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3);
     }
     break;

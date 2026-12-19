@@ -5,7 +5,7 @@
  * 0x8014E5A0 appends a packet of the given byte size to an ordering-table
  * slot. Both live in the main executable, outside every EMI payload, and no
  * word of this payload names them. */
-extern void func_8017A954(void *prim); /* @source 0x8017A954 */
+extern void initFlatTrianglePacket(void *prim); /* @source 0x8017A954 */
 extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* The shared primitive cursor the engine publishes for the overlay emitters. */
@@ -49,7 +49,7 @@ void renderMarkerTriangle2(s32 x, s16 y, u8 selected) {
     color = 0xFF;
   }
   prim = (u32)g_PrimCursor;
-  func_8017A954((void *)prim);
+  initFlatTrianglePacket((void *)prim);
   *(s16 *)(prim + 12) = x - 4;
   *(s16 *)(prim + 8) = x;
   *(s16 *)(prim + 10) = y;

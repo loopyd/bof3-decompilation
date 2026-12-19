@@ -12,13 +12,13 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 /* Global work record published by the pointer cell at 0x80146884. The function
  * stores one effect byte at +0x93 and reads and writes back the countdown
  * halfword at +0x7E through one shared base. */
-extern u8* D_80146884; /* @source 0x80146884 @kind data */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind data */
 
 /* Shared EXE helper at 0x8019651C, outside this overlay's payload and still
  * unlifted, so only its prototype is declared. It takes the work record plus
  * three zero offsets and the mode word 1 and returns the submitted effect byte
  * this function stores. */
-extern s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801F4B58
  * @behavior Entry 0 of the work-byte-4 handler table at 0x801F63C4, dispatched
@@ -45,7 +45,7 @@ void initializeModeTintCountdown(void) {
   u8* record;
   u8* work;
 
-  D_80146884[0x93] = func_8019651C(workRecordSlot, 0, 0, 0, 1);
+  workRecordCursorState[0x93] = submitPositionEffect(workRecordSlot, 0, 0, 0, 1);
   workRecordSlot[0] |= 0x20;
   workRecordSlot[0] &= 0xbf;
   workRecordSlot[0x5c] = 1;
@@ -54,6 +54,6 @@ void initializeModeTintCountdown(void) {
   *(s8*)(record + 0x5e) = -0x80;
   *(s8*)(record + 0x5d) = -0x80;
   workRecordSlot[4] = 1;
-  work = D_80146884;
+  work = workRecordCursorState;
   *(u16*)(work + 0x7e) -= 2;
 }

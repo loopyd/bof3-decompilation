@@ -4,7 +4,7 @@
  * dispatchers of the same overlay family read it as one of the reset selectors
  * and clear it together with 0x801448EB and 0x801448EC. This body loads it with
  * `lbu`, so it stays u8. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind unknown */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind unknown */
 
 /* Shared state-entry bytes the reset step of the same selectors clears. */
 extern u8 fairyProgress; /* @source 0x801448EC @kind unknown */
@@ -17,7 +17,7 @@ extern u8 uiMode; /* @source 0x801448EB @kind unknown */
 extern u8 D_8014686B; /* @source 0x8014686B @kind unknown */
 
 /* Shared overlay release helper of the resident executable at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* Shared cue helper of the resident executable at 0x801BE1B0; the reviewed
  * front-end dispatchers pass one small cue id in the argument word. */
@@ -57,7 +57,7 @@ void queueSelectorReleaseSelectors(void) {
   u8* selector;
   u32 cue;
 
-  selector = &D_801448ED;
+  selector = &fairySlotIndexState;
   if (*selector == 1) {
     switch (D_8014686B) {
     case 8:
@@ -82,8 +82,8 @@ void queueSelectorReleaseSelectors(void) {
       func_801BE1B0(2);
     }
   }
-  func_8015C058();
+  releaseFrontendOverlay();
   uiMode = 0;
   fairyProgress = 0;
-  D_801448ED = 0;
+  fairySlotIndexState = 0;
 }

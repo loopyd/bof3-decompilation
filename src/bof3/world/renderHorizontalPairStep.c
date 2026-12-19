@@ -15,8 +15,8 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared flag tester and sound-cue dispatcher of the main executable, both
  * outside this overlay's payload; Splat binds them by their raw names. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);
-extern void func_8015DF18(u16 cue);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
+extern void queueFrontendCue(u16 cue);
 
 /* Probe-run seeding of this payload, left an `asm` span of this target. */
 void probeAxisFoundOctant(u8 axis);
@@ -118,8 +118,8 @@ void renderHorizontalPairStep(void) {
     i++;
   } while (i < 2);
 
-  if (func_8015B5D4((u32)&exeFlagBank, 0x5D) == 0) {
-    func_8015DF18(0x206);
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x5D) == 0) {
+    queueFrontendCue(0x206);
     D_1F800044[1] = 3;
   }
 }

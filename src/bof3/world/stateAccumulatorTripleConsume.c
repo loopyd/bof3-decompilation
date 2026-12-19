@@ -7,13 +7,13 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Pointer cell of the shared work record whose byte 0x13D selects the 12-byte
  * counter record this step subtracts 2 from, and whose halfword 0x122 the
  * countdown arm consumes. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Base of the 12-byte counter records selected by byte 0x13D of the shared
  * record: bytes 0x0, 0x1 and 0x2 are the three counters this step subtracts 2
  * from, which the original reaches as this base, this base plus 1 and the
  * generated row at 0x80145BD8 (this base plus 2). */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 
 /* @source 0x801F3FDC
  * @behavior Per-frame step of the work record published at the scratchpad
@@ -53,18 +53,18 @@ void stateAccumulatorTripleConsume(
   work = D_1F800044;
   accum = *(s32*)(work + 0x34);
   step = *(s32*)(work + 0x0c);
-  shared = D_80146250;
+  shared = publishedWorkRecordState;
   *(s32*)(work + 0x34) = accum + step;
   offset = shared[0x13d] * 12;
-  D_80145BD6[offset] -= 2;
-  offset = D_80146250[0x13d] * 12;
-  D_80145BD6[offset + 1] -= 2;
-  offset = D_80146250[0x13d] * 12;
-  D_80145BD6[offset + 2] -= 2;
+  battleCounterRecordTable[offset] -= 2;
+  offset = publishedWorkRecordState[0x13d] * 12;
+  battleCounterRecordTable[offset + 1] -= 2;
+  offset = publishedWorkRecordState[0x13d] * 12;
+  battleCounterRecordTable[offset + 2] -= 2;
   D_1F800044[0x0a] = D_1F800044[0x0a] - 1;
   if (D_1F800044[0x0a] == 0) {
     D_1F800044[4] = 0;
   } else {
-    *(u16*)(D_80146250 + 0x122) -= 2;
+    *(u16*)(publishedWorkRecordState + 0x122) -= 2;
   }
 }

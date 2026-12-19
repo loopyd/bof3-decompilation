@@ -4,7 +4,7 @@
  * @behavior Copies each active local and enemy battler work record into a kind
  * 7 queued slot entry: local slots 0..2 whose record byte +0x00 carries bit 0x1
  * while their battlerFlagRecords flag word lacks bit 0x8, and enemy slots 3..10 that
- * checkBattlerInactiveFlag4000 reports available while their D_801EB734 flag word lacks bit
+ * checkBattlerInactiveFlag4000 reports available while their enemyStatusFlagsTable flag word lacks bit
  * 0x8. For each such record it allocates the slot, copies the 0x74-byte record
  * image, publishes the record pointer into the entry +0x74 pointer and the
  * 0x1F800044 scratch cell, and clears the entry's queue bytes.
@@ -32,7 +32,7 @@ void copyActiveBattlerRecords(void) {
       u32 work_offset;
 
       work_offset = ((u32)index * 5u) << 6;
-      if (((((u8*)D_80145E90)[work_offset]) & 1u) == 0u ||
+      if (((((u8*)partyWorkRecordTable)[work_offset]) & 1u) == 0u ||
           ((battlerFlagRecords[index].flags_00 & 8u) != 0u)) {
         goto advance;
       }
@@ -42,8 +42,8 @@ void copyActiveBattlerRecords(void) {
         const volatile u32* end;
 
         slot = claimFreeActionSlot(0u, 7u);
-        dst = (volatile u32*)&D_801EC330[slot];
-        src = (const volatile u32*)((const volatile u8*)D_80145E90 + work_offset);
+        dst = (volatile u32*)&queuedSlotStoreTable[slot];
+        src = (const volatile u32*)((const volatile u8*)partyWorkRecordTable + work_offset);
         end = (const volatile u32*)((const volatile u8*)src + 0x70u);
         do {
           u32 word_00;
@@ -63,14 +63,14 @@ void copyActiveBattlerRecords(void) {
           dst += 4;
         } while (src != end);
         dst[0] = src[0];
-        entry = &D_801EC330[slot];
-        work_ptr = (u32)&D_80145E90[index];
+        entry = &queuedSlotStoreTable[slot];
+        work_ptr = (u32)&partyWorkRecordTable[index];
       }
     } else {
       u32 work_offset;
 
       if (checkBattlerInactiveFlag4000(index) != 0u ||
-          ((D_801EB734[(u32)index - 3u].word_00 & 8u) != 0u)) {
+          ((enemyStatusFlagsTable[(u32)index - 3u].word_00 & 8u) != 0u)) {
         goto advance;
       }
       {
@@ -80,8 +80,8 @@ void copyActiveBattlerRecords(void) {
 
         work_offset = ((u32)index - 3u) * 0x118u;
         slot = claimFreeActionSlot(0u, 7u);
-        dst = (volatile u32*)&D_801EC330[slot];
-        src = (const volatile u32*)((const volatile u8*)D_801EB630 + work_offset);
+        dst = (volatile u32*)&queuedSlotStoreTable[slot];
+        src = (const volatile u32*)((const volatile u8*)enemyReserveRecordsTable + work_offset);
         end = (const volatile u32*)((const volatile u8*)src + 0x70u);
         do {
           u32 word_00;
@@ -101,8 +101,8 @@ void copyActiveBattlerRecords(void) {
           dst += 4;
         } while (src != end);
         dst[0] = src[0];
-        entry = &D_801EC330[slot];
-        work_ptr = (u32)&D_801EB630[(u32)index - 3u];
+        entry = &queuedSlotStoreTable[slot];
+        work_ptr = (u32)&enemyReserveRecordsTable[(u32)index - 3u];
       }
     }
     {
@@ -110,7 +110,7 @@ void copyActiveBattlerRecords(void) {
 
       entry->ptr_74 = work_ptr;
       D_1F800044 = (Battle03LocalWork*)work_ptr;
-      queued_slot_bytes = (volatile u8*)&D_801EC330[slot];
+      queued_slot_bytes = (volatile u8*)&queuedSlotStoreTable[slot];
       queued_slot_bytes[5] = 7u;
       queued_slot_bytes[6] = 0u;
       queued_slot_bytes[1] = 0u;

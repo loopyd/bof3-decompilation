@@ -2,7 +2,7 @@
 
 /* @source 0x800A4700
  * @behavior Selection-handler step 0: while the battle selection state byte
- *   D_80148573 is still 0, starts EMI stream slot 0 through func_80161FDC and
+ *   selectionStreamState is still 0, starts EMI stream slot 0 through func_80161FDC and
  *   advances the selection handler index D_801462E4.
  * @status exact
  * @match 100.00
@@ -12,7 +12,7 @@ void setupSelectionStreamSlot(void) {
   u8* counter;
   u8  value;
 
-  if (D_80148573 != 0) {
+  if (selectionStreamState != 0) {
     return;
   }
 

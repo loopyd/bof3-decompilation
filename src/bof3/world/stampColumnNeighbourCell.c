@@ -2,7 +2,7 @@
 
 /* Shared flag tester of the main executable, the same probe the neighbouring
  * handlers of this overlay call. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* The overlay record draw routine this step finishes with, called with mode 1.
  * It is a later code span of this same overlay. */
@@ -26,7 +26,7 @@ extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
  *           lists at entry 5. Reads the work record published at the scratchpad
  *           pointer cell 0x1F800044, takes its cursor byte 0x0B as the flag
  *           number and probes that flag in the bank at 0x80144ED0 through the
- *           shared flag tester func_8015B5D4; when the flag is clear only the
+ *           shared flag tester testSharedFlagBit; when the flag is clear only the
  *           draw call runs. When the flag is set it stamps 0xA1 into the map
  *           byte of the record column at offset 0x36 for the row at offset
  *           0x3A, addressed through the resident map base pointer 0x8014931C
@@ -60,7 +60,7 @@ void stampColumnNeighbourCell(
   s32 col;
   s32 row;
 
-  if (func_8015B5D4((u32)&D_80144ED0, scratchpadWorkPointer[0xB]) != 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, scratchpadWorkPointer[0xB]) != 0) {
     stride = PSX_PTR(u8, 0x80104000u);
     record = scratchpadWorkPointer;
     *(u8*)(stampMapBase + FIELD_REF(s16, record, 0x3A) * stride[0] +

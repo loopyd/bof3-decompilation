@@ -10,5 +10,5 @@
  */
 void callSecondaryModeHandler(void)
 {
-    D_801C8904[g_game_work->field_04]();
+    secondaryModeHandlerTable[g_game_work->field_04]();
 }

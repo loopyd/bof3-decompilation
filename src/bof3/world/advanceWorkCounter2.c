@@ -4,7 +4,7 @@
 extern u8 D_80146189;
 
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F3AEC
  * @behavior Overlay handler reached from the handler table word at 0x801F4904:
@@ -20,6 +20,6 @@ extern u16* D_80148210;
  */
 void advanceWorkCounter2(void) {
   if (D_80146189 == 2) {
-    D_80148210[5] += 3;
+    workCounterRecordState[5] += 3;
   }
 }

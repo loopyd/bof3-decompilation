@@ -7,7 +7,7 @@
  *           textures "Pwr", "Def", "Int" and "Agl" through drawEncodedTextAt with
  *           each row value read from the record and formatted through sprintf
  *           into the shared D_80145AD4 buffer and emitted through
- *           drawGlyphString, the selected badge texture through func_801502D0
+ *           drawGlyphString, the selected badge texture through resolveTextHandle
  *           and func_8016620C once the record badge byte is not 0xFF, and
  *           finally the panel row streams at 0x801D3FE8, 0x801D4014 (once per
  *           each of the sixteen cells at x + cell*8) and 0x801D4020 through
@@ -51,16 +51,16 @@ void renderMasterSummaryPanel(s32 x, u16 y, u8 entry) {
   drawGlyphString((s16)(x + 0x78), (s16)(y + 0x17), 0, D_80145AD4);
 
   if (record->unk_1B != 0xFF) {
-    func_8016620C(0, 8, func_801502D0(record->unk_1B + 0x111));
+    func_8016620C(0, 8, resolveTextHandle(record->unk_1B + 0x111));
     drawEncodedTextAt((s16)(x + 0xB), (s16)(y + 0x22), 0, 0xFF,
-                  func_801502D0(0x34));
+                  resolveTextHandle(0x34));
   }
 
-  drawSpriteRecordTable((s16)x, (s16)y, D_801D3FE8, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, summaryPanelFillTable, 0);
 
   for (i = 0; i < 16; i++) {
-    drawSpriteRecordTable((s16)(x + i * 8), (s16)y, D_801D4014, 0);
+    drawSpriteRecordTable((s16)(x + i * 8), (s16)y, summaryCellSpriteTable, 0);
   }
 
-  drawSpriteRecordTable((s16)x, (s16)y, D_801D4020, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, summaryPanelBackgroundTable, 0);
 }

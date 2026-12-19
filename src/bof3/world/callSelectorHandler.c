@@ -1,6 +1,6 @@
 #include "bof3/world/area03004_internal.h"
 
-/* @behavior Calls the handler selected by shared selector byte D_80144286
+/* @behavior Calls the handler selected by shared selector byte handlerSelectorState
  * through the local handler table, with no arguments.
  * @source 0x801DCC74
  * @status exact
@@ -8,5 +8,5 @@
  * @residual none
  */
 void callSelectorHandler(void) {
-    D_801E22E4[D_80144286]();
+    selectedEntryHandlerTable[handlerSelectorState]();
 }

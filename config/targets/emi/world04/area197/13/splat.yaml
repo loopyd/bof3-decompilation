@@ -33,12 +33,12 @@ segments:
     - c
     - initWorkTablesSeed
     - '@source: src/bof3/world/initWorkTablesSeed.c'
-    - '@behavior: Overlay init handler, entry 0 of the state-byte-1 handler run at 0x801F431C. It empties the 0x28-byte-stride work table at 0x800E4800 and the 0x24-byte-stride table at 0x800E5C00, seeds both in three entry bands with random positions interpolated between the X word pairs 0x20000 to 0x50000, 0x50000 to 0xA0000 and 0xA0000 to 0xD0000, requests cue 0x207 through func_8015DF18, clears the work record byte at +0x02 and advances the byte at +0x01 from 0 to 1 so its own dispatch run moves to 0x801F2DA4.'
+    - '@behavior: Overlay init handler, entry 0 of the state-byte-1 handler run at 0x801F431C. It empties the 0x28-byte-stride work table at 0x800E4800 and the 0x24-byte-stride table at 0x800E5C00, seeds both in three entry bands with random positions interpolated between the X word pairs 0x20000 to 0x50000, 0x50000 to 0xA0000 and 0xA0000 to 0xD0000, requests cue 0x207 through queueFrontendCue, clears the work record byte at +0x02 and advances the byte at +0x01 from 0 to 1 so its own dispatch run moves to 0x801F2DA4.'
   - - 420
     - c
     - stateStepWorkBanks
     - '@source: src/bof3/world/stateStepWorkBanks.c'
-    - '@behavior: Overlay step handler, entry 1 of the state-byte-1 handler run at 0x801F431C; the run word at 0x801F4320 holds this address and the dispatcher at 0x801F2C04 indexes that run with the work record byte at +0x01 of the pointer published at the scratchpad cell 0x1F800044. On a frame where the record byte at +0x02 is zero it stores 1 in the shared byte 0x8014933B, calls func_8015507C with 2 and 0x77, re-reads the pointer cell and increments that byte; every frame it then runs func_801AFE18 on a 0x20-byte stack scratch area, calls the work-table sweep stepWorkTableCountdowns and the effect-table sweep stepVelocityBounceCountdowns, and when the low byte of both results is zero it re-reads the cell and increments the byte at +0x01 so its run moves to entry 2 at 0x801F2E54.'
+    - '@behavior: Overlay step handler, entry 1 of the state-byte-1 handler run at 0x801F431C; the run word at 0x801F4320 holds this address and the dispatcher at 0x801F2C04 indexes that run with the work record byte at +0x01 of the pointer published at the scratchpad cell 0x1F800044. On a frame where the record byte at +0x02 is zero it stores 1 in the shared byte 0x8014933B, calls activateCellPrimitives with 2 and 0x77, re-reads the pointer cell and increments that byte; every frame it then runs func_801AFE18 on a 0x20-byte stack scratch area, calls the work-table sweep stepWorkTableCountdowns and the effect-table sweep stepVelocityBounceCountdowns, and when the low byte of both results is zero it re-reads the cell and increments the byte at +0x01 so its run moves to entry 2 at 0x801F2E54.'
   - - 596
     - c
     - callWorkReset
@@ -104,7 +104,7 @@ segments:
     - c
     - stateCallPartyMatch1
     - '@source: src/bof3/world/stateCallPartyMatch12.c'
-    - '@behavior: Handler slot of the overlay front-end party scan: it walks the four candidate party bytes of the local table at 0x801F4A44 and scans the live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A48 through func_80150224, publishes phase 2 in the shared phase byte D_80143BB0 and returns.'
+    - '@behavior: Handler slot of the overlay front-end party scan: it walks the four candidate party bytes of the local table at 0x801F4A44 and scans the live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A48 through startFrontendAction, publishes phase 2 in the shared phase byte D_80143BB0 and returns.'
   - - 4140
     - asm
     - startBase14PartyAction
@@ -118,7 +118,7 @@ segments:
     - c
     - stateCallPartyMatch2
     - '@source: src/bof3/world/stateCallPartyMatch22.c'
-    - '@behavior: Overlay party-scan action starter of the 0x1E to 0x21 action group: it walks the four candidate party bytes of the local table at 0x801F4A74 and, for each one, scans the D_80146254 live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A78 through func_80150224, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns.'
+    - '@behavior: Overlay party-scan action starter of the 0x1E to 0x21 action group: it walks the four candidate party bytes of the local table at 0x801F4A74 and, for each one, scans the D_80146254 live 0x140-byte work records for a row whose party byte +0x79 equals the candidate, then starts the paired halfword action of the local table at 0x801F4A78 through startFrontendAction, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns.'
   - - 4924
     - c
     - dispatchPhaseStep
@@ -151,7 +151,7 @@ segments:
     - c
     - stateSelectRegionMode
     - '@source: src/bof3/world/stateSelectRegionMode.c'
-    - '@behavior: Overlay region gate over one coordinate pair. It returns 0 unless the shared mode byte 0x80143F03 reads 4; with that byte at 4 it matches the pair against three regions that lead to the shared flag tester func_80166140 with 0xD (arg1 equals 0x708000 or 0x738000 with the signed high half of arg0 in 3 to 5, or arg0 equals 0x28000 or 0x58000 with the signed high half of arg1 in 0x71 to 0x73) and one further region (arg0 equals 0xD8000 with that high half in 0x71 or 0x72). On the first three regions a nonzero tester result refreshes the front end through func_8015C088 and stores 0x33 in 0x801448EB with 0 in 0x801448EC, returning 1; on the 0xD8000 region a nonzero result returns 0. Every remaining path with a matched region refreshes through func_8015C088, stores 5 in 0x80146874 and 0x14 in 0x80146875 and returns 1; an unmatched pair returns 0.'
+    - '@behavior: Overlay region gate over one coordinate pair. It returns 0 unless the shared mode byte 0x80143F03 reads 4; with that byte at 4 it matches the pair against three regions that lead to the shared flag tester querySharedSelector with 0xD (arg1 equals 0x708000 or 0x738000 with the signed high half of arg0 in 3 to 5, or arg0 equals 0x28000 or 0x58000 with the signed high half of arg1 in 0x71 to 0x73) and one further region (arg0 equals 0xD8000 with that high half in 0x71 or 0x72). On the first three regions a nonzero tester result refreshes the front end through startFrontendSession and stores 0x33 in 0x801448EB with 0 in 0x801448EC, returning 1; on the 0xD8000 region a nonzero result returns 0. Every remaining path with a matched region refreshes through startFrontendSession, stores 5 in 0x80146874 and 0x14 in 0x80146875 and returns 1; an unmatched pair returns 0.'
   - - 5916
     - textbin
     - workInitHandlers
@@ -160,10 +160,10 @@ segments:
     - renderScrollingNearFocus
   - - 6876
     - textbin
-    - T_801F46DC
+    - pointPairRecordTable
   - - 7612
     - textbin
-    - T_801F49BC
+    - overlayHandlerPointerTable
   - - 7676
     - textbin
     - queueSharedUiElement

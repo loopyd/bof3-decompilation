@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * saved register across that call, so the record it names is the one the
  * allocator saw. The bmagic siblings that read the same cell declare it with
  * this spelling. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind data */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind data */
 
 /* Action-slot pool at 0x801EC330 in main RAM, outside this overlay image: the
  * 0x78-byte stride pool the bmagic slot lifts document. The original reaches
@@ -24,10 +24,10 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind data */
  * address-anchored name: the record byte at +0x08, the record words at +0x34,
  * +0x38 and +0x3C and the work-object pointer word at +0x74. */
 extern u8 D_801EC338[]; /* @source 0x801EC338 @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Slot allocator of the battle image at 0x801E590C, outside this overlay and
  * bound through this target's generated undefined_funcs_auto.txt. It returns the
@@ -87,16 +87,16 @@ void queueActionPointerTriplet(
   u8 *slotWork;
   u32 offset;
 
-  record = D_8014638C;
+  record = battleSourceRecordState;
   offset = (u8)claimFreeActionSlot(1u, 0x1Au) * 0x78u;
   work = g_battle_work;
-  *(u8 **)&D_801EC3A4[offset] = work;
+  *(u8 **)&actionSlotPointerTable[offset] = work;
   D_801EC338[offset] = record[8];
   /* Second read of the pointer cell: the record-word stores below may publish
    * a different work object, so the byte 0xB clear keeps the pointer this read
    * returned. */
   slotWork = g_battle_work;
-  *(u32 *)&D_801EC364[offset] = *(u32 *)(record + 0x34);
+  *(u32 *)&slotTargetXTable[offset] = *(u32 *)(record + 0x34);
   *(u32 *)&D_801EC368[offset] = *(u32 *)(record + 0x38);
   *(u32 *)&D_801EC36C[offset] = *(u32 *)(record + 0x3C);
   slotWork[0xB] = 0;

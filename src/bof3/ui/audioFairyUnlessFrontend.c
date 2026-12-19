@@ -4,12 +4,12 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Fairy slot index byte; it selects one stride-8 record of the shared
  * 0x801455C8 active-record table. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Byte views of the selected record: its kind byte at +2, its state byte at +3
  * whose high nibble is the state class and whose low nibble selects the kind's
  * value tables, and the progress-anchor word at +4. */
-extern u8 D_801455CA[]; /* @source 0x801455CA @kind data */
+extern u8 fairyRecordStateTable[]; /* @source 0x801455CA @kind data */
 extern u8 D_801455CB[]; /* @source 0x801455CB @kind data */
 extern u8 D_801455CC[]; /* @source 0x801455CC @kind data */
 
@@ -18,12 +18,12 @@ extern u32 D_8014502C; /* @source 0x8014502C @kind data */
 
 /* Overlay step byte the enclosing handler run advances once its request
  * completes. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* Shared main-exe slot setter; every reviewed call site passes 1 and 0 as the
  * last two arguments and drops the result, so the widths below are the widths
  * observed at those call sites, not a recovered callee contract. */
-u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801D1568
  * @behavior Reads the shared frontend mode byte at 0x80143BB0 and returns while
@@ -52,10 +52,10 @@ void audioFairyUnlessFrontend(void) {
     if (D_80143BB0 == 2) {
         return;
     }
-    slot = &D_801448ED;
-    func_801665A0(D_801455CB[*slot * 8], D_801455CA[*slot * 8], 1, 0);
+    slot = &fairySlotIndexState;
+    setSlotGroupValue(D_801455CB[*slot * 8], fairyRecordStateTable[*slot * 8], 1, 0);
     D_801455CB[*slot << 3] |= 0x10;
-    step = D_801F294C + 1;
+    step = overlayStepGroupState + 1;
     *(u32 *)(D_801455CC + (*slot << 3)) = D_8014502C;
-    D_801F294C = step;
+    overlayStepGroupState = step;
 }

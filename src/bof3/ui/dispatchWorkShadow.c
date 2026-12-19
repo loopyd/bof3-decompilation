@@ -10,6 +10,6 @@
  */
 void NO_SIBLING_CALLS dispatchWorkShadow(void)
 {
-    D_801C80EC[g_game_work->unk_01]();
+    workShadowHandlerTable[g_game_work->unk_01]();
     D_80149333 = 2;
 }

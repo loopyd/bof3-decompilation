@@ -42,7 +42,7 @@ typedef struct BmagicMagic04403BandScratch {
   u16 priorY;     /* 0x000E */
 } BmagicMagic04403BandScratch;
 
-extern BmagicMagic04403BandScratch D_1F800000; /* @source 0x1F800000 @kind data */
+extern BmagicMagic04403BandScratch scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * as g_battle_work. This body never keeps the pointer in a local: every row
@@ -124,67 +124,67 @@ void renderShadedBandQuad(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  D_1F800000.radius = 0xC;
+  scratchpadTypeFlagsTable.radius = 0xC;
   i = g_battle_work[0xB];
   while ((s16)D_801F0A38[g_battle_work[4]][i].unk_00 == -1) {
     i++;
   }
-  D_1F800000.priorX = D_801F0A38[g_battle_work[4]][i].unk_00;
-  D_1F800000.priorY = D_801F0A38[g_battle_work[4]][i].unk_02;
-  D_1F800000.pointX = D_801F0A38[g_battle_work[4]][i + 1].unk_00;
-  D_1F800000.pointY = D_801F0A38[g_battle_work[4]][i + 1].unk_02;
-  D_1F800000.angle = func_8017A138(
-      (s16)D_1F800000.pointX - (s16)D_1F800000.priorX,
-      (s16)D_1F800000.pointY - (s16)D_1F800000.priorY);
-  D_1F800000.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
-  D_1F800000.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
+  scratchpadTypeFlagsTable.priorX = D_801F0A38[g_battle_work[4]][i].unk_00;
+  scratchpadTypeFlagsTable.priorY = D_801F0A38[g_battle_work[4]][i].unk_02;
+  scratchpadTypeFlagsTable.pointX = D_801F0A38[g_battle_work[4]][i + 1].unk_00;
+  scratchpadTypeFlagsTable.pointY = D_801F0A38[g_battle_work[4]][i + 1].unk_02;
+  scratchpadTypeFlagsTable.angle = func_8017A138(
+      (s16)scratchpadTypeFlagsTable.pointX - (s16)scratchpadTypeFlagsTable.priorX,
+      (s16)scratchpadTypeFlagsTable.pointY - (s16)scratchpadTypeFlagsTable.priorY);
+  scratchpadTypeFlagsTable.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
+  scratchpadTypeFlagsTable.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
 
   for (i = i + 1; i < g_battle_work[0xA]; i++) {
-    D_1F800000.priorX = D_1F800000.pointX;
-    D_1F800000.priorY = D_1F800000.pointY;
-    D_1F800000.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
-    D_1F800000.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
+    scratchpadTypeFlagsTable.priorX = scratchpadTypeFlagsTable.pointX;
+    scratchpadTypeFlagsTable.priorY = scratchpadTypeFlagsTable.pointY;
+    scratchpadTypeFlagsTable.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
+    scratchpadTypeFlagsTable.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
     primitive = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(primitive);
     SetSemiTrans(primitive, 1);
 
-    D_1F800000.angleTurn = (D_1F800000.angle + 0x400) & 0xFFF;
+    scratchpadTypeFlagsTable.angleTurn = (scratchpadTypeFlagsTable.angle + 0x400) & 0xFFF;
     primitive->x0 =
-        D_1F800000.priorX +
-        ((mathSineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
+        scratchpadTypeFlagsTable.priorX +
+        ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
     primitive->y0 =
-        D_1F800000.priorY +
-        ((mathCosineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
-    primitive->x2 = D_1F800000.priorX;
-    primitive->y2 = D_1F800000.priorY;
+        scratchpadTypeFlagsTable.priorY +
+        ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
+    primitive->x2 = scratchpadTypeFlagsTable.priorX;
+    primitive->y2 = scratchpadTypeFlagsTable.priorY;
 
-    D_1F800000.angle = func_8017A138(
-        (s16)D_1F800000.pointX - (s16)D_1F800000.priorX,
-        (s16)D_1F800000.pointY - (s16)D_1F800000.priorY);
-    D_1F800000.angleTurn = (D_1F800000.angle + 0x400) & 0xFFF;
+    scratchpadTypeFlagsTable.angle = func_8017A138(
+        (s16)scratchpadTypeFlagsTable.pointX - (s16)scratchpadTypeFlagsTable.priorX,
+        (s16)scratchpadTypeFlagsTable.pointY - (s16)scratchpadTypeFlagsTable.priorY);
+    scratchpadTypeFlagsTable.angleTurn = (scratchpadTypeFlagsTable.angle + 0x400) & 0xFFF;
     primitive->x1 =
-        D_1F800000.pointX +
-        ((mathSineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
+        scratchpadTypeFlagsTable.pointX +
+        ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
     primitive->y1 =
-        D_1F800000.pointY +
-        ((mathCosineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
-    primitive->x3 = D_1F800000.pointX;
-    primitive->y3 = D_1F800000.pointY;
+        scratchpadTypeFlagsTable.pointY +
+        ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
+    primitive->x3 = scratchpadTypeFlagsTable.pointX;
+    primitive->y3 = scratchpadTypeFlagsTable.pointY;
 
-    D_1F800000.shade = 0x61 - 6 * (i - 1);
+    scratchpadTypeFlagsTable.shade = 0x61 - 6 * (i - 1);
     primitive->r0 = 1;
     primitive->g0 = 1;
     primitive->b0 = 1;
-    primitive->r2 = D_1F800000.shade;
+    primitive->r2 = scratchpadTypeFlagsTable.shade;
     primitive->g2 = 1;
-    primitive->b2 = D_1F800000.shade;
-    D_1F800000.shade = 0x61 - 6 * i;
+    primitive->b2 = scratchpadTypeFlagsTable.shade;
+    scratchpadTypeFlagsTable.shade = 0x61 - 6 * i;
     primitive->r1 = 1;
     primitive->g1 = 1;
     primitive->b1 = 1;
-    primitive->r3 = D_1F800000.shade;
+    primitive->r3 = scratchpadTypeFlagsTable.shade;
     primitive->g3 = 1;
-    primitive->b3 = D_1F800000.shade;
+    primitive->b3 = scratchpadTypeFlagsTable.shade;
 
     GpuAppendPrim(3, 0x24);
   }
@@ -193,62 +193,62 @@ void renderShadedBandQuad(
   while ((s16)D_801F0A38[g_battle_work[4]][i].unk_00 == -1) {
     i++;
   }
-  D_1F800000.priorX = D_801F0A38[g_battle_work[4]][i].unk_00;
-  D_1F800000.priorY = D_801F0A38[g_battle_work[4]][i].unk_02;
-  D_1F800000.pointX = D_801F0A38[g_battle_work[4]][i + 1].unk_00;
-  D_1F800000.pointY = D_801F0A38[g_battle_work[4]][i + 1].unk_02;
-  D_1F800000.angle = func_8017A138(
-      (s16)D_1F800000.pointX - (s16)D_1F800000.priorX,
-      (s16)D_1F800000.pointY - (s16)D_1F800000.priorY);
-  D_1F800000.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
-  D_1F800000.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
+  scratchpadTypeFlagsTable.priorX = D_801F0A38[g_battle_work[4]][i].unk_00;
+  scratchpadTypeFlagsTable.priorY = D_801F0A38[g_battle_work[4]][i].unk_02;
+  scratchpadTypeFlagsTable.pointX = D_801F0A38[g_battle_work[4]][i + 1].unk_00;
+  scratchpadTypeFlagsTable.pointY = D_801F0A38[g_battle_work[4]][i + 1].unk_02;
+  scratchpadTypeFlagsTable.angle = func_8017A138(
+      (s16)scratchpadTypeFlagsTable.pointX - (s16)scratchpadTypeFlagsTable.priorX,
+      (s16)scratchpadTypeFlagsTable.pointY - (s16)scratchpadTypeFlagsTable.priorY);
+  scratchpadTypeFlagsTable.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
+  scratchpadTypeFlagsTable.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
 
   for (i = i + 1; i < g_battle_work[0xA]; i++) {
-    D_1F800000.priorX = D_1F800000.pointX;
-    D_1F800000.priorY = D_1F800000.pointY;
-    D_1F800000.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
-    D_1F800000.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
+    scratchpadTypeFlagsTable.priorX = scratchpadTypeFlagsTable.pointX;
+    scratchpadTypeFlagsTable.priorY = scratchpadTypeFlagsTable.pointY;
+    scratchpadTypeFlagsTable.pointX = D_801F0A38[g_battle_work[4]][i].unk_00;
+    scratchpadTypeFlagsTable.pointY = D_801F0A38[g_battle_work[4]][i].unk_02;
     primitive = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(primitive);
     SetSemiTrans(primitive, 1);
 
-    D_1F800000.angleTurn = (D_1F800000.angle - 0x400) & 0xFFF;
+    scratchpadTypeFlagsTable.angleTurn = (scratchpadTypeFlagsTable.angle - 0x400) & 0xFFF;
     primitive->x0 =
-        D_1F800000.priorX +
-        ((mathSineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
+        scratchpadTypeFlagsTable.priorX +
+        ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
     primitive->y0 =
-        D_1F800000.priorY +
-        ((mathCosineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
-    primitive->x2 = D_1F800000.priorX;
-    primitive->y2 = D_1F800000.priorY;
+        scratchpadTypeFlagsTable.priorY +
+        ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
+    primitive->x2 = scratchpadTypeFlagsTable.priorX;
+    primitive->y2 = scratchpadTypeFlagsTable.priorY;
 
-    D_1F800000.angle = func_8017A138(
-        (s16)D_1F800000.pointX - (s16)D_1F800000.priorX,
-        (s16)D_1F800000.pointY - (s16)D_1F800000.priorY);
-    D_1F800000.angleTurn = (D_1F800000.angle - 0x400) & 0xFFF;
+    scratchpadTypeFlagsTable.angle = func_8017A138(
+        (s16)scratchpadTypeFlagsTable.pointX - (s16)scratchpadTypeFlagsTable.priorX,
+        (s16)scratchpadTypeFlagsTable.pointY - (s16)scratchpadTypeFlagsTable.priorY);
+    scratchpadTypeFlagsTable.angleTurn = (scratchpadTypeFlagsTable.angle - 0x400) & 0xFFF;
     primitive->x1 =
-        D_1F800000.pointX +
-        ((mathSineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
+        scratchpadTypeFlagsTable.pointX +
+        ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
     primitive->y1 =
-        D_1F800000.pointY +
-        ((mathCosineFixed(D_1F800000.angleTurn) * D_1F800000.radius) >> 12);
-    primitive->x3 = D_1F800000.pointX;
-    primitive->y3 = D_1F800000.pointY;
+        scratchpadTypeFlagsTable.pointY +
+        ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * scratchpadTypeFlagsTable.radius) >> 12);
+    primitive->x3 = scratchpadTypeFlagsTable.pointX;
+    primitive->y3 = scratchpadTypeFlagsTable.pointY;
 
-    D_1F800000.shade = 0x81 - 8 * (i - 1);
+    scratchpadTypeFlagsTable.shade = 0x81 - 8 * (i - 1);
     primitive->r0 = 1;
     primitive->g0 = 1;
     primitive->b0 = 1;
-    primitive->r2 = D_1F800000.shade;
+    primitive->r2 = scratchpadTypeFlagsTable.shade;
     primitive->g2 = 1;
-    primitive->b2 = D_1F800000.shade;
-    D_1F800000.shade = 0x81 - 8 * i;
+    primitive->b2 = scratchpadTypeFlagsTable.shade;
+    scratchpadTypeFlagsTable.shade = 0x81 - 8 * i;
     primitive->r1 = 1;
     primitive->g1 = 1;
     primitive->b1 = 1;
-    primitive->r3 = D_1F800000.shade;
+    primitive->r3 = scratchpadTypeFlagsTable.shade;
     primitive->g3 = 1;
-    primitive->b3 = D_1F800000.shade;
+    primitive->b3 = scratchpadTypeFlagsTable.shade;
 
     GpuAppendPrim(3, 0x24);
   }

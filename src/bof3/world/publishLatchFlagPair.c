@@ -14,9 +14,9 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
  * sits 0x38 bytes into it. */
 extern u8 D_80144EF0; /* @source 0x80144EF0 @kind data */
 
-extern void func_8015B580(void *flag_bank, u8 bit_index); /* @source 0x8015B580 */
-extern void func_8015B5A8(void *flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
-extern s32 func_8015B5D4(u32 flag_base, s32 bit_index);   /* @source 0x8015B5D4 */
+extern void setSharedFlagBit(void *flag_bank, u8 bit_index); /* @source 0x8015B580 */
+extern void clearSharedFlagBit(void *flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+extern s32 testSharedFlagBit(u32 flag_base, s32 bit_index);   /* @source 0x8015B5D4 */
 
 /* @source 0x801F3730
  * @behavior Publishes the shared status halfword 0x801490A8 from the shared
@@ -29,7 +29,7 @@ extern s32 func_8015B5D4(u32 flag_base, s32 bit_index);   /* @source 0x8015B5D4 
  *           jump table the payload keeps at 0x801F2C04 selects those arms, and
  *           the arm an out-of-range gate reaches is the all-clear arm. When bit
  *           0x10 of the shared flag record 0x80144EF0 reads clear through
- *           func_8015B5D4, the step republishes status 2 and clears bit 0x33
+ *           testSharedFlagBit, the step republishes status 2 and clears bit 0x33
  *           through the bank reached from that record base plus 0x38, which is
  *           the same 0x80144F28 bank; the original therefore keeps the record
  *           base live in $s0 and adds 0x38 instead of materialising the bank
@@ -44,7 +44,7 @@ extern s32 func_8015B5D4(u32 flag_base, s32 bit_index);   /* @source 0x8015B5D4 
  * and indexes the five-word table by four times the value, which fixes the
  * label set at 0 to 4 with the all-clear arm carrying the default. The four
  * arms share their second call through two cross-jumped tails, and the record
- * test reuses the value of `func_8015B5D4` in the delay slot of the branch that
+ * test reuses the value of `testSharedFlagBit` in the delay slot of the branch that
  * skips the release.
  * @status exact
  * @match 100.00
@@ -55,32 +55,32 @@ void publishLatchFlagPair(
   u8 *record;
 
   D_801490A8 = D_801490C7 + 3;
-  func_8015B580(&exeFlagBank, 0x33);
+  setSharedFlagBit(&exeFlagBank, 0x33);
   switch (D_801490C7) {
   case 0:
   default:
-    func_8015B5A8(&exeFlagBank, 0x34);
-    func_8015B5A8(&exeFlagBank, 0x35);
+    clearSharedFlagBit(&exeFlagBank, 0x34);
+    clearSharedFlagBit(&exeFlagBank, 0x35);
     break;
   case 1:
-    func_8015B5A8(&exeFlagBank, 0x34);
-    func_8015B580(&exeFlagBank, 0x35);
+    clearSharedFlagBit(&exeFlagBank, 0x34);
+    setSharedFlagBit(&exeFlagBank, 0x35);
     break;
   case 2:
-    func_8015B580(&exeFlagBank, 0x34);
-    func_8015B5A8(&exeFlagBank, 0x35);
+    setSharedFlagBit(&exeFlagBank, 0x34);
+    clearSharedFlagBit(&exeFlagBank, 0x35);
     break;
   case 3:
-    func_8015B580(&exeFlagBank, 0x34);
-    func_8015B580(&exeFlagBank, 0x35);
+    setSharedFlagBit(&exeFlagBank, 0x34);
+    setSharedFlagBit(&exeFlagBank, 0x35);
     break;
   case 4:
     D_801490A8 = 0xFFFF;
     break;
   }
   record = &D_80144EF0;
-  if (func_8015B5D4((u32)record, 0x10) == 0) {
+  if (testSharedFlagBit((u32)record, 0x10) == 0) {
     D_801490A8 = 2;
-    func_8015B5A8(record + 0x38, 0x33);
+    clearSharedFlagBit(record + 0x38, 0x33);
   }
 }

@@ -12,7 +12,7 @@ s32 queryAllStatusSlots(u8 entry)
 
   slot = 0;
   while (slot < 10) {
-    if (D_80145F7E[entry].slots[slot] == 0) {
+    if (battlerStatusSlotTable[entry].slots[slot] == 0) {
       return 0;
     }
     slot++;

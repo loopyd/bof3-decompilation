@@ -19,7 +19,7 @@ extern u8 D_80149333; /* @source 0x80149333 @kind data */
  * halfword 0x80147A96 this step refreshes through sampleMapHeight. */
 extern s32 D_80147A8C; /* @source 0x80147A8C @kind data */
 extern s32 D_80147A90; /* @source 0x80147A90 @kind data */
-extern u16 D_80147A96; /* @source 0x80147A96 @kind data */
+extern u16 workDistanceState; /* @source 0x80147A96 @kind data */
 
 /* Task-record word cleared on exit. */
 extern s32 D_80147A6C; /* @source 0x80147A6C @kind data */
@@ -104,7 +104,7 @@ void applyFocusCellWave(void) {
       }
     }
   }
-  D_80147A96 = sampleMapHeight(D_80147A8C, D_80147A90);
+  workDistanceState = sampleMapHeight(D_80147A8C, D_80147A90);
   D_80147A6C = 0;
   D_80149333 = 2;
 }

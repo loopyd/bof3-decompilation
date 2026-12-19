@@ -39,11 +39,11 @@ typedef struct ShopIconTile {
 extern PanelTask* shopPanelRoot; /* @source 0x80148648 @kind unknown */
 
 /* Main-RAM byte tested by the sub-step handler confirmPanelExitStep before it clears
- * the halfword cells D_80145AC8/D_80145AC6 and arms sub-step 0x14; it has no
+ * the halfword cells panelExitHighState/panelExitLowState and arms sub-step 0x14; it has no
  * other reference in this target, is not owned by the shared map and its role
  * is not recovered, so it is kept raw at the original access width (lbu).
  * @source 0x80143BB4 @kind unknown */
-extern u8 D_80143BB4;
+extern u8 panelExitGateState;
 
 /* @source 0x80143C40 @kind unknown */
 extern volatile u16 frontModeGate;
@@ -53,32 +53,32 @@ extern volatile u16 frontModeGate;
  * 32-bit load and derives its flat colour from bits 1 through 3.
  * @source 0x80143E6C @kind unknown */
 extern s32 D_80143E6C;
-extern u8 D_80148330[];
-extern u8 D_80148331;
-extern u8 D_80148332;
-extern u8 D_80148333;
-extern s16 D_80148334;
-extern s16 D_80148336;
-extern u8 D_8014833A;
-extern s16 D_80148340;
-extern u8 D_80148354;
-extern u8 D_80148355;
-extern u8 D_80148356;
-extern u8 D_80148357;
-extern s16 D_80148358;
-extern s16 D_8014835A;
-extern u8 D_8014835C;
-extern u8 D_8014835E;
-extern u8 D_8014835F;
-extern u8 D_80148360;
-extern u8 D_80148361;
-extern u8 D_80148378[];
-extern u8 D_80148379;
-extern u8 D_8014837A;
-extern u8 D_8014837B;
-extern s16 D_8014837C;
-extern s16 D_8014837E;
-extern u8 D_80148382;
+extern u8 uiWorkHeadState[];
+extern u8 uiWorkCursorState;
+extern u8 uiWorkRowState;
+extern u8 uiOwnerModeState;
+extern s16 panelBaseXState;
+extern s16 panelBaseYState;
+extern u8 selectedBankIndexState;
+extern s16 panelCodeState;
+extern u8 listPanelModeState;
+extern u8 listPanelKindState;
+extern u8 listPanelParamState;
+extern u8 listPanelStepState;
+extern s16 listPanelXState;
+extern s16 listPanelYState;
+extern u8 listPanelScrollState;
+extern u8 listPanelColumnState;
+extern u8 listPanelRowState;
+extern u8 listPanelSlotState;
+extern u8 selectedFieldRecordState;
+extern u8 notePanelModeState[];
+extern u8 notePanelKindState;
+extern u8 notePanelParamState;
+extern u8 notePanelRunState;
+extern s16 notePanelXState;
+extern s16 notePanelYState;
+extern u8 selectedNoteEntryState;
 /* Shop mode byte the cancel arm of the command-row sub-step handler
  * stepShopCommandSubstep stores 4 into while it steps
  * the UI phase byte D_80148651 back by two. The battle targets view the same
@@ -86,30 +86,30 @@ extern u8 D_80148382;
  * shared map and carried by the generated undefined-symbol list, so no
  * target-map row is added.
  * @source 0x801483C3 @kind unknown */
-extern u8 D_801483C3;
-extern u8 D_801483E4;
-extern u8 D_801483E5;
-extern u8 D_801483E6;
-extern s16 D_801483E8;
-extern s16 D_801483EA;
-extern u8 D_801483EE;
-extern u8 D_801483EF;
-extern u8 D_80148408;
-extern u8 D_80148409;
-extern u8 D_8014840A;
-extern u8 D_8014840B;
-extern u16 D_8014840C;
-extern u16 D_8014840E;
-/* Leading byte of the second 0x24-byte panel record anchored at D_80148378; the
+extern u8 battleEffectModeState;
+extern u8 shopCommandModeState;
+extern u8 commandRowCountState;
+extern u8 commandRowPitchState;
+extern s16 commandOriginXState;
+extern s16 commandOriginYState;
+extern u8 commandRowIndexState;
+extern u8 commandSelectorFlagState;
+extern u8 backupPanelFlagState;
+extern u8 backupRowCountState;
+extern u8 backupRowOffsetState;
+extern u8 backupPanelModeState;
+extern u16 backupPanelXState;
+extern u16 backupPanelYState;
+/* Leading byte of the second 0x24-byte panel record anchored at notePanelModeState; the
  * sub-step handler publishNoteConfirmCancel stores 1 into it as a
  * folded absolute byte, not through the record base.
  * @source 0x8014839C @kind unknown */
 extern u8 D_8014839C;
-extern u8 D_8014839D;
-extern u8 D_8014839E;
+extern u8 noteDetailKindState;
+extern u8 noteDetailParamState;
 extern u8 bateUiState;
-extern s16 D_801483A0;
-extern s16 D_801483A2;
+extern s16 panelExtentXState;
+extern s16 panelExtentYState;
 /* Two byte cells of the note-list selection block written only by the sub-step
  * handler publishNoteConfirmCancel: D_801483A8 takes 0xFF and
  * D_801483A9 stays zero when the handler initializes the panel records, and no
@@ -118,19 +118,19 @@ extern s16 D_801483A2;
 extern u8 D_801483A8;
 /* @source 0x801483A9 @kind unknown */
 extern u8 D_801483A9;
-extern u8 D_80148624;
-extern u8 D_80148625;
-extern u8 D_80148626;
-extern u8 D_8014862E;
+extern u8 cursorVisibleFlagState;
+extern u8 panelRowCountState;
+extern u8 panelColumnCountState;
+extern u8 menuRaisedFlagState;
 
 /* Note-list cursor block of the shared front-end UI state, published and
  * stepped by the sub-step handler stepNoteSwapNote.
  * The two halfwords are the list panel's origin: the handler adds 7 to
- * D_801483C4 for the published x cell D_80148628 and 0x1A plus 13 times the
- * visible row to D_801483C6 for the published y cell D_8014862A, and the
+ * noteOriginXState for the published x cell panelCursorXState and 0x1A plus 13 times the
+ * visible row to noteOriginYState for the published y cell panelCursorYState, and the
  * sub-step siblings func_801DF9EC and
  * stepNoteNoteSubstep read or arm the same pair.
- * D_801483CB is the flat cursor index into the 128-slot note bank D_8014546C,
+ * D_801483CB is the flat cursor index into the 128-slot note bank skillNotesBankTable,
  * D_801483CA the index of the row the panel starts at, and D_801483CD the
  * scroll step the handler arms with 0xF0 (-16) or 0x10
  * (+16) when a move leaves the visible rows. None of the three addresses is
@@ -138,9 +138,9 @@ extern u8 D_8014862E;
  * so no target-map row is added, and their roles are only partly recovered,
  * so they stay address-anchored at the original byte width.
  * @source 0x801483C4 @kind unknown */
-extern u16 D_801483C4;
+extern u16 noteOriginXState;
 /* @source 0x801483C6 @kind unknown */
-extern u16 D_801483C6;
+extern u16 noteOriginYState;
 /* @source 0x801483CA @kind unknown */
 extern u8 D_801483CA;
 /* @source 0x801483CB @kind unknown */
@@ -152,7 +152,7 @@ extern u8 D_801483CD;
  * stepNoteNoteSubstep arm it with 0xFF when they
  * initialize the panel, stepNoteListCursorThenPickOrSwapNote records the bank
  * index under the cursor in it on the first confirm and exchanges
- * D_8014546C[that index] with D_8014546C[D_801483CB] on the next one before
+ * skillNotesBankTable[that index] with skillNotesBankTable[D_801483CB] on the next one before
  * clearing it back to 0xFF, and the cancel arm of that handler reads 0xFF as
  * "nothing recorded". Neither the address nor the role is owned by the shared
  * map; the role is only partly recovered, so it stays address-anchored at the
@@ -160,7 +160,7 @@ extern u8 D_801483CD;
  * no target-map row is added.
  * @source 0x801483CC @kind unknown */
 extern u8 D_801483CC;
-/* Published cursor cells of the same block: D_80148624 is the visibility flag
+/* Published cursor cells of the same block: cursorVisibleFlagState is the visibility flag
  * the handler arms with 1 and the two halfwords are the cursor position. That
  * handler stores them, and the sub-step siblings func_801DF9EC, func_801DFDF4,
  * stepNoteNoteSubstep,
@@ -171,14 +171,14 @@ extern u8 D_801483CC;
  * width here. Not owned by the shared map; the generated undefined-symbol list
  * carries the addresses, so no target-map row is added.
  * @source 0x80148628 @kind unknown */
-extern u16 D_80148628;
+extern u16 panelCursorXState;
 /* @source 0x8014862A @kind unknown */
-extern u16 D_8014862A;
+extern u16 panelCursorYState;
 
 /* Selected field record and its skill-list entry as handed to the confirm arm
  * of the note-list handler: D_801483A6 selects one of the 164-byte field
- * records of D_80144968 and D_801483A7 the byte inside that record's +0x7A
- * skill list (the D_801449E2 view). The sub-step siblings func_801DF9EC,
+ * records of characterRecordTable and D_801483A7 the byte inside that record's +0x7A
+ * skill list (the fieldRecordSkillTable view). The sub-step siblings func_801DF9EC,
  * func_801DFDF4, stepNoteNoteSubstep and
  * stepSkillHighlightedSkill step and
  * read the same pair.
@@ -189,13 +189,13 @@ extern u8 D_801483A6;
 /* @source 0x801483A7 @kind unknown */
 extern u8 D_801483A7;
 
-/* Shared pressed-button mask paired with D_80145AC4 in this target's pad
+/* Shared pressed-button mask paired with padCancelMaskState in this target's pad
  * tests: the note-list handler takes its confirm arm while the pad state
  * GAME_FRONT_PAD_STATE shares a bit with this mask and its cancel arm while it shares
- * one with D_80145AC4. Not owned by the shared map; the generated
+ * one with padCancelMaskState. Not owned by the shared map; the generated
  * undefined-symbol list carries the address, so no target-map row is added.
  * @source 0x80145AC2 @kind unknown */
-extern u16 D_80145AC2;
+extern u16 confirmPadMaskState;
 
 /* Absolute-address globals (byte-width counters/flags). */
 /* Shop UI state byte: armed with 1 by the UI-state setters and read only by
@@ -229,7 +229,7 @@ extern u8 D_80148652;
  * not recovered, and the address is not owned by the shared map.
  * @source 0x80148656
  * @kind unknown */
-extern u8 D_80148656[];
+extern u8 shopWorkBlockState[];
 /* Main-RAM byte read twice by the phase step commitSlotRowFlag: as the fifth
  * (stack) argument of renderShopPriceList, loaded zero-extended with lbu,
  * and as the shift amount of the field-record bit that step publishes, loaded
@@ -237,11 +237,11 @@ extern u8 D_80148656[];
  * is not recovered, so it is kept raw at both original access widths.
  * @source 0x8014865D
  * @kind unknown */
-extern u8 D_8014865D;
+extern u8 selectionSlotIndexState;
 /* Shop selection cursor of the visible/off-screen id lists: the kind byte
  * selects the list (0 = D_80144F5A, nonzero = D_801E6244) and the byte at
  * +1 is the slot index inside it. The selection swap swapSelectionIds
- * exchanges this cursor pair with the saved pair D_8014865A/D_8014865D and
+ * exchanges this cursor pair with the saved pair D_8014865A/selectionSlotIndexState and
  * loads all four cells signed (lb), which is why the three cells below are
  * declared signed; the confirm handler
  * drawSwapSavedSelection writes the 0x7F
@@ -256,24 +256,24 @@ extern s8 D_80148658;
 extern s8 D_80148659;
 /* @source 0x8014865A @kind unknown */
 extern s8 D_8014865A;
-/* Work-block byte at +5 of the block D_80148656, re-armed with 1 by the phase
+/* Work-block byte at +5 of the block shopWorkBlockState, re-armed with 1 by the phase
  * step retreatPanelStripStep when its frame timer wraps and read/incremented by the
  * byte-counter step tickPhaseTimerThenAdvanceWorkCounter, which those steps
  * hand the same address.
- * Written with a folded `sb %lo(D_8014865B)(at)` in the original, so it is
- * declared as a scalar byte rather than through the D_80148656 array view. Not
+ * Written with a folded `sb %lo(chargeArmedState)(at)` in the original, so it is
+ * declared as a scalar byte rather than through the shopWorkBlockState array view. Not
  * owned by the shared map; declared locally with a target-map row. The sub-step
  * handler publishNoteConfirmCancel reads it with a signed byte
  * load for its published x offset, so that handler views it through an explicit
  * signed pointer.
  * @source 0x8014865B @kind unknown */
-extern u8 D_8014865B;
+extern u8 chargeArmedState;
 /* @source 0x8014865F @kind unknown */
-extern volatile u8  D_8014865F;
+extern volatile u8  shopTransitionCodeState;
 /* Main-RAM byte displayed as ten times its value by the sub-step handler
  * emitStripAmountSubstep, which formats the
  * product into the shared text buffer D_80145AD4 with the "%d" string
- * D_801D0C1C. The sub-step sibling
+ * chargeAmountFormatStrings. The sub-step sibling
  * stepChargePriceSubstep scales the same cell the
  * same way and compares the product against the main-RAM value partyMoney
  * before subtracting it from that value, so the scaled cell is the charged
@@ -281,8 +281,8 @@ extern volatile u8  D_8014865F;
  * address-anchored at the original `lbu` width. Not owned by the shared map;
  * declared locally with a target-map row.
  * @source 0x80148699 @kind unknown */
-extern u8 D_80148699;
-/* Saved-state byte: archived into D_8014865F by the phase step, then set to
+extern u8 chargeAmountState;
+/* Saved-state byte: archived into shopTransitionCodeState by the phase step, then set to
  * the -2 sentinel that forces the next phase. Read as a byte for the archive
  * and as a signed byte for the sentinel test.
  * @source 0x8014865C
@@ -297,12 +297,12 @@ extern volatile u8  phaseTimer;
  * there (no load in this target), so its role is not recovered; it is the only
  * reference to this address, which the shared map does not own. Declared
  * locally with a target-map row. The same function also reaches the block base
- * byte 0x80148656 through its address (`&D_80148655 + 1`), because the
- * address-keyed map carries only one name per address (D_80148656 is the
+ * byte 0x80148656 through its address (`&slotListEndState + 1`), because the
+ * address-keyed map carries only one name per address (shopWorkBlockState is the
  * work-block array view).
  * @source 0x80148655
  * @kind unknown */
-extern u8 D_80148655;
+extern u8 slotListEndState;
 /* @source 0x801490A4
  * @kind unknown */
 extern volatile u16 D_801490A4;
@@ -314,7 +314,7 @@ extern volatile u16 D_801490A4;
  * texture. The three pointer entries present in the shipped payload are
  * noopHandler (0x801E2800), retreatPanelField6Neg20 (0x801E2948) and
  * advancePanelField6To16 (0x801E2988); the table ends 0xC bytes in, where the
- * pointer table D_801E5DC0 starts.
+ * pointer table commandRowStateTable starts.
  * @source 0x801E5DB4
  * @kind table */
 extern void (*panelField6HandlerTable[])(void);
@@ -328,10 +328,10 @@ extern void (*panelField6HandlerTable[])(void);
  * are
  * noopHandler (0x801E2800), retreatPanelField6ToNeg20B (0x801E2A30) and
  * advancePanelField6To38 (0x801E2A70); the table ends 0xC bytes in, where the
- * pointer table D_801E5DCC starts.
+ * pointer table moneyPanelStateTable starts.
  * @source 0x801E5DC0
  * @kind table */
-extern void (*D_801E5DC0[])(void);
+extern void (*commandRowStateTable[])(void);
 
 /* Panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -340,33 +340,33 @@ extern void (*D_801E5DC0[])(void);
  * x/field-6 coordinates through drawShopMoneyPanel. The three pointer entries
  * present in the shipped payload are noopHandler (0x801E2800),
  * retreatPanelField6ToNeg20C (0x801E2B14) and advancePanelField6To382
- * (0x801E2B54); the table ends 0xC bytes in, where the u16 table D_801E5DD8
+ * (0x801E2B54); the table ends 0xC bytes in, where the u16 table taskBorderWidthTable
  * starts.
  * @source 0x801E5DCC
  * @kind table */
-extern void (*D_801E5DCC[])(void);
+extern void (*moneyPanelStateTable[])(void);
 
 /* u16 table read by emitTaskBorderRect with the panel task's byte 0xA as index; the
  * single shipped entry is 0x70.
  * @source 0x801E5DD8
  * @kind table */
-extern u16 D_801E5DD8[];
+extern u16 taskBorderWidthTable[];
 
 /* Panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell) read as an unsigned byte
  * and scaled by 4; dispatched by the sibling dispatcher dispatchParameterState, which
  * calls the selected handler with no arguments (framed jalr) and then forwards
  * the same task root's x and field-6 halfwords, the field-record index
- * D_80181B10[D_80144F5A[task byte 0xA]], task byte 0xB and task byte 0xC to
+ * fieldRecordIndexTable[D_80144F5A[task byte 0xA]], task byte 0xB and task byte 0xC to
  * the field-record panel drawShopParameterPanel. The five pointer entries
  * present in the shipped payload are noopHandler (0x801E2800),
  * retreatPanelXNeg150 (0x801E2C9C), advancePanelXTo17 (0x801E2CDC),
  * retreatPanelField6To62 (0x801E2D1C) and advancePanelFieldStep; the table starts one
- * word past the u16 D_801E5DD8 and ends where the pointer table D_801E5DF0
+ * word past the u16 taskBorderWidthTable and ends where the pointer table equipPanelStateTable
  * starts.
  * @source 0x801E5DDC
  * @kind table */
-extern void (*D_801E5DDC[])(void);
+extern void (*parameterPanelStateTable[])(void);
 
 /* Panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -374,13 +374,13 @@ extern void (*D_801E5DDC[])(void);
  * arguments (framed jalr) and then draws the shop panel through
  * drawShopEquipPanel with the same task root's x and field-6 halfwords and the
  * byte
- * D_80181B10[D_80144F5A[task byte 0xA]]. The three pointer entries present in
+ * fieldRecordIndexTable[D_80144F5A[task byte 0xA]]. The three pointer entries present in
  * the shipped payload are noopHandler (0x801E2800), retreatPanelXNeg1502
  * (0x801E2E30) and advancePanelXTo15 (0x801E2E70); the table ends 0xC bytes
- * in, where the pointer table D_801E5DFC starts.
+ * in, where the pointer table priceListStateTable starts.
  * @source 0x801E5DF0
  * @kind table */
-extern void (*D_801E5DF0[])(void);
+extern void (*equipPanelStateTable[])(void);
 
 /* Panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by
@@ -390,7 +390,7 @@ extern void (*D_801E5DF0[])(void);
  * and retreatPanelXTo70.
  * @source 0x801E5DFC
  * @kind table */
-extern void (*D_801E5DFC[])(void);
+extern void (*priceListStateTable[])(void);
 
 /* Icon-cell table of the shop price list panel: `lbu`-indexed by the low byte
  * of func_80165E04's result for one row's (kind, index) pair and handed to
@@ -410,7 +410,7 @@ extern u8 D_801E5E0C[];
  * (0x801E3774) and retreatPanelXTo75 (0x801E37B4).
  * @source 0x801E5E2C
  * @kind table */
-extern void (*D_801E5E2C[])(void);
+extern void (*equipCategoryStateTable[])(void);
 
 /* Third panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state); dispatched by the sibling dispatcher dispatchPanelState2,
@@ -423,7 +423,7 @@ extern void (*D_801E5E2C[])(void);
  * each per-panel table starts with the noopHandler idle handler.
  * @source 0x801E5E48
  * @kind table */
-extern void (*D_801E5E48[])(void);
+extern void (*noteListStateTable[])(void);
 
 /* Fourth panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state); dispatched by the sibling dispatcher dispatchPanelState3,
@@ -434,7 +434,7 @@ extern void (*D_801E5E48[])(void);
  * retreatPanelXTo17 (0x801E3DCC) and advancePanelXTo150 (0x801E3E0C).
  * @source 0x801E5E5C
  * @kind table */
-extern void (*D_801E5E5C[])(void);
+extern void (*fieldSkillStateTable[])(void);
 
 /* Panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -447,7 +447,7 @@ extern void (*D_801E5E5C[])(void);
  * following pointer-free word starts.
  * @source 0x801E5E70
  * @kind table */
-extern void (*D_801E5E70[])(void);
+extern void (*partyMemberStateTable[])(void);
 
 /* Fifth panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -462,7 +462,7 @@ extern void (*D_801E5E70[])(void);
  * starts.
  * @source 0x801E5F14
  * @kind table */
-extern void (*D_801E5F14[])(void);
+extern void (*listBuildStateTable[])(void);
 
 /* Sixth panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -473,11 +473,11 @@ extern void (*D_801E5F14[])(void);
  * retreatPanelXTo140 (0x801E43CC), noopHandler, advancePanelField6To240
  * (0x801E4460), retreatPanelField6To128 (0x801E44A0), noopHandler,
  * advancePanelXClamp6 (0x801E4540) and retreatPanelXTo210 (0x801E4580); the
- * window starts 0x10 bytes into the pointer run declared by D_801E5F14 and
+ * window starts 0x10 bytes into the pointer run declared by listBuildStateTable and
  * ends where the following pointer-free word starts.
  * @source 0x801E5F24
  * @kind table */
-extern void (*D_801E5F24[])(void);
+extern void (*texturePanelStateTable[])(void);
 
 /* Seventh panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -487,11 +487,11 @@ extern void (*D_801E5F24[])(void);
  * payload are noopHandler (0x801E2800), advancePanelField6To240 (0x801E4460),
  * retreatPanelField6To128 (0x801E44A0), noopHandler, advancePanelXClamp6
  * (0x801E4540) and retreatPanelXTo210 (0x801E4580); the window starts 0x1C
- * bytes into the pointer run declared by D_801E5F14 and ends where the
+ * bytes into the pointer run declared by listBuildStateTable and ends where the
  * following pointer-free word starts.
  * @source 0x801E5F30
  * @kind table */
-extern void (*D_801E5F30[])(void);
+extern void (*fieldGridStateTable[])(void);
 
 /* Eighth panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state, the shared panelTaskRoot cell); dispatched by the
@@ -500,11 +500,11 @@ extern void (*D_801E5F30[])(void);
  * x/field-6 coordinates through drawShopInkPanel. The three pointer entries
  * present in the shipped payload are noopHandler (0x801E2800),
  * advancePanelXClamp6 (0x801E4540) and retreatPanelXTo210 (0x801E4580); the
- * window starts 0x28 bytes into the pointer run declared by D_801E5F14 and
+ * window starts 0x28 bytes into the pointer run declared by listBuildStateTable and
  * ends where the following pointer-free word starts.
  * @source 0x801E5F3C
  * @kind table */
-extern void (*D_801E5F3C[])(void);
+extern void (*inkPanelStateTable[])(void);
 
 /* Main-RAM selection state (shared-map addresses). D_80143F02 is the shop
  * entry flag compared with 0x40; D_80143F00 is the world/selection id whose
@@ -516,7 +516,7 @@ extern u16 D_80143F00;
 
 /* Shared work-context word read with a plain `lw` by the shop phase step
  * publishShopFlagsUnless, which hands it to the
- * shared flag tester func_8015B5D4 as the flag-bank base with the flag index 5.
+ * shared flag tester testSharedFlagBit as the flag-bank base with the flag index 5.
  * The address is the word immediately before the scenario-state byte
  * scenarioState and lies outside this EMI's payload; emi/scenario/scena00/00,
  * emi/scenario/scena16/00 and emi/world00/area026/13 declare the same word
@@ -556,7 +556,7 @@ extern u8 D_801448D8[];
  * @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -565,8 +565,8 @@ extern u8 D_80146867;
 /* Save-header bytes written by the prepare routine, each named separately
  * because the original materializes every address with its own `lui`/`sb`
  * pair instead of indexing one base register: the story bytes at 0x20..0x23,
- * the world-id halfword at +0x24 (D_801448FC), the game-mode record byte at
- * +0x27 (D_801448FF), the player position words at +0x28/+0x2C and the
+ * the world-id halfword at +0x24 (frontSeedState), the game-mode record byte at
+ * +0x27 (frontKindState), the player position words at +0x28/+0x2C and the
  * cleared checksum halfword at +0x70 (D_80144948).
  * @source 0x801448F8 @kind unknown */
 extern u8 D_801448F8;
@@ -577,33 +577,33 @@ extern u8 D_801448FA;
 /* @source 0x801448FB @kind unknown */
 extern u8 D_801448FB;
 /* @source 0x801448FC @kind unknown */
-extern u16 D_801448FC;
+extern u16 frontSeedState;
 /* @source 0x801448FF @kind unknown */
-extern u8 D_801448FF;
+extern u8 frontKindState;
 /* @source 0x80144900 @kind unknown */
-extern u32 D_80144900;
+extern u32 frontContextAState;
 /* @source 0x80144904 @kind unknown */
-extern u32 D_80144904;
+extern u32 frontContextBState;
 /* @source 0x80144948 @kind unknown */
 extern u16 D_80144948;
 
 /* Main-RAM player position words (Q16 tile) published into save-data offsets
  * 0x28/0x2C by the prepare routine.
  * @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 
 /* First byte of the main-RAM game-mode record table, copied to save-data
  * offset 0x27 by the prepare routine at the width of the original `lbu`.
  * @source 0x80145E98 @kind table */
-extern u8 D_80145E98[];
+extern u8 recordGameModeTable[];
 
 /* Main-RAM block whose nine halfwords the prepare routine copies to save-data
  * offset 0xCBC. The block sits just before the shared text buffer D_80145AD4
  * and its role is not recovered, so it keeps its address name.
  * @source 0x80145AB4 @kind table */
-extern u16 D_80145AB4[];
+extern u16 markerLayerMaskTable[];
 
 /* u16 checksum cell of the memory-card image: the prepare routine stores the
  * byte-sum over the 0x10B0 live save bytes there after copying them into the
@@ -611,7 +611,7 @@ extern u16 D_80145AB4[];
  * materializes that base with `lui`/`ori`, i.e. as an integer, while this cell
  * is a map symbol and keeps its own `lui`/`sh` pair).
  * @source 0x800C1A70 @kind unknown */
-extern u16 D_800C1A70;
+extern u16 workStepPointerTable;
 
 /* Main-RAM byte that the prepare routine republishes from the shared world-flag
  * halfword D_80146258 (stored as its low byte).
@@ -629,24 +629,24 @@ extern u16 D_80146258;
  * observable there.
  * @source 0x801E6098
  * @kind table */
-extern ShopPanelWords D_801E6098[];
+extern ShopPanelWords panelRecordTable[];
 
-/* Overlay-local tail-data bytes shared by the D_801E530C phase-step family: the
- * sub-step handler archiveSubstepReset clears D_801E6110 and D_801E6080, arms
- * D_801E60EC with 0x17 and archives the sub-step count in D_801E6094, while the
+/* Overlay-local tail-data bytes shared by the valuePanelSubstepTable phase-step family: the
+ * sub-step handler archiveSubstepReset clears panelConfirmGateState and panelCancelFlagState, arms
+ * panelVariantState with 0x17 and archives the sub-step count in archivedSubstepState, while the
  * sibling steps armShopValueSubstep/renderShopValueSave read
- * D_801E60EC and valuePanelPhaseStep/confirmPanelExitStep read D_801E6080/D_801E6110. All
+ * panelVariantState and valuePanelPhaseStep/confirmPanelExitStep read panelCancelFlagState/panelConfirmGateState. All
  * four are zero-filled in the shipped payload, so their roles are not
  * observable there; each is kept as a raw byte at the width of the original
  * access (sb/lbu).
  * @source 0x801E6080 @kind unknown */
-extern u8 D_801E6080;
+extern u8 panelCancelFlagState;
 /* @source 0x801E6094 @kind unknown */
-extern u8 D_801E6094;
+extern u8 archivedSubstepState;
 /* @source 0x801E60EC @kind unknown */
-extern u8 D_801E60EC;
+extern u8 panelVariantState;
 /* @source 0x801E6110 @kind unknown */
-extern u8 D_801E6110;
+extern u8 panelConfirmGateState;
 
 /* Overlay-local pair of value variants of the shop value panel: the preceding
  * handler armShopValueSubstep stores the two selectable
@@ -669,11 +669,11 @@ extern u8 D_801E608C;
  * address is not owned by the shared map, so this target declares it locally
  * and adds a target-map row.
  * @source 0x801E6078 @kind unknown */
-extern u8 D_801E6078;
+extern u8 saveRecordCountState;
 
 /* Overlay-local entry count of the save-slot collector
  * collectSaveSlotsBlocks: it stores the count returned by the
- * main-exe directory reader func_801EFCA8 there and re-reads it for the loop
+ * main-exe directory reader readSaveDirectoryEntries there and re-reads it for the loop
  * test of every entry. The list navigation handlers func_801D4E74 and
  * func_801D69E0 step the same byte as the selected row of that list, and the
  * sub-step handler renderShopValueSave clears it once
@@ -682,24 +682,24 @@ extern u8 D_801E6078;
  * loads and stores. Not owned by the shared map, so this target declares it
  * locally and adds a target-map row.
  * @source 0x801E6074 @kind unknown */
-extern u8 D_801E6074;
+extern u8 saveSlotCursorState;
 
 /* Overlay-local remaining-capacity byte of the save list: the collector
  * collectSaveSlotsBlocks publishes 0xF minus the blocks used by the
  * BOF3 entries it kept, so a nonzero value means the list has room for one more
  * entry. func_801D4E74 widens its cursor bound by one when this byte is nonzero
- * and D_801E6078 is not 3, and the sub-step handler
+ * and saveRecordCountState is not 3, and the sub-step handler
  * renderShopValueSave selects the id 5 instead of 4.
  * Zero-filled in the shipped payload, so its value there is not observable;
  * kept as a raw byte at the width of the original loads and stores. Not owned
  * by the shared map, so this target declares it locally and adds a target-map
  * row.
  * @source 0x801E60FC @kind unknown */
-extern u8 D_801E60FC;
+extern u8 saveListCapacityState;
 
 /* Overlay-local byte cleared by the action-2 arm of the sub-step handler
  * renderIdSubstepTimer beside the work-block
- * byte D_8014865B, and read by no other source of this target, so its role is
+ * byte chargeArmedState, and read by no other source of this target, so its role is
  * not recovered; it stays a raw byte at the original store width. Zero-filled
  * in the shipped payload. Not owned by the shared map, and the payload data
  * label already names its own address, so no target-map row is added.
@@ -737,15 +737,15 @@ extern u8 D_801E6254;
 /* Overlay-local kept-entry cursor of the save-slot collector
  * collectSaveSlotsBlocks: it clears this byte before the scan,
  * uses it as the destination index of every kept entry, increments it through
- * its own address, and finally publishes it as D_801E6078. Zero-filled in the
+ * its own address, and finally publishes it as saveRecordCountState. Zero-filled in the
  * shipped payload, so its value there is not observable; kept as a raw byte at
  * the width of the original loads and stores. Not owned by the shared map, so
  * this target declares it locally and adds a target-map row.
  * @source 0x801E610C @kind unknown */
-extern u8 D_801E610C;
+extern u8 keptSlotCountState;
 
 /* Overlay-local +0x15 slot byte of the first of the three 0x1C-byte records
- * of the panel record table D_801E6098: the table's record base is 0x801E6098,
+ * of the panel record table panelRecordTable: the table's record base is 0x801E6098,
  * so this byte is record 0's slot field at +0x15, and records 1 and 2 hold
  * theirs one and two 0x1C-byte strides further on. rebuildPanelRecordTable
  * clears all three slots to 0xFF through this address (records 2 and 1 through
@@ -756,10 +756,10 @@ extern u8 D_801E610C;
  * read by func_801D67B0, and it is zero-filled in the shipped payload. Not
  * owned by the shared map; declared locally with a target-map row.
  * @source 0x801E60AD @kind unknown */
-extern u8 D_801E60AD;
+extern u8 panelRecordSlotState;
 
 /* The +0x1C and +0x38 slot bytes of the same three-record panel record table,
- * the siblings of the record-0 slot byte D_801E60AD: the panel-record rebuild
+ * the siblings of the record-0 slot byte panelRecordSlotState: the panel-record rebuild
  * rebuildPanelRecordTable clears all three to 0xFF and the action 5 and 9 arms
  * of the sub-step handler renderIdSubstepTimer
  * re-arm them with 0xFF in the same publish group as the record count. Both are
@@ -776,13 +776,13 @@ extern u8 D_801E60E5;
  * drawShopValuePanel by the phase step valuePanelPhaseStep.
  * @source 0x801E60F8
  * @kind unknown */
-extern u8 D_801E60F8;
+extern u8 valuePanelVariantState;
 
 /* This overlay's own flag byte (zero-filled in the shipped payload), cleared
  * by the phase step; read by other shop handlers.
  * @source 0x801E60F0
  * @kind unknown */
-extern u8 D_801E60F0;
+extern u8 selectorRowState;
 
 /* Second overlay-local gating byte (zero-filled in the shipped payload), read
  * twice by the phase step selectorPanelPhaseStep: it selects between resetting
@@ -790,10 +790,10 @@ extern u8 D_801E60F0;
  * and its value also biases the UI phase byte advance at that point.
  * @source 0x801E60F4
  * @kind unknown */
-extern u8 D_801E60F4;
+extern u8 selectorCancelState;
 
 /* Overlay-local run of four signed halfwords (eight bytes) that ends where
- * D_801E6108, the slot byte of the shop header row, begins. Zero-filled in the
+ * headerSlotIndexState, the slot byte of the shop header row, begins. Zero-filled in the
  * shipped payload, so its contents are not observable there and its role is
  * not recovered. Two handlers walk it with the same 0..3 bound and the same
  * nonzero test: the sub-step handler
@@ -810,23 +810,23 @@ extern s16 D_801E6100[];
  * shipped payload); cleared by the phase-advance handler rebuildListPhaseStep.
  * @source 0x801E6260
  * @kind unknown */
-extern u8 D_801E6260;
+extern u8 listRebuildFlagState;
 
 /* Overlay-local list-head counter read and post-incremented by the shop
- * list/state rebuild rebuildShopListState while it fills D_801E6264; byte after the
- * D_801E6260 flag. Zero-filled in the shipped payload, so its value there is
+ * list/state rebuild rebuildShopListState while it fills shopFieldIndexTable; byte after the
+ * listRebuildFlagState flag. Zero-filled in the shipped payload, so its value there is
  * not observable. Not owned by the shared map; declared locally with a
  * target-map row.
  * @source 0x801E6258
  * @kind unknown */
-extern u8 D_801E6258;
+extern u8 fieldIndexCountState;
 
-/* Overlay-local list cursor between the head counter D_801E6258 and the list
- * D_801E6264. The sub-step handler publishNoteConfirmCancel
+/* Overlay-local list cursor between the head counter fieldIndexCountState and the list
+ * shopFieldIndexTable. The sub-step handler publishNoteConfirmCancel
  * zeroes it and then uses it as the index of the first rebuilt entry it carries
- * into D_80148382 and D_801483A6, and the sub-step siblings func_801DF9EC and
+ * into selectedNoteEntryState and D_801483A6, and the sub-step siblings func_801DF9EC and
  * stepNoteNoteSubstep read the same byte; the latter
- * steps it by one with a wrap to D_801E6258 - 1 or to zero, so it is the index
+ * steps it by one with a wrap to fieldIndexCountState - 1 or to zero, so it is the index
  * of the selected entry of that rebuilt list. Zero-filled in the shipped
  * payload, so its shipped value is not observable.
  * @source 0x801E625C
@@ -834,13 +834,13 @@ extern u8 D_801E6258;
 extern u8 D_801E625C;
 
 /* Overlay-local list of the field-record indices found by the shop list/state
- * rebuild rebuildShopListState, appended at D_801E6258 and holding at most the eight
+ * rebuild rebuildShopListState, appended at fieldIndexCountState and holding at most the eight
  * indices it scans. Zero-filled in the shipped payload, so the list contents
  * there are not observable. Not owned by the shared map; declared locally with
  * a target-map row.
  * @source 0x801E6264
  * @kind unknown */
-extern u8 D_801E6264[];
+extern u8 shopFieldIndexTable[];
 
 /* Shared primitive cursor (PsyQ SDK, owned by the main exe).
  * @source 0x8014598C
@@ -902,7 +902,7 @@ extern u16 D_8014625A;
  * seedChannelPairAndAdvanceWorkDispatchWorld00Area03004_801DC74C, which seeds
  * 0xF0000 and 0x3C0000 into it): the shop phase step
  * stateUpRowsTriples copies
- * the player position words D_80145EC4 and D_80145EC8 into it right before it
+ * the player position words sharedPositionXState and sharedPositionYState into it right before it
  * resets the overlay through func_80153DE8. primaryPlayerPosition is not owned by the
  * shared map, so this target declares it locally and adds a target-map row,
  * while the shared map config/targets/shared/symbols.txt already binds the
@@ -940,7 +940,7 @@ extern u32 D_801E537C[][3][4];
  * the save flag bank exeFlagBank and the flag id 0x77, which is the form
  * include/bof3/ui/game00_internal.h records for the same address.
  * @source 0x8015B5A8 */
-void func_8015B5A8(void* flag_bank, u8 bit_index);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 /* Main-exe frontend mode switch (executable space, unlifted) called by the shop
  * phase step with the constant 0; include/bof3/ui/game00_internal.h declares the
  * same one-argument form.
@@ -976,7 +976,7 @@ void func_801A3E50(u32 arg0);
  * appendRenderPrim is a game primitive-append helper (lifted in exe/slus_004_22).
  * @source 0x8014E5A0 */
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
-void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
+void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 /* Main-exe shaded-panel rectangle helper (executable space, unlifted) called by
  * the shop panel emitter drawEquipPanelTask with the task's x and field-6 halfwords,
  * the fixed 0x8B by 0x9F rectangle size, the low byte of that function's second
@@ -992,14 +992,14 @@ void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
 
 /* Main-exe save-directory reader (executable space, unlifted) called by the
  * save-slot collector collectSaveSlotsBlocks with the wildcard
- * pattern D_801D0C94 and the 0x10 entry limit: the same call site stores the
- * returned count as a byte into D_801E6074 and tests that byte, so the return is
- * read only as a byte here. The record size it fills the table D_8018E990 with
+ * pattern saveDirectoryPatternStrings and the 0x10 entry limit: the same call site stores the
+ * returned count as a byte into saveSlotCursorState and tests that byte, so the return is
+ * read only as a byte here. The record size it fills the table saveSlotEntryTable with
  * is not part of that call site's evidence; the collector's own 0x18 stride is
  * what that table's entry type records. The widths below are the widths observed
  * at that call site, not a recovered callee contract.
  * @source 0x801EFCA8 */
-s32 func_801EFCA8(char* pattern, s32 limit);
+s32 readSaveDirectoryEntries(char* pattern, s32 limit);
 
 /* Main-exe front-end text emitter (executable space, unlifted) that draws the
  * shop header row buffer D_80145AD4 at the alignment and row constants the
@@ -1008,9 +1008,9 @@ s32 func_801EFCA8(char* pattern, s32 limit);
  * prototype in this target before this lift and is bound with a target-map
  * row.
  * @source 0x801EF27C */
-void func_801EF27C(s32 arg0, s32 arg1, u8* arg2);
+void emitShopHeaderRow(s32 arg0, s32 arg1, u8* arg2);
 
-extern const char D_801D0E58[];
+extern const char upperOptionLabelStrings[];
 extern const char brightenGreenWrapPrimitives[];
 
 /* "%6dZ" string the shop price list panel formats one row's scaled value with
@@ -1023,10 +1023,10 @@ extern const char D_801D0E88[];
 /* Shop parameter panel of this EMI, lifted at src/bof3/ui/
  * drawShopParameterPanel.c; the sibling dispatcher dispatchParameterState calls it with
  * the panel task's x and field-6 halfwords, the field-record index
- * D_80181B10[D_80144F5A[task byte 0xA]], task byte 0xB and task byte 0xC. Its
+ * fieldRecordIndexTable[D_80144F5A[task byte 0xA]], task byte 0xB and task byte 0xC. Its
  * body reads both halfwords through 16-bit sign extensions (coordinate
  * arithmetic), masks the third argument to a byte and scales it by the
- * 164-byte record stride of the field table at D_80144968, groups the fourth
+ * 164-byte record stride of the field table at characterRecordTable, groups the fourth
  * argument's low byte with a 13-slot jump table and reads the fifth from the
  * stack as a byte. The widths below are the widths observed at that call site
  * (lhu/lbu arguments, the fifth stored with a full word store), not a
@@ -1051,14 +1051,14 @@ void emitShopIconSprite(s32 x, s32 y, s32 kind, s32 mode);
  * six equipped slots of the 164-byte field record the index byte selects and
  * submits the six palette cells that label them. drawEquipPanelTask calls it with
  * the task x and field-6 halfwords, the leading byte of the 0x140-byte record
- * D_80145FCC selected by task byte 0xC and the low byte of that function
+ * characterIndexTable selected by task byte 0xC and the low byte of that function
  * second argument.
  * @source 0x801D95F4 */
 void renderEquipSlotRows(u16 x, u16 y, u8 index, u8 flag);
 /* Shop row emitter in this EMI (unlifted) called by drawEquipPanelTask with the same
  * arguments as renderEquipSlotRows: the task's x and field-6
  * halfwords, the leading
- * byte of the 0x140-byte record D_80145FCC selected by task byte 0xC and the
+ * byte of the 0x140-byte record characterIndexTable selected by task byte 0xC and the
  * low byte of that function's second argument. Its body adds 2 to both
  * coordinates through 16-bit sign extensions and masks the fourth argument to
  * a byte before turning it into a 7-or-0 offset; the widths below are the
@@ -1069,8 +1069,8 @@ void func_801D9254(u16 arg0, u16 arg1, u8 arg2, u8 arg3);
 /* Shop equipment panel of this EMI (lifted: src/bof3/ui/
  * drawShopEquipPanel.c): the sibling dispatcher dispatchEquipPanelState draws the panel
  * through it with the panel task root's x and field-6 halfwords and the
- * main-RAM byte D_80181B10[D_80144F5A[task byte 0xA]], which selects one of the
- * eight 164-byte field records of D_80144968. The body draws the panel backing
+ * main-RAM byte fieldRecordIndexTable[D_80144F5A[task byte 0xA]], which selects one of the
+ * eight 164-byte field records of characterRecordTable. The body draws the panel backing
  * with the size pair 9/10, one 16x16 icon, the EQUIP caption D_801E583C and the
  * six equipped-item icon cells of that record (weapon for record byte 0x0E,
  * armor for 0x0F..0x11, accessory for 0x12..0x13). The first two arguments are
@@ -1106,9 +1106,9 @@ void emitLineRectangleBorder(u16 x, u16 y, u16 w, u16 h, u8 colorEnable, u8 mask
  * rebuildFieldRecordSlots.c); rebuildFieldRecordsStep calls it once with the constant 0
  * when the global gate halfword frontModeGate is clear, and the sub-step handler
  * emitStripRebuildShop calls it with the constant 1.
- * It walks the eight 0xA4-byte records at D_80144968, clearing each record's
+ * It walks the eight 0xA4-byte records at characterRecordTable, clearing each record's
  * +0x19 bit-mask byte and restoring its +0x14/+0x16 halfwords from the
- * +0x1C/+0x1E pair around the func_80164A44 rebuild, and resets +0x1A and
+ * +0x1C/+0x1E pair around the rebuildFieldRecord rebuild, and resets +0x1A and
  * copies +0x2A into +0x18 for each record when its argument is nonzero. The
  * width below is the width observed at those call sites.
  * @source 0x801D68D0 */
@@ -1117,13 +1117,13 @@ void rebuildFieldRecordSlots(u8 arg0);
  * renderShopPriceList.c) called by the sibling phase steps
  * finishSlotListStep/setupSlotListStep/commitSlotRowFlag/rollbackSlotRowStep/retreatSlotRowStep and by
  * the confirm step drawListChargeConfirm with the work-block
- * index byte D_80148656[0], the panel origin (0x98, 0x3F), a flag byte and a
+ * index byte shopWorkBlockState[0], the panel origin (0x98, 0x3F), a flag byte and a
  * selected row byte as the fifth (stack) argument. It draws the eight-row item
  * list panel: the shaded backing and frame at that origin, then per slot the
- * icon handle func_801502D0(row + 0xDE) and the amount ten times the +6 byte of
- * the field record D_80145FCC[arg0 * 0x140] selects, shaded 7 when the
+ * icon handle resolveTextHandle(row + 0xDE) and the amount ten times the +6 byte of
+ * the field record characterIndexTable[arg0 * 0x140] selects, shaded 7 when the
  * main-RAM value partyMoney is below that amount or the record's +0x19 mask
- * byte D_80144981 is nonzero, and marked 2 on its own bit and on the selected
+ * byte fieldSlotMaskTable is nonzero, and marked 2 on its own bit and on the selected
  * row. Its body stores both halfword arguments from their zero-extended 16-bit
  * forms (andi 0xFFFF), masks the fourth and fifth arguments to bytes and reads
  * the fifth from the stack with lbu.
@@ -1138,23 +1138,23 @@ void buildSlotList(u8 arg0);
 /* Save-slot list rebuild of this EMI (lifted: src/bof3/ui/
  * collectSaveSlotsBlocks.c) called by the sub-step handler
  * renderShopValueSave with no arguments: it refills the
- * 0x18-byte entry table D_8018E990 from the main-exe save-directory reader and
- * republishes the used-block total into D_801E60FC and the kept-entry count into
- * D_801E6078.
+ * 0x18-byte entry table saveSlotEntryTable from the main-exe save-directory reader and
+ * republishes the used-block total into saveListCapacityState and the kept-entry count into
+ * saveRecordCountState.
  * @source 0x801D6F00 */
 void collectSaveSlotsBlocks(void);
 /* Panel record rebuild of this EMI (lifted: src/bof3/ui/
  * rebuildPanelRecordTable.c) called by the sub-step handler
  * renderShopValueSave with no arguments: it clears the
- * three 0x1C-byte panel records of D_801E6098 and fills each from the entry of
- * D_8018E990 its +0x11 byte selects.
+ * three 0x1C-byte panel records of panelRecordTable and fills each from the entry of
+ * saveSlotEntryTable its +0x11 byte selects.
  * @source 0x801D7208 */
 void rebuildPanelRecordTable(void);
 /* Shop byte-counter step in this EMI (lifted: src/bof3/ui/
  * tickPhaseTimerThenAdvanceWorkCounter.c) called by the sibling phase steps
  * commitSlotRowFlag/rollbackSlotRowStep/retreatSlotRowStep with the address of the work-block
- * byte D_8014865B and a limit byte: it reads that byte with lbu, submits the
- * texture row 0x1C at row 0x14 through drawEncodedTextAt with func_801502D0(byte +
+ * byte chargeArmedState and a limit byte: it reads that byte with lbu, submits the
+ * texture row 0x1C at row 0x14 through drawEncodedTextAt with resolveTextHandle(byte +
  * 0x63) as the fifth argument, counts phaseTimer down, re-arms the timer with
  * 0x3C once the countdown reaches zero or the pad state GAME_FRONT_PAD_STATE is nonzero,
  * increments the byte and reports whether it now equals the limit by returning
@@ -1165,7 +1165,7 @@ u32 tickPhaseTimerThenAdvanceWorkCounter(u8* arg0, u8 arg1);
 /* Literal variant of the byte-counter step above (lifted: src/bof3/ui/
  * tickPhaseTimerCounter.c): it reads the counter byte through
  * its pointer argument, submits the texture row 0x1C at row 0x16 through
- * drawEncodedTextAt with func_801502D0(byte + 0x85) as the fifth argument, counts
+ * drawEncodedTextAt with resolveTextHandle(byte + 0x85) as the fifth argument, counts
  * phaseTimer down, re-arms the timer with 0xA once the countdown reaches zero
  * or the pad state GAME_FRONT_PAD_STATE is nonzero, increments the byte and reports
  * whether it now equals the limit by returning 0 or 1 in a full word. No
@@ -1173,7 +1173,7 @@ u32 tickPhaseTimerThenAdvanceWorkCounter(u8* arg0, u8 arg1);
  * below are the ones its body shows.
  * @source 0x801D66F8 */
 u32 tickPhaseTimerCounter(u8* arg0, u8 arg1);
-void func_801644D8(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
+void drawIconSpriteAt(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
 /* Main-exe byte-result query called by this target's shop list/state rebuild
  * rebuildShopListState, by the command row emitter drawShopCommandRow and by the
  * unlifted handler func_801DF9EC
@@ -1183,19 +1183,19 @@ void func_801644D8(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
  * argument word-wide. The width below is the width observed at those call
  * sites, not a recovered callee contract.
  * @source 0x80166140 */
-u32 func_80166140(u32 arg0);
+u32 querySharedSelector(u32 arg0);
 /* Main-exe field-record rebuild helper called by the phase step commitSlotRowFlag
  * with the address of the 164-byte field record it just updated, and by this
  * target's rebuildFieldRecordSlots while it walks the same table. The same
- * address is declared as func_80164A44(volatile void*) by emi/etc/game/00 and
- * as func_80164A44(u32) by emi/battle/battle/03; the width below is the
+ * address is declared as rebuildFieldRecord(volatile void*) by emi/etc/game/00 and
+ * as rebuildFieldRecord(u32) by emi/battle/battle/03; the width below is the
  * address form observed at this call site, not a recovered callee contract.
  * @source 0x80164A44 */
-void func_80164A44(void* arg0);
+void rebuildFieldRecord(void* arg0);
 /* Main-exe field request submitted twice per record by this target's
  * rebuildFieldRecordSlots: the record index is the first argument, the request
  * constant is 0xA0 for the call before the record rebuild through
- * func_80164A44 and 0x2000 for the call after it, and the third argument is the
+ * rebuildFieldRecord and 0x2000 for the call after it, and the third argument is the
  * constant 0. Both call sites drop the result. The address has no other
  * reference in this target and no reviewed callee contract exists, so the
  * widths below are the widths those call sites show.
@@ -1208,9 +1208,9 @@ void func_801656EC(u8 arg0, s32 arg1, s32 arg2);
  * result, so the widths below are the widths observed at those call sites, not
  * a recovered callee contract.
  * @source 0x801665A0 */
-u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Main-exe gate called by this target's stateFieldSlotValue with the same
- * helper group it just passed to func_801665A0 and the record byte that the
+ * helper group it just passed to setSlotGroupValue and the record byte that the
  * store has not replaced yet; the result is discarded here, and the reviewed
  * call sites of func_801D3A24 test only its low byte, so the widths below are
  * the widths observed at those call sites, not a recovered callee contract.
@@ -1246,12 +1246,12 @@ s16 func_8016B344(s32 arg0, s32 arg1);
  * are the widths observed at that call site, not a recovered callee contract.
  * @source 0x8016B968 */
 void func_8016B968(s32 arg0, s32 arg1);
-u32 func_801502D0(u32 arg0);
+u32 resolveTextHandle(u32 arg0);
 /* Main-exe icon-record helper called by this target's sub-step handler
  * emitStripAmountSubstep with the constants 0
  * and 8 and the address of the text buffer it has just formatted, and by
  * emi/etc/sisyou/00 (func_801D1444) with the constants 0 and 8 and the texture
- * handle returned by func_801502D0. Both reviewed call sites pass a full word
+ * handle returned by resolveTextHandle. Both reviewed call sites pass a full word
  * in the third argument register and drop the result, so the widths below are
  * the widths observed at those call sites, not a recovered callee contract.
  * @source 0x8016620C */
@@ -1261,17 +1261,17 @@ void func_8016620C(u32 arg0, u32 arg1, u32 arg2);
  * emitStripRebuildShop passes 0xD5 and confirmPanelExitStep
  * passes 0xD0, always as a bare `addiu a0,zero,K`.
  * All three call sites drop the result, and the id range sits next to the cue
- * ids handed to func_8015DF18, so the width below is the width observed at
+ * ids handed to queueFrontendCue, so the width below is the width observed at
  * those call sites, not a recovered callee contract.
  * @source 0x80150284 */
-void func_80150284(u32 arg0);
+void playMainCue(u32 arg0);
 /* Byte-pair swap of this EMI (lifted: src/bof3/ui/swapSelectionIdSlot.c) called by the
  * selection swap swapSelectionIds with two addresses inside the id list its
  * kind byte selects; it exchanges the two bytes in place.
  * @source 0x801DF464 */
 void swapSelectionIdSlot(u8* arg0, u8* arg1);
-void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
-void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
+void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
 void func_801636A0(u32 arg0, u32 arg1);
 
 /* Main-exe frontend-transition predicate polled by the shop UI phase handlers
@@ -1302,19 +1302,19 @@ void setFrontLocalMode(u16 local_mode);
  * handlers with the pad state GAME_FRONT_PAD_STATE masked by 0x500C and by 0xF000, and by
  * the sisyou/00 selector handlers func_801D0DD4 and func_801D10AC with their own
  * pad masks;
- * the reviewed sisyou/00 call sites declare it s32 func_8014E640(u32) and test
+ * the reviewed sisyou/00 call sites declare it s32 decodePadDirection(u32) and test
  * the returned word's 0x1000 and 0x4000 bits, so the widths below are those
  * call-site widths, not a recovered callee contract.
  * @source 0x8014E640 */
-s32 func_8014E640(u32 arg0);
+s32 decodePadDirection(u32 arg0);
 
 /* Main-exe sound cue dispatcher (lifted in src/bof3/audio/dispatchSoundCue.c)
  * called by the shop sub-step handlers initShopUiSubstep and
  * emitStripAmountSubstep with the cue id 0x102.
  * The battle, scenario and world targets declare this address as
- * func_8015DF18(u16), so the width below is that reviewed call-site width.
+ * queueFrontendCue(u16), so the width below is that reviewed call-site width.
  * @source 0x8015DF18 */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Main-exe ability hand-off called by the note-list sub-step handler
  * stepSkillHighlightedSkill with the
@@ -1323,7 +1323,7 @@ void func_8015DF18(u16 arg0);
  * and roles (ability id, character id, two flags), and the call site drops the
  * result, so the width below is that reviewed call-site width.
  * @source 0x801651DC */
-void func_801651DC(s32 ability_id, s32 character_id, s32 arg2, s32 arg3);
+void checkAbilityGrant(s32 ability_id, s32 character_id, s32 arg2, s32 arg3);
 
 /* Main-exe front-end frame slice starter called by the phase handler
  * tickTimerBeginFrame when the per-frame phase timer phaseTimer wraps
@@ -1378,7 +1378,7 @@ void drawShopItemDetail(PanelTask* task);
  * it calls commandHandlerTable at 0x801E5D2C with the command id scaled by 4 as
  * the handler argument. The command-row sub-step handler
  * stepShopCommandSubstep calls it with its nonzero
- * three-value row index D_801483EE as the command id.
+ * three-value row index commandRowIndexState as the command id.
  * @source 0x801E1B80 */
 void dispatchCommand(u8 arg0);
 
@@ -1453,7 +1453,7 @@ void func_801E45C0(PanelTask* task);
  * global panel task root to it. It reads the u16 x/y at 0x4/0x6 and the byte
  * at 0xA of the argument task (same layout as drawShopItemDetail and
  * func_801E45C0) and drives the primitive helpers drawFramedTexturedPanel,
- * renderPanelFrame, func_801502D0 and drawEncodedTextAt with coordinates derived
+ * renderPanelFrame, resolveTextHandle and drawEncodedTextAt with coordinates derived
  * from those fields.
  * @source 0x801E4DF4 */
 void drawShopTexturePanel(PanelTask* task);
@@ -1523,7 +1523,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag, u8 arg4);
 /* Shop value-panel emitter in this EMI (lifted partial: drawShopValuePanel); the
  * phase step valuePanelPhaseStep draws the sliding shop value panel through it with
  * the panel x derived from the frame timer phaseTimer, the y constant 0x4C,
- * the overlay flag byte D_801E60F8, the main-RAM byte D_8018E260 and the
+ * the overlay flag byte valuePanelVariantState, the main-RAM byte D_8018E260 and the
  * variant constant 1. The three trailing arguments are loaded with `lbu` at
  * that call site (flags word, row byte, stack byte); the widths below are the
  * widths observed at that call site, not a recovered callee contract.
@@ -1541,11 +1541,11 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
  * redrawStripConditionallySubstep calls it with no arguments
  * and the prompt consumers test the low byte of the result, so a nonzero value
  * reports that a choice was made. Its body submits the texture row 0x1C at row
- * 0x16 through drawEncodedTextAt with the value returned by func_801502D0(0xF),
- * masks a coordinate through func_801647C4, then tests the input halfwords
- * D_80145AC4 and D_80145AC2 against GAME_FRONT_PAD_STATE, plays a cue through
- * func_8015DF18 on each accepted test and toggles the work-block byte
- * D_8014865B. Every return path loads $v0 with the constant 1 or 0, so the
+ * 0x16 through drawEncodedTextAt with the value returned by resolveTextHandle(0xF),
+ * masks a coordinate through drawCursorMarker, then tests the input halfwords
+ * padCancelMaskState and confirmPadMaskState against GAME_FRONT_PAD_STATE, plays a cue through
+ * queueFrontendCue on each accepted test and toggles the work-block byte
+ * chargeArmedState. Every return path loads $v0 with the constant 1 or 0, so the
  * result is a whole word.
  * @source 0x801DA678 */
 s32 renderOptionPromptChoice(void);
@@ -1558,7 +1558,7 @@ s32 renderOptionPromptChoice(void);
  * proven for them here, and the widths below are the widths observed at that
  * call site, not a recovered callee contract. Its body adds 0x10 to the first
  * argument through a 16-bit sign extension and strides the seven-entry table
- * at D_801E60AD by index * 0x38 while adding index * 0x38 + 6 to the second.
+ * at panelRecordSlotState by index * 0x38 while adding index * 0x38 + 6 to the second.
  * @source 0x801D67B0 */
 void func_801D67B0(s16 arg0, s32 arg1, s32 arg2);
 
@@ -1594,17 +1594,17 @@ extern void (*D_801E5144[])(void);
 /* @source 0x801E52C4
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable with the phase byte D_80148651 as index. */
-extern void (*D_801E52C4[])(void);
+extern void (*shopPhaseFamilyTable[])(void);
 
 /* @source 0x801E5360
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable2 with the phase byte D_80148651 as index. */
-extern void (*D_801E5360[])(void);
+extern void (*flagRebuildPhaseTable[])(void);
 
 /* @source 0x801E545C
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable3 with the phase byte D_80148651 as index. */
-extern void (*D_801E545C[])(void);
+extern void (*slotPricePhaseTable[])(void);
 
 /* Shop icon tiles: twelve 4-byte entries indexed by the icon kind byte of the
  * shop icon wrapper mapShopIconKind, which substitutes the highest kind 0xB when
@@ -1645,17 +1645,17 @@ extern ShopSelectionCell D_801E5BC8[3][2];
 /* @source 0x801E5BEC
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable4 with the phase byte D_80148651 as index. */
-extern void (*D_801E5BEC[])(void);
+extern void (*listSelectionPhaseTable[])(void);
 
 /* @source 0x801E52D8
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * callUiSubTable with the phase byte D_80148652 as index. */
-extern void (*D_801E52D8[])(void);
+extern void (*panelStripPhaseTable[])(void);
 
 /* @source 0x801E5D10
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable5 with the phase byte D_80148652 as index. */
-extern void (*D_801E5D10[])(void);
+extern void (*shopPhaseDispatchTable[])(void);
 
 /* @source 0x801E52F0
  * @kind table — UI phase handler pointers (this EMI); dispatched by
@@ -1665,51 +1665,51 @@ extern void (*submitEffectUnlessUnset[])(void);
 /* @source 0x801E530C
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable1 with the phase byte D_80148652 as index. */
-extern void (*D_801E530C[])(void);
+extern void (*valuePanelSubstepTable[])(void);
 
 /* @source 0x801E5BFC
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable2 with the phase byte D_80148652 as index. */
-extern void (*D_801E5BFC[])(void);
+extern void (*slotListSetupTable[])(void);
 
 /* @source 0x801E5C08
  * @kind table */
-extern void (*D_801E5C08[])(void);
+extern void (*dimTileSubstepTable[])(void);
 
 /* @source 0x801E5CFC
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable4 with the phase byte D_80148652 as index. */
-extern void (*D_801E5CFC[])(void);
+extern void (*noteListSubstepTable[])(void);
 
 /* @source 0x801E5CE8
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable5 with the phase byte D_80148651 as index. */
-extern void (*D_801E5CE8[])(void);
+extern void (*phaseTimerHandlerTable[])(void);
 
 /* @source 0x801E5D3C
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiPhaseTable6 with the phase byte D_80148651 as index. */
-extern void (*D_801E5D3C[])(void);
+extern void (*shopPhaseStepTable[])(void);
 
 /* @source 0x801E5D48
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable6 with the sub-step byte D_80148652 as index. */
-extern void (*D_801E5D48[])(void);
+extern void (*shopInitSubstepTable[])(void);
 
 /* @source 0x801E5D50
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable7 with the sub-step byte D_80148652 as index. */
-extern void (*D_801E5D50[])(void);
+extern void (*listPanelSubstepTable[])(void);
 
 /* @source 0x801E5D5C
  * @kind table — UI phase handler pointers (this EMI); dispatched by
  * dispatchUiSubTable8 with the sub-step byte D_80148652 as index. */
-extern void (*D_801E5D5C[])(void);
+extern void (*shopSubstepDispatchTable[])(void);
 
 /* @source 0x801E5D68
  * @kind table — handler pointers (this EMI); dispatched by dispatchPanelTaskHandler
  * with panel task byte 2 (panelTaskRoot->unk_00[2]) as index. */
-extern void (*D_801E5D68[])(void);
+extern void (*panelTaskStripTable[])(void);
 
 /* Shop screen draw (lifted); called with no arguments by the phase step
  * finishListCursorsStep, the cursor/confirm handler
@@ -1722,19 +1722,19 @@ void renderShopListCursors(void);
 /* Shop selection swap (lifted: swapSelectionIds.c, 0x801DF478); called with no
  * arguments by the shop cursor/confirm handler
  * drawSwapSavedSelection when the saved
- * selection pair D_8014865A/D_8014865D already holds a real selection. It
+ * selection pair D_8014865A/selectionSlotIndexState already holds a real selection. It
  * returns the id to publish, or 0xFF when it published none.
  * @source 0x801DF478 */
 u8 swapSelectionIds(void);
 
 /* Shop header-row builder (lifted: func_801D7080_shop00.c); the save-data
  * prepare routine calls it with no arguments before drawing the row through
- * func_801EF27C.
+ * emitShopHeaderRow.
  * @source 0x801D7080 */
 void formatShopHeaderRow(void);
 
 /* Save-slot panel record copier (lifted: func_801D6CE4_shop00.c); the save-data
- * prepare routine hands it the selected save slot D_801E6074 and the save-data
+ * prepare routine hands it the selected save slot saveSlotCursorState and the save-data
  * block whose panel record at +0xCA0 is copied into that slot's record.
  * @source 0x801D6CE4 */
 void copyPanelRecordState(u8 arg0, u8* arg1);
@@ -1751,7 +1751,7 @@ void initializeShopUiState(void);
 /* Shop background painter in this EMI (lifted:
  * renderBackgroundTilesKind, 0x801DBD24); called by the phase
  * step refreshListBackgroundStep and by renderShopListCursors with the
- * main-RAM index byte D_80144953. It masks the low byte of its argument and
+ * main-RAM index byte spriteGridIndexState. It masks the low byte of its argument and
  * uses it to index the D_801E5B1C table, which selects the index run of the
  * D_801E5AD0 tile blob and one of the four GetClut entries it collects, then
  * emits ten 0x20-wide semi-transparent sprite columns down the screen from the
@@ -1761,7 +1761,7 @@ void renderBackgroundTilesKind(u32 kind);
 
 /* Byte-swap helper in this EMI (already lifted); it exchanges two u8 values in
  * place and is called with two addresses inside the 128-slot main-RAM
- * skill-notes bank D_8014546C by the scanner normalizeSkillBankPairs (adjacent
+ * skill-notes bank skillNotesBankTable by the scanner normalizeSkillBankPairs (adjacent
  * zero/non-zero byte pair) and by the cost sorters sortSkillNotesCost and
  * orderSkillNotesCost (the entry pair their swap decides on). Its body is
  * byte-identical to swapSelectionIdSlot and swapCellPair.
@@ -1769,7 +1769,7 @@ void renderBackgroundTilesKind(u32 kind);
 void swapSkillNoteEntries(u8* arg0, u8* arg1);
 
 /* Skill-notes bank normalizer in this EMI (already lifted): it walks the
- * 128-slot main-RAM bank D_8014546C and swaps adjacent byte pairs whose first
+ * 128-slot main-RAM bank skillNotesBankTable and swaps adjacent byte pairs whose first
  * byte is zero and second byte is not. It runs first inside the command
  * handlers sortSkillNotesCost and orderSkillNotesCost.
  * @source 0x801E1BCC */
@@ -1803,15 +1803,15 @@ void func_801DF00C(u16 arg0, s32 arg1);
  * @source 0x80150098 */
 void drawGlyphString(s32 arg0, s16 arg1, s32 arg2, u8* arg3);
 
-/* Shop list/state rebuild in this EMI (resets D_801E6258, refills the eight
- * D_801E6264 entries, then rewrites D_80148331/0x32/0x33); called by the phase
+/* Shop list/state rebuild in this EMI (resets fieldIndexCountState, refills the eight
+ * shopFieldIndexTable entries, then rewrites uiWorkCursorState/0x32/0x33); called by the phase
  * advance handler rebuildListPhaseStep with no arguments.
  * @source 0x801E0F78 */
 void rebuildShopListState(void);
 
 /* Main-exe helper (unlifted, outside this EMI's payload) called once by
  * rebuildPanelRecordTable with the constant 1, the address of the
- * 0x18-byte-stride entry selected in the main-RAM table D_8018E990, the
+ * 0x18-byte-stride entry selected in the main-RAM table saveSlotEntryTable, the
  * constant 1, 0x1C and the constant 0xEA0 as the fifth (stack) argument. The
  * call site materializes every argument with a bare `addiu`/`addu` and drops
  * the result, so the widths below are the widths observed at that call site,
@@ -1847,7 +1847,7 @@ s32 func_801EF200(void);
  * with the flag 0x77 and then the work-context word D_8014686C with the flag 5.
  * The address is bound with a target-map row and WEAK_SYMBOL_AT.
  * @source 0x8015B5D4 */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared flag-bank setter of the same family as the tester above: the shop
  * phase step publishShopFlagsUnless clears the save
@@ -1857,7 +1857,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * the result, so the widths below are the widths observed at those call sites,
  * not a recovered callee contract.
  * @source 0x8015B580 */
-void func_8015B580(void* arg0, u8 bit_index);
+void setSharedFlagBit(void* arg0, u8 bit_index);
 
 /* Shared action starter called with a single bare action id by the shop phase
  * step publishShopFlagsUnless, which starts the
@@ -1866,7 +1866,7 @@ void func_8015B580(void* arg0, u8 bit_index);
  * result dropped, so the width below is the width observed at those call sites,
  * not a recovered callee contract.
  * @source 0x80150224 */
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 
 /* Byte-list membership test lifted in src/bof3/ui/isSkillRecorded.c as a
  * 32-bit-returning function; the entry predicate checkShopEntryRequirement reads only its
@@ -1879,7 +1879,7 @@ typedef struct ShopValueRecord {
   u8 unk_02[6];
 } ShopValueRecord;
 
-extern ShopValueRecord D_801CB8DC[][99];
+extern ShopValueRecord characterLevelGrowthTable[][99];
 
 /* Main-RAM shop value tables: the u16 value at record offset 0 of the table
  * selected by lookupShopValueRecord's mode byte. Only the record stride is proven by
@@ -1887,13 +1887,13 @@ extern ShopValueRecord D_801CB8DC[][99];
  * record tails are not recovered (all four tables are zero-filled in the
  * shipped image, so no record content is observable).
  * @source 0x801C8974 @kind table */
-extern u16 D_801C8974[];
+extern u16 itemRecordValueTable[];
 /* @source 0x801C90F2 @kind table */
-extern u16 D_801C90F2[];
+extern u16 weaponRecordValueTable[];
 /* @source 0x801C98B8 @kind table */
-extern u16 D_801C98B8[];
+extern u16 armorRecordValueTable[];
 /* @source 0x801C9E8E @kind table */
-extern u16 D_801C9E8E[];
+extern u16 accessoryRecordValueTable[];
 
 /* Main-RAM CLUT-bank byte read as the fifth argument of the shop panel strip
  * emitter renderPanelStrip by the phase step advancePanelSubstep; the same address is
@@ -1907,7 +1907,7 @@ extern u8 clutBank;
  * masks it to 0xFF and indexes the D_801E5B1C table with it. It is the byte
  * after the CLUT-bank byte clutBank; the two are separate target-map rows.
  * @source 0x80144953 @kind unknown */
-extern u8 D_80144953;
+extern u8 spriteGridIndexState;
 
 /* Main-RAM amount drawn by the shop money panel drawer drawShopMoneyPanel,
  * which formats it through sprintf with the `%7d` string D_801D0D08; read as
@@ -1917,7 +1917,7 @@ extern u8 D_80144953;
 extern s32 partyMoney;
 
 /* Main-RAM byte table read by the shop panel dispatcher dispatchEquipPanelState with the
- * panel task byte 0xA as index; its byte result indexes D_80181B10. The same
+ * panel task byte 0xA as index; its byte result indexes fieldRecordIndexTable. The same
  * address is declared as D_80144F5A by emi/etc/game/00 (indexed there by the
  * mode byte) and it is owned by the shared map, so no target map row is added.
  * @source 0x80144F5A @kind unknown */
@@ -1940,7 +1940,7 @@ extern u8 D_80144F59;
 
 /* Main-RAM flag bank whose flag 0x6C is the shop requirement id 0xC read by
  * the entry predicate checkShopEntryRequirement through the shared flag tester
- * func_8015B5D4, which takes this address as its base argument. The same bank
+ * testSharedFlagBit, which takes this address as its base argument. The same bank
  * is declared by emi/etc/commu00/00, emi/etc/game/00, emi/world00/area027/13 and
  * emi/world03/area127/13; it is not owned by the shared map, so this target
  * declares it locally and adds a target-map row.
@@ -1960,7 +1960,7 @@ extern u8 frontSelection;
 /* Shared pad-state halfword: the sub-step handler
  * renderShopPanelsSubstep only tests it for a nonzero value and
  * steps the UI sub-step byte D_80148652 back by one. Other overlays AND it with
- * the pressed-button masks D_80145AC2/D_80145AC4 (this target's
+ * the pressed-button masks confirmPadMaskState/padCancelMaskState (this target's
  * renderOptionPromptChoice
  * does the same) and test single bits such as 0x1000, so it carries the current
  * button state bits. It is not owned by the shared map, so this target declares
@@ -1973,25 +1973,25 @@ extern u16 GAME_FRONT_PAD_STATE;
  * cue-0x106 cancel arm when this mask matches the pad state, and the pad helper
  * renderOptionPromptChoice
  * tests it next to
- * D_80145AC2 against that state. emi/etc/sisyou/00 and emi/world00/area030/04
+ * confirmPadMaskState against that state. emi/etc/sisyou/00 and emi/world00/area030/04
  * declare the same address. The shared map does not own it; the
  * D_<address> name binds to its own address, so no target-map row is added.
  * @source 0x80145AC4 @kind unknown */
-extern u16 D_80145AC4;
+extern u16 padCancelMaskState;
 
 /* Main-RAM halfword cells cleared together (`sh $zero`) by the sub-step handler
  * confirmPanelExitStep on its cue 0xD0 path, immediately before it arms sub-step
  * 0x14. The two stores are adjacent and hand-written to $at in the original;
  * the addresses have no other reference in this target and are not owned by
  * the shared map, so each keeps its own scalar declaration and target-map row.
- * D_80145AC8 is declared volatile u16 by emi/battle/battle/15.
+ * panelExitHighState is declared volatile u16 by emi/battle/battle/15.
  * @source 0x80145AC6 @kind unknown */
-extern u16 D_80145AC6;
+extern u16 panelExitLowState;
 /* @source 0x80145AC8 @kind unknown */
-extern u16 D_80145AC8;
+extern u16 panelExitHighState;
 
 /* Main-RAM leading byte of the 0x140-byte-stride record table walked as the
- * D_80146254 records at D_80145FCC by emi/etc/game/00, emi/etc/sisyou/00 and
+ * D_80146254 records at characterIndexTable by emi/etc/game/00, emi/etc/sisyou/00 and
  * emi/battle/battle/03. Read by this target's drawEquipPanelTask to select the
  * record named by its task byte 0xC and passed as the third argument of the
  * equipment-slot block renderEquipSlotRows and the shop row
@@ -2000,7 +2000,7 @@ extern u16 D_80145AC8;
  * row.
  * @source 0x80145FCC
  * @kind table */
-extern u8 D_80145FCC[];
+extern u8 characterIndexTable[];
 
 /* Main-RAM byte read as the row argument of the value-panel emitter
  * drawShopValuePanel by the phase step valuePanelPhaseStep, which loads it with `lbu` and
@@ -2027,7 +2027,7 @@ extern u32 shopValueSelectionState;
 /* Main-RAM action id of the shop save/load panel: it is read and written as a
  * whole word (`lw`/`sw`), so it is declared at word width. The sub-step handler
  * renderShopValueSave arms it with 5 while the
- * remaining-capacity byte D_801E60FC leaves room for another entry and with 4
+ * remaining-capacity byte saveListCapacityState leaves room for another entry and with 4
  * when that byte is zero, and the sibling handlers
  * armShopValueSubstep, func_801D4E74,
  * drawShopSavePanel,
@@ -2068,20 +2068,20 @@ typedef struct ShopSlotEntry {
   u8 unk_12[2];
   u32 unk_14;
 } ShopSlotEntry;
-extern ShopSlotEntry D_8018E990[];
+extern ShopSlotEntry saveSlotEntryTable[];
 
 /* Main-RAM state-byte table read by the shop panel dispatcher dispatchEquipPanelState as
  * the third argument of drawShopEquipPanel, indexed by D_80144F5A[task byte
  * 0xA].
- * The same address is declared as D_80181B10 by emi/battle/battle/03, which
+ * The same address is declared as fieldRecordIndexTable by emi/battle/battle/03, which
  * indexes it with a battle state byte; kept raw because the byte meanings are
  * not recovered.
  * @source 0x80181B10 @kind unknown */
-extern u8 D_80181B10[];
+extern u8 fieldRecordIndexTable[];
 
 /* Main-RAM field-record table: eight 164-byte (0xA4) records starting at
  * 0x80144968. The phase step commitSlotRowFlag rebuilds the record selected by
- * D_80145FCC through func_80164A44, this target's rebuildFieldRecordSlots walks
+ * characterIndexTable through rebuildFieldRecord, this target's rebuildFieldRecordSlots walks
  * the same eight records, and emi/etc/game/00 (status bytes +0x0E..+0x13) and
  * emi/battle/battle/03 (41-word records) declare the same table. The address is
  * not owned by the shared map, so this target declares it locally and adds a
@@ -2089,12 +2089,12 @@ extern u8 D_80181B10[];
  *
  * The record's +5 byte is its id: the sub-step handler rebuildShopSlotLists
  * reads it as its own byte list indexed by the record offset, and the id lists
- * it fills (D_80144F5A, D_801E6244) are the values D_80181B10 maps back to a
+ * it fills (D_80144F5A, D_801E6244) are the values fieldRecordIndexTable maps back to a
  * record index in the panel dispatchers. It is reached through this owning
  * table with the +5 offset rather than a second symbol at 0x8014496D, because
  * the original folds the offset into the same `%lo` immediate.
  * @source 0x80144968 @kind table */
-extern u8 D_80144968[];
+extern u8 characterRecordTable[];
 
 /* Six-slot id byte table of this EMI payload, read by drawShopEquipPanel as the
  * third argument of func_801AEA80 once per equipped-item slot: the six bytes are
@@ -2114,30 +2114,30 @@ extern u8 D_801E5834[];
 extern const char D_801E583C[];
 
 /* Main-RAM byte inside each 164-byte field record, at offset +0x19: the phase
- * step commitSlotRowFlag writes 1 << (s8)D_8014865D into it for the record selected
- * by D_80145FCC, so the field is a bit mask byte whose contents are not
+ * step commitSlotRowFlag writes 1 << (s8)selectionSlotIndexState into it for the record selected
+ * by characterIndexTable, so the field is a bit mask byte whose contents are not
  * recovered. Declared as its own byte list at the original access width (the
- * sibling D_801449E2 is the same record's +0x7A list); no target-map row
+ * sibling fieldRecordSkillTable is the same record's +0x7A list); no target-map row
  * existed for it before this lift.
  * @source 0x80144981 @kind unknown */
-extern u8 D_80144981[];
+extern u8 fieldSlotMaskTable[];
 
 /* Main-RAM bit-flag byte at offset +0x07 of each 164-byte field record of the
- * table D_80144968: the shop list/state rebuild rebuildShopListState scans the eight
+ * table characterRecordTable: the shop list/state rebuild rebuildShopListState scans the eight
  * records and keeps the index of every one whose low bit is set. Declared as
- * its own byte list at the original access width (the sibling D_80144981 is
+ * its own byte list at the original access width (the sibling fieldSlotMaskTable is
  * the same record's +0x19 list); no target-map row existed for it before this
  * lift.
  * @source 0x8014496F @kind unknown */
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 
-/* Main-RAM skill lists scanned by isSkillRecorded. D_801449E2 is the ten-slot
+/* Main-RAM skill lists scanned by isSkillRecorded. fieldRecordSkillTable is the ten-slot
  * list at offset +0x7A of the field records (record base 0x80144968, stride
- * 164); D_8014546C is the 128-slot global skill-notes bank.
+ * 164); skillNotesBankTable is the 128-slot global skill-notes bank.
  * @source 0x801449E2 @kind table */
-extern u8 D_801449E2[];
+extern u8 fieldRecordSkillTable[];
 /* @source 0x8014546C @kind table */
-extern u8 D_8014546C[];
+extern u8 skillNotesBankTable[];
 
 /* Front-end play-time clock bytes formatted as the two h/m digit fields of the
  * shop header row by formatShopHeaderRow: the byte at 0x80144FC0 is the hour cell and
@@ -2175,14 +2175,14 @@ extern u8 D_80144FC3;
 /* Main-RAM level byte formatted as the two digits of the `Lv.` field of the
  * same header row by formatShopHeaderRow, which loads it once per digit with `lbu` and
  * splits each load into tens and units. It is the +6 byte of the first 164-byte
- * field record of D_80144968; the phase step
+ * field record of characterRecordTable; the phase step
  * drawListChargeConfirm charges 10 per level of a record and
- * reaches that byte through the owning table (D_80144968[record_offset + 6]),
+ * reaches that byte through the owning table (characterRecordTable[record_offset + 6]),
  * because the original folds the offset into the same `%lo` immediate. Not
  * owned by the shared map, so this target declares it locally and adds a
  * target-map row.
  * @source 0x8014496E @kind unknown */
-extern u8 D_8014496E;
+extern u8 partyLevelTable;
 
 /* Shared sprintf work buffer of the front-end row formatters: the row builder
  * formatShopHeaderRow clears its 0x40 bytes through `sb` and hands it to sprintf as
@@ -2192,13 +2192,13 @@ extern u8 D_8014496E;
 extern u8 D_80145AD4[];
 
 /* Byte at +0x11 of the same shared text buffer: the save-name prefix
- * D_801D0C20 carries no terminator, so the name sprintf writes there continues
+ * saveNameFormatStrings carries no terminator, so the name sprintf writes there continues
  * into the payload's "%02d" and its 18 characters end with the two digits of
  * the selected slot, which leaves this byte holding the units digit. The
  * save-write handler
  * drawShopSavePanel reads it with one
  * `lbu` right after that format, adds 0xD1 to it and publishes the result into
- * the bracket-entry byte D_801E6108, so a units digit of 0..9 becomes the
+ * the bracket-entry byte headerSlotIndexState, so a units digit of 0..9 becomes the
  * 1-based index 1..10. Only that digit is recovered from the buffer, so the
  * cell is declared on its own and stays address-anchored at the original byte
  * width.
@@ -2213,16 +2213,16 @@ extern u8 D_80145AE5;
  * payload holds it unmodified. Not owned by the shared map; declared locally
  * with a target-map row.
  * @source 0x801D0E60 @kind rodata */
-extern const char D_801D0E60[];
+extern const char slotOrdinalFormatStrings[];
 
 /* EMI-local decimal format string "%d" (the payload holds the two bytes `%d`
  * and a terminator here) passed to sprintf by the sub-step handler
  * emitStripAmountSubstep: it formats ten times
- * the main-RAM byte D_80148699 into the shared text buffer D_80145AD4, which
+ * the main-RAM byte chargeAmountState into the shared text buffer D_80145AD4, which
  * the same handler then submits through func_8016620C. Not owned by the shared
  * map; declared locally with a target-map row.
  * @source 0x801D0C1C @kind rodata */
-extern const char D_801D0C1C[];
+extern const char chargeAmountFormatStrings[];
 
 /* EMI-local format string of the shop slot price list: it formats the row
  * amount into the shared text buffer D_80145AD4, and the payload holds the
@@ -2240,7 +2240,7 @@ extern const char slotPriceFormatStrings[];
  * of the header row (tens then units). Not owned by the shared map; declared
  * locally with a target-map row.
  * @source 0x801E5434 @kind table */
-extern const char* D_801E5434[];
+extern const char* digitGlyphStringTable[];
 
 /* EMI-local table of requirement lists for the shop entry predicate
  * checkShopEntryRequirement, which indexes it with the entry id byte and walks the
@@ -2251,20 +2251,20 @@ extern const char* D_801E5434[];
  * checkShopEntryRequirement instead. Not owned by the shared map; declared locally with a
  * target-map row.
  * @source 0x801E5FC0 @kind table */
-extern u8* D_801E5FC0[];
+extern u8* shopRequirementTable[];
 
 /* EMI-local byte selecting the table entry formatted into the bracketed slot
  * of the header row built by formatShopHeaderRow. Zero-filled in the shipped payload,
  * so its role is not observable there; kept raw at the access width. Not owned
  * by the shared map; declared locally with a target-map row.
  * @source 0x801E6108 @kind unknown */
-extern u8 D_801E6108;
+extern u8 headerSlotIndexState;
 
 /* EMI-local Shift-JIS format string of the shop header row (the
  * "(%s) %s%s h %s%s m Lv.%s%s" row) passed to sprintf by formatShopHeaderRow. Not
  * owned by the shared map; declared locally with a target-map row.
  * @source 0x801D0C98 @kind rodata */
-extern const char D_801D0C98[];
+extern const char modeEventIdsTable[];
 
 /* EMI-local 16-character save-name prefix of this game ("BASLUS-00422BOF3", the
  * PSX save-file name prefix, stored without a terminator inside those 16 bytes)
@@ -2274,7 +2274,7 @@ extern const char D_801D0C98[];
  * owned by the shared map, so this target declares it locally and adds a
  * target-map row.
  * @source 0x801D0C20 @kind rodata */
-extern const char D_801D0C20[];
+extern const char saveNameFormatStrings[];
 
 /* EMI-local game-time stamp format string of the save handler
  * drawSlotMemoryCard: the payload holds
@@ -2287,13 +2287,13 @@ extern const char D_801D0C20[];
 extern const char saveTimestampFormatStrings[];
 
 /* EMI-local save-name pattern handed to the main-exe directory reader
- * func_801EFCA8 by the save-slot collector collectSaveSlotsBlocks:
+ * readSaveDirectoryEntries by the save-slot collector collectSaveSlotsBlocks:
  * the payload holds the two bytes "*" and a terminator here, and the reader is
  * called with the 0x10 entry limit that the collected list never exceeds. Not
  * owned by the shared map, so this target declares it locally and adds a
  * target-map row.
  * @source 0x801D0C94 @kind rodata */
-extern char D_801D0C94[];
+extern char saveDirectoryPatternStrings[];
 
 /* Main-RAM ability record table: 0x14-byte records at 0x801CA70C whose cost
  * byte at +0x0E is the sort key of the skill-notes ordering command handler

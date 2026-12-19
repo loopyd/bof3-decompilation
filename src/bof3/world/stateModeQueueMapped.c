@@ -5,7 +5,7 @@
  * this overlay family's neighbouring lifts read the same cell.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Byte +0x79 of the first 0x140-stride local work record of the shared run at
  * 0x80145E90. The neighbouring overlays read the same byte as that record's
@@ -17,11 +17,11 @@ extern u8 workRecordField79Table;
 
 /* Party-id to field-record index table of the shared main executable. The
  * World04 area191/area192 lifts index the 0xA4-byte field record array
- * 0x80144968 with `D_80181B10[code]`, so this reads one entry of that same
+ * 0x80144968 with `fieldRecordIndexTable[code]`, so this reads one entry of that same
  * mapping.
  * @source 0x80181B10 @kind table
  */
-extern u8 D_80181B10[];
+extern u8 fieldRecordIndexTable[];
 
 /* Shared small mode byte of the main executable. The neighbouring handler at
  * 0x801F4B40 stores 0 into it, the handler at 0x801F48DC scales it by four into
@@ -36,7 +36,7 @@ extern u8 D_8014686B;
  * id arrives zero-extended in the whole argument word.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F4864
  * @behavior Clears bit 0 of the byte at +0x74 of the work record published by
@@ -85,15 +85,15 @@ void stateModeQueueMapped(
     void) {
   u8* record;
 
-  record = D_80146884;
+  record = workRecordCursorState;
   record[0x74] &= ~1u;
-  if (D_80181B10[workRecordField79Table] == 1) {
+  if (fieldRecordIndexTable[workRecordField79Table] == 1) {
     u8* mode;
 
     mode = &D_8014686B;
     if (*mode < 8) {
       (*mode)++;
     }
-    func_8015DF18(0x20D);
+    queueFrontendCue(0x20D);
   }
 }

@@ -17,14 +17,14 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * signed `mult` of the products shows, and it keeps the address in $s4 for the
  * whole body, which is why the loop reaches the tint cell below as $s4 plus
  * 0xC. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad colour word at 0x1F80000C, the green drive this body publishes in
  * the non-flagged tint path and immediately reads back for the primitive green
  * byte, the alias the primitive stores force. The read is the absolute
  * `lui $v1` plus `lw 0xC` form, while the two publishes are `sw` at $s4 plus
  * 0xC. */
-extern u32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad next-sample cell at 0x1F800024, the x halfword this body seeds
  * before the loop and carries forward each pass. The original forms this
@@ -59,7 +59,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * SetSemiTrans, the position this target's exact draw-group siblings give
  * their own primitive seed helper, and the payload names it only from this
  * span, so the @source tag carries the address. */
-extern void func_8017A954(void *arg0); /* @source 0x8017A954 */
+extern void initFlatTrianglePacket(void *arg0); /* @source 0x8017A954 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -112,7 +112,7 @@ s32 GetGraphType(void);
  *           The pass then skips the primitive when its index minus eight is
  *           below five unsigned, leaving the five middle wedges unemitted.
  *           Otherwise it takes a fresh g_PrimCursor primitive, seeds it through
- *           func_8017A954, marks it semi-transparent with the work-object bit
+ *           initFlatTrianglePacket, marks it semi-transparent with the work-object bit
  *           read at entry, projects the three vertices through RotTransPers3
  *           into the POLY_F3 vertex pairs at 0x08, 0x0C and 0x10 with two frame
  *           words as the depth and flag results, and writes one flat colour.
@@ -162,7 +162,7 @@ void renderSkippingMiddleSlices(
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = 0x20;
   next = &D_1F800024;
   *next = (mathSineFixed(0) * *cells) >> 12;
@@ -186,7 +186,7 @@ void renderSkippingMiddleSlices(
 
     if ((u32)(i - 8) >= 5) {
       prim = (POLY_F3 *)g_PrimCursor;
-      func_8017A954(prim);
+      initFlatTrianglePacket(prim);
       SetSemiTrans(prim, semi);
 
       RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
@@ -203,7 +203,7 @@ void renderSkippingMiddleSlices(
           *(radius + 3) = shade;
         }
         prim->r0 = 0xC0;
-        prim->g0 = D_1F80000C;
+        prim->g0 = scratchpadCentreYState;
         prim->b0 = 0x10;
       }
 

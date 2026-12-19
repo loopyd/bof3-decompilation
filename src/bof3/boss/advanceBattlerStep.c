@@ -33,8 +33,8 @@ typedef struct Boss054EnemyBattlerRecord {
   u8 unk_02[0x118 - 0x02];
 } Boss054EnemyBattlerRecord;
 
-extern Boss054PartyBattlerRecord D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern Boss054EnemyBattlerRecord D_801EB630[]; /* @source 0x801EB630 @kind table */
+extern Boss054PartyBattlerRecord partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern Boss054EnemyBattlerRecord enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind table */
 
 /* Shared battler-status helper of the main executable at 0x801DB524, outside
  * this overlay image. Its byte answer is truncated with andi 0xFF and tested
@@ -77,9 +77,9 @@ void advanceBattlerStep(void) {
     return;
   }
   if (sel[0] < 3u) {
-    state = D_80145E90[sel[0]].state;
+    state = partyWorkRecordTable[sel[0]].state;
   } else {
-    state = D_801EB630[sel[0] - 3u].state;
+    state = enemyReserveRecordsTable[sel[0] - 3u].state;
   }
   if (state != 6) {
     g_battle_work[1] = (u8)(g_battle_work[1] + 1);

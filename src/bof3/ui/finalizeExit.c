@@ -17,7 +17,7 @@ void finalizeExit(void) {
   }
 
   stopSelectionFx();
-  func_80161808(0u);
+  resetLayoutBank(0u);
   installCallbackSlot(0, func_80196F78);
   func_8014B8B0();
 }

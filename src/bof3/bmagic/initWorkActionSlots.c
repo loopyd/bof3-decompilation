@@ -5,7 +5,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle record pointer cell at 0x8014638C, outside this payload. It
  * supplies byte 8 and the three words at 0x34, 0x38 and 0x3C copied into the
  * work object and the first claimed slot. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Flat field views of the 0x78-byte-stride action-slot store at 0x801EC330 in
  * the shared main executable. The original reaches each field through its own
@@ -14,18 +14,18 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * keeps its own address-anchored name. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
 extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared action-slot allocator and motion helper of the main executable. The
  * allocator returns the claimed slot index zero-extended, truncated to a byte
  * here without a failure test; the helper receives the selector 0x100. */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C @kind function */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EEC94
  * @behavior Entry 0 of the six-word work byte 1 handler run at 0x801EEC04
@@ -46,7 +46,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  *           stamped with byte 0x01 = 1, byte 0x0B = (index & 3) * 8, byte 0x09 =
  *           ((u8)index >> 2) * 40 + 0x11, the published work pointer and the
  *           work object's words 0x34, 0x38 and 0x3C, incrementing work byte 0xB
- *           once per claim. It closes by invoking func_8015D71C with selector
+ *           once per claim. It closes by invoking requestResourceSelector with selector
  *           0x100. Every store group re-reads the work pointer cell because a
  *           store through the loaded pointer may alias it. Takes no arguments,
  *           returns nothing and keeps a 0x18-byte frame holding $ra at 0x14 and
@@ -63,7 +63,7 @@ void initWorkActionSlots(void) {
     u8 count;
     u32 offset;
 
-    record = D_8014638C;
+    record = battleSourceRecordState;
     g_battle_work[8] = record[8];
     work = g_battle_work;
     *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
@@ -82,8 +82,8 @@ void initWorkActionSlots(void) {
         D_801EC331[firstOffset] = 0;
         D_801EC339[firstOffset] = 0;
         firstWork = g_battle_work;
-        *(u8 **)&D_801EC3A4[firstOffset] = firstSlotWork;
-        *(u32 *)&D_801EC364[firstOffset] = *(u32 *)(firstWork + 0x34);
+        *(u8 **)&actionSlotPointerTable[firstOffset] = firstSlotWork;
+        *(u32 *)&slotTargetXTable[firstOffset] = *(u32 *)(firstWork + 0x34);
         *(u32 *)&D_801EC368[firstOffset] = *(u32 *)(firstWork + 0x38);
         *(u16 *)&D_801EC36E[firstOffset] = *(u16 *)(firstWork + 0x3E);
         firstWork[0xB]++;
@@ -97,15 +97,15 @@ void initWorkActionSlots(void) {
         loopOffset = (u8)func_801E590C(1, 0x47) * 0x78;
         loopSlotWork = g_battle_work;
         D_801EC331[loopOffset] = 1;
-        D_801EC33B[loopOffset] = (count & 3) << 3;
+        actionSlotSelectorTable[loopOffset] = (count & 3) << 3;
         D_801EC339[loopOffset] = ((count & 0xFF) >> 2) * 40 + 0x11;
         loopWork = g_battle_work;
-        *(u8 **)&D_801EC3A4[loopOffset] = loopSlotWork;
-        *(u32 *)&D_801EC364[loopOffset] = *(u32 *)(loopWork + 0x34);
+        *(u8 **)&actionSlotPointerTable[loopOffset] = loopSlotWork;
+        *(u32 *)&slotTargetXTable[loopOffset] = *(u32 *)(loopWork + 0x34);
         *(u32 *)&D_801EC368[loopOffset] = *(u32 *)(loopWork + 0x38);
         *(u32 *)&D_801EC36C[loopOffset] = *(u32 *)(loopWork + 0x3C);
         loopWork[0xB]++;
         count++;
     } while (count < 8);
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
 }

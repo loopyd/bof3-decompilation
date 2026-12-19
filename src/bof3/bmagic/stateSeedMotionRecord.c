@@ -30,8 +30,8 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * WorkBytes2And3BmagicMagic15103_801EF2A0 use for the same two arrays. Splat
  * binds both addresses through this target's generated undefined_syms_auto.txt,
  * which the remaining asm span func_801EF188 still references. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind table */
 
 /* Scratchpad work-object pointer cell. The original re-materialises the cell
  * with its own lui 0x1F80 plus lw 0x44 pair at every read, because a store
@@ -102,9 +102,9 @@ void stateSeedMotionRecord(void) {
     return;
   }
   if (D_80146384 & 0x40) {
-    state = D_801EB630[g_battle_work[4] * 0x118 + 1];
+    state = enemyReserveRecordsTable[g_battle_work[4] * 0x118 + 1];
   } else {
-    state = D_80145E90[g_battle_work[4] * 0x140 + 1];
+    state = partyWorkRecordTable[g_battle_work[4] * 0x140 + 1];
   }
   if (state != 6) {
     proceed = 1;

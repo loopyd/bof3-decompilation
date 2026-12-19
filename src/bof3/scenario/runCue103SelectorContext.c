@@ -35,7 +35,7 @@ extern u8 g_ScenarioProgress;
  * the closing arm sets it to 1.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the release arm clears it and
  * the closing arm sets it to 2.
@@ -70,28 +70,28 @@ extern u8 D_80146875;
  * its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared front-end release helper of the main executable.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared helper of the main executable called by the substate that seeds the
  * selector context.
  * @source 0x8015C088 @kind function
  */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* Shared resident front-end sound-cue dispatcher of the main executable.
  * @source 0x8015DF18 @kind function
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Shared scenario flag helper of the main executable.
  * @source 0x8015B580 @kind function
  */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared four-argument helper of the main executable called at the end of the
  * closing arm; its answer is ignored here.
@@ -128,22 +128,22 @@ extern void func_801C601C(u32 arg0);
  *
  * Sub-state 0 reads the work-record party byte workRecordField79Table (0x80145F09): when it
  * reads 4 it opens window 0 through func_801BE1B0 (0x801BE1B0), starts
- * front-end action 8 through func_80150224 (0x80150224), latches the shared
+ * front-end action 8 through startFrontendAction (0x80150224), latches the shared
  * phase byte D_80143BB0 (0x80143BB0) to 2 and advances the sub-state byte to
- * 2; otherwise it starts action 7 through func_80150224, latches D_80143BB0 to
+ * 2; otherwise it starts action 7 through startFrontendAction, latches D_80143BB0 to
  * 2 and advances the sub-state byte to 1.
  *
  * Sub-state 1 returns while D_80143BB0 still reads 2; otherwise it clears the
  * shared scenario progress byte g_ScenarioProgress (0x80146864), the shared
- * main-RAM bytes D_80146865 (0x80146865), D_80146866 (0x80146866) and
+ * main-RAM bytes scenarioWindowState (0x80146865), D_80146866 (0x80146866) and
  * D_80146867 (0x80146867), runs the shared front-end release helper
- * func_8015C058 (0x8015C058), clears the sub-state byte and requests primary
+ * releaseFrontendOverlay (0x8015C058), clears the sub-state byte and requests primary
  * state 0 by clearing D_80146874 (0x80146874).
  *
  * Sub-state 2 returns while D_80143BB0 still reads 2; otherwise it dispatches
- * sound cue 0x103 through func_8015DF18 (0x8015DF18), raises mode bits 0x1E of
+ * sound cue 0x103 through queueFrontendCue (0x8015DF18), raises mode bits 0x1E of
  * the shared halfword D_80146258 (0x80146258) and advances the sub-state byte
- * to 0xA. Sub-state 10 runs func_8015C088 (0x8015C088), advances the sub-state
+ * to 0xA. Sub-state 10 runs startFrontendSession (0x8015C088), advances the sub-state
  * byte to 0xB, seeds the front selector context through resolveFrontSelection
  * (0x8019FA28) with seed 8, context words 0x540000 and 0x1D0000 and kind 0x81,
  * and mirrors the sub-state value 0xB into D_80143F1F (0x80143F1F).
@@ -151,9 +151,9 @@ extern void func_801C601C(u32 arg0);
  * Sub-state 11 stores 2 in g_ScenarioProgress, runs func_801C601C
  * (0x801C601C) with 0 and advances the sub-state byte to 0xC. Sub-state 12
  * returns unless g_ScenarioProgress reads 0x16; otherwise it calls the shared
- * flag helper func_8015B580 (0x8015B580) with the shared flag word D_8014686C
- * (0x8014686C) and bit 4, stores 1 in D_80146865, clears the sub-state byte
- * and D_80146874, stores 2 in D_80146866, runs func_8015C058, toggles mode bit
+ * flag helper setSharedFlagBit (0x8015B580) with the shared flag word D_8014686C
+ * (0x8014686C) and bit 4, stores 1 in scenarioWindowState, clears the sub-state byte
+ * and D_80146874, stores 2 in D_80146866, runs releaseFrontendOverlay, toggles mode bit
  * 0x08 and raises mode bit 0x80 of D_80146258, and calls addGroupedEntryQuantity
  * (0x801650B4) with (0, 0x22, 1, 0).
  *
@@ -175,12 +175,12 @@ void runCue103SelectorContext(void) {
   switch (D_80146875) {
   case 0:
     if (workRecordField79Table != 4) {
-      func_80150224(7);
+      startFrontendAction(7);
       D_80143BB0 = 2;
       D_80146875 = 1;
     } else {
       func_801BE1B0(0);
-      func_80150224(8);
+      startFrontendAction(8);
       D_80143BB0 = 2;
       D_80146875 = 2;
     }
@@ -190,10 +190,10 @@ void runCue103SelectorContext(void) {
       break;
     }
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
     break;
@@ -201,12 +201,12 @@ void runCue103SelectorContext(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015DF18(0x103);
+    queueFrontendCue(0x103);
     D_80146258 |= 0x1E;
     D_80146875 = 0xA;
     break;
   case 10:
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 0xB;
     resolveFrontSelection(8, 0x540000, 0x1D0000, 0x81);
     D_80143F1F = 0xB;
@@ -220,12 +220,12 @@ void runCue103SelectorContext(void) {
     if (g_ScenarioProgress != 0x16) {
       break;
     }
-    func_8015B580(D_8014686C, 4);
-    D_80146865 = 1;
+    setSharedFlagBit(D_8014686C, 4);
+    scenarioWindowState = 1;
     D_80146875 = 0;
     D_80146874 = 0;
     D_80146866 = 2;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146258 = (D_80146258 ^ 8) | 0x80;
     addGroupedEntryQuantity(0, 0x22, 1, 0);
     break;

@@ -11,7 +11,7 @@
 void submitSlotScriptEvent(s32 arg0) {
   void* script = &D_801492B8;
 
-  func_801501E4(script, (u32)(arg0 + 0x74), 5u);
+  copyBoundedString(script, (u32)(arg0 + 0x74), 5u);
   if (flaggedActorMode != 0u) {
     strcat(script, (const char*)(D_801EB000 + 0xdu));
   }

@@ -20,17 +20,17 @@ u8 advanceEnemyFlag20Countdown(void) {
 
     if (checkBattlerBlockedUnavailable(index) == 0u) {
       slot = index - 3u;
-      if ((D_801EB630[slot].unk_82 & 0x20u) != 0u) {
+      if ((enemyReserveRecordsTable[slot].unk_82 & 0x20u) != 0u) {
         if (shouldTriggerBattlerCountdown(index) != 0u) {
           u16 flags;
 
           last_index = index;
-          flags = D_801EB630[slot].unk_82;
-          D_801EB630[slot].unk_fd = 0u;
-          D_801EB630[slot].unk_82 = flags & 0xffdfu;
+          flags = enemyReserveRecordsTable[slot].unk_82;
+          enemyReserveRecordsTable[slot].unk_fd = 0u;
+          enemyReserveRecordsTable[slot].unk_82 = flags & 0xffdfu;
           count += 1u;
         } else {
-          D_801EB630[slot].unk_fd += 1u;
+          enemyReserveRecordsTable[slot].unk_fd += 1u;
         }
       }
     }
@@ -46,7 +46,7 @@ u8 advanceEnemyFlag20Countdown(void) {
       submitEnemyScriptBlock(last_index);
       event_id = 0x28u;
     }
-    event_id = func_801502D0(event_id);
+    event_id = resolveTextHandle(event_id);
     setupEventDispatchSlot(2u, 0u, 0u, 0x2du, event_id);
     return 1u;
   }

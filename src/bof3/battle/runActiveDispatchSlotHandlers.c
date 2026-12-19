@@ -18,7 +18,7 @@ void runDispatchSlotHandlers(void) {
   u8                        pass;
   s8                        index;
 
-  handlers = D_801D0C84;
+  handlers = activeDispatchHandlersTable;
   pass = 0;
   D_80146329 = 0;
 

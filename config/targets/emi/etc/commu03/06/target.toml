@@ -12,5 +12,6 @@ support_sources = [
     "src/bof3/ui/renderGlyphStringQuads.c",
     "src/bof3/ui/renderSoundStereoMeter.c",
     "src/bof3/support/commu03_06_psyq.c",
+    "src/bof3/support/emi_etc_commu03_06_symbols.c",
 ]
 psyq_source = "src/bof3/support/commu03_06_psyq.c"

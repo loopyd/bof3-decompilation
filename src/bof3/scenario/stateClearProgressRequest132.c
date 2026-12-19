@@ -3,7 +3,7 @@
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -13,11 +13,11 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FCD0C
  * @behavior Shared-state reset handler at the last word of this overlay's
- * two handler runs: it runs the shared front-end startup helper func_8015C088
+ * two handler runs: it runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), then clears the shared progress byte g_ScenarioProgress
  * (0x80146864), clears the three shared main-RAM state bytes 0x80146865,
  * 0x80146866 and 0x80146867, clears the shared sub-state byte D_80146875 and
@@ -48,9 +48,9 @@ void func_8015C088(void);
  * @residual none
  */
 void stateClearProgressRequest132(void) {
-  func_8015C088();
+  startFrontendSession();
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0;

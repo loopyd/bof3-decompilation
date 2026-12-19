@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * products, so the cell is declared signed here at the s16 width that load
  * shows; siblings read other widths of the same address at their own use
  * sites. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind unknown */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind unknown */
 
 /* @source 0x801EF70C
  * @behavior Spatial dominance predicate between the position record passed in
@@ -47,7 +47,7 @@ s32 recordWithinPositionRadius(u8 *record) {
   work_z = *(s32 *)(work + 0x38) >> 9;
   dz = (*(s32 *)(record + 0x38) >> 9) - work_z;
   horizontal = dx * dx + dz * dz;
-  vertical = D_1F800000;
+  vertical = scratchpadTypeFlagsTable;
   /* The shifted work value is dead after dz; reuse it for the vertical
    * product while keeping the halfword load in its own scalar. */
   work_z = vertical * vertical;

@@ -13,7 +13,7 @@ extern u8 bandPositionTable[]; /* @source 0x801F42C8 @kind data */
 
 /* Band flag-bank index table: the four bytes 0x03, 0x14, 0x14 and 0x00 at
  * 0x801F42CC, indexed by the same band selector. Entry k selects the 8-byte
- * flag record at D_80144E88 + 8 * entry; entry 1 selects 0x80144F28 and entry
+ * flag record at scenarioFlagBankTable + 8 * entry; entry 1 selects 0x80144F28 and entry
  * 0 selects 0x80144EA0. */
 extern u8 D_801F42CC[]; /* @source 0x801F42CC @kind data */
 
@@ -23,11 +23,11 @@ extern u8 D_801F42D0[]; /* @source 0x801F42D0 @kind data */
 
 /* Base of the shared main-RAM flag records: each band index from D_801F42CC
  * is multiplied by the 8-byte record stride and added to this base. */
-extern u8 D_80144E88[]; /* @source 0x80144E88 @kind data */
+extern u8 scenarioFlagBankTable[]; /* @source 0x80144E88 @kind data */
 
 /* Shared flag tester of the main executable: first argument is a flag record
  * base, second is the flag id, answer nonzero when the flag reads set. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared marker queue of the main executable: x, y and size of one queued
  * shared UI element. */
@@ -47,9 +47,9 @@ extern void renderFixedOffsetQuad(void); /* @source 0x801F3064 */
  *           copies the low byte of work-record halfword 0x36 into the record
  *           byte at 0x0B, the band selector, then re-reads the scratchpad
  *           pointer cell 0x1F800044 and tests the flag that the two four-entry
- *           band tables name for that selector: bank record at D_80144E88 +
+ *           band tables name for that selector: bank record at scenarioFlagBankTable +
  *           8 * D_801F42CC[selector] and flag id D_801F42D0[selector] through
- *           the shared flag tester func_8015B5D4. When that flag reads set it
+ *           the shared flag tester testSharedFlagBit. When that flag reads set it
  *           stores 3 into record byte 0x02 and bandPositionTable[selector] + 2 into
  *           record word 0x38. When it reads clear it increments record byte
  *           0x02, stores bandPositionTable[selector] into record word 0x38, and queues
@@ -69,9 +69,9 @@ extern void renderFixedOffsetQuad(void); /* @source 0x801F3064 */
  * 0x801F42DC that callWorkStepTable indexes with the work-record state byte at
  * 0x02, and its only branch selects the band position from the band table
  * bandPositionTable after probing the band flag named by D_801F42CC and D_801F42D0.
- * The flag record base confirms the reading: D_80144E88 + 8 * 3 is 0x80144EA0,
+ * The flag record base confirms the reading: scenarioFlagBankTable + 8 * 3 is 0x80144EA0,
  * the bank base the exact sibling stateTickStepPolygons tests flag 5 of, and
- * D_80144E88 + 8 * 0x14 is 0x80144F28, the bank base the field-record sources
+ * scenarioFlagBankTable + 8 * 0x14 is 0x80144F28, the bank base the field-record sources
  * name. The tail stores the same -0x2B80 work position word that exact sibling
  * stateAlternateParityPolygons uses and calls the same two local polygon
  * helpers, so the name records the state handler role, the flag test and the
@@ -88,7 +88,7 @@ void stateSelectFlagBand(void) {
   work = D_1F800044;
   work[0xB] = *(u16*)(work + 0x36);
   band = D_1F800044[0xB];
-  if (func_8015B5D4((u32)(D_80144E88 + (D_801F42CC[band] << 3)),
+  if (testSharedFlagBit((u32)(scenarioFlagBankTable + (D_801F42CC[band] << 3)),
                     D_801F42D0[band]) != 0) {
     work = D_1F800044;
     work[2] = 3;

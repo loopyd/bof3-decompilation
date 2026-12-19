@@ -16,7 +16,7 @@ extern u8 dragonFormCode; /* @source 0x801463C9 @kind unknown */
 /* Shared battle effect mode byte in the main executable, outside this
  * overlay's image. The original stores the constant 1 here before the effect
  * lookup. */
-extern u8 D_801483C3; /* @source 0x801483C3 @kind data */
+extern u8 battleEffectModeState; /* @source 0x801483C3 @kind data */
 
 /* Per-form object-id table in the main executable, outside this overlay's
  * image: one unsigned byte per form code, consumed by the texture-handle
@@ -24,7 +24,7 @@ extern u8 D_801483C3; /* @source 0x801483C3 @kind data */
 extern u8 D_800B4C90[]; /* @source 0x800B4C90 @kind table */
 
 /* Shared eight-byte effect descriptor slot in the main executable, outside
- * this overlay's image: the copied descriptor func_801502D0 answers for and
+ * this overlay's image: the copied descriptor resolveTextHandle answers for and
  * the queued event row points at. */
 extern u8 D_80149298[]; /* @source 0x80149298 @kind data */
 
@@ -45,8 +45,8 @@ extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
  * 0x801502D0 resolves a cue texture handle, 0x801501E4 is the bounded copy and
  * 0x801DE560 queues one battle event row. */
 void func_800A68A4(void);
-u32 func_801502D0(u32 arg0);
-void func_801501E4(void *destination, void *source, u32 count);
+u32 resolveTextHandle(u32 arg0);
+void copyBoundedString(void *destination, void *source, u32 count);
 void func_801DE560(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u32 arg4);
 
 /* @source 0x801EECB0
@@ -80,9 +80,9 @@ void setupEffectQueueEvent(void) {
 
   form = &dragonFormCode;
   func_800A68A4();
-  D_801483C3 = 1;
-  handle = func_801502D0(D_800B4C90[*form]);
-  func_801501E4(D_80149298, (void *)handle, 8);
+  battleEffectModeState = 1;
+  handle = resolveTextHandle(D_800B4C90[*form]);
+  copyBoundedString(D_80149298, (void *)handle, 8);
   func_801DE560(1, 1, 0, 0x3C, (u32)D_80149298);
   if (*form == 3 || *form == 0xB || *form == 0xD) {
     g_battle_work[2]++;

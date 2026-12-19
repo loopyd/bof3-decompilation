@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderWithScale(s32 scale); /* @source 0x801F0BA8 @kind function */
 extern void renderWorkObjectMatrix(void); /* @source 0x801EF794 @kind function */
 extern void func_801F050C(void); /* @source 0x801F050C @kind function */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801F01F8
  * @behavior Handler referenced by the table word at 0x801F0F14. Calls the
@@ -27,7 +27,7 @@ void renderRandomizedRateFinish(void) {
   u8 flags;
   u8 *reset;
 
-  func_800AF764();
+  updateBattleWorkPass();
   work = D_1F800044;
   if (*(s32 *)(work + 0xC) == 4 && work[0xA] < 5) {
     renderWithScale((rand() & 3) | 64);
@@ -52,7 +52,7 @@ void renderRandomizedRateFinish(void) {
     if (work[0xA] == 0) {
       flags = D_1F800044[3];
       if ((flags & 0xF0) == 0) {
-        func_8015D71C((flags & 1) ? 0x101 : 0x102);
+        requestResourceSelector((flags & 1) ? 0x101 : 0x102);
       }
       reset = D_1F800044;
       *(s32 *)(reset + 0x10) = 8;

@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the sibling decrementWorkByte9ThenSubmitIndexedRecordStoreEffectByteAResetCountdownAndAdvanceWorkByte2BmagicMagic16903_801EF444
  * reads through the same base and the same 0x140-byte stride. Splat binds the
  * address through this target's generated undefined_syms_auto.txt. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Record pool at 0x801F0424 inside this overlay image: the 80 records of
  * 0x78-byte stride that resourceReserveFreeRecord scans
@@ -91,7 +91,7 @@ void decrementClearingStampingPublishing(
     u32 word3C;
 
     if (--g_battle_work[0x09] == 0) {
-        record = D_80145E90 + g_battle_work[0x04] * 0x140u;
+        record = partyWorkRecordTable + g_battle_work[0x04] * 0x140u;
         g_battle_work[0x08] = record[0x08];
         work = g_battle_work;
         *(u32 *)&work[0x34] = *(u32 *)&record[0x34];

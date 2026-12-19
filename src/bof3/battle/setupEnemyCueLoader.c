@@ -28,7 +28,7 @@ void setupEnemyCueLoader(void)
         } else {
             D_1F800044->unk_09 = 0;
         }
-        if ((D_801CA71C[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800) == 0) {
+        if ((selectionKindMaskTable[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800) == 0) {
             D_1F800044->unk_09 = PSX_REF(
                 u8, 0x800E40CFu + battleCurrentEnemyWork->unk_e0 * 0x88u);
             stateDeriveScriptFlag(6);

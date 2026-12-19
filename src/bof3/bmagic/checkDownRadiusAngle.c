@@ -27,16 +27,16 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * pair and the unsigned load that copies the value into the record, so the
  * source keeps a byte view of the base in a pointer local. The cell is always
  * non-negative (0x60 through 0xD0), so only the load widths matter. Splat owns
- * the address through this target's map row D_1F800000 = 0x1F800000. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind unknown */
+ * the address through this target's map row scratchpadTypeFlagsTable = 0x1F800000. */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind unknown */
 
 /* Scratchpad halfword beside it that carries the seeded angle. The original
  * re-materialises this address at each of the three uses (lui $at / sh,
  * lui $a0 / lh, lui $v0 / lhu), so the base is never cached and every access
  * names the symbol directly. Splat owns the address through this target's map
- * row D_1F800004 = 0x1F800004, which this lane added beside D_1F800000 because
+ * row scratchpadAngleState = 0x1F800004, which this lane added beside scratchpadTypeFlagsTable because
  * no remaining asm span of the target references it. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind unknown */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind unknown */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
 extern s32 mathSineFixed(s32 angle);
@@ -128,21 +128,21 @@ void checkDownRadiusAngle(void) {
 
   if (--FIELD_REF(u8, D_801F05F8, 0x0A) == 0) {
     record = D_801F05F8;
-    spad = &D_1F800000;
+    spad = &scratchpadTypeFlagsTable;
     *spad = (u16)(((FIELD_REF(u8, record, 0x04) >> 5) << 4) + 0x60);
     angle = (FIELD_REF(u8, record, 0x04) & 0x1F) << 7;
-    step = mathSineFixed(D_1F800004 = (u16)angle);
+    step = mathSineFixed(scratchpadAngleState = (u16)angle);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x10) =
         FIELD_REF(u32, record801EB4E0, 0x34) +
         step * (s32)(s16)*spad;
-    step = mathCosineFixed((s32)(s16)D_1F800004);
+    step = mathCosineFixed((s32)(s16)scratchpadAngleState);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x14) =
         FIELD_REF(u32, record801EB4E0, 0x38) +
         step * (s32)(s16)*spad;
     FIELD_REF(u32, record, 0x18) = FIELD_REF(u32, record801EB4E0, 0x3C);
-    FIELD_REF(u16, record, 0x0E) = D_1F800004;
+    FIELD_REF(u16, record, 0x0E) = scratchpadAngleState;
     FIELD_REF(u8, D_801F05F8, 0x05) = (rand() & 7) + 5;
     FIELD_REF(u8, D_801F05F8, 0x06) = (rand() & 7) + 5;
     FIELD_REF(u8, D_801F05F8, 0x07) = (rand() & 7) + 5;

@@ -2,7 +2,7 @@
 
 /* Shared gate halfword of the main executable: sub-states 2, 4 and 7 wait for
  * it to read zero before acting. */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* Shared front-end mode byte of the main executable: mode 2 is busy, so
  * sub-state 3 stops until the byte leaves 2, sub-state 5 waits for it to reach
  * 2 and the closing arm returns to sub-state 5 only while it reads anything
@@ -29,10 +29,10 @@ extern u8 g_ScenarioProgress;
 extern u16 D_801490A8;
 
 void setFrontLocalMode(u16 local_mode);
-void func_80150224(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_8015C088(void);
+void startFrontendAction(u32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -56,22 +56,22 @@ void func_801BE1B0(u32 arg0);
  * Sub-state 1 waits until the progress byte reads 4, then selects local mode 0
  * through setFrontLocalMode, arms the countdown D_80146876 with 0x3C and advances
  * to 2. Sub-state 2 waits for the gate halfword to clear, requests action 0x20
- * through func_80150224, parks the front-end mode byte at 2, clears the effect
+ * through startFrontendAction, parks the front-end mode byte at 2, clears the effect
  * bank byte and advances to 3. Sub-state 3 refuses to act while the mode byte
  * still reads 2; otherwise it requests front selector context seed 0x25 with
  * the context words 0x2D0000 and 0x280000 and kind 0x81 through resolveFrontSelection,
  * saturates the tint channel byte D_80143F1E and advances to 4. Sub-state 4,
  * once the gate halfword reads zero, adds one to the progress byte and releases
- * through func_8015C058 before advancing to 5. Sub-state 5 waits for mode 2 and
+ * through releaseFrontendOverlay before advancing to 5. Sub-state 5 waits for mode 2 and
  * for the selector halfword D_801490A8 to read 0x33, then jumps the sub-state
  * to 10. Sub-state 6 ticks the countdown while it is non-zero; once it reads
- * zero it runs func_8015C088, sets scenario flag bit 0x15 of the shared flag
- * word D_8014686C through func_8015B580, stores 1 in the progress byte,
+ * zero it runs startFrontendSession, sets scenario flag bit 0x15 of the shared flag
+ * word D_8014686C through setSharedFlagBit, stores 1 in the progress byte,
  * requests selector context seed 0x25 with the context words 0x2D0000 and
  * 0x280000 and kind 0x82 through resolveFrontSelection and advances to 7. Sub-state 7,
  * once the gate halfword reads zero, advances to 8 and adds one to the progress
  * byte. Sub-state 8 waits for progress 0x0F and then clears the progress byte,
- * releases through func_8015C058, and resets the primary state byte and the
+ * releases through releaseFrontendOverlay, and resets the primary state byte and the
  * sub-state byte to 0. Sub-state 9 does nothing. Sub-state 10, while the mode
  * byte reads anything but 2, returns to sub-state 5 and clears bit 0x100 of the
  * shared mode halfword D_80146258.
@@ -109,10 +109,10 @@ void runPrimaryState4Selector(void) {
     D_80146875 = 2;
     break;
   case 2:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
-    func_80150224(0x20);
+    startFrontendAction(0x20);
     D_80143BB0 = 2;
     D_8014832E = 0;
     D_80146875 = 3;
@@ -126,7 +126,7 @@ void runPrimaryState4Selector(void) {
     D_80146875 = 4;
     break;
   case 4:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     {
@@ -135,7 +135,7 @@ void runPrimaryState4Selector(void) {
       value = *progress + 1;
       *progress = value;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 5;
     break;
   case 5:
@@ -153,14 +153,14 @@ void runPrimaryState4Selector(void) {
       *countdown = *countdown - 1;
       break;
     }
-    func_8015C088();
-    func_8015B580(D_8014686C, 0x15);
+    startFrontendSession();
+    setSharedFlagBit(D_8014686C, 0x15);
     g_ScenarioProgress = 1;
     resolveFrontSelection(0x25, 0x2D0000, 0x280000, 0x82);
     D_80146875 = 7;
     break;
   case 7:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     {
@@ -178,7 +178,7 @@ void runPrimaryState4Selector(void) {
       break;
     }
     *progress = 0;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     break;

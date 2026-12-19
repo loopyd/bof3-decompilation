@@ -2,8 +2,8 @@
 
 /**
  * @source 0x801DDD4C
- * @behavior When selected value byte D_801E31F8 differs from saved previous
- * selection byte D_801E31FC, calls func_8015DF18 with cue 0x203 for
+ * @behavior When selected value byte selectedValueState differs from saved previous
+ * selection byte savedSelectionValueState, calls queueFrontendCue with cue 0x203 for
  * value 0, 0x202 for value 1 or 0x205 for value 2. Other values stay
  * silent. Does not write the saved selection byte.
  * @status exact
@@ -13,17 +13,17 @@
 void audioCueChangedValue(void) {
   u8 selectedValue;
 
-  selectedValue = D_801E31F8;
-  if (selectedValue != D_801E31FC) {
+  selectedValue = selectedValueState;
+  if (selectedValue != savedSelectionValueState) {
     switch (selectedValue) {
     case 0:
-      func_8015DF18(0x203);
+      queueFrontendCue(0x203);
       break;
     case 1:
-      func_8015DF18(0x202);
+      queueFrontendCue(0x202);
       break;
     case 2:
-      func_8015DF18(0x205);
+      queueFrontendCue(0x205);
       break;
     }
   }

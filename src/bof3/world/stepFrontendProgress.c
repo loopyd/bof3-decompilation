@@ -11,9 +11,9 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 extern u8 D_801F4984[]; /* @source 0x801F4984 @kind data */
 
 /* @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 /* @source 0x8015B5D4 @kind function */
-extern s32 func_8015B5D4(void* bank, u8 bit_index);
+extern s32 testSharedFlagBit(void* bank, u8 bit_index);
 /* @source 0x801BE1B0 @kind function */
 extern void func_801BE1B0(u32 step);
 /* @source 0x801F37D4 @kind function */
@@ -22,8 +22,8 @@ extern void renderPulsingQuadsBlock(void);
 /* @source 0x801F3254
  * @behavior Overlay progress step handler: switches on the signed shared
  *           state-entry progress byte 0x801448EC. Progress 0 releases the
- *           shared front end through func_8015C058, tests flag 0x27 of the
- *           main-RAM bank at 0x801448EC + 0x63C through func_8015B5D4 and,
+ *           shared front end through releaseFrontendOverlay, tests flag 0x27 of the
+ *           main-RAM bank at 0x801448EC + 0x63C through testSharedFlagBit and,
  *           when that flag is clear, runs func_801BE1B0(4), raises bit 0x1000
  *           of D_80146258 and stores progress 1; when the flag is set it
  *           stores progress 0xA. Progress 1 clears g_ScenarioProgress, raises
@@ -52,8 +52,8 @@ void stepFrontendProgress(void) {
   progress = &fairyProgress;
   switch (*progress) {
     case 0:
-      func_8015C058();
-      if (func_8015B5D4(progress + 0x63C, 0x27) == 0) {
+      releaseFrontendOverlay();
+      if (testSharedFlagBit(progress + 0x63C, 0x27) == 0) {
         func_801BE1B0(4);
         D_80146258 |= 0x1000;
         *progress = 1;

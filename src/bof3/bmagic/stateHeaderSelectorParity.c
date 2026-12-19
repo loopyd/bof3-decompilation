@@ -18,7 +18,7 @@ extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind 
  * original hands it work byte 0xA with its low bit cleared and 0x100 set, the
  * form the exact plchar sibling lifts of this same overlay family describe as
  * cue 0x100 plus the parity bit. */
-extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 
 /* @source 0x801EF5D0
  * @behavior Overlay header handler, index 6 of the handler-pointer run at
@@ -36,7 +36,7 @@ extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
  *           form rather than a cached pointer. The body then requests resource
  *           5 through the resident wrapper selectActiveWorkSequence, re-reads the cell and
  *           dispatches cue ((work byte 0xA & 1) | 0x100) through the shared cue
- *           dispatcher func_8015DF18, so the cue is 0x101 while byte 0xA reads
+ *           dispatcher queueFrontendCue, so the cue is 0x101 while byte 0xA reads
  *           odd and 0x100 while it reads even, and finally re-reads the cell and
  *           advances work byte 2 by one at byte width. It takes no arguments,
  *           returns nothing, and the 0x18-byte frame only keeps $ra at 0x10
@@ -90,7 +90,7 @@ void stateHeaderSelectorParity(
   *(u16 *)(pair + 0x2C) = 0;
   clear2A[0x2A] = 0;
   selectActiveWorkSequence(5);
-  func_8015DF18((g_battle_work[0xA] & 1) | 0x100);
+  queueFrontendCue((g_battle_work[0xA] & 1) | 0x100);
   step = g_battle_work;
   step[2]++;
 }

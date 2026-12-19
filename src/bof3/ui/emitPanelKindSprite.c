@@ -29,7 +29,7 @@ void emitPanelKindSprite(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
   }
 
   kind = arg2 & 0xFF;
-  texture = &D_801D4058[kind * 4];
+  texture = &iconKindTextureTable[kind * 4];
 
   if (GetGraphType() == 1) {
     page = 0x2E;

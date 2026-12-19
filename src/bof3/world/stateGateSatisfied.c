@@ -30,7 +30,7 @@ extern u8 exeFlagBank;
  * passes the flag-bank word and the bit index and a non-zero answer reports the
  * flag as set; this target's generated undefined_funcs_auto.txt binds the
  * address, so the raw `func_` name stays and no map row is owed. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F2F14
  * @behavior State-1 handler of the work-record state-byte-2 dispatch run of this
@@ -58,7 +58,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 void stateGateSatisfied(void) {
   switch (*(s16*)(D_1F800044 + 0x36)) {
     case 0:
-      if (func_8015B5D4((u32)&D_80144EF8, 0x14) != 0) {
+      if (testSharedFlagBit((u32)&D_80144EF8, 0x14) != 0) {
         D_1F800044[2]++;
       }
       break;
@@ -68,17 +68,17 @@ void stateGateSatisfied(void) {
       }
       break;
     case 2:
-      if (func_8015B5D4((u32)&exeFlagBank, 0x7A) != 0) {
+      if (testSharedFlagBit((u32)&exeFlagBank, 0x7A) != 0) {
         D_1F800044[2]++;
       }
       break;
     case 3:
-      if (func_8015B5D4((u32)&exeFlagBank, 0x7B) != 0) {
+      if (testSharedFlagBit((u32)&exeFlagBank, 0x7B) != 0) {
         D_1F800044[2]++;
       }
       break;
     case 4:
-      if (func_8015B5D4((u32)&exeFlagBank, 0x7C) != 0) {
+      if (testSharedFlagBit((u32)&exeFlagBank, 0x7C) != 0) {
         D_1F800044[2]++;
       }
       break;

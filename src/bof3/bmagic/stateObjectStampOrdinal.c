@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * eight-step value plus one, then sets slot byte 0x01 of the final slot. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Action-slot allocator of the shared main executable at 0x801E590C, outside
  * this overlay image and bound through this target's generated
@@ -45,7 +45,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
  * call it with one code and use no part of an answer, so only its effect is
  * established and its role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EECB0
  * @behavior Entry 0 of the six-word code pointer run at 0x801EEC04, which the
@@ -66,7 +66,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           slot byte 0x01 to one instead of clearing it, leaves slot byte 0x09
  *           untouched, publishes the work pointer into slot word 0x74 and
  *           increments work byte 0xB once more, then invokes the main-executable
- *           helper func_8015D71C with 0x100. Every iteration reads the
+ *           helper requestResourceSelector with 0x100. Every iteration reads the
  *           work-object cell twice, once for the published pointer and once for
  *           the counted one; the slot tables and the scratchpad cell are
  *           disjoint, so sampling the cell across those slot stores preserves
@@ -114,7 +114,7 @@ void stateObjectStampOrdinal(void) {
     D_801EC331[offset] = 0;
     D_801EC339[offset] = i * 8 + 1;
     countWork = g_battle_work;
-    *(u32 *)&D_801EC3A4[offset] = (u32)slotWork;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)slotWork;
     countWork[0xB]++;
     i++;
   } while (i < 8);
@@ -123,7 +123,7 @@ void stateObjectStampOrdinal(void) {
   countWork = g_battle_work;
   D_801EC331[offset] = 1;
   slotWork = g_battle_work;
-  *(u32 *)&D_801EC3A4[offset] = (u32)countWork;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)countWork;
   slotWork[0xB]++;
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 }

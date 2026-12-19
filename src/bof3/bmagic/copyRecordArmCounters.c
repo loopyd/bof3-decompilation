@@ -18,11 +18,11 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 /* Main-executable helper this step calls with no arguments before it seeds the
  * work bytes. Outside the payload, so it keeps a raw origin-tagged prototype and
  * no map row, and its role stays address-anchored. */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 
 /* Second main-executable helper, taking the single immediate 0x100. Its role is
  * unestablished for the same reason as the helper above. */
-extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(u16 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EF7C4
  * @behavior First handler of this overlay's work-byte-2 step dispatch and second
@@ -76,8 +76,8 @@ void copyRecordArmCounters(void) {
     *(u32 *)(dst + 0x34) = *(u32 *)(src + 0x34);
     *(u32 *)(dst + 0x38) = *(u32 *)(src + 0x38);
     *(u32 *)(dst + 0x3C) = *(u32 *)(src + 0x3C) + 0x2000000;
-    func_800AF764();
-    func_8015D71C(0x100);
+    updateBattleWorkPass();
+    requestResourceSelector(0x100);
     g_battle_work[0xB] = 0;
     g_battle_work[9] = 0xF;
     g_battle_work[0xA] = 3;

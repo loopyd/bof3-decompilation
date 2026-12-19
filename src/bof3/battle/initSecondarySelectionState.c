@@ -27,10 +27,10 @@ void initSecondarySelectionState(void) {
   u8 cursor;
   u8 eight;
 
-  sel = &D_80148570;
+  sel = &battleSelectionState;
   eight = 8;
   sel->first = 1;
-  D_80148573 = 2;
+  selectionStreamState = 2;
   D_80148578 = 2;
   group = savedGroup;
   scroll = savedScroll;
@@ -40,12 +40,12 @@ void initSecondarySelectionState(void) {
   panelBandX = -0xAA;
   D_80148571 = eight;
   D_80148579 = 0;
-  D_80148580 = 0;
+  selectionRowSavedState = 0;
   panelBandY = 0x3F;
   selectionGroup = group;
   selectionScroll = scroll;
   selectionStateCursor = cursor;
   sel->field_6C = 0;
-  D_801485DD = eight;
-  D_801485DE = 0;
+  selectionRowLimitState = eight;
+  selectionPanelModeState = 0;
 }

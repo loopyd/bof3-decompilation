@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 /* 0x801C1ABC — party/character helper; its exact role is unresolved, so it
  * stays address-anchored like the sibling scena09 and scena14 wrappers that
  * call it. */
@@ -33,9 +33,9 @@ extern u8 D_80146254;
  *           accesses; a second loop over the same bound then calls
  *           func_801C1ABC with the mirror's first three bytes in order. It then
  *           re-arms the overlay effect group for the ids 7, 4 and 8 through
- *           func_80166E88(7, 4, 8, 0), clears the shared live work-record count
+ *           armEffectGroup(7, 4, 8, 0), clears the shared live work-record count
  *           byte D_80146254 to zero, runs the per-id effect teardown
- *           func_801C187C for id 7 and finishes with the helper func_801C1630.
+ *           tearEffectById for id 7 and finishes with the helper func_801C1630.
  *           It ignores the record pointer and the scenario flag word its
  *           dispatcher passes, reads only that list, and writes nothing but
  *           those six mirror bytes and D_80146254. The 0x18-byte frame holds
@@ -73,8 +73,8 @@ void copyListIntoMirror(
   for (i = 0; i < 3; i++) {
     func_801C1ABC(D_80144908[i]);
   }
-  func_80166E88(7, 4, 8, 0);
+  armEffectGroup(7, 4, 8, 0);
   D_80146254 = 0;
-  func_801C187C(7);
+  tearEffectById(7);
   func_801C1630();
 }

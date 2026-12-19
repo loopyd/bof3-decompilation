@@ -7,7 +7,7 @@ void selectActiveWorkSequence(u32 resource);   /* @source 0x8014D6B8 */
 /* Shared battle-record pointer the main program hands to the overlays; the two
  * byte offsets other lifts read through it (0x93, 0x94) prove it points at the
  * 0x98-byte work record. */
-extern u8 *D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8 *workRecordCursorState; /* @source 0x80146884 @kind unknown */
 /* Scratchpad work-record pointer cell. */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
@@ -41,7 +41,7 @@ void publishOwnerRequestResource(void) {
 
   clearOwnerRecordFlag40(0);
   record = findOwnerRecord(0);
-  D_80146884 = record;
+  workRecordCursorState = record;
   scratchpadWorkPointer = record;
   selectActiveWorkSequence(1);
   scratchpadWorkPointer[0x2A] = 1;

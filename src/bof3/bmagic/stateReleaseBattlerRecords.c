@@ -21,7 +21,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * overlay image: the stride-0x118 enemy records at 0x801EB659 and the
  * stride-0x140 party records at 0x80145EB9, the same pair the exact sibling
  * stateEligibleBattlerInitialize stamps. */
-extern u8 D_80145EB9[]; /* @source 0x80145EB9 @kind data */
+extern u8 partyRecordStateTable[]; /* @source 0x80145EB9 @kind data */
 extern u8 D_801EB659[]; /* @source 0x801EB659 @kind data */
 
 /* Shared battle work record at 0x801EB4E0 in main executable RAM. This body
@@ -83,7 +83,7 @@ void stateReleaseBattlerRecords(void) {
       do {
         if (checkBattlerInactiveFlag4000(index) == 0) {
           offset = index * 0x140;
-          D_80145EB9[offset] = 4;
+          partyRecordStateTable[offset] = 4;
         }
         index++;
       } while (index < 3);

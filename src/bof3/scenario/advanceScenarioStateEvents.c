@@ -22,8 +22,8 @@ extern u8 D_80143F06;
  */
 extern u8 recordTable[];
 
-/* Shared flag-bank word the arms probe through func_8015B5D4 and set through
- * func_8015B580.
+/* Shared flag-bank word the arms probe through testSharedFlagBit and set through
+ * setSharedFlagBit.
  * @source 0x8014686C @kind data
  */
 extern u32 D_8014686C;
@@ -71,7 +71,7 @@ extern s16 D_801492DC;
 /* Shared coordinate words published by the 0xBF arm.
  * @source 0x80149308 @kind data
  */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 /* @source 0x8014930C @kind data
  */
 extern s32 D_8014930C;
@@ -86,14 +86,14 @@ extern u16 D_8014932C;
  */
 extern u8 modeAt8014933;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void averagePaletteChannels(void);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 void func_801C1E3C(s32 arg0);
 s32 sampleMapHeight(s32 x, s32 y);
 u8 findFreeRecord(void);
@@ -122,10 +122,10 @@ void dispatchSceneHandler(s32 arg0);
  * dispatchSceneHandler(6) and func_801BE1B0(8) only. Event 0x8D, when flag 0x14
  * is clear, stores 0x7F00 in D_8014932C, runs dispatchSceneHandler(9),
  * func_801BE1B0(0), claimSignedVectorRecord(0x31, D_801492D8, D_801492DA,
- * D_801492DC, 0xF0, 0) and func_8015DF18(0x200), and when D_80143F03 reads 1
- * and flag 0x18 is clear it sets flag 0x18 through func_8015B580, runs
+ * D_801492DC, 0xF0, 0) and queueFrontendCue(0x200), and when D_80143F03 reads 1
+ * and flag 0x18 is clear it sets flag 0x18 through setSharedFlagBit, runs
  * func_801BE1B0(4) and func_801F4584. Event 0x8E, when flag 0x1B is clear, sets
- * flag 0x1B through func_8015B580 and runs dispatchSceneHandler(0xA); when
+ * flag 0x1B through setSharedFlagBit and runs dispatchSceneHandler(0xA); when
  * D_80143F03 reads 2 and flag 0x1D is clear it sets flag 0x1D and runs
  * func_801BE1B0(1); when D_80143F03 reads 3 and flag 0x1E is clear it sets flag
  * 0x1E, runs func_801BE1B0(2) and publishes 7 in D_80146874 and 6 in
@@ -144,7 +144,7 @@ void dispatchSceneHandler(s32 arg0);
  * and 0x30, where flag 0x14 clear publishes 0x1F in D_8014832E and runs
  * dispatchSceneHandler(8) and func_801BE1B0(8), flag 0x1F clear stores 0x200 in
  * D_8014932C, and flag 0x30 clear runs dispatchSceneHandler(0xC),
- * func_801BE1B0(0xB) and func_8015B580(D_8014686C, 0x30), claims an object byte
+ * func_801BE1B0(0xB) and setSharedFlagBit(D_8014686C, 0x30), claims an object byte
  * through findFreeRecord and, unless that byte is 0xFF, seeds its 0x74-byte row
  * at recordTable (+0 = 1, +5 = 0x98, +0x34 = 0x1C8000, +0x38 = 0x268000 and
  * +0x3C = (sampleMapHeight(+0x34, +0x38) << 16) + 0x800000). Event 0xBD, when
@@ -154,8 +154,8 @@ void dispatchSceneHandler(s32 arg0);
  * D_801492D8, D_801492DA, D_801492DC, 0xE8, 0), func_801C1E3C(0) and
  * func_801BE1B0(0), or with flag 6 set and flag 7 clear sets flag 7 and runs
  * func_801BE1B0(2); when D_80143F03 reads 1 and flags 5 and 8 are both set it
- * sets flag 9, hands flags 5 to func_8015B5A8, runs func_801BE1B0(5), stores
- * 0x468000 and 0xD8000 in D_80149308 and D_8014930C, runs func_80153DE8 and
+ * sets flag 9, hands flags 5 to clearSharedFlagBit, runs func_801BE1B0(5), stores
+ * 0x468000 and 0xD8000 in renderPairXState and D_8014930C, runs func_80153DE8 and
  * publishes 2 in D_80146874 and 0x1E in D_80146875. Event 0xC1, when flag 0 is
  * clear, sets flag 0, runs dispatchSceneHandler(0) and func_801BE1B0(0). Event
  * 0xC5, when flag 0xD is clear, sets flag 0xD, runs func_801BE1B0(1) and
@@ -196,8 +196,8 @@ void dispatchSceneHandler(s32 arg0);
  */
 void advanceScenarioStateEvents(void) {
   if (D_80143F00 == 0xB) {
-    if (func_8015B5D4(D_8014686C, 0x13) != 0 &&
-        func_8015B5D4(D_8014686C, 0x14) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x13) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x14) == 0) {
       D_8014832E = 0;
       dispatchSceneHandler(3);
       func_801BE1B0(5);
@@ -208,8 +208,8 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0x2B) {
-    if (func_8015B5D4(D_8014686C, 0x13) != 0 &&
-        func_8015B5D4(D_8014686C, 0x14) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x13) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x14) == 0) {
       dispatchSceneHandler(4);
       func_801BE1B0(5);
       func_801BFE34(0x150000, 0x190000, 0x22);
@@ -217,8 +217,8 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0x67) {
-    if (func_8015B5D4(D_8014686C, 0x13) != 0 &&
-        func_8015B5D4(D_8014686C, 0x14) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x13) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x14) == 0) {
       dispatchSceneHandler(5);
       func_801BE1B0(1);
       func_801BFE34(0x4A0000, 0x220000, 0x1E);
@@ -226,39 +226,39 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0x78) {
-    if (func_8015B5D4(D_8014686C, 0x13) != 0 &&
-        func_8015B5D4(D_8014686C, 0x14) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x13) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x14) == 0) {
       dispatchSceneHandler(6);
       func_801BE1B0(8);
     }
   }
 
   if (D_80143F00 == 0x8D) {
-    if (func_8015B5D4(D_8014686C, 0x14) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x14) == 0) {
       D_8014932C = 0x7F00;
       dispatchSceneHandler(9);
       func_801BE1B0(0);
       claimSignedVectorRecord(0x31, D_801492D8, D_801492DA, D_801492DC, 0xF0, 0);
-      func_8015DF18(0x200);
+      queueFrontendCue(0x200);
     }
-    if (D_80143F03 == 1 && func_8015B5D4(D_8014686C, 0x18) == 0) {
-      func_8015B580(D_8014686C, 0x18);
+    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x18) == 0) {
+      setSharedFlagBit(D_8014686C, 0x18);
       func_801BE1B0(4);
       func_801F4584();
     }
   }
 
   if (D_80143F00 == 0x8E) {
-    if (func_8015B5D4(D_8014686C, 0x1B) == 0) {
-      func_8015B580(D_8014686C, 0x1B);
+    if (testSharedFlagBit(D_8014686C, 0x1B) == 0) {
+      setSharedFlagBit(D_8014686C, 0x1B);
       dispatchSceneHandler(0xA);
     }
-    if (D_80143F03 == 2 && func_8015B5D4(D_8014686C, 0x1D) == 0) {
-      func_8015B580(D_8014686C, 0x1D);
+    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 0x1D) == 0) {
+      setSharedFlagBit(D_8014686C, 0x1D);
       func_801BE1B0(1);
     }
-    if (D_80143F03 == 3 && func_8015B5D4(D_8014686C, 0x1E) == 0) {
-      func_8015B580(D_8014686C, 0x1E);
+    if (D_80143F03 == 3 && testSharedFlagBit(D_8014686C, 0x1E) == 0) {
+      setSharedFlagBit(D_8014686C, 0x1E);
       func_801BE1B0(2);
       D_80146874 = 7;
       D_80146875 = 6;
@@ -266,8 +266,8 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0x90) {
-    if (func_8015B5D4(D_8014686C, 0x13) != 0 &&
-        func_8015B5D4(D_8014686C, 0x14) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x13) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x14) == 0) {
       dispatchSceneHandler(7);
       func_801BE1B0(9);
       func_801BFE34(0x288000, 0x1D8000, 0x25);
@@ -275,20 +275,20 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0x93) {
-    if (func_8015B5D4(D_8014686C, 0x35) == 0) {
-      func_8015B580(D_8014686C, 0x35);
+    if (testSharedFlagBit(D_8014686C, 0x35) == 0) {
+      setSharedFlagBit(D_8014686C, 0x35);
     }
   }
 
   if (D_80143F00 == 0x96) {
-    if (func_8015B5D4(D_8014686C, 0xA) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0xA) == 0) {
       if (D_80143F03 == 0) {
         dispatchSceneHandler(1);
         func_801BE1B0(0);
       }
       D_80143F03 = 3;
       modeAt8014933 = 1;
-    } else if (func_8015B5D4(D_8014686C, 0xB) == 0) {
+    } else if (testSharedFlagBit(D_8014686C, 0xB) == 0) {
       if (D_80143F03 == 0) {
         dispatchSceneHandler(2);
         func_801BE1B0(2);
@@ -300,25 +300,25 @@ void advanceScenarioStateEvents(void) {
 
   if (D_80143F00 == 0xAC) {
     if (D_80143F03 == 0) {
-      if (func_8015B5D4(D_8014686C, 0x12) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x12) == 0) {
         D_801492D8 = -0x2AA;
         D_801492DC = 6;
         D_8014932C = 0x900;
         claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x3A2, 0xE7, 0);
-      } else if (func_8015B5D4(D_8014686C, 0x13) != 0) {
-        if (func_8015B5D4(D_8014686C, 0x14) == 0) {
+      } else if (testSharedFlagBit(D_8014686C, 0x13) != 0) {
+        if (testSharedFlagBit(D_8014686C, 0x14) == 0) {
           D_8014832E = 0x1F;
           dispatchSceneHandler(8);
           func_801BE1B0(8);
-        } else if (func_8015B5D4(D_8014686C, 0x1F) == 0) {
+        } else if (testSharedFlagBit(D_8014686C, 0x1F) == 0) {
           D_8014932C = 0x200;
-        } else if (func_8015B5D4(D_8014686C, 0x30) == 0) {
+        } else if (testSharedFlagBit(D_8014686C, 0x30) == 0) {
           u8 index;
           u8* record;
 
           dispatchSceneHandler(0xC);
           func_801BE1B0(0xB);
-          func_8015B580(D_8014686C, 0x30);
+          setSharedFlagBit(D_8014686C, 0x30);
           index = findFreeRecord();
           if (index != 0xFF) {
             record = &recordTable[(u32)index * 0x74u];
@@ -336,30 +336,30 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0xBD) {
-    if (func_8015B5D4(D_8014686C, 1) != 0) {
+    if (testSharedFlagBit(D_8014686C, 1) != 0) {
       recordTable[0] |= 0x40;
     }
   }
 
   if (D_80143F00 == 0xBF) {
-    if (D_80143F03 == 0 && func_8015B5D4(D_8014686C, 5) != 0) {
-      if (func_8015B5D4(D_8014686C, 6) == 0) {
+    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 5) != 0) {
+      if (testSharedFlagBit(D_8014686C, 6) == 0) {
         D_8014932C = 0x600;
         claimSignedVectorRecord(0x31, D_801492D8, D_801492DA, D_801492DC,
                                 0xE8, 0);
         func_801C1E3C(0);
         func_801BE1B0(0);
-      } else if (func_8015B5D4(D_8014686C, 7) == 0) {
-        func_8015B580(D_8014686C, 7);
+      } else if (testSharedFlagBit(D_8014686C, 7) == 0) {
+        setSharedFlagBit(D_8014686C, 7);
         func_801BE1B0(2);
       }
     }
-    if (D_80143F03 == 1 && func_8015B5D4(D_8014686C, 5) != 0 &&
-        func_8015B5D4(D_8014686C, 8) != 0) {
-      func_8015B580(D_8014686C, 9);
-      func_8015B5A8(D_8014686C, 5);
+    if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 5) != 0 &&
+        testSharedFlagBit(D_8014686C, 8) != 0) {
+      setSharedFlagBit(D_8014686C, 9);
+      clearSharedFlagBit(D_8014686C, 5);
       func_801BE1B0(5);
-      D_80149308 = 0x468000;
+      renderPairXState = 0x468000;
       D_8014930C = 0xD8000;
       func_80153DE8();
       D_80146874 = 2;
@@ -368,21 +368,21 @@ void advanceScenarioStateEvents(void) {
   }
 
   if (D_80143F00 == 0xC1) {
-    if (func_8015B5D4(D_8014686C, 0) == 0) {
-      func_8015B580(D_8014686C, 0);
+    if (testSharedFlagBit(D_8014686C, 0) == 0) {
+      setSharedFlagBit(D_8014686C, 0);
       dispatchSceneHandler(0);
       func_801BE1B0(0);
     }
   }
 
   if (D_80143F00 == 0xC5) {
-    if (func_8015B5D4(D_8014686C, 0xD) == 0) {
-      func_8015B580(D_8014686C, 0xD);
+    if (testSharedFlagBit(D_8014686C, 0xD) == 0) {
+      setSharedFlagBit(D_8014686C, 0xD);
       func_801BE1B0(1);
       D_80146874 = 5;
       D_80146875 = 0;
     }
-    if (D_80143F06 == 5 && func_8015B5D4(D_8014686C, 0xF) == 0) {
+    if (D_80143F06 == 5 && testSharedFlagBit(D_8014686C, 0xF) == 0) {
       func_801BE1B0(2);
       D_80146874 = 5;
       D_80146875 = 0xA;

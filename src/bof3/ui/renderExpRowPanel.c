@@ -18,7 +18,7 @@ extern u8 D_80145AD4[];
  * @source 0x801D0C34 @kind data */
 extern const char D_801D0C34[];
 /* @source 0x801D0C38 @kind data */
-extern const char D_801D0C38[];
+extern const char amountFormatStrings[];
 
 /* Caption strings of this overlay's trailing data blob, eight and twelve bytes
  * past the six-byte equip id table: the mode argument selects between them.
@@ -47,7 +47,7 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * shade and the buffer it draws.
  * @source 0x8014FF0C */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
@@ -80,8 +80,8 @@ typedef struct PartyRecord {
  *           value the sum sumLevelExp forms over the first
  *           record[6]+1 level entries of that character row. It formats the
  *           value into the shared buffer D_80145AD4 with the format D_801D0C34
- *           when it is not -1 and with the placeholder D_801D0C38 when it is,
- *           draws that buffer through func_8014FF0C at (x+0x15, y+0x1A) with
+ *           when it is not -1 and with the placeholder amountFormatStrings when it is,
+ *           draws that buffer through drawTextBufferAt at (x+0x15, y+0x1A) with
  *           shade 0 and finally submits the sprite stream D_801D8984 at (x, y)
  *           through drawSpriteRecordTable with flag 1. Nothing is returned and the
  *           0x50-byte frame keeps $s0 to $s5 and $ra across the calls. No jal
@@ -108,7 +108,7 @@ typedef struct PartyRecord {
  * `frame_reserve` below; only its size is constrained and its name and type are
  * a reconstruction choice. Shapes measured and reverted: the record formed as
  * `base + 0x16 + index * 164` (448 of 468 bytes), as `index * 164 + (base +
- * 0x16)` (448), as a walk of the record table symbol D_80144968 (448), in
+ * 0x16)` (448), as a walk of the record table symbol characterRecordTable (448), in
  * place on one pointer (448), and stepped from the base pointer without the
  * byte symbol (448). The retained shape measures 456 of 468 bytes with the
  * prologue register order, the caption select and the tail equal to the
@@ -133,8 +133,8 @@ void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   if (value != -1) {
     sprintf((char*)D_80145AD4, D_801D0C34, value);
   } else {
-    sprintf((char*)D_80145AD4, D_801D0C38);
+    sprintf((char*)D_80145AD4, amountFormatStrings);
   }
-  func_8014FF0C((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
+  drawTextBufferAt((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
   drawSpriteRecordTable((s16)x, (s16)y, D_801D8984, 1);
 }

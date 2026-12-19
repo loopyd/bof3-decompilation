@@ -27,7 +27,7 @@ extern u8 D_80143BB0;
  * name helper below before the selected cue is dispatched.
  * @source 0x801490D8 @kind data
  */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 /* Terminator byte the body clears directly after the twelve bytes of the name
  * buffer above.
  * @source 0x801490E4 @kind unknown
@@ -69,13 +69,13 @@ u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
  * id in a whole word. This body passes the literal 0x106 and discards any
  * result.
  */
-void func_8015DF18(u32 cue_id);
+void queueFrontendCue(u32 cue_id);
 
 /* Shared cue dispatcher of the shared EXE image, outside this payload: the shop
  * and battle lifts pass a whole-word cue id and this body passes the small cue
  * selectors 2 and 3.
  */
-void func_80150284(u32 arg0);
+void playMainCue(u32 arg0);
 
 /* Shared size/parameter helper of the etc/game payload, outside this image
  * segment: it takes one unsigned byte. The role of the argument is not
@@ -112,8 +112,8 @@ void func_801553B8(s16 x, s16 y);
  *           for entry 0 of stream 0x56 into 0x801490D8, clears the terminator
  *           byte 0x801490E4, and takes the cue selector 2 when addGroupedEntryQuantity
  *           reports entry 0 of stream 0x56 as set, after queueing cue 0x106
- *           through func_8015DF18, and the selector 3 otherwise. It then
- *           dispatches that selector through func_80150284, marks the local
+ *           through queueFrontendCue, and the selector 3 otherwise. It then
+ *           dispatches that selector through playMainCue, marks the local
  *           state byte 0x80143BB0 busy with 2 and stores 1 into the work byte
  *           0xB. Any other cell code returns 0 without touching state. Both
  *           claiming paths end by handing the original pair to func_801553B8 and
@@ -192,16 +192,16 @@ u8 claimSizeItemMap(
         0, col, row);
     name = getEquipRecordBase(0, 0x56);
     for (i = 0; i < 12; i++) {
-      D_801490D8[i] = name[i];
+      itemNameStrings[i] = name[i];
     }
     itemNameTerminator[0] = 0;
     if (addGroupedEntryQuantity(0, 0x56, 1, 0) != 0) {
-      func_8015DF18(0x106);
+      queueFrontendCue(0x106);
       mode = 2;
     } else {
       mode = 3;
     }
-    func_80150284(mode);
+    playMainCue(mode);
     D_80143BB0 = 2;
     D_1F800044[0xB] = 1;
     func_801553B8(x, y);

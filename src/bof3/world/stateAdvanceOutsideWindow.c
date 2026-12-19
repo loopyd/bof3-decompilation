@@ -3,8 +3,8 @@
 /* Shared camera coordinate words of the main executable, published by the
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload and are bound by their generated D_ names. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* @source 0x801F3760
  * @behavior Byte-2 state handler entry 3 of the five-word local handler table
@@ -12,9 +12,9 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
  *           indexes with the work record state byte at offset 0x02. Loads the
  *           work record published at scratchpad pointer cell 0x1F800044 once
  *           and reads its route byte at offset 0x08: when that byte is
- *           non-zero the gate compares the shared camera word D_80145EC8 with
+ *           non-zero the gate compares the shared camera word sharedPositionYState with
  *           the record signed halfword at offset 0x3A, and when it is zero it
- *           compares D_80145EC4 with the signed halfword at offset 0x36
+ *           compares sharedPositionXState with the signed halfword at offset 0x36
  *           instead. Both comparisons build the offset cell centre
  *           (((halfword - 2) << 16) | 0x8000), take the absolute difference
  *           from the camera word and increment the record state byte at offset
@@ -42,7 +42,7 @@ void stateAdvanceOutsideWindow(void) {
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) - 2) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) - 2) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       work[2]++;
@@ -50,11 +50,11 @@ void stateAdvanceOutsideWindow(void) {
     }
     limit = 0x20000;
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) - 2) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) - 2) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       work[2]++;
@@ -62,7 +62,7 @@ void stateAdvanceOutsideWindow(void) {
     }
     limit = 0x20000;
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

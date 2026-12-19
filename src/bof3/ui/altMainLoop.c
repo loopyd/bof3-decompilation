@@ -13,7 +13,7 @@ void altMainLoop(void) {
 
   D_80143B90 = 0u;
   D_80143B92 = 0u;
-  func_8014BA04();
+  seedFrameDispatchState();
   func_80158E50();
 
   while (1) {

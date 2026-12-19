@@ -13,7 +13,7 @@ extern u8 *D_8014637C; /* @source 0x8014637C @kind unknown */
  * overlay's assembly loads the address, so the generated undefined-syms map
  * binds it and the name needs no map row. The lifts of this target read word
  * 0x3C of that record through this cell. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through the generated undefined-syms map, so no map row is
@@ -134,7 +134,7 @@ void stepLevelCountBelow(void) {
   *(s32 *)(work + 0x14) += *(s32 *)(work + 0x20);
   *(u16 *)(work + 0x3E) += *(s32 *)(work + 0x14);
   if (*(s32 *)(work + 0x14) < 0) {
-    if (*(s32 *)(work + 0x3C) < *(s32 *)(D_8014638C + 0x3C)) {
+    if (*(s32 *)(work + 0x3C) < *(s32 *)(battleSourceRecordState + 0x3C)) {
       if (work[0xB] != 0) {
         record801EB4E0[0xB]--;
         clearQueuedSlotState();
@@ -142,7 +142,7 @@ void stepLevelCountBelow(void) {
         work[0x5D] = 0;
         D_1F800044[0x5E] = 0;
         D_1F800044[0x5F] = 0;
-        source = (s32 *)D_8014638C;
+        source = (s32 *)battleSourceRecordState;
         target = (s32 *)D_1F800044;
         target[15] = source[15];
         ((u8 *)target)[2]++;

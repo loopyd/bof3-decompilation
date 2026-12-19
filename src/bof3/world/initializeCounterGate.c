@@ -12,7 +12,7 @@ void initializeCounterGate(void)
     u8* counter;
 
     if (D_80149332 == 0) {
-        counter = &D_8014403D;
+        counter = &frontendStepState;
         *counter = *counter + 1;
         scratchpadWorkPointer[2] = 1;
         scratchpadWorkPointer[3] = 0;

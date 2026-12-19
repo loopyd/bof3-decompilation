@@ -4,7 +4,7 @@ extern u8 D_801462E1;
 extern u8 battleDispatchStep; /* @source 0x801462E2 @kind data */
 extern u8 D_801462E3;
 extern u8 D_801462E4;
-extern u8 D_80146327; /* @source 0x80146327 @kind data */
+extern u8 countedListLengthState; /* @source 0x80146327 @kind data */
 extern u8 D_80146354[]; /* @source 0x80146354 @kind data */
 
 /* Shared record gate of the main executable: the plchar, world and ui lifts of
@@ -43,7 +43,7 @@ void gateCountedEntriesEnter(void) {
   u8 i;
 
   if (func_80162D00() != 0) {
-    count = &D_80146327;
+    count = &countedListLengthState;
     i = 0;
     if (*count != 0) {
       ids = (u16*)(count + 0xd);

@@ -23,7 +23,7 @@ extern u8 recordTable[];
  * address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared readiness helper of the shared main-executable image, outside this
  * payload. The original zero-extends the answer with `andi $v0,0xFF` before it
@@ -97,7 +97,7 @@ void selectArrivalSequenceUnoccupied(
   } else if ((stepActiveWorkSequence() & 0xFF) != 0) {
     if (recordTable[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
       D_1F800044[0x2B] = 0;
-      D_80146250[0x12B] = 0;
+      publishedWorkRecordState[0x12B] = 0;
     }
   }
 }

@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801C1400(u32 arg0);
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 
 /* @source 0x801FD49C
  * @behavior Overlay handler reached only indirectly (no in-image `jal` targets
  * it): it first re-arms the overlay effect group for the ids 0, 1 and 2 through
- * func_80166E88(0, 1, 2, 0), then calls the helper at 0x801C1400 with the
- * constant argument 0, and finally the per-id helper func_801C187C with the
+ * armEffectGroup(0, 1, 2, 0), then calls the helper at 0x801C1400 with the
+ * constant argument 0, and finally the per-id helper tearEffectById with the
  * constant argument 1. It takes no arguments, returns nothing and reads no
  * memory of its own; the 0x18-byte frame only keeps $ra across the three
  * calls. The 60 bytes are byte-identical to the exact sibling scena06
@@ -23,7 +23,7 @@ void func_801C187C(s32 arg0);
  * @residual none
  */
 void armEffectGroup12(void) {
-  func_80166E88(0, 1, 2, 0);
+  armEffectGroup(0, 1, 2, 0);
   func_801C1400(0);
-  func_801C187C(1);
+  tearEffectById(1);
 }

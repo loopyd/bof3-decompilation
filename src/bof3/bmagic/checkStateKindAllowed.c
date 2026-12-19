@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* @source 0x801EF2E8
  * @behavior Returns zero unless battle state byte 0x80146375 is four.
@@ -12,8 +12,8 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
  * @residual none
  */
 u8 checkStateKindAllowed(void) {
-  if (D_80146375 == 4) {
-    switch (D_801463C0) {
+  if (battleActionModeState == 4) {
+    switch (battleKindState) {
       case 0x4C:
       case 0xB4:
         return 0;

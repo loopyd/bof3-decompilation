@@ -46,7 +46,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Battler-status helper of the battle image at 0x801DB524, outside this overlay
  * and bound through this target's generated undefined_funcs_auto.txt. It reports
@@ -65,7 +65,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
  * call it with one code and use no part of an answer, so only its effect is
  * established and its role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED18
  * @behavior Init stage 0 of this overlay. The frame entry dispatchWorkState copies
@@ -100,7 +100,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           own $v1 and differs in two instructions per walk. The 0x20-byte
  *           frame keeps $ra at 0x1C and $s0 to $s2 at 0x10 to 0x18 across the
  *           calls, and the body ends by invoking the main-executable helper
- *           func_8015D71C with 0x100. Takes no arguments and returns nothing.
+ *           requestResourceSelector with 0x100. Takes no arguments and returns nothing.
  *           The roles of the allocator's request class 0x26, of the action-slot
  *           bytes and of helper code 0x100 remain unestablished, so they stay
  *           literal.
@@ -143,7 +143,7 @@ void statePerEligibleOrdinal(
         D_801EC334[slotOffset] = (u8)(index + 3);
         D_801EC339[slotOffset] = claimed * 0x1C + 1;
         record = D_1F800044;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
         record[0xB]++;
         claimed++;
       }
@@ -160,12 +160,12 @@ void statePerEligibleOrdinal(
         D_801EC334[slotOffset] = index;
         D_801EC339[slotOffset] = claimed * 0x1C + 1;
         record = D_1F800044;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
         record[0xB]++;
         claimed++;
       }
     }
   }
 
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 }

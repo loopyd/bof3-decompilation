@@ -16,7 +16,7 @@ extern u8 D_801D4DFC; /* @source 0x801D4DFC @kind data */
  * Shared pad-mask decoder: returns the direction bits of the button mask it is
  * given.
  */
-extern s32 func_8014E640(u32 mask);
+extern s32 decodePadDirection(u32 mask);
 
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
@@ -58,7 +58,7 @@ extern void dispatchSoundCue(u32 cue_id);
 void movePadDirection(u8 *rowPtr) {
   s32 direction;
 
-  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF000);
+  direction = decodePadDirection(GAME_FRONT_PAD_STATE & 0xF000);
   if (direction & 0x1000) {
     switch (D_801D4DFC) {
     case 0:

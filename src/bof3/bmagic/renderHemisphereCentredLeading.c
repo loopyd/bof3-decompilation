@@ -17,13 +17,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * width the signed `mult` of the products shows, and it keeps the address in
  * $s4 for the whole body, which is why the inner loop reaches the green ramp
  * cell below as $s4 plus 0xC. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad green-ramp word at 0x1F80000C, the green drive this body publishes
  * in the unflagged tint path and immediately reads back for the primitive green
  * byte, the alias the primitive stores force. The read is the absolute
  * `lui $v1` plus `lw 0xC` form, while the publish is a `sw` at $s4 plus 0xC. */
-extern u32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad latitude cell at 0x1F80001C, the x halfword of the first vertex of
  * the quad the band builder seeds before its longitude walk. The original forms
@@ -168,7 +168,7 @@ void renderHemisphereCentredLeading(
   outer = 0x700;
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 2, 0xC);
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = 0x20;
   do {
     next[0] = (mathSineFixed(0) * ((mathCosineFixed(outer) * *cells) >> 12)) >> 12;
@@ -217,7 +217,7 @@ void renderHemisphereCentredLeading(
           }
           *(cells + 3) = level;
           prim->r0 = 0xC0;
-          prim->g0 = D_1F80000C;
+          prim->g0 = scratchpadCentreYState;
         }
         prim->b0 = 1;
 

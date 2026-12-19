@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* @source 0x801FD27C
  * @behavior Overlay setter: writes the constant 0x01 to the byte at 0x80146865.
@@ -9,5 +9,5 @@ extern u8 D_80146865;
  * @residual none
  */
 void setScenarioFlag3(void) {
-  D_80146865 = 0x01;
+  scenarioWindowState = 0x01;
 }

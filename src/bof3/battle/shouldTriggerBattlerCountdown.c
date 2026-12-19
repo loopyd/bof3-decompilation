@@ -31,7 +31,7 @@ extern int rand(void);
  * branch direction unchanged (100/114) and a merged rate predicate costs 7
  * (93/114, 452 bytes), so the direction has no clean-C handle. The hoisted
  * record base is spelled through the flat map symbol at 0x801EB2E8 for the
- * unreduced battler, the same address as `&D_801EB630[(arg0 & 0xff) - 3u]` but
+ * unreduced battler, the same address as `&enemyReserveRecordsTable[(arg0 & 0xff) - 3u]` but
  * inside the 0x118-byte record array. Rungs 4 and 5 are unauthorized here.
  */
 
@@ -44,9 +44,9 @@ u8 shouldTriggerBattlerCountdown(u32 arg0) {
   Battle03EnemyWork *enemy;
 
   if ((arg0 & 0xff) < 3u) {
-    counter = D_80145E90[arg0 & 0xff].unk_121;
+    counter = partyWorkRecordTable[arg0 & 0xff].unk_121;
   } else {
-    counter = D_801EB630[(arg0 & 0xff) - 3u].unk_fd;
+    counter = enemyReserveRecordsTable[(arg0 & 0xff) - 3u].unk_fd;
   }
   if (counter == 0) {
     return 0u;
@@ -62,12 +62,12 @@ u8 shouldTriggerBattlerCountdown(u32 arg0) {
   }
 
   table = battleCommandEntryTable;
-  /* D_801EB2E8 holds 0x118-byte records, so battler * 0x118 == this shift
-   * chain and battler 3 is D_801EB630. */
-  enemy = (Battle03EnemyWork*)(D_801EB2E8 +
+  /* battlerWorkRecordsTable holds 0x118-byte records, so battler * 0x118 == this shift
+   * chain and battler 3 is enemyReserveRecordsTable. */
+  enemy = (Battle03EnemyWork*)(battlerWorkRecordsTable +
                               (((arg0 & 0xff) * 36u - (arg0 & 0xff)) * 8u));
   if ((arg0 & 0xff) < 3u) {
-    index = FIELD_REF(u8, &D_80145E90[arg0 & 0xff], 0xa6u);
+    index = FIELD_REF(u8, &partyWorkRecordTable[arg0 & 0xff], 0xa6u);
   } else {
     index = FIELD_REF(u8, enemy, 0xb6u);
   }

@@ -1,6 +1,6 @@
 #include "bof3/ui/game00_internal.h"
 
-extern u32  D_80144E88[];
+extern u32  scenarioFlagBankTable[];
 extern u32* D_8014686C;
 
 /* @behavior stores a scenario index, clears adjacent state, requests SCENA[index],
@@ -22,7 +22,7 @@ void loadScene(u8 scenario_index) {
   state = &scenarioState;
   state->scenario_id = (s8)scenario_index;
   index8 = (s32)((s8)scenario_index) * 8;
-  base = (u8*)D_80144E88;
+  base = (u8*)scenarioFlagBankTable;
   state->field_02 = 0u;
   state->field_03 = 0u;
   state->field_04 = 0u;

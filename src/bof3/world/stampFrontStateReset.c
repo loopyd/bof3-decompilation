@@ -5,11 +5,11 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared front state this arm stamps and clears. */
 extern u16 D_80144F54; /* @source 0x80144F54 @kind data */
-extern u8 D_80146871;  /* @source 0x80146871 @kind data */
+extern u8 sharedFrontFlagState;  /* @source 0x80146871 @kind data */
 extern u8 D_80146880;  /* @source 0x80146880 @kind data */
 extern u8 D_80146881;  /* @source 0x80146881 @kind data */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -22,10 +22,10 @@ extern void stateClearWorkHead(void);
  *           0x77: a zero return retires the handler without touching anything.
  *           A nonzero return stamps the shared front halfword D_80144F54 with
  *           0x1E0, clears the two front bytes D_80146880 and D_80146881,
- *           clears bit 0 of the state byte D_80146871, and finishes with the
+ *           clears bit 0 of the state byte sharedFrontFlagState, and finishes with the
  *           resident work-area reset 0x80196070, which clears the scratchpad
  *           game work area header. The 0x18-byte frame keeps only $ra at 0x10;
- *           the address of D_80146871 is materialized once into $a0 and reused
+ *           the address of sharedFrontFlagState is materialized once into $a0 and reused
  *           for its load and its store, the load is hoisted above the three
  *           halfword/byte stores, and that store is the one scheduled into the
  *           0x80196070 jal delay slot, which leaves the just-written state
@@ -35,7 +35,7 @@ extern void stateClearWorkHead(void);
  * `addiu $a1, $zero, 0x77` argument pair; the stamped halfword is the
  * `addiu $v0, $zero, 0x1E0` feeding `sh $v0, %lo(D_80144F54)`; the two cleared
  * bytes and the cleared bit 0 are the `sb $zero` pair and the `andi 0xFE`
- * read-modify-write of D_80146871; and the reset helper at 0x80196070 is the
+ * read-modify-write of sharedFrontFlagState; and the reset helper at 0x80196070 is the
  * already-lifted clearWorkFlags body. This is the same flag-0x77 front-state
  * reset shape as the reviewed sibling at emi/world04/area191/13 0x801F3BE0,
  * which sets bit 0 of the same state byte and increments D_80144F56 where this
@@ -56,10 +56,10 @@ extern void stateClearWorkHead(void);
  */
 void stampFrontStateReset(
     void) {
-  if (func_8015B5D4((u32)&exeFlagBank, 0x77) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x77) != 0) {
     u8 *state;
 
-    state = &D_80146871;
+    state = &sharedFrontFlagState;
     D_80144F54 = 0x1E0;
     D_80146880 = 0;
     D_80146881 = 0;

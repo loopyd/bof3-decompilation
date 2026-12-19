@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x801454F2 @kind unknown */
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 
 void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 
@@ -32,7 +32,7 @@ void stateDescendDraw(
   if (*half < -0x2F) {
     record[2] = 0;
   }
-  if (D_801454F2 != 2) {
+  if (workGateModeState != 2) {
     scratchpadWorkRecord[2] = 1;
   }
   draw = scratchpadWorkRecord;

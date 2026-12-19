@@ -24,12 +24,12 @@ extern u8 D_8014832E;
 /* Shared gate halfword of the main executable: the arm at sub-state 0x14 waits
  * for it to read 0.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared main-RAM byte of the main executable: the request arms store the
  * request kind pair index into it.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the request arms store the
  * next-window byte into it.
@@ -70,7 +70,7 @@ extern s16 D_801492DA;
  * result here and then index the record run with this byte. Every read after a
  * record store is a real lbu, because that store may alias the byte.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* One 0x74-byte field record of the shared main-RAM run this walker fills in
  * from the slot query: the first field-slot arm stores the 0..0xFE record index
@@ -109,7 +109,7 @@ extern void func_801C601C(u32 arg0);
 /* Shared scenario flag helper at 0x8015B580: the arms that leave the walker
  * pass it the shared flag word and the bit to set.
  * @source 0x8015B580 @kind function */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared front-end request setter at 0x8019FA28: every request arm passes it a
  * 16-bit selection seed, the two 16.16 context words and the request kind.
@@ -120,7 +120,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared front-end cue queue at 0x8015DF18: the field-slot arm at sub-state 0x0C
  * queues cue 0x20C through it.
  * @source 0x8015DF18 @kind function */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Shared four-argument controller helper at 0x8015D554: the arm at sub-state
  * 0x13 runs it with the constants below.
@@ -135,7 +135,7 @@ extern void setFrontLocalMode(u16 arg0);
 /* Shared front-end release helper at 0x8015C058: the closing arm runs it before
  * clearing the sub-state and state bytes.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801F9F0C
  * @behavior Overlay secondary-state handler: it is the word stored at
@@ -151,7 +151,7 @@ extern void func_8015C058(void);
  * untouched. Each arm either steps the window or waits for the shared progress
  * byte g_ScenarioProgress (0x80146864) to reach one value and clears it, and
  * then arms the shared effect-bank byte D_80143F1F, stores the next-window
- * bytes D_80146865 and D_80146866, flips or sets one bit of the shared mode
+ * bytes scenarioWindowState and D_80146866, flips or sets one bit of the shared mode
  * halfword D_80146258, and requests a front-end context through the shared
  * setter resolveFrontSelection (0x8019FA28) with the 16-bit seeds 0xBC and 0x79, two
  * context words and a request kind from 0x80 through 0x8E, the arm at sub-state
@@ -162,10 +162,10 @@ extern void func_8015C058(void);
  * 0x1F800000 and fill that entry of the shared 0x74-byte record run at
  * 0x80143FC8; the first one publishes the index in D_80146867, which the gate at
  * sub-state 4 reads before it clears it. Sub-state 0x0C queues cue 0x20C through
- * func_8015DF18 and sub-state 0x13 runs func_8015D554(0, 1, 4, 0x1E) and sets
+ * queueFrontendCue and sub-state 0x13 runs func_8015D554(0, 1, 4, 0x1E) and sets
  * front-end mode 0xD through setFrontLocalMode. Sub-state 0x14 waits for the shared
- * gate halfword D_80143C40 to read 0, and sub-state 0x16 runs the shared
- * front-end release helper func_8015C058 (0x8015C058) and clears both the
+ * gate halfword frontModeGateState to read 0, and sub-state 0x16 runs the shared
+ * front-end release helper releaseFrontendOverlay (0x8015C058) and clears both the
  * sub-state and the state byte. Its 0x8D0 bytes have no copy in the tree: a
  * span search over every payload under out/binaries matched no second copy, so
  * the body was written from this span's own bytes with the statement order,
@@ -186,7 +186,7 @@ void stepSubstatesThroughContexts(void) {
   switch (D_80146875) {
   case 0:
     D_80146866 = 1;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146875 = 1;
     D_80146258 ^= 0x20;
     resolveFrontSelection(0xBC, 0x68000, 0x598000, 0x80);
@@ -202,29 +202,29 @@ void stepSubstatesThroughContexts(void) {
     if (*progress != 5) {
       break;
     }
-    func_8015B580(D_8014686C, 0x28);
+    setSharedFlagBit(D_8014686C, 0x28);
     *progress = 0;
     D_80146866 = 1;
     D_80146875 = 3;
-    func_8015B580(D_8014686C, 0x15);
+    setSharedFlagBit(D_8014686C, 0x15);
     resolveFrontSelection(0x79, 0x238000, 0x310000, 6);
     D_80143F1F = 0xFF;
     break;
   }
   case 3:
     modeAt8014933 = 1;
-    D_1F800000[0] = findFreeRecord();
-    if ((D_1F800000[0] & 0xFF) == 0xFF) {
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
       break;
     }
-    recordTable[D_1F800000[0]].unk_00 = 1;
-    recordTable[D_1F800000[0]].unk_05 = 0x13;
-    recordTable[D_1F800000[0]].unk_64 = -0x370;
-    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
-    recordTable[D_1F800000[0]].unk_6C = 0x200;
-    recordTable[D_1F800000[0]].unk_09 = 4;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x13;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_64 = -0x370;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_68 = D_801492DA;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_6C = 0x200;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_09 = 4;
     D_80146875 = 4;
-    D_80146867 = D_1F800000[0];
+    D_80146867 = scratchpadTypeFlagsTable[0];
     break;
   case 4: {
     u8 *record_index = &D_80146867;
@@ -243,7 +243,7 @@ void stepSubstatesThroughContexts(void) {
     }
     *progress = 0;
     D_80146866 = 2;
-    D_80146865 = 1;
+    scenarioWindowState = 1;
     D_80146875 = 6;
     resolveFrontSelection(0xBC, 0x68000, 0x598000, 0x81);
     D_80143F1F = 0x8F;
@@ -256,7 +256,7 @@ void stepSubstatesThroughContexts(void) {
     }
     *progress = 0;
     D_80146866 = 3;
-    D_80146865 = 2;
+    scenarioWindowState = 2;
     D_80146875 = 7;
     D_80143F1F = 0xFF;
     resolveFrontSelection(0xBC, 0x100000, 0x490000, 0x82);
@@ -274,7 +274,7 @@ void stepSubstatesThroughContexts(void) {
     }
     *progress = 0;
     D_80146866 = 4;
-    D_80146865 = 3;
+    scenarioWindowState = 3;
     D_80146875 = 9;
     D_80143F1F = 0xFF;
     resolveFrontSelection(0xBC, 0x3C0000, 0x2F0000, 0x83);
@@ -292,7 +292,7 @@ void stepSubstatesThroughContexts(void) {
     }
     *progress = 0;
     D_80146866 = 4;
-    D_80146865 = 4;
+    scenarioWindowState = 4;
     D_80146875 = 0xB;
     D_80143F1F = 0xFF;
     D_80146258 ^= 8;
@@ -306,7 +306,7 @@ void stepSubstatesThroughContexts(void) {
       break;
     }
     *progress = 0;
-    D_80146865 = 5;
+    scenarioWindowState = 5;
     D_80146875 = 0xC;
     D_80146866 = 0;
     D_80143F1F = 0xFF;
@@ -320,10 +320,10 @@ void stepSubstatesThroughContexts(void) {
     if (*progress != 2) {
       break;
     }
-    func_8015DF18(0x20C);
+    queueFrontendCue(0x20C);
     *progress = 0;
     D_80146866 = 4;
-    D_80146865 = 6;
+    scenarioWindowState = 6;
     D_80146875 = 0xD;
     D_80143F1F = 0xFF;
     D_80146258 |= 8;
@@ -341,7 +341,7 @@ void stepSubstatesThroughContexts(void) {
       break;
     }
     *progress = 0;
-    D_80146865 = 7;
+    scenarioWindowState = 7;
     D_80146875 = 0xF;
     D_80146866 = 0;
     D_80143F1F = 0xFF;
@@ -356,7 +356,7 @@ void stepSubstatesThroughContexts(void) {
       break;
     }
     *progress = 0;
-    D_80146865 = 8;
+    scenarioWindowState = 8;
     D_80146875 = 0x10;
     D_80146866 = 0;
     D_80143F1F = 0xFF;
@@ -372,7 +372,7 @@ void stepSubstatesThroughContexts(void) {
     *progress = 0;
     D_80146875 = 0x11;
     D_80146866 = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80143F1F = 0xFF;
     resolveFrontSelection(0xBC, 0xA0000, 0x5A0000, 0x8C);
     D_80143F1F = 0x90;
@@ -385,7 +385,7 @@ void stepSubstatesThroughContexts(void) {
     }
     *progress = 0;
     D_80146866 = 5;
-    D_80146865 = 9;
+    scenarioWindowState = 9;
     D_80146875 = 0x12;
     D_80143F1F = 0xFF;
     resolveFrontSelection(0xBC, 0x120000, 0x400000, 0x8D);
@@ -397,12 +397,12 @@ void stepSubstatesThroughContexts(void) {
     if (*progress != 3) {
       break;
     }
-    D_1F800000[0] = findFreeRecord();
-    if ((D_1F800000[0] & 0xFF) == 0xFF) {
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
       break;
     }
-    recordTable[D_1F800000[0]].unk_00 = 1;
-    recordTable[D_1F800000[0]].unk_05 = 0x7A;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x7A;
     *progress = 4;
     D_80146875 = 0x13;
     break;
@@ -416,7 +416,7 @@ void stepSubstatesThroughContexts(void) {
     D_80146875 = 0x14;
     break;
   case 20:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
@@ -425,9 +425,9 @@ void stepSubstatesThroughContexts(void) {
   case 21:
     D_80146866 = 6;
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146875 = 0x16;
-    func_8015B580(D_8014686C, 0x29);
+    setSharedFlagBit(D_8014686C, 0x29);
     resolveFrontSelection(0xBC, 0x120000, 0x400000, 0x8E);
     D_80143F1F = 0xFF;
     break;
@@ -435,11 +435,11 @@ void stepSubstatesThroughContexts(void) {
     if (g_ScenarioProgress != 4) {
       break;
     }
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 7;
     D_80146867 = 0;
     D_80146258 |= 0x20;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
     break;

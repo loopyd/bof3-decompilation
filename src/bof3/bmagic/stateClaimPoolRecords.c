@@ -26,7 +26,7 @@ extern u8 resourceClaimFreeRecord(void); /* @source 0x801F046C @kind function */
 
 /* Shared main-executable helper at 0x8015D71C, called once after the claim
  * loop with the selector 0x100. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EEF68
  * @behavior Work-byte-1 handler entry 1 of the fifteen-entry handler-pointer
@@ -86,6 +86,6 @@ void stateClaimPoolRecords(void) {
     *(u32 *)&D_801F0580[offset] = (u32)published;
     queued[0xB]++;
   }
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
   g_battle_work[2]++;
 }

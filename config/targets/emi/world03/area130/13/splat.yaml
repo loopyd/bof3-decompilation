@@ -110,7 +110,7 @@ segments:
     - c
     - callTimingStarterKind
     - '@source: src/bof3/world/callTimingStarterKind.c'
-    - '@behavior: Entry 5 of the overlay handler pointer run at 0x801F4FD0, which the loader reaches from outside this payload: it runs the shared front-end timing starter func_8015D300 with arguments 0, 0, 100 and 100, then stores the selection identifier 0x83 into the shared selection byte D_80145029 and returns. It takes no arguments and returns nothing; its 0x18-byte frame keeps only $ra.'
+    - '@behavior: Entry 5 of the overlay handler pointer run at 0x801F4FD0, which the loader reaches from outside this payload: it runs the shared front-end timing starter func_8015D300 with arguments 0, 0, 100 and 100, then stores the selection identifier 0x83 into the shared selection byte frontSelectionState and returns. It takes no arguments and returns nothing; its 0x18-byte frame keeps only $ra.'
   - - 3056
     - asm
     - seedSlot1Kind3Record
@@ -151,12 +151,12 @@ segments:
     - c
     - stateFrontEndSelector
     - '@source: src/bof3/world/stateFrontEndSelector.c'
-    - '@behavior: Overlay step handler the loader reaches from outside this payload: it runs the shared front-end startup helper func_8015C088 with no arguments, writes 0x3F into the shared front-end state selector uiMode that dispatchIndexedStateHandler indexes the handler table D_801C84BC with, and clears the shared byte D_801448ED, leaving 0x801448EC untouched. It returns nothing; the 0x18-byte frame keeps only $ra.'
+    - '@behavior: Overlay step handler the loader reaches from outside this payload: it runs the shared front-end startup helper startFrontendSession with no arguments, writes 0x3F into the shared front-end state selector uiMode that dispatchIndexedStateHandler indexes the handler table uiModeHandlerTable with, and clears the shared byte fairySlotIndexState, leaving 0x801448EC untouched. It returns nothing; the 0x18-byte frame keeps only $ra.'
   - - 4304
     - c
     - stateEquipmentNameSelector
     - '@source: src/bof3/world/stateEquipmentNameSelector.c'
-    - '@behavior: Two-step overlay handler on the shared sub-state byte D_80146875. Step 0 runs while the shared front-end mode byte D_80143BB0 reads other than 2: it dispatches the shared selector byte D_80144E5E through the six-entry jump table at 0x801F2C04, resolves the selected name through getEquipRecordBase into the shared buffer D_801490D8, gates its cue through addGroupedEntryQuantity, clears 0x801490E4 and 0x80149100, starts action 0x49, latches the mode byte to 2 and advances the sub-state to 1. Step 1 also runs only while that mode reads other than 2: it queues sound cue 0x106 through func_8015DF18, sets flag bit 0x98 of the bank exeFlagBank, runs the release helper func_8015C058 and clears 0x801448EB and 0x801448ED.'
+    - '@behavior: Two-step overlay handler on the shared sub-state byte D_80146875. Step 0 runs while the shared front-end mode byte D_80143BB0 reads other than 2: it dispatches the shared selector byte D_80144E5E through the six-entry jump table at 0x801F2C04, resolves the selected name through getEquipRecordBase into the shared buffer itemNameStrings, gates its cue through addGroupedEntryQuantity, clears 0x801490E4 and 0x80149100, starts action 0x49, latches the mode byte to 2 and advances the sub-state to 1. Step 1 also runs only while that mode reads other than 2: it queues sound cue 0x106 through queueFrontendCue, sets flag bit 0x98 of the bank exeFlagBank, runs the release helper releaseFrontendOverlay and clears 0x801448EB and 0x801448ED.'
   - - 4824
     - textbin
     - effectEntrySteps

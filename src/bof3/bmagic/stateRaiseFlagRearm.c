@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9610(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
 
 /* Scratchpad work-object pointer cell shared by this overlay's dispatchers and
  * handlers. The original re-materialises its address at each later group (lui
@@ -38,7 +38,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  *           it loaded there (lhu/nop/sh twice). It then raises battler status
  *           flag 0x10 by passing the shared battle target byte at 0x80146384
  *           (unsigned byte load, zero-extended) and the flag word 0x10 to
- *           func_800A9610, which ORs that flag into the selected battlers'
+ *           raiseBattlerStatusFlag, which ORs that flag into the selected battlers'
  *           status word. After the call it re-reads the cell before each store
  *           group, because a store through the loaded pointer may alias the
  *           cell: it stores 8 into work byte 0xB, 0 into work byte 0x9 and 4
@@ -69,7 +69,7 @@ void stateRaiseFlagRearm(void) {
     halves = (u16 *)work;
     halves[0x17] = source[0x17];
     halves[0x18] = source[0x18];
-    func_800A9610(D_80146384, 0x10);
+    raiseBattlerStatusFlag(D_80146384, 0x10);
     g_battle_work[0xB] = 8;
     g_battle_work[9] = 0;
     g_battle_work[0xA] = 4;

@@ -19,7 +19,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * `%lo(SYM)($at)` -- and this body writes the entry's published work-record
  * pointer at that word. The exact boss lift at 0x800C1950 of
  * BIN/BOSS/BOSS028.EMI#16 publishes the same word of the entry it claims. */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable action-slot allocator at 0x801E590C, bound through
  * this target's generated undefined_funcs_auto.txt. It stores its first
@@ -69,6 +69,6 @@ void armClassSlotPointer(
   state[9] = PSX_REF(u8, 0x800E40CEu + classIndex * 0x88u);
   slot = (u8)claimFreeActionSlot(3, 7) * 0x78;
   published = scratchpadWorkPointer;
-  *(u8 **)&D_801EC3A4[slot] = published;
+  *(u8 **)&actionSlotPointerTable[slot] = published;
   published[2]++;
 }

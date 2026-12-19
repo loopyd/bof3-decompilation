@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
 extern s16 D_801492DA;
 extern u8 D_80146874;
 extern u8 D_80146875;
@@ -15,15 +15,15 @@ extern u8 g_ScenarioProgress;
 extern u8 D_801FEA6C; /* @source 0x801FEA6C @kind data */
 
 s32 findFreeRecord(void);
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FD400
  * @behavior Overlay scenario handler selected by the shared primary state byte
  * D_80146874, driving its own sub-state D_80146875 through the shared
  * sub-state byte. Sub-state 0 runs the shared front-end startup helper
- * func_8015C058 and func_801BE1B0(1) and then returns the overlay to handler 0.
+ * releaseFrontendOverlay and func_801BE1B0(1) and then returns the overlay to handler 0.
  * Sub-state 0xA asks findFreeRecord for an object index, masks it to a byte,
  * publishes it in scratchpad 0x1F800000 and, unless that byte reads 0xFF, seeds
  * the object's 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x20, word
@@ -33,8 +33,8 @@ void func_8015B580(u32 arg0, s32 arg1);
  * publishes it at 0x801FEA6C and seeds that object's row the same way except
  * for word -0x2AA at +0x64 and word 0x200 at +0x6C, advancing to 0xC. Sub-state
  * 0xC re-reads the published index, and while bit 0 of that row's +0 flag byte
- * is clear it runs func_8015C058, sets scenario flag bit 0x14 through
- * func_8015B580(D_8014686C, 0x14) and returns the overlay to handler 0. Every
+ * is clear it runs releaseFrontendOverlay, sets scenario flag bit 0x14 through
+ * setSharedFlagBit(D_8014686C, 0x14) and returns the overlay to handler 0. Every
  * other sub-state value does nothing. It takes no arguments and returns
  * nothing; the 0x18-byte frame keeps $ra plus $s0, which holds the one
  * materialised D_80146875 byte base that the dispatch load and the three
@@ -58,7 +58,7 @@ void stateObjectRowsFlag(void) {
   state = &D_80146875;
   switch (*state) {
     case 0:
-      func_8015C058();
+      releaseFrontendOverlay();
       func_801BE1B0(1);
       D_80146874 = 0;
       *state = 0;
@@ -66,18 +66,18 @@ void stateObjectRowsFlag(void) {
 
     case 0xa:
       object_index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
       recordTable[(u32)object_index * 0x74u] = 1u;
-      D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-      *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ec;
-      *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-      *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0xb6;
-      D_80143FD1[(u32)*scratch * 0x74u] = 0x20u;
+      frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+      *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2ec;
+      *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+      *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0xb6;
+      frontEntryValueTable[(u32)*scratch * 0x74u] = 0x20u;
       *state = 0xb;
       break;
 
@@ -93,13 +93,13 @@ void stateObjectRowsFlag(void) {
       }
 
       recordTable[(u32)object_index * 0x74u] = 1u;
-      D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13u;
+      frontEntryHandlerState[(u32)D_801FEA6C * 0x74u] = 0x13u;
       offset = (u32)D_801FEA6C * 0x74u;
-      *(s32*)(D_8014402C + offset) = -0x2aa;
+      *(s32*)(entryOriginXTable + offset) = -0x2aa;
       shared_half = D_801492DA;
-      *(s32*)(D_80144034 + offset) = 0x200;
-      D_80143FD1[offset] = 0x20u;
-      *(s32*)(D_80144030 + offset) = shared_half;
+      *(s32*)(entryOriginZTable + offset) = 0x200;
+      frontEntryValueTable[offset] = 0x20u;
+      *(s32*)(entryOriginYTable + offset) = shared_half;
       *state = 0xc;
       break;
 
@@ -108,8 +108,8 @@ void stateObjectRowsFlag(void) {
         break;
       }
 
-      func_8015C058();
-      func_8015B580(D_8014686C, 0x14);
+      releaseFrontendOverlay();
+      setSharedFlagBit(D_8014686C, 0x14);
       D_80146874 = 0;
       *state = 0;
       break;

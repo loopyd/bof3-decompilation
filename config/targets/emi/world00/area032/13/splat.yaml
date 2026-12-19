@@ -69,7 +69,7 @@ segments:
     - c
     - stateArmEffectPair
     - '@source: src/bof3/world/stateArmEffectPair.c'
-    - '@behavior: Stores the slot identifier returned by func_8015CA48 at offset 3 of the scratch cursor record published at 0x1F800044 and returns when that byte is 0xFF; otherwise it marks the 0x98-byte work record of 0x80146888 that byte selects as live, stores a second func_8015CA48 identifier at cursor offset 4 and, when that second byte is 0xFF, releases the first record and returns. Otherwise it marks the second record live, activates both records through func_801A4D54 with the local 0x801F3F8C data script while publishing the selected slot index at 0x1F800000, restores the previously published cursor, spreads the two records 0x34/0x38 accumulators by -0x1000/+0x1000, sets their 0x20 flag bit, clears their 0x5C byte, submits both records through func_8019651C with the 0xF mask, and finally sets cursor byte 9 to 4 and cursor byte 1 to 1.'
+    - '@behavior: Stores the slot identifier returned by func_8015CA48 at offset 3 of the scratch cursor record published at 0x1F800044 and returns when that byte is 0xFF; otherwise it marks the 0x98-byte work record of 0x80146888 that byte selects as live, stores a second func_8015CA48 identifier at cursor offset 4 and, when that second byte is 0xFF, releases the first record and returns. Otherwise it marks the second record live, activates both records through func_801A4D54 with the local 0x801F3F8C data script while publishing the selected slot index at 0x1F800000, restores the previously published cursor, spreads the two records 0x34/0x38 accumulators by -0x1000/+0x1000, sets their 0x20 flag bit, clears their 0x5C byte, submits both records through submitPositionEffect with the 0xF mask, and finally sets cursor byte 9 to 4 and cursor byte 1 to 1.'
   - - 2176
     - c
     - stateCountdownReleasePair
@@ -79,12 +79,12 @@ segments:
     - c
     - submitWorkRecordPair
     - '@source: src/bof3/world/submitWorkRecordPair.c'
-    - '@behavior: Submits the 0x98-byte work record of 0x80146888 selected by byte 0x03 of the scratch cursor record at 0x1F800044 through func_80196718, submits the record selected by cursor byte 0x04 the same way, then runs the shared tick func_80196070.'
+    - '@behavior: Submits the 0x98-byte work record of 0x80146888 selected by byte 0x03 of the scratch cursor record at 0x1F800044 through submitBattleRecord, submits the record selected by cursor byte 0x04 the same way, then runs the shared tick func_80196070.'
   - - 2620
     - c
     - publishWorkBaseGate
     - '@source: src/bof3/world/publishWorkBaseGate.c'
-    - '@behavior: Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte areaMode equals 1, publishes the D_80145E90 work base as the scratchpad cursor at 0x1F800044, requests resource 0x80 through selectActiveWorkSequence, and restores the previously published cursor.'
+    - '@behavior: Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte areaMode equals 1, publishes the partyWorkRecordTable work base as the scratchpad cursor at 0x1F800044, requests resource 0x80 through selectActiveWorkSequence, and restores the previously published cursor.'
   - - 2720
     - c
     - setProgress5GateClear
@@ -114,7 +114,7 @@ segments:
     - c
     - stateBootPositionalEffect
     - '@source: src/bof3/world/stateBootPositionalEffect.c'
-    - '@behavior: Boots the scratch cursor record at 0x1F800044: submits the positional effect through func_8019651C and stores the submitted effect byte at 0x93 of the current work record at 0x80146884, then sets flag bit 0x20, clears flag bit 0x40, sets the 0x5C byte and the -0x80 level triple at 0x5D-0x5F, resets the 0x0C step to 0x2000, advances the 0x34 accumulator by 0x2000, selects handler byte 1, and consumes two units of the countdown word at 0x7E.'
+    - '@behavior: Boots the scratch cursor record at 0x1F800044: submits the positional effect through submitPositionEffect and stores the submitted effect byte at 0x93 of the current work record at 0x80146884, then sets flag bit 0x20, clears flag bit 0x40, sets the 0x5C byte and the -0x80 level triple at 0x5D-0x5F, resets the 0x0C step to 0x2000, advances the 0x34 accumulator by 0x2000, selects handler byte 1, and consumes two units of the countdown word at 0x7E.'
   - - 3360
     - c
     - stateAdvanceLevelRamp

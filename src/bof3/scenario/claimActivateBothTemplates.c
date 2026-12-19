@@ -5,7 +5,7 @@
 extern s32 effectSlotPairState; /* @source 0x801FEA74 @kind data */
 extern s32 D_801FEA78; /* @source 0x801FEA78 @kind data */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_801FE9A0[]; /* @source 0x801FE9A0 @kind data */
 
 /* The caller stores the raw return and never masks it, so this overlay
@@ -60,7 +60,7 @@ void claimActivateBothTemplates(void) {
     return;
   }
   entry = D_801FE9A0;
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   workRecordTable[second * 152] = 1;
   *scratch = effectSlotPairState;
   func_801A65A0(entry);

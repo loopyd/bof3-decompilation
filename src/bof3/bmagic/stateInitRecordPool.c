@@ -30,11 +30,11 @@ extern u8 D_801EFCD4[]; /* @source 0x801EFCD4 @kind data */
  * 0x78-byte slot stride. This body clears the slot byte at +0x01 and publishes
  * the work pointer into the slot word at +0x74 through its own flat symbol. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM byte at 0x80145988, stored as one through its own lui / sb
  * pair at the end of the step. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Action-slot allocator of the shared main executable at 0x801E590C, called
  * with class 1 and mode 0x63; this body truncates the answer to a byte and
@@ -43,7 +43,7 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable helper at 0x8015D71C, called once with the selector
  * 0x100 after the table copy. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* This overlay's pool allocator at 0x801EFB78, lifted exact as
  * resourceClaimFreeRecord: it returns the index of the first record whose
@@ -130,7 +130,7 @@ void stateInitRecordPool(void) {
   D_801EC331[slotOffset] = 0;
   queued = g_battle_work;
   count = 0;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   queued[0xB]++;
   for (; count < 0x30; count++) {
     slot = resourceClaimFreeRecord();
@@ -155,6 +155,6 @@ void stateInitRecordPool(void) {
   }
   PSX_PTR(u16, 0x8003AC00u)[0] = 0;
   PSX_PTR(u16, 0x8003AC20u)[0] = 0;
-  D_80145988 = 1;
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
 }

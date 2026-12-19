@@ -47,7 +47,7 @@ segments:
     - c
     - stateSeedMode2A
     - '@source: src/bof3/world/stateSeedMode2A.c'
-    - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 2 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F3504 (indexed by the leading shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
+    - '@behavior: publishes the shared work base partyWorkRecordTable as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 2 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F3504 (indexed by the leading shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 848
     - c
     - stateSeedMode3B
@@ -62,7 +62,7 @@ segments:
     - c
     - stateSeedParty4A
     - '@source: src/bof3/world/stateSeedParty4A.c'
-    - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F350C (indexed by the leading shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
+    - '@behavior: publishes the shared work base partyWorkRecordTable as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the mode-indexed byte of the table at 0x801F350C (indexed by the leading shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 1232
     - c
     - renderQueueMarkerTriple
@@ -85,7 +85,7 @@ segments:
     - c
     - stateSeedMode3A
     - '@source: src/bof3/world/stateSeedMode3A.c'
-    - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of the row at 0x801F5364 (indexed by the shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
+    - '@behavior: publishes the shared work base partyWorkRecordTable as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 3 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of the row at 0x801F5364 (indexed by the shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 1712
     - c
     - stateSeedMode4B
@@ -105,7 +105,7 @@ segments:
     - c
     - stateSeedMode4A
     - '@source: src/bof3/world/stateSeedMode4A.c'
-    - '@behavior: publishes the shared work base D_80145E90 as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of the row at 0x801F536C (indexed by the shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
+    - '@behavior: publishes the shared work base partyWorkRecordTable as the scratchpad work cursor at 0x1F800044 and then seeds one front-end record of kind 4 through the shared allocator/seeder 0x8015CB18 with word +0x0C = 0, word +0x10 = the party-indexed byte of the row at 0x801F536C (indexed by the shared party-id byte D_80144F5A) and halfwords +0x2E/+0x30 from 0x80145EBE/0x80145EC0, storing the returned record index in work byte +0x0B unless the call reports 0xFF.'
   - - 2144
     - c
     - stateConsumeConditionChain
@@ -122,14 +122,14 @@ segments:
     - stateModeQueueMapped
   - - 8676
     - textbin
-    - T_801F4DE4
+    - workPhaseDispatchTable
   - - 8868
     - textbin
     - recordPointerTail
   - - 9732
     - textbin
-    - T_801F5204
+    - stateEntryPointerTable
   - - 9988
     - textbin
-    - T_801F5304
+    - stateSeedDataTable
 - - 10101

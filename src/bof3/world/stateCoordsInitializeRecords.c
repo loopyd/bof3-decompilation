@@ -17,9 +17,9 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
  * The role of the third word is not established beyond that copy, so the three
  * cells stay address-anchored; Splat binds them through this target's generated
  * undefined_syms_auto.txt. */
-extern u32 D_80145EC4; /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC8; /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145ECC; /* @source 0x80145ECC @kind unknown */
+extern u32 sharedPositionXState; /* @source 0x80145EC4 @kind unknown */
+extern u32 sharedPositionYState; /* @source 0x80145EC8 @kind unknown */
+extern u32 sharedPositionDepthState; /* @source 0x80145ECC @kind unknown */
 
 /* @source 0x801F2D3C @kind function */
 extern void stateClearWorkTable(void);
@@ -52,9 +52,9 @@ void stateCoordsInitializeRecords(void) {
   u8* work;
 
   work = scratchpadWorkRecord;
-  *(u32*)(work + 0x34) = D_80145EC4;
-  *(u32*)(work + 0x38) = D_80145EC8;
-  *(u32*)(work + 0x3C) = D_80145ECC;
+  *(u32*)(work + 0x34) = sharedPositionXState;
+  *(u32*)(work + 0x38) = sharedPositionYState;
+  *(u32*)(work + 0x3C) = sharedPositionDepthState;
   stateClearWorkTable();
   initialize16RecordsSignedPairs();
   work = scratchpadWorkRecord;

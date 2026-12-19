@@ -20,11 +20,11 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Shared main-executable helper at 0x8015D71C, invoked with the selected
  * halfword value; its answer is discarded. */
-extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(u16 arg0); /* @source 0x8015D71C @kind function */
 
 /* Shared main-executable helper at 0x800A9820, forwarded the battle target
  * byte; its answer is discarded. */
-extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 @kind function */
 
 /* @source 0x801EF158
  * @behavior Entry index 2 of the five-entry work-byte-1 code pointer table at
@@ -56,9 +56,9 @@ void stateInvokeVariantAdvance(void) {
   }
   request = D_801EFE40[work[4]];
   if (request != 0) {
-    func_8015D71C(request);
+    requestResourceSelector(request);
   }
-  func_800A9820(D_80146384);
+  markBattlerTargetReady(D_80146384);
   g_battle_work[9] = 0;
   g_battle_work[1]++;
 }

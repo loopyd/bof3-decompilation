@@ -16,7 +16,7 @@ typedef struct SavePlayTimeBytes {
  * @behavior Save-data prepare routine of the shop/status save screen, called by
  *           the save-write handler func_801D51B8 and the load handler
  *           func_801D5894: it draws the shop header row through formatShopHeaderRow
- *           and func_801EF27C, copies the 16-byte scenario-state header
+ *           and emitShopHeaderRow, copies the 16-byte scenario-state header
  *           scenarioState into the head of the live save-data block D_801448D8 and
  *           publishes the save header fields: the scenario-progress bytes at
  *           +0x20..+0x23, the world id at +0x24, the game-mode record byte at
@@ -27,13 +27,13 @@ typedef struct SavePlayTimeBytes {
  *           first three party-order ids D_80144F5A with 0xB when an id equals
  *           the id 4 unless the low seven bits of the byte at +0x74C are 5 or
  *           0xC, stores the result of the flag test
- *           func_8015B5D4(&exeFlagBank, 0x92) at +0x14 and republishes the
+ *           testSharedFlagBit(&exeFlagBank, 0x92) at +0x14 and republishes the
  *           world-flag halfword D_80146258 as a byte into D_80145025. Finally
  *           it copies the 0x10B0 live save bytes into the memory-card image
  *           buffer at 0x800C1A00, zero-fills the rest of its 0x1E00 bytes,
  *           stores the u16 byte-sum over the copied bytes at 0x800C1A70,
- *           extends the used-save count D_801E6078 when the selected slot
- *           D_801E6074 is the last one, and publishes the panel record for that
+ *           extends the used-save count saveRecordCountState when the selected slot
+ *           saveSlotCursorState is the last one, and publishes the panel record for that
  *           slot through copyPanelRecordState.
  * @status exact
  * @match 100.00
@@ -51,21 +51,21 @@ void prepareSaveDataImage(void) {
   u16 i;
 
   formatShopHeaderRow();
-  func_801EF27C(1, 0x13, D_80145AD4);
+  emitShopHeaderRow(1, 0x13, D_80145AD4);
   *(SaveHeaderBytes*)D_801448D8 = *(SaveHeaderBytes*)&scenarioState;
   /* The header cells keep the symbol form: the original emits one `lui` plus
    * one store immediate per cell instead of indexing a base register. */
   D_80144948 = 0;
   D_801448F8 = g_ScenarioProgress;
-  D_801448F9 = D_80146865;
+  D_801448F9 = scenarioWindowState;
   D_801448FA = D_80146866;
   D_801448FB = D_80146867;
-  D_80144900 = D_80145EC4;
-  D_80144904 = D_80145EC8;
-  D_801448FC = D_80143F00;
-  D_801448FF = D_80145E98[0];
+  frontContextAState = sharedPositionXState;
+  frontContextBState = sharedPositionYState;
+  frontSeedState = D_80143F00;
+  frontKindState = recordGameModeTable[0];
   for (i = 0; i < 9; i++) {
-    ((u16*)(D_801448D8 + 0xCBC))[i] = D_80145AB4[i];
+    ((u16*)(D_801448D8 + 0xCBC))[i] = markerLayerMaskTable[i];
   }
   /* The block base is materialized once here, after the halfword copy, and the
    * record, party-record and play-time accesses below are derived from it; the
@@ -99,7 +99,7 @@ void prepareSaveDataImage(void) {
   record[9] = state[0x7A];
   record[0xA] = state[0x7B];
   *(u32*)(record + 0x10) = *(u32*)(party + 8);
-  record[0x14] = func_8015B5D4((u32)p, 0x92);
+  record[0x14] = testSharedFlagBit((u32)p, 0x92);
   D_80145025 = D_80146258;
   sum = 0;
   dst = (u8*)0x800C1A00;
@@ -117,9 +117,9 @@ void prepareSaveDataImage(void) {
     *dst = 0;
     dst++;
   }
-  D_800C1A70 = sum;
-  if (D_801E6074 == D_801E6078) {
-    D_801E6078 = D_801E6078 + 1;
+  workStepPointerTable = sum;
+  if (saveSlotCursorState == saveRecordCountState) {
+    saveRecordCountState = saveRecordCountState + 1;
   }
-  copyPanelRecordState(D_801E6074, D_801448D8);
+  copyPanelRecordState(saveSlotCursorState, D_801448D8);
 }

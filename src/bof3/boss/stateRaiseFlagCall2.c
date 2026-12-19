@@ -2,7 +2,7 @@
 
 void clearQueuedSlotState(void);
 
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x800C1D7C
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8
@@ -21,7 +21,7 @@ extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void stateRaiseFlagCall(void) {
-  u16 *flags = &D_801462E8;
+  u16 *flags = &battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

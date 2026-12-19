@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * and the cell is signed: the run seed and the two pass samples are read with
  * `lh`. The radius halfword 0x1F800000 is only ever written as a constant, so
  * it is reached through the scratchpad macro instead of this base. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad quad base at 0x1F800014, reached through the 0x1F80001C address the
  * original forms with its own `lui %hi` plus `addiu %lo` pair and then re-bases
@@ -143,7 +143,7 @@ void renderRandProfileGraded(
   long flag;
 
   jitter = (rand() & 3) + g_battle_work[9];
-  cells = &D_1F800004;
+  cells = &scratchpadAngleState;
   *SPAD_ADDR(u16, 0x00) = 0x80;
   initial = (jitter & 0xF) << 8;
   cells[0] = (jitter & 0xF) << 8;

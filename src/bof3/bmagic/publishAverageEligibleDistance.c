@@ -7,14 +7,14 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
 
 /* Scratchpad accumulator words: signed sum and available-record count. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Field 0x3E of the 0x118-byte enemy records based at 0x801EB630. */
 extern u8 D_801EB66E[]; /* @source 0x801EB66E @kind data */
 
 /* Field 0x3E of the 0x140-byte party records based at 0x80145E90. */
-extern u8 D_80145ECE[]; /* @source 0x80145ECE @kind data */
+extern u8 sharedPositionDistanceState[]; /* @source 0x80145ECE @kind data */
 
 /* Shared main-executable availability helper, called with a byte selector and
  * consumed as an unsigned byte; nonzero skips the selector. */
@@ -45,15 +45,15 @@ void publishAverageEligibleDistance(void) {
   u8 index;
   s32 offset;
 
-  D_1F800004 = 0;
-  FIELD_REF(s32, &D_1F800000, 0) = 0;
+  scratchpadAngleState = 0;
+  FIELD_REF(s32, &scratchpadTypeFlagsTable, 0) = 0;
   if (D_80146384 & 0x40) {
     index = 0;
     do {
       if (func_801DB524((u8)(index + 3)) == 0) {
         offset = index * 0x118;
-        FIELD_REF(s32, &D_1F800000, 0) += *(s16 *)&D_801EB66E[offset];
-        FIELD_REF(s32, &D_1F800000, 4)++;
+        FIELD_REF(s32, &scratchpadTypeFlagsTable, 0) += *(s16 *)&D_801EB66E[offset];
+        FIELD_REF(s32, &scratchpadTypeFlagsTable, 4)++;
       }
       index++;
     } while (index < 8);
@@ -62,11 +62,11 @@ void publishAverageEligibleDistance(void) {
     do {
       if (func_801DB524(index) == 0) {
         offset = index * 0x140;
-        FIELD_REF(s32, &D_1F800000, 0) += *(s16 *)&D_80145ECE[offset];
-        FIELD_REF(s32, &D_1F800000, 4)++;
+        FIELD_REF(s32, &scratchpadTypeFlagsTable, 0) += *(s16 *)&sharedPositionDistanceState[offset];
+        FIELD_REF(s32, &scratchpadTypeFlagsTable, 4)++;
       }
       index++;
     } while (index < 3);
   }
-  FIELD_REF(s16, g_battle_work, 0x3E) = D_1F800000 / D_1F800004;
+  FIELD_REF(s16, g_battle_work, 0x3E) = scratchpadTypeFlagsTable / scratchpadAngleState;
 }

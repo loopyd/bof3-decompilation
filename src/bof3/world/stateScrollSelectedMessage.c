@@ -17,5 +17,5 @@ void stateScrollSelectedMessage(void) {
   cursor = (u8*)scratchpadWorkPointer;
   messageIndex = cursor[0x4Bu];
   drawEncodedTextAt(29, (s16)(*(volatile u16*)(cursor + 0x30u) + 2), 0,
-                D_801E1E78[messageIndex].byte_00, D_801E1E78[messageIndex].word_04);
+                panelMessageEntryTable[messageIndex].byte_00, panelMessageEntryTable[messageIndex].word_04);
 }

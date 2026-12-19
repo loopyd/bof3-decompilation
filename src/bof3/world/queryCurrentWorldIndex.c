@@ -18,7 +18,7 @@ u8 queryCurrentWorldIndex(void)
     world_id = D_80143F00;
     offset = 0;
     while (1) {
-        if (world_id == *(u8 *)((u8 *)D_801C7F74 + offset)) {
+        if (world_id == *(u8 *)((u8 *)worldSlotIdTable + offset)) {
             break;
         }
         index++;

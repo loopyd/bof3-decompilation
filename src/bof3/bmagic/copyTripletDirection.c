@@ -21,7 +21,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * and hands their differences against the work object to the angle helper
  * below; the role of the record is not proven, so the name stays
  * address-anchored, exactly as the exact sibling above declares it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Two-argument angle helper of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. The exact sibling above calls it with the
@@ -79,7 +79,7 @@ void copyTripletDirection(void) {
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
   *(u32 *)(work + 0x3C) = *(u32 *)(record + 0x3C) + 0x800000;
-  aim = D_8014638C;
+  aim = battleSourceRecordState;
   direction = func_8017A138(*(s32 *)(aim + 0x34) - *(s32 *)(work + 0x34),
                             *(s32 *)(aim + 0x38) - *(s32 *)(work + 0x38));
   work = g_battle_work;

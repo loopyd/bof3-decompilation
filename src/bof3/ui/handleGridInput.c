@@ -5,11 +5,11 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Result halfword of the current commu request. */
 extern u16 D_801D4E0C; /* @source 0x801D4E0C @kind data */
@@ -35,7 +35,7 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
  * Shared pad-mask decoder: returns the direction bits of the button mask it is
  * given.
  */
-extern s32 func_8014E640(u32 mask);
+extern s32 decodePadDirection(u32 mask);
 
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
@@ -51,7 +51,7 @@ extern void renderMarkerTriangle(s32 x, s16 y, u8 selected);
 extern s16 computeListTop(void);
 extern void drawEntryListPanel(s16 x, s16 y, u8 mode);
 extern s16 drawKindGridPanel(s16 x, s16 y, u8 kind, u8 mode);
-extern void func_801647C4(u16 x, u16 y, s32 mode);
+extern void drawCursorMarker(u16 x, u16 y, s32 mode);
 extern void saveRequestSelect(void);
 
 /* @source 0x801D1E48
@@ -76,7 +76,7 @@ extern void saveRequestSelect(void);
  * and while 0x801D4E20 is not 0xFF the kind grid of that byte in mode 0 at 0x52
  * twelve pixels below the first grid plus sixteen per unit of 0x801D4E2C, each
  * panel taking the y the previous call returned. It then submits the cursor box
- * through func_801647C4 at 0x54 rounded down to a multiple of four on x and at
+ * through drawCursorMarker at 0x54 rounded down to a multiple of four on x and at
  * the last returned bottom plus four plus sixteen per unit of 0x801D4E30 on y.
  * No state other than the result halfword, the two kind bytes, the cursor row
  * byte, the request step byte and the callee cells is written.
@@ -92,22 +92,22 @@ void handleGridInput(void) {
   s16 y;
 
   pad = GAME_FRONT_PAD_STATE;
-  if (pad & D_80145AC4) {
+  if (pad & padCancelMaskState) {
     dispatchSoundCue(0x106);
     D_801D4E0C = 0x45;
     D_801D4E20 = 0xFF;
     D_801F294D = D_801F294D - 1;
-  } else if (pad & D_80145AC2) {
+  } else if (pad & confirmPadMaskState) {
     saveRequestSelect();
   } else {
-    direction = func_8014E640(pad & 0x5000);
+    direction = decodePadDirection(pad & 0x5000);
     if (direction & 0x5000) {
       dispatchSoundCue(0x100);
       D_801D4E30 = D_801D4E30 ^ 1;
     }
   }
   renderEntryListScreen();
-  row = &D_801448ED;
+  row = &fairySlotIndexState;
   renderRowMarkerOutline(*row, 1);
   computeKindSlotOrigin(&x, &y, *row, 0);
   renderMarkerTriangle(x, y, 1);
@@ -118,7 +118,7 @@ void handleGridInput(void) {
   if (D_801D4E20 != 0xFF) {
     y = y + (12 + 16 * D_801D4E2C);
     y = drawKindGridPanel((s16)(52 * ((*row - 1) % 4) + 0x52), y, D_801D4E20, 0);
-    func_801647C4((u16)((52 * ((*row - 1) % 4) + 0x54) & 0xFFFC),
+    drawCursorMarker((u16)((52 * ((*row - 1) % 4) + 0x54) & 0xFFFC),
                   (u16)(y + 4 + D_801D4E30 * 16), 0);
   }
 }

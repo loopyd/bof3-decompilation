@@ -17,7 +17,7 @@
  * @match 86.71
  * @residual 274/316 instructions, 1264/1260 bytes (+4). Two shapes carry this
  *   reading. (1) The 0x801EB730 clear is byte-addressed
- *   (`(u8 *)D_801EB730 + index * 0x118u`): D_801EB730 is declared as a
+ *   (`(u8 *)enemyGuardFlagsTable + index * 0x118u`): enemyGuardFlagsTable is declared as a
  *   0x118-byte record array, so the earlier spelling scaled by 0x118 twice and
  *   stored at 0x801EB730 + 0x118*0x118*index instead of the original's
  *   0x801EB730 + 0x118*index, which is record +0x8C of the same band.
@@ -29,7 +29,7 @@
  *   this candidate uses $t5, and the same slot carries the record base ($a1
  *   vs $a2) and the template base ($a0 vs $a1); the original also keeps one
  *   template %hi/%lo pair live across an intervening store where the candidate
- *   re-materialises it, derives 0x801EB630 as -0x98 from the D_801EB6C8 base
+ *   re-materialises it, derives 0x801EB630 as -0x98 from the enemyDropItemTable base
  *   register, and orders the three template byte stores differently. Every
  *   block is otherwise the same instruction sequence. Measured with
  *   bin/harness lift sweep: local declaration order, explicit parameter
@@ -37,19 +37,19 @@
  *   0x801EB630 view, `i = 0` before the pointer setup and `u8 i = 0` with the
  *   for-init dropped all leave the rotation in place; the mirrored template
  *   halfword pairs must be loaded once into a local. An index-free record-band
- *   anchor was measured and rejected three ways: `rec = D_801EB6C8` for the
+ *   anchor was measured and rejected three ways: `rec = enemyDropItemTable` for the
  *   two 4-byte copies with `band = rec - 0x98` for the flag base measured
  *   195/315 at 1252, and keeping either of those two halves alone measured
  *   197/315 at 1256 and 193/315 at 1256. The original derives 0x801EB630 as
  *   -0x98 from its live record+0x24 register, but every C spelling that ties
- *   the band to that pointer instead of to the D_801EB630 symbol rotates the
+ *   the band to that pointer instead of to the enemyReserveRecordsTable symbol rotates the
  *   entry copies (first difference moves to instruction 0, `move a2,a0` vs
  *   `move a3,a0`) and loses about 79 matched instructions. Repair round 4
  *   spelled the same -0x98 derivation as two expressions on the live
- *   D_801EB6C8 symbol, with no pointer local, and measured it four ways:
+ *   enemyDropItemTable symbol, with no pointer local, and measured it four ways:
  *   248/315 at 1264 (flag base only), 205/315 at 1264 (pad loop only),
- *   204/315 at 1260 (both) and 231/315 at 1264 (D_801EB6C8 derived from the
- *   D_801EB630 constant instead). The 1260-byte shape reaches the original
+ *   204/315 at 1260 (both) and 231/315 at 1264 (enemyDropItemTable derived from the
+ *   enemyReserveRecordsTable constant instead). The 1260-byte shape reaches the original
  *   size but loses 70 matches, so the +4 bytes are an allocation cost rather
  *   than a representation gap and the band spelling is measured out, not
  *   untried. The untried rungs are the selector profile and permuter, which
@@ -59,7 +59,7 @@
  *   0xFF (0x800ABEBC `andi s2,0xFF` with 0x800ABEC0 `andi a1,s0,0xFF`;
  *   0x800AC0B4 `andi s2,0xFF` with 0x800AC180 `andi s1,s4,0xFF`) and pass the
  *   record index in a0 and the class byte in a1. Both scale the record index by
- *   0x118 themselves and materialise the D_801EB630 band base with the same
+ *   0x118 themselves and materialise the enemyReserveRecordsTable band base with the same
  *   `lui %hi` + `addiu %lo` + `addu` sequence, which is the pair the residual
  *   above measures: func_800AC01C at 0x800AC068 and again at 0x800AC0CC, and
  *   func_800ABCE0 at 0x800ABD0C on the same base (the record region this
@@ -81,47 +81,47 @@ void setupClassPanelRecord(u8 index, u8 class_id) {
   u8 *flags;
   u16 pair;
 
-  rec = D_801EB6A4 + (u32)index * 0x118u;
+  rec = enemyRecordNameTable + (u32)index * 0x118u;
   tmpl = PSX_PTR(u8, 0x800E4048u) + (u32)class_id * 0x88u;
   for (i = 0; i < 8u; i++) {
     rec[i] = tmpl[i];
   }
 
-  ((u8 *)D_801EB6AC)[(u32)index * 0x118u] =
+  ((u8 *)localPanelRecordTable)[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E4050u + (u32)class_id * 0x88u);
-  D_801EB6AD[(u32)index * 0x118u] =
+  localPanelSubtypeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E4051u + (u32)class_id * 0x88u);
-  D_801EB6AE[(u32)index * 0x118u] =
+  localPanelModeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E4052u + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6B0 + (u32)index * 0x118u) =
+  *(u16 *)(localPanelParamTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E4056u + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6B4 + (u32)index * 0x118u) =
+  *(u16 *)(enemyDisplayedStatTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E4058u + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6B6 + (u32)index * 0x118u) =
+  *(u16 *)(enemyDisplayedExpTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E405Au + (u32)class_id * 0x88u);
-  *(u16 *)(D_801EB6B8 + (u32)index * 0x118u) =
+  *(u16 *)(enemyTemplateValueTable + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E405Cu + (u32)class_id * 0x88u);
 
-  rec = D_801EB6BC + (u32)index * 0x118u;
+  rec = enemyTemplateBlockTable + (u32)index * 0x118u;
   tmpl = PSX_PTR(u8, 0x800E4048u) + (u32)class_id * 0x88u;
   for (i = 0; i < 8u; i++) {
     rec[i] = tmpl[0x18 + i];
   }
 
-  *(u16 *)(D_801EB6B2 + (u32)index * 0x118u) =
+  *(u16 *)(enemyStatusFlagTable + (u32)index * 0x118u) =
       PSX_REF(u8, 0x800E40C9u + (u32)class_id * 0x88u);
-  __builtin_memcpy(D_801EB6C8 + (u32)index * 0x118u,
+  __builtin_memcpy(enemyDropItemTable + (u32)index * 0x118u,
                    PSX_PTR(u8, 0x800E4074u + (u32)class_id * 0x88u), 4);
-  __builtin_memcpy(D_801EB6C8 + (u32)index * 0x118u + 4,
+  __builtin_memcpy(enemyDropItemTable + (u32)index * 0x118u + 4,
                    PSX_PTR(u8, 0x800E4078u + (u32)class_id * 0x88u), 4);
 
-  flags = (u8 *)D_801EB630 + (u32)index * 0x118u;
+  flags = (u8 *)enemyReserveRecordsTable + (u32)index * 0x118u;
   pair = PSX_REF(u16, 0x800E4068u + (u32)class_id * 0x88u);
   *(u16 *)(flags + 0xC0) = pair;
-  *(u16 *)(D_801EB6C4 + (u32)index * 0x118u) = pair;
+  *(u16 *)(enemyHpTable + (u32)index * 0x118u) = pair;
   pair = PSX_REF(u16, 0x800E406Au + (u32)class_id * 0x88u);
   *(u16 *)(flags + 0xC2) = pair;
-  *(u16 *)(D_801EB6C6 + (u32)index * 0x118u) = pair;
+  *(u16 *)(enemyAuxResourceTable + (u32)index * 0x118u) = pair;
   *(u16 *)(D_801EB6F4 + (u32)index * 0x118u) =
       PSX_REF(u16, 0x800E406Cu + (u32)class_id * 0x88u);
   *(u16 *)(D_801EB6F6 + (u32)index * 0x118u) =
@@ -150,23 +150,23 @@ void setupClassPanelRecord(u8 index, u8 class_id) {
   D_801EB707[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40C8u + (u32)class_id * 0x88u);
 
-  __builtin_memcpy(D_801EB6C8 + (u32)index * 0x118u + 8,
-                   D_801EB6C8 + (u32)index * 0x118u + 0x28, 32);
+  __builtin_memcpy(enemyDropItemTable + (u32)index * 0x118u + 8,
+                   enemyDropItemTable + (u32)index * 0x118u + 0x28, 32);
 
-  D_801EB720[(u32)index * 0x118u] =
+  panelClassCodeTable[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40CCu + (u32)class_id * 0x88u);
   D_801EB721[(u32)index * 0x118u] =
       PSX_REF(u8, 0x800E40CDu + (u32)class_id * 0x88u);
-  D_801EB710[(u32)index * 0x118u] = class_id;
+  enemyClassIdTable[(u32)index * 0x118u] = class_id;
   D_801EB72D[(u32)index * 0x118u] = 0;
   *(u32 *)(flags + 0x104) = 0;
-  *(u32 *)((u8 *)D_801EB730 + (u32)index * 0x118u) = 0;
-  D_801EB742[(u32)index * 0x118u] = 0;
-  D_801EB743[(u32)index * 0x118u] = 0;
-  D_801EB744[(u32)index * 0x118u] = 0;
-  D_801EB745[(u32)index * 0x118u] = 0;
+  *(u32 *)((u8 *)enemyGuardFlagsTable + (u32)index * 0x118u) = 0;
+  enemyMarkCountTable[(u32)index * 0x118u] = 0;
+  enemyInputCountTable[(u32)index * 0x118u] = 0;
+  selectionPassCountTable[(u32)index * 0x118u] = 0;
+  damageMultiplierCountTable[(u32)index * 0x118u] = 0;
 
   for (i = 0; i < 8u; i++) {
-    *(u8 *)((u8 *)D_801EB630 + (u32)index * 0x118u + 0x108 + i) = 0;
+    *(u8 *)((u8 *)enemyReserveRecordsTable + (u32)index * 0x118u + 0x108 + i) = 0;
   }
 }

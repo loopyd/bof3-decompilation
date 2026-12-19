@@ -7,7 +7,7 @@
  * byte; otherwise it derives the -0x2000 delta, clears record halfword +0x11C,
  * publishes the scratch work delta pair +0x0C/+0x10 as 0/-0x2000, mode-transforms
  * that pair, reloads the +0x0A countdown byte to 4, runs localReadyOrHelper2 and
- * func_8015D71C(0x205), then advances scratch work byte +0x03.
+ * requestResourceSelector(0x205), then advances scratch work byte +0x03.
  * @status exact
  * @match 100.00
  * @residual none
@@ -16,7 +16,7 @@ void startScratchWorkTransform(void) {
   Battle03LocalWork* record;
   Battle03LocalWork* work;
 
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if ((record->unk_80 & 0x4000u) != 0u) {
     D_1F800044->unk_03 = 2u;
     D_1F800044->pad_0a[0] = 0u;
@@ -29,7 +29,7 @@ void startScratchWorkTransform(void) {
     transformMotionPair((s32)work);
     D_1F800044->pad_0a[0] = 4;
     localReadyOrHelper2();
-    func_8015D71C(0x205);
+    requestResourceSelector(0x205);
     D_1F800044->unk_03++;
   }
 }

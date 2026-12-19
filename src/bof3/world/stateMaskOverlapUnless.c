@@ -11,7 +11,7 @@ extern u8 D_80143BB0;
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F5578
  * @behavior Returns one when the halfwords at 0x80145AA8 and 0x80145AB8 share
@@ -28,7 +28,7 @@ s32 stateMaskOverlapUnless(void) {
 
   if ((GAME_FRONT_PAD_STATE & D_80145AB8) != 0) {
     if ((D_80146258 & 0x40u) == 0) {
-      func_8015DF18(0x105);
+      queueFrontendCue(0x105);
       record = SPAD_PTR_SLOT(u8, 0x44);
       D_80143BB0 = 1;
       record[2] = 0;

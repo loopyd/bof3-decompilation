@@ -18,7 +18,7 @@ extern void (*stateDispatchHandlers[])(void); /* @source 0x801E1FBC @kind data *
  * @residual none
  */
 void callStateClearFlags(void) {
-  if (padIndexGate != 0 || D_80144281 != 14) {
+  if (padIndexGate != 0 || panelPhaseState != 14) {
     stateClearWorkHead();
   } else {
     stateDispatchHandlers[SPAD_PTR_SLOT(u8, 0x44)[2]]();

@@ -16,13 +16,13 @@ extern u8 D_80143BB0;
 /* Base of the 0x140-byte-stride live work-record array this overlay walks.
  * @source 0x80145E90 @kind table
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 
 /* Current work-record pointer published to the rest of the overlay, and the
  * live record count byte the loop compares against.
  * @source 0x80146250 @kind data
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80146254 @kind unknown */
 extern u8 D_80146254;
 
@@ -36,7 +36,7 @@ extern u16 D_80146258;
 extern u16 D_8014625A;
 
 /* Shared main-RAM flag bank the matched record's flag id is tested against
- * through the shared tester func_8015B5D4.
+ * through the shared tester testSharedFlagBit.
  * @source 0x80144F28 @kind data
  */
 extern u8 exeFlagBank;
@@ -56,7 +56,7 @@ extern u8 D_801F5998[];
 extern u8 D_801F5999[];
 
 /* Shared flag tester of the main executable. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Work-sequence selector of the shared main executable; it takes the work byte
  * the handler published as its kind and its result is unused here. */
@@ -77,12 +77,12 @@ u8 findWorkPositionBounds(u8 index);
  * @behavior Per-frame work-record sync of this area. Clears bit 0x2000 of the
  *   shared world flags D_80146258, keeps the incoming scratchpad work cursor
  *   0x1F800044 in a register and walks the D_80146254 live records of the
- *   0x140-byte array at D_80145E90. Each iteration publishes that record as
- *   D_80146250 and as the scratch cursor and asks the payload query
+ *   0x140-byte array at partyWorkRecordTable. Each iteration publishes that record as
+ *   publishedWorkRecordState and as the scratch cursor and asks the payload query
  *   0x801F4C08 for the bounds record holding it; a 0xFF answer makes the record
  *   absent, which only costs it its bit in the saved cursor bitmask byte 0x0B
  *   and in D_8014625A. A record whose bit is clear in both masks is activated by
- *   setting shared work mode D_80146250[0x11C] to 2, clearing countdown byte 9,
+ *   setting shared work mode publishedWorkRecordState[0x11C] to 2, clearing countdown byte 9,
  *   raising both bits and copying kind byte D_801F5998 of its six-byte bounds
  *   record into byte 8, with bit 2 of that kind flipped when the flag bank
  *   0x80144F28 reports the paired D_801F5999 id, before the kind is handed to
@@ -129,8 +129,8 @@ void syncAgainstBoundsMirror(
   if (D_80146254 != 0) {
     do {
       index = i & 0xFF;
-      record = &D_80145E90[index * 0x140];
-      D_80146250 = record;
+      record = &partyWorkRecordTable[index * 0x140];
+      publishedWorkRecordState = record;
       scratchpadWorkPointer = record;
       if ((bounds = findWorkPositionBounds(
                (u8)index)) == 0xFF) {
@@ -144,12 +144,12 @@ void syncAgainstBoundsMirror(
         if ((((D_80146258 | D_8014625A) >> index) & 1) != 0) {
           goto next_record;
         }
-        D_80146250[0x11C] = 2;
+        publishedWorkRecordState[0x11C] = 2;
         scratchpadWorkPointer[9] = 0;
         saved[0xB] |= 1 << index;
         D_8014625A |= 1 << index;
         scratchpadWorkPointer[8] = D_801F5998[bounds * 6];
-        if (func_8015B5D4((u32)&exeFlagBank, D_801F5999[bounds * 6]) != 0) {
+        if (testSharedFlagBit((u32)&exeFlagBank, D_801F5999[bounds * 6]) != 0) {
           scratchpadWorkPointer[8] ^= 4;
         }
         func_8014D8D4(scratchpadWorkPointer[8]);
@@ -162,7 +162,7 @@ void syncAgainstBoundsMirror(
         }
       } else {
         kind = D_801F5994[bounds * 6 + 4];
-        if (func_8015B5D4((u32)&exeFlagBank, D_801F5999[bounds * 6]) != 0) {
+        if (testSharedFlagBit((u32)&exeFlagBank, D_801F5999[bounds * 6]) != 0) {
           kind ^= 4;
         }
         if (scratchpadWorkPointer[8] != kind) {

@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * AdvanceWorkByteBAndByte9AndByte2AtLeast81BmagicMagic08103_801EF18C write the
  * published work object into exactly that word, and this function takes it
  * back out. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Shared readiness helper of the shared EXE image at 0x8014DAEC, outside this
  * overlay's image. The bmagic lifts declare the same zero-extended byte
@@ -36,7 +36,7 @@ extern u8 stepActiveWorkSequence(void);
  * image and bound through this target's generated undefined_funcs_auto.txt. It
  * consumes the zero-extended shared battle byte as its only argument, as the
  * bmagic forwardBattleByteThenRaiseFlag4AndInvokeHelper family does. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* Shared helper of the shared EXE image at 0x801E5988, outside this overlay's
  * image and bound through this target's generated undefined_funcs_auto.txt. It
@@ -44,7 +44,7 @@ void func_800A9820(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. It lives outside this overlay, so it keeps its
+ * markBattlerTargetReady consumes. It lives outside this overlay, so it keeps its
  * address-qualified name. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
@@ -52,7 +52,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * battle byte is forwarded, through an unsigned halfword load, an ori and a
  * halfword store. It lives outside this overlay, so it keeps its
  * address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEF88
  * @behavior Republishes the battle record's saved work-object pointer through
@@ -62,7 +62,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           object's byte 0xB is zero. The publish half is the sibling
  *           publishSavedWorkPointerAdvancePreviousHandlerIndexWhenHelperReady
  *           BmagicMagic08103_801EEE74: read the shared battle record pointer
- *           D_801EC2E0, take that record's word 0x74 - its saved work-object
+ *           queuedSlotState, take that record's word 0x74 - its saved work-object
  *           pointer - and store it at the scratchpad cell while keeping the
  *           cell's previous value in a callee-saved register. Unlike that
  *           sibling it does not test the readiness helper's result; the cell is
@@ -72,7 +72,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           WhenWorkByteBZeroBmagicMagic10603_801EEE80: when byte 0xB of the
  *           published work object is zero it loads the shared battle byte at
  *           0x80146384 unsigned and passes it to the shared helper
- *           func_800A9820, raises bit 0x4 of the shared battle global halfword
+ *           markBattlerTargetReady, raises bit 0x4 of the shared battle global halfword
  *           at 0x801462E8 and invokes the shared helper clearQueuedSlotState; a
  *           non-zero byte 0xB skips the block. Takes no arguments and returns
  *           nothing; the 0x18-byte frame keeps ra at 0x14 and the saved cell
@@ -89,12 +89,12 @@ void publishSavedPointerReadiness(
   u8 *saved;
 
   saved = g_battle_work;
-  g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
+  g_battle_work = *(u8 **)(queuedSlotState + 0x74);
   stepActiveWorkSequence();
   g_battle_work = saved;
   if (saved[0xB] == 0) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

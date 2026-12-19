@@ -23,9 +23,9 @@ void countdownGroupState(void) {
   selector = work->unk_05;
 
   if (selector < 3u) {
-    group_flags = D_80145E90[selector].unk_80 & 0x58u;
+    group_flags = partyWorkRecordTable[selector].unk_80 & 0x58u;
   } else {
-    group_flags = D_801EB630[selector - 3u].unk_82 & 0x58u;
+    group_flags = enemyReserveRecordsTable[selector - 3u].unk_82 & 0x58u;
   }
 
   if (group_flags == 0u) {

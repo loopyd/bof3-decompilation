@@ -35,11 +35,11 @@ u32 func_8014D8D4(u8 arg0);
 /* Cue dispatcher of the shared EXE image, outside this payload. The original
  * passes the literal cue 0x10B and keeps no result.
  */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 
 /* Seeded from the lift of the same family body at plp267 0x801CF7C8, which
  * measured exact before this seed was written. That span differs from this one
- * by the removal of one statement, the cue func_8015DF18(work halfword 0x2C +
+ * by the removal of one statement, the cue queueFrontendCue(work halfword 0x2C +
  * 0x100) it queues before the row seed, which is six instruction words and the
  * whole of the size difference between the two bodies; no payload under
  * out/binaries holds this 288-byte span byte-identical, with call words masked
@@ -64,7 +64,7 @@ void func_8015DF18(u32 arg0);
  *           of the front-end row selected by work byte 0x0B, whose row stride is
  *           0x74, then defaults work byte 7 to 1 when it reads zero and copies
  *           it into the same row's field 0x0A, and closes by queueing the
- *           literal cue 0x10B through the shared cue dispatcher func_8015DF18.
+ *           literal cue 0x10B through the shared cue dispatcher queueFrontendCue.
  *           The roles of work byte 7, of row fields 0x08 and 0x0A, of the cue
  *           and of the ready answer are not established, so those stay described
  *           by their address or by the effect the step has on them. The original
@@ -89,7 +89,7 @@ void selectReadyFixedCue(
         D_1F800044[7] = 1;
       }
       D_80143FD2[(u32)D_1F800044[0x0B] * 0x74u] = D_1F800044[7];
-      func_8015DF18(0x10B);
+      queueFrontendCue(0x10B);
     }
   }
 }

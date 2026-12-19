@@ -5,7 +5,7 @@
  * @behavior Dispatches shared pad-state mask GAME_FRONT_PAD_STATE & 0xD4. The 0x04 and
  * 0x80 arms select work modes 0x0A and 9; the 0x10 arm advances work
  * step 3. The 0x40 arm selects mode 9 when either shared byte
- * D_80145026 or D_80145028 is zero. Otherwise it tests the
+ * lowerEquipmentIndexState or upperEquipmentIndexState is zero. Otherwise it tests the
  * matching-slot count: a passing test with retreatPanelXTo132 zero sets that
  * byte to 1 and selects work step 7. A failed test clears retreatPanelXTo132.
  * The other count-test paths select work mode 2 and clear work step 3.
@@ -28,22 +28,22 @@ void selectPadMatchingLatch(void) {
   switch (GAME_FRONT_PAD_STATE & 0xD4) {
   case 0x10:
     selectionMode = 7;
-    D_8014403D = 4;
+    frontendStepState = 4;
     work = scratchpadWorkPointer;
     work[3]++;
     break;
   case 0x80:
     selectionMode = 7;
-    D_8014403D = 4;
+    frontendStepState = 4;
     work = WORLD00_AREA030_SCRATCH_PTR;
     work[2] = 9;
     scratchpadWorkPointer[3] = 0;
     break;
   case 0x40:
     selectionMode = 7;
-    if (D_80145026 == 0 || D_80145028 == 0) {
+    if (lowerEquipmentIndexState == 0 || upperEquipmentIndexState == 0) {
       work = WORLD00_AREA030_SCRATCH_PTR;
-      D_8014403D = 4;
+      frontendStepState = 4;
       work[2] = 9;
       scratchpadWorkPointer[3] = 0;
     } else {
@@ -51,7 +51,7 @@ void selectPadMatchingLatch(void) {
         if (retreatPanelXTo132 == 0) {
           retreatPanelXTo132 = 1;
           work = WORLD00_AREA030_SCRATCH_PTR;
-          D_8014403D = 4;
+          frontendStepState = 4;
           work[3] = 7;
           break;
         }
@@ -65,7 +65,7 @@ void selectPadMatchingLatch(void) {
     break;
   case 0x04:
     selectionMode = 7;
-    D_8014403D = 4;
+    frontendStepState = 4;
     work = WORLD00_AREA030_SCRATCH_PTR;
     work[2] = 0xA;
     scratchpadWorkPointer[3] = 0;

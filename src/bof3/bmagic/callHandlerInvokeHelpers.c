@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F08C4[])(void); /* @source 0x801F08C4 @kind data */
 
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderClutTexelQuads(void); /* @source 0x801F01F0 @kind function */
 
 /* @source 0x801EFE5C
@@ -20,7 +20,7 @@ extern void renderClutTexelQuads(void); /* @source 0x801F01F0 @kind function */
 void callHandlerInvokeHelpers(void) {
   D_801F08C4[g_battle_work[2]]();
   if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     renderClutTexelQuads();
   }
 }

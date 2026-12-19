@@ -12,8 +12,8 @@ void NO_SIBLING_CALLS callGroupPhaseHandler(void)
 
     handlers = dimGreenPrimitivesZigzag;
     if (D_801462E0 != 5) {
-        D_801459F0 = 0x800F0800;
+        dispatchContextState = 0x800F0800;
         handlers.handlers[SPAD_PTR_SLOT(u8, 0x44)[1]]();
-        D_801459F0 = 0x800D3800;
+        dispatchContextState = 0x800D3800;
     }
 }

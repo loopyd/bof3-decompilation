@@ -46,7 +46,7 @@ void buildRankingList(void) {
         if (isBattlerActorEligible(count) != 0u) {
           u16 value;
 
-          value = D_80145F28[count].half_00;
+          value = partyRankingValueTable[count].half_00;
           total += value;
           if (maximum_one < value) {
             maximum_one = value;
@@ -77,8 +77,8 @@ void buildRankingList(void) {
             local_row_offset = (u32)(u8)phase_value * 0x140u;
             rankingEntries[count].value = 0;
           } while (0);
-          if (FIELD_REF(volatile u8, (u8*)D_80145FA9 + local_row_offset, 0u) == 4u) {
-            kind = D_801CA718[((u32)FIELD_REF(volatile u16, &D_80145FA9[(u8)phase_value], 1u) * 0x14u) + 1u];
+          if (FIELD_REF(volatile u8, (u8*)battleSetupModeState + local_row_offset, 0u) == 4u) {
+            kind = selectionKindFlagsTable[((u32)FIELD_REF(volatile u16, &battleSetupModeState[(u8)phase_value], 1u) * 0x14u) + 1u];
             if (kind == maximum_one) {
               goto store_kind_two;
             }
@@ -102,11 +102,11 @@ void buildRankingList(void) {
           }
         kind_done:
           rank = 5u;
-          mode_or_argument = D_80145FA9[(u8)phase_value].byte_00;
+          mode_or_argument = battleSetupModeState[(u8)phase_value].byte_00;
           if (mode_or_argument == rank) {
             rankingEntries[count].value = maximum_one;
           }
-          mode_or_argument = D_80145F0A[(u8)phase_value].byte_00;
+          mode_or_argument = partyRollThresholdTable[(u8)phase_value].byte_00;
           rank = findThresholdRank(mode_or_argument, 1u);
           rank_entry_offset = (u32)count * 4u;
           rank_table_offset = (u32)(u8)rank * 2u;
@@ -117,7 +117,7 @@ void buildRankingList(void) {
           } while (0);
           FIELD_REF(s16, rankingEntries, rank_entry_offset) =
               (s16)(FIELD_REF(s16, rankingEntries, rank_entry_offset) +
-                    D_80145F28[(u8)phase_value].half_00);
+                    partyRankingValueTable[(u8)phase_value].half_00);
           count += 1u;
         }
       }
@@ -133,7 +133,7 @@ void buildRankingList(void) {
     bonus_base = enemyRankBonuses;
     while ((u8)phase_value < 0x0bu) {
       if ((flaggedActorMode == 0u) ||
-          ((D_801EB734[(u8)phase_value - 3u].word_00 & 0x8000u) != 0u)) {
+          ((enemyStatusFlagsTable[(u8)phase_value - 3u].word_00 & 0x8000u) != 0u)) {
         if (isBattlerActorEligible(admitted_enemy = (u8)phase_value) != 0u) {
           u32 rank;
           u32 enemy_index;
@@ -215,7 +215,7 @@ void buildRankingList(void) {
 
   count = 0u;
   while (count < 0x0bu) {
-    FIELD_REF(volatile u8, &D_8014630C, count) = 0xffu;
+    FIELD_REF(volatile u8, &rankedOwnerListTable, count) = 0xffu;
     count += 1u;
   }
   count = 0u;
@@ -226,7 +226,7 @@ void buildRankingList(void) {
   copy_count = &rankingCount;
   if (*copy_count != 0u) {
     do {
-      FIELD_REF(volatile u8, &D_8014630C, count) = (u8)rankingEntries[count].index;
+      FIELD_REF(volatile u8, &rankedOwnerListTable, count) = (u8)rankingEntries[count].index;
       count += 1u;
     } while (count < *copy_count);
   }

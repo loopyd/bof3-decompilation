@@ -12,9 +12,9 @@ void copyScratchLocalWork(void) {
   volatile Battle03LocalWork* work;
   u8*                         scratch_work;
 
-  D_80146250->unk_123 = battleWork[0x4b];
+  publishedWorkRecordState->unk_123 = battleWork[0x4b];
   scratch_work = battleWork;
-  work = D_80146250;
+  work = publishedWorkRecordState;
   work->unk_134 = *(u16*)(scratch_work + 0x58);
   scratch_work[4] = 0;
   SPAD_PTR_SLOT(u8, 0x44)[2] = 1;

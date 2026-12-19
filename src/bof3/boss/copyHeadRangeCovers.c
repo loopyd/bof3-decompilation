@@ -22,14 +22,14 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * size-0x50 helper and to the range test, so the array stays byte-shaped here
  * and the stride is spelled out at the subscript. Splat binds the address
  * through this target's generated undefined_syms_auto.txt. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Battler work records in main RAM, outside this overlay's image. The battle
  * lifts index the same array with a 0x118-byte stride; this handler only passes
  * one record base to the size-0x50 helper and to the range test, so the array
  * stays byte-shaped here and the stride is spelled out at the subscript. Splat
  * binds the address through this target's generated undefined_syms_auto.txt. */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 
 /* The 0x74-byte head of a work record: 29 words, copied as one block by the
  * original's seven 16-byte rounds plus the trailing word. Declared as a word
@@ -38,7 +38,7 @@ typedef struct Boss033WorkHead {
   u32 words_00[29];
 } Boss033WorkHead;
 
-/* One queued slot-store entry of the D_801EC330 array, 0x78 bytes. The battle
+/* One queued slot-store entry of the queuedSlotStoreTable array, 0x78 bytes. The battle
  * lift copySelectedWorkToQueuedSlot owns the same record layout in
  * include/bof3/battle/battle03_internal.h as Battle03SlotStore; this target
  * keeps its own declaration because it does not include the battle header, and
@@ -59,7 +59,7 @@ typedef struct Boss033QueuedSlot {
   u32 ptr_74;
 } Boss033QueuedSlot;
 
-extern Boss033QueuedSlot D_801EC330[]; /* @source 0x801EC330 @kind unknown */
+extern Boss033QueuedSlot queuedSlotStoreTable[]; /* @source 0x801EC330 @kind unknown */
 
 /* Shared slot-store allocator of the battle executable, declared here with the
  * prototype the battle lift claimFreeActionSlot uses; the boss module passes the pair
@@ -83,7 +83,7 @@ extern void selectActiveWorkSequence(u32 flag);
 
 /* Per-state handler of the main executable, not lifted; the original passes the
  * battle state byte it selects the record with. */
-extern void func_800A9820(u8 arg0);
+extern void markBattlerTargetReady(u8 arg0);
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
@@ -100,7 +100,7 @@ extern u8 stepActiveWorkSequence(void);
  *           nothing when that byte is 0xFF. Otherwise it copies the 0x74-byte
  *           head of the scratch work object published at the pointer cell
  *           0x1F800044 into the entry selected by that index at the 0x78-byte
- *           stride of D_801EC330, keeps the copied byte at entry offset 0 and
+ *           stride of queuedSlotStoreTable, keeps the copied byte at entry offset 0 and
  *           sets bytes +0x01 = 1, +0x02 = 0, +0x03 = 0, +0x04 = 0, +0x05 = 6 and
  *           +0x06 = 3, then clears bit 0x40 of the kept byte and stores it back
  *           at offset 0. It publishes the scratch cell at entry offset +0x74,
@@ -108,12 +108,12 @@ extern u8 stepActiveWorkSequence(void);
  *           that work byte is non-zero, decrements it by one. It then applies
  *           the main executable helper func_800AF2B4 to the record selected by
  *           the battle state byte 0x80146384 with the constant size 0x50: the
- *           local work record D_80145E90 at the 0x140-byte stride while the
- *           state byte is below three, otherwise the battler record D_801EB2E8
+ *           local work record partyWorkRecordTable at the 0x140-byte stride while the
+ *           state byte is below three, otherwise the battler record battlerWorkRecordsTable
  *           at the 0x118-byte stride. When the range test checkSizeWithinRecord, given
  *           that record and the constant 0x10000, reports the scratch work
  *           object inside the record range, it requests resource 5 through
- *           selectActiveWorkSequence, runs the per-state handler func_800A9820 with the
+ *           selectActiveWorkSequence, runs the per-state handler markBattlerTargetReady with the
  *           state byte and advances work byte 2, the step index, by one;
  *           otherwise that step index is untouched. It finishes with the
  *           readiness helper stepActiveWorkSequence, whose returned byte it discards.
@@ -140,19 +140,19 @@ void copyHeadRangeCovers(
   index = (u8)claimFreeActionSlot(3u, 6u);
   if (index != 0xFFu) {
     head = (Boss033WorkHead *)scratchpadWorkPointer;
-    record = &D_801EC330[index];
+    record = &queuedSlotStoreTable[index];
     *(Boss033WorkHead *)record = *head;
-    flags = D_801EC330[index].unk_00;
-    D_801EC330[index].unk_06 = 0x3;
-    D_801EC330[index].unk_05 = 0x6;
-    D_801EC330[index].unk_01 = 0x1;
-    D_801EC330[index].unk_02 = 0x0;
-    D_801EC330[index].unk_03 = 0x0;
-    D_801EC330[index].unk_04 = 0x0;
-    D_801EC330[index].unk_00 = flags & 0xBF;
+    flags = queuedSlotStoreTable[index].unk_00;
+    queuedSlotStoreTable[index].unk_06 = 0x3;
+    queuedSlotStoreTable[index].unk_05 = 0x6;
+    queuedSlotStoreTable[index].unk_01 = 0x1;
+    queuedSlotStoreTable[index].unk_02 = 0x0;
+    queuedSlotStoreTable[index].unk_03 = 0x0;
+    queuedSlotStoreTable[index].unk_04 = 0x0;
+    queuedSlotStoreTable[index].unk_00 = flags & 0xBF;
     work = scratchpadWorkPointer;
-    D_801EC330[index].ptr_74 = (u32)work;
-    D_801EC330[index].unk_0b = work[0xB];
+    queuedSlotStoreTable[index].ptr_74 = (u32)work;
+    queuedSlotStoreTable[index].unk_0b = work[0xB];
     work = scratchpadWorkPointer;
     if (work[0xB] != 0u) {
       work[0xB] -= 1u;
@@ -160,17 +160,17 @@ void copyHeadRangeCovers(
   }
   state = &D_80146384;
   if (*state < 3u) {
-    func_800AF2B4(D_80145E90 + *state * 0x140, 0x50);
-    if (checkSizeWithinRecord(D_80145E90 + *state * 0x140, 0x10000) != 0u) {
+    func_800AF2B4(partyWorkRecordTable + *state * 0x140, 0x50);
+    if (checkSizeWithinRecord(partyWorkRecordTable + *state * 0x140, 0x10000) != 0u) {
       selectActiveWorkSequence(0x5);
-      func_800A9820(*state);
+      markBattlerTargetReady(*state);
       scratchpadWorkPointer[2]++;
     }
   } else {
-    func_800AF2B4(D_801EB2E8 + *state * 0x118, 0x50);
-    if (checkSizeWithinRecord(D_801EB2E8 + *state * 0x118, 0x10000) != 0u) {
+    func_800AF2B4(battlerWorkRecordsTable + *state * 0x118, 0x50);
+    if (checkSizeWithinRecord(battlerWorkRecordsTable + *state * 0x118, 0x10000) != 0u) {
       selectActiveWorkSequence(0x5);
-      func_800A9820(*state);
+      markBattlerTargetReady(*state);
       scratchpadWorkPointer[2]++;
     }
   }

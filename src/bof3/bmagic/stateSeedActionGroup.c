@@ -25,8 +25,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable action-slot allocator, outside this overlay image and
  * bound by this target's generated undefined_funcs_auto.txt. Both calls pass
@@ -36,7 +36,7 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
 /* Shared main-executable effect resource helper, outside this overlay image
  * and bound by this target's generated undefined_funcs_auto.txt; the body
  * reaches it with resource 0x100. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEC5C
  * @behavior Work byte 1 state 0 of this overlay: entry 0 of the two-word code
@@ -63,7 +63,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           0x801EC334, the one-based ordinal at 0x801EC339, the zero-based
  *           ordinal at 0x801EC33B, the reloaded work pointer at slot word
  *           0x801EC3A4 and one more increment of work byte 0xB, the claim count.
- *           It ends by calling func_8015D71C(0x100). Takes no arguments and
+ *           It ends by calling requestResourceSelector(0x100). Takes no arguments and
  *           returns nothing through the jr $ra at 0x801EEDD0; the 0x20-byte
  *           frame keeps $ra at 0x1C and $s0 to $s2 at 0x10 to 0x18. The roles
  *           of the work bytes, of the slot bytes and of the allocator mode 0x51
@@ -104,7 +104,7 @@ void stateSeedActionGroup(void) {
   record = g_battle_work;
   D_801EC331[offset] = 0;
   work = g_battle_work;
-  *(u32 *)&D_801EC3A4[offset] = (u32)record;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)record;
   work[0xB]++;
   i = 0;
   do {
@@ -114,11 +114,11 @@ void stateSeedActionGroup(void) {
     D_801EC331[offset] = 1;
     D_801EC334[offset] = first;
     D_801EC339[offset] = i + 1;
-    D_801EC33B[offset] = i;
+    actionSlotSelectorTable[offset] = i;
     record = g_battle_work;
-    *(u32 *)&D_801EC3A4[offset] = (u32)work;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
     record[0xB]++;
     i++;
   } while (i < 8);
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 }

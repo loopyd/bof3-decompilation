@@ -17,8 +17,8 @@ extern u8 D_800C32B8; /* @source 0x800C32B8 @kind unknown */
  * call, and the two halfwords of the 0x140-stride local work record based at
  * 0x80145E90 that this handler restores (record offsets 0x88 and 0x8A). */
 extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
-extern u16 D_80145F18; /* @source 0x80145F18 @kind unknown */
-extern u16 D_80145F1A; /* @source 0x80145F1A @kind unknown */
+extern u16 partyCurrentHpTable; /* @source 0x80145F18 @kind unknown */
+extern u16 partyLearnedLevelTable; /* @source 0x80145F1A @kind unknown */
 
 /* Shared mode-tuple service of the main program; the in-repo lifts of the boss
  * overlays record it as seeding the three-byte battle mode tuple at 0x801462E0
@@ -51,7 +51,7 @@ void initModeTuple530(void); /* @source 0x801DDF28 */
 void stateRestoreSavedRecord(
     void) {
   D_80146875 = 4;
-  D_80145F18 = D_800C32B4;
-  D_80145F1A = D_800C32B8;
+  partyCurrentHpTable = D_800C32B4;
+  partyLearnedLevelTable = D_800C32B8;
   initModeTuple530();
 }

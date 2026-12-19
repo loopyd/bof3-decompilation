@@ -5,7 +5,7 @@
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Scratchpad halfword that publishes the work-record index being activated. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* This overlay's own activation entries: the four 16-byte records that follow
  * the twelve-word state-handler run at 0x801FBF48 and precede the thirteen-word
@@ -78,7 +78,7 @@ void claimActivateBothActivation(
     return;
   }
   entry = D_801FBF78;
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   workRecordTable[second * 152] = 1;
   *scratch = first;
   func_801A65A0(entry);

@@ -13,10 +13,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * helper, the third the random shade the two vertex colours start from and the
  * fourth the number of primitives the loop emits. The halfwords at 0x1F800014
  * hold the sample the two projections consume. */
-extern volatile s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern volatile s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern volatile s32 D_1F800008; /* @source 0x1F800008 @kind data */
-extern volatile s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern volatile s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern volatile s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern volatile s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern volatile s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared main-executable helper that queues the primitive the shared cursor
@@ -34,7 +34,7 @@ s32 mathSineFixed(s32 arg0);
 
 /* Shared primitive header helper: stamps the code, length and tpage words of
  * the primitive the shared cursor holds. */
-void func_8017AA94(void *arg0);
+void stampPrimitiveHeader(void *arg0);
 
 /* @source 0x801EF9A4
  * @behavior The argument-free band step of this overlay's magic effect. It
@@ -119,14 +119,14 @@ void renderGouraudBandOver(
   s32  origin_x;
   s32  origin_y;
 
-  base = (s32*)&D_1F800000;
+  base = (s32*)&scratchpadTypeFlagsTable;
   *base = 0x80;
-  D_1F800004 = (s32)((s32)(((((u8*)g_battle_work)[0x0b]) + 2) & 0x0fu) << 8);
-  D_1F80000C = ((u8*)g_battle_work)[0x0a];
-  *(s32*)&D_1F800008 = rand() & 0x3f;
+  scratchpadAngleState = (s32)((s32)(((((u8*)g_battle_work)[0x0b]) + 2) & 0x0fu) << 8);
+  scratchpadCentreYState = ((u8*)g_battle_work)[0x0a];
+  *(s32*)&scratchpadWidthState = rand() & 0x3f;
   i = 1;
   scratchpadVectors.vx = 0;
-  rotation_or_product = mathSineFixed(D_1F800004) * *base;
+  rotation_or_product = mathSineFixed(scratchpadAngleState) * *base;
   scratchpadVectors.vz = 0;
   stage = (s32*)(base + 1);
   count_or_ready = stage[2];
@@ -146,16 +146,16 @@ void renderGouraudBandOver(
     linkGridPrimitive(origin_x, origin_y, 2, 0x0c);
 
     prim = g_PrimCursor;
-    func_8017AA94(prim);
+    stampPrimitiveHeader(prim);
     SetSemiTrans(prim, 1);
 
     RotTransPers(&scratchpadVectors, (long*)(prim + 8), (long*)&projected,
                  (long*)&depth);
 
     if (rand() & 1) {
-      D_1F800000 = (rand() & 0x1f) + 0xa0;
+      scratchpadTypeFlagsTable = (rand() & 0x1f) + 0xa0;
     } else {
-      D_1F800000 = 0xa0 - (rand() & 0x1f);
+      scratchpadTypeFlagsTable = 0xa0 - (rand() & 0x1f);
     }
 
     phase = (s32)((s32)(((((u8*)g_battle_work)[0x0b]) + i + 2) & 0x0fu) << 8);

@@ -3,11 +3,11 @@
 extern u8 exeFlagBank;
 extern u8 modeAt8014933;
 
-void func_8015B5A8(void* flag_bank, u8 bit_index);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F39A4
  * @behavior Overlay handler: clears bit 0x46 of the shared main-RAM flag bank
- *           at 0x80144F28 through the shared bit-clear helper func_8015B5A8
+ *           at 0x80144F28 through the shared bit-clear helper clearSharedFlagBit
  *           and then clears the shared overlay state byte at 0x8014933B to
  *           zero. Takes no arguments and returns nothing; its 0x18-byte frame
  *           only keeps $ra across the call.
@@ -15,7 +15,7 @@ void func_8015B5A8(void* flag_bank, u8 bit_index);
  * Name evidence: the first argument of the call is the shared flag bank
  * 0x80144F28 and the second is the bit index 0x46, the call shape this
  * repository's already-exact siblings record for the bit-clear helper
- * func_8015B5A8 (for example clearSharedFlagBit4EWorld04Area17213_801F4324
+ * clearSharedFlagBit (for example clearSharedFlagBit4EWorld04Area17213_801F4324
  * with index 0x4E and clearScenarioFlagBit3CAndQueueCue203World03Area11913_801F4554
  * with 0x3C). The trailing store clears 0x8014933B, the overlay state byte
  * this same target's neighbours seed with 1 and 2
@@ -29,6 +29,6 @@ void func_8015B5A8(void* flag_bank, u8 bit_index);
  * @residual none
  */
 void stateSharedFlagOverlay(void) {
-  func_8015B5A8(&exeFlagBank, 0x46);
+  clearSharedFlagBit(&exeFlagBank, 0x46);
   modeAt8014933 = 0;
 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 
 void drawMarkerSpriteLayers(
     s16 arg0, s16 arg1);
@@ -25,7 +25,7 @@ void setWorkState2To3(
     void) {
   u8* record;
 
-  if (D_801454F2 == 2) {
+  if (workGateModeState == 2) {
     SPAD_PTR_SLOT(u8, 0x44)[2] = 3;
   }
   record = SPAD_PTR_SLOT(u8, 0x44);

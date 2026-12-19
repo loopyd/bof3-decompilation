@@ -8,8 +8,8 @@
  */
 u8* selectWorkRecordBase(u8 arg0) {
   if (arg0 < 3u) {
-    return (u8*)&D_80145E90[arg0];
+    return (u8*)&partyWorkRecordTable[arg0];
   }
 
-  return D_801EB2E8 + ((arg0 * 36u - arg0) * 8u);
+  return battlerWorkRecordsTable + ((arg0 * 36u - arg0) * 8u);
 }

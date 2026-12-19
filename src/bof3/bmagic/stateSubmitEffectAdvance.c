@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address.
  * The original materialises the cell address once in a saved register across
  * the first helper call and reads the pointer through it before each call. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle target byte at 0x80146384, outside this overlay image and bound
  * by the generated undefined_syms_auto.txt row; the original reads it with a
@@ -22,9 +22,9 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * byte (unused here), and 0x800A9820 forwards the unsigned battle byte. All
  * three sit outside this payload and are backed by this target's generated
  * undefined_funcs_auto.txt rows. */
-extern void func_80196718(void *arg0); /* @source 0x80196718 @kind function */
-extern s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C @kind function */
-extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
+extern void submitBattleRecord(void *arg0); /* @source 0x80196718 @kind function */
+extern s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C @kind function */
+extern void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 @kind function */
 
 /* @source 0x801EF078
  * @behavior Work-byte-1 handler entry 2 of the fifteen-entry handler-pointer
@@ -56,11 +56,11 @@ extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
  */
 void stateSubmitEffectAdvance(void) {
   if ((g_battle_work[9] += 2) == 0x10) {
-    u8 **cell = &D_8014638C;
+    u8 **cell = &battleSourceRecordState;
 
-    func_80196718(*cell);
-    func_8019651C(*cell, -8, -8, -8, 1);
-    func_800A9820(D_80146384);
+    submitBattleRecord(*cell);
+    submitPositionEffect(*cell, -8, -8, -8, 1);
+    markBattlerTargetReady(D_80146384);
     g_battle_work[2]++;
   }
 }

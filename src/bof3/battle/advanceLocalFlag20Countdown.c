@@ -17,14 +17,14 @@ u8 advanceLocalFlag20Countdown(void) {
   index = 0u;
   do {
     if (checkBattlerBlockedUnavailable(index) == 0u) {
-      if ((D_80145E90[index].unk_80 & 0x20u) != 0u) {
+      if ((partyWorkRecordTable[index].unk_80 & 0x20u) != 0u) {
         if (shouldTriggerBattlerCountdown(index) != 0u) {
           last_index = index;
-          D_80145E90[index].unk_121 = 0u;
-          D_80145E90[index].unk_80 &= 0xffdfu;
+          partyWorkRecordTable[index].unk_121 = 0u;
+          partyWorkRecordTable[index].unk_80 &= 0xffdfu;
           count += 1u;
         } else {
-          D_80145E90[index].unk_121 += 1u;
+          partyWorkRecordTable[index].unk_121 += 1u;
         }
       }
     }
@@ -40,7 +40,7 @@ u8 advanceLocalFlag20Countdown(void) {
       copyBattlerNameText(last_index);
       event_id = 0x28u;
     }
-    event_id = func_801502D0(event_id);
+    event_id = resolveTextHandle(event_id);
     setupEventDispatchSlot(2u, 0u, 0u, 0x2du, event_id);
     return 1u;
   }

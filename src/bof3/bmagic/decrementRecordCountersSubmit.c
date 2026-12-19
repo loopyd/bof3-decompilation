@@ -14,18 +14,18 @@ typedef struct BmagicMagic16703CounterRecord {
     u8 pad_03[9];
 } BmagicMagic16703CounterRecord;
 
-extern BmagicMagic16703CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern BmagicMagic16703CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 
 /* Shared battle record pointer cell at 0x8014638C, outside this payload. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle byte at 0x80146384, forwarded when the selected record's
  * leading counter reaches zero. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Shared submit and status helpers of the main executable. */
-extern void func_80196718(void *record); /* @source 0x80196718 @kind function */
-extern void func_800AF814(u8 value); /* @source 0x800AF814 @kind function */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 @kind function */
+extern void completeBattlerTarget(u8 value); /* @source 0x800AF814 @kind function */
 
 /* @source 0x801EF080
  * @behavior Entry 4 of the six-word work byte 1 handler run at 0x801EEC04
@@ -39,7 +39,7 @@ extern void func_800AF814(u8 value); /* @source 0x800AF814 @kind function */
  *           group, then re-reads both once more and tests the selected
  *           record's signed leading counter. Only when that byte reads zero
  *           does it submit the record read from cell 0x8014638C through
- *           func_80196718, invoke func_800AF814 with the shared byte at
+ *           submitBattleRecord, invoke completeBattlerTarget with the shared byte at
  *           0x80146384, and increment work byte 1 through a fresh read of the
  *           work pointer cell. Takes no arguments, returns nothing and keeps
  *           a 0x28-byte frame holding only $ra at 0x20. The counter record and
@@ -52,12 +52,12 @@ extern void func_800AF814(u8 value); /* @source 0x800AF814 @kind function */
  * @residual none
  */
 void decrementRecordCountersSubmit(void) {
-    D_80145BD6[g_battle_work[0xA]].counter_00--;
-    D_80145BD6[g_battle_work[0xA]].counter_01--;
-    D_80145BD6[g_battle_work[0xA]].counter_02--;
-    if ((s8)D_80145BD6[g_battle_work[0xA]].counter_00 == 0) {
-        func_80196718(D_8014638C);
-        func_800AF814(D_80146384);
+    battleCounterRecordTable[g_battle_work[0xA]].counter_00--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_01--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_02--;
+    if ((s8)battleCounterRecordTable[g_battle_work[0xA]].counter_00 == 0) {
+        submitBattleRecord(battleSourceRecordState);
+        completeBattlerTarget(D_80146384);
         g_battle_work[1]++;
     }
 }

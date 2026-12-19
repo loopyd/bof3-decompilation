@@ -12,7 +12,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * object's countdown word at +0x0C. The leading bytes 0x03, 0x01, 0x00 mean
  * step 0 ramps twice per four countdown ticks, step 1 once per two and the
  * later steps on every tick. The address sits inside the overlay's final data
- * span (the Splat textbin block T_801FDD74), which defines no label for it, so
+ * span (the Splat textbin block effectRampHandlerTable), which defines no label for it, so
  * the generated undefined_syms_auto.txt row binds it. */
 extern u8 D_801FDD9C[]; /* @source 0x801FDD9C @kind data */
 

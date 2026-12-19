@@ -23,7 +23,7 @@ void copyClutRowShadow(void) {
   u16   value;
   u8*   work;
 
-  if ((D_80146250[0x12C] & 8u) == 0u) {
+  if ((publishedWorkRecordState[0x12C] & 8u) == 0u) {
     return;
   }
 
@@ -40,7 +40,7 @@ void copyClutRowShadow(void) {
     i++;
   } while (i < 0x20);
 
-  work = D_80146250;
+  work = publishedWorkRecordState;
   paletteStageSerial = 1u;
   work[0x12C] &= 0xF7u;
 }

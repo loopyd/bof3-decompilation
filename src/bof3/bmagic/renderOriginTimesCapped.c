@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the seed pointer, so the two views are separate variables. The radius is
  * stored as a halfword but read back with a signed `lh` for every product,
  * which is why the scale is taken through an (s16 *) view. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad three-vertex shape at 0x1F800014: the base the original holds in a
  * callee-saved register for the whole loop, so vertex 0 is this cell, vertex 1
@@ -32,7 +32,7 @@ extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
  * TimesWorkByte9TintedByShadeRampIndexedByWorkByteALowNibble at 0x801F002C of
  * the magic079 payload also gives its own seed helper. No in-image symbol names
  * 0x8017A97C, so it keeps its address name. */
-void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
@@ -63,7 +63,7 @@ s32 GetGraphType(void);
  *           the shade saturates at half intensity.
  *           It then emits eight triangles, one per 0x200 step of the 0x1000
  *           circle, so the eight wedges close the ring. A triangle is a
- *           semi-transparent gouraud POLY_G3 seeded by func_8017A97C whose
+ *           semi-transparent gouraud POLY_G3 seeded by seedTrianglePrimitive whose
  *           vertices are the origin, the previous ring point and the current
  *           ring point; the current point is the sampler pair of the step phase
  *           scaled by the radius and shifted right 12, and it becomes the next
@@ -111,7 +111,7 @@ void renderOriginTimesCapped(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = 0x180;
   *(u16 *)0x1F800024 = (mathSineFixed(0) * *(s16 *)cells) >> 12;
   *(u16 *)0x1F800026 = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
@@ -121,10 +121,10 @@ void renderOriginTimesCapped(
 
   i = 1;
   shape = (SVECTOR *)&scratchpadVectors;
-  tint = &D_1F800000;
+  tint = &scratchpadTypeFlagsTable;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     shape[0].vx = 0;

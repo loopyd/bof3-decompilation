@@ -21,7 +21,7 @@ void renderGouraudFanTriangles(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4) {
   angle = 0;
   do {
     primitive = g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     do {
       next = angle + 0x80;

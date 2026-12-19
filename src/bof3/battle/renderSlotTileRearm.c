@@ -29,24 +29,24 @@ void renderSlotTileRearm(void) {
   do {
     level = 0x3c0;
   } while (0);
-  work = D_801EC2E0;
+  work = queuedSlotState;
   D_8014932C = (u16)(D_8014932C - work->unk_0c);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, level, 0), 0);
   appendRenderPrim(1, 0x0c);
   if (actingBattlerIndex < 3u) {
-    level = D_801EC2E0->unk_10;
+    level = queuedSlotState->unk_10;
     drawColorTilePrim(0, 0, 0x0b, (u16)((level << 10) + (level << 5) + level),
                       1);
   } else {
-    drawColorTilePrim(0, 0, 0x0b, (D_801EC2E0->unk_10 << 10) & 0xfc00, 1);
+    drawColorTilePrim(0, 0, 0x0b, (queuedSlotState->unk_10 << 10) & 0xfc00, 1);
   }
-  slot = D_801EC2E0;
+  slot = queuedSlotState;
   D_80149333 = 2;
   slot->unk_10 = slot->unk_10 + 8;
   if (slot->unk_09 != 0) {
     slot->unk_09 = slot->unk_09 - 1;
   } else {
     slot->unk_01++;
-    D_801EC2E0->unk_09 = 2;
+    queuedSlotState->unk_09 = 2;
   }
 }

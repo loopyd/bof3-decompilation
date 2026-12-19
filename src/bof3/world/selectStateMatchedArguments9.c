@@ -3,14 +3,14 @@
 /* Leading byte of the main-RAM game-mode record, which the original reads with
  * a single `lbu` at the record base; no other field of the record is used.
  * @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 /* Signed leading byte of the shared scenario state record that
  * emi/etc/game/00 declares as scenarioState. The original takes it with `lb`
  * and tests it against 8, so the cell keeps that signed byte width.
  * @source 0x80146870 @kind bss */
 extern s8 scenarioState;
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
- * D_801C84BC handler table with this byte, and the world overlays publish
+ * uiModeHandlerTable handler table with this byte, and the world overlays publish
  * their next state entry here. The original stores it with one `sb`.
  * @source 0x801448EB @kind unknown */
 extern u8 uiMode;
@@ -25,7 +25,7 @@ extern u8 uiMode;
  *   frame, no stack use and a single `sb`.
  *
  * Name evidence: 0x801448EB is the state selector that etc/game/00 dispatches
- *   its D_801C84BC handler table through (dispatchIndexedStateHandler reads it
+ *   its uiModeHandlerTable handler table through (dispatchIndexedStateHandler reads it
  *   as an s8 table index) and that the world overlays set as their state
  *   entry; 0x80146870 is the leading byte of the etc/game/00 scenario-state
  *   record, declared s8 at its original `lb` width in
@@ -59,7 +59,7 @@ s32 selectStateMatchedArguments(u16 arg0,
   if (arg1 != 0xE) {
     return 0;
   }
-  if (D_80145E98 == 1) {
+  if (recordGameModeTable == 1) {
     if (scenarioState >= 8) {
       uiMode = 0x1A;
     } else {

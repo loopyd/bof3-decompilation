@@ -11,9 +11,9 @@ extern u8 D_8014832E;
  * table and that this body advances to 1. */
 extern s8 D_80146872;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8015C088(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 void func_801C16B8(void);
 void dispatchSceneHandler(u8 index);
 
@@ -23,12 +23,12 @@ void dispatchSceneHandler(u8 index);
  * D_801FBF48 that callStateHandler3
  * (0x801F7D14) indexes with the signed shared main-RAM scenario state byte
  * D_80146872, so no in-image `jal` targets it. It runs the shared front-end
- * startup helper func_8015C088, arms the front-end effect bank byte
+ * startup helper startFrontendSession, arms the front-end effect bank byte
  * D_8014832E with 0x1F, runs the shared field-record reinitializer
  * func_801C16B8, runs the active scenario's own handler 0 through
  * dispatchSceneHandler(0), sets bit 0x43 and then clears bit 0x42 of the shared
  * main-RAM flag bank exeFlagBank through the main-executable bit-set helper
- * func_8015B580 and bit-clear helper func_8015B5A8, and finishes by advancing
+ * setSharedFlagBit and bit-clear helper clearSharedFlagBit, and finishes by advancing
  * the shared scenario state byte D_80146872 to 1 for the next frame. It reads
  * no other state, takes no arguments and returns nothing.
  *
@@ -41,14 +41,14 @@ void dispatchSceneHandler(u8 index);
  * emi/scenario/scena01/00) carries as entry 0 of that overlay's own handler
  * table: dispatchSceneHandler(0), then D_80146872 = 1. The shared-helper roles above
  * are recorded by the exact lifts stateFlagRequest
- * (0x801FB414, func_8015C088 and func_8015B580) and
+ * (0x801FB414, startFrontendSession and setSharedFlagBit) and
  * reinitializeAllFieldRecordsAndKeepRecordZeroFlaggedScenarioScena0800_801FA32C
  * (0x801FA32C, func_801C16B8); dispatchSceneHandler is the front-end scene init its
  * sibling names in the same call order.
  *
  * Shape: statement order, operand forms, offset spellings and declaration
  * style come from three exact siblings. The `extern u8` bank cell plus
- * `void func_8015B580(u32 arg0, s32 arg1)` setter/clearer pair and the
+ * `void setSharedFlagBit(u32 arg0, s32 arg1)` setter/clearer pair and the
  * `(u32)&exeFlagBank` argument spelling are those of the exact lift
  * setFlag6eThenSetFlag71WhenFlags6dTo70SetWorld01Area05613_801F346C
  * (0x801F346C, world01/area056/13), whose bytes show the same `lui`/`addiu`
@@ -71,11 +71,11 @@ void dispatchSceneHandler(u8 index);
  * @residual none
  */
 void bootSceneState(void) {
-  func_8015C088();
+  startFrontendSession();
   D_8014832E = 0x1F;
   func_801C16B8();
   dispatchSceneHandler(0u);
-  func_8015B580((u32)&exeFlagBank, 0x43);
-  func_8015B5A8((u32)&exeFlagBank, 0x42);
+  setSharedFlagBit((u32)&exeFlagBank, 0x43);
+  clearSharedFlagBit((u32)&exeFlagBank, 0x42);
   D_80146872 = 1;
 }

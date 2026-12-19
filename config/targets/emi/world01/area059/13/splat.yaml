@@ -59,7 +59,7 @@ segments:
     - c
     - stateClearFieldSubmit
     - '@source: src/bof3/world/stateClearFieldSubmit2.c'
-    - '@behavior: clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, then reloads that cell and passes the record to the shared submitter func_80196718.'
+    - '@behavior: clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, then reloads that cell and passes the record to the shared submitter submitBattleRecord.'
   - - 400
     - asm
     - clearMapRows

@@ -25,7 +25,7 @@ void tickScratchProgressAdvance(void) {
   work = PSX_REF(u8*, SPAD_BASE + slot_offset);
   work[0x0a]--;
   if (work[0x0a] == 0u) {
-    work = D_801D2744;
+    work = orbitOriginPointerState;
     work[0x0b]++;
     stateClearWorkHead();
   }

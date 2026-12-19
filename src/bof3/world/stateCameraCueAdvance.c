@@ -4,8 +4,8 @@
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's
  * payload. The cue below only fires while the front end holds phase 0. */
@@ -13,7 +13,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* Record draw routine of this overlay, still an `asm` span of this target at
  * 0x801F40F0; it re-reads the same work record and builds the sprite
@@ -27,8 +27,8 @@ void renderAxisSplitScaled(
  *           indexes by the state byte at offset 0x02 of the work record
  *           published at the scratchpad pointer cell 0x1F800044. Reads the
  *           record's route byte at +8 once: when it is non-zero the gate
- *           compares the shared camera word D_80145EC8 with the record's
- *           halfword at +0x3A, and when it is zero it compares D_80145EC4 with
+ *           compares the shared camera word sharedPositionYState with the record's
+ *           halfword at +0x3A, and when it is zero it compares sharedPositionXState with
  *           the record's halfword at +0x36 instead. Both comparisons build the
  *           cell centre (((halfword + 1) << 16) | 0x8000) and take the
  *           absolute difference from the camera word; when that difference
@@ -40,7 +40,7 @@ void renderAxisSplitScaled(
  *           halfword's own cell start (halfword << 16) or the next cell start
  *           ((halfword + 1) << 16) stays within 0x10000. Inside that window
  *           the front-end phase byte D_80143BB0 gates the sound cue 0x200
- *           through func_8015DF18, and the record's step byte at +2, the byte
+ *           through queueFrontendCue, and the record's step byte at +2, the byte
  *           the overlay dispatcher indexes, is advanced by one so the next
  *           dispatch takes entry 2 at 0x801F3F28. The draw routine at
  *           0x801F40F0 runs on every call, including the frames that stay off
@@ -86,7 +86,7 @@ void stateCameraCueAdvance(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -98,11 +98,11 @@ void stateCameraCueAdvance(
      * here rather than once before the arms. */
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -111,7 +111,7 @@ void stateCameraCueAdvance(
     }
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {
@@ -135,7 +135,7 @@ void stateCameraCueAdvance(
   }
 
   if (D_80143BB0 == 0) {
-    func_8015DF18(0x200);
+    queueFrontendCue(0x200);
   }
   {
     /* The original reloads the cursor cell after the cue call and keeps that

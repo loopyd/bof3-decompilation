@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 /* 0x801C1ABC — party/character helper; its exact role is unresolved, so it
  * stays address-anchored like the sibling scena09, scena13 and scena14 wrappers
  * that call it. */
@@ -9,7 +9,7 @@ void func_801C1ABC(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
- * local work records based at D_80145E90. */
+ * local work records based at partyWorkRecordTable. */
 extern u8 workRecordField79Table[];
 /* @source 0x80144908 @kind unknown — six-byte party-id mirror of the live local
  * work records, whose upper three slots are the parallel list at D_8014490B;
@@ -38,8 +38,8 @@ extern u8 D_80146254;
  * each of those three snapshot bytes in order, keeping the snapshot base in $s1
  * across the jal and incrementing its counter in that jal's delay slot. It then
  * re-arms the three-entry overlay effect group for ids 10, 0xff and 0xff through
- * func_80166E88(10, 0xff, 0xff, 0), clears the shared live-local work-record
- * count byte D_80146254, runs the per-id effect teardown func_801C187C for id 10
+ * armEffectGroup(10, 0xff, 0xff, 0), clears the shared live-local work-record
+ * count byte D_80146254, runs the per-id effect teardown tearEffectById for id 10
  * and finishes with the helper func_801C1630. It ignores the record pointer and
  * the second argument its dispatcher passes, writes only that mirror slot and
  * D_80146254, and the 0x28-byte frame holds the eight-byte snapshot at $sp+0x10
@@ -85,8 +85,8 @@ void snapshotPartyPartyMirror(void) {
   for (i = 0; i < 3; i++) {
     func_801C1ABC(slots[i]);
   }
-  func_80166E88(10, 0xff, 0xff, 0);
+  armEffectGroup(10, 0xff, 0xff, 0);
   D_80146254 = 0;
-  func_801C187C(10);
+  tearEffectById(10);
   func_801C1630();
 }

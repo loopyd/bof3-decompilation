@@ -24,7 +24,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * shared rotator samples are scaled by and shifted right 12. The exact sibling
  * reseedScratchRotationAndAdvance in the scenario overlay publishes the same
  * cell the same way. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint and phase cells at 0x1F800004 and 0x1F800008. Both keep their
  * absolute-address form: every access re-forms the address with one lui 0x1F80
@@ -36,8 +36,8 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
  * phase angle: the first rotator call of every vertex takes the computed value
  * directly, while the second call reads the cell back after the first call, so
  * that one load survives as a reload. */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair at 0x80159320/0x80159322, links the primitive at g_PrimCursor
@@ -139,45 +139,45 @@ void renderRotatedTexturedPhased(
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
-  scale = &D_1F800000;
+  scale = &scratchpadTypeFlagsTable;
   *scale = 0x24;
-  D_1F800004 = g_battle_work[9] << 3;
+  scratchpadAngleState = g_battle_work[9] << 3;
 
   primitive = (POLY_FT4 *)g_PrimCursor;
   SetPolyFT4(primitive);
   SetSemiTrans(primitive, (u8)mode);
 
-  D_1F800008 = ((g_battle_work[0xA] + 0xD) & 0xF) << 8;
+  scratchpadWidthState = ((g_battle_work[0xA] + 0xD) & 0xF) << 8;
   primitive->x0 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y0 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((mathSineFixed(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800008 = ((g_battle_work[0xA] + 0xB) & 0xF) << 8;
+  scratchpadWidthState = ((g_battle_work[0xA] + 0xB) & 0xF) << 8;
   primitive->x1 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y1 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((mathSineFixed(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800008 = ((g_battle_work[0xA] + 0x3) & 0xF) << 8;
+  scratchpadWidthState = ((g_battle_work[0xA] + 0x3) & 0xF) << 8;
   primitive->x2 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y2 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((mathSineFixed(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800008 = ((g_battle_work[0xA] + 0x5) & 0xF) << 8;
+  scratchpadWidthState = ((g_battle_work[0xA] + 0x5) & 0xF) << 8;
   primitive->x3 =
       *(u16 *)(g_battle_work + 0x2E) +
-      ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+      ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
   primitive->y3 =
       *(u16 *)(g_battle_work + 0x30) +
-      ((mathSineFixed(D_1F800008) * *scale) >> 12);
+      ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
 
   primitive->tpage = GetTPage(1, (u8)mode, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1FA);
@@ -191,9 +191,9 @@ void renderRotatedTexturedPhased(
   primitive->u3 = (g_battle_work[0xB] << 5) + 0x1F;
   primitive->v3 = 0x40;
 
-  primitive->r0 = D_1F800004;
-  primitive->g0 = D_1F800004;
-  primitive->b0 = D_1F800004;
+  primitive->r0 = scratchpadAngleState;
+  primitive->g0 = scratchpadAngleState;
+  primitive->b0 = scratchpadAngleState;
 
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0x28);

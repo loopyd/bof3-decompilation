@@ -1,7 +1,7 @@
 #include "bof3/world/area03004_internal.h"
 
 /* @source 0x801DAF18
- * @behavior Advance the shared selection counters, clear D_801440B1 and publish the
+ * @behavior Advance the shared selection counters, clear selectionCounterState and publish the
  * selected record's y word to D_8014930C. Call func_8015D4F8(0, 0, 100, 8),
  * select shared mode 7 and advance work byte 3.
  * @status exact
@@ -20,10 +20,10 @@ void publishSelectedYStep(void) {
     u8* work;
     s32* selectedY;
 
-    D_8014419E = 2;
+    selectionPhaseState = 2;
     sharedCount = selectionCount;
-    D_801440B1 = 0;
-    selectedY = &workRecordTable[D_801E3208].y_38;
+    selectionCounterState = 0;
+    selectedY = &workRecordTable[activeRecordIndexState].y_38;
     selectionCount = sharedCount + 1;
     D_8014930C = *selectedY;
     func_8015D4F8(0, 0, 100, 8);

@@ -9,6 +9,6 @@
 void dispatchSlotTiles(void) {
   Battle03DispatchTable handlers;
 
-  handlers = D_801D0F20;
-  handlers.handlers[((volatile u8*)D_801EC2E0)[1]]();
+  handlers = slotTilesHandlersTable;
+  handlers.handlers[((volatile u8*)queuedSlotState)[1]]();
 }

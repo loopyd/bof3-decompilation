@@ -11,14 +11,14 @@ extern u8* D_1F800044;
  */
 extern SVECTOR scratchpadVectors[];
 
-extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* Scratchpad screen pair RotTransPers fills: the projected x at 0x1F800034 and
  * the projected y at 0x1F800036, the second halfword at +2 of the first cell.
  * @source 0x1F800034 @kind data
  */
-extern u16 D_1F800034;
+extern u16 projectedScreenPairState;
 
 /* Shared frame counter of the main executable; its low three bits, reached
  * through a left shift of two, select the phase of the band.
@@ -100,16 +100,16 @@ void renderLevelBandQuads(s32 level) {
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
   edge = (s16)(-((s16)*(u16*)(record + 0x3E) / 2));
   vec = scratchpadVectors;
-  sxy = (long*)&D_1F800034;
+  sxy = (long*)&projectedScreenPairState;
   acc = 0;
   for (i = 0; i < 8; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
     vec[0].vx = xSpan;
-    D_1F800018 = edge - band - acc * 8;
-    D_1F800016 = ySpan;
-    RotTransPers(vec, (long*)&D_1F800034, &p, &flag);
+    scratchpadEdgeZState = edge - band - acc * 8;
+    scratchpadEdgeYState = ySpan;
+    RotTransPers(vec, (long*)&projectedScreenPairState, &p, &flag);
     off = band / 16 + 4 + (i < 4 ? acc / 2 : level * 2);
     prim->x0 = prim->x2 = *(u16*)sxy - off;
     prim->x1 = prim->x3 = *(u16*)sxy + off;

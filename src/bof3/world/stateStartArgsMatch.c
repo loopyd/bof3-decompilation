@@ -3,12 +3,12 @@
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F315C
  * @behavior Overlay entry that starts shared state entry 0x39 at progress 0x0A
  *           when either packed argument matches. It returns 1, and on the way
- *           runs the shared front-end startup helper func_8015C088 and stores
+ *           runs the shared front-end startup helper startFrontendSession and stores
  *           0x39 into the state selector uiMode and 0x0A into the progress
  *           byte fairyProgress, whenever the first argument or the second argument
  *           equals 0x18000 or 0x338000; otherwise it returns 0 with no call and
@@ -48,7 +48,7 @@ s32 stateStartArgsMatch(
     s32 arg0, s32 arg1) {
   if (arg0 == 0x18000 || arg1 == 0x18000 || arg0 == 0x338000 ||
       arg1 == 0x338000) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x39;
     fairyProgress = 0x0A;
     return 1;

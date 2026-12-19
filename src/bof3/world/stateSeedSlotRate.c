@@ -4,7 +4,7 @@
  * materialises the absolute address with one lui plus addiu of the symbol's
  * low half and re-reads that byte for each entry access, so the cell keeps its
  * own symbol here. */
-extern u8 D_1F800001; /* @source 0x1F800001 @kind data */
+extern u8 publishedSlotIndexState; /* @source 0x1F800001 @kind data */
 
 /* Pointer cell of the published 0x98-byte work record of the resident
  * round-robin table at 0x80147A58. The distance between the two divided by the
@@ -13,13 +13,13 @@ extern u8 D_1F800001; /* @source 0x1F800001 @kind data */
  * same unsigned 0x286BCA1B multiply and three-bit shift.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Base of the shared 0x98-byte work-record table the slot index is derived
  * against.
  * @source 0x80147A58 @kind table
  */
-extern u8 D_80147A58[];
+extern u8 selectedWorkRecordTable[];
 
 /* Sixteen-byte slot entry table based at 0x80147CB9: the selected row holds
  * the cleared byte at +0, the signed step byte at +1 and the frame budget
@@ -34,7 +34,7 @@ extern u8 D_80147CB9[][16];
  * handler sets.
  * @source 0x80148210 @kind data
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* @source 0x801F3CE4
  * @behavior Second entry of the overlay code-pointer run at 0x801F5C20, which
@@ -71,14 +71,14 @@ void stateSeedSlotRate(void) {
   s32 index;
   s32 step;
 
-  slot = &D_1F800001;
+  slot = &publishedSlotIndexState;
   index =
-      (s32)((((u32)((u8*)D_80146884 - (u8*)D_80147A58)) * 0x286BCA1Bu)) >> 3;
+      (s32)((((u32)((u8*)workRecordCursorState - (u8*)selectedWorkRecordTable)) * 0x286BCA1Bu)) >> 3;
   *slot = (u8)index;
   D_80147CB9[(u8)index][1] = 0x10;
   D_80147CB9[*slot][0] = 0;
   step = (s8)D_80147CB9[*slot][1];
-  record = D_80148210;
+  record = workCounterRecordState;
   *(s32*)(D_80147CB9[*slot] + 0x0B) = 0x200 / step;
   record[0] |= 8;
 }

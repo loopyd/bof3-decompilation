@@ -18,7 +18,7 @@ extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
  * +0x01 keeps its address anchor here: this body clears it to 0, where the
  * exact same-target sibling at 0x800C1C9C stamps 1. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable readiness helper at 0x801E30F8, outside this overlay's
  * image and bound through this target's generated undefined-funcs map. The
@@ -108,7 +108,7 @@ void checkDownExpiryAction(
     slot = (u8)claimFreeActionSlot(3, 2) * 0x78;
     D_801EC331[slot] = 0;
     published = boss028CurrentRecordState;
-    *(u8 **)&D_801EC3A4[slot] = published;
+    *(u8 **)&actionSlotPointerTable[slot] = published;
     published[2]++;
   }
 }

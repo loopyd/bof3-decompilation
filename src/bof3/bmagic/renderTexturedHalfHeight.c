@@ -2,10 +2,10 @@
 #include "gpu/prim.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
@@ -41,10 +41,10 @@ void renderTexturedHalfHeight(void) {
   u8 *work;
 
   work = D_1F800044;
-  D_1F800000 = 40;
-  D_1F800002 = work[9];
-  D_1F800004 = work[0xA] << 3;
-  D_1F80000C = *(u16 *)(work + 0x2E);
+  scratchpadTypeFlagsTable = 40;
+  scratchpadParamState = work[9];
+  scratchpadAngleState = work[0xA] << 3;
+  scratchpadCentreYState = *(u16 *)(work + 0x2E);
   D_1F80000E = *(u16 *)(work + 0x30);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -58,11 +58,11 @@ void renderTexturedHalfHeight(void) {
   primitive = (POLY_GT4 *)g_PrimCursor;
   func_8017A9E0(primitive);
   SetSemiTrans(primitive, 1);
-  screen = &D_1F80000C;
+  screen = &scratchpadCentreYState;
   primitive->x0 = *screen - *(u16 *)(screen - 6);
-  primitive->y0 = D_1F80000E - (D_1F800002 + 16);
+  primitive->y0 = D_1F80000E - (scratchpadParamState + 16);
   primitive->x1 = *screen + *(u16 *)(screen - 6);
-  primitive->y1 = D_1F80000E - (D_1F800002 + 16);
+  primitive->y1 = D_1F80000E - (scratchpadParamState + 16);
   primitive->x2 = *screen - *(u16 *)(screen - 6);
   primitive->y2 = D_1F80000E - 16;
   primitive->x3 = *screen + *(u16 *)(screen - 6);

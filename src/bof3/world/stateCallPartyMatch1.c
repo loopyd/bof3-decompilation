@@ -29,7 +29,7 @@ extern s16 D_801F42F8[];
 /* Shared front-end action starter of the main executable, outside this payload:
  * it starts the action whose id it is given. Prototype form and argument type
  * follow the exact sibling that reaches it from the same family. */
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 
 /* @source 0x801F3F90
  * @behavior Overlay party-scan action starter of the 0x01 to 0x04 action group:
@@ -38,7 +38,7 @@ void func_80150224(s32 arg0);
  *           records for one whose party byte (+0x79, at workRecordField79Table) equals the
  *           candidate. On the first match it starts that candidate action - the
  *           paired halfword entry of the table at 0x801F42F8 through
- *           func_80150224 - then publishes phase 2 in the shared front-end
+ *           startFrontendAction - then publishes phase 2 in the shared front-end
  *           phase byte D_80143BB0 and returns. With no live record carrying any
  *           of the four candidates it falls out of both loops and returns
  *           without storing. Takes no arguments and answers nothing. The record
@@ -75,7 +75,7 @@ void stateCallPartyMatch1(
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
       if (workRecordField79Table[offset] == D_801F42F4[i]) {
-        func_80150224(D_801F42F8[i]);
+        startFrontendAction(D_801F42F8[i]);
         D_80143BB0 = 2;
         return;
       }

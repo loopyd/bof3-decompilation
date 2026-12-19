@@ -8,7 +8,7 @@ void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 */
 
 /* Resident primitive seed helper: it stamps the packet it receives before the
  * colour and vertex fields of that packet are filled in. */
-void func_8017A97C(void* arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* @source 0x801F8200
  * @behavior Draws one translucent Gouraud triangle of this overlay's work
@@ -18,7 +18,7 @@ void func_8017A97C(void* arg0); /* @source 0x8017A97C */
  * select three of those entries, and each selected entry's three-word point is
  * projected by func_801AFF04 into the packet published at g_PrimCursor: the
  * first selection into the pair at +0x08, the second into +0x10 and the third
- * into +0x18, the three vertex pairs of a 0x1C-byte POLY_G3. func_8017A97C
+ * into +0x18, the three vertex pairs of a 0x1C-byte POLY_G3. seedTrianglePrimitive
  * stamps that packet and SetSemiTrans marks it semi-transparent, then the
  * colour triplet at +0x04 takes 0x40 grey and the one at +0x14 takes 0x80
  * grey while the middle triplet at +0x0C stays black, so the triangle shades
@@ -29,7 +29,7 @@ void func_8017A97C(void* arg0); /* @source 0x8017A97C */
  * Evidence: the packet identity is this body's own store schedule - colour
  * triples at cursor +0x04/+0x05/+0x06, +0x0C/+0x0D/+0x0E and
  * +0x14/+0x15/+0x16 around the projected pairs at +0x08, +0x10 and +0x18,
- * func_8017A97C stamping the primitive and appendRenderPrim(1, 0x1C) linking it -
+ * seedTrianglePrimitive stamping the primitive and appendRenderPrim(1, 0x1C) linking it -
  * which is the POLY_G3 layout its only in-payload caller, the exact
  * renderTranslucentGouraudQuad,
  * describes from the same offsets. That caller passes its own `work` argument
@@ -70,7 +70,7 @@ void renderTranslucentGouraudTriangle(
   p2 = points + ((third << 4) + 0xC);
   prim = g_PrimCursor;
 
-  func_8017A97C(prim);
+  seedTrianglePrimitive(prim);
   SetSemiTrans(prim, 1);
   func_801AFF04(p0, prim + 8);
   func_801AFF04(p1, prim + 0x10);

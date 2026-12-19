@@ -12,18 +12,18 @@ void dispatchLocalPanelSlots(void); /* @source 0x8009BBE8 */
  * it: 0x8014639C holds the scratch work pointer, 0x801463A0 the subject
  * halfword pair inside the current enemy work record at +0xF4 and 0x80146394
  * the scratch work selector byte. Each address is bound as its own symbol
- * because the original reaches it as its own displacement (`sw %lo(D_8014639C)`,
- * `lw %lo(D_801463A0)`). The 0x801463A0 cell is volatile: the original reloads
+ * because the original reaches it as its own displacement (`sw %lo(selectionRecordPointerState)`,
+ * `lw %lo(selectionResultPointerState)`). The 0x801463A0 cell is volatile: the original reloads
  * it for the +0x06 and +0x08 clears and for the resolved damage halfword
  * instead of forwarding the pointer it just stored. */
-extern u8*  D_8014639C;   /* @source 0x8014639C @kind data */
-extern s16* volatile D_801463A0; /* @source 0x801463A0 @kind data */
-extern volatile u8 D_80146394; /* @source 0x80146394 @kind unknown */
+extern u8*  selectionRecordPointerState;   /* @source 0x8014639C @kind data */
+extern s16* volatile selectionResultPointerState; /* @source 0x801463A0 @kind data */
+extern volatile u8 damageTargetIndexState; /* @source 0x80146394 @kind unknown */
 /* Damage-gate halfwords the status handlers accumulate into; this pass folds
  * 0x801463D8 into the enemy work flags at +0x82, clears it and hands the cell
  * to dispatchLocalPanelSlots, and clears the companion 0x801463DA gate. */
 extern u16  D_801463D8; /* @source 0x801463D8 @kind unknown */
-extern u16  D_801463DA; /* @source 0x801463DA @kind unknown */
+extern u16  targetStatusGateState; /* @source 0x801463DA @kind unknown */
 /* In-payload destination of the 0x20-byte subject block copy. */
 extern u8   D_801EC2E8[]; /* @source 0x801EC2E8 @kind data */
 
@@ -57,7 +57,7 @@ typedef struct Battle03EnemySubjectBlock {
  * into record halfword +0x82, clears that gate cell and calls dispatchLocalPanelSlots.
  * For a positive +0xF8 it clears scratch work byte +0x09 and, when the
  * 0x801462E8 halfword carries bit 0x80,
- * calls func_8019651C on the scratch work with 0x10/0x10/0x10/0, then raises
+ * calls submitPositionEffect on the scratch work with 0x10/0x10/0x10/0, then raises
  * record bit 0x4000; a nonzero +0x94 instead submits the work effect variant
  * of the +0xE8 effect halfword while 0x801462EA is set. A negative +0xF8 or
  * +0xFA raises front-end cue 0x206. Finally, while the 0x801462E8 halfword has
@@ -83,20 +83,20 @@ void resolveDamageSubmit(void) {
 
   work = D_1F800044;
   record = battleCurrentEnemyWork;
-  D_801463DA = 0;
+  targetStatusGateState = 0;
   D_801463D8 = 0;
-  D_8014639C = (u8*)work;
+  selectionRecordPointerState = (u8*)work;
   selector = work->unk_05;
-  D_801463A0 = (s16*)((u8*)record + 0xF4);
-  D_80146394 = selector;
-  ((volatile s16*)D_801463A0)[3] = 0;
-  *(volatile u8*)(D_801463A0 + 4) = 0;
+  selectionResultPointerState = (s16*)((u8*)record + 0xF4);
+  damageTargetIndexState = selector;
+  ((volatile s16*)selectionResultPointerState)[3] = 0;
+  *(volatile u8*)(selectionResultPointerState + 4) = 0;
   record->unk_f8 = 0;
   *(Battle03EnemySubjectBlock*)D_801EC2E8 =
       *(Battle03EnemySubjectBlock*)((u8*)battleCurrentEnemyWork + 0xA0);
-  switch (D_80146375) {
+  switch (battleActionModeState) {
   case 1u:
-    D_801463A0[2] =
+    selectionResultPointerState[2] =
         stateResolvedDamageTarget(actingBattlerIndex, battleTargetCode);
     break;
   case 4u:
@@ -125,8 +125,8 @@ void resolveDamageSubmit(void) {
         stateDeriveScriptFlag(4);
       }
     }
-    if (D_80146375 == 4u) {
-      if ((D_801CA718[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 4u) == 0u) {
+    if (battleActionModeState == 4u) {
+      if ((selectionKindFlagsTable[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 4u) == 0u) {
         stateDeriveScriptFlag(4);
       }
     }
@@ -147,7 +147,7 @@ void resolveDamageSubmit(void) {
     if (battleCurrentEnemyWork->unk_94 == 0u) {
       D_1F800044->unk_09 = 0;
       if ((BATTLE_GLOBAL_HALF_62E8 & 0x80u) != 0u) {
-        func_8019651C(D_1F800044, 0x10, 0x10, 0x10, 0);
+        submitPositionEffect(D_1F800044, 0x10, 0x10, 0x10, 0);
       }
       battleCurrentEnemyWork->unk_82 = 0x4000u;
     } else if (enemyHandlerMode != 0u) {
@@ -156,15 +156,15 @@ void resolveDamageSubmit(void) {
   }
   if (((s16)battleCurrentEnemyWork->unk_f8 < 0) ||
       ((s16)battleCurrentEnemyWork->unk_fa < 0)) {
-    func_8015DF18(0x206u);
+    queueFrontendCue(0x206u);
   }
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x2000u) == 0u) {
-    if (D_80146375 == 1u) {
+    if (battleActionModeState == 1u) {
       func_800AB834();
       func_800AB910();
     }
-    if (D_80146375 == 4u) {
-      if ((D_801CA71C[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
+    if (battleActionModeState == 4u) {
+      if ((selectionKindMaskTable[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
         func_800AB834();
         func_800AB910();
       }

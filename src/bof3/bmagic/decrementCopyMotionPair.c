@@ -33,7 +33,7 @@ extern BmagicMagic00903StepTriplet D_801EF8B0[]; /* @source 0x801EF8B0 @kind tab
  * exact sibling
  * submitRecordStoreEffectByteBClearWorkByte9AndIncrementWorkByte2BmagicMagic06000_801F082C
  * reads the same cell. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared main-exe helper at 0x801DD350, called here with no arguments set up
  * by the caller (jal, no $a0-$a3 load in this span) and returning nothing, so
@@ -44,7 +44,7 @@ extern void func_801DD350(void); /* @source 0x801DD350 */
 
 /* Shared main-exe helper at 0x800AF764, called with no arguments by this span
  * and by the exact bmagic siblings, which declare it the same way. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. The original re-materialises the cell with its own lui/lw pair for every
@@ -80,7 +80,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *   $a0 for both groups, and one local reused across the call measured 63 of 79
  *   instructions with the whole body in place but the work base in $a1 and the
  *   post-call index byte in $a0, so each group keeps its own base local. The
- *   shared helper func_800AF764 is called next with the word 0x3C store in its
+ *   shared helper updateBattleWorkPass is called next with the word 0x3C store in its
  *   delay slot, and the arm ends by clearing work byte 0xA through its own cell
  *   read and
  *   advancing work byte 0x2 with a byte-width read-modify-write through a last
@@ -107,7 +107,7 @@ void decrementCopyMotionPair(
   u8 *position;
 
   if (--g_battle_work[9] == 0) {
-    source = D_8014638C;
+    source = battleSourceRecordState;
     g_battle_work[8] = source[8];
     work = g_battle_work;
     *(u32 *)(work + 0xC) = D_801EF8B0[work[0xB]].x;
@@ -120,7 +120,7 @@ void decrementCopyMotionPair(
         *(u32 *)(source + 0x38) + *(u32 *)(position + 0x10);
     *(u32 *)(position + 0x3C) =
         *(u32 *)(source + 0x3C) + D_801EF8B0[position[0xB]].z;
-    func_800AF764();
+    updateBattleWorkPass();
     g_battle_work[0xA] = 0;
     g_battle_work[2]++;
   }

@@ -12,15 +12,15 @@
  */
 void stateAgeActorCountdowns(void) {
   u8 index = 0u;
-  u8* selected = &D_801462F4;
+  u8* selected = &selectedActorIndexState;
 
   do {
     if (*selected == index) {
-      if (D_801462FC[index] < 8u) {
-        D_801462FC[index] = D_801462FC[index] + 2u;
+      if (actorCountdownTable[index] < 8u) {
+        actorCountdownTable[index] = actorCountdownTable[index] + 2u;
       }
-    } else if (D_801462FC[index] != 0u) {
-      D_801462FC[index] = D_801462FC[index] - 2u;
+    } else if (actorCountdownTable[index] != 0u) {
+      actorCountdownTable[index] = actorCountdownTable[index] - 2u;
     }
     index += 1u;
   } while (index < 7u);

@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * back, so the cell stays one named row and the loop reaches it through its own
  * pointer local: the original keeps the pre-loop base and the loop base as two
  * live values, carrying the second as a copy of the first at loop entry. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Third of the three consecutive SVECTORs this body projects, at scratchpad
  * 0x1F800024 (the earlier two sit at 0x1F800014 and 0x1F80001C). The pre-loop
@@ -29,7 +29,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the bmagic fan siblings of other overlays give
  * their own seed helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -93,7 +93,7 @@ void renderOriginRadiusTimes(
   GpuAppendPrim(5, 0xC);
 
   work = D_1F800044;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = work[9] * 4;
   third = &D_1F800024;
   third->vx = (mathSineFixed(0) * *radius) >> 12;
@@ -103,7 +103,7 @@ void renderOriginRadiusTimes(
   scale = radius;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     x = verts[2].vx;
     y = verts[2].vy;

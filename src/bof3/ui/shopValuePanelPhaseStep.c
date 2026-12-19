@@ -3,13 +3,13 @@
 /* @source 0x801D4CF0
  * @behavior shop value-panel phase step: draws the sliding shop value panel
  *           through the value-panel emitter drawShopValuePanel at x = phaseTimer * 48
- *           + 0x62 with the y constant 0x4C, the overlay flag byte D_801E60F8
+ *           + 0x62 with the y constant 0x4C, the overlay flag byte valuePanelVariantState
  *           and the main-RAM byte D_8018E260 and the variant constant 1, emits
  *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
  *           clutBank as the fifth argument, then advances the frame timer
  *           phaseTimer by one and, when the advanced byte reaches 4, arms the UI
- *           sub-step byte D_80148652 with 0x12 when the overlay byte D_801E6080
+ *           sub-step byte D_80148652 with 0x12 when the overlay byte panelCancelFlagState
  *           is set, otherwise with its own value incremented by one.
  * @status exact
  * @match 100.00
@@ -25,7 +25,7 @@ void valuePanelPhaseStep(void) {
    * symbol access folds and reloads instead (sibling shape: advancePanelRowStep,
    * same byte). */
   timer = &phaseTimer;
-  drawShopValuePanel((*timer * 48) + 0x62, 0x4C, D_801E60F8, D_8018E260, 1);
+  drawShopValuePanel((*timer * 48) + 0x62, 0x4C, valuePanelVariantState, D_8018E260, 1);
   renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   next = *timer + 1;
   *timer = next;
@@ -39,7 +39,7 @@ void valuePanelPhaseStep(void) {
      * the branch delay slot and the increment arm as the fall-through. */
     u8 flag;
 
-    flag = D_801E6080;
+    flag = panelCancelFlagState;
     if (flag != 0) {
       D_80148652 = 0x12;
     } else {

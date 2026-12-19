@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145E98;   /* @source 0x80145E98 @kind data */
-extern u8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern u8 recordGameModeTable;   /* @source 0x80145E98 @kind data */
+extern u8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 void func_801A4BC0(s16 x, s16 y, u32 size);
 
 /* @source 0x801F372C
  * @behavior Reads the shared route index from the shared mode-record byte
- *           D_80145E98 masked with 7 and takes that entry (index times two) of
- *           the shared direction-step table D_80181B00 / D_80181B01 as two
+ *           recordGameModeTable masked with 7 and takes that entry (index times two) of
+ *           the shared direction-step table walkStepXTable / walkStepYTable as two
  *           signed byte steps. Each of the two packed position arguments keeps
  *           its low halfword as the fraction while the step is subtracted from
  *           its cell halfword; when the shifted first cell lies in 0x94..0x97
@@ -32,10 +32,10 @@ void queueShiftedInsideBlock(
   pos0 = pos0 & 0xFFFF;
   cell1 = (s16)(pos1 >> 16);
   pos1 = pos1 & 0xFFFF;
-  off = (D_80145E98 & 7) * 2;
-  cell0 -= (s8)D_80181B00[off];
+  off = (recordGameModeTable & 7) * 2;
+  cell0 -= (s8)walkStepXTable[off];
   pos0 = pos0 | (cell0 << 16);
-  cell1 -= (s8)D_80181B01[off];
+  cell1 -= (s8)walkStepYTable[off];
   pos1 = pos1 | (cell1 << 16);
   x = pos0 >> 16;
   if ((u32)(x - 0x94) < 4) {

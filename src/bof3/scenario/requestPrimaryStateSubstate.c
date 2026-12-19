@@ -3,10 +3,10 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FC7D4
- * @behavior Runs the shared front-end startup helper func_8015C088 and then
+ * @behavior Runs the shared front-end startup helper startFrontendSession and then
  * requests primary scene state 1 with secondary sub-state 0x0A: it stores 0x0A
  * in the shared sub-state byte D_80146875 and then 1 in the shared state byte
  * D_80146874, the same pair and the same store shape the sibling scenario lifts
@@ -26,7 +26,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimaryStateSubstate(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0xA;
   D_80146874 = 1;
 }

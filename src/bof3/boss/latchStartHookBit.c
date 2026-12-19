@@ -10,7 +10,7 @@ extern u8 D_8014864C; /* @source 0x8014864C @kind data */
 
 /* Shared front-end action helper of the main executable, outside this payload:
  * it starts the action its argument ids. */
-void func_80150224(s32 action); /* @source 0x80150224 */
+void startFrontendAction(s32 action); /* @source 0x80150224 */
 
 /* @source 0x800C1D88
  * @behavior Third battle hook of this overlay, the entry the same overlay's
@@ -19,7 +19,7 @@ void func_80150224(s32 action); /* @source 0x80150224 */
  * argument as the hook mode byte. The original masks the argument to its low
  * byte and, only when that mode is zero and bit 0x2 of the shared battle flag
  * byte 0x80146328 is set, latches the shared byte 0x8014864C to 2 and starts
- * front-end action 0x19 through the shared action helper func_80150224; every
+ * front-end action 0x19 through the shared action helper startFrontendAction; every
  * path returns the zero result the hook slot expects. The 0x4C bytes use a
  * 0x18-byte frame that keeps only $ra across the one call, and both `lbu` and
  * the second branch keep a `nop` in their delay slots.
@@ -40,7 +40,7 @@ u32 latchStartHookBit(
   if (mode == 0) {
     if ((battleStateFlags & 0x2) != 0) {
       D_8014864C = 2;
-      func_80150224(0x19);
+      startFrontendAction(0x19);
     }
   }
   return 0;

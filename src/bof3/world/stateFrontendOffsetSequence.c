@@ -11,7 +11,7 @@ extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared halfword countdown the four arms tick; at zero the guard arms reload
  * 0x0F. */
-extern u16 D_801448EE; /* @source 0x801448EE @kind data */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 
 /* Shared status byte the guard arms set to 0x1C when the countdown expires. */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
@@ -44,9 +44,9 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           it, subtracts 0x1E from the halfword D_80149322 and rebases the
  *           shared words D_8014930C, D_80147A90 and D_80143F80 by -0x1E0000
  *           through one pointer local each before calling func_80154698; state
- *           0 then counts the halfword D_801448EE down and, at zero, stores
- *           0x1C into D_80146867, reloads 0x0F into D_801448EE and advances
- *           the progress byte to 1. State 1 counts D_801448EE down and, at
+ *           0 then counts the halfword frontendCountdownState down and, at zero, stores
+ *           0x1C into D_80146867, reloads 0x0F into frontendCountdownState and advances
+ *           the progress byte to 1. State 1 counts frontendCountdownState down and, at
  *           zero, requests front selector context 0xAD with 0x120000,
  *           0x460000 and kind 0x81 through func_8019FA28 before clearing
  *           uiMode and the progress byte. State 10 repeats the state 0
@@ -82,15 +82,15 @@ void stateFrontendOffsetSequence(void) {
       *word2 += -0x1E0000;
       func_80154698();
     }
-    if (--D_801448EE != 0) {
+    if (--frontendCountdownState != 0) {
       break;
     }
     D_80146867 = 0x1C;
-    D_801448EE = 0x0F;
+    frontendCountdownState = 0x0F;
     *state = 1;
     break;
   case 1:
-    if (--D_801448EE != 0) {
+    if (--frontendCountdownState != 0) {
       break;
     }
     func_8019FA28(0xAD, 0x120000, 0x460000, 0x81);
@@ -113,15 +113,15 @@ void stateFrontendOffsetSequence(void) {
       *word2 += 0x1E0000;
       func_80154698();
     }
-    if (--D_801448EE != 0) {
+    if (--frontendCountdownState != 0) {
       break;
     }
     D_80146867 = 0x1C;
-    D_801448EE = 0x0F;
+    frontendCountdownState = 0x0F;
     *state = 11;
     break;
   case 11:
-    if (--D_801448EE != 0) {
+    if (--frontendCountdownState != 0) {
       break;
     }
     func_8019FA28(0xAD, 0x310000, 0x600000, 0x82);

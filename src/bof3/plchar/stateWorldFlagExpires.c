@@ -6,7 +6,7 @@
  * this overlay.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* World-flag halfword of the shared main executable. The body clears bit 0x1000
  * of it. No lift of this executable names that flag yet, so the halfword and
@@ -67,7 +67,7 @@ void stateWorldFlagExpires(
   work = D_1F800044;
   remaining = work[9];
   if (remaining == 0) {
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
     D_80146258 &= 0xEFFF;
   } else {
     work[9] = remaining - 1;

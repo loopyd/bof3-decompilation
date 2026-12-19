@@ -21,7 +21,7 @@ extern ScenarioScena0800WorkStateHandler D_801FE8A0[];
  * 0x801F77F8. No code or pointer word inside this overlay addresses 0x801F707C
  * or 0x801F7928; the only in-image references to either lie outside it, in the
  * shared handler-pointer table of the concurrently loaded etc/game overlay
- * (source word 0x801C7DB4 inside its data blob D_801C7C70), where 0x801F707C and
+ * (source word 0x801C7DB4 inside its data blob frontEntryHandlerTable), where 0x801F707C and
  * 0x801F7928 are the two consecutive words after 0x801F6F48.
  * @status exact
  * @match 100.00

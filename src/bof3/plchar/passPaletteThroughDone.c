@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  * established, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Front-end phase byte of the shared main executable. The body reports done
  * whenever this byte reads zero, and a nonzero value therefore suppresses both
@@ -135,6 +135,6 @@ void passPaletteThroughDone(
   }
   if (done) {
     D_1F800044[0x2B] = 0;
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
   }
 }

@@ -16,7 +16,7 @@ extern u8 D_80143F03;
  */
 extern u8 exeFlagBank;
 /* Shared scenario flag word, handed to the main-executable flag tester
- * func_8015B5D4 with ids 0x15, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F, 8 and 9.
+ * testSharedFlagBit with ids 0x15, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F, 8 and 9.
  * @source 0x8014686C @kind data
  */
 extern u32 D_8014686C;
@@ -29,8 +29,8 @@ extern u8 D_80146874;
  */
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 flags, s32 id);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 flags, s32 id);
+void startFrontendSession(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161BBC(u32 selection_id);
 
@@ -40,11 +40,11 @@ void func_80161BBC(u32 selection_id);
  * new scene. It first tests the shared world id halfword D_80143F00 against
  * 0x8D and, under that world, splits on the front-side byte D_80143F03: front
  * side 0 takes the first arm whose flag probe on the shared flag word D_8014686C
- * reports the tested id clear through func_8015B5D4, trying ids 0x15, 0x16 and
+ * reports the tested id clear through testSharedFlagBit, trying ids 0x15, 0x16 and
  * 0x17 in order, and each of those three sub-arms needs the first argument to
  * stay at or below its own 16.16 bound (0x4F7FFF, 0x497FFF, 0x407FFF) and the
  * arithmetic high half of the second argument to lie in 0x7..0xE or 0x9..0xC; a
- * pass runs the shared front-end startup helper func_8015C088, stores 7 in the
+ * pass runs the shared front-end startup helper startFrontendSession, stores 7 in the
  * shared primary state byte D_80146874 and 0, 1 or 2 in the shared secondary
  * sub-state byte D_80146875. Front side 1 needs the main-RAM flag bank
  * exeFlagBank to answer flag 0x7A set and then the same flag-word probe to report
@@ -54,15 +54,15 @@ void func_80161BBC(u32 selection_id);
  * needs flag 0x1C clear, the second argument at or below 0x1D7FFF and the high
  * half of the first in 0x13..0x16 to store 7/5, while front side 3 needs flag
  * 0x1F clear, the first argument at or below 0x2C7FFF and the high half of the
- * second in 0x26..0x27 to run func_8015C088, then func_8015D404(0, 0) and
+ * second in 0x26..0x27 to run startFrontendSession, then func_8015D404(0, 0) and
  * func_80161BBC(0x9F), and store 7/0xA. The world 0x94 gate needs front side 0,
  * flag 0x11 clear, the high half of the second argument exactly 0x1C and the
- * high half of the first in 0x12..0x14 to run func_8015C088, store 4/0xA and
+ * high half of the first in 0x12..0x14 to run startFrontendSession, store 4/0xA and
  * return 1. The world 0xAC gate needs front side 0, flag 0x13 clear, the first
  * argument at or below 0xB7FFF and the high half of the second in 0x3F..0x40 to
  * store 6/0xA. The world 0xBF gate needs front side 0, the high half of the
  * first argument in 0x1D..0x21, the high half of the second in 0x14..0x15, flag
- * 8 set and flag 9 clear to run func_8015C088, store 2/0x1D and return 1. Every
+ * 8 set and flag 9 clear to run startFrontendSession, store 2/0x1D and return 1. Every
  * other path returns 0. It takes its two arguments in $a0 and $a1, keeps them in
  * $s0 and $s1, and its 0x20-byte frame saves those two plus $ra; no in-image jal
  * or pointer word names the address. The whole 0x4E0-byte span is one function
@@ -94,37 +94,37 @@ s32 requestWorldSideZone(
     s32 arg0, s32 arg1) {
   if (D_80143F00 == 0x8D) {
     if (D_80143F03 == 0) {
-      if (func_8015B5D4(D_8014686C, 0x15) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x15) == 0) {
         if (arg0 <= 0x4F7FFF && (u32)((arg1 >> 16) - 7) < 8u) {
-          func_8015C088();
+          startFrontendSession();
           D_80146874 = 7;
           D_80146875 = 0;
         }
-      } else if (func_8015B5D4(D_8014686C, 0x16) == 0) {
+      } else if (testSharedFlagBit(D_8014686C, 0x16) == 0) {
         if (arg0 <= 0x497FFF && (u32)((arg1 >> 16) - 9) < 4u) {
-          func_8015C088();
+          startFrontendSession();
           D_80146874 = 7;
           D_80146875 = 1;
         }
-      } else if (func_8015B5D4(D_8014686C, 0x17) == 0) {
+      } else if (testSharedFlagBit(D_8014686C, 0x17) == 0) {
         if (arg0 <= 0x407FFF && (u32)((arg1 >> 16) - 9) < 4u) {
-          func_8015C088();
+          startFrontendSession();
           D_80146874 = 7;
           D_80146875 = 2;
         }
       }
     }
     if (D_80143F03 == 1) {
-      if (func_8015B5D4((u32)&exeFlagBank, 0x7A) != 0) {
-        if (func_8015B5D4(D_8014686C, 0x19) == 0) {
+      if (testSharedFlagBit((u32)&exeFlagBank, 0x7A) != 0) {
+        if (testSharedFlagBit(D_8014686C, 0x19) == 0) {
           if (arg0 <= 0x397FFF && (u32)((arg1 >> 16) - 0x31) < 4u) {
-            func_8015C088();
+            startFrontendSession();
             D_80146874 = 7;
             D_80146875 = 3;
           }
-        } else if (func_8015B5D4(D_8014686C, 0x1A) == 0) {
+        } else if (testSharedFlagBit(D_8014686C, 0x1A) == 0) {
           if (arg0 <= 0x2D7FFF && (u32)((arg1 >> 16) - 0x31) < 4u) {
-            func_8015C088();
+            startFrontendSession();
             D_80146874 = 7;
             D_80146875 = 4;
           }
@@ -134,17 +134,17 @@ s32 requestWorldSideZone(
   }
   if (D_80143F00 == 0x8E) {
     if (D_80143F03 == 1) {
-      if (func_8015B5D4(D_8014686C, 0x1C) == 0 && arg1 <= 0x1D7FFF &&
+      if (testSharedFlagBit(D_8014686C, 0x1C) == 0 && arg1 <= 0x1D7FFF &&
           (u32)((arg0 >> 16) - 0x13) < 4u) {
-        func_8015C088();
+        startFrontendSession();
         D_80146874 = 7;
         D_80146875 = 5;
       }
     }
     if (D_80143F03 == 3) {
-      if (func_8015B5D4(D_8014686C, 0x1F) == 0 && arg0 <= 0x2C7FFF &&
+      if (testSharedFlagBit(D_8014686C, 0x1F) == 0 && arg0 <= 0x2C7FFF &&
           (u32)((arg1 >> 16) - 0x26) < 4u) {
-        func_8015C088();
+        startFrontendSession();
         func_8015D404(0, 0);
         func_80161BBC(0x9F);
         D_80146874 = 7;
@@ -153,24 +153,24 @@ s32 requestWorldSideZone(
     }
   }
   if (D_80143F00 == 0x94 && D_80143F03 == 0 &&
-      func_8015B5D4(D_8014686C, 0x11) == 0 && (arg1 >> 16) == 0x1C &&
+      testSharedFlagBit(D_8014686C, 0x11) == 0 && (arg1 >> 16) == 0x1C &&
       (u32)((arg0 >> 16) - 0x12) < 3u) {
-    func_8015C088();
+    startFrontendSession();
     D_80146874 = 4;
     D_80146875 = 0xA;
     return 1;
   }
   if (D_80143F00 == 0xAC && D_80143F03 == 0 &&
-      func_8015B5D4(D_8014686C, 0x13) == 0 && arg0 <= 0xB7FFF &&
+      testSharedFlagBit(D_8014686C, 0x13) == 0 && arg0 <= 0xB7FFF &&
       (u32)((arg1 >> 16) - 0x3F) < 2u) {
-    func_8015C088();
+    startFrontendSession();
     D_80146874 = 6;
     D_80146875 = 0xA;
   }
   if (D_80143F00 == 0xBF && D_80143F03 == 0 &&
       (u32)((arg0 >> 16) - 0x1D) < 5u && (u32)((arg1 >> 16) - 0x14) < 2u &&
-      func_8015B5D4(D_8014686C, 8) != 0 && func_8015B5D4(D_8014686C, 9) == 0) {
-    func_8015C088();
+      testSharedFlagBit(D_8014686C, 8) != 0 && testSharedFlagBit(D_8014686C, 9) == 0) {
+    startFrontendSession();
     D_80146874 = 2;
     D_80146875 = 0x1D;
     return 1;

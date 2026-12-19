@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the shade cell at 0x1F800002. The generated undefined_syms_auto.txt row for
  * 0x1F800000 covers it; the cells at 0x1F800002, 0x1F800004 and 0x1F800006 are
  * reached through the pointers, not bound by name. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared phase samplers of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
@@ -25,7 +25,7 @@ s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper called on the fresh cursor primitive before this
  * body writes its fields. */
-void func_8017AA94(void *arg0);
+void stampPrimitiveHeader(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -87,7 +87,7 @@ void renderSpokesLeastFine(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  radius = (u16 *)&D_1F800000;
+  radius = (u16 *)&scratchpadTypeFlagsTable;
   *radius = 0x10;
   phase = (s16 *)(radius + 2);
   *(u16 *)0x1F800004 = startPhase;
@@ -102,7 +102,7 @@ void renderSpokesLeastFine(
   i = 1;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017AA94(prim);
+    stampPrimitiveHeader(prim);
     SetSemiTrans(prim, 1);
 
     prim->x0 = centreX + ((mathSineFixed(phase[0]) * phase[-2]) >> 12);

@@ -7,3 +7,5 @@ WEAK_SYMBOL_AT(countdownCue513State, 0x801f2f98);
 WEAK_SYMBOL_AT(selectSequence111Step, 0x801f2c6c);
 WEAK_SYMBOL_AT(selectSequence110Step, 0x801f2cf8);
 WEAK_SYMBOL_AT(seedIndexedPair, 0x801f2de8);
+WEAK_SYMBOL_AT(startFrontendSession, 0x8015c088);
+WEAK_SYMBOL_AT(handlerRunTable, 0x801f3fe4);

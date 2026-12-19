@@ -16,8 +16,8 @@ void storeIndexedDamageResult(void)
 
   index = battleStateCode;
   battler_index = actingBattlerWorkIndex;
-  base_value = D_80146394;
+  base_value = damageTargetIndexState;
   result = mathScaledDamageRoll(battler_index, base_value,
-                         D_801CA71B[index * 0x14], 0);
-  D_8014639C.record[2] = result;
+                         selectionActionPercentTable[index * 0x14], 0);
+  selectionRecordPointerState.record[2] = result;
 }

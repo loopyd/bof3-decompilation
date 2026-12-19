@@ -24,9 +24,9 @@ void func_801C16B8(void);
  * through to sub-state 2, which at progress byte 2 seeds
  * resolveFrontSelection(0x35, 0x138000, 0x180000, 0x84) and advances to 3. Sub-state 3,
  * at progress byte 6, raises the shared byte modeAt8014933 to 1 and advances to 4.
- * Sub-state 4, at progress byte 8, runs func_801C16B8, func_8015B580 with the
+ * Sub-state 4, at progress byte 8, runs func_801C16B8, setSharedFlagBit with the
  * shared word D_8014686C and 7, resolveFrontSelection(0x73, 0x1B0000, 0x210000, 3) and
- * func_8015C058, clears flag bit 3 of the mode halfword D_80146258, and returns
+ * releaseFrontendOverlay, clears flag bit 3 of the mode halfword D_80146258, and returns
  * the overlay to handler 0 by clearing the progress byte at 0x80146864,
  * D_80146874 and the sub-state byte. Any other sub-state value does nothing. It
  * takes no arguments, returns nothing, and its 0x20-byte frame keeps $ra plus
@@ -94,10 +94,10 @@ void gateStepsRequestingContexts(void) {
         }
         do {
             func_801C16B8();
-            func_8015B580(D_8014686C, 7);
+            setSharedFlagBit(D_8014686C, 7);
             resolveFrontSelection(0x73u, 0x1b0000u, 0x210000u, 3u);
             D_80146258 = (u16)(D_80146258 & 0xfff7u);
-            func_8015C058();
+            releaseFrontendOverlay();
             *(u8 *)&g_ScenarioProgress = 0;
             D_80146874 = 0;
             *state = 0u;

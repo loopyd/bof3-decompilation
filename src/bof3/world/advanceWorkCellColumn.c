@@ -2,7 +2,7 @@
 
 /* Pointer cell of the shared record whose halfword at +0x0A is stepped at the
  * end of the work-position family. */
-extern u8 *D_80148210; /* @source 0x80148210 @kind data */
+extern u8 *workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* Scratchpad work-object pointer cell holding the two row-code words. */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind bss */
@@ -22,7 +22,7 @@ extern void func_801A4BC0(s32 x, s32 y, u32 size);
 /* Shared front-end arming helper of the main executable: it takes the work
  * record and the level byte to arm it with. */
 /* @source 0x801ABBA8 */
-extern void func_801ABBA8(u8 *record, u8 level);
+extern void armFrontendRecord(u8 *record, u8 level);
 
 /* @source 0x801F3A14
  * @behavior Advances the two-row work-cell window by one column. It takes the
@@ -39,7 +39,7 @@ extern void func_801ABBA8(u8 *record, u8 level);
  *           next probed map code shifted left by eight into work word +0x1C
  *           and queues the second size-0x11 cue. Finally it writes 3 into work
  *           byte 8, arms the shared record published at 0x80148210 with level 3
- *           through func_801ABBA8 and stores 2 into that record byte 7. Takes
+ *           through armFrontendRecord and stores 2 into that record byte 7. Takes
  *           two position word arguments, returns nothing and keeps a 0x20-byte
  *           frame saving $ra, $s0, $s1 and $s2. The span
  *           0x801F3A14-0x801F3B9F is one complete function of 0x18C bytes with
@@ -85,6 +85,6 @@ void advanceWorkCellColumn(s32 arg0, s32 arg1) {
       (readMapCellCode(x, y) & 0xFF) << 8;
   func_801A4BC0(x, y, 0x11);
   D_1F800044[8] = 3;
-  func_801ABBA8(D_80148210, 3);
-  D_80148210[7] = 2;
+  armFrontendRecord(workCounterRecordState, 3);
+  workCounterRecordState[7] = 2;
 }

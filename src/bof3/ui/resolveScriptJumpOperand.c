@@ -35,7 +35,7 @@ s32 resolveScriptJumpOperand(GameWorkScriptState* state, u8 label, const u8* scr
         index += 4;
       }
     } else {
-      index += D_801C87FC[entry[0]];
+      index += scriptOpcodeWidthTable[entry[0]];
     }
   }
   return index;

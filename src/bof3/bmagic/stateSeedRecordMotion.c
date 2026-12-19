@@ -18,16 +18,16 @@ extern u32 D_801EFC50[]; /* @source 0x801EFC50 @kind data */
 
 /* Shared main-RAM halfword at 0x801463C0, tested against 0xDF to choose the
  * direction byte the step stores. */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* Scratchpad word cell at 0x1F800004. The body takes its address once and
  * keeps that pointer across the sampler call, storing the phase into the cell
  * and reloading it for the second sampler. */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared main-executable helper at 0x800AF764, called with no arguments after
  * the record triplet is copied into the work object. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Overlay-family angular samplers at 0x801782FC and 0x801783C8: each takes a
  * twelve-bit phase and answers one axis sample in the fixed-point scale this
@@ -83,10 +83,10 @@ void stateSeedRecordMotion(void) {
     *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);
     *(u32 *)(work + 0x3C) = *(u32 *)(source + 0x3C);
-    func_800AF764();
+    updateBattleWorkPass();
     angleWork = g_battle_work;
     angle = (angleWork[0xB] & 7) << 8;
-    cell = &D_1F800004;
+    cell = &scratchpadAngleState;
     *cell = angle;
     angle = angle + 0x400;
     angle = angle + D_801EFC50[angleWork[8]];
@@ -98,7 +98,7 @@ void stateSeedRecordMotion(void) {
     tailWork = g_battle_work;
     *(u16 *)(tailWork + 0x30) += (sample * 0x48) >> 12;
     *(s32 *)(tailWork + 0x14) = D_801EFC50[tailWork[8]];
-    if (D_801463C0 == 0xDF) {
+    if (battleKindState == 0xDF) {
       tailWork[0xB] = 0;
     } else {
       tailWork[0xB] = 0x10;

@@ -3,7 +3,7 @@
 /* Absolute bindings are grouped in the adjacent symbols/*.c translation units. */
 WEAK_SYMBOL_AT(scratchpadWorkPointer, 0x1f800044);
 WEAK_SYMBOL_AT(recordTable, 0x80143fc8);
-WEAK_SYMBOL_AT(D_80144E98, 0x80144e98);
+WEAK_SYMBOL_AT(recordCallbackState, 0x80144e98);
 WEAK_SYMBOL_AT(workRotationMatrix, 0x801492e8);
 WEAK_SYMBOL_AT(scratchpadVectors, 0x1f800014);
 WEAK_SYMBOL_AT(areaStatusCode, 0x801490a8);

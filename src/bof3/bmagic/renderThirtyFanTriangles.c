@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800024; /* @source 0x1F800024 @kind data */
 
 s32 mathSineFixed(s32 phase);
 s32 mathCosineFixed(s32 phase);
-void func_8017A97C(void *prim);
+void seedTrianglePrimitive(void *prim);
 s32 GetGraphType(void);
 
 /* @source 0x801EFA1C
@@ -49,7 +49,7 @@ void renderThirtyFanTriangles(void) {
   GpuAppendPrim(5, 0xC);
 
   work = SPAD_PTR_SLOT(u8, 0x44u);
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = 128;
   SPAD_REF(u16, 0x0Au) = work[9] << 2;
   SPAD_REF(u16, 0x0Cu) = work[9] * 6;
@@ -66,7 +66,7 @@ void renderThirtyFanTriangles(void) {
 
   for (; step < 0x21; step++) {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     phase = step << 7;
     shape[0].vx = 0;

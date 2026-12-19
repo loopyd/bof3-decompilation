@@ -5,7 +5,7 @@
  * the entry whose halfword bound first exceeds the elapsed battle count of the
  * fairy slot's active record (the shared count 0x8014502C minus that record's
  * progress anchor), stepping back one entry afterwards. When no entry matches
- * it starts action 0x98 through func_80150224. Otherwise it resolves the
+ * it starts action 0x98 through startFrontendAction. Otherwise it resolves the
  * selected entry's +3/+2 bytes into the shared twelve-byte item-name buffer
  * through getEquipRecordBase, terminates that buffer at 0x801490E4, starts action
  * 0x96, and then either advances the fairy progress byte when addGroupedEntryQuantity
@@ -35,14 +35,14 @@ void resolveBandItemName(void) {
 
   i -= 1;
   if (i < 0) {
-    func_80150224(0x98);
+    startFrontendAction(0x98);
   } else {
     name = getEquipRecordBase(bands[i].unk_03, bands[i].unk_02);
     for (j = 0; j < 12; j++) {
-      D_801490D8[j] = name[j];
+      itemNameStrings[j] = name[j];
     }
     itemNameTerminator[0] = 0;
-    func_80150224(0x96);
+    startFrontendAction(0x96);
     if (addGroupedEntryQuantity(bands[i].unk_03, bands[i].unk_02, 1, 0) == 0) {
       fairyProgress[0] += 1;
     } else {

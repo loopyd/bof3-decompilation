@@ -16,16 +16,16 @@ u16 lookupShopValueRecord(u8 mode, u8 index) {
   switch (mode) {
   default:
   case 0:
-    value = D_801C8974[index * 9];
+    value = itemRecordValueTable[index * 9];
     break;
   case 1:
-    value = D_801C90F2[index * 12];
+    value = weaponRecordValueTable[index * 12];
     break;
   case 2:
-    value = D_801C98B8[index * 11];
+    value = armorRecordValueTable[index * 11];
     break;
   case 3:
-    value = D_801C9E8E[index * 10];
+    value = accessoryRecordValueTable[index * 10];
     break;
   }
   return value;

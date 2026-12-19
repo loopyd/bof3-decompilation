@@ -5,7 +5,7 @@ void clearQueuedSlotState(void);
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind
  * the same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
  * keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEE58
  * @behavior Work-byte-1 handler, entry 1 of the two-entry handler array that
@@ -30,7 +30,7 @@ void stateRaiseFlagInvoke(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    volatile u16 *flags = &D_801462E8;
+    volatile u16 *flags = &battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

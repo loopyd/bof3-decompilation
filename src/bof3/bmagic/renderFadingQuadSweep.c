@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * reached as displacements of this one base rather than through their own
  * address pairs: the phase store is `sw 0($s2)` and the radius word
  * 0x1F800000 is `lw -0x8($s2)`. */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad vertex quad at 0x1F800014: the four SVECTOR inputs of
  * RotTransPers4. The original forms the address once as `lui` plus `addiu`
@@ -111,13 +111,13 @@ void renderFadingQuadSweep(
   long flag;
 
   level = g_battle_work[0xA] >> 2;
-  D_1F80000C = level * 12 + 1;
+  scratchpadCentreYState = level * 12 + 1;
   steps = level + 1;
-  phase = &D_1F80000C - 1;
+  phase = &scratchpadCentreYState - 1;
   step = g_battle_work[0x9] & 0x3F;
   if (step != ((g_battle_work[0x9] - steps) & 0x3F)) {
     shape = &scratchpadVectors;
-    tint = &D_1F80000C;
+    tint = &scratchpadCentreYState;
     do {
       phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
       *phase = phase_value;

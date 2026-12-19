@@ -10,7 +10,7 @@
 void stateArmGatedDraw(void) {
   World00Area016Scratch* scratch;
 
-  if (D_801454F2 != 0 && WORLD00_AREA016_SCRATCH_PTR->unk_0b != 0) {
+  if (workGateModeState != 0 && WORLD00_AREA016_SCRATCH_PTR->unk_0b != 0) {
     return;
   }
   if (D_80143BB0 == 2) {

@@ -8,6 +8,6 @@
  * @residual none
  */
 void stateMinus5Amount(void) {
-  ((u8*)D_8014639C.record)[8] = 2;
-  *(s16*)((u8*)D_8014639C.record + 6) = -5;
+  ((u8*)selectionRecordPointerState.record)[8] = 2;
+  *(s16*)((u8*)selectionRecordPointerState.record + 6) = -5;
 }

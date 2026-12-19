@@ -27,7 +27,7 @@ void decrementEntrySpriteSlide(void) {
   submitPanelPair(0, 78);
   entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
-  amount = D_80144FE4[index];
+  amount = entryAvailabilityTable[index];
   if (amount != 0) {
     renderSlidingAmountSummary((u8)index, amount, 0);
   } else {
@@ -37,7 +37,7 @@ void decrementEntrySpriteSlide(void) {
   if (sprite[8] == 0) {
     s16 sprite_index = FIELD_REF(s16, sprite, 0x3E);
 
-    if (D_80144FE4[sprite_index] != 0) {
+    if (entryAvailabilityTable[sprite_index] != 0) {
       configureSpriteClut((s16)(128 + sprite[9] * 48), 91, (u8)sprite_index);
     } else {
       configureSpriteClut((s16)(128 + sprite[9] * 48), 91, 255);
@@ -45,7 +45,7 @@ void decrementEntrySpriteSlide(void) {
   } else {
     s16 sprite_index = FIELD_REF(s16, sprite, 0x3E);
 
-    if (D_80144FE4[sprite_index] != 0) {
+    if (entryAvailabilityTable[sprite_index] != 0) {
       configureSpriteClut((s16)(128 - sprite[9] * 48), 91, (u8)sprite_index);
     } else {
       configureSpriteClut((s16)(128 - sprite[9] * 48), 91, 255);

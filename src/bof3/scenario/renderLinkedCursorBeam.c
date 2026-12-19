@@ -48,7 +48,7 @@ void renderLinkedCursorBeam(void) {
   work = scratchpadWorkPointer;
   prim = g_PrimCursor;
   work_cell = (Scena00WorkCell*)work;
-  first = (Scena00WorkCell*)(D_80147A58 + *(s32*)(work + 0x0C) * 152);
+  first = (Scena00WorkCell*)(selectedWorkRecordTable + *(s32*)(work + 0x0C) * 152);
 
   work_cell->cursor_34.coord_x_00 = first->cursor_34.coord_x_00;
   work_cell->cursor_34.coord_y_04 = first->cursor_34.coord_y_04;
@@ -79,7 +79,7 @@ void renderLinkedCursorBeam(void) {
   poly->x0 = poly->x0 - 8;
   poly->y1 = poly->y0;
 
-  second = (Scena00WorkCell*)(D_80147A58 + *(s32*)(work + 0x18) * 152);
+  second = (Scena00WorkCell*)(selectedWorkRecordTable + *(s32*)(work + 0x18) * 152);
   scratchpadWorkPointer = (u8*)second;
   func_801AC1DC(origin, work[0x1C]);
 

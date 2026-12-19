@@ -27,9 +27,9 @@ extern u8 D_80146254;
  * one materialised row pointer.
  */
 extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
-extern u8 D_80145EC4[]; /* @source 0x80145EC4 @kind data */
-extern u8 D_80145EC8[]; /* @source 0x80145EC8 @kind data */
-extern u8 D_80145ECC[]; /* @source 0x80145ECC @kind data */
+extern u8 sharedPositionXState[]; /* @source 0x80145EC4 @kind data */
+extern u8 sharedPositionYState[]; /* @source 0x80145EC8 @kind data */
+extern u8 sharedPositionDepthState[]; /* @source 0x80145ECC @kind data */
 
 /* Record published through the pointer cell at 0x80148210. The original loads
  * the cell once and lowers its halfword 0x0A by 2, so the cell is declared at
@@ -38,7 +38,7 @@ extern u8 D_80145ECC[]; /* @source 0x80145ECC @kind data */
  * uses for the same cell.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Scratchpad work-object pointer cell. It is the named cell symbol this
  * target's exact lifts setFlag40UntilWorkByte9ExpiresThenClearSelectedRecords
@@ -107,13 +107,13 @@ void stateResourceTripletTick(
       do {
         offset = (u8)i * 0x140;
         if (workRecordField79Table[offset] == state) {
-          *(u32*)&work[0x34] = *(u32*)(D_80145EC4 + offset);
-          *(u32*)&work[0x38] = *(u32*)(D_80145EC8 + offset);
-          *(u32*)&work[0x3C] = *(u32*)(D_80145ECC + offset);
+          *(u32*)&work[0x34] = *(u32*)(sharedPositionXState + offset);
+          *(u32*)&work[0x38] = *(u32*)(sharedPositionYState + offset);
+          *(u32*)&work[0x3C] = *(u32*)(sharedPositionDepthState + offset);
         }
         i++;
       } while ((u8)i < count);
     }
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

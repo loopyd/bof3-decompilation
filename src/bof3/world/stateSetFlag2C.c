@@ -7,5 +7,5 @@
  * @residual none
  */
 void stateSetFlag2C(void) {
-  func_8015B580((void*)D_8014686C, 0x2Cu);
+  setSharedFlagBit((void*)D_8014686C, 0x2Cu);
 }

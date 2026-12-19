@@ -35,7 +35,7 @@ segments:
     - c
     - stateInitWorkTables
     - '@source: src/bof3/bmagic/stateInitWorkTables.c'
-    - '@behavior: Rewrites the shared halfword spans 0x80033C00 into 0x80037C00 with bit 0x8000 set and 0x80036C00 into 0x8003AC00 unchanged, raises flag 0x80145988 to 1, calls func_8015D71C with 0x100, copies work record byte 0x08 and words 0x34, 0x38 and 0x3C from 0x801EB4E0 into the work object, clears work byte 0xA and advances work byte 1.'
+    - '@behavior: Rewrites the shared halfword spans 0x80033C00 into 0x80037C00 with bit 0x8000 set and 0x80036C00 into 0x8003AC00 unchanged, raises flag 0x80145988 to 1, calls requestResourceSelector with 0x100, copies work record byte 0x08 and words 0x34, 0x38 and 0x3C from 0x801EB4E0 into the work object, clears work byte 0xA and advances work byte 1.'
   - - 644
     - c
     - incrementCounterAdvanceClear

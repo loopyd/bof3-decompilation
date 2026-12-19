@@ -18,7 +18,7 @@ void retreatScratchHeightState02(void) {
     scratch->state_02 = 0;
   }
 
-  if (D_801454F2 != 2) {
+  if (workGateModeState != 2) {
     scratchpadWorkPointer->state_02 = 1;
   }
 

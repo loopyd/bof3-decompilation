@@ -23,7 +23,7 @@ extern void (*D_801F0B90[])(void); /* @source 0x801F0B90 @kind data */
  * active step with no arguments and no result; the generated
  * undefined_funcs_auto.txt row for that address binds it. No lifted body for it
  * existed in this tree when this seed was written, so it keeps its raw name. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's own record draw step at 0x801F0908: it selects a draw mode
  * from GetGraphType, installs it on the prim cursor and queues the record's
@@ -53,7 +53,7 @@ void renderFanCoefficientTint(
 void dispatchStepDrawRecord(void) {
   D_801F0B90[g_battle_work[2]]();
   if ((g_battle_work[0] & g_battle_work[2]) != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     renderFanCoefficientTint();
   }
 }

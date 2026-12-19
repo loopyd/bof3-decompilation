@@ -13,7 +13,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * undefined-syms table. The loaded pointer stays in the saved register across
  * both shared calls, so the cell is read once for the whole arm. Its role is
  * not proven, so the name keeps the address anchor. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Three-word per-work-byte offset table at 0x801EF424, in this payload's tail
  * data block. Every entry is 12 bytes: word 0 feeds work word 0x0C, word 4
@@ -34,7 +34,7 @@ extern void func_801DD350(u8 *arg0); /* @source 0x801DD350 @kind function */
 
 /* Shared main-executable helper at 0x800AF764, called once after the record
  * accumulation with no answer used. */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 
 /* @source 0x801EEEE8
  * @behavior Entry 1 of this overlay's four-entry handler run at 0x801EF414
@@ -70,7 +70,7 @@ void stateApplyMotionOffsets(void) {
   u8 *acc;
 
   if (--D_1F800044[9] == 0) {
-    record = D_8014638C;
+    record = battleSourceRecordState;
     D_1F800044[8] = record[8];
     pos = D_1F800044;
     *(u32 *)(pos + 0xC) = D_801EF424[pos[0xB]].unk_00;
@@ -80,7 +80,7 @@ void stateApplyMotionOffsets(void) {
     *(s32 *)(acc + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(acc + 0xC);
     *(s32 *)(acc + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(acc + 0x10);
     *(s32 *)(acc + 0x3C) = *(s32 *)(record + 0x3C) + D_801EF424[acc[0xB]].unk_08;
-    func_800AF764();
+    updateBattleWorkPass();
     D_1F800044[9] = 0;
     D_1F800044[0xA] = 0;
     D_1F800044[2]++;

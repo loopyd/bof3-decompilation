@@ -10,7 +10,7 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F3458
  * @behavior Scratch work-record handler that runs only while the shared
@@ -46,6 +46,6 @@ void stateDecrementUnless(
       slots = SPAD_PTR_TABLE(u8);
       slots[0x11][4] = 1;
     }
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

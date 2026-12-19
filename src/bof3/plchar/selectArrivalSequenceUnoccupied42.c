@@ -25,7 +25,7 @@ extern u8 recordTable[];
  * address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared readiness helper of the shared main-executable image, outside this
  * payload. The original zero-extends the answer with `andi $v0,0xFF` before it
@@ -56,7 +56,7 @@ u32 func_8014D8D4(u8 route);
  *           arguments and returns nothing. Work byte 0x07 is the
  *           pending-request flag of the work object, the byte the sibling step
  *           0x801CE820 of this payload also clears after it queues cue 0x100
- *           plus work halfword 0x2C through func_8015DF18. While that byte is
+ *           plus work halfword 0x2C through queueFrontendCue. While that byte is
  *           nonzero the body runs the shared readiness helper stepActiveWorkSequence and
  *           returns while the helper reports not-ready; once it reports ready
  *           the body hands the work route byte 0x08 to the shared
@@ -98,7 +98,7 @@ void selectArrivalSequenceUnoccupied4(
   } else if ((stepActiveWorkSequence() & 0xFF) != 0) {
     if (recordTable[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
       D_1F800044[0x2B] = 0;
-      D_80146250[0x12B] = 0;
+      publishedWorkRecordState[0x12B] = 0;
     }
   }
 }

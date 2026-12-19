@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9610(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
 
 /*
  * Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
@@ -25,7 +25,7 @@ extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
  *           returns immediately when that work object's byte at offset 0x9 is
  *           zero. Otherwise it raises the battler status flag 0x10 by passing
  *           the shared battle target byte at 0x80146384 (unsigned byte load,
- *           zero-extended) and the flag word 0x10 to func_800A9610, which ORs
+ *           zero-extended) and the flag word 0x10 to raiseBattlerStatusFlag, which ORs
  *           0x10 into the selected battlers' status word, and then re-reads the
  *           work-object pointer cell and increments that work object's byte at
  *           offset 0x1 with a byte-width read-modify-write (lbu, addiu
@@ -44,7 +44,7 @@ extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
  */
 void raiseBattleTargetSet(void) {
   if (g_battle_work[9] != 0) {
-    func_800A9610(battleTargetCode, 0x10);
+    raiseBattlerStatusFlag(battleTargetCode, 0x10);
     g_battle_work[1] += 1;
   }
 }

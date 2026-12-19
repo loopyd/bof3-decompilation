@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Acting battler selector at 0x80146374 in main-executable RAM, outside this
  * overlay's image. It indexes the 0x140-byte-stride first halfword table with
  * its own byte offset. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Battle target selector at 0x80146384 in main-executable RAM, outside this
  * overlay's image. Values from three upward index the 0x118-byte-stride
@@ -17,8 +17,8 @@ extern u8 D_80146374; /* @source 0x80146374 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Leading halfword of the 0x140-byte-stride shared work-record table at
- * 0x80145F28 in main-executable RAM, scaled by D_80146374. */
-extern u8 D_80145F28[]; /* @source 0x80145F28 @kind data */
+ * 0x80145F28 in main-executable RAM, scaled by actingBattlerIndexState. */
+extern u8 partyRankingValueTable[]; /* @source 0x80145F28 @kind data */
 
 /* One 0x118-byte enemy record row based at 0x801EB6C8 in main-executable RAM.
  * Only the halfword at +0x00, the byte at +0x02 and the halfword at +0x10 are
@@ -31,7 +31,7 @@ typedef struct BmagicTargetRecordRow {
   u8 unk_12[0x118 - 0x12];
 } BmagicTargetRecordRow;
 
-extern BmagicTargetRecordRow D_801EB6C8[]; /* @source 0x801EB6C8 @kind table */
+extern BmagicTargetRecordRow enemyDropItemTable[]; /* @source 0x801EB6C8 @kind table */
 
 /* Signed byte chance weight table of this overlay data tail at 0x801EF078. */
 extern s8 tableChanceWeight[]; /* @source 0x801EF078 @kind table */
@@ -40,7 +40,7 @@ extern s8 tableChanceWeight[]; /* @source 0x801EF078 @kind table */
  * 0x801502D0 resolves a texture handle for the cue colour index, 0x801650B4
  * tests a two-byte cue entry, 0x8017E3D4 is the PsyQ rand generator, and
  * 0x801DE8C0 pushes one UI ring triple. */
-u32 func_801502D0(u32 arg0);
+u32 resolveTextHandle(u32 arg0);
 s32 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 int rand(void);
 void func_801DE8C0(u8 arg0, u8 arg1, u32 arg2);
@@ -61,7 +61,7 @@ void textCopyObjectName(s32 item_index, s32 item_type);
  *           0x00; a nonzero halfword is tested through
  *           addGroupedEntryQuantity(high byte, low byte, 1, 0) and, on a nonzero answer,
  *           copies the equipment object name with textCopyObjectName(low byte,
- *           high byte), resolves texture handle 0x38 through func_801502D0 and
+ *           high byte), resolves texture handle 0x38 through resolveTextHandle and
  *           pushes the ring triple func_801DE8C0(1, 0xFF, handle), clears
  *           record byte offset 0x02 and halfword offset 0x00, and otherwise
  *           resolves handle 0x39; a zero record halfword resolves handle 0x3A.
@@ -78,8 +78,8 @@ void stateRollChanceCue(void) {
   s32 threshold;
   s32 high;
 
-  value = *(u16 *)(D_80145F28 + D_80146374 * 0x140) -
-          D_801EB6C8[D_80146384 - 3].unk_10;
+  value = *(u16 *)(partyRankingValueTable + actingBattlerIndexState * 0x140) -
+          enemyDropItemTable[D_80146384 - 3].unk_10;
   threshold = 0xC;
   if (value < 0x31) {
     threshold = 0xB;
@@ -105,28 +105,28 @@ void stateRollChanceCue(void) {
   if (value < -0x32) {
     threshold = 4;
   }
-  value = D_801EB6C8[D_80146384 - 3].unk_02;
+  value = enemyDropItemTable[D_80146384 - 3].unk_02;
   value = tableChanceWeight[value] * threshold;
   if (value > (rand() & 0xFF)) {
-    value = D_801EB6C8[D_80146384 - 3].unk_00;
+    value = enemyDropItemTable[D_80146384 - 3].unk_00;
     if (value != 0) {
       high = value >> 8;
       if (addGroupedEntryQuantity(high, (u8)value, 1, 0)) {
         textCopyObjectName(value & 0xFF, high & 0xFF);
-        func_801DE8C0(1, 0xFF, func_801502D0(0x38));
-        D_801EB6C8[D_80146384 - 3].unk_02 = 0;
-        D_801EB6C8[D_80146384 - 3].unk_00 = 0;
+        func_801DE8C0(1, 0xFF, resolveTextHandle(0x38));
+        enemyDropItemTable[D_80146384 - 3].unk_02 = 0;
+        enemyDropItemTable[D_80146384 - 3].unk_00 = 0;
       } else {
-        func_801DE8C0(1, 0xFF, func_801502D0(0x39));
+        func_801DE8C0(1, 0xFF, resolveTextHandle(0x39));
       }
     } else {
-      func_801DE8C0(1, 0xFF, func_801502D0(0x3A));
+      func_801DE8C0(1, 0xFF, resolveTextHandle(0x3A));
     }
   } else {
-    if (D_801EB6C8[D_80146384 - 3].unk_02 != 0) {
-      func_801DE8C0(1, 0xFF, func_801502D0(0x39));
+    if (enemyDropItemTable[D_80146384 - 3].unk_02 != 0) {
+      func_801DE8C0(1, 0xFF, resolveTextHandle(0x39));
     } else {
-      func_801DE8C0(1, 0xFF, func_801502D0(0x3A));
+      func_801DE8C0(1, 0xFF, resolveTextHandle(0x3A));
     }
   }
   g_battle_work[1]++;

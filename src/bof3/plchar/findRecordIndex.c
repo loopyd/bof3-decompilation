@@ -11,7 +11,7 @@
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
@@ -25,16 +25,16 @@ extern u8 effectGridYCoordinates[];
  * their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Pointer cell of the shared main-executable record whose state byte 0x79 and
  * byte 0x12C gate this scan. Its role beyond those two bytes is not
  * established, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Scratchpad pointer cell 0x1F800044 holding the active work area. Every use
  * re-evaluates the cell: the three reads before the scan fold into one load
@@ -105,7 +105,7 @@ s8 findRecordIndex(void) {
   s32 y;
   u8 route;
 
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if (record[0x79] != 2) {
     return -1;
   }
@@ -115,10 +115,10 @@ s8 findRecordIndex(void) {
   i = 0;
   row = 0;
   route = D_1F800044[8];
-  x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2];
-  y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2];
+  x = *(s32*)(D_1F800044 + 0x34) + routeOffsetXTable[route * 2];
+  y = *(s32*)(D_1F800044 + 0x38) + routeOffsetYTable[route * 2];
   do {
-    if (recordTable[row] != 0 && D_80143FCD[row] == 0x30) {
+    if (recordTable[row] != 0 && frontEntryHandlerState[row] == 0x30) {
       if (matchesProjectedWorkBounds(x, y, *(s16*)(D_1F800044 + 0x3E), 1,
                         recordTable + row) != 0) {
         work = D_1F800044;

@@ -38,12 +38,12 @@ extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * byte 0x01 and of slot word 0x74 are not established beyond the stores here,
  * so both stay address-anchored. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM byte outside this overlay's image, bound by this target's
  * generated undefined_syms_auto.txt row. Nothing in this target establishes its
  * role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Main-executable helper at 0x800AFD9C, outside this overlay image and bound
  * through this target's generated undefined_funcs_auto.txt. Called with no
@@ -66,7 +66,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
  * call it with one code and use no part of an answer, so only its effect is
  * established and its role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEDEC
  * @behavior Entry stage 0 of this overlay: word 0 of the eight-word code
@@ -90,7 +90,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           countdown work byte 9 counts down. It then copies the 0x100 unsigned
  *           halfwords of the table at 0x80036C00 into the table at 0x8003AC00
  *           with bit 15 set on every entry, stores 1 into the shared main-RAM
- *           byte 0x80145988 and invokes the main-executable helper func_8015D71C
+ *           byte 0x80145988 and invokes the main-executable helper requestResourceSelector
  *           with 0x102. Takes no arguments and returns nothing; the 0x18-byte
  *           frame keeps only ra at 0x10 across the two calls. The roles of pool
  *           bytes 0x01 and 0x02, of slot byte 0x01, of the two halfword tables,
@@ -129,13 +129,13 @@ void stateResetPoolPublish(
   published = g_battle_work;
   D_801EC331[slotOffset] = 1;
   counter = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   counter[0xB]++;
 
   for (index = 0; index < 0x100; index++) {
     PSX_PTR(u16, 0x8003AC00u)[index] =
         PSX_PTR(u16, 0x80036C00u)[index] | 0x8000;
   }
-  D_80145988 = 1;
-  func_8015D71C(0x102);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x102);
 }

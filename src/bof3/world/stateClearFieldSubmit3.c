@@ -6,13 +6,13 @@
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Shared record-submit helper of the main executable, outside this payload. */
-extern void func_80196718(void *record); /* @source 0x80196718 */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 */
 
 /* @source 0x801F35D4
  * @behavior Clears byte 0x48 of the work record published through the
  *           shared-scratchpad pointer cell 0x1F800044, then reloads that cell
  *           and hands the record to the shared record-submit helper
- *           func_80196718. The original loads the record through the cell
+ *           submitBattleRecord. The original loads the record through the cell
  *           before it creates the 0x18-byte frame, that frame only keeps $ra at
  *           0x10 across the call, and the cell is reloaded for the argument
  *           because the byte store may reach the cell word itself. The call
@@ -51,5 +51,5 @@ extern void func_80196718(void *record); /* @source 0x80196718 */
  */
 void stateClearFieldSubmit(void) {
   D_1F800044[0x48] = 0;
-  func_80196718(D_1F800044);
+  submitBattleRecord(D_1F800044);
 }

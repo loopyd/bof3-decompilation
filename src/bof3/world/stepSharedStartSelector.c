@@ -10,7 +10,7 @@ extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 void func_801BE1B0(u32 arg0);
-void func_8015B580(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -53,7 +53,7 @@ void stepSharedStartSelector(
     if (D_80146867 != 0x24) {
       return;
     }
-    func_8015B580(mode + 0x63C, 0x55);
+    setSharedFlagBit(mode + 0x63C, 0x55);
     resolveFrontSelection(0xAA, 0x60000, 0x3F0000, 0x82);
     next = 0x1E;
     break;

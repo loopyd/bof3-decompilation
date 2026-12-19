@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u8 D_80143BB0;
 extern u8 D_80143F1F;
 extern u16 D_80146258;
@@ -12,15 +12,15 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 /* Shared action dispatcher at 0x80150224. */
-void func_80150224(s32 action);
+void startFrontendAction(s32 action);
 /* Shared front-end flag setter at 0x8015B580. */
-void func_8015B580(u32 flags, s32 bit);
+void setSharedFlagBit(u32 flags, s32 bit);
 /* Shared front-end flag clearer at 0x8015B5A8. */
-void func_8015B5A8(u32 flags, s32 bit);
+void clearSharedFlagBit(u32 flags, s32 bit);
 /* Shared front-end flag tester at 0x8015B5D4. */
-s32 func_8015B5D4(u32 flags, s32 bit);
+s32 testSharedFlagBit(u32 flags, s32 bit);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front selector context seed at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -45,10 +45,10 @@ void func_801BE1B0(u32 arg0);
  *   sub-state 1. Sub-state 1 waits for the shared progress byte
  *   g_ScenarioProgress (0x80146864, read with lbu) to read 0x21, then asks the
  *   shared front-end mode setter setFrontLocalMode for mode 0xD and advances to
- *   sub-state 2. Sub-state 2 waits for the shared gate halfword D_80143C40
+ *   sub-state 2. Sub-state 2 waits for the shared gate halfword frontModeGateState
  *   (0x80143C40, read with lhu) to read zero, clears the shared phase byte
  *   D_8014832E (0x8014832E), dispatches action 0x16 through the shared action
- *   dispatcher func_80150224, stores 2 in the shared front-end local mode byte
+ *   dispatcher startFrontendAction, stores 2 in the shared front-end local mode byte
  *   D_80143BB0 (0x80143BB0) and advances to sub-state 3. Sub-state 3 waits for
  *   that mode byte to stop reading 2, then clears D_80146866 and the progress
  *   byte, advances to sub-state 4, seeds the front selector context
@@ -56,13 +56,13 @@ void func_801BE1B0(u32 arg0);
  *   selector request-kind byte D_80143F1F (0x80143F1F) and raises mode flag
  *   0x80 of the shared halfword D_80146258 (0x80146258, read with lhu and
  *   written with sh). Sub-state 4 releases the overlay through the shared
- *   release helper func_8015C058, clears the sub-state byte and the shared byte
+ *   release helper releaseFrontendOverlay, clears the sub-state byte and the shared byte
  *   D_80146874 (0x80146874), clears flag 0x24 of the shared flag word
  *   D_8014686C (0x8014686C, read with lw) through the shared flag clearer
- *   func_8015B5A8, and then, only when the shared flag tester func_8015B5D4
+ *   clearSharedFlagBit, and then, only when the shared flag tester testSharedFlagBit
  *   reports flag 7 of that word set, clears flags 0x2B, 0x2C, 0x3E, 0x35, 9,
- *   0xA and 0xB of the same word through func_8015B5A8 and sets flag 0x34
- *   through the shared flag setter func_8015B580; its last call falls straight
+ *   0xA and 0xB of the same word through clearSharedFlagBit and sets flag 0x34
+ *   through the shared flag setter setSharedFlagBit; its last call falls straight
  *   into the epilogue. It takes no arguments and returns nothing; its
  *   0x18-byte frame keeps only $ra, and every absolute access materialises its
  *   own page in $at because the body keeps no base register across the switch.
@@ -113,11 +113,11 @@ void runLadderContextBank(void) {
     D_80146875 = 2;
     break;
   case 2:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80150224(0x16);
+    startFrontendAction(0x16);
     D_80143BB0 = 2;
     D_80146875 = 3;
     break;
@@ -133,21 +133,21 @@ void runLadderContextBank(void) {
     D_80146258 |= 0x80;
     break;
   case 4:
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
-    func_8015B5A8(D_8014686C, 0x24);
-    if (func_8015B5D4(D_8014686C, 7) == 0) {
+    clearSharedFlagBit(D_8014686C, 0x24);
+    if (testSharedFlagBit(D_8014686C, 7) == 0) {
       break;
     }
-    func_8015B5A8(D_8014686C, 0x2B);
-    func_8015B5A8(D_8014686C, 0x2C);
-    func_8015B5A8(D_8014686C, 0x3E);
-    func_8015B580(D_8014686C, 0x34);
-    func_8015B5A8(D_8014686C, 0x35);
-    func_8015B5A8(D_8014686C, 9);
-    func_8015B5A8(D_8014686C, 0xA);
-    func_8015B5A8(D_8014686C, 0xB);
+    clearSharedFlagBit(D_8014686C, 0x2B);
+    clearSharedFlagBit(D_8014686C, 0x2C);
+    clearSharedFlagBit(D_8014686C, 0x3E);
+    setSharedFlagBit(D_8014686C, 0x34);
+    clearSharedFlagBit(D_8014686C, 0x35);
+    clearSharedFlagBit(D_8014686C, 9);
+    clearSharedFlagBit(D_8014686C, 0xA);
+    clearSharedFlagBit(D_8014686C, 0xB);
     break;
   }
 }

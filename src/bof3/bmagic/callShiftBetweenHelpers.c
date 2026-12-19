@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F04FC[])(void); /* @source 0x801F04FC @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderJitteredScreenFan(void); /* @source 0x801F01D0 @kind function */
 
 /* @source 0x801EFF74
@@ -30,7 +30,7 @@ void callShiftBetweenHelpers(void) {
   D_801F04FC[stepWork[2]]();
   gateWork = g_battle_work;
   if (gateWork[0] != 0 && gateWork[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     shiftWork = g_battle_work;
     if (shiftWork[0x0B] == 1) {
       x = *(u16 *)(shiftWork + 0x2E) - 0x10;

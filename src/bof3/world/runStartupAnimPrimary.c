@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
-extern void* D_80146884; /* @source 0x80146884 @kind data */
+extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 extern u8 D_80146874;    /* @source 0x80146874 @kind unknown */
 extern u8 D_80146875;    /* @source 0x80146875 @kind unknown */
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F3130
  * @behavior Runs the shared front-end startup helper 0x8015C088, then clears
@@ -32,10 +32,10 @@ void runStartupAnimPrimary(
     void) {
   u8* record;
 
-  func_8015C088();
-  record = D_80146884;
+  startFrontendSession();
+  record = workRecordCursorState;
   record[0x74] &= ~1u;
-  record = D_80146884;
+  record = workRecordCursorState;
   *(u16*)(record + 0x7E) += 1;
   D_80146874 = 2;
   D_80146875 = 0x19;

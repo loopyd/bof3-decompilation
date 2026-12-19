@@ -13,7 +13,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * the binding keeps the raw address placeholder. */
 extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
-void func_8015507C(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1);
 void func_801AFE18(void* arg0);
 s32 stepWorkTableCountdowns(void);
 s32 stepVelocityBounceCountdowns(void);
@@ -25,7 +25,7 @@ s32 stepVelocityBounceCountdowns(void);
  *   stores 1 in the work record byte at +0x01 so its own run reaches this
  *   body. On a frame where the record byte at +0x02 of the pointer published
  *   at the scratchpad cell 0x1F800044 is zero it stores 1 in the shared byte
- *   0x8014933B, calls the shared request helper func_8015507C with 2 and
+ *   0x8014933B, calls the shared request helper activateCellPrimitives with 2 and
  *   0x77, re-reads the pointer cell and increments that +0x02 byte. Every
  *   frame it then runs the shared projection setup func_801AFE18 on a
  *   0x20-byte stack scratch area at sp+0x10, calls the 0x28-byte-stride work
@@ -82,7 +82,7 @@ void stateStepWorkBanks(
 
   if (D_1F800044[2] == 0) {
     modeAt8014933 = 1;
-    func_8015507C(2, 0x77);
+    activateCellPrimitives(2, 0x77);
     work = D_1F800044;
     work[2] = work[2] + 1;
   }

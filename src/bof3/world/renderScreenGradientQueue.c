@@ -5,7 +5,7 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
 
 extern void fillScreenGradient(s32 color); /* @source 0x801F5428 */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F4F28
  * @behavior Overlay step-table entry 8 at 0x801F57D0. Clears the shared
@@ -28,6 +28,6 @@ void renderScreenGradientQueue(
   if (g_ScenarioProgress == 0x35) {
     work = workRecordCursor1F800044;
     work[2]++;
-    func_8015DF18(0x201);
+    queueFrontendCue(0x201);
   }
 }

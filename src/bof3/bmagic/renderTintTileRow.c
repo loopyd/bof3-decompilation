@@ -27,13 +27,13 @@ extern u8 D_801F0BB2[];
 extern u8 D_80146384;
 
 /* @source 0x801EB6DF @kind data */
-extern u8 D_801EB6DF[];
+extern u8 enemyElementFireTable[];
 
 /* Scratchpad cell this body uses as its tint scratch word: the 0x30/0x80 grey
  * it stores there is re-read once per colour channel. It is a word cell, so the
  * three channel stores each reload it.
  * @source 0x1F800004 @kind unknown */
-extern u32 D_1F800004;
+extern u32 scratchpadAngleState;
 
 /* Matching note: the uv corner stores read the tile table through two halfword
  * pointer locals, the u pointer derived from the v pointer, so every access is a
@@ -61,7 +61,7 @@ extern u32 D_1F800004;
  *   in the scratchpad word 0x1F800004 and, for a cell whose own flag byte is
  *   below the arm's threshold, overwrites it with the grey 0x80. The flag byte
  *   is chosen by the cell number through a six-arm switch over the record at
- *   D_801EB6DF + (D_80146384 - 3) * 0x118: arms 0, 1 and 2 take that record's
+ *   enemyElementFireTable + (D_80146384 - 3) * 0x118: arms 0, 1 and 2 take that record's
  *   bytes +0, +1 and +2 and test them below 2, arm 3 takes byte +4 and arm 4
  *   byte +3, both below 2, and arm 5 takes byte +5 below 4. The three channels
  *   then each reload the scratchpad word, so r0, g0 and b0 all take that grey.
@@ -108,35 +108,35 @@ void renderTintTileRow(
     prim->y2 = y + 0xC;
     prim->x3 = x + 0xC;
     prim->y3 = y + 0xC;
-    D_1F800004 = 0x30;
+    scratchpadAngleState = 0x30;
     if ((u32)pv < 0x801F0BB2u) {
       switch (i) {
         case 0:
-          on = D_801EB6DF[offset] < 2u;
+          on = enemyElementFireTable[offset] < 2u;
           break;
         case 1:
-          on = D_801EB6DF[offset + 1] < 2u;
+          on = enemyElementFireTable[offset + 1] < 2u;
           break;
         case 2:
-          on = D_801EB6DF[offset + 2] < 2u;
+          on = enemyElementFireTable[offset + 2] < 2u;
           break;
         case 3:
-          on = D_801EB6DF[offset + 4] < 2u;
+          on = enemyElementFireTable[offset + 4] < 2u;
           break;
         case 4:
-          on = D_801EB6DF[offset + 3] < 2u;
+          on = enemyElementFireTable[offset + 3] < 2u;
           break;
         case 5:
-          on = D_801EB6DF[offset + 5] < 4u;
+          on = enemyElementFireTable[offset + 5] < 4u;
           break;
       }
       if (on != 0u) {
-        D_1F800004 = 0x80;
+        scratchpadAngleState = 0x80;
       }
     }
-    prim->r0 = D_1F800004;
-    prim->g0 = D_1F800004;
-    prim->b0 = D_1F800004;
+    prim->r0 = scratchpadAngleState;
+    prim->g0 = scratchpadAngleState;
+    prim->b0 = scratchpadAngleState;
     prim->tpage = GetTPage(0, 1, 0x3C0, 0x100);
     prim->clut = GetClut(0, 0x1E0);
     prim->u0 = *pu;

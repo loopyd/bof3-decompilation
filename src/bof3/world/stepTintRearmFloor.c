@@ -18,7 +18,7 @@ extern u8* D_1F800044;
  * address keeps that spelling with no map row.
  * @source 0x80148210 @kind unknown
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* @source 0x801F3740
  * @behavior Handler index 1 of the state-byte-4 run of this overlay: the
@@ -106,6 +106,6 @@ void stepTintRearmFloor(
     cell = D_1F800044;
     FIELD_REF(u8, cell, 0x04) = 0;
   } else {
-    FIELD_REF(u16, D_80148210, 0x0A) -= 2;
+    FIELD_REF(u16, workCounterRecordState, 0x0A) -= 2;
   }
 }

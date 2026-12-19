@@ -20,7 +20,7 @@ extern void* selectedRecordPointerTable[];
  * materialises the cell again.
  * @source 0x80148210 @kind data
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Scratchpad pointer cell holding the work record this overlay publishes. The
  * handler reads its halfword 0x58 as the unit count it lowers by two and writes
@@ -71,7 +71,7 @@ void stateScriptCommandStep(
   u16 offset;
   u8 next;
 
-  work = D_80148210;
+  work = workCounterRecordState;
   states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   script = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
@@ -79,5 +79,5 @@ void stateScriptCommandStep(
   next = cursor[3];
   func_8014D6DC(cursor[2], (*(u16*)(scratchpadWorkPointer + 0x58) - 2) & 0xFFFFu);
   scratchpadWorkPointer[0x2A] = next;
-  *(u16*)(D_80148210 + 0xA) += 2;
+  *(u16*)(workCounterRecordState + 0xA) += 2;
 }

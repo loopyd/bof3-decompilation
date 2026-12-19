@@ -19,17 +19,17 @@ extern u8 D_80143F1E;
 /* @source 0x80143F22 @kind unknown */
 extern u16 D_80143F22;
 /* @source 0x80145AB4 @kind unknown */
-extern u16 D_80145AB4;
+extern u16 markerLayerMaskTable;
 /* @source 0x80145AB6 @kind unknown */
 extern u16 D_80145AB6;
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 /* @source 0x8014625A @kind unknown */
 extern u16 D_8014625A;
 /* @source 0x8014625C @kind unknown */
-extern u16 D_8014625C;
+extern u16 frontendRouteSelectorState;
 
 extern u8 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
@@ -103,10 +103,10 @@ void probeReseedBumpTurn(
 
   func_801C329C();
   if ((D_80146258 & 0x100u) == 0 && (D_8014625A & 0x40u) == 0 &&
-      (((D_80145AB4 | 0xF000u) | D_80145AB6) & D_8014625C) != 0) {
+      (((markerLayerMaskTable | 0xF000u) | D_80145AB6) & frontendRouteSelectorState) != 0) {
     turnTowardSavedOutcome();
   } else {
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
     scratchpadWorkRecord[2] = 0;
   }
 }

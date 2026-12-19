@@ -29,11 +29,11 @@ void decrementEntryPanelSlide(void) {
   submitPanelPair((s16)(-(pair[9] * 80)), 78);
   entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
-  if (D_80144FE4[index] != 0) {
+  if (entryAvailabilityTable[index] != 0) {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, (u8)index);
     values = scratchpadWorkPointer;
     value_index = FIELD_REF(s16, values, 0x3E);
-    renderSlidingAmountSummary((u8)value_index, D_80144FE4[value_index], values[9]);
+    renderSlidingAmountSummary((u8)value_index, entryAvailabilityTable[value_index], values[9]);
   } else {
     configureSpriteClut((s16)(128 + entry[9] * 48), 91, 255);
     values = scratchpadWorkPointer;

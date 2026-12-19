@@ -2,7 +2,7 @@
 
 /* Pointer cell of the shared record whose halfword at +0x0A is stepped at the
  * end of the work-position family. */
-extern u8 *D_80148210; /* @source 0x80148210 @kind data */
+extern u8 *workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* Scratchpad work-object pointer cell holding the two row-code words. */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind bss */
@@ -27,7 +27,7 @@ extern void func_801A4BC0(s32 x, s32 y, u32 size);
 /* Shared front-end arming helper of the main executable: it takes the work
  * record and the level byte to arm it with. */
 /* @source 0x801ABBA8 */
-extern void func_801ABBA8(u8 *record, u8 level);
+extern void armFrontendRecord(u8 *record, u8 level);
 
 /* One projected position word, written whole by the projector at 0x801F3980.
  * Only its low halfword is read here; the high halfword is written and never
@@ -51,7 +51,7 @@ typedef s32 ProjectedWord;
  *           repeats the size-0x10 helper, ORs the next probed map code shifted
  *           left by eight into work word +0x1C and queues the second size-0x11
  *           cue. Finally it writes 5 into work byte 8, arms the shared record
- *           published at 0x80148210 with level 5 through func_801ABBA8 and
+ *           published at 0x80148210 with level 5 through armFrontendRecord and
  *           stores 2 into that record byte 7. Takes no arguments, returns
  *           nothing and keeps a 0x20-byte frame with $ra. The span
  *           0x801F3414-0x801F359F is one complete function of 0x18C bytes with
@@ -87,7 +87,7 @@ void advanceWorkCellRow(void) {
         (readMapCellCode(((s16 *)&proj_x)[1], ((s16 *)&proj_y)[1]) & 0xFF) << 8;
     func_801A4BC0(((s16 *)&proj_x)[1], ((s16 *)&proj_y)[1], 0x11);
     D_1F800044[8] = 5;
-    func_801ABBA8(D_80148210, 5);
-    D_80148210[7] = 2;
+    armFrontendRecord(workCounterRecordState, 5);
+    workCounterRecordState[7] = 2;
   }
 }

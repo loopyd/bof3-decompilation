@@ -77,9 +77,9 @@ segments:
       stores 1 in the sub-state byte and seeds the front selector context
       func_8019FA28(0xF, 0x2C0000, 0x430000, 0x80). Sub-state 1, at progress 8,
       raises mode flag bits 0x6 of D_80146258, releases the overlay through
-      func_8015C058, clears D_80146865, D_80146866, the sub-state byte and
+      releaseFrontendOverlay, clears scenarioWindowState, D_80146866, the sub-state byte and
       D_80146874, and sets flag bit 4 of the shared flag word D_8014686C
-      through func_8015B580. Sub-state 5 runs func_801BE1B0 with mode 1 and
+      through setSharedFlagBit. Sub-state 5 runs func_801BE1B0 with mode 1 and
       advances to 6, and sub-state 7 runs it with mode 2 and advances to 8;
       sub-states 6 and 8, at progress 0x22, release the overlay, clear the same
       four bytes and share one tail that sets flag bits 5 and 6 of D_8014686C,
@@ -109,21 +109,21 @@ segments:
       shared mode helper func_801BE1B0 with mode 6 and advances to 1. Sub-state
       1 waits for the shared progress byte g_ScenarioProgress to read 0x21,
       asks the shared front-end mode setter setFrontLocalMode for mode 0xD and
-      advances to 2. Sub-state 2 waits for the shared gate halfword D_80143C40
+      advances to 2. Sub-state 2 waits for the shared gate halfword frontModeGateState
       to read zero, clears the shared phase byte D_8014832E, dispatches action
-      0x16 through the shared action dispatcher func_80150224, stores 2 in the
+      0x16 through the shared action dispatcher startFrontendAction, stores 2 in the
       shared front-end local mode byte D_80143BB0 and advances to 3. Sub-state 3
       waits for that mode byte to stop reading 2, then clears D_80146866 and
       the progress byte, advances to 4, seeds the front selector context
       func_8019FA28(0xF, 0x260000, 0x190000, 0x86), stores 0x11 in the front
       selector request-kind byte D_80143F1F and raises mode flag 0x80 of the
       shared halfword D_80146258. Sub-state 4 releases the overlay through
-      func_8015C058, clears the sub-state byte and D_80146874, clears flag 0x24
+      releaseFrontendOverlay, clears the sub-state byte and D_80146874, clears flag 0x24
       of the shared flag word D_8014686C through the shared flag clearer
-      func_8015B5A8, and then, only when the shared flag tester func_8015B5D4
+      clearSharedFlagBit, and then, only when the shared flag tester testSharedFlagBit
       reports flag 7 of that word set, clears flags 0x2B, 0x2C, 0x3E, 0x35, 9,
-      0xA and 0xB through func_8015B5A8 and sets flag 0x34 through the shared
-      flag setter func_8015B580.'
+      0xA and 0xB through clearSharedFlagBit and sets flag 0x34 through the shared
+      flag setter setSharedFlagBit.'
   - - 6976
     - c
     - runAudioFrontEndGates
@@ -152,14 +152,14 @@ segments:
       advances to 3, and an object byte of 0xFF skips the seeding. Sub-state 3
       waits for that record row byte 0 to clear, then zeroes D_80146867, runs
       func_801BE1B0(0xA) and advances to 4. Sub-state 4, on progress 0x63, raises
-      mode bit 8 of D_80146258, queues func_80161C20(0x20, 0x64, 8), advances to
+      mode bit 8 of D_80146258, queues activateFrontendSelection(0x20, 0x64, 8), advances to
       5 and raises mode bit 0x80. Sub-state 5, on progress 0x71, runs
       func_801C601C(1) and advances to 6. Sub-state 6, on progress 0x7E, clears
       D_80146866, flips mode bit 8, runs func_801C1E3C(0), advances to 7, flips
       mode bit 0x80 and seeds the front selector context
       func_8019FA28(0x1B, 0x220000, 0x260000, 0x80). Sub-state 7 sets flag bits
-      0x3F of D_8014686C through func_8015B580, releases the overlay through
-      func_8015C058, stores 1 in D_80146866 and returns D_80146875 and
+      0x3F of D_8014686C through setSharedFlagBit, releases the overlay through
+      releaseFrontendOverlay, stores 1 in D_80146866 and returns D_80146875 and
       D_80146874 to zero.'
   - - 9524
     - c
@@ -170,12 +170,12 @@ segments:
       the signed chain byte D_80146872; its pointer word sits at 0x801FE2B4. It
       switches the shared sub-state byte D_80146875 through the eleven-word case
       table at 0x801F6D74, where sub-states 2 and 4 have no body. Sub-state 0
-      runs func_8015C088 and func_801BE1B0(3) and advances to 1. Sub-state 1, on
+      runs startFrontendSession and func_801BE1B0(3) and advances to 1. Sub-state 1, on
       progress 1, stores 4 in the effect-bank byte D_80146866, advances to 3,
       raises mode bit 8 of D_80146258 and seeds the front selector context
       func_8019FA28(0x1B, 0x400000, 0x1B0000, 0x94). Sub-state 3, on progress 9,
-      sets flag bits 0xF of D_8014686C through func_8015B580, flips mode bit 8,
-      releases the overlay through func_8015C058, clears D_80146865, D_80146866
+      sets flag bits 0xF of D_8014686C through setSharedFlagBit, flips mode bit 8,
+      releases the overlay through releaseFrontendOverlay, clears scenarioWindowState, D_80146866
       and D_80146867 and zeroes D_80146875 and D_80146874. Sub-states 5, 6, 7, 8
       and 9 run func_801BE1B0(4), func_801C601C(0), func_801BFE34(0x200000,
       0x260000, 8), func_801C7A54(8) and func_801BE1B0(0x12) on progress 1, 2,
@@ -192,12 +192,12 @@ segments:
       D_80146875 through the twenty-five-word case table at 0x801F6DA4. Sub-state
       0 ends the front-end phase: on progress 0x64 it clears that byte, requests
       front-end mode 0x0D and advances to 0x14, and on progress 0x65 it clears the
-      progress byte, D_80146865 and D_80146866 and releases the overlay through
-      func_8015C058. Sub-states 1 and 0x18 clear D_80146865, D_80146866 and
+      progress byte, scenarioWindowState and D_80146866 and releases the overlay through
+      releaseFrontendOverlay. Sub-states 1 and 0x18 clear scenarioWindowState, D_80146866 and
       D_80146867 and release on progress 1; sub-states 3 and 8 do the same after
       clearing the progress byte while the area-mode byte D_80143BB0 reads zero;
       sub-states 2 and 7, unless that byte already reads 2, seed the front-end
-      cells D_8014865C, D_80148698, D_80143B90, D_80148650 and D_80148699 on
+      cells D_8014865C, D_80148698, D_80143B90, D_80148650 and chargeAmountState on
       progress 0xC8 and release on progress 0xC9. Sub-state 0x14 clears
       D_8014832E, runs func_801C16B8, advances and starts the scripted motion
       func_8015D554(0, 0, 4, 0x1E); sub-state 0x15 queues effect group 1 through
@@ -205,7 +205,7 @@ segments:
       func_80163EA0; sub-state 0x17 stores 5 in D_80146866, seeds the front
       selector context through func_8019FA28 with seed 5 and the pair 0x510000,
       0x80000, 0x85 or 0x500000, 0x50000, 0x86 chosen by the mode byte
-      D_80146254, and queues the cue func_80161C20(7, 0x64, 8).'
+      D_80146254, and queues the cue activateFrontendSelection(7, 0x64, 8).'
   - - 10872
     - c
     - runLadderToggleRelease
@@ -220,7 +220,7 @@ segments:
       pair 0x50000 and 0x370000 with 9 to func_801BFE34 and running
       func_801C7A54 with 9; slot 4 waits for progress 0x25, sets flag bit 0x11
       of D_8014686C, flips the same mode bit, releases the overlay through
-      func_8015C058, clears the shared bytes 0x80146865 through 0x80146867 and
+      releaseFrontendOverlay, clears the shared bytes 0x80146865 through 0x80146867 and
       returns to sub-state 0 and primary state 0.'
   - - 11264
     - c
@@ -240,7 +240,7 @@ segments:
       slot 4 waits for progress 0x30 and runs func_801BE1B0 with 0x16; slot 5
       repeats the seed with -0x2AA at +0x64 and 0x200 at +0x6C; slot 6 waits for
       progress 0x31, sets flag bits 0x12 and 0x13 of D_8014686C through
-      func_8015B580, releases the overlay through func_8015C058, clears the
+      setSharedFlagBit, releases the overlay through releaseFrontendOverlay, clears the
       shared bytes 0x80146865 through 0x80146867, the sub-state byte and
       D_80146874 and returns to sub-state 0.'
   - - 12240
@@ -256,8 +256,8 @@ segments:
       shared state. Slot 0 arms func_801BE1B0 with 9 when the party byte
       D_80144F5A is non-zero and with 8 otherwise and advances to 1; slot 1 waits
       for progress 0x3E and runs func_801C601C with 3; slot 2 waits for progress
-      0x41 and queues the front-end cue 0x204 through func_8015DF18; slot 3 waits
-      for progress 0x42, sets flag bit 0x17 of D_8014686C through func_8015B580
+      0x41 and queues the front-end cue 0x204 through queueFrontendCue; slot 3 waits
+      for progress 0x42, sets flag bit 0x17 of D_8014686C through setSharedFlagBit
       and takes the word pair 0x3B0000 and 0x488000 with 0xB to func_801BFE34;
       slot 4 waits for progress 0x43 and runs func_801C7A54 with 0xB; slot 5
       waits for progress 0x44 and arms func_801BE1B0 with 0x18 or 0x17 by the
@@ -265,9 +265,9 @@ segments:
       seeds the front selector context func_8019FA28 with 0x1B, 0x3B0000 and
       0x1A0000 and cue 0x8B or 0x8A by the party byte, then writes 0x22 to
       D_80143F1F; slot 7 runs func_801C601C with 4 and advances to 8; slot 8 waits
-      for progress 0x4B, sets flag bit 0x14 through func_8015B580, writes 1 to
+      for progress 0x4B, sets flag bit 0x14 through setSharedFlagBit, writes 1 to
       D_80146866, advances to 10 and seeds func_8019FA28 with 0x1B, 0x3C0000 and
-      0x480000; slot 10 releases the overlay through func_8015C058 and clears the
+      0x480000; slot 10 releases the overlay through releaseFrontendOverlay and clears the
       shared bytes 0x80146865 through 0x80146867, the sub-state byte and
       D_80146874.'
   - - 12964
@@ -308,10 +308,10 @@ segments:
       D_80146875 through the eleven-slot jump table at 0x801F6FA4: sub-states
       0x0A through 0x11 hold bodies, 0x12 through 0x14 point at the body exit,
       and a larger sub-state the unsigned bound rejects returns untouched.
-      0x0A sets flag bit 0x1D through func_8015B580 and seeds func_8019FA28 with
+      0x0A sets flag bit 0x1D through setSharedFlagBit and seeds func_8019FA28 with
       0x0B, 0x200000, 0x110000 and 0x80; 0x0B sets front-end mode 5 through
       setFrontLocalMode and arms the effect bank D_8014832E with 0x1F; 0x0C, once
-      D_80143C40 reads zero, stores 1 in g_ScenarioProgress and runs
+      frontModeGateState reads zero, stores 1 in g_ScenarioProgress and runs
       func_801C601C with 0 before claiming a front-end record; 0x0D claims one
       once g_ScenarioProgress reads 2. Both claims publish the index in
       scratchpad 0x1F800000 and, unless it reads 0xFF, seed the 0x74-byte row of
@@ -320,12 +320,12 @@ segments:
       the word at +0x6C = 0x2B0 (0x200). 0x0E, once g_ScenarioProgress reads 3,
       raises mode bit 8 of D_80146258 and runs func_801BE1B0 with 1; 0x0F, once
       it reads 1 through an address-taken pointer, runs func_8015D404(0, 0) and
-      the cue func_80161C20(0x0D, 0x64, 8), advances, stores 0x1E, seeds
+      the cue activateFrontendSelection(0x0D, 0x64, 8), advances, stores 0x1E, seeds
       func_8019FA28 with 0x0B, 0x220000, 0x110000 and 0x82 and writes 0x0D to
       D_80143F1F; 0x10, once it reads 0x27, takes the word pair 0x1E0000 and
       0x110000 with 0x0D to func_801BFE34 and runs func_801C7A54 with 0x0D; 0x11,
       once it reads 0x3C, clears the sub-state byte, D_80146874 and D_80146866,
-      sets flag bit 0x1E through func_8015B580, seeds func_8019FA28 with 3,
+      sets flag bit 0x1E through setSharedFlagBit, seeds func_8019FA28 with 3,
       0x4F0000, 0x1A0000 and 0x80 and writes 0xFF to D_80143F1F, which ends the
       chain.'
   - - 17640
@@ -340,17 +340,17 @@ segments:
       the signed chain byte D_80146872. It walks the shared sub-state byte
       D_80146875 through the eight-slot jump table at 0x801F6FD4: slot 0 arms
       the effect bank D_8014832E with 0x1F, queues the front-end cue
-      func_80161C20(0xF, 0x64, 8), runs func_801C601C with 0 and advances the
+      activateFrontendSelection(0xF, 0x64, 8), runs func_801C601C with 0 and advances the
       sub-state byte to 1; slot 1, once D_80149332 reads zero and the progress
       byte reads 3, runs func_801C16B8, flips mode bit 0x8 of D_80146258, sets
-      flag bit 0x1F of D_8014686C through func_8015B580, clears the progress
-      byte and D_80146865 and D_80146867, raises mode bit 0x80, releases the
-      overlay through func_8015C058 and returns to sub-state 0 and primary
+      flag bit 0x1F of D_8014686C through setSharedFlagBit, clears the progress
+      byte and scenarioWindowState and D_80146867, raises mode bit 0x80, releases the
+      overlay through releaseFrontendOverlay and returns to sub-state 0 and primary
       state 0; slot 5, once the progress byte reads 1, sets front-end mode 5
       through setFrontLocalMode, arms the effect bank with 0x1F and advances to 6;
-      slot 6, while the gate word D_80143C40 is clear, stores 2 in the progress
+      slot 6, while the gate word frontModeGateState is clear, stores 2 in the progress
       byte and advances to 7; slot 7, once the progress byte reads 0xF, sets
-      flag bit 0x20 through func_8015B580, clears the progress byte and the
+      flag bit 0x20 through setSharedFlagBit, clears the progress byte and the
       shared bytes 0x80146865 through 0x80146867, flips mode bit 0x80, releases
       the overlay, returns to sub-state 0 and primary state 0 and runs the
       shared helper func_801A78F8. Slots 2, 3 and 4 fall to the epilogue.'

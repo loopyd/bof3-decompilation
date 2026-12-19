@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F5738
  * @behavior Overlay handler: reads the +0x79 byte of the work record published
@@ -16,7 +16,7 @@ extern u16* D_80148210;
  * @residual none
  */
 void stateBy17WorkNonzero(void) {
-  if (D_80146250[0x79] != 0) {
-    D_80148210[5] += 0x17;
+  if (publishedWorkRecordState[0x79] != 0) {
+    workCounterRecordState[5] += 0x17;
   }
 }

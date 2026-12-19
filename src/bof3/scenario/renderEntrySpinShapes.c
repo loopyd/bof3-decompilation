@@ -10,7 +10,7 @@
  * ((radius * mathCosineFixed(angle)) >> 8, (radius * mathSineFixed(angle)) >> 8,
  * 0): the first shape uses the object's angle and the second the fixed angle
  * 0xAC. Twenty-four times (counter < 0x18) the function then re-reads the
- * primitive published at g_PrimCursor, stamps it through func_8017A97C inside a
+ * primitive published at g_PrimCursor, stamps it through seedTrianglePrimitive inside a
  * PushMatrix/PopMatrix pair with the view matrix built by func_8015B410 and
  * func_8015B4B0, projects the shape selected by the counter's low bit (odd uses
  * the object's angle, even the fixed 0xAC) through RotTransPers3 into the
@@ -79,7 +79,7 @@ void renderEntrySpinShapes(void) {
 
   for (index = 0; index < 0x18; index++) {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     PushMatrix();
     func_8015B410(&matrix);
     func_8015B4B0(&matrix);

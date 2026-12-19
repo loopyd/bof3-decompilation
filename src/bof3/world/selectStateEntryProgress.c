@@ -14,7 +14,7 @@ extern u8 exeFlagBank;
 
 /* Shared flag test helper of the main executable. */
 /* @source 0x8015B5D4 */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared state-entry-24 setter of this overlay: stores the state-entry byte
  * 0x24 and the caller's progress byte, then runs the front-end startup helper.
@@ -27,7 +27,7 @@ extern void stateEntry24SetProgress(s8 progress);
  *           game overlay dispatcher at 0x801A884C with two packed argument
  *           words. It returns 0 immediately when the shared gate byte
  *           D_80143F03 reads nonzero. Otherwise it probes the main-RAM flag
- *           bank 0x80144F28 through func_8015B5D4: when flag 0x4F reads set, it
+ *           bank 0x80144F28 through testSharedFlagBit: when flag 0x4F reads set, it
  *           checks flag 0x51 and then requires the packed pair (arg0, arg1) to
  *           be (high half of arg0 in 0x11 to 0x13) with arg1 = 0x248000 for
  *           progress 0, or (high half of arg0 in 0x12 to 0x13) with
@@ -57,8 +57,8 @@ s32 selectStateEntryProgress(s32 arg0, s32 arg1) {
   if (D_80143F03 != 0) {
     return 0;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x4F) != 0) {
-    if (func_8015B5D4((u32)&exeFlagBank, 0x51) == 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x4F) != 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x51) == 0) {
       if (arg1 != 0x248000) {
         return 0;
       }
@@ -77,21 +77,21 @@ s32 selectStateEntryProgress(s32 arg0, s32 arg1) {
     stateEntry24SetProgress(2);
     return 1;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x52) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x52) != 0) {
     if (arg1 != 0x258000) {
       return 0;
     }
     if ((u32)((arg0 >> 16) - 0x1A) >= 2) {
       return 0;
     }
-    if (func_8015B5D4((u32)&exeFlagBank, 0x53) != 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x53) != 0) {
       stateEntry24SetProgress(0x10);
     } else {
       stateEntry24SetProgress(0xC);
     }
     return 1;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x53) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x53) != 0) {
     if (arg0 != 0x268000) {
       return 0;
     }

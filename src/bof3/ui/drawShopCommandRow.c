@@ -47,7 +47,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  *           every entry other than the selection while the selection lies
  *           inside the count, forces that shade for the Ally code 0x12 while
  *           bit 0 of D_80143F02 is clear and for the Chng code 8 while
- *           func_80166140 with 0xF and func_8016628C with 0, 0x58 and 0 both
+ *           querySharedSelector with 0xF and func_8016628C with 0, 0x58 and 0 both
  *           answer zero, loads the command label D_801E5964[code] once, submits
  *           it through the text emitter drawEncodedTextAt at x plus the 0x30 step
  *           plus a right-aligned four-cell inset and y plus 3 with the mask
@@ -112,7 +112,7 @@ void drawShopCommandRow(s16 x, s16 y, u8 group, u8 selected, s32 arg4) {
       }
     }
     if (*(record + i + 1) == 8) {
-      if ((u8)func_80166140(0xF) == 0) {
+      if ((u8)querySharedSelector(0xF) == 0) {
         if ((u16)func_8016628C(0, 0x58, 0) == 0) {
           shade = 7;
         }

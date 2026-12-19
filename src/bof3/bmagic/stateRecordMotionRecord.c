@@ -22,16 +22,16 @@ extern u8 *D_801F28B4; /* @source 0x801F28B4 @kind data */
  * lbu $v1,0($a0), which is why the object is addressed as a one-element row
  * rather than as a scalar: a scalar spelling let the value be carried across
  * the store and the address be folded into each load. */
-extern u8 D_80146374[]; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind unknown */
 
 /* Party record block in main RAM, addressed with a 0x140-byte stride. This body
  * reads only the byte at stride offset 0x00 and the two halfwords at 0x26 and
  * 0x28, and the original materialises each of those three bases separately
  * (its own lui %hi / addu / load %lo triple) instead of forming one record
  * pointer, so each is declared and addressed at its own address. */
-extern u8 D_80145E98[]; /* @source 0x80145E98 @kind unknown */
-extern u8 D_80145EBE[]; /* @source 0x80145EBE @kind unknown */
-extern u8 D_80145EC0[]; /* @source 0x80145EC0 @kind unknown */
+extern u8 recordGameModeTable[]; /* @source 0x80145E98 @kind unknown */
+extern u8 recordPosXTable[]; /* @source 0x80145EBE @kind unknown */
+extern u8 recordPosYTable[]; /* @source 0x80145EC0 @kind unknown */
 
 /* Signed byte pair table in this overlay's trailing read-only block, indexed by
  * the party record byte doubled: the original scales that byte with a single
@@ -88,11 +88,11 @@ void stateRecordMotionRecord(void) {
   *(s32 *)(record + 0x10) = work[0xB] << 16;
   *(s32 *)(record + 0x14) = 0x32000;
   *(s32 *)(record + 0x18) = 0x19800;
-  index = D_80146374[0] * 0x140;
+  index = actingBattlerIndexState[0] * 0x140;
   *(s32 *)(record + 0x4) =
-      *(s16 *)(D_80145EBE + index) + tablePartyPositionOffsets[D_80145E98[index]].x;
-  index = D_80146374[0] * 0x140;
+      *(s16 *)(recordPosXTable + index) + tablePartyPositionOffsets[recordGameModeTable[index]].x;
+  index = actingBattlerIndexState[0] * 0x140;
   *(s32 *)(record + 0x8) =
-      *(s16 *)(D_80145EC0 + index) + tablePartyPositionOffsets[D_80145E98[index]].y;
+      *(s16 *)(recordPosYTable + index) + tablePartyPositionOffsets[recordGameModeTable[index]].y;
   record[0x1]++;
 }

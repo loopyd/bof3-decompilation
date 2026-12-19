@@ -16,8 +16,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * arrive from this target's generated undefined_syms_auto.txt. The middle
  * counter at 0x80145BD7 has no symbol of its own in this target, so it is
  * reached through the record base plus one, which is the addressing the
- * original emits (%hi(D_80145BD6 + 0x1) / %lo(D_80145BD6 + 0x1)). */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+ * original emits (%hi(battleCounterRecordTable + 0x1) / %lo(battleCounterRecordTable + 0x1)). */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 extern u8 D_80145BD8[]; /* @source 0x80145BD8 @kind table */
 
 /* @source 0x801EEF68
@@ -70,9 +70,9 @@ void stateCounterRecordAdvance(void) {
   u32 offset;
 
   offset = g_battle_work[0xA] * 12;
-  D_80145BD6[offset]++;
+  battleCounterRecordTable[offset]++;
   offset = g_battle_work[0xA] * 12;
-  D_80145BD6[offset + 1]++;
+  battleCounterRecordTable[offset + 1]++;
   offset = g_battle_work[0xA] * 12;
   D_80145BD8[offset]++;
 

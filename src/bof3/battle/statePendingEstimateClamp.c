@@ -2,12 +2,12 @@
 
 /* @source 0x8009DD50
  * @behavior Decides the pending-damage halfword at byte +0x04 of the battle
- *   selection record reached through D_8014639C.record from the acting
+ *   selection record reached through selectionRecordPointerState.record from the acting
  *   battler's work-record byte: when the 0x140-stride local-work byte at
  *   workRecordField79Table[actingBattlerWorkIndex * 0x140] is 0x0A it runs the selection-input pass
  *   stateRefreshFlagStatus and stores 9999 there, otherwise it stores the
  *   func_800A4294 estimate for kind 3 minus the 0x118-stride enemy-work
- *   halfword at 0x801EB6D6 + (D_80146394 - 3) * 0x118. The stored halfword is
+ *   halfword at 0x801EB6D6 + (damageTargetIndexState - 3) * 0x118. The stored halfword is
  *   then clamped to zero when it is negative, through a fresh load of the
  *   selection record pointer.
  * @status exact
@@ -27,14 +27,14 @@ void statePendingEstimateClamp(void) {
   battler = actingBattlerWorkIndex;
   if (workRecordField79Table[battler * 0x140u] == 0x0A) {
     stateRefreshFlagStatus();
-    D_8014639C.record[2] = 0x270F;
+    selectionRecordPointerState.record[2] = 0x270F;
   } else {
     value = func_800A4294(3);
-    enemy_index = D_80146394 - 3;
-    value -= *(u16*)(D_801EB6C4 + enemy_index * 0x118u + 0x12);
-    D_8014639C.record[2] = value;
+    enemy_index = damageTargetIndexState - 3;
+    value -= *(u16*)(enemyHpTable + enemy_index * 0x118u + 0x12);
+    selectionRecordPointerState.record[2] = value;
   }
-  record = D_8014639C.record;
+  record = selectionRecordPointerState.record;
   if (record[2] < 0) {
     record[2] = 0;
   }

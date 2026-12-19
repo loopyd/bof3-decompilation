@@ -9,9 +9,9 @@ extern u8 D_801F3ED8[]; /* @source 0x801F3ED8 @kind data */
 extern void renderRotatedTemplateQuads(s32 arg0, s32 arg1); /* @source 0x801F2F38 */
 extern void renderTexturedQuadPrim(s32 arg0, s32 arg1); /* @source 0x801F31DC */
 extern void renderSampledTileRing(s32 arg0); /* @source 0x801F33D4 */
-extern void func_8015B580(void* arg0, u8 bit_index); /* @source 0x8015B580 */
-extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern void setSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B580 */
+extern void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 extern void stateClearWorkHead(void); /* @source 0x80196070 */
 
 /* @source 0x801F2DDC
@@ -41,11 +41,11 @@ void stateTableCallsReset(void) {
     scratchpadWorkPointer[9]++;
   }
   if (scratchpadWorkPointer[9] == 23) {
-    func_8015B580(&exeFlagBank, 0x50);
-    func_8015507C(0x13, 0x25);
+    setSharedFlagBit(&exeFlagBank, 0x50);
+    activateCellPrimitives(0x13, 0x25);
     scratchpadWorkPointer[9] = 0;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x4F) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x4F) != 0) {
     index = scratchpadWorkPointer[10];
     if (index < 25) {
       renderTexturedQuadPrim(D_801F3EBC[index] << 2, D_801F3ED8[index >> 1]);

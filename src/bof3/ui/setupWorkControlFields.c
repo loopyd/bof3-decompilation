@@ -13,12 +13,12 @@ void setupWorkControlFields(void) {
   u32 value_1;
   s32 signed_value;
 
-  value_0 = D_80145EC4;
-  value_1 = D_80145EC8;
+  value_0 = sharedPositionXState;
+  value_1 = sharedPositionYState;
   signed_value = D_80149330;
   D_8014932E = 0x40;
   D_80149332 = 1;
-  D_80149308 = value_0;
+  renderPairXState = value_0;
   D_8014930C = value_1;
   D_80149330 = -signed_value;
 }

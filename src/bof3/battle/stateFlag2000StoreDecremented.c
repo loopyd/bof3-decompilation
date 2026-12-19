@@ -18,12 +18,12 @@ void stateFlag2000StoreDecremented(void)
     *flags |= 0x2000;
     if (index < 3) {
         offset = index * 0x140;
-        ((volatile s16*)D_8014639C.record)[2] = *((u16*)(D_80145F18 + offset)) - 1;
-        *((u16*)&D_80145F18[actingBattlerWorkIndex * 0x140]) = 1;
+        ((volatile s16*)selectionRecordPointerState.record)[2] = *((u16*)(partyCurrentHpTable + offset)) - 1;
+        *((u16*)&partyCurrentHpTable[actingBattlerWorkIndex * 0x140]) = 1;
     } else {
         offset = (index - 3) * 0x118;
-        ((volatile s16*)D_8014639C.record)[2] = *((u16*)(D_801EB6C4 + offset)) - 1;
+        ((volatile s16*)selectionRecordPointerState.record)[2] = *((u16*)(enemyHpTable + offset)) - 1;
         slot = actingBattlerWorkIndex - 3;
-        *((u16*)(D_801EB6C4 + slot * 0x118)) = 1;
+        *((u16*)(enemyHpTable + slot * 0x118)) = 1;
     }
 }

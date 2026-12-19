@@ -10,11 +10,11 @@
  * @status partial
  * @match 89.86
  * @residual 62/69 instructions, 272/276 bytes. The original encodes each of
- *   the three reads of the active battler index byte D_80146394 as its own
+ *   the three reads of the active battler index byte damageTargetIndexState as its own
  *   `lui %hi; lbu %lo` materialization; this candidate shares one address
  *   register across the three reads, which is where the live diff stops. The
  *   non-volatile view of the first read is required: the battle15 internal
- *   header over-declares D_80146394 volatile, and the volatile spelling makes
+ *   header over-declares damageTargetIndexState volatile, and the volatile spelling makes
  *   gcc truncate the loaded byte (a spurious `andi` that also stalls the load
  *   delay slot). The second read stays volatile so both branches re-read the
  *   cell as the original does. History: this candidate was requeued after a
@@ -28,13 +28,13 @@ void stateRefreshFlagStatus(void) {
 
   flags = &localReadyFlags;
   value = *flags;
-  index = *(u8 *)&D_80146394;
+  index = *(u8 *)&damageTargetIndexState;
   *flags = value | 0x2000;
   if (index < 3) {
-    D_80145FB0[index].flags |= 0x200;
-    D_80145FB0[*(volatile u8 *)&D_80146394].status &= 0xFE;
+    battleActiveRecordState[index].flags |= 0x200;
+    battleActiveRecordState[*(volatile u8 *)&damageTargetIndexState].status &= 0xFE;
   } else {
-    D_801EB72C[index - 3].flags |= 0x200;
-    D_801EB72C[*(volatile u8 *)&D_80146394 - 3].status &= 0xFE;
+    enemyReserveStatusState[index - 3].flags |= 0x200;
+    enemyReserveStatusState[*(volatile u8 *)&damageTargetIndexState - 3].status &= 0xFE;
   }
 }

@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x74 of that record is the saved work-object pointer: the bmagic family
  * writes the published work object into exactly that word, and this body takes
  * it back out and republishes it through the scratchpad cell. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Shared readiness helper of the main executable at 0x8014DAEC, outside this
  * overlay image and bound by this target's generated undefined_funcs_auto.txt.
@@ -53,7 +53,7 @@ void publishSavedReadinessStage(void) {
   u8 *saved;
 
   saved = g_battle_work;
-  g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
+  g_battle_work = *(u8 **)(queuedSlotState + 0x74);
   stepActiveWorkSequence();
   g_battle_work = saved;
   saved[9] = 0;

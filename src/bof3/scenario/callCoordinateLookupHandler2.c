@@ -30,7 +30,7 @@ extern ScenarioScena0700CoordinateLookupHandler scenarioCoordinateLookupHandlers
  * lookup record at 0x801FDFA0 and the length 1 to the resident helper
  * findPendingWorldRecord (0x801A7AD8), which matches that record against the shared
  * route/world word D_80143F00, the coordinate pair and the shared category byte
- * D_80145E98. A negative sign-extended byte answer returns -1 without touching
+ * recordGameModeTable. A negative sign-extended byte answer returns -1 without touching
  * any other state; otherwise it scales that index by four in the `bltz` delay
  * slot, loads the word of the five-word handler run at 0x801FDFA8, calls it
  * with no arguments through `jalr` and answers the constant 1, discarding the

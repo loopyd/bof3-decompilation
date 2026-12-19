@@ -13,12 +13,12 @@ extern u8 D_801F3430[]; /* @source 0x801F3430 @kind table */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F2F50
  * @behavior Publishes the second shared work base areaState as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 1 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 1 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the per-party byte table at 0x801F3430
  *           indexed by the second shared party byte D_80144F5B and halfwords
  *           +0x2E/+0x30 = D_80145FFE/D_80146000; unless the call reports 0xFF
@@ -57,7 +57,7 @@ void publishFromModeTable(
   u8 result;
 
   workRecordCursor1F800044 = areaState;
-  result = func_8015CB18(1, 0, D_801F3430[D_80144F5B], D_80145FFE, D_80146000);
+  result = seedFrontendRecord(1, 0, D_801F3430[D_80144F5B], D_80145FFE, D_80146000);
   if (result != 0xFF) {
     workRecordCursor1F800044[0xB] = result;
   }

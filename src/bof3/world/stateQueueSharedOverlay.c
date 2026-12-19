@@ -12,7 +12,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F31BC @kind function */
 extern void renderSignedScaleQuads(void);
@@ -66,7 +66,7 @@ void stateQueueSharedOverlay(
     u8* work;
 
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x200);
+      queueFrontendCue(0x200);
     }
     work = *(u8**)SPAD_ADDR(u8, 0x44u);
     work[2]++;

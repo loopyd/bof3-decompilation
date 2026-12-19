@@ -16,7 +16,7 @@ extern u8 *g_battle_work;
  * which the generated undefined_syms_auto.txt of this target already binds.
  * @source 0x80145BD6 @kind table
  */
-extern u8 D_80145BD6[];
+extern u8 battleCounterRecordTable[];
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 
@@ -37,7 +37,7 @@ extern u8 D_80145BD8[];
  * @residual none
  */
 void storeDoubleTriplet(void) {
-  D_80145BD6[g_battle_work[0xA] * 12] = g_battle_work[9] * 2;
+  battleCounterRecordTable[g_battle_work[0xA] * 12] = g_battle_work[9] * 2;
   D_80145BD7[g_battle_work[0xA] * 12] = g_battle_work[9] * 2;
   D_80145BD8[g_battle_work[0xA] * 12] = g_battle_work[9] * 2;
   if (g_battle_work[9] >= 6) {

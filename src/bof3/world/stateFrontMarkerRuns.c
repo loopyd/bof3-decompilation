@@ -26,7 +26,7 @@ extern u8 D_801F4DBC[];
 /* Shared flag tester of the main executable, outside this payload: this
  * target's generated undefined_funcs_auto.txt binds the address, so the raw
  * name stays and no map row is owed. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* In-payload run emitter of this target at 0x801F4300. */
 void queueMarkerRun(u8* record, u8 mode);
@@ -37,7 +37,7 @@ void queueMarkerRun(u8* record, u8 mode);
  *           zero it queues the first two runs, at record base 0x801F4D94 and
  *           its next record 0x05 bytes later, with mode 1. When the byte reads
  *           1 it tests flag 0x7A of the main-RAM flag bank 0x80144F28 through
- *           the shared flag tester func_8015B5D4 and walks records 2 and 3 with
+ *           the shared flag tester testSharedFlagBit and walks records 2 and 3 with
  *           mode 1 when that flag is clear or mode 0 when it is set, then does
  *           the same for records 4 and 5 against flag 0x7B and for records 6
  *           and 7 against flag 0x7C, re-reading the flag byte each time through
@@ -74,7 +74,7 @@ void stateFrontMarkerRuns(
     queueMarkerRun(D_801F4D94 + 5, 1);
   }
   if (D_80143F03 == 1) {
-    if (func_8015B5D4((u32)&exeFlagBank, 0x7A) == 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x7A) == 0) {
       for (i = 2; i < 4; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
       }
@@ -83,7 +83,7 @@ void stateFrontMarkerRuns(
         queueMarkerRun(D_801F4D94 + i * 5, 0);
       }
     }
-    if (func_8015B5D4((u32)&exeFlagBank, 0x7B) == 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x7B) == 0) {
       for (i = 4; i < 6; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
       }
@@ -92,7 +92,7 @@ void stateFrontMarkerRuns(
         queueMarkerRun(D_801F4D94 + i * 5, 0);
       }
     }
-    if (func_8015B5D4((u32)&exeFlagBank, 0x7C) == 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x7C) == 0) {
       for (i = 6; i < 8; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
       }

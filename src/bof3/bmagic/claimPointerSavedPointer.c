@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * work object it publishes into exactly that word, and the sibling
  * publishSavedWorkPointerAdvancePreviousHandlerIndexWhenHelperReadyBmagicMagic0
  * 8103_801EEE74 takes it back out through this same pointer cell. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Byte 1 and word 0x74 of the 0x78-byte-stride action-slot store record based at
  * 0x801EC330 in main RAM. The original reaches each field through its own flat
@@ -35,7 +35,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * the address stays address-anchored. This target's generated
  * undefined_syms_auto.txt carries both addresses. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Action-slot allocator of the shared main executable at 0x801E590C, outside
  * this overlay image. The bmagic siblings of other targets declare the same
@@ -95,9 +95,9 @@ void claimPointerSavedPointer(
   offset = index * 0x78;
   published = g_battle_work;
   D_801EC331[offset] = 0;
-  record = D_801EC2E0;
+  record = queuedSlotState;
   saved = g_battle_work;
-  *(u8 **)(D_801EC3A4 + offset) = published;
+  *(u8 **)(actionSlotPointerTable + offset) = published;
   g_battle_work = *(u8 **)(record + 0x74);
   stepActiveWorkSequence();
   g_battle_work = saved;

@@ -9,7 +9,7 @@ extern u8 *D_1F800044;
 /* Factor table of the shared main image read with the work record handler
  * byte at +4. */
 /* @source 0x80181BD4 @kind unknown */
-extern u8 D_80181BD4[];
+extern u8 workHandlerFactorTable[];
 
 /* @source 0x801FD3BC
  * @behavior Handler 0 of the three-word handler table at 0x801FE46C, which
@@ -17,7 +17,7 @@ extern u8 D_80181BD4[];
  *           that scratchpad pointer cell 0x1F800044 publishes. It takes the
  *           four register arguments the dispatcher forwards and ignores the
  *           three stack arguments. It reads the factor byte
- *           D_80181BD4[record byte 4] and returns 0 when that factor is zero;
+ *           workHandlerFactorTable[record byte 4] and returns 0 when that factor is zero;
  *           otherwise it takes the absolute signed bytes of arguments 1 and 2,
  *           keeps their larger value, clears work byte 9 to zero, arms work
  *           byte 0xB with that maximum less one or zero when the maximum is
@@ -43,7 +43,7 @@ s32 initWorkCursorMotion(s32 arg0, s8 arg1, s8 arg2, s32 arg3) {
   u8 factor;
   u8 max;
 
-  factor = D_80181BD4[((u8 *)arg0)[4]];
+  factor = workHandlerFactorTable[((u8 *)arg0)[4]];
   if (factor == 0) {
     return 0;
   }

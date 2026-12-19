@@ -11,7 +11,7 @@ extern u8 pendingQueueAppendIndex; /* @source 0x80145E5D @kind data */
 
 /* Shared overlay step byte in main RAM; every overlay handler advances it by
  * one as its own step completes. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* This overlay's three section row counts followed by the row cursor. The
  * counts sit in the payload bytes at the tail of the data run based at
@@ -70,7 +70,7 @@ void initializeRowCountsCursor(void) {
         D_801D19F2 = 0;
     }
 
-    step = D_801F294C;
+    step = overlayStepGroupState;
     D_801D19F4 = 0;
-    D_801F294C = step + 1;
+    overlayStepGroupState = step + 1;
 }

@@ -12,14 +12,14 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * caller's base angle, keeps a pointer to it materialised once for the seed
  * product, and reaches it as the seventh halfword below the phase cell from
  * inside the pass loop, always through a signed halfword load. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Tint pair of the ribbon edge: fifteen and thirteen times work byte 0x0A. The
  * original stores both through their literal addresses in the seed block and
  * reads them back inside the pass loop through the phase-cell pointer at
  * displacements -4 and -2, as unsigned halfwords, once per colour byte. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Phase cell of the band builder: the low nibble of work byte 0x0B shifted left
  * eight, advanced by the pass index. The original holds a pointer to it in a
@@ -35,11 +35,11 @@ extern s16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * cleared halfword 0x1F800018 is written through its literal address in the seed
  * block and relative to the band afterwards. */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
-extern u16 D_1F800026; /* @source 0x1F800026 @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
-extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern u16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
+extern u16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* Shared grid-cell primitive linker: it resolves the record cell word pair,
  * links a primitive at g_PrimCursor with the given kind and advances the cursor
@@ -122,14 +122,14 @@ void renderTintedQuadRibbon(
   u16 prev_z;
   s32 i;
 
-  offset = &D_1F800000;
+  offset = &scratchpadTypeFlagsTable;
   *offset = (s16)arg1 / 2;
   shade = (g_battle_work[0xB] & 0xF) << 8;
   D_1F80000E = shade;
-  D_1F80000A = g_battle_work[0xA] * 15;
-  D_1F80000C = g_battle_work[0xA] * 13;
-  D_1F800016 = (u16)((mathSineFixed(shade) * *offset) >> 12);
-  D_1F800018 = 0;
+  scratchpadCentreXState = g_battle_work[0xA] * 15;
+  scratchpadCentreYState = g_battle_work[0xA] * 13;
+  scratchpadEdgeYState = (u16)((mathSineFixed(shade) * *offset) >> 12);
+  scratchpadEdgeZState = 0;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
@@ -206,10 +206,10 @@ void renderTintedQuadRibbon(
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800016 = D_1F800016 - arg0;
-    D_1F80001E = D_1F80001E - arg0;
-    D_1F800026 = D_1F800026 - arg0;
-    D_1F80002E = D_1F80002E - arg0;
+    scratchpadEdgeYState = scratchpadEdgeYState - arg0;
+    scratchpadMidYState = scratchpadMidYState - arg0;
+    scratchpadBandYState = scratchpadBandYState - arg0;
+    scratchpadFarYState = scratchpadFarYState - arg0;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     prim->r0 = rim[0];
@@ -241,10 +241,10 @@ void renderTintedQuadRibbon(
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800016 = D_1F800016 + (s16)arg0 * 2;
-    D_1F80001E = D_1F80001E + (s16)arg0 * 2;
-    D_1F800026 = D_1F800026 + (s16)arg0 * 2;
-    D_1F80002E = D_1F80002E + (s16)arg0 * 2;
+    scratchpadEdgeYState = scratchpadEdgeYState + (s16)arg0 * 2;
+    scratchpadMidYState = scratchpadMidYState + (s16)arg0 * 2;
+    scratchpadBandYState = scratchpadBandYState + (s16)arg0 * 2;
+    scratchpadFarYState = scratchpadFarYState + (s16)arg0 * 2;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     prim->r0 = rim[0];
@@ -264,9 +264,9 @@ void renderTintedQuadRibbon(
       prim->r2 = rim[0];
       prim->g2 = 1;
       prim->b2 = rim[0];
-      prim->r3 = D_1F80000A;
-      prim->g3 = D_1F80000A;
-      prim->b3 = D_1F80000A;
+      prim->r3 = scratchpadCentreXState;
+      prim->g3 = scratchpadCentreXState;
+      prim->b3 = scratchpadCentreXState;
     }
 
     RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
@@ -276,10 +276,10 @@ void renderTintedQuadRibbon(
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800016 = D_1F800016 + arg0;
-    D_1F80001E = D_1F80001E + arg0;
-    D_1F800026 = D_1F800026 + arg0;
-    D_1F80002E = D_1F80002E + arg0;
+    scratchpadEdgeYState = scratchpadEdgeYState + arg0;
+    scratchpadMidYState = scratchpadMidYState + arg0;
+    scratchpadBandYState = scratchpadBandYState + arg0;
+    scratchpadFarYState = scratchpadFarYState + arg0;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     prim->r0 = 1;
@@ -310,6 +310,6 @@ void renderTintedQuadRibbon(
     linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                   *(s32 *)(g_battle_work + 0x38), 2, 0x24);
 
-    D_1F800016 = D_1F800016 - (s16)arg0 * 2;
+    scratchpadEdgeYState = scratchpadEdgeYState - (s16)arg0 * 2;
   }
 }

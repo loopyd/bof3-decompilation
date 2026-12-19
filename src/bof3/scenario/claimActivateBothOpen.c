@@ -3,7 +3,7 @@
 /* Scratchpad cursor cell every overlay step reads its work slot from, and the
  * scratchpad halfword that publishes the slot index being activated. */
 extern u8 *D_1F800044;
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared 0x98-byte work-record table of the main-executable data segment: the
  * same stride, flag byte 0 and 0x38 word the exact same-target lift
@@ -40,12 +40,12 @@ extern u8 D_801FBF20[]; /* @source 0x801FBF20 @kind unknown */
  *
  * func_801A4D54 takes one in-image activation entry.
  *
- * func_8019651C takes the selected record plus four scalar arguments, the last
+ * submitPositionEffect takes the selected record plus four scalar arguments, the last
  * one on the stack. The roles of those scalars are not evidenced, so the
  * prototype keeps positional names. */
 u8 func_8015CA48(void);
 void func_801A4D54(void *arg0);
-s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801F763C
  * @behavior Work-byte-1 handler of this overlay, entry 8 (the word at
@@ -68,7 +68,7 @@ s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  *           -0x10000 for the record the first identifier scales and by +0x10000
  *           for the second, sets bit 0x20 of both flags bytes, stores 1 into
  *           byte 0x5C of both records (the second identifier's first), submits
- *           both through func_8019651C with the 0xF mask and mode 1, and
+ *           both through submitPositionEffect with the 0xF mask and mode 1, and
  *           finally arms cursor byte 9 to 0x20 and switches cursor byte 1 to 1.
  *
  *           Shape facts from the original bytes: every work-byte and record-byte
@@ -156,7 +156,7 @@ void claimActivateBothOpen(
   workRecordTable[D_1F800044[4]].flags_00 = 1;
 
   cursor = D_1F800044;
-  slot = &D_1F800000;
+  slot = &scratchpadTypeFlagsTable;
 
   *slot = cursor[3];
   func_801A4D54(&D_801FBF20);
@@ -174,8 +174,8 @@ void claimActivateBothOpen(
   workRecordTable[pair[4]].byte_5C = 1;
   workRecordTable[pair[3]].byte_5C = 1;
 
-  func_8019651C(&workRecordTable[cursor[3]], 0xF, 0, 0, 1);
-  func_8019651C(&workRecordTable[cursor[4]], 0, 0, 0xF, 1);
+  submitPositionEffect(&workRecordTable[cursor[3]], 0xF, 0, 0, 1);
+  submitPositionEffect(&workRecordTable[cursor[4]], 0, 0, 0xF, 1);
 
   D_1F800044[9] = 0x20;
   D_1F800044[1] = 1;

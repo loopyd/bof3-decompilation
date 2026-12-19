@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x100 or 0x101 after the work object's byte 0xA counts down. Outside this
  * payload, so it keeps a raw origin-tagged prototype and no map row, and its
  * role stays address-anchored. */
-extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(u16 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EF908
  * @behavior Step handler published by the fourth word of this overlay's handler
@@ -51,10 +51,10 @@ void stateCountdownSelectInvoke(void) {
     if (--g_battle_work[9] == 0) {
         g_battle_work[9] = 0xF;
         if (--g_battle_work[0xA] != 0) {
-            func_8015D71C(0x100);
+            requestResourceSelector(0x100);
             g_battle_work[2]--;
         } else {
-            func_8015D71C(0x101);
+            requestResourceSelector(0x101);
             g_battle_work[0xB] = 0xC;
             g_battle_work[2]++;
         }

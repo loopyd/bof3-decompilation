@@ -12,13 +12,13 @@ extern u8* scratchpadWorkPointer;
  * @source 0x80147B24 @kind data */
 extern volatile s32 D_80147B24;
 /* @source 0x80147B28 @kind data */
-extern volatile s32 D_80147B28;
+extern volatile s32 basePointYState;
 /* @source 0x80147B2C @kind data */
 extern volatile s32 D_80147B2C;
 
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
 
 /* @source 0x801F7C24
@@ -30,7 +30,7 @@ void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
  * with the same byte: it is reached while that byte reads 9 in the first run
  * and 1 in the second. It builds two three-word points in the scratchpad work
  * object published at 0x1F800044: the shared main-RAM triple D_80147B24,
- * D_80147B28, D_80147B2C supplies the base coordinates, and each endpoint adds
+ * basePointYState, D_80147B2C supplies the base coordinates, and each endpoint adds
  * a rotated offset sampled from the work object's word at 0x6C through
  * mathCosineFixed (cosine) and mathSineFixed (sine), the x offset reading
  * (base.vx * cosine - base.vy * sine) >> 12 and the y offset reading
@@ -41,7 +41,7 @@ void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
  * from its x word, and renderTintedLineBetween (0x801F7E34) draws the line
  * between the two points with tint 0x40. It then increments the work halfword
  * at +0x2E, and when the incremented signed halfword reads 0x14A it queues
- * front-end cue 0x216 through func_8015DF18 and increments the work object's
+ * front-end cue 0x216 through queueFrontendCue and increments the work object's
  * dispatch byte at offset 0x01, advancing the overlay to the next handler. It
  * takes no arguments, returns nothing, and its 0x38-byte frame holds two
  * 16-byte VECTOR locals (the base triple at +0x10 and the computed offset at
@@ -49,7 +49,7 @@ void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
  *
  * Representation: the original materializes the address of D_80147B24 once
  * in $a0 because both of its loads use that address, so that cell is read
- * through a local pointer; D_80147B28 and D_80147B2C keep their folded symbol
+ * through a local pointer; basePointYState and D_80147B2C keep their folded symbol
  * loads and reload after the work-object stores. All three shared cells are
  * read-only here and keep the volatile qualifier that reproduces those
  * reloads. The two 16-byte stack blocks at sp+0x10 and sp+0x20 are VECTOR
@@ -87,11 +87,11 @@ void stateAngleLineAdvance(void) {
   offset.vz = base.vz;
   px = &D_80147B24;
   *(s32*)(scratchpadWorkPointer + 0x34) = *px + offset.vx;
-  *(s32*)(scratchpadWorkPointer + 0x38) = D_80147B28 + offset.vy;
+  *(s32*)(scratchpadWorkPointer + 0x38) = basePointYState + offset.vy;
   *(s32*)(scratchpadWorkPointer + 0x3C) = D_80147B2C + offset.vz;
   *(s32*)(scratchpadWorkPointer + 0x0C) =
       (*px + offset.vx) - (*(s16*)(scratchpadWorkPointer + 0x2E) << 15);
-  *(s32*)(scratchpadWorkPointer + 0x10) = D_80147B28 + offset.vy;
+  *(s32*)(scratchpadWorkPointer + 0x10) = basePointYState + offset.vy;
   *(s32*)(scratchpadWorkPointer + 0x14) = D_80147B2C + offset.vz;
   renderTintedLineBetween(scratchpadWorkPointer + 0x34,
                           scratchpadWorkPointer + 0x0C, 0x40);
@@ -99,7 +99,7 @@ void stateAngleLineAdvance(void) {
   count = *(u16*)(work + 0x2E) + 1;
   *(u16*)(work + 0x2E) = count;
   if ((s16)count == 0x14A) {
-    func_8015DF18(0x216);
+    queueFrontendCue(0x216);
     work = scratchpadWorkPointer;
     work[1]++;
   }

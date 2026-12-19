@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 /* Global gate halfword: the handler acts only while it is clear. */
-extern u16 D_80143C40; /* @source 0x80143C40 @kind unknown */
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind unknown */
 
 /* Front-end selection index byte. */
-extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind unknown */
 
 /* Shared effect-bank byte. */
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
@@ -17,7 +17,7 @@ extern u8 D_80181EBB[]; /* @source 0x80181EBB @kind data */
 extern u8 D_801DB0CC; /* @source 0x801DB0CC @kind data */
 
 /* Step group of this overlay. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 extern u8 D_801F294D; /* @source 0x801F294D @kind data */
 
 /* Shared selection effect of the resident executable. */
@@ -36,7 +36,7 @@ extern void func_80161BBC(u32 slot_id); /* @source 0x80161BBC */
  *           0x80181EBA and 0x80181EBB. It then starts front-end slot 0x67
  *           through func_80161BBC, waits by calling func_8014B87C(1) while
  *           func_80162D00 reports zero, queues the front-end cue (0x67, 100,
- *           8) through func_80161C20, clears the byte-1 step index at
+ *           8) through activateFrontendSelection, clears the byte-1 step index at
  *           0x801F294D and advances the byte-0 step index at 0x801F294C by
  *           one. It takes no arguments and returns nothing.
  * @status exact
@@ -48,10 +48,10 @@ void applySelectionLoadStep(void) {
   u32 scaled;
   u8 step;
 
-  if (D_80143C40 != 0) {
+  if (frontModeGateState != 0) {
     return;
   }
-  value = D_80145029;
+  value = frontSelectionState;
   D_8014832E = 0;
   D_801DB0CC = value;
   scaled = value << 2;
@@ -60,8 +60,8 @@ void applySelectionLoadStep(void) {
   while (func_80162D00() == 0) {
     func_8014B87C(1);
   }
-  func_80161C20(0x67, 0x64, 8);
-  step = D_801F294C;
+  activateFrontendSelection(0x67, 0x64, 8);
+  step = overlayStepGroupState;
   D_801F294D = 0;
-  D_801F294C = step + 1;
+  overlayStepGroupState = step + 1;
 }

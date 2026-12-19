@@ -17,7 +17,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * advanceWorkByte2ByPartyOrEnemyStepThenCopyRecordByte27SeedByte2BAnd
  * CopyRecordTripletBmagicMagic01500_801EFAE4 does when it advances the same
  * work byte 2 by one or by two. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -81,7 +81,7 @@ void decrementCountdownTintRefresh(void) {
     source = record801EB4E0;
     copyByte = D_1F800044;
     copyByte[0x27] = source[0x27];
-    if (D_80146374 < 3u) {
+    if (actingBattlerIndexState < 3u) {
       step = D_1F800044;
       next = step[2] + 1;
     } else {

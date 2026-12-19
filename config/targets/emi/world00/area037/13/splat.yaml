@@ -127,22 +127,22 @@ segments:
     - c
     - menuInitFrontendSelector2
     - '@source: src/bof3/world/menuInitFrontendSelector2.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xB into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xB into the shared byte fairySlotIndexState while leaving fairyProgress untouched, and returns 0.'
   - - 3692
     - c
     - menuInitFrontendSelector
     - '@source: src/bof3/world/menuInitFrontendSelector.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xC into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xC into the shared byte fairySlotIndexState while leaving fairyProgress untouched, and returns 0.'
   - - 3748
     - c
     - menuInitFrontendSelector3
     - '@source: src/bof3/world/menuInitFrontendSelector3.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xE into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xE into the shared byte fairySlotIndexState while leaving fairyProgress untouched, and returns 0.'
   - - 3804
     - c
     - menuInitFrontendSelector4
     - '@source: src/bof3/world/menuInitFrontendSelector4.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xD into the shared byte D_801448ED while leaving fairyProgress untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then stores 4 into the shared front-end state selector uiMode and 0xD into the shared byte fairySlotIndexState while leaving fairyProgress untouched, and returns 0.'
   - - 3860
     - c
     - toggleModeFlag

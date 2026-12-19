@@ -8,12 +8,12 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Global work record published by the pointer cell at 0x80146884. This body
  * stores the submitted-effect byte at +0x93 and consumes two units of the
  * countdown halfword at +0x7E through one shared base. */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* Shared EXE helper at 0x8019651C, outside this overlay payload. It takes the
  * work record plus three zero offsets and the mode word 1 and returns the
  * submitted effect byte this body stores. */
-extern s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F2C48
  * @behavior Entry 0 of this overlay two-entry work-byte-4 handler table at
@@ -51,7 +51,7 @@ void initWorkModeTint(
   u8* work;
   u8* levels;
 
-  D_80146884[0x93] = func_8019651C(D_1F800044, 0, 0, 0, 1);
+  workRecordCursorState[0x93] = submitPositionEffect(D_1F800044, 0, 0, 0, 1);
   D_1F800044[0] |= 0x20;
   levels = D_1F800044;
   *(s8*)(levels + 0x5f) = -0x40;
@@ -60,6 +60,6 @@ void initWorkModeTint(
   D_1F800044[0x5c] = 1;
   D_1F800044[0x48] = 2;
   D_1F800044[4] = 1;
-  work = D_80146884;
+  work = workRecordCursorState;
   *(u16*)(work + 0x7e) -= 2;
 }

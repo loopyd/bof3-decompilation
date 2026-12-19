@@ -9,7 +9,7 @@ extern u8 workRecordField79Table[];
 /* @source 0x80143BB0 @kind unknown — shared front-end phase byte. */
 extern u8 D_80143BB0;
 
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 
 /* @source 0x801FA904
  * @behavior Overlay party-scan action starter: it walks the four candidate party
@@ -17,7 +17,7 @@ void func_80150224(s32 arg0);
  *           0x140-byte-stride local work records for one whose party byte (+0x79,
  *           at workRecordField79Table) equals the candidate. On the first match it starts
  *           that candidate's front-end action - the paired halfword row entry
- *           through func_80150224 - publishes phase 2 in the shared front-end
+ *           through startFrontendAction - publishes phase 2 in the shared front-end
  *           phase byte D_80143BB0 and returns the action id, and when no live
  *           record carries any of the four candidates it returns 0xFFFF. The
  *           rows it receives are both four entries wide: the caller passes
@@ -32,7 +32,7 @@ void func_80150224(s32 arg0);
  *           every out/binaries file finds this 196-byte span in this target
  *           alone. No image word holds the address itself; it is reached only
  *           through the two jal sites. The 0x18-byte frame keeps $ra and $s0:
- *           $s0 holds the action-row pointer across the func_80150224 call for
+ *           $s0 holds the action-row pointer across the startFrontendAction call for
  *           the returned reload, the candidate-row pointer stays in $t0 and dies
  *           before that call, and the record count is re-read for the inner
  *           loop's bottom test because the body calls out. The inner loop keeps
@@ -61,7 +61,7 @@ u16 audioActionPresentCandidate(
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
       if (workRecordField79Table[offset] == candidates[i]) {
-        func_80150224(actions[i]);
+        startFrontendAction(actions[i]);
         D_80143BB0 = 2;
         action = &actions[i];
         return *action;

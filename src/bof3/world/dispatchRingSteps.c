@@ -19,7 +19,7 @@ void dispatchRingSteps(u32* arg0, u32 arg1) {
   i = 0;
   do {
     renderFlatTriangleRing((VECTOR*)arg0, (s32)arg1, (i << 10) & 0xFC00,
-                  D_801F33FC[i], D_801F340C[i]);
+                  ringOffsetXTable[i], ringOffsetYTable[i]);
     i++;
   } while (i < 4);
 }

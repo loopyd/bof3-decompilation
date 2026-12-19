@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u16 D_80146258;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u32 D_8014686C;
 extern u8 D_80146874;
@@ -12,9 +12,9 @@ extern u8 D_80143F1D;
 /* Shared GAME.EMI mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front selector context seed at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -37,10 +37,10 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   the shared progress byte g_ScenarioProgress (0x80146864) reads 8, raises
  *   mode flag bits 0x6 of the shared halfword D_80146258 (0x80146258, read
  *   with lhu and written with sh), releases the overlay through the shared
- *   release helper func_8015C058, clears D_80146865 (0x80146865), D_80146866,
+ *   release helper releaseFrontendOverlay, clears scenarioWindowState (0x80146865), D_80146866,
  *   the sub-state byte and D_80146874 (0x80146874), and sets flag bit 4 of the
  *   shared flag word D_8014686C (0x8014686C, read with lw) through the shared
- *   flag helper func_8015B580. Sub-state 5 runs the shared mode helper
+ *   flag helper setSharedFlagBit. Sub-state 5 runs the shared mode helper
  *   func_801BE1B0 with mode 1 and advances to sub-state 6; sub-state 7 runs the
  *   same helper with mode 2 and advances to 8. Sub-states 6 and 8, once the
  *   progress byte reads 0x22, release the overlay, clear the same four bytes
@@ -92,12 +92,12 @@ void runSelectorContextsRelease(void) {
       break;
     }
     D_80146258 |= 6;
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
-    func_8015B580(D_8014686C, 4);
+    setSharedFlagBit(D_8014686C, 4);
     break;
   case 5:
     func_801BE1B0(1);
@@ -107,13 +107,13 @@ void runSelectorContextsRelease(void) {
     if (g_ScenarioProgress != 0x22) {
       break;
     }
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
-    func_8015B580(D_8014686C, 5);
-    func_8015B580(D_8014686C, 6);
+    setSharedFlagBit(D_8014686C, 5);
+    setSharedFlagBit(D_8014686C, 6);
     D_80146258 ^= 0x80;
     resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
     D_80143F1D = 1;
@@ -126,13 +126,13 @@ void runSelectorContextsRelease(void) {
     if (g_ScenarioProgress != 0x22) {
       break;
     }
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146874 = 0;
     D_80146875 = 0;
-    func_8015B580(D_8014686C, 5);
-    func_8015B580(D_8014686C, 6);
+    setSharedFlagBit(D_8014686C, 5);
+    setSharedFlagBit(D_8014686C, 6);
     D_80146258 ^= 0x80;
     resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
     D_80143F1D = 1;

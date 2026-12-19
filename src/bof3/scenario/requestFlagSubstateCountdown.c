@@ -4,7 +4,7 @@ extern u8 D_80144EA2;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FC5A4
  * @behavior Guarded state request of this overlay: it is not an entry of the
@@ -20,7 +20,7 @@ void func_8015C088(void);
  * nibble is not 0xF it answers 0 without touching any other state, jumping
  * straight to the shared epilogue with move $v0,$zero in the jump delay slot.
  * When the nibble is 0xF it runs the shared front-end startup helper
- * func_8015C088 (0x8015C088), requests secondary sub-state 6 by storing 6 in
+ * startFrontendSession (0x8015C088), requests secondary sub-state 6 by storing 6 in
  * the shared sub-state byte D_80146875 and arms the shared unsigned halfword
  * countdown D_80146876 with 0x1E (30), then answers 1; the shared primary state
  * byte D_80146874 is left unchanged, unlike its table neighbours
@@ -44,7 +44,7 @@ void func_8015C088(void);
  */
 s32 requestFlagSubstateCountdown(void) {
   if ((D_80144EA2 & 0xF) == 0xF) {
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 6;
     D_80146876 = 0x1E;
     return 1;

@@ -6,7 +6,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * table 0x801E1D20 dispatched through scratch byte 1: while the record timer
  * byte 0x0A is nonzero it counts that byte down and, once it reaches zero on
  * the same pass, reloads it from byte 0x10 of the shared limit record
- * D_801E3210 when that record's signed byte 0x0F sits below the record byte
+ * limitRecordPointerState when that record's signed byte 0x0F sits below the record byte
  * 0x07, which it then steps back by one. It then integrates the step words
  * 0x0C/0x10 into the record positions 0x34/0x38, adds the accumulator pair
  * 0x14/0x20 and accumulates that sum into verticalStep 0x3C; while that total
@@ -49,7 +49,7 @@ void integrateMotionConditionallyScroll(void) {
     work[0x0Au] = (u8)(work[0x0Au] - 1u);
     timer = (u8*)scratchpadWorkPointer;
     if (timer[0x0Au] == 0u) {
-      limit = D_801E3210;
+      limit = limitRecordPointerState;
       if (((s8*)limit)[0x0Fu] < timer[7u]) {
         timer[0x0Au] = limit[0x10u];
         entry = (u8*)scratchpadWorkPointer;

@@ -38,7 +38,7 @@ segments:
     - c
     - raiseBattleTargetSet
     - '@source: src/bof3/bmagic/raiseBattleTargetSet.c'
-    - '@behavior: Re-reads the scratchpad work-object pointer cell at 0x1F800044 and returns when the work object byte at offset 0x9 is zero; otherwise passes the shared battle target byte at 0x80146384 and the flag word 0x10 to func_800A9610, which raises that flag in the selected battlers status word, then re-reads the cell and increments the work object byte at offset 0x1.'
+    - '@behavior: Re-reads the scratchpad work-object pointer cell at 0x1F800044 and returns when the work object byte at offset 0x9 is zero; otherwise passes the shared battle target byte at 0x80146384 and the flag word 0x10 to raiseBattlerStatusFlag, which raises that flag in the selected battlers status word, then re-reads the cell and increments the work object byte at offset 0x1.'
   - - 504
     - asm
     - forwardBattleIdleFlag

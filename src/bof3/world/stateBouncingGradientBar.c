@@ -53,7 +53,7 @@ typedef struct Area030BounceStepState {
  * Finally it draws the gradient bar of that width at (0x39, 0x97) in append
  * mode 1, formats work byte 6 through the "%2d" rodata string 0x801D0C04 into
  * the shared 0x80145AD4 buffer and submits the buffer at (0xAC, 0x94) in mode
- * 0 through func_8014FF0C.
+ * 0 through drawTextBufferAt.
  * @status exact
  * @match 100.00
  * @residual none
@@ -66,7 +66,7 @@ typedef struct Area030BounceStepState {
  * reload, the index advance, the stepped-from mode read, the mode 0 width
  * integration, the bar-width read-back and the readout formatting read. The
  * statement order, the (u8*) local-per-group style and the
- * `sprintf((char*)buf, (const char*)counterDecimalFormat, ...)` / `func_8014FF0C` tail come
+ * `sprintf((char*)buf, (const char*)counterDecimalFormat, ...)` / `drawTextBufferAt` tail come
  * from those siblings; this span's own table, priorities, END marker 0xFF, width
  * delta 4, bounce bounds 0/0x60, frame-counter bit 1 and draw coordinates come
  * from the original bytes.
@@ -137,6 +137,6 @@ void stateBouncingGradientBar(void) {
   drawGreenGradientBar(0x39, 0x97, *(s16*)(scratchpadWorkPointer + 0x0C), 1);
   buf = D_80145AD4;
   sprintf((char*)buf, (const char*)counterDecimalFormat, scratchpadWorkPointer[6]);
-  func_8014FF0C(0xAC, 0x94, 0, buf);
+  drawTextBufferAt(0xAC, 0x94, 0, buf);
   queueUnprojectedActiveWork();
 }

@@ -8,7 +8,7 @@
 /* @source 0x801DF478
  * @behavior exchanges the ids of the two shop selection cursors: the current
  *           cursor (kind byte D_80148658, slot byte D_80148659) and the saved
- *           cursor (kind byte D_8014865A, slot byte D_8014865D). When both
+ *           cursor (kind byte D_8014865A, slot byte selectionSlotIndexState). When both
  *           kinds agree it swaps the two slots of the id list that kind
  *           selects (kind 0 = the visible list D_80144F5A, nonzero = the
  *           off-screen list D_801E6244) through swapSelectionIdSlot and reports 0xFF.
@@ -16,7 +16,7 @@
  *           the slot of the list its kind selects and the saved id out of
  *           D_801E6244 with the other slot, then returns that id when its
  *           field record carries the bit-1 flag of
- *           D_8014496F[164 * D_80181B10[id]]. Otherwise it plays the main-exe
+ *           fieldRecordFlagTable[164 * fieldRecordIndexTable[id]]. Otherwise it plays the main-exe
  *           cue 0x103, overwrites every D_80144F5A and D_80144F5D slot holding
  *           the current id with the saved id, overwrites every D_801E6244 slot
  *           holding the saved id with the current id, and reports 0xFF. The
@@ -38,28 +38,28 @@ u8 swapSelectionIds(void) {
 
   if (D_80148658 == D_8014865A) {
     if (D_80148658 == 0) {
-      swapSelectionIdSlot(D_80144F5A + D_80148659, D_80144F5A + (s8)D_8014865D);
+      swapSelectionIdSlot(D_80144F5A + D_80148659, D_80144F5A + (s8)selectionSlotIndexState);
     } else {
-      swapSelectionIdSlot(D_801E6244 + D_80148659, D_801E6244 + (s8)D_8014865D);
+      swapSelectionIdSlot(D_801E6244 + D_80148659, D_801E6244 + (s8)selectionSlotIndexState);
     }
     return 0xFF;
   }
   if (D_80148658 == 0) {
     src = D_80144F5A[D_80148659];
-    dst = D_801E6244[(s8)D_8014865D];
+    dst = D_801E6244[(s8)selectionSlotIndexState];
   } else {
-    src = D_80144F5A[(s8)D_8014865D];
+    src = D_80144F5A[(s8)selectionSlotIndexState];
     dst = D_801E6244[D_80148659];
   }
-  offset = D_80181B10[src] * 164;
-  if ((D_8014496F[offset] & 2) != 0) {
+  offset = fieldRecordIndexTable[src] * 164;
+  if ((fieldRecordFlagTable[offset] & 2) != 0) {
     return src;
   }
-  offset = D_80181B10[dst] * 164;
-  if ((D_8014496F[offset] & 2) != 0) {
+  offset = fieldRecordIndexTable[dst] * 164;
+  if ((fieldRecordFlagTable[offset] & 2) != 0) {
     return dst;
   }
-  func_8015DF18(0x103);
+  queueFrontendCue(0x103);
   for (slot = 0; slot < func_801BDB7C(0); slot++) {
     if (D_80144F5A[slot] == src) {
       D_80144F5A[slot] = dst;

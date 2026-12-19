@@ -39,14 +39,14 @@ extern u8 D_80146875;
  * clears the shared primary state pair.
  * @source 0x8015C058
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared frontend cue dispatcher of the resident executable; the cue id arrives
  * zero-extended in the whole argument word, as this target's queueFrontCue20C
  * lift records.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F4790
  * @behavior Publishes 0xFFFF into the shared status halfword 0x801490A8 with
@@ -98,10 +98,10 @@ void stateProgressReleaseOverlay(
   D_801490A8 = 0xFFFF;
   if ((D_801490C7 & 1) == 0) {
     g_ScenarioProgress = 0xB;
-    func_8015DF18(0x205);
+    queueFrontendCue(0x205);
   } else {
     g_ScenarioProgress = 1;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
   }

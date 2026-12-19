@@ -21,7 +21,7 @@ extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
  * addressed as offsets of it (0x1F800000 at -0xA). The two higher triplet cells
  * are published through literal constants instead, the absolute `lui $at` plus
  * `sh` form the compiler emits for a direct fixed-address store. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad halfword cell at 0x1F800014, the first vertex of the triangle this
  * body projects. Its address is formed the same way and kept live because the
@@ -38,7 +38,7 @@ extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
  * addresses. The trailing byte table at 0x801F043C is the per-phase z jitter
  * added to work-record byte 0x0B before it is masked to four bits. */
 extern u16 D_801F041C[]; /* @source 0x801F041C @kind data */
-extern u16 D_801F0424[]; /* @source 0x801F0424 @kind data */
+extern u16 workStepHandlersTable[]; /* @source 0x801F0424 @kind data */
 extern u16 D_801F042C[]; /* @source 0x801F042C @kind data */
 extern u16 D_801F0434[]; /* @source 0x801F0434 @kind data */
 extern u8 D_801F043C[];  /* @source 0x801F043C @kind data */
@@ -52,7 +52,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
@@ -80,7 +80,7 @@ s32 GetGraphType(void);
  *           and shifted left eight, while the first triangle vertex at
  *           0x1F800014 and its two trailing halfwords at 0x1F800016 and
  *           0x1F800018 are cleared. The body runs four iterations; each takes a
- *           fresh g_PrimCursor primitive, seeds it through func_8017A97C and
+ *           fresh g_PrimCursor primitive, seeds it through seedTrianglePrimitive and
  *           marks it semi-transparent, fills the two later vertices from the
  *           mathSineFixed and mathCosineFixed samples of the phase cells scaled by
  *           the radius cells and shifted right 12, with the shared z of the
@@ -133,7 +133,7 @@ void renderPhasedOriginLifetime(
   linkGridPrimitive(*(s32 *)(D_801F1054 + 0x10), *(s32 *)(D_801F1054 + 0x14), 2,
                 0xC);
 
-  tint = &D_1F80000A;
+  tint = &scratchpadCentreXState;
   *tint = D_801F1054[5] * D_801F1054[9];
   *(u16 *)0x1F80000C = D_801F1054[6] * D_801F1054[9];
   *(u16 *)0x1F80000E = D_801F1054[7] * D_801F1054[9];
@@ -148,13 +148,13 @@ void renderPhasedOriginLifetime(
   i = 0;
   do {
     ((struct ScratchScalar *)work)->radius0 = D_801F041C[i];
-    work[1] = D_801F0424[i];
+    work[1] = workStepHandlersTable[i];
     work[2] = D_801F042C[i];
     work[3] = D_801F0434[i];
     work[4] = ((D_801F1054[0xB] + D_801F043C[i]) & 0xF) << 8;
     prim = (POLY_G3 *)g_PrimCursor;
 
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     mid->vx = (mathSineFixed(work[2]) * work[0]) >> 12;

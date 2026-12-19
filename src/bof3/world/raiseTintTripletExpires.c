@@ -3,7 +3,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 void renderFullscreenTintTile(void);
 
 /* @source 0x801F3264
@@ -12,7 +12,7 @@ void renderFullscreenTintTile(void);
  * published through the pointer cell at 0x1F800044 and decrements its countdown
  * byte +0x09. While the countdown remains nonzero it adds 6 to the tint channel
  * bytes +0x5D, +0x5E and +0x5F, re-reading the cell before each channel; when
- * the countdown reaches zero it calls the shared cue helper func_80150224 with
+ * the countdown reaches zero it calls the shared cue helper startFrontendAction with
  * 0x1F, re-reads the cell, stores 2 into the shared phase byte D_80143BB0 and
  * the work object state byte +0x01 and then draws the full-screen tint tile
  * through renderFullscreenTintTile at 0x801F3438 on every path. Takes no
@@ -35,7 +35,7 @@ void raiseTintTripletExpires(void) {
     work = D_1F800044;
     work[0x5F] += 6;
   } else {
-    func_80150224(0x1F);
+    startFrontendAction(0x1F);
     work = D_1F800044;
     D_80143BB0 = 2;
     work[1] = 2;

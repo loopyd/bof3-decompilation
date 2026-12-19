@@ -8,7 +8,7 @@ extern u8 uiMode;
 extern u8 fairyProgress;
 
 /* Shared front-end startup helper of the main executable. */
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* Map code probe of the shared main executable. */
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
@@ -49,7 +49,7 @@ s32 testNeighborTileCode(s32 x, s32 y) {
     }
   }
   if (count != 0) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x36;
     fairyProgress = 0;
     return 1;

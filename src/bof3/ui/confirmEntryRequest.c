@@ -5,15 +5,15 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 
 /* Shared fairy progress byte, which the cancel path advances by one through the
  * array base. */
 extern u8 fairyProgress[]; /* @source 0x801448EC @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Current commu request: mode byte plus its two parameter bytes. */
 extern u8 D_801D4DF4; /* @source 0x801D4DF4 @kind data */
@@ -37,7 +37,7 @@ extern u8 D_801D4E24; /* @source 0x801D4E24 @kind data */
  * handlers advance by one as their commu request is accepted, and 0x801F294D is
  * the commu request step byte the confirm paths set and the cancel paths roll
  * back. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 extern u8 D_801F294D; /* @source 0x801F294D @kind data */
 
 /* Pending world id; the commu entry count of a world is one byte of the table at
@@ -86,10 +86,10 @@ void confirmEntryRequest(void) {
   u16 pad;
 
   pad = GAME_FRONT_PAD_STATE;
-  if (pad & D_80145AC4) {
+  if (pad & padCancelMaskState) {
     D_801D4E0C = 0xFFFF;
     fairyProgress[0] += 1;
-  } else if (pad & D_80145AC2) {
+  } else if (pad & confirmPadMaskState) {
     D_801F294D = 0;
     D_801D4E24 = 0;
     D_801D4E00 = D_801D4DF4;
@@ -98,21 +98,21 @@ void confirmEntryRequest(void) {
     switch (D_801D4E08) {
     case 0:
     case 2:
-      if (checkActiveRecordsKind(D_801448ED) != 0) {
+      if (checkActiveRecordsKind(fairySlotIndexState) != 0) {
         dispatchSoundCue(0x104);
         publishTextId();
-        D_801F294C += 1;
+        overlayStepGroupState += 1;
       } else {
         dispatchSoundCue(0x107);
       }
       break;
     case 1:
-      if ((u32)D_801F286D[D_80143F00] < (u32)D_801448ED) {
+      if ((u32)D_801F286D[D_80143F00] < (u32)fairySlotIndexState) {
         dispatchSoundCue(0x107);
       } else {
         dispatchSoundCue(0x104);
         publishTextId();
-        D_801F294C += 1;
+        overlayStepGroupState += 1;
       }
       break;
     default:
@@ -120,8 +120,8 @@ void confirmEntryRequest(void) {
       break;
     }
   } else {
-    movePadDirection(&D_801448ED);
+    movePadDirection(&fairySlotIndexState);
   }
   renderEntryListScreen();
-  renderRowMarkerOutline(D_801448ED, 0);
+  renderRowMarkerOutline(fairySlotIndexState, 0);
 }

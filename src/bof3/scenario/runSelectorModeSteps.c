@@ -3,7 +3,7 @@
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
 extern u8 D_80144F5A;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -11,13 +11,13 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 /* Shared front-end action dispatcher of the main executable. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end cue helper of the main executable. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 /* Shared front-end predicate of the main executable. */
 u32 func_8016663C(s32 arg0, s32 arg1);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
@@ -33,12 +33,12 @@ void func_801BE1B0(u32 arg0);
  * from 2, sets progress 1, runs func_801BE1B0 with mode 0x1C/0xC/0x1B when
  * D_80144F5A reads 3/0/4 and advances to 2. Sub-state 2, on progress 8 or 0xF,
  * checks the low byte of func_8016663C(0x32, 0): a non-zero result on progress
- * 8 clears D_80146865, D_80146866 and D_80146867, releases the overlay, clears
+ * 8 clears scenarioWindowState, D_80146866 and D_80146867, releases the overlay, clears
  * D_80146875 and D_80146874, sets flags 0x24 and 0x25 of D_8014686C and queues
- * func_8015DF18(0x106); otherwise progress 8 dispatches action 0x6D, arms
+ * queueFrontendCue(0x106); otherwise progress 8 dispatches action 0x6D, arms
  * D_80143BB0 with 2 and advances to 3, and progress 0xF dispatches action 0x6C,
  * arms D_80143BB0 with 2 and advances to 4. Sub-states 3, 4 and 13, while
- * D_80143BB0 differs from 2, set progress 0x10, store 1 in D_80146865, clear
+ * D_80143BB0 differs from 2, set progress 0x10, store 1 in scenarioWindowState, clear
  * D_80146866 and D_80146867, set flag 0x3A of D_8014686C, release the overlay and
  * clear D_80146875 and D_80146874. Sub-state 10 sets progress 1 and advances to
  * 0xC. Sub-state 12 repeats the sub-state 2 check with advance target 0xD.
@@ -54,7 +54,7 @@ void func_801BE1B0(u32 arg0);
 void runSelectorModeSteps(void) {
   switch (D_80146875) {
   case 0:
-    func_80150224(0x65);
+    startFrontendAction(0x65);
     D_80143BB0 = 2;
     D_80146875 = 1;
     break;
@@ -82,23 +82,23 @@ void runSelectorModeSteps(void) {
     case 8:
       if ((u8)func_8016663C(0x32, 0) != 0) {
         *progress = 9;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0;
         D_80146874 = 0;
-        func_8015B580(D_8014686C, 0x24);
-        func_8015B580(D_8014686C, 0x25);
-        func_8015DF18(0x106);
+        setSharedFlagBit(D_8014686C, 0x24);
+        setSharedFlagBit(D_8014686C, 0x25);
+        queueFrontendCue(0x106);
         break;
       }
-      func_80150224(0x6D);
+      startFrontendAction(0x6D);
       D_80143BB0 = 2;
       D_80146875 = 3;
       break;
     case 0xF:
-      func_80150224(0x6C);
+      startFrontendAction(0x6C);
       D_80143BB0 = 2;
       D_80146875 = 4;
       break;
@@ -110,11 +110,11 @@ void runSelectorModeSteps(void) {
   case 13:
     if (D_80143BB0 != 2) {
       g_ScenarioProgress = 0x10;
-      D_80146865 = 1;
+      scenarioWindowState = 1;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015B580(D_8014686C, 0x3A);
-      func_8015C058();
+      setSharedFlagBit(D_8014686C, 0x3A);
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -138,23 +138,23 @@ void runSelectorModeSteps(void) {
     case 8:
       if ((u8)func_8016663C(0x32, 0) != 0) {
         *progress = 9;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0;
         D_80146874 = 0;
-        func_8015B580(D_8014686C, 0x24);
-        func_8015B580(D_8014686C, 0x25);
-        func_8015DF18(0x106);
+        setSharedFlagBit(D_8014686C, 0x24);
+        setSharedFlagBit(D_8014686C, 0x25);
+        queueFrontendCue(0x106);
         break;
       }
-      func_80150224(0x6D);
+      startFrontendAction(0x6D);
       D_80143BB0 = 2;
       D_80146875 = 0xD;
       break;
     case 0xF:
-      func_80150224(0x6C);
+      startFrontendAction(0x6C);
       D_80143BB0 = 2;
       D_80146875 = 4;
       break;
@@ -178,23 +178,23 @@ void runSelectorModeSteps(void) {
       case 8:
         if ((u8)func_8016663C(0x32, 0) != 0) {
           *progress = 9;
-          D_80146865 = 0;
+          scenarioWindowState = 0;
           D_80146866 = 0;
           D_80146867 = 0;
-          func_8015C058();
+          releaseFrontendOverlay();
           D_80146875 = 0;
           D_80146874 = 0;
-          func_8015B580(D_8014686C, 0x24);
-          func_8015B580(D_8014686C, 0x25);
-          func_8015DF18(0x106);
+          setSharedFlagBit(D_8014686C, 0x24);
+          setSharedFlagBit(D_8014686C, 0x25);
+          queueFrontendCue(0x106);
           break;
         }
-        func_80150224(0x6D);
+        startFrontendAction(0x6D);
         *mode = 2;
         D_80146875 = 0xD;
         break;
       case 0xF:
-        func_80150224(0x6C);
+        startFrontendAction(0x6C);
         *mode = 2;
         D_80146875 = 4;
         break;

@@ -24,7 +24,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * with a positive fourth byte it advances work byte 0xB and clamps it to 0x3C,
  * formats that byte through the "%2d" rodata string 0x801D0C04 into the shared
  * 0x80145AD4 buffer, and submits the buffer at (0xAC, 0xB0) through the shared
- * text drawer func_8014FF0C with mode 2 while frame-counter bit 2 is set and
+ * text drawer drawTextBufferAt with mode 2 while frame-counter bit 2 is set and
  * mode 0 otherwise.
  * @source 0x801D6F34
  * @status exact
@@ -120,8 +120,8 @@ void stateEntryCountValue(
   buf = D_80145AD4;
   sprintf((char*)buf, (const char*)counterDecimalFormat, scratchpadWorkPointer[0xB]);
   if (D_80143E6C & 4) {
-    func_8014FF0C(0xAC, 0xB0, 2, buf);
+    drawTextBufferAt(0xAC, 0xB0, 2, buf);
   } else {
-    func_8014FF0C(0xAC, 0xB0, 0, buf);
+    drawTextBufferAt(0xAC, 0xB0, 0, buf);
   }
 }

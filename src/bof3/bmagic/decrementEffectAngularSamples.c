@@ -19,7 +19,7 @@ extern u8 *record801EB4E0;
  * sample, so it keeps a pointer local rather than two constant accesses.
  * @source 0x1F800000 @kind data
  */
-extern s32 D_1F800000;
+extern s32 scratchpadTypeFlagsTable;
 
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
@@ -70,7 +70,7 @@ void decrementEffectAngularSamples(void) {
   if (--work[9] != 0) {
     return;
   }
-  sampleWord = &D_1F800000;
+  sampleWord = &scratchpadTypeFlagsTable;
   sample = (g_battle_work[0xB] & 7) << 9;
   *sampleWord = sample;
   sample = mathSineFixed(sample);

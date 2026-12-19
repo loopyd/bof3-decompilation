@@ -16,7 +16,7 @@ extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. This span writes its byte +3 and its halfword +0x0A. */
-extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Scratchpad work record pointer cell, shared by all overlays; the reviewed
  * map does not bind this word, so it stays address-anchored. */
@@ -24,19 +24,19 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 
 /* Shared flag tester of the main executable: returns nonzero when the bit its
  * second argument selects is set in the bank its first argument addresses. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Shared bit clear helper of the same bank. */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F4140
  * @behavior Entry 10 of the 25-entry overlay handler table at 0x801F6830 of
  *           this payload, published by the word at 0x801F6858. Handles the
  *           front-side byte D_80143F03 values 2 and 1 as two separate blocks
  *           that each re-read the byte. On the value 2 block it tests flag bit
- *           0x4A of the shared flag bank exeFlagBank through func_8015B5D4;
- *           when set it clears that bit through func_8015B5A8, stores 7 into
- *           byte +3 of the front-end record published through D_80148210 when
+ *           0x4A of the shared flag bank exeFlagBank through testSharedFlagBit;
+ *           when set it clears that bit through clearSharedFlagBit, stores 7 into
+ *           byte +3 of the front-end record published through workCounterRecordState when
  *           D_80143F06 reads zero and 8 otherwise, then stores 0xFFFE into the
  *           record halfword +0x0A. When bit 0x4A stays clear it tests bit
  *           0x48; a set bit leaves the block to the value-1 test and the
@@ -70,9 +70,9 @@ void stateFrontSideSeed(
     s16 seed;
 
     bank = exeFlagBank;
-    if (func_8015B5D4((u32)bank, 0x4A) != 0) {
-      func_8015B5A8(bank, 0x4A);
-      record = D_80148210;
+    if (testSharedFlagBit((u32)bank, 0x4A) != 0) {
+      clearSharedFlagBit(bank, 0x4A);
+      record = workCounterRecordState;
       mode = D_80143F06;
       *(u16*)(record + 0xA) = 0xFFFE;
       if (mode == 0) {
@@ -82,8 +82,8 @@ void stateFrontSideSeed(
       }
       return;
     }
-    if (func_8015B5D4((u32)bank, 0x48) == 0) {
-      if (func_8015B5D4((u32)bank, 0x49) == 0) {
+    if (testSharedFlagBit((u32)bank, 0x48) == 0) {
+      if (testSharedFlagBit((u32)bank, 0x49) == 0) {
         work = D_1F800044;
         seed = 0x9C0;
       } else {
@@ -103,13 +103,13 @@ void stateFrontSideSeed(
     s16 seed;
 
     bank = exeFlagBank;
-    if (func_8015B5D4((u32)bank, 0x4A) != 0) {
-      func_8015B5A8(bank, 0x4A);
-      D_80148210[3] = 7;
-      *(u16*)(D_80148210 + 0xA) = 0xFFFE;
+    if (testSharedFlagBit((u32)bank, 0x4A) != 0) {
+      clearSharedFlagBit(bank, 0x4A);
+      workCounterRecordState[3] = 7;
+      *(u16*)(workCounterRecordState + 0xA) = 0xFFFE;
       return;
     }
-    if (func_8015B5D4((u32)bank, 0x49) == 0) {
+    if (testSharedFlagBit((u32)bank, 0x49) == 0) {
       work = D_1F800044;
       flag = work[0];
       seed = 0x9C0;

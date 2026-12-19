@@ -8,7 +8,7 @@
  * @residual none
  */
 void queueEventNoStore(void) {
-  func_8015DF18(0x106u);
+  queueFrontendCue(0x106u);
   submitSlotScriptEvent((s32)BATTLE_ACTIVE_MESSAGE_SLOT_PTR);
   D_801462E1 = 4u;
   battleDispatchStep = 2u;

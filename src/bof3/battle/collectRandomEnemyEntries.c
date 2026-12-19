@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 extern int rand(void);
-extern u8 D_80146327; /* @source 0x80146327 @kind unknown */
+extern u8 countedListLengthState; /* @source 0x80146327 @kind unknown */
 extern u16 D_80146334[]; /* @source 0x80146334 @kind unknown */
 extern u8 D_80146354[]; /* @source 0x80146354 @kind unknown */
 typedef struct Battle03EntryThresholds {
@@ -45,7 +45,7 @@ void collectRandomEnemyEntries(void) {
         goto next_entry;
       }
       entry = 0;
-      if (D_80146327 != 0) {
+      if (countedListLengthState != 0) {
         do {
           if (ids[entry] ==
               ((Battle03RandomEntryView*)battleCurrentEnemyWork)->entries[slot].unk_00) {

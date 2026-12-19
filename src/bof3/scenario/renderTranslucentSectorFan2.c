@@ -18,7 +18,7 @@ s32 mathCosineFixed(s32 arg0);
 
 /* Shared engine primitive stamper, called on the fresh cursor primitive before
  * this body writes its fields. */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* Projection setup helper of the shared main executable: it fills the 0x20-byte
  * scratch block handed in $a0. */
@@ -148,7 +148,7 @@ void renderTranslucentSectorFan(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = screen[0].x;
     prim->y0 = screen[0].y;

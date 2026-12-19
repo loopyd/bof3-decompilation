@@ -21,7 +21,7 @@ extern u8 *D_801F17B4; /* @source 0x801F17B4 @kind data */
  * higher triplet cells are published through literal constants instead, the
  * absolute `lui $at` plus `sh` form the compiler emits for a direct
  * fixed-address store. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared grid-cell primitive linker: it resolves the (x, y) cell through the
  * shared cell-size pair at 0x80159320/0x80159322, links the primitive at
@@ -135,7 +135,7 @@ void renderRotatedCenterFull(
   linkGridPrimitive(*(s32 *)(D_801F17B4 + 0x14), *(s32 *)(D_801F17B4 + 0x18), 2,
                 0xC);
 
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   *tint = ((u8 *)D_801F17B4)[5] * 6;
   *(u16 *)0x1F80000A = ((u8 *)D_801F17B4)[5] * 6;
   *(u16 *)0x1F80000C = ((u8 *)D_801F17B4)[5] * 6;

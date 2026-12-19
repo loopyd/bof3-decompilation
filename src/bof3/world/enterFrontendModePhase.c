@@ -11,8 +11,8 @@
  */
 void enterFrontendModePhase(void) {
   setFrontLocalMode(1);
-  D_800F723C = 0;
-  D_800F7244 = 1;
-  D_800F7240 = func_800F66D4();
+  frontEntryFlagState = 0;
+  frontEntryModeState = 1;
+  entryRecordIndexState = func_800F66D4();
   handlerPhase = handlerPhase + 1;
 }

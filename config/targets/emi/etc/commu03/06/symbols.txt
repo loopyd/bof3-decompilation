@@ -2,4 +2,4 @@ appendRenderPrim = 0x8014E5A0;
 exitLabel = 0x801D0C04;
 renderSoundStereoMeter = 0x801D1250;
 renderGlyphStringQuads = 0x801D1714;
-T_801D18AC = 0x801D18AC;
+soundTestResourceTable = 0x801D18AC;

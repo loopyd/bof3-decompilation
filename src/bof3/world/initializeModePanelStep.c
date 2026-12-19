@@ -34,10 +34,10 @@ void initializeModePanelStep(void) {
   u8 index;
 
   seedWork = AREA030_SCRATCH;
-  initialPanelWord = D_80145EC4;
+  initialPanelWord = sharedPositionXState;
   do {
     *(volatile u32*)(seedWork + 0x34u) = initialPanelWord;
-    budget = D_80145EC8;
+    budget = sharedPositionYState;
     *(u32*)(seedWork + 0x38u) = budget - 0x8000u;
     value = *(volatile u32*)(seedWork + 0x34u);
     level = sampleMapHeight((s32)value, (s32)(budget - 0x8000u));
@@ -49,7 +49,7 @@ void initializeModePanelStep(void) {
 
   do {
     levelFactor = *(u8*)(modeWord + 2);
-    modeWord = D_801440BC;
+    modeWord = modeLevelScaleState;
     level = (s32)(levelFactor * modeWord) / 255 + 8;
     levelWork[6] = (u8)(level / 15);
   } while (0);
@@ -74,10 +74,10 @@ void initializeModePanelStep(void) {
   D_8014932E = 0u;
   index = entryWork[6];
   *(volatile u32*)(entryWork + 0x0Cu) = 0u;
-  value = D_801E1D38[index].first;
+  value = panelModePairTable[index].first;
   index = entryWork[6];
   *(volatile u32*)(entryWork + 0x14u) = value;
-  *(volatile u32*)(entryWork + 0x20u) = D_801E1D38[index].second;
+  *(volatile u32*)(entryWork + 0x20u) = panelModePairTable[index].second;
   entryWork[0x24u] = 0u;
 
   setupWork = AREA030_SCRATCH;
@@ -98,7 +98,7 @@ void initializeModePanelStep(void) {
   *(volatile u32*)(clearWork + 0x6Cu) = 0u;
   stepWork[0x48u] = 1u;
 
-  applyMainLookupRecord((s32)(*(volatile u16*)(D_801E3210 + 0x0Cu)));
+  applyMainLookupRecord((s32)(*(volatile u16*)(limitRecordPointerState + 0x0Cu)));
   selectActiveWorkSequence(1);
   index = (u8)findFreeRecord();
   if (index != 0xFFu) {
@@ -106,7 +106,7 @@ void initializeModePanelStep(void) {
     recordTable[index].byte_05 = 10u;
   }
 
-  AREA030_SCRATCH[7] = D_801E3210[0x0Fu];
+  AREA030_SCRATCH[7] = limitRecordPointerState[0x0Fu];
   stepWork = AREA030_SCRATCH;
   stepWork[1] = (u8)(stepWork[1] + 1u);
 }

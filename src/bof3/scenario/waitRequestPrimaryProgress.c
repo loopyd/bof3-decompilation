@@ -8,7 +8,7 @@ extern u8 workRecordField79Table;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FD5A8
  * @behavior Overlay handler reached only indirectly: the address is word 3
@@ -19,10 +19,10 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * address and that one table word is its only reference in this payload. It
  * first reads the party byte of local work record 0 (workRecordField79Table, 0x80145F09,
  * read with lui/lbu). While that byte holds 5 it walks a four-step chain of the
- * two-stage wait func_8015B5D4 on the shared flag word D_8014686C (0x8014686C,
+ * two-stage wait testSharedFlagBit on the shared flag word D_8014686C (0x8014686C,
  * reloaded with lui/lw into $a0 before each probe) for wait ids 0x10, then
  * 0x12, then 0x1D, then 0x11. The first wait that reports zero means that wait
- * is done, so it runs the shared front-end startup helper func_8015C088, arms
+ * is done, so it runs the shared front-end startup helper startFrontendSession, arms
  * the shared sub-state byte D_80146875 with 2, 3, 0x32 or 7 for wait 0x10,
  * 0x12, 0x1D or 0x11 respectively and requests primary scene state 6 through
  * the shared state byte D_80146874; the 0x1D arm alone also clears the shared
@@ -30,7 +30,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * before the state request. When all four waits are still running it instead
  * runs the same startup helper, arms sub-state 5 and requests that same primary
  * state 6. When the party byte holds anything other than 5 no wait is taken at
- * all: it runs func_8015C088, arms sub-state 0 and requests primary scene state
+ * all: it runs startFrontendSession, arms sub-state 0 and requests primary scene state
  * 6. Every arm answers 1, it takes no arguments, reads no state beyond that one
  * party byte and the wait word and writes no cell beyond the two shared state
  * bytes, the sub-state byte and the progress byte; its 0x18-byte frame only
@@ -53,22 +53,22 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 s32 waitRequestPrimaryProgress(
     void) {
   if (workRecordField79Table == 5) {
-    if (func_8015B5D4(D_8014686C, 0x10) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x10) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(2);
       return 1;
     }
-    if (func_8015B5D4(D_8014686C, 0x12) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x12) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(3);
       return 1;
     }
-    if (func_8015B5D4(D_8014686C, 0x1D) == 0) {
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 0x1D) == 0) {
+      startFrontendSession();
       D_80146875 = 0x32;
       g_ScenarioProgress = 0;
       D_80146874 = 6;
       return 1;
     }
-    if (func_8015B5D4(D_8014686C, 0x11) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x11) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(7);
       return 1;
     }

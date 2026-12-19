@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
  * declared at halfword width.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Scratchpad work-object pointer cell, outside this payload. The original
  * materialises the cell inside the guarded arm, so the record pointer is loaded
@@ -61,6 +61,6 @@ void callEndPhaseLower(
   if (D_80143BB0 == 5) {
     func_8014E4BC(scratchpadWorkPointer);
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

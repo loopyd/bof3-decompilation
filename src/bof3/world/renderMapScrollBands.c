@@ -5,7 +5,7 @@
 s32 GetGraphType(void);
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern s32 D_80149308; /* @source 0x80149308 @kind data */
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s16 D_8014930E; /* @source 0x8014930E @kind data */
 extern u16 D_801F3338[]; /* @source 0x801F3338 @kind data */
 extern u8 D_801F3344[]; /* @source 0x801F3344 @kind data */
@@ -29,7 +29,7 @@ extern void appendCurrentBufferChain(u32 primitive_size); /* @source 0x801F3288 
  *           0x7980, linking each through appendCurrentBufferChain with size
  *           0x28. It then arms a dtd 1 draw mode with page 0x2A5 on types 1 and
  *           2 and 0xB5 otherwise and no texture window, links a 0xC-byte mode,
- *           computes the vertical bias -((D_80149308 - 0x2D0000) >> 15) and
+ *           computes the vertical bias -((renderPairXState - 0x2D0000) >> 15) and
  *           walks four 0x24-byte Gouraud quads over the five x coordinates at
  *           0x801F3338 and the byte tables 0x801F3344/0x801F3345: y0 and y1
  *           are 0x40, y2 and y3 are the table bytes plus that bias, the top
@@ -141,7 +141,7 @@ void renderMapScrollBands(void) {
               0);
   appendCurrentBufferChain(0xC);
 
-  adjust = -((D_80149308 - 0x2D0000) >> 15);
+  adjust = -((renderPairXState - 0x2D0000) >> 15);
   quad = (POLY_G4*)g_PrimCursor;
   for (i = 0; i < 4; i++) {
     SetPolyG4(&quad[i]);

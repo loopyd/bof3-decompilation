@@ -4,7 +4,7 @@
  * @behavior Scans the battle-local work records from the D_801462E5 cursor up to
  * the volatile localBattlerCount, skipping every record checkBattlerInactiveFlag4000 reports
  * unavailable; for the first record whose battlerFlagRecords flag word carries bit 0 or
- * bit 1 it raises flag 0x2000 on that record's D_80145FB4 flag word, allocates
+ * bit 1 it raises flag 0x2000 on that record's battlerGuardFlagTable flag word, allocates
  * the queued slot-store entry for kind 0xB when the record's workRecordField79Table byte is
  * 4 and for kind 0xC otherwise, clearing bit 0 of the three 0x801EC048 status
  * records first, then publishes the record pointer into the entry +0x74 pointer
@@ -38,7 +38,7 @@ void queueEligibleWorkRecord(void) {
   start = &D_801462E5;
   if (*start < localBattlerCount) {
     cursor = start;
-    work_base = (u8*)D_80145E90;
+    work_base = (u8*)partyWorkRecordTable;
     do {
       if (checkBattlerInactiveFlag4000(*cursor) != 0u) {
         goto advance;
@@ -49,7 +49,7 @@ void queueEligibleWorkRecord(void) {
           goto advance;
         }
       }
-      D_80145FB4[*cursor].flags_00 |= 0x2000u;
+      battlerGuardFlagTable[*cursor].flags_00 |= 0x2000u;
       if (((u8*)work_base)[*cursor * 0x140u + 0x79u] == 4u) {
         slot = claimFreeActionSlot(0u, 0xBu) & 0xffu;
         current = *cursor;
@@ -62,7 +62,7 @@ void queueEligibleWorkRecord(void) {
         slot = claimFreeActionSlot(0u, 0xCu) & 0xffu;
         current = D_801462E5;
       }
-      D_801EC330[slot].ptr_74 = (u32)(work_base + current * 0x140u);
+      queuedSlotStoreTable[slot].ptr_74 = (u32)(work_base + current * 0x140u);
       *cursor += 1u;
       cursor[-3] += 1u;
       return;

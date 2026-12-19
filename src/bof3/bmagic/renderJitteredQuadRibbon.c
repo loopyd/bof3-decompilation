@@ -15,16 +15,16 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * here. The thickness pair at 0x1F80000A and 0x1F80000C and the band block at
  * 0x1F800024 are the two exceptions: the original keeps one register base per
  * group and addresses those cells as offsets of it. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
-extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
-extern u16 D_1F800026; /* @source 0x1F800026 @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern u16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 
 /* Scratchpad vertex quad at 0x1F800014 and its third vertex at 0x1F800024: the
  * four SVECTOR inputs of RotTransPers4. Each address is materialised from its
@@ -33,7 +33,7 @@ extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
 extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
 
 /* Shared grid-cell primitive linker: it resolves the record cell word pair,
  * links a primitive at g_PrimCursor with the given kind and advances the
@@ -104,15 +104,15 @@ void renderJitteredQuadRibbon(
   long *depth_out;
   long *flag_out;
 
-  vertical = &D_1F800000;
+  vertical = &scratchpadTypeFlagsTable;
   *vertical = arg1;
-  D_1F800002 = (g_battle_work[0xB] & 0xF) << 8;
-  D_1F800004 = g_battle_work[0xA] * 15;
-  D_1F800006 = g_battle_work[0xA] * 2;
-  D_1F80000C = arg0 - (rand() & 3);
-  sample = mathSineFixed(*(s16 *)&D_1F800002);
-  D_1F800018 = 0;
-  D_1F800016 = (sample * *(s16 *)vertical) >> 12;
+  scratchpadParamState = (g_battle_work[0xB] & 0xF) << 8;
+  scratchpadAngleState = g_battle_work[0xA] * 15;
+  scratchpadExtentState = g_battle_work[0xA] * 2;
+  scratchpadCentreYState = arg0 - (rand() & 3);
+  sample = mathSineFixed(*(s16 *)&scratchpadParamState);
+  scratchpadEdgeZState = 0;
+  scratchpadEdgeYState = (sample * *(s16 *)vertical) >> 12;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
@@ -121,7 +121,7 @@ void renderJitteredQuadRibbon(
   }
 
   i = 1;
-  pair = &D_1F800002 + 4;
+  pair = &scratchpadParamState + 4;
   band = &D_1F800024;
   top = band - 7;
   z = -0x40;
@@ -130,11 +130,11 @@ void renderJitteredQuadRibbon(
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
-    D_1F800002 = ((g_battle_work[0xB] + i) & 0xF) << 8;
+    scratchpadParamState = ((g_battle_work[0xB] + i) & 0xF) << 8;
     if (rand() & 1) {
-      D_1F800000 = arg1 + (rand() & arg2);
+      scratchpadTypeFlagsTable = arg1 + (rand() & arg2);
     } else {
-      D_1F800000 = arg1 - (rand() & arg2);
+      scratchpadTypeFlagsTable = arg1 - (rand() & arg2);
     }
     pair[0] = pair[1];
     pair[1] = arg0 - (rand() & 3);
@@ -182,7 +182,7 @@ void renderJitteredQuadRibbon(
     depth_out = &depth;
     flag_out = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
-                  (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
+                  (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
@@ -190,9 +190,9 @@ void renderJitteredQuadRibbon(
 
     prim = (POLY_G4 *)g_PrimCursor;
     top[0] = top[0] - pair[1];
-    D_1F80001E = D_1F80001E - (s16)pair[1] * 2;
-    D_1F800026 = D_1F800026 - pair[0];
-    D_1F80002E = D_1F80002E - (s16)pair[0] * 2;
+    scratchpadMidYState = scratchpadMidYState - (s16)pair[1] * 2;
+    scratchpadBandYState = scratchpadBandYState - pair[0];
+    scratchpadFarYState = scratchpadFarYState - (s16)pair[0] * 2;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
@@ -220,17 +220,17 @@ void renderJitteredQuadRibbon(
     depth_out = &depth;
     flag_out = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
-                  (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
+                  (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    top[0] = top[0] + *(s16 *)&D_1F80000C * 2;
-    D_1F80001E = D_1F80001E + *(s16 *)&D_1F80000C * 3;
-    D_1F800026 = D_1F800026 + *(s16 *)pair * 2;
-    D_1F80002E = D_1F80002E + *(s16 *)pair * 3;
+    top[0] = top[0] + *(s16 *)&scratchpadCentreYState * 2;
+    scratchpadMidYState = scratchpadMidYState + *(s16 *)&scratchpadCentreYState * 3;
+    scratchpadBandYState = scratchpadBandYState + *(s16 *)pair * 2;
+    scratchpadFarYState = scratchpadFarYState + *(s16 *)pair * 3;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
@@ -258,17 +258,17 @@ void renderJitteredQuadRibbon(
     depth_out = &depth;
     flag_out = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
-                  (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
+                  (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
-    top[0] = top[0] + *(s16 *)&D_1F80000C * 2;
-    D_1F80001E = D_1F80001E + *(s16 *)&D_1F80000C;
-    D_1F80002E = D_1F80002E + *(s16 *)pair;
-    D_1F800026 = D_1F800026 + *(s16 *)pair * 2;
+    top[0] = top[0] + *(s16 *)&scratchpadCentreYState * 2;
+    scratchpadMidYState = scratchpadMidYState + *(s16 *)&scratchpadCentreYState;
+    scratchpadFarYState = scratchpadFarYState + *(s16 *)pair;
+    scratchpadBandYState = scratchpadBandYState + *(s16 *)pair * 2;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
 
@@ -296,7 +296,7 @@ void renderJitteredQuadRibbon(
     depth_out = &depth;
     flag_out = &flag;
     RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
-                  (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
+                  (SVECTOR *)band, (SVECTOR *)&scratchpadFarXState,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
     linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
@@ -304,6 +304,6 @@ void renderJitteredQuadRibbon(
 
     z -= 0x40;
     i++;
-    top[0] = top[0] - *(s16 *)&D_1F80000C * 3;
+    top[0] = top[0] - *(s16 *)&scratchpadCentreYState * 3;
   } while (i < 0x12);
 }

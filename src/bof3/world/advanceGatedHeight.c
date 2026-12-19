@@ -8,7 +8,7 @@
 extern u8* scratchpadWorkRecord;
 
 /* @source 0x801454F2 @kind unknown */
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x80146258 @kind unknown */
@@ -58,7 +58,7 @@ void advanceGatedHeight(
   if (*half >= 0xF0) {
     record[3] = 0;
   }
-  if (D_801454F2 == 0 && D_80143BB0 != 2 && (D_80146258 & 0x100u) == 0) {
+  if (workGateModeState == 0 && D_80143BB0 != 2 && (D_80146258 & 0x100u) == 0) {
     scratchpadWorkRecord[3] = 1;
   }
   emitter = scratchpadWorkRecord;

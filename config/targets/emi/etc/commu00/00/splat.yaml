@@ -168,12 +168,12 @@ segments:
     - c
     - textFormatClockCounters
     - '@source: src/bof3/ui/textFormatClockCounters.c'
-    - '@behavior: Formats the container-local byte at 0x80144FC0, the byte at 0x80144FC1, and the shared counter words at 0x8014502C and 0x80145030 through the container-local decimal format string into the four 0x20-strided slots of the D_801490D8 text buffer, starts action 0x55 on the frontend task, and latches the shared phase byte to 2.'
+    - '@behavior: Formats the container-local byte at 0x80144FC0, the byte at 0x80144FC1, and the shared counter words at 0x8014502C and 0x80145030 through the container-local decimal format string into the four 0x20-strided slots of the itemNameStrings text buffer, starts action 0x55 on the frontend task, and latches the shared phase byte to 2.'
   - - 10168
     - c
     - textFormatCounterSlots
     - '@source: src/bof3/ui/textFormatCounterSlots.c'
-    - '@behavior: Formats the shared counter words at 0x80145034, 0x80145038 and 0x8014503C through the container-local decimal format string into the three 0x20-strided slots of the D_801490D8 text buffer, starts action 0x56 on the frontend task, and latches the shared phase byte to 2.'
+    - '@behavior: Formats the shared counter words at 0x80145034, 0x80145038 and 0x8014503C through the container-local decimal format string into the three 0x20-strided slots of the itemNameStrings text buffer, starts action 0x56 on the frontend task, and latches the shared phase byte to 2.'
   - - 10308
     - c
     - selectUiMode21
@@ -243,7 +243,7 @@ segments:
     - c
     - commitStreamedSlotState
     - '@source: src/bof3/ui/commitStreamedSlotState.c'
-    - '@behavior: Once the EMI loader reports the streamed slot ready, calls the shared 0x8014E284 routine, publishes 1 into paletteStageSerial, clears the four bytes at D_801F294C and the two bytes at D_801F2944, and advances the fairy progress byte.'
+    - '@behavior: Once the EMI loader reports the streamed slot ready, calls the shared 0x8014E284 routine, publishes 1 into paletteStageSerial, clears the four bytes at overlayStepGroupState and the two bytes at selectionGatePairState, and advances the fairy progress byte.'
   - - 11300
     - c
     - requestStreamSlotProgress
@@ -273,7 +273,7 @@ segments:
     - c
     - retreatProgressWhenIdle
     - '@source: src/bof3/ui/retreatProgressWhenIdle.c'
-    - '@behavior: While the shared frontend mode byte at 0x80143BB0 is clear, starts action 0x97 through func_80150224, marks that mode byte as 2, and steps the fairy progress byte back by one.'
+    - '@behavior: While the shared frontend mode byte at 0x80143BB0 is clear, starts action 0x97 through startFrontendAction, marks that mode byte as 2, and steps the fairy progress byte back by one.'
   - - 12172
     - c
     - dispatchProgressTable2
@@ -283,7 +283,7 @@ segments:
     - c
     - drawSlotBattleOutcome
     - '@source: src/bof3/ui/drawSlotBattleOutcome.c'
-    - '@behavior: Fairy-slot battle outcome draw: state 3 of the fairy slot stride-8 active-record state byte starts action 0x52 through func_80150224; state 2 draws rand() & 0x7F capped at 100, subtracts the first three bytes of the four-byte weight record selected by the local record-kind slot byte while stepping through the record weights to pick the band the drawn value falls in, resolves the local reward-id byte pair selected by that band times sixteen plus a random nibble through addGroupedEntryQuantity and, when that pair reports as consumed, copies the twelve-byte name getEquipRecordBase resolves for it into the shared name buffer, terminates that buffer and starts action 0x4F, otherwise starts action 0x50; every continuing path publishes the elapsed battle count as the fairy slot record progress anchor, clears that record state byte and labels the current commu00 task 0x51, and all paths advance the fairy progress byte and latch the shared frontend mode byte at 0x80143BB0 to 2.'
+    - '@behavior: Fairy-slot battle outcome draw: state 3 of the fairy slot stride-8 active-record state byte starts action 0x52 through startFrontendAction; state 2 draws rand() & 0x7F capped at 100, subtracts the first three bytes of the four-byte weight record selected by the local record-kind slot byte while stepping through the record weights to pick the band the drawn value falls in, resolves the local reward-id byte pair selected by that band times sixteen plus a random nibble through addGroupedEntryQuantity and, when that pair reports as consumed, copies the twelve-byte name getEquipRecordBase resolves for it into the shared name buffer, terminates that buffer and starts action 0x4F, otherwise starts action 0x50; every continuing path publishes the elapsed battle count as the fairy slot record progress anchor, clears that record state byte and labels the current commu00 task 0x51, and all paths advance the fairy progress byte and latch the shared frontend mode byte at 0x80143BB0 to 2.'
   - - 12916
     - c
     - dispatchProgressTable3
@@ -348,7 +348,7 @@ segments:
     - c
     - stateProgressSelectionStep
     - '@source: src/bof3/ui/stateProgressSelectionStep.c'
-    - '@behavior: Switches on the signed front-end progress byte: state 0 publishes the selected-record index byte at 0x80145029 into the second byte of the 0x801F2944 pair, stops the shared selection effect for that index while indexing the 4-byte-stride EXE record pair at 0x80181EBA, queues the effect group 10 (or 8 when the first byte of the 0x801F2944 pair is clear) through func_801636A0 and advances the progress byte; state 1 starts action 0x2A1, latches the frontend mode byte to 2 and advances the progress byte once func_80163EA0 reports a nonzero low byte; state 2, unless the frontend mode byte already reads 2, queues the frontend cue (published index, 100, 8) through func_80161C20, clears the low three bits of the shared front/world flag word, clears the UI selection state and dispatches the current task variant resource.'
+    - '@behavior: Switches on the signed front-end progress byte: state 0 publishes the selected-record index byte at 0x80145029 into the second byte of the 0x801F2944 pair, stops the shared selection effect for that index while indexing the 4-byte-stride EXE record pair at 0x80181EBA, queues the effect group 10 (or 8 when the first byte of the 0x801F2944 pair is clear) through func_801636A0 and advances the progress byte; state 1 starts action 0x2A1, latches the frontend mode byte to 2 and advances the progress byte once func_80163EA0 reports a nonzero low byte; state 2, unless the frontend mode byte already reads 2, queues the frontend cue (published index, 100, 8) through activateFrontendSelection, clears the low three bits of the shared front/world flag word, clears the UI selection state and dispatches the current task variant resource.'
   - - 14588
     - textbin
     - T_801F24FC

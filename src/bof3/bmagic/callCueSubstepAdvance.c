@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 */
 
 /* @source 0x801F0218
  * @behavior If the shared battle work record at 0x801EB4E0 has byte 0xB
@@ -14,7 +14,7 @@ extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
  */
 void callCueSubstepAdvance(void) {
   if (record801EB4E0[0xB] == 0x84) {
-    func_8015DF18(0x103);
+    queueFrontendCue(0x103);
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

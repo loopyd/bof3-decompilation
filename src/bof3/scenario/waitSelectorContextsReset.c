@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u16 D_80146258;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -14,9 +14,9 @@ extern u8 D_8014832E;
 /* Shared front-end mode setter at 0x8014ECAC. */
 void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end request setter at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -51,15 +51,15 @@ u32 func_80163EA0(void);
  * front-end mode setter setFrontLocalMode(0xD), the shared field-record
  * reinitializer func_801C16B8 and the shared step helper func_801636A0(0, 1),
  * then advances the sub-state byte to 2. Sub-state 2, while the shared gate
- * halfword D_80143C40 (0x80143C40, read with lhu) reads 0, clears the effect
+ * halfword frontModeGateState (0x80143C40, read with lhu) reads 0, clears the effect
  * bank byte D_8014832E (0x8014832E) and, unless the record-state query
  * func_80163EA0 returns a zero low byte, advances to 3. Sub-state 3 advances to
  * 4 and requests front selector context seed 0x41 with the context words
  * 0x290000 and 0x320000 and kind 4 through resolveFrontSelection. Sub-state 4 sets
  * scenario flag bit 0x2E of the shared flag word D_8014686C (0x8014686C, read
- * with lw) through func_8015B580, arms the effect bank byte to 0x1F, toggles
+ * with lw) through setSharedFlagBit, arms the effect bank byte to 0x1F, toggles
  * bit 0x0E of the shared mode halfword D_80146258 (0x80146258, read with lhu),
- * runs the shared release helper func_8015C058 and then clears the scenario
+ * runs the shared release helper releaseFrontendOverlay and then clears the scenario
  * progress byte, the three shared bytes 0x80146865, 0x80146866 and 0x80146867,
  * the sub-state byte and the primary state byte D_80146874 back to zero, which
  * ends the state. Sub-states 5 through 14 are the remaining table entries, all
@@ -89,7 +89,7 @@ void waitSelectorContextsReset(void) {
     D_80146875 = 2u;
     break;
   case 2:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     D_8014832E = 0u;
@@ -103,12 +103,12 @@ void waitSelectorContextsReset(void) {
     resolveFrontSelection(0x41, 0x290000, 0x320000, 4);
     break;
   case 4:
-    func_8015B580(D_8014686C, 0x2E);
+    setSharedFlagBit(D_8014686C, 0x2E);
     D_8014832E = 0x1Fu;
     D_80146258 ^= 0x0Eu;
-    func_8015C058();
+    releaseFrontendOverlay();
     g_ScenarioProgress = 0u;
-    D_80146865 = 0u;
+    scenarioWindowState = 0u;
     D_80146866 = 0u;
     D_80146867 = 0u;
     D_80146875 = 0u;

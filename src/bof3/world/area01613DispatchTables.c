@@ -1,9 +1,9 @@
 #include "bof3/emi/dispatchers.h"
 
 extern void (*publishWorkBaseSeed[])(void);
-extern void (*D_801F511C[])(void);
-extern void (*D_801F51AC[])(void);
-extern void (*D_801F51D0[])(void);
+extern void (*stateStepHandlerTable[])(void);
+extern void (*scratchModeSelectTable[])(void);
+extern void (*gridModeHandlerTable[])(void);
 
 /* @behavior dispatches the scratch mode byte at offset 1 through the local
  * handler table at 0x801F5114.
@@ -21,7 +21,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchAdvanceMode, publishWork
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState02, D_801F511C);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState02, stateStepHandlerTable);
 
 /* @behavior dispatches the scratch mode byte at offset 1 through the local
  * handler table at 0x801F51AC.
@@ -30,7 +30,7 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchState02, D_801F511C);
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchScratchModeSelect, D_801F51AC);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchScratchModeSelect, scratchModeSelectTable);
 
 /* @behavior dispatches the scratch mode byte at offset 1 through the local
  * handler table at 0x801F51D0.
@@ -39,4 +39,4 @@ EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchScratchModeSelect, D_801
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchGridMode, D_801F51D0);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1, dispatchGridMode, gridModeHandlerTable);

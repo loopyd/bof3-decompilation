@@ -6,7 +6,7 @@ extern s32 D_80143E6C;
 void appendRenderPrim(u8 arg0, u8 arg1);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* @source 0x801D17A0
  * @behavior Draws this overlay's translucent radial fade. It first arms the
@@ -42,7 +42,7 @@ void func_8017A97C(void* arg0);
  * and renderFullRedCentered
  * of this target share, and the per-triangle body repeats the exact sibling
  * emitRadialTranslucentQuads (0x801D240C) of the scenario module: cursor reload,
- * func_8017A97C, SetSemiTrans with one, the coordinate stores at +0x8, +0xA,
+ * seedTrianglePrimitive, SetSemiTrans with one, the coordinate stores at +0x8, +0xA,
  * +0x10, +0x12, +0x18 and +0x1A, the three colour triples at +0x04, +0x0C and
  * +0x14 and the append through appendRenderPrim - with 0x1C in place of that
  * body's 28. The single caller
@@ -80,7 +80,7 @@ void renderThirtyBottomCenter(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = 0xA0;
     prim->y0 = 0xF0;

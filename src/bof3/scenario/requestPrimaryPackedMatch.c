@@ -3,14 +3,14 @@
 extern u32 D_8014686C;
 extern u8 D_80146874;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FC7EC
  * @behavior Route 0x33 handler of this overlay: the route dispatcher at
  * 0x801FC704 reaches it through its only jal reference (0x801FC7AC),
  * forwarding both incoming packed record words unchanged, so the body saves
  * $a0 and $a1 before any call and never writes either. It first queries the
- * shared scenario bank D_8014686C through func_8015B5D4(D_8014686C, 1) and
+ * shared scenario bank D_8014686C through testSharedFlagBit(D_8014686C, 1) and
  * returns 0 when that reports nonzero. It then queries the same bank with
  * index 0; when that reports zero it requires the first packed word's high
  * half to fall in 2..4 (sra 16 then `addiu -2` / `sltiu 3`) and the second
@@ -33,11 +33,11 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 s32 requestPrimaryPackedMatch(s32 arg0, s32 arg1) {
   s32 next;
 
-  if (func_8015B5D4(D_8014686C, 1) != 0) {
+  if (testSharedFlagBit(D_8014686C, 1) != 0) {
     return 0;
   }
 
-  if (func_8015B5D4(D_8014686C, 0) == 0) {
+  if (testSharedFlagBit(D_8014686C, 0) == 0) {
     if ((u32)((arg0 >> 16) - 2) >= 3u) {
       return 0;
     }
@@ -48,7 +48,7 @@ s32 requestPrimaryPackedMatch(s32 arg0, s32 arg1) {
 
     next = 2;
   } else {
-    if (func_8015B5D4(D_8014686C, 0) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0) == 0) {
       return 0;
     }
 

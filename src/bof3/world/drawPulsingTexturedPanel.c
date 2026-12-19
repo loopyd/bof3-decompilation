@@ -27,7 +27,7 @@ extern s32 D_80143E6C;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 /* @source 0x80104001 @kind data */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 /* @source 0x8014930A @kind data */
 extern s16 D_8014930A;
 /* @source 0x8014930E @kind data */
@@ -128,7 +128,7 @@ void drawPulsingTexturedPanel(void) {
   scratch = workRecordCursor1F800044;
   layer = (s32)scratch->unk_0b - 2;
   scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
-  if (D_80104001 + 8 < FIELD_REF(s16, scratch, 0x3au)) {
+  if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
 

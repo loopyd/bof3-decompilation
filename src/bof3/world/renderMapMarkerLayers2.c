@@ -12,12 +12,12 @@ typedef struct World02Area08813MarkerEntry {
 /* Shared mask word tested against the two six-entry layer pairs.
  * @source 0x80145AB4 @kind unknown
  */
-extern u16 D_80145AB4;
+extern u16 markerLayerMaskTable;
 
 /* Shared mask word tested against the eight-entry third layer.
  * @source 0x80145AC0 @kind unknown
  */
-extern u16 D_80145AC0;
+extern u16 panelGateMaskState;
 
 /* Shared gate halfword whose bit 0x4000 selects the fourth layer.
  * @source 0x80146258 @kind unknown
@@ -113,7 +113,7 @@ void renderMapMarkerLayers2(
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)arg1, 1);
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F6234[i].mask)) {
+      if (markerLayerMaskTable & (D_801F6234[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                       (u8)(D_801F6234[i].field_02 + 1));
         break;
@@ -121,7 +121,7 @@ void renderMapMarkerLayers2(
     }
   } else {
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F6234[i].mask)) {
+      if (markerLayerMaskTable & (D_801F6234[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                       D_801F6234[i].field_02);
         break;
@@ -132,7 +132,7 @@ void renderMapMarkerLayers2(
   if ((u32)((marker + 0x60) & 0xff) >= 2) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F6234[i].mask)) {
+      if (panelGateMaskState & (D_801F6234[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                       (u8)(D_801F6234[i].field_02 + 1));
         break;
@@ -140,7 +140,7 @@ void renderMapMarkerLayers2(
     }
   } else {
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F6234[i].mask)) {
+      if (panelGateMaskState & (D_801F6234[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                       D_801F6234[i].field_02);
         break;

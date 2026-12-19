@@ -35,7 +35,7 @@ segments:
     - c
     - stateResetPoolTables
     - '@source: src/bof3/bmagic/stateResetPoolTables.c'
-    - '@behavior: Pool reset step of this overlay: clears the first three bytes of all 32 records of the 0x78-byte work-slot pool at 0x801EFA14, calls func_800AFD9C, clears work byte 0xB and increments work byte 1 through the cell at 0x1F800044, rewrites 0x100 halfwords of the spans at 0x80033C00 and 0x80036C00 into 0x80037C00 and 0x8003AC00 as src | 0x8000, raises the flag byte at 0x80145988 to 1, republishes the first halfword of each span and invokes func_8015D71C with selector 0x100.'
+    - '@behavior: Pool reset step of this overlay: clears the first three bytes of all 32 records of the 0x78-byte work-slot pool at 0x801EFA14, calls func_800AFD9C, clears work byte 0xB and increments work byte 1 through the cell at 0x1F800044, rewrites 0x100 halfwords of the spans at 0x80033C00 and 0x80036C00 into 0x80037C00 and 0x8003AC00 as src | 0x8000, raises the flag byte at 0x80145988 to 1, republishes the first halfword of each span and invokes requestResourceSelector with selector 0x100.'
   - - 592
     - c
     - stateSeedPoolSlots
@@ -45,7 +45,7 @@ segments:
     - c
     - decrementInvokeRaiseTarget
     - '@source: src/bof3/bmagic/decrementInvokeRaiseTarget.c'
-    - '@behavior: Counts down scratchpad work byte 0x9 and, at zero, invokes the main-executable helper at 0x8015D71C with selector 0x101, raises battler flag 0x10 on the shared target byte at 0x80146384 through func_800A9610 and increments work byte 0x1.'
+    - '@behavior: Counts down scratchpad work byte 0x9 and, at zero, invokes the main-executable helper at 0x8015D71C with selector 0x101, raises battler flag 0x10 on the shared target byte at 0x80146384 through raiseBattlerStatusFlag and increments work byte 0x1.'
   - - 964
     - asm
     - forwardBattleIdleFlag

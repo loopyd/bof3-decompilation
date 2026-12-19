@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern u16 D_8003AC00; /* @source 0x8003AC00 @kind data */
 extern u16 D_8003AC20; /* @source 0x8003AC20 @kind data */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 extern u32 claimFreeActionSlot(u32 kind, u32 mode); /* @source 0x801E590C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EECD4
  * @behavior Copies words 0x34, 0x38 and 0x3C from the record pointer at
@@ -19,7 +19,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           Copies fifteen halfwords in each of two bands from 0x80036C02
  *           and 0x80036C22 to 0x8003AC02 and 0x8003AC22 with bit 15 set,
  *           clears both destination leading halfwords, sets byte 0x80145988
- *           to one, invokes func_8015D71C(0x100), clears work byte 9 and
+ *           to one, invokes requestResourceSelector(0x100), clears work byte 9 and
  *           advances work byte 1. Entry zero of the five-word handler run at
  *           0x801EEC04, indexed by work byte 1 in dispatchDrawStage. Unknown
  *           record fields, table roles and the helper role stay anchored.
@@ -37,7 +37,7 @@ void setupActionSlotsBands(void) {
   u16 *dst;
   u16 *src;
 
-  record = D_8014638C;
+  record = battleSourceRecordState;
   work = g_battle_work;
   *(u32 *)&work[0x34] = *(u32 *)&record[0x34];
   *(u32 *)&work[0x38] = *(u32 *)&record[0x38];
@@ -49,7 +49,7 @@ void setupActionSlotsBands(void) {
     slotWork = g_battle_work;
     D_801EC339[offset] = (i + 1) * 4;
     countWork = g_battle_work;
-    *(u32 *)&D_801EC3A4[offset] = (u32)slotWork;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)slotWork;
     countWork[0xB]++;
     i++;
   } while (i < 8);
@@ -66,8 +66,8 @@ void setupActionSlotsBands(void) {
   } while (i < 0x10);
   D_8003AC00 = 0;
   D_8003AC20 = 0;
-  D_80145988 = 1;
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
   g_battle_work[9] = 0;
   g_battle_work[1]++;
 }

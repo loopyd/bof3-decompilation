@@ -10,7 +10,7 @@
 s32 queryBattlerStateId(s32 arg0) {
   u16 val;
 
-  val = D_80145FAA[(arg0 & 0xFF) * 0xA0];
+  val = battlerSetupStateTable[(arg0 & 0xFF) * 0xA0];
   if (val != 0xE)
     return val == 0x128;
   return 1;

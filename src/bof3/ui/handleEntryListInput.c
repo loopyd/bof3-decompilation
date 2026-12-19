@@ -5,11 +5,11 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Request row byte of the current commu request. */
 extern u8 D_801D4E28; /* @source 0x801D4E28 @kind data */
@@ -70,10 +70,10 @@ void handleEntryListInput(void) {
 
   pad = GAME_FRONT_PAD_STATE;
   committed = 0;
-  if (pad & D_80145AC4) {
+  if (pad & padCancelMaskState) {
     restoreSavedBack();
     publishTextId();
-  } else if (pad & D_80145AC2) {
+  } else if (pad & confirmPadMaskState) {
     committed = commitIntoActive(1);
     if (committed & 0xFF) {
       D_801D4E0C = 0xB5;
@@ -84,7 +84,7 @@ void handleEntryListInput(void) {
     publishEntryTextId(row);
   }
   renderEntryListScreen();
-  row = &D_801448ED;
+  row = &fairySlotIndexState;
   renderRowMarkerOutline(*row, 1);
   renderRowMarkerOutline(D_801D4E28, 0);
   if ((committed & 0xFF) == 0) {

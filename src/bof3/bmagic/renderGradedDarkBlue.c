@@ -21,8 +21,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * sequence. The y cell has a map row because the exact sibling above binds it
  * there; the x cell resolves through the target's generated undefined-symbol
  * table. */
-extern volatile u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern volatile u16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern volatile u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern volatile u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Scratchpad radius cell at 0x1F800004, published with the fixed tip radius 8
  * before the first quad and read back once per tip vertex. The original forms
@@ -30,14 +30,14 @@ extern volatile u16 D_1F800002; /* @source 0x1F800002 @kind data */
  * and keeps that base in a saved register across both quads, while every other
  * scratchpad cell is re-formed absolutely at each access, so the source keeps
  * one pointer to this cell and addresses it at offset zero. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad radius cell at 0x1F800006, the halfword the body writes with the
  * current radius before each rotated vertex and reads back as the signed `mult`
  * operand of that vertex's two products. It stays unqualified so the just
  * stored radius reaches the first product as a register and only the second
  * product re-loads it with `lh`. */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Scratchpad phase cell at 0x1F800008, the twelve-bit turn the body writes
  * before each rotated vertex. The first product of a vertex takes the stored
@@ -47,7 +47,7 @@ extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
  * volatile lvalue, which is the only form that keeps it: as a plain store the
  * compiler discards it, and as a volatile access through this symbol the
  * overall allocation of the body changes. */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared 12-bit angular helpers: mathSineFixed supplies the x term of a
  * rotated offset and mathCosineFixed the y term, both in the same fixed-point
@@ -145,39 +145,39 @@ void renderGradedDarkBlue(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  tip = &D_1F800004;
+  tip = &scratchpadAngleState;
   *tip = 8;
   work = g_battle_work;
-  D_1F800000 = *(u16 *)(work + 0x2E);
-  D_1F800002 = *(u16 *)(work + 0x30);
+  scratchpadTypeFlagsTable = *(u16 *)(work + 0x2E);
+  scratchpadParamState = *(u16 *)(work + 0x30);
 
   primitive = g_PrimCursor;
   SetPolyG4((POLY_G4 *)primitive);
   SetSemiTrans((POLY_G4 *)primitive, 1);
 
-  D_1F800006 = 0x40;
-  D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
+  scratchpadExtentState = 0x40;
+  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
   *(u16 *)(primitive + 0x08) =
-      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
   *(u16 *)(primitive + 0x0A) =
-      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
 
-  D_1F800006 = 0x38;
-  D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x230) & 0xFFF;
+  scratchpadExtentState = 0x38;
+  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x230) & 0xFFF;
   *(u16 *)(primitive + 0x10) =
-      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
   *(u16 *)(primitive + 0x12) =
-      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
 
-  *(u16 *)(primitive + 0x18) = D_1F800000;
-  *(u16 *)(primitive + 0x1A) = D_1F800002;
+  *(u16 *)(primitive + 0x18) = scratchpadTypeFlagsTable;
+  *(u16 *)(primitive + 0x1A) = scratchpadParamState;
 
   SPAD_REF(volatile u16, 0x08) = 0x400;
-  D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x400) & 0xFFF;
+  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x400) & 0xFFF;
   *(u16 *)(primitive + 0x20) =
-      D_1F800000 + ((mathSineFixed(D_1F800008) * *tip) >> 12);
+      scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * *tip) >> 12);
   *(u16 *)(primitive + 0x22) =
-      D_1F800002 + ((mathCosineFixed(D_1F800008) * *tip) >> 12);
+      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * *tip) >> 12);
 
   primitive[0x04] = 0x10;
   primitive[0x05] = 0x10;
@@ -198,28 +198,28 @@ void renderGradedDarkBlue(
   SetPolyG4((POLY_G4 *)primitive);
   SetSemiTrans((POLY_G4 *)primitive, 1);
 
-  D_1F800006 = 0x40;
-  D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
+  scratchpadExtentState = 0x40;
+  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x200) & 0xFFF;
   *(u16 *)(primitive + 0x08) =
-      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
   *(u16 *)(primitive + 0x0A) =
-      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
 
-  D_1F800006 = 0x38;
-  D_1F800008 = (*(u32 *)(g_battle_work + 0x14) + 0x1D0) & 0xFFF;
+  scratchpadExtentState = 0x38;
+  scratchpadWidthState = (*(u32 *)(g_battle_work + 0x14) + 0x1D0) & 0xFFF;
   *(u16 *)(primitive + 0x10) =
-      D_1F800000 + ((mathSineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
   *(u16 *)(primitive + 0x12) =
-      D_1F800002 + ((mathCosineFixed(D_1F800008) * D_1F800006) >> 12);
+      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12);
 
-  *(u16 *)(primitive + 0x18) = D_1F800000;
-  *(u16 *)(primitive + 0x1A) = D_1F800002;
+  *(u16 *)(primitive + 0x18) = scratchpadTypeFlagsTable;
+  *(u16 *)(primitive + 0x1A) = scratchpadParamState;
 
-  D_1F800008 = *(u32 *)(g_battle_work + 0x14) & 0xFFF;
+  scratchpadWidthState = *(u32 *)(g_battle_work + 0x14) & 0xFFF;
   *(u16 *)(primitive + 0x20) =
-      D_1F800000 + ((mathSineFixed(D_1F800008) * *tip) >> 12);
+      scratchpadTypeFlagsTable + ((mathSineFixed(scratchpadWidthState) * *tip) >> 12);
   *(u16 *)(primitive + 0x22) =
-      D_1F800002 + ((mathCosineFixed(D_1F800008) * *tip) >> 12);
+      scratchpadParamState + ((mathCosineFixed(scratchpadWidthState) * *tip) >> 12);
 
   primitive[0x04] = 0x10;
   primitive[0x05] = 0x10;

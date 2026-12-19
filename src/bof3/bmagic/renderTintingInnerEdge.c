@@ -14,16 +14,16 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * own absolute stores, and the four cleared z halfwords 0x1F800018,
  * 0x1F800020, 0x1F800028 and 0x1F800030 are written through absolute
  * addresses only. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
-extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
@@ -101,17 +101,17 @@ void renderTintingInnerEdge(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  near = &D_1F800000;
+  near = &scratchpadTypeFlagsTable;
   *near = g_battle_work[0xB];
-  D_1F800002 = g_battle_work[0xB] << 1;
+  scratchpadParamState = g_battle_work[0xB] << 1;
   shade = *(s8 *)(g_battle_work + 0x5D);
-  D_1F80000A = shade << 2;
+  scratchpadCentreXState = shade << 2;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
-  D_1F80001E = (mathCosineFixed(0) * D_1F800002) >> 12;
-  D_1F80002C = (mathSineFixed(0) * *near) >> 12;
-  D_1F80002E = (mathCosineFixed(0) * *near) >> 12;
+  mid->vx = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  scratchpadMidYState = (mathCosineFixed(0) * scratchpadParamState) >> 12;
+  scratchpadFarXState = (mathSineFixed(0) * *near) >> 12;
+  scratchpadFarYState = (mathCosineFixed(0) * *near) >> 12;
 
   step = 1;
   shape = mid - 1;
@@ -120,7 +120,7 @@ void renderTintingInnerEdge(
   D_1F800030 = 0;
   D_1F800028 = 0;
   D_1F800020 = 0;
-  D_1F800018 = 0;
+  scratchpadEdgeZState = 0;
 
   for (; step < 0x41; step++) {
     prim = (POLY_G4 *)g_PrimCursor;

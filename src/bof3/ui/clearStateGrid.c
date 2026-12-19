@@ -12,7 +12,7 @@ void clearStateGrid(void) {
 
   for (outer = 0; outer < 3; outer++) {
     for (inner = 2; inner >= 0; inner--) {
-      D_801454F4[outer][inner] = 0;
+      selectionGridBandTable[outer][inner] = 0;
     }
   }
 }

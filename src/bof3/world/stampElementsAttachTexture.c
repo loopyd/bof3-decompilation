@@ -2,7 +2,7 @@
 
 /* Shared flag tester of the main executable, the same probe the sibling
  * handlers of this target call with a flag-bank base and a flag number. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared UI element queue of the main executable. The constant-only callers of
  * this target declare it with signed halfword arguments; the coordinates here
@@ -24,7 +24,7 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
  * constant), the next byte the row count, and the halfword at offset 2 an entry
  * bias that both the cell table below and the cell entry array are indexed
  * with. */
-extern u8 D_80104001;  /* @source 0x80104001 @kind data */
+extern u8 mapHeightState;  /* @source 0x80104001 @kind data */
 extern u16 D_80104002; /* @source 0x80104002 @kind data */
 
 /* Per-cell halfword table of the map work block, read at the cell's row-major
@@ -51,7 +51,7 @@ extern u8 D_801F5990[];              /* @source 0x801F5990 @kind table */
 /* @source 0x801F3994
  * @behavior Stamps the 7x9 cell grid of the overlay banner into the map and
  *           queues one shared UI element per cell. Flag 0x7E of the shared flag
- *           bank 0x80144F28 is probed once through func_8015B5D4; while it is
+ *           bank 0x80144F28 is probed once through testSharedFlagBit; while it is
  *           clear, the cell value is the union of the three 0x3F-byte glyphs of
  *           the banner, each read at row*9 plus its own row phase from
  *           0x801F5990 and wrapped to zero once the phase reaches nine, folded
@@ -104,7 +104,7 @@ void stampElementsAttachTexture(
   u32 cellOffset;
   u32 areaBase;
 
-  flagClear = func_8015B5D4((u32)&exeFlagBank, 0x7E) == 0;
+  flagClear = testSharedFlagBit((u32)&exeFlagBank, 0x7E) == 0;
 
   for (row = 0; row < 0x7; row++) {
     for (col = 0; col < 0x9; col++) {
@@ -125,7 +125,7 @@ void stampElementsAttachTexture(
 
       func_801A4BC0(col + 0x16, row + 0x8E, D_801F584C[row][col] * cell);
 
-      areaBase = ((mapWork[0] * D_80104001 + 1) >> 1) * 4 + (u32)mapWork;
+      areaBase = ((mapWork[0] * mapHeightState + 1) >> 1) * 4 + (u32)mapWork;
       biasBase = D_80104002 * 4;
       cellOffset = (row + 0x8E) * mapWork[0] * 2 + biasBase + col * 2;
       biasBase += areaBase;

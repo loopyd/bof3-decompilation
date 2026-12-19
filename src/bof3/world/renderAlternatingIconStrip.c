@@ -22,12 +22,12 @@ void renderAlternatingIconStrip(void) {
   u8* record;
 
   if (D_80143E6C & 0x40) {
-    drawEncodedTextAt(0x8A, 0xC8, 0, 0xC, (u32)&D_801C9E7C[D_80145028 * 20]);
+    drawEncodedTextAt(0x8A, 0xC8, 0, 0xC, (u32)&D_801C9E7C[upperEquipmentIndexState * 20]);
   } else {
-    drawEncodedTextAt(0x8A, 0xC8, 0, 0xC, (u32)&D_801C9E7C[D_80145026 * 20]);
+    drawEncodedTextAt(0x8A, 0xC8, 0, 0xC, (u32)&D_801C9E7C[lowerEquipmentIndexState * 20]);
   }
-  record = D_801E3210;
-  selected = *(u8*)&D_80143FCF;
+  record = limitRecordPointerState;
+  selected = *(u8*)&entryLimitTable;
   selected -= record[0x0F];
   level = selected;
   selected = (u32)selected << 24;

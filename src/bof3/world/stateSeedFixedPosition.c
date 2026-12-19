@@ -22,7 +22,7 @@ extern u8 recordTable[];
  * stay structural. The generated undefined-funcs map binds the address.
  * @source 0x8015507C
  */
-extern void func_8015507C(s32 arg0, s32 arg1);
+extern void activateCellPrimitives(s32 arg0, s32 arg1);
 
 /* Front-end record allocator of the main executable: returns the index of a
  * free row of the 0x74-byte table at 0x80143FC8, or 0xFF when no row is free.
@@ -58,7 +58,7 @@ extern u8 findFreeRecord(void);
  * @source 0x801F3724
  * @behavior Overlay front-end seed. It raises the shared overlay state byte
  *           0x8014933B to 1, passes the pair 0x4A and 0x2F to the shared
- *           two-value request helper func_8015507C, and then asks the front-end
+ *           two-value request helper activateCellPrimitives, and then asks the front-end
  *           record allocator findFreeRecord for a row index. Unless that index
  *           reads 0xFF, it seeds that 0x74-byte row of the table at 0x80143FC8
  *           with handler selector 0xB7 at byte 5, the fixed position word
@@ -80,7 +80,7 @@ void stateSeedFixedPosition(
   u8 index;
 
   modeAt8014933 = 1;
-  func_8015507C(0x4A, 0x2F);
+  activateCellPrimitives(0x4A, 0x2F);
   index = findFreeRecord();
   if (index != 0xFF) {
     record = &recordTable[(u32)index * 0x74u];

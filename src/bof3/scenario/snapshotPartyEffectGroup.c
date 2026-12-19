@@ -4,8 +4,8 @@ extern u8 D_80146254; /* @source 0x80146254 @kind data */
 extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
 
 void func_801C1ABC(s32 arg0);
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FE3C8
@@ -15,9 +15,9 @@ void func_801C1630(void);
  * for each record copies the party byte at offset 0x79 (workRecordField79Table) into an
  * eight-byte stack snapshot, re-reading the count on every iteration, then
  * walks the first three snapshot bytes and calls func_801C1ABC with each one
- * unconditionally, calls func_80166E88 with the id triple 7, 4, 2 and a zero
+ * unconditionally, calls armEffectGroup with the id triple 7, 4, 2 and a zero
  * fourth argument, clears the live count D_80146254, runs the per-id teardown
- * helper func_801C187C with id 7 and finishes with the reset call
+ * helper tearEffectById with id 7 and finishes with the reset call
  * func_801C1630. It takes no arguments and returns nothing; the 0x28-byte frame
  * holds the eight-byte snapshot at $sp+0x10 plus $ra at 0x20 and $s0/$s1 at
  * 0x18/0x1C, the count load precedes the frame creation and the scaled stride
@@ -45,8 +45,8 @@ void snapshotPartyEffectGroup(void) {
   for (i = 0; i < 3; i++) {
     func_801C1ABC(slots[i]);
   }
-  func_80166E88(7, 4, 2, 0);
+  armEffectGroup(7, 4, 2, 0);
   D_80146254 = 0;
-  func_801C187C(7);
+  tearEffectById(7);
   func_801C1630();
 }

@@ -4,13 +4,13 @@
  * The exact target sibling
  * submitRecordStoreEffectByteBClearWorkByte9AndIncrementWorkByte2BmagicMagic
  * 06000_801F082C declares the same one-argument shape. */
-void func_80196718(void* arg0);
+void submitBattleRecord(void* arg0);
 
 /* Shared helper at 0x800AF814, invoked with the shared battle byte at
  * 0x80146384. No include/ header declares it and its role is not proven, so the
  * name stays address-anchored and the declaration keeps the single
  * zero-extended byte argument the original encodes (lbu $a0 before the jal). */
-void func_800AF814(u8 arg0);
+void completeBattlerTarget(u8 arg0);
 
 /* Shared helper at 0x801E5988, invoked with no arguments after the global work
  * byte is decremented. The exact target sibling
@@ -43,7 +43,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * The exact target sibling
  * incrementWorkByteBRecordCountersOnFrameParityThenAdvanceWorkByte2WhenCounter
  * Is8BmagicMagic06000_801F08B8 reaches the same table in the same form. */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 
@@ -71,9 +71,9 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Battle record published at 0x8014638C, outside this payload. The exact target
  * sibling submitRecordStoreEffectByteBClearWorkByte9AndIncrementWorkByte2
  * BmagicMagic06000_801F082C loads the same word and hands the record to
- * func_80196718, and this body passes the loaded pointer on the same way. Its
+ * submitBattleRecord, and this body passes the loaded pointer on the same way. Its
  * role is not proven, so the name stays address-anchored. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte the
  * shared helpers consume. It lives outside this overlay, so it keeps its
@@ -101,8 +101,8 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  *           views. Finally, when bit 0x80 is set in the byte at offset 0xB of
  *           the shared battle work pointer 0x801EB4E0 (lbu, andi 0x80, no
  *           equality test), it loads the battle record published at 0x8014638C
- *           and submits it through func_80196718, passes the shared battle byte
- *           at 0x80146384 to func_800AF814, then re-reads the shared battle work
+ *           and submits it through submitBattleRecord, passes the shared battle byte
+ *           at 0x80146384 to completeBattlerTarget, then re-reads the shared battle work
  *           pointer, decrements that record byte at offset 0xB by one and
  *           invokes the shared helper clearQueuedSlotState, the store filling the call
  *           delay slot. The 0x18-byte frame keeps only the return address at
@@ -131,7 +131,7 @@ void decrementCountersParityPublished(void) {
 
   if (D_80143E6C & 1u) {
     offset = g_battle_work[0xB] * 12;
-    D_80145BD6[offset]--;
+    battleCounterRecordTable[offset]--;
     offset = g_battle_work[0xB] * 12;
     D_80145BD7[offset]--;
     offset = g_battle_work[0xB] * 12;
@@ -141,8 +141,8 @@ void decrementCountersParityPublished(void) {
     g_battle_work[2] = 1;
   }
   if (record801EB4E0[0xB] & 0x80) {
-    func_80196718(D_8014638C);
-    func_800AF814(D_80146384);
+    submitBattleRecord(battleSourceRecordState);
+    completeBattlerTarget(D_80146384);
     record801EB4E0[0xB] -= 1;
     clearQueuedSlotState();
   }

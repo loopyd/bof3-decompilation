@@ -9,7 +9,7 @@ extern void stateClearWorkHead(void);
 /* @behavior Decrements the scratch work-area countdown byte at 0x09 while it is
  *           nonzero; once the countdown has already reached zero it clears bit
  *           0x1C of the shared main-RAM flag bank at 0x80144F28 through the
- *           shared bit-clear service func_8015B5A8 and then clears the work-area
+ *           shared bit-clear service clearSharedFlagBit and then clears the work-area
  *           flags through stateClearWorkHead.
  * @source 0x8019AB5C
  * @status exact
@@ -23,7 +23,7 @@ void stateFlagsCountdownExpires(void) {
   work = g_game_work;
   count = work->pad_09[0];
   if (count == 0) {
-    func_8015B5A8(&exeFlagBank, 0x1C);
+    clearSharedFlagBit(&exeFlagBank, 0x1C);
     stateClearWorkHead();
   } else {
     work->pad_09[0] = count - 1;

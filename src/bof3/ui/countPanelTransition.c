@@ -11,7 +11,7 @@
  * @residual none
  */
 s32 countPanelTransition(void) {
-  if (D_80146250[0x79] != 2) {
+  if (publishedWorkRecordState[0x79] != 2) {
     return 0;
   }
   if ((g_game_work->route_index_08 & 0x1) == 0) {
@@ -23,6 +23,6 @@ s32 countPanelTransition(void) {
   }
   g_game_work->unk_01 = 10;
   g_game_work->flags_02 = 0;
-  D_80146250[0x12B] = 8;
+  publishedWorkRecordState[0x12B] = 8;
   return 1;
 }

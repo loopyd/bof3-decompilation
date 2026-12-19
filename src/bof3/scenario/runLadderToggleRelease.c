@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u16 D_80146258;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -13,8 +13,8 @@ void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F9678
  * @behavior Slot 15 of the 31-word code-pointer run at 0x801FE288 (pointer
@@ -33,9 +33,9 @@ void func_8015C058(void);
  *   func_801BFE34, runs func_801C7A54 with 9 and advances to 3. Slot 3, once
  *   the progress byte reads 0x20, runs func_801BE1B0 with 0x15 and advances to
  *   4. Slot 4, once the progress byte reads 0x25, sets flag bit 0x11 of the
- *   shared scenario flag word D_8014686C (0x8014686C) through func_8015B580,
+ *   shared scenario flag word D_8014686C (0x8014686C) through setSharedFlagBit,
  *   flips the same mode bit 0x8 with lhu/xori/sh, runs the shared overlay
- *   release helper func_8015C058, clears the shared bytes 0x80146865, 0x80146866
+ *   release helper releaseFrontendOverlay, clears the shared bytes 0x80146865, 0x80146866
  *   and 0x80146867, and returns the overlay to sub-state 0 and primary state 0
  *   by clearing D_80146875 and D_80146874 (0x80146874), in that order. It takes
  *   no arguments and returns nothing; its 0x18-byte frame keeps only $ra, the
@@ -50,8 +50,8 @@ void func_8015C058(void);
  * The walk is the shape of the exact sibling
  * runSubstateStepsRelease
  * (0x801FB6C4, slot 28 of the same run), which also gates sub-states on the
- * progress byte, sets a flag bit of D_8014686C through func_8015B580, releases
- * the overlay through func_8015C058 and clears the shared bytes 0x80146865
+ * progress byte, sets a flag bit of D_8014686C through setSharedFlagBit, releases
+ * the overlay through releaseFrontendOverlay and clears the shared bytes 0x80146865
  * through 0x80146867 before returning to sub-state 0 and primary state 0, and
  * of the exact sibling
  * stateToggleModeRequest
@@ -101,10 +101,10 @@ void runLadderToggleRelease(void) {
     break;
   case 4:
     if (g_ScenarioProgress == 0x25) {
-      func_8015B580(D_8014686C, 0x11);
+      setSharedFlagBit(D_8014686C, 0x11);
       D_80146258 ^= 8;
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;

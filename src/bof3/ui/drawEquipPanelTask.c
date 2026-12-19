@@ -12,7 +12,7 @@
  *           then draws the same task twice, once through the equipment-slot
  *           block renderEquipSlotRows and once through the
  *           still-unlifted shop row emitter func_801D9254, with the leading
- *           byte of the 0x140-byte-stride record D_80145FCC selected by task
+ *           byte of the 0x140-byte-stride record characterIndexTable selected by task
  *           byte 0xC and the low byte of arg1.
  * @status exact
  * @match 100.00
@@ -25,8 +25,8 @@ void drawEquipPanelTask(PanelTask* task, u32 arg1) {
   drawFramedTexturedPanel(task->x, task->field_06, 0x8B, 0x9F, (arg1 + 0xF0) & 0xFF,
                 clutBank);
   off = *((u8*)task + 0xC) * 0x140;
-  renderEquipSlotRows(task->x, task->field_06, D_80145FCC[off],
+  renderEquipSlotRows(task->x, task->field_06, characterIndexTable[off],
                                    mode);
   off = *((u8*)task + 0xC) * 0x140;
-  func_801D9254(task->x, task->field_06, D_80145FCC[off], mode);
+  func_801D9254(task->x, task->field_06, characterIndexTable[off], mode);
 }

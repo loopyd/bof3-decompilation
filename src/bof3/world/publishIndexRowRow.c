@@ -21,7 +21,7 @@ extern u8 recordTable[];
 /* Row byte 5, the entry handler selector; this body seeds it with 0x47.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 0x0B. The other claim bodies of this family write 1 there, while
  * this body clears it, so its role is not established.
  * @source 0x80143FD3 @kind unknown
@@ -31,7 +31,7 @@ extern u8 D_80143FD3[];
  * reads and writes back the halfword at its +0x0A offset through one base.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Front-end record allocator of the shared main executable, outside this
  * payload: it answers the index of the next free 0x74-byte row at 0x80143FC8,
@@ -42,7 +42,7 @@ extern u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Cue selector of the shared main executable, outside this payload; the
  * sibling lifts of the front-end family pass it cue ids. This target's
  * generated undefined_funcs_auto.txt binds the address-anchored name. */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F39F4
  * @behavior Overlay step: it asks the shared free-record selector
@@ -54,7 +54,7 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  *           front-end record table at 0x80143FC8: byte +0x00 takes 1, the
  *           occupancy flag this whole family sets, byte +0x05 takes handler
  *           selector 0x47, byte +0x0B takes 0, and the body then queues cue
- *           0x200 through func_8015DF18. On the table-full arm it instead
+ *           0x200 through queueFrontendCue. On the table-full arm it instead
  *           subtracts 2 from the halfword at +0x0A of the record published
  *           through the global pointer cell 0x80148210. It takes no arguments,
  *           returns nothing, and its 0x18-byte frame holds only $ra at 0x10
@@ -70,7 +70,7 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  * the branch delay slot, and each record store walks the compiler's 0x74 form
  * `sll 3 / subu / sll 2 / addu / sll 2` on a re-read `lbu 0xB` before
  * `lui $at,%hi(SYM)` / `addu $at,$at,$v0` / store `%lo(SYM)($at)`. The
- * table-full arm is `lui $v1,%hi(D_80148210)` / `lw $v1,%lo(...)` /
+ * table-full arm is `lui $v1,%hi(workCounterRecordState)` / `lw $v1,%lo(...)` /
  * `lhu $v0,0xA($v1)` / `addiu $v0,$v0,-2` / `sh`, and the span closes with
  * `lw $ra,0x10($sp)` / `addiu $sp,$sp,0x18` / `jr $ra` / `nop`, so it is one
  * complete function with a single return.
@@ -101,10 +101,10 @@ void publishIndexRowRow(
 
   if (D_1F800044[0x0B] != 0xFFu) {
     recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-    D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 0x47u;
+    frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 0x47u;
     D_80143FD3[(u32)D_1F800044[0x0B] * 0x74u] = 0;
-    func_8015DF18(0x200);
+    queueFrontendCue(0x200);
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

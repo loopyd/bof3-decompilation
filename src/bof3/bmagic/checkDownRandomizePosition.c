@@ -2,11 +2,11 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EFEDC
  * @behavior Decrement work byte 9 and return until it reaches zero. Copy words
@@ -40,13 +40,13 @@ void checkDownRandomizePosition(void) {
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
     *(s32 *)(work + 0x3C) = *(s32 *)(record + 0x3C);
-    radius = &D_1F800000;
+    radius = &scratchpadTypeFlagsTable;
     *radius = 0x100;
     angle = rand() & 7;
-    D_1F80000A = angle << 9;
+    scratchpadCentreXState = angle << 9;
     sample = mathSineFixed(angle << 9);
     *(s32 *)(g_battle_work + 0x34) += (sample * *radius) >> 3;
-    sample = mathCosineFixed(D_1F80000A);
+    sample = mathCosineFixed(scratchpadCentreXState);
     work = g_battle_work;
     *(s32 *)(work + 0x38) += (sample * *radius) >> 3;
     if (work[0xB] & 1) {
@@ -63,7 +63,7 @@ void checkDownRandomizePosition(void) {
           request = 0x103;
           break;
       }
-      func_8015D71C(request);
+      requestResourceSelector(request);
     }
     g_battle_work[0xB] = 0x10;
     g_battle_work[9] = 0;

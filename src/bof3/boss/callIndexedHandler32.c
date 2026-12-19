@@ -8,7 +8,7 @@ typedef void (*Boss02816Handler)(void);
  * entry 2 = 0x800C1FB8, entry 3 = 0x800C1C9C, entry 4 = 0x800C1D90,
  * entry 5 = 0x800C1E80, entry 6 = 0x800C1F2C, entry 7 = 0x800C2024,
  * entry 8 = 0x800C20C8, entry 9 = 0x800C2120. The base sits inside the
- * overlay's pointer run labelled T_800C2180, which binds as one reviewed data
+ * overlay's pointer run labelled workStepHandlerTable, which binds as one reviewed data
  * row.
  */
 extern Boss02816Handler D_800C2198[]; /* @source 0x800C2198 @kind data */

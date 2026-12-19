@@ -9,7 +9,7 @@ extern void stateClearWorkHead(void);
 /* @source 0x801F882C
  * @behavior Advances the scratchpad work object published at 0x1F800044 by one
  * fade step: it drops the object's halfword at offset 0x2E by 4, adds the
- * signed D_801FC9EC byte selected by the object's countdown byte at offset 0x09
+ * signed fadeStepOffsetTable byte selected by the object's countdown byte at offset 0x09
  * shifted right by two to the halfword at offset 0x30, and when the object's
  * signed tint byte at offset 0x5D is nonzero it fades the three tint bytes at
  * offsets 0x5D/0x5F/0x5E by 2 each, advances the countdown byte at offset 0x09
@@ -29,7 +29,7 @@ void stateFadeTrailColumn(void) {
 
   work = scratchpadWorkPointer;
   *(u16*)(work + 0x2E) -= 4;
-  *(u16*)(work + 0x30) += (s8)D_801FC9EC[scratchpadWorkPointer[9] >> 2];
+  *(u16*)(work + 0x30) += (s8)fadeStepOffsetTable[scratchpadWorkPointer[9] >> 2];
   fade = *(s8*)(work + 0x5D);
 
   if (fade != 0) {

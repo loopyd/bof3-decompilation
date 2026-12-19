@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * byte 0x12B of the record it publishes when the step reports done.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Local state byte of the shared main executable: the front-end handlers that
  * own it treat 2 as busy and every other value as free. The shared symbol map of
@@ -83,5 +83,5 @@ extern void advanceFrontWorkSequence(void);
  */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone5,
-    D_1F800044, D_80146250, D_80143BB0,
+    D_1F800044, publishedWorkRecordState, D_80143BB0,
     stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

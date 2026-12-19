@@ -4,11 +4,11 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FA074
  * @behavior Overlay state-request handler of the four-word handler table at
- * 0x801FA230: it runs the shared front-end startup helper func_8015C088
+ * 0x801FA230: it runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), arms the shared unsigned halfword frame countdown D_80146876
  * with 10, requests primary front-selector state 2 by storing 2 in the shared
  * state byte D_80146874 and leaves the shared sub-state byte D_80146875 at 0,
@@ -33,7 +33,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimaryArmSub(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146876 = 10;
   D_80146874 = 2;
   D_80146875 = 0;

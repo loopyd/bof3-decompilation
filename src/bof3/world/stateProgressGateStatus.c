@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x8015C088 @kind function */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 /* @source 0x801448EB @kind data */
 extern u8 uiMode;
 /* @source 0x801448EC @kind data */
@@ -38,7 +38,7 @@ extern u16 areaStatusCode;
  */
 void stateProgressGateStatus(void) {
   if (areaMode == 0) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x38;
     fairyProgress = 0xA;
     areaStatusCode = 0x49;

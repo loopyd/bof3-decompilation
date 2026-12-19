@@ -12,9 +12,9 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  * two statements below names it: it scales the byte by eight, element index
  * route * 2, and multiplies each selected offset by five before adding it.
  * @source 0x80181B94 @kind table */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Distance helper of the shared EXE image, outside this payload: it answers the
  * distance of the supplied 16.16 point pair. The front-end lifts at 0x801CF050,
@@ -46,8 +46,8 @@ void stepRouteOffsetPosition(
   u8* work;
 
   work = D_1F800044;
-  *(s32*)(work + 0x18) = *(s32*)(work + 0x34) + D_80181B94[work[0x08] * 2] * 5;
-  *(s32*)(work + 0x1C) = *(s32*)(work + 0x38) + D_80181B98[work[0x08] * 2] * 5;
+  *(s32*)(work + 0x18) = *(s32*)(work + 0x34) + routeOffsetXTable[work[0x08] * 2] * 5;
+  *(s32*)(work + 0x1C) = *(s32*)(work + 0x38) + routeOffsetYTable[work[0x08] * 2] * 5;
   *(s32*)(D_1F800044 + 0x20) =
       sampleMapHeight(*(s32*)(work + 0x18), *(s32*)(work + 0x1C)) << 16;
 }

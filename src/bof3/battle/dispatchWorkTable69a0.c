@@ -9,5 +9,5 @@
  */
 void dispatchWorkTable69a0(void)
 {
-    BATTLE_DISPATCH_WORK_TABLE(D_800969A0);
+    BATTLE_DISPATCH_WORK_TABLE(battleWorkStepTable);
 }

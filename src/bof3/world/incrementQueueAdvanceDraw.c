@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 extern void func_801F4430(void); /* @source 0x801F4430 */
 
 /* @source 0x801F3D8C
@@ -27,7 +27,7 @@ void incrementQueueAdvanceDraw(
   tick = workRecordCursor1F800044;
   if (tick[9] >= 0x11u) {
     tick[9] = 0;
-    func_8015DF18(0x201);
+    queueFrontendCue(0x201);
     step = workRecordCursor1F800044;
     step[2]++;
   }

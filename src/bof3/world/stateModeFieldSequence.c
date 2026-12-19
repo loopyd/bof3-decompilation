@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F5608
  * @behavior Overlay step handler: four independent gates re-read the +0x79
@@ -25,16 +25,16 @@ extern u16* D_80148210;
  * @residual none
  */
 void stateModeFieldSequence(void) {
-  if (D_80146250[0x79] == 8) {
-    D_80148210[5] = D_80148210[5];
+  if (publishedWorkRecordState[0x79] == 8) {
+    workCounterRecordState[5] = workCounterRecordState[5];
   }
-  if (D_80146250[0x79] == 5) {
-    D_80148210[5] += 3;
+  if (publishedWorkRecordState[0x79] == 5) {
+    workCounterRecordState[5] += 3;
   }
-  if (D_80146250[0x79] == 4) {
-    D_80148210[5] += 6;
+  if (publishedWorkRecordState[0x79] == 4) {
+    workCounterRecordState[5] += 6;
   }
-  if (D_80146250[0x79] == 6) {
-    D_80148210[5] += 9;
+  if (publishedWorkRecordState[0x79] == 6) {
+    workCounterRecordState[5] += 9;
   }
 }

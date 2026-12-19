@@ -19,7 +19,7 @@ extern void emitRecordIconSprite(s32 x, s32 y, s32 kind, s32 mode);
 extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Field record table base and the icon byte at offset five of each record. */
-extern u8 D_80144968[]; /* @source 0x80144968 @kind data */
+extern u8 characterRecordTable[]; /* @source 0x80144968 @kind data */
 extern u8 stampGateRecordId[]; /* @source 0x8014496D @kind data */
 
 /* Card-id work run of this overlay. */

@@ -18,7 +18,7 @@ void publishActiveWorkRecord(void) {
     if (recordTable[record_index].flags_00 != 0) {
       record = &recordTable[record_index];
       g_game_work = (struct GameWorkArea*)record;
-      D_801C7C70[record->unk_05]();
+      frontEntryHandlerTable[record->unk_05]();
     }
     record_index += 1u;
   }

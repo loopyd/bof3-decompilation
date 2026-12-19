@@ -13,8 +13,8 @@
  * comes from the signed halfword at 0x801EAEE8 and the unsigned halfword at
  * 0x801EAEEA selected by that byte, and the label is the 8-byte row of
  * 0x801EAEB0 selected by it (Atk/Abl/Use/Exa/Def/Chg/Esc). Its only in-image
- * caller, callD8450WhenIdle, passes the selection byte D_801462F4 while
- * D_80144955 is zero.
+ * caller, callD8450WhenIdle, passes the selection byte selectedActorIndexState while
+ * commandStripGateState is zero.
  * @status exact
  * @match 100.00
  * @residual none

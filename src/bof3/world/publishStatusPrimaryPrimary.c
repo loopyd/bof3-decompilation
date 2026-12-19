@@ -4,7 +4,7 @@ extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
 extern u16 D_801F535C[]; /* @source 0x801F535C @kind table */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
-extern u8 D_80146865; /* @source 0x80146865 @kind data */
+extern u8 scenarioWindowState; /* @source 0x80146865 @kind data */
 extern u8 D_80146866; /* @source 0x80146866 @kind data */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
@@ -16,8 +16,8 @@ extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
  * the exact sibling statePublishModeStatus
  * neighbours; 0x8015B5D4 tests one flag of the flag word it is handed and
  * returns nonzero when that flag is set. */
-void func_8015C088(void);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+void startFrontendSession(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F2DC4
  * @behavior Publishes the halfword indexed by the signed shared mode byte
@@ -26,15 +26,15 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  *           exact sibling statePublishModeStatus
  *           makes from the neighbouring table at 0x801F5354 -- and then acts on
  *           that same mode value. Mode 1 runs the front-end startup helper
- *           func_8015C088, stores 0x32 into the shared sub-state byte D_80146875,
+ *           startFrontendSession, stores 0x32 into the shared sub-state byte D_80146875,
  *           clears the scenario progress byte g_ScenarioProgress and the three
  *           shared area state bytes 0x80146865/0x80146866/0x80146867, and
  *           requests primary state 7 through the shared primary-state byte
  *           D_80146874. Mode 2 tests flag 0x20 of the shared flag word
- *           D_8014686C through func_8015B5D4: with the flag clear it runs
- *           func_8015C088, clears the progress and state bytes, stores 0 into
+ *           D_8014686C through testSharedFlagBit: with the flag clear it runs
+ *           startFrontendSession, clears the progress and state bytes, stores 0 into
  *           the sub-state byte and requests primary state 9; with the flag set
- *           it runs func_8015C088, stores 2 into the sub-state byte, clears the
+ *           it runs startFrontendSession, stores 2 into the sub-state byte, clears the
  *           progress and state bytes and requests primary state 9. Mode 0, a
  *           negative mode and every other mode publish the status halfword and
  *           leave the progress, state, sub-state and primary-state bytes alone.
@@ -47,7 +47,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  *           `lhu`, the status cell 0x801490A8 takes the `sh`, and the dispatch
  *           compares the mode with 1, then with `slti 2`, then with 2, so the
  *           three-case switch has an empty case 0 and a dead default. Every
- *           arm keeps its own `jal func_8015C088` and its own store sequence:
+ *           arm keeps its own `jal startFrontendSession` and its own store sequence:
  *           the mode-1 arm stores the sub-state byte 0x32 before the four
  *           clears and the primary-state byte 7 after them, the flag-clear arm
  *           stores its sub-state byte 0 before the four clears, and the
@@ -96,28 +96,28 @@ void publishStatusPrimaryPrimary(
   case 0:
     break;
   case 1:
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 0x32;
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146874 = 7;
     break;
   case 2:
-    if (func_8015B5D4(D_8014686C, 0x20) == 0) {
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 0x20) == 0) {
+      startFrontendSession();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;
       D_80146874 = 9;
     } else {
-      func_8015C088();
+      startFrontendSession();
       D_80146875 = 2;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146874 = 9;

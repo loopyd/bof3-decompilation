@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 extern u8* D_1F800044;
 
 void
@@ -34,7 +34,7 @@ void stateMarkerDecayDraw(
   if (*half < -0x2F) {
     record[2] = 0;
   }
-  if (D_801454F2 != 2) {
+  if (workGateModeState != 2) {
     D_1F800044[2] = 1;
   }
   draw = D_1F800044;

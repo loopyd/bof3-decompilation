@@ -17,7 +17,7 @@ extern u8 exeFlagBank;
  * target's generated undefined-funcs map binds the address.
  * @source 0x8015B580
  */
-extern void func_8015B580(void* arg0, u8 bit_index);
+extern void setSharedFlagBit(void* arg0, u8 bit_index);
 
 /* Shared two-value request helper of the main executable, outside this payload
  * and reached from this body only. Its role is unresolved, so the parameters
@@ -26,7 +26,7 @@ extern void func_8015B580(void* arg0, u8 bit_index);
  * This target's generated undefined-funcs map binds the address.
  * @source 0x8015507C
  */
-extern void func_8015507C(s32 arg0, s32 arg1);
+extern void activateCellPrimitives(s32 arg0, s32 arg1);
 
 /* Shared sound-cue dispatcher of the main executable, outside this payload. The
  * world04/area171/13 handler at 0x801F3F24 lifts it exact under the same role
@@ -34,7 +34,7 @@ extern void func_8015507C(s32 arg0, s32 arg1);
  * binds the address.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* Shared world-marker queue of the main executable (x, y, size), outside this
  * payload. include/bof3/world/area02713_internal.h records the role from the
@@ -48,9 +48,9 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * @behavior Overlay handler with no caller in this payload: no jal and no table
  *           word of this overlay names it, so the overlay loader enters it. It
  *           sets bit 0x45 of the main-RAM flag bank exeFlagBank through the
- *           shared set-bit helper func_8015B580, passes the pair 0x4A and 0x1E
- *           to the shared request helper func_8015507C, queues the fixed sound
- *           cue 0x109 through the shared cue dispatcher func_8015DF18, and then
+ *           shared set-bit helper setSharedFlagBit, passes the pair 0x4A and 0x1E
+ *           to the shared request helper activateCellPrimitives, queues the fixed sound
+ *           cue 0x109 through the shared cue dispatcher queueFrontendCue, and then
  *           queues four world markers of size 0xA1 through func_801A4BC0: the
  *           two-cell column at x = 0x49 with y = 0x1E and 0x1F, and the
  *           two-cell column at x = 0x4D with y = 0x33 and 0x34. The 0x18-byte
@@ -65,9 +65,9 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * 0x7C bytes with its own `addiu $sp, -0x18` prologue and a single `jr $ra`
  * epilogue, so it is neither data nor a fragment, and it fills its Splat row
  * exactly. The seven jal words and their literal delay slots were read from the
- * original instruction words: 0x801F3B30 func_8015B580 with a0 = &0x80144F28
- * and a1 = 0x45, 0x801F3B3C func_8015507C with a0 = 0x4A and a1 = 0x1E,
- * 0x801F3B44 func_8015DF18 with a0 = 0x109, and 0x801F3B54, 0x801F3B64,
+ * original instruction words: 0x801F3B30 setSharedFlagBit with a0 = &0x80144F28
+ * and a1 = 0x45, 0x801F3B3C activateCellPrimitives with a0 = 0x4A and a1 = 0x1E,
+ * 0x801F3B44 queueFrontendCue with a0 = 0x109, and 0x801F3B54, 0x801F3B64,
  * 0x801F3B74 and 0x801F3B84 func_801A4BC0 with (0x49, 0x1E, 0xA1),
  * (0x49, 0x1F, 0xA1), (0x4D, 0x33, 0xA1) and (0x4D, 0x34, 0xA1).
  *
@@ -87,9 +87,9 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  */
 void stateBankMarkerSize(
     void) {
-  func_8015B580(&exeFlagBank, 0x45);
-  func_8015507C(0x4a, 0x1e);
-  func_8015DF18(0x109);
+  setSharedFlagBit(&exeFlagBank, 0x45);
+  activateCellPrimitives(0x4a, 0x1e);
+  queueFrontendCue(0x109);
   func_801A4BC0(0x49, 0x1e, 0xa1);
   func_801A4BC0(0x49, 0x1f, 0xa1);
   func_801A4BC0(0x4d, 0x33, 0xa1);

@@ -22,8 +22,8 @@ s32 projectedPositionWithinRange(struct GameWorkArea* work) {
   u8  route;
 
   route = work->route_index_08 & 7;
-  x = work->coord_x_34 + D_80181B94[route * 2];
-  y = work->coord_y_38 + D_80181B98[route * 2];
+  x = work->coord_x_34 + routeOffsetXTable[route * 2];
+  y = work->coord_y_38 + routeOffsetYTable[route * 2];
   dx = abs((x >> 16) - work->unk_82);
   if (work->unk_8C >= dx) {
     dy = abs((y >> 16) - work->unk_86);

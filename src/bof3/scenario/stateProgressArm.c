@@ -1,7 +1,7 @@
 #include "bof3/scenario/scena02_state.h"
 
 /* @source 0x801FD3BC
- * @behavior Runs the shared front-end startup helper func_8015C088
+ * @behavior Runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), sets the shared progress byte g_ScenarioProgress
  * (0x80146864) and the shared sub-state byte D_80146875 (0x80146875) to 0x14,
  * clears the shared bytes 0x80146865 and 0x80146866, and requests primary
@@ -22,10 +22,10 @@
  * @residual none
  */
 void stateProgressArm(void) {
-  func_8015C088();
+  startFrontendSession();
   g_ScenarioProgress = 0x14;
   D_80146875 = 0x14;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146874 = 2;
 }

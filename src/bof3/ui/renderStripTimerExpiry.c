@@ -9,7 +9,7 @@
  *           argument. When the saved-state byte D_8014865C is not the -1
  *           sentinel it submits the texture row 0x1C at row 0x16 through
  *           drawEncodedTextAt with the constant 0xFF as the fourth argument and
- *           the value returned by func_801502D0(0xA4) as the fifth. It then
+ *           the value returned by resolveTextHandle(0xA4) as the fifth. It then
  *           counts the shared frame timer phaseTimer down and returns while
  *           the decremented byte is not zero; once it wraps it advances the UI
  *           sub-step byte D_80148652 by one, switches the frontend-local mode
@@ -30,7 +30,7 @@ void renderStripTimerExpiry(void) {
 
   renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (D_8014865C != -1) {
-    handle = func_801502D0(0xA4);
+    handle = resolveTextHandle(0xA4);
     drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, handle);
   }
   timer = phaseTimer - 1;

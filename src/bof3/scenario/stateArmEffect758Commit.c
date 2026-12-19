@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x80146254 @kind unknown — shared live count of the local work
@@ -10,10 +10,10 @@ extern u8 D_80146254;
 
 /* @source 0x801FBD84
  * @behavior Overlay per-record callback: it first re-arms the overlay effect
- *           group for the ids 7, 5 and 8 through func_80166E88(7, 5, 8, 0),
+ *           group for the ids 7, 5 and 8 through armEffectGroup(7, 5, 8, 0),
  *           then clears the shared live-local work-record count byte
  *           D_80146254 to zero, then runs the per-id effect teardown
- *           func_801C187C for ids 7, 5 and 8 in that order, and finishes with
+ *           tearEffectById for ids 7, 5 and 8 in that order, and finishes with
  *           the helper func_801C1630. It takes no arguments, returns nothing,
  *           reads no memory of its own and its only store is that one byte;
  *           the body is straight line, one basic block with no branches, and
@@ -44,10 +44,10 @@ extern u8 D_80146254;
  */
 void stateArmEffect758Commit(
     void) {
-  func_80166E88(7, 5, 8, 0);
+  armEffectGroup(7, 5, 8, 0);
   D_80146254 = 0;
-  func_801C187C(7);
-  func_801C187C(5);
-  func_801C187C(8);
+  tearEffectById(7);
+  tearEffectById(5);
+  tearEffectById(8);
   func_801C1630();
 }

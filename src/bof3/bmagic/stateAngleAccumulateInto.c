@@ -13,7 +13,7 @@
  * declares the same cell the same way. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 void renderRotatedTexturedPhased(u8 index, s32 mode);
 s32 mathSineFixed(s32 angle);
 s32 mathCosineFixed(s32 angle);
@@ -76,6 +76,6 @@ void stateAngleAccumulateInto(void) {
     g_battle_work[2]++;
   }
 
-  func_800AF764();
+  updateBattleWorkPass();
   renderRotatedTexturedPhased(g_battle_work[0xB], 1);
 }

@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FD948
  * @behavior Entry 14 of this overlay's record callback table at 0x801FE308,
@@ -16,7 +16,7 @@ void func_8015C088(void);
  * selects it with unsigned byte 0x7A of a record, handing that record in $a0
  * and the address of D_80144E90 in $a1, so the overlay reaches this handler
  * only indirectly and it reads neither argument. It runs the shared front-end
- * startup helper func_8015C088 (0x8015C088), requests secondary sub-state 0x28
+ * startup helper startFrontendSession (0x8015C088), requests secondary sub-state 0x28
  * in the shared sub-state byte D_80146875, clears the shared progress byte
  * g_ScenarioProgress (0x80146864) and the shared state bytes 0x80146865,
  * 0x80146866 and 0x80146867, then requests primary scene state 9 through
@@ -36,10 +36,10 @@ void func_8015C088(void);
  * @residual none
  */
 void clearProgressRequestState(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0x28;
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146874 = 9;

@@ -4,7 +4,7 @@
  * @behavior Word 7 of the overlay-local record callback table D_801FE42C
  * (0x801FE42C, pointer word at 0x801FE448), reached as (record, D_8014686C) by
  * dispatchRecordCallback (0x801FCDD0); it reads
- * neither argument. It runs the shared front-end startup helper func_8015C088
+ * neither argument. It runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), requests secondary sub-state 0x14 in the shared sub-state byte
  * D_80146875, clears the shared progress byte g_ScenarioProgress (0x80146864)
  * and the shared bytes 0x80146865, 0x80146866 and 0x80146867, then requests

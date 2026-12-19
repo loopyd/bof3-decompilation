@@ -8,7 +8,7 @@
  */
 extern u8 D_80143BB0;
 
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3BEC
  * @behavior Overlay front-end cue gate: reads the shared front-end mode byte
@@ -25,6 +25,6 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  */
 void queueFrontEndMode(void) {
   if (D_80143BB0 != 5) {
-    func_8015DF18(0x201);
+    queueFrontendCue(0x201);
   }
 }

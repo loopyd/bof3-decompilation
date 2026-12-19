@@ -3,7 +3,7 @@
 
 extern s32 GetGraphType(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 extern void (*D_801F0BD8[])(void); /* @source 0x801F0BD8 @kind data */
 
 /* @source 0x801F0764
@@ -30,9 +30,9 @@ void stateModeRestoreMode(void) {
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
     GpuAppendPrim(3, 0xC);
-    D_801459F0 = 0x800C3800;
+    dispatchContextState = 0x800C3800;
     D_801F0BD8[g_battle_work[2]]();
-    D_801459F0 = 0x800D3800;
+    dispatchContextState = 0x800D3800;
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         graph = 0x225;
     } else {

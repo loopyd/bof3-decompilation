@@ -32,7 +32,7 @@ typedef struct BmagicMagic06903RingScratch {
   u16 centreY;  /* 0x000E */
 } BmagicMagic06903RingScratch;
 
-extern BmagicMagic06903RingScratch D_1F800000; /* @source 0x1F800000 @kind data */
+extern BmagicMagic06903RingScratch scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Main-executable primitive initialiser at 0x8017AA80, the helper this overlay's
  * sibling lift at 0x801F0104 also calls before it writes a flat line primitive.
@@ -131,19 +131,19 @@ void renderDashedCircleArcs(
       primitive = (LINE_F2 *)g_PrimCursor;
       func_8017AA80(primitive);
       SetSemiTrans(primitive, 1);
-      D_1F800000.angle = i * 0x40;
+      scratchpadTypeFlagsTable.angle = i * 0x40;
       step = mathSineFixed((s16)(i * 0x40));
-      primitive->x0 = D_1F800000.centreX + ((step * D_1F800000.radius) >> 12);
-      step = mathCosineFixed(D_1F800000.angle);
-      primitive->y0 = D_1F800000.centreY + ((step * D_1F800000.radius) >> 12);
-      D_1F800000.angle = next;
+      primitive->x0 = scratchpadTypeFlagsTable.centreX + ((step * scratchpadTypeFlagsTable.radius) >> 12);
+      step = mathCosineFixed(scratchpadTypeFlagsTable.angle);
+      primitive->y0 = scratchpadTypeFlagsTable.centreY + ((step * scratchpadTypeFlagsTable.radius) >> 12);
+      scratchpadTypeFlagsTable.angle = next;
       step = mathSineFixed((s16)((i + 1) * 0x40));
-      primitive->x1 = D_1F800000.centreX + ((step * D_1F800000.radius) >> 12);
-      step = mathCosineFixed(D_1F800000.angle);
-      primitive->y1 = D_1F800000.centreY + ((step * D_1F800000.radius) >> 12);
-      FIELD_REF(u8, primitive, 4) = D_1F800000.shade;
-      FIELD_REF(u8, primitive, 5) = D_1F800000.shade;
-      FIELD_REF(u8, primitive, 6) = D_1F800000.shade;
+      primitive->x1 = scratchpadTypeFlagsTable.centreX + ((step * scratchpadTypeFlagsTable.radius) >> 12);
+      step = mathCosineFixed(scratchpadTypeFlagsTable.angle);
+      primitive->y1 = scratchpadTypeFlagsTable.centreY + ((step * scratchpadTypeFlagsTable.radius) >> 12);
+      FIELD_REF(u8, primitive, 4) = scratchpadTypeFlagsTable.shade;
+      FIELD_REF(u8, primitive, 5) = scratchpadTypeFlagsTable.shade;
+      FIELD_REF(u8, primitive, 6) = scratchpadTypeFlagsTable.shade;
       GpuAppendPrim(3, 0x10);
     }
     next += 0x40;

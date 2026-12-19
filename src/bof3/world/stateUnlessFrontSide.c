@@ -13,7 +13,7 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared block flag-bit clear helper of the main executable, outside this
  * overlay's payload. */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F3764
  * @behavior Handler of this payload's handler table at 0x801F3F5C, whose word
@@ -23,7 +23,7 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 
  *           pointer cell 0x1F800044. It reads the shared front-side byte
  *           D_80143F03 once and, on every value other than 3, clears flag 0x74
  *           of the main-RAM flag bank exeFlagBank through the shared bit clear
- *           helper func_8015B5A8; on the value 3 it clears no flag. Takes no
+ *           helper clearSharedFlagBit; on the value 3 it clears no flag. Takes no
  *           arguments and returns nothing, and its 0x18-byte frame only holds
  *           the return address of that one call.
  * @status exact
@@ -32,6 +32,6 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 
  */
 void stateUnlessFrontSide(void) {
   if (D_80143F03 != 3) {
-    func_8015B5A8(&exeFlagBank, 0x74);
+    clearSharedFlagBit(&exeFlagBank, 0x74);
   }
 }

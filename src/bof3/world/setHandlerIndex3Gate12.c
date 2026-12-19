@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F5A68
  * @behavior Loads the shared gate byte at 0x801490C7 with a signed byte read
@@ -20,7 +20,7 @@ extern u8 D_801D4286;
  *           (same two cells, only the area suffix differs); the index constant
  *           3 there is corroborated by the 0x801D4286 handler-index consumer in
  *           emi/etc/sisyou/00 (exact lift src/bof3/ui/func_801D2688.c dispatches
- *           through D_801D41FC[D_801D4286]). Inside this payload the function is
+ *           through masterBaseStepTable[handlerIndexState]). Inside this payload the function is
  *           an entry of the word handler table at 0x801F64B8 (effectRecordSetupTable),
  *           which is the standing role of this address-anchored family.
  * @status exact
@@ -29,7 +29,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex3Gate(void) {
   if (D_801490C7 != 0) {
-    D_801D4286 = 3;
+    handlerIndexState = 3;
   }
   D_801490A8 = 0xFFFF;
 }

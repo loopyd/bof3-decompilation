@@ -4,16 +4,16 @@
  * front-end record index (every seeder in this family stores it and re-reads
  * it), and the cell at 0x1F800044 holds the current work object whose words
  * 0x34/0x38/0x3C are the position triple. */
-extern u8 D_1F800000;  /* @source 0x1F800000 @kind unknown */
+extern u8 scratchpadTypeFlagsTable;  /* @source 0x1F800000 @kind unknown */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Front-end record table at 0x80143FC8 - 0x74 bytes per record (the original
  * scales the allocator index by 0x74). Only the fields this body writes are
  * declared. */
 extern u8 recordTable[]; /* @source 0x80143FC8 @kind bss */
-extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind unknown */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCE[]; /* @source 0x80143FCE @kind unknown */
-extern u8 D_80143FD1[]; /* @source 0x80143FD1 @kind unknown */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 @kind unknown */
 extern u8 D_80143FF4[]; /* @source 0x80143FF4 @kind unknown */
 extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind unknown */
@@ -53,7 +53,7 @@ u8 findFreeRecord(void);
  * Name evidence: record byte 0x05 is the entry table's handler selector. The
  * shared RecordSlot view in include/bof3/ui/game00_internal.h documents 0x05 as
  * the handler selector for the table at 0x801C7C70, and
- * src/bof3/ui/func_8019A0E4.c dispatches that byte through D_801C7C70. The
+ * src/bof3/ui/func_8019A0E4.c dispatches that byte through frontEntryHandlerTable. The
  * family's record kind is byte 0x06 instead: the shared seeder at 0x8015CB18
  * stores byte 0x05 = 6 and byte 0x06 = its kind argument, and the world02
  * seeders at 0x801F5AAC, 0x801F5B2C and 0x801F5C00 pass that kind. This body
@@ -70,14 +70,14 @@ void seedFrontEndSelector(
   u8 index;
 
   index = findFreeRecord();
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   *scratch = index;
 
   if (index != 0xffu) {
     recordTable[(u32)index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x37u;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x37u;
     *(u16*)(D_80143FF4 + (u32)*scratch * 0x74u) = 0x64u;
-    D_80143FD1[(u32)*scratch * 0x74u] = 1u;
+    frontEntryValueTable[(u32)*scratch * 0x74u] = 1u;
     D_80143FCE[(u32)*scratch * 0x74u] = 0u;
 
     work = D_1F800044;

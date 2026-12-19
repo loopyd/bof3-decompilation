@@ -9,7 +9,7 @@
  * @residual none
  */
 void initializePhaseSignedGate(void) {
-  if (D_80145E92 == 1u) {
+  if (workRecordTypeTable == 1u) {
     scratchpadWorkPointer[2u] = 0u;
   } else if (D_8014930E < 56) {
     u8 nextWorkMode;

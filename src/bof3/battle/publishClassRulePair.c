@@ -16,7 +16,7 @@
  * displacement (`lui $at,%hi(X)` + `addu at,index,at`), which a declared symbol
  * reference reproduces with the reversed `addu at,at,index` and a volatile view
  * with a pooled `lui`+`ori` base (measured 82.61% and 18.58%). The record side
- * needs the opposite view: two named symbols (`D_801EB712`/`D_801EB713`, no
+ * needs the opposite view: two named symbols (`enemyXDeltaTable`/`enemyYDeltaTable`, no
  * addend) because a symbol plus a 0x6E addend under the 0x118-indexed arm split
  * makes gcc allocate an unused 32-byte frame (measured 82.61%).
  */

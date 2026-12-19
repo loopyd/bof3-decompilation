@@ -19,7 +19,7 @@ extern u8 dragonFormCode; /* @source 0x801463C9 @kind unknown */
  * image, 0x140 bytes per record. The body raises bit 0x40 of byte 0 of the
  * first three records; the original reaches each with its own base
  * materialisation inside the loop, so the array keeps a flat symbol. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* The two per-form pointer tables of the main executable, outside this
  * overlay's image, both indexed by the form code scaled by eight bytes. The
@@ -65,7 +65,7 @@ void markRecordsOpenSlot(void) {
   if (g_battle_work[0xB] == 1) {
     for (i = 0; i < 3; i++) {
       n = i * 0x140;
-      D_80145E90[n] |= 0x40;
+      partyWorkRecordTable[n] |= 0x40;
     }
     if (record801EB4E0[8] < 2u) {
       slot = (u16 *)D_800B499C[dragonFormCode * 2];

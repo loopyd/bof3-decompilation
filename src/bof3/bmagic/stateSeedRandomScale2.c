@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * $s0,$s0,4) instead of re-materialising it at the two accesses. The generated
  * undefined-syms file already binds the address, so this lift adds no
  * target-map row. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Battle record pointer published in main RAM, outside this overlay's
  * 0x801EEC00-0x801F21E4 image, so the address is the same cell every bmagic
@@ -87,7 +87,7 @@ void stateSeedRandomScale(
   scale = (rand() & 7) + 8;
   work = g_battle_work;
   *(s32 *)(work + 0x0C) = scale;
-  angle_cell = &D_1F800004;
+  angle_cell = &scratchpadAngleState;
   angle = work[0xB];
   *angle_cell = angle << 9;
   sample = mathSineFixed((s16)(angle << 9));

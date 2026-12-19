@@ -7,9 +7,9 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * for the entry gate. A clear answer sets work byte 1 to 1. Otherwise, samples
  * rand() and maps the shared reference position minus work coordinates
  * 0x34/0x38 onto the eight route octants in byte 8; zero deltas leave that
- * byte unchanged. Selects a direction byte from scale row D_801E2AB8[work[6]]
- * at +0x14, indexed by D_801E3210[0x0E] & 15. Subtracts that direction byte
- * from the unsigned shared byte D_80143FCF, classifies the signed low byte and
+ * byte unchanged. Selects a direction byte from scale row areaScaleRecordTable[work[6]]
+ * at +0x14, indexed by limitRecordPointerState[0x0E] & 15. Subtracts that direction byte
+ * from the unsigned shared byte entryLimitTable, classifies the signed low byte and
  * clamps that class to -1..3, keeping the full raw difference on the in-range
  * arm. For switch class 0, flips route bit 2 and nudges by 1 when roll bit 0
  * is set, with bit 1 choosing up or down. Class 1 nudges by roll & 3 when roll
@@ -23,9 +23,9 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * 0x2A and requests its leading byte through func_8014D8D4. After
  * checkReferenceUnderGates succeeds, a fresh
  * random nibble below scale byte 0x1C or mode flag bit 7 permits entry when
- * the direction byte is not 9. That path saves work byte 5 to D_801E3208, arms
- * phase bytes D_80145E92/D_80145E93/D_80143FC9 as 4/0/5, clears shared motion
- * words D_80143FD4/D_80143FD8/D_80143FDC and work byte 9, words 0x0C/0x10/0x14
+ * the direction byte is not 9. That path saves work byte 5 to activeRecordIndexState, arms
+ * phase bytes workRecordTypeTable/frontendRequestSelectorState/entryStateTable as 4/0/5, clears shared motion
+ * words frontEntryStepTable/entryPositionYTable/entryDepthTable and work byte 9, words 0x0C/0x10/0x14
  * and bytes 0x0A/0x0B, increments work byte 1, selects route 1, requests that
  * route and returns through advanceFrontWorkSequence. Other active paths set countdown
  * byte 9 to 0x10; signed class 3 doubles the motion words and sets countdown 8
@@ -101,17 +101,17 @@ void steerTowardReferenceTransition(
       do {
         direction_work = scratchpadWorkPointer;
       } while (0);
-      direction_index = (u32)D_801E3210;
+      direction_index = (u32)limitRecordPointerState;
       do {
         scale_index = direction_work[6];
       } while (0);
       direction_index = ((u8*)direction_index)[0x0E];
       do {
-        row_offset = scale_index * sizeof(D_801E2AB8[0]);
+        row_offset = scale_index * sizeof(areaScaleRecordTable[0]);
       } while (0);
       direction_index &= 0xF;
-      dirRow = (u8*)D_801E2AB8 + row_offset + 0x14;
-      raw_class = (u8)D_80143FCF - dirRow[direction_index];
+      dirRow = (u8*)areaScaleRecordTable + row_offset + 0x14;
+      raw_class = (u8)entryLimitTable - dirRow[direction_index];
       diff = raw_class;
       raw_class = (u32)raw_class << 24;
       if ((raw_class >> 24) >= -1) {
@@ -204,9 +204,9 @@ void steerTowardReferenceTransition(
         *(s32*)(rateWork + 0x14) = (dist - counter) / 16;
       } else {
         *(s32*)(rateWork + 0x14) = 0;
-        if (D_80144006 < *(s16*)(rateWork + 0x3E)) {
+        if (entryHeightThresholdTable < *(s16*)(rateWork + 0x3E)) {
           *(s32*)(rateWork + 0x14) = -2;
-        } else if (*(s16*)(rateWork + 0x3E) < D_80144006) {
+        } else if (*(s16*)(rateWork + 0x3E) < entryHeightThresholdTable) {
           *(s32*)(rateWork + 0x14) = 2;
         }
       }
@@ -215,30 +215,30 @@ void steerTowardReferenceTransition(
       arm = scratchpadWorkPointer;
       func_8014D8D4(D_801E2330[arm[8]].request_00);
       if (checkReferenceUnderGates() != 0) {
-        gate = D_801E2AB8[scratchpadWorkPointer[6]].unk_1C[0];
-        if ((rand() & 0xF) < gate || (D_801E3210[0x0E] & 0x80) != 0) {
+        gate = areaScaleRecordTable[scratchpadWorkPointer[6]].unk_1C[0];
+        if ((rand() & 0xF) < gate || (limitRecordPointerState[0x0E] & 0x80) != 0) {
           do {
             staged = scratchpadWorkPointer;
           } while (0);
-          staged_direction = (u32)D_801E3210;
+          staged_direction = (u32)limitRecordPointerState;
           do {
             staged_scale = staged[6];
           } while (0);
           staged_direction = ((u8*)staged_direction)[0x0E];
           do {
-            staged_offset = staged_scale * sizeof(D_801E2AB8[0]);
+            staged_offset = staged_scale * sizeof(areaScaleRecordTable[0]);
           } while (0);
           staged_direction &= 0xF;
-          rowPtr = (u8*)D_801E2AB8 + staged_offset + 0x14;
+          rowPtr = (u8*)areaScaleRecordTable + staged_offset + 0x14;
           if ((s8)rowPtr[staged_direction] != 9) {
             mode = staged[5];
-            D_80145E92 = 4;
-            D_80145E93 = 0;
-            D_80143FC9 = 5;
-            D_80143FD4 = 0;
-            D_80143FD8 = 0;
-            D_80143FDC = 0;
-            D_801E3208 = mode;
+            workRecordTypeTable = 4;
+            frontendRequestSelectorState = 0;
+            entryStateTable = 5;
+            frontEntryStepTable = 0;
+            entryPositionYTable = 0;
+            entryDepthTable = 0;
+            activeRecordIndexState = mode;
             staged[9] = 0;
             clear_work = scratchpadWorkPointer;
             *(s32*)(staged + 0x0C) = 0;

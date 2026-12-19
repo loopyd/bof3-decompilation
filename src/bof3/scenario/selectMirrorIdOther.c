@@ -5,8 +5,8 @@ extern u8 D_80144908[];
 /* Shared live count of the 0x140-byte-stride local work records. */
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FC280
@@ -15,8 +15,8 @@ void func_801C1630(void);
  * neither 7 nor 4, so the scan ends either on that byte or, when every visited
  * slot holds 7 or 4, on the third slot's value. With that id it re-arms the
  * three-entry overlay effect group for ids 7, 4 and the selected id through
- * func_80166E88(7, 4, id, 0), clears the shared live-local work-record count
- * byte D_80146254, runs the per-id effect teardown func_801C187C for ids 7, 4
+ * armEffectGroup(7, 4, id, 0), clears the shared live-local work-record count
+ * byte D_80146254, runs the per-id effect teardown tearEffectById for ids 7, 4
  * and the selected id in that order, and finishes with the no-argument helper
  * func_801C1630. It ignores the record pointer and the second argument its
  * dispatcher passes, reads only D_80144908 and writes only that D_80146254
@@ -55,10 +55,10 @@ void selectMirrorIdOther(
       break;
     }
   }
-  func_80166E88(7, 4, slot, 0);
+  armEffectGroup(7, 4, slot, 0);
   D_80146254 = 0;
-  func_801C187C(7);
-  func_801C187C(4);
-  func_801C187C(slot);
+  tearEffectById(7);
+  tearEffectById(4);
+  tearEffectById(slot);
   func_801C1630();
 }

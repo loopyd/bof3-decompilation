@@ -15,11 +15,11 @@ void func_801C601C(u32 arg0);
 /* Shared front-end helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared scenario flag-word bit-clear helper at 0x8015B5A8. */
-void func_8015B5A8(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end scripted-motion starter at 0x8015D554. */
 void func_8015D554(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 /* Shared two-argument controller-step helper at 0x801636A0. */
@@ -49,7 +49,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * shared overlay reset helper func_801C601C with selector 1 and the shared
  * front-end helper func_801BE1B0 with 5, then advances the sub-state byte to 2.
  * Sub-state 2, on scenario progress byte 0x12, sets flag bit 2 of the shared
- * flag word D_8014686C (0x8014686C, read with lw) through func_8015B580, clears
+ * flag word D_8014686C (0x8014686C, read with lw) through setSharedFlagBit, clears
  * the progress byte and the shared byte D_80146866, advances the sub-state byte
  * to 3 and requests front selector context seed 0x31 with the two 16.16 context
  * words 0x540000 and 0x640000 and kind 0x86 through resolveFrontSelection. Sub-state 3,
@@ -59,17 +59,17 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * func_8015D554(0, 0, 4, 0x1E) and the shared controller-step helper
  * func_801636A0(3, 1), then advances to 6. Sub-state 6, unless the record-state
  * query func_80163EA0 returns a zero low byte, stores 0x12 in the progress byte,
- * runs the shared front-end cue helper func_80161C20(0x10, 0x64, 8) and
+ * runs the shared front-end cue helper activateFrontendSelection(0x10, 0x64, 8) and
  * advances to 7. Sub-state 7, on progress byte 0x12, toggles bit 3 of
  * D_80146258 (lhu, xori, sh), sets flag bit 3 of D_8014686C through
- * func_8015B580 and clears bit 0x25 of that word through the shared bit-clear
- * helper func_8015B5A8, then runs the shared overlay release helper
- * func_8015C058 and clears the sub-state byte and the primary state byte
+ * setSharedFlagBit and clears bit 0x25 of that word through the shared bit-clear
+ * helper clearSharedFlagBit, then runs the shared overlay release helper
+ * releaseFrontendOverlay and clears the sub-state byte and the primary state byte
  * D_80146874, which ends the state. Sub-state 10 advances the sub-state byte to
- * 0xB, sets flag bit 4 of D_8014686C through func_8015B580 and requests front
+ * 0xB, sets flag bit 4 of D_8014686C through setSharedFlagBit and requests front
  * selector context seed 0x31 with the context words 0x3F8000 and 0x140000 and
  * kind 0x87 through resolveFrontSelection. Sub-state 11, on progress byte 0xB, sets flag
- * bit 4 of D_8014686C through func_8015B580 and then takes the same release-and-
+ * bit 4 of D_8014686C through setSharedFlagBit and then takes the same release-and-
  * clear tail. Sub-states 1, 4, 8 and 9 and every value above 11 return without
  * touching any state. It takes no arguments, reads no other state and writes no
  * other byte. Its twelve-word switch table is the compiler's own jump table for
@@ -110,7 +110,7 @@ void runPrimaryState2Sequence(void) {
     *progress = 0u;
     D_80146866 = 0u;
     D_80146875 = 3u;
-    func_8015B580(D_8014686C, 2);
+    setSharedFlagBit(D_8014686C, 2);
     resolveFrontSelection(0x31, 0x540000, 0x640000, 0x86);
     break;
   }
@@ -136,7 +136,7 @@ void runPrimaryState2Sequence(void) {
       break;
     }
     g_ScenarioProgress = 0x12u;
-    func_80161C20(0x10, 0x64, 8);
+    activateFrontendSelection(0x10, 0x64, 8);
     D_80146875 = 7u;
     break;
   case 7:
@@ -144,9 +144,9 @@ void runPrimaryState2Sequence(void) {
       break;
     }
     D_80146258 ^= 8;
-    func_8015B580(D_8014686C, 3);
-    func_8015B5A8(D_8014686C, 0x25);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 3);
+    clearSharedFlagBit(D_8014686C, 0x25);
+    releaseFrontendOverlay();
     D_80146875 = 0u;
     D_80146874 = 0u;
     break;
@@ -156,15 +156,15 @@ void runPrimaryState2Sequence(void) {
     break;
   case 10:
     D_80146875 = 0xBu;
-    func_8015B580(D_8014686C, 4);
+    setSharedFlagBit(D_8014686C, 4);
     resolveFrontSelection(0x31, 0x3F8000, 0x140000, 0x87);
     break;
   case 11:
     if (g_ScenarioProgress != 0xBu) {
       break;
     }
-    func_8015B580(D_8014686C, 4);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 4);
+    releaseFrontendOverlay();
     D_80146875 = 0u;
     D_80146874 = 0u;
     break;

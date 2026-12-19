@@ -20,7 +20,7 @@ typedef struct World00Area008State {
   u8 unk_0C[0x10c]; /* 0x0C - 0x117; the work-entity records reach 0x98, so
                      * this tail is proven only for the local area state
                      * block at 0x80145FD0. */
-  u8 unk_118;       /* State byte 0x118 (the same address as D_801460E8):
+  u8 unk_118;       /* State byte 0x118 (the same address as resourceInstalledFlagState):
                      * bit 0x40 is set when the area resource is installed
                      * and cleared when it is released. */
 } World00Area008State;
@@ -51,13 +51,13 @@ typedef void (*World00Area008Handler)(void);
 /* @source 0x80143FC8 @kind bss */
 extern World00Area008Record recordTable[];
 /* @source 0x1F800000 @kind unknown */
-extern u8           D_1F800000;
+extern u8           scratchpadTypeFlagsTable;
 /* @source 0x80146884 */
 /* @kind: bss — work-entity cursor; holds the address of the selected entry of
  * workRecordTable, so the pointer difference against that table is its index. */
-extern World00Area008Entity* D_80146884;
+extern World00Area008Entity* workRecordCursorState;
 /* @source 0x80146865 @kind unknown */
-extern u8           D_80146865;
+extern u8           scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8           D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -118,13 +118,13 @@ extern World00Area008State  areaState;
  * handlers. */
 extern World00Area008State* currentState;
 /* @source 0x8014601A @kind unknown */
-extern u8                   D_8014601A;
+extern u8                   countdownReadyFlagState;
 /* @source 0x80146028 @kind unknown */
-extern u16                  D_80146028;
+extern u16                  countdownSelectModeState;
 /* @source 0x80143BB0 @kind unknown */
 extern u8                   D_80143BB0;
 /* @source 0x801460E8 @kind unknown */
-extern volatile u8          D_801460E8;
+extern volatile u8          resourceInstalledFlagState;
 /* @source 0x801F53F4 */
 /* @kind: bss — per-area countdown byte; loaded from small tables, decremented
  * by the mode handlers. */
@@ -136,7 +136,7 @@ extern u16                  areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
 extern s8                   areaMode;
 /* @source 0x801490D8 @kind unknown */
-extern u8                   D_801490D8[];
+extern u8                   itemNameStrings[];
 /* @source 0x801F53F0 @kind table */
 extern u16                  renderRadialCellsArgument[];
 
@@ -144,10 +144,10 @@ u8   findFreeRecord(void);
 s32  GetGraphType(void);
 s32  func_8017E3F4(char* buffer, const char* format, ...);
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
-void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
-void func_80150224(s32 arg0);
+void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+void startFrontendAction(s32 arg0);
 void func_801A4BC0(s16 x, s16 y, u32 size);
-void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
+void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 
 void drawScratchStatus(void);
 void drawFlagStatus(void);

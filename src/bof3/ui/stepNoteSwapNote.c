@@ -2,14 +2,14 @@
 
 /* @source 0x801E05E0
  * @behavior note-list sub-step handler reached as entry 4 of the sub-step
- *           table D_801E5CFC, which dispatchUiSubTable4 dispatches with the UI
+ *           table noteListSubstepTable, which dispatchUiSubTable4 dispatches with the UI
  *           sub-step byte D_80148652 as index: it first republishes the cursor
- *           state (D_80148624 = 1, the x halfword D_80148628 =
- *           D_801483C4 + 7, the y halfword D_8014862A = D_801483C6 + 13 *
+ *           state (cursorVisibleFlagState = 1, the x halfword panelCursorXState =
+ *           noteOriginXState + 7, the y halfword panelCursorYState = noteOriginYState + 13 *
  *           (D_801483CB - D_801483CA) + 0x1A, and the ability-record halfword
- *           D_80148340 = the +0x12 field of the 0x14-byte ability record
- *           selected by the note-bank byte D_8014546C[D_801483CB]), then
- *           dispatches the direction returned by func_8014E640 over the mask
+ *           panelCodeState = the +0x12 field of the 0x14-byte ability record
+ *           selected by the note-bank byte skillNotesBankTable[D_801483CB]), then
+ *           dispatches the direction returned by decodePadDirection over the mask
  *           0x500C. Bit 0x1000 steps the flat cursor index D_801483CB down
  *           unless it is already zero and arms the scroll byte D_801483CD with
  *           0xF0 when the cursor ends up above the origin D_801483CA; bit
@@ -24,11 +24,11 @@
  *           the origin to 0x77, and otherwise it steps both cells forward by
  *           nine. It then plays cue 0x100 when the cursor changed, and returns
  *           while the scroll byte is nonzero. Otherwise, when the pad state
- *           shares the confirm mask D_80145AC2 it exchanges the note-bank byte
- *           D_8014546C[D_801483CB] with the byte at D_801449E2 + 164 *
+ *           shares the confirm mask confirmPadMaskState it exchanges the note-bank byte
+ *           skillNotesBankTable[D_801483CB] with the byte at fieldRecordSkillTable + 164 *
  *           D_801483A6 + D_801483A7 and plays cue 0x103, or plays cue 0x107
  *           without touching the sub-step when both bytes are zero; when the
- *           pad state shares the cancel mask D_80145AC4 instead it plays cue
+ *           pad state shares the cancel mask padCancelMaskState instead it plays cue
  *           0x106. Both of those paths then step the UI sub-step byte
  *           D_80148652 down by one.
  * @status partial
@@ -38,7 +38,7 @@
  *           the narrowed view of D_801483CA in exchanged scratch registers and
  *           folds (start + 0x77) - column into start - (column - 0x77); the
  *           confirm arm loads D_801483A7 ahead of the 164 * D_801483A6 product
- *           and adds the D_801449E2 base after the D_801483A7 term instead of
+ *           and adds the fieldRecordSkillTable base after the D_801483A7 term instead of
  *           before it. Spelled alternatives for both hunks (per-arm local split,
  *           wide snapshot types, signed casts, named intermediate, and three
  *           slot-base orderings) measured neutral or worse.
@@ -53,13 +53,13 @@ void stepNoteSwapNote(void) {
   u8* slot;
   u8* cursor;
 
-  skillValue = *(u16*)abilityObjects[D_8014546C[D_801483CB]].control_12;
-  D_80148624 = 1;
-  D_80148628 = D_801483C4 + 7;
-  D_80148340 = skillValue;
-  D_8014862A = D_801483C6 + ((D_801483CB - D_801483CA) * 13 + 0x1A);
+  skillValue = *(u16*)abilityObjects[skillNotesBankTable[D_801483CB]].control_12;
+  cursorVisibleFlagState = 1;
+  panelCursorXState = noteOriginXState + 7;
+  panelCodeState = skillValue;
+  panelCursorYState = noteOriginYState + ((D_801483CB - D_801483CA) * 13 + 0x1A);
 
-  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x500C);
+  direction = decodePadDirection(GAME_FRONT_PAD_STATE & 0x500C);
   start = D_801483CB;
 
   if (direction & 0x1000) {
@@ -102,26 +102,26 @@ void stepNoteSwapNote(void) {
 
   cursor = &D_801483CB;
   if (start != *cursor) {
-    func_8015DF18(0x100);
+    queueFrontendCue(0x100);
   }
   if (D_801483CD != 0) {
     return;
   }
 
-  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
-    slot = &D_801449E2[D_801483A6 * 164 + D_801483A7];
-    value = D_8014546C[*cursor];
+  if (GAME_FRONT_PAD_STATE & confirmPadMaskState) {
+    slot = &fieldRecordSkillTable[D_801483A6 * 164 + D_801483A7];
+    value = skillNotesBankTable[*cursor];
     if (value != 0 || *slot != 0) {
       swapped = *slot;
       *slot = value;
-      D_8014546C[*cursor] = swapped;
-      func_8015DF18(0x103);
+      skillNotesBankTable[*cursor] = swapped;
+      queueFrontendCue(0x103);
     } else {
-      func_8015DF18(0x107);
+      queueFrontendCue(0x107);
       return;
     }
-  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
-    func_8015DF18(0x106);
+  } else if (GAME_FRONT_PAD_STATE & padCancelMaskState) {
+    queueFrontendCue(0x106);
   } else {
     return;
   }

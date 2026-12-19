@@ -19,7 +19,7 @@ void setupRequestKindMask(void)
     ((u8*)D_1F800044)[0x24] = 0x80;
     D_1F800044->unk_2a = 0;
     index = FIELD_REF(u16, BATTLE_GLOBAL_PTR_6380, 2);
-    if (D_801CA71C[index].mask_00 & 0x200) {
+    if (selectionKindMaskTable[index].mask_00 & 0x200) {
         selectActiveWorkSequence(0);
     } else {
         selectActiveWorkSequence(2);

@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * byte 0x12B of the record it publishes when the step reports done.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Local state byte of the shared main executable: the front-end handlers that
  * own it treat zero as free, and a busy value suppresses the clear.
@@ -116,6 +116,6 @@ void passThroughResourceDone2(
   }
   if (done) {
     D_1F800044[0x2B] = 0;
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
   }
 }

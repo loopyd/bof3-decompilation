@@ -3,7 +3,7 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void renderGouraudFanTriangles(
     s16 x, s16 y, s16 radius, u8 center, u8 edge);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F87A4
  * @behavior Entry 2 of this overlay's three-word work-byte-1 handler group at
@@ -12,7 +12,7 @@ void func_8015DF18(u16 arg0);
  * cell 0x1F800044 and calls the local drawing helper 0x801F8C04 with signed
  * halfwords at offsets 0x2E and 0x30, a radius of 0x3C with bit 0 of work byte
  * 9 set, center 0x80 and edge 0. It queues main-exe sound cue 0x208 through
- * func_8015DF18 when the reloaded work byte 9 reads 0xD7 (215), then decrements
+ * queueFrontendCue when the reloaded work byte 9 reads 0xD7 (215), then decrements
  * work byte 9 and, when the stored countdown reaches zero, re-arms that byte
  * with 0x3C and advances work byte 1. Every pointer access re-reads the
  * scratchpad cell because the byte stores through the loaded pointer can alias
@@ -31,7 +31,7 @@ void renderTickQueue(void) {
       FIELD_REF(s16, draw_work, 0x30),
       (draw_work[9] & 1) | 0x3C, 0x80, 0);
   if (scratchpadWorkPointer[9] == 0xD7) {
-    func_8015DF18(0x208);
+    queueFrontendCue(0x208);
   }
   countdown = scratchpadWorkPointer[9] - 1;
   scratchpadWorkPointer[9] = countdown;

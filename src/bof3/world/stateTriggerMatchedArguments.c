@@ -2,13 +2,13 @@
 
 /* Shared main-RAM flag bank. Its bit 0x1C is the gate this function probes and
  * the matched trigger record names the bit it sets; the game00 lift clears the
- * same bit through func_8015B5A8 and this overlay's neighbours probe their own
+ * same bit through clearSharedFlagBit and this overlay's neighbours probe their own
  * bank through the tester declared below. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table, the third field a
  * trigger record is matched against. */
-extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind data */
 
 /* The two-record trigger table this payload carries at 0x801F59E0, addressed
  * as one byte symbol per field so each of the three record reads keeps its own
@@ -20,7 +20,7 @@ extern u8 D_801F59E2[];
 extern u8 D_801F59E3[];
 
 /* Shared flag services of the main executable: tester and setter. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void func_8015B5F4(u32 arg0, s32 arg1);
 
 /* Main-executable routine this overlay calls once, with 0xF, before the cue. */
@@ -35,7 +35,7 @@ void func_8019ABB0(s32 arg0);
  *   at the accepted record. The accepted record then sets its own fourth byte
  *   as a bit of the shared main-RAM flag bank 0x80144F28 through the shared
  *   setter func_8015B5F4, unless that bank already reports bit 0x1C through the
- *   shared tester func_8015B5D4; only on that path does it call the
+ *   shared tester testSharedFlagBit; only on that path does it call the
  *   main-executable routine 0x8019ABB0 with 0xF and queue sound cue 0x203
  *   through the resident cue dispatcher, and only on that path does it return
  *   1. A run that reaches the end of the table without acceptance (the
@@ -71,7 +71,7 @@ s32 stateTriggerMatchedArguments(
   i = 0;
   arg0 &= 0xFF;
   arg1 &= 0xFF;
-  mode = &D_80145E98;
+  mode = &recordGameModeTable;
   off = 0;
   for (; i <= 0; i++, off += 4) {
     if (arg0 == D_801F59E0[off] && arg1 == D_801F59E1[off] &&
@@ -82,7 +82,7 @@ s32 stateTriggerMatchedArguments(
   if (i == 1) {
     return 0;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x1C) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x1C) != 0) {
     return 0;
   }
   func_8015B5F4((u32)&exeFlagBank, D_801F59E3[i * 4]);

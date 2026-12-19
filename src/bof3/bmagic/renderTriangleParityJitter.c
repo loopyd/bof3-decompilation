@@ -6,7 +6,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 s32 GetGraphType(void);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 s32 mathSineFixed(s32 phase);
 s32 mathCosineFixed(s32 phase);
 
@@ -44,7 +44,7 @@ void renderTriangleParityJitter(s32 radius) {
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
     linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 0, 0xC);
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = *(u16 *)(g_battle_work + 0x2E);
     prim->y0 = *(u16 *)(g_battle_work + 0x30);

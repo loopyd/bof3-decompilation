@@ -5,11 +5,11 @@ void func_800AC844(s32 arg0);
 /* Shared battle flag halfword. Bit 0x2 is the pending frontend-mode entry the
  * exact sibling 0x800C2B2C raises before it requests frontend mode 4 through
  * setFrontLocalMode. */
-extern u16 D_801462E8;
+extern u16 battleFlagsState;
 
 /* Global gate halfword. The lifted UI and shop sources that test it read it as
  * a busy/in-progress gate and act only while it is clear. */
-extern u16 D_80143C40; /* @source 0x80143C40 @kind unknown */
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind unknown */
 
 /* Shared effect-bank byte: the exact sibling 0x800C1CB4 of BIN/BOSS/BOSS007.EMI#16
  * clears it on the same battle-flag clear path. */
@@ -51,8 +51,8 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
 void completeFrontendEntryGate(void) {
   u16* flags;
 
-  flags = &D_801462E8;
-  if ((*flags & 0x2) != 0 && D_80143C40 == 0) {
+  flags = &battleFlagsState;
+  if ((*flags & 0x2) != 0 && frontModeGateState == 0) {
     func_800AC844(0);
     D_8014832E = 0;
     *flags &= 0xFFFD;

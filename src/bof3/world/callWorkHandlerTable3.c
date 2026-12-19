@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's handler table at 0x801F37F8: two code pointers - 0x801F2C48 and
- * 0x801F2D0C. The Splat `textbin` row D_801F30AC places the words, so the table
+ * 0x801F2D0C. The Splat `textbin` row handlerPointerRunTable places the words, so the table
  * is only referenced here, at its first entry. */
 extern void (*workPhaseHandlers[])(void); /* @source 0x801F37F8 @kind data */
 

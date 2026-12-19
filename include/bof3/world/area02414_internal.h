@@ -97,7 +97,7 @@ typedef struct World00Area024ScreenPoint {
 extern u8*                             scratchpadWorkPointer;
 /* @source 0x80147A58
  * @kind unknown — raw fixed-RAM byte; cleared by the entry-3 handler. */
-extern volatile u8  D_80147A58;
+extern volatile u8  selectedWorkRecordTable;
 /* @source 0x801490A8
  * @kind unknown — raw fixed-RAM halfword; set to -1 by both state-flag
  * reset callbacks. */
@@ -130,7 +130,7 @@ void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 u16  func_8017A6F0(s32 arg0, s32 arg1);
 u16  func_8017A620(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 void func_8017A904(void* arg0, s32 arg1);
 void func_8017A9B8(void* arg0);
 void func_8017AAE8(void* arg0);
@@ -155,7 +155,7 @@ void func_80179F98(s32 arg0, MATRIX* arg1);
 
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
  * the overlay step stepSpinWorkCue with cue ids 0x206/0x20E/0x203. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 void projectSpriteEffect(const void* arg0);
 void initWorkEntry(void* arg0);

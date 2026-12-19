@@ -15,7 +15,7 @@ u8 stateProjectWorkOffset(void) {
   s32 y;
 
   work = g_game_work;
-  x = work->coord_x_34 + (D_80181B94[work->route_index_08 * 2] << 1);
-  y = work->coord_y_38 + (D_80181B98[work->route_index_08 * 2] << 1);
+  x = work->coord_x_34 + (routeOffsetXTable[work->route_index_08 * 2] << 1);
+  y = work->coord_y_38 + (routeOffsetYTable[work->route_index_08 * 2] << 1);
   return func_8019C344(x, y);
 }

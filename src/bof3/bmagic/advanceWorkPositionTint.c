@@ -24,7 +24,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * decrementWorkByte9ThenInvokeActingEnemyScriptSetFlag20Mode1SeedByte2BAnd
  * WorkColorTripletToC0SetWorkByte9To8AndAdvanceWorkByte2Bmagic
  * Magic01703_801EF6EC reads the same byte with the same split. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle helper of the main executable, outside this overlay's image: it
  * publishes the 0x118-byte enemy work record at 0x801EB2E8 indexed by its first
@@ -122,8 +122,8 @@ void advanceWorkPositionTint(void) {
       D_1F800044[0x5D] = 0;
       D_1F800044[0x5E] = 0;
       D_1F800044[0x5F] = 0;
-      if (D_80146374 >= 3) {
-        statePublishEnemyWork(D_80146374, 2);
+      if (actingBattlerIndexState >= 3) {
+        statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       D_1F800044[9] = lookupParticipantCountdown();
       D_1F800044[2]++;

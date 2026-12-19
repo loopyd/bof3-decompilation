@@ -76,7 +76,7 @@ segments:
     - c
     - advanceWorkCellRow
     - '@source: src/bof3/world/advanceWorkCellRow.c'
-    - '@behavior: Runs projectCueCellsProgress and returns while its byte answer is zero; otherwise it reads the high halfwords of the two projected words as cell column and row, runs func_80155038 with size 0 at the cell and at its next column while queueing the shared cues through func_801A4BC0 from work bytes +0x18 and +0x19, copies work word +0x1C into work word +0x18 and clears +0x1C, steps the row up by 2 and runs func_80155038 with size 0x10, ORs the map code from readMapCellCode into work word +0x1C and queues a size-0x11 cue, steps the column up by 1 and repeats with the map code shifted left by eight and the second size-0x11 cue, then writes 5 into work byte 8, arms the shared record at 0x80148210 with level 5 through func_801ABBA8 and stores 2 into record byte 7.'
+    - '@behavior: Runs projectCueCellsProgress and returns while its byte answer is zero; otherwise it reads the high halfwords of the two projected words as cell column and row, runs func_80155038 with size 0 at the cell and at its next column while queueing the shared cues through func_801A4BC0 from work bytes +0x18 and +0x19, copies work word +0x1C into work word +0x18 and clears +0x1C, steps the row up by 2 and runs func_80155038 with size 0x10, ORs the map code from readMapCellCode into work word +0x1C and queues a size-0x11 cue, steps the column up by 1 and repeats with the map code shifted left by eight and the second size-0x11 cue, then writes 5 into work byte 8, arms the shared record at 0x80148210 with level 5 through armFrontendRecord and stores 2 into record byte 7.'
   - - 2464
     - c
     - rebaseWorkCellGrid
@@ -101,7 +101,7 @@ segments:
     - c
     - advanceWorkCellColumn
     - '@source: src/bof3/world/advanceWorkCellColumn.c'
-    - '@behavior: Converts its two position word arguments to signed sixteen-bit cell coordinates with an arithmetic shift right by sixteen, runs func_80155038 with size 0 at the cell and at the next row while queueing the shared cues through func_801A4BC0 from work bytes +0x18 and +0x1C, steps the column up by 2, shifts work row-code words +0x18 and +0x1C right by eight, runs func_80155038 with size 0x10 at the new column and row, ORs the map code from readMapCellCode shifted left by eight into work word +0x18 and queues a size-0x11 cue, steps the row up by 1 and repeats with the map code shifted left by eight into work word +0x1C and the second size-0x11 cue, then writes 3 into work byte 8, arms the shared record at 0x80148210 with level 3 through func_801ABBA8 and stores 2 into record byte 7.'
+    - '@behavior: Converts its two position word arguments to signed sixteen-bit cell coordinates with an arithmetic shift right by sixteen, runs func_80155038 with size 0 at the cell and at the next row while queueing the shared cues through func_801A4BC0 from work bytes +0x18 and +0x1C, steps the column up by 2, shifts work row-code words +0x18 and +0x1C right by eight, runs func_80155038 with size 0x10 at the new column and row, ORs the map code from readMapCellCode shifted left by eight into work word +0x18 and queues a size-0x11 cue, steps the row up by 1 and repeats with the map code shifted left by eight into work word +0x1C and the second size-0x11 cue, then writes 3 into work byte 8, arms the shared record at 0x80148210 with level 3 through armFrontendRecord and stores 2 into record byte 7.'
   - - 4000
     - c
     - retreatWorkCellColumn
@@ -130,7 +130,7 @@ segments:
     - c
     - stateSharedFlagBit25
     - '@source: src/bof3/world/stateSharedFlagBit25.c'
-    - '@behavior: Clears bit 0x25 of the shared main-RAM flag bank at 0x80144F28 through the shared bit-clear helper func_8015B5A8, passing the bank base by address and the flag id as the immediate 0x25.'
+    - '@behavior: Clears bit 0x25 of the shared main-RAM flag bank at 0x80144F28 through the shared bit-clear helper clearSharedFlagBit, passing the bank base by address and the flag id as the immediate 0x25.'
   - - 5776
     - asm
     - seedFixedPositionRecord

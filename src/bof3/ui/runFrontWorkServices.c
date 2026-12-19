@@ -15,12 +15,12 @@ void runFrontWorkServices(void) {
   func_8015A7E8();
   func_80199440();
   updateWorkAreaRecords();
-  func_801527E4();
-  func_8015A758();
+  updateWorldSceneFrame();
+  advanceSharedWorkRecords();
   runWorkRecordServices();
   stateActiveGameRecords();
   publishActiveWorkRecord();
   func_80196C8C();
   renderPaletteWorkRecords();
-  func_8014BA54();
+  finishFrameServices();
 }

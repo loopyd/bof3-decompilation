@@ -32,7 +32,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * payload reads the two literals back, so the cell keeps its address-anchored
  * name. Each literal reaches it through its own lui/ori pair and its own
  * lui %hi / sw %lo store. */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 /* File-local prototype: the shared main-executable service func_8014D290 is
  * declared per caller, not in a shared header (see the note in
@@ -67,11 +67,11 @@ void callDispatchCountdownService(void) {
   u8 *work;
 
   handlers = D_801EEC44;
-  D_801459F0 = 0x800C3800;
+  dispatchContextState = 0x800C3800;
   handlers.handlers[g_battle_work[2]]();
   work = g_battle_work;
   if ((work[0] & 1) != 0 && record801EB4E0[0xA] == 0) {
     func_8014D290();
   }
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
 }

@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared channel words of the main executable, outside this overlay image.
  * This target's generated undefined_syms_auto.txt already binds both
  * addresses, so no target-map row is added. */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Transform helper of the shared main executable: it consumes the motion offset
@@ -26,7 +26,7 @@ extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Cue dispatcher of the shared main executable. */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801EF090
  * @behavior Seeds the scratchpad work object for the opening step of a
@@ -72,10 +72,10 @@ void stateOffsetRearmFields(void) {
   work[4] = 0;
   func_801DD350((u8 *)work);
   position = (u32 *)g_battle_work;
-  position[13] = D_80149308[0] + position[3];
+  position[13] = renderPairXState[0] + position[3];
   position[14] = D_8014930C[0] + position[4];
-  *(s16 *)(g_battle_work + 0x3E) = sampleMapHeight(D_80149308[0], D_8014930C[0]) + 0x200;
-  func_8015DF18(0x100);
+  *(s16 *)(g_battle_work + 0x3E) = sampleMapHeight(renderPairXState[0], D_8014930C[0]) + 0x200;
+  queueFrontendCue(0x100);
   rearm = (u32 *)g_battle_work;
   ((u8 *)rearm)[0xB] = 0x34;
   rearm[5] = 0x2FFF;

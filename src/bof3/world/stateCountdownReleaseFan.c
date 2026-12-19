@@ -9,10 +9,10 @@ extern u8 D_80146867; /* @source 0x80146867 @kind unknown */
 
 /* Shared work-entity cursor pointing at the selected entry of the entity table
  * at 0x80146888. */
-extern u8 *D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8 *workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* Overlay radial shade fan drawer at 0x801F2ED4. */
 void renderWedgesFadingBlack(s32 arg0, s32 arg1);
@@ -39,11 +39,11 @@ void stateCountdownReleaseFan(void) {
   if (scratchpadWorkPointer[0xA] == 0) {
     D_80146867 = 1;
     scratchpadWorkPointer[4] = 0;
-    shared = D_80146884;
+    shared = workRecordCursorState;
     shared[0x74] = shared[0x74] & 0xFE;
-    shared = D_80146884;
+    shared = workRecordCursorState;
     *(u16 *)(shared + 0x7E) = *(u16 *)(shared + 0x7E) + 1;
-    func_8015C058();
+    releaseFrontendOverlay();
   }
   renderWedgesFadingBlack(scratchpadWorkPointer[0xA] * 10, 0xFF);
 }

@@ -44,7 +44,7 @@ typedef struct BmagicMagic07903RingCells {
   u16 seam;       /* 0x0E */
 } BmagicMagic07903RingCells;
 
-extern BmagicMagic07903RingCells D_1F800000; /* @source 0x1F800000 @kind data */
+extern BmagicMagic07903RingCells scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad vertex quad at 0x1F800014: the four SVECTOR inputs of
  * RotTransPers4. The ring copies the two trailing vertices into the two
@@ -165,22 +165,22 @@ void renderRibbonDepthForty(
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 0, 0xC);
 
-  seam = &D_1F800000.seam;
-  D_1F800000.z = 0;
+  seam = &scratchpadTypeFlagsTable.seam;
+  scratchpadTypeFlagsTable.z = 0;
   *seam = g_battle_work[0xB] * 2;
   sample = mathSineFixed((D_80143E6C & 0x3F) << 6);
   offsets[0].vx = (sample * 3) >> 12;
-  D_1F800000.index = g_battle_work[0xA] & 0xF;
+  scratchpadTypeFlagsTable.index = g_battle_work[0xA] & 0xF;
   if (g_battle_work[2] >= 2) {
-    D_1F800000.shade = D_801F02DC[D_1F800000.index];
-    D_1F800000.angle = *seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
+    scratchpadTypeFlagsTable.shade = D_801F02DC[scratchpadTypeFlagsTable.index];
+    scratchpadTypeFlagsTable.angle = *seam + ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
     if (g_battle_work[1] != 0 && g_battle_work[9] != 0) {
-      D_1F800000.shade = D_801F031C[D_1F800000.index];
-      D_1F800000.angle = *seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
+      scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
+      scratchpadTypeFlagsTable.angle = *seam + ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
     }
   } else {
-    D_1F800000.shade = D_801F031C[D_1F800000.index];
-    D_1F800000.angle = *seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
+    scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
+    scratchpadTypeFlagsTable.angle = *seam + ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
   }
 
 
@@ -188,69 +188,69 @@ void renderRibbonDepthForty(
   scale = 7;
   do {
     offsets[1].vx = offsets[0].vx;
-    D_1F800000.zPrev = D_1F800000.z;
-    D_1F800000.z = -(layer * 40);
+    scratchpadTypeFlagsTable.zPrev = scratchpadTypeFlagsTable.z;
+    scratchpadTypeFlagsTable.z = -(layer * 40);
     sample = mathSineFixed(((D_80143E6C + layer) & 0x3F) << 6) * 3;
     offsets[0].vx = (sample * layer) >> 12;
-    D_1F800000.shadePrev = D_1F800000.shade;
-    D_1F800000.anglePrev = D_1F800000.angle;
-    D_1F800000.index = (g_battle_work[0xA] + layer) & 0xF;
+    scratchpadTypeFlagsTable.shadePrev = scratchpadTypeFlagsTable.shade;
+    scratchpadTypeFlagsTable.anglePrev = scratchpadTypeFlagsTable.angle;
+    scratchpadTypeFlagsTable.index = (g_battle_work[0xA] + layer) & 0xF;
     if (g_battle_work[2] == 2) {
-      D_1F800000.shade = D_801F02DC[D_1F800000.index];
-      if (D_1F800000.index < 8) {
-        D_1F800000.angle =
-            D_1F800000.seam +
-            ((mathSineFixed(D_1F800000.index << 8) * scale) >> 12);
+      scratchpadTypeFlagsTable.shade = D_801F02DC[scratchpadTypeFlagsTable.index];
+      if (scratchpadTypeFlagsTable.index < 8) {
+        scratchpadTypeFlagsTable.angle =
+            scratchpadTypeFlagsTable.seam +
+            ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) * scale) >> 12);
       } else {
-        D_1F800000.angle =
-            D_1F800000.seam +
-            ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
+        scratchpadTypeFlagsTable.angle =
+            scratchpadTypeFlagsTable.seam +
+            ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
       }
       if (g_battle_work[1] != 0) {
         if (layer < g_battle_work[9]) {
-          D_1F800000.angle = D_1F800000.seam;
-          D_1F800000.shade = D_801F031C[D_1F800000.index];
+          scratchpadTypeFlagsTable.angle = scratchpadTypeFlagsTable.seam;
+          scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
         }
       } else {
         if (g_battle_work[9] < layer) {
-          D_1F800000.angle = D_1F800000.seam;
-          D_1F800000.shade = D_801F031C[D_1F800000.index];
+          scratchpadTypeFlagsTable.angle = scratchpadTypeFlagsTable.seam;
+          scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
         }
       }
     } else if (g_battle_work[2] == 3) {
-      D_1F800000.shade = D_801F02DC[D_1F800000.index];
-      if (D_1F800000.index < 8) {
-        D_1F800000.angle =
-            D_1F800000.seam +
-            ((mathSineFixed(D_1F800000.index << 8) * scale) >> 12);
+      scratchpadTypeFlagsTable.shade = D_801F02DC[scratchpadTypeFlagsTable.index];
+      if (scratchpadTypeFlagsTable.index < 8) {
+        scratchpadTypeFlagsTable.angle =
+            scratchpadTypeFlagsTable.seam +
+            ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) * scale) >> 12);
       } else {
-        D_1F800000.angle =
-            D_1F800000.seam +
-            ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
+        scratchpadTypeFlagsTable.angle =
+            scratchpadTypeFlagsTable.seam +
+            ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
       }
       if (g_battle_work[1] == 0) {
         if (layer < g_battle_work[9]) {
-          D_1F800000.angle = D_1F800000.seam;
-          D_1F800000.shade = D_801F031C[D_1F800000.index];
+          scratchpadTypeFlagsTable.angle = scratchpadTypeFlagsTable.seam;
+          scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
         }
       } else {
         if (g_battle_work[9] < layer) {
-          D_1F800000.angle = D_1F800000.seam;
-          D_1F800000.shade = D_801F031C[D_1F800000.index];
+          scratchpadTypeFlagsTable.angle = scratchpadTypeFlagsTable.seam;
+          scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
         }
       }
     } else {
-      D_1F800000.shade = D_801F031C[D_1F800000.index];
-      D_1F800000.angle =
-          D_1F800000.seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
+      scratchpadTypeFlagsTable.shade = D_801F031C[scratchpadTypeFlagsTable.index];
+      scratchpadTypeFlagsTable.angle =
+          scratchpadTypeFlagsTable.seam + ((mathSineFixed(scratchpadTypeFlagsTable.index << 8) << 2) >> 12);
     }
 
-    scratchpadVectors[1].vx = offsets[0].vx + ((mathCosineFixed(0) * D_1F800000.angle) >> 12);
-    scratchpadVectors[1].vy = (mathSineFixed(0) * D_1F800000.angle) >> 12;
-    scratchpadVectors[1].vz = D_1F800000.z;
-    scratchpadVectors[3].vx = offsets[1].vx + ((mathCosineFixed(0) * D_1F800000.anglePrev) >> 12);
-    scratchpadVectors[3].vy = (mathSineFixed(0) * D_1F800000.anglePrev) >> 12;
-    scratchpadVectors[3].vz = D_1F800000.zPrev;
+    scratchpadVectors[1].vx = offsets[0].vx + ((mathCosineFixed(0) * scratchpadTypeFlagsTable.angle) >> 12);
+    scratchpadVectors[1].vy = (mathSineFixed(0) * scratchpadTypeFlagsTable.angle) >> 12;
+    scratchpadVectors[1].vz = scratchpadTypeFlagsTable.z;
+    scratchpadVectors[3].vx = offsets[1].vx + ((mathCosineFixed(0) * scratchpadTypeFlagsTable.anglePrev) >> 12);
+    scratchpadVectors[3].vy = (mathSineFixed(0) * scratchpadTypeFlagsTable.anglePrev) >> 12;
+    scratchpadVectors[3].vz = scratchpadTypeFlagsTable.zPrev;
 
     step = 1;
     do {
@@ -262,27 +262,27 @@ void renderRibbonDepthForty(
       scratchpadVectors[2].vz = scratchpadVectors[3].vz;
 
       phase = step << 9;
-      scratchpadVectors[1].vx = offsets[0].vx + ((mathCosineFixed(phase) * D_1F800000.angle) >> 12);
-      scratchpadVectors[1].vy = (mathSineFixed(phase) * D_1F800000.angle) >> 12;
-      scratchpadVectors[1].vz = D_1F800000.z;
-      scratchpadVectors[3].vx = offsets[1].vx + ((mathCosineFixed(phase) * D_1F800000.anglePrev) >> 12);
-      scratchpadVectors[3].vy = (mathSineFixed(phase) * D_1F800000.anglePrev) >> 12;
-      scratchpadVectors[3].vz = D_1F800000.zPrev;
+      scratchpadVectors[1].vx = offsets[0].vx + ((mathCosineFixed(phase) * scratchpadTypeFlagsTable.angle) >> 12);
+      scratchpadVectors[1].vy = (mathSineFixed(phase) * scratchpadTypeFlagsTable.angle) >> 12;
+      scratchpadVectors[1].vz = scratchpadTypeFlagsTable.z;
+      scratchpadVectors[3].vx = offsets[1].vx + ((mathCosineFixed(phase) * scratchpadTypeFlagsTable.anglePrev) >> 12);
+      scratchpadVectors[3].vy = (mathSineFixed(phase) * scratchpadTypeFlagsTable.anglePrev) >> 12;
+      scratchpadVectors[3].vz = scratchpadTypeFlagsTable.zPrev;
 
       prim = (POLY_G4 *)g_PrimCursor;
       SetPolyG4(prim);
-      prim->r0 = D_1F800000.shade;
-      prim->g0 = (s16)D_1F800000.shade / 3;
-      prim->b0 = (s16)D_1F800000.shade / 2;
-      prim->r1 = D_1F800000.shade;
-      prim->g1 = (s16)D_1F800000.shade / 3;
-      prim->b1 = (s16)D_1F800000.shade / 2;
-      prim->r2 = D_1F800000.shadePrev;
-      prim->g2 = (s16)D_1F800000.shadePrev / 3;
-      prim->b2 = (s16)D_1F800000.shadePrev / 2;
-      prim->r3 = D_1F800000.shadePrev;
-      prim->g3 = (s16)D_1F800000.shadePrev / 3;
-      prim->b3 = (s16)D_1F800000.shadePrev / 2;
+      prim->r0 = scratchpadTypeFlagsTable.shade;
+      prim->g0 = (s16)scratchpadTypeFlagsTable.shade / 3;
+      prim->b0 = (s16)scratchpadTypeFlagsTable.shade / 2;
+      prim->r1 = scratchpadTypeFlagsTable.shade;
+      prim->g1 = (s16)scratchpadTypeFlagsTable.shade / 3;
+      prim->b1 = (s16)scratchpadTypeFlagsTable.shade / 2;
+      prim->r2 = scratchpadTypeFlagsTable.shadePrev;
+      prim->g2 = (s16)scratchpadTypeFlagsTable.shadePrev / 3;
+      prim->b2 = (s16)scratchpadTypeFlagsTable.shadePrev / 2;
+      prim->r3 = scratchpadTypeFlagsTable.shadePrev;
+      prim->g3 = (s16)scratchpadTypeFlagsTable.shadePrev / 3;
+      prim->b3 = (s16)scratchpadTypeFlagsTable.shadePrev / 2;
 
       RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
                     scratchpadVectors + 3,

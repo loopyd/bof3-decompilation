@@ -22,18 +22,18 @@ typedef struct BmagicMagic07503CounterRecord {
   u8 unk_03[9];
 } BmagicMagic07503CounterRecord;
 
-extern BmagicMagic07503CounterRecord D_80145BD6[];
+extern BmagicMagic07503CounterRecord battleCounterRecordTable[];
 
 /* Shared battle global halfword at 0x801462E8 and shared battle target byte at
  * 0x80146384. Both live outside this overlay, so they keep their
  * address-qualified names, and this target's generated undefined-symbol table
  * already binds both addresses.
  */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 extern void func_80196670(u8 kind); /* @source 0x80196670 */
-extern void func_800A9820(u8 target); /* @source 0x800A9820 */
+extern void markBattlerTargetReady(u8 target); /* @source 0x800A9820 */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EEEB0
@@ -49,7 +49,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  *           index byte once and reads the record's first countdown byte signed; a
  *           non-zero value returns. On zero it ends the effect: submits that same
  *           work byte 0xA to the shared helper func_80196670, forwards the shared
- *           battle byte at 0x80146384 to func_800A9820, raises bit 0x4 of the
+ *           battle byte at 0x80146384 to markBattlerTargetReady, raises bit 0x4 of the
  *           shared battle halfword at 0x801462E8 and invokes clearQueuedSlotState with
  *           no arguments. The 0x18-byte frame only keeps $ra at 0x10 across the
  *           three calls. Takes no arguments and returns nothing.
@@ -70,13 +70,13 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  * @residual none
  */
 void stateCountdownEffectExpire(void) {
-  D_80145BD6[g_battle_work[0xA]].counter_00 -= 2;
-  D_80145BD6[g_battle_work[0xA]].counter_01 -= 2;
-  D_80145BD6[g_battle_work[0xA]].counter_02 -= 2;
-  if (D_80145BD6[g_battle_work[0xA]].counter_00 == 0) {
+  battleCounterRecordTable[g_battle_work[0xA]].counter_00 -= 2;
+  battleCounterRecordTable[g_battle_work[0xA]].counter_01 -= 2;
+  battleCounterRecordTable[g_battle_work[0xA]].counter_02 -= 2;
+  if (battleCounterRecordTable[g_battle_work[0xA]].counter_00 == 0) {
     func_80196670(g_battle_work[0xA]);
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

@@ -16,10 +16,10 @@ void dispatchEnemyModeHandlers(void) {
   Battle03EnemyWork* work;
 
   for (index = 0; index < 8; index++) {
-    if (D_801EB630[index].unk_00 == 0) {
+    if (enemyReserveRecordsTable[index].unk_00 == 0) {
       continue;
     }
-    work = &D_801EB630[index];
+    work = &enemyReserveRecordsTable[index];
     BATTLE_ENEMY_SCRATCH_PTR = work;
     battleCurrentEnemyWork = work;
     if (enemyHandlerMode != 0) {

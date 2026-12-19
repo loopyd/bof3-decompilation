@@ -11,6 +11,6 @@
 void setRecordField4Neg40(void) {
   s16* ptr;
 
-  ptr = (s16*)D_8014639C.record;
+  ptr = (s16*)selectionRecordPointerState.record;
   ptr[2] = -40;
 }

@@ -2,7 +2,7 @@
 
 /* @source 0x800AD4D4
  * @behavior Publishes the grid offsets of work byte 0x0B relative to the
- *   D_80148628 pair into work halfwords 0x2E/0x30, then increments work byte 2
+ *   panelCursorXState pair into work halfwords 0x2E/0x30, then increments work byte 2
  *   once per entry of the active byte list that matches that byte.
  * @status exact
  * @match 100.00
@@ -26,15 +26,15 @@ void publishGridOffsetCount(void)
 
   work = g_battle_work;
   *(u16 *)(work + 0x2E) =
-      *(u16 *)&D_80148628 + ((u8)(work[0xB] % 6) * 30 + 0x13);
-  *(u16 *)(work + 0x30) = D_8014862A + ((u8)(work[0xB] / 6) * 32 + 0x30);
+      *(u16 *)&panelCursorXState + ((u8)(work[0xB] % 6) * 30 + 0x13);
+  *(u16 *)(work + 0x30) = panelCursorYState + ((u8)(work[0xB] / 6) * 32 + 0x30);
 
   count = &activeListMatchCount;
   i = 0;
   if (*count != 0) {
     do {
       current_work = g_battle_work;
-      if (D_801463C4[i] == current_work[0xB]) {
+      if (activeEntryListState[i] == current_work[0xB]) {
         current_work[2]++;
       }
       loop_count = &activeListMatchCount;

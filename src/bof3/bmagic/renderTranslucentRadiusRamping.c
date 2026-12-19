@@ -16,21 +16,21 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * lui 0x1F80 per access and reads it with lh straight into the product that
  * follows each rotator return, so the cell is a named signed halfword read in
  * place rather than a live base pointer. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad screen-pair cells at 0x1F800004 and 0x1F800006. Each is published
  * once from the work object halfwords 0x2E and 0x30 and then read once per
  * corner through its own lui plus lhu, never through a live base, so both stay
  * named cells. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Scratchpad tint cell at 0x1F800008. It is seeded 0x80 once and then read back
  * before every one of the twelve colour stores, through the held base $s0,
  * which is why the body keeps it in a register across the seeding, both texture
  * accessors and the polygon seeder. The primitive pointer it is stored through
  * may alias the cell, so every read is a fresh lhu. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair and links the primitive at g_PrimCursor with the given kind,
@@ -139,24 +139,24 @@ void renderTranslucentRadiusRamping(
   func_8017A9E0(primitive);
 
   if (g_battle_work[9] < 8) {
-    D_1F800000 = (g_battle_work[9] + 1) << 3;
+    scratchpadTypeFlagsTable = (g_battle_work[9] + 1) << 3;
   } else {
-    D_1F800000 = 0x40;
+    scratchpadTypeFlagsTable = 0x40;
   }
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   work = g_battle_work;
   *tint = 0x80;
-  D_1F800004 = *(u16 *)(work + 0x2E);
-  D_1F800006 = *(u16 *)(work + 0x30);
+  scratchpadAngleState = *(u16 *)(work + 0x2E);
+  scratchpadExtentState = *(u16 *)(work + 0x30);
 
-  primitive->x0 = D_1F800004 + ((mathSineFixed(0xC00) * D_1F800000) >> 12);
-  primitive->y0 = D_1F800006 + ((mathCosineFixed(0xC00) * D_1F800000) >> 12);
-  primitive->x1 = D_1F800004 + ((mathSineFixed(0x800) * D_1F800000) >> 12);
-  primitive->y1 = D_1F800006 + ((mathCosineFixed(0x800) * D_1F800000) >> 12);
-  primitive->x2 = D_1F800004 + ((mathSineFixed(0) * D_1F800000) >> 12);
-  primitive->y2 = D_1F800006 + ((mathCosineFixed(0) * D_1F800000) >> 12);
-  primitive->x3 = D_1F800004 + ((mathSineFixed(0x400) * D_1F800000) >> 12);
-  primitive->y3 = D_1F800006 + ((mathCosineFixed(0x400) * D_1F800000) >> 12);
+  primitive->x0 = scratchpadAngleState + ((mathSineFixed(0xC00) * scratchpadTypeFlagsTable) >> 12);
+  primitive->y0 = scratchpadExtentState + ((mathCosineFixed(0xC00) * scratchpadTypeFlagsTable) >> 12);
+  primitive->x1 = scratchpadAngleState + ((mathSineFixed(0x800) * scratchpadTypeFlagsTable) >> 12);
+  primitive->y1 = scratchpadExtentState + ((mathCosineFixed(0x800) * scratchpadTypeFlagsTable) >> 12);
+  primitive->x2 = scratchpadAngleState + ((mathSineFixed(0) * scratchpadTypeFlagsTable) >> 12);
+  primitive->y2 = scratchpadExtentState + ((mathCosineFixed(0) * scratchpadTypeFlagsTable) >> 12);
+  primitive->x3 = scratchpadAngleState + ((mathSineFixed(0x400) * scratchpadTypeFlagsTable) >> 12);
+  primitive->y3 = scratchpadExtentState + ((mathCosineFixed(0x400) * scratchpadTypeFlagsTable) >> 12);
 
   primitive->tpage = GetTPage(0, 2, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1FA);

@@ -3,15 +3,15 @@
 extern u32 D_8014686C;
 extern u8 uiMode;
 extern u8 fairyProgress;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C088(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FB414
  * @behavior Sets bit 0x1C of the shared scenario flag word held at 0x8014686C
- * through the shared bit-set helper func_8015B580, runs the shared front-end
- * startup helper func_8015C088, and then requests shared state entry 0x2C by
+ * through the shared bit-set helper setSharedFlagBit, runs the shared front-end
+ * startup helper startFrontendSession, and then requests shared state entry 0x2C by
  * writing the state-entry selector byte at 0x801448EB, progress 0 into the
  * byte at 0x801448EC and 0x11 into the companion byte at 0x801448ED. The flag
  * word is read with `lui`/`lw` into $a0 and the bit index materialises in $a1
@@ -27,7 +27,7 @@ void func_8015C088(void);
  *
  * Name evidence: 0x801448EB is the state-entry selector of the shared tuple,
  * the byte the shared dispatcher indexes its handler table with
- * (dispatchIndexedStateHandler reads it as `D_801C84BC[(s32)uiMode]()`),
+ * (dispatchIndexedStateHandler reads it as `uiModeHandlerTable[(s32)uiMode]()`),
  * with 0x801448EC as the progress byte and 0x801448ED as its companion
  * sub-state byte in the setStatusFFFFAndStateEntry* family vocabulary;
  * 0x8014686C is the shared scenario flag word the family's flag helpers pass
@@ -47,11 +47,11 @@ void func_8015C088(void);
  * (0x801F4670, world04/area188/13), which emits the same
  * `addiu`/`lui`/`sb` sequence with its next constant hoisted above the zero
  * progress store; the leading
- * func_8015B580(flag word, bit)/func_8015C088 pair and its two-call frame are
+ * setSharedFlagBit(flag word, bit)/startFrontendSession pair and its two-call frame are
  * the pair
  * setStatusFFFFAndStateEntry3BProgress0SetSharedFlagBit8FWhenGateClearWorld04Area16813_801F4920
  * (0x801F4920, world04/area168/13) runs before its own tuple, and the
- * `extern u32` cell plus `func_8015B580(u32, s32)` declaration style comes from
+ * `extern u32` cell plus `setSharedFlagBit(u32, s32)` declaration style comes from
  * the exact lift setScenarioFlagBit3CAndQueueCue203World03Area11913_801F4524
  * (0x801F4524, world03/area119/13). Every literal here is written from this
  * span's own bytes.
@@ -67,9 +67,9 @@ void func_8015C088(void);
  */
 void stateFlagRequest(
     void) {
-  func_8015B580(D_8014686C, 0x1C);
-  func_8015C088();
+  setSharedFlagBit(D_8014686C, 0x1C);
+  startFrontendSession();
   uiMode = 0x2C;
   fairyProgress = 0;
-  D_801448ED = 0x11;
+  fairySlotIndexState = 0x11;
 }

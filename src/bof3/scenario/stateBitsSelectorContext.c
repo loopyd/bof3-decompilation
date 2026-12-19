@@ -15,7 +15,7 @@ extern u8 D_80146134;
  * the primary state has been requested.
  * @source 0x80146871 @kind data
  */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* Shared primary state byte of the front-end state tuple, stored with one `sb`.
  * @source 0x80146874 @kind data
  */
@@ -25,7 +25,7 @@ extern u8 D_80146874;
  */
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -38,16 +38,16 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * selector context through resolveFrontSelection(0xC4, 0x298000, 0x168000, 0x80) -
  * selection seed 0xC4, the two 16.16 context words 0x298000 and 0x168000 and
  * context kind 0x80 - then runs the shared front-end startup helper
- * func_8015C088 and requests primary scene state 2 with secondary sub-state 0
+ * startFrontendSession and requests primary scene state 2 with secondary sub-state 0
  * by storing 2 in the shared primary state byte D_80146874 and 0 in the shared
  * secondary sub-state byte D_80146875. It finishes by clearing bit 0 of the
- * shared front state byte D_80146871. It takes no arguments and returns
+ * shared front state byte sharedFrontFlagState. It takes no arguments and returns
  * nothing; its 0x18-byte frame only keeps $ra across the two calls. The first
  * record flag is read and written through a pointer local that the original
  * keeps in $a0 across both accesses, and that register then receives the first
  * argument 0xC4 in the resolveFrontSelection jal delay slot while the other three
  * arguments are materialised above the $ra store; the second flag and the
- * three D_8014687x accesses keep the named-symbol form, and the D_80146871 load
+ * three D_8014687x accesses keep the named-symbol form, and the sharedFrontFlagState load
  * is hoisted above the two state stores. Binding the first flag by its symbol
  * instead measured 28/35 instructions (80.00%) with only that register choice
  * and the argument materialisation moved, so the pointer local is the
@@ -66,8 +66,8 @@ void stateBitsSelectorContext(
   *flags &= 0xFE;
   D_80146134 &= 0xFE;
   resolveFrontSelection(0xC4, 0x298000, 0x168000, 0x80);
-  func_8015C088();
+  startFrontendSession();
   D_80146874 = 2;
   D_80146875 = 0;
-  D_80146871 &= 0xFE;
+  sharedFrontFlagState &= 0xFE;
 }

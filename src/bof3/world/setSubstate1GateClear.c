@@ -4,15 +4,15 @@ extern s8 D_801490C7;
 extern u16 D_801490A8;
 extern u8 uiMode;
 extern u8 fairyProgress;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2C94
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on
  *           every path (`ori v0,0,0xFFFF`, `sh`) and, while the shared gate byte
  *           at 0x801490C7 is zero (`lb`, so the cell is s8), runs the shared
- *           front-end startup helper func_8015C088 and then writes the shared
+ *           front-end startup helper startFrontendSession and then writes the shared
  *           state-entry tuple: 0x801448EB = 0x13 from `addiu v0,0,0x13`, then
  *           0x801448EC = 0, which stores `$zero`, and 0x801448ED = 1 from a
  *           second `addiu v0,0,1`. The gate load is hoisted above the status
@@ -58,9 +58,9 @@ void setSubstate1GateClear(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x13;
     fairyProgress = 0;
-    D_801448ED = 1;
+    fairySlotIndexState = 1;
   }
 }

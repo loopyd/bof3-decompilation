@@ -13,8 +13,8 @@ extern u16 D_80104028; /* @source 0x80104028 @kind data */
  * call-site prototypes are declared. 0x8015B580 sets one flag of the byte bank
  * it is handed and 0x8015B5A8 clears one; 0x801576FC is the map record
  * consumer that takes a record of the list walked below. */
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 void func_801576FC(u32* arg0);
 
 /* @source 0x801F3460
@@ -82,8 +82,8 @@ void stateConsumeConditionChain(
   u32* record;
 
   if (D_80143F04 == 0x79u) {
-    func_8015B580((u32)&exeFlagBank, 0x42);
-    func_8015B5A8((u32)&exeFlagBank, 0x43);
+    setSharedFlagBit((u32)&exeFlagBank, 0x42);
+    clearSharedFlagBit((u32)&exeFlagBank, 0x43);
     record = PSX_PTR(u32, 0x80104000u) + D_80104028;
     while (*record != 0) {
       func_801576FC(record);

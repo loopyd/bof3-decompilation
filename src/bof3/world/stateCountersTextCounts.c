@@ -2,10 +2,10 @@
 
 /* @source 0x801DA92C
  * @behavior AREA030 mode-entry sharedStep: stores 1 in the shared state byte
- * D_8014419E, increments the shared sharedStep counter byte D_8014403E, advances the
+ * selectionPhaseState, increments the shared sharedStep counter byte modeEntryStepState, advances the
  * shared selection counter selectionCount, stores 1 in byte 6 of the dispatchWork
  * record published at the scratchpad cursor 0x1F800044, clears the four
- * D_801E31E0 slot character counters, clears record byte 0x07 and (before the
+ * textSlotCounterTable slot character counters, clears record byte 0x07 and (before the
  * func_8014D8D4(3) call) record byte 0x0B, then increments record byte 3.
  * @status exact
  * @match 100.00
@@ -22,8 +22,8 @@ void stateCountersTextCounts(void) {
     s32 textSlotIndex;
 
     textSlotIndex = 3;
-    textCountPtr = D_801E31E0 + 3;
-    sharedStepByte = D_8014403E;
+    textCountPtr = textSlotCounterTable + 3;
+    sharedStepByte = modeEntryStepState;
     do {
         sharedStep = sharedStepByte[0];
         sharedCount = selectionCount;
@@ -32,7 +32,7 @@ void stateCountersTextCounts(void) {
         } while (0);
     } while (0);
     one = 1;
-    D_8014419E = one;
+    selectionPhaseState = one;
     do {
         sharedStep++;
         do {

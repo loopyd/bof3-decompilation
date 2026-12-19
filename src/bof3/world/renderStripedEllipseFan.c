@@ -9,8 +9,8 @@ extern u32 D_80143E6C;
 /* Two fixed-point cell coordinates of the resident main executable, bound by
  * the target generated undefined-symbol rows and passed unchanged as the two
  * coordinate arguments of the grid-cell primitive linker. */
-extern s32 D_801469EC;
-extern s32 D_801469F0;
+extern s32 workPointXState;
+extern s32 workPointYState;
 
 /* Shared angular helpers of the resident main executable: the cosine sample at
  * 0x801783C8 and the sine sample at 0x801782FC of a 12-bit phase, in the same
@@ -21,7 +21,7 @@ s32 mathSineFixed(s32 arg0);
 /* Shared libgpu POLY_F3 setter at 0x8017A954: it writes the four-word packet
  * header and the flat-triangle primitive code before the body fills the
  * vertex and colour fields. */
-void func_8017A954(void* arg0);
+void initFlatTrianglePacket(void* arg0);
 
 /* Shared grid-cell primitive linker at 0x80155A08: it links the primitive at
  * g_PrimCursor into the cell list for the two passed coordinate words and kind
@@ -102,7 +102,7 @@ void renderStripedEllipseFan(s16 centerX, s16 centerY, s16 radiusX,
   index = 0;
   do {
     primitive = (POLY_F3*)g_PrimCursor;
-    func_8017A954(primitive);
+    initFlatTrianglePacket(primitive);
     angle += 0x80u;
     primitive->x0 = centerX;
     primitive->y0 = centerY;
@@ -122,6 +122,6 @@ void renderStripedEllipseFan(s16 centerX, s16 centerY, s16 radiusX,
       primitive->b0 = 0xFF;
     }
     index += 1u;
-    linkGridPrimitive(D_801469EC, D_801469F0, 0xC, 0x14);
+    linkGridPrimitive(workPointXState, workPointYState, 0xC, 0x14);
   } while (index < 0x20u);
 }

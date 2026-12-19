@@ -3,7 +3,7 @@
 
 extern int rand(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_8017A97C(void *primitive);
+extern void seedTrianglePrimitive(void *primitive);
 extern s32 mathSineFixed(s32 phase);
 extern s32 mathCosineFixed(s32 phase);
 
@@ -36,7 +36,7 @@ void renderJitteredTriangleFan(void) {
     radius = (rand() & 3) | 0x20;
     do {
         primitive = (POLY_G3 *)g_PrimCursor;
-        func_8017A97C(primitive);
+        seedTrianglePrimitive(primitive);
         SetSemiTrans(primitive, 1);
         primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu);
         primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);

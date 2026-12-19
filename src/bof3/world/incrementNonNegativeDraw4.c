@@ -5,7 +5,7 @@ extern u16 *scratchpadWorkRecord;
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
 /* @source 0x8015DF18 */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 /* @source 0x801F3050 */
 extern void renderPayloadRecordQuad(void);
 
@@ -28,7 +28,7 @@ void incrementNonNegativeDraw(void) {
     work[0x18] = half;
     if ((s16)half >= 0) {
         if (D_80143BB0 == 0) {
-            func_8015DF18(0x201);
+            queueFrontendCue(0x201);
         }
         ((u8 *)scratchpadWorkRecord)[2] = 1;
     }

@@ -18,7 +18,7 @@ extern u8 D_80145AD4[];
  * @source 0x801D0C18 @kind data */
 extern const char D_801D0C18[];
 /* @source 0x801D0C1C @kind data */
-extern const char D_801D0C1C[];
+extern const char chargeAmountFormatStrings[];
 
 /* Caption strings of this overlay's trailing data blob, eight and twelve bytes
  * past the six-byte equip id table: the mode byte selects between them.
@@ -47,7 +47,7 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * shade and the buffer it draws.
  * @source 0x8014FF0C */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
@@ -82,8 +82,8 @@ typedef struct ShisuExpRowRecord {
  *           its value the sum sumLevelExp forms over the first
  *           record[6]+1 level entries of that character row. It formats the
  *           value into the shared buffer D_80145AD4 with the format D_801D0C18
- *           when it is not -1 and with the placeholder D_801D0C1C when it is,
- *           draws that buffer through func_8014FF0C at (x+0x15, y+0x1A) with
+ *           when it is not -1 and with the placeholder chargeAmountFormatStrings when it is,
+ *           draws that buffer through drawTextBufferAt at (x+0x15, y+0x1A) with
  *           the shade 0 and finally submits the sprite stream D_801D99A8 at
  *           (x, y) through drawSpriteRecordTable with the flag 1. Nothing is returned
  *           and the 0x50-byte frame keeps $s0 to $s5 and $ra across the calls.
@@ -138,8 +138,8 @@ void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   if (value != -1) {
     sprintf((char*)D_80145AD4, D_801D0C18, value);
   } else {
-    sprintf((char*)D_80145AD4, D_801D0C1C);
+    sprintf((char*)D_80145AD4, chargeAmountFormatStrings);
   }
-  func_8014FF0C((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
+  drawTextBufferAt((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
   drawSpriteRecordTable((s16)x, (s16)y, D_801D99A8, 1);
 }

@@ -13,7 +13,7 @@ extern u32 stampMapBase;
 /* Reader of shared flag bank 0x80144ED0: returns nonzero when the flag number
  * passed in the second argument is set. A main-executable routine, bound here by
  * its generated undefined-funcs row. */
-extern s32 func_8015B5D4(u32 bank, s32 index);
+extern s32 testSharedFlagBit(u32 bank, s32 index);
 
 /* The overlay record draw routine this step finishes with. A later code span of
  * this same overlay. */
@@ -56,7 +56,7 @@ void stampMapCellsDraw(
   u8* stride;
   u8* work;
 
-  if (func_8015B5D4((u32)&D_80144ED0, 0x0C) != 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, 0x0C) != 0) {
     stride = PSX_PTR(u8, 0x80104000u);
     *(u8*)(stampMapBase + stride[0] * 21 + 1) = 0xA1;
     *(u8*)(stampMapBase + stride[0] * 22 + 1) = 0xA1;

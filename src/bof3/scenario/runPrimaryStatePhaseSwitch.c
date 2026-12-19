@@ -1,18 +1,18 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 D_80143BB0;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
-extern u8 D_80145029;
-extern s32 D_80145EC4;
-extern s32 D_80145EC8;
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
+extern u8 frontSelectionState;
+extern s32 sharedPositionXState;
+extern s32 sharedPositionYState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
@@ -21,14 +21,14 @@ extern u16 D_80146876;
 extern u8 D_8014832E;
 extern u16 D_801490A8;
 extern s16 D_801492DA;
-extern s32 D_80149308;
+extern s32 renderPairXState;
 extern s32 D_8014930C;
 extern u8 g_ScenarioProgress;
 
 u8* claimEntryReturnRow(u8 state);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_80150224(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id);
 void func_801C1E3C(s32 arg0);
 void func_801BE1B0(s32 arg0);
 extern s32 sampleMapHeight(s32 x, s32 y);
@@ -38,11 +38,11 @@ void func_801C7A54(s32 arg0);
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80161CD0(u8 arg0, s32 arg1, s32 arg2);
+void triggerFrontendSelectionCue(u8 arg0, s32 arg1, s32 arg2);
 void func_80161D20(u8 arg0);
 void func_80153DE8(void);
 void func_801A78F8(void);
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 void seedActiveTableRecords(void);
 void stateSignedStepAdvance(void);
 
@@ -53,7 +53,7 @@ void stateSignedStepAdvance(void);
  * the progress and state bytes at progress 7; state 5 advances to 6 when
  * D_80143BB0 equals 2 and D_801490A8 equals that byte; state 6 clears bit 0x100
  * of D_80146258 and the state bytes when D_80143BB0 is not 2; state 10 queues
- * func_80150224(6), latches D_80143BB0 to 2 and advances to 0x0B; state 11 sets
+ * startFrontendAction(6), latches D_80143BB0 to 2 and advances to 0x0B; state 11 sets
  * func_801C1E3C(1) and func_801BE1B0(1) and advances to 0x0C when D_80143BB0
  * is not 2; state 12 at progress 3 claims row state 0, stores 0x160000 and
  * 0x3E0000 in its words 0x34 and 0x38, arms D_80146876 with 0xC8 and advances
@@ -70,26 +70,26 @@ void stateSignedStepAdvance(void);
  * and 0x1F, and func_801C7A54(0x1F); state 20 clears flag mode 9, plays
  * resolveFrontSelection(0x55, 0x258000, 0x410000, 0x82), sets D_80143F1D to 5 and
  * D_80143F1E to 4 and advances to 0x15; state 21 at progress 0x14 claims a row
- * at D_1F800000 with occupancy 1 and selector 0x46 and advances to 0x16; state
+ * at scratchpadTypeFlagsTable with occupancy 1 and selector 0x46 and advances to 0x16; state
  * 22 at progress 0x15 claims row state 9 and seeds its words, clears byte 6
- * and queues func_8015DF18(0x203) then func_8015DF18(0x206), arming countdown
+ * and queues queueFrontendCue(0x203) then queueFrontendCue(0x206), arming countdown
  * 0x78 and state 0x17; state 23 claims row 9 with byte 6 = 1 and its word
  * block, arms countdown 0x0A and state 0x18; states 27 and 29 clear
- * D_8014832E and advance through func_80150224 and D_80143BB0 = 2; states 28
+ * D_8014832E and advance through startFrontendAction and D_80143BB0 = 2; states 28
  * and 30 check D_80143BB0 and raise progress at 0x1D and 0x1F; state 31 queues
- * func_8015DF18(0x202) and advances to 0x20; state 32 claims rows 3 and 4 with
+ * queueFrontendCue(0x202) and advances to 0x20; state 32 claims rows 3 and 4 with
  * words 0x34 = 0x258000 and 0x38 = 0x410000, arms countdown 0x70 and state
  * 0x21; state 33 claims rows 5 and 8 with those words, arms countdown 0x3C,
- * raises progress, sets state 0x22 and queues func_80161CD0; state 34 arms
+ * raises progress, sets state 0x22 and queues triggerFrontendSelectionCue; state 34 arms
  * countdown 0x96 and raises progress for state 0x23; state 35 claims rows 6 and
  * 7 with those words, arms countdown 0x3C and state 0x24; state 36 at progress
- * 0x25 claims a row at D_1F800000 with selector 0x13, words 0x64 = -0x370,
+ * 0x25 claims a row at scratchpadTypeFlagsTable with selector 0x13, words 0x64 = -0x370,
  * 0x68 = D_801492DA, 0x6C = 0xB6 and byte 9 = 0xA8; state 37 at progress 0x26
  * claims a row with words 0x64 = -0x2AA, 0x68 = D_801492DA, 0x6C = 0x200 and
  * byte 9 = 0x1E; state 38 at progress 0x27 calls seedActiveTableRecords and re-arms
  * state 0x27; state 39 at progress 0x29 releases the overlay, clears progress
  * and both state bytes, calls func_801A78F8, plays resolveFrontSelection(0x20,
- * 0x900000, 0x550000, 3), sets D_80143F1E to 4, queues func_8015DF18(0x20A)
+ * 0x900000, 0x550000, 3), sets D_80143F1E to 4, queues queueFrontendCue(0x20A)
  * and clears bit 0x80 of D_80146258. After the switch it calls
  * stateSignedStepAdvance once when D_80146875 is at least 0x20 and once more
  * when it is at least 0x27. It takes no arguments, returns nothing, and its
@@ -114,8 +114,8 @@ void runPrimaryStatePhaseSwitch(void) {
       u8* progress = &g_ScenarioProgress;
 
       if (*progress == 7) {
-        func_8015B580(D_8014686C, 8);
-        func_8015C058();
+        setSharedFlagBit(D_8014686C, 8);
+        releaseFrontendOverlay();
         *progress = 0;
         D_80146874 = 0;
         D_80146875 = 0;
@@ -141,7 +141,7 @@ void runPrimaryStatePhaseSwitch(void) {
       break;
 
     case 10:
-      func_80150224(6);
+      startFrontendAction(6);
       D_80143BB0 = 2;
       D_80146875 = 0xB;
       break;
@@ -241,14 +241,14 @@ void runPrimaryStatePhaseSwitch(void) {
     case 18:
       if (g_ScenarioProgress == 0x13) {
         D_80146258 |= 0x80;
-        func_801BFE34(D_80145EC4, D_80145EC8, 0x1F);
+        func_801BFE34(sharedPositionXState, sharedPositionYState, 0x1F);
         func_801C7A54(0x1F);
         D_80146875 = 0x13;
       }
       break;
 
     case 20:
-      func_8015B580(D_8014686C, 9);
+      setSharedFlagBit(D_8014686C, 9);
       resolveFrontSelection(0x55, 0x258000, 0x410000, 0x82);
       D_80143F1D = 5;
       D_80143F1E = 4;
@@ -259,11 +259,11 @@ void runPrimaryStatePhaseSwitch(void) {
       if (g_ScenarioProgress == 0x14) {
         index = findFreeRecord();
         {
-          u8* slot = &D_1F800000;
+          u8* slot = &scratchpadTypeFlagsTable;
           *slot = index;
           if (index != 0xFF) {
             recordTable[(u32)index * 0x74u] = 1;
-            D_80143FCD[(u32)*slot * 0x74u] = 0x46;
+            frontEntryHandlerState[(u32)*slot * 0x74u] = 0x46;
             D_80146875 = 0x16;
           }
         }
@@ -283,8 +283,8 @@ void runPrimaryStatePhaseSwitch(void) {
         *(s32*)(row + 0x10) = 0;
         *(s32*)(row + 0x1C) = 0x3F0000;
         *(s32*)(row + 0x20) = 0x3000000;
-        func_8015DF18(0x203);
-        func_8015DF18(0x206);
+        queueFrontendCue(0x203);
+        queueFrontendCue(0x206);
         D_80146876 = 0x78;
         D_80146875 = 0x17;
       }
@@ -356,8 +356,8 @@ void runPrimaryStatePhaseSwitch(void) {
     case 27:
       if (g_ScenarioProgress == 0x1A) {
         D_8014832E = 0;
-        func_80161D20(D_80145029);
-        func_80150224(0x11);
+        func_80161D20(frontSelectionState);
+        startFrontendAction(0x11);
         D_80143BB0 = 2;
         D_80146875 = 0x1C;
       }
@@ -365,7 +365,7 @@ void runPrimaryStatePhaseSwitch(void) {
 
     case 28:
       if (D_80143BB0 != 2) {
-        D_80149308 = 0x258000;
+        renderPairXState = 0x258000;
         D_8014930C = 0x410000;
         func_80153DE8();
         {
@@ -380,7 +380,7 @@ void runPrimaryStatePhaseSwitch(void) {
     case 29:
       if (g_ScenarioProgress == 0x1C) {
         D_8014832E = 0;
-        func_80150224(0x12);
+        startFrontendAction(0x12);
         D_80143BB0 = 2;
         D_80146875 = 0x1E;
       }
@@ -397,7 +397,7 @@ void runPrimaryStatePhaseSwitch(void) {
 
     case 31:
       if (g_ScenarioProgress == 0x1E) {
-        func_8015DF18(0x202);
+        queueFrontendCue(0x202);
         D_80146875 = 0x20;
       }
       break;
@@ -435,7 +435,7 @@ void runPrimaryStatePhaseSwitch(void) {
         D_80146875 = 0x22;
         (*progress)++;
       }
-      func_80161CD0(D_80145029, 0x64, 8);
+      triggerFrontendSelectionCue(frontSelectionState, 0x64, 8);
       break;
     }
 
@@ -478,15 +478,15 @@ void runPrimaryStatePhaseSwitch(void) {
       if (g_ScenarioProgress == 0x25) {
         index = findFreeRecord();
         {
-          u8* slot = &D_1F800000;
+          u8* slot = &scratchpadTypeFlagsTable;
           *slot = index;
           if (index != 0xFF) {
             recordTable[(u32)index * 0x74u] = 1;
-            D_80143FCD[(u32)*slot * 0x74u] = 0x13;
-            *(s32*)(D_8014402C + (u32)*slot * 0x74u) = -0x370;
-            *(s32*)(D_80144030 + (u32)*slot * 0x74u) = D_801492DA;
-            *(s32*)(D_80144034 + (u32)*slot * 0x74u) = 0xB6;
-            D_80143FD1[(u32)*slot * 0x74u] = 0xA8;
+            frontEntryHandlerState[(u32)*slot * 0x74u] = 0x13;
+            *(s32*)(entryOriginXTable + (u32)*slot * 0x74u) = -0x370;
+            *(s32*)(entryOriginYTable + (u32)*slot * 0x74u) = D_801492DA;
+            *(s32*)(entryOriginZTable + (u32)*slot * 0x74u) = 0xB6;
+            frontEntryValueTable[(u32)*slot * 0x74u] = 0xA8;
             D_80146875 = 0x25;
           }
         }
@@ -498,15 +498,15 @@ void runPrimaryStatePhaseSwitch(void) {
       if (g_ScenarioProgress == 0x26) {
         index = findFreeRecord();
         {
-          u8* slot = &D_1F800000;
+          u8* slot = &scratchpadTypeFlagsTable;
           *slot = index;
           if (index != 0xFF) {
             recordTable[(u32)index * 0x74u] = 1;
-            D_80143FCD[(u32)*slot * 0x74u] = 0x13;
-            *(s32*)(D_8014402C + (u32)*slot * 0x74u) = -0x2AA;
-            *(s32*)(D_80144030 + (u32)*slot * 0x74u) = D_801492DA;
-            *(s32*)(D_80144034 + (u32)*slot * 0x74u) = 0x200;
-            D_80143FD1[(u32)*slot * 0x74u] = 0x1E;
+            frontEntryHandlerState[(u32)*slot * 0x74u] = 0x13;
+            *(s32*)(entryOriginXTable + (u32)*slot * 0x74u) = -0x2AA;
+            *(s32*)(entryOriginYTable + (u32)*slot * 0x74u) = D_801492DA;
+            *(s32*)(entryOriginZTable + (u32)*slot * 0x74u) = 0x200;
+            frontEntryValueTable[(u32)*slot * 0x74u] = 0x1E;
             D_80146875 = 0x26;
           }
         }
@@ -525,14 +525,14 @@ void runPrimaryStatePhaseSwitch(void) {
       u8* progress = &g_ScenarioProgress;
 
       if (*progress == 0x29) {
-        func_8015C058();
+        releaseFrontendOverlay();
         *progress = 0;
         D_80146874 = 0;
         D_80146875 = 0;
         func_801A78F8();
         resolveFrontSelection(0x20, 0x900000, 0x550000, 3);
         D_80143F1E = 4;
-        func_8015DF18(0x20A);
+        queueFrontendCue(0x20A);
         D_80146258 &= 0xFF7F;
       }
       break;

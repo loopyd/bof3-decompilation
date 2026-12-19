@@ -2,7 +2,7 @@
 
 /* Shared front-end effect-busy halfword at 0x80143C40 (bound as effectBusy by
  * emi/etc/game/00); the front-end transition wait loop reads the same word. */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared sub-state byte at 0x80146875, bound by the shared map. The store
  * re-materialises $at for its own lui/sb pair. */
@@ -19,7 +19,7 @@ extern void stateClearWorkHead(void);
 
 /* @source 0x801F3374
  * @behavior Overlay step handler: while the shared effect-busy halfword
- * D_80143C40 reads zero it stores the sub-state 0x14 into the shared sub-state
+ * frontModeGateState reads zero it stores the sub-state 0x14 into the shared sub-state
  * byte D_80146875 and then runs the shared stateClearWorkHead work-flag reset; when
  * the effect is busy it does neither. The busy word is loaded once ahead of the
  * frame setup, the constant reaches the store through $v0, and the 0x18-byte
@@ -31,7 +31,7 @@ extern void stateClearWorkHead(void);
  */
 void stateFlagsEffectIdle(
     void) {
-  if (D_80143C40 == 0) {
+  if (frontModeGateState == 0) {
     D_80146875 = 0x14;
     stateClearWorkHead();
   }

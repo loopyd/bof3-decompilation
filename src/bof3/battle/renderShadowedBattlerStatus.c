@@ -11,12 +11,12 @@
  * (arg0 + 6, arg1 + 0xB) and the caps of rows 2 and 3 at (arg0, arg1) and
  * (arg0, arg1 + 0x13). The red/green/blue channels come from palette entry 1 of
  * the CLUT bank byte clutBank. It reads byte +0x7F of the 0x118-byte
- * D_801EB630 record selected by arg2 - 3: when that byte reads 1 it submits the
+ * enemyReserveRecordsTable record selected by arg2 - 3: when that byte reads 1 it submits the
  * record's textured gauge through renderBattlerStatusGauge at (arg0 + 6,
  * arg1 + 0xA) with the current panel object bytes +0x0B/+0x0D as the two gauge
  * widths, otherwise it blanks the numeric field through drawDecimalGlyphRun at
  * (arg0 + 0x24, arg1 + 0xC), and it then always draws the record text pointer
- * at +0x74 through func_8014FC90 at (arg0 + 4, arg1 + 3). Finally it outlines
+ * at +0x74 through drawStyledTextRun at (arg0 + 4, arg1 + 3). Finally it outlines
  * the box from (arg0 + 2, arg1 + 2) through (arg0 + 0x49, arg1 + 0x12): the top
  * and left edges as texture-page-1 sprite prims in that palette colour and the
  * right and bottom edges as flat line prims in the same channels lowered by
@@ -64,14 +64,14 @@ void renderShadowedBattlerStatus(s32 arg0, s32 arg1, s32 arg2) {
   drawQuadTemplateColor((s16)arg0, (s16)(arg1 + 0x13), 3, 0);
   x = arg0;
   y = arg1;
-  if (D_801EB6AF[index * 0x118] == 1) {
+  if (enemyStatusModeTable[index * 0x118] == 1) {
     renderBattlerStatusGauge((s16)(arg0 + 6), (s16)(arg1 + 0xa),
                               ((u8*)battlePanelRoot)[0xb], ((u8*)battlePanelRoot)[0xd], 1);
   } else {
     drawDecimalGlyphRun((s16)(arg0 + 0x24), (s16)(arg1 + 0xc), 0, 0xffff);
   }
-  func_8014FC90((s16)(x + 4), (s16)(y + 3), 0, 8,
-                &D_801EB6A4[index * 0x118]);
+  drawStyledTextRun((s16)(x + 4), (s16)(y + 3), 0, 8,
+                &enemyRecordNameTable[index * 0x118]);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 2), (s16)(x + 0x49),
                        (s16)(y + 2), red, green, blue);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 3), (s16)(x + 2),

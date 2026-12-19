@@ -5,7 +5,7 @@ extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 sha
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Line-text drawer of the resident executable. */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2,
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2,
                           const void *arg3); /* @source 0x8014FF0C */
 
 /* Aligned text drawer of the resident executable. */
@@ -34,7 +34,7 @@ extern u8 D_801DB084[]; /* @source 0x801DB084 @kind data */
 extern s8 D_801DB0B4; /* @source 0x801DB0B4 @kind data */
 
 /* Two through four digit formats and one digit format of the header. */
-extern u8 D_801D0C20[]; /* @source 0x801D0C20 @kind data */
+extern u8 saveNameFormatStrings[]; /* @source 0x801D0C20 @kind data */
 extern u8 D_801D0C24[]; /* @source 0x801D0C24 @kind data */
 extern u8 D_801D0C2C[]; /* @source 0x801D0C2C @kind data */
 
@@ -80,24 +80,24 @@ void renderCardHandTable(s16 x, s16 y, u8 mode) {
     if (i == selected) {
       if (mode == 0) {
         sprintf((char *)D_80145AD4, (char *)D_801DAD60);
-        func_8014FF0C((s16)(x + 6), (s16)(y + 7 + i * 14), 0, D_80145AD4);
+        drawTextBufferAt((s16)(x + 6), (s16)(y + 7 + i * 14), 0, D_80145AD4);
         sprintf((char *)D_80145AD4, (char *)D_801DAD64);
-        func_8014FF0C((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 2,
+        drawTextBufferAt((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 2,
                       D_80145AD4);
-        func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
+        drawTextBufferAt((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
                       D_80145AD4);
       } else {
         sprintf((char *)D_80145AD4, (char *)D_801D0C24,
                 D_801DB080[offset], D_801DB081[offset],
                 D_801DB082[offset]);
-        func_8014FF0C((s16)(x + 6), (s16)(y + 7 + i * 14), 0, D_80145AD4);
-        sprintf((char *)D_80145AD4, (char *)D_801D0C20,
+        drawTextBufferAt((s16)(x + 6), (s16)(y + 7 + i * 14), 0, D_80145AD4);
+        sprintf((char *)D_80145AD4, (char *)saveNameFormatStrings,
                 D_801DB083[offset]);
-        func_8014FF0C((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 2,
+        drawTextBufferAt((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 2,
                       D_80145AD4);
-        sprintf((char *)D_80145AD4, (char *)D_801D0C20,
+        sprintf((char *)D_80145AD4, (char *)saveNameFormatStrings,
                 D_801DB084[offset]);
-        func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
+        drawTextBufferAt((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
                       D_80145AD4);
       }
       drawGlyphString((s16)(x + 0x39), (s16)(y + 9 + i * 14), 0,
@@ -105,22 +105,22 @@ void renderCardHandTable(s16 x, s16 y, u8 mode) {
     } else if (i < selected) {
       sprintf((char *)D_80145AD4, (char *)D_801D0C24, D_801DB080[offset],
               D_801DB081[offset], D_801DB082[offset]);
-      func_8014FF0C((s16)(x + 6), (s16)(y + 7 + i * 14), 0, D_80145AD4);
-      sprintf((char *)D_80145AD4, (char *)D_801D0C20, D_801DB083[offset]);
-      func_8014FF0C((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 2,
+      drawTextBufferAt((s16)(x + 6), (s16)(y + 7 + i * 14), 0, D_80145AD4);
+      sprintf((char *)D_80145AD4, (char *)saveNameFormatStrings, D_801DB083[offset]);
+      drawTextBufferAt((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 2,
                     D_80145AD4);
-      sprintf((char *)D_80145AD4, (char *)D_801D0C20, D_801DB084[offset]);
-      func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
+      sprintf((char *)D_80145AD4, (char *)saveNameFormatStrings, D_801DB084[offset]);
+      drawTextBufferAt((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
                     D_80145AD4);
       drawGlyphString((s16)(x + 0x39), (s16)(y + 9 + i * 14), 0,
                     D_801D0C2C);
     } else {
       sprintf((char *)D_80145AD4, (char *)D_801DAD60);
-      func_8014FF0C((s16)(x + 6), (s16)(y + 7 + i * 14), 7, D_80145AD4);
+      drawTextBufferAt((s16)(x + 6), (s16)(y + 7 + i * 14), 7, D_80145AD4);
       sprintf((char *)D_80145AD4, (char *)D_801DAD64);
-      func_8014FF0C((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 7,
+      drawTextBufferAt((s16)(x + 0x2F), (s16)(y + 7 + i * 14), 7,
                     D_80145AD4);
-      func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 7,
+      drawTextBufferAt((s16)(x + 0x43), (s16)(y + 7 + i * 14), 7,
                     D_80145AD4);
       drawGlyphString((s16)(x + 0x39), (s16)(y + 9 + i * 14), 7,
                     D_801D0C2C);

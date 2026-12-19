@@ -4,7 +4,7 @@
 /* @source 0x801F3E48
  * @behavior draws the closed flat-line quads of the overlay's quad record list:
  *           for each of the leading signed count byte's 0x28-byte records it
- *           repoints the scratch cursor at D_80147A58 inside a PushMatrix/
+ *           repoints the scratch cursor at selectedWorkRecordTable inside a PushMatrix/
  *           PopMatrix pair, builds the view matrix through func_8015B410,
  *           copies it for func_8015B4B0, sets the semi-transparent line draw
  *           mode, then per record emits a LINE_F4 whose three colour bytes are
@@ -35,7 +35,7 @@ s32 drawSpinLine(u8 color) {
   origin = D_801F2C04;
 
   saved = scratchpadWorkPointer;
-  scratchpadWorkPointer = (u8*)&D_80147A58;
+  scratchpadWorkPointer = (u8*)&selectedWorkRecordTable;
 
   PushMatrix();
 

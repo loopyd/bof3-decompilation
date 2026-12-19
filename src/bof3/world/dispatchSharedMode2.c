@@ -28,9 +28,9 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801C601C(u32 arg0);
-void func_8015DF18(u16 arg0);
-void func_8015B580(void* arg0, u8 bit_index);
-void func_8015C058(void);
+void queueFrontendCue(u16 arg0);
+void setSharedFlagBit(void* arg0, u8 bit_index);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F4A0C
  * @behavior Steps the shared front-end mode byte 0x801448EC through this
@@ -95,8 +95,8 @@ void dispatchSharedMode(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    func_8015DF18(0x204);
-    func_8015B580(&exeFlagBank, 0x91);
+    queueFrontendCue(0x204);
+    setSharedFlagBit(&exeFlagBank, 0x91);
     fairyProgress = 12;
     return;
   case 12:
@@ -107,7 +107,7 @@ void dispatchSharedMode(void) {
       if (*progress != 2) {
         return;
       }
-      func_8015C058();
+      releaseFrontendOverlay();
       *progress = 0;
     }
   reset:

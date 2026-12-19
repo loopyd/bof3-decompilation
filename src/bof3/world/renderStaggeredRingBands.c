@@ -3,7 +3,7 @@
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
-extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C @kind function */
+extern void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C @kind function */
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -28,7 +28,7 @@ extern void draw32TexturedRingStrips(s32 inner, s32 outer, s32 texture);
  *           the nine radii in consecutive pairs to draw32TexturedRingStrips at
  *           0x801F3584 with texture arguments 1, 0, 1, 0, 1, 0, 1 and 0. While
  *           the first radius has reached 0x100 and work byte 0xB is zero it
- *           requests func_8015507C(0xB, 0x22) and sets work byte 0xB to 1. When
+ *           requests activateCellPrimitives(0xB, 0x22) and sets work byte 0xB to 1. When
  *           the last radius has reached 0x100 it stores 2 into the shared
  *           overlay state byte modeAt8014933 and calls stateClearWorkHead at
  *           0x80196070. Its 0x38-byte frame saves $ra, $fp and $s7 through $s0.
@@ -102,7 +102,7 @@ void renderStaggeredRingBands(void) {
 
   if (radius0 >= 0x100) {
     if (*(u8*)(scratchpadWorkRecord + 0xB) == 0) {
-      func_8015507C(0xB, 0x22);
+      activateCellPrimitives(0xB, 0x22);
       *(u8*)(scratchpadWorkRecord + 0xB) = 1;
     }
   }

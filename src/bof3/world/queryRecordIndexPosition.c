@@ -5,36 +5,36 @@
  * generated undefined_syms_auto.txt.
  * @source 0x80145E90 @kind data
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 
 /* Byte +9 of the same records: the scale its two scaled position words are
  * multiplied by. Its value is dead after the second multiply.
  * @source 0x80145E99 @kind data
  */
-extern u8 D_80145E99[];
+extern u8 workRecordScaleState[];
 
 /* Word +0xC of the same records: the first scaled position word. Addressed
  * through a byte offset so each word keeps its own symbol base and
  * re-materialises $at per access, as the original does.
  * @source 0x80145E9C @kind data
  */
-extern u8 D_80145E9C[];
+extern u8 scaledPositionXState[];
 
 /* Word +0x10 of the same records: the second scaled position word, multiplied
  * by the same byte. */
-extern u8 D_80145EA0[]; /* @source 0x80145EA0 @kind data */
+extern u8 scaledPositionYState[]; /* @source 0x80145EA0 @kind data */
 
 /* Word +0x34 of the same records: the base the scaled first position word is
  * added to. */
-extern u8 D_80145EC4[]; /* @source 0x80145EC4 @kind data */
+extern u8 sharedPositionXState[]; /* @source 0x80145EC4 @kind data */
 
 /* Word +0x38 of the same records: the base the scaled second position word is
  * added to. */
-extern u8 D_80145EC8[]; /* @source 0x80145EC8 @kind data */
+extern u8 sharedPositionYState[]; /* @source 0x80145EC8 @kind data */
 
 /* Byte +0x70 of the same records: the proximity radius in half units, so the
  * original compares against (radius + 3) << 15. */
-extern u8 D_80145F00[]; /* @source 0x80145F00 @kind data */
+extern u8 recordRadiusTable[]; /* @source 0x80145F00 @kind data */
 
 /* Record count of the same table; the shared map binds the address. */
 extern u8 D_80146254;
@@ -94,15 +94,15 @@ s8 queryRecordIndexPosition(s32 x, s32 y) {
     limit = count;
     offset = 0;
     do {
-      if (D_80145E90[offset] != 0) {
-        scale = D_80145E99[offset];
-        sx = *(s32 *)(D_80145E9C + offset) * scale;
+      if (partyWorkRecordTable[offset] != 0) {
+        scale = workRecordScaleState[offset];
+        sx = *(s32 *)(scaledPositionXState + offset) * scale;
         /* Both products consume the same scale byte, and its value is dead
          * after the second multiply, so keep that product in the same local. */
-        scale = *(s32 *)(D_80145EA0 + offset) * scale;
-        oy = *(s32 *)(D_80145EC8 + offset);
-        ox = *(s32 *)(D_80145EC4 + offset);
-        radius = (D_80145F00[offset] + 3) << 15;
+        scale = *(s32 *)(scaledPositionYState + offset) * scale;
+        oy = *(s32 *)(sharedPositionYState + offset);
+        ox = *(s32 *)(sharedPositionXState + offset);
+        radius = (recordRadiusTable[offset] + 3) << 15;
         oy += scale;
         dx = ox + sx - x;
         if (dx < 0) {

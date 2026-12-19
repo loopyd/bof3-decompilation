@@ -22,7 +22,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * around each counter's load and store. The exact sibling
  * incrementWorkByteARecordCountersThenDecrementWorkByte9AndAdvanceWorkByte2On
  * ZeroBmagicMagic21303_801EF23C advances this table in the same form. */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 
@@ -71,7 +71,7 @@ void incrementCountersParityCounter(void) {
 
   if (D_80143E6C & 1u) {
     offset = g_battle_work[0xB] * 12;
-    D_80145BD6[offset]++;
+    battleCounterRecordTable[offset]++;
     offset = g_battle_work[0xB] * 12;
     D_80145BD7[offset]++;
     offset = g_battle_work[0xB] * 12;

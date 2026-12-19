@@ -20,18 +20,18 @@ extern u16 D_80146876;
 /* Leading byte of the main-RAM game-mode record table 0x80145E98, taken here
  * with one `lbu`; etc/game/00 (func_801C090C) publishes it.
  * @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98[];
+extern u8 recordGameModeTable[];
 /* Scratchpad byte at the base of the 0x1F800000 scratch area, where the
  * front-end helpers mirror the game-mode byte; stored with one `sb`.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared stage wait, stage commit and front-end startup helpers of the main
  * executable, outside this payload. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C088(void);
-void func_8015DF18(u32 cue);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
+void queueFrontendCue(u32 cue);
 
 s32 queueFrontEndPrimary(s32 arg0);
 
@@ -43,13 +43,13 @@ s32 queueFrontEndPrimary(s32 arg0);
  *   image word holds this address, so that jal is its only reference. The body
  *   saves $a0 in $s0 and $a1 in $s1 before any call and never writes either.
  *   It probes the shared scenario bank D_8014686C with the stage wait
- *   func_8015B5D4 and recognises one packed record pair per armed stage:
+ *   testSharedFlagBit and recognises one packed record pair per armed stage:
  *   stage 2 (wait returns zero) takes a first word type in 0x57..0x5A with a
- *   second word type in 0x13..0x15 while the game-mode byte D_80145E98 reads
+ *   second word type in 0x13..0x15 while the game-mode byte recordGameModeTable reads
  *   neither 5 nor 6 nor 4 - it mirrors that byte into scratchpad 0x1F800000
  *   before testing it, since the store sits between the two tests - and then
- *   runs the front-end startup helper func_8015C088, commits bank stage 2 with
- *   func_8015B580, submits cue 0x204 through func_8015DF18, stores 0x1E into the
+ *   runs the front-end startup helper startFrontendSession, commits bank stage 2 with
+ *   setSharedFlagBit, submits cue 0x204 through queueFrontendCue, stores 0x1E into the
  *   shared halfword D_80146876, requests primary state 1 with sub-state 1
  *   (D_80146874 = 1, D_80146875 = 1) and returns 1.
  *   Stage 3 (the stage-2 wait reports nonzero and the stage-3 wait zero) takes a
@@ -87,10 +87,10 @@ s32 queueFrontEndPrimary(s32 arg0);
  *   exact lifts requestPrimaryState1Or2OnPackedRecordMatchScenarioScena0300_801FC7EC
  *   (0x801FC7EC) and requestPrimaryState6Substate5Or0DOr0FAndQueueFrontEndMode0COr11ScenarioScena0300_801FCB4C
  *   (0x801FCB4C) supply the `(u32)((word >> 16) - base) >= width` reject form,
- *   the `func_8015B5D4(D_8014686C, stage) == 0` branch chain, the
+ *   the `testSharedFlagBit(D_8014686C, stage) == 0` branch chain, the
  *   `(s8)queueFrontEndMode...` tail and its per-arm mode constant, and
  *   stageRoutePath2Setup (0x801F6F30) the scratchpad mirror of a front-end byte
- *   and the func_8015C088/func_8015B580 startup pair. No byte-identical twin
+ *   and the startFrontendSession/setSharedFlagBit startup pair. No byte-identical twin
  *   exists: the 0x1DC-byte span's discriminating immediates 0x4D8000, 0x248000,
  *   0x204 and 0x1E plus its three queued mode constants occur only in this
  *   payload, and the overlay's nearest analogue
@@ -119,20 +119,20 @@ s32 checkStageRecordMatch(
     s32 arg0, s32 arg1) {
   u8 state;
 
-  if (func_8015B5D4(D_8014686C, 2) == 0) {
+  if (testSharedFlagBit(D_8014686C, 2) == 0) {
     if ((u32)((arg0 >> 16) - 0x57) < 4u &&
         (u32)((arg1 >> 16) - 0x13) < 3u) {
-      state = D_80145E98[0];
-      D_1F800000[0] = state;
+      state = recordGameModeTable[0];
+      scratchpadTypeFlagsTable[0] = state;
       if ((u32)(state - 5) < 2u) {
         return 0;
       }
       if (state == 4) {
         return 0;
       }
-      func_8015C088();
-      func_8015B580(D_8014686C, 2);
-      func_8015DF18(0x204);
+      startFrontendSession();
+      setSharedFlagBit(D_8014686C, 2);
+      queueFrontendCue(0x204);
       D_80146876 = 0x1E;
       D_80146874 = 1;
       D_80146875 = 1;
@@ -141,11 +141,11 @@ s32 checkStageRecordMatch(
     return 0;
   }
 
-  if (func_8015B5D4(D_8014686C, 3) == 0) {
+  if (testSharedFlagBit(D_8014686C, 3) == 0) {
     if ((u32)((arg0 >> 16) - 0x57) < 4u &&
         (u32)((arg1 >> 16) - 0xB) < 6u) {
-      state = D_80145E98[0];
-      D_1F800000[0] = state;
+      state = recordGameModeTable[0];
+      scratchpadTypeFlagsTable[0] = state;
       if ((u32)(state - 5) >= 2u && state != 4) {
         D_80146874 = 1;
         D_80146875 = 0;
@@ -157,7 +157,7 @@ s32 checkStageRecordMatch(
       D_80146875 = 0;
       return (s8)queueFrontEndPrimary(3);
     }
-  } else if (func_8015B5D4(D_8014686C, 7) == 0) {
+  } else if (testSharedFlagBit(D_8014686C, 7) == 0) {
     if ((u32)((arg0 >> 16) - 0x1F) < 3u && arg1 == 0x248000) {
       D_80146874 = 1;
       D_80146875 = 0;

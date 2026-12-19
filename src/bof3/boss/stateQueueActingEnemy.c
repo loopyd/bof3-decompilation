@@ -2,10 +2,10 @@
 
 /* Shared action-slot pool of the main battle image at 0x801EC330 in main RAM,
  * outside this overlay image. Each slot has a 0x78-byte stride; the original
- * reaches the copied head through one base computed from D_801EC330 but
+ * reaches the copied head through one base computed from queuedSlotStoreTable but
  * reaches every stamped field as `lui $at,%hi(ADDR)` + `addu $at,$at,offset` +
  * `sb %lo(ADDR)($at)`, so each stamped field keeps its own flat symbol. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
@@ -17,16 +17,16 @@ extern u8 D_801EC359[]; /* @source 0x801EC359 @kind data */
  * stride that the acting battler selector minus three indexes. Only its
  * 0x74-byte head is copied, which the original moves as seven 16-byte chunks
  * plus one trailing word. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Acting battler selector at 0x80146374; party records are indexed 0 to 2 and
  * enemy records by selector minus three. This body reloads it after the slot
  * claim when it computes the copy source. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Shared main-executable action-slot allocator at 0x801E590C, bound through
  * this target's generated undefined-funcs map. Its exact battle lift
- * claimFreeActionSlot scans the 0x30-entry pool at D_801EC330 for the first
+ * claimFreeActionSlot scans the 0x30-entry pool at queuedSlotStoreTable for the first
  * entry whose byte +0 has bit 0 clear, marks it active, stores arg0 at +0x06
  * and arg1 at +0x05, and returns the entry index, or 0xFF when none is free.
  * This call site truncates the answer to its low byte and never tests that
@@ -77,10 +77,10 @@ void stateQueueActingEnemy(void) {
 
   if ((*(u32 *)(void *)SPAD_PTR_SLOT(u8, 0x44u) & 0xFFFF00u) == 0x10700u) {
     slot = (u8)func_801E590C(3u, 3u);
-    enemy = D_80146374;
+    enemy = actingBattlerIndexState;
     enemy -= 3;
-    *(Boss03616EnemyWorkHead *)(D_801EC330 + slot * 0x78u) =
-        *(Boss03616EnemyWorkHead *)(D_801EB630 + enemy * 0x118);
+    *(Boss03616EnemyWorkHead *)(queuedSlotStoreTable + slot * 0x78u) =
+        *(Boss03616EnemyWorkHead *)(enemyReserveRecordsTable + enemy * 0x118);
     D_801EC331[slot * 0x78u] = 0;
     D_801EC332[slot * 0x78u] = 0;
     D_801EC336[slot * 0x78u] = 3;

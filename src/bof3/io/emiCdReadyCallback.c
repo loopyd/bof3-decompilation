@@ -8,13 +8,13 @@ extern volatile u32 emiExpectedSectorState;
 extern volatile u32 D_80146454;
 extern volatile u32 D_8014645C;
 extern volatile u16 D_80146460;
-extern volatile u32 D_80146464;
+extern volatile u32 loaderTransferBaseState;
 extern volatile u32 D_8014646C;
 extern volatile u8  D_80146480;
 extern volatile u8  D_80146481;
 extern s8           D_80146489;
 extern u8           D_80146494;
-extern volatile u8  D_801464A0[];
+extern volatile u8  streamSlotStateTable[];
 extern volatile u32 D_80146808;
 
 /* @behavior services the active EMI CD-ready callback, validates the sector source,
@@ -56,7 +56,7 @@ void emiCdReadyCallback(u8 status, u8* result) {
 
     u32* slot_sizes;
     s32 slot = D_80146489;
-    if ((D_801464A0[slot] & 0x80) == 0) {
+    if ((streamSlotStateTable[slot] & 0x80) == 0) {
     fail:
       D_80146480 = 1;
       *read_progress = 0;
@@ -77,9 +77,9 @@ void emiCdReadyCallback(u8 status, u8* result) {
     /* Reusing the dead transfer_size for the reload keeps the CdGetSector
      * argument setup in $a0 without a spare temporary. */
     transfer_size = D_80146489;
-    CdGetSector((void*)(D_80146464 + (transfer_size << 11)), 0x200);
+    CdGetSector((void*)(loaderTransferBaseState + (transfer_size << 11)), 0x200);
     if (D_8014646C == 0) {
-      u32* sector_head = (u32*)(((u32)D_80146489 << 11) + D_80146464);
+      u32* sector_head = (u32*)(((u32)D_80146489 << 11) + loaderTransferBaseState);
       if ((D_8014645C != *sector_head) || (emiExpectedSectorState != D_80146808)) {
         D_80146480 = 1;
         D_80146494 = 0;

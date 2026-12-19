@@ -4,12 +4,12 @@ extern u8 D_801F4248[]; /* @source 0x801F4248 @kind data */
 extern u8 D_801F4250[]; /* @source 0x801F4250 @kind data */
 extern u8 D_801F41E8[]; /* @source 0x801F41E8 @kind data */
 extern u8 D_801F4218[]; /* @source 0x801F4218 @kind data */
-extern u8 D_80181B10[]; /* @source 0x80181B10 @kind table */
+extern u8 fieldRecordIndexTable[]; /* @source 0x80181B10 @kind table */
 extern u8 D_80144982[]; /* @source 0x80144982 @kind data */
 extern u8 D_80144F56;   /* @source 0x80144F56 @kind unknown */
 extern u32 D_8014686C;  /* @source 0x8014686C @kind data */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 u32 queryRowLevelEntry(u32 arg0, u32 arg1,
                                                                    u32 arg2, u32 arg3);
 
@@ -23,7 +23,7 @@ u32 queryRowLevelEntry(u32 arg0, u32 arg1,
  * 0x0A. While that wait reports pending, the answer is the third table
  * 0x801F4260, reached through the sibling lookup 0x801F3924 with the column
  * offset table 0x801F4290. Otherwise the byte at offset 0x1A of the 164-byte
- * field record D_80144982[D_80181B10[code]] picks the column offset: 8 for a
+ * field record D_80144982[fieldRecordIndexTable[code]] picks the column offset: 8 for a
  * record byte of 8 or more, the 0x801F4250 column entry for a record byte
  * below 5 or a counter of 7 or more, and the fixed 7 in between. The same
  * shared wait 0x8015B5D4 then reads the scenario progress word D_8014686C with
@@ -70,8 +70,8 @@ u16 queryRowCodeCounter(u32 arg0) {
     level = 8;
   }
   bank -= 0x5E;
-  rec = D_80144982[D_80181B10[code] * 164];
-  if (func_8015B5D4((u32)bank, 0x0A) != 0) {
+  rec = D_80144982[fieldRecordIndexTable[code] * 164];
+  if (testSharedFlagBit((u32)bank, 0x0A) != 0) {
     return (u16)queryRowLevelEntry(
         index & 0xFF, code, level, rec);
   }
@@ -84,7 +84,7 @@ u16 queryRowCodeCounter(u32 arg0) {
   } else {
     index = base + 8;
   }
-  if (func_8015B5D4(D_8014686C, 2) != 0) {
+  if (testSharedFlagBit(D_8014686C, 2) != 0) {
     return D_801F4218[index & 0xFF];
   }
   return D_801F41E8[index & 0xFF];

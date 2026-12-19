@@ -1,6 +1,6 @@
-D_80148210 = 0x80148210;
-func_801ABBA8 = 0x801ABBA8;
+workCounterRecordState = 0x80148210;
+armFrontendRecord = 0x801ABBA8;
 copyScratchRequestResource = 0x801F2C8C;
 armWorkScratchSet = 0x801F2CD8;
 func_801F2D18 = 0x801F2D18;
-T_801F3978 = 0x801F3978;
+worldHandlerTable = 0x801F3978;

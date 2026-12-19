@@ -3,13 +3,13 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80145ECE @kind unknown */
-extern u16 D_80145ECE;
+extern u16 sharedPositionDistanceState;
 
-void func_8015A944(void);
+void updateMeterRecord(void);
 void renderShadedMeterDepleting(void);
 
 /* @source 0x801F5C7C
@@ -29,9 +29,9 @@ void publishMeterPosition(
   u8* work;
 
   work = scratchpadWorkRecord;
-  FIELD_REF(u32, work, 0x34) = D_80145EC4;
-  FIELD_REF(u32, work, 0x38) = D_80145EC8;
-  FIELD_REF(u16, work, 0x3E) = D_80145ECE;
-  func_8015A944();
+  FIELD_REF(u32, work, 0x34) = sharedPositionXState;
+  FIELD_REF(u32, work, 0x38) = sharedPositionYState;
+  FIELD_REF(u16, work, 0x3E) = sharedPositionDistanceState;
+  updateMeterRecord();
   renderShadedMeterDepleting();
 }

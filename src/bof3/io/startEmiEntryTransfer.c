@@ -7,7 +7,7 @@ extern u8 D_80140000[];
 extern volatile u32   D_8014646C;
 extern volatile u8    D_80146483;
 extern signed char    D_80146489;
-extern volatile u8    D_801464A0[];
+extern volatile u8    streamSlotStateTable[];
 extern volatile u32   D_80146478;
 extern volatile u8    D_80146481;
 extern volatile u8    D_80146485;
@@ -49,6 +49,6 @@ void startEmiEntryTransfer(void) {
     D_80146485 = source_index;
   }
 
-  D_801464A0[D_80146489] = 4;
+  streamSlotStateTable[D_80146489] = 4;
   D_8014646C += 1;
 }

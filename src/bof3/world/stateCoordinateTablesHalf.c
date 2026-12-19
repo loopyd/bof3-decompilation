@@ -17,7 +17,7 @@ void stateIndexedScaledFrame(
 void stateIndexedFlagDraw(
     void);
 s16 sampleMapHeight(s32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F4150
  * @behavior Byte-2 state handler that the last byte-2 dispatch table of this
@@ -35,7 +35,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  *           halfword at 0x3E, then advances the cursor byte at 0x0B. Probes
  *           the flag number the advanced cursor picks from table 0x801F5198 in
  *           the flag bank at 0x80144ED0 through the shared flag tester
- *           func_8015B5D4; when that flag is set it increments the record state
+ *           testSharedFlagBit; when that flag is set it increments the record state
  *           byte at 0x02 and calls its sibling handler at 0x801F4278, otherwise
  *           it stores 3 into that state byte and calls the sibling handler at
  *           0x801F43FC. Takes no arguments and returns nothing; the record
@@ -69,7 +69,7 @@ void stateCoordinateTablesHalf(
   target[0xB]++;
 
   probe = scratchpadWorkPointer;
-  if (func_8015B5D4((u32)&D_80144ED0, D_801F5198[probe[0xB]]) != 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, D_801F5198[probe[0xB]]) != 0) {
     state = scratchpadWorkPointer;
     state[2]++;
     stateIndexedScaledFrame();

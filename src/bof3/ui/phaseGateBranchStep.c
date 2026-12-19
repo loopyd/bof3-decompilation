@@ -7,7 +7,7 @@
  *           clutBank as the fifth argument. When bit 2 of the global gate
  *           halfword D_801490A4 is set it either resets the frame timer
  *           phaseTimer and advances the UI phase byte D_80148651 by one (the
- *           work-block byte D_80148656[5] is zero) or jumps the phase byte to
+ *           work-block byte shopWorkBlockState[5] is zero) or jumps the phase byte to
  *           3 and clears the UI sub-step byte D_80148652.
  * @status exact
  * @match 100.00
@@ -20,7 +20,7 @@ void phaseGateBranchStep(void) {
      * (lb), while the work-block scanner tickPhaseTimerAdvance
      * reads the same byte with lbu, so the byte is viewed through an explicit
      * signed pointer. */
-    if (*(s8 *)&D_80148656[5] == 0) {
+    if (*(s8 *)&shopWorkBlockState[5] == 0) {
       phaseTimer = 0;
       D_80148651 = D_80148651 + 1;
     } else {

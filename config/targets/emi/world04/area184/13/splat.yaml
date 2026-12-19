@@ -40,7 +40,7 @@ segments:
     - c
     - copySharedXWork
     - '@source: src/bof3/world/copySharedXWork9.c'
-    - '@behavior: Loads the shared X channel D_80149308 and, while it is at most 0x2E0000, stores it into the X field at offset 0x34 of the work record reached through the pointer slot at 0x1F800044.'
+    - '@behavior: Loads the shared X channel renderPairXState and, while it is at most 0x2E0000, stores it into the X field at offset 0x34 of the work record reached through the pointer slot at 0x1F800044.'
   - - 1912
     - c
     - selectStateMatchedArguments
@@ -51,5 +51,5 @@ segments:
     - requestContextOnceZone
   - - 2164
     - textbin
-    - D_801F3474
+    - radialTileFieldState
 - - 3040

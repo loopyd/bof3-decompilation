@@ -7,8 +7,8 @@ typedef struct BmagicMagic16903CounterRecord {
     u8 counter_02;
     u8 unk_03[9];
 } BmagicMagic16903CounterRecord;
-extern BmagicMagic16903CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
-extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
+extern BmagicMagic16903CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
+extern void requestResourceSelector(u16 selector); /* @source 0x8015D71C */
 
 /* @source 0x801EF4FC
  * @behavior Increment the three leading bytes of the stride-12 record at
@@ -25,15 +25,15 @@ extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
 void stateIncrementCountersInvoke(void) {
     s32 selector;
 
-    D_80145BD6[g_battle_work[0xA]].counter_00++;
-    D_80145BD6[g_battle_work[0xA]].counter_01++;
-    D_80145BD6[g_battle_work[0xA]].counter_02++;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_00++;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_01++;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_02++;
     if (--g_battle_work[9] == 0) {
         selector = 0x102;
         if (g_battle_work[4] & 1) {
             selector = 0x101;
         }
-        func_8015D71C(selector);
+        requestResourceSelector(selector);
         g_battle_work[2]++;
     }
 }

@@ -10,5 +10,5 @@
  */
 void dispatchWorkModeHandler(void)
 {
-    D_801C88FC[g_game_work->field_04]();
+    workModeHandlerTable[g_game_work->field_04]();
 }

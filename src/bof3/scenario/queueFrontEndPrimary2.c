@@ -10,7 +10,7 @@ extern u16 D_80146258;
 
 /* Front-end mode request of the main executable, outside this payload: it
  * consumes the caller mode id and the original sets nothing but $a0 for it. */
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 
 /* @source 0x801F9FD0
  * @behavior Single call-site handler of this overlay:
@@ -21,7 +21,7 @@ void func_80150224(s32 arg0);
  *           after writing the shared state byte D_80146874 and clearing the
  *           shared sub-state byte D_80146875, and then sign-extends the low
  *           byte of the result (sll/sra 24). It queues the low byte of its
- *           argument as a front-end mode through func_80150224 at 0x80150224,
+ *           argument as a front-end mode through startFrontendAction at 0x80150224,
  *           arms the shared primary mode byte D_80143BB0 with 2, raises flag
  *           0x100 in the shared unsigned halfword mode word D_80146258, and
  *           returns 1. The argument is truncated explicitly with andi 0xFF in
@@ -40,7 +40,7 @@ void func_80150224(s32 arg0);
  * @residual none
  */
 s32 queueFrontEndPrimary(s32 arg0) {
-  func_80150224(arg0 & 0xFF);
+  startFrontendAction(arg0 & 0xFF);
   D_80143BB0 = 2;
   D_80146258 |= 0x100;
   return 1;

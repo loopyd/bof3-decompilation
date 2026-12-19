@@ -7,7 +7,7 @@ extern u8 D_80146874;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -22,8 +22,8 @@ void func_80161D20(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
 void func_80161D74(s32 arg0);
-void func_8015C058(void);
-void func_8015B580(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FA760
  * @behavior Primary state 10 of this overlay, reached as word 10 of the
@@ -41,11 +41,11 @@ void func_8015B580(u32 arg0, s32 arg1);
  *           front-end transition predicate func_80163EA0 reports a nonzero low
  *           byte, hands selector 0x42 to func_80161D74, raises the progress
  *           byte to 9 and advances to state 3; state 3, at progress 0x0A, runs
- *           the shared release helper func_8015C058 and clears the secondary
+ *           the shared release helper releaseFrontendOverlay and clears the secondary
  *           and primary state bytes. There is no state 4 case, so its handler
  *           word falls to the epilogue. State 5 runs func_801BE1B0 with mode 8,
  *           sets flag bit 0x24 of the shared scenario flag word D_8014686C
- *           through func_8015B580 and advances to state 6; state 6, at progress
+ *           through setSharedFlagBit and advances to state 6; state 6, at progress
  *           0x17, runs the release helper, clears the shared bytes
  *           0x80146865..0x80146867 and then the secondary and primary state
  *           bytes. Every other secondary state value falls to the epilogue. The
@@ -87,7 +87,7 @@ void runPrimaryState10Phases(
 
     case 3:
       if (g_ScenarioProgress == 0xAu) {
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0u;
         D_80146874 = 0u;
       }
@@ -95,14 +95,14 @@ void runPrimaryState10Phases(
 
     case 5:
       func_801BE1B0(8u);
-      func_8015B580(D_8014686C, 0x24);
+      setSharedFlagBit(D_8014686C, 0x24);
       D_80146875 = 6u;
       break;
 
     case 6:
       if (g_ScenarioProgress == 0x17u) {
-        func_8015C058();
-        D_80146865 = 0u;
+        releaseFrontendOverlay();
+        scenarioWindowState = 0u;
         D_80146866 = 0u;
         D_80146867 = 0u;
         D_80146875 = 0u;

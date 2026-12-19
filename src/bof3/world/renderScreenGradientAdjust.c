@@ -21,7 +21,7 @@ void fillScreenGradient(s32 color);
 /* Draw helper, the overlay's own routine at 0x801F4430. Its body rotates and
  * projects the work record fields +0x30/+0x32/+0x34, draws a run of four
  * textured quads, and, when the record's +0x0B byte is non-zero, hands that
- * byte plus 0x201 to the cue dispatcher func_8015DF18 and then clears the byte.
+ * byte plus 0x201 to the cue dispatcher queueFrontendCue and then clears the byte.
  * Splat binds the address through this target's generated asm label. */
 void func_801F4430(void);
 

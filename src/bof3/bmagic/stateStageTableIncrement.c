@@ -25,7 +25,7 @@ extern u8 D_801EFADC[]; /* @source 0x801EFADC @kind data */
 /* One-argument overlay helper whose argument every caller in this tree sets to
  * an encoded constant, here 0x100. Bound by this target's generated
  * undefined_funcs_auto.txt row. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF5BC
  * @behavior Stage reset of the scratchpad work object published through the
@@ -36,7 +36,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           store may alias it, and loads the byte at the new stage index into
  *           work byte 0x0A through that table base; the store of the table byte
  *           fills the delay slot of the call to the shared helper
- *           func_8015D71C, which is given the selector 0x100. Work byte 0x0A is
+ *           requestResourceSelector, which is given the selector 0x100. Work byte 0x0A is
  *           the per-stage frame countdown the same dispatcher decrements, so
  *           this body arms one stage's worth of frames.
  *           Last it reads the cell once more and, through that one pointer,
@@ -71,7 +71,7 @@ void stateStageTableIncrement(void) {
 
   g_battle_work[9] = 0;
   g_battle_work[0xA] = D_801EFADC[g_battle_work[9]];
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
   work = g_battle_work;
   count = work[2];
   *(s32 *)(work + 0x10) = 0;

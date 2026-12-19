@@ -11,14 +11,14 @@ extern u16 D_801F5354[]; /* @source 0x801F5354 @kind table */
  * argument spelling follows the exact siblings that call it, for example
  * setScenarioFlagBit0CScenarioScena0600_801FCF98.
  */
-void func_8015B580(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F2C5C
  * @behavior Selects the halfword indexed by the signed shared mode byte
  *           D_801490C7 from the target-local halfword table at 0x801F5354 and
  *           publishes it into the shared status halfword D_801490A8, then sets
  *           flag bit 0x15 of the shared scenario flag word D_8014686C through
- *           the shared bit-set helper func_8015B580 when that same mode reads
+ *           the shared bit-set helper setSharedFlagBit when that same mode reads
  *           1. A mode of 0, or any mode other than 1, publishes the status
  *           halfword and leaves the flag word alone. Takes no arguments and
  *           returns nothing.
@@ -28,7 +28,7 @@ void func_8015B580(void* flag_bank, u8 bit_index);
  *           table base 0x801F5354 is indexed by `sll` by one and `addu` into
  *           $at with `lhu`, the status cell 0x801490A8 takes the `sh`, and the
  *           flag path reads the word at 0x8014686C with `lui`/`lw` into $a0
- *           before `jal func_8015B580` with 0x15 in $a1.
+ *           before `jal setSharedFlagBit` with 0x15 in $a1.
  *
  *           Shape: the 0x58-byte range has no byte-identical sibling anywhere
  *           in out/binaries (the span was compared word for word against all
@@ -54,7 +54,7 @@ void statePublishModeStatus(void) {
   case 0:
     break;
   case 1:
-    func_8015B580(D_8014686C, 0x15);
+    setSharedFlagBit(D_8014686C, 0x15);
     break;
   }
 }

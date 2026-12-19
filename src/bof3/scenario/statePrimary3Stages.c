@@ -9,11 +9,11 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end action starter at 0x80150224. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 
 /* @source 0x801F7CC8
  * @behavior Word 3 (the word stored at 0x801FAF08) of the ten-entry
@@ -32,14 +32,14 @@ void func_80150224(u32 arg0);
  * GAME.EMI helper func_801BE1B0 (0x801BE1B0) with argument 4 and advances the
  * sub-state byte to 1. Sub-state 1, once the progress byte reads 6, sets flag
  * bit 6 of the shared flag word D_8014686C (0x8014686C, read with lw) through
- * the shared flag helper func_8015B580 (0x8015B580) with id 6, runs the shared
- * overlay release helper func_8015C058 (0x8015C058) and ends in the shared
+ * the shared flag helper setSharedFlagBit (0x8015B580) with id 6, runs the shared
+ * overlay release helper releaseFrontendOverlay (0x8015C058) and ends in the shared
  * clearing tail. Sub-state 10, while that mode byte is not 2, asks the shared
  * command-code mapper func_8016628C (0x8016628C) in table 0 and mode 0 which of
  * the four input codes 0x23, 0x24, 0x56 and 0x4D map to a non-zero low halfword:
  * the first answer that is zero stores 0xB in the sub-state byte, and four
  * non-zero answers store 0xF. Sub-state 11 queues front-end action 0x35 through
- * func_80150224 (0x80150224), stores 2 in the mode byte D_80143BB0 and advances
+ * startFrontendAction (0x80150224), stores 2 in the mode byte D_80143BB0 and advances
  * the sub-state byte to 0xC, which is the only arm that reads no mode byte.
  * Sub-state 12, while the mode byte is not 2 and the progress byte reads 6
  * through the address taken into a local pointer, runs the release helper,
@@ -47,7 +47,7 @@ void func_80150224(u32 arg0);
  * tail. Sub-state 15 stores 1 in the progress byte, runs func_801BE1B0 with
  * argument 5 and advances the sub-state byte to 0x10. Sub-state 16, while the
  * mode byte is not 2 and the progress byte reads 5, runs the release helper,
- * sets flag bit 9 of D_8014686C through func_8015B580 and ends in the clearing
+ * sets flag bit 9 of D_8014686C through setSharedFlagBit and ends in the clearing
  * tail. That tail clears the shared bytes 0x80146865, 0x80146866, 0x80146867,
  * D_80146875 and D_80146874 in that order; sub-state 16 falls into it while
  * sub-states 1 and 12 reach it with their own j. It takes no arguments and
@@ -82,8 +82,8 @@ void statePrimary3Stages(void) {
     if (g_ScenarioProgress != 6u) {
       break;
     }
-    func_8015B580(D_8014686C, 6);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 6);
+    releaseFrontendOverlay();
     SCENA11_CLEAR_SHARED_STATE();
     break;
   case 10:
@@ -100,7 +100,7 @@ void statePrimary3Stages(void) {
     }
     break;
   case 11:
-    func_80150224(0x35u);
+    startFrontendAction(0x35u);
     D_80143BB0 = 2u;
     D_80146875 = 0xCu;
     break;
@@ -114,7 +114,7 @@ void statePrimary3Stages(void) {
     if (*progress != 6u) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     *progress = 0u;
     SCENA11_CLEAR_SHARED_STATE();
     break;
@@ -131,8 +131,8 @@ void statePrimary3Stages(void) {
     if (g_ScenarioProgress != 5u) {
       break;
     }
-    func_8015C058();
-    func_8015B580(D_8014686C, 9);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 9);
     SCENA11_CLEAR_SHARED_STATE();
     break;
   }

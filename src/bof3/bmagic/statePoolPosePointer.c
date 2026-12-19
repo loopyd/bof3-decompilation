@@ -36,11 +36,11 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * them. The slot allocator claimFreeActionSlot hands back the index of the entry it
  * claimed; byte 1 and word 0x74 are the only two fields this body writes. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Queued action slot allocator of the shared main executable at 0x801E590C,
  * outside this overlay image and lifted at src/bof3/battle/claimFreeActionSlot.c:
- * it scans the first 0x30 entries of the D_801EC330 store for the first entry
+ * it scans the first 0x30 entries of the queuedSlotStoreTable store for the first entry
  * whose byte 0 has bit 0 clear, sets that bit, stores its two arguments into
  * slot bytes 6 and 5 and returns the entry index, or 0xFF when every entry is
  * taken. This body calls it once with 1 and 0x3F and scales the low byte of
@@ -51,7 +51,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * with 0x100 and with no part of an answer used. The bmagic siblings of other
  * targets call the same helper the same way, so only its call is established
  * and its role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED30
  * @behavior Init stage 0 of this overlay: word 0 of the nine-word code pointer
@@ -78,7 +78,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           increment before the slot word 0x74 store is emitted, that store
  *           takes the work-object pointer read from the scratchpad cell, work
  *           byte 0x0B is advanced by one, and the main-executable helper
- *           func_8015D71C is invoked with 0x100. It keeps the return address at
+ *           requestResourceSelector is invoked with 0x100. It keeps the return address at
  *           0x10 in a 0x18-byte frame, takes no arguments and returns nothing.
  *           The role of the eleven-byte table, of slot byte 0x01, of work bytes
  *           0x0B and 0x01 and of the helper is not established here, so those
@@ -128,7 +128,7 @@ void statePoolPosePointer(
   published = g_battle_work;
   D_801EC331[index * 0x78u] = 0;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[index * 0x78u] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[index * 0x78u] = (u32)published;
   queued[0x0B]++;
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 }

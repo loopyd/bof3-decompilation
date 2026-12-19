@@ -2,7 +2,7 @@
 
 /* @source 0x801F363C
  * @behavior Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte
- * areaMode equals 1, publishes the D_80145E90 work base as the scratchpad
+ * areaMode equals 1, publishes the partyWorkRecordTable work base as the scratchpad
  * cursor at 0x1F800044, requests resource 0x80 through selectActiveWorkSequence, and
  * restores the previously published cursor.
  * @status exact
@@ -20,7 +20,7 @@ void publishWorkBaseGate(void) {
   areaStatusCode = 0xFFFF;
   if (areaMode == 1) {
     previous = scratchpadWorkPointer;
-    scratchpadWorkPointer = D_80145E90;
+    scratchpadWorkPointer = partyWorkRecordTable;
     selectActiveWorkSequence(0x80);
     scratchpadWorkPointer = previous;
   }

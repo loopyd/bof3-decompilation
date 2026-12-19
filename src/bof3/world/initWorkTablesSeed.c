@@ -28,7 +28,7 @@ void setupEffectPositionSeeds(u16 start, u16 end, s32* from, s32* to); /* @sourc
 
 /* 0x8015DF18 - main-executable cue request. The reviewed lifts of that function
  * in this repository pass it one cue number as its only argument. */
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F2C48
  * @behavior Overlay init handler of this payload: entry 0 of the state-byte-1
@@ -41,7 +41,7 @@ void func_8015DF18(u32 cue);
  *   0x50000 and 0xA0000, and entries 0x60 to 0x7F between 0xA0000 and 0xD0000,
  *   with the source word pair 0x770000 and 0xFF000000 and the destination word
  *   pair 0x770000 and 0x2000000 held the same in all three bands. It then
- *   requests cue 0x207 through func_8015DF18, stores 0 in the work record byte
+ *   requests cue 0x207 through queueFrontendCue, stores 0 in the work record byte
  *   at +0x02 so the second handler run at 0x801F4368 restarts at its entry 0,
  *   re-reads the pointer cell and stores the byte at +0x01 incremented by 1, so
  *   its own run advances to entry 1 at 0x801F2DA4. It takes no arguments and
@@ -62,7 +62,7 @@ void func_8015DF18(u32 cue);
  *   clearWorkTableEntries and 0x800E5C00
  *   through clearWorkTableAt800, which is why the
  *   name keeps that module vocabulary. Cue 0x207 is the immediate this body
- *   passes to func_8015DF18; its game meaning is not established by any reviewed
+ *   passes to queueFrontendCue; its game meaning is not established by any reviewed
  *   record of this target, so the name keeps the number.
  *
  * Shape evidence: a payload scan over all extracted binaries under out/binaries
@@ -119,7 +119,7 @@ void initWorkTablesSeed(
   setupWorkPositionSeeds(0x60, 0x80, from, to);
   setupEffectPositionSeeds(0x60, 0x80, from, to);
 
-  func_8015DF18(0x207);
+  queueFrontendCue(0x207);
 
   secondRun = D_1F800044;
   secondRun[2] = 0;

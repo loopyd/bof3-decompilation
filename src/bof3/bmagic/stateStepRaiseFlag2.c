@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9610(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
 
 /* Scratchpad work-object pointer cell. The original re-materialises its address
  * at each access (lui $vN,0x1F80 / lw $vN,0x44($vN)) because a store through the
@@ -31,7 +31,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  *           just stored (andi 0xFF of the stored register, no second load of the
  *           byte). Only when that counter reached 0x18 does it read the shared
  *           battle target byte at 0x80146384 (unsigned byte load, zero-extended)
- *           and pass it with the flag word 0x10 to func_800A9610, which raises
+ *           and pass it with the flag word 0x10 to raiseBattlerStatusFlag, which raises
  *           that battler status flag, before re-reading the pointer cell and
  *           incrementing the work object's byte 0x2 to advance the work step.
  *           The 0x18-byte frame only keeps $ra across that single call, the
@@ -54,7 +54,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 void stateStepRaiseFlag(void) {
   g_battle_work[0xB] -= 1;
   if ((g_battle_work[9] += 1) == 0x18) {
-    func_800A9610(D_80146384, 0x10);
+    raiseBattlerStatusFlag(D_80146384, 0x10);
     g_battle_work[2] += 1;
   }
 }

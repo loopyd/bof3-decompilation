@@ -3,8 +3,8 @@
 /* Shared function at 0x80196718: the exact sibling lift
  * func_801F35B4_area03213.c (emi/world00/area032/13@0x801F35B4) describes the
  * same address as the call that submits a work record, and
- * include/bof3/battle/battle03_internal.h declares it `void func_80196718(void*)`. */
-void func_80196718(void* arg0);
+ * include/bof3/battle/battle03_internal.h declares it `void submitBattleRecord(void*)`. */
+void submitBattleRecord(void* arg0);
 
 /* Shared overlay helper at 0x801E5988, lifted by invokeBmagicHelperMagic004.c
  * (emi/bmagic/magic004/03@0x801EFAD4) and invoked by several exact bmagic
@@ -23,6 +23,6 @@ void clearQueuedSlotState(void);
  * @residual none
  */
 void submitObjectInvokeHelper(void) {
-  func_80196718(SPAD_PTR_SLOT(u8, 0x44u));
+  submitBattleRecord(SPAD_PTR_SLOT(u8, 0x44u));
   clearQueuedSlotState();
 }

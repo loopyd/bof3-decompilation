@@ -9,7 +9,7 @@ extern s32 D_8014614C; /* @source 0x8014614C @kind unknown */
 extern u8 D_801F4644[]; /* @source 0x801F4644 @kind table */
 
 /* Shared front-end record allocator and seeder at 0x8015CC00: the variant of
- * func_8015CB18 used by this payload's step-0/1/2 handlers. It takes the next
+ * seedFrontendRecord used by this payload's step-0/1/2 handlers. It takes the next
  * free 0x74-byte record index from findFreeRecord and fills the same fields
  * (record byte +6 = arg0, word +0x0C = arg1, word +0x10 = arg2, halfword +0x2E
  * = arg3, halfword +0x30 = arg4) plus one extra word argument arg5, then

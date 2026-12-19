@@ -32,7 +32,7 @@ u8 stepActiveWorkSequence(void);
  * invokeReadinessHelperThenDecrementWorkByte9ThenInvokeBattleHelpersAndAdvance
  * WorkByte2OnZeroBmagicMagic00800_801F1804 declares. Its effect is not
  * established, so the raw address name stays. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 4) and its result discarded,
@@ -54,7 +54,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           the stored byte truncated to eight bits (andi 0xFF / bnez), so the
  *           rest of the body runs only when that countdown reaches zero. On
  *           zero it forwards the shared battle byte 0x80146384 to the shared
- *           helper func_800A9820, then invokes the shared helper func_800AFC98
+ *           helper markBattlerTargetReady, then invokes the shared helper func_800AFC98
  *           with the constant pair (2, 4), and finally re-reads the pointer
  *           cell and increments work byte 0x2 with a byte-width add (lbu /
  *           addiu 1 / sb), handing dispatch to table entry 3 (0x801F047C). The
@@ -85,7 +85,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
 void callReadinessForwardPair(void) {
   stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     func_800AFC98(2, 4);
     g_battle_work[2]++;
   }

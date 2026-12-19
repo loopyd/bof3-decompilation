@@ -3,7 +3,7 @@
 /* @source 0x801E4224
  * @behavior panel state dispatcher sibling of dispatchPriceListState, dispatchPanelState1,
  *           dispatchPanelState2 and dispatchPanelState3: calls the handler selected by the
- *           panel task root's state byte (D_801E5F14[shopPanelRoot->state]) with
+ *           panel task root's state byte (listBuildStateTable[shopPanelRoot->state]) with
  *           no arguments (framed jalr), then forwards the same panel task root
  *           to the shop panel step func_801E45C0.
  * @status exact
@@ -11,6 +11,6 @@
  * @residual none
  */
 void dispatchListBuildState(void) {
-  D_801E5F14[shopPanelRoot->state]();
+  listBuildStateTable[shopPanelRoot->state]();
   func_801E45C0(shopPanelRoot);
 }

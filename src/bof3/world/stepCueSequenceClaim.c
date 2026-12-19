@@ -11,7 +11,7 @@ extern u8* D_1F800044;
 /* Local work record published through the global pointer cell at 0x80146250;
  * this body only proves the byte at +0x118.
  * @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Front-end record table at 0x80143FC8 - 0x74 bytes per record (the original
  * scales the allocator index by 0x74). Only the two bytes this body writes are
@@ -20,13 +20,13 @@ extern u8* D_80146250;
  * @source 0x80143FC8 @kind bss */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Shared EXE-side cue dispatcher. Reviewed call sites pass both constants and
  * computed ids; this body hands over an int-typed sum and the original emits no
  * truncation (`lhu` then `addiu $a0,$a0,0x100`), so the width here is the wider
  * u32 form rather than the u16 one. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 
 /* Shared EXE-side work-sequence selector; the original truncates the sequence
  * id to a byte with `andi $a0,$a0,0xFF`. */
@@ -65,7 +65,7 @@ u8 findFreeRecord(void);
  *
  * Name evidence: byte +0x05 of a 0x74-byte row at 0x80143FC8 is the front-end
  * entry table's handler selector (the shared RecordSlot view documented for the
- * table at 0x801C7C70, dispatched through D_801C7C70 in src/bof3/ui), and byte
+ * table at 0x801C7C70, dispatched through frontEntryHandlerTable in src/bof3/ui), and byte
  * +0 is the occupancy flag the family sets, so this body claims the row with
  * handler selector 0x1B. The record byte at +0x0B is where this family
  * publishes the claimed index.
@@ -85,14 +85,14 @@ void stepCueSequenceClaim(
     D_1F800044[0x8] = (u8)((D_1F800044[0x8] - 1) & 7u);
   }
 
-  func_8015DF18(*(u16*)(D_1F800044 + 0x2c) + 0x100);
+  queueFrontendCue(*(u16*)(D_1F800044 + 0x2c) + 0x100);
   func_8014D8D4((u8)((D_1F800044[0x8] - 1) / 2 + 0x42));
 
-  D_80146250[0x118] |= 0x40u;
+  publishedWorkRecordState[0x118] |= 0x40u;
   D_1F800044[0xb] = findFreeRecord();
 
   if (D_1F800044[0xb] != 0xffu) {
     recordTable[(u32)D_1F800044[0xb] * 0x74u] = 1u;
-    D_80143FCD[(u32)D_1F800044[0xb] * 0x74u] = 0x1bu;
+    frontEntryHandlerState[(u32)D_1F800044[0xb] * 0x74u] = 0x1bu;
   }
 }

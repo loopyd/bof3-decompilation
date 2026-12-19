@@ -25,7 +25,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * lift reads words 0x34 and 0x38 of the record it points to as the aim target;
  * the role of that record is not proven, so the name stays address-anchored,
  * exactly as the exact bmagic sibling above declares it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Two-argument angle helper: the exact bmagic sibling above calls it with the
  * word differences 0x34 and 0x38 of the same two records and stores the answer
@@ -90,7 +90,7 @@ void decrementCopyTripletDirection(void) {
         *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
         *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
         *(u32 *)(work + 0x3C) = *(u32 *)(record + 0x3C) + 0x800000;
-        aim = D_8014638C;
+        aim = battleSourceRecordState;
         direction = func_8017A138(*(s32 *)(aim + 0x34) - *(s32 *)(work + 0x34),
                                   *(s32 *)(aim + 0x38) - *(s32 *)(work + 0x38));
         motion = g_battle_work;

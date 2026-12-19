@@ -11,7 +11,7 @@
 void stateWorkFlag2000Clear(void) {
   Battle03LocalWork* work;
 
-  work = D_80146250;
+  work = publishedWorkRecordState;
   if ((work->unk_124 & 0x2000u) != 0u) {
     return;
   }

@@ -27,7 +27,7 @@ extern u8 checkProjectedMapCodes(
  * of this payload declares the same word argument and passes the same
  * expression.
  */
-extern void func_8015DF18(u32 arg0);
+extern void queueFrontendCue(u32 arg0);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * original passes the sequence ((work byte 8 - 1) / 2 + 0x42) truncated to a
@@ -59,7 +59,7 @@ extern u32 func_8014D8D4(u8 arg0);
  *           probe result is discarded beyond that test. The handler then runs
  *           the shared queue and sequence pair this payload's dispatch entry
  *           at 0x801CFC7C runs: it queues the cue taken from the record's
- *           unsigned halfword 0x2C plus 0x100 through func_8015DF18, selects
+ *           unsigned halfword 0x2C plus 0x100 through queueFrontendCue, selects
  *           the shared work sequence ((record byte 8 - 1) / 2 + 0x42) truncated
  *           to a byte through func_8014D8D4, clears the step-sign byte 0x0B and
  *           the front-end record selection byte 6, arms the countdown byte 0x0A
@@ -90,7 +90,7 @@ void probeNeighbourCueSign(
       }
     }
   }
-  func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+  queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
   func_8014D8D4((u8)((D_1F800044[8] - 1) / 2 + 0x42));
   D_1F800044[0xB] = 0;
   D_1F800044[6] = 0;

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind unknown */
 extern u8 battleModeState; /* @source 0x80146255 @kind unknown */
 extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8 D_80146874; /* @source 0x80146874 @kind unknown */
@@ -59,7 +59,7 @@ void setupBitEffectBank(
     *flags = value | 0x8;
     step = &D_80146875;
     *step = *step + 1;
-    D_80145029 = 4;
+    frontSelectionState = 4;
   }
   initModeTuple530();
 }

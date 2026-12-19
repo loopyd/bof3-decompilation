@@ -9,7 +9,7 @@ extern void appendRenderPrim(s32 ot_index,
                              s32 packet_size); /* @source 0x8014E5A0 */
 
 /* Flat-rectangle emitter of the resident executable. */
-extern void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
+extern void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
                           s32 arg4); /* @source 0x801AEBA0 */
 
 /* @source 0x801D8A40
@@ -23,7 +23,7 @@ extern void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
  *           query and is appended at ordering-table slot 1 as 0x28 bytes.
  *           Finally it reserves a 0x100-by-0x100 texture window, installs its
  *           draw mode and fills the inner rectangle from (arg0 + 2, arg1 + 2)
- *           with width arg2 - 4 and height arg3 - 4 through func_801AEBA0.
+ *           with width arg2 - 4 and height arg3 - 4 through fillFlatRectangle.
  *           The 0x54C bytes equal the partial lifts at 0x801D6090 in
  *           emi/etc/shisu/00 and 0x801D1E54 in emi/etc/sisyou/00, so the body
  *           carries no target-specific literal and keeps their statement order
@@ -242,5 +242,5 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
 
     SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, 0xf, texture_window);
     appendRenderPrim(1u, 0x0cu);
-    func_801AEBA0((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4), (s16)(arg3 - 4), 0);
+    fillFlatRectangle((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4), (s16)(arg3 - 4), 0);
 }

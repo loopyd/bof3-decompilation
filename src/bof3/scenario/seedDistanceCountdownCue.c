@@ -3,7 +3,7 @@
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
 void stateWorkTable(void);
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 /* Shared distance helper of the main executable, outside this payload.
  * @source 0x8015477C
  */
@@ -43,5 +43,5 @@ void seedDistanceCountdownCue(void) {
   advance = workPointerCell;
   *(s32*)(advance + 0x0C) = 0x5F;
   advance[2]++;
-  func_8015DF18(0x205);
+  queueFrontendCue(0x205);
 }

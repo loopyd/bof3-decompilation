@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9610(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
 
 /* Scratchpad work-object pointer cell shared with the battle overlays. The
  * original re-materialises its address at each access (lui $vN,0x1F80 / lw
@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * @behavior Overlay work-step handler of the record published at the scratchpad
  *           pointer cell 0x1F800044. It raises battler status flag 0x20 by
  *           passing the shared battle target byte at 0x80146384 (unsigned byte
- *           load, zero-extended) and the flag word 0x20 to func_800A9610, which
+ *           load, zero-extended) and the flag word 0x20 to raiseBattlerStatusFlag, which
  *           ORs that flag into the selected battlers' status word. It then
  *           clears the record's byte 9 and byte 0xA and increments its byte 1 by
  *           one, so the original keeps three separate lui/lw pairs: every store
@@ -50,7 +50,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * @residual none
  */
 void raiseBattleTargetClear(void) {
-  func_800A9610(D_80146384, 0x20);
+  raiseBattlerStatusFlag(D_80146384, 0x20);
   g_battle_work[9] = 0;
   g_battle_work[0xA] = 0;
   g_battle_work[1]++;

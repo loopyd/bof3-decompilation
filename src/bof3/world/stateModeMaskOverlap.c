@@ -5,7 +5,7 @@ extern u16 D_80145AA4;
 /* @source 0x80145AB6 @kind unknown */
 extern u16 D_80145AB6;
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* @source 0x801F5734
  * @behavior Sets byte 0x11C of the record at 0x80146250 to 4 when the
@@ -19,8 +19,8 @@ extern u8* D_80146250;
 void stateModeMaskOverlap(void) {
   if ((D_80145AA4 & D_80145AB6) != 0 &&
       SPAD_PTR_SLOT(u8, 0x44)[0x0B] < 64) {
-    D_80146250[0x11C] = 4;
+    publishedWorkRecordState[0x11C] = 4;
   } else {
-    D_80146250[0x11C] = 3;
+    publishedWorkRecordState[0x11C] = 3;
   }
 }

@@ -7,7 +7,7 @@ void selectActiveWorkSequence(u32 resource);   /* @source 0x8014D6B8 */
 /* Shared battle-record pointer the main program hands to the overlays; the
  * overlay setup path publishes the owner-0 record here so the battle step reads
  * it without a second table lookup. */
-extern u8 *D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8 *workRecordCursorState; /* @source 0x80146884 @kind unknown */
 /* Scratchpad work-record cursor: the same pointer is published here so the
  * later step handlers reach the record without re-running the owner lookup. */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
@@ -44,7 +44,7 @@ void publishOwnerRecordResource(void) {
 
   clearOwnerRecordFlag40(0);
   record = findOwnerRecord(0);
-  D_80146884 = record;
+  workRecordCursorState = record;
   scratchpadWorkPointer = record;
   selectActiveWorkSequence(0);
 }

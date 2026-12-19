@@ -43,12 +43,12 @@ void renderOverlayFrame(void); /* @source 0x801EF254 */
  * image and bound through this target's generated undefined_funcs_auto.txt. It
  * consumes the zero-extended battle byte at 0x80146384, which is how the lift
  * signatures of the surrounding magic overlays pass it. */
-void func_800A9820(u8 arg0); /* @source 0x800A9820 */
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Cue submitter of the main executable at 0x8015DF18, outside this overlay's
  * image and bound through this target's generated undefined_funcs_auto.txt. It
  * takes the cue word this span supplies as 0x102 and returns nothing. */
-void func_8015DF18(u32 arg0); /* @source 0x8015DF18 */
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 
 /* Shared battle byte at 0x80146384, outside this overlay's image, so it keeps
  * its address-qualified name. The original loads it zero-extended (lbu). */
@@ -87,7 +87,7 @@ void stateParitySpinFan(
   if (--g_battle_work[9] == 0) {
     g_battle_work[9] = 4;
     g_battle_work[1]++;
-    func_800A9820(D_80146384);
-    func_8015DF18(0x102);
+    markBattlerTargetReady(D_80146384);
+    queueFrontendCue(0x102);
   }
 }

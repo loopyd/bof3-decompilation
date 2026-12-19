@@ -2,7 +2,7 @@
 
 /* @behavior Returns whether two scratchpad bytes differ when both high nibbles
  *           identify type 0x20, reading both bytes from the scratchpad byte
- *           array D_1F800000 indexed by the unsigned argument; otherwise returns
+ *           array scratchpadTypeFlagsTable indexed by the unsigned argument; otherwise returns
  *           zero.
  * @source 0x801BB81C
  * @status exact
@@ -14,10 +14,10 @@ s32 compareScratchpadTypePair(u8 arg0, u8 arg1) {
   u8 second;
   u8 type;
 
-  first = D_1F800000[arg0];
+  first = scratchpadTypeFlagsTable[arg0];
   type = first & 0xF0;
   if (type == 0x20) {
-    second = D_1F800000[arg1];
+    second = scratchpadTypeFlagsTable[arg1];
     if ((second & 0xF0) == type) {
       if (first != second) {
         return 1;

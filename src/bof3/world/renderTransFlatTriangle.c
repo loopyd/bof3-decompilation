@@ -5,7 +5,7 @@
  * 0x8014E5A0 appends a primitive of the given size class to the ordering
  * table. */
 /* @source 0x8017A954 */
-extern void func_8017A954(u32 arg0);
+extern void initFlatTrianglePacket(u32 arg0);
 /* @source 0x8014E5A0 */
 extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind data */
 
@@ -54,7 +54,7 @@ void renderTransFlatTriangle(
   px2 = x2;
   py2 = y2;
 
-  func_8017A954(prim);
+  initFlatTrianglePacket(prim);
   SetSemiTrans((void*)prim, trans);
   *(s16*)(prim + 8) = px0;
   *(s16*)(prim + 10) = py0;

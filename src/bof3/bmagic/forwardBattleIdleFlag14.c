@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 
-extern void func_800A9820(u8 arg0);
+extern void markBattlerTargetReady(u8 arg0);
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF050
  * @behavior Reads the scratchpad work pointer at 0x1F800044 once. When work
  *           byte 0xB is zero, forwards the unsigned battle byte at 0x80146384
- *           to func_800A9820, sets mask 0x4 in the shared battle halfword at
+ *           to markBattlerTargetReady, sets mask 0x4 in the shared battle halfword at
  *           0x801462E8, and calls clearQueuedSlotState. Otherwise does nothing.
  * @status exact
  * @match 100.00
@@ -19,8 +19,8 @@ void forwardBattleIdleFlag(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

@@ -8,7 +8,7 @@ extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
 extern void fillScreenGradient(s32 color);
 
 /* Main-executable cue dispatcher, also used by this overlay's other steps. */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F50C4
  * @behavior Step-table callback at 0x801F57FC. Clears the shared palette-stage
@@ -26,8 +26,8 @@ void renderScreenWhiteQueue(
     void) {
   D_8014933A = 0;
   fillScreenGradient(-1);
-  func_8015DF18(0x202);
-  func_8015DF18(0x200);
+  queueFrontendCue(0x202);
+  queueFrontendCue(0x200);
   workRecordCursor1F800044[9] = 0;
   workRecordCursor1F800044[2]++;
 }

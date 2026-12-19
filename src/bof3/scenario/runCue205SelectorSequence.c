@@ -27,7 +27,7 @@ extern u8 g_ScenarioProgress;
 /* Shared main-RAM byte of the main executable: cleared by the release arms.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: set by the sound-cue arm and
  * cleared by the release arms.
@@ -56,29 +56,29 @@ extern u8 D_80146875;
 /* Shared front-end action helper of the main executable.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared front-end release helper of the main executable.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared scenario flag helper of the main executable that clears bit 0x10 of
  * the shared flag word.
  * @source 0x8015B5A8 @kind function
  */
-extern void func_8015B5A8(u32 arg0, s32 arg1);
+extern void clearSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared scenario flag test helper of the main executable: returns whether the
  * requested flag bit is set or unset depending on its argument.
  * @source 0x8015B5D4 @kind function
  */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared resident front-end sound-cue dispatcher of the main executable.
  * @source 0x8015DF18 @kind function
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Shared front selector/context setter of the shared executable, outside this
  * payload.
@@ -107,16 +107,16 @@ extern void func_801C601C(u32 arg0);
  *
  * Sub-state 0 stores 0xA in the shared scenario progress byte
  * g_ScenarioProgress (0x80146864), starts front-end action 0x18 through
- * func_80150224 (0x80150224), latches the shared phase byte D_80143BB0
+ * startFrontendAction (0x80150224), latches the shared phase byte D_80143BB0
  * (0x80143BB0) to 2 and advances the sub-state byte to 1. Sub-state 1 returns
  * while D_80143BB0 reads 2 and otherwise advances the sub-state byte to 2.
  *
  * Sub-state 2 reads g_ScenarioProgress through a local pointer: at 0x14 it runs
- * the front-end release helper func_8015C058 (0x8015C058), advances the
- * sub-state byte to 0x1B, clears D_80146865 (0x80146865) and D_80146866
+ * the front-end release helper releaseFrontendOverlay (0x8015C058), advances the
+ * sub-state byte to 0x1B, clears scenarioWindowState (0x80146865) and D_80146866
  * (0x80146866) and requests primary state 9 by storing 9 in D_80146874
  * (0x80146874); for any other progress value it advances the sub-state byte to
- * 3, calls the flag helper func_8015B5A8 (0x8015B5A8) with the shared flag word
+ * 3, calls the flag helper clearSharedFlagBit (0x8015B5A8) with the shared flag word
  * D_8014686C (0x8014686C) and bit 0x10, and stores 0xB in g_ScenarioProgress.
  *
  * Sub-state 3 opens window 8 through func_801BE1B0 (0x801BE1B0) and advances
@@ -126,26 +126,26 @@ extern void func_801C601C(u32 arg0);
  * Sub-state 0xB returns unless g_ScenarioProgress reads 0x14. Otherwise it acts
  * on local pointers to D_80146875 and to the value 0xC: it advances the
  * sub-state byte to 0xC, dispatches sound cues 0x205 and 0x206 through
- * func_8015DF18 (0x8015DF18), stores 5 in D_80146866, and then tests the shared
- * flag word: when func_8015B5D4 (0x8015B5D4) with (D_8014686C, 0x12) returns 0
+ * queueFrontendCue (0x8015DF18), stores 5 in D_80146866, and then tests the shared
+ * flag word: when testSharedFlagBit (0x8015B5D4) with (D_8014686C, 0x12) returns 0
  * it advances the sub-state byte to 0xC, stores 6 in D_80146866 and seeds the
  * front selector context through resolveFrontSelection (0x8019FA28) with seed
  * 0x17, context words 0xF0000 and 0x280000 and kind 0x84; otherwise it tests
- * func_8015B5D4 with (D_8014686C, 0x14) and, whether that returns 0 or not,
+ * testSharedFlagBit with (D_8014686C, 0x14) and, whether that returns 0 or not,
  * stores 6 in D_80146866 and seeds resolveFrontSelection with the same seed and
  * context words, advancing the sub-state byte to 0x1E with kind 0x84 or to
  * 0x14 with kind 0x85.
  *
  * Sub-state 0xC runs func_801C601C (0x801C601C) with 3 and advances the
  * sub-state byte to 0xD. Sub-state 0xD returns unless g_ScenarioProgress reads
- * 0xA; otherwise it runs func_8015C058, clears D_80146865, D_80146866,
+ * 0xA; otherwise it runs releaseFrontendOverlay, clears scenarioWindowState, D_80146866,
  * D_80146875 and D_80146874 and returns to primary state 0. Sub-state 0x14 runs
  * func_801C601C with 6 and advances the sub-state byte to 0x15. Sub-state 0x15
  * returns unless g_ScenarioProgress reads 8; otherwise it runs func_801C601C
  * with 4 and advances the sub-state byte to 0x19.
  *
  * Sub-state 0x19 returns unless g_ScenarioProgress reads 0xD; otherwise it
- * clears D_80146865, D_80146866, D_80146875 and D_80146874, toggles mode bit
+ * clears scenarioWindowState, D_80146866, D_80146875 and D_80146874, toggles mode bit
  * 0x80 of the shared halfword D_80146258 (0x80146258), seeds
  * resolveFrontSelection with seed 5, context words 0x300000 and 0x10000 and
  * kind 0, and stores 0xFF in D_80143F1F (0x80143F1F). Sub-state 0x1E runs
@@ -173,7 +173,7 @@ void runCue205SelectorSequence(void) {
   switch (D_80146875) {
   case 0:
     g_ScenarioProgress = 0xA;
-    func_80150224(0x18);
+    startFrontendAction(0x18);
     D_80143BB0 = 2;
     D_80146875 = 1;
     break;
@@ -188,14 +188,14 @@ void runCue205SelectorSequence(void) {
 
     progress = &g_ScenarioProgress;
     if (*progress == 0x14) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0x1B;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146874 = 9;
     } else {
       D_80146875 = 3;
-      func_8015B5A8(D_8014686C, 0x10);
+      clearSharedFlagBit(D_8014686C, 0x10);
       *progress = 0xB;
     }
     break;
@@ -217,14 +217,14 @@ void runCue205SelectorSequence(void) {
     substate = &D_80146875;
     next_substate = 0xC;
     *substate = next_substate;
-    func_8015DF18(0x205);
-    func_8015DF18(0x206);
+    queueFrontendCue(0x205);
+    queueFrontendCue(0x206);
     D_80146866 = 5;
-    if (func_8015B5D4(D_8014686C, 0x12) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x12) == 0) {
       *substate = next_substate;
       D_80146866 = 6;
       resolveFrontSelection(0x17, 0xF0000, 0x280000, 0x84);
-    } else if (func_8015B5D4(D_8014686C, 0x14) == 0) {
+    } else if (testSharedFlagBit(D_8014686C, 0x14) == 0) {
       D_80146866 = 6;
       *substate = 0x1E;
       resolveFrontSelection(0x17, 0xF0000, 0x280000, 0x84);
@@ -243,8 +243,8 @@ void runCue205SelectorSequence(void) {
     if (g_ScenarioProgress != 0xA) {
       break;
     }
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
@@ -264,7 +264,7 @@ void runCue205SelectorSequence(void) {
     if (g_ScenarioProgress != 0xD) {
       break;
     }
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
@@ -280,7 +280,7 @@ void runCue205SelectorSequence(void) {
     if (g_ScenarioProgress != 0xA) {
       break;
     }
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146875 = 0;
     D_80146874 = 0;

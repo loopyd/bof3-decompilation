@@ -12,7 +12,7 @@
  */
 void selectLocalReadyState(void) {
   localReadyOrHelper1();
-  if (D_80146250->unk_80 & 0x4000) {
+  if (publishedWorkRecordState->unk_80 & 0x4000) {
     D_1F800044->unk_01 = 6;
     D_1F800044->unk_02 = 4;
   } else {

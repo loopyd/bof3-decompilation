@@ -9,10 +9,10 @@ typedef struct World02Area11113WorkRecord {
 } World02Area11113WorkRecord;
 
 /* Pointer cell of the published 0x98-byte work record. */
-extern World02Area11113WorkRecord* D_80146884; /* @source 0x80146884 @kind unknown */
+extern World02Area11113WorkRecord* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* Base of the shared 0x98-byte work-record table. */
-extern World02Area11113WorkRecord D_80147A58[]; /* @source 0x80147A58 @kind bss */
+extern World02Area11113WorkRecord selectedWorkRecordTable[]; /* @source 0x80147A58 @kind bss */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
@@ -26,7 +26,7 @@ extern volatile u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 void queueCellBlock(s16 row, s16 col, u32 size);
 
 /* Shared cue dispatcher of the main executable. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3808
  * @behavior Area step that moves the cell code of the published 0x98-byte work
@@ -89,7 +89,7 @@ void stateStampPublishedPacked(
   u8 row;
   u8 nibbles;
 
-  index = (s32)((((u32)((u8*)D_80146884 - (u8*)D_80147A58)) * 0x286BCA1Bu)) >> 3;
+  index = (s32)((((u32)((u8*)workRecordCursorState - (u8*)selectedWorkRecordTable)) * 0x286BCA1Bu)) >> 3;
   code = index + 1;
   work = SPAD_PTR_SLOT(u8, 0x44);
   rowHalf = (*(s16*)(work + 0x36) - 0xB) / 2;
@@ -111,5 +111,5 @@ void stateStampPublishedPacked(
   } else {
     D_801F5C18[(s16)colHalf * 4 + (s16)rowHalf / 2] |= code << 4;
   }
-  func_8015DF18(0x204);
+  queueFrontendCue(0x204);
 }

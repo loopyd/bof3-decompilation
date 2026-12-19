@@ -4,7 +4,7 @@
  * @behavior Runs stepActiveWorkSequence and then either submits the scratch work or
  * re-derives the enemy queued flag before re-arming the scratch work state.
  * While the current enemy work halfword +0x82 carries bit 0x4000 it submits
- * that work through func_80196718, clears bit 0x40 of the global 0x801462E8
+ * that work through submitBattleRecord, clears bit 0x40 of the global 0x801462E8
  * halfword and leaves 6/4 in scratch work bytes +0x01/+0x02. Otherwise it
  * clears bit 0x40 of that halfword and raises its 0x1000 bit when 0x40 was
  * set; when 0x40 was clear and the 0x80146384 byte has no 0xC0 bits it raises
@@ -24,7 +24,7 @@ void stateEnemyQueuedRearm(void) {
 
   stepActiveWorkSequence();
   if ((battleCurrentEnemyWork->unk_82 & 0x4000u) != 0u) {
-    func_80196718(D_1F800044);
+    submitBattleRecord(D_1F800044);
     *(u16*)&BATTLE_GLOBAL_HALF_62E8 &= 0xffbfu;
     D_1F800044->unk_01 = 6u;
     D_1F800044->unk_02 = 4u;
@@ -33,15 +33,15 @@ void stateEnemyQueuedRearm(void) {
     if ((*flags & 0x40u) != 0u) {
       *flags = (*flags & 0xffbfu) | 0x1000u;
     } else if ((battleTargetCode & 0xc0u) == 0u) {
-      if (D_80146375 == 1u) {
+      if (battleActionModeState == 1u) {
         if (checkEnemyQueuedPredicate() != 0u) {
           *flags |= 0x40u;
         }
       }
-      if (D_80146375 == 4u) {
-        if ((D_801CA71C[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
+      if (battleActionModeState == 4u) {
+        if ((selectionKindMaskTable[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
           if (checkEnemyQueuedPredicate() != 0u) {
-            if ((D_801CA718[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 0x10u) ==
+            if ((selectionKindFlagsTable[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 0x10u) ==
                 0u) {
               BATTLE_GLOBAL_HALF_62E8 |= 0x40u;
             }

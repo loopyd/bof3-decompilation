@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 /* 0x801C1ABC — party/character helper; its exact role is unresolved, so it
  * stays address-anchored like the sibling scena09 and scena14 wrappers that
  * call it. */
@@ -21,14 +21,14 @@ extern u8 D_80146254;
  *           first three 0x140-byte-stride local work records, re-invokes the
  *           party helper for each snapshot slot, and then re-arms the overlay
  *           effect group and resets one effect slot. It walks the records based
- *           at D_80145E90 with a zero-extended u8 counter bounded by an
+ *           at partyWorkRecordTable with a zero-extended u8 counter bounded by an
  *           unsigned compare against 3, copies each record's party byte
  *           (+0x79, at workRecordField79Table) into an eight-byte stack array, and then
  *           calls func_801C1ABC with the three snapshot bytes in order. It then
  *           re-arms the overlay effect group for the ids 7, 4 and 2 through
- *           func_80166E88(7, 4, 2, 0), clears the shared live work-record count
+ *           armEffectGroup(7, 4, 2, 0), clears the shared live work-record count
  *           byte D_80146254 to zero, runs the per-id effect teardown
- *           func_801C187C for id 7 and finishes with the helper func_801C1630.
+ *           tearEffectById for id 7 and finishes with the helper func_801C1630.
  *           It ignores the record pointer and the scenario flag word its
  *           dispatcher passes, reads only those record party bytes, and writes
  *           nothing but its own stack snapshot and D_80146254. The 0x28-byte
@@ -68,8 +68,8 @@ void callPartyPartyGroup(
   for (i = 0; i < 3; i++) {
     func_801C1ABC(slots[i]);
   }
-  func_80166E88(7, 4, 2, 0);
+  armEffectGroup(7, 4, 2, 0);
   D_80146254 = 0;
-  func_801C187C(7);
+  tearEffectById(7);
   func_801C1630();
 }

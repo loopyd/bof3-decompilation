@@ -13,7 +13,7 @@ extern u8 D_80149333;
  * base at 0x80104000 as a pointer and reads the row stride from that byte,
  * the bound byte at 0x80104001 and the halfword bias at 0x80104002.
  * @source 0x80104001 @kind data */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 /* @source 0x80104002 @kind data */
 extern u16 D_80104002;
 
@@ -108,7 +108,7 @@ void stateCellTextureDraw(void) {
     row += rowStep;
     mapWork = PSX_PTR(u8, 0x80104000);
     biasBase = D_80104002 * 4;
-    areaBase = ((mapWork[0] * D_80104001 + 1) >> 1) * 4 + (u32)mapWork;
+    areaBase = ((mapWork[0] * mapHeightState + 1) >> 1) * 4 + (u32)mapWork;
     cellOffset = col * 2 + (biasBase + row * mapWork[0] * 2);
     biasBase += areaBase;
     entry = (u32 *)(biasBase + PSX_REF(u16, cellOffset + (u32)mapWork) * 4);

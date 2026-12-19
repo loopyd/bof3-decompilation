@@ -3,7 +3,7 @@
 /* Shared sprite-grid index byte of the main executable, handed straight to the
  * overlay sprite emitter renderSpriteGrid. The original reads it with `lbu` into
  * the first argument register ahead of the frame setup. */
-extern u8 D_80144953; /* @source 0x80144953 @kind unknown */
+extern u8 spriteGridIndexState; /* @source 0x80144953 @kind unknown */
 
 /* Shared pad-state cell of the main executable, of which only the low byte is
  * read here (`lbu`): a set low byte skips the rest of the current ramp slot and
@@ -50,7 +50,7 @@ extern void renderMasterListPanel(s32 x, s32 y); /* @source 0x801D2304 @kind unk
  * @behavior Second handler of the BATE overlay phase handler table D_801D8764,
  *           reached once the sub-step phase advanced the shared UI phase byte,
  *           and the same drawing pair its two sibling handlers open with:
- *           every visit passes the shared sprite-grid index byte D_80144953 to
+ *           every visit passes the shared sprite-grid index byte spriteGridIndexState to
  *           this overlay sprite emitter renderSpriteGrid and draws this overlay
  *           panel at the fixed coordinates 0x37, 0x37 through renderMasterListPanel.
  *           It then ramps the six-slot panel values: the shared cursor-kind
@@ -86,7 +86,7 @@ extern void renderMasterListPanel(s32 x, s32 y); /* @source 0x801D2304 @kind unk
 void advanceSlotRampStep(void) {
   s8 *kindp;
 
-  renderSpriteGrid(D_80144953);
+  renderSpriteGrid(spriteGridIndexState);
   renderMasterListPanel(0x37, 0x37);
   kindp = (s8 *)&D_80148658;
   if (*kindp < 6) {

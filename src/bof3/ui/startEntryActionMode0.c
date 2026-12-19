@@ -12,7 +12,7 @@ void startEntryActionMode0(void) {
   if (*state == 2) {
     return;
   }
-  func_80150224((s16)(masterActionBaseTable[masterIndex] + 4));
+  startFrontendAction((s16)(masterActionBaseTable[masterIndex] + 4));
   *state = 2;
   modeIndex = 6;
 }

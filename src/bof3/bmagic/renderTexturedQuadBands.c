@@ -12,13 +12,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * previous band radius and 0x1F800006 the current longitude phase. The three
  * halfwords at 0x1F800008, 0x1F80000A and 0x1F80000C hold the grey tint, work
  * byte 0x5D shifted left three, one per colour lane. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad depth cell 0x1F800020, the anchor this body forms into a
  * register: the four projected vectors at 0x1F800014 start six halfwords
@@ -112,14 +112,14 @@ void renderTexturedQuadBands(void) {
   long flag;
 
   work = g_battle_work;
-  tint = (s16 *)&D_1F800008;
+  tint = (s16 *)&scratchpadWidthState;
   tint[0] = (s8)work[0x5D] * 8;
-  D_1F80000A = (s8)work[0x5D] * 8;
-  D_1F80000C = (s8)work[0x5D] * 8;
-  D_1F800000 = work[0xA] << 4;
-  D_1F800002 = work[9] << 4;
+  scratchpadCentreXState = (s8)work[0x5D] * 8;
+  scratchpadCentreYState = (s8)work[0x5D] * 8;
+  scratchpadTypeFlagsTable = work[0xA] << 4;
+  scratchpadParamState = work[9] << 4;
   depth = &D_1F800020;
-  *depth = -((mathSineFixed(0) * D_1F800000) >> 12);
+  *depth = -((mathSineFixed(0) * scratchpadTypeFlagsTable) >> 12);
   row = 1;
   prev = tint - 2;
   phase = tint - 1;
@@ -180,9 +180,9 @@ void renderTexturedQuadBands(void) {
       RotTransPers4(shape, shape + 1, shape + 2, shape + 3,
                     (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                     (long *)&prim->x3, &p, &flag);
-      prim->r0 = D_1F800008;
-      prim->g0 = D_1F80000A;
-      prim->b0 = D_1F80000C;
+      prim->r0 = scratchpadWidthState;
+      prim->g0 = scratchpadCentreXState;
+      prim->b0 = scratchpadCentreYState;
       linkGridPrimitive(x, y, 1, 0x28);
       i++;
     } while ((u8)i < 0x21);

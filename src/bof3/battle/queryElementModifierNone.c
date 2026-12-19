@@ -18,26 +18,26 @@ s32 queryElementModifierNone(u8 battler_index, u32 flags)
 
   if (battler_index < 3u) {
     if (flags & 0x40u) {
-      result = noneModifierTable[D_80145F35[battler_index * 0x140u]];
+      result = noneModifierTable[modifierSelectorLowTable[battler_index * 0x140u]];
     }
     if (flags & 0x80u) {
-      result = noneModifierTable[D_80145F36[battler_index * 0x140u]];
+      result = noneModifierTable[modifierSelectorMidTable[battler_index * 0x140u]];
     }
     if (flags & 0x100u) {
-      result = noneModifierTable[D_80145F37[battler_index * 0x140u]];
+      result = noneModifierTable[modifierSelectorHighTable[battler_index * 0x140u]];
     }
   } else {
     if (flags & 0x40u) {
       offset = (battler_index - 3) * 0x118;
-      result = noneModifierTable[D_801EB6E5[offset]];
+      result = noneModifierTable[enemyModifierLowTable[offset]];
     }
     if (flags & 0x80u) {
       offset = (battler_index - 3) * 0x118;
-      result = noneModifierTable[D_801EB6E6[offset]];
+      result = noneModifierTable[enemyModifierMiddleTable[offset]];
     }
     if (flags & 0x100u) {
       offset = (battler_index - 3) * 0x118;
-      result = noneModifierTable[D_801EB6E7[offset]];
+      result = noneModifierTable[enemyModifierHighTable[offset]];
     }
   }
   return result;

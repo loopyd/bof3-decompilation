@@ -12,7 +12,7 @@ extern u8* scratchWorkCursor;
  * this pair to work words 0x34/0x38 (work[13]/work[14]), so the pair is the
  * base the record coordinate words this function seeds are relative to. */
 /* @source 0x80149308 @kind unknown */
-extern u32 D_80149308;
+extern u32 renderPairXState;
 /* @source 0x8014930C @kind unknown */
 extern u32 D_8014930C;
 /* Shared signed world position halfwords at 0x801492D8/0x801492DC. */
@@ -74,7 +74,7 @@ void stateChannelPairWorld(
 
   work = scratchWorkCursor;
   FIELD_REF(u32, work, 0x34) = 0x120000u;
-  D_80149308 = 0x120000u;
+  renderPairXState = 0x120000u;
   FIELD_REF(u32, work, 0x38) = 0x240000u;
   D_8014930C = 0x240000u;
   func_80153DE8();

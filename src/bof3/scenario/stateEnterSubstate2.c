@@ -1,7 +1,7 @@
 #include "bof3/scenario/scena06_state.h"
 
 /* @source 0x801FD0C4
- * @behavior Runs the shared front-end startup helper func_8015C088
+ * @behavior Runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), requests secondary sub-state 0x14 in the shared sub-state byte
  * D_80146875, clears the shared progress byte g_ScenarioProgress (0x80146864)
  * and the shared bytes 0x80146865, 0x80146866 and 0x80146867, then requests

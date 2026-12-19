@@ -43,12 +43,12 @@ void advanceVillageExpansionTier(void) {
   slot_kind = 4;
   j = 0;
   for (; i < 8; i++, j += 8) {
-    if (D_801457A8[j] == slot_kind && D_801457A9[j] != 0) {
+    if (localSlotKindTable[j] == slot_kind && localSlotVariantTable[j] != 0) {
       kind = i + 1;
       w = 0;
       for (k = 0; k < 480; k += 8) {
-        if (((volatile u8*)fairyRecords)[k] != 0 && D_801455C9[k] == kind) {
-          total += D_801F2708[w];
+        if (((volatile u8*)fairyRecords)[k] != 0 && fairyRecordKindTable[k] == kind) {
+          total += slotCyanChannelTable[w];
           count++;
         }
         w += 9;
@@ -75,6 +75,6 @@ void advanceVillageExpansionTier(void) {
 
   *state = level + 1;
   tierCounterSnapshot = prev + need;
-  ((u8*)D_80145E60)[pendingQueueAppendIndex * 2] = 7;
+  ((u8*)pendingNotificationTable)[pendingQueueAppendIndex * 2] = 7;
   pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
 }

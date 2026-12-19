@@ -17,7 +17,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * addressed fields keep their own flat symbol: the state byte at +0x01 and the
  * pointer word at +0x74 of one entry. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable slot allocator, outside this payload, already bound by
  * the generated undefined_funcs_auto.txt under this row name; the sibling
@@ -27,7 +27,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable effect resource helper, reached with resource 0x102. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF324
  * @behavior Per-frame work-handler step of this overlay, entry four of the
@@ -36,7 +36,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           through the pointer cell at 0x1F800044 and decrements its unsigned
  *           byte 9 in place (lbu / addiu -1 / sb / andi 0xFF / bnez), so the
  *           rest of the body runs only when that countdown reaches zero. On zero
- *           it calls func_8015D71C(0x102), claims one action slot with (1,
+ *           it calls requestResourceSelector(0x102), claims one action slot with (1,
  *           0x60), truncates the returned index to a byte, scales it by the
  *           0x78-byte slot stride and writes state byte 3 into the entry's +0x01
  *           and the shared record pointer into its +0x74 word, then increments
@@ -66,7 +66,7 @@ void claimSlotSeedTint(void) {
 
   work = g_battle_work;
   if (--work[9] == 0) {
-    func_8015D71C(0x102);
+    requestResourceSelector(0x102);
     slot = (u8)func_801E590C(1u, 0x60u);
     slotOffset = slot << 4;
     slotOffset -= slot;
@@ -74,7 +74,7 @@ void claimSlotSeedTint(void) {
     published = record801EB4E0;
     D_801EC331[slotOffset] = 3;
     record = record801EB4E0;
-    *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+    *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
     record[0xB]++;
     g_battle_work[0] |= 0x20;
     g_battle_work[0x5C] = 1;

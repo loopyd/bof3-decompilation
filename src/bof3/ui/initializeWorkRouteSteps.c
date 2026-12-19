@@ -10,7 +10,7 @@ void initializeWorkRouteSteps(void) {
   s32 i;
 
   for (i = 0; i < D_80146254; i++) {
-    g_game_work = (struct GameWorkArea*)&D_80145E90[i * 0x140];
+    g_game_work = (struct GameWorkArea*)&partyWorkRecordTable[i * 0x140];
     g_game_work->field_0B = (u8)routeIndexStepSign(D_801CD478[D_801462EC]);
   }
 }

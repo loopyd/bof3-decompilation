@@ -7,7 +7,7 @@ extern u8 D_801455C8[]; /* @source 0x801455C8 @kind data */
 /* Byte 1 of the same slots: the record kind that this overlay's commu list row
  * at 0x801448ED is matched against, as struct byte +1 of the shared record
  * region. */
-extern u8 D_801455C9[]; /* @source 0x801455C9 @kind data */
+extern u8 fairyRecordKindTable[]; /* @source 0x801455C9 @kind data */
 
 /* @source 0x801D3AA0
  * @behavior Returns the slot index in the 60 stride-8 active records at
@@ -28,7 +28,7 @@ u8 queryActiveSlotKind(u8 kind, u8 ordinal) {
     matches = 0;
     for (index = 0; index < 0x3C; index++) {
         if (D_801455C8[index << 3] != 0) {
-            if (D_801455C9[index << 3] == kind) {
+            if (fairyRecordKindTable[index << 3] == kind) {
                 if ((u8)matches == ordinal) {
                     return (u8)index;
                 }

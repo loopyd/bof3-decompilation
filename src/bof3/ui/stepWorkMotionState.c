@@ -20,7 +20,7 @@ s32 stepWorkMotionState(void) {
   if (g_game_work->pad_09[0] == 0) {
     func_8014D8D4(g_game_work->route_index_08);
     stateClearWorkMotion();
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
     g_game_work->unk_01 = 1;
     g_game_work->flags_02 = 0;
     g_game_work->pad_03 = 0;

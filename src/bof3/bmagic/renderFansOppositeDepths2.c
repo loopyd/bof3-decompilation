@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800002[]; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadParamState[]; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80000E[]; /* @source 0x1F80000E @kind data */
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern u8 tablePaletteColorRamp[]; /* @source 0x801F0E74 @kind data */
@@ -14,7 +14,7 @@ extern u8 D_801F0EA6[]; /* @source 0x801F0EA6 @kind data */
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
                          u8 count, u8 stride, u8 extra); /* @source 0x800AF0F8 */
@@ -33,7 +33,7 @@ extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
  *           consume no result. The helper roles remain address-anchored.
  * @status partial
  * @match 99.29
- * @residual Only three first-loop preheader instructions differ: the D_1F800002 base and radius setup are emitted in reverse order with the constant 80 scheduled after them.
+ * @residual Only three first-loop preheader instructions differ: the scratchpadParamState base and radius setup are emitted in reverse order with the constant 80 scheduled after them.
  */
 void renderFansOppositeDepths(void) {
   s32 keys[16];
@@ -60,41 +60,41 @@ void renderFansOppositeDepths(void) {
   packets = g_PrimCursor;
   phase = g_battle_work[9];
   if (phase < g_battle_work[9] + 32) {
-  radius = &D_1F800002[-1];
+  radius = &scratchpadParamState[-1];
   for (; phase < g_battle_work[9] + 32; phase = next_phase) {
-    D_1F800002[0] = 80;
-    D_1F800002[-1] = 48;
-    D_1F800002[6] = (phase - g_battle_work[9]) / 8;
-    D_1F800002[3] = tablePaletteColorRamp[g_battle_work[4] * 12 + D_1F800002[6] * 3];
-    D_1F800002[4] = D_801F0E75[g_battle_work[4] * 12 + D_1F800002[6] * 3];
-    D_1F800002[5] = D_801F0E76[g_battle_work[4] * 12 + D_1F800002[6] * 3];
+    scratchpadParamState[0] = 80;
+    scratchpadParamState[-1] = 48;
+    scratchpadParamState[6] = (phase - g_battle_work[9]) / 8;
+    scratchpadParamState[3] = tablePaletteColorRamp[g_battle_work[4] * 12 + scratchpadParamState[6] * 3];
+    scratchpadParamState[4] = D_801F0E75[g_battle_work[4] * 12 + scratchpadParamState[6] * 3];
+    scratchpadParamState[5] = D_801F0E76[g_battle_work[4] * 12 + scratchpadParamState[6] * 3];
     scratchpadVectors[0].vx = 0;
     scratchpadVectors[0].vy = 0;
     scratchpadVectors[0].vz = 80;
-    D_1F800002[1] = (phase & 31) << 7;
-    scratchpadVectors[1].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
-    scratchpadVectors[1].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
+    scratchpadParamState[1] = (phase & 31) << 7;
+    scratchpadVectors[1].vx = (mathSineFixed(scratchpadParamState[1]) * *radius) >> 12;
+    scratchpadVectors[1].vy = (mathCosineFixed(scratchpadParamState[1]) * *radius) >> 12;
     next_phase = phase + 8;
     scratchpadVectors[1].vz = 0;
-    D_1F800002[1] = (next_phase & 31) << 7;
-    scratchpadVectors[2].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
-    scratchpadVectors[2].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
+    scratchpadParamState[1] = (next_phase & 31) << 7;
+    scratchpadVectors[2].vx = (mathSineFixed(scratchpadParamState[1]) * *radius) >> 12;
+    scratchpadVectors[2].vy = (mathCosineFixed(scratchpadParamState[1]) * *radius) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     scratchpadVectors[2].vz = 0;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
         RotAverage3(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, (long *)&primitive->x0,
                     (long *)&primitive->x1, (long *)&primitive->x2, &depth, &flag);
-    primitive->r0 = (u16)D_1F800002[3];
-    primitive->g0 = (u16)D_1F800002[4];
-    primitive->b0 = (u16)D_1F800002[5];
-    primitive->r1 = (u16)D_1F800002[3];
-    primitive->g1 = (u16)D_1F800002[4];
-    primitive->b1 = (u16)D_1F800002[5];
-    primitive->r2 = (u16)D_1F800002[3];
-    primitive->g2 = (u16)D_1F800002[4];
-    primitive->b2 = (u16)D_1F800002[5];
+    primitive->r0 = (u16)scratchpadParamState[3];
+    primitive->g0 = (u16)scratchpadParamState[4];
+    primitive->b0 = (u16)scratchpadParamState[5];
+    primitive->r1 = (u16)scratchpadParamState[3];
+    primitive->g1 = (u16)scratchpadParamState[4];
+    primitive->b1 = (u16)scratchpadParamState[5];
+    primitive->r2 = (u16)scratchpadParamState[3];
+    primitive->g2 = (u16)scratchpadParamState[4];
+    primitive->b2 = (u16)scratchpadParamState[5];
     g_PrimCursor += 0x1C;
   }
   }
@@ -125,7 +125,7 @@ void renderFansOppositeDepths(void) {
     scratchpadVectors[2].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     scratchpadVectors[2].vz = 0;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
         RotAverage3(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, (long *)&primitive->x0,

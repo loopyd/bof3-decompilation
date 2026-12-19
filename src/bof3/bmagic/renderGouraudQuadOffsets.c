@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s32 D_80149308; /* @source 0x80149308 @kind data */
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern void func_801DD350(s32 work); /* @source 0x801DD350 */
@@ -44,7 +44,7 @@ void renderGouraudQuadOffsets(void) {
   *(s32 *)(work0 + 0x10) = 0xA0000 - (work0[9] << 17);
   func_801DD350((s32)work0);
   work1 = g_battle_work;
-  x = D_80149308 + *(s32 *)(work1 + 0xC);
+  x = renderPairXState + *(s32 *)(work1 + 0xC);
   y = D_8014930C + *(s32 *)(work1 + 0x10);
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     page = 0x2A5;
@@ -76,7 +76,7 @@ void renderGouraudQuadOffsets(void) {
   *(s32 *)(work4 + 0x10) = 0xA8000 - work4[9] * 0x18000;
   func_801DD350((s32)work4);
   work5 = g_battle_work;
-  shape[3].vx = ((D_80149308 + *(s32 *)(work5 + 0xC)) >> 9) - 0x4000;
+  shape[3].vx = ((renderPairXState + *(s32 *)(work5 + 0xC)) >> 9) - 0x4000;
   SPAD_REF(s16, 0x2Eu) = ((D_8014930C + *(s32 *)(work5 + 0x10)) >> 9) - 0x4000;
   shape[2].vx = (x >> 9) - 0x4000;
   SPAD_REF(s16, 0x26u) = (y >> 9) - 0x4000;

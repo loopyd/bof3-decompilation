@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FDFEC
  * @behavior Takes the per-record callback's record pointer in $a0 and returns nothing: it runs
@@ -20,6 +20,6 @@ void func_8015C088(void);
  * @residual none
  */
 void callStartupIncrementRecord(u8 *record) {
-  func_8015C088();
+  startFrontendSession();
   *(u16 *)(record + 0x7E) += 1;
 }

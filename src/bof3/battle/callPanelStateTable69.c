@@ -11,6 +11,6 @@ void callPanelStateTable69(void)
 {
     BattleSelectionDispatchTable handlers;
 
-    handlers = D_800969F8;
+    handlers = panelHorizontalStepTable;
     handlers.handlers[panelTaskRoot->state]();
 }

@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind data */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind data */
 extern u8 D_801F0B04[]; /* @source 0x801F0B04 @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801EFB8C
@@ -43,14 +43,14 @@ void decrementCopyHeaderResource(void) {
   countdown = work[9] - 1;
   work[9] = countdown;
   if (countdown == 0) {
-    source = D_8014638C;
+    source = battleSourceRecordState;
     copyByte = g_battle_work;
     copyByte[8] = source[8];
     copy = (s32 *)g_battle_work;
     copy[13] = ((s32 *)source)[13];
     copy[14] = ((s32 *)source)[14];
     copy[15] = ((s32 *)source)[15];
-    func_800AF764();
+    updateBattleWorkPass();
     index = g_battle_work;
     index[0x29] = 0;
     header = g_battle_work;

@@ -9,7 +9,7 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           u32 arg4); /* @source 0x8014F800 */
 
 /* Line-text drawer of the resident executable. */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2,
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2,
                           const void *arg3); /* @source 0x8014FF0C */
 
 extern int sprintf(char *buffer, const char *format, ...);
@@ -23,7 +23,7 @@ extern u8 clutBank; /* @source 0x80144952 @kind data */
 /* Right-aligned decimal format and the two through four digit formats of the
  * resident executable header. */
 extern u8 rightAlignedDecimalFormat[]; /* @source 0x801D0C04 @kind data */
-extern u8 D_801D0C08[]; /* @source 0x801D0C08 @kind data */
+extern u8 stepCounterFormatStrings[]; /* @source 0x801D0C08 @kind data */
 extern u8 callStageHandlers[]; /* @source 0x801D0C10 @kind data */
 extern u8 D_801D0C18[]; /* @source 0x801D0C18 @kind data */
 
@@ -50,7 +50,7 @@ extern u8 D_801DACB4[]; /* @source 0x801DACB4 @kind data */
  *           below one hundred, kind 4 the four-digit format and x plus 0x2E
  *           when below one thousand, and every other case the right-aligned
  *           format at x plus 0x16. The text is drawn at y plus 0x18 through
- *           func_8014FF0C and the one-byte cell at 0x801DACB4 is submitted at
+ *           drawTextBufferAt and the one-byte cell at 0x801DACB4 is submitted at
  *           (x plus 0x4E, y plus 0x18) through drawEncodedTextAt with mask 1.
  *           Nothing is returned.
  * @status exact
@@ -64,38 +64,38 @@ void renderCardPotRow(s16 x, s16 y, u8 kind) {
   switch (kind) {
   case 2:
     if (D_801DB07C < 10) {
-      sprintf((char *)D_80145AD4, (char *)D_801D0C08, D_801DB07C);
-      func_8014FF0C((s16)(x + 0x3E), (s16)(y + 0x18), 0, D_80145AD4);
+      sprintf((char *)D_80145AD4, (char *)stepCounterFormatStrings, D_801DB07C);
+      drawTextBufferAt((s16)(x + 0x3E), (s16)(y + 0x18), 0, D_80145AD4);
     } else {
       sprintf((char *)D_80145AD4, (char *)rightAlignedDecimalFormat,
               D_801DB07C);
-      func_8014FF0C((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
+      drawTextBufferAt((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
     }
     break;
   case 3:
     if (D_801DB07C < 100) {
       sprintf((char *)D_80145AD4, (char *)callStageHandlers, D_801DB07C);
-      func_8014FF0C((s16)(x + 0x36), (s16)(y + 0x18), 0, D_80145AD4);
+      drawTextBufferAt((s16)(x + 0x36), (s16)(y + 0x18), 0, D_80145AD4);
     } else {
       sprintf((char *)D_80145AD4, (char *)rightAlignedDecimalFormat,
               D_801DB07C);
-      func_8014FF0C((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
+      drawTextBufferAt((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
     }
     break;
   case 4:
     if (D_801DB07C < 1000) {
       sprintf((char *)D_80145AD4, (char *)D_801D0C18, D_801DB07C);
-      func_8014FF0C((s16)(x + 0x2E), (s16)(y + 0x18), 0, D_80145AD4);
+      drawTextBufferAt((s16)(x + 0x2E), (s16)(y + 0x18), 0, D_80145AD4);
     } else {
       sprintf((char *)D_80145AD4, (char *)rightAlignedDecimalFormat,
               D_801DB07C);
-      func_8014FF0C((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
+      drawTextBufferAt((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
     }
     break;
   default:
     sprintf((char *)D_80145AD4, (char *)rightAlignedDecimalFormat,
             D_801DB07C);
-    func_8014FF0C((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
+    drawTextBufferAt((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
     break;
   }
   drawEncodedTextAt((s16)(x + 0x4E), (s16)(y + 0x18), 0, 1, (u32)D_801DACB4);

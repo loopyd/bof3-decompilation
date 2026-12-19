@@ -3,7 +3,7 @@
 /* Shared halfword read by the sibling battle lifts as the selected battle kind
  * (src/bof3/battle/applyKindMaskSelection.c reads it as `index`,
  * src/bof3/battle/resolveKindResultMode.c as `state`/`selected_kind`). */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* @source 0x801EEF3C
  * @behavior Reads the shared battle-kind halfword at 0x801463C0 and returns the
@@ -16,7 +16,7 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
  * @residual none
  */
 u8 queryKindResultCode(void) {
-  u16 kind = D_801463C0;
+  u16 kind = battleKindState;
 
   if (kind == 0x27) {
     goto kind_27;

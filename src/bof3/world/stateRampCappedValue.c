@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s16 D_8014932C;
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 extern u8 D_80149333;
 
 /* @source 0x801F2CBC
@@ -20,7 +20,7 @@ void stateRampCappedValue(void) {
 
   value = D_8014932C;
   if (value < 1500) {
-    record = D_80148210;
+    record = workCounterRecordState;
     D_8014932C = value + 64;
     record[5] -= 2;
   } else {

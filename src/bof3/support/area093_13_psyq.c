@@ -7,9 +7,9 @@ WEAK_SYMBOL_AT(uiMode, 0x801448EB);
 extern s8 fairyProgress;
 WEAK_SYMBOL_AT(fairyProgress, 0x801448EC);
 /* @source 0x801448ED */
-extern s8 D_801448ED;
-WEAK_SYMBOL_AT(D_801448ED, 0x801448ED);
-WEAK_SYMBOL_AT(func_8015C088, 0x8015C088);
+extern s8 fairySlotIndexState;
+WEAK_SYMBOL_AT(fairySlotIndexState, 0x801448ED);
+WEAK_SYMBOL_AT(startFrontendSession, 0x8015C088);
 /* @source 0x801F2C44 */
 extern u8 area093PackedTable[];
 WEAK_SYMBOL_AT(area093PackedTable, 0x801F2C44);

@@ -30,7 +30,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC declare it. The address keeps its
  * generated undefined_syms_auto.txt row because the remaining asm spans
  * stateAimRecordHeading and stateCountdownAimPosition still load it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Overlay frame-loop helper reached here with no argument set up by this body,
  * the form the exact bmagic siblings
@@ -38,7 +38,7 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC and drawBattlerRecordPointSnap
  * PositionWhenSlotUnavailableAndOnRangeHitRaiseFlag2000ForwardSlotSetHeading
  * TowardBattleRecordAndAdvanceWorkByte2BmagicMagic01200_801EF188 call it with. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Two-argument angle helper: the exact bmagic sibling
  * seedWorkMotionFromBattlerClassThenSetHeadingToward8014638CPublishHalfwordPair
@@ -50,7 +50,7 @@ extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 /* One-argument overlay helper; every caller in this tree passes an encoded
  * constant, here 0x100. Bound by this target's generated
  * undefined_funcs_auto.txt row. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEF28
  * @behavior Per-frame handler selected by the scratchpad work object's dispatch
@@ -71,7 +71,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           the work object, then stores the record's word 0x3C there plus
  *           0x800000; the addition is materialised with lui 0x80 because the
  *           constant does not fit an addiu, and its store fills the call delay
- *           slot of the shared helper func_800AF764.
+ *           slot of the shared helper updateBattleWorkPass.
  *           It then aims the work object at the record published at 0x8014638C,
  *           whose pointer is loaded into a saved register after that call and
  *           reused by both angle calls. The first func_8017A138 takes the word
@@ -82,7 +82,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           second func_8017A138 takes the halfword differences 0x2E and 0x30,
  *           and its answer minus 0x200 masked to 0xFFF is stored into work word
  *           0x14 as the argument 0x100 is set up and the shared helper
- *           func_8015D71C is called, that store filling the delay slot.
+ *           requestResourceSelector is called, that store filling the delay slot.
  *           Last it re-arms the countdown to 0x20, re-reading the cell for that
  *           store, and advances the dispatch byte 0x2, again through a fresh
  *           cell read, so the next frame runs entry 1 at 0x801EF04C. Takes no
@@ -110,8 +110,8 @@ void decrementDirectionAngleRearm(void) {
     *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
     *(u32 *)(work + 0x3C) = *(u32 *)(record + 0x3C) + 0x800000;
-    func_800AF764();
-    aim = D_8014638C;
+    updateBattleWorkPass();
+    aim = battleSourceRecordState;
     target = g_battle_work;
     direction = func_8017A138(*(s32 *)(aim + 0x34) - *(s32 *)(target + 0x34),
                               *(s32 *)(aim + 0x38) - *(s32 *)(target + 0x38));
@@ -121,7 +121,7 @@ void decrementDirectionAngleRearm(void) {
     angle = func_8017A138(*(s16 *)(aim + 0x2E) - *(s16 *)(motion + 0x2E),
                           *(s16 *)(aim + 0x30) - *(s16 *)(motion + 0x30));
     *(s32 *)(g_battle_work + 0x14) = (angle - 0x200) & 0xFFF;
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     g_battle_work[9] = 0x20;
     g_battle_work[2]++;
   }

@@ -42,7 +42,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * by, and the vertex cell at 0x1F80001C, the second vertex of the shared quad.
  * The original forms both with their own `lui`/`addiu` pair and derives the
  * neighbouring cells from those registers. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
 /* Per-band phase-offset table at 0x801F003C, an interior word of the same
@@ -157,7 +157,7 @@ void renderRingsSixtyUnit(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
-  amp = &D_1F800008;
+  amp = &scratchpadWidthState;
   rows = (s16 *)(amp - 4);
   cells = (s16 *)(amp - 2);
   *amp = g_battle_work[9];

@@ -4,11 +4,11 @@
 /* Resident helpers this overlay calls, declared the way its siblings declare
  * them: func_801AFE18 initialises the 0x20-byte projection scratch handed as
  * arg0, func_801AFF04 projects the three-word point handed as arg0 into the
- * screen halfword pair written at arg1, and func_8017AA94 stamps the LINE_G2
+ * screen halfword pair written at arg1, and stampPrimitiveHeader stamps the LINE_G2
  * packet at the address it is handed before the primitive is written. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void func_8017AA94(void* arg0);
+void stampPrimitiveHeader(void* arg0);
 
 /* @source 0x801FA19C
  * @behavior Emits one semi-transparent Gouraud line between the two work points
@@ -16,7 +16,7 @@ void func_8017AA94(void* arg0);
  * GetTPage(0, 1, 0x3C0, 0x100) at the primitive cursor 0x8014598C through
  * SetDrawMode with both dither fields clear and a null texture window, queues
  * that 0x0C-byte draw-mode packet under OT slot 1 with appendRenderPrim, and
- * re-reads the cursor as the LINE_G2 packet the body then fills: func_8017AA94
+ * re-reads the cursor as the LINE_G2 packet the body then fills: stampPrimitiveHeader
  * stamps it, SetSemiTrans marks it translucent, and func_801AFE18 fills the
  * 0x20-byte projection scratch in the same 0x50-byte frame. Both arguments are
  * three-word positions projected in turn through func_801AFF04 into the same
@@ -54,7 +54,7 @@ void renderTranslucentLineBetween(
   appendRenderPrim(1, 0xC);
 
   line = (LINE_G2*)g_PrimCursor;
-  func_8017AA94(line);
+  stampPrimitiveHeader(line);
   SetSemiTrans(line, 1);
 
   func_801AFE18(scratch);

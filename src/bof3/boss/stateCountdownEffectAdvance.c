@@ -27,7 +27,7 @@ extern void func_801E52F0(u16 effect_id); /* @source 0x801E52F0 */
 /* Shared main-executable helper at 0x800A9820, bound through this target's
  * generated undefined-funcs map. It receives the shared battle byte at
  * 0x80146384; its role beyond that argument stays unestablished. */
-extern void func_800A9820(u8 value); /* @source 0x800A9820 */
+extern void markBattlerTargetReady(u8 value); /* @source 0x800A9820 */
 
 /* Shared main-executable flag-and-slot helper at 0x801E5704, bound through
  * this target's generated undefined-funcs map; this body calls it with no
@@ -86,7 +86,7 @@ void stateCountdownEffectAdvance(void) {
   delta = *(s32 *)(work + 0x34) + *(s32 *)(work + 0xC);
   *(s32 *)(work + 0x34) = delta;
   if (delta == *(s32 *)(work + 0x18)) {
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     func_801E5704();
     work = D_1F800044;
     work[1] = (u8)(work[1] + 1);

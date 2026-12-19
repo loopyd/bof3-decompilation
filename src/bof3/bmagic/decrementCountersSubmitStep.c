@@ -2,20 +2,20 @@
 
 /* Shared record-submit helper at 0x80196718: submits the record it is handed.
  * include/bof3/battle/battle03_internal.h declares
- * `void func_80196718(void* arg0)`, and both exact bmagic siblings
+ * `void submitBattleRecord(void* arg0)`, and both exact bmagic siblings
  * submitRecordStoreEffectByteBClearWorkByte9SetByteATo2ThenAdvanceWorkByte1
  * BmagicMagic11700_801EEC90 and
  * decrementWorkByteBRecordCountersAndWorkByte9ThenSubmitRecordAndAdvanceWork-
  * Byte1OnZeroBmagicMagic01000_801EEE20 call the same address with the same
  * one-argument shape. */
-void func_80196718(void* arg0);
+void submitBattleRecord(void* arg0);
 
 /* Shared helper at 0x800AF814, invoked with the shared battle byte at
  * 0x80146384 that the same bmagic siblings read. No include/ header declares it
  * and its role is not proven, so the name stays address-anchored and the
  * declaration keeps the single zero-extended byte argument the original
  * encodes (lbu $a0 before the jal). */
-void func_800AF814(u8 arg0);
+void completeBattlerTarget(u8 arg0);
 
 /*
  * Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
@@ -47,12 +47,12 @@ typedef struct BmagicMagic11700CounterRecord {
   u8 pad_03[9];
 } BmagicMagic11700CounterRecord;
 
-extern BmagicMagic11700CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern BmagicMagic11700CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 
 /* Battle record published at 0x8014638C: this body loads the word and hands the
- * loaded pointer to func_80196718 exactly as the exact bmagic siblings do. Its
+ * loaded pointer to submitBattleRecord exactly as the exact bmagic siblings do. Its
  * role is not proven, so the name stays address-anchored. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * the shared helpers consume. It lives outside this overlay, so it keeps its
@@ -72,8 +72,8 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * cell and decrements the work object's byte 0xA, testing that byte against
  * zero (andi $v0,$v0,0xFF, beqz). A non-zero byte 0xA steps the state byte 1
  * back by one, while a byte 0xA that reaches zero submits the battle record
- * published at 0x8014638C through func_80196718, passes the shared battle byte
- * at 0x80146384 to func_800AF814 and steps the state byte 1 forward by one. Both
+ * published at 0x8014638C through submitBattleRecord, passes the shared battle byte
+ * at 0x80146384 to completeBattlerTarget and steps the state byte 1 forward by one. Both
  * arms end in the same byte-width store, which the original shares at one out-
  * of-line block reached by a `j` from the step-back arm, so the forward arm
  * falls through into it. Each group re-reads the cell because a store through
@@ -92,15 +92,15 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  */
 void decrementCountersSubmitStep(
     void) {
-  D_80145BD6[g_battle_work[0xB]].counter_00--;
-  D_80145BD6[g_battle_work[0xB]].counter_01--;
-  D_80145BD6[g_battle_work[0xB]].counter_02--;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_00--;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_01--;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_02--;
   if (--g_battle_work[9] == 0) {
     if (--g_battle_work[0xA] != 0) {
       g_battle_work[1]--;
     } else {
-      func_80196718(D_8014638C);
-      func_800AF814(D_80146384);
+      submitBattleRecord(battleSourceRecordState);
+      completeBattlerTarget(D_80146384);
       g_battle_work[1]++;
     }
   }

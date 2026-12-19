@@ -7,17 +7,17 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 /* Acting battler selector of the main executable. Party records are indexed 0
  * to 2 and enemy records by selector minus 3, so this handler copies only from
  * the enemy run. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Enemy work-record run at 0x801EB630 in main executable RAM, outside this
  * overlay image, whose 0x118-byte stride the selector minus three indexes. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Queued action-slot store at 0x801EC330 in main executable RAM, whose
  * 0x78-byte stride the claimed index scales. The original reaches each stamped
  * field as lui percent-hi plus addu plus sb of its own flat symbol, so the
  * fields keep their own declarations rather than one shared record base. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
@@ -45,9 +45,9 @@ typedef struct {
  *           action-slot entry through claimFreeActionSlot with the identity
  *           pair (3, 4) and uses the low byte of the returned word as the slot
  *           index without testing the 0xFF no-free-entry code. It copies the
- *           0x74-byte enemy work head at D_80146374 minus three times the
- *           0x118-byte record stride from D_801EB630 into the entry selected by
- *           slot times 0x78 at D_801EC330 as seven 16-byte chunks plus one
+ *           0x74-byte enemy work head at actingBattlerIndexState minus three times the
+ *           0x118-byte record stride from enemyReserveRecordsTable into the entry selected by
+ *           slot times 0x78 at queuedSlotStoreTable as seven 16-byte chunks plus one
  *           trailing word, and stamps entry bytes +0x01 = 0, +0x02 = 0,
  *           +0x06 = 3, +0x05 = 4, +0x09 = 0 and +0x29 = 3. The entry word at
  *           +0x74 is left as copied. It takes no arguments and returns nothing;
@@ -73,10 +73,10 @@ void claimSlotHeadStamp(
     return;
   }
   slot = (u8)claimFreeActionSlot(3u, 4u);
-  enemy = D_80146374;
+  enemy = actingBattlerIndexState;
   enemy -= 3;
-  *(SlotRecordHead *)(D_801EC330 + slot * 0x78u) =
-      *(SlotRecordHead *)(D_801EB630 + enemy * 0x118);
+  *(SlotRecordHead *)(queuedSlotStoreTable + slot * 0x78u) =
+      *(SlotRecordHead *)(enemyReserveRecordsTable + enemy * 0x118);
   D_801EC331[slot * 0x78u] = 0;
   D_801EC332[slot * 0x78u] = 0;
   D_801EC336[slot * 0x78u] = 3;

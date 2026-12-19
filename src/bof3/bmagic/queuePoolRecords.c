@@ -23,7 +23,7 @@ extern u8 resourceClaimFreeRecord(void); /* @source 0x801F02D4 */
 
 /* Shared main-executable helper at 0x8015D71C, called once per claimed record
  * with the selector 0x100. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEE8C
  * @behavior Work-byte-1 state 1 of this overlay: entry 1 of the four-word code
@@ -63,7 +63,7 @@ void queuePoolRecords(void) {
 
   if (--g_battle_work[9] == 0) {
     for (count = 0; count < 0x10; count++) {
-      func_8015D71C(0x100);
+      requestResourceSelector(0x100);
       slot = resourceClaimFreeRecord();
       if (slot != 0xFF) {
         offset = slot * 0x78;

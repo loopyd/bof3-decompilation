@@ -14,14 +14,14 @@ extern u16 D_80147A8C;
 extern u16 D_80147A8E;
 extern u16 D_80147A90;
 extern u16 D_80147A92;
-extern u16 D_80147A96;
+extern u16 workDistanceState;
 extern u16 D_80147B24;
 extern u16 D_80147B26;
-extern u16 D_80147B28;
+extern u16 basePointYState;
 extern u16 D_80147B2A;
 extern u16 D_80147B2E;
 
-void func_8015B5A8(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 void queueTaskFacingMarkers(void);
 
 /* @source 0x801F2CB0
@@ -49,8 +49,8 @@ void setupTaskFacing(void) {
   if (mode == 0 || mode == 2) {
     D_80146866 = 0;
     D_80146867 = 0;
-    func_8015B5A8((u32)exeFlagBank, 0x16);
-    func_8015B5A8((u32)exeFlagBank, 0x17);
+    clearSharedFlagBit((u32)exeFlagBank, 0x16);
+    clearSharedFlagBit((u32)exeFlagBank, 0x17);
     return;
   }
   if (mode == 1) {
@@ -62,12 +62,12 @@ void setupTaskFacing(void) {
     second = D_801F3FB5[(D_80146867 & 3) * 2];
     D_80147A90 = 0x8000;
     D_80147A92 = second;
-    D_80147A96 = 0x80;
+    workDistanceState = 0x80;
     D_80147ACC |= 0x80;
     D_80147B26 = D_801F3FBC[((D_80146867 & 0x30) >> 4) * 2];
     D_80147B24 = 0x8000;
     D_80147B2A = D_801F3FBD[((D_80146867 & 0x30) >> 4) * 2];
-    D_80147B28 = 0x8000;
+    basePointYState = 0x8000;
     D_80147B2E = 0x80;
     D_80147B64 |= 0x80;
     queueTaskFacingMarkers();

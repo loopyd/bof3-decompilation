@@ -25,19 +25,19 @@ void setupSelectionGridSubstate(void) {
   u8 counter;
   u8 value;
 
-  active = D_801EB4D8;
+  active = activeSelectionSlotState;
   active[1] = 4;
   initSelectionGridBand();
-  flags = *(u32 *)(D_801EB4D8 + 0x10);
+  flags = *(u32 *)(activeSelectionSlotState + 0x10);
   if ((flags & 2u) != 0u) {
     if ((flags & 0x20000u) == 0u) {
       selectionScroll = 2;
     }
   }
-  work = D_801EBF08;
+  work = battleMessageSlotState;
   counter = D_801462E3;
   value = work[5];
   D_801462E4 = 0;
   D_801462E3 = counter + 1;
-  D_80148656 = value;
+  shopWorkBlockState = value;
 }

@@ -12,7 +12,7 @@ extern u8 D_80144984[];
  * byte 0x06, which this panel tests against the level cap, and the experience
  * word at record byte 0x08, which it formats into the experience row.
  * @source 0x8014496E @kind data */
-extern u8 D_8014496E[];
+extern u8 partyLevelTable[];
 /* @source 0x80144970 @kind data */
 extern u8 D_80144970[];
 
@@ -27,7 +27,7 @@ extern u8 D_80145AD4[];
  * format "%7d" and the seven-dash placeholder that replaces it at the level
  * cap.
  * @source 0x801D0C20 @kind data */
-extern const char D_801D0C20[];
+extern const char saveNameFormatStrings[];
 /* @source 0x801D0C44 @kind data */
 extern const char D_801D0C44[];
 /* @source 0x801D0C48 @kind data */
@@ -108,7 +108,7 @@ typedef struct BateAttributeBlock {
  *   0x20($sp) and the alignment byte to 0x18($sp) across the calls.
  *   The payload names this span from the jal at 0x801D5F28 inside
  *   func_801D5E90, which passes the task origin halfwords, the leading byte of
- *   the 0x140-byte record D_80145FCC[task byte 0xC] and the low byte of its own
+ *   the 0x140-byte record characterIndexTable[task byte 0xC] and the low byte of its own
  *   second argument, right after the equipment-slot block
  *   renderEquipSlotRows for the same arguments. One payload cmp
  *   proved these 0x3A0 bytes equal drawPartyMemberAttributesAndExpPanelShisu00_801D4754
@@ -144,13 +144,13 @@ void renderPartyAttributeExp(s16 x, s16 y,
   align = flag ? 7 : 0;
   func_801AED54((s16)(x + 2), (s16)(y + 2), 0x86, 0x2A, 0xF1);
   record = (BateAttributeBlock*)&D_80144984[index * 164];
-  sprintf((char*)D_80145AD4, D_801D0C20, record->power);
+  sprintf((char*)D_80145AD4, saveNameFormatStrings, record->power);
   drawGlyphString((s16)(x + 0x29), (s16)(y + 5), align, D_80145AD4);
-  sprintf((char*)D_80145AD4, D_801D0C20, record->defense);
+  sprintf((char*)D_80145AD4, saveNameFormatStrings, record->defense);
   drawGlyphString((s16)(x + 0x29), (s16)(y + 0x12), align, D_80145AD4);
-  sprintf((char*)D_80145AD4, D_801D0C20, record->intelligence);
+  sprintf((char*)D_80145AD4, saveNameFormatStrings, record->intelligence);
   drawGlyphString((s16)(x + 0x6F), (s16)(y + 5), align, D_80145AD4);
-  sprintf((char*)D_80145AD4, D_801D0C20, record->agility);
+  sprintf((char*)D_80145AD4, saveNameFormatStrings, record->agility);
   drawGlyphString((s16)(x + 0x6F), (s16)(y + 0x12), align, D_80145AD4);
   drawEncodedTextAt((s16)(x + 5), (s16)(y + 3), align, 4, (u32)D_801D8B84);
   drawEncodedTextAt((s16)(x + 5), (s16)(y + 0x10), align, 4,
@@ -166,7 +166,7 @@ void renderPartyAttributeExp(s16 x, s16 y,
   drawGlyphString((s16)(x + 0x4E), (s16)(y + 0x30), align, D_80145AD4);
   renderTpageGraphType((u16)(x + 0x36),
                                                   (u16)(y + 0x39), 5, flag);
-  level = D_8014496E[index * 164];
+  level = partyLevelTable[index * 164];
   if (level < 0x63) {
     sprintf((char*)D_80145AD4, D_801D0C44,
             sumLevelExp(index, (u8)(level + 1)));

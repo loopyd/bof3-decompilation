@@ -10,6 +10,6 @@
 void callModePhaseHandler(void) {
   Battle03FiveDispatchTable handlers;
 
-  handlers = D_801D0F58;
+  handlers = modePhaseHandlersTable;
   handlers.handlers[SPAD_PTR_SLOT(volatile u8, 0x44u)[1]]();
 }

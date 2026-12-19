@@ -9,7 +9,7 @@ extern s32 D_8014600C; /* @source 0x8014600C @kind unknown */
 extern u8 D_801F4644[]; /* @source 0x801F4644 @kind table */
 
 /* Shared front-end record allocator and seeder at 0x8015CC00: the variant of
- * func_8015CB18 used by this payload's step-0/1/2 handlers. It takes the next
+ * seedFrontendRecord used by this payload's step-0/1/2 handlers. It takes the next
  * free 0x74-byte record index from findFreeRecord and fills the same fields
  * (record byte +6 = arg0, word +0x0C = arg1, word +0x10 = arg2, halfword +0x2E
  * = arg3, halfword +0x30 = arg4) plus one extra word argument arg5, then
@@ -40,7 +40,7 @@ u8 func_8015CC00(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4, s32 arg5);
  * at 0x801F41A4 plus one extra forwarded word, so its statement order, operand
  * forms, offset spelling and declaration style come from that sibling and only
  * this function's own bindings are written here. The sibling seeds through
- * func_8015CB18 with the pair D_80145FFE/D_80146000; here the call is
+ * seedFrontendRecord with the pair D_80145FFE/D_80146000; here the call is
  * func_8015CC00 (the sibling's callee +0xE8, the extended seeder of the same
  * module) with the same pair plus the `lw` of D_8014600C as a sixth, stack-passed
  * argument, which is what grows the body from 0x80 to 0x8C bytes and moves both

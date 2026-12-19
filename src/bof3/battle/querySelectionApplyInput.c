@@ -8,8 +8,8 @@
  * @residual none
  */
 u8 querySelectionApplyInput(s32 input_mask) {
-  if ((u8)querySelectionChance(actingBattlerWorkIndex, D_80146394) == 0) {
-    func_800A31E0(D_80146394, (u16)input_mask);
+  if ((u8)querySelectionChance(actingBattlerWorkIndex, damageTargetIndexState) == 0) {
+    func_800A31E0(damageTargetIndexState, (u16)input_mask);
     return 0;
   }
   return 1;

@@ -55,22 +55,22 @@ extern u8 D_801F4A74[];
 
 /* Shared front-end helpers of the main executable, all outside this payload
  * and bound through this target's generated undefined function map. */
-void func_8015C058(void);
-void func_8015C088(void);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 void func_801BE1B0(u32 arg0);
-void func_8015B580(void *flag_bank, u8 bit_index);
-void func_8015B5A8(void *flag_bank, u8 bit_index);
+void setSharedFlagBit(void *flag_bank, u8 bit_index);
+void clearSharedFlagBit(void *flag_bank, u8 bit_index);
 void func_801B3CCC(s32 arg0);
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 
 /* @source 0x801F40C0
  * @behavior Overlay entry-mode dispatcher: switches on the signed shared mode
  *           byte 0x801448EC through this payload's twelve-word jump table at
  *           0x801F2C04, returning untouched for the empty slots 3, 4, 8, 9
- *           and every value outside 0..11. Mode 0 runs func_8015C058,
+ *           and every value outside 0..11. Mode 0 runs releaseFrontendOverlay,
  *           func_801BE1B0(0), sets 0x80145ED8, raises bits 0x1270 of
  *           0x80146258, submits flag 0x66 of bank 0x80144F28 through
- *           func_8015B580 and advances to mode 1. Mode 1 adds 0x40 to the
+ *           setSharedFlagBit and advances to mode 1. Mode 1 adds 0x40 to the
  *           shared halfword 0x8014932C until it reaches 0x680, then advances
  *           to mode 2; both paths store 2 into 0x80149333. Mode 2, while
  *           0x80143BB0 is zero, saves the original 0x80145AA4 halfword to
@@ -78,13 +78,13 @@ void func_80150224(s32 action_id);
  *           nibble through 0x801F4A74 and stores the composed halfword back.
  *           Mode 5 sets 0x80146867 and advances to mode 6. Mode 6 subtracts
  *           0x40 from 0x8014932C until it reaches zero, then advances to mode
- *           7, runs func_8015C088 and stores 2 into 0x80149333 on both paths.
- *           Mode 7 runs func_8015C058, clears 0x80145ED8, masks 0x80146258
+ *           7, runs startFrontendSession and stores 2 into 0x80149333 on both paths.
+ *           Mode 7 runs releaseFrontendOverlay, clears 0x80145ED8, masks 0x80146258
  *           with 0xED8F, clears flag 0x66 of bank 0x80144F28 through
- *           func_8015B5A8, runs func_801B3CCC(0) and clears 0x801448EB and
- *           the mode byte. Mode 10 submits action 1 through func_80150224,
+ *           clearSharedFlagBit, runs func_801B3CCC(0) and clears 0x801448EB and
+ *           the mode byte. Mode 10 submits action 1 through startFrontendAction,
  *           latches 0x80143BB0 to 2 and advances to mode 11. Mode 11 waits
- *           until 0x80143BB0 differs from 2, then runs func_8015C058 and
+ *           until 0x80143BB0 differs from 2, then runs releaseFrontendOverlay and
  *           clears 0x801448EB and the mode byte. Takes no arguments and
  *           returns nothing; the 0x28-byte frame keeps ra and s0 only.
  *
@@ -103,11 +103,11 @@ void func_80150224(s32 action_id);
 void dispatchEntryMode(void) {
   switch (fairyProgress) {
   case 0:
-    func_8015C058();
+    releaseFrontendOverlay();
     func_801BE1B0(0);
     D_80145ED8 = 1;
     D_80146258 |= 0x1270;
-    func_8015B580(&exeFlagBank, 0x66);
+    setSharedFlagBit(&exeFlagBank, 0x66);
     fairyProgress = 1;
     break;
   case 1:
@@ -140,26 +140,26 @@ void dispatchEntryMode(void) {
     } else {
       fairyProgress = 7;
     }
-    func_8015C088();
+    startFrontendSession();
     D_80149333 = 2;
     break;
   case 7:
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80145ED8 = 0;
     D_80146258 &= 0xED8F;
-    func_8015B5A8(&exeFlagBank, 0x66);
+    clearSharedFlagBit(&exeFlagBank, 0x66);
     func_801B3CCC(0);
     uiMode = 0;
     fairyProgress = 0;
     break;
   case 10:
-    func_80150224(1);
+    startFrontendAction(1);
     D_80143BB0 = 2;
     fairyProgress = 0xB;
     break;
   case 11:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       fairyProgress = 0;
     }

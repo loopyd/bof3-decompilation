@@ -4,7 +4,7 @@ void func_801E3160(void);
 
 /* Shared battle flag halfword the main program keeps at 0x801462E8: bit 0x800
  * is the pending-enemy flag the battle step code at 0x800ADFBC dispatches on. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Battle global byte at 0x801463C8 that the shared battle code subtracts from
  * enemy work halfword +0x96; the EXE-side 0x801E4E10 folds the same halfword by
@@ -51,7 +51,7 @@ void callEnemyReadyFold(void) {
     FIELD_REF(u16, battleCurrentEnemyWork, 0x96u) -= D_801463C8;
   }
 
-  flags = &D_801462E8;
+  flags = &battleFlagsState;
   *flags |= 0x800u;
 
   FIELD_REF(u8, battleCurrentEnemyWork, 0xF5u) = 0u;

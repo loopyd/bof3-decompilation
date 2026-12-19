@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * anchor once in the shared block after the route branch.
  * @source 0x1F800018 @kind data
  */
-extern s16 D_1F800018;
+extern s16 scratchpadEdgeZState;
 
 /* The four scratchpad corner vectors at 0x1F800014 that RotTransPers4 projects
  * into the packet corner pairs. The closing quad of the body names this deck
@@ -150,7 +150,7 @@ void renderTexturedCellQuads(
         SPAD_REF(s16, 0x2Cu) = value;
   }
   i = 0;
-  vz = &D_1F800018;
+  vz = &scratchpadEdgeZState;
   depthWork = D_1F800044;
   vx = (s16*)((u8*)vz - 4);
   depthA = FIELD_REF(u16, depthWork, 0x3Eu) - FIELD_REF(u16, depthWork, 0x2Eu);

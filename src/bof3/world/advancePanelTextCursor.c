@@ -67,13 +67,13 @@ void advancePanelTextCursor(void) {
 
     entry = scratchpadWorkPointer;
     index = entry[0x4Bu];
-    limit = D_801E1E78[index].byte_00;
+    limit = panelMessageEntryTable[index].byte_00;
     if ((u32)entry[0x49u] >= (u32)limit) {
       entry[0x49u] = limit;
 
       entry = scratchpadWorkPointer;
       index = entry[0x4Bu];
-      if (D_801E1E78[index].byte_08 != 0xFFu) {
+      if (panelMessageEntryTable[index].byte_08 != 0xFFu) {
         entry[0x0Au] = 4u;
       } else {
         entry[0x0Au] = 0u;
@@ -81,11 +81,11 @@ void advancePanelTextCursor(void) {
 
       entry = scratchpadWorkPointer;
       index = entry[0x4Bu];
-      entry[9] = D_801E1E78[index].byte_09;
+      entry[9] = panelMessageEntryTable[index].byte_09;
 
       entry = scratchpadWorkPointer;
       index = entry[0x4Bu];
-      repoint = (u8*)D_801E1E78[index].word_04;
+      repoint = (u8*)panelMessageEntryTable[index].word_04;
       entry[1u] = (u8)(entry[1u] + 1u);
       *(u8**)(entry + 0x50u) = repoint;
     }
@@ -97,6 +97,6 @@ void advancePanelTextCursor(void) {
   panel = scratchpadWorkPointer;
   if (panel[0x49u] != 0u) {
     drawEncodedTextAt(*(s16*)(panel + 0x2Eu), (s16)(D_80144154 + 2u), 0,
-                  panel[0x49u], D_801E1E78[panel[0x4Bu]].word_04);
+                  panel[0x49u], panelMessageEntryTable[panel[0x4Bu]].word_04);
   }
 }

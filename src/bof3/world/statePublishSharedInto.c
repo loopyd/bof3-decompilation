@@ -5,7 +5,7 @@
  * address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared main-executable byte this body publishes into the work record. Its role
  * is not established, so it stays address-anchored.
@@ -33,7 +33,7 @@ extern u8 D_8014933E;
 void statePublishSharedInto(void) {
   u8* record;
 
-  record = D_80146250;
+  record = publishedWorkRecordState;
   record[0x12C] &= 0xFE;
   SPAD_PTR_SLOT(u8, 0x44u)[0x29] = D_8014933E;
 }

@@ -1,16 +1,16 @@
 #include "bof3/ui/shop00_internal.h"
 
 /* @source 0x801DE4C8
- * @behavior phase handler at entry 2 of the shop phase table D_801E5BEC, which
+ * @behavior phase handler at entry 2 of the shop phase table listSelectionPhaseTable, which
  *           the dispatcher dispatchUiPhaseTable4 indexes with the UI phase byte
  *           D_80148651: it draws the slot list with its selection cursors
  *           through renderShopListCursors, then submits the shop
  *           panel row through drawEncodedTextAt at 0x1A by 0x14 with the texture
  *           0x60 while the published saved-selection id D_801E6254 still holds
  *           the 0xFF no-selection sentinel, and with 0x61 plus that id's
- *           164-byte field record D_80144968[164 * D_80181B10[id]] through
+ *           164-byte field record characterRecordTable[164 * fieldRecordIndexTable[id]] through
  *           func_8016620C(0, 5, record) once a saved id exists. It then reads
- *           the pad direction func_8014E640 returns for the 0xF000 mask of the
+ *           the pad direction decodePadDirection returns for the 0xF000 mask of the
  *           pad state GAME_FRONT_PAD_STATE and the visible-list length func_801BDB7C(0):
  *           a 0x8000 or 0x2000 direction while the off-screen list D_801E6250
  *           holds a slot flips the cursor kind byte D_80148658 between the
@@ -21,12 +21,12 @@
  *           0x4000 increments it and wraps it back to zero once it passes the
  *           last slot; when either step moved the cursor pair the handler plays
  *           the cue 0x100. When the pad state shares the confirm mask
- *           D_80145AC2 it plays cue 0x103 and copies the cursor into the saved
- *           pair D_8014865A/D_8014865D while that pair still holds the 0x7F
+ *           confirmPadMaskState it plays cue 0x103 and copies the cursor into the saved
+ *           pair D_8014865A/selectionSlotIndexState while that pair still holds the 0x7F
  *           sentinel, and otherwise publishes the id swapSelectionIds returns
  *           into D_801E6254, plays cue 0x107 for a real id or cue 0x103 for the
  *           0xFF sentinel, and re-arms the saved pair with 0x7F. When the pad
- *           state shares the cancel mask D_80145AC4 instead it plays cue 0x106
+ *           state shares the cancel mask padCancelMaskState instead it plays cue 0x106
  *           and clears the saved pair, or, with nothing saved, clears the UI
  *           sub-step byte D_80148652, increments the UI phase byte D_80148651
  *           and switches the frontend-local mode through setFrontLocalMode with
@@ -57,20 +57,20 @@ void drawSwapSavedSelection(void) {
 
   renderShopListCursors();
   if (D_801E6254 == 0xFF) {
-    drawEncodedTextAt(0x1A, 0x14, 0, 0xFF, func_801502D0(0x60));
+    drawEncodedTextAt(0x1A, 0x14, 0, 0xFF, resolveTextHandle(0x60));
   } else {
-    func_8016620C(0, 5, (u32)(D_80144968 + 164 * D_80181B10[D_801E6254]));
-    drawEncodedTextAt(0x1A, 0x14, 0, 0xFF, func_801502D0(0x61));
+    func_8016620C(0, 5, (u32)(characterRecordTable + 164 * fieldRecordIndexTable[D_801E6254]));
+    drawEncodedTextAt(0x1A, 0x14, 0, 0xFF, resolveTextHandle(0x61));
   }
 
-  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF000);
+  direction = decodePadDirection(GAME_FRONT_PAD_STATE & 0xF000);
   count = func_801BDB7C(0);
-  kind = D_80148656[2];
-  slot = D_80148656[3];
+  kind = shopWorkBlockState[2];
+  slot = shopWorkBlockState[3];
 
   if (direction & 0xA000) {
     if (D_801E6250 != 0) {
-      D_80148656[2] = kind ^ 1;
+      shopWorkBlockState[2] = kind ^ 1;
     }
   }
 
@@ -87,7 +87,7 @@ void drawSwapSavedSelection(void) {
   if (direction & 0x1000) {
     u8* cur;
 
-    cur = &D_80148656[3];
+    cur = &shopWorkBlockState[3];
     index = *cur - 1;
     *cur = index;
     if ((s8)index < 0) {
@@ -101,7 +101,7 @@ void drawSwapSavedSelection(void) {
   } else if (direction & 0x4000) {
     u8* cur;
 
-    cur = &D_80148656[3];
+    cur = &shopWorkBlockState[3];
     index = *cur + 1;
     *cur = index;
     if (D_80148658 == 0) {
@@ -115,26 +115,26 @@ void drawSwapSavedSelection(void) {
     }
   }
 
-  if (kind != D_80148656[2] || slot != D_80148656[3]) {
-    func_8015DF18(0x100);
+  if (kind != shopWorkBlockState[2] || slot != shopWorkBlockState[3]) {
+    queueFrontendCue(0x100);
   }
 
-  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & confirmPadMaskState) {
     if (PSX_REF(s8, (u32)&D_8014865A) == 0x7F) {
-      func_8015DF18(0x103);
-      PSX_REF(s8, (u32)&D_8014865A) = D_80148656[2];
-      D_8014865D = D_80148656[3];
+      queueFrontendCue(0x103);
+      PSX_REF(s8, (u32)&D_8014865A) = shopWorkBlockState[2];
+      selectionSlotIndexState = shopWorkBlockState[3];
     } else {
       D_801E6254 = swapSelectionIds();
-      func_8015DF18(D_801E6254 == 0xFF ? 0x103 : 0x107);
+      queueFrontendCue(D_801E6254 == 0xFF ? 0x103 : 0x107);
       D_8014865A = 0x7F;
-      D_8014865D = 0x7F;
+      selectionSlotIndexState = 0x7F;
     }
-  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
-    func_8015DF18(0x106);
+  } else if (GAME_FRONT_PAD_STATE & padCancelMaskState) {
+    queueFrontendCue(0x106);
     if (PSX_REF(s8, (u32)&D_8014865A) != 0x7F) {
       PSX_REF(s8, (u32)&D_8014865A) = 0x7F;
-      D_8014865D = 0x7F;
+      selectionSlotIndexState = 0x7F;
     } else {
       D_80148652 = 0;
       D_80148651 += 1;

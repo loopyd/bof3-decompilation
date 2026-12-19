@@ -4,9 +4,9 @@
  * sequence except for the mode and increment literals. */
 
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F2C68
  * @behavior Overlay handler: reads the +0x79 byte of the work record published
@@ -22,7 +22,7 @@ extern u16* D_80148210;
  * @residual none
  */
 void advanceCounterUnlessMode(void) {
-  if (D_80146250[0x79] != 2) {
-    D_80148210[5] += 9;
+  if (publishedWorkRecordState[0x79] != 2) {
+    workCounterRecordState[5] += 9;
   }
 }

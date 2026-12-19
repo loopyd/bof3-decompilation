@@ -9,9 +9,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @source 0x801F394C
  * @behavior Drives the shared front-end mode byte at 0x801448EC through this
  *           area's five-step startup. Mode 0 waits until the shared phase byte
- *           at 0x80143BB0 differs from 2, then runs the shared func_8015C088
+ *           at 0x80143BB0 differs from 2, then runs the shared startFrontendSession
  *           helper, sets bit 0 at 0x80144F28 through
- *           func_8015B580 and advances the mode to 1. Mode 1 runs the shared
+ *           setSharedFlagBit and advances the mode to 1. Mode 1 runs the shared
  *           func_801BE1B0(2) helper and advances to 2. Mode 2 waits for the
  *           shared counter byte at 0x80146867 to read 0x10, seeds the shared
  *           halfword at 0x801448EE with 0x10 and advances to 3. Mode 3 counts
@@ -19,8 +19,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           front selector context (0x1B, 0x260000, 0x380000, 0x90) through
  *           resolveFrontSelection, advances to 4 and increments the counter byte. Mode
  *           4, when the counter byte reaches 0x31, clears it, releases the area
- *           through the shared func_8015C058 helper, clears bit 0 of the shared
- *           0x80144F28 block through func_8015B5A8 and resets the shared flag
+ *           through the shared releaseFrontendOverlay helper, clears bit 0 of the shared
+ *           0x80144F28 block through clearSharedFlagBit and resets the shared flag
  *           0x801448EB together with the mode byte.
  * @status exact
  * @match 100.00
@@ -32,8 +32,8 @@ void runFlag0Startup(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C088();
-    func_8015B580(&exeFlagBank, 0);
+    startFrontendSession();
+    setSharedFlagBit(&exeFlagBank, 0);
     fairyProgress = 1;
     break;
   case 1:
@@ -44,12 +44,12 @@ void runFlag0Startup(void) {
     if (D_80146867 != 0x10) {
       break;
     }
-    D_801448EE = 0x10;
+    frontendCountdownState = 0x10;
     fairyProgress = 3;
     break;
   case 3:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
@@ -70,8 +70,8 @@ void runFlag0Startup(void) {
 
       if (*counter == 0x31) {
         *counter = 0;
-        func_8015C058();
-        func_8015B5A8(&exeFlagBank, 0);
+        releaseFrontendOverlay();
+        clearSharedFlagBit(&exeFlagBank, 0);
         uiMode = 0;
         fairyProgress = 0;
       }

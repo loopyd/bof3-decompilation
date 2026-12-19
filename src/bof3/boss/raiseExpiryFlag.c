@@ -5,7 +5,7 @@
 extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared battle flag byte the boss overlays raise one bit of each. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* @source 0x800C1A4C
  * @behavior Entry 3 of the twelve-word handler run based at 0x800C1FEC, the
@@ -43,7 +43,7 @@ void raiseExpiryFlag(
   if ((FIELD_REF(u16, work, 0xA0u) >> 2) < remainder) {
     return;
   }
-  flags = &D_801462ED;
+  flags = &battlePhaseFlagState;
   *flags |= 1;
   FIELD_REF(u16, work, 0x94u) = 0xFFFFu;
 }

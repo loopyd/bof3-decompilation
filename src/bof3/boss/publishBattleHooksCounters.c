@@ -14,8 +14,8 @@ u32 accumulateCountersFlagsHook(u8 mode);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss02513Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss02513Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss02513Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss02513Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* Work counters of this overlay. All three are read and rewritten only by the
@@ -36,7 +36,7 @@ extern u8 D_801FE4EF; /* @source 0x801FE4EF @kind unknown */
  * record's 0x800F0800 region, then stores 4 into the scenario progress byte
  * and runs initModeTuple530) into 0x801463A4, the battle-exit routine
  * raiseFlagEnterFrontend1 (raises bit 0x2 of
- * D_801462E8 and requests frontend mode 4) into 0x801463A8, and the mode
+ * battleFlagsState and requests frontend mode 4) into 0x801463A8, and the mode
  * dispatcher accumulateCountersFlagsHook
  * (six-entry jump table at 0x800C181C) into
  * 0x801463AC, then clears the three work counters that dispatcher maintains:
@@ -57,9 +57,9 @@ extern u8 D_801FE4EF; /* @source 0x801FE4EF @kind unknown */
  * @residual none
  */
 void publishBattleHooksCounters(void) {
-  D_801463A4 =
+  battleFrontHookState =
       refreshActivePartyRecords;
-  D_801463A8 = raiseFlagEnterFrontend1;
+  battleFrontendHookState = raiseFlagEnterFrontend1;
   D_801463AC = (Boss02513Handler)accumulateCountersFlagsHook;
   D_801FE4F0 = 0;
   D_801FE4E8 = 0;

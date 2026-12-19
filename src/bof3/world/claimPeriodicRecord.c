@@ -13,7 +13,7 @@ extern u32 D_80143E6C;
 /* Scratchpad byte 0 holds the last claimed front-end record index: every
  * seeder in this family stores it there and later row addresses re-read it.
  * @source 0x1F800000 @kind unknown */
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 
 /* Front-end record table at 0x80143FC8 - 0x74 bytes per record (the original
  * scales the allocator index by 0x74). Only the four fields this body writes
@@ -22,11 +22,11 @@ extern u8 D_1F800000;
  * @source 0x80143FC8 @kind bss */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FCF @kind unknown */
-extern u8 D_80143FCF[];
+extern u8 entryLimitTable[];
 /* @source 0x80143FE4 @kind unknown */
-extern u8 D_80143FE4[];
+extern u8 entryEndpointYTable[];
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
@@ -53,8 +53,8 @@ u8 findFreeRecord(void);
  * and `beq` with `sll $v0,$v1,3` in its delay slot, then the compiler's 0x74
  * index scale `sll 3 / subu / sll 2 / addu / sll 2` on the allocator result -
  * and each of the four row stores re-materialises its own `lui $at` base with
- * the scaled index added (`sb 1` at recordTable, `sb 0xB` at D_80143FCD,
- * `sw 5` at D_80143FE4, `sb 3` at D_80143FCF), so no single computed row base
+ * the scaled index added (`sb 1` at recordTable, `sb 0xB` at frontEntryHandlerState,
+ * `sw 5` at entryEndpointYTable, `sb 3` at entryLimitTable), so no single computed row base
  * exists in the original. The second, third and fourth row addresses re-read
  * the scratchpad byte (`lbu $v1,0x0($a0)` with its load-delay `nop`) instead of
  * reusing the allocator result, which is why the source keeps them on
@@ -63,7 +63,7 @@ u8 findFreeRecord(void);
  * Name evidence: record byte 0x05 is the front-end entry table's handler
  * selector - the shared RecordSlot view in include/bof3/ui/game00_internal.h
  * documents 0x05 as the handler selector for the table at 0x801C7C70, and
- * src/bof3/ui/func_8019A0E4.c dispatches that byte through D_801C7C70 - so this
+ * src/bof3/ui/func_8019A0E4.c dispatches that byte through frontEntryHandlerTable - so this
  * body writes handler selector 0x0B. Byte +0 is the occupancy flag the family
  * sets, the word at +0x1C and byte +7 have no consumer inside this payload and
  * stay described by offset and value. D_80146866 is the shared mode byte the
@@ -98,13 +98,13 @@ void claimPeriodicRecord(
   }
 
   index = findFreeRecord();
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   *scratch = index;
 
   if (index != 0xffu) {
     recordTable[(u32)index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x0bu;
-    *(s32*)(D_80143FE4 + (u32)*scratch * 0x74u) = 5;
-    D_80143FCF[(u32)*scratch * 0x74u] = 3u;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x0bu;
+    *(s32*)(entryEndpointYTable + (u32)*scratch * 0x74u) = 5;
+    entryLimitTable[(u32)*scratch * 0x74u] = 3u;
   }
 }

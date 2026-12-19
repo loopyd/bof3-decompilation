@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern s32 D_80181B94[];
-extern s32 D_80181B98[];
-extern u8 D_80145E90[];
+extern s32 routeOffsetXTable[];
+extern s32 routeOffsetYTable[];
+extern u8 partyWorkRecordTable[];
 extern u8 D_80146254;
 extern u8 D_80147A61[];
 extern u8 D_80147A64[];
@@ -14,13 +14,13 @@ s8 func_8014DE78(void);
 
 /* @source 0x801F318C
  * @behavior Arms one variant of the overlay's task-facing records. The first
- *           argument indexes the shared movement-offset tables D_80181B94 and
- *           D_80181B98 by two per step, each value shifted right by two, and the
+ *           argument indexes the shared movement-offset tables routeOffsetXTable and
+ *           routeOffsetYTable by two per step, each value shifted right by two, and the
  *           second argument selects the 0x98-byte record slot: the record's word
  *           at D_80147A64 takes the first table answer, its word at D_80147A68
  *           the second, its word at D_80147A6C is cleared and its gate byte
  *           D_80147A61 is set to 0x20. It then walks the shared 0x140-byte work
- *           records at D_80145E90 from index 1 while the index stays below the
+ *           records at partyWorkRecordTable from index 1 while the index stays below the
  *           count byte D_80146254, publishing each record through the scratchpad
  *           pointer cell 0x1F800044 and asking func_8014DE78 for its signed
  *           record class minus 0x1E. When that class equals the armed slot, the
@@ -44,12 +44,12 @@ void armTaskRecordVariant(u8 index, u8 level) {
   s32 off;
 
   off = level * 0x98;
-  *(s32*)(D_80147A64 + off) = D_80181B94[index * 2] >> 2;
+  *(s32*)(D_80147A64 + off) = routeOffsetXTable[index * 2] >> 2;
   *(s32*)(D_80147A6C + off) = 0;
   D_80147A61[off] = 0x20;
-  *(s32*)(D_80147A68 + off) = D_80181B98[index * 2] >> 2;
+  *(s32*)(D_80147A68 + off) = routeOffsetYTable[index * 2] >> 2;
   for (i = 1; i < D_80146254; i++) {
-    D_1F800044 = &D_80145E90[i * 0x140];
+    D_1F800044 = &partyWorkRecordTable[i * 0x140];
     slot = (s8)(func_8014DE78() - 0x1E);
     if (slot == level) {
       record = D_1F800044;

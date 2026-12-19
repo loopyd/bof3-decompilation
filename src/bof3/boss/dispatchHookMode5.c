@@ -4,28 +4,28 @@
  * raises; the two sit four apart and both live in the shared main executable,
  * so the generated undefined-syms map binds them. 0x80146328 is the shared
  * battle flag byte the sibling lifts of this overlay raise. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
-extern u8 D_801462ED;  /* @source 0x801462ED @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
+extern u8 battlePhaseFlagState;  /* @source 0x801462ED @kind unknown */
 extern u8 battleStateFlags;  /* @source 0x80146328 @kind unknown */
 
 /* Shared battle state bytes of the mode-1 arm: 0x80146374 is the guard byte,
  * 0x80146375 the hook state byte the arm requires to read 4 and 0x80146384 the
  * enemy work record index mode 0 requires clear. */
-extern u8 D_80146374;  /* @source 0x80146374 @kind unknown */
-extern u8 D_80146375;  /* @source 0x80146375 @kind unknown */
-extern u8* D_80146380; /* @source 0x80146380 @kind unknown */
+extern u8 actingBattlerIndexState;  /* @source 0x80146374 @kind unknown */
+extern u8 battleActionModeState;  /* @source 0x80146375 @kind unknown */
+extern u8* battleRecordPointerState; /* @source 0x80146380 @kind unknown */
 extern u8 D_80146384;  /* @source 0x80146384 @kind unknown */
 
 /* Shared battle setup bytes and halfword the mode-5 arm writes: 0x80145FA8 and
  * 0x80145FA9 are bytes and 0x80145FAA the halfword that follows them. */
-extern u8 D_80145FA8;  /* @source 0x80145FA8 @kind unknown */
-extern u8 D_80145FA9;  /* @source 0x80145FA9 @kind unknown */
-extern u16 D_80145FAA; /* @source 0x80145FAA @kind unknown */
+extern u8 battleSetupPhaseState;  /* @source 0x80145FA8 @kind unknown */
+extern u8 battleSetupModeState;  /* @source 0x80145FA9 @kind unknown */
+extern u16 battlerSetupStateTable; /* @source 0x80145FAA @kind unknown */
 
 /* Shared battle setup word whose bits 0x1 and 0x2 this dispatcher raises and
  * clears, and the shared halfword the mode-3 arm tests for zero. */
 extern u32 battlerFlagRecords; /* @source 0x80145FB8 @kind unknown */
-extern u16 D_80145F18; /* @source 0x80145F18 @kind unknown */
+extern u16 partyCurrentHpTable; /* @source 0x80145F18 @kind unknown */
 
 /* Mode tuple bytes the mode-1 arm seeds and the countdown byte the mode-2 arm
  * decrements. 0x801462E0 and 0x801462E1 are the leading bytes of the shared
@@ -38,7 +38,7 @@ extern u8 D_801462E1; /* @source 0x801462E1 @kind unknown */
  * mode-1 arm: the arm raises the effect mode byte 0x801483C3, copies twelve
  * bytes from the 0x801CB06C block into the 0x80149298 descriptor slot and
  * queues that slot as an event row. */
-extern u8 D_801483C3;   /* @source 0x801483C3 @kind data */
+extern u8 battleEffectModeState;   /* @source 0x801483C3 @kind data */
 extern u8 D_80149298[]; /* @source 0x80149298 @kind data */
 extern u8 D_801CB06C[]; /* @source 0x801CB06C @kind data */
 
@@ -50,7 +50,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared main-executable services, each bound by this target's generated
  * undefined_funcs_auto row: 0x801501E4 is the bounded string copy,
  * 0x801DE560 queues an event row and 0x8014D6B8 requests a resource by id. */
-void func_801501E4(void* destination, void* source, u32 count); /* @source 0x801501E4 */
+void copyBoundedString(void* destination, void* source, u32 count); /* @source 0x801501E4 */
 void func_801DE560(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u32 arg4); /* @source 0x801DE560 */
 void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
@@ -68,7 +68,7 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
  * reads 0x78, raises bit 0x4 of the shared battle flag byte 0x80146328, clears
  * bit 0x2 of the shared setup word 0x80145FB8, copies 0xC bytes from the
  * 0x801CB06C block into the shared descriptor slot 0x80149298 through
- * func_801501E4, queues one event row func_801DE560(1, 1, 0, 0x1E, 0x80149298),
+ * copyBoundedString, queues one event row func_801DE560(1, 1, 0, 0x1E, 0x80149298),
  * stores 1 into the effect mode byte 0x801483C3, publishes 0x80145E90
  * (0x80145FB8 minus 0x128) into the scratchpad work-record pointer cell
  * 0x1F800044, requests resource 0x2C through selectActiveWorkSequence and stores 0x3C, 4
@@ -95,21 +95,21 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 s32 dispatchHookMode(u8 mode) {
   switch (mode) {
   case 0:
-    if ((D_801462E8 & 0x40) != 0 && D_80146384 == 0) {
-      D_801462ED |= 0x1;
+    if ((battleFlagsState & 0x40) != 0 && D_80146384 == 0) {
+      battlePhaseFlagState |= 0x1;
     }
     break;
   case 1:
-    if (D_80146374 == 0 && D_80146375 == 4 &&
-        *(u16*)(D_80146380 + 2) == 0x78) {
+    if (actingBattlerIndexState == 0 && battleActionModeState == 4 &&
+        *(u16*)(battleRecordPointerState + 2) == 0x78) {
       u32* flag;
 
       battleStateFlags |= 0x4;
       flag = &battlerFlagRecords;
       *flag &= ~0x2;
-      func_801501E4(D_80149298, D_801CB06C, 0xC);
+      copyBoundedString(D_80149298, D_801CB06C, 0xC);
       func_801DE560(1, 1, 0, 0x1E, (u32)D_80149298);
-      D_801483C3 = 1;
+      battleEffectModeState = 1;
       D_1F800044 = (u8*)flag - 0x128;
       selectActiveWorkSequence(0x2C);
       D_801462E5 = 0x3C;
@@ -123,19 +123,19 @@ s32 dispatchHookMode(u8 mode) {
     }
     break;
   case 3:
-    if (D_80145F18 == 0) {
+    if (partyCurrentHpTable == 0) {
       battlerFlagRecords &= ~0x2;
     }
     break;
   case 4:
     break;
   case 5:
-    if ((D_801462ED & 0x1) != 0) {
-      D_80145FA9 = 4;
-      D_80146375 = 4;
-      D_80145FA8 = 0x40;
+    if ((battlePhaseFlagState & 0x1) != 0) {
+      battleSetupModeState = 4;
+      battleActionModeState = 4;
+      battleSetupPhaseState = 0x40;
       D_80146384 = 0x40;
-      D_80145FAA = 0x78;
+      battlerSetupStateTable = 0x78;
     }
     break;
   case 6: {

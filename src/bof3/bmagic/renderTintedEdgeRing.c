@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
 s32 mathSineFixed(s32 phase);
@@ -51,13 +51,13 @@ void renderTintedEdgeRing(void) {
   GpuAppendPrim(5, 0xC);
 
   work = SPAD_PTR_SLOT(u8, 0x44u);
-  radius = &D_1F800002;
+  radius = &scratchpadParamState;
   *radius = 128;
-  D_1F800004 = 192;
+  scratchpadAngleState = 192;
   SPAD_REF(u16, 0x0Au) = work[9] * 6;
   next = &D_1F80001C;
-  *next = (mathSineFixed(0) * D_1F800004) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * D_1F800004) >> 12;
+  *next = (mathSineFixed(0) * scratchpadAngleState) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * scratchpadAngleState) >> 12;
   SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * *radius) >> 12;
   SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * *radius) >> 12;
 

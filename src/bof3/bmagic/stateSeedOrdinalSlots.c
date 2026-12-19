@@ -19,7 +19,7 @@ extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 
 /* Pointer word 0x74 of the same 0x78-byte slot, where this body publishes the
  * scratchpad work-object pointer. */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable slot allocator at 0x801E590C: claims one entry with
  * class 1 and the passed mode and returns its index, which this body truncates
@@ -29,7 +29,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable helper invoked with selector 0x100 at the tail. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEC5C
  * @behavior Work byte 1 state 0 handler of this overlay: entry 0 of the two-word
@@ -44,7 +44,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           reads the scratchpad work pointer cell 0x1F800044 once for the
  *           published pointer and again for the increment, publishes the first
  *           sample into slot word 0x801EC3A4 and increments work byte 0xB
- *           through the second. After the loop it calls func_8015D71C(0x100)
+ *           through the second. After the loop it calls requestResourceSelector(0x100)
  *           and increments work byte 1 through a fresh cell read, advancing the
  *           dispatcher to the entry-1 handler forwardBattleIdleFlag. Takes no
  *           arguments and returns nothing; the 0x20-byte frame keeps $ra at
@@ -75,9 +75,9 @@ void stateSeedOrdinalSlots(void) {
     D_801EC332[slotOffset] = 0;
     D_801EC339[slotOffset] = 0x10;
     queued = g_battle_work;
-    *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+    *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
     queued[0xB]++;
   }
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
   g_battle_work[1]++;
 }

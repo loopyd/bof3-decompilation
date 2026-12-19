@@ -5,7 +5,7 @@
  * the cell once with one lw and stores through the loaded pointer with one sh.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Local step helper at 0x801F3140. The four handlers of the 0x801F4580 run call
  * it with -4, -3, -2 and -1, so step 3 passes -1. */
@@ -28,5 +28,5 @@ void seedOffsetPositionRecords(s16 step_code);
  */
 void callHelperDecrementRecord(void) {
   seedOffsetPositionRecords(-1);
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

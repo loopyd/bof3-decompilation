@@ -7,7 +7,7 @@ extern s32 stepWorkRecordHandlers(void);
 extern void setupWorkRecordSeeds(void);
 
 /* @source 0x8015DF18 @kind function */
-extern void func_8015DF18(u16 cue_id);
+extern void queueFrontendCue(u16 cue_id);
 
 /* @source 0x801F2CA4
  * @behavior Overlay step handler, entry 1 of the per-frame handler pointer run
@@ -50,7 +50,7 @@ extern void func_8015DF18(u16 cue_id);
 void statePlayNoRan(void) {
   if ((stepWorkRecordHandlers() & 0xFF) == 0) {
     setupWorkRecordSeeds();
-    func_8015DF18(0x203);
+    queueFrontendCue(0x203);
     SPAD_PTR_SLOT(u8, 0x44)[1]++;
   }
 }

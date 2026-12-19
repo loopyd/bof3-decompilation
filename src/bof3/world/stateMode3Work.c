@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 extern u16 D_8014932E;
 extern u16 D_80149330;
 
@@ -17,7 +17,7 @@ extern u16 D_80149330;
 void stateMode3Work(void) {
   u32* record;
 
-  D_80146250[0x11C] = 3;
+  publishedWorkRecordState[0x11C] = 3;
   record = SPAD_PTR_SLOT(u32, 0x44);
   D_8014932E = 0;
   D_80149330 = 0;

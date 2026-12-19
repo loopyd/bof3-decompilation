@@ -12,13 +12,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * radius reads and the tint word read, while the inner cell 0x1F800002 is
  * reached through its own literal address, so the two cells are separated
  * below. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Outer-vertex tint halfword at 0x1F800004, work byte 0x0A times six, which
  * the pass loop reads once per outer colour byte because those byte stores may
  * alias it. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Quad vertex cells. The original materialises the quad base 0x1F800014 once
  * in the loop preheader and reaches all eight halfwords through that register,
@@ -29,9 +29,9 @@ extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
  * the sine sample and the second the cosine sample of turn zero, stored
  * through the cells own literal addresses. */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
-extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit turn, which the `>> 12` products below divide out. Every
@@ -96,15 +96,15 @@ void renderWideRingQuads(
   long depth;
   long flag;
 
-  D_1F800004 = g_battle_work[0xA] * 6;
+  scratchpadAngleState = g_battle_work[0xA] * 6;
 
-  D_1F800000 = *(u32 *)(g_battle_work + 0xC) + 0x40;
-  D_1F800002 = *(u32 *)(g_battle_work + 0xC);
+  scratchpadTypeFlagsTable = *(u32 *)(g_battle_work + 0xC) + 0x40;
+  scratchpadParamState = *(u32 *)(g_battle_work + 0xC);
 
-  D_1F80001C = (mathSineFixed(0) * D_1F800000) >> 12;
-  D_1F80001E = (mathCosineFixed(0) * D_1F800000) >> 12;
-  D_1F80002C = (mathSineFixed(0) * D_1F800002) >> 12;
-  D_1F80002E = (mathCosineFixed(0) * D_1F800002) >> 12;
+  D_1F80001C = (mathSineFixed(0) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadMidYState = (mathCosineFixed(0) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadFarXState = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  scratchpadFarYState = (mathCosineFixed(0) * scratchpadParamState) >> 12;
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     tpage = 0xA5;
@@ -116,7 +116,7 @@ void renderWideRingQuads(
 
   step = 1;
   shape = (SVECTOR *)&scratchpadVectors;
-  radii = &D_1F800000;
+  radii = &scratchpadTypeFlagsTable;
 
   for (; step < 0x11; step++) {
     prim = (POLY_G4 *)g_PrimCursor;

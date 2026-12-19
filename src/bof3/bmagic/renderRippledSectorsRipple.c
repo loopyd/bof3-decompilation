@@ -13,11 +13,11 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x1F800006 the current longitude phase. The three halfwords at 0x1F800008,
  * 0x1F80000A and 0x1F80000C hold the grey tint, work-object byte 0x5D shifted
  * left three, one per colour lane. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F800020; /* @source 0x1F800020 @kind data */
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects: this
@@ -124,14 +124,14 @@ void renderRippledSectorsRipple(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(3, 0xC);
   work = g_battle_work;
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   tint[0] = (s8)work[0x5D] * 8;
-  D_1F80000A = (s8)work[0x5D] * 8;
-  D_1F80000C = (s8)work[0x5D] * 8;
-  D_1F800000 = work[0xA] << 4;
-  D_1F800002 = work[9] << 4;
+  scratchpadCentreXState = (s8)work[0x5D] * 8;
+  scratchpadCentreYState = (s8)work[0x5D] * 8;
+  scratchpadTypeFlagsTable = work[0xA] << 4;
+  scratchpadParamState = work[9] << 4;
   depth = &D_1F800020;
-  *depth = -((mathSineFixed(0) * D_1F800000) >> 12);
+  *depth = -((mathSineFixed(0) * scratchpadTypeFlagsTable) >> 12);
   row = 1;
   prev = tint - 2;
   phase = tint - 1;

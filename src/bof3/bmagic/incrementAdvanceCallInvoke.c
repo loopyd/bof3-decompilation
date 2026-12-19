@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderClutQuadBand(s32 value); /* @source 0x801EF580 @kind function */
 
 /* @source 0x801EF4A0
@@ -25,7 +25,7 @@ void incrementAdvanceCallInvoke(void) {
     g_battle_work[2]++;
   } else {
     g_battle_work[4]++;
-    func_800AF764();
+    updateBattleWorkPass();
     renderClutQuadBand(0);
     renderClutQuadBand(15);
   }

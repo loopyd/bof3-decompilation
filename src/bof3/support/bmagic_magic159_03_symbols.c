@@ -8,3 +8,4 @@ WEAK_SYMBOL_AT(advanceAfterThreshold, 0x801eefc4);
 WEAK_SYMBOL_AT(tickPairedCounters, 0x801eef58);
 WEAK_SYMBOL_AT(stepLinkedCountdown, 0x801ef014);
 WEAK_SYMBOL_AT(copyPositionOnTimeout, 0x801eeec8);
+WEAK_SYMBOL_AT(updateBattleWorkPass, 0x800af764);

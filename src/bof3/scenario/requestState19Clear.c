@@ -5,7 +5,7 @@
  * D_801FE304 (pointer word at 0x801FE35C), invoked as (record, work) by
  * callRecordCallbackTable (0x801FD084); it
  * reads neither argument. It runs the shared front-end startup helper
- * func_8015C088 (0x8015C088), clears the shared progress byte
+ * startFrontendSession (0x8015C088), clears the shared progress byte
  * g_ScenarioProgress (0x80146864), clears the shared bytes 0x80146865,
  * 0x80146866 and 0x80146867, clears the shared sub-state byte D_80146875 and
  * then requests primary scene state 0x19 through D_80146874, which selects

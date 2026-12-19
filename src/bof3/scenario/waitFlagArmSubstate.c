@@ -3,21 +3,21 @@
 /* @source 0x8014686C @kind unknown */
 extern u32 D_8014686C;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FCEC0
  * @behavior Word 3 of the overlay-local per-record callback table D_801FE42C
  * (0x801FE42C, word at 0x801FE438), reached only through
  * dispatchRecordCallback (0x801FCDD0) as
  * (record, D_8014686C); it reads neither argument and no in-image jal targets
- * the address. It first takes the two-stage wait func_8015B5D4 (0x8015B5D4) on
+ * the address. It first takes the two-stage wait testSharedFlagBit (0x8015B5D4) on
  * the shared scenario flag word D_8014686C (0x8014686C, read with lui/lw into
  * $a0 above the frame's $ra save) for flag 0x05, which is materialised in the
  * jal delay slot, and returns immediately when that wait reads non-zero. A zero
- * wait result runs the shared front-end startup helper func_8015C088
+ * wait result runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), arms the shared sub-state byte D_80146875 (0x80146875) with
  * 0x0A, clears the shared progress byte g_ScenarioProgress (0x80146864) and the
- * shared bytes D_80146865..D_80146867 (0x80146865..0x80146867) in that order,
+ * shared bytes scenarioWindowState..D_80146867 (0x80146865..0x80146867) in that order,
  * then requests primary scene state 0x02 in the shared state byte D_80146874
  * (0x80146874). Takes no arguments and returns nothing. Its 0x18-byte frame
  * only keeps $ra across the two calls, and each byte store materialises the
@@ -34,7 +34,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @residual none
  */
 void waitFlagArmSubstate(void) {
-  if (func_8015B5D4(D_8014686C, 0x5) != 0) {
+  if (testSharedFlagBit(D_8014686C, 0x5) != 0) {
     return;
   }
   SCENA06_SET_SUBSTATE_RESET_PROGRESS_AND_REQUEST(0xA, 2);

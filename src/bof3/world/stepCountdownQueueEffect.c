@@ -9,7 +9,7 @@ extern u8* workRecordCursor1F800044;
  * it draws is offset from the published work position. */
 void renderJitteredWorkLine(void);
 /* Shared EXE-side cue dispatcher. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 /* Shared EXE-side work-area reset. */
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -22,7 +22,7 @@ extern void stateClearWorkHead(void);
  *           0x801F6270: reads the work pointer from scratchpad cell 0x1F800044
  *           and, whenever the signed countdown word at offset 0x0C is a
  *           multiple of 30, dispatches the front-end cue 0x20B through
- *           func_8015DF18. It re-reads the work pointer and, while that
+ *           queueFrontendCue. It re-reads the work pointer and, while that
  *           countdown modulo 30 stays below 15, runs the overlay draw helper at
  *           0x801F4B80, then re-reads the work pointer once more, decrements
  *           the countdown and calls stateClearWorkHead, which resets the scratchpad
@@ -35,7 +35,7 @@ extern void stateClearWorkHead(void);
  */
 void stepCountdownQueueEffect(void) {
   if (*(s32*)(workRecordCursor1F800044 + 0x0C) % 30 == 0) {
-    func_8015DF18(0x20B);
+    queueFrontendCue(0x20B);
   }
   if (*(s32*)(workRecordCursor1F800044 + 0x0C) % 30 < 15) {
     renderJitteredWorkLine();

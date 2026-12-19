@@ -59,9 +59,9 @@ void stateMessageScrollEntry(void) {
     record[0x0Au] = (u8)(pause - 1u);
     next = scratchpadWorkPointer;
     remaining = next[0x0Au];
-    span = D_801E1E78[next[0x4Bu]].byte_08;
+    span = panelMessageEntryTable[next[0x4Bu]].byte_08;
     entryOffset = span * 3;
-    renderMessageTokenCell(D_801E1F14[entryOffset + 2], &D_801E1F14[entryOffset],
+    renderMessageTokenCell(messageTokenStrings[entryOffset + 2], &messageTokenStrings[entryOffset],
                   (u8)(8 - remaining * 2),
                   (s16)(0x125 - (4 - remaining) * 2));
   } else {
@@ -71,7 +71,7 @@ void stateMessageScrollEntry(void) {
       step[0x4Au] = (u8)(step[0x4Au] + 1u);
       row = scratchpadWorkPointer;
       marker = row[0x4Au];
-      if ((marker >= 3u) || (D_801E1F20[row[6u]][marker] == 0xFFu)) {
+      if ((marker >= 3u) || (panelMessageIndexTable[row[6u]][marker] == 0xFFu)) {
         row[0x4Au] = 0u;
       }
       if (selectionMode != 7u) {
@@ -90,12 +90,12 @@ void stateMessageScrollEntry(void) {
       advance[1u] = (u8)(advance[1u] + 1u);
     }
     panel = scratchpadWorkPointer;
-    span = D_801E1E78[panel[0x4Bu]].byte_08;
+    span = panelMessageEntryTable[panel[0x4Bu]].byte_08;
     if (span != 0xFFu) {
       panelOffset = span * 3;
       drawEncodedTextAt((s16)(*(u16*)(panel + 0x2Eu) + panel[0x49u] * 8),
-                    (s16)(D_80144154 + 2u), D_801E1F14[panelOffset + 2], 1u,
-                    (u32)&D_801E1F14[panelOffset]);
+                    (s16)(D_80144154 + 2u), messageTokenStrings[panelOffset + 2], 1u,
+                    (u32)&messageTokenStrings[panelOffset]);
     }
   }
 

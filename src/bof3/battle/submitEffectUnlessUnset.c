@@ -11,6 +11,6 @@ void submitEffectUnlessUnset(u16 arg0) {
 
   effect_id = (u16)arg0;
   if (effect_id != 0xffffu) {
-    func_8015DF18(effect_id);
+    queueFrontendCue(effect_id);
   }
 }

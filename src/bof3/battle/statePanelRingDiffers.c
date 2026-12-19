@@ -9,6 +9,6 @@
 void statePanelRingDiffers(void) {
     if (uiRingTail != uiRingHead) {
         ((u8*)battlePanelRoot)[3]++;
-        D_801EC2E4 = 1;
+        panelRingGuardState = 1;
     }
 }

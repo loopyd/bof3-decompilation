@@ -12,19 +12,19 @@
  * is the word the case-2 arm compares with 0x15, and 0x80146328 the flag byte it
  * raises bit 0x4 in. 0x801462ED and 0x801462E0 are the flag byte and mode byte of
  * the case-3 arm. */
-extern u8 D_80146374;     /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState;     /* @source 0x80146374 @kind unknown */
 extern u8 battleTargetCode;     /* @source 0x80146384 @kind unknown */
 extern u8 D_80145FAC[];   /* @source 0x80145FAC @kind table */
 extern s16 D_801EB728;    /* @source 0x801EB728 @kind unknown */
-extern u32 D_801EB730;    /* @source 0x801EB730 @kind unknown */
+extern u32 enemyGuardFlagsTable;    /* @source 0x801EB730 @kind unknown */
 extern u8 D_801EB631;     /* @source 0x801EB631 @kind unknown */
 extern u8 D_801EB632;     /* @source 0x801EB632 @kind unknown */
 extern u8 D_801EB725;     /* @source 0x801EB725 @kind unknown */
-extern u8 D_801EB6AE;     /* @source 0x801EB6AE @kind unknown */
+extern u8 localPanelModeTable;     /* @source 0x801EB6AE @kind unknown */
 extern u8 rankingCursor;     /* @source 0x80146322 @kind unknown */
-extern u32 D_801463D0;    /* @source 0x801463D0 @kind unknown */
+extern u32 battleTurnCounterState;    /* @source 0x801463D0 @kind unknown */
 extern u8 battleStateFlags;     /* @source 0x80146328 @kind unknown */
-extern u8 D_801462ED;     /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState;     /* @source 0x801462ED @kind unknown */
 extern u8 D_801462E0;     /* @source 0x801462E0 @kind unknown */
 
 /* Three work counters of this overlay. The sibling installer 0x800C2710
@@ -75,7 +75,7 @@ u32 accumulateCountersFlagsHook(u8 mode) {
 
   switch (mode) {
   case 0:
-    if (D_80146374 == 3) {
+    if (actingBattlerIndexState == 3) {
       if (battleTargetCode < 3) {
         s16 gain = *(s16 *)(void *)(D_80145FAC + battleTargetCode * 0x140);
 
@@ -86,7 +86,7 @@ u32 accumulateCountersFlagsHook(u8 mode) {
       }
     }
     if ((battleTargetCode & 0xFF) == 3 || (battleTargetCode & 0xC0) != 0) {
-      if ((D_801EB730 & 0x2) == 0) {
+      if ((enemyGuardFlagsTable & 0x2) == 0) {
         if (D_801EB728 > 0) {
           D_801FE4E8 += D_801EB728;
         }
@@ -100,21 +100,21 @@ u32 accumulateCountersFlagsHook(u8 mode) {
     if (rankingCursor != 1) {
       break;
     }
-    if (D_801EB6AE != rankingCursor) {
+    if (localPanelModeTable != rankingCursor) {
       break;
     }
     D_801EB631 = 2;
     D_801EB632 = 0;
     D_801EB725 = 2;
-    D_801EB730 |= 0x2;
+    enemyGuardFlagsTable |= 0x2;
     break;
   case 2:
-    if (D_801463D0 == 0x15) {
+    if (battleTurnCounterState == 0x15) {
       battleStateFlags |= 0x4;
     }
     break;
   case 3:
-    phase_flags = &D_801462ED;
+    phase_flags = &battlePhaseFlagState;
     if ((*phase_flags & 0x20) != 0) {
       return 0;
     }

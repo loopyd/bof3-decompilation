@@ -81,11 +81,11 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
   long     flag;
 
   scratch = (u8*)scratchpadWorkPointer;
-  size = (s32*)&D_1F800000;
+  size = (s32*)&scratchpadTypeFlagsTable;
   *size = 0x10;
   phase = (s32)(((scratch[0x0b] & 0x0fu) << 8));
-  D_1F800004 = phase;
-  D_1F800008 = scratch[0x0a] * 7;
+  scratchpadAngleState = phase;
+  scratchpadWidthState = scratch[0x0a] * 7;
   shade = scratch[0x0a] * 13;
   scratchpadVectors.vz = 0;
   scratchpadVectors.vy = (mathSineFixed(phase) * *size) >> 12;
@@ -100,7 +100,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
 
   band = (u16*)&scratchpadVectors + 8;
   vertices = (SVECTOR*)(band - 8);
-  stage = (s32*)&D_1F800004;
+  stage = (s32*)&scratchpadAngleState;
   i = 1;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
   appendRenderPrim(2, 12);
@@ -165,14 +165,14 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
       appendRenderPrim(2, 0x24);
 
       prim = (POLY_G4*)g_PrimCursor;
-      D_1F800016 =
-          D_1F800016 - arg0;
-      D_1F80001E =
-          D_1F80001E - arg0;
-      D_1F800026 =
-          D_1F800026 - arg0;
-      D_1F80002E =
-          D_1F80002E - arg0;
+      scratchpadEdgeYState =
+          scratchpadEdgeYState - arg0;
+      scratchpadMidYState =
+          scratchpadMidYState - arg0;
+      scratchpadBandYState =
+          scratchpadBandYState - arg0;
+      scratchpadFarYState =
+          scratchpadFarYState - arg0;
       SetPolyG4(prim);
       SetSemiTrans(prim, 1);
       prim->r0 = shade;
@@ -203,14 +203,14 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
       appendRenderPrim(2, 0x24);
 
       prim = (POLY_G4*)g_PrimCursor;
-      D_1F800016 =
-          D_1F800016 + (s16)arg0 * 2;
-      D_1F80001E =
-          D_1F80001E + (s16)arg0 * 2;
-      D_1F800026 =
-          D_1F800026 + (s16)arg0 * 2;
-      D_1F80002E =
-          D_1F80002E + (s16)arg0 * 2;
+      scratchpadEdgeYState =
+          scratchpadEdgeYState + (s16)arg0 * 2;
+      scratchpadMidYState =
+          scratchpadMidYState + (s16)arg0 * 2;
+      scratchpadBandYState =
+          scratchpadBandYState + (s16)arg0 * 2;
+      scratchpadFarYState =
+          scratchpadFarYState + (s16)arg0 * 2;
       SetPolyG4(prim);
       SetSemiTrans(prim, 1);
       prim->r0 = shade;
@@ -241,14 +241,14 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
       appendRenderPrim(2, 0x24);
 
       prim = (POLY_G4*)g_PrimCursor;
-      D_1F800016 =
-          D_1F800016 + arg0;
-      D_1F80001E =
-          D_1F80001E + arg0;
-      D_1F800026 =
-          D_1F800026 + arg0;
-      D_1F80002E =
-          D_1F80002E + arg0;
+      scratchpadEdgeYState =
+          scratchpadEdgeYState + arg0;
+      scratchpadMidYState =
+          scratchpadMidYState + arg0;
+      scratchpadBandYState =
+          scratchpadBandYState + arg0;
+      scratchpadFarYState =
+          scratchpadFarYState + arg0;
       SetPolyG4(prim);
       SetSemiTrans(prim, 1);
       prim->r0 = 1;
@@ -278,8 +278,8 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
                     (long*)&prim->x3, &depth, &flag);
       appendRenderPrim(2, 0x24);
 
-      D_1F800016 =
-          D_1F800016 - (s16)arg0 * 2;
+      scratchpadEdgeYState =
+          scratchpadEdgeYState - (s16)arg0 * 2;
     }
   }
 }

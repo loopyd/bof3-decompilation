@@ -3,10 +3,10 @@
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
-extern u8* D_80146884; /* @source 0x80146884 @kind data */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind data */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -16,7 +16,7 @@ extern s8 D_80146874;
 /* @source 0x80146875 @kind unknown */
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F451C
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record
@@ -39,10 +39,10 @@ void func_8015C088(void);
 void stateAnimStartupParty(
     void) {
   if (workRecordField79Table == 6) {
-    D_80146884[0x74] &= 0xFE;
-    func_8015C088();
+    workRecordCursorState[0x74] &= 0xFE;
+    startFrontendSession();
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146874 = 4;
@@ -50,7 +50,7 @@ void stateAnimStartupParty(
   } else {
     u8* record;
 
-    record = D_80146884;
+    record = workRecordCursorState;
     record[0x74] &= 0xFE;
   }
 }

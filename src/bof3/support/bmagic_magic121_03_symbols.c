@@ -11,3 +11,4 @@ WEAK_SYMBOL_AT(stateRampStepCount, 0x801ef218);
 WEAK_SYMBOL_AT(stateRampWidthAdvance, 0x801ef268);
 WEAK_SYMBOL_AT(stateFadeShadeCountdown, 0x801ef35c);
 WEAK_SYMBOL_AT(renderDashesPerpendicularMirrored, 0x801f0198);
+WEAK_SYMBOL_AT(scratchpadTypeFlagsTable, 0x1f800000);

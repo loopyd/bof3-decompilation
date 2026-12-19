@@ -20,7 +20,7 @@ extern void* selectedRecordPointerTable[];
  * so each of those accesses materialises the cell again.
  * @source 0x80148210 @kind data
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Scratchpad pointer cell holding the work record this overlay publishes. Work
  * byte 0x08 is the step index that is compared with the command byte and cycles
@@ -86,17 +86,17 @@ void cycleThroughUntilCommand(
   u8* cursor;
   u16 offset;
 
-  work = D_80148210;
+  work = workCounterRecordState;
   scratch = scratchpadWorkPointer;
   states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   entry = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   if (scratch[8] != entry[offset + 2]) {
     scratch[8] = (scratch[8] + 1) & 7;
-    cursor = entry + *(u16*)(D_80148210 + 0xA);
+    cursor = entry + *(u16*)(workCounterRecordState + 0xA);
     audioPlayPairRecord(
         D_801F6748[cursor[3]], scratchpadWorkPointer[8]);
-    *(u16*)(D_80148210 + 0xA) -= 2;
+    *(u16*)(workCounterRecordState + 0xA) -= 2;
   } else {
     *(u16*)(work + 0xA) = offset + 2;
   }

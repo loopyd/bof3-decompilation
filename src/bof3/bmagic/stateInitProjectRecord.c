@@ -21,14 +21,14 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Scratchpad word 0x1F800004, the scratchpad phase cell the sampler pair
  * reads back after this body publishes it, kept address-anchored as a named
  * row the same way the sibling bmagic lifts declare this cell. */
-extern u32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad word at 0x1F800000 that carries the scaled offset of this step,
  * bound by the target's generated undefined_syms_auto.txt. The body publishes
  * it once and every later product reads the word back through a pointer local,
  * which is why the original keeps its base in a register across the two
  * sampler calls. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared main-executable helpers, outside this payload and bound by the
  * target's generated undefined_funcs_auto.txt: 0x801DD350 is the zero-argument
@@ -109,14 +109,14 @@ void stateInitProjectRecord(void) {
     *(u32 *)(motionWork + 0x38) =
         *(u32 *)(source + 0x38) + *(u32 *)(motionWork + 0x10);
     *(u32 *)(motionWork + 0x3C) = *(u32 *)(source + 0x3C) + 0x800000;
-    scale = &D_1F800000;
+    scale = &scratchpadTypeFlagsTable;
     *scale = ((motionWork[0xB] >> 3) << 4) + 0x20;
     kind = ((((motionWork[0xB] & 7) << 1) + (motionWork[0xB] >> 3)) & 0xF) << 8;
-    D_1F800004 = kind;
+    scratchpadAngleState = kind;
     value = mathSineFixed(kind) * *scale;
     workC = g_battle_work;
     *(u32 *)(workC + 0xC) = *(u32 *)(record801EB4E0 + 0x34) + value;
-    value = mathCosineFixed(D_1F800004) * *scale;
+    value = mathCosineFixed(scratchpadAngleState) * *scale;
     workD = g_battle_work;
     *(u32 *)(workD + 0x10) = *(u32 *)(record801EB4E0 + 0x38) + value;
     *(u32 *)(workD + 0x14) = *(u32 *)(record801EB4E0 + 0x3C);

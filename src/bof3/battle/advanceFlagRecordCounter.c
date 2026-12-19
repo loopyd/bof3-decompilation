@@ -12,7 +12,7 @@ void advanceFlagRecordCounter(void) {
   u8  selection;
 
   selection = record801EB4E0->unk_05;
-  D_80145FB4[selection].flags_00 |= 0x2000u;
+  battlerGuardFlagTable[selection].flags_00 |= 0x2000u;
   record801EB4E0->unk_48 = 2u;
   work = (u8*)battleWork;
   work[1]++;

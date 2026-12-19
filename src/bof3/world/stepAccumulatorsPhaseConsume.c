@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 extern s8 D_801F4DD4[]; /* @source 0x801F4DD4 @kind table */
 
 /* @source 0x801F3B9C
@@ -40,7 +40,7 @@ void stepAccumulatorsPhaseConsume(void) {
     *(volatile s32*)(work + 0x34) = value + step;
     step = D_801F4DD4[nextIndex] * 2048;
     work[0x0a] = work[0x0a] - 1;
-    shared = D_80146250;
+    shared = publishedWorkRecordState;
     *(volatile s32*)(work + 0x38) -= step;
     *(u16*)(shared + 0x122) -= 2;
   } else {

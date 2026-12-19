@@ -8,7 +8,7 @@
  * offsets, the animation-flag byte and the countdown halfword.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Byte +0x79 of the first 0x140-stride local work record of the shared run at
  * 0x80145E90: the record's party byte. The scenario and bmagic lifts outside
@@ -46,7 +46,7 @@ extern u8 fairyProgress;
  * and this body passes the flag bank 0x80144F28 with flag 0x73.
  * @source 0x8015B580
  */
-extern void func_8015B580(void* arg0, u8 bit_index);
+extern void setSharedFlagBit(void* arg0, u8 bit_index);
 
 /* Shared UI marker queue (x, y, size) that the neighbouring world04 area188
  * lifts call with literal cell coordinates and sizes.
@@ -58,7 +58,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * neighbouring scenario handlers before they arm a front-end state entry.
  * @source 0x8015C088
  */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* @source 0x801F3558
  * @behavior Overlay handler named only by data: the payload word at 0x801F413C
@@ -78,7 +78,7 @@ extern void func_8015C088(void);
  *           status byte other than 0x4B returns from the body at once, so that
  *           edge jumps to the shared epilogue and skips the party-7 test. When
  *           the party byte reads 7 it runs the shared front-end startup helper
- *           func_8015C088 and then requests front-end state entry 0x30 with
+ *           startFrontendSession and then requests front-end state entry 0x30 with
  *           progress 0xA. The two party tests are independent reads of the same
  *           byte, so the second one is taken after the first block as well. Takes
  *           no arguments and returns nothing; the 0x18-byte frame keeps $s0 for
@@ -132,21 +132,21 @@ void stateSizeBumpStart(
     void) {
   u8* party;
 
-  D_80146884[0x74] &= ~1u;
+  workRecordCursorState[0x74] &= ~1u;
   party = &workRecordField79Table;
   if (*party == 5) {
     if (D_80144CAA[0] != 0x4B) {
       return;
     }
-    func_8015B580(D_80144CAA + 0x27E, 0x73);
+    setSharedFlagBit(D_80144CAA + 0x27E, 0x73);
     func_801A4BC0(2, 0x21, 0xC0);
     func_801A4BC0(2, 0x22, 0xC0);
     func_801A4BC0(3, 0x21, 0);
     func_801A4BC0(3, 0x22, 0);
-    *(u16*)(D_80146884 + 0x7E) += 1;
+    *(u16*)(workRecordCursorState + 0x7E) += 1;
   }
   if (*party == 7) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x30;
     fairyProgress = 0xA;
   }

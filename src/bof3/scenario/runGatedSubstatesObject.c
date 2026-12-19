@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 recordTable[];
 extern u16 D_80146258;
 extern u32 D_8014686C;
@@ -10,8 +10,8 @@ extern u16 D_80146876;
 extern u8 g_ScenarioProgress;
 
 extern void dispatchSoundCue(u32 cue_id);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 s32 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -33,17 +33,17 @@ void func_801C601C(s32 arg0);
  * advances to sub-state 2. Sub-state 2 decrements D_80146876 and, when the
  * unsigned halfword reaches zero, advances to sub-state 3. Sub-state 3 waits
  * for g_ScenarioProgress to read 0 and then runs the shared front-end startup
- * helper func_8015C058, dispatches the front selector context
+ * helper releaseFrontendOverlay, dispatches the front selector context
  * resolveFrontSelection(0xD, 0x190000, 0x100000, 0x84), sets scenario flag 0xF through
- * func_8015B580(D_8014686C, 0xF) and returns the overlay to handler 0 and
+ * setSharedFlagBit(D_8014686C, 0xF) and returns the overlay to handler 0 and
  * sub-state 0. Sub-state 4 does nothing. Sub-state 5 runs func_801BE1B0(5) and
  * advances to sub-state 6. Sub-state 6 waits for g_ScenarioProgress to read 5,
  * claims an object index from findFreeRecord, publishes it at scratchpad
  * 0x1F800000 and, unless that byte reads 0xFF, seeds the object 0x74-byte row
  * at 0x80143FC8 (+0 = 1, +5 = 0x5F, +1 = 6); it then arms D_80146876 with 0x1E
  * and advances to sub-state 7. Sub-state 7 decrements D_80146876 and, at zero,
- * clears g_ScenarioProgress, runs func_8015C058, dispatches sound cue 0x203,
- * sets scenario flag 0x10 through func_8015B580(D_8014686C, 0x10), dispatches
+ * clears g_ScenarioProgress, runs releaseFrontendOverlay, dispatches sound cue 0x203,
+ * sets scenario flag 0x10 through setSharedFlagBit(D_8014686C, 0x10), dispatches
  * front selector context resolveFrontSelection(0xF, 0x198000, 0x510000, 1) and falls
  * into the same two stores that return the overlay to handler 0 and sub-state 0
  * that sub-state 3 branches to. It takes no arguments and returns nothing; the
@@ -109,9 +109,9 @@ void runGatedSubstatesObject(void) {
         break;
       }
 
-      func_8015C058();
+      releaseFrontendOverlay();
       resolveFrontSelection(0xd, 0x190000, 0x100000, 0x84);
-      func_8015B580(D_8014686C, 0xf);
+      setSharedFlagBit(D_8014686C, 0xf);
       D_80146874 = 0;
       D_80146875 = 0;
       break;
@@ -130,7 +130,7 @@ void runGatedSubstatesObject(void) {
       }
 
       object_index = findFreeRecord();
-      D_1F800000 = object_index;
+      scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
         record = recordTable + (u32)object_index * 0x74u;
         record[0] = 1;
@@ -151,9 +151,9 @@ void runGatedSubstatesObject(void) {
       }
 
       g_ScenarioProgress = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       dispatchSoundCue(0x203);
-      func_8015B580(D_8014686C, 0x10);
+      setSharedFlagBit(D_8014686C, 0x10);
       resolveFrontSelection(0xf, 0x198000, 0x510000, 1);
       D_80146874 = 0;
       D_80146875 = 0;

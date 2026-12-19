@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* D_1F800044;
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 
@@ -41,7 +41,7 @@ void stateCounterFrameDraw(
       record[0x0B]++;
     }
   }
-  if ((D_801454F2 != 0 && D_1F800044[0x0B] != 0) || D_80143BB0 == 2 ||
+  if ((workGateModeState != 0 && D_1F800044[0x0B] != 0) || D_80143BB0 == 2 ||
       (D_80146258 & 0x100u) != 0) {
     D_1F800044[3]++;
   }

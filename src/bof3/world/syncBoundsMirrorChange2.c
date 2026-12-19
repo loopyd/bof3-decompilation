@@ -12,12 +12,12 @@ extern u8 D_80143BB0;
 
 /* Base of the 0x140-byte-stride live work-record array this overlay walks. */
 /* @source 0x80145E90 @kind table */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 
 /* Current work-record pointer published to the rest of the overlay, and the
  * live record count byte the loop compares against. */
 /* @source 0x80146250 @kind data */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x80146254 @kind unknown */
 extern u8 D_80146254;
 
@@ -65,13 +65,13 @@ u8 findWorkPositionBounds(u8 index);
  * @behavior Per-frame work-record sync of this area. Clears bit 0x2000 of the
  *           shared world flags D_80146258, keeps the incoming scratchpad work
  *           cursor 0x1F800044 in a register and walks the D_80146254 live
- *           records of the 0x140-byte array at D_80145E90. Each iteration
- *           publishes that record as D_80146250 and as the scratch cursor and
+ *           records of the 0x140-byte array at partyWorkRecordTable. Each iteration
+ *           publishes that record as publishedWorkRecordState and as the scratch cursor and
  *           asks the payload query 0x801F355C for the five-byte bounds record
  *           holding it; a 0xFF answer makes the record absent, which only
  *           costs it its bit in the saved cursor bitmask byte 0x0B and in
  *           D_8014625A. A record whose bit is clear in both masks is activated
- *           by raising both bits, setting shared work mode D_80146250[0x11C]
+ *           by raising both bits, setting shared work mode publishedWorkRecordState[0x11C]
  *           to 2, clearing countdown byte 9, copying the kind byte D_801F3BA0
  *           of its bounds record into byte 8 and handing that byte to
  *           func_8014D8D4. An already active record runs the shared step
@@ -107,8 +107,8 @@ void syncBoundsMirrorChange(
   if (D_80146254 != 0) {
     do {
       index = i & 0xFF;
-      record = &D_80145E90[index * 0x140];
-      D_80146250 = record;
+      record = &partyWorkRecordTable[index * 0x140];
+      publishedWorkRecordState = record;
       D_1F800044 = record;
       if ((bounds = findWorkPositionBounds((u8)index)) == 0xFF) {
         if (((saved[0xB] >> index) & 1) != 0) {
@@ -123,7 +123,7 @@ void syncBoundsMirrorChange(
         }
         saved[0xB] |= 1 << index;
         D_8014625A |= 1 << index;
-        D_80146250[0x11C] = 2;
+        publishedWorkRecordState[0x11C] = 2;
         D_1F800044[9] = 0;
         D_1F800044[8] = D_801F3BA0[bounds * 5];
         func_8014D8D4(D_1F800044[8]);

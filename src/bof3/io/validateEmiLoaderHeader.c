@@ -2,7 +2,7 @@
 
 extern u8*          D_80146844;
 extern u8*          D_80146848;
-extern volatile u32 D_80146464;
+extern volatile u32 loaderTransferBaseState;
 extern u32          D_80146678;
 extern u32          D_8014667C;
 extern const u8     D_80183224[];
@@ -30,7 +30,7 @@ void validateEmiLoaderHeader(void) {
   volatile u32* loader_word;
 
   tag_index = 7;
-  loader_word = &D_80146464;
+  loader_word = &loaderTransferBaseState;
   loader_state = (u8*)loader_word + 0x30;
   header_address = *loader_word;
   tag_count = 7;

@@ -34,7 +34,7 @@ segments:
     - c
     - stateClearFieldSubmit
     - '@source: src/bof3/world/stateClearFieldSubmit.c'
-    - '@behavior: clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, then reloads that cell and submits the record through the shared submitter func_80196718. The payload records this handler at 0x801F32BC, the second word of the two-entry run based at 0x801F32B8, so the entry takes no arguments and returns nothing.'
+    - '@behavior: clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, then reloads that cell and submits the record through the shared submitter submitBattleRecord. The payload records this handler at 0x801F32BC, the second word of the two-entry run based at 0x801F32B8, so the entry takes no arguments and returns nothing.'
   - - 100
     - asm
     - checkFlag51Bounds

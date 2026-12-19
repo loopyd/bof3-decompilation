@@ -7,7 +7,7 @@
  */
 extern u16 D_80143F00;
 
-/* Shared scenario flag word the main-executable flag tester func_8015B5D4
+/* Shared scenario flag word the main-executable flag tester testSharedFlagBit
  * indexes for flag numbers.
  * @source 0x8014686C @kind unknown
  */
@@ -18,7 +18,7 @@ extern u32 D_8014686C;
  * target already binds it because the still-assembled func_801F778C reads it.
  * @source 0x80145E98 @kind data
  */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 /* Shared primary state byte of the front-end state machine.
  * @source 0x80146874 @kind unknown
@@ -30,8 +30,8 @@ extern u8 D_80146874;
  */
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FAA74
  * @behavior Overlay frame handler reached only indirectly: the address is word
@@ -44,13 +44,13 @@ void func_8015C088(void);
  * dispatching frame own leftover argument and the parameter stays structural;
  * no jal and no j anywhere in the payload reaches the address. The body answers
  * 0 unless the shared route word D_80143F00 reads 0x79, and then splits on the
- * main-executable flag tester func_8015B5D4 (0x8015B5D4) reading flag 0 of the
+ * main-executable flag tester testSharedFlagBit (0x8015B5D4) reading flag 0 of the
  * shared flag word D_8014686C. With flag 0 clear it first refuses an argument
  * word above 0x160000 under a signed comparison and then arms the shared
- * sub-state byte D_80146875 with 0 when the shared game-mode byte D_80145E98
+ * sub-state byte D_80146875 with 0 when the shared game-mode byte recordGameModeTable
  * reads 0, 6 or 7 and with 0x32 for every other mode; with flag 0 set it refuses
  * the same argument bound and arms D_80146875 with 0x3C. Every arm that acts
- * runs the shared front-end startup helper func_8015C088 (0x8015C088), requests
+ * runs the shared front-end startup helper startFrontendSession (0x8015C088), requests
  * primary scene state 1 in the shared primary state byte D_80146874 and answers
  * 1; both refusals answer 0, the flag-clear one materialising that zero in the
  * delay slot of its own branch. The flag-clear arm is the then-block and the
@@ -77,7 +77,7 @@ void func_8015C088(void);
 /* Matching note: the measured shapes were the flag-set arm written first as an
  * early return (39/60 instructions at 228 bytes, first difference 0x18 on the
  * flag-test branch), the same with the game-mode test spelled
- * (u32)(D_80145E98 - 6) < 2 || D_80145E98 == 0 (39/60 at 228), the mode value
+ * (u32)(recordGameModeTable - 6) < 2 || recordGameModeTable == 0 (39/60 at 228), the mode value
  * tested against 0 first (28/60 at 224) and a single guarded call run with the
  * sub-state picked into the branch (30/60 at 208). Writing the flag-clear arm as
  * the then-block and the flag-set arm as the trailing else matched 60/60 at the
@@ -89,17 +89,17 @@ s32 requestSubstateCellArg(
     return 0;
   }
 
-  if (func_8015B5D4(D_8014686C, 0) == 0) {
+  if (testSharedFlagBit(D_8014686C, 0) == 0) {
     if (arg0 > 0x160000) {
       return 0;
     }
-    if (D_80145E98 == 6 || D_80145E98 == 7 || D_80145E98 == 0) {
-      func_8015C088();
+    if (recordGameModeTable == 6 || recordGameModeTable == 7 || recordGameModeTable == 0) {
+      startFrontendSession();
       D_80146875 = 0;
       D_80146874 = 1;
       return 1;
     }
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 0x32;
     D_80146874 = 1;
     return 1;
@@ -107,7 +107,7 @@ s32 requestSubstateCellArg(
   if (arg0 > 0x160000) {
     return 0;
   }
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0x3C;
   D_80146874 = 1;
   return 1;

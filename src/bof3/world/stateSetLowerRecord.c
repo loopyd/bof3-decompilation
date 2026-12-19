@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s16 D_8014932C;
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F2C80
  * @behavior Overlay setter and step: stores the signed halfword -0x424
@@ -24,5 +24,5 @@ void stateSetLowerRecord(
   work = SPAD_PTR_SLOT(u8, 0x44);
   D_8014932C = -0x424;
   work[4] = 1;
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

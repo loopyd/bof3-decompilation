@@ -18,7 +18,7 @@ extern u8 recordTable[];
 /* Row byte 5, the entry handler selector, seeded here with 0x3A.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* External no-argument update of the shared main executable, called before the
  * work halfword test of this body. include/bof3/ui/game00_internal.h declares
@@ -45,7 +45,7 @@ extern u8 findFreeRecord(void);
  * to call sites that pass constants.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* @source 0x801CF91C
  * @behavior Overlay step of the front-end work object read through the
@@ -58,7 +58,7 @@ extern void func_8015DF18(u32 cue);
  *           0 takes 1 and handler selector byte 5 takes 0x3A. Whether or not a
  *           row was claimed it then queues the cue whose id is the work
  *           halfword 0x2C plus 0x100 through the shared cue dispatcher
- *           func_8015DF18, clears work byte 0x07 and increments the step
+ *           queueFrontendCue, clears work byte 0x07 and increments the step
  *           counter byte 0x02, which advances the sequence past this step. A
  *           work halfword 0x58 that reads anything else leaves the object
  *           untouched and returns right after the external update. It takes no
@@ -100,9 +100,9 @@ void claimFrontRecordRow(
     row = (u32)index * 0x74;
     recordTable[row] = 1;
     row = (u32)D_1F800044[0xB] * 0x74;
-    D_80143FCD[row] = 0x3A;
+    frontEntryHandlerState[row] = 0x3A;
   }
-  func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+  queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
   D_1F800044[7] = 0;
   D_1F800044[2] = D_1F800044[2] + 1;
 }

@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * ByteATimesBytes5d5e5fBmagicMagic04403_801F06D8 reads the same cell the same
  * way, and the still-asm span func_801F0790 of this target also binds it with a
  * lui %hi / addiu %lo pair, so it keeps its splat-generated name. */
-extern volatile u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern volatile u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad halfword cells at 0x1F800002, 0x1F800004 and 0x1F800006, the
  * remaining three cells this body publishes and then reads back inside the
@@ -33,9 +33,9 @@ extern volatile u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * primitive stores, which measured 84 of 123 instructions at 408 bytes. The
  * three addresses are bound by this target's symbols.txt because splat names
  * only the 0x1F800000 cell from the original assembly. */
-extern volatile u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern volatile u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern volatile u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern volatile u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern volatile u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern volatile u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Shared primitive linker at 0x80155A08: resolves the (x, y) screen cell, links
  * the primitive at g_PrimCursor with the given kind and advances the cursor by
@@ -136,15 +136,15 @@ void renderExtentsGradedDark(
   SetPolyG4((POLY_G4 *)primitive);
   SetSemiTrans((POLY_G4 *)primitive, 1);
 
-  centre = &D_1F800000;
-  primitive->x0 = centre[0] - D_1F800006;
-  primitive->y0 = D_1F800002 - D_1F800004;
-  primitive->x1 = centre[0] + D_1F800006;
-  primitive->y1 = D_1F800002 - D_1F800004;
-  primitive->x2 = centre[0] - D_1F800006;
-  primitive->y2 = D_1F800002;
-  primitive->x3 = centre[0] + D_1F800006;
-  lastY = D_1F800002;
+  centre = &scratchpadTypeFlagsTable;
+  primitive->x0 = centre[0] - scratchpadExtentState;
+  primitive->y0 = scratchpadParamState - scratchpadAngleState;
+  primitive->x1 = centre[0] + scratchpadExtentState;
+  primitive->y1 = scratchpadParamState - scratchpadAngleState;
+  primitive->x2 = centre[0] - scratchpadExtentState;
+  primitive->y2 = scratchpadParamState;
+  primitive->x3 = centre[0] + scratchpadExtentState;
+  lastY = scratchpadParamState;
 
   primitive->r0 = 1;
   primitive->g0 = 1;

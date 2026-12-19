@@ -2,15 +2,15 @@
 #include "gpu/prim.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
-extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
@@ -57,17 +57,17 @@ void renderRingTextureBand(void)
   long flag;
 
   work = D_1F800044;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = work[9] << 2;
-  D_1F800004 = work[9] * 3;
-  D_1F800006 = (work[0xA] + 0x10) << 2;
-  D_1F800008 = (work[0xB] & 0xF) << 8;
+  scratchpadAngleState = work[9] * 3;
+  scratchpadExtentState = (work[0xA] + 0x10) << 2;
+  scratchpadWidthState = (work[0xB] & 0xF) << 8;
   vectors = &D_1F80001C;
   vectors->vx = (mathCosineFixed(0) * *radius) >> 12;
-  D_1F80001E = (mathSineFixed(0) * *radius) >> 12;
-  D_1F800020 = ((mathSineFixed(D_1F800008) * D_1F800006) >> 12) - D_1F800006;
-  D_1F80002C = (mathCosineFixed(0) * D_1F800004) >> 12;
-  D_1F80002E = (mathSineFixed(0) * D_1F800004) >> 12;
+  scratchpadMidYState = (mathSineFixed(0) * *radius) >> 12;
+  D_1F800020 = ((mathSineFixed(scratchpadWidthState) * scratchpadExtentState) >> 12) - scratchpadExtentState;
+  scratchpadFarXState = (mathCosineFixed(0) * scratchpadAngleState) >> 12;
+  scratchpadFarYState = (mathSineFixed(0) * scratchpadAngleState) >> 12;
   D_1F800030 = 0;
   phasecell = radius + 4;
   vectors--;

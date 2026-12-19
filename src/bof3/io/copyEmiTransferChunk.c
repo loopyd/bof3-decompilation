@@ -2,7 +2,7 @@
 
 extern u32          D_80146454;
 extern volatile u32 D_80146458;
-extern u32          D_80146464;
+extern u32          loaderTransferBaseState;
 extern s8           D_80146489;
 
 /* @behavior copies the next EMI transfer chunk from the CD sector buffer,
@@ -30,7 +30,7 @@ void copyEmiTransferChunk(void) {
     CdGetSector((void*)transfer_address, transfer_words);
 
     if (transfer_words != 0x200u) {
-      CdGetSector((void*)(D_80146464 + ((s32)D_80146489 << 11)),
+      CdGetSector((void*)(loaderTransferBaseState + ((s32)D_80146489 << 11)),
                   0x200u - transfer_words);
     }
 

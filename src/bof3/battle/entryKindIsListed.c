@@ -10,7 +10,7 @@
 s32 entryKindIsListed(u8 arg0) {
   u16 value;
 
-  value = D_80145FAA[arg0 * 160];
+  value = battlerSetupStateTable[arg0 * 160];
   if (value == 0x4C)
     return 1;
   if (value == 0x4D)

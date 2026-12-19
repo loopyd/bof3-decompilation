@@ -5,7 +5,7 @@
  * @behavior Seeds the twelve fixed-point channels of every active scenario record: each
  * 0x28-byte record's twelve s16 output channels at 0x02..0x18 are stored into the high half
  * of the matching route63LookupTable row, the record's three s16 axis words at 0x1A/0x1C/0x1E fill
- * the D_801FCA90 row left-shifted by 11 - (rand() & 3), and the twelve D_801FD5D0 offsets of
+ * the recordChannelDeltaTable row left-shifted by 11 - (rand() & 3), and the twelve recordChannelOffsetTable offsets of
  * that row are all set to (rand() & 7) + 1.
  * @status exact
  * @match 100.00
@@ -13,18 +13,18 @@
  */
 void stateSeedRecordChannels(void)
 {
-    u8 *records = D_80147BD8;
+    u8 *records = channelRecordPointerState;
     s8 i;
 
 #define SEED_CHANNEL(n, axis)                                        \
     route63LookupTable[i][n] = REC_CHANNEL((n) + 1) << 16;                   \
-    D_801FCA90[i][n] = REC_CHANNEL(13 + (axis)) << shift
+    recordChannelDeltaTable[i][n] = REC_CHANNEL(13 + (axis)) << shift
 
 #define REC_CHANNEL(offset) ((s16 *)(records + i * 0x28))[offset]
 
-#define SEED_OFFSET(n) D_801FD5D0[i][n] = value
+#define SEED_OFFSET(n) recordChannelOffsetTable[i][n] = value
 
-    for (i = 0; i < *D_80147BDC; i++) {
+    for (i = 0; i < *activeRecordCountState; i++) {
         s32 shift = 11 - (rand() & 3);
         s32 value;
 

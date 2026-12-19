@@ -55,6 +55,6 @@ void drawBattlePanelSlots(s16 base_x, s16 base_y) {
   selection = selectionCursor;
   if (!(selection & 0x80)) {
     active = selection & 0x7F;
-    func_801647C4((u16)(base_x + active * 0x30), (u16)(base_y + 4), 0);
+    drawCursorMarker((u16)(base_x + active * 0x30), (u16)(base_y + 4), 0);
   }
 }

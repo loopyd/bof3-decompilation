@@ -47,7 +47,7 @@ void renderAdoptedCursorBeam(void) {
   work = scratchpadWorkPointer;
   prim = g_PrimCursor;
   work_cell = (Scena00WorkCell*)work;
-  adopted = (Scena00WorkCell*)(D_80147A58 + *(s32*)(work + 0x18) * 152);
+  adopted = (Scena00WorkCell*)(selectedWorkRecordTable + *(s32*)(work + 0x18) * 152);
 
   work_cell->cursor_34.coord_x_00 = adopted->cursor_34.coord_x_00;
   work_cell->cursor_34.coord_y_04 = adopted->cursor_34.coord_y_04;

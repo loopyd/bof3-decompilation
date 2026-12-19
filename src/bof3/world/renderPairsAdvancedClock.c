@@ -27,7 +27,7 @@ extern u8 trailLayerPushCursors[];
  * is the layer clock and the halfword at 6 its phase source. Only the words this
  * body reads are typed. */
 /* @source 0x801468BC @kind data */
-extern u8 D_801468BC[];
+extern u8 scenarioBandBoundTable[];
 
 /* The 0x20-byte-stride sample slots of the trail buffer, three bytes per layer
  * at +0, +1 and +2: the sample column, the sample row and the flip flag. */
@@ -106,12 +106,12 @@ void renderPairsAdvancedClock(
   pushCursor = trailLayerPushCursors;
   stateOffset = 0x98;
   do {
-    clock = *(s32*)(D_801468BC + stateOffset);
+    clock = *(s32*)(scenarioBandBoundTable + stateOffset);
     if (D_801F54D0[*pushCursor * 6 + layer * 3] > ((clock + 0x4000) >> 16)) {
       next = (*pushCursor + 1) & 0x1F;
       nextOffset = layer * 3 + next * 6;
       D_801F54D0[nextOffset] = (clock + 0x4000) >> 16;
-      D_801F54D1[nextOffset] = *(u16*)(D_801468BC + stateOffset + 6);
+      D_801F54D1[nextOffset] = *(u16*)(scenarioBandBoundTable + stateOffset + 6);
       D_801F54D2[nextOffset] = (D_801F54D2[*pushCursor * 6 + layer * 3] - 1) & 1;
       *pushCursor = next;
     }

@@ -3,7 +3,7 @@
 /**
  * @source 0x801FB620
  * @behavior If the state byte D_80146875 is zero, passes the scenario flag
- * word D_8014686C and flag bit 6 to func_8015B580, invokes func_801BE1B0
+ * word D_8014686C and flag bit 6 to setSharedFlagBit, invokes func_801BE1B0
  * with 2, then clears the state bytes D_80146874 and D_80146875.
  * @status exact
  * @match 100.00
@@ -20,7 +20,7 @@ void stateFlagOpenWindow(void)
     u8 *state = &D_80146875;
 
     if (*state == 0) {
-        func_8015B580(D_8014686C, 6);
+        setSharedFlagBit(D_8014686C, 6);
         func_801BE1B0(2);
         D_80146874 = 0;
         *state = 0;

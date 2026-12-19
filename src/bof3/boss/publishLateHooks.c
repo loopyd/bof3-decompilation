@@ -14,8 +14,8 @@ s32  noopStub2(void);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss04016Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss04016Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss04016Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss04016Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss04016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1A88
@@ -38,7 +38,7 @@ extern Boss04016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishLateHooks(void) {
-  D_801463A4 = initModeFlagBit;
-  D_801463A8 = noopHandler8;
+  battleFrontHookState = initModeFlagBit;
+  battleFrontendHookState = noopHandler8;
   D_801463AC = (Boss04016Handler)noopStub2;
 }

@@ -3,7 +3,7 @@
 /* Shared main-executable helper at 0x800AF764. It is outside every payload
  * lifted here, so it keeps its raw name and no target-map row covers it; the
  * exact bmagic siblings declare it with this same no-argument shape. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's
  * map. The original re-reads the cell with its own lui/lw pair for the step
@@ -40,7 +40,7 @@ void renderTintedQuadRibbon(
  *           byte at offset 0x2, scaled by four, selects one entry of the step
  *           handler table based at 0x801F24FC and that handler is invoked with
  *           no arguments; the cell load precedes frame creation. The shared
- *           main-executable helper func_800AF764 is then called unconditionally.
+ *           main-executable helper updateBattleWorkPass is then called unconditionally.
  *           After it the cell is read again and only when the object byte at
  *           offset 0x2 and the byte at offset 0x0 are both non-zero does the body
  *           run: the work-object transform installer of this overlay pushes the
@@ -70,7 +70,7 @@ void callTintedTriplePop(
   u8 *final_tint;
 
   D_801F24FC[g_battle_work[2]]();
-  func_800AF764();
+  updateBattleWorkPass();
   gate = g_battle_work;
   if (gate[2] != 0 && gate[0] != 0) {
     projectTransformQuarterTurn();

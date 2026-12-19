@@ -7,7 +7,7 @@
  * 0x4000 picks the alternate region base of the record. The original addresses
  * every one of those bytes through the array symbol rather than through the
  * record pointer, so the fields keep the array spelling here. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Scratchpad work-record pointer cell: the battle code publishes the record it
  * is working on here. */
@@ -75,37 +75,37 @@ void refreshActivePartyRecords(
   u8 *rec;
   u16 flag;
 
-  rec = &D_80145E90[0x0];
+  rec = &partyWorkRecordTable[0x0];
   if ((rec[0] & 0x1) != 0) {
-    clearBattlerActionFlags(D_80145E90[0x5]);
-    flag = FIELD_REF(u16, D_80145E90, 0x80);
+    clearBattlerActionFlags(partyWorkRecordTable[0x5]);
+    flag = FIELD_REF(u16, partyWorkRecordTable, 0x80);
     g_battle_work = rec;
     if ((flag & 0x4000) != 0) {
-      func_8014D5F0(D_80145E90[0x8] + 0x1C, 0x800F0800u, 0x1800);
+      func_8014D5F0(partyWorkRecordTable[0x8] + 0x1C, 0x800F0800u, 0x1800);
     } else {
-      func_8014D5F0(D_80145E90[0x8] + 0x4, 0x800F0800u, 0x1800);
+      func_8014D5F0(partyWorkRecordTable[0x8] + 0x4, 0x800F0800u, 0x1800);
     }
   }
-  rec = &D_80145E90[0x140];
+  rec = &partyWorkRecordTable[0x140];
   if ((rec[0] & 0x1) != 0) {
-    clearBattlerActionFlags(D_80145E90[0x145]);
-    flag = FIELD_REF(u16, D_80145E90, 0x1C0);
+    clearBattlerActionFlags(partyWorkRecordTable[0x145]);
+    flag = FIELD_REF(u16, partyWorkRecordTable, 0x1C0);
     g_battle_work = rec;
     if ((flag & 0x4000) != 0) {
-      func_8014D5F0(D_80145E90[0x148] + 0x1C, 0x800F0800u, 0x1800);
+      func_8014D5F0(partyWorkRecordTable[0x148] + 0x1C, 0x800F0800u, 0x1800);
     } else {
-      func_8014D5F0(D_80145E90[0x148] + 0x4, 0x800F0800u, 0x1800);
+      func_8014D5F0(partyWorkRecordTable[0x148] + 0x4, 0x800F0800u, 0x1800);
     }
   }
-  rec = &D_80145E90[0x280];
+  rec = &partyWorkRecordTable[0x280];
   if ((rec[0] & 0x1) != 0) {
-    clearBattlerActionFlags(D_80145E90[0x285]);
-    flag = FIELD_REF(u16, D_80145E90, 0x300);
+    clearBattlerActionFlags(partyWorkRecordTable[0x285]);
+    flag = FIELD_REF(u16, partyWorkRecordTable, 0x300);
     g_battle_work = rec;
     if ((flag & 0x4000) != 0) {
-      func_8014D5F0(D_80145E90[0x288] + 0x1C, 0x800F0800u, 0x1800);
+      func_8014D5F0(partyWorkRecordTable[0x288] + 0x1C, 0x800F0800u, 0x1800);
     } else {
-      func_8014D5F0(D_80145E90[0x288] + 0x4, 0x800F0800u, 0x1800);
+      func_8014D5F0(partyWorkRecordTable[0x288] + 0x4, 0x800F0800u, 0x1800);
     }
   }
   g_ScenarioProgress = 0x4;

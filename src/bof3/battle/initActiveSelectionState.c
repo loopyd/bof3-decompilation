@@ -21,14 +21,14 @@ void initActiveSelectionState(void) {
   u8 eight;
   u32 flags;
 
-  sel = &D_80148570;
+  sel = &battleSelectionState;
   eight = 8;
   sel->first = 1;
-  work = D_801EBF08;
-  active = D_801EB4D8;
+  work = battleMessageSlotState;
+  active = activeSelectionSlotState;
   D_80148571 = eight;
   D_80148572 = 2;
-  D_80148573 = 2;
+  selectionStreamState = 2;
   selectionScroll = 2;
   value = work[5];
   D_8014857D = 0xFF;
@@ -38,9 +38,9 @@ void initActiveSelectionState(void) {
   flags = *(u32 *)(active + 0x10);
   panelBandX = 0x140;
   panelBandY = 0x3F;
-  D_80148584 = (s16)(flags & 2);
-  D_80148656 = work[5];
+  selectionSlotFlagState = (s16)(flags & 2);
+  shopWorkBlockState = work[5];
   sel->field_6C = 0;
-  D_801485DD = eight;
-  D_801485DE = 0;
+  selectionRowLimitState = eight;
+  selectionPanelModeState = 0;
 }

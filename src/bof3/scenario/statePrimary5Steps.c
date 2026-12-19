@@ -54,7 +54,7 @@ extern u8 D_80145ED8;
 /* Shared selection byte the two arms hand to the front-end record helpers.
  * @source 0x80145029 @kind data
  */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 
 /* Shared position halfwords the two move arms hand to the overlay move helper.
  * @source 0x801492DA @kind data
@@ -81,11 +81,11 @@ extern u8 recordTable[];
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 u8 findFreeRecord(void);
 void func_801C601C(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
-void func_8015C058(void);
-void func_80150224(s32 action_id);
+void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id);
 void func_801BE1B0(u32 arg0);
 void func_80161D20(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
@@ -112,7 +112,7 @@ void signedTableStepScaled(
  *           byte reads 1 or 2, and advance to 1 or 2 when it reports a nonzero
  *           low byte. Sub-state 5 queues front-end action 1 through
  *           func_801C601C and advances to 6. Sub-state 6, at progress 1, sets
- *           flag 0xE of the bank D_8014686C through func_8015B580, seeds the
+ *           flag 0xE of the bank D_8014686C through setSharedFlagBit, seeds the
  *           tick halfword with 0x78 and advances to 7. Sub-state 7 ticks the
  *           halfword down and, at zero, requests primary progress 2 and
  *           sub-state 2. Sub-state 0x0A, at progress 0x1C, hands the three
@@ -130,20 +130,20 @@ void signedTableStepScaled(
  *           0x0D and 0x0F then run the overlay step handler
  *           signedTableStepScaled
  *           with the per-tick scale 4. Sub-state 0x10 runs the shared front-end
- *           step func_8015C058, clears bit 3 of D_80146258, clears the progress
- *           byte, sets flag 0xF of D_8014686C through func_8015B580 and then
+ *           step releaseFrontendOverlay, clears bit 3 of D_80146258, clears the progress
+ *           byte, sets flag 0xF of D_8014686C through setSharedFlagBit and then
  *           clears the state tuple. Sub-state 0x14 starts action 0x1C through
- *           func_80150224, publishes phase 2 and advances to 0x15, which clears
- *           the state tuple through func_8015C058 while the phase is not 2.
+ *           startFrontendAction, publishes phase 2 and advances to 0x15, which clears
+ *           the state tuple through releaseFrontendOverlay while the phase is not 2.
  *           Sub-state 0x1E clears the progress byte, hands 3 to func_801BE1B0
  *           and advances to 0x1F, which at progress 1 hands the selection byte
- *           D_80145029 to func_80161D20, runs func_801636A0(2, 1) and
- *           func_80166180(0x0D), starts action 0x1D through func_80150224,
+ *           frontSelectionState to func_80161D20, runs func_801636A0(2, 1) and
+ *           func_80166180(0x0D), starts action 0x1D through startFrontendAction,
  *           publishes phase 2 and advances to 0x20. Sub-state 0x20 returns
  *           while the low byte func_80163EA0 answers reads 0 or while the phase
- *           still reads 2, hands D_80145029 to func_80161D74, advances to 0x21
+ *           still reads 2, hands frontSelectionState to func_80161D74, advances to 0x21
  *           and increments the progress byte. Sub-states 2 and 0x21 share one
- *           arm: while the progress byte reads 0 it runs func_8015C058 and
+ *           arm: while the progress byte reads 0 it runs releaseFrontendOverlay and
  *           clears the state tuple. The remaining slots of the table return
  *           untouched. It takes no arguments and returns nothing; its 0x20-byte
  *           frame keeps $ra at 0x1C and, for the 0x0C arm's tick pointer, $s0 at
@@ -220,7 +220,7 @@ void statePrimary5Steps(void) {
     return;
   case 2:
     if (g_ScenarioProgress == 0) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146874 = 0;
       D_80146875 = 0;
     }
@@ -236,7 +236,7 @@ void statePrimary5Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    func_8015B580(D_8014686C, 0xE);
+    setSharedFlagBit(D_8014686C, 0xE);
     D_80146876 = 0x78;
     D_80146875 = 7;
     return;
@@ -314,15 +314,15 @@ void statePrimary5Steps(void) {
     return;
   }
   case 0x10:
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146258 &= 0xFFF7;
     g_ScenarioProgress = 0;
-    func_8015B580(D_8014686C, 0xF);
+    setSharedFlagBit(D_8014686C, 0xF);
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   case 0x14:
-    func_80150224(0x1C);
+    startFrontendAction(0x1C);
     D_80143BB0 = 2;
     D_80146875 = 0x15;
     return;
@@ -330,7 +330,7 @@ void statePrimary5Steps(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     return;
@@ -343,10 +343,10 @@ void statePrimary5Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    func_80161D20(D_80145029);
+    func_80161D20(frontSelectionState);
     func_801636A0(2, 1);
     func_80166180(0x0D);
-    func_80150224(0x1D);
+    startFrontendAction(0x1D);
     D_80143BB0 = 2;
     D_80146875 = 0x20;
     return;
@@ -359,7 +359,7 @@ void statePrimary5Steps(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    func_80161D74(D_80145029);
+    func_80161D74(frontSelectionState);
     D_80146875 = 0x21;
     progress = &g_ScenarioProgress;
     (*progress)++;
@@ -367,7 +367,7 @@ void statePrimary5Steps(void) {
   }
   case 0x21:
     if (g_ScenarioProgress == 0) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146874 = 0;
       D_80146875 = 0;
     }

@@ -4,12 +4,12 @@ extern u8 g_ScenarioProgress;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FE0A0
  * @behavior Overlay per-record callback: it clears the shared scenario progress
  * byte g_ScenarioProgress (0x80146864) to zero, runs the shared front-end
- * startup helper func_8015C088 and then requests primary scene state 7 with
+ * startup helper startFrontendSession and then requests primary scene state 7 with
  * secondary sub-state 0x0A by storing 7 in the shared state byte D_80146874 and
  * 0x0A in the shared sub-state byte D_80146875. It ignores the record pointer
  * and the second argument its caller passes, reads no other memory and writes
@@ -31,7 +31,7 @@ void func_8015C088(void);
  */
 void stateProgressRequestPrimary(void) {
   g_ScenarioProgress = 0;
-  func_8015C088();
+  startFrontendSession();
   D_80146874 = 7;
   D_80146875 = 0xA;
 }

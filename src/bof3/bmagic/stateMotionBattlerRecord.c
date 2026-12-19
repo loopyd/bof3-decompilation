@@ -29,11 +29,11 @@ typedef struct BmagicMagic05403EnemyActionRow {
  * address through this target's generated undefined_syms_auto.txt, which the
  * remaining asm sibling clearFlagOnReady still references, so no target-map row is
  * added here. */
-extern BmagicMagic05403PartyActionRow D_80145EC4[]; /* @source 0x80145EC4 @kind table */
+extern BmagicMagic05403PartyActionRow sharedPositionXState[]; /* @source 0x80145EC4 @kind table */
 
 /* Enemy action record array in main RAM, outside this overlay's image, indexed
  * the same way; bound through the same generated file. */
-extern BmagicMagic05403EnemyActionRow D_801EB664[]; /* @source 0x801EB664 @kind table */
+extern BmagicMagic05403EnemyActionRow enemyActionRecordTable[]; /* @source 0x801EB664 @kind table */
 
 /* Battle target selector byte in main RAM, outside this overlay's image. Its
  * 0x40 bit selects the enemy group here; the exact bmagic siblings
@@ -78,14 +78,14 @@ void stateMotionBattlerRecord(void) {
 
   if (D_80146384 & 0x40) {
     work = D_1F800044;
-    *(u32 *)(work + 0x34) = D_801EB664[work[0xB]].coord_00;
-    *(u32 *)(work + 0x38) = D_801EB664[work[0xB]].coord_04;
-    *(u32 *)(work + 0x3C) = D_801EB664[work[0xB]].coord_08;
+    *(u32 *)(work + 0x34) = enemyActionRecordTable[work[0xB]].coord_00;
+    *(u32 *)(work + 0x38) = enemyActionRecordTable[work[0xB]].coord_04;
+    *(u32 *)(work + 0x3C) = enemyActionRecordTable[work[0xB]].coord_08;
   } else {
     work = D_1F800044;
-    *(u32 *)(work + 0x34) = D_80145EC4[work[0xB]].coord_00;
-    *(u32 *)(work + 0x38) = D_80145EC4[work[0xB]].coord_04;
-    *(u32 *)(work + 0x3C) = D_80145EC4[work[0xB]].coord_08;
+    *(u32 *)(work + 0x34) = sharedPositionXState[work[0xB]].coord_00;
+    *(u32 *)(work + 0x38) = sharedPositionXState[work[0xB]].coord_04;
+    *(u32 *)(work + 0x3C) = sharedPositionXState[work[0xB]].coord_08;
   }
   motion = D_1F800044;
   *(u32 *)(motion + 0x40) = 0x10000u;

@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * AdvanceWorkByteBAndByte9AndByte2AtLeast81BmagicMagic08103_801EF18C writes the
  * work object it publishes into exactly that word, and this function takes it
  * back out. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Readiness poll helper of the shared EXE image at 0x8014DAEC, outside this
  * overlay's image. The battle, bmagic, plchar and ui lifts declare the same
@@ -35,7 +35,7 @@ extern u8 stepActiveWorkSequence(void);
  *           the scratchpad work-object pointer cell at 0x1F800044 and, when the
  *           shared readiness helper reports ready, advances the work handler
  *           index of the record that was published before this call. It reads
- *           the shared battle record pointer D_801EC2E0, takes that record's
+ *           the shared battle record pointer queuedSlotState, takes that record's
  *           word 0x74 - the saved work-object pointer - and stores it at the
  *           cell, keeping the cell's previous value in a callee-saved register.
  *           It then calls stepActiveWorkSequence and tests only the zero-extended low
@@ -64,7 +64,7 @@ void publishSavedPointerPrevious(
   u8 *saved;
 
   saved = g_battle_work;
-  g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
+  g_battle_work = *(u8 **)(queuedSlotState + 0x74);
   if (stepActiveWorkSequence()) {
     saved[1]++;
   }

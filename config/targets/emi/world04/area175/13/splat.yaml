@@ -62,7 +62,7 @@ segments:
     - c
     - raiseTintTripletExpires
     - '@source: src/bof3/world/raiseTintTripletExpires.c'
-    - '@behavior: Overlay step handler, entry 1 of the local state-byte-1 handler table D_801F45F8 at 0x801F45F8. Re-reads the scratchpad work object published through the pointer cell at 0x1F800044 and decrements its countdown byte +0x09. While the countdown remains nonzero it adds 6 to the tint channel bytes +0x5D, +0x5E and +0x5F, re-reading the cell before each channel; when the countdown reaches zero it calls the shared cue helper func_80150224 with 0x1F, re-reads the cell, stores 2 into the shared phase byte D_80143BB0 and the work object state byte +0x01 and then draws the full-screen tint tile through renderFullscreenTintTile at 0x801F3438 on every path.'
+    - '@behavior: Overlay step handler, entry 1 of the local state-byte-1 handler table D_801F45F8 at 0x801F45F8. Re-reads the scratchpad work object published through the pointer cell at 0x1F800044 and decrements its countdown byte +0x09. While the countdown remains nonzero it adds 6 to the tint channel bytes +0x5D, +0x5E and +0x5F, re-reading the cell before each channel; when the countdown reaches zero it calls the shared cue helper startFrontendAction with 0x1F, re-reads the cell, stores 2 into the shared phase byte D_80143BB0 and the work object state byte +0x01 and then draws the full-screen tint tile through renderFullscreenTintTile at 0x801F3438 on every path.'
   - - 1828
     - asm
     - seedConditionalTimer
@@ -89,7 +89,7 @@ segments:
     - c
     - stateWorkAdvanceQueue
     - '@source: src/bof3/world/stateWorkAdvanceQueue.c'
-    - '@behavior: Clears the byte at offset 0x09 of the scratchpad work object published through the pointer cell at 0x1F800044, advances the dispatch byte at offset 0x01 of that object by one and then queues the front-end cue 0x20E through func_8015DF18.'
+    - '@behavior: Clears the byte at offset 0x09 of the scratchpad work object published through the pointer cell at 0x1F800044, advances the dispatch byte at offset 0x01 of that object by one and then queues the front-end cue 0x20E through queueFrontendCue.'
   - - 2484
     - asm
     - clampProgressAtLimit
@@ -106,7 +106,7 @@ segments:
     - c
     - renderGouraudFan
     - '@source: src/bof3/world/renderGouraudFan.c'
-    - '@behavior: Emits a semi-transparent Gouraud fan of 32 POLY_G3 triangles centered at the signed screen pair passed in the first two arguments with the signed radius scale passed in the third argument. It first requests the texture page GetTPage(0, 1, 0x3C0, 0), installs it through SetDrawMode on g_PrimCursor with dfe 0 and dtd 1 and queues the 0xC-byte draw-mode primitive through GpuAppendPrim at ordering-table index 1. At each pass it loads g_PrimCursor, seeds the primitive through func_8017A97C, turns semi-transparency on, writes the centre vertex and the two arc vertices sampled through mathCosineFixed and mathSineFixed at the current angle and the angle advanced by 0x80 with a 16-bit wrap and a signed multiply shifted by 12, fills the centre vertex with 0x80 in all three channels and the arc vertices with zero, queues the 0x1C-byte primitive through GpuAppendPrim at ordering-table index 1 and repeats while the advanced angle is below 0x1000.'
+    - '@behavior: Emits a semi-transparent Gouraud fan of 32 POLY_G3 triangles centered at the signed screen pair passed in the first two arguments with the signed radius scale passed in the third argument. It first requests the texture page GetTPage(0, 1, 0x3C0, 0), installs it through SetDrawMode on g_PrimCursor with dfe 0 and dtd 1 and queues the 0xC-byte draw-mode primitive through GpuAppendPrim at ordering-table index 1. At each pass it loads g_PrimCursor, seeds the primitive through seedTrianglePrimitive, turns semi-transparency on, writes the centre vertex and the two arc vertices sampled through mathCosineFixed and mathSineFixed at the current angle and the angle advanced by 0x80 with a 16-bit wrap and a signed multiply shifted by 12, fills the centre vertex with 0x80 in all three channels and the arc vertices with zero, queues the 0x1C-byte primitive through GpuAppendPrim at ordering-table index 1 and repeats while the advanced angle is below 0x1000.'
   - - 3180
     - c
     - stateStatusGateElse3
@@ -135,12 +135,12 @@ segments:
     - c
     - stateIncrementGateClear
     - '@source: src/bof3/world/stateIncrementGateClear.c'
-    - '@behavior: When D_801490C7 is zero, stores 0xFFFF into D_801490A8 and clears D_801F294D; otherwise stores 0x5F into D_801490A8 and increments D_801F294C modulo 256.'
+    - '@behavior: When D_801490C7 is zero, stores 0xFFFF into D_801490A8 and clears D_801F294D; otherwise stores 0x5F into D_801490A8 and increments overlayStepGroupState modulo 256.'
   - - 3564
     - c
     - stateGateRecordStore
     - '@source: src/bof3/world/stateGateRecordStore.c'
-    - '@behavior: Reads the shared gate byte D_801490C7. When it is zero, stores 0x7A into the shared status halfword D_801490A8. Otherwise stores 0x6E into that halfword and 0xFF into byte 0x7A of the pointer held at D_80148208.'
+    - '@behavior: Reads the shared gate byte D_801490C7. When it is zero, stores 0x7A into the shared status halfword D_801490A8. Otherwise stores 0x6E into that halfword and 0xFF into byte 0x7A of the pointer held at workRecordPointerState.'
   - - 3636
     - c
     - stateStatus70Gate
@@ -158,7 +158,7 @@ segments:
     - c
     - stateStatusGateBound
     - '@source: src/bof3/world/stateStatusGateBound.c'
-    - '@behavior: Reads the shared gate byte D_801490C7. When it is zero, stores 0x6F into the shared status halfword D_801490A8 and clears the shared byte D_801448ED. Otherwise it compares the shared word partyMoney with an unsigned bound of 0x1F4: below the bound it stores 0x7C into D_801490A8 and 0xFF into byte 0x7A of the pointer held at D_80148208, and at or above the bound it stores 0x7D into D_801490A8 and 1 into D_801448ED.'
+    - '@behavior: Reads the shared gate byte D_801490C7. When it is zero, stores 0x6F into the shared status halfword D_801490A8 and clears the shared byte fairySlotIndexState. Otherwise it compares the shared word partyMoney with an unsigned bound of 0x1F4: below the bound it stores 0x7C into D_801490A8 and 0xFF into byte 0x7A of the pointer held at workRecordPointerState, and at or above the bound it stores 0x7D into D_801490A8 and 1 into fairySlotIndexState.'
   - - 3916
     - c
     - stateStatus7eGate
@@ -220,7 +220,7 @@ segments:
     - c
     - stateGateDualStore
     - '@source: src/bof3/world/stateGateDualStore.c'
-    - '@behavior: Reads the shared gate byte D_801490C7. When zero, stores 0xFFFF into D_801490A8 and clears D_801F294C. Otherwise stores 0xF7 into D_801490A8 and 4 into D_801F294C.'
+    - '@behavior: Reads the shared gate byte D_801490C7. When zero, stores 0xFFFF into D_801490A8 and clears overlayStepGroupState. Otherwise stores 0xF7 into D_801490A8 and 4 into overlayStepGroupState.'
   - - 4648
     - c
     - setStatus8If
@@ -236,7 +236,7 @@ segments:
     - c
     - requestContextOnceZone
     - '@source: src/bof3/world/requestContextOnceZone.c'
-    - '@behavior: Compares the integer halves of two 16.16 position arguments against one tile rectangle (first half in 0x41..0x44, second half in 0x14..0x17); outside it stores 1 into the latch byte 0x801455C7, and inside it acts only while that latch is nonzero, clearing the latch, queueing front-end cue 0x20C through func_8015DF18 and requesting the front selector context from the shared halfword 0x80145048 with 0x80145040 and 0x80145044 as kind 4 through func_8019FA28; returns 0 on every path.'
+    - '@behavior: Compares the integer halves of two 16.16 position arguments against one tile rectangle (first half in 0x41..0x44, second half in 0x14..0x17); outside it stores 1 into the latch byte 0x801455C7, and inside it acts only while that latch is nonzero, clearing the latch, queueing front-end cue 0x20C through queueFrontendCue and requesting the front selector context from the shared halfword 0x80145048 with 0x80145040 and 0x80145044 as kind 4 through func_8019FA28; returns 0 on every path.'
   - - 5052
     - c
     - invokeHelperArg
@@ -244,7 +244,7 @@ segments:
     - c
     - copySharedXWork
     - '@source: src/bof3/world/copySharedXWork11.c'
-    - '@behavior: Loads the shared X channel D_80149308 and, while it is at most 0x2E0000, stores it into the X field at offset 0x34 of the work record reached through the pointer slot at 0x1F800044.'
+    - '@behavior: Loads the shared X channel renderPairXState and, while it is at most 0x2E0000, stores it into the X field at offset 0x34 of the work record reached through the pointer slot at 0x1F800044.'
   - - 5132
     - c
     - stepPhaseWhilePhase
@@ -273,7 +273,7 @@ segments:
     - c
     - playScriptCueStep
     - '@source: src/bof3/world/playScriptCueStep.c'
-    - '@behavior: Overlay handler reached only from the code-pointer word at 0x801F5314 in this target payload handler run at 0x801F52F0; no jal in the payload names it. It indexes the shared world record table selectedRecordPointerTable with the shared route halfword D_80143F00, takes the record word at offset 0x10 as a table of per-state byte-script pointers, picks the entry with byte +0x03 of the front record published through the pointer cell at 0x80148210, adds that record halfword +0x0A as the byte offset and reads the command byte at offset +0x02. It passes the signed halfword at that byte index of the payload table D_801F5388 to the shared cue helper func_80150224, stores 2 into the shared phase byte D_80143BB0, clears bit 0x10 and sets bit 0x20 of the front record byte 0 through fresh pointer reads, and advances the front record halfword +0x0A by one.'
+    - '@behavior: Overlay handler reached only from the code-pointer word at 0x801F5314 in this target payload handler run at 0x801F52F0; no jal in the payload names it. It indexes the shared world record table selectedRecordPointerTable with the shared route halfword D_80143F00, takes the record word at offset 0x10 as a table of per-state byte-script pointers, picks the entry with byte +0x03 of the front record published through the pointer cell at 0x80148210, adds that record halfword +0x0A as the byte offset and reads the command byte at offset +0x02. It passes the signed halfword at that byte index of the payload table D_801F5388 to the shared cue helper startFrontendAction, stores 2 into the shared phase byte D_80143BB0, clears bit 0x10 and sets bit 0x20 of the front record byte 0 through fresh pointer reads, and advances the front record halfword +0x0A by one.'
   - - 6252
     - asm
     - setFlagsSelectSequence

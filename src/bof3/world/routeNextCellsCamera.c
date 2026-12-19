@@ -5,7 +5,7 @@
  * undefined-syms map binds it and no target-map row is needed. The bytes at
  * 0x801F515C and 0x801F515D are the two halves of one two-byte route entry. */
 extern u8 D_801F5138[];  /* @source 0x801F5138 @kind data */
-extern u16 D_801F513C[]; /* @source 0x801F513C @kind data */
+extern u16 spriteMetricTable[]; /* @source 0x801F513C @kind data */
 extern u16 D_801F514C[]; /* @source 0x801F514C @kind data */
 extern u8 D_801F515C[];  /* @source 0x801F515C @kind data */
 extern u8 D_801F515D[];  /* @source 0x801F515D @kind data */
@@ -18,8 +18,8 @@ extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
  * overlays. Both lie outside this overlay's payload and are D_<ADDRESS> names,
  * so the generated undefined-syms map binds them and no target-map row is
  * needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Work record pointer cell of the scratchpad. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
@@ -38,7 +38,7 @@ extern s16 sampleMapHeight(s32 x, s32 y);
 /* Shared flag tester of the main executable, the same probe the neighbouring
  * handlers of this overlay call. */
 /* @source 0x8015B5D4 @kind unknown */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* The overlay record draw routine this step finishes with, called with a zero
  * mode argument. It is a later code span of this same overlay. */
@@ -131,12 +131,12 @@ void routeNextCellsCamera(
 
   dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34), FIELD_REF(s32, scratchpadWorkPointer, 0x38));
 
-  FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - D_801F513C[col];
-  FIELD_REF(s16, scratchpadWorkPointer, 0x32) = D_801F513C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - spriteMetricTable[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x32) = spriteMetricTable[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x2E) = D_801F514C[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x30) = 0;
 
-  if (func_8015B5D4((u32)&D_80144ED0, FIELD_REF(u8, scratchpadWorkPointer, 0x0B)) == 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, FIELD_REF(u8, scratchpadWorkPointer, 0x0B)) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
     *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
            FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
@@ -168,7 +168,7 @@ void routeNextCellsCamera(
   if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) != 0) {
     s32 diff;
 
-    diff = D_80145EC8 - (((FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) << 16) | 0x8000);
+    diff = sharedPositionYState - (((FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) << 16) | 0x8000);
     if (diff < 0) {
       diff = -diff;
     }
@@ -176,11 +176,11 @@ void routeNextCellsCamera(
       goto draw;
     }
     value = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 diff;
 
-    diff = D_80145EC4 - (((FIELD_REF(s16, scratchpadWorkPointer, 0x36) + 1) << 16) | 0x8000);
+    diff = sharedPositionXState - (((FIELD_REF(s16, scratchpadWorkPointer, 0x36) + 1) << 16) | 0x8000);
     if (diff < 0) {
       diff = -diff;
     }
@@ -188,7 +188,7 @@ void routeNextCellsCamera(
       goto draw;
     }
     value = FIELD_REF(s16, scratchpadWorkPointer, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

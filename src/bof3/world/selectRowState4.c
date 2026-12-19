@@ -4,9 +4,9 @@
 extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 workRecordRow[]; /* @source 0x80146920 @kind unknown */
 extern s32 D_80146954;
-extern s32 D_80145EC4;
-extern u8 D_80145E90[];
-extern u8* D_80146250;
+extern s32 sharedPositionXState;
+extern u8 partyWorkRecordTable[];
+extern u8* publishedWorkRecordState;
 
 /* @source 0x801F39C0
  * @behavior Saves the scratchpad work pointer, publishes the work record at
@@ -26,10 +26,10 @@ void selectRowState4(void) {
 
   saved = D_1F800044;
   D_1F800044 = workRecordRow;
-  smaller = D_80146954 < D_80145EC4;
-  D_80146250 = D_80145E90;
+  smaller = D_80146954 < sharedPositionXState;
+  publishedWorkRecordState = partyWorkRecordTable;
   D_1F800044 = saved;
-  D_1F800044 = D_80145E90;
+  D_1F800044 = partyWorkRecordTable;
   D_1F800044 = saved;
   if (!smaller) {
     saved[1] = 13;

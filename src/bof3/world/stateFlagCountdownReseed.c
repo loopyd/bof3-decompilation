@@ -12,7 +12,7 @@ extern u8* scratchpadWorkRecord;
  * byte is not established.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 void probeReseedBumpTurn(
     void);
@@ -33,7 +33,7 @@ void func_801B0DFC(void);
  */
 void stateFlagCountdownReseed(
     void) {
-  D_80146250[0x12B] = 1;
+  publishedWorkRecordState[0x12B] = 1;
   if (scratchpadWorkRecord[9] == 0) {
     probeReseedBumpTurn();
   } else {

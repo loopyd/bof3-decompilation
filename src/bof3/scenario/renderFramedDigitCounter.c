@@ -15,7 +15,7 @@ extern void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  * shared overlay UI rows draw their formatted values through. This payload
  * only calls it.
  * @source 0x8014FF0C */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 extern int sprintf(char* buffer, const char* format, ...);
 
@@ -50,7 +50,7 @@ extern u8 D_801FD288;
  *           through sprintf with this overlay's own "%03d" format at payload
  *           byte 4 (0x801F6C04) into the shared text buffer D_80145AD4; then it
  *           draws that buffer at (0x95, 0x22) with colour 0 through
- *           func_8014FF0C, which lands the three digits inside the frame it just
+ *           drawTextBufferAt, which lands the three digits inside the frame it just
  *           armed, so this call paints the framed three-digit counter. It takes
  *           no arguments, returns nothing and writes no state of its own: the
  *           only stores are the two saved-register slots and sprintf's own
@@ -69,5 +69,5 @@ void renderFramedDigitCounter(void) {
   renderPanelStrip(0x8A, 0x1E, 0x2D, 0x14, 1);
   buffer = D_80145AD4;
   sprintf((char*)buffer, D_801F6C04, D_801FD288);
-  func_8014FF0C(0x95, 0x22, 0, buffer);
+  drawTextBufferAt(0x95, 0x22, 0, buffer);
 }

@@ -59,7 +59,7 @@ segments:
     - c
     - renderRadialTriangleFan
     - '@source: src/bof3/world/renderRadialTriangleFan.c'
-    - '@behavior: fills the 0x20-byte projection scratch through func_801AFE18, projects arg0 into the first screen pair through func_801AFF04, converts the size pair whose first halfword is arg1 through func_801AFFD8 and takes the converted first halfword plus the low bit of the shared frame counter 0x80143E6C as the signed radius. It then runs 32 passes of one semi-transparent POLY_G3 at g_PrimCursor: each pass seeds it through func_8017A97C, turns semi-transparency on, writes the projected centre as vertex 0, advances the phase by 0x80, takes vertices 1 and 2 at the current and advanced phases through mathCosineFixed for x and mathSineFixed for y with products shifted down by twelve, writes arg2 as the first colour triplet and arg3 as the other two, and queues the 0x1C-byte packet under ordering-table slot 1 until the unsigned 16-bit phase reaches 0x1000.'
+    - '@behavior: fills the 0x20-byte projection scratch through func_801AFE18, projects arg0 into the first screen pair through func_801AFF04, converts the size pair whose first halfword is arg1 through func_801AFFD8 and takes the converted first halfword plus the low bit of the shared frame counter 0x80143E6C as the signed radius. It then runs 32 passes of one semi-transparent POLY_G3 at g_PrimCursor: each pass seeds it through seedTrianglePrimitive, turns semi-transparency on, writes the projected centre as vertex 0, advances the phase by 0x80, takes vertices 1 and 2 at the current and advanced phases through mathCosineFixed for x and mathSineFixed for y with products shifted down by twelve, writes arg2 as the first colour triplet and arg3 as the other two, and queues the 0x1C-byte packet under ordering-table slot 1 until the unsigned 16-bit phase reaches 0x1000.'
   - - 2772
     - c
     - callWorkStepTable2
@@ -141,7 +141,7 @@ segments:
     - c
     - renderFixedVariantRequest
     - '@source: src/bof3/world/renderFixedVariantRequest.c'
-    - '@behavior: overlay step handler, entry 11 of the work-byte-2 handler table at 0x801F5954 and entry 14 of the work-byte-1 handler table at 0x801F5948; while the shared scenario progress byte 0x80146864 reads 0x0F and (shared frame counter 0x80143E6C / 5) & 3 reads 3 it hands submitIndexedBlockCopy the variant 4, passes the pair 0x43 and 0x1A to the shared request helper func_8015507C, increments work byte 0x02 through one read of the scratchpad pointer cell 0x1F800044 and returns; otherwise, on every tick whose counter is a multiple of five, it hands submitIndexedBlockCopy the variant (counter / 5) & 3 and then runs the drawing pass renderIndexedQuadPass(2).'
+    - '@behavior: overlay step handler, entry 11 of the work-byte-2 handler table at 0x801F5954 and entry 14 of the work-byte-1 handler table at 0x801F5948; while the shared scenario progress byte 0x80146864 reads 0x0F and (shared frame counter 0x80143E6C / 5) & 3 reads 3 it hands submitIndexedBlockCopy the variant 4, passes the pair 0x43 and 0x1A to the shared request helper activateCellPrimitives, increments work byte 0x02 through one read of the scratchpad pointer cell 0x1F800044 and returns; otherwise, on every tick whose counter is a multiple of five, it hands submitIndexedBlockCopy the variant (counter / 5) & 3 and then runs the drawing pass renderIndexedQuadPass(2).'
   - - 6320
     - c
     - renderBandCycleReset
@@ -156,7 +156,7 @@ segments:
     - c
     - stateCountdownGateStep
     - '@source: src/bof3/world/stateCountdownGateStep.c'
-    - '@behavior: overlay step handler, entry 14 of the work-byte-2 handler table at 0x801F5954 and entry 17 of the work-byte-1 handler table at 0x801F5948; it rewinds the work record''s byte 0x09 to zero when that byte reads 0x0F, decrements the signed arm countdown halfword at 0x32 while it stays positive and otherwise advances byte 0x02 through the same pointer while the band index (byte 0x09 / 5) is still zero, hands submitIndexedBlockCopy the band index (byte 0x09 / 5) + 7 on every fifth tick, advances byte 0x09, and finally passes the shared request helper func_8015507C the selector 0x42 and the level (halfword 0x32 / 6) + 0x18 truncated to 16 bits.'
+    - '@behavior: overlay step handler, entry 14 of the work-byte-2 handler table at 0x801F5954 and entry 17 of the work-byte-1 handler table at 0x801F5948; it rewinds the work record''s byte 0x09 to zero when that byte reads 0x0F, decrements the signed arm countdown halfword at 0x32 while it stays positive and otherwise advances byte 0x02 through the same pointer while the band index (byte 0x09 / 5) is still zero, hands submitIndexedBlockCopy the band index (byte 0x09 / 5) + 7 on every fifth tick, advances byte 0x09, and finally passes the shared request helper activateCellPrimitives the selector 0x42 and the level (halfword 0x32 / 6) + 0x18 truncated to 16 bits.'
   - - 7052
     - c
     - requestBandTerminalReset

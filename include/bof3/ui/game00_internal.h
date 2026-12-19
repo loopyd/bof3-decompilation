@@ -11,7 +11,7 @@
 typedef void (*GameEntry0StateHandler)(void);
 
 /* @source 0x801454F4 @kind unknown */
-extern u8 D_801454F4[3][3];
+extern u8 selectionGridBandTable[3][3];
 
 /* @source 0x80195ED4 @kind table */
 extern GameEntry0StateHandler workStateHandlerTable[5];
@@ -24,36 +24,36 @@ extern s8 stateSelector;
 /* @source 0x801448EB @kind unknown */
 extern s8 uiMode;
 /* @source 0x801C84AC @kind table */
-extern u8 D_801C84AC[];
+extern u8 exeFlagInitTable[];
 /* @source 0x801C84BC @kind table */
-extern GameEntry0StateHandler D_801C84BC[];
+extern GameEntry0StateHandler uiModeHandlerTable[];
 
 /* @source 0x80146260 @kind unknown */
-extern u8 D_80146260;
+extern u8 pendingRequestActiveState;
 /* @source 0x80146261 @kind unknown */
-extern u8 D_80146261;
+extern u8 pendingRequestKindState;
 /* @behavior two-word direction record table used by the panel position
  * helpers publishAdjustedWorkPair / func_801C0758: each eight-byte record holds an x word
  * at +0 and a y word at +4. */
 /* @source 0x801CD47C @kind table */
-extern u8 D_801CD47C[];
+extern u8 panelDirectionXTable[];
 /* @behavior one-byte record-index table indexed by D_801462EC; stateRoutesInitializeTint
  * compares a work record's route byte at 0x08 against its entry. */
 /* @source 0x801CD478 @kind table */
 extern u8 D_801CD478[];
 /* @source 0x801CD480 @kind table */
-extern u8 D_801CD480[];
+extern u8 panelDirectionYTable[];
 /* @behavior three-byte list of record types accepted by the entry-0 record
  * gate checkRecordTypeGate. */
 /* @source 0x801CD1C8 @kind table */
-extern u8 D_801CD1C8[];
+extern u8 acceptedRecordTypeTable[];
 /* @source 0x801CD49C @kind table */
-extern GameEntry0StateHandler D_801CD49C[];
+extern GameEntry0StateHandler pendingRequestHandlerTable[];
 
 /* @source 0x801C80C8 @kind table */
-extern GameEntry0StateHandler D_801C80C8[];
+extern GameEntry0StateHandler coordinateApplyHandlerTable[];
 /* @source 0x801CD308 @kind table */
-extern GameEntry0StateHandler D_801CD308[];
+extern GameEntry0StateHandler objectStateHandlerTable[];
 typedef struct GameEntry0HandlerSet {
   GameEntry0StateHandler handlers[5];
 } GameEntry0HandlerSet;
@@ -62,16 +62,16 @@ typedef struct GameEntry0DispatchSet {
 } GameEntry0DispatchSet;
 
 /* @source 0x80195F10 @kind table */
-extern GameEntry0HandlerSet D_80195F10;
+extern GameEntry0HandlerSet sharedCallbackHandlerTable;
 /* @source 0x80195F44 @kind table */
-extern GameEntry0DispatchSet D_80195F44;
+extern GameEntry0DispatchSet dispatchCallbackHandlerTable;
 
 /* Main-RAM bitmap geometry referenced by this overlay (main exe data
  * segment, ref'd by overlay). */
 /* @source 0x80104000 @kind unknown */
 extern u8 stampRowStride;
 /* @source 0x80104001 @kind unknown */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 
 /* Shared front-end record tables referenced by this overlay (main exe data
  * segment, ref'd by overlay): eight stride-8 local record slots at
@@ -85,13 +85,13 @@ extern u8 D_801448D8[];
 /* @source 0x801455C8 @kind unknown */
 extern u8 D_801455C8[];
 /* @source 0x801455C9 @kind unknown */
-extern u8 D_801455C9[];
+extern u8 fairyRecordKindTable[];
 /* @source 0x801457A8 @kind unknown */
-extern u8 D_801457A8[];
+extern u8 localSlotKindTable[];
 /* @source 0x801457A9 @kind unknown */
-extern u8 D_801457A9[];
+extern u8 localSlotVariantTable[];
 /* @source 0x801457AB @kind unknown */
-extern u8 D_801457AB[];
+extern u8 localSlotFlagsTable[];
 /* @source 0x801457AC @kind unknown */
 extern u8 D_801457AC[];
 
@@ -112,10 +112,10 @@ u8 stepActiveWorkSequence(void);
 /* Shared services of the main executable, referenced by this overlay through
  * fixed addresses: func_80154F78 is the route-parameterised position query whose
  * 16-bit result the route helpers compare against the 0x40 bound, and
- * func_8015B5A8 clears one flag bit of the shared main-RAM flag bank at
+ * clearSharedFlagBit clears one flag bit of the shared main-RAM flag bank at
  * 0x80144F28. */
 s32 func_80154F78(s32 arg0, s32 arg1, u8 arg2);
-void func_8015B5A8(void* flag_bank, u8 bit_index);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* Routines of the concurrently resident world/area overlay (the emi/worldNN/areaNNN/II
  * family, load address 0x801F2C00), referenced by this overlay through fixed
@@ -174,28 +174,28 @@ void stateHandlerIndexTurn(void);
  * shared work-area service func_801C4F88 reports success. */
 void stateHandlerIndexCue(void);
 /* Publishes state 2 into the work-area byte at 0x02, the index of the
- * D_801CD130 dispatch table, and clears the work-area handler index at 0x03
+ * selectionStageHandlerTable dispatch table, and clears the work-area handler index at 0x03
  * once the shared work-area service func_801C4FE0 reports success; the closing
- * handler of the D_801CD140 pad_03 dispatch chain. */
+ * handler of the turnCueHandlerTable pad_03 dispatch chain. */
 void stateResetHandlerIndex(void);
 /* Publishes handler index 2 into the work-area handler index at 0x03 once the
  * shared work-area service func_801C520C reports success; the second of the
- * two pad_03 dispatch chains (D_801CD154). */
+ * two pad_03 dispatch chains (paletteArrivalHandlerTable). */
 void stateHandlerIndexArrival(void);
 /* Publishes handler index 2 into the work-area handler index at 0x04, the
- * index of the D_801CD330 work-state table, once the shared work-area service
+ * index of the countdownRampHandlerTable work-state table, once the shared work-area service
  * func_801C4E14 reports success. */
 void advanceWorkOnCountdown(void);
 /* Publishes handler index 3 into the work-area handler index at 0x04, the
- * index of the D_801CD330 work-state table, once the shared work-area service
+ * index of the countdownRampHandlerTable work-state table, once the shared work-area service
  * func_801C4EC4 reports success. */
 void advanceWorkOnRamp(void);
 /* Publishes handler index 4 into the work-area handler index at 0x04, the
- * index of the D_801CD330 work-state table, once the shared work-area service
+ * index of the countdownRampHandlerTable work-state table, once the shared work-area service
  * func_801C4F88 reports success. */
 void advanceWorkOnReady(void);
 /* Publishes handler index 5 into the work-area handler index at 0x04, the
- * index of the D_801CD330 work-state table, once the shared work-area service
+ * index of the countdownRampHandlerTable work-state table, once the shared work-area service
  * func_801C4FE0 reports success. */
 void advanceWorkOnGeometry(void);
 
@@ -376,25 +376,25 @@ typedef struct GameWorldIdHandlerEntry {
 /* @source 0x80148648 @kind unknown */
 extern PanelTask* gamePanelRoot;
 /* @source 0x801C8090 @kind table */
-extern GameEntry0StateHandler D_801C8090[];
+extern GameEntry0StateHandler workKindHandlerTable[];
 /* @source 0x801C80E0 @kind table */
-extern GameEntry0StateHandler D_801C80E0[];
+extern GameEntry0StateHandler panelAccumulationHandlerTable[];
 /* @source 0x801C80EC @kind table */
-extern GameEntry0StateHandler D_801C80EC[];
+extern GameEntry0StateHandler workShadowHandlerTable[];
 /* @source 0x801CD510 @kind table */
-extern GameEntry0StateHandler* D_801CD510[];
+extern GameEntry0StateHandler* scenarioRunHandlerTable[];
 /* @behavior four-byte-per-entry mode record table read by commitPendingWorkRequest: the
  * bytes at +0..+3 of entry mode (byte offset mode * 4) are published into bytes
  * 1..4 of the mode's 0x140-byte-stride work record. */
 /* @source 0x801CD4AC @kind table */
-extern u8          D_801CD4AC[];
+extern u8          workModeRecordTable[];
 /* @source 0x801CD4C0 @kind table */
-extern GameEntry0StateHandler* D_801CD4C0[];
+extern GameEntry0StateHandler* scenarioSceneHandlerTable[];
 /* @behavior four-entry work-flag handler table dispatched by dispatchWorkReady: the
  * byte at work+0x02 selects the handler, whose entries are the sibling update
  * routines 0x801B2DDC, 0x801B2FC8, 0x801B315C and 0x801B31F0. */
 /* @source 0x801CD120 @kind table */
-extern GameEntry0StateHandler D_801CD120[];
+extern GameEntry0StateHandler workReadyHandlerTable[];
 /* @behavior two-entry work-flag handler table dispatched by
  * callHandlerReadyUpdate: the byte at work+0x02 selects the
  * handler, whose entries are the sibling update routines 0x801B3768 and
@@ -402,78 +402,78 @@ extern GameEntry0StateHandler D_801CD120[];
 /* @source 0x801CD1B0 @kind table */
 extern GameEntry0StateHandler workHandlerPairTable[];
 /* @source 0x801CD130 @kind table */
-extern GameEntry0StateHandler D_801CD130[];
+extern GameEntry0StateHandler selectionStageHandlerTable[];
 /* @source 0x801CD330 @kind table */
-extern GameEntry0StateHandler D_801CD330[];
+extern GameEntry0StateHandler countdownRampHandlerTable[];
 /* @source 0x801CD310 @kind table */
-extern GameEntry0StateHandler D_801CD310[];
+extern GameEntry0StateHandler selectionFadeHandlerTable[];
 /* @source 0x801CD2B0 @kind table */
-extern GameEntry0StateHandler D_801CD2B0[];
+extern GameEntry0StateHandler tintSequenceHandlerTable[];
 /* @source 0x801CD37C @kind table */
-extern GameEntry0StateHandler D_801CD37C[];
+extern GameEntry0StateHandler motionClearHandlerTable[];
 /* @source 0x801CD140 @kind table */
-extern GameEntry0StateHandler D_801CD140[];
+extern GameEntry0StateHandler turnCueHandlerTable[];
 /* @source 0x801CD154 @kind table */
-extern GameEntry0StateHandler D_801CD154[];
+extern GameEntry0StateHandler paletteArrivalHandlerTable[];
 /* @source 0x801CD2F4 @kind table */
-extern GameEntry0StateHandler D_801CD2F4[];
+extern GameEntry0StateHandler sequenceFactorHandlerTable[];
 /* @source 0x801CD2EC @kind table */
-extern GameEntry0StateHandler D_801CD2EC[];
+extern GameEntry0StateHandler tintResetHandlerTable[];
 /* @behavior 256-byte per-opcode width table used by the label scanner
  * resolveScriptJumpOperand to step over each script instruction: the byte at the current
  * scan offset is added to that offset, except for the scanner's own 0xF8 and
  * 0x0E/0x0F overrides. Values are the scanner's initial lookup data, not proven
  * interpreter instruction lengths. */
 /* @source 0x801C87FC @kind table */
-extern u8 D_801C87FC[];
+extern u8 scriptOpcodeWidthTable[];
 /* @source 0x801C88FC @kind table */
-extern GameEntry0StateHandler D_801C88FC[];
+extern GameEntry0StateHandler workModeHandlerTable[];
 /* @source 0x801C8904 @kind table */
-extern GameEntry0StateHandler D_801C8904[];
+extern GameEntry0StateHandler secondaryModeHandlerTable[];
 /* @source 0x801C7BEC @kind table */
-extern GameEntry0StateHandler D_801C7BEC[];
+extern GameEntry0StateHandler panelTaskHandlerTable[];
 /* @behavior three-entry panel state callback table dispatched by
  * callPanelStateHandler with the panel task root state byte as the index. */
 /* @source 0x801C7C00 @kind table */
-extern GameEntry0StateHandler D_801C7C00[];
+extern GameEntry0StateHandler panelStateHandlerTable[];
 /* @behavior three-entry panel state callback table dispatched by
  * callPanelStateHandler2 with the panel task root state byte as the index. */
 /* @source 0x801C7C0C @kind table */
-extern GameEntry0StateHandler D_801C7C0C[];
+extern GameEntry0StateHandler panelUpdateHandlerTable[];
 /* @source 0x801C7C70 @kind table */
-extern GameEntry0StateHandler D_801C7C70[];
+extern GameEntry0StateHandler frontEntryHandlerTable[];
 /* @source 0x801C80A4 @kind table */
-extern GameEntry0StateHandler D_801C80A4[];
+extern GameEntry0StateHandler workTickHandlerTable[];
 /* @source 0x801C80BC @kind table */
-extern GameEntry0StateHandler D_801C80BC[];
+extern GameEntry0StateHandler coordinateDeltaHandlerTable[];
 /* @source 0x801C80F8 @kind table */
-extern GameEntry0StateHandler D_801C80F8[];
+extern GameEntry0StateHandler workMotionHandlerTable[];
 /* @source 0x801C8120 @kind table */
-extern GameEntry0StateHandler D_801C8120[];
+extern GameEntry0StateHandler workResetHandlerTable[];
 /* @source 0x801C812C @kind table */
-extern GameEntry0StateHandler D_801C812C[];
+extern GameEntry0StateHandler workStageHandlerTable[];
 /* @source 0x801C8144 @kind table */
-extern GameEntry0StateHandler D_801C8144[];
+extern GameEntry0StateHandler workFlagsHandlerTable[];
 /* @source 0x801C8154 @kind table */
-extern GameEntry0StateHandler D_801C8154[];
+extern GameEntry0StateHandler workStageContinuationTable[];
 /* @source 0x801C8164 @kind table */
-extern GameEntry0StateHandler D_801C8164[];
+extern GameEntry0StateHandler actionBranchHandlerTable[];
 /* @source 0x801C817C @kind table */
-extern GameEntry0StateHandler D_801C817C[];
+extern GameEntry0StateHandler flagShadowHandlerTable[];
 /* @source 0x801C8198 @kind table */
-extern GameEntry0StateHandler D_801C8198[];
+extern GameEntry0StateHandler flagAdvanceHandlerTable[];
 /* @source 0x801C81A0 @kind table */
-extern GameEntry0StateHandler D_801C81A0[];
+extern GameEntry0StateHandler workActionHandlerTable[];
 /* @source 0x801C81B8 @kind table */
-extern GameEntry0StateHandler D_801C81B8[];
+extern GameEntry0StateHandler flagClearHandlerTable[];
 /* @source 0x801C81B0 @kind table */
-extern GameEntry0StateHandler D_801C81B0[];
+extern GameEntry0StateHandler flagLookupHandlerTable[];
 /* @source 0x801C81C0 @kind table */
-extern GameEntry0StateHandler D_801C81C0[];
+extern GameEntry0StateHandler routeSetupHandlerTable[];
 /* @source 0x801C81CC @kind table */
-extern GameEntry0StateHandler D_801C81CC[];
+extern GameEntry0StateHandler movementSetupHandlerTable[];
 /* @source 0x801C81DC @kind table */
-extern GameEntry0StateHandler D_801C81DC[];
+extern GameEntry0StateHandler workActivationHandlerTable[];
 
 /* @source 0x80146870 @kind bss */
 extern GameScenarioState            scenarioState;
@@ -486,30 +486,30 @@ extern const volatile AbilityObject abilityObjects[];
 /* @source 0x1F800044 @kind data */
 extern struct GameWorkArea* g_game_work;
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* 164-byte record table of the shared main executable data segment: this
- * overlay selects one record by the byte D_80181B10 and reads its status bytes
- * at 0x0E through 0x13. D_80144974 is the same table seen 0x0C bytes in. */
+ * overlay selects one record by the byte fieldRecordIndexTable and reads its status bytes
+ * at 0x0E through 0x13. inputRecordFlagTable is the same table seen 0x0C bytes in. */
 /* @source 0x80144968 @kind table */
-extern u8 D_80144968[];
+extern u8 characterRecordTable[];
 /* @behavior one-byte record-index selector table indexed by the entry byte. */
 /* @source 0x80181B10 @kind table */
-extern u8 D_80181B10[];
+extern u8 fieldRecordIndexTable[];
 typedef struct GameInputRecord {
   volatile u16 flags;
   u8 pad_02[0xA2];
 } GameInputRecord;
 /* @source 0x80144974 @kind unknown */
-extern GameInputRecord D_80144974[];
+extern GameInputRecord inputRecordFlagTable[];
 /* @behavior learned-ability level halfword of the 0xA4-byte-stride character
  * record selected by the mapped character index; checkAbilitySelectable compares it
  * against the required level reported by func_80166A10. */
 /* @source 0x8014497E @kind table */
-extern u8 D_8014497E[];
+extern u8 characterAbilityLevelTable[];
 /* @source 0x801CD358 @kind table */
-extern GameEntry0StateHandler D_801CD358[];
+extern GameEntry0StateHandler modePublishHandlerTable[];
 /* @source 0x801CD374 @kind table */
-extern GameEntry0StateHandler D_801CD374[];
+extern GameEntry0StateHandler alternateModePublishTable[];
 
 /* @behavior entry-0 main state machine index */
 /* @source 0x80143B90 @kind unknown */
@@ -521,9 +521,9 @@ extern u16          effectBusy;
 /* @source 0x80143F49 @kind unknown */
 extern volatile u8  scenarioSubstate;
 /* @source 0x80143F4A @kind unknown */
-extern volatile u8  D_80143F4A;
+extern volatile u8  mainHandlerIndexState;
 /* @source 0x80143FBC @kind unknown */
-extern u8           D_80143FBC;
+extern u8           substateFlagState;
 /* @behavior entry-0 sub-state within current state */
 /* @source 0x80143B92 @kind unknown */
 extern u16 D_80143B92;
@@ -538,28 +538,28 @@ extern u8 D_80143BB0;
 /* @behavior current world state ID for world/front routing */
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
-extern u8 *D_80146884;
+extern u8 *workRecordCursorState;
 extern void *selectedRecordPointerTable[];
-extern void (*D_801C890C[])(s32, s32);
+extern void (*workCallbackFallbackTable[])(s32, s32);
 /* @behavior one 0x1C-byte record of the eleven world-slot records read by the
  * record dispatchers 0x8019A210/0x8019A258/0x8019A2A0/0x8019A2E8/0x8019A370:
  * each opens with five handlers, of which the dispatcher calls handler 0..4 by
  * its own position, followed by the eight bytes holding the slot record pointer
- * (word view D_801C7F70) and the current world state ID key byte (byte view
- * D_801C7F74 at record+4 within that word view). */
+ * (word view worldSlotPointerTable) and the current world state ID key byte (byte view
+ * worldSlotIdTable at record+4 within that word view). */
 typedef struct GameWorldSlotRecord {
   GameEntry0StateHandler handlers[5]; /* 0x00 */
   u8 pad_14[8];                       /* 0x14 record pointer + world ID key */
 } GameWorldSlotRecord;
 /* @source 0x801C7F5C @kind table */
-extern GameWorldSlotRecord D_801C7F5C[11];
+extern GameWorldSlotRecord worldSlotRecordTable[11];
 /* @behavior eleven 0x1C-byte world-slot records: word 0 holds the slot's record
  * pointer, the key byte holding the current world state ID sits at record+4
- * (byte view D_801C7F74), and queryCurrentWorldSlot returns word 0 of the slot.
+ * (byte view worldSlotIdTable), and queryCurrentWorldSlot returns word 0 of the slot.
  * @source 0x801C7F70 @kind table */
-extern s32 D_801C7F70[11][7];
+extern s32 worldSlotPointerTable[11][7];
 /* @source 0x801C7F74 @kind table */
-extern u8 D_801C7F74[11][0x1C];
+extern u8 worldSlotIdTable[11][0x1C];
 
 u8 queryCurrentWorldIndex(void);
 /* @behavior world/front flags: bit0=scenario pending, bit3=alt front mode */
@@ -575,13 +575,13 @@ extern u16 D_80145AA4;
  * 0x2000/0x8000 for the y axis), no shared bit takes the no-input settle
  * path. */
 /* @source 0x80145ABA @kind unknown */
-extern u16 D_80145ABA;
+extern u16 padGateMaskState;
 /* Work gate pair ANDed together before the pending front-end request path may
  * run; a clear common bit blocks that path. */
 /* @source 0x80145AA8 @kind unknown */
 extern u16 GAME_FRONT_PAD_STATE;
 /* @source 0x80145AC0 @kind unknown */
-extern u16 D_80145AC0;
+extern u16 panelGateMaskState;
 /* @behavior context selection seed passed to entry-0 ctx init */
 /* @source 0x80143F10 @kind unknown */
 extern volatile u16 D_80143F10;
@@ -618,27 +618,27 @@ extern u8 D_80144FC2;
 /* @source 0x80144FC3 @kind unknown */
 extern u8 D_80144FC3;
 /* @behavior front-end countdown word decremented by
- * tickFrontendClockCountdowns; D_80145554 is its lowest byte, D_80145557 the
+ * tickFrontendClockCountdowns; primaryCountdownHighState is its lowest byte, primaryCountdownFrameState the
  * frame byte wrapping at 29 */
 /* @source 0x80145554 @kind unknown */
-extern u8 D_80145554;
+extern u8 primaryCountdownHighState;
 /* @source 0x80145555 @kind unknown */
-extern u8 D_80145555;
+extern u8 primaryCountdownUpperState;
 /* @source 0x80145556 @kind unknown */
-extern u8 D_80145556;
+extern u8 primaryCountdownLowerState;
 /* @source 0x80145557 @kind unknown */
-extern u8 D_80145557;
+extern u8 primaryCountdownFrameState;
 /* @behavior second front-end countdown word decremented by
- * tickFrontendClockCountdowns; D_80145558 is its lowest byte, D_8014555B the
+ * tickFrontendClockCountdowns; secondaryCountdownHighState is its lowest byte, secondaryCountdownFrameState the
  * frame byte wrapping at 29 */
 /* @source 0x80145558 @kind unknown */
-extern u8 D_80145558;
+extern u8 secondaryCountdownHighState;
 /* @source 0x80145559 @kind unknown */
-extern u8 D_80145559;
+extern u8 secondaryCountdownUpperState;
 /* @source 0x8014555A @kind unknown */
-extern u8 D_8014555A;
+extern u8 secondaryCountdownLowerState;
 /* @source 0x8014555B @kind unknown */
-extern u8 D_8014555B;
+extern u8 secondaryCountdownFrameState;
 /* @behavior front-end selection index for menu routing */
 /* @source 0x80145029 @kind bss */
 extern u8  frontSelection;
@@ -652,9 +652,9 @@ extern u8* tableMainLookupRecords;
 /* @source 0x80145988 @kind bss */
 extern volatile u8 paletteStageSerial;
 /* @source 0x80039600 @kind unknown */
-extern u16 D_80039600[];
+extern u16 workPaletteRowTable[];
 /* @source 0x8003963E @kind unknown */
-extern u16 D_8003963E[];
+extern u16 paletteRowTailTable[];
 /* @behavior world flags — bit0=pending scenario, bit6=force-reset.
  * UNKNOWN: roles of observed bits 5 and 11. */
 /* @source 0x80146258 @kind unknown */
@@ -665,7 +665,7 @@ extern u16         D_8014625A;
  * same word with bits 12-13 and 14-15 swapped when a visible input record was
  * found, otherwise the raw word. */
 /* @source 0x8014625C @kind unknown */
-extern u16         D_8014625C;
+extern u16         frontendRouteSelectorState;
 /* @behavior count of live 0x140-byte-stride records walked by publishFrontendRequest
  * and the sibling request/route helpers. */
 /* @source 0x80146254 @kind unknown */
@@ -673,40 +673,40 @@ extern u8          D_80146254;
 /* @behavior low byte of the pending frontend request published by
  * publishFrontendRequest; the request argument pair is kept in the two words below. */
 /* @source 0x80146262 @kind unknown */
-extern u8          D_80146262;
+extern u8          pendingRequestCursorState;
 /* @source 0x80146264 @kind unknown */
-extern u32         D_80146264;
+extern u32         pendingRequestContextState;
 /* @source 0x80146268 @kind unknown */
-extern u32         D_80146268;
+extern u32         pendingRequestPayloadState;
 /* @behavior per-record liveness byte at record offset 0x68 in each
  * D_80146254-entry, 0x140-byte-stride record; nonzero makes the panel position
  * helpers publish the direction-offset position for that record. */
 /* @source 0x80145F00 @kind table */
-extern u8          D_80145F00[];
+extern u8          recordRadiusTable[];
 /* @behavior flags halfword of every 0x140-byte-stride character record read by
  * checkAbilitySelectable: bit 4 marks the character element-locked. */
 /* @source 0x80145F10 @kind table */
-extern u8          D_80145F10[];
+extern u8          partyStatusFlagsTable[];
 /* @behavior learned-ability level halfword of every 0x140-byte-stride character
  * record read by checkAbilitySelectable. */
 /* @source 0x80145F1A @kind table */
-extern u8          D_80145F1A[];
+extern u8          partyLearnedLevelTable[];
 /* @behavior level byte of every 0x140-byte-stride character record; read by
  * checkAbilitySelectable for ability kind 20. */
 /* @source 0x80145F1E @kind table */
-extern u8          D_80145F1E[];
+extern u8          characterLevelTable[];
 /* @behavior leading byte of each D_80146254-entry, 0x140-byte-stride record;
- * publishFrontendRequest copies the per-kind byte D_801C8380[kind] into it and sets
+ * publishFrontendRequest copies the per-kind byte requestRecordKindTable[kind] into it and sets
  * bit 1 of the record's second byte at partyStatModifiers. */
 /* @source 0x80145FBB @kind table */
-extern u8          D_80145FBB[];
+extern u8          workRecordKindTable[];
 /* @source 0x80145FBC @kind table */
 extern u8          partyStatModifiers[];
 /* @behavior leading byte of each D_80146254-entry, 0x140-byte-stride record;
- * selects the 164-byte game input record in D_80144974 whose flags bit 5 marks
+ * selects the 164-byte game input record in inputRecordFlagTable whose flags bit 5 marks
  * the record as visible to publishFrontendRoute. */
 /* @source 0x80145FCC @kind table */
-extern u8          D_80145FCC[];
+extern u8          characterIndexTable[];
 /* @source 0x80146256 @kind unknown */
 extern volatile u8 D_80146256;
 /* @behavior flag byte cleared on request 0xFE.
@@ -724,11 +724,11 @@ extern u8          D_80145E9B[];
 /* @source 0x80145FDB @kind unknown */
 extern u8          D_80145FDB;
 /* @source 0x80145FD1 @kind unknown */
-extern u8          D_80145FD1;
+extern u8          countGateFlagState;
 /* @source 0x8014611B @kind unknown */
 extern u8          D_8014611B;
 /* @source 0x80146111 @kind unknown */
-extern u8          D_80146111;
+extern u8          modeGateFlagState;
 /* @source 0x8014626C @kind unknown */
 extern u8          D_8014626C;
 /* @source 0x8014626D @kind unknown */
@@ -750,7 +750,7 @@ extern s8          D_8014865C;
 /* @source 0x80149332 @kind unknown */
 extern u8          D_80149332;
 /* @source 0x80145EC0 @kind unknown */
-extern u8          D_80145EC0;
+extern u8          recordPosYTable;
 typedef struct GameModeRecord {
   u8 field_00;
   u8 pad_01[3];
@@ -777,59 +777,59 @@ typedef struct GameModeRecord {
 
 /* @behavior base of the D_80146254-entry, 0x140-byte-stride local work record
  * array read by the front-end request helpers; advancePendingWorkRequest publishes the
- * record address at index D_80146262 here once its gate byte is set. */
+ * record address at index pendingRequestCursorState here once its gate byte is set. */
 /* @source 0x80145E90 @kind table */
-extern u8          D_80145E90[];
+extern u8          partyWorkRecordTable[];
 /* @behavior gate byte at offset 1 of each 0x140-byte-stride local work record;
  * advancePendingWorkRequest only advances the pending request while the record at
- * D_80146262 - 1 carries 1 here. */
+ * pendingRequestCursorState - 1 carries 1 here. */
 /* @source 0x80145E91 @kind table */
-extern u8          D_80145E91[];
+extern u8          workRecordGateTable[];
 /* @behavior byte at offset 1 of each 0x140-byte-stride local work record.
- * checkRecordTypeGate accepts a record whose leading byte (D_80145E91) reads 2 only
- * while this type byte appears in the three-byte list D_801CD1C8. */
+ * checkRecordTypeGate accepts a record whose leading byte (workRecordGateTable) reads 2 only
+ * while this type byte appears in the three-byte list acceptedRecordTypeTable. */
 /* @source 0x80145E92 @kind table */
-extern u8          D_80145E92[];
+extern u8          workRecordTypeTable[];
 /* @behavior work-record byte at offset 3 of each D_80146254-entry,
  * 0x140-byte-stride local work record; commitPendingWorkRequest publishes bytes 2 and 3 of
- * the four-byte mode record D_801CD4AC + mode * 4 here. */
+ * the four-byte mode record workModeRecordTable + mode * 4 here. */
 /* @source 0x80145E93 @kind table */
-extern u8          D_80145E93[];
+extern u8          frontendRequestSelectorState[];
 /* @behavior work-record byte at offset 4 of each D_80146254-entry,
- * 0x140-byte-stride local work record; see D_80145E93. */
+ * 0x140-byte-stride local work record; see frontendRequestSelectorState. */
 /* @source 0x80145E94 @kind table */
-extern u8          D_80145E94[];
+extern u8          workRecordModeTable[];
 /* @source 0x80145E98 @kind unknown */
-extern GameModeRecord D_80145E98[];
+extern GameModeRecord recordGameModeTable[];
 /* @source 0x80145EC4 @kind unknown */
-extern u32         D_80145EC4;
+extern u32         sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32         D_80145EC8;
+extern u32         sharedPositionYState;
 /* @source 0x80145ECE @kind unknown */
-extern u16         D_80145ECE;
+extern u16         sharedPositionDistanceState;
 /* @source 0x80181AC0 @kind table */
-extern s32         D_80181AC0[];
+extern s32         routeStepXTable[];
 /* @source 0x80181AC4 @kind table */
-extern s32         D_80181AC4[];
+extern s32         routeStepYTable[];
 /* @behavior Eight packed direction steps shared by the front-end walkers:
- * entry i (two bytes) holds the signed first-coordinate step at D_80181B00 and
- * the signed second-coordinate step at D_80181B01, indexed by
+ * entry i (two bytes) holds the signed first-coordinate step at walkStepXTable and
+ * the signed second-coordinate step at walkStepYTable, indexed by
  * route_index_08 * 2. */
 /* @source 0x80181B00 @kind table */
-extern u8          D_80181B00[];
+extern u8          walkStepXTable[];
 /* @source 0x80181B01 @kind table */
-extern u8          D_80181B01[];
-/* Signed halfword thresholds selected by D_80146250[0x79].
+extern u8          walkStepYTable[];
+/* Signed halfword thresholds selected by publishedWorkRecordState[0x79].
  * @source 0x80181B70 @kind table */
 extern s16 movementThresholds[];
 /* @source 0x80181B94 @kind table */
-extern s32         D_80181B94[];
+extern s32         routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32         D_80181B98[];
+extern s32         routeOffsetYTable[];
 /* @source 0x80181BD4 @kind table */
-extern u8          D_80181BD4[];
+extern u8          workHandlerFactorTable[];
 /* @source 0x80181164 @kind table */
-extern u8*         D_80181164[];
+extern u8*         worldBoundsRecordTable[];
 /* Packed world-id to context-seed mapping record: key at +0, mapped id at +2
  * (4-byte stride).  Ten records are read by lookupWorldContextSeed. */
 typedef struct GameWorldContextSeed {
@@ -837,17 +837,17 @@ typedef struct GameWorldContextSeed {
   u16 context_seed;
 } GameWorldContextSeed;
 /* @source 0x801CD224 @kind table */
-extern GameWorldContextSeed D_801CD224[];
+extern GameWorldContextSeed worldContextSeedTable[];
 /* @behavior eleven u16 context seeds searched by refreshPendingRequestKind; a hit selects
  * the 0xB pending request kind, an exhausted search selects 1. */
 /* @source 0x801C8384 @kind table */
-extern const u16 D_801C8384[];
+extern const u16 acceptedContextSeedTable[];
 /* @behavior per-kind byte copied into the record leading byte by
  * publishFrontendRequest, indexed by the pending handler index (0-3). */
 /* @source 0x801C8380 @kind table */
-extern u8 D_801C8380[];
+extern u8 requestRecordKindTable[];
 /* @source 0x80149308 @kind unknown */
-extern u32         D_80149308;
+extern u32         renderPairXState;
 extern u32         D_8014930C;
 /* @source 0x80181EBA @kind unknown */
 extern const u8    D_80181EBA[];
@@ -863,28 +863,28 @@ extern s16                 D_8014930E;
  * the signed front-end world x at 0x801492D8 by mirroring every per-frame
  * delta. */
 /* @source 0x801481D8 @kind unknown */
-extern u16                 D_801481D8[];
+extern u16                 worldMirrorXState[];
 /* @behavior 16-bit companion that stepWorldPositionTarget keeps in step with
  * the signed front-end world y at 0x801492DC by mirroring every per-frame
  * delta. */
 /* @source 0x801481DC @kind unknown */
-extern u16                 D_801481DC[];
+extern u16                 worldMirrorYState[];
 /* @behavior the three 16.16 panel-axis accumulators advanced by the paired
  * per-frame deltas at 0x801481F8 / 0x801481FC / 0x80148200; the integer part of
  * each sum is committed to the signed halfword panel coordinates below. */
 /* @source 0x801481E8 @kind unknown */
-extern s32                 D_801481E8;
+extern s32                 panelAxisXState;
 /* @source 0x801481EC @kind unknown */
-extern s32                 D_801481EC;
+extern s32                 panelAxisYState;
 /* @source 0x801481F0 @kind unknown */
-extern s32                 D_801481F0;
+extern s32                 panelAxisZState;
 /* @behavior per-frame 16.16 deltas added to the matching accumulator above */
 /* @source 0x801481F8 @kind unknown */
-extern s32                 D_801481F8;
+extern s32                 panelDeltaXState;
 /* @source 0x801481FC @kind unknown */
-extern s32                 D_801481FC;
+extern s32                 panelDeltaYState;
 /* @source 0x80148200 @kind unknown */
-extern s32                 D_80148200;
+extern s32                 panelDeltaZState;
 /* @source 0x801492D8 @kind unknown */
 extern s16                 D_801492D8;
 /* @source 0x801492DA @kind unknown */
@@ -921,11 +921,11 @@ extern u8                  D_8014933F;
 extern u32                 D_801CD954;
 /* @behavior two signed one-byte coordinate steps per route index: the first
  * step of route index n lives in D_801C7B74 at byte n * 2 and the second in
- * D_801C7B75 at the same byte offset, so the pair is one stride-two record. */
+ * frontRouteVerticalTable at the same byte offset, so the pair is one stride-two record. */
 /* @source 0x801C7B74 @kind table */
 extern const s8            D_801C7B74[];
 /* @source 0x801C7B75 @kind table */
-extern const s8            D_801C7B75[];
+extern const s8            frontRouteVerticalTable[];
 /* @source 0x80146864 @kind unknown */
 extern volatile u8         g_ScenarioProgress;
 /* @source 0x801490A4 @kind unknown */
@@ -934,11 +934,11 @@ extern volatile u16        D_801490A4;
 extern u8                  exeFlagBank[];
 /* @behavior no-argument handler table selected by the current world state ID
  * resolved through queryCurrentWorldIndex; its 0x2C span ends where the
- * D_801C85F0 table begins. */
+ * recordCallbackHandlerTable table begins. */
 /* @source 0x801C85C4 @kind table */
-extern GameEntry0StateHandler D_801C85C4[];
+extern GameEntry0StateHandler worldIndexHandlerTable[];
 /* @source 0x801C85F0 @kind table */
-extern GameIndexedHandler  D_801C85F0[];
+extern GameIndexedHandler  recordCallbackHandlerTable[];
 /* @source 0x801C86F8 @kind table */
 extern GameWorldIdHandlerEntry worldIdHandlerTable[28];
 
@@ -952,7 +952,7 @@ extern GamePaletteEntry D_80145BD4[];
 extern u8               D_80145D54[][16];
 /* Scratchpad base byte array (0x1F800000); extern forces lui/addiu pair. */
 /* @source 0x1F800000 @kind unknown */
-extern u8               D_1F800000[];
+extern u8               scratchpadTypeFlagsTable[];
 /* @source 0x80145D94 @kind unknown */
 extern GamePaletteSlot  D_80145D94[];
 /* @source 0x801C7AC0 @kind unknown */
@@ -1022,7 +1022,7 @@ void func_801D1740(void);
  * callback tables begin running.
  * @source 0x8014BA04
  */
-void func_8014BA04(void);
+void seedFrameDispatchState(void);
 
 /* @behavior begins one shared front-end frame/update slice.
  * @source 0x80158E50
@@ -1068,7 +1068,7 @@ void requestOverlay(void);
  * @source 0x801A782C
  */
 /* @source 0x801C8454 @kind table */
-extern GameEntry0StateHandler* D_801C8454[];
+extern GameEntry0StateHandler* scenarioHandlerTable[];
 
 void callSceneHandlerState(void);
 void dispatchStateHandler(void);
@@ -1077,13 +1077,13 @@ void dispatchStateHandler(void);
  * still pending.
  * @source 0x801992B8
  */
-void func_801527E4(void);
-void func_8015A758(void);
+void updateWorldSceneFrame(void);
+void advanceSharedWorkRecords(void);
 void runWorkRecordServices(void);
 void runFrameFinalizationServices(void);
 void publishActiveWorkRecord(void);
 void stateSaveWorkCoordinates(void);
-void func_8014BA54(void);
+void finishFrameServices(void);
 
 /* @behavior runs the panel task update slice over the panel task root record
  * passed by the front-end panel state dispatchers.
@@ -1198,12 +1198,12 @@ void updateWorkRouteIndex(u8 arg_a, u8 arg_b, u8 arg_c);
  */
 s32 func_8019C344(s32 arg0, s32 arg1);
 void initFamilyStreamSlot(u32 slot_id, u32 mode);
-void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
+void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
 void startSelectionFx(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void stopSelectionFx(u8 arg0, u8 arg1);
 void loadScene(u8 scenario_index);
-void func_801651DC(s32 ability_id, s32 character_id, s32 arg2, s32 arg3);
-void func_80164A44(volatile void* character_state);
+void checkAbilityGrant(s32 ability_id, s32 character_id, s32 arg2, s32 arg3);
+void rebuildFieldRecord(volatile void* character_state);
 
 void func_8019FAA0(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
@@ -1214,7 +1214,7 @@ void func_8019FAA0(u16 selection_seed, u32 context_a, u32 context_b,
 void publishFrontendRequest(u8 kind, u32 context_a, u32 context_b);
 void waitTransition(u32 arg0);
 void func_801A0048(s16 a, s16 b);
-/* @behavior searches the eleven u16 context seeds of D_801C8384 for the current
+/* @behavior searches the eleven u16 context seeds of acceptedContextSeedTable for the current
  * context seed D_80143F10, storing pending request kind 0xB on a hit and 1
  * after the search is exhausted.
  * @source 0x801A02E8
@@ -1231,7 +1231,7 @@ void selectFlaggedRowValue(s32 x, s32 y, u32 selector);
  * the scratch work pointer. For records with flag byte 0 bit 0 set and byte
  * 6 other than 9, sets byte 0x29 to 4 when byte 0x24 bit 0x10 is set,
  * otherwise to D_8014933E. Records with byte 6 equal to 9 skip dispatch when
- * D_8014933E is 4. Other active records call func_8015A944 when the
+ * D_8014933E is 4. Other active records call updateMeterRecord when the
  * published record byte 6 is 10, otherwise func_8014D290.
  * @source 0x801A0514
  */
@@ -1284,9 +1284,9 @@ extern void func_80199440(void); /* @source 0x80199440 */
 extern void func_80196C8C(void); /* @source 0x80196C8C */
 extern void func_8014D260(void); /* @source 0x8014D260 */
 extern u32 func_8014D8D4(u8 arg0); /* @source 0x8014D8D4 */
-extern void func_80150284(u32 arg0); /* @source 0x80150284 */
+extern void playMainCue(u32 arg0); /* @source 0x80150284 */
 extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
-extern void func_8015BAC4(u8 resource_id); /* @source 0x8015BAC4 */
+extern void selectRouteResource(u8 resource_id); /* @source 0x8015BAC4 */
 extern void func_8016666C(s32 arg0, s32 arg1); /* @source 0x8016666C */
 extern void func_80166C48(u8* row, s32 mode); /* @source 0x80166C48 */
 extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
@@ -1309,9 +1309,9 @@ extern u16 D_80143F22;
 /* @source 0x80146878 @kind unknown */
 extern u16 D_80146878;
 /* @source 0x80143F24 @kind unknown */
-extern s32 D_80143F24;
+extern s32 workPositionXState;
 /* @source 0x80143F28 @kind unknown */
-extern s32 D_80143F28;
+extern s32 workPositionYState;
 /* @source 0x80143F2C @kind table */
 extern s32 D_80143F2C[];
 /* @source 0x80143F30 @kind table */
@@ -1321,7 +1321,7 @@ extern u8 D_80144F5D[];
 /* @source 0x80145F09 @kind table */
 extern u8 workRecordField79Table[];
 /* @source 0x801468FC @kind table */
-extern u8 D_801468FC[];
+extern u8 workRecordAnimationTable[];
 /* @source 0x80146900 @kind table */
 extern u8 D_80146900[];
 /* @source 0x80146901 @kind table */
@@ -1335,7 +1335,7 @@ extern s8 D_801CD458[];
 /* @source 0x801CD459 @kind table */
 extern s8 D_801CD459[];
 /* @source 0x801490D8 @kind unknown */
-extern char D_801490D8[];
+extern char itemNameStrings[];
 /* @source 0x80195F0C @kind unknown */
 extern char D_80195F0C[];
 

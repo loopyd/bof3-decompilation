@@ -21,8 +21,8 @@ extern u8 D_801F5010[];  /* @source 0x801F5010 @kind data */
  * world overlays. Both lie outside this overlay's payload and are
  * D_<ADDRESS> names, so the generated undefined-syms map binds them and no
  * target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* The overlay draw routine this step finishes with, called with a zero mode
  * argument. It is the lifted routine at 0x801F31AC of the same overlay and
@@ -94,7 +94,7 @@ void stateTablesCameraInside(
   if (FIELD_REF(u8, gate, 0x08) != 0) {
     s32 diff;
 
-    diff = D_80145EC8 - (((FIELD_REF(s16, gate, 0x3A) + 1) << 16) | 0x8000);
+    diff = sharedPositionYState - (((FIELD_REF(s16, gate, 0x3A) + 1) << 16) | 0x8000);
     /* The integer intrinsic keeps the sign branch and its empty delay slot
      * together; the shared tail uses ordinary branch-based absolute values. */
     diff = __builtin_abs(diff);
@@ -103,11 +103,11 @@ void stateTablesCameraInside(
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 diff;
 
-    diff = D_80145EC4 - (((FIELD_REF(s16, gate, 0x36) + 1) << 16) | 0x8000);
+    diff = sharedPositionXState - (((FIELD_REF(s16, gate, 0x36) + 1) << 16) | 0x8000);
     /* The integer intrinsic keeps the sign branch and its empty delay slot
      * together; the shared tail uses ordinary branch-based absolute values. */
     diff = __builtin_abs(diff);
@@ -116,7 +116,7 @@ void stateTablesCameraInside(
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

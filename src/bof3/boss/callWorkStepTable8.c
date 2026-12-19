@@ -10,7 +10,7 @@
  * while the reviewed row stays whole; the indexed dispatcher at 0x800C1934 of
  * this target indexes words further into the same run, whose last three entries
  * are this overlay's inert handlers 0x800C196C through 0x800C197C. */
-extern void (*D_800C1A70[])(void); /* @source 0x800C1A70 @kind data */
+extern void (*workStepPointerTable[])(void); /* @source 0x800C1A70 @kind data */
 
 /* @source 0x800C1804
  * @behavior Overlay state dispatch on work-record byte 1: loads the work-record
@@ -35,4 +35,4 @@ extern void (*D_800C1A70[])(void); /* @source 0x800C1A70 @kind data */
  */
 EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_1,
                       callWorkStepTable,
-                      D_800C1A70);
+                      workStepPointerTable);

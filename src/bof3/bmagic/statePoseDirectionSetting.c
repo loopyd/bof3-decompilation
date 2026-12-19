@@ -35,7 +35,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * added to work words 0x0C and 0x10 instead, and the word differences back to
  * this pair feed the direction helper. Both addresses are bound by this target's
  * generated undefined_syms_auto.txt rows, so no target-map row is added. */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Byte 1, byte 4 and word 0x74 of the 0x78-byte-stride action-slot record pool
@@ -49,13 +49,13 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
  * by this target's generated undefined_syms_auto.txt rows. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM byte outside this overlay's image, bound by this target's
- * generated undefined_syms_auto.txt row D_80145988 = 0x80145988. Other lifted
+ * generated undefined_syms_auto.txt row paletteStageSerialState = 0x80145988. Other lifted
  * targets in this tree describe it as a stage serial, but nothing in this target
  * establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable helpers, all outside this overlay's image and bound by
  * this target's generated undefined_funcs_auto.txt rows. func_800AFD9C is called
@@ -67,12 +67,12 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
  * 0x0C. claimFreeActionSlot is the action-slot allocator the exact sibling
  * claimRecordClearByte1StoreWorkPointerPublishSavedPointerSetWorkByteBToOneAndAdvanceHandlerIndexBmagicMagic08103_801EEEDC
  * calls with two selectors and whose zero-extended low byte indexes the pool, and
- * func_8015D71C is the helper that body of the same family invokes with 0x100. */
+ * requestResourceSelector is the helper that body of the same family invokes with 0x100. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED1C
  * @behavior Entry stage 0 of the MAGIC105 slot 3 overlay: word 0 of the
@@ -100,7 +100,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           unsigned halfwords of the table at 0x80036C00 into the table at
  *           0x8003AC00 with bit 15 set on every entry, restores entry 0 of the
  *           destination to zero, stores 1 into the shared main-RAM byte
- *           0x80145988, invokes the main-executable helper func_8015D71C with
+ *           0x80145988, invokes the main-executable helper requestResourceSelector with
  *           0x100, and increments work byte 0x01, the handler index this
  *           dispatcher tests, so the next frame runs the other entry. Takes no
  *           arguments and returns nothing; the 0x18-byte frame keeps ra at 0x14
@@ -155,9 +155,9 @@ void statePoseDirectionSetting(
     *(u32 *)(next + 0x10) = 0;
     func_801DD350(next);
     pos = g_battle_work;
-    *(u32 *)(pos + 0x34) = D_80149308[0] + *(u32 *)(pos + 0xC);
+    *(u32 *)(pos + 0x34) = renderPairXState[0] + *(u32 *)(pos + 0xC);
     *(u32 *)(pos + 0x38) = D_8014930C[0] + *(u32 *)(pos + 0x10);
-    direction = func_8017A138(D_80149308[0] - *(s32 *)(pos + 0x34),
+    direction = func_8017A138(renderPairXState[0] - *(s32 *)(pos + 0x34),
                               D_8014930C[0] - *(s32 *)(pos + 0x38));
     tail = g_battle_work;
     *(s32 *)(tail + 0xC) = direction;
@@ -168,14 +168,14 @@ void statePoseDirectionSetting(
         D_801EC331[offset] = 0;
         D_801EC334[offset] = index;
         count = g_battle_work;
-        *(u8 **)(D_801EC3A4 + offset) = slot;
+        *(u8 **)(actionSlotPointerTable + offset) = slot;
         count[0xB] = count[0xB] + 1;
     }
     for (index = 0; index < 0x10; index++) {
         ((u16 *)0x8003AC00)[index] = ((u16 *)0x80036C00)[index] | 0x8000;
     }
     *(u16 *)0x8003AC00 = 0;
-    D_80145988 = 1;
-    func_8015D71C(0x100);
+    paletteStageSerialState = 1;
+    requestResourceSelector(0x100);
     g_battle_work[1]++;
 }

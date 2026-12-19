@@ -11,12 +11,12 @@ extern u8* scratchpadWorkPointer;
  * record this step ramps down.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* Pointer cell of the shared record whose halfword 0x0A this step consumes and
  * whose byte 0x01 it seeds when the scratch work record is released.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 /* Base of the 12-byte records selected by the shared record byte 0x13D: the
  * record is based at 0x80145BD4 and the three bytes this step ramps down are its
  * +0x2, +0x3 and +0x4 fields, which the battle lifts write as an effect factor
@@ -26,12 +26,12 @@ extern u16* D_80148210;
  * rows.
  * @source 0x80145BD6 @kind table
  */
-extern u8 D_80145BD6[];
+extern u8 battleCounterRecordTable[];
 /* Word published from the scratch work record's 0x3C field; func_801FB204
  * commits the same cell and hands its high halfword to func_80154FD8.
  * @source 0x80143F84 @kind data
  */
-extern u32 D_80143F84;
+extern u32 viewScaleCommitState;
 
 void func_801B0DFC(void);
 s32 func_80154F28(s32 x, s32 y);
@@ -102,21 +102,21 @@ void stateFactorRampLevel(
     *(s32*)(record + 0x20) = 0;
     record[4] = 2;
     selectActiveWorkSequence(0x39);
-    ((u8*)D_80148210)[1] = 4;
+    ((u8*)workCounterRecordState)[1] = 4;
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
-  offset = D_80146250[0x13d] * 12;
-  *(u8*)(D_80145BD6 + offset) -= 2;
-  offset = D_80146250[0x13d] * 12;
-  *(u8*)(D_80145BD6 + offset + 1) -= 2;
-  offset = D_80146250[0x13d] * 12;
-  *(u8*)(D_80145BD6 + offset + 2) -= 2;
+  offset = publishedWorkRecordState[0x13d] * 12;
+  *(u8*)(battleCounterRecordTable + offset) -= 2;
+  offset = publishedWorkRecordState[0x13d] * 12;
+  *(u8*)(battleCounterRecordTable + offset + 1) -= 2;
+  offset = publishedWorkRecordState[0x13d] * 12;
+  *(u8*)(battleCounterRecordTable + offset + 2) -= 2;
   if (*(s8*)(scratchpadWorkPointer + 0x5d) != 0x40) {
     *(s8*)(scratchpadWorkPointer + 0x5d) = *(s8*)(scratchpadWorkPointer + 0x5d) + 4;
     scratchpadWorkPointer[0x5e] += 4;
     scratchpadWorkPointer[0x5f] += 4;
   }
-  D_80143F84 = *(u32*)(scratchpadWorkPointer + 0x3c);
+  viewScaleCommitState = *(u32*)(scratchpadWorkPointer + 0x3c);
   func_80154FD8(*(s16*)(scratchpadWorkPointer + 0x3e));
 }

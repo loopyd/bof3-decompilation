@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
@@ -67,29 +67,29 @@ void renderWorkTexturedQuad(void) {
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
   work = g_battle_work;
-  tint = &D_1F80000A;
+  tint = &scratchpadCentreXState;
   primitive = (POLY_FT4 *)g_PrimCursor;
   *tint = ((s8)work[0x5E]) * 6;
-  D_1F800000 = work[0xA];
+  scratchpadTypeFlagsTable = work[0xA];
   SetPolyFT4(primitive);
   SetSemiTrans(primitive, 1);
 
   primitive->x0 = *(u16 *)(g_battle_work + 0x2E) +
-                  ((mathCosineFixed(0x200) * D_1F800000) >> 12);
+                  ((mathCosineFixed(0x200) * scratchpadTypeFlagsTable) >> 12);
   primitive->y0 = *(u16 *)(g_battle_work + 0x30) +
-                  ((mathSineFixed(0x200) * D_1F800000) >> 12);
+                  ((mathSineFixed(0x200) * scratchpadTypeFlagsTable) >> 12);
   primitive->x1 = *(u16 *)(g_battle_work + 0x2E) +
-                  ((mathCosineFixed(0x600) * D_1F800000) >> 12);
+                  ((mathCosineFixed(0x600) * scratchpadTypeFlagsTable) >> 12);
   primitive->y1 = *(u16 *)(g_battle_work + 0x30) +
-                  ((mathSineFixed(0x600) * D_1F800000) >> 12);
+                  ((mathSineFixed(0x600) * scratchpadTypeFlagsTable) >> 12);
   primitive->x2 = *(u16 *)(g_battle_work + 0x2E) +
-                  ((mathCosineFixed(0xE00) * D_1F800000) >> 12);
+                  ((mathCosineFixed(0xE00) * scratchpadTypeFlagsTable) >> 12);
   primitive->y2 = *(u16 *)(g_battle_work + 0x30) +
-                  ((mathSineFixed(0xE00) * D_1F800000) >> 12);
+                  ((mathSineFixed(0xE00) * scratchpadTypeFlagsTable) >> 12);
   primitive->x3 = *(u16 *)(g_battle_work + 0x2E) +
-                  ((mathCosineFixed(0xA00) * D_1F800000) >> 12);
+                  ((mathCosineFixed(0xA00) * scratchpadTypeFlagsTable) >> 12);
   primitive->y3 = *(u16 *)(g_battle_work + 0x30) +
-                  ((mathSineFixed(0xA00) * D_1F800000) >> 12);
+                  ((mathSineFixed(0xA00) * scratchpadTypeFlagsTable) >> 12);
 
   primitive->tpage = GetTPage(0, 1, 0x340, 0x100);
   primitive->clut = GetClut(0, 0x1E2);

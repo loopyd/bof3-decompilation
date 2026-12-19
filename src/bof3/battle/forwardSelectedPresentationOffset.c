@@ -43,7 +43,7 @@ void forwardSelectedPresentationOffset(void) {
     }
   }
 
-  work = D_80146250;
+  work = publishedWorkRecordState;
   if ((work->unk_80 & 0x4000u) != 0u) {
     func_8014D8D4(D_1F800044->unk_08 + 0x1cu);
   } else if ((work->unk_80 & 0x0800u) != 0u) {
@@ -76,10 +76,10 @@ void forwardSelectedPresentationOffset(void) {
     case 4: {
       Battle03LocalWork* selected;
 
-      selected = D_80146250;
+      selected = publishedWorkRecordState;
       if ((selected->unk_128 & 4u) != 0u) {
         func_8014D8D4(D_1F800044->unk_08 + 0x38u);
-      } else if ((D_801CA71C[selected->unk_11a].mask_00 & 0x0800u) != 0u) {
+      } else if ((selectionKindMaskTable[selected->unk_11a].mask_00 & 0x0800u) != 0u) {
         func_8014D8D4(D_1F800044->unk_08 + 8u);
       } else {
         func_8014D8D4(D_1F800044->unk_08 + 0x28u);

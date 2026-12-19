@@ -19,7 +19,7 @@ extern u8 *D_801F21F0; /* @source 0x801F21F0 @kind data */
  * store below uses. The published value is the work record unsigned byte 0x06
  * plus a rand result masked with 3, and the loop reads it back as a signed
  * halfword, so the two fans it scales stay relative to the record radius. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Colour table at 0x801F0644: three-byte triples, four entries per row, indexed
  * by the work record unsigned byte 0x04 as the row and byte 0x03 as the entry,
@@ -39,7 +39,7 @@ extern u8 D_801F0644[][4][3]; /* @source 0x801F0644 @kind data */
  * 0x8017AA94 and 0x8017AAC8, and the fan at emi/bmagic/magic046/03 0x801EFC48
  * calls this very address for the same gouraud triangle. No in-image symbol
  * names 0x8017A97C, so it keeps its address name. */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared grid-cell primitive linker: it resolves the (x, y) cell through the
  * shared cell-size pair, links the primitive at g_PrimCursor with the given kind
@@ -87,7 +87,7 @@ s32 GetGraphType(void);
  *           alpha cell 0x1F80000E takes record byte 0x05 alone.
  *           It emits eight triangles, one per 0x200 step of the 0x1000 circle,
  *           so the wedges close a full disc. Each triangle is a
- *           semi-transparent gouraud POLY_G3 seeded by func_8017A97C whose
+ *           semi-transparent gouraud POLY_G3 seeded by seedTrianglePrimitive whose
  *           first vertex is the published centre and whose second and third are
  *           that centre plus the 0x801782FC and 0x801783C8 samples of the
  *           current and next phase, scaled by the signed radius cell and
@@ -142,7 +142,7 @@ void renderPublishedCenterPlus(
 
   i = 0;
 
-  cell = &D_1F800004;
+  cell = &scratchpadAngleState;
   *cell = (rand() & 3) + D_801F21F0[6];
   record = D_801F21F0;
   *(u16 *)0x1F800000 = *(u16 *)(record + 0x20);
@@ -155,7 +155,7 @@ void renderPublishedCenterPlus(
 
   do {
     primitive = g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     *(u16 *)(primitive + 8) = center[0];

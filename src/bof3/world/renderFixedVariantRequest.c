@@ -38,7 +38,7 @@ void renderIndexedQuadPass(u32 pass);
  * that call it treat it as a two-value request helper, so the parameters stay
  * structural. This target's generated undefined-funcs map binds the address, so
  * no map row is added. */
-extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
+extern void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 
 /* @source 0x801F43EC
  * @behavior Overlay step handler, entry 11 of the work-byte-2 handler table at
@@ -47,7 +47,7 @@ extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
  *           g_ScenarioProgress reads 0x0F and the shared frame counter
  *           0x80143E6C divided by five is 3 modulo 4, it hands the block drawer
  *           submitIndexedBlockCopy the fixed variant 4, passes the pair 0x43 and 0x1A to
- *           the shared request helper func_8015507C, then increments the work
+ *           the shared request helper activateCellPrimitives, then increments the work
  *           record's byte 0x02 through one read of the scratchpad pointer cell
  *           0x1F800044 so the next frame dispatches the following entry of the
  *           same table, and returns without running the drawing pass. Every
@@ -72,7 +72,7 @@ void renderFixedVariantRequest(
 
   if (g_ScenarioProgress == 0xF && ((D_80143E6C / 5) & 3) == 3) {
     submitIndexedBlockCopy(4);
-    func_8015507C(0x43, 0x1A);
+    activateCellPrimitives(0x43, 0x1A);
     work = scratchpadWorkPointer;
     work[2]++;
     return;

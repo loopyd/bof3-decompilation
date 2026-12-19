@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * through it as a halfword and reading it back with a signed load for both
  * sample products; the cell is therefore declared as the unsigned halfword the
  * store writes and viewed as s16 for the products. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad third fan vertex at 0x1F800024. The address is formed once and
  * kept in a saved register, so the three-vector shape handed to RotTransPers3
@@ -24,7 +24,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * samplers of the same family, all already bound by this target's generated
  * undefined_funcs_auto.txt. The samplers take a 12-bit angle and return the
  * fixed-point sample the `>> 12` products below divide by. */
-void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
@@ -45,7 +45,7 @@ s32 GetGraphType(void); /* @source 0x8017B2B4 */
  *           halfword at 0x1F800026 its cosine twin, and 0x1F800028, 0x1F800020
  *           and 0x1F800018 are cleared. The loop then draws 64 Gouraud triangles
  *           (`i` from 1 while below 0x41): it takes the primitive cursor, calls
- *           func_8017A97C and SetSemiTrans on it, clears the first shape vector,
+ *           seedTrianglePrimitive and SetSemiTrans on it, clears the first shape vector,
  *           copies the third vectors two components into the second, samples
  *           both rotations at phase `i << 6` scaled by the signed radius into
  *           the third vector, and projects the three vectors with RotTransPers3
@@ -82,7 +82,7 @@ void renderFanTriangleRing(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   next = &D_1F800024;
   *cells = *(s32 *)(g_battle_work + 0x14);
   SPAD_REF(u16, 0xA) = g_battle_work[9] << 2;
@@ -96,7 +96,7 @@ void renderFanTriangleRing(void) {
   shape[0].vz = 0;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     shape[0].vx = 0;

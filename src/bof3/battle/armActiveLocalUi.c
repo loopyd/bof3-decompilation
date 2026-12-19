@@ -12,14 +12,14 @@
  * @residual none
  */
 void armActiveLocalUi(void) {
-  if ((D_80145E90[0].flags_00 & 1u) != 0u) {
-    D_80145E90[0].unk_01 = 2u;
+  if ((partyWorkRecordTable[0].flags_00 & 1u) != 0u) {
+    partyWorkRecordTable[0].unk_01 = 2u;
   }
-  if ((D_80145E90[1].flags_00 & 1u) != 0u) {
-    D_80145E90[1].unk_01 = 2u;
+  if ((partyWorkRecordTable[1].flags_00 & 1u) != 0u) {
+    partyWorkRecordTable[1].unk_01 = 2u;
   }
-  if ((D_80145E90[2].flags_00 & 1u) != 0u) {
-    D_80145E90[2].unk_01 = 2u;
+  if ((partyWorkRecordTable[2].flags_00 & 1u) != 0u) {
+    partyWorkRecordTable[2].unk_01 = 2u;
   }
   if ((D_80146325 & 0x40u) == 0u) {
     func_8015D5D8();

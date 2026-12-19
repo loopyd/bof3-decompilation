@@ -6,7 +6,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Record published through this global pointer cell; this body consumes two
  * units of its halfword at 0x122. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Shared work-record step at 0x801F4118: adds the work-record step word at
  * 0x0C into the accumulator word at 0x34 and adds 2 to each of the three
@@ -37,6 +37,6 @@ void stateAccumulatorEnterConsume(void) {
   stateAccumulatorCounterTriple();
   D_1F800044[0x0a] = 7;
   D_1F800044[4] = 1;
-  shared = D_80146250;
+  shared = publishedWorkRecordState;
   *(u16*)(shared + 0x122) -= 2;
 }

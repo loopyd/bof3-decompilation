@@ -15,7 +15,7 @@ extern u32 D_8014686C;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -23,14 +23,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
     u8 context_kind);
 void func_801C1E3C(s32 arg0);
 void func_801C601C(u32 arg0);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* @source 0x801F8EB0
  * @behavior Overlay primary-state handler reached only indirectly (through the
  * overlay's primary-state handler table): it switches on the shared sub-state
  * byte D_80146875 over thirteen values through the overlay-local jump table at
  * 0x801F6D44 (payload offset 0x144), where values 4-9 fall to the shared
- * epilogue untouched. Sub-state 0 runs func_80161C20(1, 0x64, 8) and advances
+ * epilogue untouched. Sub-state 0 runs activateFrontendSelection(1, 0x64, 8) and advances
  * to 1. Sub-state 1, once g_ScenarioProgress reads 5, stores 6 into
  * g_ScenarioProgress and advances the sub-state to 2, then falls into
  * sub-state 2. Sub-state 2, once g_ScenarioProgress reads 8, advances the
@@ -70,7 +70,7 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void stateRequestContext2D(void) {
   switch (D_80146875) {
   case 0:
-    func_80161C20(1, 0x64, 8);
+    activateFrontendSelection(1, 0x64, 8);
     D_80146875 = 1;
     break;
   case 1: {
@@ -83,7 +83,7 @@ void stateRequestContext2D(void) {
   case 2:
     if (g_ScenarioProgress == 8) {
       D_80146875 = 3;
-      func_8015B580(D_8014686C, 0x10);
+      setSharedFlagBit(D_8014686C, 0x10);
       resolveFrontSelection(0x2D, 0x3C0000, 0x2E0000, 0x83);
       D_80143F1F = 1;
     }
@@ -97,7 +97,7 @@ void stateRequestContext2D(void) {
     if (*progress == 0xC) {
       D_80146875 = 0xB;
       *progress = 0x14;
-      func_8015B580(D_8014686C, 0x11);
+      setSharedFlagBit(D_8014686C, 0x11);
       D_80146258 |= 8;
       resolveFrontSelection(0x32, 0x80000, 0x260000, 0x80);
     }
@@ -112,24 +112,24 @@ void stateRequestContext2D(void) {
   case 12:
     if (g_ScenarioProgress == 0x1D) {
       D_80146258 ^= 8;
-      func_8015B580(D_8014686C, 0x12);
+      setSharedFlagBit(D_8014686C, 0x12);
       switch (D_80145024 & 0x7F) {
       case 1:
         D_80146866 = 0;
-        func_8015B580(D_8014686C, 0x13);
+        setSharedFlagBit(D_8014686C, 0x13);
         resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 0x80);
         D_80143F1F = 0xFF;
         break;
       case 2:
         D_80146866 = 2;
-        func_8015B580(D_8014686C, 0x13);
+        setSharedFlagBit(D_8014686C, 0x13);
         func_801C1E3C(3);
         resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 3);
         D_80143F1F = 0xFF;
         break;
       case 6:
         D_80146866 = 3;
-        func_8015B580(D_8014686C, 0x13);
+        setSharedFlagBit(D_8014686C, 0x13);
         func_801C1E3C(3);
         resolveFrontSelection(0x4E, 0x240000, 0xAD0000, 3);
         D_80143F1F = 0xFF;

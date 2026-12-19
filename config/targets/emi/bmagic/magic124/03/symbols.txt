@@ -1,5 +1,5 @@
-D_1F800008 = 0x1F800008;
-D_1F80000A = 0x1F80000A;
+scratchpadWidthState = 0x1F800008;
+scratchpadCentreXState = 0x1F80000A;
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
 dispatchDrawStage = 0x801EEC14;

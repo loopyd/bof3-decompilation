@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle record pointer cell at 0x8014638C in main RAM, outside this
  * overlay image and bound by this target's generated undefined-syms map. The
  * body copies the words at 0x34, 0x38 and 0x3C of the record it points to. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Action-slot pool in main executable RAM whose 0x78-byte stride the claimed
  * slot index scales: the state byte at +0x01, the tint byte at +0x09 and the
@@ -17,10 +17,10 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * the scaled offset. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM flag byte raised to 1 after the halfword span rewrite. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared battle target byte read once for the final helper call. */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
@@ -31,10 +31,10 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C @kind functi
 
 /* Shared main-executable helper called with the battle target byte and
  * 0x10; no answer is used. */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
 
 /* Shared main-executable helper invoked with selector 0x100 at the tail. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EEC5C
  * @behavior Initial work setup handler selected by the overlay dispatcher at
@@ -53,8 +53,8 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  *           entry word at +0x74 while incrementing work byte 0xB through its
  *           own cell read. It then rewrites 256 halfwords from 0x80036C00 into
  *           0x8003AC00 with bit 0x8000 set, raises the shared main-RAM flag
- *           byte at 0x80145988 to 1, calls func_800A9610 with the shared battle
- *           target byte 0x80146384 and 0x10, and calls func_8015D71C with
+ *           byte at 0x80145988 to 1, calls raiseBattlerStatusFlag with the shared battle
+ *           target byte 0x80146384 and 0x10, and calls requestResourceSelector with
  *           selector 0x100. Takes no arguments, returns nothing, and its
  *           0x18-byte frame keeps only $ra at 0x10.
  * @status exact
@@ -74,7 +74,7 @@ void stateInitWorkTable(void) {
   u16 *tableSource;
   u16 count;
 
-  source = D_8014638C;
+  source = battleSourceRecordState;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);
@@ -93,13 +93,13 @@ void stateInitWorkTable(void) {
   D_801EC331[slotOffset] = 0;
   D_801EC339[slotOffset] = 8;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   queued[0xB]++;
   tableSource = (u16 *)0x80036C00;
   for (; count < 0x100; count++) {
     tableTarget[count] = tableSource[count] | 0x8000;
   }
-  D_80145988 = 1;
-  func_800A9610(D_80146384, 0x10);
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  raiseBattlerStatusFlag(D_80146384, 0x10);
+  requestResourceSelector(0x100);
 }

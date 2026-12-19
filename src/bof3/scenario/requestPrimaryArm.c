@@ -4,10 +4,10 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-s32 func_8015C088(void);
+s32 startFrontendSession(void);
 
 /* @source 0x801FC6C4
- * @behavior The shared helper func_8015C088 is declared value-returning in this
+ * @behavior The shared helper startFrontendSession is declared value-returning in this
  * translation unit: the shipped bytes materialise the two stored constants in
  * $v1, i.e. $v0 is referenced across the three stores after the call, which is
  * what a value-returning declaration produces here.
@@ -15,7 +15,7 @@ s32 func_8015C088(void);
  * code-pointer words at 0x801FD00C..0x801FD02C (D_801FD00C), which
  * dispatchRecordCallback selects with the record's
  * unsigned byte at offset 0x7A and calls as (record, D_8014686C): it runs the
- * shared front-end startup helper func_8015C088 and then requests primary scene
+ * shared front-end startup helper startFrontendSession and then requests primary scene
  * state 7 by storing 7 in the shared state byte D_80146874 while arming the
  * shared unsigned halfword countdown D_80146876 with 0x1E (30) and leaving the
  * shared sub-state byte D_80146875 at 0 (0x1E, then 7, then 0, in that order),
@@ -31,7 +31,7 @@ s32 func_8015C088(void);
  * @residual none
  */
 s32 requestPrimaryArm(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146876 = 0x1E;
   D_80146874 = 7;
   D_80146875 = 0;

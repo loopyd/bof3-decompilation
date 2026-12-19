@@ -4,7 +4,7 @@
  * query result here and then indexes the shared record run with it, so the
  * read that follows the store is a real lbu.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared scenario progress byte at 0x80146864: every progress arm of this
  * sequence compares it, and two of them clear or advance it.
@@ -29,7 +29,7 @@ extern u16 D_80146258;
 /* Shared gate halfword at 0x80143C40: sub-states 5 and 7 wait for it to read
  * zero.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared effect bank byte at 0x8014832E: sub-state 5 clears it and sub-state 6
  * reloads it with 0x1F.
@@ -93,12 +93,12 @@ extern void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580: the arms pass it the
  * shared flag word and bit 0x1E or 0x2C.
  * @source 0x8015B580 @kind function */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared overlay release helper at 0x8015C058: the closing tail runs it before
  * clearing the sub-state and primary state bytes.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared front-end request setter at 0x8019FA28: the sub-state 5 arm passes it
  * selection seed 0x77, the two 16.16 context words 0xA8000 and 0xB0000 and
@@ -110,12 +110,12 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared front-end cue queue at 0x8015DF18: the sub-state 6 arm queues cue
  * 0x20C through it.
  * @source 0x8015DF18 @kind function */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Shared front-end action helper at 0x80150224: the two cue arms request
  * action 0x4B and 0x4C.
  * @source 0x80150224 @kind function */
-extern void func_80150224(s32 action_id);
+extern void startFrontendAction(s32 action_id);
 
 /* Shared two-vector camera helper at 0x801BFE34: the sub-state 3 arm passes it
  * the same 16.16 word twice and the mode 0x36.
@@ -144,35 +144,35 @@ extern void func_801C7A54(s32 arg0);
  * g_ScenarioProgress (0x80146864) reads 2, runs func_801BE1B0(6) and advances
  * to 2. Sub-state 2, once the progress byte reads 0x25, asks the shared slot
  * query findFreeRecord for a record index, publishes it in the scratchpad byte
- * D_1F800000 (0x1F800000), and
+ * scratchpadTypeFlagsTable (0x1F800000), and
  * unless that byte reads 0xFF stores the active byte 1 and the arm byte 0x9A
  * into its 0x74-byte record of the shared run at 0x80143FC8, then advances to
  * 3. Sub-state 3, once the progress byte reads 0x28, runs
  * func_801BFE34(0xE8000, 0xE8000, 0x36) and func_801C7A54(0x36) and advances
  * to 4. Sub-state 4, once the progress byte reads 0x32, clears it, runs
  * func_801BE1B0(9) and the shared front-end mode setter setFrontLocalMode(4) and
- * advances to 5. Sub-state 5, while the shared gate halfword D_80143C40
+ * advances to 5. Sub-state 5, while the shared gate halfword frontModeGateState
  * (0x80143C40, read with lhu) reads 0, clears the effect bank byte
  * D_8014832E (0x8014832E), advances to 6, sets scenario flag bit 0x1E of the
- * shared flag word D_8014686C (0x8014686C, read with lw) through func_8015B580,
+ * shared flag word D_8014686C (0x8014686C, read with lw) through setSharedFlagBit,
  * requests front selector context seed 0x77 with the context words 0xA8000 and
  * 0xB0000 and kind 0x87 through resolveFrontSelection, and stores 0x61 into the
  * shared cue byte D_80143F1F (0x80143F1F). Sub-state 6, once the progress byte
  * reads 1, runs setFrontLocalMode(5), arms the effect bank byte to 0x1F, queues
- * cue 0x20C through func_8015DF18 and advances to 7. Sub-state 7, while that
+ * cue 0x20C through queueFrontendCue and advances to 7. Sub-state 7, while that
  * same gate halfword reads 0, stores 2 into the progress byte and advances to
  * 8. Sub-state 8, once the progress byte reads 0xE, toggles bit 0x08 of the
  * mode halfword and falls into the closing tail. Sub-state 0x14 requests
- * front-end action 0x4B through func_80150224, stores 2 into the shared phase
+ * front-end action 0x4B through startFrontendAction, stores 2 into the shared phase
  * byte D_80143BB0 (0x80143BB0) and advances to 0x15. Sub-state 0x15 leaves the
  * state while that phase byte reads 2, runs func_801BE1B0(8) and advances to
  * 0x16 once the progress byte reads 0xA, and otherwise falls into the closing
  * tail. Sub-state 0x16, once the progress byte reads 0x19, sets scenario flag
- * bit 0x2C of the flag word through func_8015B580 and falls into that tail.
+ * bit 0x2C of the flag word through setSharedFlagBit and falls into that tail.
  * Sub-state 0x1E requests action 0x4C, stores 2 into the phase byte and
  * advances to 0x1F, and sub-state 0x1F leaves the state while that phase byte
  * reads 2 and otherwise falls into the tail, which runs the shared release
- * helper func_8015C058 and clears the sub-state byte and the primary state
+ * helper releaseFrontendOverlay and clears the sub-state byte and the primary state
  * byte D_80146874 back to zero. Sub-states 9 through 0x13, 0x17 through 0x1D
  * and every value from 0x20 up return without touching the tail, so the table
  * holds thirty-two entries and only fourteen of them name a body. It takes no
@@ -217,10 +217,10 @@ void runPrimaryState9Sequence(void) {
     if (g_ScenarioProgress != 0x25u) {
       return;
     }
-    D_1F800000[0] = findFreeRecord();
-    if ((D_1F800000[0] & 0xFF) != 0xFF) {
-      recordTable[D_1F800000[0]].unk_00 = 1;
-      recordTable[D_1F800000[0]].unk_05 = 0x9A;
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if ((scratchpadTypeFlagsTable[0] & 0xFF) != 0xFF) {
+      recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x9A;
     }
     D_80146875 = 3u;
     return;
@@ -245,12 +245,12 @@ void runPrimaryState9Sequence(void) {
     return;
   }
   case 5:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       return;
     }
     D_8014832E = 0u;
     D_80146875 = 6u;
-    func_8015B580(D_8014686C, 0x1E);
+    setSharedFlagBit(D_8014686C, 0x1E);
     resolveFrontSelection(0x77, 0xA8000, 0xB0000, 0x87);
     D_80143F1F = 0x61;
     return;
@@ -260,11 +260,11 @@ void runPrimaryState9Sequence(void) {
     }
     setFrontLocalMode(5u);
     D_8014832E = 0x1Fu;
-    func_8015DF18(0x20C);
+    queueFrontendCue(0x20C);
     D_80146875 = 7u;
     return;
   case 7:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       return;
     }
     g_ScenarioProgress = 2u;
@@ -277,7 +277,7 @@ void runPrimaryState9Sequence(void) {
     D_80146258 ^= 8u;
     break;
   case 0x14:
-    func_80150224(0x4B);
+    startFrontendAction(0x4B);
     D_80143BB0 = 2u;
     D_80146875 = 0x15u;
     return;
@@ -295,10 +295,10 @@ void runPrimaryState9Sequence(void) {
     if (g_ScenarioProgress != 0x19u) {
       return;
     }
-    func_8015B580(D_8014686C, 0x2C);
+    setSharedFlagBit(D_8014686C, 0x2C);
     break;
   case 0x1E:
-    func_80150224(0x4C);
+    startFrontendAction(0x4C);
     D_80143BB0 = 2u;
     D_80146875 = 0x1Fu;
     return;
@@ -311,7 +311,7 @@ void runPrimaryState9Sequence(void) {
     return;
   }
 
-  func_8015C058();
+  releaseFrontendOverlay();
   D_80146875 = 0u;
   D_80146874 = 0u;
 }

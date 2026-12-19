@@ -6,8 +6,8 @@
  * index arrives in $a1. */
 extern u8 exeFlagBank;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F346C
  * @behavior Overlay rendezvous step entered by the loader: sets flag 0x6E of
@@ -45,12 +45,12 @@ void func_8015B580(u32 arg0, s32 arg1);
 s32 stateFlag6SetSet(void) {
   s32 i;
 
-  func_8015B580((u32)&exeFlagBank, 0x6E);
+  setSharedFlagBit((u32)&exeFlagBank, 0x6E);
   for (i = 0x6D; i < 0x71; i++) {
-    if (func_8015B5D4((u32)&exeFlagBank, i) == 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, i) == 0) {
       return 0;
     }
   }
-  func_8015B580((u32)&exeFlagBank, 0x71);
+  setSharedFlagBit((u32)&exeFlagBank, 0x71);
   return 0;
 }

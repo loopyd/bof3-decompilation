@@ -29,22 +29,22 @@ u8 advanceWorkRecordStages(void) {
   if ((D_80146325 & 4) != 0) {
     return 1;
   }
-  D_80143F24 = D_80149308 + ((s32)D_801CD458[D_801462EC * 2] << 16);
-  D_80143F28 = D_8014930C + ((s32)D_801CD459[D_801462EC * 2] << 16);
+  workPositionXState = renderPairXState + ((s32)D_801CD458[D_801462EC * 2] << 16);
+  workPositionYState = D_8014930C + ((s32)D_801CD459[D_801462EC * 2] << 16);
   offset = 0;
   for (index = 0; index < D_80146254; index++) {
     src_base = (u8*)0x80035600u;
     dst_base = (u8*)0x80039600u;
-    D_80146250 = &D_80145E90[offset];
-    g_game_work = (struct GameWorkArea*)&D_80145E90[offset];
+    publishedWorkRecordState = &partyWorkRecordTable[offset];
+    g_game_work = (struct GameWorkArea*)&partyWorkRecordTable[offset];
     if (g_game_work->field_0B == 0) {
       if ((u8)offsetTintChannels(8) != 0) {
         for (slot = 0; slot < 3; slot++) {
-          if (D_80144F5D[slot] == D_80146250[0x79]) {
+          if (D_80144F5D[slot] == publishedWorkRecordState[0x79]) {
             break;
           }
         }
-        D_80146250[0x12C] &= 0xFE;
+        publishedWorkRecordState[0x12C] &= 0xFE;
         g_game_work->unk_29 = D_8014933E;
         g_game_work->coord_x_34 = D_80143F2C[slot * 2];
         g_game_work->coord_y_38 = D_80143F30[slot * 2];

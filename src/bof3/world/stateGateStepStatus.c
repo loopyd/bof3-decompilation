@@ -11,7 +11,7 @@ extern u16 areaStatusCode;
 
 /* Shared area status byte the entry handlers seed, stored with one sb.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared front-end step helper at 0x801BE1B0, selected by a step number. */
 void func_801BE1B0(u32 step);
@@ -52,5 +52,5 @@ void stateGateStepStatus(
     func_801BE1B0(2);
     areaStatus = 0x14;
   }
-  D_80146865 = areaStatus;
+  scenarioWindowState = areaStatus;
 }

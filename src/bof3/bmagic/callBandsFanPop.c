@@ -19,7 +19,7 @@ extern void (*D_801EFEEC[])(void); /* @source 0x801EFEEC @kind data */
 /* Shared main-executable helper at 0x800AF764, called once per step before this
  * overlay's own active guard. Outside this payload, so it keeps the raw name and
  * the generated undefined_funcs_auto.txt row for that address. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* Pushes the GTE matrix stack, projects the record position and sets both
  * matrices (PushMatrix / RotTrans / RotMatrix / MulMatrix2 / SetRotMatrix /
@@ -92,7 +92,7 @@ void func_801EFC74(void);
  */
 void callBandsFanPop(void) {
   D_801EFEEC[g_battle_work[2]]();
-  func_800AF764();
+  updateBattleWorkPass();
   if (g_battle_work[2] != 0 && g_battle_work[0] != 0) {
     installWorkTransform();
     func_801EF23C(0x30, 0x10, 3);

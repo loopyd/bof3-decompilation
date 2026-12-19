@@ -3,8 +3,8 @@
 #include <stdlib.h>
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
 extern s32 mathSineFixed(s32 phase);
@@ -51,18 +51,18 @@ void renderGouraudQuadRing(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = D_1F800044[0xA] << 1;
   jitter = rand();
   work = D_1F800044;
-  D_1F800002 = work[0xA] * 3 + (jitter & 3);
+  scratchpadParamState = work[0xA] * 3 + (jitter & 3);
   SPAD_REF(u16, 0x06u) = work[9] * 15;
   SPAD_REF(u16, 0x08u) = work[9] << 2;
   SPAD_REF(u16, 0x0Au) = work[9] * 15;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * D_1F800002) >> 12;
+  mid->vx = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * scratchpadParamState) >> 12;
   SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * *radius) >> 12;
   SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * *radius) >> 12;
 

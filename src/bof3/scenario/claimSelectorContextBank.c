@@ -8,7 +8,7 @@ extern u8 D_80146875;
 extern u32 g_ScenarioProgress;
 /* Shared gate word of the main executable, waited out by two of the sub-states
  * below. */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* Shared front-end phase byte of the main executable: the row it is written with
  * here is 6, and two sub-states below wait for the main loop to clear it. */
 extern u8 D_80143BB0;
@@ -32,17 +32,17 @@ extern u16 D_801492DA;
  * 0x74 bytes. The seed below writes one row, and the original materialises
  * `lui at,0x8014` per statement, so each field keeps its own extern base. */
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
 /* Overlay-local byte that holds the claimed record index for the rest of the
  * overlay, the last word of this payload at 0x801FBFEC. */
 extern u8 D_801FBFEC;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 u8 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -69,16 +69,16 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * shared channel word D_801492DA, then advances to 1. Sub-state 1 waits for the
  * progress byte to read 8, sets the shared front-end local mode 0 through
  * setFrontLocalMode and advances to 2. Sub-state 2 waits for the gate word
- * D_80143C40 to clear, clears the effect-bank byte D_8014832E, yields to the
+ * frontModeGateState to clear, clears the effect-bank byte D_8014832E, yields to the
  * loader through yieldCallbackSlotScheduler(1), arms the front-end phase byte D_80143BB0
  * with 6 and advances to 3. Sub-state 3 waits for that phase byte to clear,
  * clears the progress byte, sets bit 0 of the flag word D_8014686C through
- * func_8015B580, seeds the front selector context (0x7E, 0x4E0000, 0x2C8000, 1)
+ * setSharedFlagBit, seeds the front selector context (0x7E, 0x4E0000, 0x2C8000, 1)
  * through resolveFrontSelection, arms D_80143F1D and D_80143F1E with 0xFF and advances
  * to 4. Sub-state 4 waits for the phase byte to clear, arms the effect bank
  * with 0x1F, sets the local mode 1 through setFrontLocalMode and advances to 5.
  * Sub-state 5 waits for the gate word to clear, clears bit 3 of the mode-flag
- * halfword D_80146258, releases the front end through func_8015C058 and returns
+ * halfword D_80146258, releases the front end through releaseFrontendOverlay and returns
  * the handler to its idle entry by clearing both the progress byte and the
  * sub-state byte. Any other sub-state value does nothing. It takes no
  * arguments, returns nothing and its 0x18-byte frame keeps only $ra.
@@ -92,7 +92,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * seeder of the exact lift resolveFrontSelection (0x8019FA28, ui) that also owns the
  * D_80143BB0 phase-byte role; D_8014832E is the front-end effect bank the exact
  * lift bootSceneState (0x801F7D50, this target)
- * arms with 0x1F; and func_8015C058 is the shared front-end release helper the
+ * arms with 0x1F; and releaseFrontendOverlay is the shared front-end release helper the
  * exact sibling
  * queueFrontEndMode6Or7ThenReleaseFrontEndOnSubstate33ScenarioScena1200_801F894C
  * (0x801F894C, emi/scenario/scena12/00) runs in its own release arm beside the
@@ -134,12 +134,12 @@ void claimSelectorContextBank(void) {
     }
 
     recordTable[(u32)index * 0x74u] = 1u;
-    D_80143FCD[(u32)D_801FBFEC * 0x74u] = 0x13u;
+    frontEntryHandlerState[(u32)D_801FBFEC * 0x74u] = 0x13u;
     row = D_801FBFEC;
-    *(s32 *)(D_8014402C + (u32)row * 0x74u) = -0x2aa;
-    *(s32 *)(D_80144030 + (u32)row * 0x74u) = (s32)(s16)D_801492DA;
-    *(s32 *)(D_80144034 + (u32)row * 0x74u) = 0x200;
-    D_80143FD1[(u32)row * 0x74u] = 0x80u;
+    *(s32 *)(entryOriginXTable + (u32)row * 0x74u) = -0x2aa;
+    *(s32 *)(entryOriginYTable + (u32)row * 0x74u) = (s32)(s16)D_801492DA;
+    *(s32 *)(entryOriginZTable + (u32)row * 0x74u) = 0x200;
+    frontEntryValueTable[(u32)row * 0x74u] = 0x80u;
     D_80146875 = 1u;
     break;
 
@@ -153,7 +153,7 @@ void claimSelectorContextBank(void) {
     break;
 
   case 2:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
 
@@ -169,7 +169,7 @@ void claimSelectorContextBank(void) {
     }
 
     *(u8 *)&g_ScenarioProgress = 0;
-    func_8015B580(D_8014686C, 0);
+    setSharedFlagBit(D_8014686C, 0);
     resolveFrontSelection(0x7eu, 0x4e0000u, 0x2c8000u, 1u);
     D_80143F1D = 0xffu;
     D_80143F1E = 0xffu;
@@ -187,12 +187,12 @@ void claimSelectorContextBank(void) {
     break;
 
   case 5:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
 
     D_80146258 = (u16)(D_80146258 & 0xfff7u);
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0u;
     D_80146875 = 0u;
     break;

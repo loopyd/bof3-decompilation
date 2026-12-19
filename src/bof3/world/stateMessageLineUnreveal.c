@@ -96,20 +96,20 @@ void stateMessageLineUnreveal(void) {
                   line[0x49u], *(u32*)(line + 0x50u));
 
     sliding = scratchpadWorkPointer;
-    span = D_801E1E78[sliding[0x4Bu]].byte_08;
+    span = panelMessageEntryTable[sliding[0x4Bu]].byte_08;
     if (span != 0xFFu) {
       entryOffset = span * 3;
       drawEncodedTextAt((s16)(*(u16*)(sliding + 0x2Eu) + sliding[0x49u] * 8),
-                    (s16)(*origin + 2u), D_801E1F14[entryOffset + 2], 1u,
-                    (u32)&D_801E1F14[entryOffset]);
+                    (s16)(*origin + 2u), messageTokenStrings[entryOffset + 2], 1u,
+                    (u32)&messageTokenStrings[entryOffset]);
     }
   } else {
-    span = D_801E1E78[line[0x4Bu]].byte_08;
+    span = panelMessageEntryTable[line[0x4Bu]].byte_08;
     if (span != 0xFFu) {
       lineOffset = span * 3;
       drawEncodedTextAt((s16)(*(u16*)(line + 0x2Eu) + line[0x49u] * 8),
-                    (s16)(D_80144154 + 2u), D_801E1F14[lineOffset + 2], 1u,
-                    (u32)&D_801E1F14[lineOffset]);
+                    (s16)(D_80144154 + 2u), messageTokenStrings[lineOffset + 2], 1u,
+                    (u32)&messageTokenStrings[lineOffset]);
 
       advance = scratchpadWorkPointer;
       if (*(s16*)(advance + 0x2Eu) == 0x1D) {

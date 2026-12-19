@@ -2,8 +2,8 @@
 
 /* Shared camera coordinate words of the main executable. Both lie outside this
  * overlay's payload and are bound through the generated undefined-syms map. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Two-byte row of the work step row table at 0x801F3748. The original scales
  * the signed step selector in work halfword +0x36 by two and reads both bytes
@@ -23,10 +23,10 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  *           then copies the two bytes of the row the signed halfword at 0x36
  *           selects from the payload-resident stride-2 row table at 0x801F3748
  *           into halfwords 0x36 and 0x3A, setting halfword 0x3E to -0x80.
- *           It then measures the camera window: shared camera word D_80145EC8
+ *           It then measures the camera window: shared camera word sharedPositionYState
  *           against the cell centre (((halfword 0x3A + 1) << 16) | 0x8000) and,
  *           when the absolute difference does not exceed 0x8000, shared camera
- *           word D_80145EC4 against the halfword 0x36 cell start (halfword <<
+ *           word sharedPositionXState against the halfword 0x36 cell start (halfword <<
  *           16) and, when needed, the next cell start ((halfword + 1) << 16)
  *           against 0x10000. While either axis stays within that bound it
  *           stores -0x100 into record halfword 0x30 and increments the state
@@ -83,14 +83,14 @@ void stateSeedStepInside(
     s32 d;
 
     limit = 0x10000;
-    d = D_80145EC8 - (((FIELD_REF(s16, next, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, next, 0x3A) + 1) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto outside;
     }
   }
   value = FIELD_REF(s16, next, 0x36);
-  base = D_80145EC4;
+  base = sharedPositionXState;
   {
     s32 d;
 

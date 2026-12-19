@@ -43,7 +43,7 @@ void drawTrailGouraudRing(s16 arg0) {
   for (i = 0; i < 0x20; i++) {
     trail = WORLD00_AREA028_TRAIL;
     prim = (POLY_G3*)WORLD00_AREA028_PRIMITIVE_PTR;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     prim->x0 = screen.x;

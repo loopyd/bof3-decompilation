@@ -13,10 +13,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-RAM flag byte raised to 1 after the halfword span rewrite. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable helper invoked with selector 0x100. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEDA0
  * @behavior Initial handler of the seven-word work handler run at
@@ -27,7 +27,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           entries: each halfword of 0x80033C00 is copied into 0x80037C00
  *           with bit 0x8000 set, and each halfword of 0x80036C00 is copied
  *           unchanged into 0x8003AC00. It then raises the shared flag byte at
- *           0x80145988 to 1 and calls func_8015D71C with selector 0x100. Next
+ *           0x80145988 to 1 and calls requestResourceSelector with selector 0x100. Next
  *           it copies byte 0x08 of the shared battle work record reached
  *           through 0x801EB4E0 into work byte 0x08, copies record words 0x34,
  *           0x38 and 0x3C into the same work words, clears work byte 0xA
@@ -64,8 +64,8 @@ void stateInitWorkTables(void) {
     target[count] = source[count] | 0x8000;
     target2[count] = source2[count];
   }
-  D_80145988 = 1;
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
   g_battle_work[8] = record801EB4E0[8];
   work = (u32 *)g_battle_work;
   record = (u32 *)record801EB4E0;

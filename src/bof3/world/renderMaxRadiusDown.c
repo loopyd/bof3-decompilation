@@ -22,7 +22,7 @@ void renderMaxRadiusDown(
                 (scratchpadWorkPointer[9] & 1) | 0x3c, 0x80, 0);
 
   if (scratchpadWorkPointer[9] == 0xd7) {
-    func_8015DF18(0x203);
+    queueFrontendCue(0x203);
   }
 
   work = scratchpadWorkPointer[9];

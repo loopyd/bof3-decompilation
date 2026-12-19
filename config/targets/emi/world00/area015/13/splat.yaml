@@ -29,7 +29,7 @@ segments:
     - c
     - stateWorldFrontClear
     - '@source: src/bof3/world/stateWorldFrontClear.c'
-    - '@behavior: Reads bit 0 of the shared front-state byte D_80146871; when the bit is set it stores 2 into byte 0x0C and byte 0x14 of the world record selected by the pending world id D_80143F00 through the pointer table D_80181164, and when the bit is clear it stores 0 into those two bytes instead. Each store re-reads the pending world id and re-loads the record pointer, so the body performs four table lookups; the constant 2 is materialised once and reused by its arm pair. Takes no arguments, calls nothing and returns nothing.'
+    - '@behavior: Reads bit 0 of the shared front-state byte sharedFrontFlagState; when the bit is set it stores 2 into byte 0x0C and byte 0x14 of the world record selected by the pending world id D_80143F00 through the pointer table worldBoundsRecordTable, and when the bit is clear it stores 0 into those two bytes instead. Each store re-reads the pending world id and re-loads the record pointer, so the body performs four table lookups; the constant 2 is materialised once and reused by its arm pair. Takes no arguments, calls nothing and returns nothing.'
   - - 184
     - c
     - stateStatusOr65Gate

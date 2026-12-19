@@ -4,10 +4,10 @@ extern u32 D_80143E6C;
 extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
 extern s8 D_801F5764[]; /* @source 0x801F5764 @kind data */
 extern s8 D_801F5765[]; /* @source 0x801F5765 @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind unknown */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind unknown */
 extern void func_801F46C8(s32 first_row, s32 row_limit, s32 matrix_seed, s32 row_scale); /* @source 0x801F46C8 */
 extern void func_801F4430(void); /* @source 0x801F4430 */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3E08
  * @behavior Handler 4 of the work-byte-2 table at 0x801F576C. Seeds scratch
@@ -54,7 +54,7 @@ void renderRotatingBandsCorners(void) {
   }
   if (workRecordCursor1F800044[9] >= 3u) {
     i = 0;
-    vec = &D_1F800018;
+    vec = &scratchpadEdgeZState;
     matrix = vec - 2;
     vec[0] = 0x3A0;
     SPAD_REF(s16, 0x1Cu) = 0x400;
@@ -75,6 +75,6 @@ void renderRotatingBandsCorners(void) {
   step = workRecordCursor1F800044;
   if (step[9] >= 8u) {
     step[2]++;
-    func_8015DF18(0x200);
+    queueFrontendCue(0x200);
   }
 }

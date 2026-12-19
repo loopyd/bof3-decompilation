@@ -9,6 +9,6 @@
  */
 void dispatchObjectState3Steps(void)
 {
-  D_80146250[0x12B] = 3;
-  D_801CD308[((u8*)g_game_work)[3]]();
+  publishedWorkRecordState[0x12B] = 3;
+  objectStateHandlerTable[((u8*)g_game_work)[3]]();
 }

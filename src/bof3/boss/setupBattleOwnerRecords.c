@@ -7,7 +7,7 @@ extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 /* Shared battle flag byte four above the battle flag halfword 0x801462E8; this
  * hook tests bit 0x1 to skip the owner-2 record setup and bit 0x40 to choose
  * the resource request helper on that path. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* Shared byte the hook raises bit 0x40 of on every path before selecting the
  * next battle mode state; sibling lifts treat it as the battle setup flag. */
@@ -89,12 +89,12 @@ void setupBattleOwnerRecords(void) {
   u8 *record;
 
   if ((battleStateFlags & 0x2u) == 0) {
-    if ((D_801462ED & 0x1u) == 0) {
+    if ((battlePhaseFlagState & 0x1u) == 0) {
       clearOwnerRecordFlag40(2);
       D_1F800044 = func_800AC754(2);
       applyMainLookupRecord(0xF9);
       D_1F800044[0x24] &= 0xFE;
-      if ((D_801462ED & 0x40u) != 0) {
+      if ((battlePhaseFlagState & 0x40u) != 0) {
         selectActiveWorkSequence(1);
       } else {
         func_8014D6DC(5, 4);

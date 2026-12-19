@@ -18,7 +18,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Shared main-RAM byte at 0x80145988, stored as 1 through its own lui/sb pair.
  * Other lifted bodies in this tree describe it as a stage serial, but nothing in
  * this target establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind unknown */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind unknown */
 
 /* Shared main-executable helper at 0x8014D978, outside this overlay's image and
  * bound by the generated undefined_funcs_auto.txt row of the same name. The
@@ -79,7 +79,7 @@ void statePoseTableAdvance(
     PSX_PTR(u16, 0x8003AC00u)[index] = PSX_PTR(u16, 0x80036C00u)[index];
   }
   clearB = g_battle_work;
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
   clearB[0xB] = 0;
   clear9 = g_battle_work;
   clear9[9] = 0;

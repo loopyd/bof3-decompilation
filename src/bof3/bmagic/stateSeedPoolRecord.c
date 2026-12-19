@@ -2,15 +2,15 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind data */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 extern u8 D_801EF9F5[]; /* @source 0x801EF9F5 @kind data */
 extern u8 D_801EF9FD[]; /* @source 0x801EF9FD @kind data */
 extern u8 D_801EF9FF[]; /* @source 0x801EF9FF @kind data */
 extern u8 D_801EFA68[]; /* @source 0x801EFA68 @kind data */
 extern u32 claimFreeRecord(void); /* @source 0x801EF900 @kind function */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
-extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void raiseBattlerStatusFlag(u8 target, s32 flags); /* @source 0x800A9610 @kind function */
 
 /* @source 0x801EF0D4
  * @behavior Per-frame work step of this overlay: entry 1 of the seven-word
@@ -53,11 +53,11 @@ void stateSeedPoolRecord(void) {
 
   if (--g_battle_work[9] == 0) {
     if (D_80146384 & 0x40) {
-      record = D_801EB2E8 + g_battle_work[4] * 0x118;
+      record = battlerWorkRecordsTable + g_battle_work[4] * 0x118;
     } else {
-      record = D_80145E90 + g_battle_work[4] * 0x140;
+      record = partyWorkRecordTable + g_battle_work[4] * 0x140;
     }
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     g_battle_work[8] = record[8];
     work = g_battle_work;
     *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
@@ -82,6 +82,6 @@ void stateSeedPoolRecord(void) {
         counter[0xB]++;
       }
     }
-    func_800A9610(g_battle_work[4], 0x10);
+    raiseBattlerStatusFlag(g_battle_work[4], 0x10);
   }
 }

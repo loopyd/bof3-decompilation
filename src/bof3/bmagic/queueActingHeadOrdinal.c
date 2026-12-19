@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
 
 typedef struct Magic00303QueuedRecordHead {
@@ -37,19 +37,19 @@ void queueActingHeadOrdinal(void) {
 
     for (ordinal = 0; ordinal < 4; ordinal++) {
         slot = claimFreeActionSlot(1, 1);
-        selector = D_80146374;
+        selector = actingBattlerIndexState;
         if (selector < 3) {
             Magic00303QueuedRecordHead *src =
-                (Magic00303QueuedRecordHead *)&D_80145E90[selector * 0x140];
-            *(Magic00303QueuedRecordHead *)&D_801EC330[(u8)slot * 0x78] = *src;
+                (Magic00303QueuedRecordHead *)&partyWorkRecordTable[selector * 0x140];
+            *(Magic00303QueuedRecordHead *)&queuedSlotStoreTable[(u8)slot * 0x78] = *src;
         } else {
             Magic00303QueuedRecordHead *src =
-                (Magic00303QueuedRecordHead *)&D_801EB630[(selector - 3) * 0x118];
-            *(Magic00303QueuedRecordHead *)&D_801EC330[(u8)slot * 0x78] = *src;
+                (Magic00303QueuedRecordHead *)&enemyReserveRecordsTable[(selector - 3) * 0x118];
+            *(Magic00303QueuedRecordHead *)&queuedSlotStoreTable[(u8)slot * 0x78] = *src;
         }
         offset = (u8)slot * 0x78;
-        *(u8 **)&D_801EC3A4[offset] = g_battle_work;
-        entry = &D_801EC330[offset];
+        *(u8 **)&actionSlotPointerTable[offset] = g_battle_work;
+        entry = &queuedSlotStoreTable[offset];
         entry[6] = 1;
         entry[5] = 1;
         entry[1] = 1;

@@ -36,7 +36,7 @@ extern u32 func_8014D8D4(u8 sequence);
 /* Cue dispatcher of the shared EXE image. The exact sibling lift at 0x801CF91C
  * declares the same prototype and passes the same kind of cue id.
  */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* @source 0x801D02F4
  * @behavior Work byte 3 == 1 step of this overlay: entry 1 of the two-entry
@@ -58,7 +58,7 @@ extern void func_8015DF18(u32 cue);
  *           zero again through a second read of the same work byte; only a
  *           countdown that reaches zero continues. That body queues the cue
  *           computed from the work record's unsigned halfword 0x2C plus 0x100
- *           through the shared cue dispatcher func_8015DF18, then copies work
+ *           through the shared cue dispatcher queueFrontendCue, then copies work
  *           byte 8 into field 0x08 of the front-end row selected by work byte
  *           0x0B, whose row stride is 0x74, and copies work byte 7 into the same
  *           row's field 0x0A after defaulting work byte 7 to 1 when it reads
@@ -87,13 +87,13 @@ void selectSequenceReadyRow(
   } else if (D_1F800044[0x0A] != 0) {
     D_1F800044[0x0A]--;
     if (D_1F800044[0x0A] == 0) {
-      func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+      queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
       D_80143FD0[(u32)D_1F800044[0x0B] * 0x74u] = D_1F800044[8];
       if (D_1F800044[7] == 0) {
         D_1F800044[7] = 1;
       }
       D_80143FD2[(u32)D_1F800044[0x0B] * 0x74u] = D_1F800044[7];
-      func_8015DF18(0x10B);
+      queueFrontendCue(0x10B);
     }
   }
 }

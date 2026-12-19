@@ -15,10 +15,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * one pointer-based view: 0x1F800000 holds the near radius 0x180, 0x1F800004
  * the far radius 0x1E0, 0x1F800008 the phase sample and 0x1F80000C the tint
  * word the pass loop decrements by four. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad vertex quad at 0x1F800014: the four SVECTOR inputs of
  * RotTransPers4. The original forms the address once as `lui` plus `addiu` and
@@ -31,10 +31,10 @@ extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 /* The remaining primed halfwords of that quad. The original materialises each
  * of these addresses on its own before the store instead of reusing the quad
  * base above, so they stay separate fixed-address objects. */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern u16 D_1F800020; /* @source 0x1F800020 @kind data */
-extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern u16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the samples of a 12-bit
@@ -119,21 +119,21 @@ void renderSteppingSixtyFading(
   long depth;
   long flag;
 
-  tint = &D_1F80000C;
+  tint = &scratchpadCentreYState;
   *tint = (g_battle_work[0xA] >> 1) * 4 + 1;
-  D_1F800000 = 0x180;
-  D_1F800004 = 0x1E0;
+  scratchpadTypeFlagsTable = 0x180;
+  scratchpadAngleState = 0x1E0;
   step = g_battle_work[0x9] & 0x3F;
   steps = (g_battle_work[0xA] >> 1) + 1;
 
-  D_1F800008 = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
+  scratchpadWidthState = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
   shape = &scratchpadVectors;
   shape[4] = 0;
-  D_1F80001E = (mathCosineFixed(D_1F800008) * D_1F800000) >> 12;
-  D_1F800020 = (mathSineFixed(D_1F800008) * D_1F800000) >> 12;
-  D_1F80002C = 0;
-  D_1F80002E = (mathCosineFixed(D_1F800008) * D_1F800004) >> 12;
-  D_1F800030 = (mathSineFixed(D_1F800008) * D_1F800004) >> 12;
+  scratchpadMidYState = (mathCosineFixed(scratchpadWidthState) * scratchpadTypeFlagsTable) >> 12;
+  D_1F800020 = (mathSineFixed(scratchpadWidthState) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadFarXState = 0;
+  scratchpadFarYState = (mathCosineFixed(scratchpadWidthState) * scratchpadAngleState) >> 12;
+  D_1F800030 = (mathSineFixed(scratchpadWidthState) * scratchpadAngleState) >> 12;
 
   phase = tint - 1;
   while ((step = (step - 1) & 0x3F) != ((g_battle_work[0x9] - steps) & 0x3F)) {

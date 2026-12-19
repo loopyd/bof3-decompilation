@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 
 /* @source 0x801F33C0
@@ -16,7 +16,7 @@ extern u8 D_80146866;
 void selectScratchEndState(void) {
     u8 *status;
 
-    status = &D_80146865;
+    status = &scenarioWindowState;
     if (*status == 0xFF || D_80146866 == 0x80) {
         u8 *selectedWork;
         u8 value;

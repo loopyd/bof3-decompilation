@@ -6,7 +6,7 @@
  * row, so no target-map row is added here. The exact battle lift func_800AE438
  * and the bmagic lifts that raise its bit 0x0004 declare the same volatile
  * halfword, and this body only tests that bit once. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared helper at 0x801E5988, outside this overlay image. The bmagic lifts
  * that raise bit 0x0004 of the halfword above invoke it with no argument, and
@@ -17,7 +17,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Shared main-executable helper at 0x800AFD9C, outside this overlay image. The
  * bmagic step body at 0x801EEF2C calls it with no argument beside the shared
- * helper func_800AF764, and Splat binds the address through this target
+ * helper updateBattleWorkPass, and Splat binds the address through this target
  * generated undefined_funcs_auto.txt row. Its role is not established by this
  * payload, so the name stays address-anchored. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
@@ -41,7 +41,7 @@ extern void func_800AFD9C(void); /* @source 0x800AFD9C */
  */
 void callHelperMainExecutable(
     void) {
-    if (D_801462E8 & 4) {
+    if (battleFlagsState & 4) {
         clearQueuedSlotState();
     } else {
         func_800AFD9C();

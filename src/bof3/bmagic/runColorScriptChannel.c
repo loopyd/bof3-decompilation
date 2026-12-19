@@ -22,7 +22,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * position its bytes show instead of letting it fill the copy's load-delay nop.
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern volatile u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern volatile u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle record pointer cell in main RAM, outside this overlay's image.
  * The world and bmagic lifts read the same cell for the word triplet at 0x34,
@@ -34,12 +34,12 @@ extern volatile u8 D_80146374; /* @source 0x80146374 @kind unknown */
 extern u8 * volatile D_8014637C; /* @source 0x8014637C @kind unknown */
 
 /* Base of the three 0x140-byte-stride party work records the acting battler byte
- * selects. The plchar lifts index the same base as D_80145E90[i * 0x140] and the
+ * selects. The plchar lifts index the same base as partyWorkRecordTable[i * 0x140] and the
  * exact bmagic magic151 lift
  * publishWorkRecordSelectSequenceByte8Plus3CThenAdvanceWorkByte3BmagicMagic15103_801EEEA8
  * indexes it the same way. Splat binds the address through this target's
  * generated undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Shared no-argument update helper of the main executable; the bmagic and plchar
  * lifts declare the same prototype and this caller keeps none of its answer. */
@@ -118,9 +118,9 @@ void runColorScriptChannel(void) {
     target[14] = ((s32 *)D_8014637C)[14];
     target[15] = ((s32 *)D_8014637C)[15];
 
-    index = D_80146374;
+    index = actingBattlerIndexState;
     if (index < 3u) {
-      record = &D_80145E90[index * 0x140];
+      record = &partyWorkRecordTable[index * 0x140];
       g_battle_work = record;
       selectActiveWorkSequence(record[8] + 0x1C);
       g_battle_work = work;

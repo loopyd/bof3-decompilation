@@ -1,17 +1,17 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. It lives outside this overlay, so it keeps its
+ * markBattlerTargetReady consumes. It lives outside this overlay, so it keeps its
  * address-qualified name. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind the
  * same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
  * keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EED40
  * @behavior Overlay work-step handler for the work object published at the
@@ -21,7 +21,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           register ahead of the branch, so the test is an equality on the
  *           byte just loaded and takes no sign extension or mask. Only on that
  *           equality does it load the shared battle byte at 0x80146384
- *           unsigned and pass it to the shared helper func_800A9820, raise bit
+ *           unsigned and pass it to the shared helper markBattlerTargetReady, raise bit
  *           0x4 of the shared battle global halfword at 0x801462E8 (unsigned
  *           halfword load, ori, halfword store that re-materialises its address
  *           into $at) and then invoke the shared helper clearQueuedSlotState. It takes
@@ -53,8 +53,8 @@ void forwardBattleRaiseIs(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0xFF) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

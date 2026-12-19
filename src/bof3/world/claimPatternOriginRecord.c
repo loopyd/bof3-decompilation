@@ -15,9 +15,9 @@ extern u8 recordTable[];
  */
 extern u8 D_801469B8[];
 /* @source 0x801469EC @kind data */
-extern s32 D_801469EC;
+extern s32 workPointXState;
 /* @source 0x801469F0 @kind data */
-extern s32 D_801469F0;
+extern s32 workPointYState;
 /* @source 0x801469F4 @kind data */
 extern s32 D_801469F4;
 
@@ -99,8 +99,8 @@ void claimPatternOriginRecord(
 
     *(FrontEndRecordBlock*)record = *(FrontEndRecordBlock*)D_801469B8;
     record[0] = 1;
-    *(s32*)(record + 0x34) = D_801469EC;
-    *(s32*)(record + 0x38) = D_801469F0;
+    *(s32*)(record + 0x34) = workPointXState;
+    *(s32*)(record + 0x38) = workPointYState;
     *(s32*)(record + 0x3C) = D_801469F4;
     *(u16*)(record + 0x2E) = patternGridData;
     originY = D_801F43BA;

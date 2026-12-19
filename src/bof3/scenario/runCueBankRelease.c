@@ -2,8 +2,8 @@
 
 extern u8 g_ScenarioProgress;
 extern u16 D_80146258;
-extern u16 D_80143C40;
-extern u8 D_80146865;
+extern u16 frontModeGateState;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -16,11 +16,11 @@ extern u8 D_80149332;
 void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag bit-set helper of the main executable: it takes the
  * active flag word and the bit id. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end cue dispatcher of the main executable. */
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 /* Shared main-executable helper at 0x801A78F8; its role is not established. */
 void func_801A78F8(void);
 /* Shared main-executable helper at 0x801C16B8; its role is not established. */
@@ -38,23 +38,23 @@ void func_801C601C(u32 arg0);
  *   epilogue, and a sub-state of 8 or more that the unsigned bound rejects
  *   returns without touching the shared state. Slot 0 arms the effect bank
  *   D_8014832E (0x8014832E) with 0x1F, queues the front-end cue
- *   func_80161C20(0xF, 0x64, 8), runs func_801C601C with 0 and advances the
+ *   activateFrontendSelection(0xF, 0x64, 8), runs func_801C601C with 0 and advances the
  *   sub-state byte to 1. Slot 1, once the shared byte D_80149332 (0x80149332)
  *   reads zero and the progress byte g_ScenarioProgress (0x80146864) reads 3,
  *   runs func_801C16B8, flips mode bit 0x8 of the shared halfword mode word
  *   D_80146258 (0x80146258) with lhu/xori/sh, sets flag bit 0x1F of the shared
- *   scenario flag word D_8014686C (0x8014686C) through func_8015B580, clears
+ *   scenario flag word D_8014686C (0x8014686C) through setSharedFlagBit, clears
  *   the progress byte and the shared bytes 0x80146865 and 0x80146867, raises
- *   mode bit 0x80, releases the overlay through func_8015C058 and returns to
+ *   mode bit 0x80, releases the overlay through releaseFrontendOverlay and returns to
  *   sub-state 0 and primary state 0 by clearing D_80146875 and D_80146874
  *   (0x80146874), in that order. Slot 5, once the progress byte reads 1, sets
  *   the front-end mode 5 through setFrontLocalMode, arms the effect bank with 0x1F
  *   and advances the sub-state byte to 6. Slot 6, while the gate word
- *   D_80143C40 (0x80143C40) is clear, stores 2 in the progress byte and
+ *   frontModeGateState (0x80143C40) is clear, stores 2 in the progress byte and
  *   advances the sub-state byte to 7. Slot 7, once the progress byte reads
- *   0xF, sets flag bit 0x20 of the flag word through func_8015B580, clears the
+ *   0xF, sets flag bit 0x20 of the flag word through setSharedFlagBit, clears the
  *   progress byte and the shared bytes 0x80146865, 0x80146866 and 0x80146867,
- *   flips mode bit 0x80, releases the overlay through func_8015C058, returns
+ *   flips mode bit 0x80, releases the overlay through releaseFrontendOverlay, returns
  *   to sub-state 0 and primary state 0 and finally runs the shared helper
  *   func_801A78F8. It takes no arguments and returns nothing; its 0x18-byte
  *   frame keeps $ra and $s0, the sub-state byte is read once before the frame
@@ -69,7 +69,7 @@ void func_801C601C(u32 arg0);
  *   24 of the run callProgressChainHandler indexes, so
  *   the span is a progress-chain step handler and takes a target-qualified step
  *   name. The two-step queue-and-release walk, the effect-bank arm with 0x1F,
- *   the flag-word bit set through func_8015B580 and the return to sub-state 0
+ *   the flag-word bit set through setSharedFlagBit and the return to sub-state 0
  *   and primary state 0 are the shape of the exact siblings
  *   runLadderToggleRelease
  *   (0x801F9678, slot 15 of the same run) and
@@ -95,7 +95,7 @@ void runCueBankRelease(void) {
   switch (D_80146875) {
   case 0:
     D_8014832E = 0x1F;
-    func_80161C20(0xF, 0x64, 8);
+    activateFrontendSelection(0xF, 0x64, 8);
     func_801C601C(0);
     D_80146875 = 1;
     break;
@@ -106,12 +106,12 @@ void runCueBankRelease(void) {
       if (*progress == 3) {
         func_801C16B8();
         D_80146258 ^= 8;
-        func_8015B580(D_8014686C, 0x1F);
+        setSharedFlagBit(D_8014686C, 0x1F);
         *progress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146867 = 0;
         D_80146258 |= 0x80;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0;
         D_80146874 = 0;
       }
@@ -125,7 +125,7 @@ void runCueBankRelease(void) {
     }
     break;
   case 6:
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
       g_ScenarioProgress = 2;
       D_80146875 = 7;
     }
@@ -134,13 +134,13 @@ void runCueBankRelease(void) {
     u8* progress = &g_ScenarioProgress;
 
     if (*progress == 0xF) {
-      func_8015B580(D_8014686C, 0x20);
+      setSharedFlagBit(D_8014686C, 0x20);
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146258 ^= 0x80;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
       func_801A78F8();

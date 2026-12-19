@@ -16,7 +16,7 @@ extern void publishClassRulePair(u8 index, u16 class_id); /* @source 0x800AD0A8 
  * @behavior Claims the owner work record of party slot `slot`: when
  *   findOwnerRecord returns no record the body returns untouched, otherwise it
  *   copies that record head (0x74 bytes) into the 0x118-byte local panel record
- *   selected by `index` at D_801EB630 + index*0x118, publishes that record as
+ *   selected by `index` at enemyReserveRecordsTable + index*0x118, publishes that record as
  *   the active work pointer 0x1F800044, resets the work state it inherited
  *   (byte 1, the 2..4 triple, byte 0x29 to 4, byte 5 to index+3, the 0x5C..0x5F
  *   quad, the six words 0x0C..0x20, bytes 6, 7, 0x2B and 0x48, and byte 8 to
@@ -63,10 +63,10 @@ void claimOwnerLocalCount(u8 slot, u8 index,
     return;
   }
 
-  band = (u8 *)D_801EB630 + (u32)index * 0x118u;
+  band = (u8 *)enemyReserveRecordsTable + (u32)index * 0x118u;
   *(BattleOwnerHead *)band = *(BattleOwnerHead *)rec;
 
-  work = (u8 *)D_801EB630 + (u32)index * 0x118u;
+  work = (u8 *)enemyReserveRecordsTable + (u32)index * 0x118u;
   g_battle_work = work;
   work[1] = 0;
   work1 = g_battle_work;
@@ -101,7 +101,7 @@ void claimOwnerLocalCount(u8 slot, u8 index,
   work10[0x48] = 0;
   setupClassPanelRecord(index, class_id);
   publishClassRulePair(index, class_id);
-  D_801EB6AF[(u32)index * 0x118u] = 0;
+  enemyStatusModeTable[(u32)index * 0x118u] = 0;
   rec[0] |= 0x40;
   D_801462F2 += 1;
 }

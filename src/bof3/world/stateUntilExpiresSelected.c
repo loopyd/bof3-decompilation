@@ -13,7 +13,7 @@ extern u8* D_1F800044;
  * ScenarioScena0300_801F7260 stores through the same base with the same
  * index*0x98 offset form. Splat binds the address through this target's
  * generated undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Byte 0 of record 7 of the same table (0x80145E90 + 7 * 0x98), the flag cell
  * the gate byte selects by default. Its role beyond "the record flag byte this
@@ -49,11 +49,11 @@ void stateUntilExpiresSelected(
   u32 offset;
 
   if (D_1F800044[9] != 0) {
-    flag = D_1F800044[0xB] ? D_80145E90 : D_801469B8;
+    flag = D_1F800044[0xB] ? partyWorkRecordTable : D_801469B8;
     flag[0] |= 0x40;
     D_1F800044[9]--;
   } else {
-    flag = D_1F800044[0xB] ? D_80145E90 : D_801469B8;
+    flag = D_1F800044[0xB] ? partyWorkRecordTable : D_801469B8;
     flag[0] &= ~0x40;
     offset = D_1F800044[3] * 0x98;
     workRecordTable[offset] = 0;

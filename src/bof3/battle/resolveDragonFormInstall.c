@@ -66,7 +66,7 @@ void resolveDragonFormInstall(void)
   } while (i < 8);
   sel = &actingBattlerWorkIndex;
   clearMask = 0xFFFE7FFF;
-  D_80145FB4[sel[0]].unk_00 &= clearMask;
+  battlerGuardFlagTable[sel[0]].unk_00 &= clearMask;
   clearMask = 0xFFFB84FF;
   battlerFlagRecords[sel[0]].flags_00 &= clearMask;
   func_800A9BD8(sel[0]);
@@ -90,10 +90,10 @@ void resolveDragonFormInstall(void)
     func_800A6E14(0xFF);
   }
   for (i = 5; i != 0; i--) {
-    D_80145500[i][0] = D_80145500[i - 1][0];
-    D_80145500[i][1] = D_80145500[i - 1][1];
-    D_80145500[i][2] = D_80145500[i - 1][2];
-    D_80145500[i][3] = D_80145500[i - 1][3];
+    activeGridCellTable[i][0] = activeGridCellTable[i - 1][0];
+    activeGridCellTable[i][1] = activeGridCellTable[i - 1][1];
+    activeGridCellTable[i][2] = activeGridCellTable[i - 1][2];
+    activeGridCellTable[i][3] = activeGridCellTable[i - 1][3];
   }
   /* Representation notes, measured on this body: indexing the first loop with
    * the volatile cell itself scored 207 instructions and 900 bytes, a pointer
@@ -102,12 +102,12 @@ void resolveDragonFormInstall(void)
   count = &activeListMatchCount;
   i = 0;
   for (; i < *count; i++) {
-    D_80145500[0][i] = D_801463C4[i];
+    activeGridCellTable[0][i] = activeEntryListState[i];
   }
   for (; i < 3; i++) {
-    D_80145500[0][i] = 0xFF;
+    activeGridCellTable[0][i] = 0xFF;
   }
-  D_80145500[0][3] = (D_800B6F5C << 5) + (D_800B6F58 & 0x1F);
+  activeGridCellTable[0][3] = (D_800B6F5C << 5) + (D_800B6F58 & 0x1F);
   dragonFormCode = D_800B6F58;
   D_801463B9 = D_800B6F5C;
   func_800A9BD8(actingBattlerWorkIndex);

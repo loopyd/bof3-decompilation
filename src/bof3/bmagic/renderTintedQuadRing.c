@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * body materializes the base as a symbol address, uses it for the first radius
  * store and keeps a view of it, and of its second word, live across the whole
  * loop. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase in the fixed-point scale the `>> 12` products below
@@ -77,7 +77,7 @@ void renderTintedQuadRing(
 
     centreX = *(u16 *)(g_battle_work + 0x2E);
     centreY = *(u16 *)(g_battle_work + 0x30);
-    cells = &D_1F800000;
+    cells = &scratchpadTypeFlagsTable;
     *cells = 8;
     *(u16 *)0x1F800002 = 0x14;
     *(u16 *)0x1F800008 = *(s8 *)(g_battle_work + 0x5D) * g_battle_work[9];

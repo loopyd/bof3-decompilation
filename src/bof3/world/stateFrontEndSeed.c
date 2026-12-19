@@ -16,7 +16,7 @@ extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. This span writes its byte +3 and its halfword +0x0A, the same
  * published halfword 0x0A that the exact sibling 0x801F42C4 advances. */
-extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Scratchpad work record pointer cell. The target's reviewed map does not bind
  * this word, so it stays address-anchored; the sibling overlays that do bind it
@@ -27,19 +27,19 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 /* Shared flag tester of the main executable, outside this overlay's payload:
  * returns nonzero when the bit its second argument selects is set in the bank
  * its first argument addresses. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Shared bit clear helper of the same bank, called with the bank base and the
  * index of the bit to clear. */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F3F58
  * @behavior Handles the front-side byte D_80143F03 values 2 and 1 as two
  *           separate tests that each re-read the byte. On either value, when
- *           the shared flag tester func_8015B5D4 reports bit 0x4C of the
+ *           the shared flag tester testSharedFlagBit reports bit 0x4C of the
  *           main-RAM flag bank exeFlagBank set, it clears that bit through
- *           func_8015B5A8 and stores 5 into byte +3 of the front-end record
- *           published through D_80148210 for the front-side value 2 and 4 for
+ *           clearSharedFlagBit and stores 5 into byte +3 of the front-end record
+ *           published through workCounterRecordState for the front-side value 2 and 4 for
  *           the value 1, then stores 0xFFFE into that record halfword +0x0A.
  *           When bit 0x4C stays clear it probes bit 0x4B instead: on the
  *           front-side value 2 a clear 0x4B seeds the scratchpad work record
@@ -68,13 +68,13 @@ void stateFrontEndSeed(
     s16 seed;
 
     bank = exeFlagBank;
-    if (func_8015B5D4((u32)bank, 0x4C) != 0) {
-      func_8015B5A8(bank, 0x4C);
-      D_80148210[3] = 5;
-      *(u16*)(D_80148210 + 0xA) = 0xFFFE;
+    if (testSharedFlagBit((u32)bank, 0x4C) != 0) {
+      clearSharedFlagBit(bank, 0x4C);
+      workCounterRecordState[3] = 5;
+      *(u16*)(workCounterRecordState + 0xA) = 0xFFFE;
       return;
     }
-    if (func_8015B5D4((u32)bank, 0x4B) == 0) {
+    if (testSharedFlagBit((u32)bank, 0x4B) == 0) {
       work = D_1F800044;
       flag = work[0];
       seed = -0x240;
@@ -89,13 +89,13 @@ void stateFrontEndSeed(
     s16 seed;
 
     bank = exeFlagBank;
-    if (func_8015B5D4((u32)bank, 0x4C) != 0) {
-      func_8015B5A8(bank, 0x4C);
-      D_80148210[3] = 4;
-      *(u16*)(D_80148210 + 0xA) = 0xFFFE;
+    if (testSharedFlagBit((u32)bank, 0x4C) != 0) {
+      clearSharedFlagBit(bank, 0x4C);
+      workCounterRecordState[3] = 4;
+      *(u16*)(workCounterRecordState + 0xA) = 0xFFFE;
       return;
     }
-    if (func_8015B5D4((u32)bank, 0x4B) != 0) {
+    if (testSharedFlagBit((u32)bank, 0x4B) != 0) {
       work = D_1F800044;
       flag = work[0];
       seed = 0x9C0;

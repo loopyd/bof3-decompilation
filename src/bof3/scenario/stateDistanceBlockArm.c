@@ -10,12 +10,12 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * copies into the work object's position pair.
  * @source 0x80145EC4 @kind data
  */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 
 /* Second word of that shared coordinate pair.
  * @source 0x80145EC8 @kind data
  */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 
 /* Shared distance helper in the main executable, outside this overlay's
  * payload; it takes the two coordinate words and answers the distance between
@@ -42,7 +42,7 @@ extern void setupBlockSlotBounds(u8* block);
  * 0; that run word is the only image word naming the address and no in-image
  * `jal` reaches it. It loads the work-object pointer cell at 0x1F800044 before
  * it creates its frame, seeds that object's word at 0x34 from the shared
- * coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8, and then
+ * coordinate word sharedPositionXState and its word at 0x38 from sharedPositionYState, and then
  * stores into the object's word at 0x3C the distance the shared main-executable
  * helper sampleMapHeight computes from that pair, shifted left by 16, through a
  * second read of the pointer cell. It publishes that same pair and distance
@@ -79,7 +79,7 @@ extern void setupBlockSlotBounds(u8* block);
  * first argument, a call-result local, and the 0x38 store written before the
  * re-read - all measured 46/47 with the same first difference.
  * The unscoped readback measured 46/47 at 188 bytes: the second scheduler
- * moved D_80145EC8 ahead of the 0x34 readback. A scope around the first
+ * moved sharedPositionYState ahead of the 0x34 readback. A scope around the first
  * coordinate's store and readback measured 45/48 at 192 bytes, while a scope
  * around only the readback kept the original load order at 47/47, 188 bytes.
  * @status exact
@@ -99,11 +99,11 @@ void stateDistanceBlockArm(
   u32 pad[4];
 
   work = workPointerCell;
-  *(s32*)&work[0x34] = D_80145EC4;
+  *(s32*)&work[0x34] = sharedPositionXState;
   do {
     pairA = *(volatile s32*)&work[0x34];
   } while (0);
-  pairB = D_80145EC8;
+  pairB = sharedPositionYState;
   *(s32*)&work[0x38] = pairB;
   *(s32*)&workPointerCell[0x3C] = sampleMapHeight(pairA, pairB) << 16;
   saved = workPointerCell;

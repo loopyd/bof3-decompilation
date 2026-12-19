@@ -25,14 +25,14 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * own spelling. Both stay volatile, without which the compiler keeps the first
  * read of each cell in a register and drops the three later reloads (measured
  * 54/92 at 304 bytes), while the original reads each cell once per corner. */
-extern volatile u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern volatile u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern volatile u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
 /* Scratchpad shade halfword at 0x1F800006, the cell this body publishes 0x80 into
  * and re-reads for every colour byte. The original keeps a pointer to it in $s0
  * across both primitive calls and loads through it with a zero displacement, so
  * the address is taken once here rather than re-formed per access. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Main-executable primitive initialiser at 0x8017AA80, the same helper the
  * main-executable lift drawFlatLinePrim calls before it writes the colour bytes
@@ -90,17 +90,17 @@ void renderGreyCrossLines(
   u16 *shade;
   u8 *work;
 
-  shade = &D_1F800006;
+  shade = &scratchpadExtentState;
   primitive = (volatile LINE_F2 *)g_PrimCursor;
   work = g_battle_work;
   *shade = 0x80;
-  D_1F80000C = FIELD_REF(u16, work, 0x2E);
+  scratchpadCentreYState = FIELD_REF(u16, work, 0x2E);
   D_1F80000E = FIELD_REF(u16, work, 0x30);
   func_8017AA80((void *)primitive);
   SetSemiTrans(primitive, 1);
-  primitive->x0 = D_1F80000C - 4;
+  primitive->x0 = scratchpadCentreYState - 4;
   primitive->y0 = D_1F80000E;
-  primitive->x1 = D_1F80000C + 4;
+  primitive->x1 = scratchpadCentreYState + 4;
   primitive->y1 = D_1F80000E;
   FIELD_REF(u8, (LINE_F2 *)primitive, 4) = *shade;
   FIELD_REF(u8, (LINE_F2 *)primitive, 5) = *shade;
@@ -110,9 +110,9 @@ void renderGreyCrossLines(
   primitive = (volatile LINE_F2 *)g_PrimCursor;
   func_8017AA80((void *)primitive);
   SetSemiTrans(primitive, 1);
-  primitive->x0 = D_1F80000C;
+  primitive->x0 = scratchpadCentreYState;
   primitive->y0 = D_1F80000E + 4;
-  primitive->x1 = D_1F80000C;
+  primitive->x1 = scratchpadCentreYState;
   primitive->y1 = D_1F80000E - 4;
   FIELD_REF(u8, (LINE_F2 *)primitive, 4) = *shade;
   FIELD_REF(u8, (LINE_F2 *)primitive, 5) = *shade;

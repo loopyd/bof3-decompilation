@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 
 /* @source 0x801EFC70
  * @behavior Calls 0x800AF764, adds two to work byte 0xA, re-reads
@@ -16,7 +16,7 @@ void callAdvancePairedCounters(void) {
   u8 *work;
   u8 counter;
 
-  func_800AF764();
+  updateBattleWorkPass();
   work = g_battle_work;
   work[0xA] += 2;
   counter = g_battle_work[9] + 1;

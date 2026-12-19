@@ -2,8 +2,8 @@
 
 extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u8 D_80146254; /* @source 0x80146254 @kind data */
-extern u8 D_80145EC6[]; /* @source 0x80145EC6 @kind data */
-extern u8 D_80145ECA[]; /* @source 0x80145ECA @kind data */
+extern u8 sharedScrollXState[]; /* @source 0x80145EC6 @kind data */
+extern u8 sharedScrollYState[]; /* @source 0x80145ECA @kind data */
 extern u8 D_801F510C[]; /* @source 0x801F510C @kind data */
 extern u8 D_801F510D[]; /* @source 0x801F510D @kind data */
 extern u8 D_801F510E[]; /* @source 0x801F510E @kind data */
@@ -33,9 +33,9 @@ u8 anyPositionModeBounds(void) {
     mode *= 4;
     do {
       offset = i * 0x140;
-      if ((u16)(*(u16 *)(D_80145EC6 + offset) - D_801F510C[mode]) <
+      if ((u16)(*(u16 *)(sharedScrollXState + offset) - D_801F510C[mode]) <
               D_801F510E[mode] &&
-          (u16)(*(u16 *)(D_80145ECA + offset) - D_801F510D[mode]) <
+          (u16)(*(u16 *)(sharedScrollYState + offset) - D_801F510D[mode]) <
               D_801F510F[mode]) {
         return 1;
       }

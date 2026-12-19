@@ -22,11 +22,11 @@ void bootMainLoop(void) {
     rand();
     PutDispEnv((DISPENV*)D_80143E68);
     PutDrawEnv((DRAWENV*)(D_80143E68 + 0x14));
-    func_8014E22C();
-    func_8014E6D0();
+    uploadPendingVramImage();
+    flushPendingBankImages();
     DrawOTag((u_long*)(D_80143E68 + 0x8c));
-    func_8014AFC0();
-    func_8015D044();
+    pollPadPressedEdges();
+    pollSpuVoiceKeys();
 
     D_80143D44 ^= 1;
     work = D_80143D48 + D_80143D44 * 0x90;
@@ -38,7 +38,7 @@ void bootMainLoop(void) {
       if (D_80143F44 == 60) {
         if (isEmiLoaderReady() != 0) {
           D_80143F44 = 0;
-          func_8015CEBC();
+          shutdownAudioRuntime();
           dispatchCallbackSlots();
           installCallbackSlot(0, initMainLookupState);
         }
@@ -50,7 +50,7 @@ void bootMainLoop(void) {
     }
 
     tickCallbackSlotScheduler();
-    func_80163010();
+    tickXaServiceMode();
     D_80143EF8 = VSync(1);
     DrawSync(0);
     linkRenderOtPackets();

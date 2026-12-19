@@ -9,7 +9,7 @@
  * @match 100.00
  * @residual none
  *
- * Matching note: the records are read through the reviewed D_8014688E view
+ * Matching note: the records are read through the reviewed ownerScanRecordTable view
  * (kind at +0x00), while the returned pointer is the 0x98-byte record base six
  * bytes earlier; the original materializes that base once outside the loop and
  * the subtraction folds into the symbol addend.
@@ -20,8 +20,8 @@ u8 *findOwnerRecord(u8 id)
 
   recordIndex = 0;
   while (recordIndex < 30) {
-    if (D_8014688E[recordIndex].kind == 7 && D_8014688E[recordIndex].owner == id) {
-      return (u8 *)&D_8014688E[recordIndex] - 0x6;
+    if (ownerScanRecordTable[recordIndex].kind == 7 && ownerScanRecordTable[recordIndex].owner == id) {
+      return (u8 *)&ownerScanRecordTable[recordIndex] - 0x6;
     }
     recordIndex++;
   }

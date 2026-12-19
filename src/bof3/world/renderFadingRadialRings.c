@@ -21,9 +21,9 @@ extern s8 D_801F3BA4[]; /* @source 0x801F3BA4 @kind data */
 /* Scratchpad projection vector at 0x1F800014 and the projected screen pair at
  * 0x1F800034. */
 extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
-extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
-extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern u16 projectedScreenPairState[]; /* @source 0x1F800034 @kind data */
+extern s16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* Shared primitive helpers and primitive linker. */
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -89,10 +89,10 @@ void renderFadingRadialRings(void) {
   }
   scratchpadVectors.vx =
       (s16)((*(s32 *)(scratchpadWorkPointer + 0x34) >> 9) - 0x4000);
-  D_1F800016 =
+  scratchpadEdgeYState =
       (s16)((*(s32 *)(scratchpadWorkPointer + 0x38) >> 9) - 0x4000);
-  D_1F800018 = 0x80;
-  RotTransPers((SVECTOR *)&scratchpadVectors, (long *)D_1F800034, &projected,
+  scratchpadEdgeZState = 0x80;
+  RotTransPers((SVECTOR *)&scratchpadVectors, (long *)projectedScreenPairState, &projected,
                &flags);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -123,18 +123,18 @@ void renderFadingRadialRings(void) {
       prim[6] = (u8)shade;
       sample = mathSineFixed(phase1);
       *(s16 *)(prim + 8) =
-          D_1F800034[0] + ((sample * scale) >> 14);
+          projectedScreenPairState[0] + ((sample * scale) >> 14);
       sample = mathCosineFixed(phase1);
       *(s16 *)(prim + 0xA) =
-          D_1F800034[1] + ((sample * scale) >> 15);
+          projectedScreenPairState[1] + ((sample * scale) >> 15);
       i++;
       phase1 = i << 6;
       sample = mathSineFixed(phase1);
       *(s16 *)(prim + 0xC) =
-          D_1F800034[0] + ((sample * scale) >> 14);
+          projectedScreenPairState[0] + ((sample * scale) >> 14);
       sample = mathCosineFixed(phase1);
       *(s16 *)(prim + 0xE) =
-          D_1F800034[1] + ((sample * scale) >> 15);
+          projectedScreenPairState[1] + ((sample * scale) >> 15);
       linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                     *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0x10);
     } while (i < 0x40);
@@ -152,12 +152,12 @@ void renderFadingRadialRings(void) {
       sample = mathSineFixed(
           phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
       *(s16 *)(prim + 8) =
-          D_1F800034[0] + ((sample * scale) >> 13);
+          projectedScreenPairState[0] + ((sample * scale) >> 13);
       sample = mathCosineFixed(
           phase + (((D_80143E6C << 4) & 0xFF) * D_801F3BA4[pass]));
       i++;
       *(s16 *)(prim + 0xA) =
-          (D_1F800034[1] + ((sample * scale) >> 14)) - half;
+          (projectedScreenPairState[1] + ((sample * scale) >> 14)) - half;
       linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                     *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
     } while (i < 0x10);

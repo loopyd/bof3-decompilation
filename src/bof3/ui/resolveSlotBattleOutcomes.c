@@ -31,19 +31,19 @@ extern volatile u8 D_80145E61[];
 /* @source 0x801C8970 @kind table */
 extern u8 D_801C8970[];
 /* @source 0x801C8974 @kind table */
-extern u16 D_801C8974[];
+extern u16 itemRecordValueTable[];
 /* @source 0x801C90E9 @kind table */
 extern u8 D_801C90E9[];
 /* @source 0x801C90F2 @kind table */
-extern u16 D_801C90F2[];
+extern u16 weaponRecordValueTable[];
 /* @source 0x801C98B1 @kind table */
 extern u8 D_801C98B1[];
 /* @source 0x801C98B8 @kind table */
-extern u16 D_801C98B8[];
+extern u16 armorRecordValueTable[];
 /* @source 0x801C9E89 @kind table */
 extern u8 D_801C9E89[];
 /* @source 0x801C9E8E @kind table */
-extern u16 D_801C9E8E[];
+extern u16 accessoryRecordValueTable[];
 
 /* @source 0x801EFA50
  * @behavior Resolves the pending battle outcome of every armed local slot
@@ -99,17 +99,17 @@ void resolveSlotBattleOutcomes(void) {
   slot = 0;
   slot_off = 0;
   for (; slot < 8; slot++, slot_off += 8) {
-    if (D_801457A8[slot_off] != 0xD) {
+    if (localSlotKindTable[slot_off] != 0xD) {
       continue;
     }
     record = 0;
     off = 0;
-    cell = D_801F2708;
+    cell = slotCyanChannelTable;
     for (; record < 60; record++, off += 8, cell += 9) {
       if (((volatile u8*)fairyRecords)[off] == 0) {
         continue;
       }
-      if (D_801455C9[off] != slot + 1) {
+      if (fairyRecordKindTable[off] != slot + 1) {
         continue;
       }
       state = D_801455CB[off];
@@ -120,20 +120,20 @@ void resolveSlotBattleOutcomes(void) {
        * halfword index preserves its value without retyping shared storage. */
       switch (state & 0xF) {
       case 0:
-        value = D_801C8974[D_801455CA[(u16)off] * 9];
-        flags = D_801C8970[D_801455CA[(u16)off] * 18];
+        value = itemRecordValueTable[fairyRecordStateTable[(u16)off] * 9];
+        flags = D_801C8970[fairyRecordStateTable[(u16)off] * 18];
         break;
       case 1:
-        value = D_801C90F2[D_801455CA[(u16)off] * 12];
-        flags = D_801C90E9[D_801455CA[(u16)off] * 24];
+        value = weaponRecordValueTable[fairyRecordStateTable[(u16)off] * 12];
+        flags = D_801C90E9[fairyRecordStateTable[(u16)off] * 24];
         break;
       case 2:
-        value = D_801C98B8[D_801455CA[(u16)off] * 11];
-        flags = D_801C98B1[D_801455CA[(u16)off] * 22];
+        value = armorRecordValueTable[fairyRecordStateTable[(u16)off] * 11];
+        flags = D_801C98B1[fairyRecordStateTable[(u16)off] * 22];
         break;
       default:
-        value = D_801C9E8E[D_801455CA[(u16)off] * 10];
-        flags = D_801C9E89[D_801455CA[(u16)off] * 20];
+        value = accessoryRecordValueTable[fairyRecordStateTable[(u16)off] * 10];
+        flags = D_801C9E89[fairyRecordStateTable[(u16)off] * 20];
         break;
       }
       band = 0;
@@ -170,13 +170,13 @@ void resolveSlotBattleOutcomes(void) {
           }
           if ((s16)roll < chance) {
             D_801455CB[off] = 0x40;
-            D_801455CA[(u16)off] = 0x37;
+            fairyRecordStateTable[(u16)off] = 0x37;
           } else {
             D_801455CB[off] |= 0x30;
           }
         }
       }
-      ((u8*)D_80145E60)[pendingQueueAppendIndex * 2] = 3;
+      ((u8*)pendingNotificationTable)[pendingQueueAppendIndex * 2] = 3;
       ((u8*)D_80145E61)[pendingQueueAppendIndex * 2] = record;
       pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
     }

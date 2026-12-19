@@ -22,7 +22,7 @@ extern u8 coordinateScanRecords[];
  * lookup can only answer 0 or 1, so the reachable entries are word 0,
  * requestFlag38Cue (0x801FD178), and word 1, requestFlag37Cue (0x801FD208); both are
  * still unlifted 0x90-byte spans of this overlay whose bytes differ only in the
- * constant 0x26 versus 0x25 they pass to func_8015B580 and the sub-state 1
+ * constant 0x26 versus 0x25 they pass to setSharedFlagBit and the sub-state 1
  * versus 0x19 they store at D_80146875. The base sits inside the textbin rows
  * above, so the target map does not own it and splat's generated symbol file
  * binds the interior word.

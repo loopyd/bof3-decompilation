@@ -3,18 +3,18 @@
 /* @source 0x8014686C @kind unknown */
 extern u32 D_8014686C;
 
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FCF30
  * @behavior Word 4 of the overlay-local record callback table D_801FE42C
  * (0x801FE42C, pointer word at 0x801FE43C), reached as (record, D_8014686C) by
  * dispatchRecordCallback (0x801FCDD0); it reads
- * neither argument. It runs the shared front-end startup helper func_8015C088
+ * neither argument. It runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), requests secondary sub-state 0x0F in the shared sub-state byte
  * D_80146875, clears the shared progress byte g_ScenarioProgress (0x80146864)
  * and the shared bytes 0x80146865, 0x80146866 and 0x80146867, then requests
  * primary scene state 2 through D_80146874 and sets scenario flag bit 4 of the
- * shared flag word D_8014686C through the shared bit-set helper func_8015B580
+ * shared flag word D_8014686C through the shared bit-set helper setSharedFlagBit
  * (0x8015B580), which receives the flag word loaded with `lui`/`lw` and the
  * flag index 4. Takes no arguments and returns nothing. The 0x18-byte frame
  * only keeps $ra across the two calls, and every byte store materialises the
@@ -34,5 +34,5 @@ void func_8015B580(u32 arg0, s32 arg1);
  */
 void stateArmSubstateFlag(void) {
   SCENA06_SET_SUBSTATE_RESET_PROGRESS_AND_REQUEST(0x0F, 2);
-  func_8015B580(D_8014686C, 4);
+  setSharedFlagBit(D_8014686C, 4);
 }

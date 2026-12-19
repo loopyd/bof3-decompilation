@@ -29,7 +29,7 @@ extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 /* Shared front-end startup helper of the main executable, outside this
  * overlay's payload, also reached from the neighbouring handlers of this
  * target. */
-extern void func_8015C088(void); /* @source 0x8015C088 */
+extern void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3EB4
  * @behavior Entry 4 of the 25-entry overlay handler table at 0x801F6830 of
@@ -40,7 +40,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  *           Stores 0xFFFF into the shared status halfword at 0x801490A8 on
  *           every path and returns straight from there whenever the shared
  *           gate byte at 0x801490C7 reads nonzero; only a zero gate byte runs
- *           the shared front-end startup helper func_8015C088 and then seeds
+ *           the shared front-end startup helper startFrontendSession and then seeds
  *           the shared counter byte at 0x80146867 with 0x60, the shared state
  *           entry byte at 0x801448EB with 0x20 and the shared progress byte at
  *           0x801448EC with 0x0A. Unlike its two sibling handlers with a gate
@@ -61,7 +61,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  * record them, and 0x801448EB and 0x801448EC are that family's state entry and
  * progress bytes. 0x80146867 is the shared counter byte the world handler
  * func_801F394C of target emi/world03/area027/13 waits on and increments, so
- * the 0x60 written here is a seed for that count. func_8015C088 is the shared
+ * the 0x60 written here is a seed for that count. startFrontendSession is the shared
  * front-end startup helper the neighbouring handlers of this target run. The
  * payload names this body only from word 4 of the overlay handler table at
  * 0x801F6830, which no `jal` reaches, so its argument roles stay structural
@@ -89,7 +89,7 @@ void stateStatusSeedGate2(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015C088();
+    startFrontendSession();
     D_80146867 = 0x60;
     uiMode = 0x20;
     fairyProgress = 0x0A;

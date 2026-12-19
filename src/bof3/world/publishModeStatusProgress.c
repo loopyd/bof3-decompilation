@@ -34,7 +34,7 @@ extern u8 g_ScenarioProgress;
  * zero-extended in the whole argument word, as this family's lifts record.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3FF0
  * @behavior Overlay mode handler: loads the shared mode byte 0x801490C7 with a
@@ -60,7 +60,7 @@ extern void func_8015DF18(u16 cue);
  * declaration style are transcribed from two reviewed sibling sources of other
  * overlays that carry the same cells - 0x801F3C94 keeps this body's exact order
  * `mode = D_801490C7; D_801490A8 = <table>[mode];` followed by the mode-selected
- * progress store, and 0x801F4790 carries the same `func_8015DF18(cue)` arm with
+ * progress store, and 0x801F4790 carries the same `queueFrontendCue(cue)` arm with
  * g_ScenarioProgress. This body's own words are its table base 0x801F55D8, its
  * cue id 0x205, its progress constant 0x0A and its two-sided signed range guard,
  * so both siblings are shape evidence only. A payload scan for the whole 0x58
@@ -88,7 +88,7 @@ void publishModeStatusProgress(
   if (mode >= 0) {
     if (mode < 5) {
       g_ScenarioProgress = 0xA;
-      func_8015DF18(0x205);
+      queueFrontendCue(0x205);
     }
   }
 }

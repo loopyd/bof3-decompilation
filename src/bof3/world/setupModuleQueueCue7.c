@@ -28,7 +28,7 @@ void func_801EECA4(void);
 /* The shared frontend cue dispatcher at 0x8015DF18; the cue id arrives
  * zero-extended, as the same declaration in
  * include/bof3/scenario/sce10eff_internal.h records. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F32D8
  * @behavior World-overlay area-module entry. When the signed scenario-state
@@ -69,6 +69,6 @@ void setupModuleQueueCue(void) {
   }
   D_801455C7 = 0;
   if (D_80143F03 != 0) {
-    func_8015DF18(0x20C);
+    queueFrontendCue(0x20C);
   }
 }

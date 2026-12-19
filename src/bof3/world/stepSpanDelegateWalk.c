@@ -19,7 +19,7 @@ s32 renderAnchorDelegateWalk(
 
 /* Shared cue request of the main executable: it takes the cue id in the low
  * half. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F4CF0
  * @behavior One step of the chained front-end effect driven by the shared step
@@ -78,7 +78,7 @@ u8 stepSpanDelegateWalk(
   claimEndPointPair(
       0x428000, 0x638000, y, 0x638000);
   if ((arg0 & 0xFFFFu) == 5u) {
-    func_8015DF18(0x206);
+    queueFrontendCue(0x206);
   }
   if ((arg0 & 0xFFFFu) < 5u) {
     return result;

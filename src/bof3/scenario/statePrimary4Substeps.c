@@ -20,7 +20,7 @@ extern u8 D_80143F1F;
 extern u8 recordTable[];
 
 /* Shared gate halfword every waiting arm tests against zero. */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared flag halfword the last arm clears bit 0x8 of. */
 extern u16 D_80146258;
@@ -40,12 +40,12 @@ extern u16 D_80149338;
 
 /* Shared front-end selection source bytes the cue arm reads: the selected
  * record byte workRecordField79Table indexes the byte table D_80181B28, and the three
- * consecutive words D_80145EC4, D_80145EC8 and D_80145ECC are the context the
+ * consecutive words sharedPositionXState, sharedPositionYState and sharedPositionDepthState are the context the
  * same call forwards. */
 extern u8 workRecordField79Table;
-extern u32 D_80145EC4;
-extern u32 D_80145EC8;
-extern u32 D_80145ECC;
+extern u32 sharedPositionXState;
+extern u32 sharedPositionYState;
+extern u32 sharedPositionDepthState;
 extern u8 D_80181B28[];
 
 /* Overlay-local front-end record selector: the id the cue arm stores and the
@@ -56,11 +56,11 @@ extern u8 D_801FBFEC;
 extern u8 g_ScenarioProgress;
 
 /* Shared front-end action queue helper at 0x80150224. */
-void func_80150224(u32 action);
+void startFrontendAction(u32 action);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 flags, s32 bit);
+void setSharedFlagBit(u32 flags, s32 bit);
 /* Shared front-selector context seeder at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -71,7 +71,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * claimed as one byte. */
 u8 func_8015CC00(u32 arg0, s32 arg1, u8 arg2, u32 arg3, u32 arg4, u32 arg5);
 /* Shared front-end cue helper at 0x8015507C. */
-void func_8015507C(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1);
 /* Shared front-end record release helper at 0x8014ECAC. */
 void setFrontLocalMode(u16 arg0);
 /* Shared front-end cue helper at 0x8015D4F8. */
@@ -97,31 +97,31 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  *
  * Sub-state 0 queues action 0x12, stores 2 in the front-end mode byte
  * D_80143BB0 and advances to 1. Sub-state 1 waits for the mode byte to leave 2,
- * then releases the overlay through func_8015C058 and clears both state bytes.
+ * then releases the overlay through releaseFrontendOverlay and clears both state bytes.
  * Sub-state 0x0A, once the progress byte reads 0x10, calls
- * func_8015CC00(4, 5, D_80181B28[workRecordField79Table], D_80145EC4, D_80145EC8,
- * D_80145ECC), publishes the answered selector in D_801FBFEC and advances to
+ * func_8015CC00(4, 5, D_80181B28[workRecordField79Table], sharedPositionXState, sharedPositionYState,
+ * sharedPositionDepthState), publishes the answered selector in D_801FBFEC and advances to
  * 0x0B. Sub-state 0x0B waits while the flag byte recordTable of the record that
  * selector scales by 0x74 still carries bit 0, then releases the overlay, sets
  * bit 0x0D of D_8014686C and clears both state bytes.
  *
  * Sub-state 0x14 clears the progress byte and seeds the front selector context
  * resolveFrontSelection(0x56, 0xC0000, 0x98000, 3), stores 0xFF in D_80143F1F and
- * advances to 0x15. Sub-state 0x15, while the gate halfword D_80143C40 reads
- * zero, requests func_8015507C(0xC, 9), queues action 2, stores 2 in the mode
+ * advances to 0x15. Sub-state 0x15, while the gate halfword frontModeGateState reads
+ * zero, requests activateCellPrimitives(0xC, 9), queues action 2, stores 2 in the mode
  * byte and advances to 0x16. Sub-state 0x16, once the progress byte reads 7,
  * clears bit 0 and 0x400 of the shared halfword D_80149338 and advances to
  * 0x17. Sub-state 0x17, once the progress byte reads 8, sets bit 0x0E of
  * D_8014686C, seeds resolveFrontSelection(0x58, 0x240000, 0x200000, 0x81), stores 0xFF
  * in D_80143F1F, 1 in D_80143F1D and advances to 0x18. Sub-state 0x18, while
- * D_80143C40 reads zero, queues action 0x0A, stores 2 in the mode byte and
+ * frontModeGateState reads zero, queues action 0x0A, stores 2 in the mode byte and
  * advances to 0x19. Sub-state 0x19, once the progress byte reads 1, clears that
  * byte, seeds resolveFrontSelection(0x56, 0x100000, 0x98000, 0x81), stores 0x5C in
  * D_80143F1F, 0 in D_80143F1E and advances to 0x1A.
  *
  * Sub-state 0x1A, once the progress byte reads 0x18, releases a front-end
  * record with setFrontLocalMode(0), cues func_8015D4F8(0, 1, 0x64, 0x20) and
- * advances to 0x1B. Sub-state 0x1B, while D_80143C40 reads zero, clears the
+ * advances to 0x1B. Sub-state 0x1B, while frontModeGateState reads zero, clears the
  * effect bank D_8014832E, queues action 0x14, stores 2 in the mode byte,
  * releases through func_8015D404(0, 1) and advances to 0x1C. Sub-state 0x1C
  * waits for the mode byte to leave 2, then arms it with 6 through
@@ -130,8 +130,8 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * resolveFrontSelection(0x56, 0x100000, 0x98000, 3), stores 0xFF in both D_80143F1D and
  * D_80143F1E and advances to 0x1E. Sub-state 0x1E, while the mode byte is still
  * nonzero, arms the effect bank with 0x1F, releases through setFrontLocalMode(1)
- * and advances to 0x1F. Sub-state 0x1F, while D_80143C40 reads zero, releases
- * the overlay through func_8015C058, clears both state bytes and clears bit
+ * and advances to 0x1F. Sub-state 0x1F, while frontModeGateState reads zero, releases
+ * the overlay through releaseFrontendOverlay, clears both state bytes and clears bit
  * 0x8 of the shared halfword D_80146258.
  *
  * The body takes no arguments and returns nothing; its 0x20-byte frame keeps
@@ -147,7 +147,7 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
 void statePrimary4Substeps(void) {
   switch (D_80146875) {
   case 0:
-    func_80150224(0x12);
+    startFrontendAction(0x12);
     D_80143BB0 = 2;
     D_80146875 = 1;
     break;
@@ -155,7 +155,7 @@ void statePrimary4Substeps(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     break;
@@ -163,16 +163,16 @@ void statePrimary4Substeps(void) {
     if (g_ScenarioProgress != 0x10) {
       break;
     }
-    D_801FBFEC = func_8015CC00(4, 5, D_80181B28[workRecordField79Table], D_80145EC4,
-                               D_80145EC8, D_80145ECC);
+    D_801FBFEC = func_8015CC00(4, 5, D_80181B28[workRecordField79Table], sharedPositionXState,
+                               sharedPositionYState, sharedPositionDepthState);
     D_80146875 = 0xB;
     break;
   case 11:
     if ((recordTable[D_801FBFEC * 116] & 1) != 0) {
       break;
     }
-    func_8015C058();
-    func_8015B580(D_8014686C, 0xD);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0xD);
     D_80146874 = 0;
     D_80146875 = 0;
     break;
@@ -183,11 +183,11 @@ void statePrimary4Substeps(void) {
     D_80146875 = 0x15;
     break;
   case 21:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
-    func_8015507C(0xC, 9);
-    func_80150224(2);
+    activateCellPrimitives(0xC, 9);
+    startFrontendAction(2);
     D_80143BB0 = 2;
     D_80146875 = 0x16;
     break;
@@ -206,17 +206,17 @@ void statePrimary4Substeps(void) {
     if (g_ScenarioProgress != 8) {
       break;
     }
-    func_8015B580(D_8014686C, 0xE);
+    setSharedFlagBit(D_8014686C, 0xE);
     resolveFrontSelection(0x58, 0x240000, 0x200000, 0x81);
     D_80143F1F = 0xFF;
     D_80143F1D = 1;
     D_80146875 = 0x18;
     break;
   case 24:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
-    func_80150224(0xA);
+    startFrontendAction(0xA);
     D_80143BB0 = 2;
     D_80146875 = 0x19;
     break;
@@ -242,11 +242,11 @@ void statePrimary4Substeps(void) {
     D_80146875 = 0x1B;
     break;
   case 27:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80150224(0x14);
+    startFrontendAction(0x14);
     D_80143BB0 = 2;
     func_8015D404(0, 1);
     D_80146875 = 0x1C;
@@ -267,7 +267,7 @@ void statePrimary4Substeps(void) {
       break;
     }
     g_ScenarioProgress = 0;
-    func_8015B580(D_8014686C, 0xF);
+    setSharedFlagBit(D_8014686C, 0xF);
     resolveFrontSelection(0x56, 0x100000, 0x98000, 3);
     D_80143F1D = 0xFF;
     D_80143F1E = 0xFF;
@@ -285,10 +285,10 @@ void statePrimary4Substeps(void) {
     break;
   }
   case 31:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     D_80146258 &= 0xFFF7;

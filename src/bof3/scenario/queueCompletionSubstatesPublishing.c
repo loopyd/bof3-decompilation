@@ -1,25 +1,25 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_80143BB0;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u8 D_8014832E;
 extern s8 D_8014865C;
 extern u8 D_80148698;
 extern u8 D_80148650;
-extern u8 D_80148699;
+extern u8 chargeAmountState;
 extern u16 D_80143B90;
 extern u16 D_801490A4;
 
 /* Shared front-end mode request of the main executable */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared overlay release helper of the main executable */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end mode request of the main executable */
 void setFrontLocalMode(u16 arg0);
 /* Shared field-record reinitializer of the etc/game overlay */
@@ -49,7 +49,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   absolute case table at 0x801F7134, bounded by `sltiu` against 0x1A, so
  *   sub-states 0 through 0x19 select a case and any larger value returns
  *   through the single epilogue. Sub-state 0 requests front-end mode 0x6F
- *   through func_80150224, arms the shared primary mode byte D_80143BB0
+ *   through startFrontendAction, arms the shared primary mode byte D_80143BB0
  *   (0x80143BB0) with 2 and advances to 1. Sub-state 1 aborts the ladder while
  *   that mode byte still reads 2 and otherwise clears the progress byte
  *   g_ScenarioProgress (0x80146864) and returns the overlay to primary state 0.
@@ -59,7 +59,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   arms the shared byte D_80146866 (0x80146866) with 1, advances the sub-state
  *   byte to 0x14 and requests front-end mode 0x0D through setFrontLocalMode.
  *   Sub-states 0x14 through 0x19 run the front-end completion ladder once the
- *   shared field-record halfword D_80143C40 (0x80143C40) reads 0: 0x14 clears
+ *   shared field-record halfword frontModeGateState (0x80143C40) reads 0: 0x14 clears
  *   D_8014832E (0x8014832E), reinitializes the field records through
  *   func_801C16B8, advances to 0x15 and stops front-end cue 0x21 through
  *   func_80161D20; 0x15 re-arms the frame timer with func_801636A0(0, 1) and
@@ -69,11 +69,11 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   selector context resolveFrontSelection(0x1B, 0x490000, 0xA0000, 0x99); 0x18, once
  *   the mode byte leaves 2 and the decision bit is set, either publishes the
  *   front-end record (D_8014865C = -2, D_80148698 = 1, D_80143B90 = 7,
- *   D_80148650 = 0, D_80148699 = 0) and advances to 0x19 at progress 0x5C, or
+ *   D_80148650 = 0, chargeAmountState = 0) and advances to 0x19 at progress 0x5C, or
  *   at progress 0x5D clears the progress byte and returns to primary state 0;
  *   0x19 returns the overlay to primary state 0 once the mode byte reads 0.
- *   The reset arm clears D_80146865, D_80146866, D_80146867, runs the shared
- *   release helper func_8015C058 and clears the sub-state byte D_80146875 and
+ *   The reset arm clears scenarioWindowState, D_80146866, D_80146867, runs the shared
+ *   release helper releaseFrontendOverlay and clears the sub-state byte D_80146875 and
  *   the primary state byte D_80146874 (0x80146874), in that order, and the
  *   three call sites share it. It takes no arguments and returns nothing; its
  *   0x18-byte frame keeps only $ra.
@@ -104,7 +104,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 void queueCompletionSubstatesPublishing(void) {
   switch (D_80146875) {
   case 0:
-    func_80150224(0x6F);
+    startFrontendAction(0x6F);
     D_80143BB0 = 2;
     D_80146875 = 1;
     break;
@@ -113,10 +113,10 @@ void queueCompletionSubstatesPublishing(void) {
       break;
     }
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
     break;
@@ -129,10 +129,10 @@ void queueCompletionSubstatesPublishing(void) {
     progress = &g_ScenarioProgress;
     if (*progress == 0x5A) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     } else if (*progress == 0x5B) {
@@ -143,7 +143,7 @@ void queueCompletionSubstatesPublishing(void) {
     break;
   }
   case 0x14:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
@@ -175,13 +175,13 @@ void queueCompletionSubstatesPublishing(void) {
       D_80148698 = 1;
       D_80143B90 = 7;
       D_80148650 = 0;
-      D_80148699 = 0;
+      chargeAmountState = 0;
       D_80146875 = 0x19;
     } else if (g_ScenarioProgress == 0x5D) {
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -190,10 +190,10 @@ void queueCompletionSubstatesPublishing(void) {
     if (D_80143BB0 != 0) {
       break;
     }
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
     break;
@@ -209,14 +209,14 @@ void queueCompletionSubstatesPublishing(void) {
       D_80148698 = 1;
       D_80143B90 = 7;
       D_80148650 = 0;
-      D_80148699 = 0;
+      chargeAmountState = 0;
       D_80146875 = 0x19;
     } else if (*progress == 0x5D) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }

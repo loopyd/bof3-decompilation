@@ -12,7 +12,7 @@ extern u8 D_801EB631[]; /* @source 0x801EB631 @kind table */
  * ordinal, 0x80145E91[index * 0x140]. The address sits outside this overlay's
  * image and the target's generated undefined_syms_auto table binds it, so no
  * target-map row is added here. */
-extern u8 D_80145E91[]; /* @source 0x80145E91 @kind table */
+extern u8 workRecordGateTable[]; /* @source 0x80145E91 @kind table */
 
 /* Shared battler-status helper in the main executable at 0x801DB524, outside
  * this overlay's image. It reports whether one battler slot is unavailable, so
@@ -60,7 +60,7 @@ u8 countEligibleStateMatches(void) {
   for (index = 0; index < 3; index++) {
     if ((u8)checkBattlerInactiveFlag4000(index) == 0) {
       partyOffset = index * 0x140;
-      if (D_80145E91[partyOffset] == 6) {
+      if (workRecordGateTable[partyOffset] == 6) {
         count++;
       }
     }

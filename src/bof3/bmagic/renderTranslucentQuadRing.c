@@ -21,7 +21,7 @@ extern s32 GetGraphType(void);
  * 0x1F800008 pointer, then copies that address into the saved register the loop
  * reads the triple through, and re-bases the ring from the inner cell by minus
  * eight bytes. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
 /* The three channel rows of the palette block that starts at 0x801F0EE0 in
@@ -101,7 +101,7 @@ void renderTranslucentQuadRing(
   GpuAppendPrim(5, 0xC);
 
   work = g_battle_work;
-  shade = &D_1F800008;
+  shade = &scratchpadWidthState;
   *shade = D_801F0EE0[work[4] * 3] * work[9];
   SPAD_REF(u16, 0x0Au) = D_801F0EE1[work[4] * 3] * work[9];
   SPAD_REF(u16, 0x0Cu) = D_801F0EE2[work[4] * 3] * work[9];

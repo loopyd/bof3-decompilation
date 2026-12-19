@@ -26,7 +26,7 @@ extern void func_801E567C(void); /* @source 0x801E567C @kind function */
  * halfword (0x4 and 0x80) and the boss055 entry at 0x800C227C tests bit 0x4 of
  * it, but which phase flag each bit reports is not established by those
  * bodies, so the spelling stays address-anchored. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x800C198C
  * @behavior Guarded shared-helper pair of this overlay. It reads the shared
@@ -53,7 +53,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  */
 void callSlotAllocatorReset(
     void) {
-  if (D_801462E8 & 4) {
+  if (battleFlagsState & 4) {
     func_801E5704();
     func_801E567C();
   }

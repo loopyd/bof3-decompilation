@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 /* Work-record table of the shared main-executable data segment: 0x140-byte rows
- * based at 0x80145E90, the rows the plchar lifts index as D_80145E90[i * 0x140]
- * and the bmagic magic069 sibling indexes as D_80145E90 + index * 0x140. This
+ * based at 0x80145E90, the rows the plchar lifts index as partyWorkRecordTable[i * 0x140]
+ * and the bmagic magic069 sibling indexes as partyWorkRecordTable + index * 0x140. This
  * overlay reaches row offset 0x74, which is where the row's NUL-terminated
  * four-character name string starts; the original scales the selector byte by
  * 0x140 for that access instead of forming the row base, so the field keeps its

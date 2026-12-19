@@ -19,5 +19,6 @@ support_sources = [
     "src/bof3/world/armWorkMotionPhase.c",
     "src/bof3/world/stepWorkMotionPhase.c",
     "src/bof3/support/area099_13_psyq.c",
+    "src/bof3/support/emi_world02_area099_13_symbols.c",
 ]
 psyq_source = "src/bof3/support/area099_13_psyq.c"

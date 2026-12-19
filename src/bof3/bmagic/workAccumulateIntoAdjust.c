@@ -13,7 +13,7 @@
  * object, which the volatile cell reproduces. The exact sibling
  * addWorkMotionPairAndIncrementBytes9AThenAdvanceWorkByte2At10BmagicMagic04303_801EF55C
  * uses the same volatile cell spelling for the same reload pattern. */
-extern u8 *volatile D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *volatile battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle work pointer in main RAM. The record layout is shared with the
  * sibling lifts of this target, which read its words 0x34 and 0x38 through this
@@ -72,12 +72,12 @@ void workAccumulateIntoAdjust(void) {
   if (*(u32 *)(copy + 0x14) != 0) {
     return;
   }
-  source = D_8014638C;
+  source = battleSourceRecordState;
   *(u32 *)(copy + 0x34) = *(u32 *)(source + 0x34);
-  source = D_8014638C;
+  source = battleSourceRecordState;
   *(u32 *)(copy + 0x38) = *(u32 *)(source + 0x38);
   record = record801EB4E0;
-  origin = D_8014638C;
+  origin = battleSourceRecordState;
   delta = *(u32 *)(record + 0x3C) - *(u32 *)(origin + 0x3C);
   copy[9] = 0xF;
   step = D_1F800044;

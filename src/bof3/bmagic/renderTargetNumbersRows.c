@@ -14,10 +14,10 @@ extern u8 D_80146384;
  * leading field is the up-to-eight-cell glyph name this panel draws, which the
  * exact sibling renderAsciiCellsPen
  * records, and the exact battle lift drawBattlerStatusPanel indexes the same row
- * base as D_801EB6A4[index * 0x118].
+ * base as enemyRecordNameTable[index * 0x118].
  * @source 0x801EB6A4 @kind unknown
  */
-extern u8 D_801EB6A4[];
+extern u8 enemyRecordNameTable[];
 
 /* Byte at row offset 0xB of the same record: nonzero when the row carries the
  * two numbers, zero when the panel falls back to the 0x5C placeholder cells.
@@ -26,16 +26,16 @@ extern u8 D_801EB6A4[];
  * spans are different walks of one record shape.
  * @source 0x801EB6AF @kind unknown
  */
-extern u8 D_801EB6AF[];
+extern u8 enemyStatusModeTable[];
 
 /* @source 0x801EB6B4 @kind unknown */
-extern u8 D_801EB6B4[];
+extern u8 enemyDisplayedStatTable[];
 
 /* @source 0x801EB6B6 @kind unknown */
-extern u8 D_801EB6B6[];
+extern u8 enemyDisplayedExpTable[];
 
 /* @source 0x801EB6C8 @kind unknown */
-extern u8 D_801EB6C8[];
+extern u8 enemyDropItemTable[];
 
 /* @source 0x801EB6CC @kind unknown */
 extern u8 D_801EB6CC[];
@@ -120,15 +120,15 @@ void renderTargetNumbersRows(
   u16 value;
 
   index = D_80146384 - 3;
-  if (D_801EB6AF[index * 0x118] != 0) {
+  if (enemyStatusModeTable[index * 0x118] != 0) {
     renderAsciiCellsPen(
-        &D_801EB6A4[index * 0x118], 0x70, 0x30);
-    renderDecimalCellsPen(*(u16 *)(D_801EB6B6 + index * 0x118), 0x70, 0x64);
+        &enemyRecordNameTable[index * 0x118], 0x70, 0x30);
+    renderDecimalCellsPen(*(u16 *)(enemyDisplayedExpTable + index * 0x118), 0x70, 0x64);
     renderAsciiCellsPen1(D_801F0B6C, 0xB0, 0x64);
-    renderDecimalCellsPen(*(u16 *)(D_801EB6B4 + index * 0x118), 0x70, 0x78);
+    renderDecimalCellsPen(*(u16 *)(enemyDisplayedStatTable + index * 0x118), 0x70, 0x78);
   } else {
     renderAsciiCellsPen(
-        &D_801EB6A4[index * 0x118], 0x70, 0x30);
+        &enemyRecordNameTable[index * 0x118], 0x70, 0x30);
     renderAsciiCellsPen1(D_801F0B88, 0x9C, 0x64);
     renderAsciiCellsPen1(D_801F0B6C, 0xB0, 0x64);
     renderAsciiCellsPen1(D_801F0B88, 0x9C, 0x78);
@@ -136,7 +136,7 @@ void renderTargetNumbersRows(
   renderAsciiCellsPen1(D_801F0B70, 0xB0, 0x78);
   renderStringPixelPen(
       D_801F0B74, 0x5A, 0x8A);
-  value = *(u16 *)(D_801EB6C8 + index * 0x118);
+  value = *(u16 *)(enemyDropItemTable + index * 0x118);
   renderTextRulePlaceholder(
       value & 0xFF, value >> 8, 0x98);
   value = *(u16 *)(D_801EB6CC + index * 0x118);

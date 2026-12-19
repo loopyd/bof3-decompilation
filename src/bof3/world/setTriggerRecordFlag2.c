@@ -9,7 +9,7 @@ extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table, the third field a
  * trigger record is matched against. */
-extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind data */
 
 /* The single-record trigger table this payload carries in the last word of its
  * data span at 0x801F68B4, addressed as one byte symbol per field so each of
@@ -41,11 +41,11 @@ extern void func_8015B5F4(u32 arg0, s32 arg1); /* @source 0x8015B5F4 */
  * SeedCounter40AndStateEntry20Progress14World04Area16713_801F3DD4 declares it
  * with the same void signature and runs it immediately before its own state
  * entry and progress stores. */
-extern void func_8015C088(void); /* @source 0x8015C088 */
+extern void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4914
  * @behavior Matches the two zero-extended word arguments and the shared
- *           game-mode byte D_80145E98 against the records of the one-record
+ *           game-mode byte recordGameModeTable against the records of the one-record
  *           trigger table this payload carries at the tail of its data span,
  *           0x801F68B4. A record is accepted when its first byte equals the
  *           first argument, its second byte equals the second argument, and the
@@ -55,7 +55,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  *           The accepted record then sets its own fourth byte, 0x47, as a bit
  *           of the shared main-RAM flag bank exeFlagBank through the shared
  *           setter func_8015B5F4, runs the shared front-end startup helper
- *           func_8015C088, requests shared state entry 0x20 through
+ *           startFrontendSession, requests shared state entry 0x20 through
  *           uiMode with progress 5 in fairyProgress and returns 1. A run that
  *           reaches the end of the table without acceptance returns 0 and
  *           calls nothing. The fourth argument byte is spent on the setter
@@ -70,7 +70,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  *           shared flag-bank setter and the one-byte-per-field table walk are
  *           the ones the exact World03/Area118 lift 0x801F502C and the exact
  *           World03/Area139 lift 0x801F4364 measured for this body family, and
- *           both name the accepted record a trigger record. func_8015C088 and
+ *           both name the accepted record a trigger record. startFrontendSession and
  *           the uiMode/fairyProgress pair carry the names this target's own
  *           exact siblings give the front-end startup helper and the state
  *           entry and progress bytes.
@@ -103,7 +103,7 @@ s32 setTriggerRecordFlag(
   i = 0;
   arg0 &= 0xFF;
   arg1 &= 0xFF;
-  mode = &D_80145E98;
+  mode = &recordGameModeTable;
   off = 0;
   for (; i <= 0; i++, off += 4) {
     if (arg0 == D_801F68B4[off] && arg1 == D_801F68B5[off] &&
@@ -115,7 +115,7 @@ s32 setTriggerRecordFlag(
     return 0;
   }
   func_8015B5F4((u32)&exeFlagBank, D_801F68B7[i * 4]);
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x20;
   fairyProgress = 5;
   return 1;

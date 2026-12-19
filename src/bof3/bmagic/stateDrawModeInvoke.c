@@ -15,7 +15,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * It sits outside this payload and the body only publishes its two literals, so
  * it keeps the address-anchored name its other callers in this directory use.
  */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 /*
  * Handler table this step indexes, bound at the word the scaled index is added
@@ -89,11 +89,11 @@ void stateDrawModeInvoke(
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
-  D_801459F0 = 0x800C3800;
+  dispatchContextState = 0x800C3800;
   D_801EF6D4[D_1F800044[2]]();
   work = D_1F800044;
   if (work[0] != 0 && work[2] != 0) {
     func_8014D290();
   }
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
 }

@@ -40,7 +40,7 @@ void setupColorStartTint(void) {
   s32  i;
 
   i = 1;
-  rows = &D_80145EB7;
+  rows = &recordColorRowState;
   dst = PSX_PTR(u16, 0x80039600u);
   do {
     elem = (u32)i * 2u;

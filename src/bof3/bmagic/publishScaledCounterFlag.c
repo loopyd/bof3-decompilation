@@ -9,7 +9,7 @@
  * and
  * raiseBattleTargetFlag20ClearBytes9AThenAdvanceWorkByte1BmagicMagic09403_801EEF1C
  * record for the same helper. */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
 
 /* Battle target byte the shared flag helper is handed, in main RAM outside this
  * overlay's image where the other overlays' exact lifts read the same byte. The
@@ -28,7 +28,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * store site with a single `lui $at,0x1F80` and writes through it, and no row of
  * this target's map names the cell, so the D_-form declaration binds the fixed
  * address with no map row. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* @source 0x801EF2DC
  * @behavior Word 5 of the in-image code pointer run based at 0x801F0744
@@ -61,10 +61,10 @@ void publishScaledCounterFlag(void) {
   u8 *work;
 
   if (g_battle_work[0x09] == 4) {
-    func_800A9610(D_80146384, 0x10);
+    raiseBattlerStatusFlag(D_80146384, 0x10);
   }
   work = g_battle_work;
-  D_1F800000 = work[0x09] * 0x1C;
+  scratchpadTypeFlagsTable = work[0x09] * 0x1C;
   if (++work[0x09] == 0xC) {
     g_battle_work[0x02] += 1;
   }

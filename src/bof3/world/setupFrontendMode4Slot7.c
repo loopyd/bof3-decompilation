@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern s8 uiMode;
-extern s8 D_801448ED;
+extern s8 fairySlotIndexState;
 
-s32 func_8015C088(void);
+s32 startFrontendSession(void);
 
 /* @source 0x801F2E94
  * @behavior Runs the shared front-end startup helper at 0x8015C088, then
@@ -31,8 +31,8 @@ s32 func_8015C088(void);
  * @residual none
  */
 s32 setupFrontendMode4Slot7(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 4;
-  D_801448ED = 7;
+  fairySlotIndexState = 7;
   return 0;
 }

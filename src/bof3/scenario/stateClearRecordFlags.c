@@ -4,7 +4,7 @@ extern u8 D_80181B11;
 extern u8 D_80181B15;
 extern u8 D_80181B16;
 extern u8 D_80181B12;
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 
 void func_801C1ABC(s32 arg0);
 
@@ -14,7 +14,7 @@ void func_801C1ABC(s32 arg0);
  * this address at 0x801FDFB8. No in-image jal or j reaches the address, so the
  * handler runs only if something outside the payload calls that slot. In source
  * order it calls the shared main-image helper at 0x801C1ABC with the constant
- * 2, then clears bit 0 of the field-record flag byte at D_8014496F for four
+ * 2, then clears bit 0 of the field-record flag byte at fieldRecordFlagTable for four
  * records, taking the index in this order from the unsigned bytes at
  * 0x80181B11, 0x80181B15, 0x80181B16 and 0x80181B12. Each clear loads its
  * index byte, forms index times 0xA4 and rewrites that record's +7 byte as
@@ -44,11 +44,11 @@ void stateClearRecordFlags(
 
   func_801C1ABC(2);
   offset = D_80181B11 * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
   offset = D_80181B15 * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
   offset = D_80181B16 * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
   offset = D_80181B12 * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
 }

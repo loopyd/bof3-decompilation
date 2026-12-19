@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0C78[])(void); /* @source 0x801F0C78 @kind data */
 
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderWorkTexturedQuad(void); /* @source 0x801F01B8 @kind function */
 
 /* @source 0x801EFDC8
@@ -21,7 +21,7 @@ extern void renderWorkTexturedQuad(void); /* @source 0x801F01B8 @kind function *
 void callInvokeHelpersSet(void) {
   D_801F0C78[g_battle_work[2]]();
   if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     renderWorkTexturedQuad();
   }
 }

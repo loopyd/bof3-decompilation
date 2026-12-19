@@ -15,20 +15,20 @@ extern u8* volatile D_1F800044;
  * declares the byte view and keeps the cell address anchored.
  * @source 0x80146884 @kind unknown
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Resident resource helper in the main executable image, outside this overlay:
  * it takes the work record's byte 8 as its resource id. Only a prototype is
  * declared here; the generated undefined_funcs_auto.txt row binds the address.
  */
-extern void func_8015BAC4(u8 resource_id);
+extern void selectRouteResource(u8 resource_id);
 
 /* @source 0x801F2C8C
  * @behavior Overlay handler: reads the byte at +0x79 of the current work-entity
  *           record published through the pointer cell 0x80146884 and stores it
  *           into byte 8 of the scratch work record published at the scratchpad
  *           pointer cell 0x1F800044, then re-reads that scratch cell and passes
- *           its byte 8 to the resident resource helper func_8015BAC4
+ *           its byte 8 to the resident resource helper selectRouteResource
  *           (0x8015BAC4) as the resource id. The original materialises the
  *           0x1F800044 cell twice, because the store through the loaded
  *           pointer may alias the cell itself, so the cell keeps its named
@@ -51,6 +51,6 @@ extern void func_8015BAC4(u8 resource_id);
  * @residual none
  */
 void copyScratchRequestResource(void) {
-  D_1F800044[8] = D_80146884[0x79];
-  func_8015BAC4(D_1F800044[8]);
+  D_1F800044[8] = workRecordCursorState[0x79];
+  selectRouteResource(D_1F800044[8]);
 }

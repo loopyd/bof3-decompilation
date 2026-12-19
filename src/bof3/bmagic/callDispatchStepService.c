@@ -10,7 +10,7 @@ extern void (*D_801F09A0[])(void); /* @source 0x801F09A0 @kind data */
 /* Global the overlay step rewrites around a handler call; nothing in this
  * payload reads the two literals back, so the cell keeps its address-anchored
  * name. */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 /* Scratchpad work-object pointer cell of this overlay, bound at 0x1F800044 by
  * this target's map. The original re-materialises the cell for the dispatch
@@ -20,7 +20,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable helpers and the in-overlay step handler this span
  * calls; each is declared per caller, none of them is in a shared header. */
-void func_800AF764(void); /* @source 0x800AF764 */
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 void renderShadedCircleFan(void); /* @source 0x801F075C */
 void func_8014D290(void); /* @source 0x8014D290 */
 
@@ -32,7 +32,7 @@ void func_8014D290(void); /* @source 0x8014D290 */
  *           file-local handler table based at 0x801F09A0 with no arguments.
  *           After the handler returns it re-reads the pointer cell and, when
  *           the work object's byte 0 is non-zero, calls the shared
- *           main-executable helper func_800AF764 and the in-overlay step
+ *           main-executable helper updateBattleWorkPass and the in-overlay step
  *           handler renderShadedCircleFan, re-reads the pointer cell once more and,
  *           when work byte 2 is below 3 in an unsigned compare, calls the
  *           shared main-executable service func_8014D290. It then publishes
@@ -60,16 +60,16 @@ void func_8014D290(void); /* @source 0x8014D290 */
 void callDispatchStepService(void) {
   u8 *work;
 
-  D_801459F0 = 0x800C3800;
+  dispatchContextState = 0x800C3800;
   D_801F09A0[g_battle_work[2]]();
   work = g_battle_work;
   if (work[0] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     renderShadedCircleFan();
     work = g_battle_work;
     if (work[2] < 3) {
       func_8014D290();
     }
   }
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
 }

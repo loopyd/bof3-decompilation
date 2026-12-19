@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
-extern u8 D_80146865; /* @source 0x80146865 @kind data */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind data */
+extern u8 scenarioWindowState; /* @source 0x80146865 @kind data */
 
 /* @source 0x801F3218
  * @behavior Publishes the leading mode byte of the current game-mode record
@@ -26,5 +26,5 @@ extern u8 D_80146865; /* @source 0x80146865 @kind data */
  * @residual none
  */
 void statePublishExternalValue(void) {
-  D_80146865 = D_80145E98;
+  scenarioWindowState = recordGameModeTable;
 }

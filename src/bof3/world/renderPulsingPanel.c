@@ -39,7 +39,7 @@ extern u8 D_8014832E;
 
 /* Shared map height byte the halfword at 0x3A wraps against. */
 /* @source 0x80104001 @kind data */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 
 /* Shared focus halfwords the work halfwords at 0x36 and 0x3A are compared
  * with. */
@@ -161,7 +161,7 @@ void renderPulsingPanel(
   scratch = stateWorkCursor;
   layer = (s32)scratch->unk_0b - 2;
   scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
-  if (D_80104001 + 8 < FIELD_REF(s16, scratch, 0x3au)) {
+  if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
 

@@ -9,10 +9,10 @@ typedef struct World02Area11113WorkRecord {
 } World02Area11113WorkRecord;
 
 /* Pointer cell of the published 152-byte work record. */
-extern World02Area11113WorkRecord* D_80146884; /* @source 0x80146884 @kind unknown */
+extern World02Area11113WorkRecord* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* Base of the shared 0x98-byte work-record table. */
-extern World02Area11113WorkRecord D_80147A58[]; /* @source 0x80147A58 @kind bss */
+extern World02Area11113WorkRecord selectedWorkRecordTable[]; /* @source 0x80147A58 @kind bss */
 
 /* Shared state byte of this overlay's step family. The preceding handler in
  * the same payload (0x801F3768) seeds it with `0x10 << work[0x18]`, and this
@@ -22,7 +22,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind unknown */
 
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes;
  * the family's other steps take two units off the same cell. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F3790
  * @behavior Area step that returns without touching the shared record while
@@ -60,8 +60,8 @@ void decrementUnlessPublishedSlot(
     void) {
   u32 slot;
 
-  slot = (((u32)((u8*)D_80146884 - (u8*)D_80147A58)) * 0x286BCA1Bu) >> 3;
+  slot = (((u32)((u8*)workRecordCursorState - (u8*)selectedWorkRecordTable)) * 0x286BCA1Bu) >> 3;
   if (D_80146867 != (0x10 << slot)) {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

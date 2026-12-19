@@ -5,7 +5,7 @@
  * appended entries; the commu00 lifts record the removal scan appending cleared
  * slot indices here and the state resolver queueing a record with the 0x80 bit
  * set, which this row drawer marks by submitting the second row image. */
-extern u8 D_80145E30[]; /* @source 0x80145E30 @kind table */
+extern u8 removalQueueTable[]; /* @source 0x80145E30 @kind table */
 extern u8 removalQueueCount; /* @source 0x80145E44 @kind data */
 
 /* Five-byte-stride label table in main RAM. This first-section row drawer
@@ -37,7 +37,7 @@ extern u16 D_80010074; /* @source 0x80010074 @kind data */
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x8014FF0C */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* @source 0x801D0F50 */
 extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
@@ -55,7 +55,7 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
  *           0x80010070 on the same base. It prints the section entry count, the
  *           shared counter at 0x80145E44, through the overlay format "%2d" at
  *           0x801D0C0C into the shared text buffer at 0x80145AD4 and submits
- *           that buffer through func_8014FF0C at (arg0 + 0x6C, arg1 + 0x14),
+ *           that buffer through drawTextBufferAt at (arg0 + 0x6C, arg1 + 0x14),
  *           then submits the section title at (arg0 + 0x84, arg1 + 0x14) with
  *           mask 7: the singular "faery" at 0x801D1964 once the counter reads 1,
  *           or the plural "faeries" at 0x801D195C otherwise. It then walks up
@@ -82,7 +82,7 @@ void renderRemovalQueueRows(s16 arg0, s16 arg1, u8 arg2) {
     renderRowIconSprite(arg0 + 8, arg1 + 0x14, 1);
     drawEncodedTextAt(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010070);
     sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, removalQueueCount);
-    func_8014FF0C(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
+    drawTextBufferAt(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
     if (removalQueueCount == 1) {
         drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1964);
     } else {
@@ -94,8 +94,8 @@ void renderRemovalQueueRows(s16 arg0, s16 arg1, u8 arg2) {
             break;
         }
         drawEncodedTextAt(arg0 + 0x14, arg1 + 0x2C + i * 0x10, 0, 5,
-                      (u32)D_801457E8[D_80145E30[arg2 * 7 + i] & 0x7F]);
-        if ((D_80145E30[arg2 * 7 + i] & 0x80) != 0) {
+                      (u32)D_801457E8[removalQueueTable[arg2 * 7 + i] & 0x7F]);
+        if ((removalQueueTable[arg2 * 7 + i] & 0x80) != 0) {
             drawEncodedTextAt(arg0 + 0x48, arg1 + 0x2C + i * 0x10, 0, 0xFF,
                           0x80010000u + D_80010074);
         } else {

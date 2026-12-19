@@ -2,8 +2,8 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 extern s32 mathSineFixed(s32 angle);
 extern s32 mathCosineFixed(s32 angle);
 
@@ -31,14 +31,14 @@ void stateRandomRadiusProject(void) {
 
   g_battle_work[0xA] = (rand() & 3) << 4;
   initial = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = 0xC0 - initial[0xA];
   angle = initial[4] & 7;
-  D_1F80000A = angle << 9;
+  scratchpadCentreXState = angle << 9;
   sample = mathSineFixed(angle << 9);
   *(s32 *)(g_battle_work + 0x34) =
       *(s32 *)(record801EB4E0 + 0x34) + ((sample * *radius) >> 3);
-  sample = mathCosineFixed(D_1F80000A);
+  sample = mathCosineFixed(scratchpadCentreXState);
   record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x38) =

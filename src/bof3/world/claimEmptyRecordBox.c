@@ -3,7 +3,7 @@
 /* Shared key byte of the main executable whose value the third byte of the
  * record table must equal. It is read through a pointer once per record, so it
  * stays volatile. */
-extern volatile u8 D_80145E98; /* @source 0x80145E98 @kind unknown */
+extern volatile u8 recordGameModeTable; /* @source 0x80145E98 @kind unknown */
 
 /* Shared main-RAM flag bank the claim tests and toggles through the two flag
  * helpers below. */
@@ -40,9 +40,9 @@ extern s8 queryLiveRecordIndex(s32 x, s32 y); /* @source 0x801F34F8 @kind functi
 /* Shared flag helpers and cue dispatcher of the main executable: 0x8015B5D4
  * tests one bit of a flag bank, 0x8015B5F4 toggles one bit, 0x8015DF18 queues a
  * sound cue and 0x8019ABB0 is the routine this claim finishes with. */
-extern s32 func_8015B5D4(u32 arg0, s32 arg1);  /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1);  /* @source 0x8015B5D4 */
 extern void func_8015B5F4(u32 arg0, s32 arg1); /* @source 0x8015B5F4 */
-extern void func_8015DF18(u16 cue);            /* @source 0x8015DF18 */
+extern void queueFrontendCue(u16 cue);            /* @source 0x8015DF18 */
 extern void func_8019ABB0(s32 arg0);           /* @source 0x8019ABB0 */
 
 /* @source 0x801F3350
@@ -92,7 +92,7 @@ s32 claimEmptyRecordBox(s32 arg0, s32 arg1) {
   i = 0;
   arg0 &= 0xFF;
   arg1 &= 0xFF;
-  mode = &D_80145E98;
+  mode = &recordGameModeTable;
   off = 0;
   for (; i < 3; i++, off += 4) {
     if (arg0 == D_801F3CEC[off] && arg1 == D_801F3CED[off] &&
@@ -111,11 +111,11 @@ s32 claimEmptyRecordBox(s32 arg0, s32 arg1) {
     }
   }
   bank = &exeFlagBank;
-  if (func_8015B5D4((u32)bank, 0x1C) != 0) {
+  if (testSharedFlagBit((u32)bank, 0x1C) != 0) {
     return 0;
   }
   func_8015B5F4((u32)bank, D_801F3CEF[i * 4]);
-  func_8015DF18(0x200);
+  queueFrontendCue(0x200);
   func_8019ABB0(0xF);
   return 1;
 }

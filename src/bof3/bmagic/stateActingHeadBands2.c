@@ -25,16 +25,16 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * overlay's image: party records are indexed 0 to 2 and enemy records by
  * selector minus three, so the unsigned compare below splits the two record
  * arrays. The original loads it at byte width and tests it with sltiu 3. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Party battler record array at 0x80145E90, in main-executable RAM outside this
  * overlay's image, scaled by the 0x140-byte party stride. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Enemy battler record array at 0x801EB630, in the same main-executable region,
  * scaled by the 0x118-byte enemy stride; the acting battler selector minus three
  * indexes it. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Queued-slot store at 0x801EC330 in main-executable RAM, whose 0x78-byte
  * stride the allocated slot index scales to reach the copy destination. The
@@ -42,18 +42,18 @@ extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
  * `addu $at,$at,offset` + `sb|sw %lo(ADDR)($at)` with one shared scaled index,
  * so each addressed field keeps its own flat symbol: the bytes at +0x01, +0x02,
  * +0x05 and +0x06 and the pointer word at +0x74. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
 extern u8 D_801EC336[]; /* @source 0x801EC336 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM byte at 0x80145988, outside this overlay's image, stored as 1
  * through its own lui/sb pair after the halfword band copy. Other lifted bodies
  * in this tree describe it as a stage serial, but nothing in this target
  * establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable event dispatcher at 0x800AEF98, outside this overlay's
  * image and bound by this target's generated undefined_funcs_auto.txt row. The
@@ -140,18 +140,18 @@ void stateActingHeadBands(
 
   func_800AEF98(0xC, 2);
   slot = (u8)claimFreeActionSlot(1, 0x52);
-  selector = D_80146374;
+  selector = actingBattlerIndexState;
   if (selector < 3) {
     BmagicMagic15403QueuedRecordHead *src2 =
-        (BmagicMagic15403QueuedRecordHead *)&D_80145E90[selector * 0x140];
+        (BmagicMagic15403QueuedRecordHead *)&partyWorkRecordTable[selector * 0x140];
     BmagicMagic15403QueuedRecordHead *dst2 =
-        (BmagicMagic15403QueuedRecordHead *)&D_801EC330[slot * 0x78];
+        (BmagicMagic15403QueuedRecordHead *)&queuedSlotStoreTable[slot * 0x78];
     *dst2 = *src2;
   } else {
     BmagicMagic15403QueuedRecordHead *src2 =
-        (BmagicMagic15403QueuedRecordHead *)&D_801EB630[(selector - 3) * 0x118];
+        (BmagicMagic15403QueuedRecordHead *)&enemyReserveRecordsTable[(selector - 3) * 0x118];
     BmagicMagic15403QueuedRecordHead *dst2 =
-        (BmagicMagic15403QueuedRecordHead *)&D_801EC330[slot * 0x78];
+        (BmagicMagic15403QueuedRecordHead *)&queuedSlotStoreTable[slot * 0x78];
     *dst2 = *src2;
   }
   offset = slot * 0x78;
@@ -160,7 +160,7 @@ void stateActingHeadBands(
   D_801EC336[offset] = 1;
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x52;
-  *(u32 *)&D_801EC3A4[offset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
   i = 0;
   dst = PSX_PTR(u16, 0x8003AC00u);
   src = PSX_PTR(u16, 0x80036C00u);
@@ -168,7 +168,7 @@ void stateActingHeadBands(
     *dst++ = *src++;
     i++;
   } while (i < 0x10);
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
   record801EB4E0[0] |= 0x40;
   D_1F800044[0x0B] = 1;
   D_1F800044[9] = 1;

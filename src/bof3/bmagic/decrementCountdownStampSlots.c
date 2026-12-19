@@ -36,7 +36,7 @@ extern u8 resourceReserveFreeRecord(void); /* @source 0x801F0628 */
 /* Shared main-executable helper at 0x8015D71C. This body passes it the selectors
  * 0x101 and 0x102, the same one-argument prototype the other bmagic lifts give
  * it. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF294
  * @behavior Per-frame work-handler step of this overlay: entry 3 of the
@@ -64,8 +64,8 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           published into record word 0x74, and shared record byte 0xB, which
  *           counts the records this tick published, is incremented over a second
  *           read of the 0x801EB4E0 cell. After the loop it re-reads the work
- *           cell and, only when work byte 0xA holds 2, invokes func_8015D71C
- *           with 0x101; it then invokes func_8015D71C with 0x102, re-reads the
+ *           cell and, only when work byte 0xA holds 2, invokes requestResourceSelector
+ *           with 0x101; it then invokes requestResourceSelector with 0x102, re-reads the
  *           work cell to store 4 into work byte 9 and the literal 0x800 into
  *           work word 0xC, and re-reads it once more to increment work byte 2,
  *           advancing the dispatcher to the next entry of the run.
@@ -115,9 +115,9 @@ void decrementCountdownStampSlots(void) {
         record[0xB]++;
       }
       if (g_battle_work[0xA] == 2) {
-        func_8015D71C(0x101);
+        requestResourceSelector(0x101);
       }
-      func_8015D71C(0x102);
+      requestResourceSelector(0x102);
       work = g_battle_work;
       work[9] = 4;
       next = g_battle_work;

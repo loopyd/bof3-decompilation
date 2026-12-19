@@ -22,8 +22,8 @@ s32  func_80162D00(void);
 /* ---- game front ---- */
 void setFrontLocalMode(u16 local_mode);
 void func_80158DB8(u8 menu_id, u8 mode);
-void func_80161808(u32 layout_bank);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
-void func_80161CD0(u8 selection_id, s32 cue_level, s32 cue_shape);
+void resetLayoutBank(u32 layout_bank);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 #endif

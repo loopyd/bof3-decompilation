@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FA890
  * @behavior Overlay per-record callback: it runs the shared front-end startup
- * helper func_8015C088 (0x8015C088), requests secondary sub-state 0x14 in the
+ * helper startFrontendSession (0x8015C088), requests secondary sub-state 0x14 in the
  * shared sub-state byte D_80146875, clears the shared main-RAM bytes 0x80146865,
  * 0x80146866 and 0x80146867, and requests primary scene state 0xA in the shared
  * primary state byte D_80146874. It takes no arguments and returns nothing; the
@@ -36,9 +36,9 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimarySubstate2(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0x14;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146874 = 0xA;

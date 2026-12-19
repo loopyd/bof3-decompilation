@@ -17,7 +17,7 @@ s32 sumShopRowValues(u8 row, u8 count) {
 
   total = 0;
   for (i = 0; i < count; i++) {
-    total += D_801CB8DC[row][i].value;
+    total += characterLevelGrowthTable[row][i].value;
   }
   return total;
 }

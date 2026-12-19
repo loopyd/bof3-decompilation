@@ -23,18 +23,18 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * the action state that func_800AAEBC also writes. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable helpers, all outside every payload lifted here. The
  * slot allocator at 0x801E590C returns the index of the entry it claimed; this
  * body ignores the 0xFF "pool full" answer the sibling lift of the same family
- * tests, so no comparison against it appears in the original. func_8015D71C
+ * tests, so no comparison against it appears in the original. requestResourceSelector
  * takes one literal from this body and returns nothing, and clearQueuedSlotState takes
  * no arguments. */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* PsyQ C runtime. Only the low four bits of the result are used, as the
  * one-based byte written into the slot field at +0x09. */
@@ -59,7 +59,7 @@ extern int rand(void);
  *           the eight slots it claims one further slot with the same two
  *           literals and stamps byte +0x01 with 2, publishes the same record
  *           pointer word and increments the record's byte 0x0B a ninth time, then
- *           calls the shared helper func_8015D71C with 0x102. Finally it
+ *           calls the shared helper requestResourceSelector with 0x102. Finally it
  *           re-reads the cell twice more, setting work byte 0x09 to 0x10 and
  *           incrementing work byte 0x02, which advances this overlay's work byte
  *           2 sequence. When work byte 0x0B was non-zero instead, the body reads
@@ -94,8 +94,8 @@ void stateQueueActionSlots(void) {
       offset = (u8)claimFreeActionSlot(1u, 0x53u) * 0x78;
       record = record801EB4E0;
       D_801EC331[offset] = 1;
-      D_801EC33B[offset] = i;
-      *(u32 *)&D_801EC3A4[offset] = (u32)record;
+      actionSlotSelectorTable[offset] = i;
+      *(u32 *)&actionSlotPointerTable[offset] = (u32)record;
       i++;
       D_801EC339[offset] = (rand() & 0xF) + 1;
       recordCount = record801EB4E0;
@@ -105,9 +105,9 @@ void stateQueueActionSlots(void) {
     record2 = record801EB4E0;
     D_801EC331[offset2] = 2;
     recordCount2 = record801EB4E0;
-    *(u32 *)&D_801EC3A4[offset2] = (u32)record2;
+    *(u32 *)&actionSlotPointerTable[offset2] = (u32)record2;
     recordCount2[0x0B]++;
-    func_8015D71C(0x102);
+    requestResourceSelector(0x102);
     g_battle_work[9] = 0x10;
     g_battle_work[2]++;
   } else {

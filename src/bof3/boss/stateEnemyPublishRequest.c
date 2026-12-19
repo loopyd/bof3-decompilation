@@ -1,17 +1,17 @@
 #include "bof3/bof3.h"
 
 /* Battle selection byte in main RAM, outside this overlay's image. The battle
- * targets own the address; this lift only reads it as the D_801EB630 record
+ * targets own the address; this lift only reads it as the enemyReserveRecordsTable record
  * index, the same selector the exact battle lift
- * clearPendingBattlerPairsExceptModeKind reads through D_80146374 - 3. Splat
+ * clearPendingBattlerPairsExceptModeKind reads through actingBattlerIndexState - 3. Splat
  * binds the address through this target's generated undefined_syms_auto.txt, so
  * no target-map row is added here. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* 0x118-byte enemy work record image of the shared battle record base. The boss
- * lifts of this module pass D_801EB630 to copyOwnerRecordFieldsByMode, and the
+ * lifts of this module pass enemyReserveRecordsTable to copyOwnerRecordFieldsByMode, and the
  * exact battle lift clearPendingBattlerPairsExceptModeKind indexes the same base
- * as this record array selected by D_80146374 - 3. Only byte 0 is used here, so
+ * as this record array selected by actingBattlerIndexState - 3. Only byte 0 is used here, so
  * every other byte stays padding. The stride is carried by the record type
  * rather than by an explicit scale in the subscript because the original keeps
  * the subtraction as its own instruction (addiu of -3 before the scale); an
@@ -25,7 +25,7 @@ typedef struct Boss033EnemyWork {
 /* Shared battle record base in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt, so
  * no target-map row is added here. */
-extern Boss033EnemyWork D_801EB630[]; /* @source 0x801EB630 @kind unknown */
+extern Boss033EnemyWork enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind unknown */
 
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
  * The battle lifts read the record it points at (its byte 0 flags, byte 0x05
@@ -81,7 +81,7 @@ void stateEnemyPublishRequest(
   u8 *record;
   u8 *saved;
 
-  D_801EB630[D_80146374 - 3u].unk_00 &= 0xBF;
+  enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_00 &= 0xBF;
   record = record801EB4E0;
   saved = scratchpadWorkPointer;
   scratchpadWorkPointer = record;

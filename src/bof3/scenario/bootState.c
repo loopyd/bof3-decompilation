@@ -11,8 +11,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * the code-span dispatcher dispatchStageState selects from the main-RAM state byte
  * D_80146872): it runs the front-end scene init dispatchSceneHandler(0), seeds the
  * front selector/context bundle - selection seed 0x18, the channel pair
- * 0x630000/0xC0000 and kind 3, both published in the bundle words D_801448FC/
- * D_801448FF/D_80144900/D_80144904 and handed to resolveFrontSelection - clears the
+ * 0x630000/0xC0000 and kind 3, both published in the bundle words frontSeedState/
+ * frontKindState/frontContextAState/frontContextBState and handed to resolveFrontSelection - clears the
  * two route work-area slot tables (6 four-byte slots at 0x80145500 and 12 at
  * 0x80145518) to 0xFF, raises flag 0x40 in the mode word D_80146258, requests
  * primary scene state 5 in D_80146874 with secondary state 0 in D_80146875,
@@ -38,11 +38,11 @@ void bootState(void) {
    * materialisation; the first table keeps that counter and only the second
    * table resets it. */
   i = 0;
-  work = &D_801448FC;
+  work = &frontSeedState;
   work->selection_seed_00 = 0x18u;
-  D_80144900 = 0x630000u;
-  D_80144904 = 0xc0000u;
-  D_801448FF = 3u;
+  frontContextAState = 0x630000u;
+  frontContextBState = 0xc0000u;
+  frontKindState = 3u;
   D_80146874 = 5u;
   D_80146875 = 0u;
 
@@ -57,7 +57,7 @@ void bootState(void) {
 
   for (i = 0; i < 12; i++) {
     for (j = 0; j < 4; j++) {
-      D_80145518[i][j] = 0xFFu;
+      gridCellStagingTable[i][j] = 0xFFu;
     }
   }
 

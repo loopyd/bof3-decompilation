@@ -9,8 +9,8 @@ typedef struct Boss05516KindRecord {
   u8  pad_02[0x12];
 } Boss05516KindRecord;
 
-extern u16 D_801463C0;                   /* @source 0x801463C0 @kind unknown */
-extern Boss05516KindRecord D_801CA71C[]; /* @source 0x801CA71C @kind unknown */
+extern u16 battleKindState;                   /* @source 0x801463C0 @kind unknown */
+extern Boss05516KindRecord selectionKindMaskTable[]; /* @source 0x801CA71C @kind unknown */
 
 /* @source 0x800C21E4
  * @behavior Overlay entry point (its word sits in the overlay's own pointer
@@ -26,7 +26,7 @@ extern Boss05516KindRecord D_801CA71C[]; /* @source 0x801CA71C @kind unknown */
  * @residual none
  */
 void callEnemyUnlessKind(void) {
-  if ((D_801CA71C[D_801463C0].mask & 0x800) == 0) {
+  if ((selectionKindMaskTable[battleKindState].mask & 0x800) == 0) {
     func_801E3160();
   }
 }

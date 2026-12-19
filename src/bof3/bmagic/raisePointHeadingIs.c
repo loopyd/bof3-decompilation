@@ -22,7 +22,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * above and in the sibling lift
  * decrementWorkByte9ThenCopyRecordTripletAdd800000ToWord3CSetDirectionAnd
  * AngleToward8014638CRearmByte9AndAdvanceWorkByte2BmagicMagic00603_801EEF28. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Flat 0x78-byte action-slot store record table at 0x801EC332, addressed at the
  * record byte +0x02 of the entry selected by a work index. This target's
@@ -95,7 +95,7 @@ void raisePointHeadingIs(void) {
     if (g_battle_work[9] < 0x10) {
         g_battle_work[9] += 4;
     }
-    record = D_8014638C;
+    record = battleSourceRecordState;
     point[0] = (*(s32 *)(record + 0x34) >> 9) - 0x4000;
     point[1] = (*(s32 *)(record + 0x38) >> 9) - 0x4000;
     point[2] = (*(s32 *)(record + 0x3C) + 0x1000000) >> 17;

@@ -28,7 +28,7 @@ void renderBeamBetweenPoints(void* arg0, void* arg1, u8 channels);
 
 /* Shared EXE-side cue dispatcher; the constant argument seeds a caller's
  * channel refresh, so the call-site width is the narrow constant form. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F37CC
  * @behavior Overlay step handler, entry 7 of the state-byte-1 handler table at
@@ -42,7 +42,7 @@ void func_8015DF18(u16 arg0);
  * three-word triple at +0x18, its position triple at +0x34 and the channel
  * mask 0x40. While the shared scenario progress byte 0x80146864 does not read
  * 3 it returns; otherwise it queues the front-end cue 0x216 through
- * func_8015DF18 on the frame the countdown byte at +0x09 still reads 0x10,
+ * queueFrontendCue on the frame the countdown byte at +0x09 still reads 0x10,
  * decrements that countdown byte and, on the frame it reaches zero, stores
  * 0x80 into the work byte at +0x03 and advances the state byte at +0x01 by
  * one. It takes no arguments and its 0x18-byte frame only holds $ra at 0x10
@@ -97,7 +97,7 @@ void claimFrameCueCountdown(
   renderBeamBetweenPoints(D_1F800044 + 0x18, D_1F800044 + 0x34, 0x40);
   if (g_ScenarioProgress == 3) {
     if (D_1F800044[9] == 0x10) {
-      func_8015DF18(0x216);
+      queueFrontendCue(0x216);
     }
     if (--D_1F800044[9] == 0) {
       D_1F800044[3] = 0x80;

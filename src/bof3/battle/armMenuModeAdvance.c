@@ -1,6 +1,6 @@
 #include "bof3/battle/battle15_internal.h"
 
-/* @behavior Reads byte D_801462E4, stores 2 into byte D_80148627, then stores
+/* @behavior Reads byte D_801462E4, stores 2 into byte menuArmModeState, then stores
  * the previously read value plus 1 modulo 256 into D_801462E4.
  * @source 0x800A4B08
  * @status exact
@@ -13,6 +13,6 @@ void armMenuModeAdvance(void) {
 
   counter = &D_801462E4;
   value = *counter;
-  D_80148627 = 2;
+  menuArmModeState = 2;
   *counter = value + 1;
 }

@@ -50,7 +50,7 @@ segments:
     - c
     - callUpdatePasses
     - '@source: src/bof3/bmagic/callUpdatePasses.c'
-    - '@behavior: Handler installed as entry 0 of the byte-1 dispatch table at 0x801EFA9C: reads the work-record pointer from the scratchpad cell at 0x1F800044, calls the step handler that the record byte at offset 2 selects from the three-entry table at 0x801EFAF0 (0x801EEFDC, 0x801EF0E8, 0x801EF138), re-reads the work-record pointer after that call, and calls func_800AF764, renderScaledGridCells, renderRingQuadBand and renderPrimitivesSwappingOrder in that order when the record byte at offset 2 and the record byte at offset 0 are both nonzero. Takes no arguments and returns nothing.'
+    - '@behavior: Handler installed as entry 0 of the byte-1 dispatch table at 0x801EFA9C: reads the work-record pointer from the scratchpad cell at 0x1F800044, calls the step handler that the record byte at offset 2 selects from the three-entry table at 0x801EFAF0 (0x801EEFDC, 0x801EF0E8, 0x801EF138), re-reads the work-record pointer after that call, and calls updateBattleWorkPass, renderScaledGridCells, renderRingQuadBand and renderPrimitivesSwappingOrder in that order when the record byte at offset 2 and the record byte at offset 0 are both nonzero. Takes no arguments and returns nothing.'
   - - 988
     - asm
     - stateSeedDeltaAdvance

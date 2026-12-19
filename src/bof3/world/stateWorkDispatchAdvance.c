@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Shared published work-pointer cell. Declared plain, not volatile: the one
  * reload this body shows follows the published store to the record byte at +9,
@@ -84,5 +84,5 @@ void stateWorkDispatchAdvance(
   *(s32*)(work + 0x14) = at3c;
   *(s32*)(work + 0x1C) = at3c;
   state[1]++;
-  func_8015DF18(0x207);
+  queueFrontendCue(0x207);
 }

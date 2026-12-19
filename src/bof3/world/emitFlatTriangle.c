@@ -21,7 +21,7 @@ void emitFlatTriangle(World00Area024SpinWork* work) {
   u8       color;
 
   primitive = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(primitive);
+  seedTrianglePrimitive(primitive);
   SetSemiTrans(primitive, 1);
   func_801AFF04(work, &primitive->x0);
 

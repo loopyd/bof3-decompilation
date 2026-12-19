@@ -5,7 +5,7 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared flag bank at 0x80144ED0 in main RAM that the resident flag tester
- * func_8015B5D4 reads. */
+ * testSharedFlagBit reads. */
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 
 /* Band-index tables of this overlay: the eight-byte coordinate pairs the two
@@ -19,14 +19,14 @@ extern u8 D_801181D0[]; /* @source 0x801181D0 @kind data */
  * byte is at +0, the handler selector at +5, the record kind at +6 and the
  * position triple at +0x34/+0x38/+0x3C. */
 extern u8 recordTable[]; /* @source 0x80143FC8 @kind bss */
-extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind unknown */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCE[]; /* @source 0x80143FCE @kind unknown */
 extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind unknown */
 extern u8 effectRowGridSamples[]; /* @source 0x80144004 @kind unknown */
 
-s32 func_8015B5D4(u32 bank, s32 flag);
-void func_8015DF18(u16 cue);
+s32 testSharedFlagBit(u32 bank, s32 flag);
+void queueFrontendCue(u16 cue);
 u8 findFreeRecord(void);
 extern void renderShadedBandQuads(s32 shade, s32 arg1); /* @source 0x80117E78 */
 
@@ -34,8 +34,8 @@ extern void renderShadedBandQuads(s32 shade, s32 arg1); /* @source 0x80117E78 */
  * @behavior Overlay step handler of the thirteen in-image pointers the Splat
  * textbin row workStepHandlers places: it reads the signed band halfword at
  * work-object offset 0x36, looks its flag id up in D_801181D0 and probes that
- * flag of the shared bank 0x80144ED0 through func_8015B5D4. When the flag
- * reports set it queues sound cue 0x20A through func_8015DF18 and claims two
+ * flag of the shared bank 0x80144ED0 through testSharedFlagBit. When the flag
+ * reports set it queues sound cue 0x20A through queueFrontendCue and claims two
  * front-end records through findFreeRecord: the first takes occupancy +0 = 1,
  * handler selector +5 = 0x6E and the coordinate pair at +0x34/+0x38 from the
  * eight-byte table entry D_801181C0/D_801181C4 indexed by the work halfword at
@@ -56,14 +56,14 @@ void stateSpawnBandRecords(void) {
   u8 *work;
   s32 index;
 
-  if (func_8015B5D4((u32)&D_80144ED0,
+  if (testSharedFlagBit((u32)&D_80144ED0,
                     D_801181D0[*(s16 *)(scratchpadWorkPointer + 0x36)]) != 0) {
-    func_8015DF18(0x20A);
+    queueFrontendCue(0x20A);
 
     index = findFreeRecord() & 0xFF;
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74u] = 1u;
-      D_80143FCD[(u32)index * 0x74u] = 0x6Eu;
+      frontEntryHandlerState[(u32)index * 0x74u] = 0x6Eu;
       work = scratchpadWorkPointer;
       *(u32 *)(effectGridXCoordinates + (u32)index * 0x74u) =
           *(u32 *)(D_801181C0 + (u32)*(s16 *)(work + 0x36) * 8u);
@@ -75,7 +75,7 @@ void stateSpawnBandRecords(void) {
     index = findFreeRecord() & 0xFF;
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74u] = 1u;
-      D_80143FCD[(u32)index * 0x74u] = 0x6Du;
+      frontEntryHandlerState[(u32)index * 0x74u] = 0x6Du;
       D_80143FCE[(u32)index * 0x74u] =
           *(u16 *)(scratchpadWorkPointer + 0x36);
     }

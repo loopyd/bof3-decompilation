@@ -42,7 +42,7 @@ u8 findFreeRecord(void);
  * Name evidence: record byte +5 is the front-end entry table's handler
  * selector - the shared RecordSlot view in include/bof3/ui/game00_internal.h
  * documents 0x05 as the handler selector for the table at 0x801C7C70, and
- * src/bof3/ui/func_8019A0E4.c dispatches that byte through D_801C7C70 - so this
+ * src/bof3/ui/func_8019A0E4.c dispatches that byte through frontEntryHandlerTable - so this
  * body writes handler selector 0x1C. Byte +0 is the occupancy flag the whole
  * family sets, and the +0x34/+0x38 pair is the scratch work object's position
  * pair: the family's exact siblings

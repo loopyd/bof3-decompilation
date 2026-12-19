@@ -13,21 +13,21 @@ extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
  * that call it treat it as a two-value request helper, so the parameters stay
  * structural. This target's generated undefined-funcs map binds the address, so
  * no map row is added. */
-extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
+extern void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 
 /* Sound-cue dispatcher of the shared main executable, outside this overlay's
  * payload, called with the fixed cue 0x109; the exact neighbour at 0x801F3000
  * calls the same address. This target's generated undefined-funcs map binds it,
  * so no map row is added. */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3F24
  * @behavior Overlay handler with no caller in this payload: no jal and no table
  *           word of this overlay names it, so the overlay loader enters it. It
  *           sets the shared overlay state byte modeAt8014933 to 1, passes the pair
- *           0x1C and 0x4A to the shared request helper func_8015507C, and then
+ *           0x1C and 0x4A to the shared request helper activateCellPrimitives, and then
  *           queues the fixed sound cue 0x109 through the shared cue dispatcher
- *           func_8015DF18. The 0x18-byte frame holds only $ra at 0x10 across the
+ *           queueFrontendCue. The 0x18-byte frame holds only $ra at 0x10 across the
  *           two calls, and the delayed `addiu` that loads each call's first
  *           argument fills the following jal slot. Takes no arguments and
  *           returns nothing.
@@ -38,6 +38,6 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
 void stateSharedRequestQueue(
     void) {
   modeAt8014933 = 1;
-  func_8015507C(0x1C, 0x4A);
-  func_8015DF18(0x109);
+  activateCellPrimitives(0x1C, 0x4A);
+  queueFrontendCue(0x109);
 }

@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * image: it returns the texture handle for the given colour index, a role
  * include/bof3/ui/sisyou00_internal.h records for this address and leaves
  * unlifted. This body passes the colour index 0x14. */
-extern u32 func_801502D0(u32 arg0); /* @source 0x801502D0 */
+extern u32 resolveTextHandle(u32 arg0); /* @source 0x801502D0 */
 
 /* UI ring producer in the shared main executable, outside this overlay image:
  * it appends one (byte, byte, word) triple into the 16-entry UI ring and
@@ -44,7 +44,7 @@ extern void pushUiRingTriple(s8 arg0, s8 arg1, u32 arg2); /* @source 0x801DE8C0 
 void pushRingTripleStep(
     void) {
   if (g_battle_work[0xB] == 0) {
-    pushUiRingTriple(1, 0x3C, func_801502D0(0x14));
+    pushUiRingTriple(1, 0x3C, resolveTextHandle(0x14));
     g_battle_work[1]++;
   }
 }

@@ -24,7 +24,7 @@ void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 
 /* Shared helper called while the work object is active, followed by this
  * overlay's own two draw passes. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 void renderTintedDiscFan(void);
 void renderTintedQuadRing(void);
 
@@ -63,7 +63,7 @@ void callGraphTypeModes(void) {
     linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                   0xC);
     if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-        func_800AF764();
+        updateBattleWorkPass();
         renderTintedDiscFan();
         renderTintedQuadRing();
     }

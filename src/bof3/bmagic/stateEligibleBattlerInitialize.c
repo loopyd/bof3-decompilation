@@ -3,8 +3,8 @@
 extern u8 *D_8014637C; /* @source 0x8014637C @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
 extern u8 D_801EB659[]; /* @source 0x801EB659 @kind data */
-extern u8 D_80145EB9[]; /* @source 0x80145EB9 @kind data */
-extern u8 D_801462EA; /* @source 0x801462EA @kind data */
+extern u8 partyRecordStateTable[]; /* @source 0x80145EB9 @kind data */
+extern u8 battleModeState; /* @source 0x801462EA @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable availability test: nonzero means inactive or flagged
@@ -45,12 +45,12 @@ void stateEligibleBattlerInitialize(void) {
     do {
       if (checkBattlerInactiveFlag4000(index) == 0) {
         offset = index * 0x140;
-        D_80145EB9[offset] = 2;
+        partyRecordStateTable[offset] = 2;
       }
       index++;
     } while (index < 3);
   }
-  if (D_801462EA == 0x37) {
+  if (battleModeState == 0x37) {
     g_battle_work[0x29] = 7;
   } else {
     g_battle_work[0x29] = 3;

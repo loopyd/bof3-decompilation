@@ -10,6 +10,6 @@
  */
 void publishModeAndDispatch2(void)
 {
-  D_80146250[0x12B] = 6;
-  D_801CD374[g_game_work->pad_03]();
+  publishedWorkRecordState[0x12B] = 6;
+  alternateModePublishTable[g_game_work->pad_03]();
 }

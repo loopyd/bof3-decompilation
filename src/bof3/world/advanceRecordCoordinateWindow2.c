@@ -4,8 +4,8 @@
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Overlay record draw routine at 0x801F3108. */
 /* @source 0x801F3108 @kind function */
@@ -18,9 +18,9 @@ extern void renderRecordQuad(void);
  *           followed by the overlay record draw routine renderRecordQuad.
  *           Reads the
  *           record's route byte at +8 once: when it is non-zero the gate
- *           compares the shared camera word D_80145EC8 with the record's
+ *           compares the shared camera word sharedPositionYState with the record's
  *           halfword at +0x3A, and when it is zero it compares
- *           D_80145EC4 with the record's halfword at +0x36 instead. Both
+ *           sharedPositionXState with the record's halfword at +0x36 instead. Both
  *           comparisons build the cell centre (((halfword + 1) << 16) |
  *           0x8000), take the absolute difference from the camera word and
  *           advance the record's step byte at +2 when that difference
@@ -53,7 +53,7 @@ void advanceRecordCoordinateWindow(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     if (d < 0) {
       d = -d;
     }
@@ -62,11 +62,11 @@ void advanceRecordCoordinateWindow(
       goto advance;
     }
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     if (d < 0) {
       d = -d;
     }
@@ -75,7 +75,7 @@ void advanceRecordCoordinateWindow(
       goto advance;
     }
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

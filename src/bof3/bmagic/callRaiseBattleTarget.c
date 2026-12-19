@@ -35,7 +35,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 @kind fun
  * callers pass the shared battle target byte with one flag word and it raises
  * that flag on the battlers that byte selects. This target's generated
  * undefined_funcs_auto.txt binds the address. */
-extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 target, s32 flags); /* @source 0x800A9610 @kind function */
 
 /* @source 0x801EEFE0
  * @behavior Entry 2 of the four-entry work byte 1 handler run at 0x801EEC04
@@ -53,7 +53,7 @@ extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind fun
  *           clears bit 0x40 of byte 0 of the shared battle work record at
  *           0x801EB4E0 (lbu / andi 0xBF / sb through one register that holds
  *           the record base), raises flag 0x10 on the battle target byte at
- *           0x80146384 through the shared main-executable helper func_800A9610
+ *           0x80146384 through the shared main-executable helper raiseBattlerStatusFlag
  *           (lbu $a0 / addiu $a1,0x10), and then re-reads the work-object
  *           pointer cell and increments the work object's unsigned byte 1 by
  *           one, advancing the work byte 1 state to run entry 3 (0x801EF060).
@@ -65,7 +65,7 @@ extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind fun
  *           WhenWorkByteBZeroBmagicMagic01500_801EF594, whose 124-byte body is
  *           this span's neighbour with the same guard, clear and advance tail;
  *           this span's own bytes supplied the guarded work byte (9), the
- *           record mask 0xBF, and the helper func_800A9610 call site with
+ *           record mask 0xBF, and the helper raiseBattlerStatusFlag call site with
  *           0x80146384 and flag 0x10 in place of that sibling's buffer-copy
  *           call. A payload scan of all 398 extracted binaries found no
  *           byte-identical copy of this 128-byte span, masked on its call
@@ -79,7 +79,7 @@ void callRaiseBattleTarget(
   if (D_1F800044[9] == 0) {
     func_800AEF98(4, 0);
     record801EB4E0[0] &= 0xBF;
-    func_800A9610(D_80146384, 0x10);
+    raiseBattlerStatusFlag(D_80146384, 0x10);
     D_1F800044[1]++;
   }
 }

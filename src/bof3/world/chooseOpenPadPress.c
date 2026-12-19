@@ -5,13 +5,13 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * @behavior AREA030 panel step, entry 9 of the local work-record step table 0x801E2268:
  * submits the panel pair at y 78, configures the sprite at 0x80 at y 91 with
  * the packed selector from byte 6 of the active 0x98-byte work record
- * workRecordTable[D_801E3208], draws that record byte together with the record byte
+ * workRecordTable[activeRecordIndexState], draws that record byte together with the record byte
  * at +0x90 through renderSlidingAmountSummary,
  * draws the icon row at (176, 156) through
  * renderSummaryThresholdIcons and the extra icon
  * through renderExtraIconEnabled. While
  * the shared pad mask GAME_FRONT_PAD_STATE/0x50 is set it clears the extra-icon flag
- * D_801E3214 and scratch byte 0xB, then picks the panel open state: record
+ * extraIconFlagState and scratch byte 0xB, then picks the panel open state: record
  * byte 6 equal to 0x16 arms byte 9 with 4 and stores 1 in byte 0xB, a zero
  * result from addGroupedEntryQuantity(0, byte 6 + 0x38, 1, 0) arms byte 9 with
  * 4 and stores 2 in byte 0xB, and a nonzero result advances dispatch byte 3 to
@@ -39,9 +39,9 @@ void chooseOpenPadPress(void) {
   renderExtraIconEnabled();
   if ((GAME_FRONT_PAD_STATE & 0x50) != 0) {
     cursor = scratchpadWorkPointer;
-    D_801E3214 = 0;
+    extraIconFlagState = 0;
     cursor[0xB] = 0;
-    recordId = workRecordTable[D_801E3208].unk_02[4];
+    recordId = workRecordTable[activeRecordIndexState].unk_02[4];
     if (recordId == 0x16) {
       work = scratchpadWorkPointer;
       work[9] = 4;
@@ -55,7 +55,7 @@ void chooseOpenPadPress(void) {
     } else {
       WORLD00_AREA030_SCRATCH_PTR[3] = 0x0D;
     }
-    func_8015DF18(0x102);
+    queueFrontendCue(0x102);
     work = scratchpadWorkPointer;
     work[3]++;
   }

@@ -8,7 +8,7 @@
  *           from the frame timer phaseTimer through the row emitter
  *           func_801D67B0 (row X = phaseTimer * 80 + 0x20, 0x30, 0). It then
  *           advances phaseTimer by one and, when the advanced byte reaches 4,
- *           reads the overlay-local byte D_801E6080 into a flag and arms the UI
+ *           reads the overlay-local byte panelCancelFlagState into a flag and arms the UI
  *           sub-step byte D_80148652 with 0x12 when the flag is set, otherwise
  *           with 1. The flag local is load-bearing: the original tests the byte
  *           in the same register it then arms with (branch-if-set over the
@@ -35,7 +35,7 @@ void advancePanelRowStep(void) {
      * single store through the condition register. */
     u8 flag;
 
-    flag = D_801E6080;
+    flag = panelCancelFlagState;
     D_80148652 = flag ? 0x12 : 1;
   }
 }

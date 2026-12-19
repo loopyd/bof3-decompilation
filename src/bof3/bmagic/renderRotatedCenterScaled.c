@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * calls and re-reads the cell with lw 0($s1) before each product, while the
  * single publish of the radius is a sw through the same base. The base is
  * therefore a live pointer to a signed word cell, not a folded constant. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint-ramp cell at 0x1F800004, published once from work byte 9 and
  * read back for each of the twelve colour bytes. The original keeps the
@@ -22,13 +22,13 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
  * re-loads the cell for every colour byte after the first because each of those
  * byte stores may alias it; the value the store just wrote reaches the first
  * byte as a register, with no second load. */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad rotation-angle cell at 0x1F800008, published before each corner
  * and re-read as the second rotator argument of that corner. The first call of
  * a corner takes the register the store just wrote and only the second re-loads
  * the cell, so the cell stays unqualified. */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: both return the sample of
  * the 12-bit angle in the fixed-point scale the two bodies of this family shift
@@ -112,38 +112,38 @@ void renderRotatedCenterScaled(
   SetPolyG4(primitive);
   SetSemiTrans(primitive, 1);
 
-  scale = &D_1F800000;
+  scale = &scratchpadTypeFlagsTable;
   *scale = g_battle_work[9] * 3 + 0x12;
 
-  D_1F800008 = ((g_battle_work[9] + 6) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x08) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
-  primitive->y0 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+  scratchpadWidthState = ((g_battle_work[9] + 6) & 0x1F) << 7;
+  *(u16 *)((u8 *)primitive + 0x08) = 0xA0 + ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
+  primitive->y0 = 0x78 + ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800008 = ((g_battle_work[9] + 0xE) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x10) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
-  primitive->y1 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+  scratchpadWidthState = ((g_battle_work[9] + 0xE) & 0x1F) << 7;
+  *(u16 *)((u8 *)primitive + 0x10) = 0xA0 + ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
+  primitive->y1 = 0x78 + ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800008 = ((g_battle_work[9] + 0x1E) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x18) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
-  primitive->y2 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+  scratchpadWidthState = ((g_battle_work[9] + 0x1E) & 0x1F) << 7;
+  *(u16 *)((u8 *)primitive + 0x18) = 0xA0 + ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
+  primitive->y2 = 0x78 + ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800008 = ((g_battle_work[9] + 0x16) & 0x1F) << 7;
-  *(u16 *)((u8 *)primitive + 0x20) = 0xA0 + ((mathSineFixed(D_1F800008) * *scale) >> 12);
-  primitive->y3 = 0x78 + ((mathCosineFixed(D_1F800008) * *scale) >> 12);
+  scratchpadWidthState = ((g_battle_work[9] + 0x16) & 0x1F) << 7;
+  *(u16 *)((u8 *)primitive + 0x20) = 0xA0 + ((mathSineFixed(scratchpadWidthState) * *scale) >> 12);
+  primitive->y3 = 0x78 + ((mathCosineFixed(scratchpadWidthState) * *scale) >> 12);
 
-  D_1F800004 = (u8)((u32)g_battle_work[9] / 3) * 6;
-  primitive->r0 = D_1F800004;
-  primitive->g0 = D_1F800004;
-  primitive->b0 = D_1F800004;
-  primitive->r1 = D_1F800004;
-  primitive->g1 = D_1F800004;
-  primitive->b1 = D_1F800004;
-  primitive->r2 = D_1F800004;
-  primitive->g2 = D_1F800004;
-  primitive->b2 = D_1F800004;
-  primitive->r3 = D_1F800004;
-  primitive->g3 = D_1F800004;
-  primitive->b3 = D_1F800004;
+  scratchpadAngleState = (u8)((u32)g_battle_work[9] / 3) * 6;
+  primitive->r0 = scratchpadAngleState;
+  primitive->g0 = scratchpadAngleState;
+  primitive->b0 = scratchpadAngleState;
+  primitive->r1 = scratchpadAngleState;
+  primitive->g1 = scratchpadAngleState;
+  primitive->b1 = scratchpadAngleState;
+  primitive->r2 = scratchpadAngleState;
+  primitive->g2 = scratchpadAngleState;
+  primitive->b2 = scratchpadAngleState;
+  primitive->r3 = scratchpadAngleState;
+  primitive->g3 = scratchpadAngleState;
+  primitive->b3 = scratchpadAngleState;
   GpuAppendPrim(3, 0x24);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {

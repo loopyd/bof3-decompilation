@@ -64,17 +64,17 @@ typedef struct Scena00RouteWork {
 } Scena00RouteWork;
 
 /* @source 0x1F800010 @kind unknown */
-extern u16 * volatile D_1F800010;
+extern u16 * volatile turnDeltaPointerState;
 /* Screen pair the overlay's trail handlers project into: the shared projector
  * func_801AFF04 writes it and the handlers copy both halfwords back into the
  * work object.
  */
 /* @source 0x1F800034 @kind unknown */
-extern u16 D_1F800034;
+extern u16 projectedScreenPairState;
 /* @source 0x1F800036 @kind unknown */
 extern u16 workScreenY;
 /* @source 0x1F800000 @kind unknown */
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 /* @source 0x1F800044 @kind unknown */
 extern u8 *scratchpadWorkPointer;
 /* Primitive cursor shared with the battle/front-end lifts; owned by the shared
@@ -97,56 +97,56 @@ extern u8 D_80143F03;
 /* @source 0x80145AA8 @kind unknown */
 extern u16 GAME_FRONT_PAD_STATE;
 /* @source 0x80145EB4 @kind unknown */
-extern u8 D_80145EB4;
+extern u8 partyRecordFlagState;
 /* Front-side gate byte; the route-start states require a value other than 2. */
 /* @source 0x80145E91 @kind table */
-extern u8 D_80145E91[];
+extern u8 workRecordGateTable[];
 /* Front-end word pair passed together to func_801BFE34 by the route states. */
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80147B28 @kind unknown */
-extern s32 D_80147B28;
+extern s32 basePointYState;
 /* @source 0x80147BEC @kind unknown */
-extern s32 D_80147BEC;
+extern s32 turnAccumulatorXState;
 /* @source 0x80147BF0 @kind unknown */
-extern s32 D_80147BF0;
+extern s32 turnAccumulatorYState;
 /* Word pair the route-stage handler arms with 1/3 when the route word reads 25.
  * @source 0x80147BA0 @kind unknown
  */
-extern u32 D_80147BA0;
+extern u32 routePairAState;
 /* @source 0x80147BA4 @kind unknown */
-extern u32 D_80147BA4;
+extern u32 routePairBState;
 /* Mode/selector cells the route-stage handler arms when the shared mode byte
  * D_80146866 reads 3: the byte gets 7 and the word pair 1/4.
  * @source 0x80147C21 @kind unknown
  */
-extern u8 D_80147C21;
+extern u8 routeModeSelectorState;
 /* @source 0x80147C38 @kind unknown */
-extern u32 D_80147C38;
+extern u32 routeTransitionIdState;
 /* @source 0x80147C3C @kind unknown */
-extern u32 D_80147C3C;
+extern u32 routeTransitionSpanState;
 /* @source 0x80147C54 @kind unknown */
-extern s32 D_80147C54;
+extern s32 worldOffsetXState;
 /* @source 0x80147C58 @kind unknown */
-extern s32 D_80147C58;
+extern s32 worldOffsetYState;
 /* @source 0x80146864 @kind unknown */
 extern u32 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8                  D_80146865;
+extern u8                  scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8                  D_80146866;
 /* @source 0x80146888 @kind unknown */
 extern u8                  workRecordTable;
 /* @source 0x80146890 @kind unknown */
-extern u8                  D_80146890;
+extern u8                  workRecordRouteTable;
 /* Word pair the route-stage handler arms with 2 when the route word reads 25.
  * @source 0x801468A0 @kind unknown
  */
-extern u32                 D_801468A0;
+extern u32                 workSlotArmTable;
 /* @source 0x801468A4 @kind unknown */
-extern u32                 D_801468A4;
+extern u32                 workSlotValueTable;
 /* @source 0x8014686C @kind unknown */
 extern volatile u32        D_8014686C;
 /* Signed main-RAM primary-state byte the overlay's primary-state dispatcher at
@@ -174,29 +174,29 @@ extern u8 D_80143F1F;
 /* @source 0x80143FC8 @kind unknown */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FD1 @kind unknown */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* Row word fields at +0x0C/+0x10/+0x18/+0x1C of the same 0x74-byte record
  * table; the route-stage handler at 0x801F92DC stores its 3/route/2/2 words
  * through these address-derived bases.
  * @source 0x80143FD4 @kind unknown
  */
-extern u8 D_80143FD4[];
+extern u8 frontEntryStepTable[];
 /* @source 0x80143FD8 @kind unknown */
-extern u8 D_80143FD8[];
+extern u8 entryPositionYTable[];
 /* @source 0x80143FE0 @kind unknown */
-extern u8 D_80143FE0[];
+extern u8 entryEndpointXTable[];
 /* @source 0x80143FE4 @kind unknown */
-extern u8 D_80143FE4[];
+extern u8 entryEndpointYTable[];
 /* @source 0x8014402C @kind unknown */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* @source 0x80144030 @kind unknown */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* @source 0x80144034 @kind unknown */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 /* @source 0x80143FF1 @kind unknown */
-extern u8 D_80143FF1[];
+extern u8 entryTagTable[];
 /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
@@ -239,66 +239,66 @@ extern s32 D_80147A90;
  * states, four frames at a time.
  */
 /* @source 0x80147A96 @kind unknown */
-extern u16 D_80147A96;
+extern u16 workDistanceState;
 /* Shared 152-byte work-record table the scratch pad work pointer at 0x1F800044
  * addresses; the selected-record handler copies a record's word at 0x54 into
  * the current work object.
  */
 /* @source 0x80147A58 @kind table */
-extern u8 D_80147A58[];
+extern u8 selectedWorkRecordTable[];
 /* Two fixed-point channel words the middle controller ramps in opposite
- * directions with the signed D_801FCA4C nibble table.
+ * directions with the signed frameIndexedStepTable nibble table.
  */
 /* @source 0x801469EC @kind unknown */
-extern s32 D_801469EC;
+extern s32 workPointXState;
 /* @source 0x801469F0 @kind unknown */
-extern s32 D_801469F0;
+extern s32 workPointYState;
 /* @source 0x80143F80 @kind unknown */
 extern s32 D_80143F80;
 /* @source 0x80143F7C @kind unknown */
-extern s32 D_80143F7C;
+extern s32 viewOriginXState;
 /* Committed view-scale word; its high halfword 0x80143F86 is re-read when the
  * countdown reruns func_80154FD8.
  */
 /* @source 0x80143F84 @kind unknown */
-extern u32 D_80143F84;
+extern u32 viewScaleCommitState;
 /* @source 0x80149308 @kind unknown */
-extern u32 D_80149308;
+extern u32 renderPairXState;
 /* @source 0x8017F974 @kind unknown */
 extern void *selectedRecordPointerTable[];
 /* Four route bytes (0x0A, 0x32, 0x14, 0x32) keyed by the front-side byte
  * D_80143F03.
  */
 /* @source 0x801FCA5C @kind table */
-extern u8 D_801FCA5C[];
+extern u8 frontSideRouteTable[];
 /* Two signed one-byte cursor offsets of the second-level handler table's
  * parameter block, read as the pair (0x0C, 0xC8) by the work-object handler at
  * 0x801F878C.
  * @source 0x801FC9E8 @kind table
  */
-extern u8 D_801FC9E8[];
+extern u8 trailCursorOffsetTable[];
 /* Signed one-byte step table indexed by the low nibble of the shared frame
  * word D_80143E6C; the middle controller scales its entries by 4 and by 0x800.
  */
 /* @source 0x801FCA4C @kind table */
-extern u8 D_801FCA4C[];
+extern u8 frameIndexedStepTable[];
 /* Two parallel one-byte tables indexed by the held-button nibble. */
 /* @source 0x801FCA64 @kind table */
-extern u8 D_801FCA64[];
+extern u8 heldButtonGateTable[];
 /* @source 0x801FCA65 @kind table */
-extern u8 D_801FCA65[];
+extern u8 heldButtonValueTable[];
 extern Scena00RecordCallback recordEffectCallbacks[]; /* @source 0x801FCA84 @kind table */
 /* Three signed tint channels the work-object cursor-trail emitter copies into
  * every sprite primitive it appends.
  * @source 0x801F6C04 @kind table
  */
 extern s8 g_WorkObjectTint[];
-extern u8* D_80147AA8;
-extern u8* D_80147BD8;
-extern s8* volatile D_80147BDC;
-extern s32 D_801FCA90[][12];
+extern u8* companionRecordPointerState;
+extern u8* channelRecordPointerState;
+extern s8* volatile activeRecordCountState;
+extern s32 recordChannelDeltaTable[][12];
 extern s32 route63LookupTable[][12];
-extern s32 D_801FD5D0[][12];
+extern s32 recordChannelOffsetTable[][12];
 /* Local per-frame handler table whose entry is selected by the scratch work
  * object's state byte at offset 1; every entry is one of the overlay's own
  * handler entry points.
@@ -331,7 +331,7 @@ extern void (*fadeStepHandlers[])(void);
  * at offset 0x30.
  */
 /* @source 0x801FC9EC @kind table */
-extern u8 D_801FC9EC[];
+extern u8 fadeStepOffsetTable[];
 /* Overlay-local dispatch table of this code span's state handlers, indexed by
  * the main-RAM state byte D_80146872; entries 0 through 14 are the handlers
  * running from 0x801F9178 to 0x801FB924, and the table ends immediately before
@@ -350,21 +350,21 @@ extern void (*primaryStateCallbacks[])(void);
 
 /* Route work area the state-0 boot seeds and clears; owned by this target. */
 /* @source 0x801448FC @kind data */
-extern Scena00RouteWork D_801448FC;
+extern Scena00RouteWork frontSeedState;
 /* Front selector kind byte of the bundle stored in the work area above. */
 /* @source 0x801448FF @kind data */
-extern u8 D_801448FF;
+extern u8 frontKindState;
 /* Front selector channel word pair of the bundle stored above. */
 /* @source 0x80144900 @kind data */
-extern u32 D_80144900;
+extern u32 frontContextAState;
 /* @source 0x80144904 @kind data */
-extern u32 D_80144904;
+extern u32 frontContextBState;
 /* Second per-slot flag table, right behind the work area's first one; the
  * same address is mapped by the sibling battle/15 target as 12 rows of four
  * bytes.
  */
 /* @source 0x80145518 @kind table */
-extern u8 D_80145518[][4];
+extern u8 gridCellStagingTable[][4];
 
 /* Named table remapper over one front-side byte; the sibling front-end lift
  * declares the same prototype.
@@ -372,16 +372,16 @@ extern u8 D_80145518[][4];
 u32  func_8014D8D4(u8 arg0);
 void func_801A78F8(void);
 
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Fixed-point distance between the word pair passed as world coordinates. */
 s16  sampleMapHeight(s32 arg0, s32 arg1);
 void func_80164020(s32 arg0, s32 arg1);
-s32  func_8015B5D4(u32 arg0, s32 arg1);
+s32  testSharedFlagBit(u32 arg0, s32 arg1);
 s32  func_8015BEA0(s32 arg0, s32 arg1);
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 void func_80154698(void);
-void func_8015C058(void);
-void func_8015C088(void);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 void func_8015C100(void);
 
 /* EXE-side slot loader the route-path-3 step at 0x801F9868 arms before it
@@ -410,7 +410,7 @@ int rand(void);
  */
 void game_queue_frontend_cue(u32 cue_id);
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8016C0C0(s32 arg0, s32 arg1);
 
 u8   findFreeRecord(void);
@@ -485,10 +485,10 @@ s32 mathCosineFixed(s32 arg0);
  * call on the cursor before writing the primitive's fields (declared with the
  * same prototype by the sibling sprite emitters).
  */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 void func_801BE1B0(u32 arg0);
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 
 void renderObjectTintSprite(s32 semi_transparent);
 /* Sprite emitter shared with the cursor-trail handlers: projects both cursor

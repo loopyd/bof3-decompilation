@@ -3,7 +3,7 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FC748
  * @behavior Entry 6 of the 16-word in-image callback table at 0x801FE434 (word
@@ -13,7 +13,7 @@ void func_8015C088(void);
  * reaches this handler only indirectly. It clears byte 0 of the scratchpad work
  * object whose pointer the cell at 0x1F800044 publishes (`lui $v0,0x1F80` then
  * `lw $v0,0x44($v0)` and `sb $zero,0x0($v0)`), runs the shared front-end
- * startup helper func_8015C088 and then requests primary scene state 0x0D with
+ * startup helper startFrontendSession and then requests primary scene state 0x0D with
  * secondary sub-state 5 by storing 0x0D in the shared state byte D_80146874 and
  * then 5 in the shared sub-state byte D_80146875. It ignores the record pointer
  * and the second argument its caller passes, takes no arguments of its own and
@@ -35,7 +35,7 @@ void func_8015C088(void);
 void stateClearWorkRequest(
     void) {
   SPAD_PTR_SLOT(u8, 0x44u)[0] = 0;
-  func_8015C088();
+  startFrontendSession();
   D_80146874 = 0xD;
   D_80146875 = 5;
 }

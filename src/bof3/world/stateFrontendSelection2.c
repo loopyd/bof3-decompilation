@@ -22,11 +22,11 @@ extern u32 D_80145044; /* @source 0x80145044 @kind data */
  * undefined_funcs_auto.txt of this target binds their raw addresses, so no
  * target map row is added.
  * @source 0x8015C088 @kind function */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 /* @source 0x80150224 @kind function */
-extern void func_80150224(s32 action_id);
+extern void startFrontendAction(s32 action_id);
 /* @source 0x8015B5A8 @kind function */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index);
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 /* @source 0x8019FA28 @kind function */
 extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                            u8 context_kind);
@@ -37,15 +37,15 @@ extern void clearUiSelectionState(void);
 /* @source 0x801F2CDC
  * @behavior Three-state front-end sequence of this overlay keyed by the shared
  *           state-entry progress byte fairyProgress. State 0 starts the shared
- *           front end through func_8015C088, requests action 2 through
- *           func_80150224, latches the shared phase byte D_80143BB0 to 2 and
+ *           front end through startFrontendSession, requests action 2 through
+ *           startFrontendAction, latches the shared phase byte D_80143BB0 to 2 and
  *           increments the progress byte. State 1 returns while that phase
  *           byte still reads 2 and otherwise clears the shared UI selection
  *           state through clearUiSelectionState. State 2 returns while the
  *           phase byte still reads 2 and otherwise clears the shared UI
  *           selection state, clears the shared flag byte D_8014504A, raises
  *           flag 0x77 of the main-RAM flag bank reached 0x63C bytes past the
- *           progress byte through func_8015B5A8 and resolves the front
+ *           progress byte through clearSharedFlagBit and resolves the front
  *           selection context through func_8019FA28 from the shared bundle:
  *           seed halfword D_80145048 and context words D_80145040 and
  *           D_80145044 with kind 4. Every other progress value returns
@@ -103,8 +103,8 @@ void stateFrontendSelection(void) {
   state = &fairyProgress;
   switch (*state) {
   case 0:
-    func_8015C088();
-    func_80150224(2);
+    startFrontendSession();
+    startFrontendAction(2);
     D_80143BB0 = 2;
     *state = *state + 1;
     break;
@@ -117,7 +117,7 @@ void stateFrontendSelection(void) {
     if (D_80143BB0 != 2) {
       clearUiSelectionState();
       D_8014504A = 0;
-      func_8015B5A8(state + 0x63C, 0x77);
+      clearSharedFlagBit(state + 0x63C, 0x77);
       func_8019FA28(D_80145048, D_80145040, D_80145044, 4);
     }
     break;

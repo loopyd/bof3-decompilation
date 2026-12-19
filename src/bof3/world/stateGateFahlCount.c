@@ -7,7 +7,7 @@ extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
  * this body reads it with `lbu` and tests it with `sltiu ..., 0x1E`. */
 extern u8 D_801454F3;
 /* @source 0x801D4285 @kind bss — shared mode index: selects the handler from the
- * D_801D41E0 table and is set to 6 after an entry action starts
+ * modeDispatchTable table and is set to 6 after an entry action starts
  * (include/bof3/ui/sisyou00_internal.h). */
 extern u8 D_801D4285;
 

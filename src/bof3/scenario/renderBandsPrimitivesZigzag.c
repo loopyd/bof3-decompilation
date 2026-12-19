@@ -4,7 +4,7 @@
  * lui plus an offset load, so the cell is its own fixed-address symbol. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
-void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
+void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 */
 void renderTranslucentSectorFan(
     const void* origin, s16 extent, s32 channel_mask);
 void renderSliversSteppedSegments(
@@ -51,7 +51,7 @@ void renderZigzagSegmentChain(s16 level);
  * this span's own literal. The `jal` word 0x0C0577C6 resolves to 0x8015DF18, an
  * address below this payload's 0x801D0C00 load base, so the callee belongs to
  * the shared main executable and keeps the generated raw name
- * func_8015DF18 / the main-executable lift dispatchSoundCue.
+ * queueFrontendCue / the main-executable lift dispatchSoundCue.
  * @status exact
  * @match 100.00
  * @residual none
@@ -65,6 +65,6 @@ void renderBandsPrimitivesZigzag(void) {
   if (--D_1F800044[9] == 0) {
     D_1F800044[9] = 0x3C;
     D_1F800044[1]++;
-    func_8015DF18(0x20E);
+    queueFrontendCue(0x20E);
   }
 }

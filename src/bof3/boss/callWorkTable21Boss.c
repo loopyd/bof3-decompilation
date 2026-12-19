@@ -7,7 +7,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * indexes: slot 0 = 0x800C1C30, slot 1 = 0x800C1FB8, slot 2 = 0x800C1C9C,
  * slot 3 = 0x800C1D90, slot 4 = 0x800C1E80, slot 5 = 0x800C1F2C,
  * slot 6 = 0x800C2024. The base sits inside the overlay's pointer run labelled
- * T_800C2180, which the reviewed Splat layout places as one data row, so only
+ * workStepHandlerTable, which the reviewed Splat layout places as one data row, so only
  * the indexed word is named here.
  */
 extern void (*D_800C21A4[])(void); /* @source 0x800C21A4 @kind data */

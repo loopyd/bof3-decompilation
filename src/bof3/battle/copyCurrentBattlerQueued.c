@@ -14,10 +14,10 @@ void copyCurrentBattlerQueued(void) {
 
   index = claimFreeActionSlot(0u, 6u) & 0xffu;
   scratch = *(Battle03LocalWork* volatile*)&D_1F800044;
-  D_801EC330[index].flag_09 = 0u;
+  queuedSlotStoreTable[index].flag_09 = 0u;
   work = *(Battle03LocalWork* volatile*)&D_1F800044;
-  D_801EC330[index].ptr_74 = (u32)scratch;
-  D_801EC330[index].unk_34 = (u32)work->unk_34;
-  D_801EC330[index].unk_38 = (u32)work->unk_38;
-  D_801EC330[index].unk_3c = *(u32*)((u8*)work + 0x3cu);
+  queuedSlotStoreTable[index].ptr_74 = (u32)scratch;
+  queuedSlotStoreTable[index].unk_34 = (u32)work->unk_34;
+  queuedSlotStoreTable[index].unk_38 = (u32)work->unk_38;
+  queuedSlotStoreTable[index].unk_3c = *(u32*)((u8*)work + 0x3cu);
 }

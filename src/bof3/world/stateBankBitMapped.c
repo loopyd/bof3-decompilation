@@ -5,7 +5,7 @@
  * this overlay family's neighbouring lifts read the same cell.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Byte +0x79 of the first 0x140-stride local work record of the shared run at
  * 0x80145E90. The neighbouring overlays read the same byte as that record's
@@ -17,11 +17,11 @@ extern u8 workRecordField79Table;
 
 /* Party-id to field-record index table of the shared main executable. The
  * World04 area191/area192 lifts index the 0xA4-byte field record array
- * 0x80144968 with `D_80181B10[code]`, so this reads one entry of that same
+ * 0x80144968 with `fieldRecordIndexTable[code]`, so this reads one entry of that same
  * mapping.
  * @source 0x80181B10 @kind table
  */
-extern u8 D_80181B10[];
+extern u8 fieldRecordIndexTable[];
 
 /* Flag bank of the shared main executable that the shared bit setter below
  * writes. This body passes its address, so it is declared as the object the
@@ -74,9 +74,9 @@ void stateBankBitMapped(
     void) {
   u8* record;
 
-  record = D_80146884;
+  record = workRecordCursorState;
   record[0x74] &= ~1u;
-  if (D_80181B10[workRecordField79Table] == 1) {
+  if (fieldRecordIndexTable[workRecordField79Table] == 1) {
     func_8015B5F4(&exeFlagBank, 0xD);
   }
 }

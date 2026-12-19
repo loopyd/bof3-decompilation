@@ -4,8 +4,8 @@
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Distance helper of the shared main executable: it takes two signed 16.16
  * coordinate words and answers their distance as a halfword. The original adds
@@ -47,7 +47,7 @@ void publishPairDistanceEqual(
     void) {
   s32 distance;
 
-  distance = (s16)sampleMapHeight(D_80145EC4, D_80145EC8);
+  distance = (s16)sampleMapHeight(sharedPositionXState, sharedPositionYState);
   if (D_80149318 == distance) {
     distance = distance - 0x20;
   }

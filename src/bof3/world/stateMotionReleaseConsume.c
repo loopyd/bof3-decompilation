@@ -11,7 +11,7 @@ extern u8 *D_1F800044;
  * and whose byte 0x01 it seeds when the scratch work record is released.
  * @source 0x80148210 @kind unknown
  */
-extern u16 *D_80148210;
+extern u16 *workCounterRecordState;
 
 /* Shared resident mover at 0x801B0DFC: it advances the work record by the step
  * word this step leaves in the argument register and consumes no result. */
@@ -74,8 +74,8 @@ void stateMotionReleaseConsume(
     *(s32 *)(record + 0x20) = 0;
     record[4] = 2;
     selectActiveWorkSequence(0x39);
-    ((u8 *)D_80148210)[1] = 4;
+    ((u8 *)workCounterRecordState)[1] = 4;
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

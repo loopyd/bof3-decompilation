@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 /* @source 0x801BE1B0 @kind function */
 extern void func_801BE1B0(u32 step);
 /* @source 0x8015B580 @kind function */
-extern void func_8015B580(void* block, u8 bit_index);
+extern void setSharedFlagBit(void* block, u8 bit_index);
 /* @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                          u8 context_kind);
@@ -45,16 +45,16 @@ void releaseFrontendSetProgress(void) {
       if (D_80143BB0 == 2) {
         return;
       }
-      func_8015C058();
+      releaseFrontendOverlay();
       func_801BE1B0(6);
-      func_8015B580(progress + 0x63C, 0x88);
+      setSharedFlagBit(progress + 0x63C, 0x88);
       break;
     case 0xA:
       if (D_80143BB0 == 2) {
         return;
       }
-      func_8015C058();
-      func_8015B580(progress + 0x63C, 0x89);
+      releaseFrontendOverlay();
+      setSharedFlagBit(progress + 0x63C, 0x89);
       resolveFrontSelection(0x79, 0x2A0000, 0x1A0000, 7);
       break;
     default:

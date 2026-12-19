@@ -22,7 +22,7 @@ void renderSelectedEntryPanels(void) {
   submitPanelPair(0, 78);
   entry = scratchpadWorkPointer;
   index = FIELD_REF(s16, entry, 0x3E);
-  amount = D_80144FE4[index];
+  amount = entryAvailabilityTable[index];
   if (amount != 0) {
     renderSlidingAmountSummary((u8)index, amount, 0);
     sprite = scratchpadWorkPointer;

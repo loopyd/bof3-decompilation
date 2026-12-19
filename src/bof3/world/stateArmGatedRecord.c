@@ -10,7 +10,7 @@
 void stateArmGatedRecord(void) {
   World00Area016Scratch* scratch;
 
-  if (D_801454F2 == 2) {
+  if (workGateModeState == 2) {
     return;
   }
   if ((D_80146258 & 0x100u) != 0) {

@@ -24,12 +24,12 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind data */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Shared main-executable helpers of the release sequence. */
-void func_8015B580(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 void setFrontLocalMode(u16 local_mode);
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F38DC
  * @behavior Four-state front-end startup sequence of this overlay keyed by the
@@ -62,7 +62,7 @@ void stateFrontendSequence(
   switch (*state) {
   case 0:
     if (D_80143BB0 != 2) {
-      func_8015B580((u8*)state + 0x63C, 0x72);
+      setSharedFlagBit((u8*)state + 0x63C, 0x72);
       func_8019FA28(0x25, 0x2C8000, 0x270000, 1);
       D_80143F1D = 0xFE;
       *state = *state + 1;
@@ -71,7 +71,7 @@ void stateFrontendSequence(
   case 1:
     mode = &D_80143BB0;
     if (*mode == 0) {
-      func_80150224(0xB5);
+      startFrontendAction(0xB5);
       *mode = 2;
       *state = *state + 1;
     }
@@ -85,7 +85,7 @@ void stateFrontendSequence(
     break;
   case 3:
     if (frontModeGate == 0) {
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       *state = 0;
       D_80146867 = 0;

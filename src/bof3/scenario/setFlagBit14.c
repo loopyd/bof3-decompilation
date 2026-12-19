@@ -2,7 +2,7 @@
 
 extern u32 D_8014686C;
 
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FC810
  * @behavior Thin overlay wrapper setting flag bit 0x14 in the active scenario
@@ -23,5 +23,5 @@ void func_8015B580(u32 arg0, s32 arg1);
  * @residual none
  */
 void setFlagBit14(void) {
-  func_8015B580(D_8014686C, 0x14);
+  setSharedFlagBit(D_8014686C, 0x14);
 }

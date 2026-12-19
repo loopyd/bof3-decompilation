@@ -19,7 +19,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Shared halfword countdown the mode-1 arm arms with 0x1E and the mode-2 arm
  * steps. It sits between the state-entry byte and the scratch word of the same
  * shared block. */
-extern u16 D_801448EE; /* @source 0x801448EE @kind data */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 
 /* Shared scenario progress byte the mode-1 gate waits for 1 on, which the
  * mode-2 arm increments once the countdown runs out, and which the mode-3 gate
@@ -46,12 +46,12 @@ extern u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared selector request helper of the main executable. The mode-3 arm passes
  * the mode selector 3; the argument role stays structural. The generated
  * undefined-funcs map binds the address. */
-extern void func_80150224(u32 arg0); /* @source 0x80150224 */
+extern void startFrontendAction(u32 arg0); /* @source 0x80150224 */
 
 /* Shared overlay release helper of the main executable. The mode-4 arm runs it
  * before clearing the shared state pair. The generated undefined-funcs map
  * binds the address. */
-extern void func_8015C058(void); /* @source 0x8015C058 */
+extern void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* Name evidence: 0x801448EC is the shared mode byte and 0x801F2C1C the leading
  * table-data base this body dispatches through, and this span carries the
@@ -132,7 +132,7 @@ void stateModeStepAdvance(void) {
         *(u32*)(record + 0x34) = 0x460000;
         *(u32*)(record + 0x38) = 0x340000;
       }
-      D_801448EE = 0x1E;
+      frontendCountdownState = 0x1E;
       fairyProgress = 2;
     }
     break;
@@ -141,7 +141,7 @@ void stateModeStepAdvance(void) {
       u16* counter;
       u8* progress;
 
-      counter = &D_801448EE;
+      counter = &frontendCountdownState;
       if (--*counter != 0) {
         break;
       }
@@ -154,7 +154,7 @@ void stateModeStepAdvance(void) {
     if (g_ScenarioProgress != 0) {
       break;
     }
-    func_80150224(3);
+    startFrontendAction(3);
     D_80143BB0 = 2;
     fairyProgress = 4;
     break;
@@ -162,7 +162,7 @@ void stateModeStepAdvance(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     break;

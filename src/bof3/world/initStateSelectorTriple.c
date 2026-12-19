@@ -5,9 +5,9 @@ extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
 extern u8 fairyProgress;
 /* @source 0x801448ED @kind unknown */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2C68
  * @behavior Runs the shared front-end startup helper at 0x8015C088 and then
@@ -34,9 +34,9 @@ void func_8015C088(void);
  * @residual Constant scratch register and final two byte-store scheduling differ.
  */
 s32 initStateSelectorTriple(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x2C;
   fairyProgress = 0;
-  D_801448ED = 0xD;
+  fairySlotIndexState = 0xD;
   return 0;
 }

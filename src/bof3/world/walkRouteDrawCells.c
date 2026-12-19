@@ -6,11 +6,11 @@
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 /* Shared route-step table: entry i holds the first-coordinate step at
- * D_80181B00 and the second-coordinate step at D_80181B01, two bytes per
+ * walkStepXTable and the second-coordinate step at walkStepYTable, two bytes per
  * entry, so the original indexes it with the route byte times two. Both step
  * bytes are read unsigned here and sign-extended at use. */
-extern u8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern u8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, addressed as column * 4 + row / 2. */
@@ -18,12 +18,12 @@ extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* Record published through the global pointer cell at 0x80148210: when the
  * walk moved at least one step its byte 7 takes the step count plus one. */
-extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Overlay cell block queue of this target and shared cue dispatcher of the
  * resident executable. */
 void queueCellBlock(s32 row, s32 col, u32 size);
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3460
  * @behavior Route walk and cell draw step. It takes the signed halfword pair
@@ -82,10 +82,10 @@ void walkRouteDrawCells(void) {
   work = workRecordSlot;
   route = (work[8] & 7) * 2;
   while (1) {
-    if ((u16)(row += (s8)D_80181B00[route]) >= 7) {
+    if ((u16)(row += (s8)walkStepXTable[route]) >= 7) {
       break;
     }
-    if ((u16)(col += (s8)D_80181B01[route]) >= 7) {
+    if ((u16)(col += (s8)walkStepYTable[route]) >= 7) {
       break;
     }
     if (row & 1) {
@@ -101,9 +101,9 @@ void walkRouteDrawCells(void) {
     steps += 4;
   }
   if ((u8)steps != 0) {
-    D_80148210[7] = steps + 1;
+    workCounterRecordState[7] = steps + 1;
   }
   *(s32*)(SPAD_PTR_SLOT(u8, 0x44) + 0x14) = 0;
   queueCellBlock((s16)row, (s16)col, 0);
-  func_8015DF18(0x203);
+  queueFrontendCue(0x203);
 }

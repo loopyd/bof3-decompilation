@@ -10,8 +10,8 @@
 void armRecordFlag8Reset(void) {
   s16 *ptr;
 
-  ((u8 *)D_8014639C.record)[8] |= 2;
-  ((s16 *)D_8014639C.record)[2] = -5;
-  ptr = D_8014639C.record;
+  ((u8 *)selectionRecordPointerState.record)[8] |= 2;
+  ((s16 *)selectionRecordPointerState.record)[2] = -5;
+  ptr = selectionRecordPointerState.record;
   ptr[3] = -1;
 }

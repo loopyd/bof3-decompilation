@@ -31,3 +31,7 @@ WEAK_SYMBOL_AT(advanceRenderTrailRecords, 0x801f42e8);
 WEAK_SYMBOL_AT(renderRecordSectorFan, 0x801f4bc0);
 WEAK_SYMBOL_AT(spawnSectorRecord, 0x801f4dbc);
 WEAK_SYMBOL_AT(effectRecordSetupTable, 0x801f5f58);
+WEAK_SYMBOL_AT(sectorRecordScriptTable, 0x801f5fb8);
+WEAK_SYMBOL_AT(sectorScriptEntryTable, 0x801f63f8);
+WEAK_SYMBOL_AT(statusConditionDataTable, 0x801f6418);
+WEAK_SYMBOL_AT(sectorLatchPointerTable, 0x801f64f8);

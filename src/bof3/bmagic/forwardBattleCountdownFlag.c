@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
@@ -10,7 +10,7 @@ void clearQueuedSlotState(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. This target's generated undefined_syms_auto.txt
+ * markBattlerTargetReady consumes. This target's generated undefined_syms_auto.txt
  * already binds the address, and the byte lives outside this overlay, so it
  * keeps its address-qualified name. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
@@ -20,7 +20,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * unsigned halfword load, an ori and a halfword store that re-materialises the
  * address into $at. It lives outside this overlay, so it keeps its
  * address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEF64
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once,
@@ -28,7 +28,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           object's byte at offset 0xB is non-zero (lbu, bnez with an empty
  *           delay slot). Otherwise it loads the shared battle byte at
  *           0x80146384 unsigned and passes it zero-extended to the shared
- *           helper func_800A9820, re-reads the pointer cell and stores the
+ *           helper markBattlerTargetReady, re-reads the pointer cell and stores the
  *           countdown 0x1E into work byte 0x9 at byte width, raises bit 0x4 of
  *           the shared battle global halfword 0x801462E8 (unsigned halfword
  *           load, ori, halfword store through $at) and then invokes the shared
@@ -65,9 +65,9 @@ void forwardBattleCountdownFlag(void) {
   u8 *work = g_battle_work;
 
   if (work[0xB] == 0) {
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     g_battle_work[9] = 0x1E;
-    D_801462E8 |= 4;
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

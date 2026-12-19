@@ -22,7 +22,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * lui %hi, addiu %lo - and adds the scaled index afterwards, so the address is
  * reached as one base plus an index and the generated undefined_syms_auto.txt
  * row for it stays binding. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 
 /* Record helper of the main executable at 0x800AF2B4, not lifted, so its effect
  * stays unestablished. The original passes a record base and a constant; this
@@ -32,7 +32,7 @@ extern void func_800AF2B4(u8 *record, u32 mode);
 /* Shared main-executable helper at 0x800AF764. This overlay calls it with no
  * arguments and no result as a step ends; the generated undefined_funcs_auto.txt
  * row for that address binds it. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's own draw step at 0x801EF6A0, still an asm row in this target:
  * it selects a draw mode from GetGraphType, installs it on the prim cursor and
@@ -47,7 +47,7 @@ void func_801EF6A0(void);
  *           holds, then calls the main executable record helper func_800AF2B4
  *           with the entry address - the 0x78-byte-stride store based at
  *           0x801EC330 scaled by that index - and the constant 3. It follows
- *           with the shared main executable step helper func_800AF764 and this
+ *           with the shared main executable step helper updateBattleWorkPass and this
  *           overlay draw step func_801EF6A0, both with no arguments and no
  *           result. After those three calls it reads the scratchpad work-object
  *           pointer cell 0x1F800044 once and decrements work-object byte 0xA
@@ -68,8 +68,8 @@ void callActionSlotStep(void) {
   u8 countdown;
 
   slot = record801EB4E0[0xA];
-  func_800AF2B4(&D_801EC330[slot * 0x78], 3u);
-  func_800AF764();
+  func_800AF2B4(&queuedSlotStoreTable[slot * 0x78], 3u);
+  updateBattleWorkPass();
   func_801EF6A0();
   countdown = g_battle_work[0xA] - 1;
   g_battle_work[0xA] = countdown;

@@ -12,15 +12,15 @@ s32 raiseModeFlags3(u8 mode);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss01816Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss01816Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss01816Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss01816Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C26DC
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
  * selectMode41Branch (progress switch: reads the battleStateFlags bit 0x2, selects
- * progress 0x1A/0x29 from the D_801462ED bit 0x2 or 0x1C/0x3A from
- * func_8015B5D4 probes, stores it to D_80146875, then copies four halfwords
+ * progress 0x1A/0x29 from the battlePhaseFlagState bit 0x2 or 0x1C/0x3A from
+ * testSharedFlagBit probes, stores it to D_80146875, then copies four halfwords
  * into D_801FD6FC..D_801FD702) into 0x801463A4, setupOwner2Bands (setup: starts
  * the 0x801EB630 segments through func_800AC870 and flushes with
  * func_800AC844) into 0x801463A8, and the mode dispatcher raiseModeFlags3
@@ -34,7 +34,7 @@ extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks21(void) {
-  D_801463A4 = selectMode41Branch;
-  D_801463A8 = setupOwner2Bands;
+  battleFrontHookState = selectMode41Branch;
+  battleFrontendHookState = setupOwner2Bands;
   D_801463AC = (Boss01816Handler)raiseModeFlags3;
 }

@@ -28,7 +28,7 @@ void renderTranslucentGouraudTriangle(
  * Evidence: the packet identity is the helper's own store schedule - colour
  * triples at cursor +0x04/+0x05/+0x06, +0x0C/+0x0D/+0x0E and
  * +0x14/+0x15/+0x16 with the projected pairs at +0x08, +0x10 and +0x18,
- * func_8017A97C stamping the primitive and appendRenderPrim(1, 0x1C) linking it -
+ * seedTrianglePrimitive stamping the primitive and appendRenderPrim(1, 0x1C) linking it -
  * which is the POLY_G3 layout the exact func_801F8360 body and
  * drawTranslucentFanOfEightGouraudTrianglesAroundOriginAtScaleFromStartAngleScenarioSce15ef000_801D1540
  * build through the same seed, and the helper's index arithmetic

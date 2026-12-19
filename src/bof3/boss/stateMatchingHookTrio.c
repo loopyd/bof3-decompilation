@@ -4,7 +4,7 @@ typedef void (*Boss03416Handler)(void);
 
 /* Party-record byte 0x13C of the 0x140-byte run this tree anchors at
  * 0x80145E90, read here as a standalone cell. */
-extern u8 D_80145FCC[]; /* @source 0x80145FCC @kind data */
+extern u8 characterIndexTable[]; /* @source 0x80145FCC @kind data */
 /* Shared byte the caller sets; sibling sources read it as a field-record index
  * of the 0xA4-byte records at 0x80144968, the same kind of index a work
  * record's byte 0x13C holds. */
@@ -15,8 +15,8 @@ extern u8 D_800C2778; /* @source 0x800C2778 @kind data */
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss03416Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss03416Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss03416Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss03416Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss03416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* Overlay entry points this installer publishes, all still unmatched rows of
@@ -29,7 +29,7 @@ void dispatchBattleModeStep(void); /* @source 0x800C1F30 */
  * @behavior Overlay installer that selects a party slot and then publishes this
  * overlay's battle step handler trio. It loads the shared byte D_80181B14 once,
  * walks the three 0x140-byte party records of the run 0x80145E90 reading each
- * record's byte 0x13C through the cell D_80145FCC, and for every slot whose
+ * record's byte 0x13C through the cell characterIndexTable, and for every slot whose
  * 0x13C byte equals that shared byte it stores the slot number into this
  * overlay's byte D_800C2778, which the published handlers load as an index. The
  * walk is bounded only by masking the counter to a byte and comparing it
@@ -61,12 +61,12 @@ void stateMatchingHookTrio(void) {
   i = 0;
   do {
     offset = i * 0x140;
-    if (D_80145FCC[offset] == index) {
+    if (characterIndexTable[offset] == index) {
       D_800C2778 = i;
     }
     i++;
   } while (i < 3);
-  D_801463A4 = stateProgressUnitRecords;
-  D_801463A8 = setupSceneWorkRecord;
+  battleFrontHookState = stateProgressUnitRecords;
+  battleFrontendHookState = setupSceneWorkRecord;
   D_801463AC = dispatchBattleModeStep;
 }

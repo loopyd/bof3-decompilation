@@ -25,14 +25,14 @@ void scanNotificationQueue(void) {
     if (kind == 4) {
       if (!(seen & 1)) {
         s32 slot = pendingQueueAppendIndex * 2;
-        D_80145E60[slot] = kind;
+        pendingNotificationTable[slot] = kind;
         pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
         seen |= 1;
       }
     } else if (kind == 5) {
       if (!(seen & 2)) {
         s32 slot = pendingQueueAppendIndex * 2;
-        D_80145E60[slot] = 5;
+        pendingNotificationTable[slot] = 5;
         pendingQueueAppendIndex = pendingQueueAppendIndex + 1;
         seen |= 2;
       }

@@ -15,7 +15,7 @@ void liftScratchHeightState03(void) {
     scratch->state_03 = 0;
   }
 
-  if (D_801454F2 == 0 && D_80143BB0 != 2 && (D_80146258 & 0x100u) == 0) {
+  if (workGateModeState == 0 && D_80143BB0 != 2 && (D_80146258 & 0x100u) == 0) {
     scratchpadWorkPointer->state_03 = 1;
   }
 

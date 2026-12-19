@@ -7,6 +7,6 @@
  * @residual none
  */
 void stateFlagBit29Clear(void) {
-  func_8015B580((void*)D_8014686C, 0x29u);
-  func_8015B5A8((void*)D_8014686C, 0x28u);
+  setSharedFlagBit((void*)D_8014686C, 0x29u);
+  clearSharedFlagBit((void*)D_8014686C, 0x28u);
 }

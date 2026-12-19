@@ -16,13 +16,13 @@ s32 accumulateEligibleTemplateTotal(s32 arg0) {
   if (localBattlerCount != 0) {
     do {
       if ((u8)testFlag400WhenEligible(index) != 0) {
-        record = mapTemplateIndex(D_80145E90[index].unk_79);
-        if (D_80144968[record].words_00[2] + arg0 <= 0x98967Eu) {
-          record = mapTemplateIndex(D_80145E90[index].unk_79);
-          D_80144968[record].words_00[2] += arg0;
+        record = mapTemplateIndex(partyWorkRecordTable[index].unk_79);
+        if (characterRecordTable[record].words_00[2] + arg0 <= 0x98967Eu) {
+          record = mapTemplateIndex(partyWorkRecordTable[index].unk_79);
+          characterRecordTable[record].words_00[2] += arg0;
         } else {
-          record = mapTemplateIndex(D_80145E90[index].unk_79);
-          D_80144968[record].words_00[2] = 0x98967Fu;
+          record = mapTemplateIndex(partyWorkRecordTable[index].unk_79);
+          characterRecordTable[record].words_00[2] = 0x98967Fu;
         }
       }
       index += 1;

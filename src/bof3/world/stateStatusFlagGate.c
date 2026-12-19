@@ -10,19 +10,19 @@ extern u8 fairyProgress;
  * selects in the flag bank its first argument addresses. This target's own
  * exact lifts of the neighbouring handlers reach the same helper.
  */
-void func_8015B580(void* bitmap, s32 bit_index);
+void setSharedFlagBit(void* bitmap, s32 bit_index);
 
 /* Shared front-end startup helper of the main executable, also reached from the
  * neighbouring handlers of this target.
  */
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F4920
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on
  *           every path and, while the shared gate byte at 0x801490C7 is zero,
  *           sets bit 0x8F of the shared flag bank at 0x80144F28 through the
- *           shared bit helper func_8015B580, runs the shared front-end startup
- *           helper func_8015C088, then requests state entry 0x3B through the
+ *           shared bit helper setSharedFlagBit, runs the shared front-end startup
+ *           helper startFrontendSession, then requests state entry 0x3B through the
  *           shared state byte at 0x801448EB with progress 0 in the shared byte
  *           at 0x801448EC. The gate is read with `lb` (so the cell is s8) and
  *           that load is hoisted above the status store; `bnez` jumps to the
@@ -46,7 +46,7 @@ void func_8015C088(void);
  * startup helper the world family runs, and 0x80144F28 is the main-RAM flag bank
  * that the shared bit helper 0x8015B580 writes for every handler of this family
  * (overlay World02 area108 target emi/world02/area108/14 reaches the same bank
- * as `D_801448ED + 0x63B`, overlay World03 area140 target emi/world03/area140/13
+ * as `fairySlotIndexState + 0x63B`, overlay World03 area140 target emi/world03/area140/13
  * passes the bank base itself). The payload names this body only from a table
  * word: 0x801F4F44 holds 0x801F4920 inside the handler run
  * 0x801F4F30..0x801F4F4C of the script blob, and no in-image `jal` reaches it,
@@ -59,7 +59,7 @@ void func_8015C088(void);
  * 0x0A in place of this span's zero progress, so that body carried the order of
  * the status store, the hoisted gate load, the startup call and the entry tuple
  * while every literal here is written from this span's own bytes. The inserted
- * `func_8015B580(exeFlagBank, 0x8F)` statement takes its operand form from
+ * `setSharedFlagBit(exeFlagBank, 0x8F)` statement takes its operand form from
  * clearWorkByte74Bit0AndSetSharedFlagBankBit54ThenResetScratchWorkByteWhenWorkRecordKind5To7World03Area14013_801F3DAC,
  * an exact lift that passes the same bank base and bit index pair.
  *
@@ -76,8 +76,8 @@ void stateStatusFlagGate(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015B580(exeFlagBank, 0x8F);
-    func_8015C088();
+    setSharedFlagBit(exeFlagBank, 0x8F);
+    startFrontendSession();
     uiMode = 0x3B;
     fairyProgress = 0;
   }

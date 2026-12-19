@@ -12,3 +12,4 @@ WEAK_SYMBOL_AT(renderRingParityQuads, 0x801ef1fc);
 WEAK_SYMBOL_AT(dispatchCountdownMatrix, 0x801f0018);
 WEAK_SYMBOL_AT(stateDrawCountdownRelease, 0x801f00d8);
 WEAK_SYMBOL_AT(renderJitterTriangleBands, 0x801f012c);
+WEAK_SYMBOL_AT(actionSlotSeedTable, 0x801f062c);

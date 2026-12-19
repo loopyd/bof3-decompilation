@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Flag bank pointer of the shared main executable. The shared scenario loader
- * at 0x801A7704 publishes it as the scenario table D_80144E88 plus the current
+ * at 0x801A7704 publishes it as the scenario table scenarioFlagBankTable plus the current
  * scenario id times 8, so it addresses the active scenario's flag bank. This
  * overlay's neighbouring flag wrappers read the same word and hand it to the
  * shared bit setter and clearer.

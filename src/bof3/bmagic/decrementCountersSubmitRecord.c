@@ -17,20 +17,20 @@ typedef struct BmagicMagic16903CounterRecord {
     u8 pad_03[9];
 } BmagicMagic16903CounterRecord;
 
-extern BmagicMagic16903CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern BmagicMagic16903CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 
 /* Shared local work-record table at 0x80145E90, 0x140 bytes per record. The
- * selected record is submitted through func_80196718 when the countdown ends. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+ * selected record is submitted through submitBattleRecord when the countdown ends. */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Shared main-executable record submit helper, bound by this target's
  * generated undefined-funcs map; it receives the selected record pointer. */
-extern void func_80196718(void *arg0); /* @source 0x80196718 @kind function */
+extern void submitBattleRecord(void *arg0); /* @source 0x80196718 @kind function */
 
 /* Shared main-executable helper, bound by this target's generated
  * undefined-funcs map; the original passes the zero-extended byte 4 of the
  * work object. */
-extern void func_800AF814(u8 arg0); /* @source 0x800AF814 @kind function */
+extern void completeBattlerTarget(u8 arg0); /* @source 0x800AF814 @kind function */
 
 /* @source 0x801EF688
  * @behavior Entry 8 (index 8, word at 0x801EEC24) of the thirteen-word code
@@ -44,8 +44,8 @@ extern void func_800AF814(u8 arg0); /* @source 0x800AF814 @kind function */
  *           then re-reads the cell and pre-decrements work byte 9 the same way
  *           and tests the stored byte against zero. Only when the countdown
  *           reaches zero does it submit the 0x140-byte record at 0x80145E90
- *           selected by the saved work byte 4 through func_80196718, call
- *           func_800AF814 with a fresh read of work byte 4, and increment work
+ *           selected by the saved work byte 4 through submitBattleRecord, call
+ *           completeBattlerTarget with a fresh read of work byte 4, and increment work
  *           byte 2. Takes no arguments and returns nothing; the 0x28-byte
  *           frame keeps $ra at 0x20. The roles of the helper calls and slot
  *           fields stay literal. Shape evidence: the record declaration and
@@ -64,13 +64,13 @@ void decrementCountersSubmitRecord(void) {
     u8 *record;
 
     index = g_battle_work[4];
-    D_80145BD6[g_battle_work[0xA]].counter_00--;
-    D_80145BD6[g_battle_work[0xA]].counter_01--;
-    D_80145BD6[g_battle_work[0xA]].counter_02--;
-    record = D_80145E90 + index * 0x140u;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_00--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_01--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_02--;
+    record = partyWorkRecordTable + index * 0x140u;
     if (--g_battle_work[9] == 0) {
-        func_80196718(record);
-        func_800AF814(g_battle_work[4]);
+        submitBattleRecord(record);
+        completeBattlerTarget(g_battle_work[4]);
         g_battle_work[2]++;
     }
 }

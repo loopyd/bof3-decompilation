@@ -18,7 +18,7 @@ extern u8 D_801F4D94[];
 /* Shared front-end helpers of the main executable, outside this payload; this
  * target's generated undefined_funcs_auto.txt binds their addresses, so the raw
  * names stay and no map row is owed. */
-void func_8015C088(void);
+void startFrontendSession(void);
 void func_801C16B8(void);
 
 /* In-payload run emitter of this target at 0x801F4300. */
@@ -63,13 +63,13 @@ void dispatchRecordMode(
     queueMarkerRun(D_801F4D94 + 5, 0);
     break;
   case 0xC001:
-    func_8015C088();
+    startFrontendSession();
     func_801C16B8();
     uiMode = 0x34;
     fairyProgress = 0;
     break;
   case 0xC002:
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x34;
     fairyProgress = 0xA;
     break;

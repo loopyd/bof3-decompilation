@@ -15,14 +15,14 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 /* Shared main-executable helper that raises battler status flags: its exact
  * callers pass this target byte with one flag word and it ORs that word into
  * the status of the battlers the byte selects. */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
 
 /* Shared main-executable helper of unresolved role. Its selector is the only
  * argument, and 0x101 is the value this span passes; the exact bmagic lift
  * subtractWorkWord20From14ThenSeedSixtyFourRecordsAndAdvanceWorkByte2
  * BmagicMagic12503_801EF960 calls it with the same selector, while the caller
  * of another overlay passes 0x100, so the role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EEF54
  * @behavior Counts down work byte 0x9 through the scratchpad work-object
@@ -32,7 +32,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  *           reaches zero it invokes the main-executable helper at 0x8015D71C
  *           with selector 0x101, then passes the shared battle target byte at
  *           0x80146384 (unsigned load, zero-extended) and the flag word 0x10
- *           to func_800A9610, which raises that flag on the battlers the byte
+ *           to raiseBattlerStatusFlag, which raises that flag on the battlers the byte
  *           selects, and finally reloads the work pointer cell and increments
  *           work byte 0x1 by one at byte width. Takes no arguments, returns
  *           nothing, and the 0x18-byte frame only keeps $ra at 0x10 across the
@@ -63,8 +63,8 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  */
 void decrementInvokeRaiseTarget(void) {
     if (--g_battle_work[9] == 0) {
-        func_8015D71C(0x101);
-        func_800A9610(D_80146384, 0x10);
+        requestResourceSelector(0x101);
+        raiseBattlerStatusFlag(D_80146384, 0x10);
         g_battle_work[1]++;
     }
 }

@@ -31,7 +31,7 @@ extern int rand(void);
  * seedMotionTintAndChannelFieldsThenAdvanceWorkByte2BmagicMagic00800_801F05FC
  * declares the same one-argument prototype and passes a constant selector; this
  * body passes 0x101 and then 0x102. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* @source 0x801EF1C8
  * @behavior Entry 3 of the five-word code pointer run at 0x801EEC04
@@ -108,8 +108,8 @@ void stateFortyComplementCounting(void) {
       count[0xB]++;
     }
   }
-  func_8015D71C(0x101);
-  func_8015D71C(0x102);
+  requestResourceSelector(0x101);
+  requestResourceSelector(0x102);
   count = g_battle_work;
   count[2]++;
 }

@@ -8,7 +8,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared front-end effect-busy halfword at 0x80143C40, the same word the
  * sibling state handlers in this overlay test. */
-extern u16 D_80143C40; /* @source 0x80143C40 @kind unknown */
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind unknown */
 
 /* Shared effect-bank byte at 0x8014832E, bound by the shared map. */
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
@@ -76,7 +76,7 @@ void claimFrameCadenceIdle(
   }
   renderEffectEntriesAdvance();
   stepActiveActiveRecords();
-  if (D_80143C40 == 0) {
+  if (frontModeGateState == 0) {
     setFrontLocalMode(9);
     D_8014832E = 0;
     scratchpadWorkPointer[1]++;

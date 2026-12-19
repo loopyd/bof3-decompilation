@@ -17,16 +17,16 @@ void initBootDisplayEnvs(void);
 void clearBootOtEntry(u8* work);
 void captureBootVsync(void);
 void runLogoExe(void);
-void func_8014AFC0(void);
+void pollPadPressedEdges(void);
 void dispatchCallbackSlots(void);
 void initCallbackSlots(void);
-void func_8014E22C(void);
+void uploadPendingVramImage(void);
 s32  resourceLoadImageFile(const char* path);
 void clearRenderRect(s16 x, s16 y, s16 width, s16 height);
-void func_8014E6D0(void);
+void flushPendingBankImages(void);
 void initMainLookupState(void);
-void func_8015CEBC(void);
-void func_8015D044(void);
+void shutdownAudioRuntime(void);
+void pollSpuVoiceKeys(void);
 
 /* Newly discovered SLUS services — pending decompilation. */
 void yieldCallbackSlotScheduler(u16 countdown);
@@ -66,7 +66,7 @@ void    copyEmiTransferChunk(void);
 void    selectEmiPauseMode(void);
 void    dispatchEmiModeCallback(void);
 int     dequeueIntRpIrq(void);
-void    func_80163010(void);
+void    tickXaServiceMode(void);
 
 /* Remaining reviewed SLUS services, kept address-traceable pending promotion. */
 void initFamilyStreamSlot(u8 index, u8 family);

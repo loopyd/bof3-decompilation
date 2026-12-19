@@ -25,7 +25,7 @@
  * record, re-seeds the current primitive from `g_PrimCursor`, copies the four
  * projected position words at offsets `0x08`/`0x10`/`0x18`/`0x20` of the
  * record into it and fills its texture window from the target-local byte
- * columns `D_801F51D8` (u origin), `D_801F51DC` (v origin) and `D_801F51E0`
+ * columns `panelUOriginTable` (u origin), `panelVOriginTable` (v origin) and `panelTileSizeTable`
  * (tile size) at index `layer`, scrolling v by
  * `(size * (scratch u16 at 0x38)) / 0x10000`, before queueing the cell through
  * `linkGridPrimitive(..., 1, 0x28)` with both coordinates shifted left by `16`.
@@ -91,7 +91,7 @@ void renderTexturedPanelGrid(void) {
   scratch = scratchpadWorkPointer;
   layer = (s32)scratch->unk_0b - 2;
   scratch->unk_38 = scratch->unk_38 + 0x800 + (layer << 10);
-  if (D_80104001 + 8 < FIELD_REF(s16, scratch, 0x3au)) {
+  if (mapHeightState + 8 < FIELD_REF(s16, scratch, 0x3au)) {
     FIELD_REF(s16, scratch, 0x3au) = -8;
   }
 
@@ -170,32 +170,32 @@ void renderTexturedPanelGrid(void) {
       *(u8*)(primitive + 5) = 0x28;
       *(u8*)(primitive + 6) = 0x28;
 
-      *(u8*)(primitive + 0x0c) = D_801F51D8[layer] + column * D_801F51E0[layer];
-      *(u8*)(primitive + 0x0d) = D_801F51DC[layer] +
-                                 row * D_801F51E0[layer] -
-                                 (D_801F51E0[layer] *
+      *(u8*)(primitive + 0x0c) = panelUOriginTable[layer] + column * panelTileSizeTable[layer];
+      *(u8*)(primitive + 0x0d) = panelVOriginTable[layer] +
+                                 row * panelTileSizeTable[layer] -
+                                 (panelTileSizeTable[layer] *
                                   FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) /
                                      0x10000;
       *(u8*)(primitive + 0x14) =
-          D_801F51E0[layer] +
-          (D_801F51D8[layer] + column * D_801F51E0[layer]);
-      *(u8*)(primitive + 0x15) = D_801F51DC[layer] +
-                                 row * D_801F51E0[layer] -
-                                 (D_801F51E0[layer] *
+          panelTileSizeTable[layer] +
+          (panelUOriginTable[layer] + column * panelTileSizeTable[layer]);
+      *(u8*)(primitive + 0x15) = panelVOriginTable[layer] +
+                                 row * panelTileSizeTable[layer] -
+                                 (panelTileSizeTable[layer] *
                                   FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) /
                                      0x10000;
-      *(u8*)(primitive + 0x1c) = D_801F51D8[layer] + column * D_801F51E0[layer];
+      *(u8*)(primitive + 0x1c) = panelUOriginTable[layer] + column * panelTileSizeTable[layer];
       *(u8*)(primitive + 0x1d) =
-          D_801F51E0[layer] +
-          (D_801F51DC[layer] + row * D_801F51E0[layer] -
-           (D_801F51E0[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
+          panelTileSizeTable[layer] +
+          (panelVOriginTable[layer] + row * panelTileSizeTable[layer] -
+           (panelTileSizeTable[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
       *(u8*)(primitive + 0x24) =
-          D_801F51E0[layer] +
-          (D_801F51D8[layer] + column * D_801F51E0[layer]);
+          panelTileSizeTable[layer] +
+          (panelUOriginTable[layer] + column * panelTileSizeTable[layer]);
       *(u8*)(primitive + 0x25) =
-          D_801F51E0[layer] +
-          (D_801F51DC[layer] + row * D_801F51E0[layer] -
-           (D_801F51E0[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
+          panelTileSizeTable[layer] +
+          (panelVOriginTable[layer] + row * panelTileSizeTable[layer] -
+           (panelTileSizeTable[layer] * FIELD_REF(u16, scratchpadWorkPointer, 0x38u)) / 0x10000);
 
       linkGridPrimitive(
           (FIELD_REF(s16, scratchpadWorkPointer, 0x36u) - 2 + layer + column) << 16,

@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * keeps it in a register, and then uses offset 0 for the word store and for
  * each of the three byte re-reads of the grey tint, so the spelling below works
  * through a word pointer. */
-extern u32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Shared three-vertex / four-vertex primitive seed helper at 0x8017A9A4: the
  * flat-quad seed the exact bmagic sibling renderFlatWedgesRadii gives its own
@@ -74,7 +74,7 @@ void renderFullscreenTintQuad(void) {
   prim = (POLY_F4 *)g_PrimCursor;
   func_8017A9A4(prim);
   SetSemiTrans(prim, g_battle_work[0xB]);
-  shade = &D_1F80000C;
+  shade = &scratchpadCentreYState;
   *shade = g_battle_work[0xA] * 15 + 15;
   prim->x0 = 0;
   prim->y0 = 0;

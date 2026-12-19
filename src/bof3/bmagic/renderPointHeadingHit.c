@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * proven, so the name stays address-anchored, exactly as the exact
  * same-target sibling above declares it. Bound through this target generated
  * undefined_syms_auto.txt row. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle target byte at 0x80146384 in main RAM, forwarded with the flag
  * word 0x10 to the battler status helper when this step raises that flag. The
@@ -47,10 +47,10 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * five flat rows and stores into them in this order. Bound through this target
  * generated undefined_syms_auto.txt rows. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Point helper of the main executable: it takes the four-word point this body
  * projects from the 0x8014638C record, whose fourth word is never assigned, and
@@ -83,8 +83,8 @@ extern u32 func_800AF66C(u8 *record, u32 size); /* @source 0x800AF66C */
  * The no-argument service shape is the one the exact same-target sibling
  * callDispatchStepService calls, and the status
  * helper keeps the two-argument shape every bmagic lift of this family uses. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 */
 
 /* Action-slot allocator of the main executable: it returns the index of the
  * entry it claimed, zero-extended here, or 0xFF when the pool holds no free
@@ -138,11 +138,11 @@ extern void stateCompactWorkRows(void); /* @source 0x801F02B0 */
  *           unsigned compare does it copy the record words and raise work byte
  *           0x2 exactly as the hit arm does, through one further cell read that
  *           serves both the test and the stores.
- *           It then calls the shared service func_800AF764 and the overlay step
+ *           It then calls the shared service updateBattleWorkPass and the overlay step
  *           stateCompactWorkRows unconditionally, re-reads the cell and, while work
  *           byte 0x2 is not 1 and work byte 0x4 is zero, forwards the shared
  *           battle target byte 0x80146384 with the flag word 0x10 to the battler
- *           status helper func_800A9610 so that this step raises that flag.
+ *           status helper raiseBattlerStatusFlag so that this step raises that flag.
  *           Last, while work byte 0x2 is exactly 2, it claims an action slot
  *           through claimFreeActionSlot(1, 0x18), scales the returned index by the
  *           0x78-byte slot stride and fills five fields of the entry: byte
@@ -193,7 +193,7 @@ void renderPointHeadingHit(void) {
   if (g_battle_work[0xA] < 8) {
     g_battle_work[0xA] += 1;
   }
-  record = D_8014638C;
+  record = battleSourceRecordState;
   point[0] = (*(s32 *)(record + 0x34) >> 9) - 0x4000;
   point[1] = (*(s32 *)(record + 0x38) >> 9) - 0x4000;
   point[2] = (*(s32 *)(record + 0x3C) + 0x800000) >> 17;
@@ -220,11 +220,11 @@ void renderPointHeadingHit(void) {
       work[2] += 1;
     }
   }
-  func_800AF764();
+  updateBattleWorkPass();
   stateCompactWorkRows();
   work = g_battle_work;
   if (work[2] != 1 && work[4] == 0) {
-    func_800A9610(D_80146384, 0x10);
+    raiseBattlerStatusFlag(D_80146384, 0x10);
   }
   if (g_battle_work[2] == 2) {
     slot = (u8)claimFreeActionSlot(1u, 0x18u);
@@ -232,8 +232,8 @@ void renderPointHeadingHit(void) {
     slotRecord = record801EB4E0;
     D_801EC331[offset] = 1;
     slotWork = g_battle_work;
-    *(u32 *)&D_801EC3A4[offset] = (u32)slotRecord;
-    *(u32 *)&D_801EC364[offset] = *(u32 *)(slotWork + 0x34);
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)slotRecord;
+    *(u32 *)&slotTargetXTable[offset] = *(u32 *)(slotWork + 0x34);
     *(u32 *)&D_801EC368[offset] = *(u32 *)(slotWork + 0x38);
     recordCount = record801EB4E0;
     *(u32 *)&D_801EC36C[offset] = *(u32 *)(slotWork + 0x3C);

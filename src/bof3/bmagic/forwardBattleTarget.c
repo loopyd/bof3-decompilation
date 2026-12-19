@@ -16,7 +16,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
 /* Shared main-executable helper that forwards the battle target byte: its exact
  * callers pass that byte alone, and its role beyond receiving it is not
  * established here, so it keeps its address-qualified name. */
-extern void func_800A9820(u8 value); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 value); /* @source 0x800A9820 @kind function */
 
 /* @source 0x801EEFA4
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once,
@@ -24,7 +24,7 @@ extern void func_800A9820(u8 value); /* @source 0x800A9820 @kind function */
  *           object's byte at offset 0xB is non-zero (lbu, bnez with an empty
  *           delay slot). Otherwise it loads the shared battle target byte at
  *           0x80146384 unsigned and passes it zero-extended to the shared
- *           helper func_800A9820, re-reads the pointer cell and stores the
+ *           helper markBattlerTargetReady, re-reads the pointer cell and stores the
  *           countdown 0x1E into work byte 0x9 at byte width (addiu
  *           $v0,$zero,0x1E then sb), then re-reads the cell once more and
  *           increments work byte 0x1 by one at byte width (lbu, addiu 1, sb),
@@ -40,7 +40,7 @@ extern void func_800A9820(u8 value); /* @source 0x800A9820 @kind function */
  *           two exact lifts. The head comes from emi/bmagic/magic137/03 at
  *           0x801EEF64, which reads the same cell before its frame, guards on
  *           the same lbu/bnez test of work byte 0xB, passes the same unsigned
- *           battle byte to func_800A9820 and stores the same 0x1E countdown
+ *           battle byte to markBattlerTargetReady and stores the same 0x1E countdown
  *           into byte 9. The reload-and-advance tail comes from this target's
  *           own exact lift at 0x801EEF3C. Neither sibling carries this body,
  *           so the guarded tail was written from this span's own bytes: no flag
@@ -56,7 +56,7 @@ extern void func_800A9820(u8 value); /* @source 0x800A9820 @kind function */
 void forwardBattleTarget(
     void) {
   if (g_battle_work[0xB] == 0) {
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     g_battle_work[9] = 0x1E;
     g_battle_work[1]++;
   }

@@ -9,12 +9,12 @@
  * halfwords 0x801EB6B2 and 0x801EB7CA sit one 0x118-byte record stride apart in
  * the enemy work segment, and 0x801EB748 is the battle work record this
  * dispatcher publishes through the shared scratchpad pointer cell. */
-extern u8 D_801462ED;     /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState;     /* @source 0x801462ED @kind unknown */
 extern u8 battleStateFlags;     /* @source 0x80146328 @kind unknown */
 extern u8 rankingCursor;     /* @source 0x80146322 @kind unknown */
 extern u8 D_8014630B[];   /* @source 0x8014630B @kind table */
-extern u8 D_80145FB4[];   /* @source 0x80145FB4 @kind table */
-extern u16 D_801EB6B2;    /* @source 0x801EB6B2 @kind unknown */
+extern u8 battlerGuardFlagTable[];   /* @source 0x80145FB4 @kind table */
+extern u16 enemyStatusFlagTable;    /* @source 0x801EB6B2 @kind unknown */
 extern u16 D_801EB7CA;    /* @source 0x801EB7CA @kind unknown */
 extern u8 D_801EB748[];   /* @source 0x801EB748 @kind unknown */
 extern u8* g_battle_work; /* @source 0x1F800044 @kind data */
@@ -67,16 +67,16 @@ u32 raiseFlagsStartHook(u8 mode) {
 
   switch (mode) {
   case 0:
-    if ((D_801EB6B2 & 0x4000) != 0) {
+    if ((enemyStatusFlagTable & 0x4000) != 0) {
       {
         u8* battle_flags = &battleStateFlags;
         u8 flags_value;
         u8 phase_value;
 
         flags_value = *battle_flags | 0x4;
-        phase_value = D_801462ED | 0x1;
+        phase_value = battlePhaseFlagState | 0x1;
         *battle_flags = flags_value;
-        D_801462ED = phase_value;
+        battlePhaseFlagState = phase_value;
       }
     } else if ((D_801EB7CA & 0x4000) != 0) {
       {
@@ -85,25 +85,25 @@ u32 raiseFlagsStartHook(u8 mode) {
         u8 phase_value;
 
         flags_value = *battle_flags | 0x4;
-        phase_value = D_801462ED | 0x2;
+        phase_value = battlePhaseFlagState | 0x2;
         *battle_flags = flags_value;
-        D_801462ED = phase_value;
+        battlePhaseFlagState = phase_value;
       }
     } else {
       battle_flags = &battleStateFlags;
-      if (*battle_flags == 0 && (D_801462ED & 0x8) == 0) {
+      if (*battle_flags == 0 && (battlePhaseFlagState & 0x8) == 0) {
         kind = D_8014630B[rankingCursor];
         if (kind < 3) {
-          record_flags = *(u32*)(void*)(D_80145FB4 + kind * 0x140);
+          record_flags = *(u32*)(void*)(battlerGuardFlagTable + kind * 0x140);
           if ((record_flags & 0x1) == 0) {
             if ((record_flags & 0x2) == 0) {
               *battle_flags |= 0x4;
-              D_801462ED |= 0x4;
+              battlePhaseFlagState |= 0x4;
             }
           }
         }
       }
-      phase_flags = &D_801462ED;
+      phase_flags = &battlePhaseFlagState;
       if ((*phase_flags & 0x20) != 0) {
         *phase_flags &= 0xD7;
       }
@@ -112,11 +112,11 @@ u32 raiseFlagsStartHook(u8 mode) {
   case 1:
     break;
   case 2:
-    if ((battleStateFlags & 0x4) == 0 && (D_801462ED & 0x10) != 0) {
-      D_801462ED &= 0xEF;
+    if ((battleStateFlags & 0x4) == 0 && (battlePhaseFlagState & 0x10) != 0) {
+      battlePhaseFlagState &= 0xEF;
       g_battle_work = D_801EB748;
       func_8014D8D4(0xC);
-      D_801462ED |= 0x8;
+      battlePhaseFlagState |= 0x8;
     }
     break;
   case 3:

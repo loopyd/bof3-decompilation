@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchSubstateTable4418(void) {
-  D_800B4418[D_801462E3]();
+  scriptQueueSubstateTable[D_801462E3]();
 }

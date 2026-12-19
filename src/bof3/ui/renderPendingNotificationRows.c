@@ -13,7 +13,7 @@ typedef struct Commu0507Notification {
 
 extern volatile u8 pendingQueueAppendIndex; /* @source 0x80145E5D @kind unknown */
 /* @source 0x80145E60 @kind unknown */
-extern volatile Commu0507Notification D_80145E60[];
+extern volatile Commu0507Notification pendingNotificationTable[];
 
 /* Five-byte-stride label table in main RAM. The sibling row drawer at
  * 0x801D1048 hands the address of one entry to drawEncodedTextAt as a row's label
@@ -22,7 +22,7 @@ extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind table */
 
 /* Shared name buffer, twelve bytes wide. The sibling copy routine at 0x801D39CC
  * fills its first five bytes and clears byte 5 in the same shape. */
-extern u8 D_801490D8[]; /* @source 0x801490D8 @kind unknown */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind unknown */
 
 /* Fixed halfword of the image offset table that sits on the 0x80010000 main-RAM
  * base: added to that base it is the handle drawEncodedTextAt takes as its fifth
@@ -87,13 +87,13 @@ void renderPendingNotificationRows(s16 arg0, s16 arg1, u8 arg2) {
         if (index >= pendingQueueAppendIndex) {
             break;
         }
-        if (D_801D197C[D_80145E60[index].kind].labelFlag != 0) {
+        if (D_801D197C[pendingNotificationTable[index].kind].labelFlag != 0) {
             for (j = 0; j < 8; j++) {
-                D_801490D8[j] = D_801457E8[D_80145E60[index].label][j];
+                itemNameStrings[j] = D_801457E8[pendingNotificationTable[index].label][j];
             }
-            D_801490D8[5] = 0;
+            itemNameStrings[5] = 0;
         }
         drawEncodedTextAt(arg0 + 0x14, (i * 0x10 + 0x1C) + arg1, 0, 0xFF,
-                      0x80010000u + ((u16*)0x80010000)[D_801D197C[D_80145E60[arg2 * 8 + i].kind].textId]);
+                      0x80010000u + ((u16*)0x80010000)[D_801D197C[pendingNotificationTable[arg2 * 8 + i].kind].textId]);
     }
 }

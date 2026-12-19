@@ -15,9 +15,9 @@ extern u8* D_1F800044;
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Slot search of the shared EXE image, outside this payload: it answers the
  * signed slot of the first eligible work record that holds the supplied point at
@@ -91,8 +91,8 @@ u8 checkProjectedMapCodes(
 
   work = D_1F800044;
   route = work[0x08];
-  x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
-  y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
+  x = *(s32*)(work + 0x34) + routeOffsetXTable[route * 2] * 2;
+  y = *(s32*)(work + 0x38) + routeOffsetYTable[route * 2] * 2;
   hit = (findProjectedWorkSlot(x, y, 0) != -1);
   if (func_801B5AE4() != -1) {
     hit = 1;

@@ -43,3 +43,4 @@ WEAK_SYMBOL_AT(animateRecordTint, 0x801f7d1c);
 WEAK_SYMBOL_AT(rampRecordTint, 0x801f7e2c);
 WEAK_SYMBOL_AT(renderRecordTintQuad, 0x801f7ffc);
 WEAK_SYMBOL_AT(sweepWorkTableEntries, 0x801f7748);
+WEAK_SYMBOL_AT(scenarioStateHandlerTable, 0x801fe5dc);

@@ -4,12 +4,12 @@ extern s8 D_801490C7;
 extern u16 D_801490A8;
 extern u8 D_801D4285;
 /* @source 0x801454EC @kind unknown */
-extern u8 D_801454EC;
+extern u8 statusSelectorState;
 
 /* @source 0x801F2C04
  * @behavior Loads the shared gate byte D_801490C7; while that byte is nonzero
  *           the shared status halfword D_801490A8 is stored with 4. When the
- *           gate byte is zero it loads the shared byte D_801454EC and, while
+ *           gate byte is zero it loads the shared byte statusSelectorState and, while
  *           that byte is below 6, stores 3 into D_801490A8; a byte of 6 or more
  *           stores 2 into D_801490A8 instead and touches nothing else. The two
  *           4/3 paths join and then store 6 into the shared mode index byte
@@ -36,7 +36,7 @@ extern u8 D_801454EC;
  *           The five-word handler pointer run at payload offset 0x1B8
  *           (0x801F2C04, 0x801F2C60, 0x801F2C90, 0x801F2CC0, 0x801F2D04) carries
  *           this address as its first word, and the payload's only `jal`
- *           (func_8015C088, from initStateSelectorPair) does not target
+ *           (startFrontendSession, from initStateSelectorPair) does not target
  *           0x801F2C04, so the payload installs the body as a table member
  *           rather than reaching it with a call.
  * @status exact
@@ -49,7 +49,7 @@ void stateStatusModeGate(
 
   if (D_801490C7 != 0) {
     status = 4;
-  } else if (D_801454EC < 6) {
+  } else if (statusSelectorState < 6) {
     status = 3;
   } else {
     D_801490A8 = 2;

@@ -10,11 +10,11 @@ extern u8 exeFlagBank;
 
 /* Shared flag-bit clear of the main executable. */
 /* @source 0x8015B5A8 @kind function */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index);
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F3524
  * @behavior Clears bit 0x74 of the shared main-RAM flag bank at 0x80144F28
- *           through the shared bit-clear helper func_8015B5A8 whenever the
+ *           through the shared bit-clear helper clearSharedFlagBit whenever the
  *           shared front-side byte D_80143F03 reads anything other than 1;
  *           that byte reading 1 touches nothing else. Takes no arguments and
  *           returns nothing; the 0x18-byte frame only keeps $ra across the
@@ -25,6 +25,6 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index);
  */
 void stateFrontSideIs(void) {
   if (D_80143F03 != 1) {
-    func_8015B5A8(&exeFlagBank, 0x74);
+    clearSharedFlagBit(&exeFlagBank, 0x74);
   }
 }

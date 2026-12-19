@@ -37,7 +37,7 @@ segments:
     - c
     - initWorkSlotTables
     - '@source: src/bof3/bmagic/initWorkSlotTables.c'
-    - '@behavior: Work-byte-1 handler, entry one of the three-word pointer table at 0x801EEC04, dispatched by the overlays top-level dispatcher. Calls func_800AFD9C and func_800AF764, clears work byte 0xB, seeds work byte 9 with 16 and increments byte 1, claims two action slots with (1, 0x60) writing state bytes 1 and 0, tint byte 16 and the scratchpad work pointer into the 0x78-byte-stride pool, then ORs 0x8000 over 256 halfwords from the span at 0x80036C00 into 0x8003AC00 and 16 halfwords from 0x80033C00 into 0x80037C00, raises the flag byte at 0x80145988 and republishes the head halfword of each span.'
+    - '@behavior: Work-byte-1 handler, entry one of the three-word pointer table at 0x801EEC04, dispatched by the overlays top-level dispatcher. Calls func_800AFD9C and updateBattleWorkPass, clears work byte 0xB, seeds work byte 9 with 16 and increments byte 1, claims two action slots with (1, 0x60) writing state bytes 1 and 0, tint byte 16 and the scratchpad work pointer into the 0x78-byte-stride pool, then ORs 0x8000 over 256 halfwords from the span at 0x80036C00 into 0x8003AC00 and 16 halfwords from 0x80033C00 into 0x80037C00, raises the flag byte at 0x80145988 and republishes the head halfword of each span.'
   - - 544
     - asm
     - decrementCallAdvance
@@ -60,7 +60,7 @@ segments:
     - c
     - stateSeedSlotBatch
     - '@source: src/bof3/bmagic/stateSeedSlotBatch.c'
-    - '@behavior: Work-byte-1 handler, entry three of the three-word pointer table at 0x801EEC04. Subtracts work word 0x20 from work word 0x14 in place, publishes record word 0x3C plus that word into work word 0x3C, and decrements work byte 9 in place; when that countdown reaches zero it calls func_8015D71C(0x101), claims eight action slots with (1, 0x60) writing state byte 2, the loop index at +0x0A and the shared record pointer at +0x74 of each 0x78-byte-stride entry while incrementing record byte 0xB, then adds 0x14 to the shared halfword at 0x801492D8, seeds work byte 9 with 8 and advances work byte 2.'
+    - '@behavior: Work-byte-1 handler, entry three of the three-word pointer table at 0x801EEC04. Subtracts work word 0x20 from work word 0x14 in place, publishes record word 0x3C plus that word into work word 0x3C, and decrements work byte 9 in place; when that countdown reaches zero it calls requestResourceSelector(0x101), claims eight action slots with (1, 0x60) writing state byte 2, the loop index at +0x0A and the shared record pointer at +0x74 of each 0x78-byte-stride entry while incrementing record byte 0xB, then adds 0x14 to the shared halfword at 0x801492D8, seeds work byte 9 with 8 and advances work byte 2.'
   - - 1652
     - c
     - stepLowBitSeed
@@ -70,7 +70,7 @@ segments:
     - c
     - claimSlotSeedTint
     - '@source: src/bof3/bmagic/claimSlotSeedTint.c'
-    - '@behavior: Work-byte-1 handler, entry four of the three-word pointer table at 0x801EEC04. Decrements work byte 9 in place and, when that countdown reaches zero, calls func_8015D71C(0x102), claims one action slot with (1, 0x60) writing state byte 3 and the shared record pointer into its 0x78-byte-stride entry while incrementing record byte 0xB, raises bit 0x20 of work byte 0, sets mode byte 0x5C to 1, seeds all three tint bytes 0x5D to 0x5F with 0x40, seeds work byte 9 with 0xC and advances work byte 2.'
+    - '@behavior: Work-byte-1 handler, entry four of the three-word pointer table at 0x801EEC04. Decrements work byte 9 in place and, when that countdown reaches zero, calls requestResourceSelector(0x102), claims one action slot with (1, 0x60) writing state byte 3 and the shared record pointer into its 0x78-byte-stride entry while incrementing record byte 0xB, raises bit 0x20 of work byte 0, sets mode byte 0x5C to 1, seeds all three tint bytes 0x5D to 0x5F with 0x40, seeds work byte 9 with 0xC and advances work byte 2.'
   - - 2120
     - c
     - decrementClearTintTriplet
@@ -152,7 +152,7 @@ segments:
     - c
     - stateRaiseFlagRearm
     - '@source: src/bof3/bmagic/stateRaiseFlagRearm.c'
-    - '@behavior: Per-frame work-handler step, entry 0 of the five-entry handler table at 0x801F0D98 that the byte-1 dispatcher callDrawTwiceActive indexes with the scratchpad work object byte 0x2. It seeds the work object halfword pair 0x2E/0x30 from the same halfwords of the shared battle record read through 0x801EB4E0, taking the record pointer and the work pointer through 0x1F800044 before it creates its 0x18-byte frame and storing both halves through that one work base. It then calls func_800A9610 with the shared battle target byte at 0x80146384 and the battler status flag 0x10. After the call it re-reads the cell before each store group to set work byte 0xB to 8, work byte 0x9 to 0 and work byte 0xA to 4, and re-reads it once more to advance work byte 0x2 by one, which selects table entry 1 (0x801F061C). It takes no arguments, returns nothing and reads or writes no other state.'
+    - '@behavior: Per-frame work-handler step, entry 0 of the five-entry handler table at 0x801F0D98 that the byte-1 dispatcher callDrawTwiceActive indexes with the scratchpad work object byte 0x2. It seeds the work object halfword pair 0x2E/0x30 from the same halfwords of the shared battle record read through 0x801EB4E0, taking the record pointer and the work pointer through 0x1F800044 before it creates its 0x18-byte frame and storing both halves through that one work base. It then calls raiseBattlerStatusFlag with the shared battle target byte at 0x80146384 and the battler status flag 0x10. After the call it re-reads the cell before each store group to set work byte 0xB to 8, work byte 0x9 to 0 and work byte 0xA to 4, and re-reads it once more to advance work byte 0x2 by one, which selects table entry 1 (0x801F061C). It takes no arguments, returns nothing and reads or writes no other state.'
   - - 6684
     - c
     - workAdvanceAt10

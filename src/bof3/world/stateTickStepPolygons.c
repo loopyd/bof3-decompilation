@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Base of the shared main-RAM flag bank probed by the flag tester. */
 extern u8 D_80144EA0; /* @source 0x80144EA0 @kind unknown */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Local polygon helper that emits the four texture-mapped quads of the work
  * record's position band. */
@@ -38,7 +38,7 @@ void stateTickStepPolygons(void) {
   u8* step;
   u8 state;
 
-  if (func_8015B5D4((u32)&D_80144EA0, 5) != 0) {
+  if (testSharedFlagBit((u32)&D_80144EA0, 5) != 0) {
     work = D_1F800044;
     work[9] = 0;
     step = D_1F800044;

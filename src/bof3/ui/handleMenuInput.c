@@ -27,7 +27,7 @@ void handleMenuInput(void) {
 
     sel = GAME_FRONT_SELECTION;
     bank = *(u16*)&D_80143F20;
-    func_80161CD0(sel, bank, 8);
+    triggerFrontendSelectionCue(sel, bank, 8);
     GAME_FRONT_STATE = GAME_FRONT_STATE + 1u;
   }
   drawPrompt();

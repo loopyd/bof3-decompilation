@@ -27,7 +27,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * The exact sibling drawRotatedTexturedQuadAtWorkScreenPairFromWorkByteBRow
  * TintedByWorkByte9AndPhasedByWorkByteABmagicMagic01200_801EF79C publishes the
  * same cell the same way. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad halfword cells at 0x1F80000A, 0x1F80000C and 0x1F80000E. Each is
  * published once as work byte 0xA times one of the signed work bytes 0x5D,
@@ -35,8 +35,8 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
  * read both re-form the address with one lui 0x1F80 plus the store or load at
  * its own offset, never through a live base register, so the cells are named
  * at their own addresses rather than folded. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
@@ -126,7 +126,7 @@ void renderTexturedScaledTimes(
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
-  scale = &D_1F800000;
+  scale = &scratchpadTypeFlagsTable;
   primitive = (POLY_FT4 *)g_PrimCursor;
   *scale = g_battle_work[9] << 1;
   SetPolyFT4(primitive);
@@ -170,11 +170,11 @@ void renderTexturedScaledTimes(
   primitive->v3 = 0x40;
 
   work = g_battle_work;
-  D_1F80000A = work[0xA] * ((s8 *)work)[0x5D];
-  D_1F80000C = work[0xA] * ((s8 *)work)[0x5E];
+  scratchpadCentreXState = work[0xA] * ((s8 *)work)[0x5D];
+  scratchpadCentreYState = work[0xA] * ((s8 *)work)[0x5E];
   D_1F80000E = work[0xA] * ((s8 *)work)[0x5F];
-  primitive->r0 = D_1F80000A;
-  primitive->g0 = D_1F80000C;
+  primitive->r0 = scratchpadCentreXState;
+  primitive->g0 = scratchpadCentreYState;
   primitive->b0 = D_1F80000E;
 
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,

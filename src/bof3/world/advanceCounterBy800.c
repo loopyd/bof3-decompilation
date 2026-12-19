@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s32 D_801468BC;
+extern s32 scenarioBandBoundTable;
 
 /* @source 0x801F3EE4
  * @behavior Increments the shared 32-bit work counter at 0x801468BC by 0x800
@@ -13,7 +13,7 @@ void advanceCounterBy800(void) {
   s32* counter;
   s32 value;
 
-  counter = &D_801468BC;
+  counter = &scenarioBandBoundTable;
   value = *counter;
   value += 0x800;
   *counter = value;

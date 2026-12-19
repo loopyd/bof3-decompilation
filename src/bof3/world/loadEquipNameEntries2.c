@@ -5,8 +5,8 @@
 extern u8 fairyProgress[];
 
 /* Shared scroll pair probed through readMapCellCode. */
-extern s16 D_80145EC6[];
-extern s16 D_80145ECA;
+extern s16 sharedScrollXState[];
+extern s16 sharedScrollYState;
 
 /* Shared key halfword compared against the first halfword of each stride-0x20
  * record in the table at 0x801F5338. */
@@ -23,21 +23,21 @@ extern u8 D_801F5419[];
 extern u8 D_801F5420[];
 
 /* Shared flag byte per code selecting the copy arm over the fill arm. */
-extern u8 D_80144FE4[];
+extern u8 entryAvailabilityTable[];
 
 /* Shared name-record buffer and per-record terminator byte. */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 extern u8 itemNameTerminator[];
 
 /* Shared phase byte and companion state bytes. */
 extern u8 D_80143BB0;
 extern u8 uiMode;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
-void func_8015C058(void);
-void func_8015C088(void);
-void func_80150224(s32 arg0);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
+void startFrontendAction(s32 arg0);
 u8* getEquipRecordBase(s32 arg0, u8 arg1);
 
 /* @source 0x801F2C38
@@ -47,17 +47,17 @@ u8* getEquipRecordBase(s32 arg0, u8 arg1);
  *           readMapCellCode, and on a 0xA1 code searches the seven stride-0x20
  *           records at 0x801F5338 for the record whose first halfword equals
  *           0x80143F10 and starts the signed halfword at its 0x80146870 column
- *           through func_80150224. Otherwise it walks the five code bytes at
+ *           through startFrontendAction. Otherwise it walks the five code bytes at
  *           0x801F5419: a 0xFF code ends the run; a nonzero flag byte at
  *           0x80144FE4 for the code copies twelve bytes into the matching
  *           0x20-byte record of 0x801490D8 from the local 0x801F5420 table for
  *           code 0x16 or from getEquipRecordBase(0, code + 0x38) otherwise, while a
  *           zero flag fills those twelve bytes with 0x5C, and each walked
  *           record clears the byte at 0x801490E4 plus its offset; after the
- *           loop func_80150224 starts action 0x16. Every mode-0 path then writes
+ *           loop startFrontendAction starts action 0x16. Every mode-0 path then writes
  *           2 to the shared phase byte 0x80143BB0 and increments the mode byte.
  *           While the mode byte is 1 and the phase byte is not 2 it calls the
- *           shared func_8015C058 helper and clears 0x801448EB, the mode byte and
+ *           shared releaseFrontendOverlay helper and clears 0x801448EB, the mode byte and
  *           0x801448ED. Takes no arguments and returns nothing.
  * @status exact
  * @match 100.00
@@ -90,8 +90,8 @@ void loadEquipNameEntries(void) {
 
   switch (*(s8*)fairyProgress) {
   case 0:
-    func_8015C088();
-    code = (u8)readMapCellCode(D_80145EC6[0], D_80145ECA);
+    startFrontendSession();
+    code = (u8)readMapCellCode(sharedScrollXState[0], sharedScrollYState);
     if (code == 0xA1) {
       for (index = 0; index < 7; index++) {
         offset = index * 32;
@@ -102,18 +102,18 @@ void loadEquipNameEntries(void) {
       column = scenarioState * 2;
       entry = (const s16*)D_801F5338;
       column = column + (s32)((const u8*)entry + index * 32);
-      func_80150224(*(const s16*)column);
+      startFrontendAction(*(const s16*)column);
     } else {
       fill = 0x5C;
       record_offset = 0;
       count = 0;
-      dst = D_801490D8;
+      dst = itemNameStrings;
       while (record_offset < 0xA0) {
         code = D_801F5419[count];
         if (code == 0xFF) {
           break;
         }
-        if (D_80144FE4[code] != 0) {
+        if (entryAvailabilityTable[code] != 0) {
           if (code == 0x16) {
             src = D_801F5420;
           } else {
@@ -134,7 +134,7 @@ void loadEquipNameEntries(void) {
         count += 1;
         dst += 0x20;
       }
-      func_80150224(0x16);
+      startFrontendAction(0x16);
     }
     D_80143BB0 = 2;
     fairyProgress[0] = fairyProgress[0] + 1;
@@ -143,10 +143,10 @@ void loadEquipNameEntries(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress[0] = 0;
-    D_801448ED = 0;
+    fairySlotIndexState = 0;
     break;
   }
 }

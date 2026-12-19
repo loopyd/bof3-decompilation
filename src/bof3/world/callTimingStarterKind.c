@@ -13,7 +13,7 @@ extern void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
  * published front-end cue argument, and treat 0xFF as no selection.
  * @source 0x80145029 @kind unknown
  */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 
 /* @source 0x801F37B8
  * @behavior Entry 5 of the overlay handler pointer run at 0x801F4FD0: calls the
@@ -26,5 +26,5 @@ extern u8 D_80145029;
  */
 void callTimingStarterKind(void) {
   func_8015D300(0u, 0u, 100u, 100u);
-  D_80145029 = 0x83;
+  frontSelectionState = 0x83;
 }

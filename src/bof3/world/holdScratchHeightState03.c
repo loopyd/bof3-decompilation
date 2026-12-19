@@ -24,7 +24,7 @@ void holdScratchHeightState03(void) {
     }
   }
 
-  if ((D_801454F2 != 0 && scratchpadWorkPointer->unk_0b != 0) || D_80143BB0 == 2 ||
+  if ((workGateModeState != 0 && scratchpadWorkPointer->unk_0b != 0) || D_80143BB0 == 2 ||
       (D_80146258 & 0x100u) != 0) {
     reload = scratchpadWorkPointer;
     reload->state_03++;

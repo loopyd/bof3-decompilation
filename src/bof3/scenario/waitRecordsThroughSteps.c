@@ -11,14 +11,14 @@ extern u16 D_80146876;
  * absolute symbol, because the original re-materialises the row base and adds
  * the scaled row offset for each access, so each field base stays separate. */
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
 extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind data */
 extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind data */
 extern u8 effectRowGridSamples[]; /* @source 0x80144004 @kind data */
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
 
 /* Signed halfword position cells of the shared main executable that this body
  * copies into the seeded row. */
@@ -28,9 +28,9 @@ extern s16 D_801492DC;
 
 /* Word cells of the shared main executable that this body copies into the
  * shared projection pair before it runs func_80153DE8. */
-extern s32 D_80145EC4;
-extern s32 D_80145EC8;
-extern s32 D_80149308;
+extern s32 sharedPositionXState;
+extern s32 sharedPositionYState;
+extern s32 renderPairXState;
 extern s32 D_8014930C;
 
 /* Overlay-local byte holding the row index the shared front-end record
@@ -47,9 +47,9 @@ void func_801BE1B0(u32 arg0);
  * by byte dimensions, then selects and scales signed cell samples. */
 s32 sampleMapHeight(s32 arg0, s32 arg1);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared projection refresh helper at 0x80153DE8. */
 void func_80153DE8(void);
 /* Shared front-end teardown helper at 0x801A78F8. */
@@ -97,13 +97,13 @@ void func_801A78F8(void);
  * arms the countdown to 0x5A and advances to 9; sub-state 10 does the same for
  * progress 0x35 with 0x1E and advances to 0x0B; sub-state 12 advances to 0x0D
  * once the byte reads 0x37; sub-state 13, once it reads 0x3B, copies the shared
- * word pair D_80145EC4 and D_80145EC8 into D_80149308 and D_8014930C, runs
+ * word pair sharedPositionXState and sharedPositionYState into renderPairXState and D_8014930C, runs
  * func_80153DE8 and advances to 0x0E. Sub-state 0x0E, once the progress byte
- * clears to zero, runs the release helper func_8015C058 and sets scenario flag
- * bit 0x20 of the shared flag word D_8014686C through func_8015B580 before the
- * shared clearing tail; sub-state 30 runs func_8015C058, func_801BE1B0(3), sets
+ * clears to zero, runs the release helper releaseFrontendOverlay and sets scenario flag
+ * bit 0x20 of the shared flag word D_8014686C through setSharedFlagBit before the
+ * shared clearing tail; sub-state 30 runs releaseFrontendOverlay, func_801BE1B0(3), sets
  * the progress byte to 0x20 and runs func_801A78F8 before that tail, and
- * sub-state 35 runs func_8015C058, func_801BE1B0(4) and the 0x20 progress store
+ * sub-state 35 runs releaseFrontendOverlay, func_801BE1B0(4) and the 0x20 progress store
  * before it. The clearing tail zeroes D_80146874 and D_80146875, which ends the
  * primary state. It takes no arguments, reads no state beyond the bytes named
  * here and writes none of the other fields, and its 0x18-byte frame only keeps
@@ -132,12 +132,12 @@ void waitRecordsThroughSteps(
         u32 row;
 
         recordTable[effectRowIndex * 0x74] = 1;
-        D_80143FCD[effectRowIndex * 0x74] = 0x13;
+        frontEntryHandlerState[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
-        *(s32*)(D_8014402C + row) = -0x3C8;
-        *(s32*)(D_80144030 + row) = D_801492DA;
-        *(s32*)(D_80144034 + row) = 0xF8;
-        D_80143FD1[row] = 0x30;
+        *(s32*)(entryOriginXTable + row) = -0x3C8;
+        *(s32*)(entryOriginYTable + row) = D_801492DA;
+        *(s32*)(entryOriginZTable + row) = 0xF8;
+        frontEntryValueTable[row] = 0x30;
         D_80146875 = 2;
       }
     }
@@ -150,7 +150,7 @@ void waitRecordsThroughSteps(
         u32 row;
 
         recordTable[effectRowIndex * 0x74] = 1;
-        D_80143FCD[effectRowIndex * 0x74] = 0x2B;
+        frontEntryHandlerState[effectRowIndex * 0x74] = 0x2B;
         row = effectRowIndex * 0x74;
         *(s32*)(effectGridXCoordinates + row) = 0x238000;
         *(s32*)(effectGridYCoordinates + row) = 0x1F8000;
@@ -180,12 +180,12 @@ void waitRecordsThroughSteps(
         u32 row;
 
         recordTable[effectRowIndex * 0x74] = 1;
-        D_80143FCD[effectRowIndex * 0x74] = 0x13;
+        frontEntryHandlerState[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
-        *(s32*)(D_8014402C + row) = D_801492D8;
-        *(s32*)(D_80144030 + row) = D_801492DA;
-        *(s32*)(D_80144034 + row) = -0x144;
-        D_80143FD1[row] = 0x28;
+        *(s32*)(entryOriginXTable + row) = D_801492D8;
+        *(s32*)(entryOriginYTable + row) = D_801492DA;
+        *(s32*)(entryOriginZTable + row) = -0x144;
+        frontEntryValueTable[row] = 0x28;
         D_80146875 = 5;
       }
     }
@@ -206,12 +206,12 @@ void waitRecordsThroughSteps(
         u32 row;
 
         recordTable[effectRowIndex * 0x74] = 1;
-        D_80143FCD[effectRowIndex * 0x74] = 0x13;
+        frontEntryHandlerState[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
-        *(s32*)(D_8014402C + row) = D_801492D8;
-        *(s32*)(D_80144030 + row) = D_801492DA;
-        *(s32*)(D_80144034 + row) = 0x200;
-        D_80143FD1[row] = 0x20;
+        *(s32*)(entryOriginXTable + row) = D_801492D8;
+        *(s32*)(entryOriginYTable + row) = D_801492DA;
+        *(s32*)(entryOriginZTable + row) = 0x200;
+        frontEntryValueTable[row] = 0x20;
         D_80146875 = 7;
       }
     }
@@ -227,12 +227,12 @@ void waitRecordsThroughSteps(
       if (index != 0xFFu) {
         row = effectRowIndex * 0x74;
         recordTable[row] = 1;
-        D_80143FCD[effectRowIndex * 0x74] = 0x13;
+        frontEntryHandlerState[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
-        *(s32*)(D_8014402C + row) = -0x2AA;
-        *(s32*)(D_80144030 + row) = D_801492DA;
-        *(s32*)(D_80144034 + row) = D_801492DC;
-        D_80143FD1[row] = 0x7C;
+        *(s32*)(entryOriginXTable + row) = -0x2AA;
+        *(s32*)(entryOriginYTable + row) = D_801492DA;
+        *(s32*)(entryOriginZTable + row) = D_801492DC;
+        frontEntryValueTable[row] = 0x7C;
         D_80146875 = 8;
         {
           u8 *progress = &g_ScenarioProgress;
@@ -284,22 +284,22 @@ void waitRecordsThroughSteps(
     break;
   case 13:
     if (g_ScenarioProgress == 0x3B) {
-      D_80149308 = D_80145EC4;
-      D_8014930C = D_80145EC8;
+      renderPairXState = sharedPositionXState;
+      D_8014930C = sharedPositionYState;
       func_80153DE8();
       D_80146875 = 0x0E;
     }
     break;
   case 14:
     if (g_ScenarioProgress == 0) {
-      func_8015C058();
-      func_8015B580(D_8014686C, 0x20);
+      releaseFrontendOverlay();
+      setSharedFlagBit(D_8014686C, 0x20);
       D_80146874 = 0;
       D_80146875 = 0;
     }
     break;
   case 30:
-    func_8015C058();
+    releaseFrontendOverlay();
     func_801BE1B0(3u);
     g_ScenarioProgress = 0x20;
     func_801A78F8();
@@ -307,7 +307,7 @@ void waitRecordsThroughSteps(
     D_80146875 = 0;
     break;
   case 35:
-    func_8015C058();
+    releaseFrontendOverlay();
     func_801BE1B0(4u);
     g_ScenarioProgress = 0x20;
     D_80146874 = 0;

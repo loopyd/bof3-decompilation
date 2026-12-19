@@ -13,8 +13,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * register into the cell base the wedge loop indexes, while every other read of
  * these two cells re-materializes the address, so the store is written through
  * the fixed address and the reads through the declared cells. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Scratchpad quad base at 0x1F800014: the four 8-byte vertices the projection
  * call reads, the first of which the original also names with a `lui`/`addiu`
@@ -137,8 +137,8 @@ void renderFlatWedgesRadii(
   /* The cell is scratchpad state that the emitted primitives and later spans
    * read, so the opening fixed-address store stays a distinct memory event
    * instead of being folded into the pointer the wedge loop indexes. */
-  *(volatile s16 *)&D_1F800000 = work[9] * 2;
-  D_1F800002 = work[9] * 4;
+  *(volatile s16 *)&scratchpadTypeFlagsTable = work[9] * 2;
+  scratchpadParamState = work[9] * 4;
   SPAD_REF(u16, 0x06u) = FIELD_REF(s8, work, 0x5D) * work[0xA];
   SPAD_REF(u16, 0x08u) = FIELD_REF(s8, work, 0x5E) * work[0xA];
   SPAD_REF(u16, 0x0Au) = FIELD_REF(s8, work, 0x5F) * work[0xA];
@@ -149,18 +149,18 @@ void renderFlatWedgesRadii(
   outer = 0x332;
   phaseB = 0;
   phaseA = 0x199;
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   wedge = cells + 2;
 
   for (; step < 10; step += 2) {
     prim = (POLY_F4 *)g_PrimCursor;
     func_8017A9A4(prim);
     SetSemiTrans(prim, 1);
-    shape[0].vx = (mathSineFixed(phaseA) * D_1F800002) >> 12;
-    shape[0].vy = (mathCosineFixed(phaseA) * D_1F800002) >> 12;
+    shape[0].vx = (mathSineFixed(phaseA) * scratchpadParamState) >> 12;
+    shape[0].vy = (mathCosineFixed(phaseA) * scratchpadParamState) >> 12;
     shape[0].vz = 0;
-    shape[1].vx = (mathSineFixed(phaseB) * D_1F800000) >> 12;
-    shape[1].vy = (mathCosineFixed(phaseB) * D_1F800000) >> 12;
+    shape[1].vx = (mathSineFixed(phaseB) * scratchpadTypeFlagsTable) >> 12;
+    shape[1].vy = (mathCosineFixed(phaseB) * scratchpadTypeFlagsTable) >> 12;
     shape[1].vz = 0;
     if (step == 8) {
       cells[2] = 0;

@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * reads go through the work pointer, which may alias this byte. Its base is
  * kept in a register across the whole body, which is why it is addressed as a
  * one-element row rather than as a scalar. */
-extern u8 D_80146374[]; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle record pointer cell in main RAM, outside this overlay's image.
  * The original loads the pointer it holds and reads its byte 0x9; this target's
@@ -29,15 +29,15 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * 0x30 and materialises each base separately (its own lui %hi / addu / load %lo
  * triple), so each is declared and addressed at its own address. The field
  * roles at those offsets are not established, so they stay offset-anchored. */
-extern u8 D_80145EBE[]; /* @source 0x80145EBE @kind unknown */
-extern u8 D_80145EC0[]; /* @source 0x80145EC0 @kind unknown */
+extern u8 recordPosXTable[]; /* @source 0x80145EBE @kind unknown */
+extern u8 recordPosYTable[]; /* @source 0x80145EC0 @kind unknown */
 
 /* Record block of the shared main executable that the branch for an acting
  * battler index of 3 or more indexes with a 0x118-byte stride, read at the same
  * two 0x2E and 0x30 offsets. Its roles are not established either, so the two
  * accessed words keep their own addresses. */
-extern u8 D_801EB65E[]; /* @source 0x801EB65E @kind unknown */
-extern u8 D_801EB660[]; /* @source 0x801EB660 @kind unknown */
+extern u8 enemyPanelXTable[]; /* @source 0x801EB65E @kind unknown */
+extern u8 enemyPanelYTable[]; /* @source 0x801EB660 @kind unknown */
 
 /* Shared battle byte at 0x80146384, read unsigned once for the requested
  * resource selector. It lives outside this overlay, so it keeps its
@@ -134,37 +134,37 @@ void stateDeltaTablesHeader(
   s32 target;
   s32 off;
 
-  if (D_80146374[0] < 3) {
+  if (actingBattlerIndexState[0] < 3) {
     if ((record801EB4E0[9] & 1) != 0) {
-      index = D_80146374[0] * 0x140;
+      index = actingBattlerIndexState[0] * 0x140;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x28;
-      *(s32 *)(work + 0xC) = ((*(s16 *)(D_80145EBE + index) - off) << 4) / 8;
-      index = D_80146374[0] * 0x140;
-      target = *(s16 *)(D_80145EC0 + index);
+      *(s32 *)(work + 0xC) = ((*(s16 *)(recordPosXTable + index) - off) << 4) / 8;
+      index = actingBattlerIndexState[0] * 0x140;
+      target = *(s16 *)(recordPosYTable + index);
     } else {
-      index = D_80146374[0] * 0x140;
+      index = actingBattlerIndexState[0] * 0x140;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x14;
-      *(s32 *)(work + 0xC) = ((*(s16 *)(D_80145EBE + index) - off) << 4) / 8;
-      index = D_80146374[0] * 0x140;
-      target = *(s16 *)(D_80145EC0 + index);
+      *(s32 *)(work + 0xC) = ((*(s16 *)(recordPosXTable + index) - off) << 4) / 8;
+      index = actingBattlerIndexState[0] * 0x140;
+      target = *(s16 *)(recordPosYTable + index);
     }
   } else {
     if ((record801EB4E0[9] & 1) != 0) {
-      index = (D_80146374[0] - 3) * 0x118;
+      index = (actingBattlerIndexState[0] - 3) * 0x118;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x28;
-      *(s32 *)(work + 0xC) = ((*(s16 *)(D_801EB65E + index) - off) << 4) / 8;
-      index = (D_80146374[0] - 3) * 0x118;
-      target = *(s16 *)(D_801EB660 + index);
+      *(s32 *)(work + 0xC) = ((*(s16 *)(enemyPanelXTable + index) - off) << 4) / 8;
+      index = (actingBattlerIndexState[0] - 3) * 0x118;
+      target = *(s16 *)(enemyPanelYTable + index);
     } else {
-      index = (D_80146374[0] - 3) * 0x118;
+      index = (actingBattlerIndexState[0] - 3) * 0x118;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x14;
-      *(s32 *)(work + 0xC) = ((*(s16 *)(D_801EB65E + index) - off) << 4) / 8;
-      index = (D_80146374[0] - 3) * 0x118;
-      target = *(s16 *)(D_801EB660 + index);
+      *(s32 *)(work + 0xC) = ((*(s16 *)(enemyPanelXTable + index) - off) << 4) / 8;
+      index = (actingBattlerIndexState[0] - 3) * 0x118;
+      target = *(s16 *)(enemyPanelYTable + index);
     }
   }
   off = *(s16 *)(work + 0x30);

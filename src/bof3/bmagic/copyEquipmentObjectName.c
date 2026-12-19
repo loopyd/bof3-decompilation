@@ -17,11 +17,11 @@ extern const AccessoryObject ACCESSORY_OBJECTS[];
  * into; the bounded string copy below writes at most 0xC bytes plus a
  * terminator, which is the length of the name field of every object type. */
 /* @source 0x801490D8 @kind data */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 
 /* Bounded string copy at 0x801501E4: copies up to the byte count from the
  * source, stopping at a NUL, and terminates the destination. */
-void func_801501E4(void* destination, u32 source, u32 count);
+void copyBoundedString(void* destination, u32 source, u32 count);
 
 /* @source 0x801EF428
  * @behavior copies the name of the equipment object selected by the masked
@@ -58,16 +58,16 @@ void copyEquipmentObjectName(s32 item_index, s32 item_type) {
     case 0:
       /* The original dispatch falls through to the item table for every other
        * category value, including the serialized empty sentinel. */
-      func_801501E4(D_801490D8, (u32)&ITEM_OBJECTS[index], 0xCu);
+      copyBoundedString(itemNameStrings, (u32)&ITEM_OBJECTS[index], 0xCu);
       break;
     case 1:
-      func_801501E4(D_801490D8, (u32)&WEAPON_OBJECTS[index], 0xCu);
+      copyBoundedString(itemNameStrings, (u32)&WEAPON_OBJECTS[index], 0xCu);
       break;
     case 2:
-      func_801501E4(D_801490D8, (u32)&ARMOR_OBJECTS[index], 0xCu);
+      copyBoundedString(itemNameStrings, (u32)&ARMOR_OBJECTS[index], 0xCu);
       break;
     case 3:
-      func_801501E4(D_801490D8, (u32)&ACCESSORY_OBJECTS[index], 0xCu);
+      copyBoundedString(itemNameStrings, (u32)&ACCESSORY_OBJECTS[index], 0xCu);
       break;
   }
 }

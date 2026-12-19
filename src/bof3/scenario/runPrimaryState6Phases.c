@@ -7,7 +7,7 @@ extern u8 D_80146874;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -19,7 +19,7 @@ extern u8 D_80143BB0;
 /* @source 0x80143F1F @kind unknown */
 extern u8 D_80143F1F;
 /* @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
 /* @source 0x8014932C @kind unknown */
@@ -31,37 +31,37 @@ extern u8 D_80149332;
 /* @source 0x80149333 @kind unknown */
 extern u8 D_80149333;
 /* @source 0x80149308 @kind unknown */
-extern u32 D_80149308;
+extern u32 renderPairXState;
 /* @source 0x8014930C @kind unknown */
 extern u32 D_8014930C;
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x801492DA @kind unknown */
 extern s16 D_801492DA;
 /* @source 0x1F800000 @kind unknown */
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 /* The front-end record table of the main image holds 0x74 bytes per record.
  * Each view below starts one cell of that record, so every index that walks
  * it carries the 0x74 stride. */
 /* @source 0x80143FC8 @kind unknown */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FD1 @kind unknown */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* @source 0x8014402C @kind unknown */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* @source 0x80144030 @kind unknown */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* @source 0x80144034 @kind unknown */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 
 void setFrontLocalMode(u16 arg0);
-void func_80150224(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_8016666C(s32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -83,12 +83,12 @@ u8 findFreeRecord(void);
  *           State 0 runs func_801BE1B0 with mode 3 and advances to state 1.
  *           State 1, at progress 9, arms secondary state 2, raises D_80146866
  *           to 2, hands the flag word D_8014686C and mode 0x12 to
- *           func_8015B580 and runs resolveFrontSelection with 0x5E, 0x2E0000, 0x2E0000
+ *           setSharedFlagBit and runs resolveFrontSelection with 0x5E, 0x2E0000, 0x2E0000
  *           and 0x84. State 2 queues front-end action 0x38 through
- *           func_80150224, latches D_80143BB0 to 2 and advances to state 3.
+ *           startFrontendAction, latches D_80143BB0 to 2 and advances to state 3.
  *           State 3, unless D_80143BB0 already reads 2, runs setFrontLocalMode with
  *           mode 5, stores 0x1F in D_8014832E and advances to state 4. State 4,
- *           while the gate halfword D_80143C40 reads zero, raises progress to 1
+ *           while the gate halfword frontModeGateState reads zero, raises progress to 1
  *           and advances to state 5. State 5, at progress 2, claims a front-end
  *           record through findFreeRecord, publishes the claimed index in the
  *           scratchpad byte 0x1F800000 and, unless that index is 0xFF, seeds the
@@ -106,25 +106,25 @@ u8 findFreeRecord(void);
  *           into D_80146867. State 8, once the flag byte of the record selected
  *           by D_80146867 reads zero, raises progress to 0x14 and advances to
  *           state 9. State 9, at progress 0x16, arms secondary state 0x0A, hands
- *           the flag word and mode 0x13 to func_8015B580, runs resolveFrontSelection
+ *           the flag word and mode 0x13 to setSharedFlagBit, runs resolveFrontSelection
  *           with 0x5E, 0x2C0000, 0x290000 and 0x85 and stores 0x42 in
  *           D_80143F1F. State 0x0A, at progress 0x22, hands the flag word and
- *           mode 0x10 to func_8015B580, runs the shared overlay release helper
- *           func_8015C058, clears D_80146865 to D_80146867 and enters the
+ *           mode 0x10 to setSharedFlagBit, runs the shared overlay release helper
+ *           releaseFrontendOverlay, clears scenarioWindowState to D_80146867 and enters the
  *           clearing tail. State 0x14 runs func_801BE1B0 with mode 6,
  *           func_801C601C with mode 1 and advances to state 0x15. State 0x15, at
  *           progress 4, stores 0x20 in D_8014932E, advances to state 0x16 and
- *           copies D_80145EC4 and D_80145EC8 into D_80149308 and D_8014930C.
+ *           copies sharedPositionXState and sharedPositionYState into renderPairXState and D_8014930C.
  *           State 0x16, while D_80149332 reads zero, raises progress to 5 and
  *           advances to state 0x17. State 0x17, at progress 7, runs
  *           func_8016666C with (1000, 0), raises progress to 8 and advances to
  *           state 0x18. State 0x18, at
- *           progress 9, hands the flag word and mode 0x14 to func_8015B580,
- *           runs func_8015C058, clears D_80146865 to D_80146867 and enters the
+ *           progress 9, hands the flag word and mode 0x14 to setSharedFlagBit,
+ *           runs releaseFrontendOverlay, clears scenarioWindowState to D_80146867 and enters the
  *           clearing tail. State 0x1E arms secondary state 0x1F and runs
  *           resolveFrontSelection with 0x5E, 0x520000, 0x330000 and 0x8E. State 0x1F
  *           stores 0x1F in D_8014832E and arms secondary state 0x20. State 0x20,
- *           at progress 0x36, runs func_8015C058 and enters that same clearing
+ *           at progress 0x36, runs releaseFrontendOverlay and enters that same clearing
  *           tail, which stores zero in D_80146875 and D_80146874. Those three
  *           identical two-store tails share one clearing block. The 0x18-byte
  *           frame keeps $ra and $s0, which holds the progress byte address
@@ -149,12 +149,12 @@ void runPrimaryState6Phases(void) {
 
       D_80146875 = 2u;
       D_80146866 = 2u;
-      func_8015B580(D_8014686C, 0x12);
+      setSharedFlagBit(D_8014686C, 0x12);
       resolveFrontSelection(0x5Eu, 0x2E0000u, 0x2E0000u, 0x84u);
       return;
 
     case 2:
-      func_80150224(0x38);
+      startFrontendAction(0x38);
       D_80143BB0 = 2u;
       D_80146875 = 3u;
       return;
@@ -170,7 +170,7 @@ void runPrimaryState6Phases(void) {
       return;
 
     case 4:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         return;
       }
 
@@ -188,16 +188,16 @@ void runPrimaryState6Phases(void) {
       }
 
       index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = index;
 
       if (index != 0xffu) {
         recordTable[(u32)index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x210;
-        *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
-        *(s32 *)(D_80144034 + (u32)*scratch * 0x74u) = 0x2f2;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0x14u;
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32 *)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x210;
+        *(s32 *)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)D_801492DA;
+        *(s32 *)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x2f2;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0x14u;
         *progress = 3u;
         D_80146875 = 6u;
       }
@@ -228,16 +228,16 @@ void runPrimaryState6Phases(void) {
 
       func_801C601C(0u);
       index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = index;
 
       if (index != 0xffu) {
         recordTable[(u32)index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2aa;
-        *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
-        *(s32 *)(D_80144034 + (u32)*scratch * 0x74u) = 0x200;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0x1eu;
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32 *)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2aa;
+        *(s32 *)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)D_801492DA;
+        *(s32 *)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x200;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0x1eu;
         D_80146875 = 8u;
         D_80146867 = *scratch;
       }
@@ -259,7 +259,7 @@ void runPrimaryState6Phases(void) {
       }
 
       D_80146875 = 0xAu;
-      func_8015B580(D_8014686C, 0x13);
+      setSharedFlagBit(D_8014686C, 0x13);
       resolveFrontSelection(0x5Eu, 0x2C0000u, 0x290000u, 0x85u);
       D_80143F1F = 0x42u;
       return;
@@ -269,9 +269,9 @@ void runPrimaryState6Phases(void) {
         return;
       }
 
-      func_8015B580(D_8014686C, 0x10);
-      func_8015C058();
-      D_80146865 = 0u;
+      setSharedFlagBit(D_8014686C, 0x10);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;
@@ -291,8 +291,8 @@ void runPrimaryState6Phases(void) {
 
       D_8014932E = 0x20u;
       D_80146875 = 0x16u;
-      D_80149308 = D_80145EC4;
-      D_8014930C = D_80145EC8;
+      renderPairXState = sharedPositionXState;
+      D_8014930C = sharedPositionYState;
       return;
 
     case 22:
@@ -322,9 +322,9 @@ void runPrimaryState6Phases(void) {
         return;
       }
 
-      func_8015B580(D_8014686C, 0x14);
-      func_8015C058();
-      D_80146865 = 0u;
+      setSharedFlagBit(D_8014686C, 0x14);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;
@@ -346,7 +346,7 @@ void runPrimaryState6Phases(void) {
         return;
       }
 
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       return;

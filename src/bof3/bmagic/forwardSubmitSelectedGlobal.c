@@ -3,12 +3,12 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind table */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
-extern void func_800A9820(u8 index); /* @source 0x800A9820 @kind function */
-extern void func_80196718(void *record); /* @source 0x80196718 @kind function */
-extern void func_800AF814(u8 index); /* @source 0x800AF814 @kind function */
+extern void markBattlerTargetReady(u8 index); /* @source 0x800A9820 @kind function */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 @kind function */
+extern void completeBattlerTarget(u8 index); /* @source 0x800AF814 @kind function */
 
 /* @source 0x801EF264
  * @behavior When byte 0xB of the record pointed to by 0x801EB4E0 is below
@@ -26,13 +26,13 @@ extern void func_800AF814(u8 index); /* @source 0x800AF814 @kind function */
 void forwardSubmitSelectedGlobal(void) {
   if (record801EB4E0[0xB] < 8u) {
     if (D_80146384 & 0x40) {
-      func_800A9820((u8)(g_battle_work[3] + 3));
-      func_80196718(D_801EB630 + g_battle_work[3] * 0x118u);
-      func_800AF814((u8)(g_battle_work[3] + 3));
+      markBattlerTargetReady((u8)(g_battle_work[3] + 3));
+      submitBattleRecord(enemyReserveRecordsTable + g_battle_work[3] * 0x118u);
+      completeBattlerTarget((u8)(g_battle_work[3] + 3));
     } else {
-      func_800A9820(g_battle_work[3]);
-      func_80196718(D_80145E90 + g_battle_work[3] * 0x140u);
-      func_800AF814(g_battle_work[3]);
+      markBattlerTargetReady(g_battle_work[3]);
+      submitBattleRecord(partyWorkRecordTable + g_battle_work[3] * 0x140u);
+      completeBattlerTarget(g_battle_work[3]);
     }
     g_battle_work[2]++;
   }

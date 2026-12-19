@@ -17,11 +17,11 @@ extern StageEntry D_801F5D0C[]; /* @source 0x801F5D0C @kind table */
 extern StageEntry D_801F5D1C[]; /* @source 0x801F5D1C @kind table */
 
 /* Shared route-step table of the main executable: entry i holds the
- * first-coordinate step at D_80181B00 and the second-coordinate step at
- * D_80181B01, two bytes per entry, so the original indexes it with the route
+ * first-coordinate step at walkStepXTable and the second-coordinate step at
+ * walkStepYTable, two bytes per entry, so the original indexes it with the route
  * byte times two. Both loads are signed here, which is the original's lb. */
-extern s8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern s8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern s8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern s8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Columns of the shared 0x98-byte work records of the main executable: the
  * record position words 0x34 and 0x38 at D_80147A8C and D_80147A90 and the
@@ -46,7 +46,7 @@ s32 claimEndPointPair(
  *           word. The selector picks one of the four four-byte entries of the
  *           payload stage table, which the code selects as D_801F5D0C when it
  *           reads exactly 1 and D_801F5D1C otherwise. Entry byte 0 indexes the
- *           shared route-step pair D_80181B00 and D_80181B01, whose signed
+ *           shared route-step pair walkStepXTable and walkStepYTable, whose signed
  *           steps the original shifts left by sixteen to 16.16; entry byte 1 is
  *           the stage length and entry byte 2 the next stage code. From the
  *           elapsed value of the first argument less 10 the body clamps to that
@@ -88,13 +88,13 @@ u8 renderExtentReturnNext(s32 arg0,
   elapsed = arg0 - 0xA;
   t = (u16)elapsed;
   off = (arg1 & 0xFF) * 0x98;
-  dx = D_80181B00[stage->route * 2] << 16;
+  dx = walkStepXTable[stage->route * 2] << 16;
   m = elapsed;
   if (stage->length < t) {
     m = stage->length;
   }
   x = dx * (u16)m;
-  dy = D_80181B01[stage->route * 2] << 16;
+  dy = walkStepYTable[stage->route * 2] << 16;
   m = elapsed;
   if (stage->length < t) {
     m = stage->length;

@@ -1,11 +1,11 @@
 #include "bof3/context.h"
 #include "bof3/core/slus_internal.h"
 
-extern volatile u32 D_80146464;
+extern volatile u32 loaderTransferBaseState;
 extern volatile u8  emiLoaderMode; /* @source 0x8014648A @kind bss */
 extern volatile u32 emiCdSyncResult; /* @source 0x8014648C @kind bss */
-extern volatile u8  D_801464A0[];
-extern volatile u8  D_80146840;
+extern volatile u8  streamSlotStateTable[];
+extern volatile u8  loaderSetupState;
 extern u16          D_8014681A;
 
 /* @behavior initializes the EMI/CD bootstrap state before the first active entry
@@ -30,11 +30,11 @@ void initEmiLoader(void) {
   bootstrap_address = 0x800E4800;
   empty_state = 0xff;
   i = 0x17;
-  loader_state = &D_80146464;
+  loader_state = &loaderTransferBaseState;
   slot_state = (u8*)loader_state + 0x53;
 
   *loader_state = bootstrap_address;
-  D_80146840 = 0;
+  loaderSetupState = 0;
   emiLoaderMode = 0;
   emiCdSyncResult = 0;
   D_8014681A = 0xffff;

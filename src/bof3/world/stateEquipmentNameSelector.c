@@ -22,7 +22,7 @@ extern u8 D_80144E5E;
 /* Shared twelve-byte name buffer the resolved name is copied into.
  * @source 0x801490D8 @kind data
  */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 
 /* Terminator byte directly after the twelve bytes of the name buffer above.
  * @source 0x801490E4 @kind unknown
@@ -46,7 +46,7 @@ extern u8 exeFlagBank;
 extern u8 uiMode;
 
 /* @source 0x801448ED @kind unknown */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
 /* Local name helper of the shared EXE image, outside this payload: it answers a
  * pointer to the name selected by its two whole-argument word and byte.
@@ -59,18 +59,18 @@ extern u8* getEquipRecordBase(s32 arg0, u8 arg1);
 extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 
 /* Shared action starter of the shared EXE image, outside this payload. */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared sound cue dispatcher of the shared EXE image, outside this payload. */
-extern void func_8015DF18(u16 arg0);
+extern void queueFrontendCue(u16 arg0);
 
 /* Shared flag setter of the shared EXE image, outside this payload: it takes
  * the flag bank and the bit index to set.
  */
-extern void func_8015B580(void* arg0, u8 bit_index);
+extern void setSharedFlagBit(void* arg0, u8 bit_index);
 
 /* Shared release helper of the shared EXE image, outside this payload. */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 extern char* strncpy(char* dest, const char* src, int count);
 
@@ -85,17 +85,17 @@ extern char* strncpy(char* dest, const char* src, int count);
  *           stream) pair its value carries - 0 with 0xE, 0 with 7, 0 with 8,
  *           2 with 0x15, 1 with 0x11 and 3 with 0x19 - through the shared name
  *           helper getEquipRecordBase, copies that answer's twelve bytes into the
- *           shared name buffer D_801490D8 through strncpy, and passes the same
+ *           shared name buffer itemNameStrings through strncpy, and passes the same
  *           pair to the shared cue gate addGroupedEntryQuantity with 1 and 0. Selector
  *           values 6 and above take no arm and continue at the same block,
  *           which clears the name buffer's terminator byte itemNameTerminator and the
  *           neighbouring shared byte D_80149100, starts action 0x49 through
- *           func_80150224, latches the front-end mode byte to 2 and advances
+ *           startFrontendAction, latches the front-end mode byte to 2 and advances
  *           the sub-state byte to 1. Sub-state 1 also runs only while that
  *           mode reads other than 2: it queues sound cue 0x106 through
- *           func_8015DF18, sets bit 0x98 of the shared flag bank exeFlagBank
- *           through func_8015B580, runs the shared release helper func_8015C058
- *           and clears the two shared bytes uiMode and D_801448ED. Any
+ *           queueFrontendCue, sets bit 0x98 of the shared flag bank exeFlagBank
+ *           through setSharedFlagBit, runs the shared release helper releaseFrontendOverlay
+ *           and clears the two shared bytes uiMode and fairySlotIndexState. Any
  *           other sub-state value returns without touching memory. The span
  *           takes no arguments, returns nothing, and its 0x18-byte frame
  *           keeps only $ra across the calls.
@@ -117,33 +117,33 @@ void stateEquipmentNameSelector(
       selector = D_80144E5E;
       switch (selector) {
         case 0:
-          strncpy((char*)D_801490D8, (char*)getEquipRecordBase(0, 0xE), 0xC);
+          strncpy((char*)itemNameStrings, (char*)getEquipRecordBase(0, 0xE), 0xC);
           addGroupedEntryQuantity(0, 0xE, 1, 0);
           break;
         case 1:
-          strncpy((char*)D_801490D8, (char*)getEquipRecordBase(0, 7), 0xC);
+          strncpy((char*)itemNameStrings, (char*)getEquipRecordBase(0, 7), 0xC);
           addGroupedEntryQuantity(0, 7, 1, 0);
           break;
         case 2:
-          strncpy((char*)D_801490D8, (char*)getEquipRecordBase(0, 8), 0xC);
+          strncpy((char*)itemNameStrings, (char*)getEquipRecordBase(0, 8), 0xC);
           addGroupedEntryQuantity(0, 8, 1, 0);
           break;
         case 3:
-          strncpy((char*)D_801490D8, (char*)getEquipRecordBase(2, 0x15), 0xC);
+          strncpy((char*)itemNameStrings, (char*)getEquipRecordBase(2, 0x15), 0xC);
           addGroupedEntryQuantity(2, 0x15, 1, 0);
           break;
         case 4:
-          strncpy((char*)D_801490D8, (char*)getEquipRecordBase(1, 0x11), 0xC);
+          strncpy((char*)itemNameStrings, (char*)getEquipRecordBase(1, 0x11), 0xC);
           addGroupedEntryQuantity(1, 0x11, 1, 0);
           break;
         case 5:
-          strncpy((char*)D_801490D8, (char*)getEquipRecordBase(3, 0x19), 0xC);
+          strncpy((char*)itemNameStrings, (char*)getEquipRecordBase(3, 0x19), 0xC);
           addGroupedEntryQuantity(3, 0x19, 1, 0);
           break;
       }
       itemNameTerminator = 0;
       D_80149100 = 0;
-      func_80150224(0x49);
+      startFrontendAction(0x49);
       D_80143BB0 = 2;
       D_80146875 = 1;
       break;
@@ -151,11 +151,11 @@ void stateEquipmentNameSelector(
       if (D_80143BB0 == 2) {
         return;
       }
-      func_8015DF18(0x106);
-      func_8015B580(&exeFlagBank, 0x98);
-      func_8015C058();
+      queueFrontendCue(0x106);
+      setSharedFlagBit(&exeFlagBank, 0x98);
+      releaseFrontendOverlay();
       uiMode = 0;
-      D_801448ED = 0;
+      fairySlotIndexState = 0;
       break;
   }
 }

@@ -37,10 +37,10 @@ void runSceneHandler(u8 index);
 void dispatchSceneHandler(u8 index);
 
 /* Shared flag tester of the shared EXE image: nonzero when the bit is set. */
-s32 func_8015B5D4(u32 flags, u32 bit);
+s32 testSharedFlagBit(u32 flags, u32 bit);
 
 /* Shared front-end startup helper of the shared EXE image. */
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* Shared cue dispatcher of the shared EXE image. */
 void func_80154FD8(u32 cue);
@@ -59,9 +59,9 @@ u8 findFreeRecord(void);
  * arm per world id. World 0x65 takes the address of the state byte D_80146866
  * once, and switches on it: state 1 arms the shared effect bank byte D_8014832E
  * (0x8014832E) with 0x1F and state 2 clears it, while state 0 re-probes the
- * shared flag word D_8014686C (0x8014686C, `lw`) through func_8015B5D4 with ids
+ * shared flag word D_8014686C (0x8014686C, `lw`) through testSharedFlagBit with ids
  * 12 and 14 and, only when the first reads set and the second clear, runs the
- * shared front-end startup helper func_8015C088, clears g_ScenarioProgress,
+ * shared front-end startup helper startFrontendSession, clears g_ScenarioProgress,
  * 0x80146865, 0x80146866 and 0x80146867, clears D_8014832E and D_80146875,
  * stores 8 in D_80146874, and switches on the low seven bits of the front-end
  * phase byte D_80145024 (0x80145024) through the twelve-word absolute jump
@@ -108,15 +108,15 @@ void statePendingWorldId(void) {
     sub = &D_80146866;
     switch (*sub) {
     case 0:
-      if (func_8015B5D4(D_8014686C, 12) == 0) {
+      if (testSharedFlagBit(D_8014686C, 12) == 0) {
         break;
       }
-      if (func_8015B5D4(D_8014686C, 14) != 0) {
+      if (testSharedFlagBit(D_8014686C, 14) != 0) {
         break;
       }
-      func_8015C088();
+      startFrontendSession();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *sub = 0;
       D_80146867 = 0;
       D_8014832E = 0;

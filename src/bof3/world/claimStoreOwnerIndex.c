@@ -29,7 +29,7 @@ typedef struct Area17213WorkRecord {
 } Area17213WorkRecord;
 
 extern Area17213FrontEndRecord recordTable[]; /* @source 0x80143FC8 @kind table */
-extern Area17213WorkRecord* D_80146884;      /* @source 0x80146884 @kind unknown */
+extern Area17213WorkRecord* workRecordCursorState;      /* @source 0x80146884 @kind unknown */
 extern Area17213WorkRecord workRecordTable[];     /* @source 0x80146888 @kind bss */
 s32 findFreeRecord(void);
 
@@ -65,6 +65,6 @@ void claimStoreOwnerIndex(
     recordTable[index].unk_29 = 4;
     recordTable[index].unk_2E = 0;
     recordTable[index].unk_30 = 0;
-    recordTable[index].owner_0B = (u8)(D_80146884 - workRecordTable);
+    recordTable[index].owner_0B = (u8)(workRecordCursorState - workRecordTable);
   }
 }

@@ -22,7 +22,7 @@ void stateEnemyCounterDelta(void)
     battleCurrentEnemyWork->unk_82 = 0x4000;
   } else {
     if ((s16)battleCurrentEnemyWork->unk_f8 < 0) {
-      func_8015DF18(0x206);
+      queueFrontendCue(0x206);
     }
     battleCurrentEnemyWork->unk_94 =
         battleCurrentEnemyWork->unk_94 -

@@ -11,7 +11,7 @@ extern u8 D_80143BB0;
  * while it reads 0.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared scenario progress byte of the main executable, read in the first
  * substate and cleared by its two progress arms.
@@ -22,7 +22,7 @@ extern u8 g_ScenarioProgress;
 /* Shared main-RAM byte of the main executable: the release arm clears it.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the release arm clears it.
  * @source 0x80146866 @kind data
@@ -57,12 +57,12 @@ extern void setFrontLocalMode(u16 arg0);
  * its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared front-end release helper of the main executable.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared four-argument state request helper of the main executable.
  * @source 0x8015D554 @kind function
@@ -72,7 +72,7 @@ extern void func_8015D554(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 /* Shared front-end cue queue helper of the main executable.
  * @source 0x80161C20 @kind function
  */
-extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* Shared two-argument helper of the main executable called by the second
  * substate.
@@ -104,22 +104,22 @@ extern void func_801C16B8(void);
  * sub-state to 1, sets front-end mode 0xD through setFrontLocalMode (0x8014ECAC),
  * runs func_801C16B8 (0x801C16B8) and requests func_8015D554 (0x8015D554)
  * with (0, 0, 4, 0x1E); at 0x65 it runs the front-end release helper
- * func_8015C058 (0x8015C058), clears the progress byte and the shared main-RAM
- * bytes D_80146865 (0x80146865) and D_80146866 (0x80146866), then joins the
+ * releaseFrontendOverlay (0x8015C058), clears the progress byte and the shared main-RAM
+ * bytes scenarioWindowState (0x80146865) and D_80146866 (0x80146866), then joins the
  * closing tail that clears D_80146875 and requests primary state 0 by clearing
  * D_80146874 (0x80146874); any other progress value returns untouched.
  *
  * Sub-state 1 runs func_801636A0 (0x801636A0) with (0, 1) and advances the
  * sub-state to 2. Sub-state 2 returns while the shared header gate halfword
- * D_80143C40 (0x80143C40) reads nonzero, clears the shared effect bank byte
+ * frontModeGateState (0x80143C40) reads nonzero, clears the shared effect bank byte
  * D_8014832E (0x8014832E), runs func_80163EA0 (0x80163EA0) and advances the
  * sub-state to 3 only when its low byte is nonzero. Sub-state 3 sets front-end
  * mode 0xE through setFrontLocalMode, arms D_8014832E to 0x1F and advances the
- * sub-state to 4. Sub-state 4 returns while D_80143C40 reads nonzero, queues
- * front-end cue func_80161C20 (0x80161C20) with selection id 0x1B, level 0x64
- * and shape 8, starts front-end action 0xA through func_80150224 (0x80150224),
+ * sub-state to 4. Sub-state 4 returns while frontModeGateState reads nonzero, queues
+ * front-end cue activateFrontendSelection (0x80161C20) with selection id 0x1B, level 0x64
+ * and shape 8, starts front-end action 0xA through startFrontendAction (0x80150224),
  * latches D_80143BB0 to 2 and advances the sub-state to 5. Sub-state 5 returns
- * while D_80143BB0 still reads 2 and otherwise runs func_8015C058 and joins the
+ * while D_80143BB0 still reads 2 and otherwise runs releaseFrontendOverlay and joins the
  * closing tail that clears D_80146875 and D_80146874.
  *
  * The function takes no arguments and returns nothing; its 0x18-byte frame
@@ -154,9 +154,9 @@ void runPhaseGateModeSequence(void) {
         func_801C16B8();
         func_8015D554(0, 0, 4, 0x1E);
       } else if (*progress == 0x65) {
-        func_8015C058();
+        releaseFrontendOverlay();
         *progress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146875 = 0;
         D_80146874 = 0;
@@ -168,7 +168,7 @@ void runPhaseGateModeSequence(void) {
     D_80146875 = 2;
     break;
   case 2:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
@@ -183,11 +183,11 @@ void runPhaseGateModeSequence(void) {
     D_80146875 = 4;
     break;
   case 4:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
-    func_80161C20(0x1B, 0x64, 8);
-    func_80150224(0xA);
+    activateFrontendSelection(0x1B, 0x64, 8);
+    startFrontendAction(0xA);
     D_80143BB0 = 2;
     D_80146875 = 5;
     break;
@@ -195,7 +195,7 @@ void runPhaseGateModeSequence(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
     break;

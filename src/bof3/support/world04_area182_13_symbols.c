@@ -3,3 +3,4 @@
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
 WEAK_SYMBOL_AT(requestContextOnceZone, 0x801f33e4);
+WEAK_SYMBOL_AT(radialTileFieldState, 0x801f3474);

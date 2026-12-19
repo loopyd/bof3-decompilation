@@ -32,7 +32,7 @@ extern u8 D_801F613A[];
  * of the payload call with the fresh cursor primitive; 0x8017A97C carries the
  * body type of this family, and the semi-transparency comes from the shared
  * SetSemiTrans beside it. */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 /* Shared primitive linker of the main executable at 0x80155A08: the record's
  * fixed-point position pair, the ordering kind and the primitive size class. */
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -50,7 +50,7 @@ s32 mathCosineFixed(s32 arg0);
  *           0x80143E6C as the signed amplitude and the record heading 0xC00
  *           further on as the start angle. It runs eight times over the shared
  *           primitive cursor g_PrimCursor, seeds each iteration as a POLY_G3
- *           through func_8017A97C and marks it semi-transparent, and lays one
+ *           through seedTrianglePrimitive and marks it semi-transparent, and lays one
  *           gouraud triangle whose first vertex is the centre and whose other
  *           two vertices are the rotator samples of the current angle and of
  *           the angle one 0x100 step further on, each sample scaled by the
@@ -122,7 +122,7 @@ void renderTriangleAroundTinted(
   amp = arg2;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = arg0;
     prim->y0 = arg1;

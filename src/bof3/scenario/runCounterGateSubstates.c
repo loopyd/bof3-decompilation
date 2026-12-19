@@ -3,7 +3,7 @@
 extern u8 D_801460FB;
 extern u16 D_80146258;
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -14,9 +14,9 @@ extern u8 D_8014832E;
 /* Shared front-end mode request of the main executable. */
 void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end cue helper of the main executable. */
 s32 func_8015BDA0(s32 arg0, s32 arg1);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
@@ -98,8 +98,8 @@ void runCounterGateSubstates(void) {
     break;
   case 7:
     if (g_ScenarioProgress == 9) {
-      func_8015B580(D_8014686C, 0x15);
-      func_8015C058();
+      setSharedFlagBit(D_8014686C, 0x15);
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -123,7 +123,7 @@ void runCounterGateSubstates(void) {
       D_80146866 = 1;
       dispatchSceneHandler(0);
       D_80146875 = 0x11;
-      func_8015B580(D_8014686C, 1);
+      setSharedFlagBit(D_8014686C, 1);
       resolveFrontSelection(0x1C, 0x280000, 0x70000, 0x83);
     }
     break;
@@ -171,7 +171,7 @@ void runCounterGateSubstates(void) {
   case 22:
     if (g_ScenarioProgress == 7) {
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }

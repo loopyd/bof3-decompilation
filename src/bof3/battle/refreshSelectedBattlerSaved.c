@@ -26,7 +26,7 @@ void markPaletteHighBits(void); /* @source 0x80196B9C */
  *           local, and names the local work record selected by work byte +0x05
  *           through the pointer cell 0x80146250. It then passes work byte +0x08
  *           plus four to the shared resource request helper selectActiveWorkSequence,
- *           submits the selected D_80145E90 record through func_80196718,
+ *           submits the selected partyWorkRecordTable record through submitBattleRecord,
  *           passes the 0x80035600 palette block row at (work byte +0x05 << 6) to
  *           func_80166C48 with mode zero, submits the +0x80 halfword of the
  *           selected record as the positional effect mask, and uploads the
@@ -55,13 +55,13 @@ void refreshSelectedBattlerSaved(void) {
   work = record801EB4E0;
   saved = D_1F800044;
   D_1F800044 = work;
-  D_80146250 = &D_80145E90[work->unk_05];
+  publishedWorkRecordState = &partyWorkRecordTable[work->unk_05];
   selectActiveWorkSequence((u8)(work->unk_08 + 4));
-  func_80196718(&D_80145E90[D_1F800044->unk_05]);
+  submitBattleRecord(&partyWorkRecordTable[D_1F800044->unk_05]);
   func_80166C48((u8*)(0x80035600u + (D_1F800044->unk_05 << 6)), 0);
-  submitMaskedEffect(D_80145E90[D_1F800044->unk_05].unk_80);
+  submitMaskedEffect(partyWorkRecordTable[D_1F800044->unk_05].unk_80);
   markPaletteHighBits();
-  D_80146250->unk_128 &= ~1u;
+  publishedWorkRecordState->unk_128 &= ~1u;
   rebuildLocalBandsField();
   D_1F800044 = saved;
   saved->unk_01++;

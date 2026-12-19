@@ -15,12 +15,12 @@ extern u8 uiMode;
  * shared allocator, and the key their 0x74-byte record rows are indexed by.
  * @source 0x801448ED @kind data
  */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 /* Shared halfword countdown the mode-12 arm arms and the mode-13 and mode-21
  * arms tick.
  * @source 0x801448EE @kind data
  */
-extern u16 D_801448EE;
+extern u16 frontendCountdownState;
 /* Shared byte the entry arms compare against 0x18, 0x20 and zero.
  * @source 0x80146867 @kind data
  */
@@ -30,7 +30,7 @@ extern u8 D_80146867;
  */
 extern u8 D_8014832E;
 /* Shared main-RAM flag bank the entry and mode-20 arms reach through
- * func_8015B580, func_8015B5F4 and func_8015B5D4.
+ * setSharedFlagBit, func_8015B5F4 and testSharedFlagBit.
  * @source 0x80144F28 @kind data
  */
 extern u8 exeFlagBank;
@@ -46,21 +46,21 @@ extern s16 D_801492DA;
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind data */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FD1 @kind data */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* @source 0x8014402C @kind data */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* @source 0x80144030 @kind data */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* @source 0x80144034 @kind data */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 
 /* Shared services of the main executable, outside this payload. */
-void func_8015B580(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 void func_8015B5F4(void* flag_bank, u8 bit_index);
-u32 func_8015B5D4(void* flag_bank, u8 bit_index);
-void func_8015C058(void);
+u32 testSharedFlagBit(void* flag_bank, u8 bit_index);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -69,7 +69,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 s32 findFreeRecord(void);
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801F3C24
@@ -81,7 +81,7 @@ void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  *           advances to 1. Mode 1 waits for the shared byte 0x80146867 to read
  *           0x18, then clears the shared state byte 0x801448EB and the mode
  *           byte, raises flag 0x46 of the main-RAM flag bank through
- *           func_8015B580 - reached as 0x63D bytes past the state byte it just
+ *           setSharedFlagBit - reached as 0x63D bytes past the state byte it just
  *           cleared, which is one register add and not a second symbol
  *           materialisation - and requests the front selector context 0x95 with
  *           0x1C0000, 0xC0000 and kind 0x80. Mode 10 claims a front-end record
@@ -92,17 +92,17 @@ void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  *           +9 = 0x30; it then advances to 11. Mode 11 waits for bit 0 of that
  *           row to clear and runs func_801C601C with 2 before advancing to 12.
  *           Mode 12 waits for 0x80146867 to read 0x20, runs the shared bit
- *           service func_8015B580 on bit 0x5A of the same bank and arms the
+ *           service setSharedFlagBit on bit 0x5A of the same bank and arms the
  *           halfword countdown 0x801448EE with 0x20 before advancing to 13.
  *           Mode 13
  *           ticks that countdown and, at zero, claims and seeds a second
  *           front-end record with the word -0x2AA at +0x64, 0x801492DA at
  *           +0x68, the word 0x200 at +0x6C, +5 = 0x13 and +9 = 0x20 before
- *           advancing to 14. Mode 14 releases the overlay through func_8015C058
+ *           advancing to 14. Mode 14 releases the overlay through releaseFrontendOverlay
  *           and clears the state pair once 0x80146867 reads zero. Mode 20 runs
  *           that bit service on bit 0x6A once more, queues cue 0x204 through
- *           func_8015DF18, and runs the five-argument helper func_8015822C with
- *           (0, 0x380, -6, -4, -4) when the flag tester func_8015B5D4 reports
+ *           queueFrontendCue, and runs the five-argument helper func_8015822C with
+ *           (0, 0x380, -6, -4, -4) when the flag tester testSharedFlagBit reports
  *           that bit set and with (0, 0x180, 0, 0, 0) when it reads clear; it
  *           then arms the countdown with 0xF, clears the effect bank
  *           0x8014832E and advances to 21. Mode 21 ticks that countdown, arming
@@ -134,7 +134,7 @@ void dispatchEntryMode(void) {
       state = &uiMode;
       *state = 0;
       fairyProgress = 0;
-      func_8015B580(state + 0x63D, 0x46);
+      setSharedFlagBit(state + 0x63D, 0x46);
       resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
     }
     break;
@@ -144,22 +144,22 @@ void dispatchEntryMode(void) {
       u8 record_index;
 
       record_index = findFreeRecord();
-      slot = &D_801448ED;
+      slot = &fairySlotIndexState;
       *slot = record_index;
       if (record_index == 0xFF) {
         break;
       }
       recordTable[(u32)record_index * 0x74] = 1;
-      D_80143FCD[(u32)*slot * 0x74] = 0x13;
-      *(s32*)(D_8014402C + (u32)*slot * 0x74) = -0x39A;
-      *(s32*)(D_80144030 + (u32)*slot * 0x74) = (s32)(s16)D_801492DA;
-      *(s32*)(D_80144034 + (u32)*slot * 0x74) = 0x190;
-      D_80143FD1[(u32)*slot * 0x74] = 0x30;
+      frontEntryHandlerState[(u32)*slot * 0x74] = 0x13;
+      *(s32*)(entryOriginXTable + (u32)*slot * 0x74) = -0x39A;
+      *(s32*)(entryOriginYTable + (u32)*slot * 0x74) = (s32)(s16)D_801492DA;
+      *(s32*)(entryOriginZTable + (u32)*slot * 0x74) = 0x190;
+      frontEntryValueTable[(u32)*slot * 0x74] = 0x30;
       fairyProgress = 11;
     }
     break;
   case 11:
-    if (recordTable[(u32)D_801448ED * 0x74] & 1) {
+    if (recordTable[(u32)fairySlotIndexState * 0x74] & 1) {
       break;
     }
     func_801C601C(2);
@@ -169,8 +169,8 @@ void dispatchEntryMode(void) {
     if (D_80146867 != 0x20) {
       break;
     }
-    func_8015B580(&exeFlagBank, 0x5A);
-    D_801448EE = 0x20;
+    setSharedFlagBit(&exeFlagBank, 0x5A);
+    frontendCountdownState = 0x20;
     fairyProgress = 13;
     break;
   case 13:
@@ -178,21 +178,21 @@ void dispatchEntryMode(void) {
       u16* counter;
       u8 record_index;
 
-      counter = (u16*)&D_801448EE;
+      counter = (u16*)&frontendCountdownState;
       if (--*counter != 0) {
         break;
       }
       record_index = findFreeRecord();
-      D_801448ED = record_index;
+      fairySlotIndexState = record_index;
       if (record_index == 0xFF) {
         break;
       }
       recordTable[(u32)record_index * 0x74] = 1;
-      D_80143FCD[(u32)D_801448ED * 0x74] = 0x13;
-      *(s32*)(D_8014402C + (u32)D_801448ED * 0x74) = -0x2AA;
-      *(s32*)(D_80144030 + (u32)D_801448ED * 0x74) = (s32)(s16)D_801492DA;
-      *(s32*)(D_80144034 + (u32)D_801448ED * 0x74) = 0x200;
-      D_80143FD1[(u32)D_801448ED * 0x74] = 0x20;
+      frontEntryHandlerState[(u32)fairySlotIndexState * 0x74] = 0x13;
+      *(s32*)(entryOriginXTable + (u32)fairySlotIndexState * 0x74) = -0x2AA;
+      *(s32*)(entryOriginYTable + (u32)fairySlotIndexState * 0x74) = (s32)(s16)D_801492DA;
+      *(s32*)(entryOriginZTable + (u32)fairySlotIndexState * 0x74) = 0x200;
+      frontEntryValueTable[(u32)fairySlotIndexState * 0x74] = 0x20;
       fairyProgress = 14;
     }
     break;
@@ -200,7 +200,7 @@ void dispatchEntryMode(void) {
     if (D_80146867 != 0) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     break;
@@ -210,13 +210,13 @@ void dispatchEntryMode(void) {
 
       bank = &exeFlagBank;
       func_8015B5F4(bank, 0x6A);
-      func_8015DF18(0x204);
-      if (func_8015B5D4(bank, 0x6A) != 0) {
+      queueFrontendCue(0x204);
+      if (testSharedFlagBit(bank, 0x6A) != 0) {
         func_8015822C(0, 0x380, -6, -4, -4);
       } else {
         func_8015822C(0, 0x180, 0, 0, 0);
       }
-      D_801448EE = 0xF;
+      frontendCountdownState = 0xF;
       D_8014832E = 0;
       fairyProgress = 21;
     }
@@ -225,12 +225,12 @@ void dispatchEntryMode(void) {
     {
       u16* counter;
 
-      counter = (u16*)&D_801448EE;
+      counter = (u16*)&frontendCountdownState;
       if (--*counter != 0) {
         break;
       }
       D_8014832E = 0x1F;
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       fairyProgress = 0;
     }

@@ -20,7 +20,7 @@ extern u8 exeFlagBank;
  * nonzero return value.
  * @source 0x8015B5D4
  */
-extern s32 func_8015B5D4(u32 flag_bank, s32 bit_index);
+extern s32 testSharedFlagBit(u32 flag_bank, s32 bit_index);
 
 /* Draw-move emitter at 0x801F41F0, shared by this overlay's move-block
  * handlers. Its own bytes take a grid row index and an 8-pixel column index,
@@ -103,7 +103,7 @@ void stateMoveBlockFlag(
   clearWork[0x09] = 0;
   gateWork = workRecordCursor1F800044;
   if (FIELD_REF(s16, gateWork, 0x36) == 0 &&
-      func_8015B5D4((u32)&exeFlagBank, 0xD) != 0) {
+      testSharedFlagBit((u32)&exeFlagBank, 0xD) != 0) {
     renderSetDrawOrigin(0, 3);
     stateWork = workRecordCursor1F800044;
     stateWork[0x02] = 3;

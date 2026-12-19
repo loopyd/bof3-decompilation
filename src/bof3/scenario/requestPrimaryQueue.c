@@ -3,15 +3,15 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
-void func_8015DF18(u16 arg0);
+void startFrontendSession(void);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801FD450
  * @behavior Overlay state-request handler: it first runs the shared front-end
- * startup helper func_8015C088, then requests primary scene state 0x10 with
+ * startup helper startFrontendSession, then requests primary scene state 0x10 with
  * secondary sub-state 0x0F by storing 0x0F in the shared sub-state byte
  * D_80146875 and 0x10 in the shared state byte D_80146874, and finally queues
- * the front-end cue 0x106 through func_8015DF18(u16). It takes no arguments
+ * the front-end cue 0x106 through queueFrontendCue(u16). It takes no arguments
  * and returns nothing; its 0x18-byte frame only keeps $ra across the calls,
  * each of the two byte stores materialises the 0x8014 page in $at on its own
  * (which is how the psyq compiler emits separate shared-byte stores), and the
@@ -33,8 +33,8 @@ void func_8015DF18(u16 arg0);
  * @residual none
  */
 void requestPrimaryQueue(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0xF;
   D_80146874 = 0x10;
-  func_8015DF18(0x106u);
+  queueFrontendCue(0x106u);
 }

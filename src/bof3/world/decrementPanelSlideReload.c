@@ -19,13 +19,13 @@ void decrementPanelSlideReload(void) {
   slideWork[9] = slideWork[9] - 1;
   submitPanelPair((s16)(-40 * scratchpadWorkPointer[9]), 78);
   if (scratchpadWorkPointer[9] == 0) {
-    recordIndex = workRecordTable[D_801E3208].unk_02[4];
-    if (D_801E2AB8[recordIndex].unk_1C[1] > 1) {
+    recordIndex = workRecordTable[activeRecordIndexState].unk_02[4];
+    if (areaScaleRecordTable[recordIndex].unk_1C[1] > 1) {
       cue = 0x20C;
     } else {
       cue = 0x20B;
     }
-    func_8015DF18((u16)cue);
+    queueFrontendCue((u16)cue);
     scratchpadWorkPointer[9] = 4;
     slideWork = scratchpadWorkPointer;
     slideWork[3]++;

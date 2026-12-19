@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146875;
 
-void func_8015DF18(u32 cue_id);
+void queueFrontendCue(u32 cue_id);
 
 /* @source 0x801FCB94
  * @behavior Clears the four shared scenario progress bytes at 0x80146864
@@ -20,9 +20,9 @@ void func_8015DF18(u32 cue_id);
  */
 void stateProgressSubstate(void) {
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0;
-  func_8015DF18(0x202u);
+  queueFrontendCue(0x202u);
 }

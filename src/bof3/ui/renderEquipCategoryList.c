@@ -27,22 +27,22 @@ typedef struct ShisuEquipCategoryListTask {
 extern u8 clutBank;
 
 /* The two mapping tables of the main executable the usability test chains to
- * reach a character record: D_80181B10[D_80144F5A[task byte +0x0C]] is that
+ * reach a character record: fieldRecordIndexTable[D_80144F5A[task byte +0x0C]] is that
  * record index. Both are work RAM of the main executable, and D_80144F5A holds
  * no initialized byte in the image.
  * @source 0x80144F5A @kind table */
 extern const u8 D_80144F5A[];
 /* @source 0x80181B10 @kind table */
-extern const u8 D_80181B10[];
+extern const u8 fieldRecordIndexTable[];
 
 /* The two parallel equipment lists of the main executable, selected by the
- * category byte this body derives: D_801C893C carries the entry ids the panel
- * walks and D_801C8950 the byte the row emitter draws beside each id. Both are
+ * category byte this body derives: equipmentCategoryIdsTable carries the entry ids the panel
+ * walks and equipmentCategoryMarksTable the byte the row emitter draws beside each id. Both are
  * work RAM of the main executable and hold no initialized word in the image.
  * @source 0x801C893C @kind table */
-extern u8 *D_801C893C[];
+extern u8 *equipmentCategoryIdsTable[];
 /* @source 0x801C8950 @kind table */
-extern u8 *D_801C8950[];
+extern u8 *equipmentCategoryMarksTable[];
 
 /* Shared sprintf work buffer of the main executable: the entry counter is
  * formatted here and then handed to the line-text drawer.
@@ -153,9 +153,9 @@ extern int sprintf(char *buffer, const char *format, ...);
  *   category byte 1, 2 or 3 from the task state byte at +0x09 - the states 1,
  *   2 and 3 give 2, the states 4 and 5 give 3, and every other state gives 1 -
  *   writes it to the task byte at +0x08, and then filters the two parallel
- *   equipment lists D_801C893C[category] and D_801C8950[category] over their
+ *   equipment lists equipmentCategoryIdsTable[category] and equipmentCategoryMarksTable[category] over their
  *   128 entries. An entry is kept when the usability test
- *   func_801AF494(4, D_80181B10[D_80144F5A[task byte +0x0C]], category, id) is
+ *   func_801AF494(4, fieldRecordIndexTable[D_80144F5A[task byte +0x0C]], category, id) is
  *   non-zero, and, for the category 2 alone, when the entry-class query
  *   func_80165E04(2, id) offset by two equals the state byte minus one; the kept
  *   id and the parallel byte land in D_801D9F28 and D_801D9FA8 at the running
@@ -247,10 +247,10 @@ void renderEquipCategoryList(
   i = 0;
   count = 0;
   n = 0;
-  src = D_801C893C[task->category];
-  dst = D_801C8950[task->category];
+  src = equipmentCategoryIdsTable[task->category];
+  dst = equipmentCategoryMarksTable[task->category];
   do {
-    if ((u8)func_801AF494(4, D_80181B10[D_80144F5A[task->unk_0C]],
+    if ((u8)func_801AF494(4, fieldRecordIndexTable[D_80144F5A[task->unk_0C]],
                           task->category, *src) != 0) {
       if (task->category != 2 ||
           task->state - 1 == (u8)func_80165E04(2, *src) - 2) {

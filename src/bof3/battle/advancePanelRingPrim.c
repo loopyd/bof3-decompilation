@@ -2,7 +2,7 @@
 
 /* @source 0x801EA9FC
  * @behavior Reads the panel state halfword +0x06 of the state object published at
- * 0x80148648: when it reads -0x16 it clears the D_801EC2E4 byte and panel state
+ * 0x80148648: when it reads -0x16 it clears the panelRingGuardState byte and panel state
  * byte +0x03, otherwise it rewrites that halfword 8 lower. It then forwards the
  * state halfwords +0x04/+0x06 to drawBattlePanelStrip and forwards those
  * same halfwords offset by +4/+3 as signed halfwords, the constant 0, the
@@ -17,7 +17,7 @@ void advancePanelRingPrim(void) {
 
   state = *(s16*)&((u8*)battlePanelRoot)[6];
   if (state == -0x16) {
-    D_801EC2E4 = 0;
+    panelRingGuardState = 0;
     ((u8*)battlePanelRoot)[3] = 0;
   } else {
     *(s16*)&((u8*)battlePanelRoot)[6] = state - 8;

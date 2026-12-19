@@ -13,26 +13,26 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * store address, then derives the outer pointer from the inner one with one
  * `addiu 2` in the loop preheader, so the two cells are addressed through one
  * pointer below. */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Tint halfword at 0x1F80000A, work byte 0x09 times fifteen. The original
  * stores it through its literal address and reads it back in the pass loop
  * through the outer-radius pointer at displacement six, once per vertex colour
  * byte, because those byte stores may alias it. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Quad vertex cells. The original holds the second vertex x at 0x1F80001C in a
  * saved register, primes it there, and derives the quad base 0x1F800014 from
  * that register with one `addiu -8` in the loop preheader. The remaining primed
  * halfwords are reached through their own literal addresses. */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
-extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
@@ -108,16 +108,16 @@ void renderOuterQuadRing(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(4, 0xC);
 
-  near = &D_1F800002;
+  near = &scratchpadParamState;
   *near = *(u32 *)(g_battle_work + 0x14) + 0x40;
-  D_1F800004 = *(u32 *)(g_battle_work + 0x14) + 0x80;
-  D_1F80000A = g_battle_work[9] * 15;
+  scratchpadAngleState = *(u32 *)(g_battle_work + 0x14) + 0x80;
+  scratchpadCentreXState = g_battle_work[9] * 15;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(0) * D_1F800004) >> 12;
-  D_1F80001E = (mathCosineFixed(0) * D_1F800004) >> 12;
-  D_1F80002C = (mathSineFixed(0) * *near) >> 12;
-  D_1F80002E = (mathCosineFixed(0) * *near) >> 12;
+  mid->vx = (mathSineFixed(0) * scratchpadAngleState) >> 12;
+  scratchpadMidYState = (mathCosineFixed(0) * scratchpadAngleState) >> 12;
+  scratchpadFarXState = (mathSineFixed(0) * *near) >> 12;
+  scratchpadFarYState = (mathCosineFixed(0) * *near) >> 12;
 
   step = 1;
   shape = mid - 1;
@@ -125,7 +125,7 @@ void renderOuterQuadRing(
   D_1F800030 = 0;
   D_1F800028 = 0;
   D_1F800020 = 0;
-  D_1F800018 = 0;
+  scratchpadEdgeZState = 0;
 
   for (; step < 0x41; step++) {
     prim = (POLY_G4 *)g_PrimCursor;

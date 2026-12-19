@@ -3,5 +3,5 @@ advanceCounterUnlessMode = 0x801F2CDC;
 seedStep6DistanceRecord = 0x801F2D1C;
 setFlag109CheckGroup = 0x801F2DC4;
 warpTable = 0x801F2E34;
-T_801F2FD4 = 0x801F2FD4;
-T_801F2FF4 = 0x801F2FF4;
+warpHandlerTable = 0x801F2FD4;
+warpDataTable = 0x801F2FF4;

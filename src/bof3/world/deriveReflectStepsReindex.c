@@ -31,8 +31,8 @@ void deriveReflectStepsReindex(void) {
   s32 routeByteOffset;
 
   routeWork = scratchpadWorkPointer;
-  *(s32*)(routeWork + 0x0C) = D_80181AC0[routeWork[8] * 2];
-  *(s32*)(routeWork + 0x10) = D_80181AC4[routeWork[8] * 2];
+  *(s32*)(routeWork + 0x0C) = routeStepXTable[routeWork[8] * 2];
+  *(s32*)(routeWork + 0x10) = routeStepYTable[routeWork[8] * 2];
   if (routeWork[8] == 2 || routeWork[8] == 6) {
     *(s32*)(routeWork + 0x0C) = *(s32*)(routeWork + 0x0C) * 2;
     *(s32*)(routeWork + 0x10) = *(s32*)(routeWork + 0x10) * 2;
@@ -51,14 +51,14 @@ void deriveReflectStepsReindex(void) {
   }
 
   do {
-    m = *(u8*)((u8*)D_80146884 + 0x92);
+    m = *(u8*)((u8*)workRecordCursorState + 0x92);
     i = 0x19FFFF;
     spread = m << 1;
     spread += m;
   } while (0);
   bandWork = scratchpadWorkPointer;
   ceiling = 0x3E0000;
-  scaleByte = D_801E2AB8[bandWork[6]].unk_1B;
+  scaleByte = areaScaleRecordTable[bandWork[6]].unk_1B;
   spread <<= 18;
   sy = ceiling - spread;
   shift = scaleByte << 4;
@@ -98,12 +98,12 @@ void deriveReflectStepsReindex(void) {
   scanWork = scratchpadWorkPointer;
   routeByteOffset = 0;
   for (; i < 8; i++) {
-    sx = *(s32*)((u8*)D_80181AC0 + routeByteOffset);
+    sx = *(s32*)((u8*)routeStepXTable + routeByteOffset);
     magnitude = (sx >= 0) ? sx : -sx;
     if (magnitude < 0x401) {
       sx = sx * 2;
     }
-    sy = *(s32*)((u8*)D_80181AC4 + routeByteOffset);
+    sy = *(s32*)((u8*)routeStepYTable + routeByteOffset);
     magnitude = (sy >= 0) ? sy : -sy;
     if (magnitude < 0x401) {
       sy = sy * 2;

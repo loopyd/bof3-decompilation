@@ -15,12 +15,12 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 /* Shared route-step table: entry i holds the first-coordinate step at
- * D_80181B00 and the second-coordinate step at D_80181B01, two bytes per
+ * walkStepXTable and the second-coordinate step at walkStepYTable, two bytes per
  * entry, so the original indexes it with the route byte times two. Both reads
  * in this body are signed byte loads, hence the explicit signed cast the
  * neighbouring steps at 0x801F35F4 and 0x801F3BC0 also use. */
-extern u8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern u8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* The two shared mode bytes the overlay's entry states seed: 0x801448EB is
  * the state selector, 0x801448EC its companion code. */
@@ -29,9 +29,9 @@ extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared flag helpers of the resident executable: the bit setter, the bit
  * tester and the front-end startup helper the overlay's entry states call. */
-void func_8015B5A8(void* arg0, u8 bit_index);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+void clearSharedFlagBit(void* arg0, u8 bit_index);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* Record-slot selector and state-11 entry of this payload; this body is its
  * only in-payload caller and passes the codes 3, 7, 5 and 1. */
@@ -108,7 +108,7 @@ s32 enterCodeMatchedCell(
   s32 want;
 
   if (D_80143F03 == 0) {
-    func_8015B5A8(&exeFlagBank, 0x28);
+    clearSharedFlagBit(&exeFlagBank, 0x28);
   }
   if (D_80143F03 != 1) {
     return 0;
@@ -120,7 +120,7 @@ s32 enterCodeMatchedCell(
   want = (s16)x - 0x15;
   if ((s16)x == 0x16) {
     if ((u16)(y - 0x162) < 0x1B) {
-      if ((s8)D_80181B00[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             3);
         return 0;
@@ -130,7 +130,7 @@ s32 enterCodeMatchedCell(
   want = (s16)x - 0x31;
   if ((s16)x == 0x30) {
     if ((u16)(y - 0x162) < 0x1B) {
-      if ((s8)D_80181B00[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             7);
         return 0;
@@ -140,7 +140,7 @@ s32 enterCodeMatchedCell(
   want = (s16)y - 0x161;
   if ((s16)y == 0x162) {
     if ((u16)(x - 0x16) < 0x1B) {
-      if ((s8)D_80181B01[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             5);
         return 0;
@@ -150,7 +150,7 @@ s32 enterCodeMatchedCell(
   want = (s16)y - 0x17D;
   if ((s16)y == 0x17C) {
     if ((u16)(x - 0x16) < 0x1B) {
-      if ((s8)D_80181B01[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             1);
         return 0;
@@ -160,7 +160,7 @@ s32 enterCodeMatchedCell(
   want = (s16)x - 0x21;
   if ((s16)x == 0x20) {
     if ((u16)(y - 0x16E) < 3) {
-      if ((s8)D_80181B00[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             7);
         return 0;
@@ -170,7 +170,7 @@ s32 enterCodeMatchedCell(
   want = (s16)x - 0x25;
   if ((s16)x == 0x26) {
     if ((u16)(y - 0x16E) < 3) {
-      if ((s8)D_80181B00[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepXTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             3);
         return 0;
@@ -180,7 +180,7 @@ s32 enterCodeMatchedCell(
   want = (s16)y - 0x16D;
   if ((s16)y == 0x16C) {
     if ((u16)(x - 0x22) < 3) {
-      if ((s8)D_80181B01[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             1);
         return 0;
@@ -190,7 +190,7 @@ s32 enterCodeMatchedCell(
   want = (s16)y - 0x171;
   if ((s16)y == 0x172) {
     if ((u16)(x - 0x22) < 3) {
-      if ((s8)D_80181B01[(workRecordSlot[8] & 7) * 2] == want) {
+      if ((s8)walkStepYTable[(workRecordSlot[8] & 7) * 2] == want) {
         selectScrollCellEnter(
             5);
         return 0;
@@ -200,8 +200,8 @@ s32 enterCodeMatchedCell(
 
   if ((u32)(arg0 >> 16) - 0x11 < 2) {
     if ((u32)(arg1 >> 16) - 0xB7 < 2) {
-      if (func_8015B5D4((u32)&exeFlagBank, 0x28) == 0) {
-        func_8015C088();
+      if (testSharedFlagBit((u32)&exeFlagBank, 0x28) == 0) {
+        startFrontendSession();
         uiMode = 0x11;
         fairyProgress = 0x14;
       }

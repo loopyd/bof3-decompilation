@@ -2,9 +2,9 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
@@ -41,7 +41,7 @@ void renderArgumentGreyCentre(
   s32 tpage;
   s32 i;
 
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = radius_arg;
   i = 0;
   do {
@@ -55,7 +55,7 @@ void renderArgumentGreyCentre(
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu);
     primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);

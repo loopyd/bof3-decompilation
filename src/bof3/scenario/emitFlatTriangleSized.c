@@ -5,7 +5,7 @@
  * linker, the libgpu POLY_F3 setter verified in the shipped executable, and
  * the projector from a three-word point to a screen halfword pair. */
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8017A954(void* arg0);
+void initFlatTrianglePacket(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
 /* The overlay-local four-halfword jitter table the record frame byte selects:
@@ -24,7 +24,7 @@ extern u16 D_801FE392[];
  * and both dither fields clear, and the 0x0C-byte DR_MODE packet is then linked
  * through the shared grid-cell primitive linker linkGridPrimitive at the record
  * position words 0x18 and 0x1C with kind 0 and size class 0x0C. The cursor slot
- * that follows is seeded as a POLY_F3 through func_8017A954, turned
+ * that follows is seeded as a POLY_F3 through initFlatTrianglePacket, turned
  * semi-transparent, and the record position triple at 0x18 is projected into
  * that flat triangle's first corner by func_801AFF04. The second and third
  * corners are that projection plus the four signed halfwords of the 8-byte
@@ -69,7 +69,7 @@ void emitFlatTriangleSized(
                 0, 0xC);
 
   prim = (POLY_F3*)g_PrimCursor;
-  func_8017A954(prim);
+  initFlatTrianglePacket(prim);
   SetSemiTrans(prim, 1);
   func_801AFF04(record + 0x18, &prim->x0);
 

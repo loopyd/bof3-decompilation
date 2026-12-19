@@ -13,7 +13,7 @@ extern u8 D_80144D47;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -29,9 +29,9 @@ extern u8 D_80146875;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 void func_801A78F8(void);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801BE1B0(u32 arg0);
@@ -39,25 +39,25 @@ void dispatchSceneHandler(s32 arg0);
 void func_801C1E3C(s32 arg0);
 void func_80161BBC(u32 arg0);
 s32 func_80162D00(void);
-void func_80161C20(u8 arg0, s32 arg1, s32 arg2);
+void activateFrontendSelection(u8 arg0, s32 arg1, s32 arg2);
 void func_8014B87C(u16 countdown);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F7AC8
  * @behavior Outer-state 1 handler of this overlay: it reads the shared route
  * halfword D_80143F00 afresh per arm and processes the zone arms 0x2D, 0x31,
  * 0x34, 0x41, 0x44, 0x45, 0x4E, 0x4F, 0x50 and 0x51, each gated by the shared
- * flag word D_8014686C through func_8015B5D4 and by the shared state bytes
+ * flag word D_8014686C through testSharedFlagBit and by the shared state bytes
  * D_80146866 and D_80145024. Zone 0x2D sets flag 0x3E and runs func_801A78F8
  * when bit 0x32 is set and bit 0x3E clear. Zone 0x31 resets the state bytes
  * and switches the masked front-end phase byte over cases 1, 2 and 6. Zone
  * 0x34 switches D_80146866 over six cases that clear progress, run
- * func_801C1E3C, func_8015B5A8 on the flag bank or arm D_8014832E. Zone 0x41
+ * func_801C1E3C, clearSharedFlagBit on the flag bank or arm D_8014832E. Zone 0x41
  * selects primary state 0 or 9 through the 0xC and 0xD flag bits and clears
  * the shared state bytes. Zones 0x44, 0x45 and 0x4E select primary states and
  * substates through the flag bits, waiting on the scene loader with
- * func_80161BBC/func_80162D00/func_8014B87C and calling func_80161C20,
- * func_8015DF18, dispatchSceneHandler, func_801C1E3C and func_801BE1B0, with the
+ * func_80161BBC/func_80162D00/func_8014B87C and calling activateFrontendSelection,
+ * queueFrontendCue, dispatchSceneHandler, func_801C1E3C and func_801BE1B0, with the
  * seven-case D_80146866 switch of zone 0x4E toggling the front-end bytes
  * D_80144CA3 and D_80144D47. Zone 0x4F clears the shared state bytes, zone
  * 0x50 waits on the loader after func_80161BBC(0x66), and zone 0x51 clears
@@ -93,19 +93,19 @@ void func_8015DF18(u16 arg0);
  */
 void statePendingWorldSetup(void) {
   if (D_80143F00 == 0x2D) {
-    if (func_8015B5D4(D_8014686C, 0x32) != 0 &&
-        func_8015B5D4(D_8014686C, 0x3E) == 0) {
-      func_8015B580(D_8014686C, 0x3E);
+    if (testSharedFlagBit(D_8014686C, 0x32) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x3E) == 0) {
+      setSharedFlagBit(D_8014686C, 0x3E);
       func_801A78F8();
     }
   }
   if (D_80143F00 == 0x31) {
-    if (func_8015B5D4(D_8014686C, 9) != 0 &&
-        func_8015B5D4(D_8014686C, 0xA) == 0) {
+    if (testSharedFlagBit(D_8014686C, 9) != 0 &&
+        testSharedFlagBit(D_8014686C, 0xA) == 0) {
       D_80146874 = 6;
       D_80146875 = 0;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       switch (D_80145024 & 0x7F) {
@@ -126,12 +126,12 @@ void statePendingWorldSetup(void) {
     }
   }
   if (D_80143F00 == 0x34) {
-    if (func_8015B5D4(D_8014686C, 9) == 0) {
+    if (testSharedFlagBit(D_8014686C, 9) == 0) {
       switch (D_80146866) {
       case 0:
         break;
       case 1:
-        if (func_8015B5D4(D_8014686C, 3) == 0) {
+        if (testSharedFlagBit(D_8014686C, 3) == 0) {
           g_ScenarioProgress = 0;
         }
         break;
@@ -140,13 +140,13 @@ void statePendingWorldSetup(void) {
       case 3:
         func_801C1E3C(0);
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
         break;
       case 4:
         g_ScenarioProgress = 0;
-        func_8015B5A8((u32)&exeFlagBank, 0x26);
+        clearSharedFlagBit((u32)&exeFlagBank, 0x26);
         break;
       case 5:
         D_8014832E = 0x1F;
@@ -155,18 +155,18 @@ void statePendingWorldSetup(void) {
     }
   }
   if (D_80143F00 == 0x41) {
-    if (func_8015B5D4(D_8014686C, 0xC) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0xC) == 0) {
       D_80146874 = 0;
       D_80146875 = 0;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-    } else if (func_8015B5D4(D_8014686C, 0xD) == 0) {
+    } else if (testSharedFlagBit(D_8014686C, 0xD) == 0) {
       D_80146874 = 9;
       D_80146875 = 0;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
     }
@@ -176,7 +176,7 @@ void statePendingWorldSetup(void) {
     case 0:
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 1) == 0) {
+      if (testSharedFlagBit(D_8014686C, 1) == 0) {
         D_80146874 = 1;
         D_80146875 = 2;
       }
@@ -184,13 +184,13 @@ void statePendingWorldSetup(void) {
     }
   }
   if (D_80143F00 == 0x45) {
-    if (D_80146866 == 0 && func_8015B5D4(D_8014686C, 0x10) == 0) {
+    if (D_80146866 == 0 && testSharedFlagBit(D_8014686C, 0x10) == 0) {
       func_80161BBC(1);
       while (func_80162D00() == 0) {
         func_8014B87C(1);
       }
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146874 = 9;
@@ -200,19 +200,19 @@ void statePendingWorldSetup(void) {
   if (D_80143F00 == 0x4E) {
     switch (D_80146866) {
     case 0:
-      if (func_8015B5D4(D_8014686C, 0x18) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x18) == 0) {
         func_80161BBC(0x4A);
         while (func_80162D00() == 0) {
           func_8014B87C(1);
         }
-        func_80161C20(0x4B, 0x64, 8);
+        activateFrontendSelection(0x4B, 0x64, 8);
         {
           u8* flags;
           flags = &D_80144D47;
           D_80146874 = 0xA;
           D_80146875 = 0;
           g_ScenarioProgress = 0;
-          D_80146865 = 0;
+          scenarioWindowState = 0;
           D_80146866 = 0;
           D_80146867 = 0;
           *flags &= 0xFE;
@@ -221,27 +221,27 @@ void statePendingWorldSetup(void) {
       }
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 0x14) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x14) == 0) {
         D_80146874 = 0xA;
         D_80146875 = 4;
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015DF18(0x200);
+        queueFrontendCue(0x200);
       }
       break;
     case 2:
-      if (func_8015B5D4(D_8014686C, 0x18) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x18) == 0) {
         func_80161BBC(0x4A);
         while (func_80162D00() == 0) {
           func_8014B87C(1);
         }
-        func_80161C20(0x4B, 0x64, 8);
+        activateFrontendSelection(0x4B, 0x64, 8);
         D_80146874 = 0xA;
         D_80146875 = 0;
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
         dispatchSceneHandler(5);
@@ -249,16 +249,16 @@ void statePendingWorldSetup(void) {
       }
       break;
     case 3:
-      if (func_8015B5D4(D_8014686C, 0x18) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x18) == 0) {
         func_80161BBC(0x4A);
         while (func_80162D00() == 0) {
           func_8014B87C(1);
         }
-        func_80161C20(0x4B, 0x64, 8);
+        activateFrontendSelection(0x4B, 0x64, 8);
         D_80146874 = 0xA;
         D_80146875 = 0;
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
         dispatchSceneHandler(6);
@@ -266,15 +266,15 @@ void statePendingWorldSetup(void) {
       }
       break;
     case 4:
-      if (func_8015B5D4(D_8014686C, 0x14) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x14) == 0) {
         func_801C1E3C(2);
         D_80146874 = 0xA;
         D_80146875 = 4;
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015DF18(0x200);
+        queueFrontendCue(0x200);
         dispatchSceneHandler(7);
         {
           u8* flags;
@@ -290,10 +290,10 @@ void statePendingWorldSetup(void) {
       D_80146874 = 0xD;
       D_80146875 = 6;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015DF18(0x200);
+      queueFrontendCue(0x200);
       dispatchSceneHandler(7);
       {
         u8* flags;
@@ -308,10 +308,10 @@ void statePendingWorldSetup(void) {
       D_80146874 = 0xD;
       D_80146875 = 6;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015DF18(0x200);
+      queueFrontendCue(0x200);
       dispatchSceneHandler(5);
       {
         u8* flags;
@@ -326,9 +326,9 @@ void statePendingWorldSetup(void) {
   if (D_80143F00 == 0x4F) {
     u8* sub;
     sub = &D_80146866;
-    if (*sub == 0 && func_8015B5D4(D_8014686C, 0x1D) == 0) {
+    if (*sub == 0 && testSharedFlagBit(D_8014686C, 0x1D) == 0) {
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *sub = 0;
       D_80146867 = 0;
     }
@@ -338,7 +338,7 @@ void statePendingWorldSetup(void) {
     case 0:
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 0x2F) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x2F) == 0) {
         func_80161BBC(0x66);
         while (func_80162D00() == 0) {
           func_8014B87C(1);
@@ -353,13 +353,13 @@ void statePendingWorldSetup(void) {
     switch (*sub) {
     case 1:
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *sub = 0;
       D_80146867 = 0;
       break;
     case 2:
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *sub = 0;
       D_80146867 = 0;
       func_801BFE34(0xC90000, 0xE0000, 0x15);

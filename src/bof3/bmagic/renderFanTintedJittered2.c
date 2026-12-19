@@ -12,12 +12,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * sampled offset by. The seed store takes the absolute-constant form while the
  * loop reads the halfword through the base register built once before the
  * loop, so the cell is declared here and addressed by pointer below. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive before this body writes its fields; the generated funcs map binds
  * the address. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared grid-cell primitive linker at 0x80155A08: it links the primitive at
  * g_PrimCursor under the handed ordering-table pair and kind and advances the
@@ -54,7 +54,7 @@ s32 GetGraphType(void);
  *           signed radius base, and links the 0xC-byte draw-mode packet at the
  *           work record words 0x34 and 0x38 with kind 2. Then it runs eight
  *           iterations of one POLY_G3 triangle each: every iteration takes a
- *           fresh g_PrimCursor primitive, stamps it through func_8017A97C and
+ *           fresh g_PrimCursor primitive, stamps it through seedTrianglePrimitive and
  *           marks it semi-transparent, puts the work halfwords 0x2E and 0x30
  *           into primitive halfwords 0x08 and 0x0A as the shared centre vertex,
  *           adds the mathSineFixed and mathCosineFixed samples of the counter
@@ -91,13 +91,13 @@ void renderFanTintedJittered(void) {
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   i = 0;
-  radius = (s16 *)&D_1F800000;
+  radius = (s16 *)&scratchpadTypeFlagsTable;
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu);
     primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);

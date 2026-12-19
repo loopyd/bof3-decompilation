@@ -28,7 +28,7 @@ extern void func_801691D4(VoiceUpdate* update); /* @source 0x801691D4 */
 
 extern u8  D_80144951; /* @source 0x80144951 @kind unknown */
 extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
-extern s32 D_80149308; /* @source 0x80149308 @kind data */
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
 
 /* @behavior updates the active main work record's voice parameters from the
@@ -87,7 +87,7 @@ void updateMainWorkVoice(void) {
     s32 dy;
     u32 scaled;
 
-    dx = (MAIN_WORK->field34 - D_80149308) >> 12;
+    dx = (MAIN_WORK->field34 - renderPairXState) >> 12;
     dy = (MAIN_WORK->field38 - D_8014930C) >> 12;
     scaled = (func_801785BC(dx * dx + dy * dy) >> 4) * 10;
     if (scaled >= 0x37FF) {

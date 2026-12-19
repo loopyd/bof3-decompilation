@@ -1,4 +1,4 @@
-func_8015C088 = 0x8015C088;
+startFrontendSession = 0x8015C088;
 resolveFrontSelection = 0x8019FA28;
 requestFrontSelectorContext = 0x801F2C04;
 stateClearWorkSubmit = 0x801F2C34;

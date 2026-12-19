@@ -26,7 +26,7 @@ extern u16 D_80146874;
  * the same cue argument at the same width.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F2C48
  * @behavior Entry 0 of this overlay's four-word handler table at 0x801F3320,
@@ -51,7 +51,7 @@ extern void func_8015DF18(u16 cue);
 void queueAdvanceWorkPrimary(
     void) {
   if (D_80146874 == 0x20C) {
-    func_8015DF18(0x202);
+    queueFrontendCue(0x202);
     D_1F800044[2]++;
   }
 }

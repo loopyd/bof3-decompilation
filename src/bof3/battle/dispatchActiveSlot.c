@@ -10,6 +10,6 @@
 void NO_SIBLING_CALLS dispatchActiveSlot(void) {
   Battle03NineteenDispatchTable table;
 
-  table = D_801D0CD0;
-  table.handlers[D_801EC2E0->unk_05]();
+  table = activeSlotHandlersTable;
+  table.handlers[queuedSlotState->unk_05]();
 }

@@ -21,7 +21,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           0x01000000 in the word at +0x24, copies the saved words at +0x34,
  *           +0x38 and +0x3C into the record's words at +0x0C, +0x10 and +0x14
  *           while also starting the word at +0x1C from that +0x3C copy, and
- *           then advances the state byte at +0x01 and calls func_8015DF18 with
+ *           then advances the state byte at +0x01 and calls queueFrontendCue with
  *           0x207.
  *           This handler then advances the record's signed word at +0x1C by
  *           the same 0x01000000 step and clamps it to the word at +0x14 plus

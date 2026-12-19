@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined-syms map binds both addresses because the
  * remaining assembly of the target reads the same two words, so no target-map
  * row is needed. */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Shared battle work record in main RAM. The sibling lifts of this family copy
@@ -60,7 +60,7 @@ void offsetChannelPair(
   u32 *source;
 
   work = (u32 *)g_battle_work;
-  work[13] = D_80149308[0] + workMotionPairTable[((u8 *)work)[0xB]][0];
+  work[13] = renderPairXState[0] + workMotionPairTable[((u8 *)work)[0xB]][0];
   work[14] = D_8014930C[0] + workMotionPairTable[((u8 *)work)[0xB]][1];
   source = (u32 *)record801EB4E0;
   work[15] = source[15];

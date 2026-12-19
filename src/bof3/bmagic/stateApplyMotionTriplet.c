@@ -6,7 +6,7 @@ extern u32 D_801EF9D0[]; /* @source 0x801EF9D0 @kind table */
 extern u32 D_801EF9D4[]; /* @source 0x801EF9D4 @kind table */
 extern u32 D_801EF9D8[]; /* @source 0x801EF9D8 @kind table */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 @kind function */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 
 /* @source 0x801EF3B8
  * @behavior Per-frame work step of this overlay: entry 4 of the seven-word
@@ -51,7 +51,7 @@ void stateApplyMotionTriplet(void) {
     *(u32 *)(position + 0x34) += *(u32 *)(position + 0xC);
     *(u32 *)(position + 0x38) += *(u32 *)(position + 0x10);
     *(u32 *)(position + 0x3C) += D_801EF9D8[position[0xB] * 3];
-    func_800AF764();
+    updateBattleWorkPass();
     g_battle_work[9] = 0;
     g_battle_work[0xA] = 0;
     g_battle_work[2]++;

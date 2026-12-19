@@ -32,7 +32,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC33A[]; /* @source 0x801EC33A @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Slot allocator of the battle image at 0x801E590C, outside this overlay and
  * bound through this target's generated undefined_funcs_auto.txt. It returns the
@@ -105,7 +105,7 @@ void queueActionPointerCount(void) {
   if ((u8)func_800AED5C(D_800B6BF0[work[4]], D_80146384) != 0) {
     slot = (u8)claimFreeActionSlot(1, 0x48);
     record = g_battle_work;
-    *(u32 *)&D_801EC3A4[slot * 0x78u] = (u32)record;
+    *(u32 *)&actionSlotPointerTable[slot * 0x78u] = (u32)record;
     D_801EC339[slot * 0x78u] = 1;
     D_801EC33A[slot * 0x78u] = 0;
     D_801EC334[slot * 0x78u] = record[4] + 4;
@@ -115,7 +115,7 @@ void queueActionPointerCount(void) {
     D_801EC334[slot * 0x78u] = 8;
     D_801EC339[slot * 0x78u] = 1;
     D_801EC33A[slot * 0x78u] = 0;
-    *(u32 *)&D_801EC3A4[slot * 0x78u] = (u32)record;
+    *(u32 *)&actionSlotPointerTable[slot * 0x78u] = (u32)record;
   }
   g_battle_work[0xB]++;
   g_battle_work[1]++;

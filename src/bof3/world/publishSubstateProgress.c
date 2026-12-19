@@ -13,7 +13,7 @@ extern u16 D_801F5058[]; /* @source 0x801F5058 @kind table */
 
 /* Shared scenario progress byte and the three shared bytes cleared beside it. */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
-extern u8 D_80146865; /* @source 0x80146865 @kind unknown */
+extern u8 scenarioWindowState; /* @source 0x80146865 @kind unknown */
 extern u8 D_80146866; /* @source 0x80146866 @kind unknown */
 extern u8 D_80146867; /* @source 0x80146867 @kind unknown */
 
@@ -68,7 +68,7 @@ void publishSubstateProgress(
   case 0:
     D_80146875 = 0xA;
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146874 = 6;

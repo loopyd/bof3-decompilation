@@ -3,7 +3,7 @@
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 extern u8 D_801FDFC8;
 
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F8764
  * @behavior Handler entry for one work-table record. When the shared flag byte
@@ -25,7 +25,7 @@ void latchMotionCountdownCue(u8* object) {
 
   if (D_801FDFC8 == 0) {
     if (workPointerCell[6] == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
     D_801FDFC8 = 1;
   }

@@ -86,7 +86,7 @@ segments:
     - c
     - renderStaggeredRingBands
     - '@source: src/bof3/world/renderStaggeredRingBands.c'
-    - '@behavior: Advances work word 0x3C by 8, clamps nine staggered radii, draws eight draw32TexturedRingStrips bands, cues func_8015507C(0xB, 0x22) once when the outer radius reaches 0x100, and completes the state when the last radius reaches 0x100.'
+    - '@behavior: Advances work word 0x3C by 8, clamps nine staggered radii, draws eight draw32TexturedRingStrips bands, cues activateCellPrimitives(0xB, 0x22) once when the outer radius reaches 0x100, and completes the state when the last radius reaches 0x100.'
   - - 2436
     - c
     - draw32TexturedRingStrips

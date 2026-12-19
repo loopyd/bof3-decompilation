@@ -3,7 +3,7 @@
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
 /* @source 0x80143C40 @kind data */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* @source 0x80144F5A @kind data */
 extern u8 D_80144F5A;
 /* @source 0x80144F5D @kind data */
@@ -13,9 +13,9 @@ extern u8 D_80144F5E;
 /* @source 0x80145024 @kind data */
 extern u8 D_80145024;
 /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC8 @kind data */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 /* @source 0x80146254 @kind data */
 extern u8 D_80146254;
 /* @source 0x80146258 @kind data */
@@ -23,7 +23,7 @@ extern u16 D_80146258;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -40,12 +40,12 @@ extern u8 D_8014832E;
 extern u16 D_801490A4;
 
 void setFrontLocalMode(u16 arg0);
-void func_80150224(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_8015D404(u32 arg0, s32 arg1);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -66,10 +66,10 @@ void statePartySelectionMode(void);
  * shared return untouched. The active sub-states run this overlay's
  * front-end, audio-action, selection-slot and context request sequence: they
  * gate on the shared progress byte g_ScenarioProgress, the flag word
- * D_8014686C through func_8015B5D4, the decision halfword D_801490A4, the
- * gate halfword D_80143C40 and the shared mode and state bytes, and call
- * setFrontLocalMode, func_80150224, func_8015B580, func_8015C058,
- * func_8015D404, func_8015DF18, func_8019FA28, func_801BE1B0,
+ * D_8014686C through testSharedFlagBit, the decision halfword D_801490A4, the
+ * gate halfword frontModeGateState and the shared mode and state bytes, and call
+ * setFrontLocalMode, startFrontendAction, setSharedFlagBit, releaseFrontendOverlay,
+ * func_8015D404, queueFrontendCue, func_8019FA28, func_801BE1B0,
  * func_801BFE34, dispatchSceneHandler, func_801C1E3C, func_801C601C,
  * func_801C7A54 and statePartySelectionMode as the sub-state requires.
  * Several active sub-states contain nested switches on the shared state byte
@@ -112,13 +112,13 @@ void statePrimary16Steps(void) {
     a801F98DC_progress = &g_ScenarioProgress;
     if (*a801F98DC_progress == 0x14) {
     *a801F98DC_progress = 0;
-    func_80150224(0x20);
+    startFrontendAction(0x20);
     D_80143BB0 = 2;
     D_80146875 = 2;
     return;
     }
     *a801F98DC_progress = 0;
-    func_80150224(0x24);
+    startFrontendAction(0x24);
     D_80143BB0 = 2;
     D_80146875 = 1;
     }
@@ -129,7 +129,7 @@ void statePrimary16Steps(void) {
     u8 *a801F995C_state;
     a801F995C_state = &D_80143BB0;
     if (*a801F995C_state != 2) {
-    func_80150224(0x20);
+    startFrontendAction(0x20);
     *a801F995C_state = 2;
     D_80146875 = 2;
     }
@@ -148,8 +148,8 @@ void statePrimary16Steps(void) {
   }
   case 3:
   {
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
@@ -256,7 +256,7 @@ void statePrimary16Steps(void) {
   }
   case 15:
   {
-    func_80150224(0x32);
+    startFrontendAction(0x32);
     D_80143BB0 = 2;
     D_80146875 = 0x10;
     return;
@@ -276,7 +276,7 @@ void statePrimary16Steps(void) {
     a801F9C78_progress = &g_ScenarioProgress;
     if (a801F9C78_progress[0] == 0xB) {
     D_80146875 = 0x12;
-    func_8015B580(D_8014686C, 0x1D);
+    setSharedFlagBit(D_8014686C, 0x1D);
     func_8015D404(0U, 0);
     D_80146258 |= 8;
     statePartySelectionMode();
@@ -323,7 +323,7 @@ void statePrimary16Steps(void) {
   case 18:
   {
     u8 *a801F9DFC_state;
-    func_8015DF18(0x208U);
+    queueFrontendCue(0x208U);
     switch (D_80146867) {
     case 1:
     case 2:
@@ -331,7 +331,7 @@ void statePrimary16Steps(void) {
     case 12:
     a801F9DFC_state = &D_80143BB0;
     if (*a801F9DFC_state != 2) {
-    func_80150224(0x33);
+    startFrontendAction(0x33);
     *a801F9DFC_state = 2;
     D_80146875 = 0x13;
     }
@@ -342,7 +342,7 @@ void statePrimary16Steps(void) {
     case 14:
     a801F9DFC_state = &D_80143BB0;
     if (*a801F9DFC_state != 2) {
-    func_80150224(0x34);
+    startFrontendAction(0x34);
     *a801F9DFC_state = 2;
     D_80146875 = 0x13;
     }
@@ -351,7 +351,7 @@ void statePrimary16Steps(void) {
     case 6:
     a801F9DFC_state = &D_80143BB0;
     if (*a801F9DFC_state != 2) {
-    func_80150224(0x35);
+    startFrontendAction(0x35);
     *a801F9DFC_state = 2;
     D_80146875 = 0x13;
     }
@@ -360,7 +360,7 @@ void statePrimary16Steps(void) {
     case 16:
     a801F9DFC_state = &D_80143BB0;
     if (*a801F9DFC_state != 2) {
-    func_80150224(0x36);
+    startFrontendAction(0x36);
     *a801F9DFC_state = 2;
     D_80146875 = 0x13;
     }
@@ -438,22 +438,22 @@ void statePrimary16Steps(void) {
     case 4:
     break;
     case 0:
-    func_80150224(0x3E);
+    startFrontendAction(0x3E);
     D_80143BB0 = 2;
     D_80146875 = 0x17;
     break;
     case 1:
-    func_80150224(0x3F);
+    startFrontendAction(0x3F);
     D_80143BB0 = 2;
     D_80146875 = 0x17;
     break;
     case 5:
-    func_80150224(0x40);
+    startFrontendAction(0x40);
     D_80143BB0 = 2;
     D_80146875 = 0x17;
     break;
     case 6:
-    func_80150224(0x41);
+    startFrontendAction(0x41);
     D_80143BB0 = 2;
     D_80146875 = 0x17;
     break;
@@ -472,8 +472,8 @@ void statePrimary16Steps(void) {
   case 24:
   {
     if (g_ScenarioProgress == 0x1B) {
-    func_8015DF18(0x209U);
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x12);
+    queueFrontendCue(0x209U);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x12);
     func_801C7A54(0x12);
     D_80146875 = 0x19;
     }
@@ -491,7 +491,7 @@ void statePrimary16Steps(void) {
     func_801BE1B0(0x30U);
     g_ScenarioProgress = 0xB;
     D_80146875 = 0x1E;
-    func_8015B580(D_8014686C, 0x1E);
+    setSharedFlagBit(D_8014686C, 0x1E);
     func_8019FA28(0x4FU, 0x5A0000U, 0x28000U, 0x8EU);
     return;
   }
@@ -503,7 +503,7 @@ void statePrimary16Steps(void) {
   }
   case 70:
   {
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
     D_8014832E = 0;
     D_80146875 = 0x47;
     }
@@ -512,7 +512,7 @@ void statePrimary16Steps(void) {
   case 71:
   {
     D_80146875 = 0x48;
-    func_8015B580(D_8014686C, 0x23);
+    setSharedFlagBit(D_8014686C, 0x23);
     D_80146258 |= 8;
     switch (D_80146867) {
     case 1:
@@ -615,12 +615,12 @@ void statePrimary16Steps(void) {
     if (g_ScenarioProgress == 0x16) {
     switch (D_80144F5A) {
     case 0:
-    func_80150224(0x49);
+    startFrontendAction(0x49);
     D_80143BB0 = 2;
     D_80146875 = 0x20;
     break;
     case 1:
-    func_80150224(0x4A);
+    startFrontendAction(0x4A);
     D_80143BB0 = 2;
     D_80146875 = 0x20;
     break;
@@ -628,12 +628,12 @@ void statePrimary16Steps(void) {
     case 3:
     case 4:
     case 5:
-    func_80150224(0x4B);
+    startFrontendAction(0x4B);
     D_80143BB0 = 2;
     D_80146875 = 0x20;
     break;
     case 6:
-    func_80150224(0x4C);
+    startFrontendAction(0x4C);
     D_80143BB0 = 2;
     D_80146875 = 0x20;
     break;
@@ -652,7 +652,7 @@ void statePrimary16Steps(void) {
   case 33:
   {
     if (g_ScenarioProgress == 0x1B) {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x13);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x13);
     func_801C7A54(0x13);
     D_80146875 = 0x22;
     }
@@ -663,7 +663,7 @@ void statePrimary16Steps(void) {
     func_801BE1B0(0x30U);
     g_ScenarioProgress = 0xC;
     D_80146875 = 0x24;
-    func_8015B580(D_8014686C, 0x1F);
+    setSharedFlagBit(D_8014686C, 0x1F);
     func_8019FA28(0x4FU, 0x5A0000U, 0x80000U, 0x8EU);
     return;
   }
@@ -696,12 +696,12 @@ void statePrimary16Steps(void) {
     if (g_ScenarioProgress == 0x16) {
     switch (D_80144F5A) {
     case 0:
-    func_80150224(0x4D);
+    startFrontendAction(0x4D);
     D_80143BB0 = 2;
     D_80146875 = 0x26;
     break;
     case 1:
-    func_80150224(0x4E);
+    startFrontendAction(0x4E);
     D_80143BB0 = 2;
     D_80146875 = 0x26;
     break;
@@ -709,12 +709,12 @@ void statePrimary16Steps(void) {
     case 3:
     case 4:
     case 5:
-    func_80150224(0x4F);
+    startFrontendAction(0x4F);
     D_80143BB0 = 2;
     D_80146875 = 0x26;
     break;
     case 6:
-    func_80150224(0x50);
+    startFrontendAction(0x50);
     D_80143BB0 = 2;
     D_80146875 = 0x26;
     break;
@@ -733,7 +733,7 @@ void statePrimary16Steps(void) {
   case 39:
   {
     if (g_ScenarioProgress == 0x1B) {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x14);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x14);
     func_801C7A54(0x14);
     D_80146875 = 0x28;
     }
@@ -741,8 +741,8 @@ void statePrimary16Steps(void) {
   }
   case 41:
   {
-    func_8015B580(D_8014686C, 0x20);
-    func_8015B580(D_8014686C, 0x22);
+    setSharedFlagBit(D_8014686C, 0x20);
+    setSharedFlagBit(D_8014686C, 0x22);
     D_80146875 = 0x1A;
     return;
   }
@@ -756,7 +756,7 @@ void statePrimary16Steps(void) {
     case 16:
     a801FA6EC_state = &D_80143BB0;
     if (*a801FA6EC_state != 2) {
-    func_80150224(0x34);
+    startFrontendAction(0x34);
     *a801FA6EC_state = 2;
     D_80146875 = 0x33;
     }
@@ -765,7 +765,7 @@ void statePrimary16Steps(void) {
     case 4:
     a801FA6EC_state = &D_80143BB0;
     if (*a801FA6EC_state != 2) {
-    func_80150224(0x35);
+    startFrontendAction(0x35);
     *a801FA6EC_state = 2;
     D_80146875 = 0x33;
     }
@@ -776,7 +776,7 @@ void statePrimary16Steps(void) {
     case 15:
     a801FA6EC_state = &D_80143BB0;
     if (*a801FA6EC_state != 2) {
-    func_80150224(0x33);
+    startFrontendAction(0x33);
     *a801FA6EC_state = 2;
     D_80146875 = 0x33;
     }
@@ -785,7 +785,7 @@ void statePrimary16Steps(void) {
     case 14:
     a801FA6EC_state = &D_80143BB0;
     if (*a801FA6EC_state != 2) {
-    func_80150224(0x36);
+    startFrontendAction(0x36);
     *a801FA6EC_state = 2;
     D_80146875 = 0x33;
     }
@@ -904,30 +904,30 @@ void statePrimary16Steps(void) {
   case 54:
   {
     if (g_ScenarioProgress == 0x16) {
-    if (func_8015B5D4(D_8014686C, 0x1E) != 0) {
-    if (func_8015B5D4(D_8014686C, 0x1F) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1E) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1F) != 0) {
     switch (D_80144F5A) {
-    case 0: func_80150224(0x4D); D_80143BB0 = 2; break;
-    case 1: func_80150224(0x4E); D_80143BB0 = 2; break;
-    case 2: case 3: case 4: case 5: func_80150224(0x4F); D_80143BB0 = 2; break;
-    case 6: func_80150224(0x50); D_80143BB0 = 2; break;
+    case 0: startFrontendAction(0x4D); D_80143BB0 = 2; break;
+    case 1: startFrontendAction(0x4E); D_80143BB0 = 2; break;
+    case 2: case 3: case 4: case 5: startFrontendAction(0x4F); D_80143BB0 = 2; break;
+    case 6: startFrontendAction(0x50); D_80143BB0 = 2; break;
     }
     } else {
     switch (D_80144F5A) {
     case 2: case 3: case 4: break;
-    case 0: func_80150224(0x49); D_80143BB0 = 2; break;
-    case 1: func_80150224(0x4A); D_80143BB0 = 2; break;
-    case 5: func_80150224(0x4B); D_80143BB0 = 2; break;
-    case 6: func_80150224(0x4C); D_80143BB0 = 2; break;
+    case 0: startFrontendAction(0x49); D_80143BB0 = 2; break;
+    case 1: startFrontendAction(0x4A); D_80143BB0 = 2; break;
+    case 5: startFrontendAction(0x4B); D_80143BB0 = 2; break;
+    case 6: startFrontendAction(0x4C); D_80143BB0 = 2; break;
     }
     }
     } else {
     switch (D_80144F5A) {
     case 2: case 3: case 4: break;
-    case 0: func_80150224(0x3E); D_80143BB0 = 2; break;
-    case 1: func_80150224(0x3F); D_80143BB0 = 2; break;
-    case 5: func_80150224(0x40); D_80143BB0 = 2; break;
-    case 6: func_80150224(0x41); D_80143BB0 = 2; break;
+    case 0: startFrontendAction(0x3E); D_80143BB0 = 2; break;
+    case 1: startFrontendAction(0x3F); D_80143BB0 = 2; break;
+    case 5: startFrontendAction(0x40); D_80143BB0 = 2; break;
+    case 6: startFrontendAction(0x41); D_80143BB0 = 2; break;
     }
     }
     D_80146875 = 0x37;
@@ -946,16 +946,16 @@ void statePrimary16Steps(void) {
   {
     s32 a801FAAF4_var_a0_35;
     if (g_ScenarioProgress == 0x1B) {
-    if (func_8015B5D4(D_8014686C, 0x1E) != 0) {
-    if (func_8015B5D4(D_8014686C, 0x1F) != 0) {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x14);
+    if (testSharedFlagBit(D_8014686C, 0x1E) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1F) != 0) {
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x14);
     a801FAAF4_var_a0_35 = 0x14;
     } else {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x13);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x13);
     a801FAAF4_var_a0_35 = 0x13;
     }
     } else {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x12);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x12);
     a801FAAF4_var_a0_35 = 0x12;
     }
     func_801C7A54(a801FAAF4_var_a0_35);
@@ -971,7 +971,7 @@ void statePrimary16Steps(void) {
   }
   case 100:
   {
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
     D_8014832E = 0;
     D_80146875 = 0x65;
     }
@@ -980,7 +980,7 @@ void statePrimary16Steps(void) {
   case 101:
   {
     D_80146875 = 0x66;
-    func_8015B580(D_8014686C, 0x24);
+    setSharedFlagBit(D_8014686C, 0x24);
     D_80146258 |= 8;
     switch (D_80146867) {
     case 1:
@@ -1062,7 +1062,7 @@ void statePrimary16Steps(void) {
     case 3:
     a801FAE78_state = &D_80143BB0;
     if (*a801FAE78_state != 2) {
-    func_80150224(0x35);
+    startFrontendAction(0x35);
     *a801FAE78_state = 2;
     D_80146875 = 0x3D;
     }
@@ -1071,7 +1071,7 @@ void statePrimary16Steps(void) {
     case 5:
     a801FAE78_state = &D_80143BB0;
     if (*a801FAE78_state != 2) {
-    func_80150224(0x34);
+    startFrontendAction(0x34);
     *a801FAE78_state = 2;
     D_80146875 = 0x3D;
     }
@@ -1080,7 +1080,7 @@ void statePrimary16Steps(void) {
     case 13:
     a801FAE78_state = &D_80143BB0;
     if (*a801FAE78_state != 2) {
-    func_80150224(0x36);
+    startFrontendAction(0x36);
     *a801FAE78_state = 2;
     D_80146875 = 0x3D;
     }
@@ -1089,7 +1089,7 @@ void statePrimary16Steps(void) {
     case 15:
     a801FAE78_state = &D_80143BB0;
     if (*a801FAE78_state != 2) {
-    func_80150224(0x34);
+    startFrontendAction(0x34);
     *a801FAE78_state = 2;
     D_80146875 = 0x3D;
     }
@@ -1100,7 +1100,7 @@ void statePrimary16Steps(void) {
     case 16:
     a801FAE78_state = &D_80143BB0;
     if (*a801FAE78_state != 2) {
-    func_80150224(0x33);
+    startFrontendAction(0x33);
     *a801FAE78_state = 2;
     D_80146875 = 0x3D;
     }
@@ -1219,30 +1219,30 @@ void statePrimary16Steps(void) {
   case 64:
   {
     if (g_ScenarioProgress == 0x16) {
-    if (func_8015B5D4(D_8014686C, 0x1E) != 0) {
-    if (func_8015B5D4(D_8014686C, 0x1F) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1E) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1F) != 0) {
     switch (D_80144F5A) {
-    case 0: func_80150224(0x4D); D_80143BB0 = 2; break;
-    case 1: func_80150224(0x4E); D_80143BB0 = 2; break;
-    case 2: case 3: case 4: case 5: func_80150224(0x4F); D_80143BB0 = 2; break;
-    case 6: func_80150224(0x50); D_80143BB0 = 2; break;
+    case 0: startFrontendAction(0x4D); D_80143BB0 = 2; break;
+    case 1: startFrontendAction(0x4E); D_80143BB0 = 2; break;
+    case 2: case 3: case 4: case 5: startFrontendAction(0x4F); D_80143BB0 = 2; break;
+    case 6: startFrontendAction(0x50); D_80143BB0 = 2; break;
     }
     } else {
     switch (D_80144F5A) {
     case 2: case 3: case 4: break;
-    case 0: func_80150224(0x49); D_80143BB0 = 2; break;
-    case 1: func_80150224(0x4A); D_80143BB0 = 2; break;
-    case 5: func_80150224(0x4B); D_80143BB0 = 2; break;
-    case 6: func_80150224(0x4C); D_80143BB0 = 2; break;
+    case 0: startFrontendAction(0x49); D_80143BB0 = 2; break;
+    case 1: startFrontendAction(0x4A); D_80143BB0 = 2; break;
+    case 5: startFrontendAction(0x4B); D_80143BB0 = 2; break;
+    case 6: startFrontendAction(0x4C); D_80143BB0 = 2; break;
     }
     }
     } else {
     switch (D_80144F5A) {
     case 2: case 3: case 4: break;
-    case 0: func_80150224(0x3E); D_80143BB0 = 2; break;
-    case 1: func_80150224(0x3F); D_80143BB0 = 2; break;
-    case 5: func_80150224(0x40); D_80143BB0 = 2; break;
-    case 6: func_80150224(0x41); D_80143BB0 = 2; break;
+    case 0: startFrontendAction(0x3E); D_80143BB0 = 2; break;
+    case 1: startFrontendAction(0x3F); D_80143BB0 = 2; break;
+    case 5: startFrontendAction(0x40); D_80143BB0 = 2; break;
+    case 6: startFrontendAction(0x41); D_80143BB0 = 2; break;
     }
     }
     D_80146875 = 0x41;
@@ -1261,16 +1261,16 @@ void statePrimary16Steps(void) {
   {
     s32 a801FB390_var_a0_35;
     if (g_ScenarioProgress == 0x1B) {
-    if (func_8015B5D4(D_8014686C, 0x1E) != 0) {
-    if (func_8015B5D4(D_8014686C, 0x1F) != 0) {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x14);
+    if (testSharedFlagBit(D_8014686C, 0x1E) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1F) != 0) {
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x14);
     a801FB390_var_a0_35 = 0x14;
     } else {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x13);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x13);
     a801FB390_var_a0_35 = 0x13;
     }
     } else {
-    func_801BFE34((u32) D_80145EC4, (u32) D_80145EC8, 0x12);
+    func_801BFE34((u32) sharedPositionXState, (u32) sharedPositionYState, 0x12);
     a801FB390_var_a0_35 = 0x12;
     }
     func_801C7A54(a801FB390_var_a0_35);
@@ -1280,7 +1280,7 @@ void statePrimary16Steps(void) {
   }
   case 68:
   {
-    func_8015B580(D_8014686C, 0x25);
+    setSharedFlagBit(D_8014686C, 0x25);
     return;
   }
   case 90:
@@ -1296,13 +1296,13 @@ void statePrimary16Steps(void) {
   case 91:
   {
     D_80146875 = 0x5C;
-    func_8015B580(D_8014686C, 0x21);
+    setSharedFlagBit(D_8014686C, 0x21);
     setFrontLocalMode(0xDU);
     return;
   }
   case 92:
   {
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
     D_8014832E = 0;
     D_80146875 = 0x5D;
     }
@@ -1342,17 +1342,17 @@ void statePrimary16Steps(void) {
   case 95:
   {
     if (g_ScenarioProgress == 9) {
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
-    func_8015B580(D_8014686C, 0x1E);
-    func_8015B580(D_8014686C, 0x1F);
-    func_8015B580(D_8014686C, 0x20);
-    func_8015B580(D_8014686C, 0x22);
-    func_8015B580(D_8014686C, 0x3B);
+    setSharedFlagBit(D_8014686C, 0x1E);
+    setSharedFlagBit(D_8014686C, 0x1F);
+    setSharedFlagBit(D_8014686C, 0x20);
+    setSharedFlagBit(D_8014686C, 0x22);
+    setSharedFlagBit(D_8014686C, 0x3B);
     D_80146258 ^= 8;
     }
     return;

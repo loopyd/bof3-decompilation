@@ -3,7 +3,7 @@
 /* @source 0x801E3BA4
  * @behavior panel state dispatcher sibling of dispatchPriceListState and dispatchPanelState1:
  *           calls the handler selected by the panel task root's state byte
- *           (D_801E5E48[shopPanelRoot->state]) with no arguments (framed jalr),
+ *           (noteListStateTable[shopPanelRoot->state]) with no arguments (framed jalr),
  *           then forwards the same panel task root to the shop panel step
  *           renderNoteListPanel.
  * @status exact
@@ -11,6 +11,6 @@
  * @residual none
  */
 void dispatchPanelState2(void) {
-  D_801E5E48[shopPanelRoot->state]();
+  noteListStateTable[shopPanelRoot->state]();
   renderNoteListPanel(shopPanelRoot);
 }

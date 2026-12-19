@@ -21,7 +21,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * spelling as the exact boss052 lift at 0x800C1DF8 and as the
  * battle15/battle03 internal headers, which bind the byte for the same row
  * family. */
-extern u8 D_801EB710[]; /* @source 0x801EB710 @kind unknown */
+extern u8 enemyClassIdTable[]; /* @source 0x801EB710 @kind unknown */
 
 /* Shared main-executable resource request helper: the sibling boss lifts of
  * this family declare the same prototype and pass a resource id. */
@@ -36,7 +36,7 @@ void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
  *           scratchpad cell 0x1F800044, advances that record's byte 1 by one,
  *           which moves the next byte-1 dispatch to word 1 (0x800C1BF0), and
  *           copies the class-row byte at 0x800E40CE selected by the 0x88-byte
- *           class stride off the leading class byte D_801EB710 into work byte
+ *           class stride off the leading class byte enemyClassIdTable into work byte
  *           0x09; the entry it switches to tests that byte against 0xFF and 0
  *           and clears it, so this store selects the follow-up work. It then
  *           stores 0x2D into work byte 0x0A, the countdown the next entry
@@ -70,7 +70,7 @@ void stateClassRowOffset(
   work = scratchpadWorkPointer;
   work[1]++;
   slot = scratchpadWorkPointer;
-  slot[9] = PSX_REF(u8, 0x800E40CEu + D_801EB710[0] * 0x88u);
+  slot[9] = PSX_REF(u8, 0x800E40CEu + enemyClassIdTable[0] * 0x88u);
   countdown = scratchpadWorkPointer;
   countdown[0xA] = 0x2D;
   shared = record801EB4E0;

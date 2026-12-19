@@ -5,14 +5,14 @@
  * row, each starting with the u16 experience threshold of that level. The row
  * stride is written out because the original computes `row * 99 + index` per
  * iteration instead of walking a row pointer. */
-extern LevelObject D_801CB8DC[]; /* @source 0x801CB8DC @kind table */
+extern LevelObject characterLevelGrowthTable[]; /* @source 0x801CB8DC @kind table */
 
 /* Level byte +0x06 and experience word +0x08 of the 164-byte (0xA4) records
  * that start at 0x80144968. The original reaches each through its own 32-bit
  * displacement (`lui $at,%hi(X)` + `addu $at,$at,row*0xA4` + load
  * `%lo(X)($at)`), so both are bound as flat symbols at their own addresses
  * instead of as one record. */
-extern u8 D_8014496E[]; /* @source 0x8014496E @kind unknown */
+extern u8 partyLevelTable[]; /* @source 0x8014496E @kind unknown */
 extern u8 D_80144970[]; /* @source 0x80144970 @kind unknown */
 
 /* Kind byte +0x79 of the 0x140-byte battle work records that run from
@@ -30,9 +30,9 @@ extern u8 func_801DD7AC(s32 arg0);
  *   +0x79 of the battler's 0x140-byte battle work record, maps it through the
  *   state-byte lookup func_801DD7AC (value seven becomes zero) and uses the
  *   result as the character row of the shared level tables. It sums the u16
- *   thresholds of D_801CB8DC for that row from index zero through N inclusive,
+ *   thresholds of characterLevelGrowthTable for that row from index zero through N inclusive,
  *   where N is byte +0x06 of the row's 164-byte record and is re-read from
- *   D_8014496E on every iteration. It compares the sum with the u32 experience
+ *   partyLevelTable on every iteration. It compares the sum with the u32 experience
  *   at +0x08 (D_80144970): the sum minus that experience is returned when the
  *   sum is the larger, and zero otherwise. The sum loop runs its body before
  *   the first test, so a zero level byte still sums entry 0. The 0x18-byte
@@ -58,9 +58,9 @@ s32 sumRemainingLevelExp(u8 battler) {
   {
     u8 row = selected;
 again:
-    total += D_801CB8DC[row * 99 + i].exp;
+    total += characterLevelGrowthTable[row * 99 + i].exp;
     i += 1;
-    if (i <= D_8014496E[row * 164]) {
+    if (i <= partyLevelTable[row * 164]) {
       goto again;
     }
   }

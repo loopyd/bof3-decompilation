@@ -11,16 +11,16 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Shared state-entry byte the release tail clears beside the mode byte. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 
-void func_80150224(s32 action_id);
-void func_8015C058(void);
+void startFrontendAction(s32 action_id);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F3180
  * @behavior Steps the shared front-end mode byte 0x801448EC through this
  *           overlay's two-mode area-entry sequence. Mode 0 requests the area
- *           action 1 through func_80150224, latches the shared phase byte
+ *           action 1 through startFrontendAction, latches the shared phase byte
  *           0x80143BB0 to 2 and advances the mode byte to 1. Mode 1 returns
  *           while that phase byte still reads 2; once it differs, the arm
- *           releases the overlay through the shared func_8015C058 helper and
+ *           releases the overlay through the shared releaseFrontendOverlay helper and
  *           clears the shared state-entry byte 0x801448EB together with the
  *           mode byte. Every other mode byte value returns untouched. Takes no
  *           arguments and returns nothing.
@@ -28,9 +28,9 @@ void func_8015C058(void);
  * Shape: the reviewed sibling func_801F2C38, at the same base address in
  *        world00/area016/13, carries the same switch on the signed byte
  *        0x801448EC with the same two arms: its mode-0 arm requests an action
- *        through func_80150224, writes 2 to 0x80143BB0 and advances the mode
+ *        through startFrontendAction, writes 2 to 0x80143BB0 and advances the mode
  *        byte, and its mode-1 arm waits for the phase byte to leave 2 and then
- *        runs func_8015C058 and clears 0x801448EB and the mode byte. This span
+ *        runs releaseFrontendOverlay and clears 0x801448EB and the mode byte. This span
  *        supplies the statement order, operand forms and declaration style;
  *        this body's own literals are action 1, the direct store of 1 to the
  *        mode byte instead of the sibling's increment, and a release tail that
@@ -52,7 +52,7 @@ void stepReleaseOverlayChange(
   mode = &fairyProgress;
   switch (*mode) {
   case 0:
-    func_80150224(1);
+    startFrontendAction(1);
     D_80143BB0 = 2;
     *mode = 1;
     break;
@@ -60,7 +60,7 @@ void stepReleaseOverlayChange(
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     *mode = 0;
     break;

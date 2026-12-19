@@ -58,7 +58,7 @@ void drawRodListColumn(s16 arg0, s32 arg1) {
     if (FIELD_REF(s32, work, 0x0C) == rows) {
       FIELD_REF(u16, work, 0x36) = (u16)slotIndex;
     }
-    if (D_80145E94[0] != 2) {
+    if (workRecordModeTable[0] != 2) {
       goto unselected;
     }
     work = scratchpadWorkPointer;

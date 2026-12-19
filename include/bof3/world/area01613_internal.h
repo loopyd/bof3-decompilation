@@ -60,13 +60,13 @@ extern volatile World00Area016Scratch* scratchpadWorkPointer;
 /* @source 0x801F4D7C @kind unknown */
 extern const World00Area016MarkerEntry seedResourceTable[];
 /* @source 0x801F4DA0 @kind unknown */
-extern const u8 D_801F4DA0[][4];
+extern const u8 mapCellOffsetTable[][4];
 /* @source 0x801F4FC4 @kind unknown */
 extern u16 cameraDrawSteps[];
 /* @source 0x801F50E4 @kind unknown */
-extern u8 D_801F50E4[];
+extern u8 entryKindMatchTable[];
 /* @source 0x801F50E5 @kind unknown */
-extern u8 D_801F50E5[];
+extern u8 entryCodeStrings[];
 /* @source 0x801F50F4 @kind unknown */
 extern u8 stateResolvedAnimMatches[];
 /* @source 0x801F5194 @kind unknown — 4-byte marker layers (mask at 0x00,
@@ -75,22 +75,22 @@ extern u8 stateResolvedAnimMatches[];
  * order, as for the other local record tables. */
 extern const World00Area016MarkerEntry advanceCounter[];
 /* @source 0x801F5100 @kind unknown */
-extern World00Area016Handler D_801F5100[];
+extern World00Area016Handler scratchModeHandlerTable[];
 /* @source 0x801F5114 @kind unknown */
 extern World00Area016Handler publishWorkBaseSeed[];
 /* @source 0x801F511C @kind unknown */
-extern World00Area016Handler D_801F511C[];
+extern World00Area016Handler stateStepHandlerTable[];
 /* @source 0x801F512C @kind unknown */
 extern World00Area016Handler callWorkStepTable3[];
 /* @source 0x801F51D0 @kind unknown */
-extern World00Area016Handler D_801F51D0[];
+extern World00Area016Handler gridModeHandlerTable[];
 /* @source 0x801F51AC @kind unknown */
-extern World00Area016Handler D_801F51AC[];
+extern World00Area016Handler scratchModeSelectTable[];
 /* @source 0x80104000 @kind unknown */
 extern u8 stampRowStride;
 /* @source 0x80104001 @kind unknown — resident AREA016 map height (the width is
  * stampRowStride; the same pair is evidenced by `emi/etc/game/00`). */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 /* @source 0x80143B90 @kind unknown */
 extern u16 D_80143B90;
 /* @source 0x80143BB0 @kind unknown */
@@ -106,31 +106,31 @@ extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
 extern u8 fairyProgress[];
 /* @source 0x801448ED @kind unknown */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 /* @source 0x8014496D @kind unknown */
 extern u8 stampGateRecordId;
 /* @source 0x80144FE4 @kind unknown */
-extern u8 D_80144FE4[];
+extern u8 entryAvailabilityTable[];
 /* @source 0x801454F2 @kind unknown */
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 /* @source 0x80145E99 @kind unknown */
-extern u8 D_80145E99;
+extern u8 workRecordScaleState;
 /* @source 0x80145E9C @kind unknown */
-extern s32 D_80145E9C;
+extern s32 scaledPositionXState;
 /* @source 0x80145EA0 @kind unknown */
-extern s32 D_80145EA0;
+extern s32 scaledPositionYState;
 /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC6 @kind unknown */
-extern s16 D_80145EC6[];
+extern s16 sharedScrollXState[];
 /* @source 0x80145EC8 @kind unknown */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 /* @source 0x80145ECA @kind unknown */
-extern s16 D_80145ECA;
+extern s16 sharedScrollYState;
 /* @source 0x80145AB4 @kind unknown */
-extern u16 D_80145AB4;
+extern u16 markerLayerMaskTable;
 /* @source 0x80145AC0 @kind unknown */
-extern u16 D_80145AC0;
+extern u16 panelGateMaskState;
 /* @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 /* @source 0x8014625A @kind unknown */
@@ -138,13 +138,13 @@ extern u16 D_8014625A;
 /* @source 0x80146870 @kind unknown */
 extern s8 scenarioState;
 /* @source 0x80146871 @kind unknown */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x801490A8 @kind unknown */
 extern u16 areaStatusCode;
 /* @source 0x801490C7 @kind unknown */
 extern s8 areaMode;
 /* @source 0x801490D8 @kind unknown */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 /* @source 0x801490E4 @kind unknown */
 extern u8 itemNameTerminator[];
 /* @source 0x801492D8 @kind unknown — rotation seed handed to `RotMatrix` by
@@ -164,20 +164,20 @@ extern u16 D_80010008;
 /* @source 0x8014598C @kind unknown */
 extern u8* g_PrimCursor;
 /* @source 0x801F513C @kind unknown */
-extern volatile u8 D_801F513C[];
+extern volatile u8 spriteMetricTable[];
 /* @source 0x801F51B8 @kind unknown */
-extern const u16 D_801F51B8[][2];
+extern const u16 partyOffsetPairTable[][2];
 /* @source 0x801F51C8 @kind unknown */
-extern const u8 D_801F51C8[][2];
+extern const u8 workSequencePairTable[][2];
 /* Target-local texture-atlas descriptor columns: one byte per panel layer,
- * stored as three columns four bytes apart. D_801F51D8 is the u origin,
- * D_801F51DC the v origin and D_801F51E0 the square tile size. */
+ * stored as three columns four bytes apart. panelUOriginTable is the u origin,
+ * panelVOriginTable the v origin and panelTileSizeTable the square tile size. */
 /* @source 0x801F51D8 @kind unknown */
-extern u8 D_801F51D8[];
+extern u8 panelUOriginTable[];
 /* @source 0x801F51DC @kind unknown */
-extern u8 D_801F51DC[];
+extern u8 panelVOriginTable[];
 /* @source 0x801F51E0 @kind unknown */
-extern u8 D_801F51E0[];
+extern u8 panelTileSizeTable[];
 
 void func_8014D260(void);
 void func_8014D290(void);
@@ -187,12 +187,12 @@ s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void applyMainLookupRecord(s32 arg0);
 void appendRenderPrim(u8 arg0, u8 arg1);
 void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 void* func_801559AC(s32 arg0, s32 arg1);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8015C058(void);
-void func_8015C088(void);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 u8*  getEquipRecordBase(s32 arg0, u8 arg1);
 u8   func_801B6610(s16 arg0, s16 arg1);
 void stateClearWorkHead(void);

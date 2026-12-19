@@ -7,7 +7,7 @@
  * applyHelper60ToBattleRecordThenWhenRecordWithinC000SetHeadingTowardRecord
  * SeedWord14CountdownByte9StepWord20AndAdvanceWorkByte2BmagicMagic01500
  * _801F0194 took. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle work pointer in main RAM, outside this overlay image. Splat
  * binds the address through the encoded symbol name, so no target-map row is
@@ -28,7 +28,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * target-map row. The sibling lift of this target advanceWorkByte2ByPartyOr
  * EnemyStepThenCopyRecordByte27SeedByte2BAndCopyRecordTripletBmagicMagic01500
  * _801EFAE4 treats the same byte below three as a party member. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Battle byte in main RAM, outside this overlay image, forwarded to the helper
  * at 0x800A9820. Splat's generated undefined-syms map already binds the
@@ -62,12 +62,12 @@ extern void func_800AFC98(s32 arg0, s32 arg1); /* @source 0x800AFC98 */
 /* Shared main-executable helper, outside every payload. Its effect is not
  * established, so the raw address name stays and no map row is needed. This
  * body passes the selector 0x203. */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C */
 
 /* Shared main-executable helper, outside every payload. Its effect is not
  * established, so the raw address name stays and no map row is needed. Its one
  * argument is forwarded from the byte at 0x80146384. */
-extern void func_800A9820(u8 index); /* @source 0x800A9820 */
+extern void markBattlerTargetReady(u8 index); /* @source 0x800A9820 */
 
 /* Angle helper of the main executable at 0x8017A138: it turns a position
  * difference into a 12-bit heading. The sibling lifts of this tree call it with
@@ -124,14 +124,14 @@ void stateHitHeadingToward(
   s32 heading;
   u8 *step;
 
-  recordCell = &D_8014638C;
+  recordCell = &battleSourceRecordState;
   func_800AF2B4(*recordCell, 0x60);
   if (func_800AF66C(*recordCell, 0xC000)) {
-    if (D_80146374 < 3) {
+    if (actingBattlerIndexState < 3) {
       func_800AFC98(2, 0);
     }
-    func_8015D71C(0x203);
-    func_800A9820(D_80146384);
+    requestResourceSelector(0x203);
+    markBattlerTargetReady(D_80146384);
     record = record801EB4E0;
     target = D_1F800044;
     heading = func_8017A138(*(s32 *)(record + 0x34) - *(s32 *)(target + 0x34),

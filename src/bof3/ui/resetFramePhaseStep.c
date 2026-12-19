@@ -1,13 +1,13 @@
 #include "bof3/ui/shop00_internal.h"
 
 /* @source 0x801D4614
- * @behavior phase handler of the D_801E530C family: emits the shop panel strip
+ * @behavior phase handler of the valuePanelSubstepTable family: emits the shop panel strip
  *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
  *           CLUT-bank byte clutBank as the fifth argument, then resets the
  *           frame timer phaseTimer and the UI sub-step byte D_80148652 to zero
  *           and advances the UI phase byte D_80148651 by two when the
- *           work-block byte D_80148656[5] is zero, otherwise by one. The phase
+ *           work-block byte shopWorkBlockState[5] is zero, otherwise by one. The phase
  *           byte is read before both clears and stored once after them, so both
  *           branches duplicate the reset pair and share the single store.
  * @status exact
@@ -22,7 +22,7 @@ void resetFramePhaseStep(void) {
    * while the work-block scanner tickPhaseTimerAdvance reads the
    * same byte with lbu, so the byte is viewed here through an explicit signed
    * pointer. */
-  if (*(s8 *)&D_80148656[5] == 0) {
+  if (*(s8 *)&shopWorkBlockState[5] == 0) {
     phase = D_80148651;
     phaseTimer = 0;
     D_80148652 = 0;

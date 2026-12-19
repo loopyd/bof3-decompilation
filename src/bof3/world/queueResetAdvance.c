@@ -10,7 +10,7 @@ extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
 
 /* Main-exe cue dispatcher shared with the other overlays; this target reaches it
  * through the global symbol at 0x8015DF18, which lies outside the payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F4D6C
  * @behavior Overlay step handler called with no arguments. It reads the shared
@@ -31,7 +31,7 @@ void func_8015DF18(u16 cue);
 void queueResetAdvance(
     void) {
   if (g_ScenarioProgress == 0x32) {
-    func_8015DF18(0x208);
+    queueFrontendCue(0x208);
     workRecordCursor1F800044[9] = 0;
     workRecordCursor1F800044[2]++;
   }

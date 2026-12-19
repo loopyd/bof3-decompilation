@@ -214,6 +214,6 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, 0xf, texture_window);
   appendRenderPrim(1u, 0x0cu);
-  func_801AEBA0((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4),
+  fillFlatRectangle((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4),
                 (s16)(arg3 - 4), 0);
 }

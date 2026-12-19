@@ -3,7 +3,7 @@
 /* @source 0x801F17A4
  * @behavior Once the EMI loader reports the streamed slot ready, calls the
  * shared 0x8014E284 routine, publishes 1 into paletteStageSerial, clears the four bytes
- * at D_801F294C and the two bytes at D_801F2944, and advances the fairy
+ * at overlayStepGroupState and the two bytes at selectionGatePairState, and advances the fairy
  * progress byte.
  * @status exact
  * @match 100.00
@@ -15,11 +15,11 @@ void commitStreamedSlotState(void) {
   }
   func_8014E284();
   paletteStageSerial = 1;
-  D_801F294C[0] = 0;
-  D_801F294C[1] = 0;
-  D_801F294C[2] = 0;
-  D_801F294C[3] = 0;
-  D_801F2944[0] = 0;
-  D_801F2944[1] = 0;
+  overlayStepGroupState[0] = 0;
+  overlayStepGroupState[1] = 0;
+  overlayStepGroupState[2] = 0;
+  overlayStepGroupState[3] = 0;
+  selectionGatePairState[0] = 0;
+  selectionGatePairState[1] = 0;
   fairyProgress[0] += 1;
 }

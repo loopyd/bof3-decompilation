@@ -5,14 +5,14 @@
  * into the scroll byte and the render-cell row coordinate.
  * @source 0x80149308 @kind data
  */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 
 /* Second coordinate of the shared view-origin mirror pair.
  * @source 0x8014930C @kind data
  */
 extern s32 D_8014930C;
 
-/* Shared scroll word derived from D_80149308.
+/* Shared scroll word derived from renderPairXState.
  * @source 0x80149310 @kind data
  */
 extern u32 D_80149310;
@@ -204,7 +204,7 @@ void initializeViewBuildReverse(void) {
     }
     offset += 0x50;
   }
-  x = D_80149308;
+  x = renderPairXState;
   y = D_8014930C;
   D_8014933D = 0;
   D_80149310 = 0x7FFF - (x >> 8);

@@ -22,7 +22,7 @@ extern s32 D_80143E6C;
  * the maximum value "   /%3d", the latter two drawn at one origin so they
  * overlay into a single row.
  * @source 0x801D0C20 @kind data */
-extern const char D_801D0C20[];
+extern const char saveNameFormatStrings[];
 /* @source 0x801D0C24 @kind data */
 extern const char D_801D0C24[];
 /* @source 0x801D0C2C @kind data */
@@ -61,7 +61,7 @@ extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 /* Status-marker drawer of the main executable: the two signed coordinates, the
  * shade, the width and the marker string.
  * @source 0x8014FC90 */
-extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8* arg4);
 
 /* Sprite-record stream emitter of the main executable: the two signed
@@ -122,7 +122,7 @@ typedef struct BatePartyStatusRecord {
  *   shifted down by six; the five name glyph codes of the record head through
  *   drawEncodedTextAt at (x+0x14, y+3) with that shade as its alignment; the level
  *   byte through sprintf with "%3d"
- *   at (x+0x16, y+0x17); the status marker through func_8014FC90 at
+ *   at (x+0x16, y+0x17); the status marker through drawStyledTextRun at
  *   (x+0x2E, y+0x17), which is the "Pois" run 0x801D8B18 when both status bits
  *   0x80 and 0x20 are set and the shared word 0x80143E6C carries bit 0x20 or
  *   when bit 0x80 alone is set, the "Conf" run 0x801D8B20 when that shared word
@@ -170,22 +170,22 @@ void renderPartyStatusBox(u16 x, u16 y, u8 index, u8 flag) {
       (u16)(x + 0x56), (u16)(y + 2), record->icon,
       flag ? 1 : (u8)((record->status.half >> 6) & 2));
   drawEncodedTextAt((s16)(x + 0x14), (s16)(y + 3), align, 5, (u32)record);
-  sprintf((char*)D_80145AD4, D_801D0C20, record->level);
+  sprintf((char*)D_80145AD4, saveNameFormatStrings, record->level);
   drawGlyphString((s16)(x + 0x16), (s16)(y + 0x17), align, D_80145AD4);
 
   if ((record->status.word & 0xA0) == 0xA0) {
     if (D_80143E6C & 0x20) {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+      drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                     D_801D8B18);
     } else {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+      drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                     D_801D8B20);
     }
   } else if (record->status.half & 0x80) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+    drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                   D_801D8B18);
   } else if (record->status.half & 0x20) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+    drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                   D_801D8B20);
   }
 

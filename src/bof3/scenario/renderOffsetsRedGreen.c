@@ -9,7 +9,7 @@
  * payload use. */
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 
 /* @source 0x801D1CD4
@@ -78,7 +78,7 @@ void renderOffsetsRedGreen(
   u8 color;
 
   primitive = (POLY_G3*)g_PrimCursor;
-  func_8017A97C(primitive);
+  seedTrianglePrimitive(primitive);
   SetSemiTrans(primitive, 1);
   func_801AFF04(record, &primitive->x0);
 

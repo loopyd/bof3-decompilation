@@ -14,7 +14,7 @@ extern u8 D_80146867;
 
 /* Shared flag-bank word: the leading arm raises bit 0x10, the 0x0E arm raises
  * bit 0x46 of the byte bank at 0x80144F28 and the 0x18 arm raises bit 0x11,
- * each through func_8015B580.
+ * each through setSharedFlagBit.
  * @source 0x8014686C @kind data
  */
 extern u32 D_8014686C;
@@ -41,7 +41,7 @@ extern u16 D_80146876;
  * still reads nonzero.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end phase byte the arms test against 2 and publish 2 in.
  * @source 0x80143BB0 @kind data
@@ -91,14 +91,14 @@ extern u8 recordTable[];
  * seeds through its own table base.
  * @source 0x80143FCD @kind table
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Overlay-local object byte of this payload's trailing data word: the 0x0F arm
  * stores the object findFreeRecord answers in it and the 0x10 arm indexes the
  * field-record table with it. */
 extern u8 D_801FC4C0;
 
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -107,7 +107,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 void func_801BE1B0(u32 arg0);
 void setFrontLocalMode(u16 arg0);
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 u8 findFreeRecord(void);
 void func_80161BBC(u32 selection_id);
 s32 func_80162D00(void);
@@ -125,7 +125,7 @@ void stepViewReferenceDistances(
  *           0x801F6D3C; the byte is read with lbu, the bound test is `sltiu`
  *           against 0x19 and the state byte and its bound test are hoisted
  *           above the frame setup. Sub-state 0 clears the progress byte, raises
- *           flag 0x10 of the bank D_8014686C through func_8015B580, seeds the
+ *           flag 0x10 of the bank D_8014686C through setSharedFlagBit, seeds the
  *           selector context resolveFrontSelection(0x94, 0x180000, 0x268000, 0x82) and
  *           advances to 1. Sub-state 1 hands action 0x13 to the overlay move
  *           helper claimSignedVectorRecord with the shared position halfword D_801492DA,
@@ -136,11 +136,11 @@ void stepViewReferenceDistances(
  *           one. Sub-state 0x0A hands 3 to func_801BE1B0 and advances to 0x0B,
  *           which waits for the scene progress byte D_80146867 to read 0x18,
  *           sets front-end mode 0 through setFrontLocalMode and advances to 0x0C.
- *           The 0x0C arm waits for the gate halfword D_80143C40 to clear,
+ *           The 0x0C arm waits for the gate halfword frontModeGateState to clear,
  *           publishes 0 in D_8014832E, starts action 0x14 through
- *           func_80150224, publishes phase 2 in D_80143BB0 and advances to 0x0D,
+ *           startFrontendAction, publishes phase 2 in D_80143BB0 and advances to 0x0D,
  *           which advances to 0x0E once the phase leaves 2. The 0x0E arm raises
- *           bit 0x46 of exeFlagBank through func_8015B580, seeds the selector
+ *           bit 0x46 of exeFlagBank through setSharedFlagBit, seeds the selector
  *           context resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80), publishes 0xFF
  *           in D_80143F1E and D_80143F1D and 0x27 in D_80143F1F, and advances to
  *           0x0F, which waits on the gate, stores the object byte findFreeRecord
@@ -169,7 +169,7 @@ void stepViewReferenceDistances(
  *           D_8014832E, requests selection 0x8C through func_80161BBC and
  *           advances to 0x18. Sub-state 0x18 waits for D_80146867 to read 0x31
  *           and for func_80162D00 to answer nonzero, then increments that byte,
- *           raises bit 0x11 of D_8014686C through func_8015B580 and clears the
+ *           raises bit 0x11 of D_8014686C through setSharedFlagBit and clears the
  *           state tuple. The seven slots the table leaves empty (3 through 9)
  *           return untouched. The body takes no arguments, returns nothing and
  *           uses a 0x20-byte frame holding $ra at 0x1C, the progress-byte
@@ -212,7 +212,7 @@ void stepViewReferenceDistances(
  * and 5 folded into the index expressions - made gcc reserve eight bytes of
  * stack variables and so grow the frame to 0x28; that seed measured 340/346
  * instructions, 98.27%, with the frame words of the prologue and the epilogue
- * as its only six differences. Splitting the second store onto the D_80143FCD
+ * as its only six differences. Splitting the second store onto the frontEntryHandlerState
  * base kept both multiply chains the original carries, dropped the stack
  * variables, restored the 0x20 frame and matched at 346/346.
  * @status exact
@@ -223,7 +223,7 @@ void statePrimary4Steps(void) {
   switch (D_80146875) {
   case 0:
     g_ScenarioProgress = 0;
-    func_8015B580(D_8014686C, 0x10);
+    setSharedFlagBit(D_8014686C, 0x10);
     resolveFrontSelection(0x94, 0x180000, 0x268000, 0x82);
     D_80146875 = 1;
     return;
@@ -258,11 +258,11 @@ void statePrimary4Steps(void) {
     D_80146875 = 0x0C;
     return;
   case 0x0C:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_8014832E = 0;
-    func_80150224(0x14);
+    startFrontendAction(0x14);
     D_80143BB0 = 2;
     D_80146875 = 0x0D;
     return;
@@ -273,7 +273,7 @@ void statePrimary4Steps(void) {
     D_80146875 = 0x0E;
     return;
   case 0x0E:
-    func_8015B580((u32)&exeFlagBank, 0x46);
+    setSharedFlagBit((u32)&exeFlagBank, 0x46);
     resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
@@ -281,13 +281,13 @@ void statePrimary4Steps(void) {
     D_80146875 = 0x0F;
     return;
   case 0x0F:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_801FC4C0 = findFreeRecord();
     if (D_801FC4C0 != 0xFF) {
       recordTable[(u32)D_801FC4C0 * 0x74U] = 1;
-      D_80143FCD[(u32)D_801FC4C0 * 0x74U] = 0x8D;
+      frontEntryHandlerState[(u32)D_801FC4C0 * 0x74U] = 0x8D;
     }
     stepViewReferenceDistances();
     D_8014832E = 0x1F;
@@ -295,11 +295,11 @@ void statePrimary4Steps(void) {
     D_80146875 = 0x10;
     return;
   case 0x10:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     stepViewReferenceDistances();
-    func_80150224(1);
+    startFrontendAction(1);
     D_80143BB0 = 2;
     recordTable[(u32)D_801FC4C0 * 0x74U + 1] = 2;
     D_80146875 = 0x11;
@@ -328,11 +328,11 @@ void statePrimary4Steps(void) {
     return;
   }
   case 0x14:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_8014832E = 0;
-    func_80150224(2);
+    startFrontendAction(2);
     D_80143BB0 = 2;
     D_80146875 = 0x15;
     return;
@@ -351,7 +351,7 @@ void statePrimary4Steps(void) {
     D_80146875 = 0x17;
     return;
   case 0x17:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     setFrontLocalMode(1);
@@ -369,7 +369,7 @@ void statePrimary4Steps(void) {
       return;
     }
     (*progress)++;
-    func_8015B580(D_8014686C, 0x11);
+    setSharedFlagBit(D_8014686C, 0x11);
     D_80146874 = 0;
     D_80146875 = 0;
     return;

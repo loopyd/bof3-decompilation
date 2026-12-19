@@ -19,8 +19,8 @@ void activateTaskStatusC008(u8 task_index, u8 record_kind_index) {
     commu00ScratchTask->active = 5;
     taskLabelCodes[(task_index & 0xFF) * 76] = 0xC008;
     commu00ScratchTask->variant_arg_0 = 0;
-    pair_shift = D_801457A9[(record_kind_index & 0xFF) * 8] << 1;
-    pair_value = D_801457AA[(record_kind_index & 0xFF) * 8] + 0x11;
+    pair_shift = localSlotVariantTable[(record_kind_index & 0xFF) * 8] << 1;
+    pair_value = slotPairValueTable[(record_kind_index & 0xFF) * 8] + 0x11;
     commu00ScratchTask->variant_arg_1 = pair_shift + pair_value;
   }
 }

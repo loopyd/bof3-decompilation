@@ -7,11 +7,11 @@
  *           each visible slot through the field-list emitter renderPartyMemberBox
  *           with the panel-relative x (0x11 - phaseTimer * 40) masked to
  *           0xFFFF, the even row offset (slot * 54 + 0x3E) & 0xFFFE, the
- *           field-record index D_80181B10[D_80144F5A[slot]] and bit 1 of that
- *           record's flag byte D_8014496F as the fourth argument; it then
+ *           field-record index fieldRecordIndexTable[D_80144F5A[slot]] and bit 1 of that
+ *           record's flag byte fieldRecordFlagTable as the fourth argument; it then
  *           formats the one-based slot ordinal through sprintf into the shared
  *           text buffer D_80145AD4 with the EMI-local "%d" format string
- *           D_801D0E60 and draws it through the main-exe text emitter
+ *           slotOrdinalFormatStrings and draws it through the main-exe text emitter
  *           drawGlyphString at (0x1A - phaseTimer * 40) by the sign-extended row
  *           y slot * 54 + 0x43 with the alignment constant 0. Afterwards it
  *           emits the slidable off-screen slot region through func_801DF00C at
@@ -45,12 +45,12 @@ void renderNumberedShopStrip(void) {
       u8 record;
       s32 offset;
 
-      record = D_80181B10[D_80144F5A[slot]];
+      record = fieldRecordIndexTable[D_80144F5A[slot]];
       offset = record * 164;
       renderPartyMemberBox((u16)(0x11 - *timer * 40),
                     (u32)(slot * 54 + 0x3E) & 0xFFFE, record,
-                    D_8014496F[offset] & 2, 0);
-      sprintf((char*)D_80145AD4, D_801D0E60, slot + 1);
+                    fieldRecordFlagTable[offset] & 2, 0);
+      sprintf((char*)D_80145AD4, slotOrdinalFormatStrings, slot + 1);
       drawGlyphString(0x1A - *timer * 40, (s16)(slot * 54 + 0x43), 0,
                     D_80145AD4);
       slot++;

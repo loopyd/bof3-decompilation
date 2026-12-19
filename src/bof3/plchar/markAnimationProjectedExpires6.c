@@ -19,9 +19,9 @@ extern u8* D_1F800044;
  * binds both addresses.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Animation byte column of the shared work-record table, 34 records of 0x98
  * bytes based at 0x80146888: the byte at 0x801468FC is field 0x74 of a record,
@@ -31,7 +31,7 @@ extern s32 D_80181B98[];
  * base, so the column keeps an address-derived symbol of its own.
  * @source 0x801468FC @kind unknown
  */
-extern u8 D_801468FC[];
+extern u8 workRecordAnimationTable[];
 
 /* Map cell claim of this same payload, lifted exact at 0x801CFA44: it
  * sign-extends both arguments through `sll` plus `sra` in its own prologue, asks
@@ -105,7 +105,7 @@ u8 stepActiveWorkSequence(void);
  */
 PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     markAnimationProjectedExpires6,
-    D_1F800044, D_80181B94, D_80181B98, D_801468FC,
+    D_1F800044, routeOffsetXTable, routeOffsetYTable, workRecordAnimationTable,
     findProjectedWorkSlot,
     claimSizeItemMap,
     stepActiveWorkSequence)

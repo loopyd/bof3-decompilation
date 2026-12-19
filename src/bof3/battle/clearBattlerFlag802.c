@@ -8,6 +8,6 @@
  */
 
 void clearBattlerFlag802(void) {
-  stateClearStatusBits(D_80146394, 0x80);
+  stateClearStatusBits(damageTargetIndexState, 0x80);
   stateRefreshFlagStatus();
 }

@@ -17,7 +17,7 @@ extern u16 D_80143F00; /* @source 0x80143F00 @kind data */
 extern u8 D_801F286D[]; /* @source 0x801F286D @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Request row byte and ordinal byte of the current commu request. */
 extern u8 D_801D4E28; /* @source 0x801D4E28 @kind data */
@@ -26,8 +26,8 @@ extern u8 D_801D4E24; /* @source 0x801D4E24 @kind data */
 /* Byte views of the shared stride-8 active records at 0x801455C8: byte 1 is the
  * record kind, bytes 2 and 3 its state bytes and the word at +4 its
  * progress-anchor word. */
-extern u8 D_801455C9[]; /* @source 0x801455C9 @kind data */
-extern u8 D_801455CA[]; /* @source 0x801455CA @kind data */
+extern u8 fairyRecordKindTable[]; /* @source 0x801455C9 @kind data */
+extern u8 fairyRecordStateTable[]; /* @source 0x801455CA @kind data */
 extern u8 D_801455CB[]; /* @source 0x801455CB @kind data */
 extern u8 D_801455CC[]; /* @source 0x801455CC @kind data */
 
@@ -35,7 +35,7 @@ extern u8 D_801455CC[]; /* @source 0x801455CC @kind data */
 extern u32 D_8014502C; /* @source 0x8014502C @kind data */
 
 /* Overlay step byte the enclosing handler run advances as its request completes. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
@@ -90,20 +90,20 @@ s32 commitIntoActive(s32 ordinalOffset) {
         /* fall through */
     case 0:
     case 2:
-        if ((s8)D_801D4E28 == D_801448ED) {
+        if ((s8)D_801D4E28 == fairySlotIndexState) {
             break;
         }
         D_801D4DF4 = D_801D4E00;
         D_801D4DF8 = D_801D4E04;
         D_801D4DFC = D_801D4E08;
-        slot = queryActiveSlotKind(D_801448ED, D_801D4E24 - ordinalOffset);
-        D_801455C9[slot << 3] = D_801D4E28;
+        slot = queryActiveSlotKind(fairySlotIndexState, D_801D4E24 - ordinalOffset);
+        fairyRecordKindTable[slot << 3] = D_801D4E28;
         anchor = D_8014502C;
-        D_801455CA[slot << 3] = 0;
+        fairyRecordStateTable[slot << 3] = 0;
         D_801455CB[slot << 3] = 0;
-        step = D_801F294C - 1;
+        step = overlayStepGroupState - 1;
         *(u32 *)(D_801455CC + (slot << 3)) = anchor;
-        D_801F294C = step;
+        overlayStepGroupState = step;
         committed = 1;
         break;
     }

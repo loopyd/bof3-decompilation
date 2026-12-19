@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-/* Shared main-RAM flag bank that func_8015B5D4 tests one bit of. This overlay
+/* Shared main-RAM flag bank that testSharedFlagBit tests one bit of. This overlay
  * only passes its address, so the byte view is enough here.
  * @source 0x80144F28 @kind data
  */
@@ -17,20 +17,20 @@ extern u16 *scratchpadWorkRecord;
  * neighbouring lifts copy into work byte 8.
  * @source 0x80145E98 @kind data
  */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 /* Byte +9 of the same run: the flag the original tests before it treats the
  * mode byte as an active direction.
  * @source 0x80145E99 @kind data
  */
-extern u8 D_80145E99;
+extern u8 workRecordScaleState;
 
 /* Byte +0x12B of the same run: the record-kind byte the shared lifts of the
  * game00 and area09113 targets publish from a per-kind table, so the value 1
  * tested here is a kind code, not a flag.
  * @source 0x80145FBB @kind data
  */
-extern u8 D_80145FBB;
+extern u8 workRecordKindTable;
 
 /* Shared work-gate halfword in main RAM at 0x80145AA8: the pressed-pad-state
  * word the ui and bmagic lifts test, and the first side of the pair this body
@@ -42,14 +42,14 @@ extern u16 GAME_FRONT_PAD_STATE;
 /* Second work-gate halfword of that pair.
  * @source 0x80145AC0 @kind data
  */
-extern u16 D_80145AC0;
+extern u16 panelGateMaskState;
 
 /* Pointer cell of the shared main-RAM work record. It is outside this overlay's
  * image, and the store through the loaded pointer may alias the cell, so the
  * original reloads it for the helper argument.
  * @source 0x80148210 @kind data
  */
-extern u8 *D_80148210;
+extern u8 *workCounterRecordState;
 
 /* Shared route-step byte pair in main RAM: entry n of the walk direction table
  * adds its first byte to the first coordinate and its second byte to the
@@ -57,13 +57,13 @@ extern u8 *D_80148210;
  * signed steps held in a signed byte array.
  * @source 0x80181B00 @kind table
  */
-extern s8 D_80181B00[];
+extern s8 walkStepXTable[];
 
 /* Second byte of the same route-step pair, addressed from its own base so each
  * access re-materialises the base register as the original does.
  * @source 0x80181B01 @kind table
  */
-extern s8 D_80181B01[];
+extern s8 walkStepYTable[];
 
 /* Local step-cue pair table inside this payload, two bytes per walk direction
  * quadrant: the first byte is the resource id the move requests and the second
@@ -82,18 +82,18 @@ extern u8 D_801F4A6D[];
  * bank is set. Outside this payload, so only a prototype is declared here.
  * @source 0x8015B5D4
  */
-extern u32 func_8015B5D4(void *flag_bank, u8 bit_index);
+extern u32 testSharedFlagBit(void *flag_bank, u8 bit_index);
 
 /* Shared main-executable resource request keyed by the id byte it is passed.
  * @source 0x8015BAC4
  */
-extern void func_8015BAC4(u8 resource);
+extern void selectRouteResource(u8 resource);
 
 /* Shared main-executable helper that arms the shared work record for the level
  * byte passed as its second argument.
  * @source 0x801ABBA8
  */
-extern void func_801ABBA8(u8 *record, u8 level);
+extern void armFrontendRecord(u8 *record, u8 level);
 
 /* Shared main-executable resource request that takes the resource id byte.
  * @source 0x8014D6B8
@@ -181,28 +181,28 @@ void projectFacingTriggerCell(void) {
     s16 col;
     s16 row;
 
-    if (func_8015B5D4(&exeFlagBank, 0x66) != 0) {
-        ((u8 *)scratchpadWorkRecord)[8] = D_80145E98;
+    if (testSharedFlagBit(&exeFlagBank, 0x66) != 0) {
+        ((u8 *)scratchpadWorkRecord)[8] = recordGameModeTable;
         offset = ((u8 *)scratchpadWorkRecord)[8] * 2;
-        col = scratchpadWorkRecord[0x1B] + D_80181B00[offset];
-        row = scratchpadWorkRecord[0x1D] + D_80181B01[offset];
-        if (D_80145E99 != 0 && D_80145FBB == 1) {
+        col = scratchpadWorkRecord[0x1B] + walkStepXTable[offset];
+        row = scratchpadWorkRecord[0x1D] + walkStepYTable[offset];
+        if (workRecordScaleState != 0 && workRecordKindTable == 1) {
             if ((u8)checkMoveProbeCode(
                     col, row) == 0) {
                 if ((u16)(col - 0x44) < 0xD) {
                     if ((u16)(row - 6) < 0xB) {
-                        D_80148210[7] = 2;
-                        func_801ABBA8(D_80148210,
+                        workCounterRecordState[7] = 2;
+                        armFrontendRecord(workCounterRecordState,
                                       ((u8 *)scratchpadWorkRecord)[8]);
                     }
                 }
             }
         } else {
-            func_8015BAC4(((u8 *)scratchpadWorkRecord)[8]);
+            selectRouteResource(((u8 *)scratchpadWorkRecord)[8]);
         }
         index = (((u8 *)scratchpadWorkRecord)[8] & 7) >> 1;
-        if ((GAME_FRONT_PAD_STATE & D_80145AC0) != 0) {
-            D_80148210[0] |= 0x40;
+        if ((GAME_FRONT_PAD_STATE & panelGateMaskState) != 0) {
+            workCounterRecordState[0] |= 0x40;
             ((u8 *)scratchpadWorkRecord)[7] |= 8;
             selectActiveWorkSequence(D_801F4A6C[index * 2]);
             ((u8 *)scratchpadWorkRecord)[0x2A] = D_801F4A6D[index * 2];
@@ -210,5 +210,5 @@ void projectFacingTriggerCell(void) {
             return;
         }
     }
-    *(u16 *)(D_80148210 + 0x0A) += 4;
+    *(u16 *)(workCounterRecordState + 0x0A) += 4;
 }

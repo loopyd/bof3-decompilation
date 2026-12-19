@@ -15,21 +15,21 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * reaches each field as a flat symbol plus the scaled offset. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Per-slot flag table in the overlay image at 0x801EF790, cleared to zero
  * here and stamped -1 by the nearby-slot scanner. */
 extern s8 D_801EF790[]; /* @source 0x801EF790 @kind data */
 
 /* Shared main-RAM flag byte raised to 1 after the halfword span rewrite. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable slot allocator: claims one entry with class 1 and the
  * passed mode and returns its index, which this body truncates to a byte. */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable helper invoked with selector 0x100 at the tail. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEC5C
  * @behavior Initial work setup handler selected by the overlay dispatcher at
@@ -46,7 +46,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           incrementing work byte 0xB through its own cell read. It then
  *           rewrites 256 halfwords from 0x80036C00 into 0x8003AC00 with bit
  *           0x8000 set, raises the shared flag byte at 0x80145988 to 1 and
- *           calls func_8015D71C with selector 0x100. Takes no arguments and
+ *           calls requestResourceSelector with selector 0x100. Takes no arguments and
  *           returns nothing; the 0x18-byte frame keeps only $ra at 0x10.
  * @status exact
  * @match 100.00
@@ -88,12 +88,12 @@ void stateInitWorkSlots(void) {
   D_801EC331[slotOffset] = 0;
   D_801EC339[slotOffset] = 1;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   queued[0xB]++;
   source = (u16 *)0x80036C00;
   for (; count < 0x100; count++) {
     target[count] = source[count] | 0x8000;
   }
-  D_80145988 = 1;
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
 }

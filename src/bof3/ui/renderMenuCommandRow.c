@@ -45,7 +45,7 @@ void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
 void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 u32 func_801AF20C(const void *arg0);
 void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
-u32 func_80166140(u32 arg0);
+u32 querySharedSelector(u32 arg0);
 s32 func_8016628C(s32 table, s32 code, s32 mode);
 
 /* @source 0x801D5C7C
@@ -57,7 +57,7 @@ s32 func_8016628C(s32 table, s32 code, s32 mode);
  *           with the shared CLUT-bank byte, sets the shade byte 7 for each
  *           entry other than the selection while the selection lies inside the
  *           count, forces that shade for the Ally code 0x12 while bit 0 of
- *           D_80143F02 is clear and for the Chng code 8 while func_80166140
+ *           D_80143F02 is clear and for the Chng code 8 while querySharedSelector
  *           with 0xF and func_8016628C with 0, 0x58 and 0 both answer zero,
  *           loads the command label D_801D9C8C[code] once, submits it through
  *           the text drawer drawEncodedTextAt at x plus the 0x30 step plus a
@@ -107,7 +107,7 @@ void renderMenuCommandRow(u16 x, u16 y, u8 group, u8 selected)
             }
         }
         if (record[i + 1] == 8) {
-            if ((u8)func_80166140(0xF) == 0) {
+            if ((u8)querySharedSelector(0xF) == 0) {
                 if ((u16)func_8016628C(0, 0x58, 0) == 0) {
                     shade = 7;
                 }

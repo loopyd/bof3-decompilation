@@ -3,13 +3,13 @@
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
-extern void* D_80146884; /* @source 0x80146884 @kind data */
+extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 /* @source 0x80146874 @kind unknown */
 extern s8 D_80146874;
 /* @source 0x80146875 @kind unknown */
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F3908
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record
@@ -32,13 +32,13 @@ void requestSubstate6Startup(
   u8* record;
 
   if (workRecordField79Table == 6) {
-    record = D_80146884;
+    record = workRecordCursorState;
     record[0x74] &= 0xFE;
-    func_8015C088();
+    startFrontendSession();
     D_80146874 = 4;
     D_80146875 = 6;
   } else {
-    record = D_80146884;
+    record = workRecordCursorState;
     record[0x74] &= 0xFE;
   }
 }

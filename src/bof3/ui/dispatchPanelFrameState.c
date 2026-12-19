@@ -4,7 +4,7 @@
  * @behavior panel state dispatcher sibling of dispatchPriceListState, dispatchPanelState1,
  *           dispatchPanelState2, dispatchPanelState3 and dispatchListBuildState: calls the handler
  *           selected by the panel task root state byte
- *           (D_801E5F24[shopPanelRoot->state]) with no arguments (framed jalr),
+ *           (texturePanelStateTable[shopPanelRoot->state]) with no arguments (framed jalr),
  *           then forwards the same panel task root to the shop panel emitter
  *           func_801E4DF4.
  * @status exact
@@ -12,6 +12,6 @@
  * @residual none
  */
 void dispatchPanelFrameState(void) {
-  D_801E5F24[shopPanelRoot->state]();
+  texturePanelStateTable[shopPanelRoot->state]();
   func_801E4DF4(shopPanelRoot);
 }

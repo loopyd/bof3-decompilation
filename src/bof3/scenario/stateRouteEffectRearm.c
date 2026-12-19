@@ -7,10 +7,10 @@
  * @residual none
  */
 void stateRouteEffectRearm(void) {
-  if (func_8015B5D4(D_8014686C, 0) == 0) {
+  if (testSharedFlagBit(D_8014686C, 0) == 0) {
     D_8014832E = 0u;
-    func_8015B580(D_8014686C, 0);
-    func_8015C088();
+    setSharedFlagBit(D_8014686C, 0);
+    startFrontendSession();
     D_80146874 = 2;
   }
 

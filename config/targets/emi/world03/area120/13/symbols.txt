@@ -1,5 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
-D_80148208 = 0x80148208;
+workRecordPointerState = 0x80148208;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
 stateClearWorkHead = 0x80196070;
@@ -32,4 +32,4 @@ stateStatusGate = 0x801F42F0;
 stateStatusGateElse28 = 0x801F4320;
 stateGateResetStatus = 0x801F4350;
 patternGridData = 0x801F43B8;
-T_801F45CC = 0x801F45CC;
+patternGridDataTable = 0x801F45CC;

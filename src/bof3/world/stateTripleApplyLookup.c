@@ -25,7 +25,7 @@ typedef struct Area198RecordPosition {
   u8  unk_40[0x8C];
 } Area198RecordPosition;
 ASSERT_SIZE(Area198RecordPosition, 0x98);
-extern Area198RecordPosition D_801468BC[];
+extern Area198RecordPosition scenarioBandBoundTable[];
 
 /* Per-record step-entry table of this overlay's own image, 8 bytes per entry,
  * selected by work byte +0x06: an unsigned halfword at +0x00 that this body
@@ -136,9 +136,9 @@ void stateTripleApplyLookup(
   u8* work;
 
   work = scratchpadWorkPointer;
-  *(u32*)(work + 0x34) = D_801468BC[(u32)work[7]].word_34;
-  *(u32*)(work + 0x38) = D_801468BC[(u32)work[7]].word_38;
-  *(u32*)(work + 0x3C) = D_801468BC[(u32)work[7]].word_3C;
+  *(u32*)(work + 0x34) = scenarioBandBoundTable[(u32)work[7]].word_34;
+  *(u32*)(work + 0x38) = scenarioBandBoundTable[(u32)work[7]].word_38;
+  *(u32*)(work + 0x3C) = scenarioBandBoundTable[(u32)work[7]].word_3C;
   applyMainLookupRecord(D_801F43D8[(u32)scratchpadWorkPointer[6]].entry_00);
   scratchpadWorkPointer[0x48] = 1;
   scratchpadWorkPointer[0x24] = 0;

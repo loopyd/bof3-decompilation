@@ -3,10 +3,10 @@
 
 extern u32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_8017A97C(void *prim); /* @source 0x8017A97C @kind function */
+extern void seedTrianglePrimitive(void *prim); /* @source 0x8017A97C @kind function */
 extern s32 GetGraphType(void);
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* @source 0x801EF4B0
  * @behavior Draws sixteen semi-transparent Gouraud fan triangles from the
@@ -49,7 +49,7 @@ void renderGradedFanTriangles(void) {
 
     i = 1;
     shape = (SVECTOR *)(next - 8);
-    tint = &D_1F800004;
+    tint = &scratchpadAngleState;
     do {
         phase = i << 8;
         shape[0].vx = 0;
@@ -62,7 +62,7 @@ void renderGradedFanTriangles(void) {
         shape[2].vz = 0;
         shape[1].vz = 0;
         shape[0].vz = 0;
-        func_8017A97C(prim);
+        seedTrianglePrimitive(prim);
         SetSemiTrans(prim, 1);
         RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);

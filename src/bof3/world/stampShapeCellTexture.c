@@ -32,7 +32,7 @@ extern u8 D_801F47D7[];
  * 0x80104001 and `lhu` of the halfword at 0x80104002.
  * @source 0x80104001 @kind data
  */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 /* @source 0x80104002 @kind data */
 extern u16 D_80104002;
 
@@ -115,7 +115,7 @@ void stampShapeCellTexture(
     mapWork = PSX_PTR(u8, 0x80104000);
     shapeOffset = FIELD_REF(s16, work, 0x36) * 4;
     for (col = stateShapeRectTable[shapeOffset]; col <= D_801F47D6[shapeOffset]; col++) {
-      areaBase = ((mapWork[0] * D_80104001 + 1) >> 1) * 4 + (u32)mapWork;
+      areaBase = ((mapWork[0] * mapHeightState + 1) >> 1) * 4 + (u32)mapWork;
       biasBase = D_80104002 * 4;
       cellOffset = col * 2 + (biasBase + row * mapWork[0] * 2);
       biasBase += areaBase;

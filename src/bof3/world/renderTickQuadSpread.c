@@ -12,7 +12,7 @@ extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
  * both halves stay volatile: the plain spelling let the compiler keep the y
  * halfword live and fold the second read into a register, which is the one
  * spelling this body does not have. */
-extern u16 D_1F800034; /* @source 0x1F800034 @kind data */
+extern u16 projectedScreenPairState; /* @source 0x1F800034 @kind data */
 extern volatile u16 workScreenY; /* @source 0x1F800036 @kind data */
 
 /* Scratchpad work-record pointer cell. Every store through the record re-reads
@@ -105,7 +105,7 @@ void renderTickQuadSpread(
     renderGridColumnsCommand();
   }
   vec = scratchpadVectors;
-  sxy = (long*)&D_1F800034;
+  sxy = (long*)&projectedScreenPairState;
   for (i = 0; i < 0xE; i += 2) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);

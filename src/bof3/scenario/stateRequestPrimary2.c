@@ -1,7 +1,7 @@
 #include "bof3/scenario/scena06_state.h"
 
 /* @source 0x801FCE6C
- * @behavior Runs helper func_8015C088, clears the progress byte at 0x80146864
+ * @behavior Runs helper startFrontendSession, clears the progress byte at 0x80146864
  * and shared bytes 0x80146865..0x80146867, clears the secondary state byte
  * D_80146875, then requests primary state 2 through D_80146874. This is word
  * 2 of the record callback table at 0x801FE42C; it ignores the record pointer

@@ -7,10 +7,10 @@ WEAK_SYMBOL_AT(exeFlagBank, 0x80144F28);
 extern u8 workRecordField79Table;
 WEAK_SYMBOL_AT(workRecordField79Table, 0x80145F09);
 /* @source 0x80146884 */
-extern void* D_80146884;
-WEAK_SYMBOL_AT(D_80146884, 0x80146884);
+extern void* workRecordCursorState;
+WEAK_SYMBOL_AT(workRecordCursorState, 0x80146884);
 /* @source 0x801F2C74 */
 extern u8 area127PackedTable[];
 WEAK_SYMBOL_AT(area127PackedTable, 0x801F2C74);
-WEAK_SYMBOL_AT(func_8015507C, 0x8015507C);
-WEAK_SYMBOL_AT(func_8015B580, 0x8015B580);
+WEAK_SYMBOL_AT(activateCellPrimitives, 0x8015507C);
+WEAK_SYMBOL_AT(setSharedFlagBit, 0x8015B580);

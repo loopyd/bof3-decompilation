@@ -14,7 +14,7 @@ void dispatchCompletionHandler(void)
 {
     Battle03DispatchTable handlers;
 
-    handlers = D_801D0F38;
+    handlers = completionHandlersTable;
     handlers.handlers[battleWork[1]]();
     if ((battleWork[0] & 1) != 0) {
         queueUnprojectedActiveWork();

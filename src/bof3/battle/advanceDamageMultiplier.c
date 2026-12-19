@@ -34,17 +34,17 @@ void advanceDamageMultiplier(void)
     battlerFlagRecords[index].flags_00 |= 0x80;
     current = selected->index;
     offset = current * 0x140;
-    advance = D_80145FC9[offset];
+    advance = partyDamageMultiplierState[offset];
     if (advance < 2) {
-      D_80145FC9[offset] = (u8)(advance + 1);
+      partyDamageMultiplierState[offset] = (u8)(advance + 1);
     }
   } else {
-    D_801EB734[index - 3].word_00 |= 0x80;
+    enemyStatusFlagsTable[index - 3].word_00 |= 0x80;
     current = selected->index;
     offset = (current - 3) * 0x118;
-    advance = D_801EB745[offset];
+    advance = damageMultiplierCountTable[offset];
     if (advance < 2) {
-      D_801EB745[offset] = (u8)(advance + 1);
+      damageMultiplierCountTable[offset] = (u8)(advance + 1);
     }
   }
 }

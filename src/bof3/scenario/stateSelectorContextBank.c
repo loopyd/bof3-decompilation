@@ -7,9 +7,9 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end request setter at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -27,14 +27,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * address taken into a local pointer, which keeps that base in $s0 across both
  * of its calls: sub-state 0 advances the sub-state byte to 1, sets scenario flag
  * bit 0 of the shared flag word D_8014686C (0x8014686C, read with lw) through
- * func_8015B580 and then requests front-selector context seed 0x45 with the two
+ * setSharedFlagBit and then requests front-selector context seed 0x45 with the two
  * 16.16 context words 0x1F8000 and 0x4C0000 and kind 0x86 through
  * resolveFrontSelection, whose phase byte D_80143BB0 is what makes the request visible;
  * sub-state 1 arms the effect bank D_8014832E = 0x1F and advances the sub-state
  * byte to 2; sub-state 2, once the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) reads 0x11, sets scenario flag bit 1 of the
- * same flag word through func_8015B580, runs the shared overlay release helper
- * func_8015C058 and then clears the sub-state byte and the primary state byte
+ * same flag word through setSharedFlagBit, runs the shared overlay release helper
+ * releaseFrontendOverlay and then clears the sub-state byte and the primary state byte
  * D_80146874 back to zero, which ends the state; every other sub-state value
  * does nothing. It takes no arguments, reads no other state and writes no other
  * byte, and its 0x18-byte frame only keeps $ra and $s0. Its 0xE8 bytes keep the
@@ -55,7 +55,7 @@ void stateSelectorContextBank(void) {
   switch (*state) {
   case 0:
     *state = 1u;
-    func_8015B580(D_8014686C, 0);
+    setSharedFlagBit(D_8014686C, 0);
     resolveFrontSelection(0x45, 0x1F8000, 0x4C0000, 0x86);
     break;
   case 1:
@@ -66,8 +66,8 @@ void stateSelectorContextBank(void) {
     if (g_ScenarioProgress != 0x11u) {
       break;
     }
-    func_8015B580(D_8014686C, 1);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 1);
+    releaseFrontendOverlay();
     *state = 0u;
     D_80146874 = 0u;
     break;

@@ -39,7 +39,7 @@ typedef struct {
   u16 priorY;     /* 0x000E */
 } BmagicMagic12103RibbonBlock;
 
-extern BmagicMagic12103RibbonBlock D_1F800000; /* @source 0x1F800000 @kind data */
+extern BmagicMagic12103RibbonBlock scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 s32 GetGraphType(void);
 
@@ -114,84 +114,84 @@ void renderDriftingSizedCounted(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(3, 0xC);
 
-  D_1F800000.pointX = FIELD_REF(u16, g_battle_work, 0x2Eu);
-  D_1F800000.pointY = FIELD_REF(u16, g_battle_work, 0x30u);
+  scratchpadTypeFlagsTable.pointX = FIELD_REF(u16, g_battle_work, 0x2Eu);
+  scratchpadTypeFlagsTable.pointY = FIELD_REF(u16, g_battle_work, 0x30u);
   jitter = 0;
   priorJitter = 0;
   step = 1;
 
   for (; (s16)step < (s32)FIELD_REF(u8, g_battle_work, 0x0Au) + 1; step++) {
     n = (s16)step;
-    D_1F800000.priorX = D_1F800000.pointX;
-    D_1F800000.priorY = D_1F800000.pointY;
-    D_1F800000.pointX = D_1F800000.pointX + ((mathSineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
-    D_1F800000.pointY = D_1F800000.pointY + ((mathCosineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
+    scratchpadTypeFlagsTable.priorX = scratchpadTypeFlagsTable.pointX;
+    scratchpadTypeFlagsTable.priorY = scratchpadTypeFlagsTable.pointY;
+    scratchpadTypeFlagsTable.pointX = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
+    scratchpadTypeFlagsTable.pointY = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(FIELD_REF(s32, g_battle_work, 0x14u)) * 12) >> 12);
 
-    D_1F800000.widthPrior = D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (n - 1 < 4) {
-      D_1F800000.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * (n - 1));
+      scratchpadTypeFlagsTable.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * (n - 1));
     }
     if (n < 4) {
-      D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
+      scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
     }
-    D_1F800000.shade = (u16)(FIELD_REF(u8, g_battle_work, 0x09u) * 15);
+    scratchpadTypeFlagsTable.shade = (u16)(FIELD_REF(u8, g_battle_work, 0x09u) * 15);
     priorJitter = jitter;
     jitter = rand() & 3;
 
     prim = (POLY_G4 *)g_PrimCursor;
-    D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
-    D_1F800000.widthStep = D_1F800000.widthStep + jitter;
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthPrior + priorJitter;
+    scratchpadTypeFlagsTable.widthStep = scratchpadTypeFlagsTable.widthStep + jitter;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     turn = (FIELD_REF(s32, g_battle_work, 0x14u) + 0x400) & 0xFFF;
-    D_1F800000.angleTurn = turn;
-    prim->x1 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y1 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x3 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y3 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->x0 = D_1F800000.priorX;
-    prim->y0 = D_1F800000.priorY;
-    prim->x2 = D_1F800000.pointX;
-    prim->y2 = D_1F800000.pointY;
-    prim->r0 = (u8)D_1F800000.shade;
-    prim->g0 = (u8)D_1F800000.shade;
-    prim->b0 = (u8)D_1F800000.shade;
-    prim->r2 = (u8)D_1F800000.shade;
-    prim->g2 = (u8)D_1F800000.shade;
-    prim->b2 = (u8)D_1F800000.shade;
-    prim->r1 = (u8)D_1F800000.shade;
-    prim->g1 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b1 = (u8)((s16)D_1F800000.shade / 4);
-    prim->r3 = (u8)D_1F800000.shade;
-    prim->g3 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b3 = (u8)((s16)D_1F800000.shade / 4);
+    scratchpadTypeFlagsTable.angleTurn = turn;
+    prim->x1 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(turn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->y1 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->x3 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->y3 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->x0 = scratchpadTypeFlagsTable.priorX;
+    prim->y0 = scratchpadTypeFlagsTable.priorY;
+    prim->x2 = scratchpadTypeFlagsTable.pointX;
+    prim->y2 = scratchpadTypeFlagsTable.pointY;
+    prim->r0 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g0 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->b0 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->r2 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g2 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->b2 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->r1 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g1 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b1 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->r3 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g3 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b3 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
     GpuAppendPrim(3, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     turn = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
-    D_1F800000.angleTurn = turn;
-    prim->x0 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y0 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x2 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y2 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->x1 = D_1F800000.priorX;
-    prim->y1 = D_1F800000.priorY;
-    prim->x3 = D_1F800000.pointX;
-    prim->y3 = D_1F800000.pointY;
-    prim->r1 = (u8)D_1F800000.shade;
-    prim->g1 = (u8)D_1F800000.shade;
-    prim->b1 = (u8)D_1F800000.shade;
-    prim->r3 = (u8)D_1F800000.shade;
-    prim->g3 = (u8)D_1F800000.shade;
-    prim->b3 = (u8)D_1F800000.shade;
-    prim->r0 = (u8)D_1F800000.shade;
-    prim->g0 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b0 = (u8)((s16)D_1F800000.shade / 4);
-    prim->r2 = (u8)D_1F800000.shade;
-    prim->g2 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b2 = (u8)((s16)D_1F800000.shade / 4);
+    scratchpadTypeFlagsTable.angleTurn = turn;
+    prim->x0 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(turn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->y0 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->x2 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->y2 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->x1 = scratchpadTypeFlagsTable.priorX;
+    prim->y1 = scratchpadTypeFlagsTable.priorY;
+    prim->x3 = scratchpadTypeFlagsTable.pointX;
+    prim->y3 = scratchpadTypeFlagsTable.pointY;
+    prim->r1 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g1 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->b1 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->r3 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g3 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->b3 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->r0 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g0 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b0 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->r2 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g2 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b2 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
     GpuAppendPrim(3, 0x24);
 
     prim = (POLY_G4 *)g_PrimCursor;
@@ -199,40 +199,40 @@ void renderDriftingSizedCounted(
     SetSemiTrans(prim, 1);
     turn = (FIELD_REF(s32, g_battle_work, 0x14u) + 0x400) & 0xFFF;
     prior = n - 1;
-    D_1F800000.angleTurn = turn;
-    D_1F800000.widthPrior = D_1F800000.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) << 2);
+    scratchpadTypeFlagsTable.angleTurn = turn;
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) << 2);
     narrowStep = prior < 4;
     if (narrowStep) {
-      D_1F800000.widthPrior = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * prior);
+      scratchpadTypeFlagsTable.widthPrior = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * prior);
     }
     if (n < 4) {
-      D_1F800000.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * n);
+      scratchpadTypeFlagsTable.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * n);
     }
-    D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
-    D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x1 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y1 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x3 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y3 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    D_1F800000.widthPrior = D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthPrior + priorJitter;
+    scratchpadTypeFlagsTable.widthStep = scratchpadTypeFlagsTable.widthStep + jitter;
+    prim->x1 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(turn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->y1 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->x3 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->y3 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (narrowStep) {
-      D_1F800000.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
+      scratchpadTypeFlagsTable.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
     }
     if (n < 4) {
-      D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
+      scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
     }
-    D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
-    D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x0 = D_1F800000.priorX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y0 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x2 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y2 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->r0 = (u8)D_1F800000.shade;
-    prim->g0 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b0 = (u8)((s16)D_1F800000.shade / 4);
-    prim->r2 = (u8)D_1F800000.shade;
-    prim->g2 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b2 = (u8)((s16)D_1F800000.shade / 4);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthPrior + priorJitter;
+    scratchpadTypeFlagsTable.widthStep = scratchpadTypeFlagsTable.widthStep + jitter;
+    prim->x0 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->y0 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->x2 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->y2 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->r0 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g0 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b0 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->r2 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g2 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b2 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
     prim->r1 = 1;
     prim->g1 = 1;
     prim->b1 = 1;
@@ -245,39 +245,39 @@ void renderDriftingSizedCounted(
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     turn = (FIELD_REF(s32, g_battle_work, 0x14u) - 0x400) & 0xFFF;
-    D_1F800000.angleTurn = turn;
-    D_1F800000.widthPrior = D_1F800000.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) << 2);
+    scratchpadTypeFlagsTable.angleTurn = turn;
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) << 2);
     if (narrowStep) {
-      D_1F800000.widthPrior = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * prior);
+      scratchpadTypeFlagsTable.widthPrior = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * prior);
     }
     if (n < 4) {
-      D_1F800000.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * n);
+      scratchpadTypeFlagsTable.widthStep = (u16)((FIELD_REF(u8, g_battle_work, 0x0Bu) + 4) * n);
     }
-    D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
-    D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x0 = D_1F800000.priorX + ((mathSineFixed(turn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y0 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x2 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y2 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    D_1F800000.widthPrior = D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthPrior + priorJitter;
+    scratchpadTypeFlagsTable.widthStep = scratchpadTypeFlagsTable.widthStep + jitter;
+    prim->x0 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(turn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->y0 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->x2 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->y2 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) << 2);
     if (narrowStep) {
-      D_1F800000.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
+      scratchpadTypeFlagsTable.widthPrior = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * prior);
     }
     if (n < 4) {
-      D_1F800000.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
+      scratchpadTypeFlagsTable.widthStep = (u16)(FIELD_REF(u8, g_battle_work, 0x0Bu) * n);
     }
-    D_1F800000.widthPrior = D_1F800000.widthPrior + priorJitter;
-    D_1F800000.widthStep = D_1F800000.widthStep + jitter;
-    prim->x1 = D_1F800000.priorX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->y1 = D_1F800000.priorY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthPrior) >> 12);
-    prim->x3 = D_1F800000.pointX + ((mathSineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->y3 = D_1F800000.pointY + ((mathCosineFixed(D_1F800000.angleTurn) * (s16)D_1F800000.widthStep) >> 12);
-    prim->r1 = (u8)D_1F800000.shade;
-    prim->g1 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b1 = (u8)((s16)D_1F800000.shade / 4);
-    prim->r3 = (u8)D_1F800000.shade;
-    prim->g3 = (u8)((s16)D_1F800000.shade / 4);
-    prim->b3 = (u8)((s16)D_1F800000.shade / 4);
+    scratchpadTypeFlagsTable.widthPrior = scratchpadTypeFlagsTable.widthPrior + priorJitter;
+    scratchpadTypeFlagsTable.widthStep = scratchpadTypeFlagsTable.widthStep + jitter;
+    prim->x1 = scratchpadTypeFlagsTable.priorX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->y1 = scratchpadTypeFlagsTable.priorY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthPrior) >> 12);
+    prim->x3 = scratchpadTypeFlagsTable.pointX + ((mathSineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->y3 = scratchpadTypeFlagsTable.pointY + ((mathCosineFixed(scratchpadTypeFlagsTable.angleTurn) * (s16)scratchpadTypeFlagsTable.widthStep) >> 12);
+    prim->r1 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g1 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b1 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->r3 = (u8)scratchpadTypeFlagsTable.shade;
+    prim->g3 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
+    prim->b3 = (u8)((s16)scratchpadTypeFlagsTable.shade / 4);
     prim->r0 = 1;
     prim->g0 = 1;
     prim->b0 = 1;

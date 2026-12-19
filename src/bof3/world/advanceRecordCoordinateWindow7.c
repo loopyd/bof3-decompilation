@@ -4,8 +4,8 @@
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* @source 0x801F2F5C
  * @behavior Overlay step gate over the scratchpad work record published at the
@@ -17,14 +17,14 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
  *           halfword at 0x36 as a cell index, builds that cell's centre
  *           (((halfword + 1) << 16) | 0x8000), and advances the record state
  *           byte at 0x02 when its absolute difference from the shared camera
- *           word D_80145EC4 exceeds 0x20000; only when that check passes does
+ *           word sharedPositionXState exceeds 0x20000; only when that check passes does
  *           it read the record halfword at 0x3A and the matching camera word
- *           D_80145EC8, advancing the same byte when the absolute difference
+ *           sharedPositionYState, advancing the same byte when the absolute difference
  *           from both that halfword's own cell start (halfword << 16) and the
  *           next cell's start ((halfword + 1) << 16) exceeds 0x20000. Unlike
  *           the family members named below it carries no route-byte dispatch:
- *           the 0x36 axis is always tried against D_80145EC4 first and the
- *           0x3A axis against D_80145EC8 in the tail. Takes no arguments,
+ *           the 0x36 axis is always tried against sharedPositionXState first and the
+ *           0x3A axis against sharedPositionYState in the tail. Takes no arguments,
  *           returns nothing, calls nothing and keeps no frame; the cell is
  *           loaded once and that one base serves the halfword reads and the
  *           byte store.
@@ -79,7 +79,7 @@ void advanceRecordCoordinateWindow(
   {
     s32 d;
 
-    d = (s32)((u32)D_80145EC4 -
+    d = (s32)((u32)sharedPositionXState -
               ((((u32)FIELD_REF(s16, work, 0x36) + 1u) << 16) | 0x8000u));
     if (d < 0) {
       d = (s32)(0u - (u32)d);
@@ -89,7 +89,7 @@ void advanceRecordCoordinateWindow(
       goto advance;
     }
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

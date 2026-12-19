@@ -12,7 +12,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 void func_801BE1B0(u32 arg0);
-void func_8015B580(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -50,7 +50,7 @@ void stepStartRequestSelector(
     if (D_80146867 != 0x14) {
       return;
     }
-    func_8015B580(mode + 0x63C, 0x4E);
+    setSharedFlagBit(mode + 0x63C, 0x4E);
     resolveFrontSelection(0xAC, 0xA0000, 0x50000, 0x83);
     break;
   case 5:
@@ -61,7 +61,7 @@ void stepStartRequestSelector(
     if (D_80146867 != 0x14) {
       return;
     }
-    func_8015B580(mode + 0x63C, 0x4E);
+    setSharedFlagBit(mode + 0x63C, 0x4E);
     resolveFrontSelection(0xAC, 0x260000, 0x360000, 0x82);
     break;
   default:

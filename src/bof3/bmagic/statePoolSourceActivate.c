@@ -34,19 +34,19 @@ extern u8 D_801F01A0[]; /* @source 0x801F01A0 @kind table */
  * name stays address-anchored, exactly as the exact sibling
  * decrementWorkByteARecordCountersAndWorkByte9ThenSubmitRecordAndAdvanceWork
  * Byte1OnZeroBmagicMagic07003_801EF1A4 declares it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared helper at 0x800AF764, called with no arguments here and declared with
  * the same no-argument shape by the sibling lifts of emi/bmagic that call it
  * (decayWorkHalfword2EThenDrawByWorkByteBAndRaiseFlag4WhenByte9ExpiresBmagic
  * Magic08000_801EECE4, dispatchWorkByte2ThenCallUpdatePassesBmagicMagic05003
  * _801EEF4C). */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* Shared helper at 0x8015DF18: include/bof3/battle/battle03_internal.h declares
- * `void func_8015DF18(u16 arg0)`, and the original passes the stage tag 0x100
+ * `void queueFrontendCue(u16 arg0)`, and the original passes the stage tag 0x100
  * with one `addiu $a0,$zero,0x100` in the call's delay slot. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* Reserve helper of this overlay. It walks the same 0x801F01B4 pool for the
  * first record whose flag byte has bit 0 clear, sets that bit and returns the
@@ -68,7 +68,7 @@ extern int rand(void);
  *           the loop bottom. It then clears work byte 0x4 and copies the battle
  *           record reached through the pointer at 0x8014638C into the work
  *           object: byte 0x8 and words 0x34, 0x38 and 0x3C, the last store
- *           filling the delay slot of the call to func_800AF764. It clears work
+ *           filling the delay slot of the call to updateBattleWorkPass. It clears work
  *           byte 0xB, stores 8 into work byte 0x9, clears work byte 0xA and
  *           increments work byte 0x1, the entry-stage index the dispatcher
  *           selects with, so the overlay moves to stage 1. While the count
@@ -81,7 +81,7 @@ extern int rand(void);
  *           ordinal into byte 0x07, stores D_801F01A0[work->4] scaled by the
  *           ordinal shifted right two, plus one, into byte 0x05, and increments
  *           work byte 0xB. The loop re-reads the count each time round. It
- *           finishes by calling func_8015DF18 with 0x100. Takes no arguments,
+ *           finishes by calling queueFrontendCue with 0x100. Takes no arguments,
  *           returns nothing, and keeps a 0x20-byte frame for $ra and the two
  *           saved registers it uses. The first loop's byte offset is a local of
  *           its own and the activation loop's is `offset`: sharing one local
@@ -113,13 +113,13 @@ void statePoolSourceActivate(
     D_801F01B4[clear + 2] = 0;
   } while (i < 0x80);
   D_1F800044[4] = 0;
-  source = D_8014638C;
+  source = battleSourceRecordState;
   D_1F800044[8] = source[8];
   work = D_1F800044;
   ((u32 *)work)[0xD] = ((u32 *)source)[0xD];
   ((u32 *)work)[0xE] = ((u32 *)source)[0xE];
   ((u32 *)work)[0xF] = ((u32 *)source)[0xF];
-  func_800AF764();
+  updateBattleWorkPass();
   D_1F800044[0xB] = 0;
   D_1F800044[9] = 8;
   D_1F800044[0xA] = 0;
@@ -139,5 +139,5 @@ void statePoolSourceActivate(
       D_1F800044[0xB]++;
     }
   }
-  func_8015DF18(0x100);
+  queueFrontendCue(0x100);
 }

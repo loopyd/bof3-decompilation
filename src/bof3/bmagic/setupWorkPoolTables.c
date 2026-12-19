@@ -5,15 +5,15 @@ extern u8 D_801F0C90[]; /* @source 0x801F0C90 @kind data */
 extern u8 D_801F0C91[]; /* @source 0x801F0C91 @kind data */
 extern u8 D_801F0C92[]; /* @source 0x801F0C92 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 extern u8 *D_8014637C; /* @source 0x8014637C @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED18
  * @behavior Initial work handler of this overlay: word 0 of the three-word code
@@ -64,15 +64,15 @@ void setupWorkPoolTables(void) {
   }
 
   func_800AFD9C();
-  func_800AF764();
+  updateBattleWorkPass();
   if (D_80146384 & 0x40) {
-    if (D_80146374 >= 3) {
+    if (actingBattlerIndexState >= 3) {
       g_battle_work[8] = D_8014637C[8];
     } else {
       g_battle_work[8] = D_8014637C[8] ^ 2;
     }
   } else {
-    if (D_80146374 < 3) {
+    if (actingBattlerIndexState < 3) {
       g_battle_work[8] = D_8014637C[8];
     } else {
       g_battle_work[8] = D_8014637C[8] ^ 2;
@@ -88,9 +88,9 @@ void setupWorkPoolTables(void) {
   published = g_battle_work;
   D_801EC331[slotOffset] = 0;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   queued[0xB]++;
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 
   count = 0;
   target = (u16 *)0x8003AC00;

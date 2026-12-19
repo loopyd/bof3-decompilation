@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x801782FC, so the paired routine 0x801783C8 reads the same turn back through
  * a plain halfword load for its axis. This target's generated undefined-syms
  * map already binds the address. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address because
@@ -63,7 +63,7 @@ void incrementProjectPairAngle(void) {
     u8 counter;
 
     work = g_battle_work;
-    angle = &D_1F800004;
+    angle = &scratchpadAngleState;
     direction = work[0xB];
     *(s32 *)(work + 0x0C) += 1;
     *angle = direction << 9;

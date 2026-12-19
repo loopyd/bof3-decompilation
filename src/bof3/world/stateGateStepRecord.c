@@ -11,12 +11,12 @@ extern u16 areaStatusCode;
 
 /* Shared area status byte the entry handlers seed, stored with one sb.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Pointer cell publishing the active work record. The original reads the cell
  * with one lw and stores through the pointer, so the pointee is a plain u8.
  * @source 0x80148208 @kind unknown */
-extern u8 *D_80148208;
+extern u8 *workRecordPointerState;
 
 /* Shared front-end step helper at 0x801BE1B0, selected by a step number. */
 void func_801BE1B0(u32 step);
@@ -69,9 +69,9 @@ void stateGateStepRecord(
     areaStatus = 0x1E;
   } else {
     func_801BE1B0(4);
-    areaStatus = (u32)D_80148208;
+    areaStatus = (u32)workRecordPointerState;
     *(u8 *)areaStatus = 0;
     areaStatus = 0x28;
   }
-  D_80146865 = areaStatus;
+  scenarioWindowState = areaStatus;
 }

@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
-extern u8 D_80145029;
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
+extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
@@ -22,8 +22,8 @@ extern u8 D_801FEA6C; /* @source 0x801FEA6C @kind data */
 extern u8 g_ScenarioProgress;
 
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 s32 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -38,10 +38,10 @@ void func_801C7A54(s32 arg0);
  * payload leading table data, the last entry and every value outside it
  * returning without touching the tail. Sub-state 0 starts the front selection
  * effect through func_8015D4F8 with the two 0x4-stride table bytes of the
- * shared selection index D_80145029 (D_80181EBA and D_80181EBB), the levels
+ * shared selection index frontSelectionState (D_80181EBA and D_80181EBB), the levels
  * 0x64 and 0x20, then arms the shared countdown halfword D_80146876 with 0x20
  * and advances to 1. Sub-state 1 decrements that countdown and, when the value
- * it replaced was zero, queues the front-end cue func_80161CD0(D_80145029,
+ * it replaced was zero, queues the front-end cue triggerFrontendSelectionCue(frontSelectionState,
  * 0x64, 0x20), clears the shared scenario progress byte g_ScenarioProgress,
  * runs func_801BE1B0(0) and advances to 2. Sub-state 2, at progress byte 1,
  * asks findFreeRecord for an object index, publishes it at D_801FEA6C and,
@@ -64,8 +64,8 @@ void func_801C7A54(s32 arg0);
  * advances to 6 while that published row flag bit is clear. Sub-state 6, at
  * progress byte 5, runs func_801C7A54(0x21) and advances to 7. Sub-state 7 does
  * nothing. Sub-state 8 clears the progress byte, releases the shared selector
- * through func_8015C058, sets scenario flag bit 3 through
- * func_8015B580(D_8014686C, 8), returns the overlay to handler 0 by clearing
+ * through releaseFrontendOverlay, sets scenario flag bit 3 through
+ * setSharedFlagBit(D_8014686C, 8), returns the overlay to handler 0 by clearing
  * D_80146874 and the sub-state byte and clears flag bit 3 of the shared mode
  * halfword D_80146258. It takes no arguments, returns nothing, and its
  * 0x18-byte frame keeps $ra plus the $s0 that holds the 0xFF the two index tests
@@ -104,7 +104,7 @@ void audioFxObjectRows(
     case 0: {
       u8 selection;
 
-      selection = D_80145029;
+      selection = frontSelectionState;
       func_8015D4F8(D_80181EBA[selection * 4], D_80181EBB[selection * 4], 0x64,
                     0x20);
       D_80146876 = 0x20;
@@ -123,7 +123,7 @@ void audioFxObjectRows(
         break;
       }
 
-      func_80161CD0(D_80145029, 0x64, 0x20);
+      triggerFrontendSelectionCue(frontSelectionState, 0x64, 0x20);
       g_ScenarioProgress = 0;
       func_801BE1B0(0);
       D_80146875 = 2;
@@ -142,12 +142,12 @@ void audioFxObjectRows(
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13u;
+        frontEntryHandlerState[(u32)D_801FEA6C * 0x74u] = 0x13u;
         offset = (u32)D_801FEA6C * 0x74u;
-        *(s32*)(D_8014402C + offset) = -0x318;
-        *(s32*)(D_80144030 + offset) = (s32)(s16)D_801492DA;
-        *(s32*)(D_80144034 + offset) = (s32)(s16)D_801492DC;
-        D_80143FD1[offset] = 0x1eu;
+        *(s32*)(entryOriginXTable + offset) = -0x318;
+        *(s32*)(entryOriginYTable + offset) = (s32)(s16)D_801492DA;
+        *(s32*)(entryOriginZTable + offset) = (s32)(s16)D_801492DC;
+        frontEntryValueTable[offset] = 0x1eu;
       }
 
       D_80146875 = 3;
@@ -165,7 +165,7 @@ void audioFxObjectRows(
       }
 
       object_index = findFreeRecord();
-      D_1F800000 = object_index;
+      scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
         u8* row;
 
@@ -179,13 +179,13 @@ void audioFxObjectRows(
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13u;
+        frontEntryHandlerState[(u32)D_801FEA6C * 0x74u] = 0x13u;
         offset = (u32)D_801FEA6C * 0x74u;
-        *(s32*)(D_8014402C + offset) = (s32)(s16)D_801492D8;
+        *(s32*)(entryOriginXTable + offset) = (s32)(s16)D_801492D8;
         shared_half = D_801492DA;
-        *(s32*)(D_80144034 + offset) = 0x1c;
-        D_80143FD1[offset] = 0xb4u;
-        *(s32*)(D_80144030 + offset) = shared_half;
+        *(s32*)(entryOriginZTable + offset) = 0x1c;
+        frontEntryValueTable[offset] = 0xb4u;
+        *(s32*)(entryOriginYTable + offset) = shared_half;
       }
 
       progress = &g_ScenarioProgress;
@@ -207,12 +207,12 @@ void audioFxObjectRows(
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13u;
+        frontEntryHandlerState[(u32)D_801FEA6C * 0x74u] = 0x13u;
         offset = (u32)D_801FEA6C * 0x74u;
-        *(s32*)(D_8014402C + offset) = -0x2aa;
-        *(s32*)(D_80144034 + offset) = 0x200;
-        *(s32*)(D_80144030 + offset) = 0;
-        D_80143FD1[offset] = 0x5au;
+        *(s32*)(entryOriginXTable + offset) = -0x2aa;
+        *(s32*)(entryOriginZTable + offset) = 0x200;
+        *(s32*)(entryOriginYTable + offset) = 0;
+        frontEntryValueTable[offset] = 0x5au;
       }
 
       progress = &g_ScenarioProgress;
@@ -250,8 +250,8 @@ void audioFxObjectRows(
 
     case 8:
       g_ScenarioProgress = 0;
-      func_8015C058();
-      func_8015B580(D_8014686C, 8);
+      releaseFrontendOverlay();
+      setSharedFlagBit(D_8014686C, 8);
       D_80146874 = 0;
       D_80146875 = 0;
       D_80146258 &= 0xfff7u;

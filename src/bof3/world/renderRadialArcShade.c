@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 
@@ -63,7 +63,7 @@ s32 mathCosineFixed(s32 arg0);
  * Shape evidence: the exact sibling drawTranslucentFanOfThirtyTwoGouraudTriangles
  * AroundScreenBottomCenter (emi/scenario/sce15ef2/00@0x801D17A0) repeats this whole
  * body - the same draw-mode arming with GetTPage(0, 1, 0x380, 0x100) and the
- * 0xC-byte append, the same cursor reload, func_8017A97C and SetSemiTrans, the
+ * 0xC-byte append, the same cursor reload, seedTrianglePrimitive and SetSemiTrans, the
  * same six coordinate stores and three colour triples of a POLY_G3, and the same
  * 0x1C-byte append under a byte counter against 0x20 - with a fixed screen
  * centre and a 0x40 phase step in place of this body's passed centre pair and
@@ -108,7 +108,7 @@ void renderRadialArcShade(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     prim->x0 = centre_x;

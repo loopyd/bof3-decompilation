@@ -9,7 +9,7 @@ extern u8 D_80143BB0;
 /* Shared main-RAM byte of the main executable: the release arm clears it.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the release arm clears it.
  * @source 0x80146866 @kind data
@@ -32,23 +32,23 @@ extern u8 D_80146875;
  * it starts the action its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared front-end release helper of the main executable, outside this payload.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801FCCFC
  * @behavior Two-step handler over the shared scenario sub-state byte
  * D_80146875 (0x80146875): it takes that byte's address once into a local
  * pointer, reads it with `lbu` once as the switch selector and runs one of two
  * sequences over it. Sub-state 0 starts front-end action 0x18 through the
- * shared action helper func_80150224 (0x80150224), latches the shared
+ * shared action helper startFrontendAction (0x80150224), latches the shared
  * front-end phase byte D_80143BB0 (0x80143BB0) to 2 and advances the sub-state
  * byte to 1. Sub-state 1 returns while that phase byte still reads 2 and, once
- * it differs, runs the shared front-end release helper func_8015C058
- * (0x8015C058), clears the shared main-RAM bytes D_80146865 (0x80146865) and
+ * it differs, runs the shared front-end release helper releaseFrontendOverlay
+ * (0x8015C058), clears the shared main-RAM bytes scenarioWindowState (0x80146865) and
  * D_80146866 (0x80146866), clears the sub-state byte and requests primary
  * scenario state 0 by storing 0 in the shared primary state byte D_80146874
  * (0x80146874). Any other sub-state value returns without touching any byte.
@@ -63,7 +63,7 @@ extern void func_8015C058(void);
  * audioLatchPhaseRelease (0x801FCD9C), which carries the same statement order,
  * the same saved sub-state pointer and the same delay-slot constants 1 and 2,
  * and is adjusted here from this span's own bytes: action 0x18 in place of
- * 0x34, two extra stores clearing D_80146865 and D_80146866 in the release
+ * 0x34, two extra stores clearing scenarioWindowState and D_80146866 in the release
  * arm, and the primary state store of 0.
  * @status exact
  * @match 100.00
@@ -74,14 +74,14 @@ void audioStartAction18Phase(void) {
 
   switch (*substate) {
   case 0:
-    func_80150224(0x18);
+    startFrontendAction(0x18);
     D_80143BB0 = 2;
     *substate = 1;
     break;
   case 1:
     if (D_80143BB0 != 2) {
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       *substate = 0;
       D_80146874 = 0;

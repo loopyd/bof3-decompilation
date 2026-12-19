@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014496F[]; /* @source 0x8014496F @kind data */
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F @kind data */
 extern void renderFieldRecordRow(s32 x, s32 y, u8 record, u8 flag);
 
 /* @source 0x801D9210
@@ -23,7 +23,7 @@ void renderFlaggedFieldList(void) {
     count = 0;
     for (index = 0; index < 7; index++) {
         offset = index * 0xA4;
-        if ((D_8014496F[offset] & 1) != 0) {
+        if ((fieldRecordFlagTable[offset] & 1) != 0) {
             renderFieldRecordRow((count & 1) * 0x88 + 0x20, (count >> 1) * 0x38 + 0x2B,
                           (u8)index, 0);
             count++;

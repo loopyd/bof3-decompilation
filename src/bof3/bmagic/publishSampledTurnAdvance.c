@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Scratchpad phase halfword 0x1F800002. The original forms its address as one
  * lui $at plus a store at the low half, publishes the twelve-bit turn the
  * sampler below is also called with, and never reads it back. */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Shared phase samplers in the main executable: both take a twelve-bit turn
  * and return a sample in the fixed-point scale the products below shift right
@@ -25,7 +25,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared main-executable helper invoked once the drift words are advanced.
  * Unlifted and unnamed, so it keeps its raw name; this caller passes no
  * arguments and reads no result. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay draw routine at 0x801EF7E8 was still an asm boundary in this
  * target when this caller was lifted and is now lifted as
@@ -64,7 +64,7 @@ void publishSampledTurnAdvance(
    * one measured to give the original's pair of six-bit shifts, one into the
    * argument register and one feeding the halfword store. */
   turn = (u16)((g_battle_work[9] + g_battle_work[0xB]) & 0x3F);
-  D_1F800002 = turn << 6;
+  scratchpadParamState = turn << 6;
   sample = mathSineFixed(turn << 6);
   *(s32 *)(g_battle_work + 0xC) =
       *(s32 *)(g_battle_work + 0x14) + ((sample * 300) >> 12);
@@ -72,7 +72,7 @@ void publishSampledTurnAdvance(
   *(s32 *)(g_battle_work + 0x34) += (sample * 0x7000) >> 12;
   sample = mathCosineFixed(*(s32 *)(g_battle_work + 0xC));
   *(s32 *)(g_battle_work + 0x38) += (sample * 0x7000) >> 12;
-  func_800AF764();
+  updateBattleWorkPass();
   renderTintedTextureQuad();
   if ((g_battle_work[9] += 1) == 0x10) {
     g_battle_work[2]++;

@@ -15,7 +15,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
 
 /* Shared UI text buffer the decimal count is formatted into. */
-extern u8 D_801490F8[]; /* @source 0x801490F8 @kind data */
+extern u8 sharedTextStrings[]; /* @source 0x801490F8 @kind data */
 
 /* Payload-local "%d" format string at the head of the tabledata segment. */
 extern u8 D_801F2C04[]; /* @source 0x801F2C04 @kind data */
@@ -28,10 +28,10 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
 extern void func_8016666C(s32 arg0, s32 arg1);
 
 /* Shared setter taking the helper group, the selected code, 1 and 0. */
-extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Shared scenario flag bit-set helper taking the flag word and bit number. */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 extern int sprintf(char* buffer, const char* format, ...);
 
@@ -46,8 +46,8 @@ extern int sprintf(char* buffer, const char* format, ...);
  *   ten times the shared byte 0x80146867 (ten when the byte reads zero),
  *   formats the amount with sprintf into the shared text buffer 0x801490F8
  *   through the payload-local "%d" string 0x801F2C04, publishes 0x30, then
- *   runs func_8016666C(amount, 0), func_801665A0(0, 3, 1, 0) and
- *   func_8015B580(D_8014686C, 0x12) before returning. Takes no arguments and
+ *   runs func_8016666C(amount, 0), setSlotGroupValue(0, 3, 1, 0) and
+ *   setSharedFlagBit(D_8014686C, 0x12) before returning. Takes no arguments and
  *   returns nothing; its 0x18-byte frame keeps $ra at 0x14 and the formatter
  *   amount in $s0 at 0x10, and every arm joins on the final bare `jr $ra`.
  * @status exact
@@ -78,11 +78,11 @@ void publishCountStatus(void) {
       } else {
         amount = 0xA;
       }
-      sprintf((char*)D_801490F8, (const char*)D_801F2C04, amount);
+      sprintf((char*)sharedTextStrings, (const char*)D_801F2C04, amount);
       D_801490A8 = 0x30;
       func_8016666C(amount, 0);
-      func_801665A0(0, 3, 1, 0);
-      func_8015B580(D_8014686C, 0x12);
+      setSlotGroupValue(0, 3, 1, 0);
+      setSharedFlagBit(D_8014686C, 0x12);
       return;
     }
     value = 0x32;

@@ -10,12 +10,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Action-slot pool at 0x801EC330 in main-executable RAM, outside this overlay's
  * image, whose 0x78-byte stride the allocated slot index scales. The original
- * reaches the copied entry through one base computed from D_801EC330 but
+ * reaches the copied entry through one base computed from queuedSlotStoreTable but
  * reaches each field it stamps as `lui $at,%hi(ADDR)` + `addu $at,$at,offset` +
  * `sb|sw %lo(ADDR)($at)`, so every stamped field keeps its own flat symbol. The
  * roles of the stamped bytes are not established here, so they stay
  * address-anchored. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
@@ -26,14 +26,14 @@ extern u8 D_801EC359[]; /* @source 0x801EC359 @kind data */
 
 /* Pointer word 0x74 of the same slot store, where this body publishes the
  * scratchpad work-object pointer. */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Enemy work record array at 0x801EB630 in main-executable RAM, scaled by the
  * 0x118-byte enemy stride; the acting battler selector minus three indexes it.
  * Only its 0x74-byte head is copied, and byte 0x801EB720 is that head's byte
  * 0xF0, the per-record byte this body tests against 0x29. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
-extern u8 D_801EB720[]; /* @source 0x801EB720 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
+extern u8 panelClassCodeTable[]; /* @source 0x801EB720 @kind data */
 
 /* Shared battle work-record pointer cell at 0x801EB4E0 in main-executable RAM.
  * Only its byte 8 is read here, after a store that may alias the cell. */
@@ -41,14 +41,14 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-RAM byte at 0x801462EA, tested before the closing slot is
  * claimed. */
-extern u8 D_801462EA; /* @source 0x801462EA @kind data */
+extern u8 battleModeState; /* @source 0x801462EA @kind data */
 
 /* Acting battler selector at 0x80146374; party records are indexed 0 to 2 and
  * enemy records by selector minus three. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Shared main-RAM byte at 0x80145988, set to 1 on every path. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Action-slot allocator of the shared main executable at 0x801E590C. This body
  * claims with class 1 and mode 0x4B and uses the zero-extended low byte of the
@@ -150,7 +150,7 @@ void stateSlotsActingHead(
   published = g_battle_work;
   D_801EC331[offset] = 0;
   rec = record801EB4E0;
-  *(u32 *)&D_801EC3A4[offset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
   D_801EC338[offset] = rec[8];
   g_battle_work[0xB]++;
 
@@ -159,23 +159,23 @@ void stateSlotsActingHead(
   publishedSecond = g_battle_work;
   D_801EC331[offset] = 1;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[offset] = (u32)publishedSecond;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)publishedSecond;
   queued[0xB]++;
 
   for (index = 0; index < 0x100; index++) {
     PSX_PTR(u16, 0x8003AC00u)[index] = PSX_PTR(u16, 0x80036C00u)[index] | 0x8000;
   }
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
 
-  if (D_801462EA != 0) {
-    enemy = D_80146374;
+  if (battleModeState != 0) {
+    enemy = actingBattlerIndexState;
     enemy -= 3;
-    if (D_801EB720[enemy * 0x118] == 0x29) {
+    if (panelClassCodeTable[enemy * 0x118] == 0x29) {
       slot = (u8)claimFreeActionSlot(1u, 0x4Bu);
-      enemy = D_80146374;
+      enemy = actingBattlerIndexState;
       enemy -= 3;
-      *(BmagicMagic13703QueuedRecordHead *)(D_801EC330 + slot * 0x78u) =
-          *(BmagicMagic13703QueuedRecordHead *)(D_801EB630 +
+      *(BmagicMagic13703QueuedRecordHead *)(queuedSlotStoreTable + slot * 0x78u) =
+          *(BmagicMagic13703QueuedRecordHead *)(enemyReserveRecordsTable +
                                                 enemy * 0x118);
       D_801EC331[slot * 0x78u] = 2;
       D_801EC336[slot * 0x78u] = 1;

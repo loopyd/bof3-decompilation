@@ -7,3 +7,5 @@ WEAK_SYMBOL_AT(dispatchLocalHandlers, 0x801eec04);
 WEAK_SYMBOL_AT(stateSeedWorkPosition, 0x801eec5c);
 WEAK_SYMBOL_AT(stateClampedRampCycle, 0x801ef078);
 WEAK_SYMBOL_AT(renderRingQuadSweep, 0x801ef710);
+WEAK_SYMBOL_AT(raiseBattlerStatusFlag, 0x800a9610);
+WEAK_SYMBOL_AT(submitPositionEffect, 0x8019651c);

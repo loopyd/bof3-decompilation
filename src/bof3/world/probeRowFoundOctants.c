@@ -21,15 +21,15 @@ extern u8 D_801F4D79[];
  * main executable, indexed by the record number the position probe answers.
  * @source 0x80145E98 @kind table
  */
-extern u8 D_80145E98[];
+extern u8 recordGameModeTable[];
 /* @source 0x80145E91 @kind table */
-extern u8 D_80145E91[];
+extern u8 workRecordGateTable[];
 
 /* Position word of the 0x140-byte-stride main-image work record the probed
  * point is compared against.
  * @source 0x80145EC8 @kind data
  */
-extern s32 D_80145EC8[];
+extern s32 sharedPositionYState[];
 
 /* World flag halfword and front-end phase byte of the shared main image; both
  * gates must be open before a probed record is touched.
@@ -60,9 +60,9 @@ extern void func_8015C214(u8 arg0, s32 arg1);
  *           0x80143BB0 is non-zero. Otherwise it forms the record byte offset
  *           from the answered record number ((answer << 2) + answer) << 6,
  *           subtracts the record position word at 0x80145EC8 from the probe
- *           point's second word and stores 5 into octant byte D_80145E98 of
+ *           point's second word and stores 5 into octant byte recordGameModeTable of
  *           that record when the probe word is larger, 1 otherwise. When gate
- *           byte D_80145E91 of the same record reads 1 it requests the action
+ *           byte workRecordGateTable of the same record reads 1 it requests the action
  *           from odd table 0x801F4D79 selected by work byte +0x06 through
  *           0x8015C214 for the answered record. Takes no arguments, returns
  *           nothing and keeps a 0x20-byte frame with $ra at +0x18 and $s0/$s1
@@ -96,13 +96,13 @@ void probeRowFoundOctants(void) {
     }
     off = (((u8)target << 2) + (u8)target) << 6;
     value = FIELD_REF(s32, workRecordCursor1F800044, 0x38) -
-            FIELD_REF(s32, D_80145EC8, off);
+            FIELD_REF(s32, sharedPositionYState, off);
     if (value <= 0) {
-      D_80145E98[off] = 1;
+      recordGameModeTable[off] = 1;
     } else {
-      D_80145E98[off] = 5;
+      recordGameModeTable[off] = 5;
     }
-    if (D_80145E91[(((u8)target << 2) + (u8)target) << 6] == 1) {
+    if (workRecordGateTable[(((u8)target << 2) + (u8)target) << 6] == 1) {
       func_8015C214((u8)target,
                     D_801F4D79[workRecordCursor1F800044[6] * 2]);
     }

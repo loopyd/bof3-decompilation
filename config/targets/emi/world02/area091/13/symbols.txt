@@ -15,5 +15,5 @@ copyHalvedPaletteRow = 0x801F3318;
 stateCountdownReleaseFan = 0x801F3504;
 requestStateWithCompanion = 0x801F35BC;
 renderFadingRadialRings = 0x801F35F4;
-D_801F39F8 = 0x801F39F8;
+radialPhaseOffsetTable = 0x801F39F8;
 workPhaseHandlers = 0x801F3B44;

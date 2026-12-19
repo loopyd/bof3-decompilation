@@ -15,9 +15,9 @@ s32 querySelectionRollClamp(u8 index)
   s32 result;
 
   stateRefreshFlagStatus();
-  if ((u8)querySelectionChance(actingBattlerWorkIndex, D_80146394) == 0) {
-    clampBattleModifier((s8)D_801CA71B[battleStateCode * 20], index);
-    func_800A9BD8(D_80146394);
+  if ((u8)querySelectionChance(actingBattlerWorkIndex, damageTargetIndexState) == 0) {
+    clampBattleModifier((s8)selectionActionPercentTable[battleStateCode * 20], index);
+    func_800A9BD8(damageTargetIndexState);
     result = 0;
   } else {
     result = 1;

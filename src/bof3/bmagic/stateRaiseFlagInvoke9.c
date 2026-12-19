@@ -7,7 +7,7 @@ void clearQueuedSlotState(void);
  * keeps its address-qualified name. This target's generated
  * undefined_syms_auto.txt already binds the address, so no target-map row is
  * added. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEF04
  * @behavior Work-byte-1 handler of this overlay, index 4 of the five-entry code
@@ -21,7 +21,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           immediate is materialised into a register ahead of the branch, so
  *           the test is an equality on the byte just loaded, with no sign
  *           extension or mask. Only on that equality does it raise bit 0x4 of
- *           the shared battle global halfword D_801462E8 (unsigned halfword
+ *           the shared battle global halfword battleFlagsState (unsigned halfword
  *           load, ori, halfword store through one address register, the store
  *           filling the call delay slot) and then invoke the shared helper
  *           clearQueuedSlotState with no arguments. The 0x18-byte frame only keeps $ra
@@ -41,7 +41,7 @@ void stateRaiseFlagInvoke(void) {
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0x80) {
-    u16 *flags = (u16 *)&D_801462E8;
+    u16 *flags = (u16 *)&battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

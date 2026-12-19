@@ -2,7 +2,7 @@
 #include "data/equipment.h"
 
 /* @source 0x801CB8DC @kind data */
-extern LevelObject D_801CB8DC[][99];
+extern LevelObject characterLevelGrowthTable[][99];
 
 /* @source 0x801D4FD0
  * @behavior sums the first count experience entries for the selected character
@@ -21,7 +21,7 @@ s32 sumLevelExp(u8 row, u8 count) {
 
   total = 0;
   for (index = 0; index < count; index++) {
-    total += D_801CB8DC[row][index].exp;
+    total += characterLevelGrowthTable[row][index].exp;
   }
   return total;
 }

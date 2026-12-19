@@ -10,7 +10,7 @@ extern void (*D_801F123C[])(void); /* @source 0x801F123C @kind data */
 /* Global the battle step rewrites around a handler call; the two literals this
  * function publishes are read nowhere in this payload, so the cell keeps its
  * address-anchored name. */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 /* @source 0x801F0D08
  * @behavior Publishes 0x800C3800 into the global at 0x801459F0, then dispatches
@@ -28,7 +28,7 @@ extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
  * @residual none
  */
 void callDispatchPublish(void) {
-  D_801459F0 = 0x800C3800;
+  dispatchContextState = 0x800C3800;
   D_801F123C[SPAD_PTR_SLOT(u8, 0x44)[2]]();
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
 }

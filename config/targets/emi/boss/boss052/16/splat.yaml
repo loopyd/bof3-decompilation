@@ -59,7 +59,7 @@ segments:
     - c
     - claimSlotHeadStamp
     - '@source: src/bof3/boss/claimSlotHeadStamp.c'
-    - '@behavior: Overlay handler at 0x800C19CC of this payload handler run: loads the scratchpad work-record pointer at 0x1F800044, returns unless the masked leading word of that record equals 0x00010700 and its byte 0x09 is zero, then claims an action-slot entry through claimFreeActionSlot with the identity pair (3, 4), copies the 0x74-byte enemy work head D_801EB630[(D_80146374 - 3) * 0x118] into the entry at D_801EC330[slot * 0x78] as seven 16-byte chunks plus one trailing word, and stamps entry bytes +0x01 = 0, +0x02 = 0, +0x06 = 3, +0x05 = 4, +0x09 = 0 and +0x29 = 3. Takes no arguments and returns nothing; the 0x18-byte frame keeps the return address at 0x10 across the single call.'
+    - '@behavior: Overlay handler at 0x800C19CC of this payload handler run: loads the scratchpad work-record pointer at 0x1F800044, returns unless the masked leading word of that record equals 0x00010700 and its byte 0x09 is zero, then claims an action-slot entry through claimFreeActionSlot with the identity pair (3, 4), copies the 0x74-byte enemy work head enemyReserveRecordsTable[(actingBattlerIndexState - 3) * 0x118] into the entry at queuedSlotStoreTable[slot * 0x78] as seven 16-byte chunks plus one trailing word, and stamps entry bytes +0x01 = 0, +0x02 = 0, +0x06 = 3, +0x05 = 4, +0x09 = 0 and +0x29 = 3. Takes no arguments and returns nothing; the 0x18-byte frame keeps the return address at 0x10 across the single call.'
   - - 780
     - c
     - publishBattleHooks26
@@ -85,7 +85,7 @@ segments:
     - c
     - stateClassRowRequest
     - '@source: src/bof3/boss/stateClassRowRequest.c'
-    - '@behavior: Work-step handler of this overlay: clears scratch work-record byte 0x0B, stores the class-row byte D_800E40CE[D_801EB710[0] * 0x88] into record byte 0x09, requests resource 4 through selectActiveWorkSequence, runs func_8014D978 and func_8014D4E0, then advances record byte 0x02 by one.'
+    - '@behavior: Work-step handler of this overlay: clears scratch work-record byte 0x0B, stores the class-row byte identityClassRowTable[enemyClassIdTable[0] * 0x88] into record byte 0x09, requests resource 4 through selectActiveWorkSequence, runs func_8014D978 and func_8014D4E0, then advances record byte 0x02 by one.'
   - - 1660
     - asm
     - advanceFlaggedCue

@@ -9,8 +9,8 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Shared front-side byte and shared overlay state byte of the main executable,
  * both outside this overlay's payload and covered by the same generated map.
@@ -83,7 +83,7 @@ void stateCameraInsideWindow(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -95,18 +95,18 @@ void stateCameraInsideWindow(
      * here rather than once before the arms. */
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

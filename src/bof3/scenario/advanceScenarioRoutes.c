@@ -4,7 +4,7 @@ extern u16 D_80143F00;
 extern u8 D_80143F03;
 extern u16 D_80143F04;
 extern u8 D_80143BB0;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u16 D_80146258;
 extern u8 D_80146872;
 extern u8 D_80146874;
@@ -16,19 +16,19 @@ extern s16 D_801492DA;
 extern s16 D_801492DC;
 extern s16 D_8014932C;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_80143FD4[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 frontEntryStepTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
 extern u8 D_801FBFEC;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 u8 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
 void func_801F3E60(u32 arg0);
@@ -48,7 +48,7 @@ void claimActivateBothActivation2(void);
  * and 0xC2 before storing 2 into D_80146872.
  *
  * Route 0x56: when D_80143F03 reads 1, D_80143F04 reads 0x70, flag bit 0x0C of
- * D_8014686C is set and bit 0x0D clear, it runs func_8015C088 and stores 4 in
+ * D_8014686C is set and bit 0x0D clear, it runs startFrontendSession and stores 4 in
  * D_80146874 with 0xA in D_80146875; when D_80143F03 reads 0, bit 0x0D is set
  * and bit 0x0E clear, it runs dispatchSceneHandler(4) and func_801BE1B0(0).
  * Route 0x58: when D_80143F04 reads 0x91 and flag bit 0x0B is clear, it stores
@@ -64,12 +64,12 @@ void claimActivateBothActivation2(void);
  * the index is 0xFF, seeds that 0x74-byte row (+0 = 1, +5 = 0x13, +0x64 = -0x2AA,
  * +0x6C = 0x2C6, +9 = 0xFF and +0x68 = the signed channel word D_801492DA); or
  * with bit 0x11 set, bit 0x12 clear it runs func_801F3E60(1), clears D_8014832E
- * and runs func_8015DF18(0x203), while with bit 0x12 set and bit 0x13 clear it
+ * and runs queueFrontendCue(0x203), while with bit 0x12 set and bit 0x13 clear it
  * runs dispatchSceneHandler(6), func_801BE1B0(6) and sets bit 0x13. With
  * D_80143F03 reading 2 it runs dispatchSceneHandler(5) and func_801BE1B0(3)
  * while bit 0x11 is clear, or func_801F3E60(0) while bit 0x12 is clear. With
  * D_80143F03 reading 1, when bit 0x11 is clear and the packed window matches, it
- * runs func_8015C088 and stores 6/0 in D_80146874/D_80146875.
+ * runs startFrontendSession and stores 6/0 in D_80146874/D_80146875.
  * Route 0x90: it sets bit 0x1F, then with D_80143F03 reading 2 and bit 0x17
  * clear it queues func_8015D4F8(0, 0, 0x64, 0x10), runs func_801BE1B0(0) and
  * stores 7/0 in D_80146874/D_80146875.
@@ -105,33 +105,33 @@ void claimActivateBothActivation2(void);
 void advanceScenarioRoutes(void) {
   if (D_80143F00 == 0x56) {
     if (D_80143F03 == 1 && D_80143F04 == 0x70 &&
-        func_8015B5D4(D_8014686C, 0xC) != 0 &&
-        func_8015B5D4(D_8014686C, 0xD) == 0) {
-      func_8015C088();
+        testSharedFlagBit(D_8014686C, 0xC) != 0 &&
+        testSharedFlagBit(D_8014686C, 0xD) == 0) {
+      startFrontendSession();
       D_80146874 = 4;
       D_80146875 = 0xA;
     }
-    if (D_80143F03 == 0 && func_8015B5D4(D_8014686C, 0xD) != 0 &&
-        func_8015B5D4(D_8014686C, 0xE) == 0) {
+    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0xD) != 0 &&
+        testSharedFlagBit(D_8014686C, 0xE) == 0) {
       dispatchSceneHandler(4);
       func_801BE1B0(0);
     }
   }
   if (D_80143F00 == 0x58) {
-    if (D_80143F04 == 0x91 && func_8015B5D4(D_8014686C, 0xB) == 0) {
+    if (D_80143F04 == 0x91 && testSharedFlagBit(D_8014686C, 0xB) == 0) {
       D_801492D8 = -0x2D6;
       D_801492DC = 0x2F2;
       D_8014932C = 0x5DC;
     }
   }
   if (D_80143F00 == 0x70) {
-    if (D_80143F03 == 4 && func_8015B5D4(D_8014686C, 0xC) == 0) {
+    if (D_80143F03 == 4 && testSharedFlagBit(D_8014686C, 0xC) == 0) {
       func_801BE1B0(2);
-      func_8015B580(D_8014686C, 0xC);
+      setSharedFlagBit(D_8014686C, 0xC);
     }
   }
   if (D_80143F00 == 0x7E) {
-    if (func_8015B5D4(D_8014686C, 0) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0) == 0) {
       func_801BE1B0(0);
       D_801492D8 = -0x386;
       D_801492DC = 0x150;
@@ -141,7 +141,7 @@ void advanceScenarioRoutes(void) {
   }
   if (D_80143F00 == 0x8F) {
     if (D_80143F03 == 0) {
-      if (func_8015B5D4(D_8014686C, 0x11) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x11) == 0) {
         u8 index;
         u8 slot;
 
@@ -151,35 +151,35 @@ void advanceScenarioRoutes(void) {
         D_801FBFEC = index;
         if (index != 0xFF) {
           recordTable[(u32)index * 116] = 1;
-          D_80143FCD[(u32)D_801FBFEC * 116] = 0x13;
+          frontEntryHandlerState[(u32)D_801FBFEC * 116] = 0x13;
           slot = D_801FBFEC;
-          *(s32 *)(D_8014402C + (u32)slot * 116) = -0x2AA;
-          *(s32 *)(D_80144030 + (u32)slot * 116) = (s32)D_801492DA;
-          *(s32 *)(D_80144034 + (u32)slot * 116) = 0x2C6;
-          D_80143FD1[(u32)slot * 116] = 0xFF;
+          *(s32 *)(entryOriginXTable + (u32)slot * 116) = -0x2AA;
+          *(s32 *)(entryOriginYTable + (u32)slot * 116) = (s32)D_801492DA;
+          *(s32 *)(entryOriginZTable + (u32)slot * 116) = 0x2C6;
+          frontEntryValueTable[(u32)slot * 116] = 0xFF;
         }
-      } else if (func_8015B5D4(D_8014686C, 0x12) == 0) {
+      } else if (testSharedFlagBit(D_8014686C, 0x12) == 0) {
         func_801F3E60(1);
         D_8014832E = 0;
-        func_8015DF18(0x203);
-      } else if (func_8015B5D4(D_8014686C, 0x13) == 0) {
+        queueFrontendCue(0x203);
+      } else if (testSharedFlagBit(D_8014686C, 0x13) == 0) {
         dispatchSceneHandler(6);
         func_801BE1B0(6);
-        func_8015B580(D_8014686C, 0x13);
+        setSharedFlagBit(D_8014686C, 0x13);
       }
     }
     if (D_80143F03 == 2) {
-      if (func_8015B5D4(D_8014686C, 0x11) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x11) == 0) {
         dispatchSceneHandler(5);
         func_801BE1B0(3);
-      } else if (func_8015B5D4(D_8014686C, 0x12) == 0) {
+      } else if (testSharedFlagBit(D_8014686C, 0x12) == 0) {
         func_801F3E60(0);
       }
     }
   }
   if (D_80143F00 == 0x90) {
-    func_8015B580(D_8014686C, 0x1F);
-    if (D_80143F03 == 2 && func_8015B5D4(D_8014686C, 0x17) == 0) {
+    setSharedFlagBit(D_8014686C, 0x1F);
+    if (D_80143F03 == 2 && testSharedFlagBit(D_8014686C, 0x17) == 0) {
       func_8015D4F8(0, 0, 0x64, 0x10);
       func_801BE1B0(0);
       D_80146874 = 7;
@@ -187,18 +187,18 @@ void advanceScenarioRoutes(void) {
     }
   }
   if (D_80143F00 == 0x91) {
-    if (D_80143F03 == 0 && func_8015B5D4(D_8014686C, 7) == 0) {
+    if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 7) == 0) {
       func_801BE1B0(5);
       D_80146874 = 3;
       D_80146875 = 0;
     }
-    if (D_80143F03 == 4 && func_8015B5D4(D_8014686C, 8) == 0) {
+    if (D_80143F03 == 4 && testSharedFlagBit(D_8014686C, 8) == 0) {
       func_801BE1B0(6);
-      func_8015B580(D_8014686C, 8);
+      setSharedFlagBit(D_8014686C, 8);
     }
   }
   if (D_80143F00 == 0xC2) {
-    if (func_8015B5D4(D_8014686C, 2) == 0) {
+    if (testSharedFlagBit(D_8014686C, 2) == 0) {
       u8 index;
       u8 slot;
 
@@ -210,16 +210,16 @@ void advanceScenarioRoutes(void) {
       D_801FBFEC = index;
       if (index != 0xFF) {
         recordTable[(u32)index * 116] = 1;
-        D_80143FCD[(u32)D_801FBFEC * 116] = 0x31;
+        frontEntryHandlerState[(u32)D_801FBFEC * 116] = 0x31;
         slot = D_801FBFEC;
-        *(s32 *)(D_8014402C + (u32)slot * 116) = -0x2AA;
-        *(s32 *)(D_80144030 + (u32)slot * 116) = (s32)D_801492DA;
-        *(s32 *)(D_80144034 + (u32)slot * 116) = 0x200;
-        *(s32 *)(D_80143FD4 + (u32)slot * 116) = 0;
-        D_80143FD1[(u32)slot * 116] = 0x1E;
+        *(s32 *)(entryOriginXTable + (u32)slot * 116) = -0x2AA;
+        *(s32 *)(entryOriginYTable + (u32)slot * 116) = (s32)D_801492DA;
+        *(s32 *)(entryOriginZTable + (u32)slot * 116) = 0x200;
+        *(s32 *)(frontEntryStepTable + (u32)slot * 116) = 0;
+        frontEntryValueTable[(u32)slot * 116] = 0x1E;
       }
-    } else if (func_8015B5D4(D_8014686C, 3) != 0 &&
-               func_8015B5D4(D_8014686C, 4) == 0) {
+    } else if (testSharedFlagBit(D_8014686C, 3) != 0 &&
+               testSharedFlagBit(D_8014686C, 4) == 0) {
       dispatchSceneHandler(2);
       func_801BE1B0(2);
       claimActivateBothActivation2();

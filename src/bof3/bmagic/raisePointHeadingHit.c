@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x34, 0x38 and 0x3C as the point it hands to the point helper and as the
  * origin of the heading difference. The role of the record is not proven here,
  * so the name stays address-anchored, as in the exact sibling above. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle target byte at 0x80146384 in main executable RAM, outside this
  * overlay image and bound by this target's generated undefined_syms_auto.txt.
@@ -41,12 +41,12 @@ extern u32 func_800AF66C(u8 *record, u32 size); /* @source 0x800AF66C */
 /* Shared main-executable helper called with the shared battle target byte and
  * the literal 0x10, the same call the exact sibling renderPointHeadingHit makes
  * after its own work steps. */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 */
 
 /* Shared main-executable effect resource helper, reached with resource 0x101
  * by this body; the exact sibling renderPointHeadingHit reaches the same
  * helper with 0x18. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF210
  * @behavior Work byte 2 state 1 of this overlay: entry 1 of the handler pointer
@@ -82,8 +82,8 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           negative it stores the negation ~diff + 1 there instead. It reloads
  *           work word 0x10 through a fresh cell read and takes the trigger arm
  *           only when that word minus 0x601 stays below 0x3FF unsigned.
- *           The trigger arm calls func_800A9610(D_80146384, 0x10), then
- *           func_8015D71C(0x101), sets work byte 9 to 0x10 through a fresh cell
+ *           The trigger arm calls raiseBattlerStatusFlag(D_80146384, 0x10), then
+ *           requestResourceSelector(0x101), sets work byte 9 to 0x10 through a fresh cell
  *           read and advances work byte 2 by one through a further cell read.
  *           Takes no arguments and returns nothing through the jr $ra at
  *           0x801EF39C; the 0x30-byte frame keeps $ra at 0x2C and $s0 at 0x28.
@@ -105,7 +105,7 @@ void raisePointHeadingHit(void) {
   if (g_battle_work[9] < 0x10) {
     g_battle_work[9] += 4;
   }
-  record = D_8014638C;
+  record = battleSourceRecordState;
   point[0] = (*(s32 *)(record + 0x34) >> 9) - 0x4000;
   point[1] = (*(s32 *)(record + 0x38) >> 9) - 0x4000;
   point[2] = (*(s32 *)(record + 0x3C) + 0x1000000) >> 17;
@@ -126,8 +126,8 @@ void raisePointHeadingHit(void) {
       return;
     }
   }
-  func_800A9610(D_80146384, 0x10);
-  func_8015D71C(0x101);
+  raiseBattlerStatusFlag(D_80146384, 0x10);
+  requestResourceSelector(0x101);
   g_battle_work[9] = 0x10;
   g_battle_work[2]++;
 }

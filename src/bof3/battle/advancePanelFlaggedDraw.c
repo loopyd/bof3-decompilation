@@ -12,7 +12,7 @@ void advancePanelFlaggedDraw(void) {
     u8* panel = (u8*)battlePanelRoot;
     s16 state;
 
-    D_801EC2E4 = 1;
+    panelRingGuardState = 1;
     state = FIELD_REF(s16, panel, 6);
     if (state == 0x12) {
         FIELD_REF(u8, panel, 3)++;

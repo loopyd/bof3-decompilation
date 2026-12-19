@@ -4,10 +4,10 @@
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared block bit-clear service of the main executable (bank, bit). */
-extern void func_8015B5A8(u32 arg0, u8 bit_index);
+extern void clearSharedFlagBit(u32 arg0, u8 bit_index);
 
 /* Shared block bit-set service of the main executable (bank, bit). */
-extern void func_8015B580(u32 arg0, u8 bit_index);
+extern void setSharedFlagBit(u32 arg0, u8 bit_index);
 
 /* @source 0x801F2C80
  * @behavior Target-local flag transition of this overlay: clears bit 2 and
@@ -45,6 +45,6 @@ extern void func_8015B580(u32 arg0, u8 bit_index);
  * @residual none
  */
 void transitionSharedFlags(void) {
-  func_8015B5A8((u32)&exeFlagBank, 0x02);
-  func_8015B580((u32)&exeFlagBank, 0x03);
+  clearSharedFlagBit((u32)&exeFlagBank, 0x02);
+  setSharedFlagBit((u32)&exeFlagBank, 0x03);
 }

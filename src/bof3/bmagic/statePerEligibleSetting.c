@@ -32,7 +32,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * clearRecordPoolBytes0To2PublishRecordPoseSetGlobalByte80145988ToOneCopy16HalfwordsSettingBit15RequestResource1ThenAdvanceHandlerIndexBmagicMagic08103_801EED44
  * publishes 1 into the same byte in the same tail position; nothing in this
  * target establishes its role, so it keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* First halfword of the shared main-RAM halfword table at 0x8003AC00, bound by
  * this target's generated undefined_syms_auto.txt. The body zeroes this entry
@@ -52,10 +52,10 @@ extern u16 D_8003AC00; /* @source 0x8003AC00 @kind data */
  * fills the same +0x34/+0x38/+0x3C triplet and the word +0x74 pointer. */
 extern u8 D_801EC333[]; /* @source 0x801EC333 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Enemy battler records at 0x801EB630 with the 0x118-byte enemy stride, read
  * here at words +0x34, +0x38 and +0x3C only. Splat binds the three word
@@ -63,16 +63,16 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * enemy stride and base are the ones the sibling
  * queueSlotPerEligibleEnemyAndPartyBattlerSetByte1To2OrdinalByte4SelectorByteBAndRecordPointerBmagicMagic06903_801F0274
  * walks. */
-extern u8 D_801EB664[]; /* @source 0x801EB664 @kind data */
+extern u8 enemyActionRecordTable[]; /* @source 0x801EB664 @kind data */
 extern u8 D_801EB668[]; /* @source 0x801EB668 @kind data */
 extern u8 D_801EB66C[]; /* @source 0x801EB66C @kind data */
 
 /* Party battler records at 0x80145E90 with the 0x140-byte party stride, read
  * here at words +0x34, +0x38 and +0x3C only. Same generated bindings and the
  * party base and stride the sibling above walks. */
-extern u8 D_80145EC4[]; /* @source 0x80145EC4 @kind data */
-extern u8 D_80145EC8[]; /* @source 0x80145EC8 @kind data */
-extern u8 D_80145ECC[]; /* @source 0x80145ECC @kind data */
+extern u8 sharedPositionXState[]; /* @source 0x80145EC4 @kind data */
+extern u8 sharedPositionYState[]; /* @source 0x80145EC8 @kind data */
+extern u8 sharedPositionDepthState[]; /* @source 0x80145ECC @kind data */
 
 /* Shared main-executable helpers, both outside this payload. The availability
  * test reports a nonzero value for an inactive battler or one whose 0x4000 flag
@@ -156,10 +156,10 @@ void statePerEligibleSetting(void) {
       if ((u8)checkBattlerInactiveFlag4000(selector & 0xFF) == 0) {
         slotOffset = ((u8)claimFreeActionSlot(1u, 0x28u)) * 0x78u;
         D_801EC333[slotOffset] = battler;
-        *(u32 *)&D_801EC364[slotOffset] = *(u32 *)&D_801EB664[recordOffset];
+        *(u32 *)&slotTargetXTable[slotOffset] = *(u32 *)&enemyActionRecordTable[recordOffset];
         *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&D_801EB668[recordOffset];
         *(u32 *)&D_801EC36C[slotOffset] = *(u32 *)&D_801EB66C[recordOffset];
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)g_battle_work;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)g_battle_work;
         D_801EC339[slotOffset] = step;
         g_battle_work[0xB]++;
         step += 0x10;
@@ -176,10 +176,10 @@ void statePerEligibleSetting(void) {
       if ((u8)checkBattlerInactiveFlag4000(selector & 0xFF) == 0) {
         slotOffset = ((u8)claimFreeActionSlot(1u, 0x28u)) * 0x78u;
         D_801EC333[slotOffset] = index;
-        *(u32 *)&D_801EC364[slotOffset] = *(u32 *)&D_80145EC4[recordOffset];
-        *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&D_80145EC8[recordOffset];
-        *(u32 *)&D_801EC36C[slotOffset] = *(u32 *)&D_80145ECC[recordOffset];
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)g_battle_work;
+        *(u32 *)&slotTargetXTable[slotOffset] = *(u32 *)&sharedPositionXState[recordOffset];
+        *(u32 *)&D_801EC368[slotOffset] = *(u32 *)&sharedPositionYState[recordOffset];
+        *(u32 *)&D_801EC36C[slotOffset] = *(u32 *)&sharedPositionDepthState[recordOffset];
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)g_battle_work;
         D_801EC339[slotOffset] = step;
         g_battle_work[0xB]++;
         step += 0x10;
@@ -200,6 +200,6 @@ void statePerEligibleSetting(void) {
     dst++;
   } while (index < 0x10);
 
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
   g_battle_work[1]++;
 }

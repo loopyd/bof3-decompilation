@@ -2,7 +2,7 @@
 
 /* @behavior resolves the current world state ID through queryCurrentWorldIndex and
  * tail-calls the matching no-argument handler from the handler table at
- * D_801C85C4.
+ * worldIndexHandlerTable.
  * @source 0x801A839C
  * @status exact
  * @match 100.00
@@ -13,5 +13,5 @@ void dispatchWorldIndexHandler(void)
   u8 index;
 
   index = queryCurrentWorldIndex();
-  D_801C85C4[index]();
+  worldIndexHandlerTable[index]();
 }

@@ -30,7 +30,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Base of the two 0x118-byte-strided enemy work record bands the clear path
  * starts; the second owner's band is 0x118 above this base. Only their
  * addresses are taken here. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind unknown */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind unknown */
 
 /* The two adjacent halfword pairs the clear path copies into the published
  * work record at +0x58 and +0x5A: the first owner's pair sits at 0x801EB688 /
@@ -75,7 +75,7 @@ void setupOwner2PairRecord(void) {
     func_800AC844(3);
   } else {
     func_800AC844(2);
-    func_800AC870(2, D_801EB630, 1);
+    func_800AC870(2, enemyReserveRecordsTable, 1);
     D_1F800044 = func_800AC754(2);
     applyMainLookupRecord(0x5F);
     D_1F800044[0x48] = 0;
@@ -85,7 +85,7 @@ void setupOwner2PairRecord(void) {
     *(u16*)(record + 0x58) = D_801EB688;
     *(u16*)(record + 0x5A) = D_801EB68A;
     func_800AC844(3);
-    func_800AC870(3, D_801EB630 + 0x118, 1);
+    func_800AC870(3, enemyReserveRecordsTable + 0x118, 1);
     D_1F800044 = func_800AC754(3);
     applyMainLookupRecord(0x5F);
     D_1F800044[0x48] = 0;

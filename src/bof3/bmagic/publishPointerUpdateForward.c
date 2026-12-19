@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void clearQueuedSlotState(void);
 
@@ -20,7 +20,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. It lives outside this overlay, so it keeps its
+ * markBattlerTargetReady consumes. It lives outside this overlay, so it keeps its
  * address-qualified name. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
@@ -28,7 +28,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * unsigned halfword load, an ori and a halfword store whose base is
  * re-materialised into $at. It lives outside this overlay, so it keeps its
  * address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEED8
  * @behavior Overlay header handler, entry index 2 of the nine-word handler
@@ -43,7 +43,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           update helper at 0x8014D978 for its effect only, restores the cell,
  *           and then tests byte 0xB of the restored work object. Only when that
  *           byte is zero does it load the shared battle byte at 0x80146384
- *           unsigned, pass it to the shared helper func_800A9820, raise bit 0x4
+ *           unsigned, pass it to the shared helper markBattlerTargetReady, raise bit 0x4
  *           of the shared battle global halfword at 0x801462E8 and invoke the
  *           shared helper clearQueuedSlotState. It returns nothing and writes no other
  *           state; the 0x18-byte frame keeps $ra at 0x14 and the saved cell value
@@ -73,8 +73,8 @@ void publishPointerUpdateForward(
   advanceFrontWorkSequence();
   g_battle_work = saved;
   if (saved[0xB] == 0) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

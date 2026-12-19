@@ -14,7 +14,7 @@ extern s32 sampleMapHeight(s32 x, s32 y);
  * so they belong to the shared image; the second is already bound by the shared
  * map, the first is unbound and carries only this origin tag.
  */
-extern s32 D_80149308; /* @source 0x80149308 @kind data */
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
 
 /* The shared pointer cell both records publish at offset 0x54: the first record
@@ -95,7 +95,7 @@ void initializeUiRecords(void)
     u8 **pp;
     s32 field;
 
-    px = &D_80149308;
+    px = &renderPairXState;
     py = &D_8014930C;
     pp = &D_801F501C;
     D_801DA09C = *pp;
@@ -112,7 +112,7 @@ void initializeUiRecords(void)
     D_801DA07C = *px;
     D_801DA080 = *py;
     D_801DA098 = field;
-    D_801DA084 = (sampleMapHeight(D_80149308, D_8014930C) << 16) + 0xFE000000;
+    D_801DA084 = (sampleMapHeight(renderPairXState, D_8014930C) << 16) + 0xFE000000;
     D_801DA114 = *pp + 8;
     field = *(s32 *)(D_801DA114 + 4);
     D_801DA0C1 = 0;
@@ -127,5 +127,5 @@ void initializeUiRecords(void)
     D_801DA0F4 = *px;
     D_801DA0F8 = *py;
     D_801DA110 = field;
-    D_801DA0FC = (sampleMapHeight(D_80149308, D_8014930C) << 16) + 0x02000000;
+    D_801DA0FC = (sampleMapHeight(renderPairXState, D_8014930C) << 16) + 0x02000000;
 }

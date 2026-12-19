@@ -23,10 +23,10 @@ extern u8 D_801DB080[]; /* @source 0x801DB080 @kind data */
 
 /* The four colour-channel bytes of each of the sixty stride-9 records that
  * start at 0x801F2705. */
-extern u8 D_801F2705[]; /* @source 0x801F2705 @kind data */
-extern u8 D_801F2706[]; /* @source 0x801F2706 @kind data */
+extern u8 slotRedWeightTable[]; /* @source 0x801F2705 @kind data */
+extern u8 slotGreenChannelTable[]; /* @source 0x801F2706 @kind data */
 extern u8 D_801F2707[]; /* @source 0x801F2707 @kind data */
-extern u8 D_801F2708[]; /* @source 0x801F2708 @kind data */
+extern u8 slotCyanChannelTable[]; /* @source 0x801F2708 @kind data */
 
 extern void drawSmallWindowFrame(s16 x, s16 y);
 extern void drawGradientBar(s16 x, s16 y, s32 width, u8 channel);
@@ -76,11 +76,11 @@ void renderRecordStatPanel(s16 x, s16 y, u8 slot, u8 flag) {
   prim->b0 = 0;
   appendRenderPrim(1, 0x10);
   drawGradientBar((s16)(x + 6), (s16)(y + 0x12),
-                  D_801F2705[slot * 9] * 12, 0);
+                  slotRedWeightTable[slot * 9] * 12, 0);
   drawGradientBar((s16)(x + 6), (s16)(y + 0x16),
-                  D_801F2706[slot * 9] * 12, 1);
+                  slotGreenChannelTable[slot * 9] * 12, 1);
   drawGradientBar((s16)(x + 6), (s16)(y + 0x1A),
                   D_801F2707[slot * 9] * 12, 2);
   drawGradientBar((s16)(x + 6), (s16)(y + 0x1E),
-                  D_801F2708[slot * 9] * 12, 3);
+                  slotCyanChannelTable[slot * 9] * 12, 3);
 }

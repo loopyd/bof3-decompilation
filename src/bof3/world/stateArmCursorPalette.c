@@ -17,7 +17,7 @@ void stateArmCursorPalette(void) {
   scratchpadWorkPointer[0x5c] = 1;
   record = scratchpadWorkPointer;
   record[4] = 1;
-  work = D_80146250;
+  work = publishedWorkRecordState;
   *(s32*)(record + 0x34) += *(s32*)(record + 0x0c);
   *(u16*)(work + 0x122) -= 2;
 }

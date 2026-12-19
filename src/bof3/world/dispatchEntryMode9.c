@@ -10,17 +10,17 @@ extern u16 D_80144F54; /* @source 0x80144F54 @kind data */
 extern u8 D_80144F56; /* @source 0x80144F56 @kind data */
 extern u8 D_80146880; /* @source 0x80146880 @kind data */
 extern u8 D_80146881; /* @source 0x80146881 @kind data */
-extern u8 D_80146871; /* @source 0x80146871 @kind data */
+extern u8 sharedFrontFlagState; /* @source 0x80146871 @kind data */
 extern u16 D_8014625A; /* @source 0x8014625A @kind data */
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 
-void func_80150224(s32 action_id);
-void func_8015B5A8(void* flag_bank, u8 bit_index);
-void func_8015C058(void);
+void startFrontendAction(s32 action_id);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index);
+void releaseFrontendOverlay(void);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void func_801C16B8(void);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
@@ -34,19 +34,19 @@ void setFrontLocalMode(u16 local_mode);
  *           before the bound check, so the table covers the adjusted values
  *           0..12 (entry modes 0xA..0x16) and every out-of-range value returns
  *           untouched. Adjusted slot 0 (mode 0xA) requests action 0x2D through
- *           func_80150224, latches the shared phase byte D_80143BB0 to 2 and
+ *           startFrontendAction, latches the shared phase byte D_80143BB0 to 2 and
  *           advances fairyProgress to 0xB. Slot 2 (mode 0xC) returns while
- *           D_80143BB0 reads 2; otherwise it runs func_8015C058, requests the
+ *           D_80143BB0 reads 2; otherwise it runs releaseFrontendOverlay, requests the
  *           front selector context 0xBD with 0x17800000 and 0x0F000000 as kind
  *           0xA through func_8019FA28, sets D_8014504B to 0xA and D_80144F57 to
  *           0xF0, raises bit 0x40 of the shared flags halfword D_8014625A,
  *           clears D_80144F54, D_80144F56, D_80146880, D_80146881, uiMode
- *           and fairyProgress, and sets bit 0 of the state byte D_80146871. Slot 4
+ *           and fairyProgress, and sets bit 0 of the state byte sharedFrontFlagState. Slot 4
  *           (mode 0xE) returns while D_80143BB0 reads 2; otherwise it runs
- *           func_8015C058 and clears uiMode and fairyProgress. Slot 10 (mode
+ *           releaseFrontendOverlay and clears uiMode and fairyProgress. Slot 10 (mode
  *           0x14) returns while D_80143BB0 is nonzero; otherwise it probes
- *           flag 3 of D_80144EF8 through func_8015B5D4, requests action 0x25
- *           through func_80150224 when the probe is nonzero or 0x20 otherwise,
+ *           flag 3 of D_80144EF8 through testSharedFlagBit, requests action 0x25
+ *           through startFrontendAction when the probe is nonzero or 0x20 otherwise,
  *           latches D_80143BB0 to 2 and advances fairyProgress to 0x15. Slot 11
  *           (mode 0x15) returns while D_80143BB0 reads 2; otherwise it runs
  *           func_801C16B8, arms func_801636A0(0, 1) and advances fairyProgress to
@@ -54,7 +54,7 @@ void setFrontLocalMode(u16 local_mode);
  *           low byte is zero; otherwise it stamps g_ScenarioProgress with 1,
  *           runs func_80161B24(0x95, 0x64, 0x10) and setFrontLocalMode(1), sets
  *           D_8014832E to 0x1F, clears flags 3 and 0x8A of D_80144EF8 through
- *           func_8015B5A8, and clears uiMode and fairyProgress. Takes no
+ *           clearSharedFlagBit, and clears uiMode and fairyProgress. Takes no
  *           arguments and returns nothing; the 0x18-byte frame keeps $ra at
  *           0x14 and $s0 at 0x10 for the D_80144EF8 address the last arm holds
  *           across two calls.
@@ -63,7 +63,7 @@ void setFrontLocalMode(u16 local_mode);
  *           overlay family, selected by the signed-adjusted entry byte
  *           fairyProgress and using the shared tuple bytes uiMode/fairyProgress
  *           and phase byte D_80143BB0 together with the shared helpers
- *           func_8015B5A8, func_8015C058, func_8019FA28 and func_80150224 that
+ *           clearSharedFlagBit, releaseFrontendOverlay, func_8019FA28 and startFrontendAction that
  *           the accepted exact dispatchEntryMode siblings name. This overlay's
  *           case constants and helpers come from its own original bytes.
  *
@@ -86,7 +86,7 @@ void dispatchEntryMode(void) {
   state = fairyProgress - 0xA;
   switch (state) {
   case 0:
-    func_80150224(0x2D);
+    startFrontendAction(0x2D);
     D_80143BB0 = 2;
     fairyProgress = 0xB;
     break;
@@ -97,12 +97,12 @@ void dispatchEntryMode(void) {
       if (D_80143BB0 == 2) {
         break;
       }
-      func_8015C058();
+      releaseFrontendOverlay();
       func_8019FA28(0xBD, 0x17800000, 0x0F000000, 0xA);
       D_8014504B = 0xA;
       D_80144F57 = 0xF0;
       D_8014625A |= 0x40;
-      state_byte = &D_80146871;
+      state_byte = &sharedFrontFlagState;
       D_80144F54 = 0;
       D_80144F56 = 0;
       D_80146880 = 0;
@@ -116,7 +116,7 @@ void dispatchEntryMode(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     break;
@@ -124,7 +124,7 @@ void dispatchEntryMode(void) {
     if (D_80143BB0 != 0) {
       break;
     }
-    func_80150224(func_8015B5D4((u32)D_80144EF8, 3) != 0 ? 0x25 : 0x20);
+    startFrontendAction(testSharedFlagBit((u32)D_80144EF8, 3) != 0 ? 0x25 : 0x20);
     D_80143BB0 = 2;
     fairyProgress = 0x15;
     break;
@@ -144,8 +144,8 @@ void dispatchEntryMode(void) {
     func_80161B24(0x95, 0x64, 0x10);
     setFrontLocalMode(1);
     D_8014832E = 0x1F;
-    func_8015B5A8(D_80144EF8, 3);
-    func_8015B5A8(D_80144EF8 + 0x30, 0x8A);
+    clearSharedFlagBit(D_80144EF8, 3);
+    clearSharedFlagBit(D_80144EF8 + 0x30, 0x8A);
     uiMode = 0;
     fairyProgress = 0;
     break;

@@ -13,7 +13,7 @@ typedef struct Area17213LocalRecord {
   u8 unk_7a[0xc6];
 } Area17213LocalRecord;
 
-extern Area17213LocalRecord D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern Area17213LocalRecord partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Six 0x98-byte game work records. */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind bss */
@@ -66,8 +66,8 @@ void publishRecordsOtRun(
   if (D_80146254 != 0) {
     do {
       index = i & 0xFF;
-      if (D_80145E90[index].party_79 == 7) {
-        local_record = (u8 *)&D_80145E90[index];
+      if (partyWorkRecordTable[index].party_79 == 7) {
+        local_record = (u8 *)&partyWorkRecordTable[index];
         scratchpadWorkPointer = local_record;
         local_record[0x29] = 2;
         func_8014D290();

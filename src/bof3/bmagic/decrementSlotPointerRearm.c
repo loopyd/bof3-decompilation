@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
-void func_8015D71C(u32 arg0); /* @source 0x8015D71C */
+void requestResourceSelector(u32 arg0); /* @source 0x8015D71C */
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers and bound at 0x1F800044 by this target's map. Kept as the named cell
@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt carries both addresses because
  * the asm handlers func_801EFAAC and func_801EEF24 still reference them. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* @source 0x801EFC68
  * @behavior Countdown step of the overlay work object, and the third entry of
@@ -41,7 +41,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  *           word at +0x74; both slot stores use the same scaled offset and the
  *           cell is read again between them. The step then increments the
  *           work-object byte at offset 0xB through that second read, invokes
- *           func_8015D71C with the constant 0x103, re-reads the cell and stores
+ *           requestResourceSelector with the constant 0x103, re-reads the cell and stores
  *           0x14 into the work-object byte at offset 0x9, re-reads the cell once
  *           more and increments the work-object state byte at offset 0x2,
  *           advancing the overlay work byte 2 handler sequence. The clear, the
@@ -74,9 +74,9 @@ void decrementSlotPointerRearm(void) {
         queued_work = g_battle_work;
         D_801EC331[offset] = 0;
         arm_work = g_battle_work;
-        *(u32 *)&D_801EC3A4[offset] = (u32)queued_work;
+        *(u32 *)&actionSlotPointerTable[offset] = (u32)queued_work;
         arm_work[0xB]++;
-        func_8015D71C(0x103);
+        requestResourceSelector(0x103);
         g_battle_work[9] = 0x14;
         g_battle_work[2]++;
     }

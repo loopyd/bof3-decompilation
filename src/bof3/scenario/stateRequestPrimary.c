@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
@@ -33,7 +33,7 @@ extern u8 D_80146875;
  */
 void stateRequestPrimary(void) {
   g_ScenarioProgress = 0x1F;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0;

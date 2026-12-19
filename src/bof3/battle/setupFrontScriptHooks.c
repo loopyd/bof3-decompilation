@@ -14,8 +14,8 @@
  */
 void setupFrontScriptHooks(void) {
   FIELD_REF(volatile u8*, battleCurrentEnemyWork, 0xecu) = frontScriptData;
-  D_801463A4 = requestFrontSelector;
-  D_801463A8 = enterFrontendMode;
+  battleFrontHookState = requestFrontSelector;
+  battleFrontendHookState = enterFrontendMode;
   stateDeriveScriptFlag(0);
   ((u8*)D_1F800044)[0] |= 0x40;
   submitMaskedEffect(BATTLE_ENEMY_FLAGS_82(battleCurrentEnemyWork));

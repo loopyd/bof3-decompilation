@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80000E; /* @source 0x1F80000E @kind data */
 extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u8 tablePaletteColorRamp[]; /* @source 0x801F0C9C @kind data */
@@ -14,7 +14,7 @@ extern u8 D_801F0CCE[]; /* @source 0x801F0CCE @kind data */
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void renderLinkCellPackets(u32 x, u32 y, s32 *keys, u8 *packets,
                          u8 count, u8 stride, u8 extra); /* @source 0x800AF0F8 */
@@ -60,7 +60,7 @@ void renderFansOppositeDepths(void) {
   packets = g_PrimCursor;
   for (phase = g_battle_work[9]; phase < g_battle_work[9] + 32;
        phase = next_phase) {
-    scratch = &D_1F800002;
+    scratch = &scratchpadParamState;
     radius = scratch - 1;
     shape = (SVECTOR *)&scratchpadVectors;
     scratch[0] = 80;
@@ -82,7 +82,7 @@ void renderFansOppositeDepths(void) {
     shape[2].vy = (mathCosineFixed(scratch[1]) * *radius) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     shape[2].vz = 0;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
         RotAverage3(shape, shape + 1, shape + 2, (long *)&primitive->x0,
@@ -122,7 +122,7 @@ void renderFansOppositeDepths(void) {
     shape[2].vy = (mathCosineFixed(scratch[-5]) * scratch[-7]) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
     shape[2].vz = 0;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
         RotAverage3(shape, shape + 1, shape + 2, (long *)&primitive->x0,

@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -12,9 +12,9 @@ extern u8 D_80146875;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F9354
  * @behavior Word 5 of the seventeen-word in-image primary state table at
@@ -30,18 +30,18 @@ void func_8015C058(void);
  * g_ScenarioProgress (0x80146864) to 1, runs the shared helper
  * func_801BE1B0(0xC) and advances the sub-state byte to 1. Sub-state 1, once the
  * progress byte reads 9, sets scenario flag bit 0x3F of the shared flag word
- * D_8014686C (0x8014686C, read with lw) through func_8015B580, runs the shared
- * release helper func_8015C058 and jumps to the shared clearing tail. Sub-state
+ * D_8014686C (0x8014686C, read with lw) through setSharedFlagBit, runs the shared
+ * release helper releaseFrontendOverlay and jumps to the shared clearing tail. Sub-state
  * 5, under the same not-2 mode gate, sets the progress byte to 1 and advances the
  * sub-state byte to 6. Sub-state 6, once the progress byte reads 2, runs the
  * release helper, clears the progress byte and falls out of the switch into that
- * same clearing tail, which clears the shared bytes D_80146865, D_80146866 and
+ * same clearing tail, which clears the shared bytes scenarioWindowState, D_80146866 and
  * D_80146867, the sub-state byte and the primary state byte D_80146874 back to
  * zero, which ends the state. Every other sub-state value returns without
  * touching that tail. It takes no arguments, reads no other state and writes no
  * other byte, and its 0x20-byte frame keeps $ra plus the two saved registers: $s0
  * holds the constant 1 across the func_801BE1B0 call in sub-state 0 and the
- * g_ScenarioProgress address across the func_8015C058 call in sub-state 6, which
+ * g_ScenarioProgress address across the releaseFrontendOverlay call in sub-state 6, which
  * is why that address is taken through a block-local pointer there while
  * sub-states 0 and 5 materialise the 0x8014 page in $at for their single progress
  * stores. The four case bodies follow the sub-state order 0, 1, 5, 6, the
@@ -68,8 +68,8 @@ void armUnlessWaitClear(void) {
         if (g_ScenarioProgress != 9u) {
             return;
         }
-        func_8015B580(D_8014686C, 0x3f);
-        func_8015C058();
+        setSharedFlagBit(D_8014686C, 0x3f);
+        releaseFrontendOverlay();
         goto clear;
 
     case 5:
@@ -86,7 +86,7 @@ void armUnlessWaitClear(void) {
         if (*progress != 2u) {
             return;
         }
-        func_8015C058();
+        releaseFrontendOverlay();
         *progress = 0u;
         break;
     }
@@ -96,7 +96,7 @@ void armUnlessWaitClear(void) {
     }
 
 clear:
-    D_80146865 = 0u;
+    scenarioWindowState = 0u;
     D_80146866 = 0u;
     D_80146867 = 0u;
     *state = 0u;

@@ -3,7 +3,7 @@
 extern s8 D_801490C7;
 extern u16 D_801490A8;
 /* @source 0x801D4285 @kind bss — shared mode index: selects the handler from
- * the D_801D41E0 table and is set to 6 when an entry action starts
+ * the modeDispatchTable table and is set to 6 when an entry action starts
  * (include/bof3/ui/sisyou00_internal.h). */
 extern u8 D_801D4285;
 /* Main-executable byte lookup. Every shipped caller passes a work-record byte
@@ -32,7 +32,7 @@ extern u8 func_80166438(u32 index);
  *           byte-identical copy in any shipped payload. The gate read and the
  *           0x84/mode-index-6 arm follow the exact sibling
  *           setStatus84AndModeIndex6IfGateElseFFFFWorld01Area05013_801F2D04, and
- *           the shared mode index byte is documented as the D_801D41E0 handler
+ *           the shared mode index byte is documented as the modeDispatchTable handler
  *           selector set to 6 by an entry action.
  * @status exact
  * @match 100.00

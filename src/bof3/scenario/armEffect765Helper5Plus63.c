@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801C1400(u32 arg0);
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FCF88
@@ -15,10 +15,10 @@ void func_801C1630(void);
  * the record index, so the selector reaches only entries 0 through 3 of the
  * run. The word at 0x801FD264 is the only in-image reference to this address
  * and no jal or j targets it. It first re-arms the overlay effect group for the
- * ids 7, 6 and 5 through func_80166E88(7, 6, 5, 0) - a0=7, a1=6 and a2=5
+ * ids 7, 6 and 5 through armEffectGroup(7, 6, 5, 0) - a0=7, a1=6 and a2=5
  * materialised before the jal and a3 zeroed by addu in that call's delay slot -
  * then calls the helper at 0x801C1400 with the constant argument 0 (a0 zeroed
- * in its delay slot), then the per-id helper func_801C187C with the constant
+ * in its delay slot), then the per-id helper tearEffectById with the constant
  * argument 5, then the same per-id helper again with the constant argument 6,
  * and finally func_801C1630 (its delay slot is a plain nop). It takes no
  * arguments, returns nothing, reads no memory of its own and writes none; the
@@ -31,7 +31,7 @@ void func_801C1630(void);
  * emi/scenario/scena09/00, and those three payloads are the only ones holding
  * that span, so the body was cloned from them. The nearer neighbour
  * armEffect785Helper8Plus52 (0x801FCEB4,
- * ids 7, 8, 5 with func_801C187C(8) then (5)) of this target differs only in
+ * ids 7, 8, 5 with tearEffectById(8) then (5)) of this target differs only in
  * the three stored immediates. The name records that proven behavior and the
  * address anchor keeps it target-qualified.
  * @status exact
@@ -39,9 +39,9 @@ void func_801C1630(void);
  * @residual none
  */
 void armEffect765Helper5Plus6(void) {
-  func_80166E88(7, 6, 5, 0);
+  armEffectGroup(7, 6, 5, 0);
   func_801C1400(0);
-  func_801C187C(5);
-  func_801C187C(6);
+  tearEffectById(5);
+  tearEffectById(6);
   func_801C1630();
 }

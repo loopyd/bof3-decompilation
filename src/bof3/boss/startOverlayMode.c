@@ -5,8 +5,8 @@
  * 0x8015B5A8 as its bit-clear companion, both keyed on the shared flag-bank
  * word 0x8014686C; 0x8014D8D4 selects the shared work sequence named by its
  * argument. */
-void func_8015B580(u32 bank, s32 flag); /* @source 0x8015B580 */
-void func_8015B5A8(u32 bank, s32 flag); /* @source 0x8015B5A8 */
+void setSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5A8 */
 u32 func_8014D8D4(u8 sequence);         /* @source 0x8014D8D4 */
 
 /* Shared main-executable distance helper: it returns the distance measure of
@@ -38,18 +38,18 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * band at 0x801EB630 with the distance halfword +0x3E at 0x801EB66E, and
  * 0x80145EC4/0x80145EC8 are the same two words of the 0x140-stride local work
  * record at 0x80145E90 with its distance halfword +0x3E at 0x80145ECE. */
-extern s32 D_801EB664; /* @source 0x801EB664 @kind unknown */
+extern s32 enemyActionRecordTable; /* @source 0x801EB664 @kind unknown */
 extern s32 D_801EB668; /* @source 0x801EB668 @kind unknown */
 extern u16 D_801EB66E; /* @source 0x801EB66E @kind unknown */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind unknown */
-extern u16 D_80145ECE; /* @source 0x80145ECE @kind unknown */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind unknown */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind unknown */
+extern u16 sharedPositionDistanceState; /* @source 0x80145ECE @kind unknown */
 
 /* Shared mode-flag word and signed timer whose word this starter copies into
  * the enemy work segment word 0x801EBF5C while bit 0x2 of the flag word is
  * set. */
 extern u32 battlerFlagRecords; /* @source 0x80145FB8 @kind unknown */
-extern s32 D_80145ECC; /* @source 0x80145ECC @kind unknown */
+extern s32 sharedPositionDepthState; /* @source 0x80145ECC @kind unknown */
 extern s32 D_801EBF5C; /* @source 0x801EBF5C @kind unknown */
 
 /* @source 0x800C2AA4
@@ -61,8 +61,8 @@ extern s32 D_801EBF5C; /* @source 0x801EBF5C @kind unknown */
  *           enemy work record at 0x801EB748 and, while that halfword's 0x4000
  *           bit is clear, selects by its 0x2000 bit: when that bit is set it
  *           sets flag 0x34 of the shared flag-bank word 0x8014686C through
- *           func_8015B580 and requests work sequence 3 through func_8014D8D4,
- *           otherwise it clears that flag through func_8015B5A8 and requests
+ *           setSharedFlagBit and requests work sequence 3 through func_8014D8D4,
+ *           otherwise it clears that flag through clearSharedFlagBit and requests
  *           work sequence 2. Both arms publish the record base 0x801EB748 into
  *           the scratchpad pointer cell 0x1F800044 and stamp the resident map
  *           block through stateMapBlockStamp(1, 1) or (1, 0). The same two arms
@@ -86,12 +86,12 @@ void startOverlayMode(void) {
   flags = *(u16*)band;
   if ((flags & 0x4000) == 0) {
     if ((flags & 0x2000) != 0) {
-      func_8015B580(D_8014686C, 0x34);
+      setSharedFlagBit(D_8014686C, 0x34);
       D_1F800044 = band - 0x82;
       func_8014D8D4(3);
       stateMapBlockStamp(1, 1);
     } else {
-      func_8015B5A8(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x34);
       D_1F800044 = band - 0x82;
       func_8014D8D4(2);
       stateMapBlockStamp(1, 0);
@@ -101,20 +101,20 @@ void startOverlayMode(void) {
   flags = *(u16*)band;
   if ((flags & 0x4000) == 0) {
     if ((flags & 0x2000) != 0) {
-      func_8015B580(D_8014686C, 0x33);
+      setSharedFlagBit(D_8014686C, 0x33);
       D_1F800044 = band - 0x82;
       func_8014D8D4(3);
       stateMapBlockStamp(0, 1);
     } else {
-      func_8015B5A8(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x33);
       D_1F800044 = band - 0x82;
       func_8014D8D4(2);
       stateMapBlockStamp(0, 0);
     }
   }
-  D_801EB66E = sampleMapHeight(D_801EB664, D_801EB668);
-  D_80145ECE = sampleMapHeight(D_80145EC4, D_80145EC8);
+  D_801EB66E = sampleMapHeight(enemyActionRecordTable, D_801EB668);
+  sharedPositionDistanceState = sampleMapHeight(sharedPositionXState, sharedPositionYState);
   if ((battlerFlagRecords & 0x2) != 0) {
-    D_801EBF5C = D_80145ECC;
+    D_801EBF5C = sharedPositionDepthState;
   }
 }

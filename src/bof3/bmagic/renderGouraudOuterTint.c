@@ -16,8 +16,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x1F80000A and 0x1F80000C are reached from a base one cell below the phase,
  * so the radius pair stays two live named rows and the loop works through
  * them. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared phase samplers of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
@@ -94,7 +94,7 @@ void renderGouraudOuterTint(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(3, 0xC);
 
-  phase = (s16 *)&D_1F800004;
+  phase = (s16 *)&scratchpadAngleState;
   work = g_battle_work;
   *phase = 0;
   SPAD_REF(u16, 0x00) = work[0xB];

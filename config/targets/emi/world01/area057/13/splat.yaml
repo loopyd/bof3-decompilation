@@ -40,12 +40,12 @@ segments:
     - c
     - callSharedArgument
     - '@source: src/bof3/world/callSharedArgument2.c'
-    - '@behavior: Thin overlay wrapper passing the shared main-RAM byte D_80145029, loaded unsigned, as the single argument of the shared EXE helper at 0x80161D20.'
+    - '@behavior: Thin overlay wrapper passing the shared main-RAM byte frontSelectionState, loaded unsigned, as the single argument of the shared EXE helper at 0x80161D20.'
   - - 344
     - c
     - callSharedArgument2
     - '@source: src/bof3/world/callSharedArgument22.c'
-    - '@behavior: Thin overlay wrapper passing the shared main-RAM byte D_80145029, loaded unsigned, as the single argument of the shared EXE helper at 0x80161D74.'
+    - '@behavior: Thin overlay wrapper passing the shared main-RAM byte frontSelectionState, loaded unsigned, as the single argument of the shared EXE helper at 0x80161D74.'
 - - 384
   - bin
   - tail

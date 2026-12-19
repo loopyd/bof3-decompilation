@@ -2,7 +2,7 @@
 
 /* @source 0x801F2EC4
  * @behavior Queues the frontend cue 0xA3 with level 0x64 and shape 8 through
- *   the shared front cue helper func_80161C20 and returns. The helper is
+ *   the shared front cue helper activateFrontendSelection and returns. The helper is
  *   declared by include/bof3/core.h, so this body needs no prototype of its
  *   own. Takes no arguments, reads no state and builds a 0x18-byte frame only
  *   to keep the return address across the call. The payload has no jal to this
@@ -14,5 +14,5 @@
  * @residual none
  */
 void queueFrontendCueA3(void) {
-  func_80161C20(0xA3, 0x64, 8);
+  activateFrontendSelection(0xA3, 0x64, 8);
 }

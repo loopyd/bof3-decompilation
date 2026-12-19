@@ -1,5 +1,5 @@
 dispatchPhaseHandler = 0x801F2E24;
 armPhase64ConsumeCountdown = 0x801F2E68;
 stateStepPhase = 0x801F2EA8;
-D_801F2F38 = 0x801F2F38;
+phaseHandlerDataTable = 0x801F2F38;
 workPhaseHandlers = 0x801F4C7C;

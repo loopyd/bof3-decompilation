@@ -58,7 +58,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  *           of the command-code mapper func_8016628C answer for table 0 and
  *           code 0x58 through sprintf into the shared text buffer D_80145AD4
  *           with this EMI's "%3d" format string D_801D0E84, draws that buffer at
- *           (x + 0x34, y + 4) through the shared text drawer func_8014FF0C,
+ *           (x + 0x34, y + 4) through the shared text drawer drawTextBufferAt,
  *           then submits three tile-record streams through drawSpriteRecordTable: the
  *           first stream D_801E5CC0 once at (x, y), the second stream
  *           D_801E5CCC nine times from x to x + 64 in steps of 8 pixels along
@@ -80,7 +80,7 @@ void drawShopInkPanel(s32 x, s32 y) {
   drawFramedTexturedPanel((u16)(ux + 3), (u16)(uy + 3), 0x55, 0x10, 0, clutBank);
   drawEncodedTextAt((s16)(ux + 4), (s16)(uy + 4), 0, 0xFF, (u32)D_801E5D38);
   sprintf((char*)D_80145AD4, D_801D0E84, (u16)func_8016628C(0, 0x58, 0));
-  func_8014FF0C((s16)(ux + 0x34), (s16)(uy + 4), 0, D_80145AD4);
+  drawTextBufferAt((s16)(ux + 0x34), (s16)(uy + 4), 0, D_80145AD4);
   drawSpriteRecordTable((s16)ux, (s16)uy, D_801E5CC0, 0);
   for (i = 0; i < 9; i++) {
     drawSpriteRecordTable((s16)(ux + i * 8), (s16)uy, D_801E5CCC, 0);

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146871 @kind data */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x80143E6C @kind data */
 extern u32 D_80143E6C;
 
@@ -11,20 +11,20 @@ extern u32 D_80143E6C;
  * @source 0x80143FC8 @kind bss */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FC9 @kind unknown */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD0 @kind unknown */
 extern u8 D_80143FD0[];
 /* @source 0x80144006 @kind unknown */
-extern u8 D_80144006[];
+extern u8 entryHeightThresholdTable[];
 
 /* Shared cursor pair of the main executable, taken as an array because the body
  * loads both words through one base register.
  * @source 0x80145EC4 @kind data */
-extern s32 D_80145EC4[];
+extern s32 sharedPositionXState[];
 
 extern int rand(void);
 /* @source 0x80196070 */
@@ -89,7 +89,7 @@ void stateRandomTicksGated(
   s32 i;
   s32* source;
 
-  if ((D_80146871 & 1) != 0) {
+  if ((sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -100,7 +100,7 @@ void stateRandomTicksGated(
   value = (u32)rand();
   nibble = (s32)((value & 0x33) >> 4);
   count = (s32)(value & 3);
-  source = D_80145EC4;
+  source = sharedPositionXState;
 
   for (i = 0; i < count; i++) {
     slot = findFreeRecord();
@@ -109,11 +109,11 @@ void stateRandomTicksGated(
     }
     offset = slot * 0x74;
     recordTable[offset] = 1;
-    D_80143FCD[offset] = 0x16;
-    D_80143FC9[offset] = 1;
+    frontEntryHandlerState[offset] = 0x16;
+    entryStateTable[offset] = 1;
     D_80143FCE[offset] = i;
     D_80143FD0[offset] = nibble;
-    *(u16 *)(D_80144006 + offset) =
+    *(u16 *)(entryHeightThresholdTable + offset) =
         (u16)(sampleMapHeight(source[0], source[1]) + 0x400);
   }
 }

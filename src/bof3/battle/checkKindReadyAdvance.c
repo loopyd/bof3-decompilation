@@ -11,7 +11,7 @@ void checkKindReadyAdvance(void) {
   u16 index;
 
   index = BATTLE_GLOBAL_HALF_63C0;
-  if (!(D_801CA71C[index].mask_00 & 0x800u)) {
+  if (!(selectionKindMaskTable[index].mask_00 & 0x800u)) {
     enemyReadyOrHelper2();
   }
   D_1F800044->unk_09++;

@@ -33,7 +33,7 @@ extern u8 D_801F442E[];
  * of the payload call with the fresh cursor primitive; 0x8017A97C carries the
  * body type of this family, and the semi-transparency comes from the shared
  * SetSemiTrans beside it. */
-extern void func_8017A97C(void* arg0);
+extern void seedTrianglePrimitive(void* arg0);
 /* Shared primitive linker of the main executable at 0x80155A08: the record's
  * fixed-point position pair, the ordering kind and the primitive size class. */
 extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -82,7 +82,7 @@ void renderTriangleAroundTinted(
   amp = arg2;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = arg0;
     prim->y0 = arg1;

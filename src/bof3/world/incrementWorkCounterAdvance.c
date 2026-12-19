@@ -9,7 +9,7 @@ extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
 /* Draw helper, the overlay's own routine at 0x801F4430. Its body rotates and
  * projects the work record fields +0x30/+0x32/+0x34, draws a run of four
  * textured quads, and, when the record's +0x0B byte is non-zero, hands that
- * byte plus 0x201 to the cue dispatcher func_8015DF18 and then clears the byte.
+ * byte plus 0x201 to the cue dispatcher queueFrontendCue and then clears the byte.
  * Splat binds the address through this target's generated asm label. */
 void func_801F4430(void);
 
@@ -24,7 +24,7 @@ void func_801F4430(void);
  *           the record's +0x0B field and advances the record's +0x02 dispatch
  *           byte by one. The +0x0B store arms the pending cue index that the
  *           draw helper at 0x801F4430 consumes on this same frame, handing
- *           0x201 plus that index to the cue dispatcher func_8015DF18 before
+ *           0x201 plus that index to the cue dispatcher queueFrontendCue before
  *           clearing the field; the immediately preceding sibling handler
  *           0x801F3C7C arms the same field with 1 and the following one
  *           0x801F3D8C raises cue 0x201 directly instead. The counter and the

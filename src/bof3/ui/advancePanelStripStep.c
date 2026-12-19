@@ -10,7 +10,7 @@
  *           byte reaches 5, arms the write-only byte D_80148650 with 1, clears
  *           the UI phase byte D_80148651 and, for the selection values 0x40
  *           (D_80143F02) and 0xBC/0x85/0xC1 (D_80143F00), archives the overlay
- *           byte D_8014865F into the saved-state byte D_8014865C.
+ *           byte shopTransitionCodeState into the saved-state byte D_8014865C.
  * @status exact
  * @match 100.00
  * @residual none
@@ -31,7 +31,7 @@ void advancePanelStripStep(void) {
     D_80148651 = 0;
     if (D_80143F02 == 0x40 || D_80143F00 == 0xBC || D_80143F00 == 0x85 ||
         D_80143F00 == 0xC1) {
-      D_8014865C = D_8014865F;
+      D_8014865C = shopTransitionCodeState;
     }
   }
 }

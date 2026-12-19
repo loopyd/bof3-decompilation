@@ -40,7 +40,7 @@ extern u32 D_8014686C;
 /* Shared gate halfword the four action arms wait to clear.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end mode byte the 0x10 arm publishes 0x1F in and the 8, 0x13
  * and 0x21 arms clear bit 2 of or clear outright.
@@ -97,7 +97,7 @@ extern u8 D_801FE750; /* @source 0x801FE750 @kind data */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind data
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FFC @kind data
  */
 extern u8 effectGridXCoordinates[];
@@ -110,9 +110,9 @@ extern u8 effectRowGridSamples[];
 
 u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_80150224(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id);
 void func_80161BBC(s32 arg0);
 void dispatchSceneHandler(s32 arg0);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
@@ -121,7 +121,7 @@ void func_8015D404(u32 arg0, s32 arg1);
 s16 sampleMapHeight(s32 arg0, s32 arg1);
 s32 blendPaletteChannels(u32 arg0);
 s32 func_801ACE9C(u32 arg0);
-void func_8015CEBC(void);
+void shutdownAudioRuntime(void);
 void func_8014B954(u32 arg0);
 
 /* @source 0x801FC1D8
@@ -140,7 +140,7 @@ void func_8014B954(u32 arg0);
 void statePrimary5ChainSteps(void) {
   switch (D_80146875) {
   case 0:
-    func_8015C058();
+    releaseFrontendOverlay();
     func_801BE1B0(0xF);
     D_80146874 = 0;
     D_80146875 = 0;
@@ -158,7 +158,7 @@ void statePrimary5ChainSteps(void) {
       return;
     }
     recordTable[(u32)D_801FE748 * 0x74U] = 1;
-    D_80143FCD[(u32)D_801FE748 * 0x74U] = 0xA4;
+    frontEntryHandlerState[(u32)D_801FE748 * 0x74U] = 0xA4;
     D_80146875 = 7;
     return;
   case 8: {
@@ -191,12 +191,12 @@ void statePrimary5ChainSteps(void) {
       row = (u32)index * 0x74U;
       *(u32*)(effectGridXCoordinates + row) = 0x2F8000;
       recordTable[row] = 1;
-      D_80143FCD[row] = 0x1D;
+      frontEntryHandlerState[row] = 0x1D;
       *(u32*)(effectGridYCoordinates + row) = 0x278000;
       *(u32*)(effectRowGridSamples + row) =
           sampleMapHeight(*(u32*)(effectGridXCoordinates + row), 0x278000) << 16;
     }
-    func_80161C20(0x82, 0x64, 8);
+    activateFrontendSelection(0x82, 0x64, 8);
     D_80146876 = 0x3C;
     D_80146875 = 0xC;
     return;
@@ -226,17 +226,17 @@ void statePrimary5ChainSteps(void) {
     if (--*counter != 0) {
       return;
     }
-    func_8015B580(D_8014686C, 0x12);
+    setSharedFlagBit(D_8014686C, 0x12);
     func_8019FA28(0xAC, 0x178000, 0x210000, 0x8C);
     D_80143F1D = 0xFF;
     D_80146875 = 0xF;
     return;
   }
   case 0xF:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
-    func_80150224(0x2B);
+    startFrontendAction(0x2B);
     D_80143BB0 = 2;
     D_80146875 = 0x10;
     return;
@@ -280,7 +280,7 @@ void statePrimary5ChainSteps(void) {
     D_80146875 = 0x13;
     return;
   case 0x13:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_80146876 = 0x3C;
@@ -293,7 +293,7 @@ void statePrimary5ChainSteps(void) {
     if (--*counter != 0) {
       return;
     }
-    func_80150224(0x2D);
+    startFrontendAction(0x2D);
     D_80143BB0 = 2;
     D_80146875 = 0x15;
     return;
@@ -314,7 +314,7 @@ void statePrimary5ChainSteps(void) {
     D_801FE748 = findFreeRecord();
     if (D_801FE748 != 0xFF) {
       recordTable[(u32)D_801FE748 * 0x74U] = 1;
-      D_80143FCD[(u32)D_801FE748 * 0x74U] = 0xA5;
+      frontEntryHandlerState[(u32)D_801FE748 * 0x74U] = 0xA5;
     }
     D_80146875 = 0x17;
     return;
@@ -327,10 +327,10 @@ void statePrimary5ChainSteps(void) {
     D_80146875 = 0x19;
     return;
   case 0x19:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
-    func_8015CEBC();
+    shutdownAudioRuntime();
     func_8014B954((u32)&D_8014EA80);
     return;
   case 0x1E:
@@ -353,7 +353,7 @@ void statePrimary5ChainSteps(void) {
         break;
       }
     }
-    func_8015B580(D_8014686C, 0x11);
+    setSharedFlagBit(D_8014686C, 0x11);
     D_80146875 = 0x20;
     return;
   }
@@ -365,11 +365,11 @@ void statePrimary5ChainSteps(void) {
     D_80146875 = 0x21;
     return;
   case 0x21:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_8014832E = 0;
-    func_80150224(0x65);
+    startFrontendAction(0x65);
     D_80143BB0 = 2;
     D_80146875 = 0x22;
     return;

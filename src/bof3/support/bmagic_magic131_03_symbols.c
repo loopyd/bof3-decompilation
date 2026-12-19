@@ -20,3 +20,4 @@ WEAK_SYMBOL_AT(armCountdownIfReady, 0x801f01f8);
 WEAK_SYMBOL_AT(renderScreenTintQuad, 0x801f030c);
 WEAK_SYMBOL_AT(callHandlerRipplePop, 0x801f0438);
 WEAK_SYMBOL_AT(seedSlotAndCopy, 0x801ef000);
+WEAK_SYMBOL_AT(battleFlagsState, 0x801462e8);

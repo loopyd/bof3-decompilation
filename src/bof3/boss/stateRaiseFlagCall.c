@@ -2,7 +2,7 @@
 
 void clearQueuedSlotState(void);
 
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x800C1CFC
  * @behavior Step handler that raises bit 0x4 of the shared battle global
@@ -21,7 +21,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction.
  */
 void stateRaiseFlagCall(void) {
-  volatile u16 *flags = &D_801462E8;
+  volatile u16 *flags = &battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

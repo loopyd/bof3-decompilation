@@ -2,9 +2,9 @@
 
 /* @source 0x801D7208
  * @behavior rebuilds the three 0x1C-byte records of the panel record table
- *           D_801E6098: the +0x15 slot byte of each record is first cleared to
+ *           panelRecordTable: the +0x15 slot byte of each record is first cleared to
  *           0xFF, then for every record index i of 0..2 the 0x18-byte-stride
- *           main-RAM table D_8018E990 is scanned in order and the first entry
+ *           main-RAM table saveSlotEntryTable is scanned in order and the first entry
  *           whose byte at +0x11 minus 0x30 equals i is passed to
  *           runEachOccupiedStep together with the constants 1, 1, 0x1C and 0xEA0,
  *           after which the seven 32-bit words held at the fixed main-RAM
@@ -27,7 +27,7 @@ void rebuildPanelRecordTable(void) {
    * the derivation and the store address into a single lui/addiu pair. The
    * three stores then follow the records in descending offset order, with only
    * the record-0 store reading the base register. */
-  slot = &D_801E60AD;
+  slot = &panelRecordSlotState;
   record = slot - 0x15;
   slot[0x38] = 0xFF;
   slot[0x1C] = 0xFF;
@@ -35,9 +35,9 @@ void rebuildPanelRecordTable(void) {
   for (i = 0; i < 3; i++) {
     /* The entry count is not cached: the original re-reads it for the inner
      * loop test of every record. */
-    for (j = 0; j < D_801E6078; j++) {
-      if (D_8018E990[j].unk_11 - 0x30 == i) {
-        runEachOccupiedStep(1, &D_8018E990[j], 1, 0x1C, 0xEA0);
+    for (j = 0; j < saveRecordCountState; j++) {
+      if (saveSlotEntryTable[j].unk_11 - 0x30 == i) {
+        runEachOccupiedStep(1, &saveSlotEntryTable[j], 1, 0x1C, 0xEA0);
         /* One 0x1C-byte aggregate copy: the original batches three loads then
          * three stores, which a per-word copy (seven assignments) does not
          * reproduce because it re-materialises the constant source base for

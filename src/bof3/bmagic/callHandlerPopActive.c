@@ -4,7 +4,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*activePopHandlers[])(void); /* @source 0x801F09C0 @kind data */
 
 /* @source 0x800AF764 */
-extern void func_800AF764(void);
+extern void updateBattleWorkPass(void);
 /* @source 0x801EF1B0 */
 extern void installWorkTransform(void);
 /* @source 0x801F043C */
@@ -25,7 +25,7 @@ extern void renderFanTintedJittered(void);
  */
 void callHandlerPopActive(void) {
     activePopHandlers[g_battle_work[2]]();
-    func_800AF764();
+    updateBattleWorkPass();
     if (g_battle_work[2] != 0) {
         installWorkTransform();
         renderGouraudBandOver();

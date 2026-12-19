@@ -54,5 +54,5 @@ segments:
     - stateClearCounter
   - - 908
     - textbin
-    - D_801F2F8C
+    - counterStateRecordTable
 - - 2548

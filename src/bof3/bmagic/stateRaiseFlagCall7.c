@@ -6,7 +6,7 @@ void clearQueuedSlotState(void);
  * same halfword; it lives outside this overlay, so it keeps its
  * address-qualified name. Which battle state bit 0x4 records is not established
  * by this span, so the cell stays offset-anchored. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF31C
  * @behavior Fifth entry, index 4, of the six-entry code pointer run at
@@ -38,7 +38,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void stateRaiseFlagCall(void) {
-  u16 *flags = (u16 *)&D_801462E8;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

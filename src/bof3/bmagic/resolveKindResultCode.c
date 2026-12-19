@@ -4,7 +4,7 @@
  * as the selected battle kind (resolveKindResultCodeBmagicMagic03903_801EEF3C
  * consumes the same halfword); it lives outside this overlay, so it keeps its
  * address-qualified name. */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* @source 0x801F0230
  * @behavior Reads the shared battle-kind halfword at 0x801463C0 and returns the
@@ -20,7 +20,7 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
 u8 resolveKindResultCode(void) {
   u8 code = 0xFF;
 
-  if (D_801463C0 == 7) {
+  if (battleKindState == 7) {
     code = 7;
   }
   return code;

@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern s32 mathSineFixed(s32 phase);
 extern s32 mathCosineFixed(s32 phase);
@@ -47,16 +47,16 @@ void renderThirtyGouraudRadii(void) {
   long flag;
 
   work = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = work[9] * 24;
-  D_1F800002 = work[9] << 5;
+  scratchpadParamState = work[9] << 5;
   SPAD_REF(u16, 0x0Au) = work[0xA] * 12;
   SPAD_REF(u16, 0x0Cu) = work[0xA] * 6;
   SPAD_REF(u16, 0x0Eu) = work[0xA] * 6;
 
   mid = &scratchpadVectors;
-  *mid = (mathSineFixed(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x16u) = (mathCosineFixed(0) * D_1F800002) >> 12;
+  *mid = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  SPAD_REF(s16, 0x16u) = (mathCosineFixed(0) * scratchpadParamState) >> 12;
   SPAD_REF(s16, 0x20u) = -64;
   SPAD_REF(s16, 0x18u) = -64;
   SPAD_REF(s16, 0x24u) = (mathSineFixed(0) * *radius) >> 12;

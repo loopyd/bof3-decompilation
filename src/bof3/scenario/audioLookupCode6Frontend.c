@@ -4,7 +4,7 @@ extern u16 D_80143F00; /* @source 0x80143F00 @kind data */
 extern u8 D_80143BB0;  /* @source 0x80143BB0 @kind data */
 extern u16 func_801F326C(u32 arg0);       /* @source 0x801F326C */
 extern u16 func_801F37AC(u32 arg0);       /* @source 0x801F37AC */
-extern void func_80150224(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801FB51C
  * @behavior Overlay per-record callback (entry 4 of the twenty-two-word
@@ -15,7 +15,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
  * D_80143F00, compares it with 0xC0, and takes the code-6 row answer from
  * func_801F326C when the two are equal and from func_801F37AC otherwise,
  * passing 6 as the lookup code on both paths; the 16-bit answer is
- * sign-extended into the argument of the shared action requester func_80150224,
+ * sign-extended into the argument of the shared action requester startFrontendAction,
  * and the body finally stores 2 in the shared frontend mode byte D_80143BB0.
  * It ignores the record pointer and second argument its dispatcher passes,
  * reads no memory besides D_80143F00, writes only D_80143BB0, and its
@@ -32,7 +32,7 @@ extern void func_80150224(s32 action_id); /* @source 0x80150224 */
  */
 void audioLookupCode6Frontend(
     void) {
-  func_80150224(
+  startFrontendAction(
       (s16)(D_80143F00 == 0xC0 ? func_801F326C(6) : func_801F37AC(6)));
   D_80143BB0 = 2;
 }

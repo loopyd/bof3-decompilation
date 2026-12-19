@@ -15,7 +15,7 @@ extern u8 D_80143F06;
 extern u8 D_80143F03;
 
 /* The local banner routine at 0x801F3994
- * tests flag 0x7E of the shared flag bank 0x80144F28 through func_8015B5D4 and
+ * tests flag 0x7E of the shared flag bank 0x80144F28 through testSharedFlagBit and
  * queues banner glyph cells through func_801A4BC0; the `jal` that reaches it
  * here carries only a dead leftover address in $a0, so the prototype takes no
  * arguments. */
@@ -24,7 +24,7 @@ void stampElementsAttachTexture(void);
 /* Shared frontend cue dispatcher of the main executable, outside this
  * overlay's payload; the cue id arrives zero-extended, as the sibling
  * declarations record. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F4ABC
  * @behavior Overlay step handler in two parts. It first remaps the shared
@@ -36,7 +36,7 @@ void func_8015DF18(u16 arg0);
  *           front-side byte D_80143F06 reads 2 with the live byte D_80143F03
  *           reading 1, or when the staged byte reads 3 with the live byte
  *           reading 2, the handler requests frontend cue 0x20C through
- *           func_8015DF18. The staged byte is reloaded for the second pair,
+ *           queueFrontendCue. The staged byte is reloaded for the second pair,
  *           because the first pair can reach the cue call and the byte is
  *           re-read after it. Takes no arguments and returns nothing; the
  *           0x18-byte frame only keeps $ra at 0x10.
@@ -85,12 +85,12 @@ void replaceBannerCrossedSide(
   stampElementsAttachTexture();
   if (D_80143F06 == 2) {
     if (D_80143F03 == 1) {
-      func_8015DF18(0x20C);
+      queueFrontendCue(0x20C);
     }
   }
   if (D_80143F06 == 3) {
     if (D_80143F03 == 2) {
-      func_8015DF18(0x20C);
+      queueFrontendCue(0x20C);
     }
   }
 }

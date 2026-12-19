@@ -16,11 +16,11 @@ void stateRollWorkRoute(void) {
 
   roll = rand() & 0xF;
   if ((g_game_work->unk_07 & 8) == 0) {
-    func_8015BAC4((D_80145E98[0].field_00 ^ 4) & 7);
+    selectRouteResource((recordGameModeTable[0].field_00 ^ 4) & 7);
   }
   D_80146258 |= 0x100;
-  if ((D_80146884[0x94] & 0x80) == 0) {
-    D_80146884[0x94] |= 0x80;
+  if ((workRecordCursorState[0x94] & 0x80) == 0) {
+    workRecordCursorState[0x94] |= 0x80;
     switch (roll) {
     case 0:
     case 1:
@@ -34,13 +34,13 @@ void stateRollWorkRoute(void) {
     case 6:
       func_801ADAC0(1);
       func_8016666C(2, 0);
-      func_801ADCF4((u8)((struct GameWorkArea*)D_80146884 - workRecordTable));
+      func_801ADCF4((u8)((struct GameWorkArea*)workRecordCursorState - workRecordTable));
       g_game_work->field_04 = 1;
       break;
     case 7:
       func_801ADAC0(1);
       func_8016666C(5, 0);
-      func_801ADCF4((u8)((struct GameWorkArea*)D_80146884 - workRecordTable));
+      func_801ADCF4((u8)((struct GameWorkArea*)workRecordCursorState - workRecordTable));
       g_game_work->field_04 = 2;
       break;
     default:

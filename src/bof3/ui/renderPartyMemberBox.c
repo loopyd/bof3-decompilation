@@ -24,7 +24,7 @@ extern s32 D_80143E6C;
  * @source 0x801D0C04 @kind data */
 extern const char textUiStrings[];
 /* @source 0x801D0C08 @kind data */
-extern const char D_801D0C08[];
+extern const char stepCounterFormatStrings[];
 /* @source 0x801D0C10 @kind data */
 extern const char callStageHandlers[];
 
@@ -61,7 +61,7 @@ extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 /* Status-marker drawer of the main executable: the two signed coordinates, the
  * shade, the width and the marker string.
  * @source 0x8014FC90 */
-extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8* arg4);
 
 /* Sprite-record stream emitter of the main executable: the two signed
@@ -115,13 +115,13 @@ typedef struct ShisuPartyStatusRecord {
  * @behavior Party-member status box of the SHISU overlay: it fills the 0x7D by
  *   0x30 inset rectangle at (x+3, y+3) through drawFramedTexturedPanel with the panel
  *   flag as its shade and the CLUT-bank byte clutBank[0], then selects the
- *   164-byte party record D_80144968[index] - the byte 0x16 past the CLUT cell -
+ *   164-byte party record characterRecordTable[index] - the byte 0x16 past the CLUT cell -
  *   and draws that member: the record icon kind through
  *   renderSpriteKindSubstitution, whose mode is 1 for
  *   a flagged box and otherwise bit 1 of the status word shifted down by six;
  *   the five name glyph codes of the record head through drawEncodedTextAt at
  *   (x+0x14, y+3) aligned to the row shade; the level byte through sprintf with
- *   "%3d" at (x+0x16, y+0x17); the status marker through func_8014FC90 at
+ *   "%3d" at (x+0x16, y+0x17); the status marker through drawStyledTextRun at
  *   (x+0x2E, y+0x17), which is the "Pois" run 0x801D9B3C when both status bits
  *   0x80 and 0x20 are set and the shared word 0x80143E6C carries bit 0x20 or
  *   when bit 0x80 alone is set, the "Conf" run 0x801D9B44 when that shared word
@@ -164,17 +164,17 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag) {
 
   if ((record->status.word & 0xA0) == 0xA0) {
     if (D_80143E6C & 0x20) {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+      drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                     D_801D9B3C);
     } else {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+      drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                     D_801D9B44);
     }
   } else if (record->status.half & 0x80) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+    drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                   D_801D9B3C);
   } else if (record->status.half & 0x20) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
+    drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), align ? align : 1, 0x10,
                   D_801D9B44);
   }
 
@@ -194,7 +194,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag) {
   } else {
     align = 7;
   }
-  sprintf((char*)D_80145AD4, D_801D0C08, record->hp);
+  sprintf((char*)D_80145AD4, stepCounterFormatStrings, record->hp);
   drawGlyphString((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
 
   if (!flag) {
@@ -216,7 +216,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag) {
   } else {
     align = 7;
   }
-  sprintf((char*)D_80145AD4, D_801D0C08, record->mp);
+  sprintf((char*)D_80145AD4, stepCounterFormatStrings, record->mp);
   textX = (s16)(x + 0x16);
   textY = (s16)(y + 0x27);
   drawGlyphString(textX, textY, align, D_80145AD4);

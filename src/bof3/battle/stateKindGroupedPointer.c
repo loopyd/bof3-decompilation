@@ -20,5 +20,5 @@ void stateKindGroupedPointer(u32 selector, u32 value) {
   id = selector;
   battleStateCode = id;
   slot = claimFreeActionSlot(2u, D_800B6AB0[(id >> 8) & 0xFF][selector & 0xFF]) & 0xffu;
-  *(u32*)&D_801EC3A4[slot * 0x78] = value;
+  *(u32*)&actionSlotPointerTable[slot * 0x78] = value;
 }

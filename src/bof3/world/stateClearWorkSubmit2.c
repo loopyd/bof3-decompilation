@@ -8,7 +8,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind unknown */
 /* Shared submitter in the main executable; it receives the work record this
  * body publishes through the scratchpad pointer cell. Its own role is not
  * established here. */
-void func_80196718(void* record); /* @source 0x80196718 */
+void submitBattleRecord(void* record); /* @source 0x80196718 */
 
 /* @source 0x801F2C34
  * @behavior Entry 1 of the three-entry handler run at 0x801F3AB0, which the
@@ -16,7 +16,7 @@ void func_80196718(void* record); /* @source 0x80196718 */
  *           word 0 is 0x801F2C04 and word 2 the record-flag clear at
  *           0x801F2C68: clears byte 0x48 of the work record published through
  *           the scratchpad pointer cell 0x1F800044, then reloads that cell and
- *           passes the record to the shared submitter func_80196718. The cell
+ *           passes the record to the shared submitter submitBattleRecord. The cell
  *           is read again because the byte store may reach the cell word
  *           itself, so the body reads the cell twice instead of keeping a
  *           local. The record pointer is loaded before the 0x18-byte frame is
@@ -47,5 +47,5 @@ void func_80196718(void* record); /* @source 0x80196718 */
  */
 void stateClearWorkSubmit(void) {
   D_1F800044[0x48] = 0;
-  func_80196718(D_1F800044);
+  submitBattleRecord(D_1F800044);
 }

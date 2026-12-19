@@ -14,7 +14,7 @@ extern u8* scratchpadWorkPointer;
  * lowered by 2 in the other final arm.
  * @source 0x80148210 @kind data
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Four-byte table inside this payload's textbin row stateHandlerData, indexed by
  * bits 2-3 of the front record's byte 0x02 to supply the resource id passed to
@@ -64,7 +64,7 @@ extern void func_8014D6DC(s32 resource, s32 mode);
  * @match 100.00
  * @residual none
  *
- * Shape notes from the original bytes: loading D_80148210 into a pointer local
+ * Shape notes from the original bytes: loading workCounterRecordState into a pointer local
  * before the work halfword store, then using the direct cell for the increment
  * and the final arms, reproduces the original interleaved scheduling and the
  * two $v0/$v1 pointer assignments. The increment and the final threshold test
@@ -80,14 +80,14 @@ void stepCountdownAdvanceProgress(
   u8* progress;
   u8* shared;
 
-  shared = D_80148210;
+  shared = workCounterRecordState;
   *(u16*)(scratchpadWorkPointer + 0x3e) -= 0x10;
   phase = shared[2];
   if (phase < 0x80 && (phase & 3) == 0) {
     func_8014D6DC(D_801F43AC[(phase >> 2) & 3],
                   (*(u16*)(scratchpadWorkPointer + 0x58) - 2) & 0xffff);
   }
-  D_80148210[2]++;
+  workCounterRecordState[2]++;
   if (*(s16*)(scratchpadWorkPointer + 0x3e) < -0x280) {
     if (*(s8*)(scratchpadWorkPointer + 0x5d) >= -0x7f) {
       *(s8*)(scratchpadWorkPointer + 0x5d) -= 1;
@@ -104,8 +104,8 @@ void stepCountdownAdvanceProgress(
     (*progress)++;
   }
   if (*(s16*)(scratchpadWorkPointer + 0x3e) >= -0xc7f) {
-    *(u16*)(D_80148210 + 0xa) -= 2;
+    *(u16*)(workCounterRecordState + 0xa) -= 2;
   } else {
-    D_80148210[2] = 0;
+    workCounterRecordState[2] = 0;
   }
 }

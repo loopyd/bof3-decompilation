@@ -24,14 +24,14 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * byte because the first path to it never loaded it. Splat binds the address
  * through this target's generated undefined_syms_auto.txt, so no target-map row
  * is needed. */
-extern u8 D_80146374[]; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind data */
 
 /* Base of the three 0x140-byte-stride party work records the acting battler byte
  * selects; the same target's 0x801F04EC indexes the same base the same way. The
  * original reuses the loaded base across the helper call, so this body reaches
  * it through one kept address. Splat binds the address through this target's
  * generated undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Current work-record pointer cell of the main executable. The world and plchar
  * lifts read the same cell for the record byte 0x12B. This span saves the cell,
@@ -39,7 +39,7 @@ extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
  * func_801DD858, and writes the saved pointer back afterwards. Splat binds the
  * address through this target's generated undefined_syms_auto.txt, so no
  * target-map row is needed. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Shared battle record pointer cell of the main executable: it holds the record
  * this overlay's handlers queue. The same target's magic069 queue lifts store
@@ -57,7 +57,7 @@ extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * its own flat symbol; the two are byte +0x01 and word +0x74 of the same entry.
  * This target's generated undefined_syms_auto.txt carries both addresses. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared queued-slot allocator of the main executable: it takes a mode word and
  * a selector byte and returns the index of the slot it claimed. The bmagic and
@@ -67,7 +67,7 @@ u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-executable helper selected by the 0x100 id; the bmagic lifts call
  * the same entry with 0x100 and 0x101 and keep none of its answer. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* Shared resource-request helper of the main executable. The same target's
  * 0x801F04EC passes a party record byte plus 0x1C through it; this span passes
@@ -152,33 +152,33 @@ void decrementPointerResourceScript(void) {
         record = record801EB4E0;
         D_801EC331[offset] = 0;
         queued = record801EB4E0;
-        *(u32*)&D_801EC3A4[offset] = (u32)record;
+        *(u32*)&actionSlotPointerTable[offset] = (u32)record;
         queued[0xB]++;
 
         offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
         record2 = record801EB4E0;
         D_801EC331[offset] = 2;
         queued2 = record801EB4E0;
-        *(u32*)&D_801EC3A4[offset] = (u32)record2;
+        *(u32*)&actionSlotPointerTable[offset] = (u32)record2;
         queued2[0xB]++;
 
-        func_8015D71C(0x100);
+        requestResourceSelector(0x100);
 
-        index = D_80146374[0];
+        index = actingBattlerIndexState[0];
         if (index < 3u &&
-            (saved = D_80146250,
-             D_80146250 = &D_80145E90[index * 0x140],
+            (saved = publishedWorkRecordState,
+             publishedWorkRecordState = &partyWorkRecordTable[index * 0x140],
              func_801DD858(0),
-             D_80146250 = saved,
-             (index = D_80146374[0]) < 3u)) {
+             publishedWorkRecordState = saved,
+             (index = actingBattlerIndexState[0]) < 3u)) {
             work = g_battle_work;
-            party = &D_80145E90[index * 0x140];
+            party = &partyWorkRecordTable[index * 0x140];
             g_battle_work = party;
             selectActiveWorkSequence(party[8] + 0x10);
             g_battle_work = work;
             selectActiveWorkSequence(work[8] + 0x10);
         } else {
-            statePublishEnemyWork(D_80146374[0], 4);
+            statePublishEnemyWork(actingBattlerIndexState[0], 4);
         }
 
         g_battle_work[9] = 0x1E;

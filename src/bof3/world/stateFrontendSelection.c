@@ -18,9 +18,9 @@ extern u8 D_8014504A; /* @source 0x8014504A @kind data */
 /* Shared main-executable helpers outside this payload; the generated
  * undefined_funcs_auto.txt of this target binds their raw addresses, so no
  * target map row is added. */
-void func_8015C088(void);
-void func_80150224(s32 action_id);
-void func_8015B5A8(void* flag_bank, u8 bit_index);
+void startFrontendSession(void);
+void startFrontendAction(s32 action_id);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 
@@ -30,8 +30,8 @@ void clearUiSelectionState(void);
 /* @source 0x801F2F54
  * @behavior Four-state front-end sequence of this overlay keyed by the shared
  *           state-entry progress byte at 0x801448EC. State 0 starts the shared
- *           front end through func_8015C088, requests action 2 through
- *           func_80150224, latches the shared phase byte at 0x80143BB0 to 2
+ *           front end through startFrontendSession, requests action 2 through
+ *           startFrontendAction, latches the shared phase byte at 0x80143BB0 to 2
  *           and increments the progress byte. State 1 returns while that phase
  *           byte still reads 2 and otherwise clears the shared UI selection
  *           state through clearUiSelectionState. State 2 returns while the
@@ -40,7 +40,7 @@ void clearUiSelectionState(void);
  *           0x80146258, clears the UI selection state, clears the shared flag
  *           byte at 0x8014504A, sets flag 0x77 of the main-executable flag
  *           bank reached 0x63C bytes past the progress byte through
- *           func_8015B5A8 and resolves the front selection context (0x79,
+ *           clearSharedFlagBit and resolves the front selection context (0x79,
  *           0x1A0000, 0x350000, 3) through func_8019FA28. Every other value
  *           returns untouched. Takes no arguments and returns nothing; the
  *           0x18-byte frame keeps ra and s0, with s0 holding the progress-byte
@@ -83,8 +83,8 @@ void stateFrontendSelection(void) {
   state = &fairyProgress;
   switch (*state) {
   case 0:
-    func_8015C088();
-    func_80150224(2);
+    startFrontendSession();
+    startFrontendAction(2);
     D_80143BB0 = 2;
     *state = *state + 1;
     break;
@@ -102,7 +102,7 @@ void stateFrontendSelection(void) {
     D_80146258 ^= 0x16;
     clearUiSelectionState();
     D_8014504A = 0;
-    func_8015B5A8(state + 0x63C, 0x77);
+    clearSharedFlagBit(state + 0x63C, 0x77);
     func_8019FA28(0x79, 0x1A0000, 0x350000, 3);
     break;
   }

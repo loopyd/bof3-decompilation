@@ -37,7 +37,7 @@ extern u8 D_80143BB0;
 /* Shared gate halfword the entry arms return while it reads nonzero.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared selector bytes the two seeding arms publish 0xFF and 4 in.
  * @source 0x80143F1D @kind data
@@ -72,12 +72,12 @@ extern u16 D_80146258;
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_80150224(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id);
 void func_801BE1B0(u32 arg0);
 void setFrontLocalMode(u16 arg0);
-void func_8015C088(void);
+void startFrontendSession(void);
 void func_801C16B8(void);
 void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind function */
 
@@ -95,33 +95,33 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           progress byte reads 2, requests the selector context
  *           resolveFrontSelection(0x96, 0x3C8000, 0x378000, 0x81) and advances
  *           to 1. Sub-state 1, at progress 8, sets flag 0xA of the bank
- *           D_8014686C through func_8015B580, requests
+ *           D_8014686C through setSharedFlagBit, requests
  *           resolveFrontSelection(0x96, 0x158000, 0x230000, 3), publishes 0xFF
  *           in D_80143F1D and 4 in D_80143F1E and advances to 2. Sub-state 2
- *           advances to 3 once the gate halfword D_80143C40 is clear. Sub-state
+ *           advances to 3 once the gate halfword frontModeGateState is clear. Sub-state
  *           3 ticks D_80146876 down and, at zero, runs setFrontLocalMode(1),
  *           publishes 0x1F in D_8014832E and 4 in D_80146875 and increments the
  *           progress byte. Sub-state 4, at progress 0xA, requests
  *           resolveFrontSelection(0x96, 0x3C8000, 0xD0000, 0x83) and advances to
  *           5. Sub-state 5, at progress 0x18, sets flag 0xB through
- *           func_8015B580, requests resolveFrontSelection(0x96, 0x1A0000,
+ *           setSharedFlagBit, requests resolveFrontSelection(0x96, 0x1A0000,
  *           0x190000, 0x84) and advances to 6. Sub-state 6, at progress 0x1B,
  *           requests resolveFrontSelection(0x96, 0x3B0000, 0x368000, 0x85) and
  *           advances to 7. Sub-state 7, at progress 0x24, runs setFrontLocalMode(0)
  *           and advances to 8. Sub-state 8, once the gate halfword is clear,
  *           publishes 0 in D_8014832E, starts action 0x15 through
- *           func_80150224, publishes phase 2 in D_80143BB0 and advances to 9.
+ *           startFrontendAction, publishes phase 2 in D_80143BB0 and advances to 9.
  *           Sub-state 9 returns while D_80143BB0 still reads 2; otherwise it
  *           clears the byte-6 column of the 0xA4-byte row D_80181B18 selects in
  *           D_80144982, runs func_801C16B8 and yieldCallbackSlotScheduler(1),
  *           publishes 6 in D_80143BB0 and advances to 0xA. Sub-state 0xA, once
- *           D_80143BB0 is clear, runs func_8015C088, clears the progress byte,
- *           sets flag 0xC through func_8015B580, requests
+ *           D_80143BB0 is clear, runs startFrontendSession, clears the progress byte,
+ *           sets flag 0xC through setSharedFlagBit, requests
  *           resolveFrontSelection(0x96, 0x3C0000, 0x390000, 1), publishes 0xFF
  *           in D_80143F1D and D_80143F1E and advances to 0xB. Sub-state 0xB,
  *           once D_80143BB0 is clear, publishes 0x1F in D_8014832E, runs
  *           setFrontLocalMode(1) and advances to 0xC. Sub-state 0xC, once the gate
- *           halfword is clear, clears bit 3 of D_80146258, runs func_8015C058
+ *           halfword is clear, clears bit 3 of D_80146258, runs releaseFrontendOverlay
  *           and clears the primary and secondary state bytes. The body takes no
  *           arguments and returns nothing; its 0x18-byte frame keeps $ra at
  *           0x14 and $s0 at 0x10 for the D_80143BB0 pointer the 9 arm holds
@@ -169,14 +169,14 @@ void statePrimary3Steps(void) {
     if (g_ScenarioProgress != 8) {
       return;
     }
-    func_8015B580(D_8014686C, 0xA);
+    setSharedFlagBit(D_8014686C, 0xA);
     resolveFrontSelection(0x96, 0x158000, 0x230000, 3);
     D_80143F1D = 0xFF;
     D_80143F1E = 4;
     D_80146875 = 2;
     return;
   case 2:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_80146875 = 3;
@@ -206,7 +206,7 @@ void statePrimary3Steps(void) {
     if (g_ScenarioProgress != 0x18) {
       return;
     }
-    func_8015B580(D_8014686C, 0xB);
+    setSharedFlagBit(D_8014686C, 0xB);
     resolveFrontSelection(0x96, 0x1A0000, 0x190000, 0x84);
     D_80146875 = 6;
     return;
@@ -225,11 +225,11 @@ void statePrimary3Steps(void) {
     D_80146875 = 8;
     return;
   case 8:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_8014832E = 0;
-    func_80150224(0x15);
+    startFrontendAction(0x15);
     D_80143BB0 = 2;
     D_80146875 = 9;
     return;
@@ -250,9 +250,9 @@ void statePrimary3Steps(void) {
     if (D_80143BB0 != 0) {
       return;
     }
-    func_8015C088();
+    startFrontendSession();
     g_ScenarioProgress = 0;
-    func_8015B580(D_8014686C, 0xC);
+    setSharedFlagBit(D_8014686C, 0xC);
     resolveFrontSelection(0x96, 0x3C0000, 0x390000, 1);
     D_80143F1D = 0xFF;
     D_80143F1E = 0xFF;
@@ -267,11 +267,11 @@ void statePrimary3Steps(void) {
     D_80146875 = 0xC;
     return;
   case 12:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_80146258 &= 0xFFF7;
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     return;

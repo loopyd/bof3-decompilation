@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F7BEC
  * @behavior Overlay per-frame work handler: it reads the scratchpad work
  * object published by the pointer cell at 0x1F800044, saves the object's state
  * byte at offset 0x01, clears the object's halfword at offset 0x2E, stores that
  * saved state byte + 1 back to offset 0x01 and queues the front-end cue 0x215
- * through func_8015DF18(u16). It takes no arguments, returns nothing and
+ * through queueFrontendCue(u16). It takes no arguments, returns nothing and
  * touches no state other than those two object fields; the 0x18-byte frame only
  * keeps $ra across the call. The address is table entry 8 of the overlay's
  * per-frame handler table at 0x801FD178 (the word read at the table word
@@ -29,5 +29,5 @@ void stateFieldQueue(void) {
   step = work[1];
   *(u16 *)(work + 0x2E) = 0;
   work[1] = step + 1;
-  func_8015DF18(0x215);
+  queueFrontendCue(0x215);
 }

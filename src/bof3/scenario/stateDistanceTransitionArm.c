@@ -11,12 +11,12 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * copies into the work object's position pair.
  * @source 0x80145EC4 @kind data
  */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 
 /* Second word of that shared coordinate pair.
  * @source 0x80145EC8 @kind data
  */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 
 /* Shared distance helper in the main executable, outside this overlay's
  * payload; it takes the two coordinate words and answers the distance between
@@ -38,11 +38,11 @@ void stateClearClaimFlags(void);
  * byte reads 0. No in-image `jal` reaches the address and that run word is the
  * only image word naming it. It loads the work-object pointer cell at
  * 0x1F800044 before it creates its frame, seeds that object's word at 0x34 from
- * the shared coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8,
+ * the shared coordinate word sharedPositionXState and its word at 0x38 from sharedPositionYState,
  * and then stores into the object's word at 0x3C the distance the shared
  * main-executable helper sampleMapHeight computes from that pair, shifted left by
  * 16. That call takes a read of the 0x34 word just stored as its first argument
- * and the D_80145EC8 value still in a register as its second, and the 0x38
+ * and the sharedPositionYState value still in a register as its second, and the 0x38
  * store lands in its delay slot, so the first call carries both the seeded
  * coordinate and the second coordinate. The 0x3C store comes after the helper
  * call, through a second read of the pointer cell. It next calls the overlay's
@@ -93,8 +93,8 @@ void stateDistanceTransitionArm(
   u32 pad[4];
 
   work = workPointerCell;
-  *(s32*)&work[0x34] = D_80145EC4;
-  pairB = D_80145EC8;
+  *(s32*)&work[0x34] = sharedPositionXState;
+  pairB = sharedPositionYState;
   pairA = *(volatile s32*)&work[0x34];
   *(s32*)&work[0x38] = pairB;
   *(s32*)&workPointerCell[0x3C] = sampleMapHeight(pairA, pairB) << 16;

@@ -18,13 +18,13 @@ extern void func_801BE1B0(u32 arg0);
  * main-RAM flag bank and the flag id to set.
  * @source 0x8015B580
  */
-extern void func_8015B580(void* arg0, u8 bit_index);
+extern void setSharedFlagBit(void* arg0, u8 bit_index);
 
 /* Shared scenario flag clear helper of the main executable: called with the
  * same flag bank and the flag id to clear.
  * @source 0x8015B5A8
  */
-extern void func_8015B5A8(void* arg0, u8 bit_index);
+extern void clearSharedFlagBit(void* arg0, u8 bit_index);
 
 /* @source 0x801F3B4C
  * @behavior Overlay progress cleanup handler, referenced as a handler word by
@@ -47,8 +47,8 @@ extern void func_8015B5A8(void* arg0, u8 bit_index);
  * only slots 0, 2, 10, 12, 14 and 16 to arms and the rest to the shared
  * epilogue. The sibling releaseFrontendSetProgress switches on the same
  * fairyProgress progress byte and passes progress + 0x63C to the same flag set
- * helper; stepSeedingRequestingOff and runModeBitSelector name func_8015B580
- * the shared scenario flag set helper and func_8015B5A8 the clear helper;
+ * helper; stepSeedingRequestingOff and runModeBitSelector name setSharedFlagBit
+ * the shared scenario flag set helper and clearSharedFlagBit the clear helper;
  * stateTableCallsReset identifies the shared work cells and flag helpers.
  * @status exact
  * @match 100.00
@@ -63,46 +63,46 @@ void stateResetEffectFlags(void) {
     state = &uiMode;
     *state = 0;
     fairyProgress = 0;
-    func_8015B580(state + 0x63D, 0x51);
+    setSharedFlagBit(state + 0x63D, 0x51);
     break;
   case 2:
     func_801BE1B0(1);
     state = &uiMode;
     *state = 0;
     fairyProgress = 0;
-    func_8015B5A8(state + 0x63D, 0x51);
+    clearSharedFlagBit(state + 0x63D, 0x51);
     break;
   case 0xA:
     func_801BE1B0(2);
     state = &uiMode;
     *state = 0;
     fairyProgress = 0;
-    func_8015B580(state + 0x63D, 0x52);
-    func_8015B5A8(state + 0x63D, 0x53);
+    setSharedFlagBit(state + 0x63D, 0x52);
+    clearSharedFlagBit(state + 0x63D, 0x53);
     break;
   case 0xC:
     func_801BE1B0(3);
     state = &uiMode;
     *state = 0;
     fairyProgress = 0;
-    func_8015B5A8(state + 0x63D, 0x52);
-    func_8015B580(state + 0x63D, 0x53);
+    clearSharedFlagBit(state + 0x63D, 0x52);
+    setSharedFlagBit(state + 0x63D, 0x53);
     break;
   case 0xE:
     func_801BE1B0(4);
     state = &uiMode;
     *state = 0;
     fairyProgress = 0;
-    func_8015B580(state + 0x63D, 0x52);
-    func_8015B580(state + 0x63D, 0x53);
+    setSharedFlagBit(state + 0x63D, 0x52);
+    setSharedFlagBit(state + 0x63D, 0x53);
     break;
   case 0x10:
     func_801BE1B0(5);
     state = &uiMode;
     *state = 0;
     fairyProgress = 0;
-    func_8015B5A8(state + 0x63D, 0x52);
-    func_8015B5A8(state + 0x63D, 0x53);
+    clearSharedFlagBit(state + 0x63D, 0x52);
+    clearSharedFlagBit(state + 0x63D, 0x53);
     break;
   }
 }

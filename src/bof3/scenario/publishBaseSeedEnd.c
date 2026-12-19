@@ -3,7 +3,7 @@
 /* The shared work base the original publishes as the scratchpad cursor.
  * @source 0x80145E90 @kind unknown
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* This target's scratchpad work-object pointer cell. Kept in its named symbol
  * form so every access re-materialises the cell address, as the original does.
  * @source 0x1F800044 @kind unknown
@@ -16,13 +16,13 @@ extern u8* workObjectPointer;
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD4 @kind unknown */
-extern u8 D_80143FD4[];
+extern u8 frontEntryStepTable[];
 /* @source 0x80143FD8 @kind unknown */
-extern u8 D_80143FD8[];
+extern u8 entryPositionYTable[];
 /* @source 0x80143FF6 @kind unknown */
 extern u8 D_80143FF6[];
 /* @source 0x80143FF8 @kind unknown */
@@ -40,7 +40,7 @@ extern u8 D_801FE280[];
 u8 findFreeRecord(void);
 
 /* @source 0x801FD28C
- * @behavior Publishes the shared work base D_80145E90 as the scratchpad cursor
+ * @behavior Publishes the shared work base partyWorkRecordTable as the scratchpad cursor
  * at 0x1F800044, stores the front-end record index returned by findFreeRecord
  * into that base's byte 0x0B and, unless that byte reads 0xFF, seeds the
  * 0x74-byte front-end record it selects at 0x80143FC8: record byte 0x00 = 1,
@@ -69,17 +69,17 @@ u8 findFreeRecord(void);
 void publishBaseSeedEnd(u8 step) {
   u8* work;
 
-  workObjectPointer = D_80145E90;
+  workObjectPointer = partyWorkRecordTable;
   workObjectPointer[0x0B] = findFreeRecord();
 
   if (workObjectPointer[0x0B] != 0xFFu) {
     recordTable[(u32)workObjectPointer[0x0B] * 0x74u] = 1u;
-    D_80143FCD[(u32)workObjectPointer[0x0B] * 0x74u] = 6u;
+    frontEntryHandlerState[(u32)workObjectPointer[0x0B] * 0x74u] = 6u;
     D_80143FCE[(u32)workObjectPointer[0x0B] * 0x74u] = (u8)(step + 0x70u);
 
     work = workObjectPointer;
-    *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-    *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = D_801FE280[D_80144F5A];
+    *(u32*)(frontEntryStepTable + (u32)work[0x0B] * 0x74u) = 0u;
+    *(u32*)(entryPositionYTable + (u32)work[0x0B] * 0x74u) = D_801FE280[D_80144F5A];
     *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x2E);
     *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x30);
   }

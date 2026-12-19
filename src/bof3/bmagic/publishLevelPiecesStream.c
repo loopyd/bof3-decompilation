@@ -4,11 +4,11 @@
  * 0x140-byte-stride record array the front end and the battle overlays select
  * by a global byte. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added here. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Battle selection byte in main RAM, outside this overlay's image. It is read
  * unsigned, once, and scaled into the record table above. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Scratchpad work-object pointer cell, already bound by this target's map row
  * g_battle_work = 0x1F800044. Declared as a named symbol rather than through
@@ -43,7 +43,7 @@ extern void renderSpritePiece(u32 index, u32 abr, u8 level);
  *           reads the battle selection byte at 0x80146374 unsigned, keeps the
  *           scratchpad work-object pointer cell 0x1F800044 in a saved register,
  *           and stores the address of the 0x140-byte-stride record at that
- *           index of the D_80145E90 table into the cell. With that record
+ *           index of the partyWorkRecordTable table into the cell. With that record
  *           published it calls the sprite-piece drawer renderSpritePiece four
  *           times, once per piece: pieces 1 and 2 take 0x80 minus the saved
  *           object's byte 9 while pieces 0 and 3 take that byte unchanged, and
@@ -80,9 +80,9 @@ void publishLevelPiecesStream(
   u16 state;
   u32 slot;
 
-  index = D_80146374;
+  index = actingBattlerIndexState;
   saved = g_battle_work;
-  g_battle_work = &D_80145E90[index * 0x140];
+  g_battle_work = &partyWorkRecordTable[index * 0x140];
   renderSpritePiece(1, 2, 0x80 - saved[9]);
   renderSpritePiece(0, 1, 0x80 - saved[9]);
   renderSpritePiece(3, 2, saved[9]);

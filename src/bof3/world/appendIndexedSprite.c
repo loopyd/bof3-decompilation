@@ -19,12 +19,12 @@ u8* appendIndexedSprite(s32 spriteIndex, s32 drawMode, s16 x, s16 y) {
   primitive->b0 = 0x80;
   primitive->x0 = x;
   primitive->y0 = y;
-  primitive->clut = (D_801E2424[(u8)spriteIndex].clut_y << 6) |
-                    ((s32)D_801E2424[(u8)spriteIndex].clut_x >> 4 & 0x3f);
-  primitive->w = D_801E2424[(u8)spriteIndex].width;
-  primitive->h = D_801E2424[(u8)spriteIndex].height;
-  primitive->u0 = D_801E2424[(u8)spriteIndex].u;
-  primitive->v0 = D_801E2424[(u8)spriteIndex].v;
+  primitive->clut = (spriteGeometryTable[(u8)spriteIndex].clut_y << 6) |
+                    ((s32)spriteGeometryTable[(u8)spriteIndex].clut_x >> 4 & 0x3f);
+  primitive->w = spriteGeometryTable[(u8)spriteIndex].width;
+  primitive->h = spriteGeometryTable[(u8)spriteIndex].height;
+  primitive->u0 = spriteGeometryTable[(u8)spriteIndex].u;
+  primitive->v0 = spriteGeometryTable[(u8)spriteIndex].v;
   appendRenderPrim((u8)drawMode, 0x14);
   return (u8*)primitive;
 }

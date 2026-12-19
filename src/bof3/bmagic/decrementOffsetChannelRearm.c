@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C */
 
 /* @source 0x801EFE70
  * @behavior Decrements work byte 9 modulo 256. On zero, calls the shared
@@ -23,9 +23,9 @@ void decrementOffsetChannelRearm(void) {
   u32 *step;
 
   if (--g_battle_work[9] == 0) {
-    func_8015D71C(0x102);
+    requestResourceSelector(0x102);
     work = (u32 *)g_battle_work;
-    work[13] = D_80149308[0] + work[3];
+    work[13] = renderPairXState[0] + work[3];
     work[14] = D_8014930C[0] + work[4];
     ((u8 *)work)[0xB] = 0;
     g_battle_work[9] = 0x10;

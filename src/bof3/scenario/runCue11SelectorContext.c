@@ -10,7 +10,7 @@ extern u8 D_80143BB0;
  * while it reads 0.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end mode halfword of the main executable: the start arm raises
  * mode bit 0x80.
@@ -40,7 +40,7 @@ extern u32 D_8014686C;
  * with ori.
  * @source 0x80146871 @kind data
  */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 
 /* Shared primary scenario state byte of the main executable: the closing arm
  * requests primary state 0.
@@ -70,7 +70,7 @@ extern void setFrontLocalMode(u16 arg0);
  * its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared helper of the main executable called by the fifth substate before it
  * advances progress.
@@ -82,7 +82,7 @@ extern void func_80153DE8(void);
  * flag word and the bit argument.
  * @source 0x8015B580 @kind function
  */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared front-end record release helper of the main executable.
  * @source 0x8015D404 @kind function
@@ -92,7 +92,7 @@ extern void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue queue helper of the main executable.
  * @source 0x80161C20 @kind function
  */
-extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* Shared front selector/context setter of the shared executable, outside this
  * payload: it seeds a context with a selection seed, two context words and a
@@ -116,15 +116,15 @@ extern void func_801A78F8(void);
  *
  * Sub-state 0 advances the sub-state byte to 3, releases the front-end records
  * through func_8015D404 (0x8015D404) with (0, 0), queues the front-end cue
- * func_80161C20 (0x80161C20) with selection id 0x11, level 0x64 and shape 8,
+ * activateFrontendSelection (0x80161C20) with selection id 0x11, level 0x64 and shape 8,
  * clears the shared effect bank byte D_8014832E (0x8014832E), raises mode bit
  * 0x80 of the shared halfword D_80146258 (0x80146258), then joins the shared
- * tail that starts front-end action 0x10 through func_80150224 (0x80150224)
+ * tail that starts front-end action 0x10 through startFrontendAction (0x80150224)
  * and latches the shared phase byte D_80143BB0 (0x80143BB0) to 2.
  *
  * Sub-state 3 returns while D_80143BB0 still reads 2, otherwise sets the
  * shared main-RAM byte D_80146866 (0x80146866) to 1, advances the sub-state
- * byte to 4, calls the flag helper func_8015B580 (0x8015B580) with the shared
+ * byte to 4, calls the flag helper setSharedFlagBit (0x8015B580) with the shared
  * flag word D_8014686C (0x8014686C) and bit 0x3E, and seeds the front selector
  * context through resolveFrontSelection (0x8019FA28) with seed 0xD, context
  * words 0x80000 and 0x530000 and kind 0x81.
@@ -132,15 +132,15 @@ extern void func_801A78F8(void);
  * Sub-state 4 returns unless g_ScenarioProgress (0x80146864) reads 7, then
  * sets front-end mode 0xD through setFrontLocalMode (0x8014ECAC) and advances the
  * sub-state byte to 5. Sub-state 5 returns while the shared header gate
- * halfword D_80143C40 (0x80143C40) reads nonzero; otherwise it clears
- * D_8014832E, advances the sub-state byte to 7, raises bit 0 of D_80146871
+ * halfword frontModeGateState (0x80143C40) reads nonzero; otherwise it clears
+ * D_8014832E, advances the sub-state byte to 7, raises bit 0 of sharedFrontFlagState
  * (0x80146871), runs func_80153DE8 (0x80153DE8), stores 8 in g_ScenarioProgress
  * and joins the shared tail that starts front-end action 0x1C through
- * func_80150224 and latches D_80143BB0 to 2.
+ * startFrontendAction and latches D_80143BB0 to 2.
  *
  * Sub-state 7 returns while D_80143BB0 reads 2, then sets front-end mode 0xE
  * through setFrontLocalMode, arms D_8014832E to 0x1F and advances the sub-state
- * byte to 8. Sub-state 8 returns while D_80143C40 reads nonzero, then stores 9
+ * byte to 8. Sub-state 8 returns while frontModeGateState reads nonzero, then stores 9
  * in both g_ScenarioProgress and D_80146875. Sub-state 9 returns unless
  * g_ScenarioProgress reads 0x14; otherwise it clears D_80146875, the shared
  * primary state byte D_80146874 (0x80146874) and D_8014832E, seeds the front
@@ -165,10 +165,10 @@ void runCue11SelectorContext(void) {
   case 0:
     D_80146875 = 3;
     func_8015D404(0, 0);
-    func_80161C20(0x11, 0x64, 8);
+    activateFrontendSelection(0x11, 0x64, 8);
     D_8014832E = 0;
     D_80146258 |= 0x80;
-    func_80150224(0x10);
+    startFrontendAction(0x10);
     D_80143BB0 = 2;
     break;
   case 3:
@@ -177,7 +177,7 @@ void runCue11SelectorContext(void) {
     }
     D_80146866 = 1;
     D_80146875 = 4;
-    func_8015B580(D_8014686C, 0x3E);
+    setSharedFlagBit(D_8014686C, 0x3E);
     resolveFrontSelection(0xD, 0x80000, 0x530000, 0x81);
     break;
   case 4:
@@ -188,15 +188,15 @@ void runCue11SelectorContext(void) {
     D_80146875 = 5;
     break;
   case 5:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
     D_80146875 = 7;
-    D_80146871 |= 1;
+    sharedFrontFlagState |= 1;
     func_80153DE8();
     g_ScenarioProgress = 8;
-    func_80150224(0x1C);
+    startFrontendAction(0x1C);
     D_80143BB0 = 2;
     break;
   case 7:
@@ -208,7 +208,7 @@ void runCue11SelectorContext(void) {
     D_80146875 = 8;
     break;
   case 8:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     g_ScenarioProgress = 9;

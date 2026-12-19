@@ -29,7 +29,7 @@ void runPassAllLocal(void)
   volatile u8 *count;
 
   stateRefreshFlagStatus();
-  selected = (u8 *)&D_80146394;
+  selected = (u8 *)&damageTargetIndexState;
   if (*selected < 3) {
     index = 0;
     if (localBattlerCount != 0) {
@@ -39,6 +39,6 @@ void runPassAllLocal(void)
         index += 1;
       } while ((u8)index < *count);
     }
-    battlerFlagRecords[*(u8 *)&D_80146394].flags_00 &= ~0x400;
+    battlerFlagRecords[*(u8 *)&damageTargetIndexState].flags_00 &= ~0x400;
   }
 }

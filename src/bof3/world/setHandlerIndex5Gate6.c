@@ -2,7 +2,7 @@
 
 extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
 extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F3D04
  * @behavior Loads the shared gate byte areaMode; while that byte is nonzero
@@ -16,7 +16,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex5Gate(void) {
   if (areaMode != 0) {
-    D_801D4286 = 5;
+    handlerIndexState = 5;
   }
   areaStatusCode = 0xFFFF;
 }

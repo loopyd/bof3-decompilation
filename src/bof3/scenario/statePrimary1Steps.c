@@ -27,7 +27,7 @@ extern u8 D_80146875;
 /* Shared front state byte whose bit 0 the two reset arms clear.
  * @source 0x80146871 @kind data
  */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 
 /* Shared flag-bank pointer the legs pass to the bit helpers.
  * @source 0x8014686C @kind data
@@ -42,7 +42,7 @@ extern u8 exeFlagBank;
 /* Shared gate halfword the mode-2 arm waits on before it starts its action.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared position halfwords the mode-3 and mode-5 arms hand to the overlay
  * move helper.
@@ -57,7 +57,7 @@ extern s16 D_801492DA;
  * mode-20 tail sets.
  * @source 0x80145029 @kind data
  */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 /* @source 0x8014504A @kind data
  */
 extern u8 D_8014504A;
@@ -88,17 +88,17 @@ extern u8 recordTable[];
  * data word at 0x801FC4C0. */
 extern u8 D_801FC4C0;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void func_80150224(s32 action_id);
-void func_8015C058(void);
+void startFrontendAction(s32 action_id);
+void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
-void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
+void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
 void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 
 /* @source 0x801F7BA0
@@ -113,28 +113,28 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  *           request the previous arm made. Sub-state 0 clears the scenario
  *           progress byte and queues helper action 1 through func_801BE1B0
  *           before advancing to 1. Sub-state 1, once progress reads 1, sets
- *           flag bit 1 of the bank D_8014686C through func_8015B580, requests
+ *           flag bit 1 of the bank D_8014686C through setSharedFlagBit, requests
  *           the selector context resolveFrontSelection(0xBD, 0x10000000, 0x14000000,
  *           2), publishes 2 in D_8014504B, clears the paired halfword
- *           D_80144F54, copies D_80145029 into D_80143F1F and sets bit 0 of the
- *           shared front state byte D_80146871, then advances to 2. Sub-state 2
- *           starts action 0x12 through func_80150224 once the gate halfword
- *           D_80143C40 is clear, publishes phase 2 and advances to 3.
+ *           D_80144F54, copies frontSelectionState into D_80143F1F and sets bit 0 of the
+ *           shared front state byte sharedFrontFlagState, then advances to 2. Sub-state 2
+ *           starts action 0x12 through startFrontendAction once the gate halfword
+ *           frontModeGateState is clear, publishes phase 2 and advances to 3.
  *           Sub-states 3 and 5, while the phase is not 2, call the overlay move
  *           helper claimSignedVectorRecord with action 0x13, the shared position pair
  *           D_801492D8/D_801492DA, the step -0x200 or 0x400, 0x20 and 0, and
  *           advance to 4 and 6; while the phase still reads 2 they hand 0x98
- *           and 0x28 or 0x38 to func_801647C4 instead. Sub-states 4 and 6 start
- *           action 0x13 or 0x14 through func_80150224 unless the field record
+ *           and 0x28 or 0x38 to drawCursorMarker instead. Sub-states 4 and 6 start
+ *           action 0x13 or 0x14 through startFrontendAction unless the field record
  *           the payload byte D_801FC4C0 selects in the 0x74-byte-stride table
  *           recordTable has its busy bit 0 set, then advance to 5 and 7.
- *           Sub-state 7 runs the shared front-end step func_8015C058, sets flag
- *           bit 1 of D_8014686C through func_8015B5A8, requests the selector
+ *           Sub-state 7 runs the shared front-end step releaseFrontendOverlay, sets flag
+ *           bit 1 of D_8014686C through clearSharedFlagBit, requests the selector
  *           context resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x82) and clears
  *           the state tuple and bit 0 of the front state byte, or hands 0x98
- *           and 0x10 to func_801647C4 while the phase reads 2. Sub-states 20 and
+ *           and 0x10 to drawCursorMarker while the phase reads 2. Sub-states 20 and
  *           25 share one arm: while the phase is not 2 they either run
- *           func_8015B5A8 with flag 0x77 of exeFlagBank and request selector
+ *           clearSharedFlagBit with flag 0x77 of exeFlagBank and request selector
  *           context 0x83 when the sub-state is 20, or set flags 2 and 3 of
  *           D_8014686C, request selector context 0x84 and publish 0xFF in
  *           D_80143F1E otherwise, and both finish by setting flag 0x8A of
@@ -207,10 +207,10 @@ void statePrimary1Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    func_8015B580(D_8014686C, 1);
+    setSharedFlagBit(D_8014686C, 1);
     resolveFrontSelection(0xBD, 0x10000000, 0x14000000, 2);
-    front = &D_80146871;
-    copied = D_80145029;
+    front = &sharedFrontFlagState;
+    copied = frontSelectionState;
     flag = *front;
     D_8014504B = 2;
     D_80144F54 = 0;
@@ -219,10 +219,10 @@ void statePrimary1Steps(void) {
     *front = flag | 1;
     return;
   case 2:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
-    func_80150224(0x12);
+    startFrontendAction(0x12);
     D_80143BB0 = 2;
     D_80146875 = 3;
     return;
@@ -232,13 +232,13 @@ void statePrimary1Steps(void) {
       D_80146875 = 4;
       return;
     }
-    func_801647C4(0x98, 0x28, 0);
+    drawCursorMarker(0x98, 0x28, 0);
     return;
   case 4:
     if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1) != 0) {
       return;
     }
-    func_80150224(0x13);
+    startFrontendAction(0x13);
     D_80143BB0 = 2;
     D_80146875 = 5;
     return;
@@ -248,29 +248,29 @@ void statePrimary1Steps(void) {
       D_80146875 = 6;
       return;
     }
-    func_801647C4(0x98, 0x38, 0);
+    drawCursorMarker(0x98, 0x38, 0);
     return;
   case 6:
     if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1) != 0) {
       return;
     }
-    func_80150224(0x14);
+    startFrontendAction(0x14);
     D_80143BB0 = 2;
     D_80146875 = 7;
     return;
   case 7:
     if (D_80143BB0 != 2) {
-      func_8015C058();
-      func_8015B5A8(D_8014686C, 1);
+      releaseFrontendOverlay();
+      clearSharedFlagBit(D_8014686C, 1);
       resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x82);
-      state = &D_80146871;
+      state = &sharedFrontFlagState;
       bits = *state;
       D_80146874 = 0;
       D_80146875 = 0;
       *state = bits & 0xFE;
       return;
     }
-    func_801647C4(0x98, 0x10, 0);
+    drawCursorMarker(0x98, 0x10, 0);
     return;
   case 20:
   case 25:
@@ -278,20 +278,20 @@ void statePrimary1Steps(void) {
       return;
     }
     if (D_80146875 == 20) {
-      func_8015B5A8((u32)&exeFlagBank, 0x77);
+      clearSharedFlagBit((u32)&exeFlagBank, 0x77);
       D_8014504A = 0;
       resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x83);
     } else {
-      func_8015B580(D_8014686C, 2);
-      func_8015B580(D_8014686C, 3);
+      setSharedFlagBit(D_8014686C, 2);
+      setSharedFlagBit(D_8014686C, 3);
       resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x84);
       D_80143F1E = 0xFF;
     }
-    func_8015B580((u32)&exeFlagBank, 0x8A);
+    setSharedFlagBit((u32)&exeFlagBank, 0x8A);
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
     D_80146874 = 0;
     D_80146875 = 0;
-    D_80146871 &= 0xFE;
+    sharedFrontFlagState &= 0xFE;
   }
 }

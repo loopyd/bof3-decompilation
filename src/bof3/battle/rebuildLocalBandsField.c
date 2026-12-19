@@ -10,13 +10,13 @@ typedef struct Battle03FieldBand {
 
 /* @source 0x801E0B64
  * @behavior Rebuilds the field record selected by byte +0x13C of the published
- *   local work record D_80146250 through func_80164A44. Then, for all
- *   localBattlerCount D_80145E90 local work records, copies the six-byte
+ *   local work record publishedWorkRecordState through rebuildFieldRecord. Then, for all
+ *   localBattlerCount partyWorkRecordTable local work records, copies the six-byte
  *   identity run at +0x0E and the 0x20-byte position/colour band at +0x1C of
- *   that record's field record (selected by the D_80145FCC byte at the record's
+ *   that record's field record (selected by the characterIndexTable byte at the record's
  *   own offset) into the record's +0x82 bytes and +0xB0 band. It then calls
  *   func_800AAA74, mirrors every +0xB0 band into the parallel band 0x20 bytes
- *   earlier at +0x90 (D_80145F20), calls stateApplyPartyTemplate and closes with one
+ *   earlier at +0x90 (partyMaxHpTable), calls stateApplyPartyTemplate and closes with one
  *   func_800A9BD8 refresh per battler index.
  * @status exact
  * @match 100.00
@@ -32,8 +32,8 @@ void rebuildLocalBandsField(void) {
   u8*                               src;
   u8*                               dst;
 
-  field_index = ((u8*)D_80146250)[0x13c];
-  func_80164A44((u32)((u8*)D_80144968 + field_index * 0xa4));
+  field_index = ((u8*)publishedWorkRecordState)[0x13c];
+  rebuildFieldRecord((u32)((u8*)characterRecordTable + field_index * 0xa4));
 
   count = &localBattlerCount;
   index = 0;
@@ -41,10 +41,10 @@ void rebuildLocalBandsField(void) {
     do {
       s32 work_offset;
 
-      work_base = (u8*)D_80145E90 + 0x74;
-      templates = (u8*)D_80144968;
+      work_base = (u8*)partyWorkRecordTable + 0x74;
+      templates = (u8*)characterRecordTable;
       work_offset = (s32)index * 0x140;
-      field_index = D_80145FCC[work_offset];
+      field_index = characterIndexTable[work_offset];
       src = templates + field_index * 0xa4;
       dst = (u8*)(work_offset + work_base);
       dst[0x0e] = src[0x0e];
@@ -71,8 +71,8 @@ void rebuildLocalBandsField(void) {
       s32 band_offset;
 
       band_offset = (s32)index * 0x140;
-      *(Battle03FieldBand*)(band_offset + D_80145F20) =
-          *(Battle03FieldBand*)(band_offset + D_80145F20 + 0x20);
+      *(Battle03FieldBand*)(band_offset + partyMaxHpTable) =
+          *(Battle03FieldBand*)(band_offset + partyMaxHpTable + 0x20);
       index += 1;
     } while (index < *band_count);
   }

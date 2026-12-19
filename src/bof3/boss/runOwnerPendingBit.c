@@ -3,14 +3,14 @@
 /* One record of the shared battle record table the main program indexes at
  * 0x801468FC. The scaled index of the original is a 0x98-byte stride
  * (sll 2, add index, sll 2, sub index, sll 3), the same element size the
- * reviewed D_8014688E battle scan records of the main executable carry. Only
+ * reviewed ownerScanRecordTable battle scan records of the main executable carry. Only
  * the record address is used here: the argument goes to the shared routine at
  * 0x8015C264 and no field of the record is read in this body. */
 typedef struct Boss00216OwnerRecord {
   u8 bytes[0x98];
 } Boss00216OwnerRecord;
 
-extern Boss00216OwnerRecord D_801468FC[]; /* @source 0x801468FC @kind data */
+extern Boss00216OwnerRecord workRecordAnimationTable[]; /* @source 0x801468FC @kind data */
 
 /* Work-object pointer cell in scratchpad; the original reads the cell once, in
  * the body below the shared routine's success test. */
@@ -35,7 +35,7 @@ u8 findPendingOwnerRecord(u8 id); /* @source 0x800AC7D0 */
  * at 0x800C1BD4 of BIN/BOSS/BOSS033.EMI#16, and an overlay of the game
  * directory family at 0x801A9944 passes script bytes through the same six
  * slots, so only the argument shape is known. */
-s32 func_8015C264(Boss00216OwnerRecord *record, s32 arg1, s32 arg2, s32 arg3,
+s32 updateOwnerRecord(Boss00216OwnerRecord *record, s32 arg1, s32 arg2, s32 arg3,
                   s32 arg4, s32 arg5, s32 arg6); /* @source 0x8015C264 */
 
 /* Shared main-program battler pending-bit clear: clears one bit of the pending
@@ -76,7 +76,7 @@ void runOwnerPendingBit(
 
   stepActiveWorkSequence();
 
-  if (func_8015C264(&D_801468FC[findPendingOwnerRecord(0)], 0, -0xE, 0x40, -0x400,
+  if (updateOwnerRecord(&workRecordAnimationTable[findPendingOwnerRecord(0)], 0, -0xE, 0x40, -0x400,
                     0xFF, 0) == 0) {
     clearPendingBit(scratchpadWorkPointer[5]);
     flags = &battleStateFlags;

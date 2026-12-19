@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * stays one named row and the loop reaches it through its own pointer local:
  * the original keeps the pre-loop base and the loop base as two live values,
  * carrying the second as a copy of the first at loop entry. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Third of the three consecutive SVECTORs this body projects, at scratchpad
  * 0x1F800024 (the earlier two sit at 0x1F800014 and 0x1F80001C), bound by the
@@ -31,7 +31,7 @@ extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the bmagic fan siblings of other overlays give
  * their own seed helper. */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
@@ -92,7 +92,7 @@ void renderProjectedFan(void) {
   GpuAppendPrim(5, 0xC);
 
   work = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = work[0xA] << 4;
   third = &D_1F800024;
   third->vx = (mathSineFixed(0) * *radius) >> 12;
@@ -105,7 +105,7 @@ void renderProjectedFan(void) {
   PSX_REF(u16, 0x1F800018u) = 0;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     x = verts[2].vx;
     y = verts[2].vy;

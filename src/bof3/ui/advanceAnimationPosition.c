@@ -25,10 +25,10 @@ void advanceAnimationPosition(void) {
   route = work->route_index_08;
   work->counter_3E = counter + 16;
   speed = work->speed_70 + 2;
-  offs_a = D_80181B94[route * 2] * speed;
-  offs_b = D_80181B98[route * 2] * speed;
+  offs_a = routeOffsetXTable[route * 2] * speed;
+  offs_b = routeOffsetYTable[route * 2] * speed;
   result = func_80154F28(work->coord_x_34 + offs_a, work->coord_y_38 + offs_b);
-  threshold_index = D_80146250[0x79];
+  threshold_index = publishedWorkRecordState[0x79];
   work = g_game_work;
   threshold = movementThresholds[threshold_index];
   if (FIELD_REF(s16, work, 0x3E) >= result - threshold) {

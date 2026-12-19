@@ -15,10 +15,10 @@ typedef struct World04Area15213LayerEntry {
 } World04Area15213LayerEntry;
 
 /* Shared mask word tested against the six-entry first and second layer scans. */
-extern u16 D_80145AB4;
+extern u16 markerLayerMaskTable;
 
 /* Shared mask word tested against the eight-entry third layer scan. */
-extern u16 D_80145AC0;
+extern u16 panelGateMaskState;
 
 /* Shared halfword whose bit 0x4000 selects the fourth layer. */
 extern u16 D_80146258;
@@ -113,7 +113,7 @@ void drawMarkerSpriteLayers(
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)arg1, 1);
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F4DEC[i].mask)) {
+      if (markerLayerMaskTable & (D_801F4DEC[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                       (u8)(D_801F4DEC[i].field_02 + 1));
         break;
@@ -121,7 +121,7 @@ void drawMarkerSpriteLayers(
     }
   } else {
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F4DEC[i].mask)) {
+      if (markerLayerMaskTable & (D_801F4DEC[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                       D_801F4DEC[i].field_02);
         break;
@@ -132,7 +132,7 @@ void drawMarkerSpriteLayers(
   if ((u32)((mapCode + 0x60) & 0xff) >= 2) {
     emitSemiTransparentSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F4DEC[i].mask)) {
+      if (panelGateMaskState & (D_801F4DEC[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                       (u8)(D_801F4DEC[i].field_02 + 1));
         break;
@@ -140,7 +140,7 @@ void drawMarkerSpriteLayers(
     }
   } else {
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F4DEC[i].mask)) {
+      if (panelGateMaskState & (D_801F4DEC[i].mask)) {
         emitSemiTransparentSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                       D_801F4DEC[i].field_02);
         break;

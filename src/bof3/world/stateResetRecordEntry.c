@@ -12,13 +12,13 @@ typedef struct WorkRecordBytes {
 
 /* Pointer cell publishing the active work record; every record access below
  * re-reads it because a record store may alias the cell. */
-extern WorkRecordBytes *D_80148208;
+extern WorkRecordBytes *workRecordPointerState;
 extern WorkRecordBytes workRecordTable[];
 extern u8 D_80146867;
 extern u8 uiMode;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F5EBC
  * @behavior Overlay entry handler: runs the shared front-end startup helper at
@@ -52,16 +52,16 @@ s32 stateResetRecordEntry(
   s32 index;
   u8 state;
 
-  func_8015C088();
+  startFrontendSession();
   state = 4;
-  D_80148208->bytes[1] = state;
+  workRecordPointerState->bytes[1] = state;
   do {
-    D_80148208->bytes[0x77] = 0;
-    index = D_80148208 - workRecordTable;
-    *(u16 *)((u8 *)D_80148208 + 0x7E) = 0;
+    workRecordPointerState->bytes[0x77] = 0;
+    index = workRecordPointerState - workRecordTable;
+    *(u16 *)((u8 *)workRecordPointerState + 0x7E) = 0;
   } while (0);
   D_80146867 = (u8)index;
   uiMode = state;
-  D_801448ED = 9;
+  fairySlotIndexState = 9;
   return 0;
 }

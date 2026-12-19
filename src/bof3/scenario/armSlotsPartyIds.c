@@ -5,15 +5,15 @@ extern u8 D_80144F5D;
 extern u8 D_80144F5E;
 extern u8 D_80144F5F;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FBFA8
  * @behavior Overlay per-record callback: it first re-arms the three-entry
- * overlay effect group for ids 0, 1 and 5 through func_80166E88(0, 1, 5, 0),
+ * overlay effect group for ids 0, 1 and 5 through armEffectGroup(0, 1, 5, 0),
  * then clears the shared live-local work-record count byte D_80146254, then
- * runs the per-id effect teardown func_801C187C for ids 0, 1 and 5 in that
+ * runs the per-id effect teardown tearEffectById for ids 0, 1 and 5 in that
  * order, and finishes with the no-argument helper func_801C1630. After that
  * helper returns it publishes three literal party ids into the upper half of
  * the shared party-id list by storing 7, 8 and 5 into the three consecutive
@@ -49,11 +49,11 @@ void func_801C1630(void);
  * @residual none
  */
 void armSlotsPartyIds(void) {
-  func_80166E88(0, 1, 5, 0);
+  armEffectGroup(0, 1, 5, 0);
   D_80146254 = 0;
-  func_801C187C(0);
-  func_801C187C(1);
-  func_801C187C(5);
+  tearEffectById(0);
+  tearEffectById(1);
+  tearEffectById(5);
   func_801C1630();
   D_80144F5D = 7;
   D_80144F5E = 8;

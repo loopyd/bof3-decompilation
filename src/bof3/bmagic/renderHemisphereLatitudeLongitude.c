@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * biased profile pointer after every rotator sample, which is why the cell
  * carries its own symbol while the halfwords around it are reached as
  * displacements of the tint cell. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint halfword at 0x1F80000A, the signed work byte 0x5D times
  * fifteen. It is the base of two biased pointers: the profile block the band
@@ -24,7 +24,7 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
  * `addiu 0x4` the original forms against this register. Each pass re-reads the
  * cell for its three colour bytes through its own absolute `lui` pair, because
  * the primitive stores may alias it. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad vertex halfword at 0x1F80001C, the x element of the second vertex
  * of the quad the band walk seeds. The original forms this address with its own
@@ -162,16 +162,16 @@ void renderHemisphereLatitudeLongitude(
   u8 band;
   u8 i;
 
-  tint_cell = (u16 *)&D_1F80000A;
+  tint_cell = (u16 *)&scratchpadCentreXState;
   *tint_cell = (s8)g_battle_work[0x5D] * 15;
-  D_1F800000 = g_battle_work[9] << 4;
+  scratchpadTypeFlagsTable = g_battle_work[9] << 4;
   band = 9;
   cells = (s16 *)(tint_cell - 3);
   ring = (s16 *)(tint_cell + 2);
   next = (SVECTOR *)&D_1F80001C;
   shape = next - 1;
-  cells[-1] = (mathSineFixed(0x400) * D_1F800000) >> 12;
-  cells[1] = (mathCosineFixed(0x400) * D_1F800000) >> 12;
+  cells[-1] = (mathSineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
+  cells[1] = (mathCosineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
   do {
     angle = band << 7;
     cells[0] = cells[-1];
@@ -211,7 +211,7 @@ void renderHemisphereLatitudeLongitude(
       RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
                     (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,
                     &depth, &flag);
-      tint_cell = (u16 *)&D_1F80000A;
+      tint_cell = (u16 *)&scratchpadCentreXState;
       prim->r0 = (u8)*tint_cell;
       prim->g0 = (u8)*tint_cell;
       prim->b0 = (u8)*tint_cell;

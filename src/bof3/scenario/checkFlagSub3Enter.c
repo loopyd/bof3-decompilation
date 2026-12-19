@@ -4,9 +4,9 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FDA90
  * @behavior Overlay handler reached only indirectly: the address is entry 9
@@ -15,13 +15,13 @@ void func_8015C088(void);
  * (0x801FD280) indexes with the signed byte returned by findPendingWorldRecord
  * (0x801FE474, 14) and calls with jalr, so no in-image jal targets this
  * address, and the lookup helper can only select indices 0 through 13 for that
- * call. It first takes the two-stage wait func_8015B5D4 on the shared flag word
+ * call. It first takes the two-stage wait testSharedFlagBit on the shared flag word
  * D_8014686C (0x8014686C, read with lui/lw into $a0) for wait id 0x3D. A
- * non-zero return runs the shared front-end startup helper func_8015C088 and
+ * non-zero return runs the shared front-end startup helper startFrontendSession and
  * then requests primary scene state 8 with secondary sub-state 3 by storing 3 in
  * the shared sub-state byte D_80146875 and then 8 in the shared state byte
  * D_80146874, arms scenario flag bit 0x1B of the shared flag word through
- * func_8015B580(D_8014686C, 0x1B) and answers 1, that constant filling the j
+ * setSharedFlagBit(D_8014686C, 0x1B) and answers 1, that constant filling the j
  * delay slot of the jump to the shared epilogue while the reloaded flag word
  * sits ahead of both byte stores. A zero return runs the same startup helper and
  * requests the same primary state 8 with sub-state 5 instead: it stores 5 in
@@ -41,16 +41,16 @@ void func_8015C088(void);
  * @residual none
  */
 s32 checkFlagSub3Enter(void) {
-  if (func_8015B5D4(D_8014686C, 0x3D) == 0) {
-    func_8015C088();
+  if (testSharedFlagBit(D_8014686C, 0x3D) == 0) {
+    startFrontendSession();
     D_80146875 = 5;
     D_80146874 = 8;
     return 1;
   }
 
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 3;
   D_80146874 = 8;
-  func_8015B580(D_8014686C, 0x1B);
+  setSharedFlagBit(D_8014686C, 0x1B);
   return 1;
 }

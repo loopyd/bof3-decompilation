@@ -29,13 +29,13 @@ extern u8 D_8014686B;
  * nonzero return value.
  * @source 0x8015B5D4
  */
-extern s32 func_8015B5D4(u32 flag_bank, s32 bit_index);
+extern s32 testSharedFlagBit(u32 flag_bank, s32 bit_index);
 
 /* Shared frontend cue dispatcher of the main executable at 0x8015DF18; the cue
  * id arrives zero-extended in the whole argument word.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3E38
  * @behavior Entry 1, the second of the six handlers of the byte-+0x02 run based
@@ -103,10 +103,10 @@ extern void func_8015DF18(u16 cue);
 void queueIsFlagNonzero(
     void) {
   if ((FIELD_REF(s16, workRecordCursor1F800044, 0x36) == 0 &&
-       func_8015B5D4((u32)&exeFlagBank, 0xD) != 0) ||
+       testSharedFlagBit((u32)&exeFlagBank, 0xD) != 0) ||
       (FIELD_REF(s16, workRecordCursor1F800044, 0x36) != 0 &&
        D_8014686B != 0)) {
-    func_8015DF18(0x20D);
+    queueFrontendCue(0x20D);
     workRecordCursor1F800044[0x09] = 0;
     workRecordCursor1F800044[0x02] += 1;
   }

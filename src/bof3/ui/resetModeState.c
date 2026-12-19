@@ -12,8 +12,8 @@
  */
 void resetModeState(void) {
   modeIndex = 0;
-  D_801D4286 = 0;
-  D_801D4287 = 0;
-  D_801D4288 = 0;
-  D_801D4289 = 0;
+  handlerIndexState = 0;
+  handlerGapLowState = 0;
+  handlerGapHighState = 0;
+  panelSlidePhaseState = 0;
 }

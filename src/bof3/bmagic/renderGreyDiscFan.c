@@ -9,7 +9,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -19,7 +19,7 @@ s32 GetGraphType(void);
  * a callee-saved register before the first sampler call and derives the radius
  * base from it by subtracting five halfwords, so the cell is a live address and
  * not a folded constant. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad next-sample cell at 0x1F800024, the x halfword this body writes
  * before entering the loop and then carries forward each pass. The original
@@ -37,7 +37,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * `lui $at` plus `sh` form rather than through a pointer, so the source stores
  * through the cell itself, while the loop reads it as a signed halfword through
  * the base pointer derived from the tint address. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* @source 0x801EF68C
  * @behavior Translucent radial fan emitter of this overlay draw group, entered
@@ -74,7 +74,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  *           third vertex pair with the mathSineFixed and mathCosineFixed samples
  *           of the current phase scaled by the signed radius and shifted right
  *           twelve. It then clears the depth of all three vertices, seeds the
- *           primitive through func_8017A97C, marks it semi-transparent,
+ *           primitive through seedTrianglePrimitive, marks it semi-transparent,
  *           projects the three vertices through RotTransPers3 into the
  *           primitive vertex pairs at 0x08, 0x10 and 0x18, and gives the
  *           primitive the tint cell in the red, green and blue bytes of its
@@ -133,13 +133,13 @@ void renderGreyDiscFan(
   GpuAppendPrim(5, 0xC);
 
   work = SPAD_PTR_SLOT(u8, 0x44u);
-  tint = &D_1F80000A;
+  tint = &scratchpadCentreXState;
   *tint = work[9] * 12;
-  D_1F800000 = 0xF0;
+  scratchpadTypeFlagsTable = 0xF0;
 
   next = &D_1F800024;
   *next = (mathSineFixed(0) * SPAD_REF(s16, 0x00u)) >> 12;
-  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)&D_1F800000) >> 12;
+  SPAD_REF(u16, 0x26u) = (mathCosineFixed(0) * *(s16 *)&scratchpadTypeFlagsTable) >> 12;
 
   i = 1;
   shape = (SVECTOR *)(next - 8);
@@ -156,7 +156,7 @@ void renderGreyDiscFan(
     shape[2].vz = 0;
     shape[1].vz = 0;
     shape[0].vz = 0;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);

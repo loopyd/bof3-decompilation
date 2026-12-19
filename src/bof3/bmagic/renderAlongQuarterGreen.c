@@ -35,13 +35,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * explicit (s16) cast at the heading. Cell 0x1F800002 holds the heading of the
  * current record step, 0x1F800004 the same heading a quarter turn further on,
  * and 0x1F800006 the shade the two colour runs of one quad read back. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
 /* Shared graphic-type query used for the two draw-mode page selectors. */
@@ -128,18 +128,18 @@ void renderAlongQuarterGreen(
     i++;
   }
   do {
-    band = &D_1F800000;
+    band = &scratchpadTypeFlagsTable;
   } while (0);
   *band = 2;
   cell = band + 6;
-  D_1F80000C = D_801F09B0[g_battle_work[4]][i].unk_00;
+  scratchpadCentreYState = D_801F09B0[g_battle_work[4]][i].unk_00;
   D_1F80000E = D_801F09B0[g_battle_work[4]][i].unk_02;
-  D_1F800008 = D_801F09B0[g_battle_work[4]][i + 1].unk_00;
-  D_1F80000A = D_801F09B0[g_battle_work[4]][i + 1].unk_02;
-  D_1F800002 = func_8017A138((s16)D_1F800008 - (s16)D_1F80000C,
-                             (s16)D_1F80000A - (s16)D_1F80000E);
-  D_1F800008 = D_801F09B0[g_battle_work[4]][i].unk_00;
-  D_1F80000A = D_801F09B0[g_battle_work[4]][i].unk_02;
+  scratchpadWidthState = D_801F09B0[g_battle_work[4]][i + 1].unk_00;
+  scratchpadCentreXState = D_801F09B0[g_battle_work[4]][i + 1].unk_02;
+  scratchpadParamState = func_8017A138((s16)scratchpadWidthState - (s16)scratchpadCentreYState,
+                             (s16)scratchpadCentreXState - (s16)D_1F80000E);
+  scratchpadWidthState = D_801F09B0[g_battle_work[4]][i].unk_00;
+  scratchpadCentreXState = D_801F09B0[g_battle_work[4]][i].unk_02;
 
   for (i = i + 1; i < g_battle_work[0xA]; i++) {
     cell[0] = cell[-2];

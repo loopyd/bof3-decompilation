@@ -17,9 +17,9 @@ u8 selectNextMaskBit(void) {
   work = record801EB4E0;
   selector = work->unk_05;
   if (selector < 3u) {
-    mask = D_80145E90[selector].unk_80;
+    mask = partyWorkRecordTable[selector].unk_80;
   } else {
-    mask = D_801EB630[selector - 3u].unk_82;
+    mask = enemyReserveRecordsTable[selector - 3u].unk_82;
   }
 
   start = BATTLE_SCRATCH_CELL_U8PTR[0xb];

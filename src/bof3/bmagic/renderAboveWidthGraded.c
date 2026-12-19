@@ -17,9 +17,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * tinted corners. Every read is its own lui 0x1F80 plus lhu pair, so each cell
  * is one volatile halfword addressed absolutely rather than a value carried in
  * a register. */
-extern volatile u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern volatile u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern volatile u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern volatile u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern volatile u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern volatile u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad size cells at 0x1F800006 and 0x1F800008, the height published
  * from work byte 0x09 and the half width published from work byte 0x0A. Each
@@ -27,21 +27,21 @@ extern volatile u16 D_1F800004; /* @source 0x1F800004 @kind data */
  * reusing the previous vertex's value, which is what the volatile qualifier
  * forces; the arithmetic stays unsigned, so no sign-extension sequence appears
  * around either subtraction. */
-extern volatile u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern volatile u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern volatile u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern volatile u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad centre cell at 0x1F80000A, the x halfword published from work
  * halfword 0x2E. This body forms its address once as one lui 0x1F80 plus
  * addiu pair, keeps that base in $a0 across all four x vertices and reads it at
  * offset zero, so the cell is a live pointer to a halfword rather than a folded
  * absolute constant. */
-extern volatile u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern volatile u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad centre cell at 0x1F80000C, the y halfword published from work
  * halfword 0x30. It is read absolutely and separately for every vertex, and
  * once more for the last corner after the first six colour bytes, so it keeps
  * one reference per access and no local copy exists to hoist. */
-extern volatile u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern volatile u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Three byte rows of the palette record at 0x801F040C, indexed by the work
  * object's byte 0x04 scaled by three. The original masks each row with its own
@@ -100,15 +100,15 @@ void renderAboveWidthGraded(
   SetPolyG4((POLY_G4 *)primitive);
   SetSemiTrans((POLY_G4 *)primitive, 1);
 
-  centre = &D_1F80000A;
-  primitive->x0 = centre[0] - D_1F800008;
-  primitive->y0 = D_1F80000C - D_1F800006;
-  primitive->x1 = centre[0] + D_1F800008;
-  primitive->y1 = D_1F80000C - D_1F800006;
-  primitive->x2 = centre[0] - D_1F800008;
-  primitive->y2 = D_1F80000C;
-  primitive->x3 = centre[0] + D_1F800008;
-  lastY = D_1F80000C;
+  centre = &scratchpadCentreXState;
+  primitive->x0 = centre[0] - scratchpadWidthState;
+  primitive->y0 = scratchpadCentreYState - scratchpadExtentState;
+  primitive->x1 = centre[0] + scratchpadWidthState;
+  primitive->y1 = scratchpadCentreYState - scratchpadExtentState;
+  primitive->x2 = centre[0] - scratchpadWidthState;
+  primitive->y2 = scratchpadCentreYState;
+  primitive->x3 = centre[0] + scratchpadWidthState;
+  lastY = scratchpadCentreYState;
 
   primitive->r0 = 1;
   primitive->g0 = 1;
@@ -117,12 +117,12 @@ void renderAboveWidthGraded(
   primitive->g1 = 1;
   primitive->b1 = 1;
   primitive->y3 = lastY;
-  primitive->r2 = D_1F800000;
-  primitive->g2 = D_1F800002;
-  primitive->b2 = D_1F800004;
-  primitive->r3 = D_1F800000;
-  primitive->g3 = D_1F800002;
-  primitive->b3 = D_1F800004;
+  primitive->r2 = scratchpadTypeFlagsTable;
+  primitive->g2 = scratchpadParamState;
+  primitive->b2 = scratchpadAngleState;
+  primitive->r3 = scratchpadTypeFlagsTable;
+  primitive->g3 = scratchpadParamState;
+  primitive->b3 = scratchpadAngleState;
 
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38),
                 0, 0x24);

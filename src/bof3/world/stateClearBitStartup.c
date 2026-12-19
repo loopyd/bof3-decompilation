@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
-extern void* D_80146884; /* @source 0x80146884 @kind data */
+extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2E38
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record
@@ -28,11 +28,11 @@ void stateClearBitStartup(
     void) {
   u8* record;
 
-  record = D_80146884;
+  record = workRecordCursorState;
   record[0x74] &= ~1u;
   if (workRecordField79Table == 7) {
-    func_8015C088();
-    record = D_80146884;
+    startFrontendSession();
+    record = workRecordCursorState;
     *(u16*)(record + 0x7E) += 1;
   }
 }

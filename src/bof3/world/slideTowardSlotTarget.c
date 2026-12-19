@@ -9,9 +9,9 @@ extern void func_8017AA80(void* primitive);
 /* AREA030 per-slot panel records based at 0x80146888, stride 0x98 (152 bytes).
  * The original reaches four of their byte and word fields and one signed
  * halfword through their own %hi/%lo symbol pair, each access re-reading the
- * slot index byte D_801E3208, so the fields stay separate address-anchored
+ * slot index byte activeRecordIndexState, so the fields stay separate address-anchored
  * objects rather than one typed struct view. */
-extern u8  D_80146889[];   /* @source 0x80146889 @kind table */
+extern u8  slotPanelFlagTable[];   /* @source 0x80146889 @kind table */
 extern u8  D_8014688C[];   /* @source 0x8014688C @kind table */
 extern u8  D_80146892[];   /* @source 0x80146892 @kind table */
 extern u8  D_80146898[];   /* @source 0x80146898 @kind table */
@@ -22,7 +22,7 @@ extern u8  D_80146916[];   /* @source 0x80146916 @kind table */
  * dispatcher callWorkStepTable5 indexes with the work record's unsigned step byte at
  * +0x1: it first selects draw mode (0, 2) and submits panel sprite 0x11 at
  * (0x87, 0xB4), then advances the work record's halfword at +0x30 towards the
- * signed byte that the slot index D_801E3208 selects from D_80146892 (stride
+ * signed byte that the slot index activeRecordIndexState selects from D_80146892 (stride
  * 0x98). A zero direction word at +0x10 arms the approach: while the halfword
  * is farther from that byte than 4 * setupFrontScriptHooks[3] + 0xC the record's byte at
  * +0x9 counts up to 0xF and the direction word is then latched to -1 or 1 by
@@ -36,12 +36,12 @@ extern u8  D_80146916[];   /* @source 0x80146916 @kind table */
  * 0x18 span above it), and draws the panel cell through
  * renderMirroredCellQuad (the D_80146892 byte plus
  * 0xB9 clamped to 0x90..0xE4, 0xCB, whether the D_80146898 word's top bit is
- * clear, 2). When D_80146889's byte is 4 it first emits a second 0x10-byte line
+ * clear, 2). When slotPanelFlagTable's byte is 4 it first emits a second 0x10-byte line
  * in the 0x80 red at y 0xD3 whose length is the signed halfword at D_80146916
  * scaled by 96/256.
- * Finally, when D_80145E92 is 4, D_8014688C's byte is not 3, the clamped cell
+ * Finally, when workRecordTypeTable is 4, D_8014688C's byte is not 3, the clamped cell
  * origin falls outside the span above it and the frame counter D_80143E6C low
- * nibble is clear, it requests sound cue 0x207 through func_8015DF18.
+ * nibble is clear, it requests sound cue 0x207 through queueFrontendCue.
  * @status exact
  * @match 100.00
  * @residual none
@@ -87,7 +87,7 @@ void slideTowardSlotTarget(void) {
     u32 approachIndex;
 
     do {
-      approachIndex = D_801E3208 * 19;
+      approachIndex = activeRecordIndexState * 19;
       cur = (s32)*(s16*)(approachWork + 0x30);
     } while (0);
     approachMode = ((u8*)setupFrontScriptHooks)[3];
@@ -152,7 +152,7 @@ void slideTowardSlotTarget(void) {
   do {
     do {
       rowMode = (u8*)setupFrontScriptHooks;
-      rowIndex = D_801E3208;
+      rowIndex = activeRecordIndexState;
     } while (0);
     rowWork = scratchpadWorkPointer;
     rowScale = rowMode[3];
@@ -182,11 +182,11 @@ void slideTowardSlotTarget(void) {
     renderOptionalBlinkingHighlight((s16)rowScale, 0xCB, cur & 0xF8, (rowWork[0xA] & 7) * 2, 2, 0);
   }
 
-  if (D_80146889[D_801E3208 * 0x98] == 4) {
+  if (slotPanelFlagTable[activeRecordIndexState * 0x98] == 4) {
     prim = (LINE_F2*)g_PrimCursor;
     func_8017AA80(prim);
     prim->x0 = 0x88;
-    prim->x1 = 0x88 + (*(s16*)(D_80146916 + D_801E3208 * 0x98) * 96) / 256;
+    prim->x1 = 0x88 + (*(s16*)(D_80146916 + activeRecordIndexState * 0x98) * 96) / 256;
     prim->y0 = 0xD3;
     prim->y1 = 0xD3;
     prim->r0 = 0x80;
@@ -194,16 +194,16 @@ void slideTowardSlotTarget(void) {
     prim->b0 = 0;
     appendRenderPrim(2, 0x10);
 
-    target = (s8)(~(*(u32*)(D_80146898 + D_801E3208 * 0x98)) >> 31);
+    target = (s8)(~(*(u32*)(D_80146898 + activeRecordIndexState * 0x98)) >> 31);
     clamped = (s16)clamped < 0x90
                   ? 0x90
                   : ((s16)clamped < 0xE5 ? clamped : 0xE4);
     renderMirroredCellQuad(clamped, 0xCB, (s8)target, 2);
 
-    if ((D_80145E92 == 4) && (D_8014688C[D_801E3208 * 0x98] != 3) &&
+    if ((workRecordTypeTable == 4) && (D_8014688C[activeRecordIndexState * 0x98] != 3) &&
         (((s16)upperSnapshot < clamped) || (clamped < (s16)lowerSnapshot)) &&
         ((D_80143E6C & 0xF) == 0)) {
-      func_8015DF18(0x207);
+      queueFrontendCue(0x207);
     }
   }
 }

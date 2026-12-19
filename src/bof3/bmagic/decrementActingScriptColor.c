@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC reads the same byte with the same
  * split. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle helper of the main executable, outside this overlay's image: it
  * publishes the 0x118-byte enemy work record at 0x801EB2E8 indexed by its first
@@ -59,8 +59,8 @@ void decrementActingScriptColor(void) {
   u8 value;
 
   if (--D_1F800044[9] == 0) {
-    if (D_80146374 >= 3) {
-      statePublishEnemyWork(D_80146374, 0);
+    if (actingBattlerIndexState >= 3) {
+      statePublishEnemyWork(actingBattlerIndexState, 0);
     }
     D_1F800044[0] |= 0x20;
     value = 1;

@@ -9,3 +9,4 @@ WEAK_SYMBOL_AT(stateSampledTurnAdvance, 0x801ef118);
 WEAK_SYMBOL_AT(renderSpokeQuads, 0x801ef70c);
 WEAK_SYMBOL_AT(renderTintedTextureQuad, 0x801f01a4);
 WEAK_SYMBOL_AT(averageEligibleRecords, 0x801f0544);
+WEAK_SYMBOL_AT(jitterHandlerTable, 0x801f065c);

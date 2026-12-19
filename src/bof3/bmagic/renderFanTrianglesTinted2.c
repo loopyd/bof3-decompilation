@@ -2,11 +2,11 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800006[]; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState[]; /* @source 0x1F800006 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 extern u32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C @kind function */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C @kind function */
 extern s32 GetGraphType(void);
 
 /* @source 0x801EF678
@@ -48,7 +48,7 @@ void renderFanTrianglesTinted(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(5, 0xC);
 
-  D_1F800006[0] = g_battle_work[9] * 5;
+  scratchpadExtentState[0] = g_battle_work[9] * 5;
   SPAD_REF(u16, 0x8u) = ((rand() & 3) + 3) * g_battle_work[9];
   SPAD_REF(u16, 0xAu) = ((rand() & 3) + 3) * g_battle_work[9];
   SPAD_REF(u16, 0xCu) = ((rand() & 3) + 3) * g_battle_work[9];
@@ -71,20 +71,20 @@ void renderFanTrianglesTinted(void) {
     shape[2].vz = 0;
     shape[1].vz = 0;
     shape[0].vz = 0;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&primitive->x0,
                   (long *)&primitive->x1, (long *)&primitive->x2, &depth,
                   &flag);
-    primitive->r0 = D_1F800006[0];
-    primitive->g0 = D_1F800006[0];
-    primitive->b0 = D_1F800006[0];
-    primitive->r1 = D_1F800006[1];
-    primitive->g1 = D_1F800006[2];
-    primitive->b1 = D_1F800006[3];
-    primitive->r2 = D_1F800006[1];
-    primitive->g2 = D_1F800006[2];
-    primitive->b2 = D_1F800006[3];
+    primitive->r0 = scratchpadExtentState[0];
+    primitive->g0 = scratchpadExtentState[0];
+    primitive->b0 = scratchpadExtentState[0];
+    primitive->r1 = scratchpadExtentState[1];
+    primitive->g1 = scratchpadExtentState[2];
+    primitive->b1 = scratchpadExtentState[3];
+    primitive->r2 = scratchpadExtentState[1];
+    primitive->g2 = scratchpadExtentState[2];
+    primitive->b2 = scratchpadExtentState[3];
     GpuAppendPrim(5, 0x1C);
     i++;
   } while (i < 0x11);

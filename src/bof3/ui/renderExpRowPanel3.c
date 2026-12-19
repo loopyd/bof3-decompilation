@@ -39,7 +39,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  * @source 0x801DAA78 */
 extern s32 sumShopRowValues(u8 row, u8 count);
 
-/* One 164-byte entry of the record table D_80144968 selected by the index byte;
+/* One 164-byte entry of the record table characterRecordTable selected by the index byte;
  * only the two fields this body reads are named.
  * @source 0x80144968 @kind table */
 typedef struct ShopExpRowRecord {
@@ -63,7 +63,7 @@ typedef struct ShopExpRowRecord {
  *           record[6]+1 values of that record's row. It formats the value into
  *           the shared buffer D_80145AD4 with the format D_801D0CF8 when it is
  *           not -1 and with the placeholder D_801D0CFC when it is, draws that
- *           buffer through func_8014FF0C at (x+0x15, y+0x1A) with the shade 0
+ *           buffer through drawTextBufferAt at (x+0x15, y+0x1A) with the shade 0
  *           and finally submits the sprite-record stream D_801E5680 at (x, y)
  *           through drawSpriteRecordTable with the flag 1. Nothing is returned and the
  *           0x50-byte frame keeps $s0 to $s5 and $ra across the calls. No jal
@@ -123,6 +123,6 @@ void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   } else {
     sprintf((char*)D_80145AD4, D_801D0CFC);
   }
-  func_8014FF0C((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
+  drawTextBufferAt((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
   drawSpriteRecordTable((s16)x, (s16)y, D_801E5680, 1);
 }

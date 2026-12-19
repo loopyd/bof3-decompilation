@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801F294C;
+extern u8 overlayStepGroupState;
 
 /* @source 0x801F3D60
  * @behavior Loads the shared gate byte D_801490C7, stores 2 into the byte at
@@ -21,6 +21,6 @@ void stateStatusGateObject(void) {
   } else {
     value = 1;
   }
-  D_801F294C = value;
+  overlayStepGroupState = value;
   D_801490A8 = 0xEF;
 }

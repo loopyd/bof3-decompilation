@@ -27,9 +27,9 @@ void decrementTokenCellFlags(void) {
   drawWork = (u8*)scratchpadWorkPointer;
   remainingCount = drawWork[9u];
   if (remainingCount != 0) {
-    cellRowIndex = D_801E1E78[drawWork[0x4Bu]].byte_08;
+    cellRowIndex = panelMessageEntryTable[drawWork[0x4Bu]].byte_08;
     tokenCellOffset = cellRowIndex * 3;
-    renderMessageTokenCell(D_801E1F14[tokenCellOffset + 2], &D_801E1F14[tokenCellOffset],
+    renderMessageTokenCell(messageTokenStrings[tokenCellOffset + 2], &messageTokenStrings[tokenCellOffset],
                   (u8)(((8 - ((4 - remainingCount) << 1)) & 0xFE) | 0x80), 29);
   } else {
     stateClearWorkHead();

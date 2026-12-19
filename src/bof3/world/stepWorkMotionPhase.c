@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Global pointer cell of the shared record whose halfword at +0x122 this
  * handler lowers by two on the non-zero phase path. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Shared sequence selector of the main executable; this body passes the
  * literal 0x51. */
@@ -69,7 +69,7 @@ void stepWorkMotionPhase(void) {
   if (D_1F800044[0x0A] == 0) {
     D_1F800044[0x04] = 0;
   } else {
-    shared = D_80146250;
+    shared = publishedWorkRecordState;
     *(u16*)(shared + 0x122) -= 2;
   }
 }

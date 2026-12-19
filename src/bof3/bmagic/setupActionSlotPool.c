@@ -2,15 +2,15 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 extern u8 *D_8014637C; /* @source 0x8014637C @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EECCC
  * @behavior First handler in the five-word run at 0x801EEC04, dispatched by
@@ -23,7 +23,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           scaling each low-byte result by 0x78. Clears slot byte 1, sets byte
  *           4 to the ordinal and byte 9 to (ordinal / 4) * 12 + 1, publishes
  *           the work pointer in slot word 0x74 and increments work byte B.
- *           Finally calls func_8015D71C(0x100). Takes no arguments and returns
+ *           Finally calls requestResourceSelector(0x100). Takes no arguments and returns
  *           nothing. Unknown helper and flag roles remain address-anchored.
  * @status exact
  * @match 100.00
@@ -37,13 +37,13 @@ void setupActionSlotPool(void) {
     u8 *record;
 
     if (D_80146384 & 0x40) {
-        if (D_80146374 >= 3) {
+        if (actingBattlerIndexState >= 3) {
             g_battle_work[8] = D_8014637C[8];
         } else {
             g_battle_work[8] = D_8014637C[8] ^ 2;
         }
     } else {
-        if (D_80146374 < 3) {
+        if (actingBattlerIndexState < 3) {
             g_battle_work[8] = D_8014637C[8];
         } else {
             g_battle_work[8] = D_8014637C[8] ^ 2;
@@ -65,8 +65,8 @@ void setupActionSlotPool(void) {
         D_801EC334[slotOffset] = index;
         D_801EC339[slotOffset] = (index >> 2) * 12 + 1;
         record = g_battle_work;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
         record[0xB]++;
     }
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
 }

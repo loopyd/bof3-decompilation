@@ -12,7 +12,7 @@ void clampBattleModifier(s16 delta, s32 index)
   s8 current;
   s32 sum;
 
-  entry = (s8 *)D_8014639C.record + (index & 0xFF);
+  entry = (s8 *)selectionRecordPointerState.record + (index & 0xFF);
   current = entry[0x14];
   sum = current + delta;
   if (sum >= 0x33) {

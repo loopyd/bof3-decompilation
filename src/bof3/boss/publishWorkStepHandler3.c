@@ -8,7 +8,7 @@ typedef void (*Boss01716StepHandler)(u8 index);
  * word, the 0x0600-tagged block the row holds ahead of its 21-word pointer run,
  * inside the row and not a row boundary, so it is referenced as its own data
  * symbol rather than as a row start. */
-extern u8 D_800C1A70; /* @source 0x800C1A70 @kind data */
+extern u8 workStepPointerTable; /* @source 0x800C1A70 @kind data */
 extern u8 D_800C1A94; /* @source 0x800C1A94 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -52,7 +52,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void publishWorkStepHandler3(void) {
   u8 *work = battleCurrentEnemyWork;
 
-  FIELD_REF(void *, work, 0xECu) = &D_800C1A70;
+  FIELD_REF(void *, work, 0xECu) = &workStepPointerTable;
   FIELD_REF(Boss01716StepHandler, work, 0xE4u) =
       callIndexedHandler10;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1A94;

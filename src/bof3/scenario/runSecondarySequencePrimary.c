@@ -13,15 +13,15 @@ extern u32 D_8014686C;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
 /* @source 0x80149332 @kind unknown */
 extern u8 D_80149332;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -41,9 +41,9 @@ void func_801C601C(u32 arg0);
  *           g_ScenarioProgress to 1, runs the GAME.EMI helper func_801BE1B0
  *           with mode 0 and arms secondary state 1; state 1, at progress 8,
  *           arms secondary state 2, hands the scenario flag word D_8014686C and
- *           mode 0x3E to func_8015B580 and runs resolveFrontSelection with
+ *           mode 0x3E to setSharedFlagBit and runs resolveFrontSelection with
  *           0x27, 0x1E0000, 0x270000 and 0x82; state 2 runs func_801C601C with
- *           mode 1, hands the same flag word and mode 3 to func_8015B580 and
+ *           mode 1, hands the same flag word and mode 3 to setSharedFlagBit and
  *           arms secondary state 3; state 3, at progress 0x11, raises the
  *           progress byte to 0, arms secondary state 4, seeds the shared
  *           countdown halfword D_80146876 with 0xB4, clears D_8014832E and runs
@@ -51,10 +51,10 @@ void func_801C601C(u32 arg0);
  *           decrements that countdown on every call and, once the value it read
  *           was already 0, runs setFrontLocalMode with mode 5, writes 0x1F into
  *           D_8014832E and arms secondary state 7; state 7, while the shared
- *           halfword D_80143C40 reads 0, raises the progress byte to 1 and arms
+ *           halfword frontModeGateState reads 0, raises the progress byte to 1 and arms
  *           secondary state 0x0A; state 0x0A, at progress 2 with D_80149332
- *           clear, hands the flag word and mode 0x3E to func_8015B5A8, hands it
- *           mode 3 to func_8015B580, runs the release helper func_8015C058 and
+ *           clear, hands the flag word and mode 0x3E to clearSharedFlagBit, hands it
+ *           mode 3 to setSharedFlagBit, runs the release helper releaseFrontendOverlay and
  *           clears the progress byte and both state bytes. States 5, 6, 8 and 9
  *           have no body. The 0x18-byte frame keeps $ra and $s0 across the
  *           calls, the state-byte load and its bound test are hoisted above the
@@ -91,13 +91,13 @@ void runSecondarySequencePrimary(
       }
 
       D_80146875 = 2u;
-      func_8015B580(D_8014686C, 0x3E);
+      setSharedFlagBit(D_8014686C, 0x3E);
       resolveFrontSelection(0x27u, 0x1E0000, 0x270000, 0x81u);
       break;
 
     case 2:
       func_801C601C(1u);
-      func_8015B580(D_8014686C, 3);
+      setSharedFlagBit(D_8014686C, 3);
       D_80146875 = 3u;
       break;
 
@@ -132,7 +132,7 @@ void runSecondarySequencePrimary(
     }
 
     case 7:
-      if (D_80143C40 != 0) {
+      if (frontModeGateState != 0) {
         break;
       }
 
@@ -150,9 +150,9 @@ void runSecondarySequencePrimary(
         break;
       }
 
-      func_8015B5A8(D_8014686C, 0x3E);
-      func_8015B580(D_8014686C, 3);
-      func_8015C058();
+      clearSharedFlagBit(D_8014686C, 0x3E);
+      setSharedFlagBit(D_8014686C, 3);
+      releaseFrontendOverlay();
       *progress = 0u;
       D_80146875 = 0u;
       D_80146874 = 0u;

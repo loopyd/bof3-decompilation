@@ -29,7 +29,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * target's generated undefined_syms_auto.txt already carries all five addresses
  * because the neighbouring asm handlers still reference them. */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 extern u8 D_801EC36C[]; /* @source 0x801EC36C @kind data */
 extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
@@ -70,7 +70,7 @@ void copyQueuedDistanceIs(
 
   advanceFrontWorkSequence();
   work = D_1F800044;
-  *(u32 *)(work + 0x34) = *(u32 *)(D_801EC364 + work[0xB] * 0x78);
+  *(u32 *)(work + 0x34) = *(u32 *)(slotTargetXTable + work[0xB] * 0x78);
   target = (s32) * (u32 *)(D_801EC368 + work[0xB] * 0x78);
   *(u32 *)(work + 0x38) = target;
   distance = sampleMapHeight((s32) * (u32 *)(work + 0x34), target);

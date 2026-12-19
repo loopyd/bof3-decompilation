@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * separate absolute addresses. The load widths differ the way the exact bmagic
  * fan siblings' do: signed for the scale products and for the quarter division,
  * unsigned for the plain tint bytes. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad fan cell at 0x1F800024, the x halfword this body publishes before
  * entering the loop and then carries forward each pass. The original forms this
@@ -39,7 +39,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic fan siblings give their own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -87,7 +87,7 @@ s32 GetGraphType(void);
  *           The loop runs sixteen passes with the phase advancing by 0x100 each
  *           time, one sixteenth of the 0x1000 turn, so the wedges span the whole
  *           disc at one radius. Each pass takes a fresh g_PrimCursor primitive,
- *           seeds it through func_8017A97C, marks it semi-transparent, clears
+ *           seeds it through seedTrianglePrimitive, marks it semi-transparent, clears
  *           the origin vertex pair, carries the previous pass's rim sample pair
  *           into the second vertex, and fills the third vertex pair with the
  *           mathSineFixed and mathCosineFixed samples of the current phase scaled
@@ -149,7 +149,7 @@ void renderGradedWhiteWeighted(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   work = g_battle_work;
   *cells = 0x88;
   *(u16 *)0x1F800006 = work[9] << 3;
@@ -166,7 +166,7 @@ void renderGradedWhiteWeighted(
   tint = cells;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     phase = i << 8;

@@ -4,9 +4,9 @@ void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It sits outside this overlay
  * image, and this target's generated undefined-symbol table already binds the
- * address (D_801462E8 = 0x801462E8), so the cell needs no target-map row. The
+ * address (battleFlagsState = 0x801462E8), so the cell needs no target-map row. The
  * sibling battle lifts bind the same word the same way. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEFA8
  * @behavior Byte-1 step body of this overlay: it raises bit 0x4 of the shared
@@ -34,7 +34,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void stateRaiseFlagCall(void) {
-  u16 *flags = (u16 *)&D_801462E8;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

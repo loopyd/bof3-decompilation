@@ -19,13 +19,13 @@ u8 canReuseUiOwner(u32 arg0) {
   u32 kind_index;
 
   arg0 &= 0xffu;
-  slot_kind = D_801EB6AC[arg0 * 0x118u];
+  slot_kind = localPanelRecordTable[arg0 * 0x118u];
   owner_index = 7;
   while (owner_index >= 0) {
     u32 owner_offset;
 
     owner_offset = (owner_index + 5) * 36;
-    if (D_8014833A[owner_offset] == arg0 + 3u) {
+    if (selectedBankIndexState[owner_offset] == arg0 + 3u) {
       break;
     }
     owner_index -= 1;
@@ -37,11 +37,11 @@ u8 canReuseUiOwner(u32 arg0) {
       u32 scan_offset;
 
       scan_offset = (scan_index + 5) * 36;
-      if (D_80148333[scan_offset] != 2u) {
-        if (D_80148333[scan_offset] != 3u) {
-          ui_kind = D_8014833A[scan_offset];
+      if (uiOwnerModeState[scan_offset] != 2u) {
+        if (uiOwnerModeState[scan_offset] != 3u) {
+          ui_kind = selectedBankIndexState[scan_offset];
           kind_index = (ui_kind - 3u) * 0x118u;
-          if (D_801EB6AC[kind_index] == slot_kind) {
+          if (localPanelRecordTable[kind_index] == slot_kind) {
             return 0u;
           }
         }

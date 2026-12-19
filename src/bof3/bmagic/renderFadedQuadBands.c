@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * left two and reloaded with lw after every sampler call, the word width the
  * signed products below show. The original keeps this address in a saved
  * register for the whole body. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad vertex base at 0x1F80001C, the x halfword of the second vertex of
  * the quad at 0x1F800014. The original forms this address with its own lui and
@@ -101,7 +101,7 @@ void renderFadedQuadBands(
   s32 x;
   s32 y;
 
-  base = &D_1F800000;
+  base = &scratchpadTypeFlagsTable;
   *base = g_battle_work[9] << 2;
   cells = base;
   next = (SVECTOR *)&D_1F80001C;

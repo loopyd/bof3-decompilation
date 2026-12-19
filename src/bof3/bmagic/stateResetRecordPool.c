@@ -7,7 +7,7 @@
  * that follow it are cleared here for every record. The map carries no row at
  * this address and the pool base is generated from the name the payload's own
  * asm used, so the three cleared bytes stay address-anchored. */
-extern u8 D_801F0424[]; /* @source 0x801F0424 @kind data */
+extern u8 workStepHandlersTable[]; /* @source 0x801F0424 @kind data */
 extern u8 D_801F0425[]; /* @source 0x801F0425 @kind data */
 extern u8 D_801F0426[]; /* @source 0x801F0426 @kind data */
 
@@ -20,7 +20,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the payload's own asm used. Other lifted targets in this tree describe it as
  * a stage serial, but nothing in this target establishes that role, so the name
  * keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable helper at 0x800AFD9C, outside this overlay's image.
  * The plchar and bmagic lifts
@@ -36,7 +36,7 @@ extern void func_800AFD9C(void); /* @source 0x800AFD9C */
  * had already gated exact and declared the helper as a void function taking one
  * u16 selector, so the call site here passes its literal through that same
  * declaration. */
-extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
+extern void requestResourceSelector(u16 selector); /* @source 0x8015D71C */
 
 /* @source 0x801EED8C
  * @behavior Entry stage 0 of this overlay: word 0 of the thirteen-word code
@@ -55,7 +55,7 @@ extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
  *           set on every entry, stores 1 into the shared main-RAM byte
  *           0x80145988, restores entry 0 of the destination to the source value
  *           without that bit, and invokes the main-executable helper
- *           func_8015D71C with 0x100. Last it clears work bytes 9 and 0xB,
+ *           requestResourceSelector with 0x100. Last it clears work bytes 9 and 0xB,
  *           reloading the scratchpad cell before each store, and increments work
  *           byte 0x1, the handler index this overlay dispatches on, so the next
  *           frame runs the following entry. Takes no arguments and returns
@@ -78,7 +78,7 @@ void stateResetRecordPool(
 
     for (index = 0; index < 0x50; index++) {
         offset = index * 0x78;
-        D_801F0424[offset] = 0;
+        workStepHandlersTable[offset] = 0;
         D_801F0425[offset] = 0;
         D_801F0426[offset] = 0;
     }
@@ -89,9 +89,9 @@ void stateResetRecordPool(
         PSX_PTR(u16, 0x8003AC00u)[index] =
             PSX_PTR(u16, 0x80036C00u)[index] | 0x8000;
     }
-    D_80145988 = 1;
+    paletteStageSerialState = 1;
     PSX_REF(u16, 0x8003AC00u) = PSX_REF(u16, 0x80036C00u);
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     clear9 = g_battle_work;
     clear9[9] = 0;
     clearB = g_battle_work;

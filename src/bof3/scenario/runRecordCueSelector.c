@@ -45,7 +45,7 @@ extern u8 g_ScenarioProgress;
 /* Shared main-RAM byte of the main executable: the release arms clear it.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: sub-state 17 clears it and the
  * release arms clear it.
@@ -81,7 +81,7 @@ extern u8 D_80146875;
  * the claimed record index here and reload it before each field store.
  * @source 0x1F800000 @kind data
  */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Front-end record table of the shared EXE image, anchored at each byte and
  * word field address. The record stride the index scales by is 0x74.
@@ -91,32 +91,32 @@ extern u8 recordTable[];
 
 /* @source 0x80143FCD @kind data
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* @source 0x80143FD1 @kind data
  */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 
 /* @source 0x8014402C @kind data
  */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 
 /* @source 0x80144030 @kind data
  */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 
 /* @source 0x80144034 @kind data
  */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 
 /* Shared signed halfword of the main executable: the record arms copy it into
- * the claimed record word at D_8014402C.
+ * the claimed record word at entryOriginXTable.
  * @source 0x801492D8 @kind data
  */
 extern s16 D_801492D8;
 
 /* Shared signed halfword of the main executable: the record arms copy it into
- * the claimed record word at D_80144030.
+ * the claimed record word at entryOriginYTable.
  * @source 0x801492DA @kind data
  */
 extern s16 D_801492DA;
@@ -124,12 +124,12 @@ extern s16 D_801492DA;
 /* Shared front-end action helper of the main executable.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared front-end release helper of the main executable.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared front-end mode setter of the main executable.
  * @source 0x8014ECAC @kind function
@@ -139,7 +139,7 @@ extern void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag helper of the main executable.
  * @source 0x8015B580 @kind function
  */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared window opener of the main executable.
  * @source 0x801BE1B0 @kind function
@@ -168,32 +168,32 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * return untouched.
  *
  * Sub-state 0 advances the sub-state byte to 1, sets flag bit 0x19 of the
- * shared flag word D_8014686C (0x8014686C) through func_8015B580 (0x8015B580)
+ * shared flag word D_8014686C (0x8014686C) through setSharedFlagBit (0x8015B580)
  * and seeds the front selector context through resolveFrontSelection
  * (0x8019FA28) with (7, 0x20000, 0x140000, 0x80). Sub-state 1 arms the shared
  * front-end arming byte D_8014832E (0x8014832E) to 0x1F and advances to 2.
  *
  * Sub-state 2 returns unless the scenario progress byte g_ScenarioProgress
  * (0x80146864) reads 1; it then claims a front-end record through findFreeRecord
- * (0x8019601C), stores the answer in the scratchpad byte D_1F800000
+ * (0x8019601C), stores the answer in the scratchpad byte scratchpadTypeFlagsTable
  * (0x1F800000) and, when it does not read 0xFF, seeds the record at the
  * 0x74-byte stride scaled by that byte: flag byte 1 at recordTable (0x80143FC8),
- * byte 0x13 at D_80143FCD (0x80143FCD), the signed halfword D_801492D8
- * (0x801492D8) at D_8014402C (0x8014402C), the signed halfword D_801492DA
- * (0x801492DA) at D_80144030 (0x80144030), the word 0x31E at D_80144034
- * (0x80144034) and byte 0x14 at D_80143FD1 (0x80143FD1), then advances to 3.
+ * byte 0x13 at frontEntryHandlerState (0x80143FCD), the signed halfword D_801492D8
+ * (0x801492D8) at entryOriginXTable (0x8014402C), the signed halfword D_801492DA
+ * (0x801492DA) at entryOriginYTable (0x80144030), the word 0x31E at entryOriginZTable
+ * (0x80144034) and byte 0x14 at frontEntryValueTable (0x80143FD1), then advances to 3.
  * Sub-state 3 returns unless g_ScenarioProgress reads 3 and seeds one record the
- * same way with the word 0x200 in D_80144034 before advancing to 4.
+ * same way with the word 0x200 in entryOriginZTable before advancing to 4.
  *
  * Sub-state 4 returns unless g_ScenarioProgress reads 0x12; it then sets flag
- * bit 0x1A of D_8014686C through func_8015B580, runs func_8015C058 (0x8015C058),
- * clears D_80146865 (0x80146865), D_80146866 (0x80146866) and D_80146867
+ * bit 0x1A of D_8014686C through setSharedFlagBit, runs releaseFrontendOverlay (0x8015C058),
+ * clears scenarioWindowState (0x80146865), D_80146866 (0x80146866) and D_80146867
  * (0x80146867) and releases the sub-state byte with the primary state byte
  * D_80146874 (0x80146874).
  *
- * Sub-state 10 starts action 0x20 through func_80150224 (0x80150224), latches
+ * Sub-state 10 starts action 0x20 through startFrontendAction (0x80150224), latches
  * the shared phase byte D_80143BB0 (0x80143BB0) to 2 and advances to 0xB.
- * Sub-state 11 returns while D_80143BB0 reads 2; otherwise it runs func_8015C058
+ * Sub-state 11 returns while D_80143BB0 reads 2; otherwise it runs releaseFrontendOverlay
  * and releases the sub-state byte with the primary state byte. Sub-state 15
  * returns while D_80143BB0 reads 2; otherwise it opens window 1 through
  * func_801BE1B0 (0x801BE1B0) and advances to 0x10. Sub-state 16 returns unless
@@ -201,7 +201,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * setFrontLocalMode (0x8014ECAC) and advances to 0x11.
  *
  * Sub-state 17 clears D_80146866, advances to 0x12, sets flag bit 0x1B of
- * D_8014686C through func_8015B580 and seeds the selector context through
+ * D_8014686C through setSharedFlagBit and seeds the selector context through
  * resolveFrontSelection with (0xE, 0xF0000, 0x1F0000, 0x80). Sub-state 18 ramps
  * the shared work-shadow word D_8014932C (0x8014932C) down by 0x40 against the
  * shared counter D_80146867, publishes the selector value 2 in D_80149333
@@ -211,8 +211,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * the shared halfword D_80146258 (0x80146258). Sub-state 19 returns unless
  * g_ScenarioProgress reads 0x19 and the shared work-shadow selector byte
  * D_80149332 (0x80149332) reads 0; it then toggles mode bit 0x08 of D_80146258,
- * sets flag bit 0x1C of D_8014686C through func_8015B580, toggles bits 0x08 and
- * 0x60 of D_80146258, runs func_8015C058, clears D_80146865, D_80146866 and
+ * sets flag bit 0x1C of D_8014686C through setSharedFlagBit, toggles bits 0x08 and
+ * 0x60 of D_80146258, runs releaseFrontendOverlay, clears scenarioWindowState, D_80146866 and
  * D_80146867 and releases the sub-state byte with the primary state byte.
  *
  * The function takes no arguments and returns nothing; its 0x18-byte frame
@@ -228,7 +228,7 @@ void runRecordCueSelector(void) {
   switch (D_80146875) {
   case 0:
     D_80146875 = 1;
-    func_8015B580(D_8014686C, 0x19);
+    setSharedFlagBit(D_8014686C, 0x19);
     resolveFrontSelection(7, 0x20000, 0x140000, 0x80);
     break;
   case 1:
@@ -239,14 +239,14 @@ void runRecordCueSelector(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    D_1F800000[0] = findFreeRecord();
-    if (D_1F800000[0] != 0xFF) {
-      recordTable[D_1F800000[0] * 116] = 1;
-      D_80143FCD[D_1F800000[0] * 116] = 0x13;
-      *(s32 *)(D_8014402C + D_1F800000[0] * 116) = D_801492D8;
-      *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
-      *(s32 *)(D_80144034 + D_1F800000[0] * 116) = 0x31E;
-      D_80143FD1[D_1F800000[0] * 116] = 0x14;
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if (scratchpadTypeFlagsTable[0] != 0xFF) {
+      recordTable[scratchpadTypeFlagsTable[0] * 116] = 1;
+      frontEntryHandlerState[scratchpadTypeFlagsTable[0] * 116] = 0x13;
+      *(s32 *)(entryOriginXTable + scratchpadTypeFlagsTable[0] * 116) = D_801492D8;
+      *(s32 *)(entryOriginYTable + scratchpadTypeFlagsTable[0] * 116) = D_801492DA;
+      *(s32 *)(entryOriginZTable + scratchpadTypeFlagsTable[0] * 116) = 0x31E;
+      frontEntryValueTable[scratchpadTypeFlagsTable[0] * 116] = 0x14;
       D_80146875 = 3;
     }
     break;
@@ -254,14 +254,14 @@ void runRecordCueSelector(void) {
     if (g_ScenarioProgress != 3) {
       break;
     }
-    D_1F800000[0] = findFreeRecord();
-    if (D_1F800000[0] != 0xFF) {
-      recordTable[D_1F800000[0] * 116] = 1;
-      D_80143FCD[D_1F800000[0] * 116] = 0x13;
-      *(s32 *)(D_8014402C + D_1F800000[0] * 116) = D_801492D8;
-      *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
-      *(s32 *)(D_80144034 + D_1F800000[0] * 116) = 0x200;
-      D_80143FD1[D_1F800000[0] * 116] = 0x14;
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if (scratchpadTypeFlagsTable[0] != 0xFF) {
+      recordTable[scratchpadTypeFlagsTable[0] * 116] = 1;
+      frontEntryHandlerState[scratchpadTypeFlagsTable[0] * 116] = 0x13;
+      *(s32 *)(entryOriginXTable + scratchpadTypeFlagsTable[0] * 116) = D_801492D8;
+      *(s32 *)(entryOriginYTable + scratchpadTypeFlagsTable[0] * 116) = D_801492DA;
+      *(s32 *)(entryOriginZTable + scratchpadTypeFlagsTable[0] * 116) = 0x200;
+      frontEntryValueTable[scratchpadTypeFlagsTable[0] * 116] = 0x14;
       D_80146875 = 4;
     }
     break;
@@ -269,16 +269,16 @@ void runRecordCueSelector(void) {
     if (g_ScenarioProgress != 0x12) {
       break;
     }
-    func_8015B580(D_8014686C, 0x1A);
-    func_8015C058();
-    D_80146865 = 0;
+    setSharedFlagBit(D_8014686C, 0x1A);
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
     break;
   case 10:
-    func_80150224(0x20);
+    startFrontendAction(0x20);
     D_80143BB0 = 2;
     D_80146875 = 0xB;
     break;
@@ -286,7 +286,7 @@ void runRecordCueSelector(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0;
     D_80146874 = 0;
     break;
@@ -307,7 +307,7 @@ void runRecordCueSelector(void) {
   case 17:
     D_80146866 = 0;
     D_80146875 = 0x12;
-    func_8015B580(D_8014686C, 0x1B);
+    setSharedFlagBit(D_8014686C, 0x1B);
     resolveFrontSelection(0xE, 0xF0000, 0x1F0000, 0x80);
     break;
   case 18: {
@@ -334,10 +334,10 @@ void runRecordCueSelector(void) {
       break;
     }
     D_80146258 ^= 8;
-    func_8015B580(D_8014686C, 0x1C);
+    setSharedFlagBit(D_8014686C, 0x1C);
     D_80146258 ^= 0x60;
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;

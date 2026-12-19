@@ -100,7 +100,7 @@ void renderLureListColumn(s16 arg0, s16 arg1) {
   for (; i < 0x80; i++, slotCursor++) {
     if (D_801C9E8A[*slotCursor * 20] == 10) {
       if ((rows >= scrollRows) && (drawn < rowLimit)) {
-        if (D_80145E94[0] != 2) {
+        if (workRecordModeTable[0] != 2) {
           goto unselected;
         }
         record = scratchpadWorkPointer;

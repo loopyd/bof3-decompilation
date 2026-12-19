@@ -19,7 +19,7 @@ extern void drawFramedTexturedPanel(int arg0, int arg1, u32 arg2, u32 arg3, u32 
 extern void func_801AED54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x8014FC90 */
-extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8* arg4);
 
 /* @source 0x80169174 */
@@ -32,7 +32,7 @@ extern u8 D_80144951;
 /* @source 0x80144952 @kind unknown */
 extern s8 clutBank;
 /* @source 0x80145029 @kind unknown */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 /* @source 0x801D18F4 @kind unknown */
 extern const u8 D_801D18F4[];
 /* @source 0x801D18F8 @kind unknown */
@@ -54,14 +54,14 @@ extern s16 D_801D1940;
  * @behavior draws the sound-test panel at (x, y): the shaded backdrop through
  *           drawFramedTexturedPanel and three inset rectangles through func_801AED54, the
  *           pre-rendered title texture selected by the D_801D1940 entry index
- *           through drawEncodedTextAt with justification 2 when the D_80145029 byte
+ *           through drawEncodedTextAt with justification 2 when the frontSelectionState byte
  *           matches that index's D_801D1918 entry and 0 otherwise, a second
  *           drawFramedTexturedPanel/func_801AED54 rectangle pair for the option row, the
  *           "STEREO" string of D_801D1908 when D_80144951 is set and the
  *           "TITLE" string of D_801D1904 when it is clear, the "MONO" string of
  *           D_801D190C, the ">>>" marker D_801D18F4 at two option columns with
  *           the D_801D18F8 and D_801D18FC icon records between them through
- *           func_8014FC90, then a stereo level meter. The meter asks
+ *           drawStyledTextRun, then a stereo level meter. The meter asks
  *           SpuGetKeyStatus for each of the twenty-four SPU voices and, for
  *           every active voice, reads that voice's two signed level halfwords
  *           through func_80169174, divides each by 300 and accumulates them
@@ -107,7 +107,7 @@ void renderSoundStereoMeter(s32 x, s32 y) {
   px = x;
   py = y;
 
-  if (D_80145029 == D_801D1918[D_801D1940]) {
+  if (frontSelectionState == D_801D1918[D_801D1940]) {
     drawEncodedTextAt((s16)(x + 0x14), (s16)(y + 0x17), 2, 0xFFu,
                   0x80010000u + (u32)D_800104E2[D_801D1940]);
   } else {
@@ -128,10 +128,10 @@ void renderSoundStereoMeter(s32 x, s32 y) {
 
   sy = (s16)(py + 0x54);
   renderGlyphStringQuads((s16)(px + 0x20), sy, 0, D_801D190C);
-  func_8014FC90((s16)(px + 0x44), sy, 0, 3, D_801D18F4);
-  func_8014FC90((s16)(px + 0x5C), sy, 3, 1, D_801D18F8);
-  func_8014FC90((s16)(px + 0x94), sy, 0, 3, D_801D18F4);
-  func_8014FC90((s16)(px + 0xAC), sy, 3, 1, D_801D18FC);
+  drawStyledTextRun((s16)(px + 0x44), sy, 0, 3, D_801D18F4);
+  drawStyledTextRun((s16)(px + 0x5C), sy, 3, 1, D_801D18F8);
+  drawStyledTextRun((s16)(px + 0x94), sy, 0, 3, D_801D18F4);
+  drawStyledTextRun((s16)(px + 0xAC), sy, 3, 1, D_801D18FC);
 
   totals[0] = 0;
   totals[1] = 0;

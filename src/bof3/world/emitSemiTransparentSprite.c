@@ -31,10 +31,10 @@ void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2) {
   primitive->x0 = arg0;
   primitive->y0 = arg1;
   primitive->clut = 0x7b80;
-  primitive->w = D_801F513C[index];
-  primitive->h = D_801F513C[index + 1];
-  primitive->u0 = D_801F513C[index + 2];
-  primitive->v0 = D_801F513C[index + 3];
+  primitive->w = spriteMetricTable[index];
+  primitive->h = spriteMetricTable[index + 1];
+  primitive->u0 = spriteMetricTable[index + 2];
+  primitive->v0 = spriteMetricTable[index + 3];
 
   appendRenderPrim(1, 0x14);
 }

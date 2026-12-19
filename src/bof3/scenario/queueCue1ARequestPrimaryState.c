@@ -15,7 +15,7 @@ extern u8 g_ScenarioProgress;
 /* Shared main-RAM byte of the main executable: the release arm clears it.
  * @source 0x80146865 @kind data
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the release arm clears it.
  * @source 0x80146866 @kind data
@@ -44,7 +44,7 @@ extern void func_8015D404(u32 arg0, s32 arg1);
  * payload: it takes a selection id, cue level and cue shape.
  * @source 0x80161C20 @kind function
  */
-extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* Shared window opener of the main executable, outside this payload: it opens
  * the window named by its selector.
@@ -55,7 +55,7 @@ extern void func_801BE1B0(u32 arg0);
 /* Shared front-end release helper of the main executable, outside this payload.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801FCC24
  * @behavior Two-step handler over the shared scenario sub-state byte
@@ -63,13 +63,13 @@ extern void func_8015C058(void);
  * pointer, reads it with `lbu` once as the switch selector and runs one of two
  * sequences over it. Sub-state 0 releases the front-end records through
  * func_8015D404 (0x8015D404) with (0, 0), queues the front-end cue
- * func_80161C20 (0x80161C20) with selection id 0x1A, level 0x64 and shape 8,
+ * activateFrontendSelection (0x80161C20) with selection id 0x1A, level 0x64 and shape 8,
  * raises mode bit 0x80 of the shared halfword D_80146258 (0x80146258), opens
  * window 0xB through func_801BE1B0 (0x801BE1B0) and advances the sub-state
  * byte to 1. Sub-state 1 waits until the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) reads 2, then runs the shared front-end
- * release helper func_8015C058 (0x8015C058), clears the shared main-RAM bytes
- * D_80146865 (0x80146865) and D_80146866 (0x80146866), stores sub-state
+ * release helper releaseFrontendOverlay (0x8015C058), clears the shared main-RAM bytes
+ * scenarioWindowState (0x80146865) and D_80146866 (0x80146866), stores sub-state
  * 0x2D in D_80146875 and requests primary scenario state 9 by storing 9 in the
  * shared primary state byte D_80146874 (0x80146874). Any other sub-state value
  * returns without touching any byte. It takes no arguments and returns
@@ -98,15 +98,15 @@ void queueCue1ARequestPrimaryState(void) {
   switch (*substate) {
   case 0:
     func_8015D404(0, 0);
-    func_80161C20(0x1A, 0x64, 8);
+    activateFrontendSelection(0x1A, 0x64, 8);
     D_80146258 |= 0x80;
     func_801BE1B0(0xB);
     *substate = 1;
     break;
   case 1:
     if (g_ScenarioProgress == 2) {
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       *substate = 0x2D;
       D_80146874 = 9;

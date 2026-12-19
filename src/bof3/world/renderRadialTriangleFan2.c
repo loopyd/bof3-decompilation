@@ -30,7 +30,7 @@ s32 mathSineFixed(s32 arg0);
 
 /* Shared primitive opener of the main executable: seeds the cursor primitive
  * as a POLY_G3 before this body fills its three vertices. */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* @source 0x801F2DB4
  * @behavior Translucent Gouraud triangle fan of this overlay: fills its
@@ -44,7 +44,7 @@ void func_8017A97C(void* arg0);
  *           D_80143E6C, taken as a signed halfword because the rotation
  *           products below are signed multiplies. It then runs 32 passes of one
  *           semi-transparent POLY_G3 at the g_PrimCursor primitive: each pass
- *           seeds the primitive through func_8017A97C, turns semi-transparency
+ *           seeds the primitive through seedTrianglePrimitive, turns semi-transparency
  *           on, writes the projected centre as vertex 0, takes vertex 1 at the
  *           unsigned halfword phase and vertex 2 at the already advanced phase
  *           masked to 0xFFF through mathCosineFixed for x and mathSineFixed for y
@@ -95,7 +95,7 @@ void renderRadialTriangleFan(
   phase = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     next = (phase + 0x80) & 0xFFF;
     prim->x0 = screen[0].x;

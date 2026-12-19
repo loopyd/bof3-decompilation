@@ -4,7 +4,7 @@
 extern u32 D_8014686C;
 
 /* @source 0x8015B580 - shared block bit-set helper (owner, bit). */
-extern void func_8015B580(u32 arg0, u8 bit_index);
+extern void setSharedFlagBit(u32 arg0, u8 bit_index);
 
 /* @source 0x801F3288
  * @behavior Reads the shared scenario flag word D_8014686C and hands it to the
@@ -18,5 +18,5 @@ extern void func_8015B580(u32 arg0, u8 bit_index);
  * @residual none
  */
 void stateFlagBit3(void) {
-  func_8015B580(D_8014686C, 0x3F);
+  setSharedFlagBit(D_8014686C, 0x3F);
 }

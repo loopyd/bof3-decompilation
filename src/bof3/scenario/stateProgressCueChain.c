@@ -9,10 +9,10 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @behavior Runs the SCENA00 progress controller selected by the state byte
  * D_80146875, whose eleven states chain the front-end cues, effect-bank setup
  * and fixed-point ramps this scenario needs: state 0, while the gate word
- * frontModeGate is clear, queues front-end mode 1 through func_80150224, arms
+ * frontModeGate is clear, queues front-end mode 1 through startFrontendAction, arms
  * D_80143BB0 = 2 and advances to state 1; state 1 advances to state 2 once that
  * mode byte leaves 2; state 2 waits for scenario progress byte 3 and state 3
- * for progress byte 4, each queueing func_80150224(2)/func_80150224(3) and
+ * for progress byte 4, each queueing startFrontendAction(2)/startFrontendAction(3) and
  * arming D_80143BB0 = 2, with state 3 also loading the 0x130-frame countdown
  * D_80146876; state 4 counts that countdown down, and while it still runs
  * publishes the ramp ((0x130 - remaining) * 0x57943) >> 16 in D_8014932C
@@ -26,8 +26,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * publishing (remaining * 0xD) >> 2 in D_8014932C while it runs, and advances
  * to state 8 at zero; state 8, on progress byte 0xB, runs setFrontLocalMode(0) and
  * advances to state 9; state 9, while frontModeGate is clear, clears the effect
- * bank D_8014832E, queues func_80150224(4), arms D_80143BB0 = 2 and queues the
- * front-end cue func_80161CD0(2, 0x64, 0x20) before advancing to state 10;
+ * bank D_8014832E, queues startFrontendAction(4), arms D_80143BB0 = 2 and queues the
+ * front-end cue triggerFrontendSelectionCue(2, 0x64, 0x20) before advancing to state 10;
  * state 10, once D_80143BB0 leaves 2, seeds the front selector context
  * (0x18, 0x630000, 0xC0000, 3), requests primary state 5 in D_80146874 and
  * returns the state byte to 0.
@@ -42,7 +42,7 @@ void stateProgressCueChain(void) {
         if (frontModeGate != 0u) {
             break;
         }
-        func_80150224(1u);
+        startFrontendAction(1u);
         D_80143BB0 = 2u;
         D_80146875 = 1u;
         break;
@@ -58,7 +58,7 @@ void stateProgressCueChain(void) {
         if (*(u8 *)&g_ScenarioProgress != 3u) {
             break;
         }
-        func_80150224(2u);
+        startFrontendAction(2u);
         D_80143BB0 = 2u;
         D_80146875 = 3u;
         break;
@@ -67,7 +67,7 @@ void stateProgressCueChain(void) {
         if (*(u8 *)&g_ScenarioProgress != 4u) {
             break;
         }
-        func_80150224(3u);
+        startFrontendAction(3u);
         D_80143BB0 = 2u;
         D_80146876 = 0x130u;
         D_80146875 = 4u;
@@ -97,16 +97,16 @@ void stateProgressCueChain(void) {
         }
 
         object_index = findFreeRecord();
-        scratch = &D_1F800000;
+        scratch = &scratchpadTypeFlagsTable;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
             recordTable[(u32)object_index * 0x74u] = 1u;
-            D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-            *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x34a;
-            *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-            *(s32 *)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-            D_80143FD1[(u32)*scratch * 0x74u] = 0x60u;
+            frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+            *(s32 *)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x34a;
+            *(s32 *)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+            *(s32 *)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+            frontEntryValueTable[(u32)*scratch * 0x74u] = 0x60u;
         }
 
         D_80146875 = 6u;
@@ -122,16 +122,16 @@ void stateProgressCueChain(void) {
         }
 
         object_index = findFreeRecord();
-        scratch = &D_1F800000;
+        scratch = &scratchpadTypeFlagsTable;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
             recordTable[(u32)object_index * 0x74u] = 1u;
-            D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-            *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ac;
-            *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-            *(s32 *)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-            D_80143FD1[(u32)*scratch * 0x74u] = 0x20u;
+            frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+            *(s32 *)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2ac;
+            *(s32 *)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+            *(s32 *)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+            frontEntryValueTable[(u32)*scratch * 0x74u] = 0x20u;
         }
 
         D_80146876 = 0x200u;
@@ -168,9 +168,9 @@ void stateProgressCueChain(void) {
             break;
         }
         D_8014832E = 0u;
-        func_80150224(4u);
+        startFrontendAction(4u);
         D_80143BB0 = 2u;
-        func_80161CD0(2u, 0x64, 0x20);
+        triggerFrontendSelectionCue(2u, 0x64, 0x20);
         D_80146875 = 0xau;
         break;
 

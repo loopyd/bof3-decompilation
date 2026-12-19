@@ -13,8 +13,8 @@
  */
 void renderSummaryThresholdIcons(s16 x, s16 y)
 {
-    IconData icons = D_801D0C3C;
-    ThresholdData thresholds = D_801D0C70;
+    IconData icons = thresholdIconTable;
+    ThresholdData thresholds = decimalGlyphBlankStrings;
     u32 slotValueTotal;
     u32 thresholdIndex;
     IconRecord* iconRecord;
@@ -34,7 +34,7 @@ void renderSummaryThresholdIcons(s16 x, s16 y)
     }
 
     iconRecord = &icons.records[thresholdIndex];
-    D_801454EC = thresholdIndex;
+    statusSelectorState = thresholdIndex;
     appendIndexedSprite(iconRecord->icon, 1, (s16)(x + 0x1D), (s16)(y + 0x1D));
     if (iconRecord->first != 0) {
         appendIndexedSprite(0x48, 1, (s16)(iconRecord->offset + 0x1D + x), (s16)(y + 0x21));

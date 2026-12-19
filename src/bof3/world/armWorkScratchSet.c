@@ -8,20 +8,20 @@
  * target declares the byte view.
  * @source 0x80148210 @kind unknown
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Shared main-executable helper that arms the work record for the level byte
  * passed as its second argument. It is outside this overlay's image, so only a
  * prototype is declared here.
  */
-extern void func_801ABBA8(u8* record, u8 level);
+extern void armFrontendRecord(u8* record, u8 level);
 
 /* @source 0x801F2CD8
  * @behavior Arms the shared work record published through the global pointer
  *           cell 0x80148210 for the current step: it loads the scratch work
  *           record published at the scratchpad pointer cell 0x1F800044 once,
  *           passes the work-record pointer as the first argument and that
- *           record's byte 8 as the second to the shared func_801ABBA8 helper,
+ *           record's byte 8 as the second to the shared armFrontendRecord helper,
  *           and then reloads the 0x80148210 pointer cell and stores 2 into byte
  *           7 of the record. The scratch cell is read before the record cell
  *           because the original loads it ahead of the record, so one u8* local
@@ -38,6 +38,6 @@ void armWorkScratchSet(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);
-  func_801ABBA8(D_80148210, work[8]);
-  D_80148210[7] = 2;
+  armFrontendRecord(workCounterRecordState, work[8]);
+  workCounterRecordState[7] = 2;
 }

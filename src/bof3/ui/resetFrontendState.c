@@ -20,6 +20,6 @@ void resetFrontendState(void) {
   PSX_REF(u16, 0x801448F0u) = 0;
 
   for (i = 0; (u8)i < 16; i++) {
-    exeFlagBank[(u8)i] = D_801C84AC[(u8)i];
+    exeFlagBank[(u8)i] = exeFlagInitTable[(u8)i];
   }
 }

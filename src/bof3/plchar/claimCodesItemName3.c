@@ -26,13 +26,13 @@ extern u8 D_80143BB0;
  * that byte is not established here.
  * @source 0x80146250 @kind data
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Twelve-byte name buffer of the shared main executable, filled from the local
  * name helper below before the selected cue is dispatched.
  * @source 0x801490D8 @kind data
  */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 /* Terminator byte the body clears directly after the twelve bytes of the name
  * buffer above.
  * @source 0x801490E4 @kind unknown
@@ -63,13 +63,13 @@ u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
  * id in a whole word. This body passes the literals 0x10B and 0x106 and
  * discards any result.
  */
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* Shared cue dispatcher of the shared EXE image, outside this payload: the shop
  * and battle lifts pass a whole-word cue id and this body passes the small cue
  * selectors 2, 3 and 0xD9.
  */
-void func_80150284(u32 arg0);
+void playMainCue(u32 arg0);
 
 /* Shared helper of the shared EXE image, outside this payload. This body passes
  * a literal zero and discards any result, so neither the arity nor the role of
@@ -111,11 +111,11 @@ extern void claimRecordDistanceMarked(
  *           byte 0x801490E4, and takes the cue selector 2 when addGroupedEntryQuantity
  *           reports entry 0 of stream 0x29 as set, after queueing cue 0x106, and
  *           the selector 3 otherwise, then dispatches that selector through
- *           func_80150284 and stores 2 into the work byte 0xB; a roll of 7 to 11
+ *           playMainCue and stores 2 into the work byte 0xB; a roll of 7 to 11
  *           writes nothing there; a roll of 12 or more claims a state 2 record
  *           at the cell, runs the shared helper func_801C308C, hands the literal
  *           1 and byte 0x79 of the record published at 0x80146250 to
- *           func_8016813C, dispatches cue 0xD9 through func_80150284 and stores
+ *           func_8016813C, dispatches cue 0xD9 through playMainCue and stores
  *           1 into the work byte 0xB. Those three rolls all end by marking the
  *           local state byte 0x80143BB0 busy with 2 and answering one. Any other
  *           cell code answers 0 without touching state. The body takes the cell
@@ -173,35 +173,35 @@ u8 claimCodesItemName3(
       claimRecordDistanceMarked(
           4, col, row, code & 0xFF);
     }
-    func_8015DF18(0x10B);
+    queueFrontendCue(0x10B);
     return 1;
   } else if (((code + 0xA) & 0xFF) < 2) {
     claimRecordDistanceMarked(
         0, col, row, code & 0xFF);
-    func_8015DF18(0x10B);
+    queueFrontendCue(0x10B);
     roll = rand() & 0xF;
     if (roll < 7) {
       claimRecordDistanceMarked(
           3, col, row, code & 0xFF);
       name = getEquipRecordBase(0, 0x29);
       for (i = 0; i < 12; i++) {
-        D_801490D8[i] = name[i];
+        itemNameStrings[i] = name[i];
       }
       itemNameTerminator[0] = 0;
       if ((addGroupedEntryQuantity(0, 0x29, 1, 0) & 0xFF) != 0) {
-        func_8015DF18(0x106);
+        queueFrontendCue(0x106);
         mode = 2;
       } else {
         mode = 3;
       }
-      func_80150284(mode);
+      playMainCue(mode);
       D_1F800044[0xB] = 2;
     } else if (roll >= 0xC) {
       claimRecordDistanceMarked(
           2, col, row, code & 0xFF);
       func_801C308C(0);
-      func_8016813C(1, D_80146250[0x79]);
-      func_80150284(0xD9);
+      func_8016813C(1, publishedWorkRecordState[0x79]);
+      playMainCue(0xD9);
       D_80143BB0 = 2;
       D_1F800044[0xB] = 1;
     }

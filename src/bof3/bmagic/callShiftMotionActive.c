@@ -18,7 +18,7 @@ extern void (*D_801EF424[])(void); /* @source 0x801EF424 @kind data */
 /* Shared main-executable helper the overlay calls once the work object is
  * active. Unlifted and unnamed, so it keeps its raw name and this target's map
  * row; this caller passes no arguments and reads no result. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's draw routine at 0x801EF08C: the rotated textured quad emitter
  * this target lifted at that address. It takes no arguments here and returns
@@ -61,7 +61,7 @@ void callShiftMotionActive(
   D_801EF424[stepWork[2]]();
   gateWork = g_battle_work;
   if (gateWork[0] != 0 && gateWork[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     motionWork = g_battle_work;
     x = *(u16 *)(motionWork + 0x2E);
     y = *(u16 *)(motionWork + 0x30);

@@ -14,7 +14,7 @@
 void drawPanelStripEvent(void) {
   Battle03DispatchTable handlers;
 
-  handlers = D_801D0FF8;
+  handlers = panelStripHandlersTable;
   handlers.handlers[((u8*)battlePanelRoot)[3]]();
 
   drawBattlePanelStrip(FIELD_REF(s16, battlePanelRoot, 4),

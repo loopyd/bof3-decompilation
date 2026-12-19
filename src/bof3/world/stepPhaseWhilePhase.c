@@ -3,7 +3,7 @@
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 extern s8 D_801F5360[]; /* @source 0x801F5360 @kind data */
 
 /* @source 0x801F400C
@@ -31,7 +31,7 @@ void stepPhaseWhilePhase(void) {
     phase = D_80143E6C & 0x0f;
     work = D_1F800044;
     *(s32*)(work + 0x34) += D_801F5360[phase] << 11;
-    shared = D_80146884;
+    shared = workRecordCursorState;
     *(s32*)(work + 0x38) -= D_801F5360[phase] << 11;
     *(u16*)(shared + 0x7e) -= 2;
   } else {

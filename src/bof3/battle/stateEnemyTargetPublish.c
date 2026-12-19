@@ -29,8 +29,8 @@ void stateEnemyTargetPublish(u8 arg0) {
   u8* const mode = (u8*)&battleActionMode;
 
   *mode =
-      (D_800B51F8[D_801EB630[arg0].unk_7e] >> ((rand() & 3) << 1)) & 3;
-  if ((BATTLE_GLOBAL_HALF_62E8 & 0x4000) != 0 && D_801EB630[arg0].unk_aa < 2) {
+      (D_800B51F8[enemyReserveRecordsTable[arg0].unk_7e] >> ((rand() & 3) << 1)) & 3;
+  if ((BATTLE_GLOBAL_HALF_62E8 & 0x4000) != 0 && enemyReserveRecordsTable[arg0].unk_aa < 2) {
     *mode = 0;
   }
   switch (*mode) {
@@ -38,24 +38,24 @@ void stateEnemyTargetPublish(u8 arg0) {
     *mode = 1;
     break;
   case 1:
-    if ((D_801EB630[arg0].unk_80 & 0x80) != 0) {
+    if ((enemyReserveRecordsTable[arg0].unk_80 & 0x80) != 0) {
       *mode = 2;
-      D_801EB630[arg0].unk_100 |= 2;
+      enemyReserveRecordsTable[arg0].unk_100 |= 2;
     } else {
       *mode = 1;
     }
     break;
   case 2:
-    if ((D_801EB630[arg0].unk_80 & 0x40) != 0) {
+    if ((enemyReserveRecordsTable[arg0].unk_80 & 0x40) != 0) {
       *mode = 3;
     } else {
       *mode = 1;
     }
     break;
   case 3:
-    if ((D_801EB630[arg0].unk_80 & 0x20) != 0) {
+    if ((enemyReserveRecordsTable[arg0].unk_80 & 0x20) != 0) {
       *mode = 4;
-      D_801EB630[arg0].unk_f6 = D_801EB630[arg0].unk_8c[rand() & 7];
+      enemyReserveRecordsTable[arg0].unk_f6 = enemyReserveRecordsTable[arg0].unk_8c[rand() & 7];
     } else {
       *mode = 1;
     }
@@ -63,8 +63,8 @@ void stateEnemyTargetPublish(u8 arg0) {
   default:
     break;
   }
-  if (((D_801EB630[arg0].unk_82 & 0x20) != 0) ||
-      ((D_801EB630[arg0].unk_104 & 0x4000) != 0)) {
+  if (((enemyReserveRecordsTable[arg0].unk_82 & 0x20) != 0) ||
+      ((enemyReserveRecordsTable[arg0].unk_104 & 0x4000) != 0)) {
     battleActionMode = 1;
     if (func_800A9304((u8)(arg0 + 3)) != 0) {
       pickTargetStoreGlobal(arg0);
@@ -73,15 +73,15 @@ void stateEnemyTargetPublish(u8 arg0) {
     battleTargetCode = selectEnemyResult(arg0);
   }
   if (enemyHandlerMode != 0) {
-    work = &D_801EB630[arg0];
+    work = &enemyReserveRecordsTable[arg0];
     battleCurrentEnemyWork = work;
     BATTLE_ENEMY_SCRATCH_PTR = work;
     work->unk_e4(0);
   }
   if (battleTargetCode == 0xFF) {
     battleActionMode = 0;
-    D_801EB630[arg0].unk_f5 = 0;
+    enemyReserveRecordsTable[arg0].unk_f5 = 0;
   } else {
-    D_801EB630[arg0].unk_f5 = battleActionMode;
+    enemyReserveRecordsTable[arg0].unk_f5 = battleActionMode;
   }
 }

@@ -13,12 +13,12 @@ extern u8 D_80146110[]; /* @source 0x80146110 @kind data */
 /* Word at +0x34 of that base, the limit this handler tests. */
 extern s32 D_80146144; /* @source 0x80146144 @kind unknown */
 /* Published work pointer beside the scratchpad work cursor. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 /* Scratchpad work-pointer cell; the original re-reads it for the work byte +9
  * store and again for the mode-3 store after restoring it, so the cell keeps
  * its volatile form. */
 extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 D_80146865; /* @source 0x80146865 @kind unknown */
+extern u8 scenarioWindowState; /* @source 0x80146865 @kind unknown */
 extern u8 D_80146866; /* @source 0x80146866 @kind unknown */
 extern u8 D_80146867; /* @source 0x80146867 @kind unknown */
 extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
@@ -33,10 +33,10 @@ extern u8 D_801F5734[]; /* @source 0x801F5734 @kind table */
 /* @source 0x801F3F78
  * @behavior Overlay step handler, entry 2 of the five-entry handler run based
  *           at 0x801F5804, which this target dispatches with the work record
- *           state byte at +1. When the shared area status byte D_80146865
+ *           state byte at +1. When the shared area status byte scenarioWindowState
  *           already reads 0xFE the body first resets the work-area header
  *           through stateClearWorkHead. It then publishes the third shared work base
- *           D_80146110 as the shared work pointer D_80146250 and as the
+ *           D_80146110 as the shared work pointer publishedWorkRecordState and as the
  *           scratchpad work cursor at 0x1F800044, keeping the caller cursor
  *           aside in a register. When the word at +0x34 of that base
  *           (D_80146144) reads above 0x33FFFF as a signed word the area ends
@@ -93,12 +93,12 @@ void endSharedModeAdvance(
   u8 state;
   u8 count;
 
-  status = &D_80146865;
+  status = &scenarioWindowState;
   if (*status == 0xFE) {
     stateClearWorkHead();
   }
   work = D_1F800044;
-  D_80146250 = D_80146110;
+  publishedWorkRecordState = D_80146110;
   D_1F800044 = D_80146110;
   if (D_80146144 > 0x33FFFF) {
     *status = 0xFF;

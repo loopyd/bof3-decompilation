@@ -23,11 +23,11 @@ void copyLocalTemplates(void) {
       const Battle03TemplateRecord*      src;
       Battle03TemplateRecord*            dst;
 
-      templates = D_80144968;
-      work_base = (u8*)D_80145E90 + 0x74;
+      templates = characterRecordTable;
+      work_base = (u8*)partyWorkRecordTable + 0x74;
       loop_count = count_ptr;
       work_offset = (s32)index * 0x140;
-      template_index = ((u8*)D_80145E90)[work_offset + 0x13c];
+      template_index = ((u8*)partyWorkRecordTable)[work_offset + 0x13c];
       src = (const Battle03TemplateRecord*)((const u8*)templates +
                                             template_index * 0xa4);
       dst = (Battle03TemplateRecord*)(work_offset + work_base);

@@ -5,7 +5,7 @@ extern u8* scratchpadWorkRecord;
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 s32 slotRotatingUntilHolds(
     s32 x, s32 y, u8 slot);
@@ -37,7 +37,7 @@ s32 workTowardResolvedSlot(void) {
   gateEntityViewScale();
   scratchpadWorkRecord[9] -= 1;
   func_801B0DFC();
-  D_80146250[0x12B] = 1;
+  publishedWorkRecordState[0x12B] = 1;
   scratchpadWorkRecord[2] = 1;
   return 1;
 }

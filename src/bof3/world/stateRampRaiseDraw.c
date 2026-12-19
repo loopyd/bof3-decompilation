@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind data */
 extern u16 *scratchpadWorkRecord;
 /* @source 0x8015507C */
-extern void func_8015507C(s32 arg0, s32 arg1);
+extern void activateCellPrimitives(s32 arg0, s32 arg1);
 /* @source 0x80155218 */
 extern void func_80155218(s32 arg0, s32 arg1);
 /* @source 0x801F3950 */
@@ -62,7 +62,7 @@ void stateRampRaiseDraw(void) {
     work = scratchpadWorkRecord;
     work[0x1F] += 16;
     if ((s16)work[0x1F] >= 0x80) {
-        func_8015507C((s16)work[0x1B], (s16)work[0x1D]);
+        activateCellPrimitives((s16)work[0x1B], (s16)work[0x1D]);
         func_80155218((s16)(scratchpadWorkRecord[0x1B] + 1),
                       (s16)(scratchpadWorkRecord[0x1D] + 1));
         ((u8 *)scratchpadWorkRecord)[2] += 1;

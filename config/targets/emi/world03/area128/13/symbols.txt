@@ -1,4 +1,4 @@
-D_80148208 = 0x80148208;
+workRecordPointerState = 0x80148208;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
 resolveFrontSelection = 0x8019FA28;

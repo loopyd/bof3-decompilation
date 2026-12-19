@@ -12,18 +12,18 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * to 2 and enemy records by selector minus 3, so this handler copies only from
  * the enemy run. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added here. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Enemy work-record array at 0x801EB630 in main executable RAM, outside this
  * overlay's image, whose 0x118-byte stride the acting battler selector minus
  * three indexes. Only its 0x74-byte head is copied, which the original moves as
  * seven 16-byte rounds plus one trailing word. Splat binds the address through
  * this target's generated undefined_syms_auto.txt. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind unknown */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind unknown */
 
 /* Queued action-slot store at 0x801EC330 in main executable RAM, whose
  * 0x78-byte stride the claimed index scales. The original reaches the copied
- * head through one base computed from D_801EC330 but reaches every stamped
+ * head through one base computed from queuedSlotStoreTable but reaches every stamped
  * field as lui percent-hi plus addu plus sb or sw of its own address, so the
  * fields keep the offsets this struct records. */
 typedef struct Boss033QueuedSlot {
@@ -42,7 +42,7 @@ typedef struct Boss033QueuedSlot {
   u32 ptr_74;
 } Boss033QueuedSlot;
 
-extern Boss033QueuedSlot D_801EC330[]; /* @source 0x801EC330 @kind unknown */
+extern Boss033QueuedSlot queuedSlotStoreTable[]; /* @source 0x801EC330 @kind unknown */
 
 /* The 0x74-byte enemy work head this handler copies into a claimed slot entry:
  * 29 words, which the original moves as seven 16-byte rounds plus one trailing
@@ -70,7 +70,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C @kind 
  *           index by the 0x78-byte slot stride to copy the 0x74-byte head of the
  *           enemy work record at 0x801EB630 selected by the acting battler byte
  *           0x80146374 minus three at the 0x118-byte enemy stride into the
- *           claimed entry of D_801EC330; the original moves the head as seven
+ *           claimed entry of queuedSlotStoreTable; the original moves the head as seven
  *           16-byte rounds plus one trailing word. It then stamps the entry
  *           bytes in the original order with +0x06 = 3, +0x05 = 6, +0x01 = 0,
  *           +0x02 = 0, +0x03 = 0, +0x04 = 0 and +0x0B = the slot index,
@@ -99,20 +99,20 @@ void copyEnemySlotRecord(
   s32 enemy;
 
   slot = (u8)claimFreeActionSlot(3u, 6u);
-  enemy = D_80146374;
+  enemy = actingBattlerIndexState;
   enemy -= 3;
-  record = &D_801EC330[slot];
-  src = (Boss033EnemyHead *)&D_801EB630[enemy * 0x118];
+  record = &queuedSlotStoreTable[slot];
+  src = (Boss033EnemyHead *)&enemyReserveRecordsTable[enemy * 0x118];
   *(Boss033EnemyHead *)record = *src;
-  D_801EC330[slot].unk_06 = 0x3;
-  D_801EC330[slot].unk_05 = 0x6;
-  D_801EC330[slot].unk_01 = 0x0;
-  D_801EC330[slot].unk_02 = 0x0;
-  D_801EC330[slot].unk_03 = 0x0;
-  D_801EC330[slot].unk_04 = 0x0;
-  D_801EC330[slot].unk_0b = slot;
+  queuedSlotStoreTable[slot].unk_06 = 0x3;
+  queuedSlotStoreTable[slot].unk_05 = 0x6;
+  queuedSlotStoreTable[slot].unk_01 = 0x0;
+  queuedSlotStoreTable[slot].unk_02 = 0x0;
+  queuedSlotStoreTable[slot].unk_03 = 0x0;
+  queuedSlotStoreTable[slot].unk_04 = 0x0;
+  queuedSlotStoreTable[slot].unk_0b = slot;
   work = scratchpadWorkPointer;
-  D_801EC330[slot].ptr_74 = (u32)work;
+  queuedSlotStoreTable[slot].ptr_74 = (u32)work;
   work[0x9] = slot;
   work = scratchpadWorkPointer;
   work[0xA] = 0x10;

@@ -11,7 +11,7 @@ typedef struct {
   u16 depth;
 } QuadParams;
 
-extern QuadParams D_1F800000; /* @source 0x1F800000 @kind data */
+extern QuadParams scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * original keeps their base in a saved register for the four vector arguments
@@ -70,7 +70,7 @@ extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void renderUpGreyPer(
     void) {
   s32 i = 0;
-  QuadParams *params = &D_1F800000;
+  QuadParams *params = &scratchpadTypeFlagsTable;
   SVECTOR *vec = scratchpadVectors;
   u8 *counter = D_801F00B0;
   s32 k = 0;

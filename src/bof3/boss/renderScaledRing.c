@@ -18,7 +18,7 @@ extern u8 D_800C2642[]; /* @source 0x800C2642 @kind data */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the products below shift
@@ -34,7 +34,7 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
  * It then takes GetTPage(0, 0, 0x3C0, 0), arms SetDrawMode on g_PrimCursor
  * with dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode
  * packet on output list 3, and loops 64 times over the same work record: each
- * iteration takes g_PrimCursor, seeds a POLY_G3 through func_8017A97C, sets the
+ * iteration takes g_PrimCursor, seeds a POLY_G3 through seedTrianglePrimitive, sets the
  * first vertex colour to 0xFF and vertices 1 and 2 to the three bytes of the
  * entry the current enemy work record byte 0xF0 minus eight selects from
  * 0x800C2640, 0x800C2641 and 0x800C2642, reads the centre pair from work
@@ -76,7 +76,7 @@ void renderScaledRing(u8 scale) {
   i = 0;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     primitive->r0 = 0xFF;
     primitive->g0 = 0xFF;
     primitive->b0 = 0xFF;

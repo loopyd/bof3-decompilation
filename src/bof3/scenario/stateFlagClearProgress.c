@@ -3,7 +3,7 @@
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -15,15 +15,15 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C088(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FCB1C
  * @behavior Record-callback entry 2 of this overlay's nine-word callback run:
  * it sets flag bit 0xB of the shared scenario flag word D_8014686C through the
- * shared bit-set helper func_8015B580 (0x8015B580), which receives that word
+ * shared bit-set helper setSharedFlagBit (0x8015B580), which receives that word
  * loaded with `lui`/`lw` and the bit index 0xB, then runs the shared front-end
- * startup helper func_8015C088 (0x8015C088), then clears the shared progress
+ * startup helper startFrontendSession (0x8015C088), then clears the shared progress
  * byte g_ScenarioProgress (0x80146864), the three shared main-RAM state bytes
  * 0x80146865, 0x80146866 and 0x80146867 and the shared sub-state byte
  * D_80146875, and requests primary scene state 8 in the shared primary state
@@ -42,7 +42,7 @@ void func_8015C088(void);
  * stateClearProgressRequest13
  * (0x801FCBD4) preceded by that flag-bit call. The neighbouring word 1
  * callback setFlag2Mode differs by guarding the whole body on the shared flag
- * test func_8015B5D4 (0x8015B5D4) and by its own bit index 2 and stored
+ * test testSharedFlagBit (0x8015B5D4) and by its own bit index 2 and stored
  * 0x15, and word 3's
  * stateClearProgressRequest12
  * (0x801FCB80) omits the flag-bit call and stores 0xC.
@@ -51,10 +51,10 @@ void func_8015C088(void);
  * @residual none
  */
 void stateFlagClearProgress(void) {
-  func_8015B580(D_8014686C, 0xB);
-  func_8015C088();
+  setSharedFlagBit(D_8014686C, 0xB);
+  startFrontendSession();
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0;

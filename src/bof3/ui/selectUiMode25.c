@@ -12,6 +12,6 @@ s32 selectUiMode25(Commu00TaskSlot *task) {
   currentTask = task;
   uiMode = 0x19;
   fairySlotIndex = task->source_index;
-  func_8015C088();
+  startFrontendSession();
   return 0;
 }

@@ -3,7 +3,7 @@
 
 /* Resident primitive seed helper: it stamps the packet it receives before the
  * colour and vertex fields of that packet are filled in. */
-extern void func_8017A97C(void* arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* Resident rotation pair: the exact fan emitters of this build multiply each
  * sample by one of these and shift the product down twelve, the 0x1000-unit
@@ -18,7 +18,7 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
  * texture page, SetDrawMode installs it on the packet published at
  * g_PrimCursor with dfe 0 and dtd 1, and GpuAppendPrim queues the 0xC-byte
  * DR_MODE under OT slot 1. The loop then reloads g_PrimCursor each pass,
- * stamps that packet with func_8017A97C and marks it semi-transparent, and
+ * stamps that packet with seedTrianglePrimitive and marks it semi-transparent, and
  * fills one 0x1C-byte POLY_G3 whose first vertex is the caller's screen pair
  * in the fourth argument's colour and whose other two vertices are the radius
  * samples at the running angle and at that angle plus 0x80, both in the fifth
@@ -73,7 +73,7 @@ void renderGouraudFanTriangles(
   angle = 0;
   do {
     primitive = g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     do {
       next = angle + 0x80;

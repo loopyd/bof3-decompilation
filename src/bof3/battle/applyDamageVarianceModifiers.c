@@ -26,7 +26,7 @@ u32 applyDamageVarianceModifiers(u32 arg0, u8 arg1, s32 arg2) {
 
   value = (((scaled * scale) >> 8) * damageVarianceScales[rand() & 7]) >> 8;
 
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   flags = scratch[0];
   mode = flags & 0x1f;
   if (mode != 0) {
@@ -34,9 +34,9 @@ u32 applyDamageVarianceModifiers(u32 arg0, u8 arg1, s32 arg2) {
   }
   if ((scratch[0] & 0x20) != 0) {
     if (arg1 < 3) {
-      value = (value * damagePercentages[D_80145E90[arg1].unk_a4]) / 100;
+      value = (value * damagePercentages[partyWorkRecordTable[arg1].unk_a4]) / 100;
     } else {
-      value = (value * damagePercentages[D_801EB630[arg1 - 3].unk_b4]) / 100;
+      value = (value * damagePercentages[enemyReserveRecordsTable[arg1 - 3].unk_b4]) / 100;
     }
   }
 

@@ -15,12 +15,12 @@ extern u8 D_801F62EC[]; /* @source 0x801F62EC @kind table */
  * overlay seeder at 0x801FCD14 writes the same record fields directly, which
  * cross-checks this role.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F5E84
  * @behavior Publishes the third shared work base D_80146110 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 4 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 4 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = D_801F62EC[D_80144F5C] and halfwords
  *           +0x2E/+0x30 = D_8014613E/D_80146140; unless the call reports 0xFF
  *           the returned record index is stored in work byte +0x0B. Takes no
@@ -46,7 +46,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * reaches the same 0x801F62EC row through the second party-id byte D_80144F5B
  * and the second work base D_80145FD0, so this function is the third-base
  * member of that kind-4 pair. D_80146110 is the third of the three
- * 0x140-byte-stride work bases D_80145E90/D_80145FD0/D_80146110 that the boss
+ * 0x140-byte-stride work bases partyWorkRecordTable/D_80145FD0/D_80146110 that the boss
  * overlay installer 0x800C1B0C walks as its three channel groups, and
  * D_80144F5C is the third of the three shared party-id bytes at D_80144F5A, so
  * base, selected mode-table byte and the two forwarded +0x2E/+0x30 halfwords
@@ -64,7 +64,7 @@ void seedSlot2Kind4Record(
   u8 result;
 
   workRecordCursor1F800044 = D_80146110;
-  result = func_8015CB18(4, 0, D_801F62EC[D_80144F5C], D_8014613E, D_80146140);
+  result = seedFrontendRecord(4, 0, D_801F62EC[D_80144F5C], D_8014613E, D_80146140);
   if (result != 0xFF) {
     workRecordCursor1F800044[0xB] = result;
   }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801462ED;
+extern u8 battlePhaseFlagState;
 
 /* @source 0x800C2160
  * @behavior Raises bit 0x20 of the global flag byte at 0x801462ED (the flag
@@ -17,6 +17,6 @@ extern u8 D_801462ED;
 void raiseEffectSubmitFlag(void) {
   u8* flags;
 
-  flags = &D_801462ED;
+  flags = &battlePhaseFlagState;
   *flags |= 0x20;
 }

@@ -18,7 +18,7 @@ extern u8 *D_801F21F0; /* @source 0x801F21F0 @kind data */
  * the triplet 0x1F800008/0x1F80000A/0x1F80000C at 0, 2 and 4. The two higher
  * triplet cells are published through literal constants instead, the absolute
  * `lui $at` plus `sh` form the compiler emits for a direct fixed-cell store. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Shared grid-cell primitive linker: it resolves the (x, y) cell through the
  * shared cell-size pair, links the primitive at g_PrimCursor with the given kind
@@ -129,7 +129,7 @@ void renderRotatedPublishedFull(
                 0xC);
 
   record = D_801F21F0;
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   *tint = record[5] * 6;
   *(u16 *)0x1F80000A = record[5] * 6;
   *(u16 *)0x1F80000C = record[5] * 6;

@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * halfword as offset 0x8 of it, so the cell is a live base pointer here. The
  * radius is stored as a halfword but read back with a signed `lh` for both
  * products, which is why the scale is taken through an (s16 *) view. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad fan cell at 0x1F800024, the x halfword this body writes before
  * entering the loop and then carries forward each step. The original forms this
@@ -47,7 +47,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
  * helper. */
-void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 s32 GetGraphType(void);
 
@@ -69,7 +69,7 @@ s32 GetGraphType(void);
  *           body then emits eight triangles, one per 0x200 step of the 0x1000
  *           circle, so the eight wedges close the ring.
  *           A triangle is a semi-transparent gouraud POLY_G3 seeded by
- *           func_8017A97C whose vertices are the origin, the previous ring point
+ *           seedTrianglePrimitive whose vertices are the origin, the previous ring point
  *           and the current ring point; the current point is the sampler pair of
  *           the step phase scaled by the radius and shifted right 12, and it
  *           becomes the next step's previous point through the two halfwords
@@ -120,7 +120,7 @@ void renderShadeRampFan(
   GpuAppendPrim(5, 0xC);
 
   work = g_battle_work;
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = work[9] << 4;
   next = &D_1F800024;
   *next = (mathSineFixed(0) * *(s16 *)cells) >> 12;
@@ -131,7 +131,7 @@ void renderShadeRampFan(
   tint = cells;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     shape[0].vx = 0;

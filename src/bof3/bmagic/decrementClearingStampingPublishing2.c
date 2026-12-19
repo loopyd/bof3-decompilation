@@ -2,15 +2,15 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind data */
 extern u8 D_801EF8C1[]; /* @source 0x801EF8C1 @kind data */
 extern u8 D_801EF8CB[]; /* @source 0x801EF8CB @kind data */
 extern u8 D_801EF8C9[]; /* @source 0x801EF8C9 @kind data */
 extern u8 D_801EF934[]; /* @source 0x801EF934 @kind data */
 extern u8 resourceReserveFreeRecord(void); /* @source 0x801EF7EC @kind function */
-extern void func_80196718(void *record); /* @source 0x80196718 @kind function */
-extern s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C @kind function */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 @kind function */
+extern s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C @kind function */
 
 /* @source 0x801EF048
  * @behavior Work-byte-1 handler entry 1 of the run based at 0x801EF8A0. It
@@ -31,7 +31,7 @@ extern s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /*
  *           cleared, byte +0x0B set to the loop ordinal, byte +0x09 set to
  *           (ordinal << 2) + 1, the work-object pointer published at word +0x74
  *           and work byte 0xB incremented. After the loop it submits the selected
- *           battler record through func_80196718, hands it to func_8019651C
+ *           battler record through submitBattleRecord, hands it to submitPositionEffect
  *           with offsets 0, 0, 0 and 1, and stores the returned effect byte in
  *           work byte 0x0A. The 0x28-byte frame keeps ra at 0x24, s2 at 0x20, s1
  *           at 0x1C and s0 at 0x18 across the calls; the countdown's cell load is
@@ -55,9 +55,9 @@ void decrementClearingStampingPublishing(void) {
 
   if (--g_battle_work[0x09] == 0) {
     if (D_80146384 & 0x40) {
-      record = D_801EB2E8 + g_battle_work[0x04] * 0x118u;
+      record = battlerWorkRecordsTable + g_battle_work[0x04] * 0x118u;
     } else {
-      record = D_80145E90 + g_battle_work[0x04] * 0x140u;
+      record = partyWorkRecordTable + g_battle_work[0x04] * 0x140u;
     }
     work = g_battle_work;
     *(u32 *)&work[0x34] = *(u32 *)&record[0x34];
@@ -84,7 +84,7 @@ void decrementClearingStampingPublishing(void) {
       *(u32 *)&D_801EF934[offset] = (u32)slotWork;
       countWork[0xB]++;
     }
-    func_80196718(record);
-    g_battle_work[0x0A] = (u8)func_8019651C(record, 0, 0, 0, 1);
+    submitBattleRecord(record);
+    g_battle_work[0x0A] = (u8)submitPositionEffect(record, 0, 0, 0, 1);
   }
 }

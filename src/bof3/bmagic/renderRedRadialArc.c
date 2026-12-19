@@ -4,7 +4,7 @@
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. No symbol in the
  * main executable names that address, so it keeps its raw name. */
-void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
@@ -19,7 +19,7 @@ s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  *   that share the centre point and cover a whole turn, one 0x100 step of the
  *   0x1000 circle each, so the last triangle closes the ring on the first.
  *   Every step reloads the cursor primitive from g_PrimCursor, seeds it with
- *   func_8017A97C and turns semi-transparency on, then writes the three
+ *   seedTrianglePrimitive and turns semi-transparency on, then writes the three
  *   vertices of a POLY_G3: vertex 0 is the centre pair, vertex 1 is the arc
  *   point at the step angle and vertex 2 the arc point one step further. An
  *   arc coordinate is the centre coordinate plus the signed radius times the
@@ -74,7 +74,7 @@ void renderRedRadialArc(
   phase = 0;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     next = phase + 0x100;

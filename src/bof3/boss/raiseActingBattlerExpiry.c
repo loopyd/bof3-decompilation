@@ -3,12 +3,12 @@
 /* Battle mode byte the main program publishes at 0x801462EA: the shared battle
  * code selects the mode handler table entry with it and the battle overlays of
  * this archive family read it back as the current mode. */
-extern u8 D_801462EA; /* @source 0x801462EA @kind unknown */
+extern u8 battleModeState; /* @source 0x801462EA @kind unknown */
 
 /* Acting battler byte at 0x80146374: the shared battle code indexes the battler
  * record arrays with it, so the overlay handlers treat it as the acting record
  * index. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
@@ -37,7 +37,7 @@ extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
  * @residual none
  */
 void raiseActingBattlerExpiry(void) {
-  if (D_801462EA == 0x10u && D_80146374 == 8u) {
+  if (battleModeState == 0x10u && actingBattlerIndexState == 8u) {
     if (FIELD_REF(s16, battleCurrentEnemyWork, 0xF8u) == 0) {
       FIELD_REF(s16, battleCurrentEnemyWork, 0xF8u) = 1;
     }

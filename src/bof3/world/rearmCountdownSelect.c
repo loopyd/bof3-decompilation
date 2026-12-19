@@ -28,7 +28,7 @@ void rearmCountdownSelect(void)
     remaining = (u8)(countdown - 1u);
     countdown = remaining;
     if (remaining < 2u) {
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       g_areaWork->mode = 1u;
     }
   }

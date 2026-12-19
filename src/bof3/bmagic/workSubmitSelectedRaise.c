@@ -24,18 +24,18 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * index with the same strides. The still-asm spans stateClaimEligibleSlots and
  * stateSubmitActorRecord reference both addresses, so Splat's generated
  * undefined_syms_auto.txt binds them and no target-map row is needed. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind table */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Shared status-flag helper at 0x800A9610: raises the flag word it is handed on
  * the battlers selected by the index it is handed. The exact bmagic siblings
  * raiseBattleTargetFlag20ClearBytes9AThenAdvanceWorkByte1BmagicMagic09403_801EEF1C
  * and raiseBattleTargetFlag10WhenWorkByte9SetThenAdvanceWorkByte1BmagicMagic10003_801EED9C
  * call the same address with the same two-argument shape. */
-void func_800A9610(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
 
 /* Shared record-submit helper at 0x80196718: submits the record it is handed. */
-void func_80196718(void *arg0);
+void submitBattleRecord(void *arg0);
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte. The exact sibling
@@ -43,7 +43,7 @@ void func_80196718(void *arg0);
  * passes the same five-argument call from a frame whose stack slot carries the
  * fifth argument. This body forwards the record it just submitted and the
  * offsets -8, -8, -8 and 1, and ignores the returned byte. */
-s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801EF1B4
  * @behavior Per-frame handler of the work record published at the scratchpad
@@ -58,11 +58,11 @@ s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  *           0x801EB630 and adds three to the forwarded index, and with that bit
  *           clear it walks the 0x140-byte-stride entries based at 0x80145E90
  *           without the adjustment. The selected record is submitted through
- *           func_80196718, kept in $s0 across that call, then handed to
- *           func_8019651C with the offsets -8, -8, -8 and mode 1, whose fifth
+ *           submitBattleRecord, kept in $s0 across that call, then handed to
+ *           submitPositionEffect with the offsets -8, -8, -8 and mode 1, whose fifth
  *           argument lives in this function's 0x20-byte frame at $sp+0x10. That
  *           same arm re-reads the cell and forwards the byte-3 index and the
- *           flag word 0x10 to func_800A9610, which raises that battler status
+ *           flag word 0x10 to raiseBattlerStatusFlag, which raises that battler status
  *           flag. The function then re-reads the cell twice more, storing 8 into
  *           byte 9 and advancing byte 2 by one. It takes no arguments, returns
  *           nothing and reads or writes no other state.
@@ -107,15 +107,15 @@ void workSubmitSelectedRaise(void) {
   g_battle_work[0x0B] += 1;
   if (g_battle_work[0x0A] == 0x10) {
     if (D_80146384 & 0x40) {
-      record = D_801EB630 + g_battle_work[3] * 0x118u;
-      func_80196718(record);
-      func_8019651C(record, -8, -8, -8, 1);
-      func_800A9610((u8)(g_battle_work[3] + 3), 0x10);
+      record = enemyReserveRecordsTable + g_battle_work[3] * 0x118u;
+      submitBattleRecord(record);
+      submitPositionEffect(record, -8, -8, -8, 1);
+      raiseBattlerStatusFlag((u8)(g_battle_work[3] + 3), 0x10);
     } else {
-      record = D_80145E90 + g_battle_work[3] * 0x140u;
-      func_80196718(record);
-      func_8019651C(record, -8, -8, -8, 1);
-      func_800A9610(g_battle_work[3], 0x10);
+      record = partyWorkRecordTable + g_battle_work[3] * 0x140u;
+      submitBattleRecord(record);
+      submitPositionEffect(record, -8, -8, -8, 1);
+      raiseBattlerStatusFlag(g_battle_work[3], 0x10);
     }
     g_battle_work[9] = 8;
     g_battle_work[2] += 1;

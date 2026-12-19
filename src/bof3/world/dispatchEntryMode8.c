@@ -7,11 +7,11 @@ extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared flag byte and phase halfword the entry arms wait on. */
 extern u8 D_80143BB0;  /* @source 0x80143BB0 @kind data */
-extern u16 D_80143C40; /* @source 0x80143C40 @kind data */
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind data */
 
 /* Shared selector byte the record step clears and the shared flag byte the
  * release arms zero. */
-extern u8 D_80145029; /* @source 0x80145029 @kind data */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
 
 extern u8 uiMode; /* @source 0x801448EB @kind data */
@@ -21,7 +21,7 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared front state the record step resets. */
 extern u16 D_80144F54; /* @source 0x80144F54 @kind data */
-extern u8 D_80146871;  /* @source 0x80146871 @kind data */
+extern u8 sharedFrontFlagState;  /* @source 0x80146871 @kind data */
 extern u8 D_80146880;  /* @source 0x80146880 @kind data */
 extern u8 D_80146881;  /* @source 0x80146881 @kind data */
 
@@ -32,14 +32,14 @@ extern u32 D_80145044; /* @source 0x80145044 @kind data */
 extern u8 D_8014504A;  /* @source 0x8014504A @kind data */
 extern u16 D_8014625A; /* @source 0x8014625A @kind data */
 
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 void setFrontLocalMode(u16 local_mode);
 void func_80161D20(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-void func_8015B580(void* flag_bank, u8 bit_index);
-void func_8015B5A8(void* flag_bank, u8 bit_index);
-void func_8015C058(void);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -52,7 +52,7 @@ void stateFieldFillRecords(void);
  *           overlay area-entry sequence, selecting the arm from the 31-slot
  *           jump table the payload keeps at 0x801F2C04. Modes 0, 2, 3, 4, 10,
  *           20 and 30 have bodies and every other slot returns untouched.
- *           Mode 0 requests the area action 0x6D through func_80150224, latches
+ *           Mode 0 requests the area action 0x6D through startFrontendAction, latches
  *           the shared phase byte 0x80143BB0 to 2 and advances the mode to 1.
  *           Mode 2 waits until that phase byte differs from 2, sets the shared
  *           front-end mode to 0 through setFrontLocalMode and advances to 3. Mode 3
@@ -89,7 +89,7 @@ void stateFieldFillRecords(void);
  * 0x801F33C8; both switch the shared front-end mode byte fairyProgress through
  * the 31-slot table at 0x801F2C04 with the same mode set and the same shared
  * cells and helpers. Mode 4 differs: this span stamps D_80144F54 with 0x1E0
- * and clears bit 0 of D_80146871 where the sibling increments D_80144F56,
+ * and clears bit 0 of sharedFrontFlagState where the sibling increments D_80144F56,
  * clears D_80144F54 and sets bit 0.
  *
  * Shape notes from the original bytes: an exact-span scan of the extracted
@@ -111,7 +111,7 @@ void stateFieldFillRecords(void);
 void dispatchEntryMode(void) {
   switch (fairyProgress) {
   case 0:
-    func_80150224(0x6D);
+    startFrontendAction(0x6D);
     D_80143BB0 = 2;
     fairyProgress = 1;
     break;
@@ -123,11 +123,11 @@ void dispatchEntryMode(void) {
     fairyProgress = 3;
     break;
   case 3:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80161D20(D_80145029);
+    func_80161D20(frontSelectionState);
     stateFieldFillRecords();
     func_801636A0(0, 1);
     fairyProgress = 4;
@@ -136,11 +136,11 @@ void dispatchEntryMode(void) {
     if ((u8)func_80163EA0() == 0) {
       break;
     }
-    func_8015B580(&exeFlagBank, 0x82);
+    setSharedFlagBit(&exeFlagBank, 0x82);
     {
       u8* state;
 
-      state = &D_80146871;
+      state = &sharedFrontFlagState;
       D_80144F54 = 0x1E0;
       D_80146880 = 0;
       D_80146881 = 0;
@@ -155,12 +155,12 @@ void dispatchEntryMode(void) {
       if (D_80143BB0 == 2) {
         break;
       }
-      func_8015C058();
+      releaseFrontendOverlay();
       selector = &D_80145048;
       resolveFrontSelection(*selector, D_80145040, D_80145044, 4);
       D_8014504A = 0;
       D_8014625A |= 0x40;
-      func_8015B5A8((u8*)selector - 0x120, 0x77);
+      clearSharedFlagBit((u8*)selector - 0x120, 0x77);
       uiMode = 0;
       fairyProgress = 0;
     }
@@ -169,7 +169,7 @@ void dispatchEntryMode(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     break;
@@ -181,13 +181,13 @@ void dispatchEntryMode(void) {
       if (D_80143BB0 == 2) {
         break;
       }
-      func_8015C058();
+      releaseFrontendOverlay();
       resolveFrontSelection(0x96, 0x180000, 0x300000, 1);
       flag = &D_8014504A;
       D_8014625A |= 0x40;
       *flag = 0;
-      func_8015B5A8(flag - 0x122, 0x77);
-      state = &D_80146871;
+      clearSharedFlagBit(flag - 0x122, 0x77);
+      state = &sharedFrontFlagState;
       uiMode = 0;
       fairyProgress = 0;
       *state &= 0xFE;

@@ -34,9 +34,9 @@ void initializePanelSelectedCue(void) {
   selectorWork = (u8*)scratchpadWorkPointer;
   selectActiveWorkSequence(selectorWork[6u]);
 
-  cue = D_801E1DA0[((u8*)scratchpadWorkPointer)[6u]];
+  cue = panelSelectedCueTable[((u8*)scratchpadWorkPointer)[6u]];
   if (cue != 0xFFFFu) {
-    func_8015DF18(cue);
+    queueFrontendCue(cue);
   }
 
   dispatchWork = (u8*)scratchpadWorkPointer;

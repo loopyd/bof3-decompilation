@@ -10,15 +10,15 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Scratchpad radius word at 0x1F800000. The original keeps this base in $s4
  * across the whole loop and reaches the tint word at 0x1F80000C as $s4 plus
  * 0xC, so the loop reads and writes both cells through the same pointer. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint word at 0x1F80000C, the grey value the loop publishes and
  * reads back for the first vertex colour bytes. */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad phase cell at 0x1F800008, published once before the loop from the
  * work byte 0x09 angle sample and reused as the opening base value. */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad next-sample cell at 0x1F800024: the original forms this address
  * into $s1 before the loop and later derives the vertex triplet base
@@ -38,7 +38,7 @@ s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive before it is marked semi-transparent. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -69,7 +69,7 @@ s32 GetGraphType(void);
  *           0x200, so each triangle is a flat wedge from the base to consecutive
  *           points on the 0x30-radius circle.
  *           Each pass takes a fresh g_PrimCursor POLY_G3, seeds it through
- *           func_8017A97C, marks it semi-transparent, projects the triplet
+ *           seedTrianglePrimitive, marks it semi-transparent, projects the triplet
  *           through RotTransPers3 into the primitive vertex pairs at 0x08, 0x10
  *           and 0x18 with two frame words as depth and flag results, then sets
  *           the first vertex colour bytes to work byte 0x0A times three as a
@@ -108,13 +108,13 @@ void renderGradedDiscFan(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
   appendRenderPrim(5, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = 0x180;
-  D_1F800008 = ((mathSineFixed((g_battle_work[0x09] & 0x3F) << 6) << 9) >> 12) + 0x400;
+  scratchpadWidthState = ((mathSineFixed((g_battle_work[0x09] & 0x3F) << 6) << 9) >> 12) + 0x400;
   do {
     i = 1;
   } while (0);
-  base = (mathCosineFixed(D_1F800008) * *cells) >> 12;
+  base = (mathCosineFixed(scratchpadWidthState) * *cells) >> 12;
   center = base;
   *cells = 0x30;
   next = &D_1F800024;
@@ -138,7 +138,7 @@ void renderGradedDiscFan(
     shape[2].vz = vz;
 
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     RotTransPers3(shape, shape + 1, shape + 2, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, &depth, &flag);

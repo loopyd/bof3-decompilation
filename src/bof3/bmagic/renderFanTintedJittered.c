@@ -18,13 +18,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * body apart, so the cell is bound by name for the loop reads. The generated
  * undefined_syms_auto.txt row for 0x1F800000 already covers it: three asm rows
  * of this target (0x801EF5C4, 0x801EFE04 and 0x801F0568) build the same base. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared engine primitive stamper, called on the fresh cursor primitive before
  * this body writes its fields. The payload names 0x8017A97C only from spans
  * that are still asm rows of this target, so it keeps its raw name and the
  * generated undefined_funcs_auto.txt row for that address. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared grid-cell primitive linker: it takes the record cell origin pair, the
  * kind and the packet size, links the primitive at g_PrimCursor and advances
@@ -73,7 +73,7 @@ s32 GetGraphType(void);
  *           links the 0xC-byte draw-mode packet at the record words 0x34 and
  *           0x38 with kind 2. Then it runs eight iterations of one POLY_G3
  *           triangle each: every iteration takes a fresh g_PrimCursor
- *           primitive, stamps it through func_8017A97C and marks it
+ *           primitive, stamps it through seedTrianglePrimitive and marks it
  *           semi-transparent, puts the record halfwords 0x2E and 0x30 into the
  *           primitive halfwords 0x08 and 0x0A as the shared centre vertex, adds
  *           the mathSineFixed and mathCosineFixed samples of the counter shifted
@@ -111,13 +111,13 @@ void renderFanTintedJittered(
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   i = 0;
-  radius = (s16 *)&D_1F800000;
+  radius = (s16 *)&scratchpadTypeFlagsTable;
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu);
     primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);

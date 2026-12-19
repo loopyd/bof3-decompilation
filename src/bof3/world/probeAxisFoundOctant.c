@@ -26,11 +26,11 @@ extern u8 D_801F4444[];
  * payload in the shared main image, so they keep the names the World03/Area148
  * record update of 0x801F4614 gives the same cells. */
 /* @source 0x80145E98 @kind table */
-extern u8 D_80145E98[];
+extern u8 recordGameModeTable[];
 /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC4[];
+extern s32 sharedPositionXState[];
 /* @source 0x80145EC8 @kind data */
-extern s32 D_80145EC8[];
+extern s32 sharedPositionYState[];
 
 /* World flag halfword and front-end phase byte of the shared main image; the
  * original skips a probed record while either gate is closed. */
@@ -148,11 +148,11 @@ void probeAxisFoundOctant(
       }
       off = (((u8)target << 2) + (u8)target) << 6;
       value = FIELD_REF(s32, D_1F800044, 0x34) -
-          FIELD_REF(s32, D_80145EC4, off);
+          FIELD_REF(s32, sharedPositionXState, off);
       if (value > 0) {
-        FIELD_REF(u8, D_80145E98, off) = 3;
+        FIELD_REF(u8, recordGameModeTable, off) = 3;
       } else {
-        FIELD_REF(u8, D_80145E98, off) = 7;
+        FIELD_REF(u8, recordGameModeTable, off) = 7;
       }
       func_8015C214(target, 2);
     }
@@ -176,11 +176,11 @@ void probeAxisFoundOctant(
       }
       off = (((u8)target << 2) + (u8)target) << 6;
       value = FIELD_REF(s32, D_1F800044, 0x38) -
-          FIELD_REF(s32, D_80145EC8, off);
+          FIELD_REF(s32, sharedPositionYState, off);
       if (value > 0) {
-        FIELD_REF(u8, D_80145E98, off) = 5;
+        FIELD_REF(u8, recordGameModeTable, off) = 5;
       } else {
-        FIELD_REF(u8, D_80145E98, off) = 1;
+        FIELD_REF(u8, recordGameModeTable, off) = 1;
       }
       func_8015C214(target, 2);
     }

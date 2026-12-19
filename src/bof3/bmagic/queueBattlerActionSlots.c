@@ -21,7 +21,7 @@ extern u8 localBattlerCount; /* @source 0x801462F0 @kind unknown */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable action-slot allocator, outside this overlay image and
  * bound by this target's generated undefined-funcs map. It returns the claimed
@@ -74,7 +74,7 @@ void queueBattlerActionSlots(void) {
                 D_801EC334[slotOffset] = i;
                 D_801EC339[slotOffset] = claimed * 40 + 1;
                 record = g_battle_work;
-                *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+                *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
                 record[0xB]++;
                 claimed++;
             }

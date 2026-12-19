@@ -13,12 +13,12 @@ extern u8 D_801F406C[]; /* @source 0x801F406C @kind table */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F3DC0
  * @behavior Publishes the third shared work base D_80146110 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 1 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 1 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the party-indexed byte of this payload's
  *           byte table at 0x801F406C (indexed by the third shared party-id byte
  *           D_80144F5C) and halfwords +0x2E/+0x30 =
@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           record index is stored in work byte +0x0B. Takes no arguments and
  *           returns nothing. No jal reaches this address: its only in-image
  *           reference is the sixth code-pointer word, at 0x801F4D54, of the
- *           nine-word handler run at 0x801F4D40 in this payload's D_801F3FE4
+ *           nine-word handler run at 0x801F4D40 in this payload's handlerRunTable
  *           textbin blob, so the state dispatcher that owns that run enters it
  *           indirectly.
  * @status exact
@@ -56,7 +56,7 @@ void seedSlot2Kind1Record(
   u8 result;
 
   D_1F800044 = D_80146110;
-  result = func_8015CB18(1, 0, D_801F406C[D_80144F5C], D_8014613E, D_80146140);
+  result = seedFrontendRecord(1, 0, D_801F406C[D_80144F5C], D_8014613E, D_80146140);
   if (result != 0xFF) {
     D_1F800044[0xB] = result;
   }

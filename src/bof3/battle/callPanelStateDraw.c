@@ -3,7 +3,7 @@
 /* Use the named root cell so the post-dispatch access reloads its address. */
 extern BattleSelectionHandler D_800B6E40[]; /* @source 0x800B6E40 @kind table */
 extern u8 D_80144F5D[]; /* @source 0x80144F5D @kind data */
-extern u8 D_80181B10[]; /* @source 0x80181B10 @kind data */
+extern u8 fieldRecordIndexTable[]; /* @source 0x80181B10 @kind data */
 void func_800B3324(u8 index, u16 x, u16 y, u32 field_20, u8 flags,
                    void *panel);
 
@@ -20,7 +20,7 @@ void callPanelStateDraw(void) {
 
     D_800B6E40[battlePanelRoot->state]();
     panel = battlePanelRoot;
-    func_800B3324(D_80181B10[D_80144F5D[FIELD_REF(u8, panel, 0x0C)]],
+    func_800B3324(fieldRecordIndexTable[D_80144F5D[FIELD_REF(u8, panel, 0x0C)]],
                   panel->x, panel->field_06, FIELD_REF(u32, panel, 0x20),
                   FIELD_REF(u8, panel, 0x0D), panel);
 }

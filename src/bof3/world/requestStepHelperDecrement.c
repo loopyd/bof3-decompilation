@@ -28,10 +28,10 @@ extern u8 g_ScenarioProgress;
  * per step and stores through the loaded pointer.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Resident front-end cue dispatcher; this step queues cue 1. */
-void func_8015DF18(u16 cue_id);
+void queueFrontendCue(u16 cue_id);
 
 /* Local step helper at 0x801F3140. The four handlers of the 0x801F4580 run
  * call it with -4, -3, -2 and -1, so step 0 passes -4. */
@@ -43,7 +43,7 @@ void seedOffsetPositionRecords(s16 step_code);
  * byte 4. Reads the shared signed
  * halfword 0x8014932C once, before the frame is set up, and when it is below
  * 0x880 stores 1 into the shared flag byte 0x80147AD0, stores 0xA into the
- * scenario progress byte, queues front-end cue 1 through func_8015DF18, and
+ * scenario progress byte, queues front-end cue 1 through queueFrontendCue, and
  * increments byte 4 of the scratchpad work record published at pointer cell
  * 0x1F800044 so the dispatcher advances to step 1. Whether or not that gate
  * fires it then calls the local step helper seedOffsetPositionRecords with -4 and subtracts
@@ -87,10 +87,10 @@ void requestStepHelperDecrement(
   if (countdown < 0x880) {
     D_80147AD0 = 1;
     g_ScenarioProgress = 0xA;
-    func_8015DF18(1u);
+    queueFrontendCue(1u);
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[4] += 1;
   }
   seedOffsetPositionRecords(-4);
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

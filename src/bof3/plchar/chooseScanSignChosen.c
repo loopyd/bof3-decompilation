@@ -9,7 +9,7 @@
 extern u8* D_1F800044;
 
 /* Flag-bank base of the shared main executable: the body hands this address to
- * the flag tester func_8015B5D4 together with the flag index 0x16, so it is the
+ * the flag tester testSharedFlagBit together with the flag index 0x16, so it is the
  * base of the bank rather than a single byte and stays address-anchored.
  * @source 0x80144E90 @kind data
  */
@@ -27,7 +27,7 @@ extern u8 D_80143F02;
  * takes the bank base and the flag index and answers nonzero when that flag is
  * set. This body asks it for index 0x16 of the bank above.
  */
-s32 func_8015B5D4(u32 base, s32 flag);
+s32 testSharedFlagBit(u32 base, s32 flag);
 
 /* Mode scanner of the shared main executable, outside this payload: it takes a
  * zero-extended selector and answers one byte. This body asks for selector 0,
@@ -54,7 +54,7 @@ s32 func_801B2D00(u8 index);
  *           of the eight-entry route window, byte 0x03 the chosen candidate
  *           index, byte 0x0B the step sign, byte 0x09 the countdown and byte
  *           0x02 the step counter. The body first asks the shared flag tester
- *           func_8015B5D4 for flag 0x16 of the bank based at D_80144E90. While
+ *           testSharedFlagBit for flag 0x16 of the bank based at D_80144E90. While
  *           that flag reads clear it stores 0x41 into the resource byte; when it
  *           reads set it scans with func_801BDB7C(0) and, if that answer is
  *           exactly 1 while bit 0x40 of the front-end flag byte D_80143F02
@@ -106,7 +106,7 @@ void chooseScanSignChosen(
   s32 fromFive;
   s32 fromThree;
 
-  if (func_8015B5D4((u32)D_80144E90, 0x16) != 0) {
+  if (testSharedFlagBit((u32)D_80144E90, 0x16) != 0) {
     if (func_801BDB7C(0) == 1 && (D_80143F02 & 0x40) == 0) {
       D_1F800044[4] = 0x50;
     } else {

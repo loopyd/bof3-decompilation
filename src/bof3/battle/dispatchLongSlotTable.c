@@ -10,6 +10,6 @@ void dispatchLongSlotTable(void)
 {
     Battle03SeventyDispatchTable table;
 
-    table = D_801D0D1C;
-    table.handlers[D_801EC2E0->unk_05]();
+    table = longSlotHandlersTable;
+    table.handlers[queuedSlotState->unk_05]();
 }

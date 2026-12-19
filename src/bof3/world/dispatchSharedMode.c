@@ -8,21 +8,21 @@
 extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared halfword countdown the mode steps below arm and consume. */
-extern u16 D_801448EE; /* @source 0x801448EE @kind data */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 
 /* Shared selector byte and step byte the reset step clears. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Shared flag block whose bit 0x28 the cue step sets through 0x8015B580. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared pair committed into the fade words below. */
-extern u32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern u32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern u32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern u32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Shared fade/scroll words the two seeding steps publish. */
-extern u32 D_80149308; /* @source 0x80149308 @kind data */
+extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C; /* @source 0x8014930C @kind data */
 extern u16 D_8014932E; /* @source 0x8014932E @kind data */
 extern u16 D_80149330; /* @source 0x80149330 @kind data */
@@ -33,11 +33,11 @@ extern u8 D_80149332; /* @source 0x80149332 @kind data */
 /* Shared frame-selector byte the seeding steps scale by eight. */
 extern u8 D_80181BD8; /* @source 0x80181BD8 @kind data */
 
-void func_8015507C(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1);
 void func_801A4BC0(s16 x, s16 y, u32 size);
-void func_8015DF18(u16 arg0);
-void func_8015B580(void* arg0, u8 bit_index);
-void func_8015C058(void);
+void queueFrontendCue(u16 arg0);
+void setSharedFlagBit(void* arg0, u8 bit_index);
+void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F3EE8
@@ -47,16 +47,16 @@ void func_801BE1B0(u32 arg0);
  *           0x801448EE with 10 and advance the mode to 10; mode 10 consumes
  *           that countdown and, at zero, clears the shared selectors
  *           0x801448EB/0x801448EC/0x801448ED and runs the shared release helper
- *           func_8015C058. Mode 20 runs func_8015507C(0x11, 0xB7), arms the
+ *           releaseFrontendOverlay. Mode 20 runs activateCellPrimitives(0x11, 0xB7), arms the
  *           countdown with 0x1E and advances to 0x15. Mode 21 consumes the
  *           countdown and, at zero, publishes the fade pair 0x118000/0xAF0000
  *           at 0x80149308/0x8014930C, clears the shared facing halfword
  *           0x80149330, advances to 0x16 and stores the frame-selector byte
  *           0x80181BD8 scaled by eight at 0x8014932E. Mode 22, while the shared
- *           readiness byte 0x80149332 reads clear, runs func_8015507C(0x11, 0xAD),
+ *           readiness byte 0x80149332 reads clear, runs activateCellPrimitives(0x11, 0xAD),
  *           the four cursor-rect calls func_801A4BC0(0x11/0x12, 0xAD/0xAE,
- *           0xA1/0xC0), the cue func_8015DF18(0x205) and the flag-bit call
- *           func_8015B580(&exeFlagBank, 0x28), arms the countdown with 0x1E and
+ *           0xA1/0xC0), the cue queueFrontendCue(0x205) and the flag-bit call
+ *           setSharedFlagBit(&exeFlagBank, 0x28), arms the countdown with 0x1E and
  *           advances to 0x17. Mode 23 consumes the countdown and, at zero,
  *           commits the shared pair 0x80145EC4/0x80145EC8 into
  *           0x80149308/0x8014930C, clears 0x80149330, advances to 0x18 and
@@ -85,12 +85,12 @@ void dispatchSharedMode(void) {
   case 5:
   case 7:
     func_801BE1B0(0);
-    D_801448EE = 10;
+    frontendCountdownState = 10;
     fairyProgress = 10;
     break;
   case 10:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
@@ -99,24 +99,24 @@ void dispatchSharedMode(void) {
     }
     uiMode = 0;
     fairyProgress = 0;
-    D_801448ED = 0;
-    func_8015C058();
+    fairySlotIndexState = 0;
+    releaseFrontendOverlay();
     break;
   case 20:
-    func_8015507C(0x11, 0xB7);
-    D_801448EE = 0x1E;
+    activateCellPrimitives(0x11, 0xB7);
+    frontendCountdownState = 0x1E;
     fairyProgress = 0x15;
     break;
   case 21:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
         break;
       }
     }
-    D_80149308 = 0x118000;
+    renderPairXState = 0x118000;
     D_8014930C = 0xAF0000;
     D_80149330 = 0;
     fairyProgress = 0x16;
@@ -126,19 +126,19 @@ void dispatchSharedMode(void) {
     if (D_80149332 != 0) {
       break;
     }
-    func_8015507C(0x11, 0xAD);
+    activateCellPrimitives(0x11, 0xAD);
     func_801A4BC0(0x11, 0xAD, 0xA1);
     func_801A4BC0(0x12, 0xAD, 0xA1);
     func_801A4BC0(0x11, 0xAE, 0xC0);
     func_801A4BC0(0x12, 0xAE, 0xC0);
-    func_8015DF18(0x205);
-    func_8015B580(&exeFlagBank, 0x28);
-    D_801448EE = 0x1E;
+    queueFrontendCue(0x205);
+    setSharedFlagBit(&exeFlagBank, 0x28);
+    frontendCountdownState = 0x1E;
     fairyProgress = 0x17;
     break;
   case 23:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
@@ -147,15 +147,15 @@ void dispatchSharedMode(void) {
     }
     D_80149330 = 0;
     fairyProgress = 0x18;
-    D_80149308 = D_80145EC4;
-    D_8014930C = D_80145EC8;
+    renderPairXState = sharedPositionXState;
+    D_8014930C = sharedPositionYState;
     D_8014932E = D_80181BD8 << 3;
     break;
   case 24:
     if (D_80149332 != 0) {
       break;
     }
-    D_801448EE = 1;
+    frontendCountdownState = 1;
     fairyProgress = 10;
     break;
   }

@@ -5,12 +5,12 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 void appendRenderPrim(u8 arg0, u8 arg1);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* @source 0x801D1540
  * @behavior Draws a translucent fan of eight Gouraud triangles from the caller's
  * origin. The body runs eight iterations of one POLY_G3 emission. Each iteration
- * reads g_PrimCursor, seeds that primitive through func_8017A97C and marks it
+ * reads g_PrimCursor, seeds that primitive through seedTrianglePrimitive and marks it
  * semi-transparent, puts the caller origin pair (x, y) into the first vertex at
  * +0x08 and +0x0A, and fills the two remaining vertex pairs at +0x10/+0x12 and
  * +0x18/+0x1A with the origin offset by the two phase samples of the running
@@ -38,7 +38,7 @@ void func_8017A97C(void* arg0);
  * per-triangle body is the exact sibling emitRadialTranslucentQuads of the
  * scenario module and the exact fan
  * drawTranslucentFanOfThirtyTwoGouraudTrianglesAroundScreenBottomCenterScenarioSce15ef200_801D17A0
- * of the sce15ef2 overlay: cursor reload, func_8017A97C, SetSemiTrans with one,
+ * of the sce15ef2 overlay: cursor reload, seedTrianglePrimitive, SetSemiTrans with one,
  * the coordinate stores at +0x08, +0x0A, +0x10, +0x12, +0x18 and +0x1A, the
  * three colour triples at +0x04, +0x0C and +0x14 and the append through
  * appendRenderPrim with 0x1C, with this span taking kind 3 in place of that body's
@@ -70,7 +70,7 @@ void renderAroundScaleAngle(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     prim->x0 = x;

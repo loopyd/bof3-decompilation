@@ -8,8 +8,8 @@ void renderCellOrientedQuad(s32 arg0);
  * overlays. Both lie outside this overlay's payload and are D_<ADDRESS> names,
  * so the generated undefined-syms map binds them and no target-map row is
  * needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Resident map base pointer and map row stride byte of the main executable,
  * the same pair func_801F4610 stamps through. Both outside this overlay's
@@ -73,7 +73,7 @@ void stampColumnCellsOutside(
     s32 d;
 
     base = ((col + 1) << 16) | 0x8000;
-    d = D_80145EC4 - base;
+    d = sharedPositionXState - base;
     if (d < 0) {
       d = -d;
     }
@@ -86,7 +86,7 @@ void stampColumnCellsOutside(
   {
     s32 d;
 
-    base = D_80145EC8;
+    base = sharedPositionYState;
     d = base - (FIELD_REF(s16, work, 0x3A) << 16);
     if (d < 0) {
       d = -d;

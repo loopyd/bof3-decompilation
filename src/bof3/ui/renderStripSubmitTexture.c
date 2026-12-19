@@ -2,9 +2,9 @@
 
 /* The texture id sits at task offset 0x10, past the shared 8-byte PanelTask
  * prefix, so it is reached through a byte pointer at the original offset; its
- * role is recovered only as far as selecting the func_801502D0 handle. */
+ * role is recovered only as far as selecting the resolveTextHandle handle. */
 /* @source 0x801E2808
- * @behavior panel handler at entry 0 of the handler table D_801E5D68, which
+ * @behavior panel handler at entry 0 of the handler table panelTaskStripTable, which
  *           dispatchPanelTaskHandler dispatches with panel task byte 2: calls the handler
  *           panelField6HandlerTable[shopPanelRoot->state] selected by the panel
  *           task root state byte with no arguments (framed jalr), then draws
@@ -13,9 +13,9 @@
  *           the main-RAM CLUT-bank byte clutBank. When the signed halfword at
  *           task offset 0x10 is nonzero it submits a texture through
  *           drawEncodedTextAt at (x + 7, y + 3) with the constants 0 and 0xFF and
- *           the handle func_801502D0 of that id masked to 16 bits, and for the
+ *           the handle resolveTextHandle of that id masked to 16 bits, and for the
  *           ids 0x36, 0x49, 0x4A and 0x52 it submits a second texture at the
- *           same position with the handle func_801502D0(0xF).
+ *           same position with the handle resolveTextHandle(0xF).
  * @status exact
  * @match 100.00
  * @residual none
@@ -34,11 +34,11 @@ void renderStripSubmitTexture(void) {
   if (*((s16*)((u8*)((u8*)shopPanelRoot) + 0x10)) != 0) {
     drawEncodedTextAt((s16)(shopPanelRoot->x + 7), (s16)(shopPanelRoot->field_06 + 3), 0,
                   0xFF,
-                  func_801502D0((u16)*((s16*)((u8*)((u8*)shopPanelRoot) + 0x10))));
+                  resolveTextHandle((u16)*((s16*)((u8*)((u8*)shopPanelRoot) + 0x10))));
     textureId = *((s16*)((u8*)((u8*)shopPanelRoot) + 0x10));
     if (textureId == 0x36 || (u16)(textureId - 0x49) < 2 || textureId == 0x52) {
       drawEncodedTextAt((s16)(shopPanelRoot->x + 7), (s16)(shopPanelRoot->field_06 + 3),
-                    0, 0xFF, func_801502D0(0xF));
+                    0, 0xFF, resolveTextHandle(0xF));
     }
   }
 }

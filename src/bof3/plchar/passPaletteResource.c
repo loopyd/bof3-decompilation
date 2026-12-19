@@ -13,7 +13,7 @@ extern u8* D_1F800044;
  * established in this overlay, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Front-end phase byte of the shared main executable. This handler only tests it
  * for zero, so its role here stays address-anchored.
@@ -115,6 +115,6 @@ void passPaletteResource(
   }
   if (done) {
     D_1F800044[0x2B] = 0;
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
   }
 }

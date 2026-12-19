@@ -4,7 +4,7 @@
  * @behavior Literal variant of the sibling byte-counter step
  *           tickPhaseTimerAdvance: reads the counter byte handed
  *           over through arg0, submits the texture row 0x1C at row 0x16 through
- *           drawEncodedTextAt, passing the value returned by func_801502D0(byte +
+ *           drawEncodedTextAt, passing the value returned by resolveTextHandle(byte +
  *           0x85) as its fifth argument, then counts the shared frame timer
  *           phaseTimer down by one. When that countdown reaches zero, or the
  *           shared pad state GAME_FRONT_PAD_STATE is nonzero, it re-arms phaseTimer with
@@ -33,7 +33,7 @@ u32 tickPhaseTimerCounter(u8* arg0, u8 arg1) {
   volatile u8* timer;
   u8           value;
 
-  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(*arg0 + 0x85));
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, resolveTextHandle(*arg0 + 0x85));
   timer = &phaseTimer;
   value = *timer - 1;
   *timer = value;

@@ -3,7 +3,7 @@
 
 /* @source 0x801F1BC8
  * @behavior Fairy-slot battle outcome draw: state 3 of the fairy slot stride-8
- * active-record state byte starts action 0x52 through func_80150224; state 2
+ * active-record state byte starts action 0x52 through startFrontendAction; state 2
  * draws rand() & 0x7F capped at 100, subtracts the first three bytes of the
  * four-byte weight record selected by the local record-kind slot byte while
  * stepping through the record's remaining weights to pick the band the drawn
@@ -39,12 +39,12 @@ void drawSlotBattleOutcome(void) {
   s32 pair_index;
   s32 i;
 
-  __builtin_memcpy(weights, D_801EEC98, sizeof(weights));
+  __builtin_memcpy(weights, outcomeWeightTable, sizeof(weights));
 
   slot = &fairySlotIndex;
-  state = D_801455CA[*slot * 8];
+  state = fairyRecordStateTable[*slot * 8];
   if (state == 3) {
-    func_80150224(0x52);
+    startFrontendAction(0x52);
     fairyRecords[*slot].progress_anchor = D_8014502C;
     fairyRecords[*slot].record_state = 0;
     currentTask->label_id = 0x51;
@@ -55,15 +55,15 @@ void drawSlotBattleOutcome(void) {
     }
     /* The record-kind byte selects the weight record; the band it yields is
      * re-derived from the slot byte for the second weight walk. */
-    record = D_801455C9[*slot * 8] - 1;
-    if (value < weights[D_801457A9[record * 8]][0]) {
+    record = fairyRecordKindTable[*slot * 8] - 1;
+    if (value < weights[localSlotVariantTable[record * 8]][0]) {
       value = 0;
     } else {
-      value -= weights[D_801457A9[record * 8]][0];
+      value -= weights[localSlotVariantTable[record * 8]][0];
     }
     i = 1;
-    record = D_801455C9[fairySlotIndex * 8] - 1;
-    p = &weights[D_801457A9[record * 8]][1];
+    record = fairyRecordKindTable[fairySlotIndex * 8] - 1;
+    p = &weights[localSlotVariantTable[record * 8]][1];
     for (; i < 3; i++) {
       if (*p >= value) {
         break;
@@ -76,14 +76,14 @@ void drawSlotBattleOutcome(void) {
     hi = rewardPairHigh[pair_index * 2];
     lo = rewardPairLow[pair_index * 2];
     if (addGroupedEntryQuantity(hi, lo, 1, 0) == 0) {
-      func_80150224(0x50);
+      startFrontendAction(0x50);
     } else {
       name = getEquipRecordBase(hi, lo);
       for (i = 0; i < 12; i++) {
-        D_801490D8[i] = name[i];
+        itemNameStrings[i] = name[i];
       }
       itemNameTerminator[0] = 0;
-      func_80150224(0x4F);
+      startFrontendAction(0x4F);
       fresh = &fairySlotIndex;
       fairyRecords[*fresh].progress_anchor = D_8014502C;
       fairyRecords[*fresh].record_state = 0;

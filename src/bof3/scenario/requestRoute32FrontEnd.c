@@ -4,7 +4,7 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 s32 queueFrontEndPrimary(s32 arg0);
 
 /* @source 0x801FCAB8
@@ -12,7 +12,7 @@ s32 queueFrontEndPrimary(s32 arg0);
  * reaches it through the jal at 0x801FC79C, forwarding both incoming packed
  * record words unchanged, so the body saves $a0 in $s0 and $a1 in $s1 before
  * any call and never writes either. It first waits through the shared
- * two-stage helper func_8015B5D4(D_8014686C, 0x1A); when that reports zero it
+ * two-stage helper testSharedFlagBit(D_8014686C, 0x1A); when that reports zero it
  * returns 0, then requires the first word's high half to read 0x15 and the
  * second word's high half to fall in the inclusive range 0x34..0x35 (the
  * `addiu -0x34` / `sltiu 2` pair), and returns 0 when either test fails.
@@ -31,7 +31,7 @@ s32 queueFrontEndPrimary(s32 arg0);
  * @residual none
  */
 s32 requestRoute32FrontEnd(s32 arg0, s32 arg1) {
-  if (func_8015B5D4(D_8014686C, 0x1A) == 0) {
+  if (testSharedFlagBit(D_8014686C, 0x1A) == 0) {
     return 0;
   }
 

@@ -4,11 +4,11 @@
  * 0x140-byte-stride record array that the front end and the battle overlays
  * select by a global byte. Splat binds the address through this target's
  * generated undefined_syms_auto.txt, so no target-map row is added here. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Battle selection byte in main RAM, outside this overlay's image. It is read
  * unsigned, once, and scaled into the record table above. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Scratchpad work-object pointer cell, already bound by this target's map row
  * g_battle_work = 0x1F800044. Declared as a named symbol rather than through
@@ -30,7 +30,7 @@ extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
  *           body reads the battle selection byte at 0x80146374 unsigned, keeps
  *           the scratchpad work-object pointer cell 0x1F800044 in a saved
  *           register, and stores the address of the 0x140-byte-stride record at
- *           that index of the D_80145E90 table into the cell. While that record
+ *           that index of the partyWorkRecordTable table into the cell. While that record
  *           is the published work object it calls the shared readiness helper
  *           stepActiveWorkSequence and keeps only the helper's returned byte: a non-zero
  *           result restores the previous work object and advances that object's
@@ -63,9 +63,9 @@ void publishSelectedHelperReady(
   u8 *record;
   u8 index;
 
-  index = D_80146374;
+  index = actingBattlerIndexState;
   saved = g_battle_work;
-  record = &D_80145E90[index * 0x140];
+  record = &partyWorkRecordTable[index * 0x140];
   g_battle_work = record;
   if (!stepActiveWorkSequence()) {
     g_battle_work = saved;

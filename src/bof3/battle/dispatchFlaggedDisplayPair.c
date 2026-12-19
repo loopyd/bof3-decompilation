@@ -11,7 +11,7 @@ void NO_SIBLING_CALLS dispatchFlaggedDisplayPair(void)
 {
     Battle03Handler handlers[2] = { initializeDisplayWork, stateQueuedSlotReady };
 
-    D_801459F0 = 0x800F0800;
+    dispatchContextState = 0x800F0800;
     ((Battle03Handler*)handlers)[SPAD_PTR_SLOT(u8, 0x44)[1]]();
-    D_801459F0 = 0x800D3800;
+    dispatchContextState = 0x800D3800;
 }

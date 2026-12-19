@@ -2,11 +2,11 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F2C88
  * @behavior Reads the shared gate byte D_801490C7 and, while that byte is
- *           nonzero, stores 3 into the handler index byte D_801D4286. Every
+ *           nonzero, stores 3 into the handler index byte handlerIndexState. Every
  *           path then stores 0xFFFF into the shared status halfword D_801490A8,
  *           so that store runs once, after the branch joins. Takes no arguments
  *           and returns nothing; the 3 constant is materialised in $v0 and
@@ -26,7 +26,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex3Gate(void) {
   if (D_801490C7 != 0) {
-    D_801D4286 = 3;
+    handlerIndexState = 3;
   }
   D_801490A8 = 0xFFFF;
 }

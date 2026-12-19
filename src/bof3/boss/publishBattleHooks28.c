@@ -13,8 +13,8 @@ u32 raiseFlagsStartHook(u8 mode);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss02513Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss02513Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss02513Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss02513Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C2B60
@@ -24,11 +24,11 @@ extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * (refreshes the three 0x140-stride party work records 0x80145E90, 0x80145FD0
  * and 0x80146110, publishes each tested record into the scratchpad work cell
  * 0x1F800044, starts the 0x800F0800 region through func_8014D5F0 and then
- * stamps the battle step byte 0x80146875 from the bits of D_801462ED) into
+ * stamps the battle step byte 0x80146875 from the bits of battlePhaseFlagState) into
  * 0x801463A4, the setup routine
  * setupOwnerRecordBands (starts
  * the 0x801EB630 and 0x801EB748 owner records through func_800AC870 when bit
- * 0x1 or bit 0x2 of D_801462ED asks for one and closes each with
+ * 0x1 or bit 0x2 of battlePhaseFlagState asks for one and closes each with
  * func_800AC844) into 0x801463A8, and the hook-mode dispatcher
  * raiseFlagsStartHook
  * (six-entry jump table at 0x800C1834) into 0x801463AC; the dispatcher's mode
@@ -44,8 +44,8 @@ extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks28(void) {
-  D_801463A4 =
+  battleFrontHookState =
       refreshActivePartyBits;
-  D_801463A8 = setupOwnerRecordBands;
+  battleFrontendHookState = setupOwnerRecordBands;
   D_801463AC = (Boss02513Handler)raiseFlagsStartHook;
 }

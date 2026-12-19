@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s32 mathSineFixed(s32 angle);
 extern s32 mathCosineFixed(s32 angle);
@@ -33,7 +33,7 @@ void mathAngleAccumulateClear(void) {
   u8 count;
 
   angle = g_battle_work[0xB] * 0x100;
-  cell = &D_1F800004;
+  cell = &scratchpadAngleState;
   *cell = angle;
   sample = mathSineFixed((s16)angle);
   work = g_battle_work;

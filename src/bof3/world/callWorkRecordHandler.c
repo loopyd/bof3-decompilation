@@ -16,9 +16,9 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void callWorkRecordHandler(void) {
-  if ((scratchpadWorkPointer != D_80144124) && (selectionMode < 4u)) {
+  if ((scratchpadWorkPointer != sharedWorkRecordTable) && (selectionMode < 4u)) {
     stateClearWorkHead();
   } else {
-    D_801E1F44[scratchpadWorkPointer[1u]]();
+    panelMessageHandlerTable[scratchpadWorkPointer[1u]]();
   }
 }

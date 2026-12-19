@@ -9,8 +9,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * holds one base pointer at 0x1F80000C across the pass loop and reaches the
  * radius cell 0x1F800000 and the depth cell 0x1F800008 through its negative
  * displacements; the tint cell 0x1F800004 keeps its own address forms. */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad projection vector at 0x1F800014. The body keeps its address in a
  * saved register and a second pointer to its vy halfword for the origin
@@ -76,7 +76,7 @@ void renderSpiralTintPrimitives(s32 mode) {
     long flags;
 
     i = 1;
-    cells = &D_1F80000C;
+    cells = &scratchpadCentreYState;
     shape = &scratchpadVectors;
     shapeY = &shape->vy;
     do {
@@ -89,12 +89,12 @@ void renderSpiralTintPrimitives(s32 mode) {
             }
             jitter = rand();
             index = g_battle_work[0xA] + i;
-            D_1F800004 = 0x80 - index * 5;
+            scratchpadAngleState = 0x80 - index * 5;
             offset = index * (mode + 2) + (jitter & 3);
         } else {
             jitter = rand();
             index = i;
-            D_1F800004 = 0x80 - index * 5;
+            scratchpadAngleState = 0x80 - index * 5;
             offset = index * (mode + 2) + (jitter & 3);
         }
         work = g_battle_work;
@@ -121,7 +121,7 @@ void renderSpiralTintPrimitives(s32 mode) {
         prepareCursorPrimitive(prim);
         SetSemiTrans(prim, 1);
         RotTransPers(&scratchpadVectors, (long *)(prim + 8), &projected, &flags);
-        tint = &D_1F800004;
+        tint = &scratchpadAngleState;
         prim[4] = *tint;
         prim[5] = *tint;
         prim[6] = *tint;

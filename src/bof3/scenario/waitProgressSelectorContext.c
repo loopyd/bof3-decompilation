@@ -9,9 +9,9 @@ extern u8 D_80143BB0;
 extern u8 g_ScenarioProgress;
 extern u8 workRecordTable[];
 
-void func_80150224(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(u32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_8016666C(s32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -27,18 +27,18 @@ void func_801BE1B0(u32 arg0);
  * steps. Sub-state 0 raises the shared progress byte g_ScenarioProgress to
  * 0xA, runs func_801BE1B0(1) and advances to 1. Sub-state 1 waits for that
  * progress byte to read 0, then releases the shared selector through
- * func_8015C058, sets scenario flag bit 5 through func_8015B580(D_8014686C, 5)
+ * releaseFrontendOverlay, sets scenario flag bit 5 through setSharedFlagBit(D_8014686C, 5)
  * and advances to 2. Sub-state 2 indexes the 0x98-byte work records at
  * workRecordTable with the shared counter byte D_80146867 and, when that record's
  * flag byte holds bit 7, runs func_801BE1B0(2) and returns the overlay to
  * handler 0 by clearing D_80146874 and the sub-state byte. Sub-state 5 queues
- * front-end mode 0x24 through func_80150224, arms the shared primary mode byte
+ * front-end mode 0x24 through startFrontendAction, arms the shared primary mode byte
  * D_80143BB0 with 2 and advances to 6. Sub-state 6, unless that mode byte reads
- * 2, releases the shared selector through func_8015C058 and returns the
+ * 2, releases the shared selector through releaseFrontendOverlay and returns the
  * overlay to handler 0 the same way. Sub-state 0xA, at progress byte 0xA,
  * clears the progress byte, sets scenario flag bit 6 through
- * func_8015B580(D_8014686C, 6), runs func_8016666C(0xBB8, 0), returns the
- * overlay to handler 0, releases the shared selector through func_8015C058,
+ * setSharedFlagBit(D_8014686C, 6), runs func_8016666C(0xBB8, 0), returns the
+ * overlay to handler 0, releases the shared selector through releaseFrontendOverlay,
  * seeds the front selector context through resolveFrontSelection(1, 0x2C0000, 0xE8000,
  * 3) and clears flag bit 3 of the shared mode halfword D_80146258. Any other
  * sub-state value does nothing. It takes no arguments, returns nothing, and its
@@ -61,8 +61,8 @@ void waitProgressSelectorContext(void) {
     if (g_ScenarioProgress != 0) {
       break;
     }
-    func_8015C058();
-    func_8015B580(D_8014686C, 5);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 5);
     D_80146875 = 2;
     break;
 
@@ -77,7 +77,7 @@ void waitProgressSelectorContext(void) {
     break;
 
   case 5:
-    func_80150224(0x24);
+    startFrontendAction(0x24);
     D_80143BB0 = 2;
     D_80146875 = 6;
     break;
@@ -86,7 +86,7 @@ void waitProgressSelectorContext(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     break;
@@ -98,11 +98,11 @@ void waitProgressSelectorContext(void) {
       break;
     }
     *progress = 0;
-    func_8015B580(D_8014686C, 6);
+    setSharedFlagBit(D_8014686C, 6);
     func_8016666C(0xbb8, 0);
     D_80146874 = 0;
     D_80146875 = 0;
-    func_8015C058();
+    releaseFrontendOverlay();
     resolveFrontSelection(1, 0x2c0000, 0xe8000, 3);
     D_80146258 = (u16)(D_80146258 & 0xfff7);
     break;

@@ -32,14 +32,14 @@ void reseedScratchRotationPhase(void) {
   counter = ((u8*)scratchpadWorkPointer)[0x04] << 5;
   phase = (counter & 0x7f) << 5;
   scratchpadWorkPointer->unk_0c = counter;
-  slot = &D_1F800004;
+  slot = &scratchpadAngleState;
   *slot = phase;
-  D_1F800000 = 0x20;
+  scratchpadTypeFlagsTable = 0x20;
 
-  delta = mathCosineFixed(phase) * D_1F800000;
-  scratchpadWorkPointer->unk_34 = *(s32*)(D_801D2744 + 0x34) + delta;
-  delta = mathSineFixed(*slot) * D_1F800000;
-  source = D_801D2744;
+  delta = mathCosineFixed(phase) * scratchpadTypeFlagsTable;
+  scratchpadWorkPointer->unk_34 = *(s32*)(orbitOriginPointerState + 0x34) + delta;
+  delta = mathSineFixed(*slot) * scratchpadTypeFlagsTable;
+  source = orbitOriginPointerState;
   work = scratchpadWorkPointer;
   work->unk_38 = *(s32*)(source + 0x38) + delta;
   length = *(u16*)(source + 0x3e);

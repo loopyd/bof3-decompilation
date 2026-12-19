@@ -13,15 +13,15 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Shared state-entry tuple the release arms reset. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Shared main-RAM flag bank the mode-10 arm sets bit 0x69 of. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
-u32 func_80166140(u32 arg0);
-void func_80150224(s32 action_id);
+u32 querySharedSelector(u32 arg0);
+void startFrontendAction(s32 action_id);
 void func_8015B5F4(void* flag_bank, u8 bit_index);
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -84,7 +84,7 @@ void func_801BE1B0(u32 arg0);
 void dispatchEntryMode(void) {
   switch (fairyProgress) {
   case 0:
-    if ((u8)func_80166140(6) != 0) {
+    if ((u8)querySharedSelector(6) != 0) {
       fairyProgress = 10;
       break;
     }
@@ -98,7 +98,7 @@ void dispatchEntryMode(void) {
       if (*phase == 2) {
         break;
       }
-      func_80150224(0x83);
+      startFrontendAction(0x83);
       *phase = 2;
       fairyProgress = 2;
     }
@@ -109,8 +109,8 @@ void dispatchEntryMode(void) {
     }
     uiMode = 0;
     fairyProgress = 0;
-    D_801448ED = 0;
-    func_8015C058();
+    fairySlotIndexState = 0;
+    releaseFrontendOverlay();
     break;
   case 10:
     {
@@ -120,7 +120,7 @@ void dispatchEntryMode(void) {
       if (*phase == 2) {
         break;
       }
-      func_80150224(0x82);
+      startFrontendAction(0x82);
       *phase = 2;
       func_8015B5F4(&exeFlagBank, 0x69);
       fairyProgress = 11;
@@ -137,7 +137,7 @@ void dispatchEntryMode(void) {
     if (D_80146867 != 0x28) {
       break;
     }
-    if (D_801448ED == 0) {
+    if (fairySlotIndexState == 0) {
       resolveFrontSelection(0xBC, 0x330000, 0x470000, 0x87);
     } else {
       resolveFrontSelection(0xBC, 0x80000, 0x220000, 0x88);
@@ -148,10 +148,10 @@ void dispatchEntryMode(void) {
     if (D_80146867 != 0) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
-    D_801448ED = 0;
+    fairySlotIndexState = 0;
     break;
   }
 }

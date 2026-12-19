@@ -3,12 +3,12 @@
 /* @source 0x80144F5A @kind data */
 extern u8 D_80144F5A[];
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* @source 0x801FC808
  * @behavior Two mirrored scans of the three shared selection slots at
  *           D_80144F5A. The first walks slots 0, 1 and 2 and stores 1 into the
- *           shared state byte D_80146865 for every slot that reads 5; the
+ *           shared state byte scenarioWindowState for every slot that reads 5; the
  *           second walks the same three slots and stores 2 for every slot that
  *           reads 6. The second scan runs last, so the byte ends as 2 when any
  *           slot reads 6, as 1 when no slot reads 6 but one reads 5, and
@@ -32,14 +32,14 @@ void statePartySelectionMode(void) {
 
   for (i = 0; i < 3u; i++) {
     if (D_80144F5A[i] == 5u) {
-      u8 *slot = &D_80146865;
+      u8 *slot = &scenarioWindowState;
       *slot = 1u;
     }
   }
 
   for (i = 0; i < 3u; i++) {
     if (D_80144F5A[i] == 6u) {
-      u8 *slot = &D_80146865;
+      u8 *slot = &scenarioWindowState;
       *slot = 2u;
     }
   }

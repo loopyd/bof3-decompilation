@@ -28,8 +28,8 @@ void armCountdownSelect(void) {
   currentState = &areaState;
   g_areaWork = &areaState;
 
-  if (D_80146028 == 8) {
-    if (D_8014601A == 1) {
+  if (countdownSelectModeState == 8) {
+    if (countdownReadyFlagState == 1) {
       selectActiveWorkSequence(1);
       countdown = resourceCountdownTable[rand() & 3];
       g_areaWork = previous;

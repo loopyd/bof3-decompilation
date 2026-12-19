@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-func_8015D71C = 0x8015D71C;
+requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC10;
 stateInitWorkPool = 0x801EEC70;

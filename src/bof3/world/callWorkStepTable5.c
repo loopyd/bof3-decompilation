@@ -2,7 +2,7 @@
 
 /* This overlay's handler table at 0x801F3DF0: the two code pointers 0x801F2C48
  * and 0x801F2C88, which the step handler and the phase mover of the same state
- * machine occupy. The Splat `textbin` row T_801F3258 places the words, so the
+ * machine occupy. The Splat `textbin` row workPhaseDataTable places the words, so the
  * table is only referenced here. */
 extern void (*workPhaseHandlers[])(void); /* @source 0x801F3DF0 @kind data */
 

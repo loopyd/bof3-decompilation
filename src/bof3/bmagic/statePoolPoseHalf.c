@@ -35,7 +35,7 @@ extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 /* Shared main-RAM byte used here only as a two-state selector: the body tests it
  * for zero before the second queued action slot is claimed. Its role is not
  * established by this target, so the name keeps the address anchor. */
-extern u8 D_801462EA; /* @source 0x801462EA @kind data */
+extern u8 battleModeState; /* @source 0x801462EA @kind data */
 
 /* Byte 1 and word 0x74 of the 0x78-byte-stride queued action slot store based at
  * 0x801EC330 in main RAM. The slot allocator claimFreeActionSlot hands back the index
@@ -47,7 +47,7 @@ extern u8 D_801462EA; /* @source 0x801462EA @kind data */
  * cleared for the first slot and set to 1 for the second; its role beyond those
  * two written values is not established. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM byte outside this overlay image. The sibling lift
  * clearRecordPoolBytes0To2PublishRecordPoseSetGlobalByte80145988ToOneCopy16Half
@@ -55,7 +55,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * ED44 promoted 1 into this address at the same point of the same stage, and
  * several lifted targets in this tree describe it as a stage serial; nothing in
  * this overlay establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Queued action slot allocator of the shared main executable at 0x801E590C,
  * outside this overlay image. Lifted from 0x801E590C in
@@ -71,7 +71,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * 0x100 and with no part of an answer used. The bmagic siblings of other targets
  * call it with 0x200-codes and 0x100 the same way, so only its effect is
  * established and its role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED28
  * @behavior Init stage 0 of this overlay: entry 0 of the two-word handler table
@@ -99,7 +99,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           halfwords of the table at 0x80036C00 into the table at 0x8003AC00
  *           with bit 15 set on every entry, restores entry 0 of the destination
  *           to the source value without that bit, invokes the main-executable
- *           helper func_8015D71C with 0x100, sets work byte 0x0B to 1 and
+ *           helper requestResourceSelector with 0x100, sets work byte 0x0B to 1 and
  *           increments work byte 0x1, the handler index this overlay dispatches
  *           on, so the next frame reaches entry 1 of the same run. Takes no
  *           arguments and returns nothing; the 0x18-byte frame only keeps ra at
@@ -144,23 +144,23 @@ void statePoolPoseHalf(
   offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
-  *(u32 *)&D_801EC3A4[offset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
 
-  if ((D_801462EA != 0) && (battleCurrentEnemyWork[0xF0] == 0x29)) {
+  if ((battleModeState != 0) && (battleCurrentEnemyWork[0xF0] == 0x29)) {
     offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
     published = g_battle_work;
     D_801EC331[offset] = 1;
-    *(u32 *)&D_801EC3A4[offset] = (u32)published;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
   }
   publishedValue = 1;
-  D_80145988 = publishedValue;
+  paletteStageSerialState = publishedValue;
 
   for (index = 0; index < 0x10; index++) {
     ((u16 *)0x8003AC00)[index] = ((u16 *)0x80036C00)[index] | 0x8000;
   }
   ((u16 *)0x8003AC00)[0] = ((u16 *)0x80036C00)[0];
 
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
   g_battle_work[0xB] = 1;
   g_battle_work[1]++;
 }

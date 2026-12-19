@@ -3,8 +3,8 @@
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8 D_80144ED8; /* @source 0x80144ED8 @kind data */
 extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
-extern void func_8015B580(void* block, u8 index); /* @source 0x8015B580 */
-extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
+extern void setSharedFlagBit(void* block, u8 index); /* @source 0x8015B580 */
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 extern void func_801F4430(void); /* @source 0x801F4430 */
 
 /* @source 0x801F3BA0
@@ -31,7 +31,7 @@ void initializeFieldsQueueDraw(void) {
   s32 y;
 
   if (g_ScenarioProgress == 5) {
-    func_8015B580(&D_80144ED8, 4);
+    setSharedFlagBit(&D_80144ED8, 4);
     work = SPAD_PTR_SLOT(u8, 0x44);
     *(s32*)(work + 0x3C) = 0x3A0;
     x = (s32)((u32)*(s32*)(work + 0x0C) + 0x4B8000u);
@@ -46,7 +46,7 @@ void initializeFieldsQueueDraw(void) {
     *(s32*)(work + 0x38) = (y >> 9) - 0x4000;
     tick = workRecordCursor1F800044;
     tick[9] = 0;
-    func_8015DF18(0x204);
+    queueFrontendCue(0x204);
     step = workRecordCursor1F800044;
     step[2]++;
     func_801F4430();

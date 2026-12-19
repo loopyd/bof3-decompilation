@@ -10,7 +10,7 @@ extern u8 D_80143F03;
 /* Shared frontend cue dispatcher of the resident executable at 0x8015DF18; the
  * cue id arrives zero-extended in the whole argument word, as the reviewed
  * declaration in include/bof3/scenario/sce10eff_internal.h records. */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F4D2C
  * @behavior Requests frontend cue 0x20C through the shared frontend cue
@@ -43,6 +43,6 @@ extern void func_8015DF18(u16 cue);
  */
 void queueFrontFrontSide(void) {
   if (D_80143F03 == 5) {
-    func_8015DF18(0x20C);
+    queueFrontendCue(0x20C);
   }
 }

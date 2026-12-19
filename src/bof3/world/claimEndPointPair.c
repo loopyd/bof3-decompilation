@@ -11,28 +11,28 @@ extern u8 recordTable[];
  * 0x3F.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row word +0x0C, the first coordinate of the leading point.
  * @source 0x80143FD4 @kind unknown
  */
-extern u8 D_80143FD4[];
+extern u8 frontEntryStepTable[];
 /* Row word +0x10, the second coordinate of the leading point.
  * @source 0x80143FD8 @kind unknown
  */
-extern u8 D_80143FD8[];
+extern u8 entryPositionYTable[];
 /* Row word +0x14, the depth word of the leading point; this body writes the
  * fixed 0x500000.
  * @source 0x80143FDC @kind unknown
  */
-extern u8 D_80143FDC[];
+extern u8 entryDepthTable[];
 /* Row word +0x18, the first coordinate of the trailing point.
  * @source 0x80143FE0 @kind unknown
  */
-extern u8 D_80143FE0[];
+extern u8 entryEndpointXTable[];
 /* Row word +0x1C, the second coordinate of the trailing point.
  * @source 0x80143FE4 @kind unknown
  */
-extern u8 D_80143FE4[];
+extern u8 entryEndpointYTable[];
 /* Row word +0x20, the depth word of the trailing point; this body writes the
  * fixed 0x500000.
  * @source 0x80143FE8 @kind unknown
@@ -43,7 +43,7 @@ extern u8 D_80143FE8[];
  * seeder of this family stores it there and later row addresses re-read it.
  * @source 0x1F800000 @kind unknown
  */
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 
 /* Front-end record allocator of the shared main executable: it answers the
  * index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when every row is
@@ -99,19 +99,19 @@ s32 claimEndPointPair(
   u8 index;
 
   index = findFreeRecord();
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   *scratch = index;
 
   if (index != 0xffu) {
     recordTable[(u32)index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x3fu;
-    *(s32*)(D_80143FD4 + (u32)*scratch * 0x74u) = x0;
-    *(s32*)(D_80143FD8 + (u32)*scratch * 0x74u) = y0;
-    *(s32*)(D_80143FE0 + (u32)*scratch * 0x74u) = x1;
-    *(s32*)(D_80143FE4 + (u32)*scratch * 0x74u) = y1;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x3fu;
+    *(s32*)(frontEntryStepTable + (u32)*scratch * 0x74u) = x0;
+    *(s32*)(entryPositionYTable + (u32)*scratch * 0x74u) = y0;
+    *(s32*)(entryEndpointXTable + (u32)*scratch * 0x74u) = x1;
+    *(s32*)(entryEndpointYTable + (u32)*scratch * 0x74u) = y1;
     offset = (u32)*scratch * 0x74u;
     *(s32*)(D_80143FE8 + offset) = 0x500000;
-    *(s32*)(D_80143FDC + offset) = 0x500000;
+    *(s32*)(entryDepthTable + offset) = 0x500000;
     return 0;
   }
   return 1;

@@ -28,7 +28,7 @@ typedef struct BmagicMagic01000CounterRecord {
   u8 pad_03[9];
 } BmagicMagic01000CounterRecord;
 
-extern BmagicMagic01000CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern BmagicMagic01000CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 
 /* @source 0x801EED0C
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once
@@ -52,9 +52,9 @@ extern BmagicMagic01000CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind t
  * @residual none
  */
 void incrementRecordCountersStep(void) {
-  D_80145BD6[g_battle_work[0xB]].counter_00++;
-  D_80145BD6[g_battle_work[0xB]].counter_01++;
-  D_80145BD6[g_battle_work[0xB]].counter_02++;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_00++;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_01++;
+  battleCounterRecordTable[g_battle_work[0xB]].counter_02++;
   if (++g_battle_work[9] == 0x10) {
     g_battle_work[1]++;
   }

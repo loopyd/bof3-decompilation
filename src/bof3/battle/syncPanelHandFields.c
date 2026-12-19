@@ -19,10 +19,10 @@ void syncPanelHandFields(void) {
   u32                   index;
   u32                   offset;
 
-  local_20 = D_801D0FE0;
+  local_20 = panelHandlersTable;
   local_20.handlers[((u8*)battlePanelRoot)[3]]();
 
-  work_base = (u8*)D_80145E90 + 0x74;
+  work_base = (u8*)partyWorkRecordTable + 0x74;
   index = ((u8*)battlePanelRoot)[0xA];
   record = work_base + index * 0x140;
   callPanelForwardingTable(((u8*)battlePanelRoot) + 0xB, (s16*)(record + 0x1C),
@@ -38,10 +38,10 @@ void syncPanelHandFields(void) {
                 (s16*)(((u8*)battlePanelRoot) + 0x1A), ((u8*)battlePanelRoot) + 0x9);
 
   offset = (((u32)((u8*)battlePanelRoot)[0xA] << 2) + ((u8*)battlePanelRoot)[0xA]) << 6;
-  if (*(volatile u16*)&D_80145F18[offset] <
-      (*(volatile u16*)&D_80145F20[offset] >> 2)) {
-    *(volatile u16*)&D_80145F10[offset] |= 0x2000u;
+  if (*(volatile u16*)&partyCurrentHpTable[offset] <
+      (*(volatile u16*)&partyMaxHpTable[offset] >> 2)) {
+    *(volatile u16*)&partyStatusFlagsTable[offset] |= 0x2000u;
   } else {
-    *(volatile u16*)&D_80145F10[offset] &= 0xdfffu;
+    *(volatile u16*)&partyStatusFlagsTable[offset] &= 0xdfffu;
   }
 }

@@ -2,16 +2,16 @@
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
 extern u8 D_801EC336[]; /* @source 0x801EC336 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kind function */
 extern u32 func_800AFB48(u8 *record); /* @source 0x800AFB48 @kind function */
 extern void func_800AF8F0(u8 *work); /* @source 0x800AF8F0 @kind function */
@@ -56,18 +56,18 @@ void stateSelectedBattlerRaise(void) {
   work[0xB] = 1;
   *(u32 *)&work[0x3C] = word3C;
   slot = claimFreeActionSlot(1, 0x49);
-  selector = D_80146374;
+  selector = actingBattlerIndexState;
   if (selector < 3) {
     Magic00100QueuedRecordHead *src =
-        (Magic00100QueuedRecordHead *)&D_80145E90[selector * 0x140];
+        (Magic00100QueuedRecordHead *)&partyWorkRecordTable[selector * 0x140];
     Magic00100QueuedRecordHead *dst =
-        (Magic00100QueuedRecordHead *)&D_801EC330[(u8)slot * 0x78];
+        (Magic00100QueuedRecordHead *)&queuedSlotStoreTable[(u8)slot * 0x78];
     *dst = *src;
   } else {
     Magic00100QueuedRecordHead *src =
-        (Magic00100QueuedRecordHead *)&D_801EB630[(selector - 3) * 0x118];
+        (Magic00100QueuedRecordHead *)&enemyReserveRecordsTable[(selector - 3) * 0x118];
     Magic00100QueuedRecordHead *dst =
-        (Magic00100QueuedRecordHead *)&D_801EC330[(u8)slot * 0x78];
+        (Magic00100QueuedRecordHead *)&queuedSlotStoreTable[(u8)slot * 0x78];
     *dst = *src;
   }
   offset = (u8)slot * 0x78;
@@ -78,7 +78,7 @@ void stateSelectedBattlerRaise(void) {
   D_801EC335[offset] = 0x49;
   D_801EC339[offset] = 0;
   record = record801EB4E0;
-  *(u32 *)&D_801EC3A4[offset] = (u32)work;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
   D_1F800044[0x27] = (u8)func_800AFB48(record);
   D_1F800044[0x28] = record801EB4E0[0x28];
   D_1F800044[0x24] = record801EB4E0[0x24];

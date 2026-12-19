@@ -1,13 +1,13 @@
 #include "bof3/context.h"
 #include "bof3/core/slus_internal.h"
 
-extern s32 D_80145E14;
-extern s32 D_80145E18;
-extern s32 D_80145E1C;
-extern s32 D_80145E20;
-extern s32 D_80145E24;
-extern s32 D_80145E28;
-extern s32 D_80145E2C;
+extern s32 cardIoEventState;
+extern s32 cardTimeoutEventState;
+extern s32 swNewEventState;
+extern s32 swErrorEventState;
+extern s32 hwIoeEventState;
+extern s32 hwTimeoutEventState;
+extern s32 hwErrorEventState;
 
 /* @behavior opens and enables the boot-side event set used after the logo path
  * hands back to the disc/runtime layer.
@@ -18,21 +18,21 @@ extern s32 D_80145E2C;
  */
 void openBootEventSet(void) {
   EnterCriticalSection();
-  D_80145E14 = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, NULL);
-  D_80145E18 = OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
-  D_80145E1C = OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, NULL);
-  D_80145E20 = OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, NULL);
-  D_80145E24 = OpenEvent(HwCARD, EvSpIOE, EvMdNOINTR, NULL);
-  D_80145E28 = OpenEvent(HwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
-  D_80145E2C = OpenEvent(HwCARD, EvSpERROR, EvMdNOINTR, NULL);
+  cardIoEventState = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, NULL);
+  cardTimeoutEventState = OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
+  swNewEventState = OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, NULL);
+  swErrorEventState = OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, NULL);
+  hwIoeEventState = OpenEvent(HwCARD, EvSpIOE, EvMdNOINTR, NULL);
+  hwTimeoutEventState = OpenEvent(HwCARD, EvSpTIMOUT, EvMdNOINTR, NULL);
+  hwErrorEventState = OpenEvent(HwCARD, EvSpERROR, EvMdNOINTR, NULL);
   ExitCriticalSection();
-  EnableEvent(D_80145E14);
-  EnableEvent(D_80145E18);
-  EnableEvent(D_80145E1C);
-  EnableEvent(D_80145E20);
-  EnableEvent(D_80145E24);
-  EnableEvent(D_80145E28);
-  EnableEvent(D_80145E2C);
+  EnableEvent(cardIoEventState);
+  EnableEvent(cardTimeoutEventState);
+  EnableEvent(swNewEventState);
+  EnableEvent(swErrorEventState);
+  EnableEvent(hwIoeEventState);
+  EnableEvent(hwTimeoutEventState);
+  EnableEvent(hwErrorEventState);
   InitCARD(1);
   func_8017E07C();
   _bu_init();

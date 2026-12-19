@@ -22,7 +22,7 @@ extern World01Area048Tint tableLineColors[];
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. */
-extern void func_8017A97C(void* arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the >> 12 products below
@@ -37,7 +37,7 @@ extern void appendRenderPrim(u32 sizeClass, u32 primitiveSize); /* @source 0x801
 /* @source 0x801F3274
  * @behavior Emits eight semi-transparent POLY_G3 triangles as a half-turn
  *           tinted fan. Each step reloads the shared primitive cursor
- *           g_PrimCursor, seeds it through func_8017A97C and turns
+ *           g_PrimCursor, seeds it through seedTrianglePrimitive and turns
  *           semi-transparency on, writes the passed centre pair into the
  *           centre vertex, and lays the two arc vertices on the sine and
  *           cosine of the running phase advanced by 0x100 per step, each
@@ -63,7 +63,7 @@ void renderTintedGouraudFan(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = centre_x;
     prim->y0 = centre_y;

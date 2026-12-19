@@ -26,16 +26,16 @@ void renderIndexedQuadHeight(s16 x, s16 y, u8 height, u8 recordIndex)
   SetPolyFT4(primitive);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
-    tpage = ((D_801E2194[recordIndex * 5] & 0x3ff) >> 6) | 0x20;
+    tpage = ((quadTpageTable[recordIndex * 5] & 0x3ff) >> 6) | 0x20;
   } else {
-    tpage = ((D_801E2194[recordIndex * 5] & 0x3ff) >> 6) | 0x10;
+    tpage = ((quadTpageTable[recordIndex * 5] & 0x3ff) >> 6) | 0x10;
   }
   primitive->tpage = tpage;
 
   primitive->clut = 0x7887;
   recordOffset = recordIndex * 10;
   primitive->x0 = x;
-  rightX = x + *(u16*)((u8*)D_801E2190 + recordOffset);
+  rightX = x + *(u16*)((u8*)quadWidthTable + recordOffset);
   primitive->x1 = rightX;
   primitive->x2 = primitive->x0;
   primitive->y0 = y;
@@ -43,13 +43,13 @@ void renderIndexedQuadHeight(s16 x, s16 y, u8 height, u8 recordIndex)
   primitive->y2 = primitive->y0 + height;
   primitive->y3 = primitive->y2;
   primitive->x3 = primitive->x1;
-  primitive->u0 = *(u16*)((u8*)D_801E218C + recordOffset);
-  primitive->u1 = primitive->u0 + *(u16*)((u8*)D_801E2190 + recordOffset);
+  primitive->u0 = *(u16*)((u8*)quadTexUTable + recordOffset);
+  primitive->u1 = primitive->u0 + *(u16*)((u8*)quadWidthTable + recordOffset);
   primitive->u2 = primitive->u0;
   primitive->u3 = primitive->u1;
-  primitive->v0 = *(u16*)((u8*)D_801E218E + recordOffset);
+  primitive->v0 = *(u16*)((u8*)quadTexVTable + recordOffset);
   primitive->v1 = primitive->v0;
-  primitive->v2 = primitive->v0 + *(u8*)((u8*)D_801E2192 + recordOffset);
+  primitive->v2 = primitive->v0 + *(u8*)((u8*)quadHeightTable + recordOffset);
   primitive->v3 = primitive->v2;
   primitive->r0 = 0x80;
   primitive->g0 = 0x80;

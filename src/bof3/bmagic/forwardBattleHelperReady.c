@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
 extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
-extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 @kind function */
 
 /* @source 0x801EF208
  * @behavior Calls the shared readiness helper at 0x8014DAEC. When its
@@ -19,7 +19,7 @@ extern void func_800A9820(u8 arg0); /* @source 0x800A9820 @kind function */
  */
 void forwardBattleHelperReady(void) {
   if (stepActiveWorkSequence() != 0) {
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     g_battle_work[2]++;
   }
 }

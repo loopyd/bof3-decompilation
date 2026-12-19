@@ -8,11 +8,11 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 extern u32 func_801DB524(u32 arg0); /* @source 0x801DB524 @kind function */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C @kind function */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EED04
  * @behavior Initial stage 0 of this overlay: entry word 0 of the two-word
@@ -34,7 +34,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  *           byte 0xB is incremented through its own read of that cell. It then
  *           copies sixteen unsigned halfwords from 0x80036C00 unchanged into
  *           0x8003AC00, stores 1 into the shared byte 0x80145988 and invokes
- *           func_8015D71C with 0x100. Takes no arguments and returns nothing;
+ *           requestResourceSelector with 0x100. Takes no arguments and returns nothing;
  *           the 0x20-byte frame keeps ra at 0x18, s1 at 0x14 and s0 at 0x10
  *           across the calls. The roles of the action-slot fields and of the
  *           two shared tables remain offset- and address-anchored.
@@ -71,7 +71,7 @@ void statePerEligibleOrdinal(void) {
         D_801EC331[slotOffset] = 0;
         D_801EC334[slotOffset] = (u8)(index + 3);
         record = g_battle_work;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
         D_801EC339[slotOffset] = (record[0xB] << 4) + 1;
         g_battle_work[0xB]++;
       }
@@ -87,7 +87,7 @@ void statePerEligibleOrdinal(void) {
         D_801EC331[slotOffset] = 0;
         D_801EC334[slotOffset] = index;
         record = g_battle_work;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
         D_801EC339[slotOffset] = (record[0xB] << 4) + 1;
         g_battle_work[0xB]++;
       }
@@ -100,6 +100,6 @@ void statePerEligibleOrdinal(void) {
     index++;
   } while (index < 0x10);
 
-  D_80145988 = 1;
-  func_8015D71C(0x100);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
 }

@@ -8,7 +8,7 @@
  * @residual none
  */
 void dispatchSharedCallbackSteps(void) {
-  GameEntry0HandlerSet handlers = D_80195F10;
+  GameEntry0HandlerSet handlers = sharedCallbackHandlerTable;
 
   handlers.handlers[*((u8*)g_game_work + 4)]();
 }

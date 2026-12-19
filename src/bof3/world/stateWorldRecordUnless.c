@@ -2,11 +2,11 @@
 
 extern s8 scenarioState;    /* @source 0x80146870 @kind data */
 extern u16 D_80143F00;   /* @source 0x80143F00 @kind data */
-extern u8 *D_80181164[]; /* @source 0x80181164 @kind table */
+extern u8 *worldBoundsRecordTable[]; /* @source 0x80181164 @kind table */
 
 /* @source 0x801F2C04
  * @behavior Reads the shared scenario-state byte scenarioState and selects the
- *           world record reached through the pointer table D_80181164 at the
+ *           world record reached through the pointer table worldBoundsRecordTable at the
  *           pending world id D_80143F00. When the scenario byte is 8 it stores
  *           0 into byte 4 of that record, and otherwise it stores 2 there.
  *           Each arm spells the whole lookup expression, so the pending world
@@ -25,8 +25,8 @@ extern u8 *D_80181164[]; /* @source 0x80181164 @kind table */
  */
 void stateWorldRecordUnless(void) {
   if (scenarioState == 8) {
-    D_80181164[D_80143F00][4] = 0;
+    worldBoundsRecordTable[D_80143F00][4] = 0;
   } else {
-    D_80181164[D_80143F00][4] = 2;
+    worldBoundsRecordTable[D_80143F00][4] = 2;
   }
 }

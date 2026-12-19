@@ -31,7 +31,7 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
   s32 v_idx;
   s16 coord;
 
-  record_index = (u8)(D_801455C9[(source_index & 0xFF) * 8] - 1);
+  record_index = (u8)(fairyRecordKindTable[(source_index & 0xFF) * 8] - 1);
 
   commu00ScratchTask = &workRecordTable[task_index];
   commu00ScratchTask->source_index = source_index;
@@ -59,9 +59,9 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
   commu00ScratchTask->reset_flag = 0;
 
   applyMainLookupRecord(mainLookupRecordIds[commu00ScratchTask->source_index % 6]);
-  func_8015BAC4(commu00ScratchTask->resource_id);
+  selectRouteResource(commu00ScratchTask->resource_id);
 
-  record_kind = D_801457A8[record_index * 8];
+  record_kind = localSlotKindTable[record_index * 8];
 
   switch (record_kind) {
   case 0:

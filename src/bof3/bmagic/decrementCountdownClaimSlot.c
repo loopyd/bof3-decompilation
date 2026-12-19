@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 u8 stepActiveWorkSequence(void);
-void func_8015D71C(u32 arg0);
+void requestResourceSelector(u32 arg0);
 
 /* Shared main-executable service, bound by this target's map row. */
 u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * image: it indexes the 0x140-byte-stride local work-record array, exactly as
  * the sibling lifts selectRecordClearClear and publishRecordSelectSequence use
  * it. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Shared battle target byte in the main executable, outside this overlay's
  * image: the class lookup below indexes the local work-record class byte with
@@ -28,7 +28,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * image: 0x140 bytes per record, selected by the battle target byte. The
  * original reaches it with its own base materialisation, so it keeps a flat
  * symbol. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Class byte +0x79 of the same 0x140-byte local work records. The original
  * reaches it with its own displacement (lui $at,%hi / addu $at,$at,index /
@@ -42,7 +42,7 @@ extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
  * its own flat symbol; the two are byte +0x01 and word +0x74 of the same entry,
  * as in the exact sibling decrementQueueSlotPointer. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* @source 0x801EEF24
  * @behavior Entry 1 of both five-entry work-byte-3 handler tables at
@@ -54,10 +54,10 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  *           a byte-width read-modify-write whose truncated result is tested; the
  *           arm runs only on expiry. That arm reads the shared battle target
  *           byte 0x80146384, indexes the class byte 0x80145F09 with its
- *           0x140-byte stride, and invokes func_8015D71C with 0x101 when that
+ *           0x140-byte stride, and invokes requestResourceSelector with 0x101 when that
  *           class byte is nonzero and 0x100 when it is zero. Every path then
  *           reads the battle target byte 0x80146374, saves the scratchpad cell,
- *           publishes the 0x140-byte-stride local work record D_80145E90 +
+ *           publishes the 0x140-byte-stride local work record partyWorkRecordTable +
  *           battler * 0x140 at that cell and polls the readiness helper
  *           stepActiveWorkSequence. When the helper answers zero the body restores the
  *           saved work object and returns. Otherwise it re-reads the cell,
@@ -88,13 +88,13 @@ void decrementCountdownClaimSlot(void) {
     work[9] = countdown;
     if (countdown == 0) {
         if (workRecordField79Table[D_80146384 * 0x140] == 0) {
-            func_8015D71C(0x100);
+            requestResourceSelector(0x100);
         } else {
-            func_8015D71C(0x101);
+            requestResourceSelector(0x101);
         }
     }
     saved = g_battle_work;
-    g_battle_work = &D_80145E90[D_80146374 * 0x140];
+    g_battle_work = &partyWorkRecordTable[actingBattlerIndexState * 0x140];
     if (stepActiveWorkSequence() == 0) {
         g_battle_work = saved;
     } else {
@@ -106,7 +106,7 @@ void decrementCountdownClaimSlot(void) {
         queued_work = g_battle_work;
         D_801EC331[offset] = 4;
         arm_work = g_battle_work;
-        *(u32 *)&D_801EC3A4[offset] = (u32)queued_work;
+        *(u32 *)&actionSlotPointerTable[offset] = (u32)queued_work;
         arm_work[3]++;
     }
 }

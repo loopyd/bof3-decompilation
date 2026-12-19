@@ -15,19 +15,19 @@ s32 queryCellCostAffordable2(void) {
   u16 value;
   u8 battler_index;
 
-  if (D_80145518[D_801485EC + D_801485EE][3] == 0xFF) {
+  if (gridCellStagingTable[gridTargetRowState + gridTargetColumnState][3] == 0xFF) {
     return 0;
   }
 
-  sum = entryCostTable[D_80145518[D_801485EC + D_801485EE][0]];
-  if (D_80145518[D_801485EC + D_801485EE][1] != 0xFF) {
-    sum += entryCostTable[D_80145518[D_801485EC + D_801485EE][1]];
+  sum = entryCostTable[gridCellStagingTable[gridTargetRowState + gridTargetColumnState][0]];
+  if (gridCellStagingTable[gridTargetRowState + gridTargetColumnState][1] != 0xFF) {
+    sum += entryCostTable[gridCellStagingTable[gridTargetRowState + gridTargetColumnState][1]];
   }
-  if (D_80145518[D_801485EC + D_801485EE][2] != 0xFF) {
-    sum += entryCostTable[D_80145518[D_801485EC + D_801485EE][2]];
+  if (gridCellStagingTable[gridTargetRowState + gridTargetColumnState][2] != 0xFF) {
+    sum += entryCostTable[gridCellStagingTable[gridTargetRowState + gridTargetColumnState][2]];
   }
 
-  battler_index = D_801EBF08[5];
-  value = *(u16*)(D_80145F18 + battler_index * 0x140 + 2);
+  battler_index = battleMessageSlotState[5];
+  value = *(u16*)(partyCurrentHpTable + battler_index * 0x140 + 2);
   return value >= (u32)sum;
 }

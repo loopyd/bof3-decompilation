@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * established in this overlay, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Front-end phase byte of the shared main executable. Other lifts store the
  * values 0 and 5 into it and treat 2 as busy; this handler only reads it for
@@ -129,6 +129,6 @@ void passResourceReportsDone(
   }
   if (done) {
     D_1F800044[0x2B] = 0;
-    D_80146250[0x12B] = 0;
+    publishedWorkRecordState[0x12B] = 0;
   }
 }

@@ -9,18 +9,18 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @behavior Runs the SCENA00 route-entry controller selected by the state byte
  * D_80146875: state 0 stores 10 in the scenario progress byte, runs
  * func_801BE1B0(1) and func_801C601C(1) and advances to state 1; state 1 waits
- * for progress byte 0xD, then passes the D_80145EC4/D_80145EC8 pair with 7 to
+ * for progress byte 0xD, then passes the sharedPositionXState/sharedPositionYState pair with 7 to
  * func_801BFE34 and runs func_801C7A54(7), advancing to state 2; state 2 is
  * idle; state 3 raises flag 0x180 in the mode word D_80146258, queues
- * func_80150224(0xE), arms D_80143BB0 = 2 and advances to state 4; state 4,
+ * startFrontendAction(0xE), arms D_80143BB0 = 2 and advances to state 4; state 4,
  * once D_80143BB0 leaves 2, stores progress byte 0x1E, arms the effect bank
- * D_8014832E = 0x1F, runs setFrontLocalMode(3), rebases the D_80143F7C/D_80149308
+ * D_8014832E = 0x1F, runs setFrontLocalMode(3), rebases the viewOriginXState/renderPairXState
  * pair to 0x2F0000 and the D_80143F80/D_8014930C pair to 0x1D0000, runs
- * func_80153DE8, commits D_80143F84 = 0x5800000, runs func_80154FD8(0x580) and
+ * func_80153DE8, commits viewScaleCommitState = 0x5800000, runs func_80154FD8(0x580) and
  * seeds D_801492D8 = -0x30A, D_801492DC = 0x180, D_8014932C = 0x480 and the
  * 0x1E-frame countdown D_80146876 before advancing to state 5; state 5, while
  * the gate word frontModeGate is clear, decrements that countdown and, at zero,
- * reruns func_801C601C(2), recommits D_80143F84 = 0x5800000, runs
+ * reruns func_801C601C(2), recommits viewScaleCommitState = 0x5800000, runs
  * func_80154FD8 with the re-read high halfword of that committed word, stores the object byte findFreeRecord() in
  * scratchpad 0x1F800000 and seeds that object's 0x74-byte row at 0x80143FC8
  * (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, lh D_801492DA at +0x68, word 0x200
@@ -28,7 +28,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * with 0x20 and advances to state 6; state 6 counts that countdown down while
  * subtracting 0x24 from the fixed-point channel D_8014932C and, at zero, arms
  * state 7 before incrementing the scenario progress byte; state 7, on progress
- * byte 0x24, queues the frontend cue func_80161C20(4, 0x69, 8) and advances to
+ * byte 0x24, queues the frontend cue activateFrontendSelection(4, 0x69, 8) and advances to
  * state 8; state 8, on progress byte 0x25, seeds the front selector context
  * through resolveFrontSelection(0x1F, 0x40000, 0x240000, 1) and clears D_80146874 and
  * D_80146875.
@@ -50,7 +50,7 @@ void stateRouteEntryChain(void) {
         if (*(u8 *)&g_ScenarioProgress != 0xdu) {
             break;
         }
-        func_801BFE34(D_80145EC4, D_80145EC8, 7);
+        func_801BFE34(sharedPositionXState, sharedPositionYState, 7);
         func_801C7A54(7);
         D_80146875 = 2u;
         break;
@@ -60,7 +60,7 @@ void stateRouteEntryChain(void) {
 
     case 3:
         D_80146258 |= 0x180u;
-        func_80150224(0xeu);
+        startFrontendAction(0xeu);
         D_80143BB0 = 2u;
         D_80146875 = 4u;
         break;
@@ -72,12 +72,12 @@ void stateRouteEntryChain(void) {
         *(u8 *)&g_ScenarioProgress = 0x1eu;
         D_8014832E = 0x1fu;
         setFrontLocalMode(3u);
-        D_80143F7C = 0x2f0000;
-        D_80149308 = 0x2f0000u;
+        viewOriginXState = 0x2f0000;
+        renderPairXState = 0x2f0000u;
         D_80143F80 = 0x1d0000;
         D_8014930C = 0x1d0000;
         func_80153DE8();
-        D_80143F84 = 0x5800000u;
+        viewScaleCommitState = 0x5800000u;
         func_80154FD8(0x580u);
         /* Signed immediate, stored through the shared halfword world-x channel;
          * a u16-typed store would materialise 0xFCF6 instead of -0x30A. */
@@ -104,22 +104,22 @@ void stateRouteEntryChain(void) {
         }
 
         func_801C601C(2u);
-        D_80143F84 = 0x5800000u;
+        viewScaleCommitState = 0x5800000u;
         /* The original re-reads the committed word's high halfword (0x80143F86)
          * through this same-object byte view, which keeps the frame-scale read
          * after the store; a second symbol name let gcc hoist it ahead. */
-        func_80154FD8(*(s16 *)((u8 *)&D_80143F84 + 2u));
+        func_80154FD8(*(s16 *)((u8 *)&viewScaleCommitState + 2u));
         object_index = findFreeRecord();
-        scratch = &D_1F800000;
+        scratch = &scratchpadTypeFlagsTable;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
             recordTable[(u32)object_index * 0x74u] = 1u;
-            D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-            *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2aa;
-            *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-            *(s32 *)(D_80144034 + (u32)*scratch * 0x74u) = 0x200;
-            D_80143FD1[(u32)*scratch * 0x74u] = 0x20u;
+            frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+            *(s32 *)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2aa;
+            *(s32 *)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+            *(s32 *)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x200;
+            frontEntryValueTable[(u32)*scratch * 0x74u] = 0x20u;
         }
 
         *counter = 0x20u;
@@ -147,7 +147,7 @@ void stateRouteEntryChain(void) {
         if (*(u8 *)&g_ScenarioProgress != 0x24u) {
             break;
         }
-        func_80161C20(4u, 0x69, 8);
+        activateFrontendSelection(4u, 0x69, 8);
         D_80146875 = 8u;
         break;
 

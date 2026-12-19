@@ -12,9 +12,9 @@ void textPublishMaskedCount(void) {
   char* text_buffer;
   u8    value;
 
-  text_buffer = (char*)D_801490D8;
+  text_buffer = (char*)itemNameStrings;
   value = D_80146867 & 0x7F;
   sprintf(text_buffer, (const char*)dispatchScratchMode, value);
-  func_80150224(0x54);
+  startFrontendAction(0x54);
   D_80143BB0 = 2;
 }

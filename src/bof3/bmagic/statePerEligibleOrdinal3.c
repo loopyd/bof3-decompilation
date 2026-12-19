@@ -2,15 +2,15 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 extern u8 D_801EF9F4[]; /* @source 0x801EF9F4 @kind data */
 extern u8 D_801EF9F5[]; /* @source 0x801EF9F5 @kind data */
 extern u8 D_801EF9F6[]; /* @source 0x801EF9F6 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 extern u32 func_801DB524(u32 arg0); /* @source 0x801DB524 @kind function */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C @kind function */
 
@@ -79,8 +79,8 @@ void statePerEligibleOrdinal(void) {
         D_801EC331[slotOffset] = 0;
         D_801EC334[slotOffset] = (u8)(index + 3);
         record = g_battle_work;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
-        D_801EC33B[slotOffset] = record[0xB];
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
+        actionSlotSelectorTable[slotOffset] = record[0xB];
         D_801EC339[slotOffset] = (g_battle_work[0xB] << 4) + 1;
         g_battle_work[0xB]++;
       }
@@ -96,8 +96,8 @@ void statePerEligibleOrdinal(void) {
         D_801EC331[slotOffset] = 0;
         D_801EC334[slotOffset] = index;
         record = g_battle_work;
-        *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
-        D_801EC33B[slotOffset] = record[0xB];
+        *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
+        actionSlotSelectorTable[slotOffset] = record[0xB];
         D_801EC339[slotOffset] = (g_battle_work[0xB] << 4) + 1;
         g_battle_work[0xB]++;
       }
@@ -111,5 +111,5 @@ void statePerEligibleOrdinal(void) {
     target[index + 0x20] = source[index + 0x20] | 0x8000;
   }
   PSX_PTR(u16, 0x8003AC40u)[0] = 0;
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
 }

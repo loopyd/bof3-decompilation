@@ -29,12 +29,12 @@ typedef struct BmagicMagic05803EnemyActionRow {
  * 0, 4 and 8 are the coordinate triplet indexed here; the address is bound by
  * this target's generated undefined_syms_auto.txt, so no target-map row is
  * added for it. */
-extern BmagicMagic05803PartyActionRow D_80145EC4[]; /* @source 0x80145EC4 @kind table */
+extern BmagicMagic05803PartyActionRow sharedPositionXState[]; /* @source 0x80145EC4 @kind table */
 
 /* Enemy action record array in main RAM, outside this overlay image, indexed at
  * slot minus three so its rows continue the party slots; bound through the same
  * generated file. */
-extern BmagicMagic05803EnemyActionRow D_801EB664[]; /* @source 0x801EB664 @kind table */
+extern BmagicMagic05803EnemyActionRow enemyActionRecordTable[]; /* @source 0x801EB664 @kind table */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's own
  * map. This target's other lifts, all measured exact when this seed was written
@@ -78,13 +78,13 @@ void stateSeedSlotPosition(void) {
   }
   motion = g_battle_work;
   if (motion[0x0B] < 3) {
-    *(u32 *)(motion + 0x34) = D_80145EC4[motion[0x0B]].coord_00;
-    *(u32 *)(motion + 0x38) = D_80145EC4[motion[0x0B]].coord_04;
-    *(u32 *)(motion + 0x3C) = D_80145EC4[motion[0x0B]].coord_08;
+    *(u32 *)(motion + 0x34) = sharedPositionXState[motion[0x0B]].coord_00;
+    *(u32 *)(motion + 0x38) = sharedPositionXState[motion[0x0B]].coord_04;
+    *(u32 *)(motion + 0x3C) = sharedPositionXState[motion[0x0B]].coord_08;
   } else {
-    *(u32 *)(motion + 0x34) = D_801EB664[motion[0x0B] - 3].coord_00;
-    *(u32 *)(motion + 0x38) = D_801EB664[motion[0x0B] - 3].coord_04;
-    *(u32 *)(motion + 0x3C) = D_801EB664[motion[0x0B] - 3].coord_08;
+    *(u32 *)(motion + 0x34) = enemyActionRecordTable[motion[0x0B] - 3].coord_00;
+    *(u32 *)(motion + 0x38) = enemyActionRecordTable[motion[0x0B] - 3].coord_04;
+    *(u32 *)(motion + 0x3C) = enemyActionRecordTable[motion[0x0B] - 3].coord_08;
   }
   work = g_battle_work;
   work[0x0A] = 0x10;

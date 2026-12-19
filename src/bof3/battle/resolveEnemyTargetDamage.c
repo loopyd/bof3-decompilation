@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 extern int rand(void);
-extern u8 D_801EC324; /* @source 0x801EC324 @kind data */
+extern u8 damageBypassChanceState; /* @source 0x801EC324 @kind data */
 
 /* @source 0x801DC894
  * @behavior Returns the signed value arg0 unchanged while the full-damage flag
@@ -29,7 +29,7 @@ u32 resolveEnemyTargetDamage(s16 arg0, u8 arg1, u8 arg2) {
     return (u32)(s32)arg0;
   }
   if (arg1 < 3u) {
-    if ((D_80145E90[arg1].unk_80 & 8u) == 0u) {
+    if ((partyWorkRecordTable[arg1].unk_80 & 8u) == 0u) {
       goto stage2;
     }
     if ((rand() & 2u) == 0u) {
@@ -37,7 +37,7 @@ u32 resolveEnemyTargetDamage(s16 arg0, u8 arg1, u8 arg2) {
     }
     goto cancel;
   }
-  if ((D_801EB630[arg1 - 3u].unk_82 & 8u) == 0u) {
+  if ((enemyReserveRecordsTable[arg1 - 3u].unk_82 & 8u) == 0u) {
     goto stage2;
   }
   if ((rand() & 2u) != 0u) {
@@ -50,21 +50,21 @@ stage2:
     }
   }
   target = arg2 & 0xffu;
-  if ((D_801EB630[target - 3u].unk_80 & 4u) != 0u) {
+  if ((enemyReserveRecordsTable[target - 3u].unk_80 & 4u) != 0u) {
     if ((rand() & 2u) != 0u) {
-      D_801EB630[target - 3u].unk_fc &= 0xefu;
+      enemyReserveRecordsTable[target - 3u].unk_fc &= 0xefu;
       return 0u;
     }
   }
   if (arg1 >= 3u) {
     goto keep;
   }
-  chance = D_801EC324;
+  chance = damageBypassChanceState;
   if ((s32)(rand() % 100) < chance) {
     goto keep;
   }
 cancel:
-  D_801EB630[(arg2 & 0xffu) - 3u].unk_fc &= 0xefu;
+  enemyReserveRecordsTable[(arg2 & 0xffu) - 3u].unk_fc &= 0xefu;
   return 0u;
 keep:
   return (u32)(s32)arg0;

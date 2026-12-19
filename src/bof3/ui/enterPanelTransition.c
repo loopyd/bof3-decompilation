@@ -13,7 +13,7 @@
  * @residual none
  */
 s32 enterPanelTransition(void) {
-  u8 panel_mode = D_80146250[0x79];
+  u8 panel_mode = publishedWorkRecordState[0x79];
 
   if (panel_mode == 2 || panel_mode == 4) {
     return 0;
@@ -21,7 +21,7 @@ s32 enterPanelTransition(void) {
   if (panel_mode == 9 || panel_mode == 10) {
     return 0;
   }
-  if ((GAME_FRONT_PAD_STATE & D_80145AC0) == 0) {
+  if ((GAME_FRONT_PAD_STATE & panelGateMaskState) == 0) {
     return 0;
   }
   if (D_80143F02 & 1) {
@@ -29,6 +29,6 @@ s32 enterPanelTransition(void) {
   }
   g_game_work->unk_01 = 10;
   g_game_work->flags_02 = 0;
-  D_80146250[0x12B] = 8;
+  publishedWorkRecordState[0x12B] = 8;
   return 1;
 }

@@ -2,8 +2,8 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 extern s32 mathSineFixed(s32 angle);
 extern s32 mathCosineFixed(s32 angle);
@@ -36,14 +36,14 @@ void projectPositionPairAngle(void) {
   u8 count;
 
   initial = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = (initial[9] << 3) - (initial[0xA] - 0xC0);
   angle = initial[4];
-  D_1F80000A = (angle & 7) << 9;
+  scratchpadCentreXState = (angle & 7) << 9;
   sample = mathSineFixed((angle << 9) & 0xE00);
   *(s32 *)(g_battle_work + 0x34) =
       *(s32 *)(record801EB4E0 + 0x34) + ((sample * *radius) >> 3);
-  sample = mathCosineFixed(D_1F80000A);
+  sample = mathCosineFixed(scratchpadCentreXState);
   work = g_battle_work;
   record = record801EB4E0;
   position = *(s32 *)(record + 0x38) + ((sample * *radius) >> 3);

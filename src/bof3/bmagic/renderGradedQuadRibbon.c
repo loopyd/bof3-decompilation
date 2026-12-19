@@ -3,22 +3,22 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
-extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
-extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern u16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
+extern u16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern u16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern u16 D_1F800026; /* @source 0x1F800026 @kind data */
+extern u16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
 extern u16 D_1F800028; /* @source 0x1F800028 @kind data */
-extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern u16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
@@ -96,13 +96,13 @@ void renderGradedQuadRibbon(void) {
     long depth;
     long flag;
 
-    firstCells = &D_1F80000C;
+    firstCells = &scratchpadCentreYState;
     firstCells[0] = (g_battle_work[0xB] & 0x1F) << 7;
-    D_1F800000 = 0xC0 - (g_battle_work[9] << 1);
-    D_1F800008 = -(g_battle_work[9] * 12);
-    seed.vx = (mathSineFixed(firstCells[0]) * D_1F800000) >> 12;
-    seed.vy = (mathCosineFixed(firstCells[0]) * D_1F800000) >> 12;
-    seed.vz = D_1F800008;
+    scratchpadTypeFlagsTable = 0xC0 - (g_battle_work[9] << 1);
+    scratchpadWidthState = -(g_battle_work[9] * 12);
+    seed.vx = (mathSineFixed(firstCells[0]) * scratchpadTypeFlagsTable) >> 12;
+    seed.vy = (mathCosineFixed(firstCells[0]) * scratchpadTypeFlagsTable) >> 12;
+    seed.vz = scratchpadWidthState;
     oldWidth = g_battle_work[0xA] << 1;
     far = (SVECTOR *)&D_1F80001C;
     one = 1;
@@ -154,16 +154,16 @@ void renderGradedQuadRibbon(void) {
                       (long *)&prim->x3, &depth, &flag);
         if (g_battle_work[2] == 2) {
             tint = (i - 0x18) + g_battle_work[9];
-            D_1F800004 = tint;
+            scratchpadAngleState = tint;
             if (tint >= 0x11) {
                 tint = 0xF;
-                D_1F800004 = tint;
+                scratchpadAngleState = tint;
             }
             tint = 0xC0 - tint * 12;
-            D_1F800004 = 0x30 - D_1F800004 * 3;
+            scratchpadAngleState = 0x30 - scratchpadAngleState * 3;
             prim->r0 = one;
         } else {
-            D_1F800004 = 0x30 - i * 3;
+            scratchpadAngleState = 0x30 - i * 3;
             tint = 0xC0 - i * 12;
             prim->r0 = one;
         }
@@ -173,16 +173,16 @@ void renderGradedQuadRibbon(void) {
         prim->g1 = one;
         prim->b1 = one;
         prim->r2 = tint;
-        prim->g2 = D_1F800004;
-        prim->b2 = D_1F800004;
+        prim->g2 = scratchpadAngleState;
+        prim->b2 = scratchpadAngleState;
         if (i == one) {
             prim->r3 = i;
             prim->g3 = i;
             prim->b3 = i;
         } else {
             prim->r3 = tint;
-            prim->g3 = D_1F800004;
-            prim->b3 = D_1F800004;
+            prim->g3 = scratchpadAngleState;
+            prim->b3 = scratchpadAngleState;
         }
         linkGridPrimitive(originX, originY, 0, 0x24);
 
@@ -211,7 +211,7 @@ void renderGradedQuadRibbon(void) {
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         RotTransPers4((SVECTOR *)&scratchpadVectors, far, (SVECTOR *)&D_1F800024,
-                      (SVECTOR *)&D_1F80002C, (long *)&prim->x0,
+                      (SVECTOR *)&scratchpadFarXState, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2,
                       (long *)&prim->x3, &depth, &flag);
         prim->r0 = tint;
@@ -237,23 +237,23 @@ void renderGradedQuadRibbon(void) {
             qz = seed.vz;
             far[0].vx = qx;
             D_1F800020 = qz;
-            D_1F80001E = qy;
-            D_1F80002C = qx;
-            D_1F80002E = qy;
+            scratchpadMidYState = qy;
+            scratchpadFarXState = qx;
+            scratchpadFarYState = qy;
             D_1F800030 = qz + oldWidth / 2;
         }
         scratchpadVectors = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
-        D_1F800016 = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
+        scratchpadEdgeYState = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         depthC = cells[-1];
-        D_1F800018 = depthC;
+        scratchpadEdgeZState = depthC;
         D_1F800024 = scratchpadVectors;
         D_1F800028 = depthC + newWidth / 2;
-        D_1F800026 = D_1F800016;
+        scratchpadBandYState = scratchpadEdgeYState;
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
         RotTransPers4((SVECTOR *)&scratchpadVectors, far, (SVECTOR *)&D_1F800024,
-                      (SVECTOR *)&D_1F80002C, (long *)&prim->x0,
+                      (SVECTOR *)&scratchpadFarXState, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2,
                       (long *)&prim->x3, &depth, &flag);
         prim->r0 = tint;
@@ -278,22 +278,22 @@ void renderGradedQuadRibbon(void) {
             qy = seed.vy;
             qz = seed.vz;
             far[0].vx = qx;
-            D_1F80001E = qy;
+            scratchpadMidYState = qy;
             D_1F800020 = qz + oldWidth / 2;
-            D_1F80002C = qx;
-            D_1F80002E = qy;
+            scratchpadFarXState = qx;
+            scratchpadFarYState = qy;
             D_1F800030 = qz + oldWidth;
         }
         scratchpadVectors = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
-        D_1F800016 = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
+        scratchpadEdgeYState = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         D_1F800024 = scratchpadVectors;
         seed.vx = scratchpadVectors;
         depthD = cells[-1];
-        D_1F800018 = depthD + newWidth / 2;
+        scratchpadEdgeZState = depthD + newWidth / 2;
         D_1F800028 = depthD + newWidth;
         seed.vz = depthD;
-        D_1F800026 = D_1F800016;
-        seed.vy = D_1F800016;
+        scratchpadBandYState = scratchpadEdgeYState;
+        seed.vy = scratchpadEdgeYState;
         if (GetGraphType() == 1 || GetGraphType() == 2) {
             tpage = 0xA5;
         } else {
@@ -315,12 +315,12 @@ void renderGradedQuadRibbon(void) {
             prim->b1 = i;
         } else {
             prim->r1 = tint;
-            prim->g1 = D_1F800004;
-            prim->b1 = D_1F800004;
+            prim->g1 = scratchpadAngleState;
+            prim->b1 = scratchpadAngleState;
         }
         prim->r0 = tint;
-        prim->g0 = D_1F800004;
-        prim->b0 = D_1F800004;
+        prim->g0 = scratchpadAngleState;
+        prim->b0 = scratchpadAngleState;
         prim->r2 = one;
         prim->g2 = one;
         prim->b2 = one;

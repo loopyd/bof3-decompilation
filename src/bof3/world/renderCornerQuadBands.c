@@ -30,7 +30,7 @@ extern s8 D_801F5765[]; /* @source 0x801F5765 @kind data */
  * derives the 0x1F800014 base it indexes in the loop by subtracting 4, so the
  * cell is bound as a symbol instead of through the constant-address accessor,
  * whose materialisation would fold into lui plus ori. */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind unknown */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind unknown */
 
 /* Quad-band drawer, the overlay's own routine at 0x801F46C8. It pushes the
  * current matrix, projects the scratch translation vector at 0x1F800014
@@ -44,7 +44,7 @@ void func_801F46C8(s32 first_row, s32 row_limit, s32 matrix_seed, s32 row_scale)
 /* Draw helper, the overlay's own routine at 0x801F4430. Its body rotates and
  * projects the work record fields +0x30/+0x32/+0x34, draws a run of four
  * textured quads, and, when the record's +0x0B byte is non-zero, hands that
- * byte plus 0x201 to the cue dispatcher func_8015DF18 and then clears the byte.
+ * byte plus 0x201 to the cue dispatcher queueFrontendCue and then clears the byte.
  * Splat binds the address through this target's generated asm label. */
 void func_801F4430(void);
 
@@ -96,7 +96,7 @@ void renderCornerQuadBands(
    * original emits its `move $s1,$zero` before the 0x1F800018 address pair,
    * while the table byte offset is zeroed after that pair. */
   i = 0;
-  vec = &D_1F800018;
+  vec = &scratchpadEdgeZState;
   matrix = vec - 2;
   vec[0] = 0x3A0;
   SPAD_REF(s16, 0x1Cu) = 0x400;

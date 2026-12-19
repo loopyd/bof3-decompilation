@@ -15,11 +15,11 @@ extern u8 D_801D19F4; /* @source 0x801D19F4 @kind data */
  * row fraction into, and 0x801F294C is the shared overlay step byte. The
  * overlay's own "%d/%d" format sits at the head of its payload at 0x801D0C04. */
 extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 extern const char fractionFormat[]; /* @source 0x801D0C04 @kind data */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* @source 0x80150098 */
 extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
@@ -106,7 +106,7 @@ void renderCurrentListSection(void) {
 
     sprintf((char *)D_80145AD4, fractionFormat, (s8)D_801D19F4 + 1, row);
     drawGlyphString(0xEE, 0x2C, 0, D_80145AD4);
-    if (GAME_FRONT_PAD_STATE & (D_80145AC4 | D_80145AC2)) {
-        D_801F294C = D_801F294C + 1;
+    if (GAME_FRONT_PAD_STATE & (padCancelMaskState | confirmPadMaskState)) {
+        overlayStepGroupState = overlayStepGroupState + 1;
     }
 }

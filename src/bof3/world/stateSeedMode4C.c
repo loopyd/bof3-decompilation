@@ -13,12 +13,12 @@ extern u8 D_801F350C[]; /* @source 0x801F350C @kind table */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F3330
  * @behavior Publishes the third shared work base D_80146110 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 4 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 4 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the mode-indexed byte of the table at
  *           0x801F350C (indexed by the shared party-id byte D_80144F5C) and
  *           halfwords +0x2E/+0x30 = D_8014613E/D_80146140; unless the call
@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           +0x0B. Takes no arguments and returns nothing. No jal reaches this
  *           address: its only in-image reference is the code-pointer word at
  *           0x801F52D8, the entry that follows the sibling's 0x801F52D4 in the
- *           handler run 0x801F52B0 inside this payload's T_801F5204 textbin
+ *           handler run 0x801F52B0 inside this payload's stateEntryPointerTable textbin
  *           blob, so the state dispatcher reaches it indirectly.
  * @status exact
  * @match 100.00
@@ -65,7 +65,7 @@ void stateSeedMode4C(
   u8 result;
 
   workRecordCursor1F800044 = D_80146110;
-  result = func_8015CB18(4, 0, D_801F350C[D_80144F5C], D_8014613E, D_80146140);
+  result = seedFrontendRecord(4, 0, D_801F350C[D_80144F5C], D_8014613E, D_80146140);
   if (result != 0xFF) {
     workRecordCursor1F800044[0xB] = result;
   }

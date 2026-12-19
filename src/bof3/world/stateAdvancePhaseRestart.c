@@ -13,7 +13,7 @@ void stateAdvancePhaseRestart(void)
 
   if (D_80144199[0] == 4) {
     work = scratchpadWorkPointer;
-    D_8014403D++;
+    frontendStepState++;
     work[2]++;
     scratchpadWorkPointer[3] = 0;
   }

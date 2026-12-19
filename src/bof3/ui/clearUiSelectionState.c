@@ -8,7 +8,7 @@
  */
 void clearUiSelectionState(void)
 {
-  func_8015C058();
+  releaseFrontendOverlay();
   uiMode = 0;
   fairyProgress[0] = 0;
   fairySlotIndex = 0;

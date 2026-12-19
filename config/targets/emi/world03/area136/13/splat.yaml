@@ -32,12 +32,12 @@ segments:
     - c
     - setEntry13GateClear
     - '@source: src/bof3/world/setEntry13GateClear.c'
-    - '@behavior: Stores 0xFFFF into the shared status halfword 0x801490A8 on every path and, while the shared gate byte 0x801490C7 is zero (signed lb), runs the shared front-end startup helper func_8015C088 and writes the shared state-entry tuple 0x801448EB = 0x13, 0x801448EC = 0 and 0x801448ED = 0; bnez leaves for the epilogue so the gate-clear path falls through its three byte stores into the frame restore, and both delay slots stay nops. No arguments, no return value.'
+    - '@behavior: Stores 0xFFFF into the shared status halfword 0x801490A8 on every path and, while the shared gate byte 0x801490C7 is zero (signed lb), runs the shared front-end startup helper startFrontendSession and writes the shared state-entry tuple 0x801448EB = 0x13, 0x801448EC = 0 and 0x801448ED = 0; bnez leaves for the epilogue so the gate-clear path falls through its three byte stores into the frame restore, and both delay slots stay nops. No arguments, no return value.'
   - - 148
     - c
     - setSubstate1GateClear
     - '@source: src/bof3/world/setSubstate1GateClear.c'
-    - '@behavior: Stores 0xFFFF into the shared status halfword 0x801490A8 on every path and, while the shared gate byte 0x801490C7 is zero (signed lb), runs the shared front-end startup helper func_8015C088 and writes the shared state-entry tuple 0x801448EB = 0x13, 0x801448EC = 0 and 0x801448ED = 1; bnez leaves for the epilogue so the gate-clear path falls through its three byte stores into the frame restore, and both delay slots stay nops. No arguments, no return value.'
+    - '@behavior: Stores 0xFFFF into the shared status halfword 0x801490A8 on every path and, while the shared gate byte 0x801490C7 is zero (signed lb), runs the shared front-end startup helper startFrontendSession and writes the shared state-entry tuple 0x801448EB = 0x13, 0x801448EC = 0 and 0x801448ED = 1; bnez leaves for the epilogue so the gate-clear path falls through its three byte stores into the frame restore, and both delay slots stay nops. No arguments, no return value.'
   - - 240
     - c
     - publishModeStatusMode
@@ -52,7 +52,7 @@ segments:
     - c
     - armWithinLimitRetreat
     - '@source: src/bof3/world/armWithinLimitRetreat2.c'
-    - '@behavior: Overlay step handler: loads the scratch work record published at the scratchpad pointer cell 0x1F800044, masks record byte 8 with 0x07 and adds the corresponding two-word entry of the route offset run 0x80181B98 to record word 0x38, then shifts the byte of this payload trailing table 0x801F4400 selected by the shared companion byte 0x801448ED left by 16 and compares that limit against the projected row with sltu, returning while the row is above the limit; otherwise it stores 1 into record byte 7 of the record published at 0x80148210, calls func_801ABBA8 with that record and level 5, and after a fresh pointer load subtracts 2 from its halfword at 0x0A. Takes no arguments and returns nothing with a 0x18-byte frame that keeps only ra at 0x10.'
+    - '@behavior: Overlay step handler: loads the scratch work record published at the scratchpad pointer cell 0x1F800044, masks record byte 8 with 0x07 and adds the corresponding two-word entry of the route offset run 0x80181B98 to record word 0x38, then shifts the byte of this payload trailing table 0x801F4400 selected by the shared companion byte 0x801448ED left by 16 and compares that limit against the projected row with sltu, returning while the row is above the limit; otherwise it stores 1 into record byte 7 of the record published at 0x80148210, calls armFrontendRecord with that record and level 5, and after a fresh pointer load subtracts 2 from its halfword at 0x0A. Takes no arguments and returns nothing with a 0x18-byte frame that keeps only ra at 0x10.'
   - - 520
     - c
     - queueSharedUiElement

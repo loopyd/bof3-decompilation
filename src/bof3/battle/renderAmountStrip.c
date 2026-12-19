@@ -15,11 +15,11 @@ extern int sprintf(char* buffer, const char* format, ...);
  * address-anchored EXE span here, so it is declared at its own address. */
 extern void func_801D8270(s16 arg0, s16 arg1);
 
-/* Shared text drawers of the main executable. func_8014FF0C submits one
+/* Shared text drawers of the main executable. drawTextBufferAt submits one
  * NUL-terminated character run at (arg0, arg1); drawEncodedTextAt submits a run at
  * (arg0, arg1) with arg2 and arg3 as given and the run pointer on the stack as
  * its fifth argument. Declared here for their addresses. */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F09F4
@@ -27,7 +27,7 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *   (0x6E, 0x28) through the EXE drawer func_801D8270, formats the main-RAM
  *   word 0x80144F50 through the overlay format 0x801EEC4C ("%7d") into the
  *   main-RAM 0x80149118 text buffer, submits that buffer at (0x7E, 0x2A)
- *   through func_8014FF0C, then submits the overlay one-character run at
+ *   through drawTextBufferAt, then submits the overlay one-character run at
  *   0x801F0CD0 at (0xB6, 0x2A) with a zero third argument and 0xFF as the
  *   fourth through drawEncodedTextAt. That run starts seven 8-pixel digits after
  *   the buffer anchor, so it follows the formatted amount. Takes no arguments
@@ -53,6 +53,6 @@ void renderAmountStrip(void) {
   func_801D8270(0x6e, 0x28);
   buffer = (char*)battleTextBuffer;
   sprintf(buffer, (const char*)amountFormat, partyMoney);
-  func_8014FF0C(0x7e, 0x2a, 0, buffer);
+  drawTextBufferAt(0x7e, 0x2a, 0, buffer);
   drawEncodedTextAt(0xb6, 0x2a, 0, 0xff, (u32)amountUnitGlyph);
 }

@@ -3,11 +3,11 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FB5F8
  * @behavior Overlay per-record callback: it runs the shared front-end startup
- * helper func_8015C088 (0x8015C088), requests primary scene state 7 by storing
+ * helper startFrontendSession (0x8015C088), requests primary scene state 7 by storing
  * 7 in the shared primary state byte D_80146874 (0x80146874), requests
  * secondary sub-state 0x1E by storing 0x1E in the shared secondary sub-state
  * byte D_80146875 (0x80146875), and then increments the record's unsigned
@@ -34,7 +34,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimaryIncrement(u8 *record) {
-  func_8015C088();
+  startFrontendSession();
   D_80146874 = 7;
   D_80146875 = 0x1E;
   *(u16 *)(record + 0x7E) += 1;

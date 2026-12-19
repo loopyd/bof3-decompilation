@@ -17,7 +17,7 @@ extern u8 *D_801F05F8; /* @source 0x801F05F8 @kind data */
  * triplet cells are published through literal constants instead, the absolute
  * `lui $at` plus `sh` form the compiler emits for a direct fixed-address
  * store. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad halfword cell at 0x1F800014, the first vertex of the triangle the
  * body projects. Its address is formed the same way and kept live because the
@@ -44,7 +44,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
@@ -69,7 +69,7 @@ s32 GetGraphType(void);
  *           phase of the record byte 0x0B added to the per-phase byte table
  *           and masked to four bits, while the first triangle vertex at
  *           0x1F800014 is cleared. The body runs four iterations; each takes a
- *           fresh g_PrimCursor primitive, seeds it through func_8017A97C and
+ *           fresh g_PrimCursor primitive, seeds it through seedTrianglePrimitive and
  *           marks it semi-transparent, fills the two later vertices from the
  *           mathSineFixed and mathCosineFixed samples of the angle cells scaled
  *           by the radius cells and shifted right 12, with the shared z of the
@@ -116,7 +116,7 @@ void renderPhasedTrianglesLifetime(
   linkGridPrimitive(*(s32 *)(D_801F05F8 + 0x10), *(s32 *)(D_801F05F8 + 0x14), 2,
                 0xC);
 
-  tint = &D_1F80000A;
+  tint = &scratchpadCentreXState;
   *tint = D_801F05F8[5] * D_801F05F8[9];
   *(u16 *)0x1F80000C = D_801F05F8[6] * D_801F05F8[9];
   *(u16 *)0x1F80000E = D_801F05F8[7] * D_801F05F8[9];
@@ -137,7 +137,7 @@ void renderPhasedTrianglesLifetime(
     work[4] = ((D_801F05F8[0xB] + D_801EF9F4[i]) & 0xF) << 8;
     prim = (POLY_G3 *)g_PrimCursor;
 
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     mid->vx = (mathSineFixed(work[2]) * work[0]) >> 12;

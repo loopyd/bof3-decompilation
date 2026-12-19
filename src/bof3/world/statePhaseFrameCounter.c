@@ -16,7 +16,7 @@ void stateClearWorkLatches(void);
 /* Cue submission: takes the cue id in $a0 and returns nothing. Its body lies
  * outside this payload, so the argument role comes from the exact lifts of this
  * overlay engine that queue cue ids through it. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3E64
  * @behavior Overlay progress step handler, entry 0 of the four-word handler row
@@ -90,5 +90,5 @@ void statePhaseFrameCounter(
   *(u16*)(work + 0x2E) = 0x40;
   *(u16*)(work + 0x30) = 0;
   work[1] = state + 1;
-  func_8015DF18(0x200);
+  queueFrontendCue(0x200);
 }

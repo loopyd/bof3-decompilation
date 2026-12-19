@@ -4,8 +4,8 @@
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's payload
  * and already mapped by the shared symbol map. The cue below only fires while
@@ -16,7 +16,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
  * it a cue id and discard any result.
  * @source 0x8015DF18 @kind function
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Update routine of this payload, still an `asm` span at 0x801F3914: it re-reads
  * the same work record, writes scratchpad and GTE state, and answers nothing.
@@ -32,8 +32,8 @@ extern void advanceWorkStep(void);
  *           Reads the scratchpad work
  *           record at 0x1F800044 once through its pointer cell: the record's
  *           route byte at +8 selects the axis pair, where non-zero compares the
- *           shared camera word D_80145EC8 with record halfword +0x3A and zero
- *           compares D_80145EC4 with +0x36. Each arm builds the cell centre
+ *           shared camera word sharedPositionYState with record halfword +0x3A and zero
+ *           compares sharedPositionXState with +0x36. Each arm builds the cell centre
  *           (((halfword + 1) << 16) | 0x8000) and takes the absolute distance
  *           from its camera word; past 0x8000 the record is off screen and only
  *           the local helper 0x801F3914 runs. Otherwise the other axis
@@ -43,7 +43,7 @@ extern void advanceWorkStep(void);
  *           the cell start (halfword << 16) or from the next cell start
  *           ((halfword + 1) << 16) stays within 0x10000. Inside that window the
  *           front-end phase byte D_80143BB0 gates sound cue 0x200 through
- *           func_8015DF18, that cue firing only while the byte reads zero, and
+ *           queueFrontendCue, that cue firing only while the byte reads zero, and
  *           the record's state byte at +2 - the byte the overlay dispatcher
  *           indexes - is advanced by one through a second read of the same
  *           pointer cell, because the cue call clobbers the first pointer. The
@@ -84,7 +84,7 @@ void advanceWorkStateCue(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -96,11 +96,11 @@ void advanceWorkStateCue(
      * here rather than once before the arms. */
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -109,7 +109,7 @@ void advanceWorkStateCue(
     }
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {
@@ -133,7 +133,7 @@ void advanceWorkStateCue(
   }
 
   if (D_80143BB0 == 0) {
-    func_8015DF18(0x200);
+    queueFrontendCue(0x200);
   }
   {
     /* The original reloads the cursor cell after the cue call and keeps that

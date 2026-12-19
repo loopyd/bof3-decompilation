@@ -2,10 +2,10 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 extern int rand(void);
 
 /* @source 0x801EFA60
@@ -42,10 +42,10 @@ void stateSeedRandomPose(void) {
         return;
     }
     if (g_battle_work[0xB] == 0) {
-        func_8015D71C(0x101);
+        requestResourceSelector(0x101);
     }
     work2 = g_battle_work;
-    angle = &D_1F800004;
+    angle = &scratchpadAngleState;
     direction = work2[0xB] & 15;
     *(s32 *)(work2 + 0x0C) = 8;
     *angle = (u8)direction << 8;

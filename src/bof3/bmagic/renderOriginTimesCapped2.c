@@ -2,9 +2,9 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 s32 GetGraphType(void);
@@ -50,7 +50,7 @@ void renderOriginTimesCapped(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = 0x180;
   PSX_REF(u16, 0x1F800024u) = (mathSineFixed(0) * *(s16 *)cells) >> 12;
   PSX_REF(u16, 0x1F800026u) = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
@@ -60,10 +60,10 @@ void renderOriginTimesCapped(
 
   i = 1;
   shape = (SVECTOR *)&scratchpadVectors;
-  tint = &D_1F800000;
+  tint = &scratchpadTypeFlagsTable;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     shape[0].vx = 0;

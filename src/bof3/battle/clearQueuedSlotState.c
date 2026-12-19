@@ -8,15 +8,15 @@
  * @residual none
  */
 void clearQueuedSlotState(void) {
-  ((volatile u8*)D_801EC2E0)[0x00] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x05] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x06] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x01] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x02] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x03] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x04] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x48] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x5d] = 0u;
-  ((volatile u8*)D_801EC2E0)[0x5e] = 0u;
-  ((u8*)D_801EC2E0)[0x5f] = 0u;
+  ((volatile u8*)queuedSlotState)[0x00] = 0u;
+  ((volatile u8*)queuedSlotState)[0x05] = 0u;
+  ((volatile u8*)queuedSlotState)[0x06] = 0u;
+  ((volatile u8*)queuedSlotState)[0x01] = 0u;
+  ((volatile u8*)queuedSlotState)[0x02] = 0u;
+  ((volatile u8*)queuedSlotState)[0x03] = 0u;
+  ((volatile u8*)queuedSlotState)[0x04] = 0u;
+  ((volatile u8*)queuedSlotState)[0x48] = 0u;
+  ((volatile u8*)queuedSlotState)[0x5d] = 0u;
+  ((volatile u8*)queuedSlotState)[0x5e] = 0u;
+  ((u8*)queuedSlotState)[0x5f] = 0u;
 }

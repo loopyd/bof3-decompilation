@@ -3,7 +3,7 @@
 /* @source 0x801F5848 @kind table
  * Four signed ring x offsets (1, -1, -1, 1) stepped with the four ring angles
  * by this target's ring dispatcher; the same table shape as the area026 pair
- * D_801F33FC/D_801F340C that the already-exact sibling func_801F2D5C steps.
+ * ringOffsetXTable/ringOffsetYTable that the already-exact sibling func_801F2D5C steps.
  */
 extern s32 D_801F5848[];
 /* @source 0x801F5858 @kind table
@@ -48,7 +48,7 @@ extern void renderFlatTriangleRing(void* center, s32 radius, s32 angle, s32 xofs
  *
  * Shape evidence: world00/area026/13 holds this span at 0x801F2D5C (file offset
  * 0x15C); the two spans differ in exactly three words - the two addiu table
- * bases D_801F33FC/D_801F340C there against D_801F5848/D_801F5858 here and the
+ * bases ringOffsetXTable/ringOffsetYTable there against D_801F5848/D_801F5858 here and the
  * emitter jal (0x801F2E04 there, 0x801F4F0C here) - so it is shape evidence,
  * never clone eligibility. That sibling's exact source
  * src/bof3/world/func_801F2D5C_area02613.c supplies the statement order, the

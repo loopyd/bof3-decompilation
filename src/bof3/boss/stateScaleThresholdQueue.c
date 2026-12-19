@@ -11,7 +11,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared main-program sound-cue dispatcher, carried by the main executable and
  * declared with the cue-id width its reviewed call sites use; this target's
  * generated undefined_funcs_auto row binds the address-anchored name. */
-void func_8015DF18(u16 cue_id); /* @source 0x8015DF18 */
+void queueFrontendCue(u16 cue_id); /* @source 0x8015DF18 */
 
 /* @source 0x800C196C
  * @behavior Entry 0 of the nine-word handler run based at 0x800C26B0, the run
@@ -33,6 +33,6 @@ void stateScaleThresholdQueue(
     void) {
   D_1F800044[9] = 0x40;
   D_1F800044[0x0A] = 0x40;
-  func_8015DF18(0x601);
+  queueFrontendCue(0x601);
   D_1F800044[4]++;
 }

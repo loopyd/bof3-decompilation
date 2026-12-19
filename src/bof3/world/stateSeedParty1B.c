@@ -13,12 +13,12 @@ extern u8 D_801F3514[]; /* @source 0x801F3514 @kind table */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F3118
  * @behavior Publishes the second shared work base D_80145FD0 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 1 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 1 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the per-party byte row at 0x801F3514
  *           indexed by the second shared party byte D_80144F5B and halfwords
  *           +0x2E/+0x30 = D_80145FFE/D_80146000; unless the call reports 0xFF
@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           arguments and returns nothing. No jal reaches this address: its
  *           only in-image reference is the code-pointer word at 0x801F52C4, the
  *           sixth entry of the handler run 0x801F52B0 that lists this overlay's
- *           entry points in address order inside this payload's T_801F5204
+ *           entry points in address order inside this payload's stateEntryPointerTable
  *           textbin blob, so the state dispatcher reaches it indirectly.
  * @status exact
  * @match 100.00
@@ -43,7 +43,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * only this function's own kind and mode-row literals are written here. The
  * published work base D_80145FD0, the party-id byte D_80144F5B it indexes with
  * and the two forwarded +0x2E/+0x30 halfwords are the same here, which is what
- * places D_80145FD0 second of the three work bases D_80145E90/D_80145FD0/
+ * places D_80145FD0 second of the three work bases partyWorkRecordTable/D_80145FD0/
  * D_80146110 and D_80144F5B second of the party-id bytes at D_80144F5A. The
  * next range 0x801F3198 carries this body's own kind and mode row against the
  * third work base, differing in four words of shipped literals, so the family
@@ -63,7 +63,7 @@ void stateSeedParty1B(
   u8 result;
 
   workRecordCursor1F800044 = D_80145FD0;
-  result = func_8015CB18(1, 0, D_801F3514[D_80144F5B], D_80145FFE, D_80146000);
+  result = seedFrontendRecord(1, 0, D_801F3514[D_80144F5B], D_80145FFE, D_80146000);
   if (result != 0xFF) {
     workRecordCursor1F800044[0xB] = result;
   }

@@ -21,9 +21,9 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * handler shifts, 0x80146328 is the battle flag byte whose 0x4 bit it raises
  * and 0x801462ED is the flag byte whose bit (1 shifted by work byte 5) it
  * raises. */
-extern u8 D_801462EA; /* @source 0x801462EA @kind data */
+extern u8 battleModeState; /* @source 0x801462EA @kind data */
 extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* Record read through the shared pointer cell 0x801EB4E8: this handler stores
  * the address of interior word 0x800C272C into its word 0xEC, the slot the
@@ -58,7 +58,7 @@ extern u8 D_800C272C; /* @source 0x800C272C @kind data */
 void countDownSubstepTimer(void) {
   if (--D_1F800044[9] == 0) {
     applyMainLookupRecord(0x5F);
-    if (D_801462EA == 5) {
+    if (battleModeState == 5) {
       D_1F800044[0x2A] = 0;
       *(u32 *)(void *)(D_1F800044 + 0x38) += 0x18000;
     } else {
@@ -80,7 +80,7 @@ void countDownSubstepTimer(void) {
       ptr = &battleStateFlags;
       *ptr |= 4;
     }
-    D_801462ED = (u8)(D_801462ED | (1 << D_1F800044[5]));
+    battlePhaseFlagState = (u8)(battlePhaseFlagState | (1 << D_1F800044[5]));
     D_1F800044[2] = (u8)(D_1F800044[2] + 1);
   }
   advanceFrontWorkSequence();

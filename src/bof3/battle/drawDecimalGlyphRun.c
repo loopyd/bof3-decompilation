@@ -18,9 +18,9 @@ void drawDecimalGlyphRun(s16 arg0, s16 arg1, u8 arg2, u16 arg3) {
 
   index = 0;
   if ((u16)arg3 == 0xffff) {
-    sprintf((char*)D_80145AD4, D_801D0C70);
+    sprintf((char*)D_80145AD4, decimalGlyphBlankStrings);
   } else {
-    sprintf((char*)D_80145AD4, D_801D0C74, (u16)arg3);
+    sprintf((char*)D_80145AD4, decimalGlyphValueStrings, (u16)arg3);
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x3c0, 0), 0);
   appendRenderPrim(1, 0xc);

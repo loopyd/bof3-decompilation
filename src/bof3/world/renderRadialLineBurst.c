@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8017AA94(void* arg0);
+void stampPrimitiveHeader(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 void renderRadialCircleOutline(u8* point);
@@ -39,7 +39,7 @@ void renderRadialLineBurst(u8* point) {
   do {
     phase = FIELD_REF(u16, point, 0x6u) + (i << 9);
     line = g_PrimCursor;
-    func_8017AA94(line);
+    stampPrimitiveHeader(line);
     SetSemiTrans(line, 1);
     FIELD_REF(u16, line, 0x8u) = FIELD_REF(u16, point, 0x0u);
     FIELD_REF(u16, line, 0xAu) = FIELD_REF(u16, point, 0x2u);

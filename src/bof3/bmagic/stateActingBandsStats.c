@@ -19,16 +19,16 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * overlay's image: party records are indexed 0 to 2 and enemy records by
  * selector minus three, so the unsigned compare below splits the two record
  * arrays. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Party battler record array at 0x80145E90, in main-executable RAM outside this
  * overlay's image, scaled by the 0x140-byte party stride. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Enemy battler record array at 0x801EB630, in the same main-executable region,
  * scaled by the 0x118-byte enemy stride; the acting battler selector minus
  * three indexes it. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Queued-slot store at 0x801EC330 in main-executable RAM, whose 0x78-byte
  * stride the allocated slot index scales to reach the copy destination. The
@@ -36,12 +36,12 @@ extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
  * `addu $at,$at,offset` + `sb|sw %lo(ADDR)($at)` with one shared scaled index,
  * so each addressed field keeps its own flat symbol: the bytes at +0x01, +0x02,
  * +0x05 and +0x06 and the pointer word at +0x74. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
 extern u8 D_801EC336[]; /* @source 0x801EC336 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Channel mask tables of the main executable, outside this overlay's image: the
  * two leading halfwords at 0x8003AC00 and 0x8003AC20 are cleared and the
@@ -54,7 +54,7 @@ extern u16 D_8003AC20; /* @source 0x8003AC20 @kind data */
 
 /* Shared battle flag byte at 0x80145988, outside this overlay's image, set to
  * one by this body after the channel masks are armed. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared work-object seeding helper at 0x800AFD9C, outside this overlay's
  * image and owned by the battle targets; this body only calls it, with no
@@ -151,18 +151,18 @@ void stateActingBandsStats(
   work[1]++;
   func_800AEF98(8, 0);
   slot = (u8)claimFreeActionSlot(1, 0x55);
-  selector = D_80146374;
+  selector = actingBattlerIndexState;
   if (selector < 3) {
     BmagicMagic05603QueuedRecordHead *src2 =
-        (BmagicMagic05603QueuedRecordHead *)&D_80145E90[selector * 0x140];
+        (BmagicMagic05603QueuedRecordHead *)&partyWorkRecordTable[selector * 0x140];
     BmagicMagic05603QueuedRecordHead *dst2 =
-        (BmagicMagic05603QueuedRecordHead *)&D_801EC330[slot * 0x78];
+        (BmagicMagic05603QueuedRecordHead *)&queuedSlotStoreTable[slot * 0x78];
     *dst2 = *src2;
   } else {
     BmagicMagic05603QueuedRecordHead *src2 =
-        (BmagicMagic05603QueuedRecordHead *)&D_801EB630[(selector - 3) * 0x118];
+        (BmagicMagic05603QueuedRecordHead *)&enemyReserveRecordsTable[(selector - 3) * 0x118];
     BmagicMagic05603QueuedRecordHead *dst2 =
-        (BmagicMagic05603QueuedRecordHead *)&D_801EC330[slot * 0x78];
+        (BmagicMagic05603QueuedRecordHead *)&queuedSlotStoreTable[slot * 0x78];
     *dst2 = *src2;
   }
   offset = slot * 0x78;
@@ -172,7 +172,7 @@ void stateActingBandsStats(
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x55;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[offset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
   queued[0x0B]++;
   i = 1;
   dst = PSX_PTR(u16, 0x8003AC02u);
@@ -186,7 +186,7 @@ void stateActingBandsStats(
   } while (i < 0x10);
   D_8003AC00 = 0;
   D_8003AC20 = 0;
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
   g_battle_work[0x27] = (u8)func_800AFB48(record801EB4E0);
   g_battle_work[0x28] = record801EB4E0[0x28];
   g_battle_work[0x24] = record801EB4E0[0x24];

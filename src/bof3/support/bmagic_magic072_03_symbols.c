@@ -16,3 +16,4 @@ WEAK_SYMBOL_AT(stateCountersSubmitRecord, 0x801ef1a4);
 WEAK_SYMBOL_AT(clearQueuedSlotState, 0x801e5988);
 WEAK_SYMBOL_AT(seedLinkedEffectPool, 0x801eed38);
 WEAK_SYMBOL_AT(motionOffsetPairTable, 0x801f00bc);
+WEAK_SYMBOL_AT(markBattlerTargetReady, 0x800a9820);

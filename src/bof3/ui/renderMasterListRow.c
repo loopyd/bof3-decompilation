@@ -17,7 +17,7 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3, u16 arg4,
  *           D_80145AD4 buffer and emitted through drawGlyphString with the
  *           vertical position taken from the record status bits; the
  *           highlight marker selected by the record status word is emitted
- *           through func_8014FC90, the record stream at 0x801D3F58 through
+ *           through drawStyledTextRun, the record stream at 0x801D3F58 through
  *           drawSpriteRecordTable, the record numeric row through renderEntryValueLine, and
  *           finally the draw mode, the panel primitive append and the icon
  *           primitive whose kind is the icon byte offset by three.
@@ -48,14 +48,14 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
 
   if ((record->status.word & 0xA0) == 0xA0) {
     if (D_80143E6C & 0x20) {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, poisonLabel);
+      drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, poisonLabel);
     } else {
-      func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, confusionLabel);
+      drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, confusionLabel);
     }
   } else if (record->status.half & 0x80) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, poisonLabel);
+    drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, poisonLabel);
   } else if (record->status.half & 0x20) {
-    func_8014FC90((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, confusionLabel);
+    drawStyledTextRun((s16)(x + 0x2E), (s16)(y + 0x17), 1, 0x10, confusionLabel);
   }
 
   value = record->unk_14;
@@ -63,7 +63,7 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
   if (value < 2U) {
     align = 2;
   }
-  sprintf((char*)D_80145AD4, D_801D0C08, value);
+  sprintf((char*)D_80145AD4, stepCounterFormatStrings, value);
   textX = (s16)(x + 0x16);
   textY = (s16)(y + 0x1F);
   drawGlyphString(textX, textY, align, D_80145AD4);
@@ -74,7 +74,7 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
   if (record->unk_16 == 0) {
     align = 2;
   }
-  sprintf((char*)D_80145AD4, D_801D0C08, record->unk_16);
+  sprintf((char*)D_80145AD4, stepCounterFormatStrings, record->unk_16);
   textY = (s16)(y + 0x27);
   drawGlyphString(textX, textY, align, D_80145AD4);
   sprintf((char*)D_80145AD4, callStageHandlers, record->unk_1E);

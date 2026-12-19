@@ -23,7 +23,7 @@ void resolveLocalReadyFlags(void) {
 
   localReadyOrHelper2();
   if ((D_1F800044->unk_02 != 3u) &&
-      ((D_80146250->unk_80 & 0x4000u) != 0u)) {
+      ((publishedWorkRecordState->unk_80 & 0x4000u) != 0u)) {
     *(u16*)&BATTLE_GLOBAL_HALF_62E8 &= 0xffbfu;
     D_1F800044->unk_01 = 6u;
     D_1F800044->unk_02 = 4u;
@@ -31,15 +31,15 @@ void resolveLocalReadyFlags(void) {
     flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
     if ((*flags & 0x40u) == 0u) {
       if ((battleTargetCode & 0xc0u) == 0u) {
-        if (D_80146375 == 1u) {
+        if (battleActionModeState == 1u) {
           if (checkLocalQueuedBranch() != 0u) {
             *flags |= 0x40u;
           }
         }
-        if (D_80146375 == 4u) {
-          if ((D_801CA71C[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
+        if (battleActionModeState == 4u) {
+          if ((selectionKindMaskTable[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) != 0u) {
             if (checkLocalQueuedBranch() != 0u) {
-              if ((D_801CA718[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 0x10u) ==
+              if ((selectionKindFlagsTable[(u32)BATTLE_GLOBAL_HALF_63C0 * 0x14u] & 0x10u) ==
                   0u) {
                 BATTLE_GLOBAL_HALF_62E8 |= 0x40u;
               }
@@ -51,12 +51,12 @@ void resolveLocalReadyFlags(void) {
       *flags = (*flags & 0xffbfu) | 0x1000u;
     }
     clearPendingBit(D_1F800044->unk_05);
-    D_80146250->unk_124 &= ~0x70u;
+    publishedWorkRecordState->unk_124 &= ~0x70u;
     if (allLocalRecordsReady() != 0u) {
       pending_flag = &battleStateFlags;
       *pending_flag |= 1u;
     }
-    D_80146250->unk_124 &= ~0x200u;
+    publishedWorkRecordState->unk_124 &= ~0x200u;
     D_1F800044->unk_01 = 2u;
     D_1F800044->unk_02 = 0u;
   }

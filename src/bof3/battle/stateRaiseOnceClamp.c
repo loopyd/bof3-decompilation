@@ -7,7 +7,7 @@ extern u8 D_801EB6CE[]; /* @source 0x801EB6CE @kind unknown */
  * @behavior Selection-action handler stored at 0x800B4878 in the battle
  *   selection-action table selectionActionHandlerTable. Runs the selection-input refresh pass
  *   stateRefreshFlagStatus, then addresses the 0x118-byte enemy work record band by the
- *   active battler byte D_80146394 rebased by -3 and applies one raise-once step
+ *   active battler byte damageTargetIndexState rebased by -3 and applies one raise-once step
  *   to two of its byte pairs. When the byte at D_801EB6CA (record + 0x06) is
  *   non-zero and bit 0 of the flag byte at record + 0x07 is clear, it sets that
  *   bit and adds 2 to the value byte. When the byte at D_801EB6CE (record + 0x0A)
@@ -37,7 +37,7 @@ void stateRaiseOnceClamp(void)
     u8 value2;
 
     stateRefreshFlagStatus();
-    index = D_80146394 - 3;
+    index = damageTargetIndexState - 3;
     offset = (u32)index * 0x118;
     if (*(volatile u8 *)(D_801EB6CA + offset) != 0) {
         flags = *(volatile u8 *)(D_801EB6CA + offset + 1);

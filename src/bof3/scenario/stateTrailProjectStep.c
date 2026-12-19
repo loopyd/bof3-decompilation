@@ -36,7 +36,7 @@ void stateTrailProjectStep(void) {
   long*  sxy;
   s8     fade;
 
-  sxy = (long*)&D_1F800034;
+  sxy = (long*)&projectedScreenPairState;
   *(u16*)(scratchpadWorkPointer + 0x3E) += 0x20;
   point.vx = *(s32*)(scratchpadWorkPointer + 0x34);
   point.vy = *(s32*)(scratchpadWorkPointer + 0x38);

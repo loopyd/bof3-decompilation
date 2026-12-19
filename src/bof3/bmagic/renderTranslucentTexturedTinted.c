@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * calls and re-reads the cell with lh 0($s1) before each product, while the
  * single publish of the radius is a sh through the same base. The base is
  * therefore a live pointer to a signed halfword cell, not a folded constant. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint cell at 0x1F800004. The original publishes work byte 0xA
  * shifted left 3 into it as one halfword store through a constant address
@@ -25,7 +25,7 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
  * cell is named at its own address rather than folded. Each of the three reads
  * follows a byte store through the primitive pointer, which may alias the cell,
  * so the original reloads it for every store instead of sharing one value. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair at 0x80159320/0x80159322, links the primitive at g_PrimCursor
@@ -122,11 +122,11 @@ void renderTranslucentTexturedTinted(
 
   do {
     work = g_battle_work;
-    scale = &D_1F800000;
+    scale = &scratchpadTypeFlagsTable;
   } while (0);
   primitive = (POLY_FT4 *)g_PrimCursor;
   *scale = work[9] << 1;
-  D_1F800004 = work[0xA] << 3;
+  scratchpadAngleState = work[0xA] << 3;
   SetPolyFT4(primitive);
   SetSemiTrans(primitive, 1);
 
@@ -177,9 +177,9 @@ void renderTranslucentTexturedTinted(
   primitive->u3 = 0xA0;
   primitive->v3 = 0x40;
 
-  primitive->r0 = D_1F800004;
-  primitive->g0 = D_1F800004;
-  primitive->b0 = D_1F800004;
+  primitive->r0 = scratchpadAngleState;
+  primitive->g0 = scratchpadAngleState;
+  primitive->b0 = scratchpadAngleState;
 
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x28);

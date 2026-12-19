@@ -4,7 +4,7 @@ typedef void (*Boss02916Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the state switch
  * at 0x800C1930, which tests bit 1 of battleStateFlags and either stores 0x1C into
- * D_80146875, calls func_801DDED8 and stores 0x62 into D_80145029, or calls
+ * D_80146875, calls func_801DDED8 and stores 0x62 into frontSelectionState, or calls
  * func_801DDF00. The second takes no argument and forwards zero to
  * func_800AC934. The third returns a zero result, which the void slot type
  * drops. */
@@ -15,8 +15,8 @@ s32 noopStub(void);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss02916Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss02916Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss02916Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss02916Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss02916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C18F0
@@ -35,7 +35,7 @@ extern Boss02916Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks34(void) {
-  D_801463A4 = selectFlaggedContext;
-  D_801463A8 = callOwnerRecordHead;
+  battleFrontHookState = selectFlaggedContext;
+  battleFrontendHookState = callOwnerRecordHead;
   D_801463AC = (Boss02916Handler)noopStub;
 }

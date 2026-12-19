@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F8328
  * @behavior Entry 0 of the overlay's work-object handler table at 0x801FCF94
@@ -12,7 +12,7 @@ void func_8015DF18(u16 arg0);
  * frame dispatches entry 1 (0x801F8370, which spawns records while the armed
  * countdown byte still has bit 2 set, decrements the byte and resolves its own
  * tail by advancing the same work byte again) and queues the main-exe sound cue
- * 0x204 through func_8015DF18. It takes no arguments, returns nothing of its
+ * 0x204 through queueFrontendCue. It takes no arguments, returns nothing of its
  * own and the 0x18-byte frame exists only to hold $ra across the cue call; the
  * cell is re-read for the second store group because the byte store through the
  * loaded pointer may alias that cell.
@@ -31,5 +31,5 @@ void armCountdownQueue(void) {
   slot_offset = 0x44u;
   PSX_REF(u8*, SPAD_BASE + slot_offset)[9] = 0x60;
   PSX_REF(u8*, SPAD_BASE + slot_offset)[1]++;
-  func_8015DF18(0x204);
+  queueFrontendCue(0x204);
 }

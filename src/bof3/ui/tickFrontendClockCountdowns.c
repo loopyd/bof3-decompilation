@@ -7,11 +7,11 @@
  * when it reaches 60, then D_80144FC0 increments while it stays below 99 and
  * otherwise pins D_80144FC1 and D_80144FC2 to 59; the whole tick is skipped
  * while the low three bytes already read 63:3B:3B (99:59:59). It then counts
- * the two front-end countdown words at D_80145554 and D_80145558 down by one
- * tick - D_80145557/D_8014555B reload 29 when they would fall below zero,
- * D_80145556/D_8014555A and D_80145555/D_80145559 reload 59 the same way, and
- * D_80145554/D_80145558 decrement while nonzero, otherwise D_80145555/
- * D_80145556 and D_80145559/D_8014555A are cleared - skipping a word that is
+ * the two front-end countdown words at primaryCountdownHighState and secondaryCountdownHighState down by one
+ * tick - primaryCountdownFrameState/secondaryCountdownFrameState reload 29 when they would fall below zero,
+ * primaryCountdownLowerState/secondaryCountdownLowerState and primaryCountdownUpperState/secondaryCountdownUpperState reload 59 the same way, and
+ * primaryCountdownHighState/secondaryCountdownHighState decrement while nonzero, otherwise primaryCountdownUpperState/
+ * primaryCountdownLowerState and secondaryCountdownUpperState/secondaryCountdownLowerState are cleared - skipping a word that is
  * already zero.
  * @status exact
  * @match 100.00
@@ -42,44 +42,44 @@ void tickFrontendClockCountdowns(void) {
     }
   }
 
-  clock = &D_80145554;
+  clock = &primaryCountdownHighState;
   if (*(u32 *)clock != 0u) {
-    D_80145557 = D_80145557 - 1u;
-    if ((s8)D_80145557 < 0) {
-      D_80145557 = 0x1Du;
-      D_80145556 = D_80145556 - 1u;
-      if ((s8)D_80145556 < 0) {
-        D_80145556 = 0x3Bu;
-        D_80145555 = D_80145555 - 1u;
-        if ((s8)D_80145555 < 0) {
+    primaryCountdownFrameState = primaryCountdownFrameState - 1u;
+    if ((s8)primaryCountdownFrameState < 0) {
+      primaryCountdownFrameState = 0x1Du;
+      primaryCountdownLowerState = primaryCountdownLowerState - 1u;
+      if ((s8)primaryCountdownLowerState < 0) {
+        primaryCountdownLowerState = 0x3Bu;
+        primaryCountdownUpperState = primaryCountdownUpperState - 1u;
+        if ((s8)primaryCountdownUpperState < 0) {
           if (clock[0] != 0u) {
-            D_80145555 = 0x3Bu;
+            primaryCountdownUpperState = 0x3Bu;
             clock[0] = clock[0] - 1u;
           } else {
-            D_80145555 = 0u;
-            D_80145556 = 0u;
+            primaryCountdownUpperState = 0u;
+            primaryCountdownLowerState = 0u;
           }
         }
       }
     }
   }
 
-  clock = &D_80145558;
+  clock = &secondaryCountdownHighState;
   if (*(u32 *)clock != 0u) {
-    D_8014555B = D_8014555B - 1u;
-    if ((s8)D_8014555B < 0) {
-      D_8014555B = 0x1Du;
-      D_8014555A = D_8014555A - 1u;
-      if ((s8)D_8014555A < 0) {
-        D_8014555A = 0x3Bu;
-        D_80145559 = D_80145559 - 1u;
-        if ((s8)D_80145559 < 0) {
+    secondaryCountdownFrameState = secondaryCountdownFrameState - 1u;
+    if ((s8)secondaryCountdownFrameState < 0) {
+      secondaryCountdownFrameState = 0x1Du;
+      secondaryCountdownLowerState = secondaryCountdownLowerState - 1u;
+      if ((s8)secondaryCountdownLowerState < 0) {
+        secondaryCountdownLowerState = 0x3Bu;
+        secondaryCountdownUpperState = secondaryCountdownUpperState - 1u;
+        if ((s8)secondaryCountdownUpperState < 0) {
           if (clock[0] != 0u) {
-            D_80145559 = 0x3Bu;
+            secondaryCountdownUpperState = 0x3Bu;
             clock[0] = clock[0] - 1u;
           } else {
-            D_80145559 = 0u;
-            D_8014555A = 0u;
+            secondaryCountdownUpperState = 0u;
+            secondaryCountdownLowerState = 0u;
           }
         }
       }

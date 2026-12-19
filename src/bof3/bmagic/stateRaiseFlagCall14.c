@@ -7,7 +7,7 @@ void clearQueuedSlotState(void);
  * address-qualified name; this target's generated undefined_syms_auto.txt
  * already binds the address, so no target-map row is added. It is declared
  * unsigned here because the original loads and stores it as a halfword. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF00C
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8
@@ -32,7 +32,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual Preserving volatile access keeps the halfword store before the helper call instead of its delay slot, adding one instruction.
  */
 void stateRaiseFlagCall(void) {
-  volatile u16 *flags = &D_801462E8;
+  volatile u16 *flags = &battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

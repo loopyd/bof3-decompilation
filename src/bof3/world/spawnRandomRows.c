@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146871 @kind unknown */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x80143E6C @kind data */
 extern u32 D_80143E6C;
 /* Row table base 0x80143FC8 and the row-byte addresses this function writes.
@@ -12,9 +12,9 @@ extern u32 D_80143E6C;
  */
 extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD0 @kind unknown */
@@ -24,7 +24,7 @@ extern u8 D_80143FD0[];
  * re-loaded for every row, so the pair is declared here as one word array.
  * @source 0x80145EC4 @kind unknown
  */
-extern s32 D_80145EC4[];
+extern s32 sharedPositionXState[];
 
 /* @source 0x80196070 */
 extern void stateClearWorkHead(void);
@@ -74,7 +74,7 @@ void spawnRandomRows(void) {
   u32 offset;
   s32 i;
 
-  if ((D_80146871 & 1) != 0) {
+  if ((sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -94,11 +94,11 @@ void spawnRandomRows(void) {
     }
     offset = (u32)(slot * 0x74);
     recordTable[offset] = 1;
-    D_80143FCD[offset] = 0x16;
-    D_80143FC9[offset] = 1;
+    frontEntryHandlerState[offset] = 0x16;
+    entryStateTable[offset] = 1;
     D_80143FCE[offset] = i;
     D_80143FD0[offset] = nibble;
     *(u16 *)(recordTable + offset + 0x3E) =
-        (u16)(sampleMapHeight(D_80145EC4[0], D_80145EC4[1]) + 0x400);
+        (u16)(sampleMapHeight(sharedPositionXState[0], sharedPositionXState[1]) + 0x400);
   }
 }

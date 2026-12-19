@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF284
@@ -17,7 +17,7 @@ void stateRaiseFlagInvoke(void) {
   u8 *work = g_battle_work;
 
   if (work[0xB] == 0) {
-    u16 *flags = (u16 *)&D_801462E8;
+    u16 *flags = (u16 *)&battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

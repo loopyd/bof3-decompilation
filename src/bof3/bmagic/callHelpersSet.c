@@ -3,7 +3,7 @@
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern void (*D_801F1288[])(void); /* @source 0x801F1288 @kind data */
 
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderFanTrianglesTinted(void); /* @source 0x801F06AC @kind function */
 
 /* @source 0x801F01C0
@@ -26,7 +26,7 @@ void callHelpersSet(void) {
     D_801F1288[step_record[2]]();
     gate_record = D_1F800044;
     if (gate_record[0] != 0 && gate_record[2] != 0) {
-        func_800AF764();
+        updateBattleWorkPass();
         renderFanTrianglesTinted();
     }
 }

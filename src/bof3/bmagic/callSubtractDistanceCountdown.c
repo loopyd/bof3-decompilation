@@ -7,7 +7,7 @@
  * CopyRecordWordsAddC00ToHalfword3ECallAF4A0With20000AndAdvanceWorkByte2
  * BmagicMagic01500_801F0570 passes the same cell as the first argument of the
  * same helper. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Battle byte in main RAM, outside this overlay's image, forwarded to the
  * helper at 0x800A9820 in this body's byte-0xB-zero arm. Splat's generated
@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * ZeroSeedMotionSetHeadingToward801EB4E0ForwardBattleByteAndAdvanceWorkByte2
  * BmagicMagic00100_801EFD28 calls the same helper with the same (2, 0)
  * arguments. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Scratchpad work-object pointer cell. The D_ name auto-binds the address
  * through the composed Splat maps, so no target-map row or WEAK_SYMBOL_AT
@@ -44,7 +44,7 @@ extern void func_800AF4A0(u8 *record, s32 value, s32 extra); /* @source 0x800AF4
 /* Shared main-executable helper, outside every payload. Its role is not
  * established, so the raw address name stays and no map row is needed. Its one
  * argument is forwarded from the byte at 0x80146384. */
-extern void func_800A9820(u8 index); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 index); /* @source 0x800A9820 @kind function */
 
 /* Shared main-executable helper, outside every payload. Its role is not
  * established, so the raw address name stays and no map row is needed. This
@@ -54,7 +54,7 @@ extern void func_800AFC98(s32 arg0, s32 arg1); /* @source 0x800AFC98 @kind funct
 /* Shared main-executable helper, outside every payload. Its role is not
  * established, so the raw address name stays and no map row is needed. This
  * body passes the selector 0x203. */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801F0770
  * @behavior Entry 28 of the overlay handler table at 0x801EEC04, the word
@@ -107,7 +107,7 @@ void callSubtractDistanceCountdown(void) {
   u8 *flag;
   u8 *step;
 
-  func_800AF4A0(D_8014638C, 0x2000, 0);
+  func_800AF4A0(battleSourceRecordState, 0x2000, 0);
 
   work = D_1F800044;
   countdown = work[9] + 1;
@@ -122,11 +122,11 @@ void callSubtractDistanceCountdown(void) {
     *(u32 *)(object + 0x40) = 0x10000u;
     *(u32 *)(object + 0x44) = 0x10000u;
     if (flag[0xB] == 0) {
-      func_800A9820(D_80146384);
-      if (D_80146374 < 3) {
+      markBattlerTargetReady(D_80146384);
+      if (actingBattlerIndexState < 3) {
         func_800AFC98(2, 0);
       }
-      func_8015D71C(0x203);
+      requestResourceSelector(0x203);
     }
     step = D_1F800044;
     step[2]++;

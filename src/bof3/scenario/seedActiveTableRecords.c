@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 extern u8 D_801FDE8C[];
 extern u8 D_801FDF7C[];
 
@@ -38,7 +38,7 @@ void seedActiveTableRecords(void) {
       work = workPointerCell;
       *(u16*)(work + 0x3E) = 0xA00;
       if (D_801FDF7C[i] != 0) {
-        D_80146884[0x75] = D_801FDF7C[i];
+        workRecordCursorState[0x75] = D_801FDF7C[i];
         work = workPointerCell;
         work[3] = work[1];
         work = workPointerCell;

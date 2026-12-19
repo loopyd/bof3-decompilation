@@ -3,7 +3,7 @@
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -13,10 +13,10 @@ extern s8 D_80146874;
 /* @source 0x80146875 @kind unknown */
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FD06C
- * @behavior Runs the shared front-end startup helper func_8015C088
+ * @behavior Runs the shared front-end startup helper startFrontendSession
  * (0x8015C088), sets the shared progress byte g_ScenarioProgress (0x80146864)
  * to 1, clears the shared bytes 0x80146865, 0x80146866 and 0x80146867, clears
  * the secondary sub-state byte D_80146875, then requests primary state 6
@@ -40,9 +40,9 @@ void func_8015C088(void);
  * @residual none
  */
 void stateSeedProgressPrimary(void) {
-  func_8015C088();
+  startFrontendSession();
   g_ScenarioProgress = 1;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0;

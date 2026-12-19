@@ -12,8 +12,8 @@ extern u16 D_801F3900[]; /* @source 0x801F3900 @kind data */
 
 /* Shared camera coordinate words of the main executable. Both lie outside
  * this overlay's payload and are bound by their generated D_ names. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* The overlay's record draw routine at 0x801F3108, claimed by this target. */
 /* @source 0x801F3108 @kind function */
@@ -33,8 +33,8 @@ extern void renderRecordQuad(void);
  *           the plain index. It increments the state byte at offset 0x02,
  *           clears the halfword at offset 0x30, and reads the route byte at
  *           0x08 again: when it is non-zero the window test takes shared
- *           camera word D_80145EC8 against the cell centre of the halfword at
- *           0x3A, and when it is zero it takes D_80145EC4 against the centre of
+ *           camera word sharedPositionYState against the cell centre of the halfword at
+ *           0x3A, and when it is zero it takes sharedPositionXState against the centre of
  *           the halfword at 0x36, the centre being (((halfword + 1) << 16) |
  *           0x8000). When that first distance is no further than 0x8000, the
  *           other axis halfword and its matching camera word measure the
@@ -80,25 +80,25 @@ void stateSeedPoseInside(void) {
   if (FIELD_REF(u8, gate, 0x08) != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, gate, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, gate, 0x3A) + 1) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, gate, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, gate, 0x36) + 1) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto draw;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

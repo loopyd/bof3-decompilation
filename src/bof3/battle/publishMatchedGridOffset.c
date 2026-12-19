@@ -2,7 +2,7 @@
 
 /* @source 0x800AD5C8
  * @behavior Scans the active byte list for the value of work byte 0x0B; on a
- *   match it publishes two halfword offsets derived from the D_80148628 pair
+ *   match it publishes two halfword offsets derived from the panelCursorXState pair
  *   into work halfwords 0x2E/0x30 and returns, otherwise it decrements work
  *   byte 2.
  * @status exact
@@ -26,11 +26,11 @@ void publishMatchedGridOffset(void)
   count = &activeListMatchCount;
   i = 0;
   if (*count != 0) {
-    pair = (u16 *)&D_80148628;
+    pair = (u16 *)&panelCursorXState;
     work = g_battle_work;
     target = work[0xB];
     do {
-      if (D_801463C4[i] == target) {
+      if (activeEntryListState[i] == target) {
         *(u16 *)(work + 0x2E) = pair[0] + (i * 24 + 0x41);
         *(u16 *)(work + 0x30) = pair[1] + 0x12;
         return;

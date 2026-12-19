@@ -5,7 +5,7 @@
  * 0x02 entry stage 0 clears for every record. The map carries no row at this
  * address and the pool base is generated from the name the payload's own asm
  * used, so the flags byte stays address-anchored. */
-extern u8 D_801F0424[]; /* @source 0x801F0424 @kind data */
+extern u8 workStepHandlersTable[]; /* @source 0x801F0424 @kind data */
 
 /* @source 0x801F0368
  * @behavior Reserves the first of the 80 records of the 0x78-byte-stride pool
@@ -29,9 +29,9 @@ u8 resourceReserveFreeRecord(void) {
 
     for (index = 0; index < 0x50; index++) {
         offset = index * 0x78;
-        flags = D_801F0424[offset];
+        flags = workStepHandlersTable[offset];
         if (!(flags & 1)) {
-            D_801F0424[offset] = flags | 1;
+            workStepHandlersTable[offset] = flags | 1;
             return index;
         }
     }

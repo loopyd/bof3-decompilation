@@ -14,10 +14,10 @@ void renderPanelActivateTask(void) {
                          ((u8*)battlePanelRoot)[0xA]);
 
   if (battleSelectionGate != 0) {
-    if (*D_801EB4D8 == ((u8*)battlePanelRoot)[0xA]) {
+    if (*activeSelectionSlotState == ((u8*)battlePanelRoot)[0xA]) {
       activatePanelTask();
     }
-    if ((*D_801EB4D8 & 0x40) != 0) {
+    if ((*activeSelectionSlotState & 0x40) != 0) {
       activatePanelTask();
     }
   }

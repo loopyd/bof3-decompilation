@@ -2,7 +2,7 @@
 
 /* @source 0x801DE88C
  * @behavior sub-step handler reached as entry 0 of the phase table
- *           D_801E5C08 (indexed by the UI sub-step byte D_80148652): when the
+ *           dimTileSubstepTable (indexed by the UI sub-step byte D_80148652): when the
  *           global gate halfword frontModeGate is clear it appends the fullscreen
  *           dim tile, re-arms phaseTimer with 2 and advances the UI sub-step
  *           byte D_80148652 by one; when the gate is set it calls

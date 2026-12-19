@@ -13,22 +13,22 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * literal address and reloads it for each of the three projections, and it
  * keeps the phase-reduced radius in 0x1F800002 for the shade sample of the
  * same pass. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Per-pass radius jitter, rand() & 3 plus four. Together with the radius, the
  * scale and the phase cell it forms the pass block the loop addresses through
  * one pointer biased at 0x1F800004: the jitter at displacement zero, the
  * radius at minus two, the scale at minus four and the phase at ten, which is
  * the displacement pair the original emits. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Tint halfword at 0x1F80000A, work byte 0x5D times twelve. The original
  * reaches the cell twice: the seed store goes through the pass-block pointer
  * before it is stepped back three halfwords, and each pass re-reads the cell
  * through this named row for its three colour bytes, because those byte
  * stores may alias it. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Phase cell 0x1F80000E. Each pass keeps the quarter-turn phase it scales for
  * the rotator there, then overwrites it with the four-bit-shifted warped angle
@@ -38,7 +38,7 @@ extern s16 D_1F80000E; /* @source 0x1F80000E @kind data */
 /* Current vertex of the ring at 0x1F80001C, and the shade-shifted y halfword
  * at 0x1F800020 that the next pass rolls into the same vertex. */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
@@ -136,15 +136,15 @@ void renderJitteredSteppingCounted(
   long depth;
 
   page_angle = page << 4;
-  pass = (s16 *)&D_1F80000A;
+  pass = (s16 *)&scratchpadCentreXState;
   tint = (s8)g_battle_work[0x5D] * 12;
-  D_1F800000 = 0x200;
+  scratchpadTypeFlagsTable = 0x200;
   *pass = tint;
-  D_1F800002 = (mathSineFixed(page_angle) * D_1F800000) >> 12;
+  scratchpadParamState = (mathSineFixed(page_angle) * scratchpadTypeFlagsTable) >> 12;
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(shade << 4) * D_1F800002) >> 12;
-  D_1F80001E = (mathCosineFixed(shade << 4) * D_1F800002) >> 12;
-  D_1F800020 = (mathCosineFixed(page_angle) * D_1F800000) >> 12;
+  mid->vx = (mathSineFixed(shade << 4) * scratchpadParamState) >> 12;
+  scratchpadMidYState = (mathCosineFixed(shade << 4) * scratchpadParamState) >> 12;
+  D_1F800020 = (mathCosineFixed(page_angle) * scratchpadTypeFlagsTable) >> 12;
 
   if (g_battle_work[0xA] != 0) {
     i = 0;
@@ -183,7 +183,7 @@ void renderJitteredSteppingCounted(
       SetSemiTrans(prim, g_battle_work[0xB]);
       RotTransPers(&shape[0], (long *)&prim->x0, &projected, &depth);
       RotTransPers(&shape[1], (long *)&prim->x1, &projected, &depth);
-      tint_cell = (u16 *)&D_1F80000A;
+      tint_cell = (u16 *)&scratchpadCentreXState;
       prim->r0 = (u8)*tint_cell;
       prim->g0 = (u8)*tint_cell;
       prim->b0 = (u8)*tint_cell;

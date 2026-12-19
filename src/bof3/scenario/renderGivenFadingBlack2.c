@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F8F90
  * @behavior Eight-iteration translucent Gouraud fan emitter. Each iteration
  * re-reads the primitive published at g_PrimCursor, stamps it through
- * func_8017A97C, marks it semi-transparent through SetSemiTrans with one, and
+ * seedTrianglePrimitive, marks it semi-transparent through SetSemiTrans with one, and
  * writes the caller center pair into the first vertex at +0x08 and +0x0A. The
  * second vertex pair at +0x10 and +0x12 is that center offset by the
  * radius-scaled samples of the running phase: x takes mathCosineFixed and y takes
@@ -33,7 +33,7 @@ void renderGivenFadingBlack(u16* center, s32 scale, s32 phase, u8 tint) {
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     angle = phase;
     prim->x0 = center[0];

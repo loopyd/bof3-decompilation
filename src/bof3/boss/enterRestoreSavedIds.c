@@ -4,7 +4,7 @@
  * the sibling handler raiseFlagBit2ThenEnterFrontendMode4 (0x800C2B2C) of this
  * same payload raises the same bit before the same setFrontLocalMode(4) call and is
  * lifted with this non-volatile u16 declaration. */
-extern u16 D_801462E8;
+extern u16 battleFlagsState;
 
 /* Main-RAM count byte of the 0x140-byte-stride local work records, owned by the
  * shared map (config/targets/shared/symbols.txt), so this target adds no row.
@@ -32,7 +32,7 @@ extern u8 D_801FE4EC[]; /* @source 0x801FE4EC @kind unknown */
  * (0x800C2184) publishes into the shared battle hook slots 0x801463A4,
  * 0x801463A8 and 0x801463AC, so the battle step reaches it through slot
  * 0x801463A8 and no in-payload `jal` targets it. It first raises bit 0x2 of the
- * shared battle flag halfword D_801462E8 and requests frontend mode 4 through
+ * shared battle flag halfword battleFlagsState and requests frontend mode 4 through
  * setFrontLocalMode, the same two-step handoff its sibling handler
  * raiseFlagBit2ThenEnterFrontendMode4 (0x800C2B2C) performs. It then reads the
  * saved count byte 0x801FE4E4, publishes it as the work-record count D_80146254
@@ -58,7 +58,7 @@ void enterRestoreSavedIds(
   u16* flags;
   u8 i;
 
-  flags = &D_801462E8;
+  flags = &battleFlagsState;
   *flags |= 2;
   setFrontLocalMode(4);
   D_80146254 = D_801FE4E4;

@@ -20,8 +20,8 @@ extern s8 D_801F6181[]; /* @source 0x801F6181 @kind data */
  * main executable, both indexed here by the record number the position probe
  * answers. The gate byte is the byte func_801C0F9C requires to read 1 before a
  * record is accepted. */
-extern u8 D_80145E91[]; /* @source 0x80145E91 @kind table */
-extern u8 D_80145E98[]; /* @source 0x80145E98 @kind table */
+extern u8 workRecordGateTable[]; /* @source 0x80145E91 @kind table */
+extern u8 recordGameModeTable[]; /* @source 0x80145E98 @kind table */
 
 /* World flag halfword and front-end phase byte of the main executable. Both
  * are shared symbols of the main image and both gates must be open before a
@@ -52,10 +52,10 @@ extern void func_8015C214(s32 arg0, s32 arg1);
  *           column is skipped when the probe answers 0xFF, while the world
  *           flag halfword 0x8014625A holds either of the bits 0x1000 and
  *           0x0400, or while the front-end phase byte 0x80143BB0 is non-zero.
- *           Otherwise it reads the octant byte D_80145E98 of the answered
+ *           Otherwise it reads the octant byte recordGameModeTable of the answered
  *           0x140-byte work record, takes its low three bits as the value,
  *           replaces it with its successor modulo eight when the low bit is
- *           clear, and when the gate byte D_80145E91 of that record reads 1
+ *           clear, and when the gate byte workRecordGateTable of that record reads 1
  *           writes the value back and requests action 2 for that record
  *           through 0x8015C214. Takes no arguments, returns nothing and keeps
  *           a 0x28-byte frame with ra at +0x20 and the four saved registers s0
@@ -104,13 +104,13 @@ void stateOffsetsFoundOctant(
     }
     off = (target << 2) + target;
     off <<= 6;
-    mode = D_80145E98[off];
+    mode = recordGameModeTable[off];
     octant = mode & 7;
     if ((mode & 1) == 0) {
       octant = (octant + 1) & 7;
     }
-    if (D_80145E91[off] == 1) {
-      D_80145E98[off] = octant;
+    if (workRecordGateTable[off] == 1) {
+      recordGameModeTable[off] = octant;
       func_8015C214(target, 2);
     }
   }

@@ -16,12 +16,12 @@ extern void initFamilyStreamSlot(u32 slot_id, u32 mode); /* @source 0x8016728C *
 
 /* @source 0x801D6F28
  * @behavior Returns while any of the localBattlerCount 0x140-byte local work
- * record flag words at D_80145FB4 still carries the queued-slot flag 0x2000.
+ * record flag words at battlerGuardFlagTable still carries the queued-slot flag 0x2000.
  * When the D_801462E5 queue cursor differs from that count the battle state
  * byte battleDispatchStep steps back by one and the body returns;
- * otherwise it resets the layout bank through func_80161808, submits every
- * active record with the 0xBF5F-masked status halfword at D_80145F10 through
- * stateClearStatusBits and func_80196718, publishes each record whose flag byte
+ * otherwise it resets the layout bank through resetLayoutBank, submits every
+ * active record with the 0xBF5F-masked status halfword at partyStatusFlagsTable through
+ * stateClearStatusBits and submitBattleRecord, publishes each record whose flag byte
  * carries bit 0 into the scratchpad work pointer and draws its panel through
  * func_8014D664 with the 0x800F0800 row and the 0x1800 flags, starts the EMI
  * stream slot selected by the low seven bits of D_80145024 through
@@ -58,7 +58,7 @@ void submitActiveBattlerRecords(void) {
   index = 0;
   if (count != 0) {
     do {
-      if ((D_80145FB4[index].flags_00 & 0x2000u) != 0u) {
+      if ((battlerGuardFlagTable[index].flags_00 & 0x2000u) != 0u) {
         return;
       }
       index += 1;
@@ -67,18 +67,18 @@ void submitActiveBattlerRecords(void) {
   if (D_801462E5 != *(u8*)&localBattlerCount) {
     battleDispatchStep -= 1;
   } else {
-    func_80161808(0);
+    resetLayoutBank(0);
     for (index = 0; index < localBattlerCount; index++) {
       u32 offset = (u32)index * 0x140u;
 
-      stateClearStatusBits(index, *(volatile u16*)(D_80145F10 + offset) & 0xBF5Fu);
-      func_80196718(&D_80145E90[index]);
+      stateClearStatusBits(index, *(volatile u16*)(partyStatusFlagsTable + offset) & 0xBF5Fu);
+      submitBattleRecord(&partyWorkRecordTable[index]);
     }
     for (index = 0; index < localBattlerCount; index++) {
       u32 offset = (u32)index * 0x140u;
 
-      if ((D_80145E90[index].flags_00 & 1u) != 0u) {
-        record = (u8*)D_80145E90 + offset;
+      if ((partyWorkRecordTable[index].flags_00 & 1u) != 0u) {
+        record = (u8*)partyWorkRecordTable + offset;
         half = *(u16*)(record + 0x58);
         battleWork = record;
         func_8014D664(record[0x4B], (u16)(half - 2), 0x800F0800, 0x1800);

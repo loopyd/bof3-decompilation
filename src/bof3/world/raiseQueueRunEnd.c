@@ -15,10 +15,10 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Shared flag tester of the main executable: reports whether the flag whose
  * index is the second argument is set in the bank the first argument points at.
  * The payload only calls it, so the address stays anchored. */
-s32 func_8015B5D4(u32 bank, s32 flag); /* @source 0x8015B5D4 */
+s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 
 /* Shared flag setter of the same bank, the setter half of the family above. */
-void func_8015B580(void* bank, u8 bit_index); /* @source 0x8015B580 */
+void setSharedFlagBit(void* bank, u8 bit_index); /* @source 0x8015B580 */
 
 /* Shared record gate of the main executable: the plchar and world lifts of this
  * repository call it with a record family byte and a record id to ask whether
@@ -33,14 +33,14 @@ void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Shared front-end entry-action request; the exact sisyou lifts call it with an
  * action id taken from their master record. */
-void func_80150224(s32 action_id); /* @source 0x80150224 */
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* Sound-cue dispatcher of the main executable. */
-void func_8015DF18(u16 cue); /* @source 0x8015DF18 */
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Main-executable cue dispatcher: the phase steps of this repository hand it a
  * single word cue id in the same id range as the sound cues above. */
-void func_80150284(u32 cue); /* @source 0x80150284 */
+void playMainCue(u32 cue); /* @source 0x80150284 */
 
 /* Shared front-end helper that takes the step selector. */
 void func_801BE1B0(u32 step); /* @source 0x801BE1B0 */
@@ -50,15 +50,15 @@ void func_801BE1B0(u32 step); /* @source 0x801BE1B0 */
  *           scratchpad work pointer cell 0x1F800044 in a callee-saved register
  *           for the whole body and writes it back at the end, so the sequence
  *           runs against the caller's work record. It first asks the shared
- *           flag tester func_8015B5D4 whether flag 0x79 of the main-RAM flag
+ *           flag tester testSharedFlagBit whether flag 0x79 of the main-RAM flag
  *           bank exeFlagBank is set and, only while that flag is clear, asks the
  *           shared record gate addGroupedEntryQuantity whether record 0x4B of family 1 is
  *           reported. When flag 0x79 is clear and that record is reported it
- *           takes the long arm: sets flag 0x79 through func_8015B580, requests
+ *           takes the long arm: sets flag 0x79 through setSharedFlagBit, requests
  *           resource 1 through selectActiveWorkSequence, requests front-end entry action
- *           0x22 through func_80150224 and queues sound cue 0x106 through
- *           func_8015DF18. Every other case falls to the short arm, which hands
- *           cue id 3 to the main-executable cue dispatcher func_80150284. Both
+ *           0x22 through startFrontendAction and queues sound cue 0x106 through
+ *           queueFrontendCue. Every other case falls to the short arm, which hands
+ *           cue id 3 to the main-executable cue dispatcher playMainCue. Both
  *           arms then join: the shared front-end helper func_801BE1B0 runs the
  *           step selector 0xD, the front-end phase byte D_80143BB0 is set to 2,
  *           and the saved scratchpad work pointer is written back. Takes no
@@ -71,7 +71,7 @@ void func_801BE1B0(u32 step); /* @source 0x801BE1B0 */
  *           so testing its answer costs one `andi v0,v0,0xff` the original does
  *           not carry. The original also materialises the short arm's argument
  *           constant in the `beqz` delay slot and leaves the `jal
- *           func_80150284` delay slot a nop, while this spelling fills that
+ *           playMainCue` delay slot a nop, while this spelling fills that
  *           delay slot with the long arm's first argument and folds the
  *           constant into the call, which leaves the body one instruction short
  *           at the same 0xB4-byte size. Every other instruction matches, and the
@@ -84,14 +84,14 @@ void raiseQueueRunEnd(
 
   bank = &exeFlagBank;
   saved = SPAD_PTR_SLOT(u8, 0x44u);
-  if (func_8015B5D4((u32)bank, 0x79) == 0 &&
+  if (testSharedFlagBit((u32)bank, 0x79) == 0 &&
       addGroupedEntryQuantity(1, 0x4B, 1, 0) != 0) {
-    func_8015B580(bank, 0x79);
+    setSharedFlagBit(bank, 0x79);
     selectActiveWorkSequence(1);
-    func_80150224(0x22);
-    func_8015DF18(0x106);
+    startFrontendAction(0x22);
+    queueFrontendCue(0x106);
   } else {
-    func_80150284(3);
+    playMainCue(3);
   }
   func_801BE1B0(0xD);
   D_80143BB0 = 2;

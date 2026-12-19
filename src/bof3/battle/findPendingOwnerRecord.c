@@ -2,7 +2,7 @@
 
 /**
  * @source 0x800AC7D0
- * @behavior Scans the thirty 0x98-byte records based at D_8014688E for the
+ * @behavior Scans the thirty 0x98-byte records based at ownerScanRecordTable for the
  * first whose leading byte is 7 and whose byte +0x8C matches id; returns that
  * record index, or 0xFF when no record matches.
  * @status exact
@@ -21,7 +21,7 @@ u8 findPendingOwnerRecord(u8 id)
 
   i = 0;
   while (i < 30) {
-    if (D_8014688E[i].kind == 7 && D_8014688E[i].owner == id) {
+    if (ownerScanRecordTable[i].kind == 7 && ownerScanRecordTable[i].owner == id) {
       return i;
     }
     i++;

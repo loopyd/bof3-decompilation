@@ -6,7 +6,7 @@ extern u32 D_8014686C;
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FD388
  * @behavior Overlay handler reached only indirectly: the address is word 1
@@ -16,16 +16,16 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * (0x801FE474, 0x0E) and calls with jalr, so no in-image jal addresses this
  * entry and the dispatcher returns this handler signed low byte. While the
  * party byte of local work record 0 (workRecordField79Table, 0x80145F09) holds 5 it walks
- * a three-step chain of the two-stage wait func_8015B5D4 on the shared flag
+ * a three-step chain of the two-stage wait testSharedFlagBit on the shared flag
  * word D_8014686C (0x8014686C, reloaded with lui/lw into $a0 before each
  * probe) for wait ids 0x0C, then 0x0E, then 0x0D. The first wait that reports
- * zero runs the shared front-end startup helper func_8015C088, arms the shared
+ * zero runs the shared front-end startup helper startFrontendSession, arms the shared
  * sub-state byte D_80146875 with 2, 3 or 0x1E for wait 0x0C, 0x0E or 0x0D
  * respectively and requests primary scene state 6 through the shared state
  * byte D_80146874. When all three waits are still running it instead runs the
  * same startup helper, arms sub-state 5 and requests that same primary state
  * 6. When the party byte holds anything other than 5 no wait is taken at all:
- * it runs func_8015C088, arms sub-state 0 and requests primary scene state 6.
+ * it runs startFrontendSession, arms sub-state 0 and requests primary scene state 6.
  * Every arm answers 1, it takes no arguments, reads no state beyond that one
  * party byte and the wait word, and its 0x18-byte frame only keeps $ra across
  * the calls; the $ra save fills the bne delay slot, each substate arm holds the
@@ -46,15 +46,15 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  */
 s32 waitPartyProbe(void) {
   if (workRecordField79Table == 5) {
-    if (func_8015B5D4(D_8014686C, 0x0C) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x0C) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(2);
       return 1;
     }
-    if (func_8015B5D4(D_8014686C, 0x0E) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x0E) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(3);
       return 1;
     }
-    if (func_8015B5D4(D_8014686C, 0x0D) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x0D) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(0x1E);
       return 1;
     }

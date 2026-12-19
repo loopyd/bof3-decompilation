@@ -16,7 +16,7 @@ typedef struct AdvanceFrontendModeRecord {
  * reads the mode byte signed through a cast and every arm stores it back as a
  * plain byte. */
 extern u8  fairyProgress; /* @source 0x801448EC @kind data */
-extern u16 D_801448EE; /* @source 0x801448EE @kind data */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 extern u8  uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared progress, gate and effect bytes the arms test and arm. */
@@ -29,13 +29,13 @@ extern u8 D_80143FC0;  /* @source 0x80143FC0 @kind data */
  * together with the page field at 0x8014932E, seeded from the two shared
  * word pairs at 0x80147B24/0x80147B28 and 0x80145EC4/0x80145EC8 and the two
  * page bytes 0x80181BD7/0x80181BD8. */
-extern s32 D_80149308; /* @source 0x80149308 @kind data */
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
 extern s16 D_8014932E; /* @source 0x8014932E @kind data */
 extern s32 D_80147B24; /* @source 0x80147B24 @kind data */
-extern s32 D_80147B28; /* @source 0x80147B28 @kind data */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 basePointYState; /* @source 0x80147B28 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 extern u8  D_80181BD7; /* @source 0x80181BD7 @kind data */
 extern u8  D_80181BD8; /* @source 0x80181BD8 @kind data */
 
@@ -54,7 +54,7 @@ extern u8  D_801F629B;  /* @source 0x801F629B @kind unknown */
 extern u8 D_80147AB5; /* @source 0x80147AB5 @kind data */
 extern u8 D_80147AB6; /* @source 0x80147AB6 @kind data */
 extern u8 D_80147AB7; /* @source 0x80147AB7 @kind data */
-extern u8 D_80147A58; /* @source 0x80147A58 @kind data */
+extern u8 selectedWorkRecordTable; /* @source 0x80147A58 @kind data */
 
 /* Shared next primary state and substate bytes the closing arm seeds. */
 extern u8 D_80146874; /* @source 0x80146874 @kind data */
@@ -63,12 +63,12 @@ extern u8 D_80146875; /* @source 0x80146875 @kind data */
 /* Shared main-executable services: the flag-bit setter and clearer, the cue
  * requesters, the distance pair helper, the overlay release helper and the
  * front-end record allocator. */
-void func_8015B580(void* flag_bank, u8 bit_index);
-void func_8015C058(void);
-void func_8015DF18(u16 cue);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void releaseFrontendOverlay(void);
+void queueFrontendCue(u16 cue);
 s32  sampleMapHeight(s32 arg0, s32 arg1);
 void func_80154FD8(u32 arg0);
-void func_8015507C(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1);
 s32  findFreeRecord(void);
 void func_801C601C(u32 arg0);
 
@@ -91,7 +91,7 @@ void func_801C601C(u32 arg0);
  *           byte. Mode 3 waits for 0x80149332 to clear, hands the published
  *           word pair to sampleMapHeight, passes the signed halfword of its
  *           answer to func_80154FD8, clears mode and state bytes 0x801448EC
- *           and 0x801448EB and calls func_8015C058. Mode 4 waits for
+ *           and 0x801448EB and calls releaseFrontendOverlay. Mode 4 waits for
  *           0x80146867 to read 4, allocates a front-end record index through
  *           findFreeRecord and, unless that answer is 0xFF, seeds the
  *           0x74-byte-stride row at 0x80143FC8 with word 0x218000 at +0x34,
@@ -101,7 +101,7 @@ void func_801C601C(u32 arg0);
  *           the mode byte and 0x41 into the low half of 0x801F629B while
  *           clearing its high nibble. Mode 5 decrements the countdown
  *           halfword: at zero it clears bank bit 0x1D of 0x80144F28 through
- *           func_8015B580, runs func_8015507C(0x20, 0x2F), clears 0x80147A58,
+ *           setSharedFlagBit, runs activateCellPrimitives(0x20, 0x2F), clears 0x80147A58,
  *           reloads the countdown with 0x1E and moves the mode byte to 9;
  *           otherwise it walks the signed count at 0x801F6298 records of the
  *           0x28-byte table published at 0x801F629C, adding each record's
@@ -136,15 +136,15 @@ void advanceFrontendMode(void) {
   switch ((s8)fairyProgress) {
   case 0:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
         w0 = D_80147B24;
-        w1 = D_80147B28;
+        w1 = basePointYState;
         adv = (u8)(fairyProgress + 1);
         page = D_80181BD7 << 3;
-        D_80149308 = w0;
+        renderPairXState = w0;
         D_8014930C = w1;
         D_8014932E = page;
         fairyProgress = adv;
@@ -175,8 +175,8 @@ void advanceFrontendMode(void) {
           u8* mode;
 
           mode = &fairyProgress;
-          D_80149308 = D_80145EC4;
-          D_8014930C = D_80145EC8;
+          renderPairXState = sharedPositionXState;
+          D_8014930C = sharedPositionYState;
           D_8014932E = D_80181BD8 << 3;
           (*mode)++;
         }
@@ -185,10 +185,10 @@ void advanceFrontendMode(void) {
     break;
   case 3:
     if (D_80149332 == 0) {
-      func_80154FD8((s16)sampleMapHeight(D_80149308, D_8014930C));
+      func_80154FD8((s16)sampleMapHeight(renderPairXState, D_8014930C));
       fairyProgress = 0;
       uiMode = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
     }
     break;
   case 4:
@@ -205,7 +205,7 @@ void advanceFrontendMode(void) {
         *(s32*)(row + 0x3C) =
             (s16)sampleMapHeight(*(s32*)(row + 0x34), 0x2F8000);
       }
-      D_801448EE = 0x1E;
+      frontendCountdownState = 0x1E;
       fairyProgress = 5;
       latch = &D_801F629B;
       *latch = (u8)((*latch & 0xF0) | 0x41);
@@ -213,7 +213,7 @@ void advanceFrontendMode(void) {
     break;
   case 5:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
       u8*  delta;
 
       *countdown = *countdown - 1;
@@ -255,9 +255,9 @@ void advanceFrontendMode(void) {
         D_80147AB7 -= 4;
         D_80147AB6 -= 4;
       } else {
-        func_8015B580((u8*)countdown + 0x63A, 0x1D);
-        func_8015507C(0x20, 0x2F);
-        D_80147A58 = 0;
+        setSharedFlagBit((u8*)countdown + 0x63A, 0x1D);
+        activateCellPrimitives(0x20, 0x2F);
+        selectedWorkRecordTable = 0;
         *countdown = 0x1E;
         fairyProgress = 9;
       }
@@ -265,7 +265,7 @@ void advanceFrontendMode(void) {
     break;
   case 9:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {

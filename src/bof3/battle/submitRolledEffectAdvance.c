@@ -7,7 +7,7 @@ extern int rand(void);
  * 0x801EB27C: counts down the scratch work byte at +0x09 and returns while it is
  * nonzero. Once that countdown expires it asks the gate func_800A8F58 for its low
  * byte and, while the gate stays clear, reads the unsigned chance byte at +0xAA of
- * the D_80146250 record and rolls `rand() % 100` against it; a roll below the
+ * the publishedWorkRecordState record and rolls `rand() % 100` against it; a roll below the
  * chance raises bit 0x80 of the battle global halfword 0x801462E8 (the flag
  * resolveDamageNegation reads to return full damage instead of running its own percent
  * roll) and submits effect variant 3, while a roll at or above the chance submits
@@ -31,7 +31,7 @@ void submitRolledEffectAdvance(void) {
   if (func_800A8F58() != 0u) {
     kind = 3u;
   } else {
-    record = (u8*)D_80146250;
+    record = (u8*)publishedWorkRecordState;
     chance = record[0xAA];
     if (rand() % 100 < chance) {
       flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;

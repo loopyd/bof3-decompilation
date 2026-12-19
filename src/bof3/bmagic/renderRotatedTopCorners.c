@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * calls and re-reads the cell with lh 0($s1) before each product, while the
  * single publish of the radius is a sh through the same base. The base is
  * therefore a live pointer to a signed halfword cell, not a folded constant. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint cells at 0x1F800002 and 0x1F800004. Each is published once,
  * as work byte 0xA shifted left 3 and as work byte 0xA itself, and each read
@@ -25,8 +25,8 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
  * rather than folded. Every read follows a byte store through the primitive
  * pointer, which may alias the cells, so each of the six reads of a cell is a
  * fresh load. */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair at 0x80159320/0x80159322, links the primitive at g_PrimCursor
@@ -124,11 +124,11 @@ void renderRotatedTopCorners(
                 0xC);
 
   work = g_battle_work;
-  scale = &D_1F800000;
+  scale = &scratchpadTypeFlagsTable;
   primitive = (POLY_GT4 *)g_PrimCursor;
   *scale = work[9] << 1;
-  D_1F800002 = work[0xA] << 3;
-  D_1F800004 = work[0xA];
+  scratchpadParamState = work[0xA] << 3;
+  scratchpadAngleState = work[0xA];
   func_8017A9E0(primitive);
   SetSemiTrans(primitive, 1);
 
@@ -177,18 +177,18 @@ void renderRotatedTopCorners(
   primitive->u3 = 0x57;
   primitive->v3 = 0x48;
 
-  primitive->r0 = D_1F800002;
-  primitive->g0 = D_1F800002;
-  primitive->b0 = D_1F800002;
-  primitive->r1 = D_1F800002;
-  primitive->g1 = D_1F800002;
-  primitive->b1 = D_1F800002;
-  primitive->r2 = D_1F800004;
-  primitive->g2 = D_1F800004;
-  primitive->b2 = D_1F800004;
-  primitive->r3 = D_1F800004;
-  primitive->g3 = D_1F800004;
-  primitive->b3 = D_1F800004;
+  primitive->r0 = scratchpadParamState;
+  primitive->g0 = scratchpadParamState;
+  primitive->b0 = scratchpadParamState;
+  primitive->r1 = scratchpadParamState;
+  primitive->g1 = scratchpadParamState;
+  primitive->b1 = scratchpadParamState;
+  primitive->r2 = scratchpadAngleState;
+  primitive->g2 = scratchpadAngleState;
+  primitive->b2 = scratchpadAngleState;
+  primitive->r3 = scratchpadAngleState;
+  primitive->g3 = scratchpadAngleState;
+  primitive->b3 = scratchpadAngleState;
 
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0x34);

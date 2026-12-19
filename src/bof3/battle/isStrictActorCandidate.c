@@ -24,10 +24,10 @@ u8 isStrictActorCandidate(u32 arg0) {
 
   index = (u8)arg0;
   if (index < 3u) {
-    if ((D_80145E90[index].flags_00 & 1u) == 0u) {
+    if ((partyWorkRecordTable[index].flags_00 & 1u) == 0u) {
       return 0u;
     }
-    if ((D_80145E90[index].unk_80 & 0x4964u) != 0u) {
+    if ((partyWorkRecordTable[index].unk_80 & 0x4964u) != 0u) {
       return 0u;
     }
     if ((suppressionCountdown != 0u) &&
@@ -41,17 +41,17 @@ u8 isStrictActorCandidate(u32 arg0) {
     phase = 2u;
   } else {
     index = (u8)(arg0 - 3u);
-    if ((D_801EB630[index].unk_00 & 1u) == 0u) {
+    if ((enemyReserveRecordsTable[index].unk_00 & 1u) == 0u) {
       return 0u;
     }
-    if ((D_801EB630[index].unk_82 & 0x4164u) != 0u) {
+    if ((enemyReserveRecordsTable[index].unk_82 & 0x4164u) != 0u) {
       return 0u;
     }
     if ((suppressionCountdown != 0u) &&
-        ((D_801EB734[index].word_00 & 0x10u) == 0u)) {
+        ((enemyStatusFlagsTable[index].word_00 & 0x10u) == 0u)) {
       return 0u;
     }
-    if ((D_801EB734[index].word_00 & 0x4000u) != 0u) {
+    if ((enemyStatusFlagsTable[index].word_00 & 0x4000u) != 0u) {
       return 0u;
     }
     state = actorPhaseExclusion;

@@ -44,12 +44,12 @@ segments:
     - c
     - updateEntrySelectPanel
     - '@source: src/bof3/ui/updateEntrySelectPanel.c'
-    - '@behavior: handles the pad selector of the master-list entry action: when the shared pad-state word at 0x80145AA8 shares a bit with the 0x80145AC2 mask it takes the shared cue-0x107 path when the owner byte of the 164-byte record selected by the D_801D428A step matches masterIndex and the flag is clear or when it differs and the flag is set, and otherwise queues cue 0x104, clears D_801D4284 and advances the handler index; a 0x80145AC4 mask match sets D_801D4284, queues cues 0x102 and 0x106 and stores handler index 4; when neither mask matches the func_8014E640 direction result steps the D_801D428A step byte down on its 0x1000 bit (wrapping to the D_80146254 limit) and up on its 0x4000 bit (wrapping to 0), each queueing cue 0x100. It then draws every one of the D_80146254 0x140-byte-stride records at 0x80145FCC through renderMasterListRow and renderMasterSummaryPanel, emits the panel rectangle through renderSelectedEntryBorder and the shared panel strip through renderPanelStrip, and draws the texture whose handle is the main-RAM base 0x80010000 plus the D_80010000 offset-table entry selected by the argument through drawEncodedTextAt.'
+    - '@behavior: handles the pad selector of the master-list entry action: when the shared pad-state word at 0x80145AA8 shares a bit with the 0x80145AC2 mask it takes the shared cue-0x107 path when the owner byte of the 164-byte record selected by the entryCursorStepState step matches masterIndex and the flag is clear or when it differs and the flag is set, and otherwise queues cue 0x104, clears alternateEntryState and advances the handler index; a 0x80145AC4 mask match sets alternateEntryState, queues cues 0x102 and 0x106 and stores handler index 4; when neither mask matches the decodePadDirection direction result steps the entryCursorStepState step byte down on its 0x1000 bit (wrapping to the D_80146254 limit) and up on its 0x4000 bit (wrapping to 0), each queueing cue 0x100. It then draws every one of the D_80146254 0x140-byte-stride records at 0x80145FCC through renderMasterListRow and renderMasterSummaryPanel, emits the panel rectangle through renderSelectedEntryBorder and the shared panel strip through renderPanelStrip, and draws the texture whose handle is the main-RAM base 0x80010000 plus the encodedTextOffsetTable offset-table entry selected by the argument through drawEncodedTextAt.'
   - - 1196
     - c
     - updateEntryActionPanel
     - '@source: src/bof3/ui/updateEntryActionPanel.c'
-    - '@behavior: reads the shared pad-state word at 0x80145AA8: a shared bit with the 0x80145AC2 pressed-button mask steps the handler index D_801D4286 down when D_801D4284 is set and otherwise queues frontend cue 0x102 and steps it up, then queues cue 0x104; a shared bit with the 0x80145AC4 mask sets D_801D4284, steps the handler index down and queues cue 0x106; when neither matches and the func_8014E640 direction mask has a set low halfword bit it queues cue 0x100 and toggles D_801D4284; it then draws every one of the D_80146254 0x140-byte-stride records at 0x80145FCC through renderMasterListRow and renderMasterSummaryPanel, emits the panel rectangle through renderSelectedEntryBorder and the shared panel strip through renderPanelStrip, draws the texture named by the D_80010000 offset table entry selected by the argument through drawEncodedTextAt, and submits the panel task at (D_801D4284 * 32 + 0xF3, 0x15) through func_801647C4.'
+    - '@behavior: reads the shared pad-state word at 0x80145AA8: a shared bit with the 0x80145AC2 pressed-button mask steps the handler index handlerIndexState down when alternateEntryState is set and otherwise queues frontend cue 0x102 and steps it up, then queues cue 0x104; a shared bit with the 0x80145AC4 mask sets alternateEntryState, steps the handler index down and queues cue 0x106; when neither matches and the decodePadDirection direction mask has a set low halfword bit it queues cue 0x100 and toggles alternateEntryState; it then draws every one of the D_80146254 0x140-byte-stride records at 0x80145FCC through renderMasterListRow and renderMasterSummaryPanel, emits the panel rectangle through renderSelectedEntryBorder and the shared panel strip through renderPanelStrip, draws the texture named by the encodedTextOffsetTable offset table entry selected by the argument through drawEncodedTextAt, and submits the panel task at (alternateEntryState * 32 + 0xF3, 0x15) through drawCursorMarker.'
   - - 1788
     - c
     - advancePanelSlideIndex
@@ -59,12 +59,12 @@ segments:
     - c
     - renderMasterSummaryPanel
     - '@source: src/bof3/ui/renderMasterSummaryPanel.c'
-    - '@behavior: draws the 164-byte record of the table at 0x80144968 selected by the entry byte as a master-summary panel at the (x, y) argument: the panel rectangle through drawFramedTexturedPanel, the four row-label textures "Pwr", "Def", "Int" and "Agl" through drawEncodedTextAt with each row value read from the record and formatted through sprintf into the shared D_80145AD4 buffer and emitted through drawGlyphString, the selected badge texture through func_801502D0 and func_8016620C once the record badge byte is not 0xFF, and finally the panel row streams at 0x801D3FE8, 0x801D4014 (once per each of the sixteen cells at x + cell*8) and 0x801D4020 through drawSpriteRecordTable.'
+    - '@behavior: draws the 164-byte record of the table at 0x80144968 selected by the entry byte as a master-summary panel at the (x, y) argument: the panel rectangle through drawFramedTexturedPanel, the four row-label textures "Pwr", "Def", "Int" and "Agl" through drawEncodedTextAt with each row value read from the record and formatted through sprintf into the shared D_80145AD4 buffer and emitted through drawGlyphString, the selected badge texture through resolveTextHandle and func_8016620C once the record badge byte is not 0xFF, and finally the panel row streams at 0x801D3FE8, 0x801D4014 (once per each of the sixteen cells at x + cell*8) and 0x801D4020 through drawSpriteRecordTable.'
   - - 2940
     - c
     - renderMasterListRow
     - '@source: src/bof3/ui/renderMasterListRow.c'
-    - '@behavior: draws one master-list record of the 164-byte record table at 0x80144968 selected by the entry byte: the record icon kind through emitPanelKindSprite, the record texture through drawEncodedTextAt, then three value rows formatted through sprintf into the shared D_80145AD4 buffer and emitted through drawGlyphString with the vertical position taken from the record status bits; the highlight marker selected by the record status word is emitted through func_8014FC90, the record stream at 0x801D3F58 through drawSpriteRecordTable, the record numeric row through renderEntryValueLine, and finally the draw mode, the panel primitive append and the icon primitive whose kind is the icon byte offset by three.'
+    - '@behavior: draws one master-list record of the 164-byte record table at 0x80144968 selected by the entry byte: the record icon kind through emitPanelKindSprite, the record texture through drawEncodedTextAt, then three value rows formatted through sprintf into the shared D_80145AD4 buffer and emitted through drawGlyphString with the vertical position taken from the record status bits; the highlight marker selected by the record status word is emitted through drawStyledTextRun, the record stream at 0x801D3F58 through drawSpriteRecordTable, the record numeric row through renderEntryValueLine, and finally the draw mode, the panel primitive append and the icon primitive whose kind is the icon byte offset by three.'
   - - 3880
     - c
     - renderEntryValueLine
@@ -84,7 +84,7 @@ segments:
     - c
     - renderPanelStrip
     - '@source: src/bof3/ui/renderPanelStrip.c'
-    - '@behavior: draws the shared translucent panel strip at the masked coordinates (arg0, arg1) sized arg2 by arg3: a first FT4 border quad around the 0x10 by 0x10 texture window at (0, 0xF0) whose CLUT column is arg4 * 32 + 0x10 and whose flat colour is 0xAC, then the top/bottom span, the right-inner span and the right edge quads, each queued at texture page 0xF after a GetGraphType call; finally a second 0x100 by 0x100 texture window draw mode followed by the inner fill rectangle from (arg0 + 2, arg1 + 2) to (arg0 + arg2 - 4, arg1 + arg3 - 4) through func_801AEBA0.'
+    - '@behavior: draws the shared translucent panel strip at the masked coordinates (arg0, arg1) sized arg2 by arg3: a first FT4 border quad around the 0x10 by 0x10 texture window at (0, 0xF0) whose CLUT column is arg4 * 32 + 0x10 and whose flat colour is 0xAC, then the top/bottom span, the right-inner span and the right edge quads, each queued at texture page 0xF after a GetGraphType call; finally a second 0x100 by 0x100 texture window draw mode followed by the inner fill rectangle from (arg0 + 2, arg1 + 2) to (arg0 + arg2 - 4, arg1 + arg3 - 4) through fillFlatRectangle.'
   - - 6048
     - c
     - emitPanelKindSprite
@@ -99,67 +99,67 @@ segments:
     - c
     - dispatchModeHandler
     - '@source: src/bof3/ui/dispatchModeHandler.c'
-    - '@behavior: dispatches the mode handler selected by modeIndex through the D_801D41E0 function-pointer table.'
+    - '@behavior: dispatches the mode handler selected by modeIndex through the modeDispatchTable function-pointer table.'
   - - 6676
     - c
     - selectMasterEntryMode
     - '@source: src/bof3/ui/selectMasterEntryMode.c'
-    - '@behavior: when the EXE-side flag helper func_8015B5D4 reports the D_8014554F byte flag as set, stores mode index 5; otherwise, when masterIndex is 9, starts action 46 through func_80150224, writes the phase byte D_80143BB0 as 2 and stores mode index 6; every other master index stores mode index 1.'
+    - '@behavior: when the EXE-side flag helper testSharedFlagBit reports the masterEntryFlagTable byte flag as set, stores mode index 5; otherwise, when masterIndex is 9, starts action 46 through startFrontendAction, writes the phase byte D_80143BB0 as 2 and stores mode index 6; every other master index stores mode index 1.'
   - - 6792
     - c
     - dispatchMasterBaseStep
     - '@source: src/bof3/ui/dispatchMasterBaseStep.c'
-    - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D41FC function-pointer table.'
+    - '@behavior: dispatches the handler selected by handlerIndexState through the masterBaseStepTable function-pointer table.'
   - - 6852
     - c
     - startMasterBaseAction
     - '@source: src/bof3/ui/startMasterBaseAction.c'
-    - '@behavior: passes D_8014554C and masterIndex to the EXE-side flag helper func_8015B580, starts the selected master''s unoffset action through func_80150224, writes the phase byte D_80143BB0 as 2, then advances the handler index D_801D4286.'
+    - '@behavior: passes masterBaseFlagTable and masterIndex to the EXE-side flag helper setSharedFlagBit, starts the selected master''s unoffset action through startFrontendAction, writes the phase byte D_80143BB0 as 2, then advances the handler index handlerIndexState.'
   - - 6968
     - c
     - enterEntryClaimMode
     - '@source: src/bof3/ui/enterEntryClaimMode.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, passes D_8014554F and masterIndex to the EXE-side flag helper func_8015B580, sets modeIndex to 3, then clears the handler index D_801D4286.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, passes masterEntryFlagTable and masterIndex to the EXE-side flag helper setSharedFlagBit, sets modeIndex to 3, then clears the handler index handlerIndexState.'
   - - 7052
     - c
     - dispatchEntryActionRun
     - '@source: src/bof3/ui/dispatchEntryActionRun.c'
-    - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D4204 function-pointer table.'
+    - '@behavior: dispatches the handler selected by handlerIndexState through the entryActionRunTable function-pointer table.'
   - - 7112
     - c
     - startMasterActionRun
     - '@source: src/bof3/ui/startMasterActionRun.c'
-    - '@behavior: starts the selected master''s +5 action through func_80150224, writes the phase byte at 0x80143BB0 as 2, then advances the handler index.'
+    - '@behavior: starts the selected master''s +5 action through startFrontendAction, writes the phase byte at 0x80143BB0 as 2, then advances the handler index.'
   - - 7212
     - c
     - prepareAllOwnedCheck
     - '@source: src/bof3/ui/prepareAllOwnedCheck.c'
-    - '@behavior: when the phase byte at 0x80143BB0 is not 2, starts the selected master''s +6 action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
+    - '@behavior: when the phase byte at 0x80143BB0 is not 2, starts the selected master''s +6 action through startFrontendAction, writes the phase byte as 2, then advances the handler index handlerIndexState.'
   - - 7344
     - c
     - waitAllEntriesOwned
     - '@source: src/bof3/ui/waitAllEntriesOwned.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, switches modeIndex to 3 and clears the handler index D_801D4286 as soon as one of the D_80146254 0x140-byte-stride records at D_80145FCC selects a 164-byte record whose owner byte in D_80144983 differs from masterIndex; only while every visible record still belongs to the selected master does it start that master''s +7 action through func_80150224, write the phase byte as 2 and advance the handler index.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, switches modeIndex to 3 and clears the handler index handlerIndexState as soon as one of the D_80146254 0x140-byte-stride records at characterIndexTable selects a 164-byte record whose owner byte in masterRecordOwnerTable differs from masterIndex; only while every visible record still belongs to the selected master does it start that master''s +7 action through startFrontendAction, write the phase byte as 2 and advance the handler index.'
   - - 7624
     - c
     - prepareNoneOwnedCheck
     - '@source: src/bof3/ui/prepareNoneOwnedCheck.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +8 action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +8 action through startFrontendAction, writes the phase byte as 2, then advances the handler index handlerIndexState.'
   - - 7756
     - c
     - waitNoEntriesOwned
     - '@source: src/bof3/ui/waitNoEntriesOwned.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, switches modeIndex to 4 and clears the handler index D_801D4286 as soon as one of the D_80146254 0x140-byte-stride records at D_80145FCC selects a 164-byte record whose owner byte in D_80144983 equals masterIndex; only when no visible record belongs to the selected master does it start that master''s +9 action through func_80150224, write the phase byte as 2 and advance the handler index.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, switches modeIndex to 4 and clears the handler index handlerIndexState as soon as one of the D_80146254 0x140-byte-stride records at characterIndexTable selects a 164-byte record whose owner byte in masterRecordOwnerTable equals masterIndex; only when no visible record belongs to the selected master does it start that master''s +9 action through startFrontendAction, write the phase byte as 2 and advance the handler index.'
   - - 8036
     - c
     - finishMasterActionRun
     - '@source: src/bof3/ui/finishMasterActionRun.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +4 action through func_80150224, writes the phase byte as 2, sets the mode index to 6, and clears the handler index D_801D4286.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +4 action through startFrontendAction, writes the phase byte as 2, sets the mode index to 6, and clears the handler index handlerIndexState.'
   - - 8168
     - c
     - dispatchEntryClaimRun
     - '@source: src/bof3/ui/dispatchEntryClaimRun.c'
-    - '@behavior: dispatches the handler selected by D_801D4286 through the D_801D421C function-pointer table.'
+    - '@behavior: dispatches the handler selected by handlerIndexState through the entryClaimRunTable function-pointer table.'
   - - 8228
     - c
     - startEntryClaimPanel
@@ -174,17 +174,17 @@ segments:
     - c
     - claimSelectedEntry
     - '@source: src/bof3/ui/claimSelectedEntry.c'
-    - '@behavior: when the D_801D4284 byte is set, starts the selected master''s +4 action through func_80150224, writes the phase byte D_80143BB0 as 2, sets modeIndex to 6 and clears the handler index D_801D4286; otherwise copies the first five bytes of the record selected by the D_801D428A step through D_80145FCC into the D_801490D8 work buffer and clears its terminator, sets that record''s owner byte D_80144983 to masterIndex, copies that record''s own byte +6 into record offset 0x84, copies the six per-master bytes D_801D4154[masterIndex*6 .. +5] into record offsets 0x85..0x8A, then starts the selected master''s +0xA action through func_80150224, writes the phase byte as 2 and advances the handler index.'
+    - '@behavior: when the alternateEntryState byte is set, starts the selected master''s +4 action through startFrontendAction, writes the phase byte D_80143BB0 as 2, sets modeIndex to 6 and clears the handler index handlerIndexState; otherwise copies the first five bytes of the record selected by the entryCursorStepState step through characterIndexTable into the itemNameStrings work buffer and clears its terminator, sets that record''s owner byte masterRecordOwnerTable to masterIndex, copies that record''s own byte +6 into record offset 0x84, copies the six per-master bytes masterClaimFieldTable[masterIndex*6 .. +5] into record offsets 0x85..0x8A, then starts the selected master''s +0xA action through startFrontendAction, writes the phase byte as 2 and advances the handler index.'
   - - 9412
     - c
     - startEntryClaimAction
     - '@source: src/bof3/ui/startEntryClaimAction.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +0xB action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +0xB action through startFrontendAction, writes the phase byte as 2, then advances the handler index handlerIndexState.'
   - - 9544
     - c
     - recheckAllEntriesOwned
     - '@source: src/bof3/ui/recheckAllEntriesOwned.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, clears the handler index D_801D4286 as soon as one of the D_80146254 records at D_80145FCC selects a 164-byte record whose owner byte in D_80144983 differs from masterIndex; while every record still belongs to the selected master it starts that master''s +7 action through func_80150224, writes the phase byte as 2 and advances the handler index.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, clears the handler index handlerIndexState as soon as one of the D_80146254 records at characterIndexTable selects a 164-byte record whose owner byte in masterRecordOwnerTable differs from masterIndex; while every record still belongs to the selected master it starts that master''s +7 action through startFrontendAction, writes the phase byte as 2 and advances the handler index.'
   - - 9816
     - c
     - startEntryActionMode0
@@ -194,7 +194,7 @@ segments:
     - c
     - dispatchEntryReleaseStep
     - '@source: src/bof3/ui/dispatchEntryReleaseStep.c'
-    - '@behavior: dispatches the handler selected by D_801D4286 from the D_801D4240 table.'
+    - '@behavior: dispatches the handler selected by handlerIndexState from the entryReleaseStepTable table.'
   - - 10000
     - c
     - startEntryReleasePanel
@@ -209,17 +209,17 @@ segments:
     - c
     - releaseSelectedEntry
     - '@source: src/bof3/ui/releaseSelectedEntry.c'
-    - '@behavior: when the D_801D4284 byte is set, starts the selected master''s +4 action through func_80150224, writes the phase byte D_80143BB0 as 2, sets modeIndex to 6 and clears the handler index D_801D4286; otherwise copies the first five bytes of the record selected by the D_801D428A step through D_80145FCC into the D_801490D8 work buffer and clears its terminator, sets that record''s owner byte D_80144983 to 0xFF and clears the seven bytes at record offsets 0x84..0x8A, then starts the selected master''s +0xC action through func_80150224, writes the phase byte as 2 and advances the handler index.'
+    - '@behavior: when the alternateEntryState byte is set, starts the selected master''s +4 action through startFrontendAction, writes the phase byte D_80143BB0 as 2, sets modeIndex to 6 and clears the handler index handlerIndexState; otherwise copies the first five bytes of the record selected by the entryCursorStepState step through characterIndexTable into the itemNameStrings work buffer and clears its terminator, sets that record''s owner byte masterRecordOwnerTable to 0xFF and clears the seven bytes at record offsets 0x84..0x8A, then starts the selected master''s +0xC action through startFrontendAction, writes the phase byte as 2 and advances the handler index.'
   - - 11028
     - c
     - startEntryReleaseAction
     - '@source: src/bof3/ui/startEntryReleaseAction.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +0xD action through func_80150224, writes the phase byte as 2, then advances the handler index D_801D4286.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, starts the selected master''s +0xD action through startFrontendAction, writes the phase byte as 2, then advances the handler index handlerIndexState.'
   - - 11160
     - c
     - recheckNoEntriesOwned
     - '@source: src/bof3/ui/recheckNoEntriesOwned.c'
-    - '@behavior: when the phase byte D_80143BB0 is not 2, scans the D_80146254 0x140-byte-stride records at D_80145FCC and clears the handler index D_801D4286 as soon as one of them selects a 164-byte record whose owner byte in D_80144983 equals masterIndex; only when no visible record belongs to the selected master does it start that master''s +9 action through func_80150224, write the phase byte as 2 and advance the handler index.'
+    - '@behavior: when the phase byte D_80143BB0 is not 2, scans the D_80146254 0x140-byte-stride records at characterIndexTable and clears the handler index handlerIndexState as soon as one of them selects a 164-byte record whose owner byte in masterRecordOwnerTable equals masterIndex; only when no visible record belongs to the selected master does it start that master''s +9 action through startFrontendAction, write the phase byte as 2 and advance the handler index.'
   - - 11432
     - c
     - startEntryActionMode02
@@ -229,12 +229,12 @@ segments:
     - c
     - dispatchEntryConfirmStep
     - '@source: src/bof3/ui/dispatchEntryConfirmStep.c'
-    - '@behavior: dispatches the handler selected by D_801D4286 from the D_801D4264 table.'
+    - '@behavior: dispatches the handler selected by handlerIndexState from the entryConfirmStepTable table.'
   - - 11616
     - c
     - restartEntryCursorStep
     - '@source: src/bof3/ui/restartEntryCursorStep.c'
-    - '@behavior: starts the selected master''s +5 action through func_80150224, writes the phase byte at 0x80143BB0 as 2, clears the 0x801D428A step byte, then advances the handler index.'
+    - '@behavior: starts the selected master''s +5 action through startFrontendAction, writes the phase byte at 0x80143BB0 as 2, clears the 0x801D428A step byte, then advances the handler index.'
   - - 11724
     - c
     - copySelectedPrefixBuffer
@@ -244,7 +244,7 @@ segments:
     - c
     - confirmSelectedEntry
     - '@source: src/bof3/ui/confirmSelectedEntry.c'
-    - '@behavior: when the phase byte 0x80143BB0 is not 2, reads the record byte selected by the 0x801D428A step through 0x80145FCC and compares the owner byte of that 164-byte record in 0x80144983 with masterIndex; when they differ nothing starts. Otherwise the difference between the record byte +6 and its byte +0x84 selects the master confirmation path keyed by the owner byte: 0xB, 0xD and 0xE set bit 3, 4 or 5 of 0x80144F59 and 0xC additionally tests the flag 0x6C of the flag bank at masterIndex + 0x63B through func_8015B5D4, runs the addGroupedEntryQuantity gate and sets that flag through func_8015B580; each of those paths copies the record prefix into the shared work buffer only once the difference reaches three. Every other owner byte scans the twelve-byte per-master descriptor at 0x801D4088, whose six (limit, gate bit) pairs are tested in order: the first pair whose limit the difference does not fall short of, whose bit is clear in the masterIndex + 0x693 gate table and which func_801651DC confirms copies the same prefix, fills the 0x801490F8 name buffer from the 0x801CA70C ability record selected by the gate byte and sets that gate bit. Whenever one of those paths ran, the selected master''s +0xE action is started through func_80150224 and the phase byte is written as 2; the handler index 0x801D4286 is advanced either way.'
+    - '@behavior: when the phase byte 0x80143BB0 is not 2, reads the record byte selected by the 0x801D428A step through 0x80145FCC and compares the owner byte of that 164-byte record in 0x80144983 with masterIndex; when they differ nothing starts. Otherwise the difference between the record byte +6 and its byte +0x84 selects the master confirmation path keyed by the owner byte: 0xB, 0xD and 0xE set bit 3, 4 or 5 of 0x80144F59 and 0xC additionally tests the flag 0x6C of the flag bank at masterIndex + 0x63B through testSharedFlagBit, runs the addGroupedEntryQuantity gate and sets that flag through setSharedFlagBit; each of those paths copies the record prefix into the shared work buffer only once the difference reaches three. Every other owner byte scans the twelve-byte per-master descriptor at 0x801D4088, whose six (limit, gate bit) pairs are tested in order: the first pair whose limit the difference does not fall short of, whose bit is clear in the masterIndex + 0x693 gate table and which checkAbilityGrant confirms copies the same prefix, fills the 0x801490F8 name buffer from the 0x801CA70C ability record selected by the gate byte and sets that gate bit. Whenever one of those paths ran, the selected master''s +0xE action is started through startFrontendAction and the phase byte is written as 2; the handler index 0x801D4286 is advanced either way.'
   - - 12912
     - c
     - advanceEntryCursor

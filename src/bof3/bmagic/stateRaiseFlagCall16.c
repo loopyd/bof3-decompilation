@@ -5,7 +5,7 @@
  * address-anchored spelling that the generated undefined-syms map binds. The
  * neighbouring battle lifts name the same word; nothing in this payload
  * establishes a field role beyond the flag bit, so the name stays anchored. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared main-executable helper at 0x801E5988, outside this overlay's image.
  * The exact sibling lifts in this tree call it with no arguments and keep no
@@ -38,7 +38,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  * @residual none
  */
 void stateRaiseFlagCall(void) {
-  u16 *flags = (u16 *)&D_801462E8;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

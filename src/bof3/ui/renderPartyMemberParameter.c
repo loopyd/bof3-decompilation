@@ -66,10 +66,10 @@ extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 /* Main-exe text handle query: returns the handle that the byte index selects,
  * which this body hands on as the text argument of drawEncodedTextAt.
  * @source 0x801502D0 */
-extern u32 func_801502D0(u32 arg0);
+extern u32 resolveTextHandle(u32 arg0);
 
 /* Main-exe glyph-run attribute writer: the two constants 0 and 8 this body
- * passes, then the handle func_801502D0 returns for the badge byte.
+ * passes, then the handle resolveTextHandle returns for the badge byte.
  * @source 0x8016620C */
 extern void func_8016620C(u32 arg0, u32 arg1, u32 arg2);
 
@@ -103,8 +103,8 @@ typedef struct ShisuParameterPanelRecord {
  *   buffer D_80145AD4 and drawn through drawGlyphString at (x+0x30, y+0xA),
  *   (x+0x30, y+0x17), (x+0x78, y+0xA) and (x+0x78, y+0x17) with the shade 0.
  *   When the record badge byte 0x1B does not read 0xFF it hands the handle
- *   func_801502D0 returns for that byte plus 0x111 to func_8016620C with the
- *   constants 0 and 8, and draws the handle func_801502D0 returns for 0x34 at
+ *   resolveTextHandle returns for that byte plus 0x111 to func_8016620C with the
+ *   constants 0 and 8, and draws the handle resolveTextHandle returns for 0x34 at
  *   (x+0xB, y+0x22) with the mask 0xFF. It closes with the sprite stream
  *   D_801D9834 at the panel origin, the stream D_801D9860 once per each of the
  *   sixteen cells at x + cell*8, and the stream D_801D986C at the panel origin,
@@ -168,9 +168,9 @@ void renderPartyMemberParameter(u16 x, u16 y, u8 index) {
   drawGlyphString((s16)(x + 0x78), (s16)(y + 0x17), 0, D_80145AD4);
 
   if ((record->badge & 0xFF) != 0xFF) {
-    func_8016620C(0, 8, func_801502D0(record->badge + 0x111));
+    func_8016620C(0, 8, resolveTextHandle(record->badge + 0x111));
     drawEncodedTextAt((s16)(x + 0xB), (s16)(y + 0x22), 0, 0xFF,
-                  func_801502D0(0x34));
+                  resolveTextHandle(0x34));
   }
 
   drawSpriteRecordTable((s16)x, (s16)y, D_801D9834, 0);

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_801C1400(u32 arg0);
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FDE50
@@ -14,13 +14,13 @@ void func_801C1630(void);
  * 0x801FE4BC that is terminated by a null word at 0x801FE554, so the overlay
  * invokes it indirectly through func_801FD280 and no in-image jal targets it.
  * The two entries around it (0x801FDE0C and 0x801FDE80) run the same three-call
- * tail preceded by func_80166E88(7, ...).
+ * tail preceded by armEffectGroup(7, ...).
  * @status exact
  * @match 100.00
  * @residual none
  */
 void callEffectCommit(void) {
   func_801C1400(0);
-  func_801C187C(6);
+  tearEffectById(6);
   func_801C1630();
 }

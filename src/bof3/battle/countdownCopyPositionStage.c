@@ -1,11 +1,11 @@
 #include "bof3/battle/battle15_internal.h"
 
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* @source 0x800AE574
  * @behavior Decrements work byte +0x09 modulo 256. On zero, copies the
  *   current local record's words +0x34 through +0x3C to scratch work, calls
- *   func_800AF764, sets counter +0x10 to -14, clears byte +0x09, subtracts
+ *   updateBattleWorkPass, sets counter +0x10 to -14, clears byte +0x09, subtracts
  *   24 from halfword +0x2E and byte +0x0A from halfword +0x30, sets byte
  *   +0x0A to 1, and advances work byte +0x01.
  * @status partial
@@ -34,7 +34,7 @@ void countdownCopyPositionStage(void)
         destination[13] = source[13];
         destination[14] = source[14];
         destination[15] = source[15];
-        func_800AF764();
+        updateBattleWorkPass();
         work = g_battle_work;
         FIELD_REF(s32, work, 0x10) = -14;
         first = FIELD_REF(u16, work, 0x2E) - 24;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* @source 0x801F47F0
  * @behavior Advances the scratch work record published through the pointer cell
@@ -54,7 +54,7 @@ void stateLevelAccumulatorsMarker(void) {
     cursor[0x5d] = 0;
     scratchpadWorkPointer[4] = 0;
   } else {
-    work = D_80146884;
+    work = workRecordCursorState;
     *(u16*)(work + 0x7e) -= 2;
   }
 }

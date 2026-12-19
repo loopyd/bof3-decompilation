@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801454F2 @kind unknown */
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 /* @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 
@@ -30,7 +30,7 @@ void stateArmGatedRecord(
     void) {
   u8* record;
 
-  if (D_801454F2 == 2) {
+  if (workGateModeState == 2) {
     return;
   }
   if ((D_80146258 & 0x100u) != 0) {

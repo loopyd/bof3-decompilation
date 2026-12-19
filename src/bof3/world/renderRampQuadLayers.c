@@ -15,7 +15,7 @@ extern volatile u16 workScreenY; /* @source 0x1F800036 @kind data */
 /* Scratchpad screen pair at 0x1F800034 written by the per-layer RotTransPers.
  * The x halfword is read through this array while the y halfword at 0x36 is
  * read through its absolute fixed address. */
-extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
+extern u16 projectedScreenPairState[]; /* @source 0x1F800034 @kind data */
 
 /* Shared frame counter whose low three bits select the per-layer angle seed
  * and whose unsigned division by three feeds the center quad half size. */
@@ -177,7 +177,7 @@ void renderRampQuadLayers(s32 arg0) {
       /* Unused reservation restoring the original 0x70-byte frame size. */
       s32 pad[4];
     }
-    sxy = D_1F800034;
+    sxy = projectedScreenPairState;
     v->vx = -0x1F40;
     SPAD_REF(s16, 0x16u) = base;
     SPAD_REF(s16, 0x18u) = -0x1C0;

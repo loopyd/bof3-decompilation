@@ -2,35 +2,35 @@
 
 /* @source 0x801D51B8
  * @behavior shop sub-step handler at table entry 0xA of the sub-step handler
- *           table D_801E530C, which dispatchUiSubTable1 dispatches with the UI
+ *           table valuePanelSubstepTable, which dispatchUiSubTable1 dispatches with the UI
  *           sub-step byte D_80148652 as index: it emits the shop panel strip
  *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
  *           CLUT-bank byte clutBank as the fifth argument, submits the
  *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the value
- *           returned by func_801502D0(D_801E60EC + 0x85) as its fifth
+ *           returned by resolveTextHandle(panelVariantState + 0x85) as its fifth
  *           argument, draws the panel row through func_801D67B0(0x20, 0x30, 0)
  *           and clears the panel through runEachOccupiedStep with five zero
  *           arguments.
  *           It writes the selected save slot only while the main-RAM panel
  *           action id D_8018E228 still reads zero. That arm formats the save
  *           name into the shared text buffer D_80145AD4 through sprintf with
- *           the payload's 16-character save-name prefix D_801D0C20, whose
+ *           the payload's 16-character save-name prefix saveNameFormatStrings, whose
  *           format text continues into the payload's "%02d", and the selected
- *           slot byte D_801E6074; it then hands that name to runEachOccupiedStep with
+ *           slot byte saveSlotCursorState; it then hands that name to runEachOccupiedStep with
  *           the constants 1, 1 and 0 and plays the cue 0x107 through
- *           func_8015DF18 when the sign-extended low byte of the result reads
+ *           queueFrontendCue when the sign-extended low byte of the result reads
  *           -1. Otherwise it re-formats the name, publishes the units digit
  *           byte D_80145AE5 of that name plus 0xD1 into the bracket-entry byte
- *           D_801E6108, prepares the save-data image through
+ *           headerSlotIndexState, prepares the save-data image through
  *           prepareSaveDataImage, re-formats the name once
  *           more and hands it to runEachOccupiedStep with the constants 2, 0x12B0 and
  *           0, playing the same 0x107 cue on the -1 result. When that second
  *           submission reports no failure it publishes the selected slot's
- *           panel record through copyPanelRecordState with the slot byte D_801E6074
+ *           panel record through copyPanelRecordState with the slot byte saveSlotCursorState
  *           and the live save-data image base D_801448D8, arms the panel
  *           action id with 8, the sub-step byte and the frame timer phaseTimer
- *           with 0xC and 0x3C, and the overlay byte D_801E60F0 with 2. Every
+ *           with 0xC and 0x3C, and the overlay byte selectorRowState with 2. Every
  *           exit arms the sub-step byte with 0xC, which enters the following
  *           table entry func_801D543C; an action id other than zero arms that
  *           byte alone.
@@ -53,28 +53,28 @@ void drawShopSavePanel(void) {
   clutCell = &clutBank;
 
   renderPanelStrip(0x14, 0x12, 0x118, 0x13, *clutCell);
-  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(D_801E60EC + 0x85));
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, resolveTextHandle(panelVariantState + 0x85));
   func_801D67B0(0x20, 0x30, 0);
   runEachOccupiedStep(0, 0, 0, 0, 0);
   if (D_8018E228 != 0) {
     D_80148652 = 0xC;
     return;
   }
-  sprintf((char*)D_80145AD4, D_801D0C20, D_801E6074);
+  sprintf((char*)D_80145AD4, saveNameFormatStrings, saveSlotCursorState);
   if ((s8)runEachOccupiedStep(1, D_80145AD4, 1, 1, 0) != -1) {
-    sprintf((char*)D_80145AD4, D_801D0C20, D_801E6074);
-    D_801E6108 = D_80145AE5 + 0xD1;
+    sprintf((char*)D_80145AD4, saveNameFormatStrings, saveSlotCursorState);
+    headerSlotIndexState = D_80145AE5 + 0xD1;
     prepareSaveDataImage();
-    sprintf((char*)D_80145AD4, D_801D0C20, D_801E6074);
+    sprintf((char*)D_80145AD4, saveNameFormatStrings, saveSlotCursorState);
     if ((s8)runEachOccupiedStep(1, D_80145AD4, 2, 0x12B0, 0) != -1) {
-      copyPanelRecordState(D_801E6074, clutCell - 0x7A);
+      copyPanelRecordState(saveSlotCursorState, clutCell - 0x7A);
       D_8018E228 = 8;
       D_80148652 = 0xC;
       phaseTimer = 0x3C;
-      D_801E60F0 = 2;
+      selectorRowState = 2;
       return;
     }
   }
-  func_8015DF18(0x107);
+  queueFrontendCue(0x107);
   D_80148652 = 0xC;
 }

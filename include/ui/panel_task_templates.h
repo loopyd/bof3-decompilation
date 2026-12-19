@@ -42,7 +42,7 @@
   void func(void) {                                                            \
     PanelTask* task_root;                                                      \
     task_root = panelTaskRoot;                                                    \
-    func_801647C4(task_root->x, task_root->field_06, 0);                       \
+    drawCursorMarker(task_root->x, task_root->field_06, 0);                       \
   }
 
 #define PANEL_RETREAT_X_CLAMP(func, limit)                                     \

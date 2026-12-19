@@ -26,9 +26,9 @@ void countdownRetreatEnemySlot(void)
         } else {
             slot = (u8)claimFreeActionSlot(0u, 1u);
             queued_work = D_1F800044;
-            D_801EC330[slot].pad_07[0] = 3;
-            FIELD_REF(u8, &D_801EC330[slot], 0x27) = 0;
-            D_801EC330[slot].ptr_74 = (u32)queued_work;
+            queuedSlotStoreTable[slot].pad_07[0] = 3;
+            FIELD_REF(u8, &queuedSlotStoreTable[slot], 0x27) = 0;
+            queuedSlotStoreTable[slot].ptr_74 = (u32)queued_work;
         }
         D_1F800044->unk_03++;
     }

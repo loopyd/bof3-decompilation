@@ -9,5 +9,5 @@
  * @residual none
  */
 void stateStoreEstimate2(void) {
-  D_8014639C.record[2] = func_800A4294(2);
+  selectionRecordPointerState.record[2] = func_800A4294(2);
 }

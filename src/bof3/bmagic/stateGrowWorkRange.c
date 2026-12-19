@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared main-executable service called after the two work bytes advance, the
  * same no-argument helper the same-target lifts callDispatchStepService and
  * renderPointHeadingHit also call. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Overlay step that follows this body in the payload and stays an asm boundary
  * of this target, so it keeps its raw name; this target's map names the
@@ -26,8 +26,8 @@ extern void stateCompactWorkRows(void); /* @source 0x801F02B0 */
  *           the frame is created and again inside the guarded block.
  *           While work byte 0x0A is below 8 in an unsigned compare the body
  *           advances work byte 0x0B and work byte 0x0A by one each, the second
- *           store filling the call delay slot of func_800AF764, and then calls
- *           the shared helper func_800AF764 and the overlay step
+ *           store filling the call delay slot of updateBattleWorkPass, and then calls
+ *           the shared helper updateBattleWorkPass and the overlay step
  *           stateCompactWorkRows.
  *           After that guard it re-reads the cell into its own pointer and,
  *           when work byte 0x0A equals 8, copies that byte into work byte 0x09
@@ -44,7 +44,7 @@ void stateGrowWorkRange(void) {
   if (g_battle_work[0xA] < 8) {
     g_battle_work[0xB] += 1;
     g_battle_work[0xA] += 1;
-    func_800AF764();
+    updateBattleWorkPass();
     stateCompactWorkRows();
   }
   work = g_battle_work;

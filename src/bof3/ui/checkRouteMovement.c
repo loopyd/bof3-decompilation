@@ -21,8 +21,8 @@ s32 checkRouteMovement(struct GameWorkArea* arg) {
   u8  route;
 
   route = arg->route_index_08 & 7;
-  s0 = arg->coord_x_34 + D_80181B94[route * 2];
-  s1 = arg->coord_y_38 + D_80181B98[route * 2];
+  s0 = arg->coord_x_34 + routeOffsetXTable[route * 2];
+  s1 = arg->coord_y_38 + routeOffsetYTable[route * 2];
 
   result = projectRoutePosition(arg);
   second_x = s0;

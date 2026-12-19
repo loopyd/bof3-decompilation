@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
 /* @source 0x8017F974 @kind table */
@@ -25,8 +25,8 @@ typedef struct Area12114FrontEndRecord {
 /* @source 0x80143FC8 @kind table */
 extern Area12114FrontEndRecord recordTable[];
 
-void func_8015AC8C(u8* arg0);
-u32 func_80166140(u32 arg0);
+void releaseBoundObject(u8* arg0);
+u32 querySharedSelector(u32 arg0);
 s32 findFreeRecord(void);
 void publishMeterPosition(
     void);
@@ -60,15 +60,15 @@ void armMeterTintEntries(
   u8 index;
   s32 i;
 
-  scratchpadWorkRecord[8] = D_80145E98;
-  func_8015AC8C((u8*)(*(u32*)((u8*)selectedRecordPointerTable[D_80143F00] + 8) + 8));
+  scratchpadWorkRecord[8] = recordGameModeTable;
+  releaseBoundObject((u8*)(*(u32*)((u8*)selectedRecordPointerTable[D_80143F00] + 8) + 8));
   ((s8*)scratchpadWorkRecord)[0x5D] = -0x80;
   ((s8*)scratchpadWorkRecord)[0x5E] = -0x80;
   ((s8*)scratchpadWorkRecord)[0x5F] = -0x80;
   scratchpadWorkRecord[1] += 1;
   publishMeterPosition();
   if (D_80143F00 == 0x68) {
-    if (func_80166140(0xA) == 0) {
+    if (querySharedSelector(0xA) == 0) {
       return;
     }
   }

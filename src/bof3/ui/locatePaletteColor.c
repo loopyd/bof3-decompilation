@@ -14,8 +14,8 @@ u8 locatePaletteColor(u8 value) {
   for (row = 0u; row < 4u; row++) {
     for (column = 0u; column < 0x10u; column++) {
       if (D_80145D54[row][column] == value) {
-        D_1F800000[0] = row;
-        D_1F800000[1] = column;
+        scratchpadTypeFlagsTable[0] = row;
+        scratchpadTypeFlagsTable[1] = column;
         return value;
       }
     }

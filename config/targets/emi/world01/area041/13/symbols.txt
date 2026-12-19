@@ -1,6 +1,6 @@
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
-D_801D4286 = 0x801D4286;
+handlerIndexState = 0x801D4286;
 callWorkStepTable = 0x801F2C04;
 stateSelectFlagBand = 0x801F2C48;
 advanceFlaggedSubstep = 0x801F2DA8;

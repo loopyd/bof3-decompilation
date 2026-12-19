@@ -20,7 +20,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Work record this entry publishes into the scratchpad cell. The body reads the
  * record's word pair at 0x34 and 0x38, the same position pair the exact battle
- * lift func_801DF3F8 republishes from D_80143F24/D_80143F28, so the declaration
+ * lift func_801DF3F8 republishes from workPositionXState/workPositionYState, so the declaration
  * is a byte image and those two words stay offset-anchored. */
 extern u8 D_801EBDD8; /* @source 0x801EBDD8 @kind unknown */
 
@@ -36,8 +36,8 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * is the position pair this entry averages the published record against. Signed
  * words, because the original divides the difference with the two-instruction
  * sign fix-up of a signed division by two. */
-extern s32 D_80143F24; /* @source 0x80143F24 @kind unknown */
-extern s32 D_80143F28; /* @source 0x80143F28 @kind unknown */
+extern s32 workPositionXState; /* @source 0x80143F24 @kind unknown */
+extern s32 workPositionYState; /* @source 0x80143F28 @kind unknown */
 
 /* Shared fixed-point channel pair and its scale halfword in main RAM, outside
  * this overlay's image. The bmagic lifts add their motion pair into the same two
@@ -45,7 +45,7 @@ extern s32 D_80143F28; /* @source 0x80143F28 @kind unknown */
  * channel base, and the world lifts publish a scale halfword at the same 0x2E
  * offset. Signed words here because this body stores a signed midpoint in
  * them. */
-extern s32 D_80149308; /* @source 0x80149308 @kind unknown */
+extern s32 renderPairXState; /* @source 0x80149308 @kind unknown */
 extern s32 D_8014930C; /* @source 0x8014930C @kind unknown */
 extern u16 D_8014932E; /* @source 0x8014932E @kind unknown */
 
@@ -55,8 +55,8 @@ extern u16 D_8014932E; /* @source 0x8014932E @kind unknown */
  * loaded pointers. 0x801463AC is the third slot of the same trio. The exact
  * same-target sibling publishFlagHooks2 writes the same
  * three slots in the same order through the same slot type. */
-extern Boss03816Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss03816Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss03816Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss03816Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss03816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* Shared main-executable helper the bmagic and boss lifts call with no
@@ -98,16 +98,16 @@ void publishHooksCenterChannel(
     void) {
   u8 *work;
 
-  D_801463A4 =
+  battleFrontHookState =
       stateFlagProgressSwitch;
-  D_801463A8 = noopHandler7;
+  battleFrontendHookState = noopHandler7;
   D_801463AC = (Boss03816Handler)noopStub;
   D_80146384 = 0x40;
   scratchpadWorkPointer = &D_801EBDD8;
   func_800AFD9C();
   work = scratchpadWorkPointer;
-  D_80149308 = D_80143F24 + (*(s32 *)(work + 0x34) - D_80143F24) / 2;
-  D_8014930C = D_80143F28 + (*(s32 *)(work + 0x38) - D_80143F28) / 2;
+  renderPairXState = workPositionXState + (*(s32 *)(work + 0x34) - workPositionXState) / 2;
+  D_8014930C = workPositionYState + (*(s32 *)(work + 0x38) - workPositionYState) / 2;
   D_8014932E = 0x20;
 }
 

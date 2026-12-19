@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FD534
  * @behavior Calls the resident helper at 0x8015C088, sets sub-state byte
@@ -18,9 +18,9 @@ void func_8015C088(void);
  * @residual none
  */
 void requestState23Sub5(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 5;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146874 = 0x17;
 }

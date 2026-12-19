@@ -50,32 +50,32 @@ extern u16 callWorkStepTable5[];
 extern u8 D_80144F5A;
 /* @source 0x80145E90 @kind unknown — work base published as the scratchpad
  * work cursor by publishFromModeTable. */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80145EBE @kind unknown */
-extern s16 D_80145EBE;
+extern s16 recordPosXTable;
 /* @source 0x80145EC0 @kind unknown */
-extern s16 D_80145EC0;
+extern s16 recordPosYTable;
 /* @source 0x801F4CE0 @kind table — byte table the front-end record seeder
  * publishFromModeTable indexes with the party selector byte at 0x80144F5A for
- * the record word +0x10 it forwards to func_8015CB18. */
-extern u8 D_801F4CE0[];
+ * the record word +0x10 it forwards to seedFrontendRecord. */
+extern u8 partyRecordValueTable[];
 /* @source 0x801F33EC @kind table — the overlay's entry-mode dispatch table:
  * the entry dispatcher selects one handler with the scratch cursor's mode byte
  * at offset 1. */
 extern void (*workStepHandlers[])(void);
 /* @source 0x801F33FC @kind table — four signed ring x offsets (1, -1, -1, 1)
  * stepped with the four ring angles by dispatchRingSteps. */
-extern s32 D_801F33FC[];
+extern s32 ringOffsetXTable[];
 /* @source 0x801F340C @kind table — four signed ring y offsets (1, 1, -1, -1)
- * paired with D_801F33FC by dispatchRingSteps. */
-extern s32 D_801F340C[];
+ * paired with ringOffsetXTable by dispatchRingSteps. */
+extern s32 ringOffsetYTable[];
 /* @source 0x1F800044 @kind unknown — scratchpad work cursor. */
 extern u8* scratchpadWorkPointer;
 
 void game_stop_selection_fx(u32 effect_group, s32 effect_id);
-void func_8015B580(void* arg0, u8 bit_index);
-void func_8015B5A8(void* arg0, u8 bit_index);
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+void setSharedFlagBit(void* arg0, u8 bit_index);
+void clearSharedFlagBit(void* arg0, u8 bit_index);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 /* @behavior shared scenario reward gate: reports the state of the (group, id)
  * pair selected by the first two bytes of the four-byte ability id.
  * @source 0x801650B4
@@ -83,7 +83,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
  * the work-cursor service step with cue id 0x20D. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x8019601C — front-end record allocator: returns the index of the
  * next free 0x74-byte record at 0x80143FC8, or 0xFF when the table is full. */
@@ -102,7 +102,7 @@ void dispatchRingSteps(u32* arg0, u32 arg1);
 /* @source 0x8017A954 — shared libgpu POLY_F3 setter (four-word packet, code
  * 0x20) verified in the shipped executable; absent from the SDK map, so it
  * stays target-local. */
-void func_8017A954(void* arg0);
+void initFlatTrianglePacket(void* arg0);
 /* @source 0x801AFF04 — shared projector from a three-word point to a screen
  * halfword pair. */
 void func_801AFF04(const void* arg0, void* arg1);

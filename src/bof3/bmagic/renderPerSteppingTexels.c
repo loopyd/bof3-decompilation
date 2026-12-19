@@ -27,10 +27,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x1F800000 through the 0x1F800008 base minus eight, the signed form the
  * original issues, while the tint, the screen pair and the two sampled tone
  * cells are reached from the 0x1F800000 base. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Shared primitive linker: it takes the work record projection pair, the
  * primitive kind and the packet size, links the primitive at g_PrimCursor and
@@ -60,7 +60,7 @@ s32 GetGraphType(void);
  * @behavior Textured quad band of this overlay's work-byte-2 handler group and
  *           the draw pass the step dispatcher at 0x801EF840 reaches from the
  *           untaken side of its byte test, after the shared main-executable
- *           update pass func_800AF764. That jal at 0x801EF8A8 is the only word
+ *           update pass updateBattleWorkPass. That jal at 0x801EF8A8 is the only word
  *           of this payload, of the main executable or of any other extracted
  *           payload under out/binaries that holds this address, and no word of
  *           the fifteen-word handler run based at 0x801F07BC does, so the span
@@ -138,14 +138,14 @@ void renderPerSteppingTexels(
   s32 ub;
   s32 i;
 
-  mid = &D_1F800004;
+  mid = &scratchpadAngleState;
   cells = mid + 2;
   sample = (s16 *)(mid - 2);
   *mid = *(u16 *)(g_battle_work + 0x2E);
-  D_1F800006 = *(u16 *)(g_battle_work + 0x30);
+  scratchpadExtentState = *(u16 *)(g_battle_work + 0x30);
   tint = g_battle_work[0xA];
-  D_1F800000 = g_battle_work[9];
-  D_1F800002 = g_battle_work[9] * 3;
+  scratchpadTypeFlagsTable = g_battle_work[9];
+  scratchpadParamState = g_battle_work[9] * 3;
 
   for (i = 4; i < 0x20; i++) {
     if (GetGraphType() == 1 || GetGraphType() == 2) {

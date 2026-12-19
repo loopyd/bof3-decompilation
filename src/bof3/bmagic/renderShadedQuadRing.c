@@ -2,13 +2,13 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
-extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
+extern SVECTOR scratchpadFarXState; /* @source 0x1F80002C @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
@@ -54,16 +54,16 @@ void renderShadedQuadRing(void)
     long flag;
 
     work = g_battle_work;
-    radius = &D_1F800000;
+    radius = &scratchpadTypeFlagsTable;
     *radius = work[9] * 30;
     if (work[2] >= 2) {
         *radius = (work[9] - 8) * 15 + 240;
     }
-    D_1F800004 = 24;
+    scratchpadAngleState = 24;
     if (work[2] >= 2) {
-        D_1F800004 = 24 - (work[9] - 8) / 2;
+        scratchpadAngleState = 24 - (work[9] - 8) / 2;
     }
-    band = D_1F800004;
+    band = scratchpadAngleState;
     if (band >= 17) {
         shape = &D_1F80001C - 1;
         shade = (band << 3) - 127;
@@ -74,11 +74,11 @@ void renderShadedQuadRing(void)
             D_1F80001C.vx = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
             sample = mathCosineFixed(0);
             D_1F80001C.vy = (sample * ((mathCosineFixed(lower) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
-            D_1F800018 = D_1F800020 = (u32)(mathSineFixed(lower) * SPAD_REF(s16, 0u)) >> 12;
+            scratchpadEdgeZState = D_1F800020 = (u32)(mathSineFixed(lower) * SPAD_REF(s16, 0u)) >> 12;
             sample = mathSineFixed(0);
-            D_1F80002C.vx = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            scratchpadFarXState.vx = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
             sample = mathCosineFixed(0);
-            D_1F80002C.vy = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
+            scratchpadFarXState.vy = (sample * ((mathCosineFixed(upper) * SPAD_REF(s16, 0u)) >> 12)) >> 12;
             D_1F800028 = D_1F800030 = (u32)(mathSineFixed(upper) * SPAD_REF(s16, 0u)) >> 12;
             step = 1;
             ramp = -112;

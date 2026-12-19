@@ -5,12 +5,12 @@ extern u16 D_801490A8;
 extern u8 uiMode;
 extern u8 fairyProgress;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F4980
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on
  *           every path and, while the shared gate byte at 0x801490C7 is zero,
- *           runs the shared front-end startup helper func_8015C088 and then
+ *           runs the shared front-end startup helper startFrontendSession and then
  *           requests state entry 0x3B through the shared state byte at
  *           0x801448EB with progress 0x0A in the shared byte at 0x801448EC. The
  *           gate is read with `lb` (so the cell is s8) and that load is hoisted
@@ -47,7 +47,7 @@ void func_8015C088(void);
 void setProgressGateClear(void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0x3B;
     fairyProgress = 0xA;
   }

@@ -4,7 +4,7 @@ extern u16 D_80143F00;
 extern u32 D_8014686C;
 
 /* Shared scenario flag-word tester at 0x8015B5D4. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Target-local stage helpers in this overlay. */
 void requestIndexedOffsetBounds(u8 index);
@@ -25,7 +25,7 @@ void queuePrimaryCellMatch(void);
 /* @source 0x801F7A9C
  * @behavior Chain slot 3 of the 31-word code-pointer run at 0x801FE288 that
  * callProgressChainHandler indexes with the signed chain byte D_80146872.
- * When the shared flag-word tester func_8015B5D4 reports bit 0x3F clear on
+ * When the shared flag-word tester testSharedFlagBit reports bit 0x3F clear on
  * D_8014686C and the shared event halfword D_80143F00 reads 0x1A, it runs the
  * overlay's ordered bounds gates: bit 0x28 schedules
  * requestIndexedOffsetBounds(0), bit 0x29 schedules requestPrimaryIndexedBounds(0),
@@ -46,19 +46,19 @@ void queuePrimaryCellMatch(void);
  * @residual none
  */
 void runBandBoundsChecks(void) {
-  if (func_8015B5D4(D_8014686C, 0x3F) == 0 && D_80143F00 == 0x1A) {
-    if (func_8015B5D4(D_8014686C, 0x28) != 0) {
+  if (testSharedFlagBit(D_8014686C, 0x3F) == 0 && D_80143F00 == 0x1A) {
+    if (testSharedFlagBit(D_8014686C, 0x28) != 0) {
       requestIndexedOffsetBounds(0);
     }
-    if (func_8015B5D4(D_8014686C, 0x29) != 0) {
+    if (testSharedFlagBit(D_8014686C, 0x29) != 0) {
       requestPrimaryIndexedBounds(0);
     }
-    if (func_8015B5D4(D_8014686C, 7) == 0 ||
-        func_8015B5D4(D_8014686C, 0x34) != 0) {
-      if (func_8015B5D4(D_8014686C, 0x2B) != 0) {
+    if (testSharedFlagBit(D_8014686C, 7) == 0 ||
+        testSharedFlagBit(D_8014686C, 0x34) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x2B) != 0) {
         checkUpperBand18000(5);
       }
-      if (func_8015B5D4(D_8014686C, 0x2C) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x2C) != 0) {
         checkLowerBand18000(5);
       }
     }
@@ -66,13 +66,13 @@ void runBandBoundsChecks(void) {
     checkBackwardBand10000(2);
     checkSkewedBand40000(3);
     checkSkewedBand30000(4);
-    if (func_8015B5D4(D_8014686C, 7) == 0 ||
-        func_8015B5D4(D_8014686C, 0x34) != 0) {
+    if (testSharedFlagBit(D_8014686C, 7) == 0 ||
+        testSharedFlagBit(D_8014686C, 0x34) != 0) {
       checkBackwardBand18000(6);
       checkForwardBand10000(7);
       checkForwardBand50000(8);
     }
-    if (func_8015B5D4(D_8014686C, 0x2E) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x2E) == 0) {
       checkForwardBand40000(9);
       runStartupCellMatch();
     } else {

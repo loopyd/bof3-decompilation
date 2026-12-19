@@ -18,7 +18,7 @@ void dispatchPanelFields(void) {
   u8*                       record;
   u32                       index;
 
-  local_20 = D_801D0FD0;
+  local_20 = panelFieldHandlersTable;
   local_20.handlers[((u8*)battlePanelRoot)[3]]();
 
   index = ((u8*)battlePanelRoot)[0xA];
@@ -32,10 +32,10 @@ void dispatchPanelFields(void) {
     ((u8*)battlePanelRoot)[3] = 3;
   }
 
-  if (D_801EB630[((u8*)battlePanelRoot)[0xA] - 3].unk_94 <
-      (D_801EB630[((u8*)battlePanelRoot)[0xA] - 3].unk_a0 >> 2)) {
-    D_801EB630[((u8*)battlePanelRoot)[0xA] - 3].unk_82 |= 0x2000u;
+  if (enemyReserveRecordsTable[((u8*)battlePanelRoot)[0xA] - 3].unk_94 <
+      (enemyReserveRecordsTable[((u8*)battlePanelRoot)[0xA] - 3].unk_a0 >> 2)) {
+    enemyReserveRecordsTable[((u8*)battlePanelRoot)[0xA] - 3].unk_82 |= 0x2000u;
   } else {
-    D_801EB630[((u8*)battlePanelRoot)[0xA] - 3].unk_82 &= 0xdfffu;
+    enemyReserveRecordsTable[((u8*)battlePanelRoot)[0xA] - 3].unk_82 &= 0xdfffu;
   }
 }

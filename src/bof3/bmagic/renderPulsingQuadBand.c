@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * from the preheader to the tail, stores the pulsing radius through it and
  * reaches the fixed radius as +2 of the same base, so the two stay one live
  * pointer rather than two named halfwords. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad cell 0x1F80001C, the quad the pass loop walks. The original forms
  * its address once and re-bases it by -8 into the leading vertex pair, so the
@@ -25,18 +25,18 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * index lives at 0x1F800008 and its scaled angle at 0x1F80000A. Each is a named
  * halfword because the original publishes it with its own lui %hi plus offset
  * store and never forms a symbol address for the group. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad cells 0x1F80001E, 0x1F80002C and 0x1F80002E: the y halfword of the
  * driving vertex pair and the x and y halfwords of the leading pair. The
  * preheader primes each with its own lui %hi plus offset store, while the pass
  * loop reaches the same three through the quad base at 0x1F800014. */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
-extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the two samples of a
  * twelve-bit turn in the fixed-point scale the >> 12 products below divide out.
@@ -146,22 +146,22 @@ void renderPulsingQuadBand(
 
   sample = mathSineFixed(0);
   work = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   field = *(s32 *)(work + 0x1C);
   field += (sample * (field / 2)) >> 12;
   *radius = field;
   radius[1] = *(s32 *)(work + 0x1C);
   start = (*(s32 *)(work + 0x20) / 64) & 0x3F;
-  D_1F800008 = start;
-  D_1F800004 = work[0xA] * 12;
+  scratchpadWidthState = start;
+  scratchpadAngleState = work[0xA] * 12;
   angle = start << 6;
-  D_1F80000A = angle;
-  D_1F800006 = work[0xA];
+  scratchpadCentreXState = angle;
+  scratchpadExtentState = work[0xA];
   shape = (SVECTOR *)&D_1F80001C;
   shape->vx = (mathSineFixed(angle) * *radius) >> 12;
-  D_1F80001E = (mathCosineFixed(D_1F80000A) * *radius) >> 12;
-  D_1F80002C = (mathSineFixed(D_1F80000A) * radius[1]) >> 12;
-  D_1F80002E = (mathCosineFixed(D_1F80000A) * radius[1]) >> 12;
+  scratchpadMidYState = (mathCosineFixed(scratchpadCentreXState) * *radius) >> 12;
+  scratchpadFarXState = (mathSineFixed(scratchpadCentreXState) * radius[1]) >> 12;
+  scratchpadFarYState = (mathCosineFixed(scratchpadCentreXState) * radius[1]) >> 12;
 
   step = 1;
   phase = radius + 5;

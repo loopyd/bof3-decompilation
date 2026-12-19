@@ -15,12 +15,12 @@ void renderRollDigitRun(u8 arg0) {
   s16                 counter;
   s8                  digit_index;
 
-  slot = D_801EC2E0;
+  slot = queuedSlotState;
   counter = (s16)(FIELD_REF(u16, slot, 0x32u) + 1);
   FIELD_REF(s16, slot, 0x32u) = counter % 10;
   for (digit_index = FIELD_REF(s8, slot, 0x0au); digit_index >= 0;
        digit_index -= 1) {
-    entry = D_801EC2E0;
+    entry = queuedSlotState;
     renderDecimalDigits((s16)(FIELD_REF(u16, entry, 0x36u) - (digit_index * 8) - 0x0cu),
                   FIELD_REF(s16, entry, 0x3au), arg0,
                   (u16)((FIELD_REF(s16, entry, 0x32u) + digit_index) % 10));

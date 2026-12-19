@@ -25,9 +25,9 @@ void armCountdownReadySelect(void) {
     return;
   }
 
-  if (D_80146865 == 1) {
+  if (scenarioWindowState == 1) {
     D_80146866 = 5;
-    D_80146865 = 2;
+    scenarioWindowState = 2;
     g_areaWork->mode = 6;
     return;
   }
@@ -36,8 +36,8 @@ void armCountdownReadySelect(void) {
   currentState = &areaState;
   g_areaWork = &areaState;
 
-  if (D_80146028 == 4) {
-    if (D_8014601A == 1) {
+  if (countdownSelectModeState == 4) {
+    if (countdownReadyFlagState == 1) {
       countdown = stateReadyCountdownTable[rand() & 7];
       g_areaWork = previous;
       previous->mode = 3;

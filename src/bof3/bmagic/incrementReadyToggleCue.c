@@ -6,7 +6,7 @@ extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
 extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
-extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 
 /* @source 0x801F0A80
  * @behavior Calls readiness helper 0x8014DAEC. On a nonzero byte result,
@@ -43,9 +43,9 @@ void incrementReadyToggleCue(void) {
             cueWork = g_battle_work;
             if (cueWork[0xB] == 0) {
                 if (cueWork[9] == 1) {
-                    func_8015DF18(0x104);
+                    queueFrontendCue(0x104);
                 } else {
-                    func_8015DF18(0x100);
+                    queueFrontendCue(0x100);
                 }
             }
         }

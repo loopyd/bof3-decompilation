@@ -12,7 +12,7 @@ extern u8 g_ScenarioProgress;
  * substates 20, 21, 22 and 23 write.
  * @source 0x80146865 @kind unknown
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Signed primary-state byte of the shared state tuple; this overlay's
  * callPrimaryHandler indexes the handler run
@@ -61,7 +61,7 @@ extern u8 D_80143BB0;
 /* Shared front-end cue selector byte read by the closing substate 30.
  * @source 0x80145029 @kind unknown
  */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 
 /* Effect-bank selector byte, armed to 0x1F by substates 13 and 16 and cleared
  * by substates 11, 15, 17 and 19.
@@ -72,7 +72,7 @@ extern u8 D_8014832E;
 /* First word of the shared render pair that substate 15 writes.
  * @source 0x80149308 @kind unknown
  */
-extern u32 D_80149308;
+extern u32 renderPairXState;
 /* Second word of the same pair.
  * @source 0x8014930C @kind unknown
  */
@@ -103,7 +103,7 @@ extern u8 recordTable[];
 /* Row byte 5, the entry handler selector that substate 3 seeds with 0x29.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Signed scale table indexed by the substate-6 countdown masked to three bits:
  * each entry is shifted left by 6 and added to D_80149318.
@@ -114,7 +114,7 @@ extern s8 D_801FA21C[];
 /* Shared halfword that substates 11 and 15 wait to fall to zero.
  * @source 0x80143C40 @kind unknown
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared stage halfword that substate 28 arms to 7 and substate 29 tests
  * against 2.
@@ -138,16 +138,16 @@ extern s8 D_8014865C;
 /* @source 0x80148698 @kind unknown */
 extern u8 D_80148698;
 /* @source 0x80148699 @kind unknown */
-extern u8 D_80148699;
+extern u8 chargeAmountState;
 
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 void func_80153DE8(void);
-void func_8015507C(s16 x, s16 y);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void activateCellPrimitives(s16 x, s16 y);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void func_801636A0(s32 arg0, s32 arg1);
 u32  func_80163EA0(void);
 s32  findFreeRecord(void);
@@ -177,24 +177,24 @@ void func_801C16B8(void);
  *           D_80143BB0 already reads 2. Substates 1, 5, 9, 12, 18 and 20 wait
  *           out the shared countdown D_80146876 and decrement it while it is
  *           non-zero; substate 1 then arms a scene change through
- *           func_801BE1B0(0); substate 5 calls func_8015DF18(0x200), arms the
+ *           func_801BE1B0(0); substate 5 calls queueFrontendCue(0x200), arms the
  *           countdown to 0x3C and increments the progress byte; substates 9 and
- *           12 request func_80150224(0xD) and func_80150224(0xE) and set the
+ *           12 request startFrontendAction(0xD) and startFrontendAction(0xE) and set the
  *           area-mode byte D_80143BB0 to 2; substate 18 clears the progress
  *           byte, requests front context (0x2A, 0x1E0000, 0x240000, 3) through
  *           resolveFrontSelection and arms D_80143F1F to 0x54 and D_80143F1E to 0xFF;
- *           substate 20 clears D_80146865 and the progress byte, commits stage 4
- *           through func_8015B580(D_8014686C, 4), requests context (0x28,
+ *           substate 20 clears scenarioWindowState and the progress byte, commits stage 4
+ *           through setSharedFlagBit(D_8014686C, 4), requests context (0x28,
  *           0xAC0000, 0x210000, 0x82) and arms D_80143F1E to 0xFF. Substate 6
  *           spends the countdown one tick per frame: while it is non-zero the
  *           body decrements it, sets the mode byte D_80149333 to 2 and advances
  *           the shared step word D_80149318 by the signed scale table entry
  *           D_801FA21C[count & 3] shifted left by 6, and a spent countdown instead
- *           releases the front selector through func_8015C058, resets the
+ *           releases the front selector through releaseFrontendOverlay, resets the
  *           progress byte, D_80146874 and D_80146875 and increments the progress
  *           byte. Substates 2, 3, 7, 14, 17, 19, 21, 22, 23 and 24 are gated on
  *           the progress byte: substate 2 waits for 1 and requests
- *           func_8015507C(0x57, 0x12) and func_8015DF18(0x103); substate 3 waits
+ *           activateCellPrimitives(0x57, 0x12) and queueFrontendCue(0x103); substate 3 waits
  *           for 2, claims one 0x74-byte row of the shared record table at
  *           0x80143FC8 from the allocator findFreeRecord, publishes that answer in
  *           D_80146873 and, unless the signed answer is -1, sets the row's
@@ -206,35 +206,35 @@ void func_801C16B8(void);
  *           0x2B, arms the countdown to 0xA and clears D_8014832E; substate 19
  *           waits for 1, arms the countdown to 0xA, clears D_8014832E and raises
  *           bit 7 of D_80146258; substates 21, 22 and 23 walk the progress byte
- *           through 5, 2 and 1, clearing it each time, write D_80146865 as 1, 2
+ *           through 5, 2 and 1, clearing it each time, write scenarioWindowState as 1, 2
  *           and 0 and issue the context requests (0x28, 0x6C0000, 0x70000, 0),
  *           (0x28, 0x420000, 0x60000, 0) and (0x28, 0xAC0000, 0x210000, 0x83);
  *           substate 24 waits for 9 and requests func_8015D4F8(0, 3, 0x64, 0x10)
  *           and func_801636A0(3, 1). Substates 10 and 13 advance once the
  *           area-mode byte D_80143BB0 stops reading 2; substate 13 also
- *           increments the progress byte, requests func_80161C20(0x3F, 0x64, 8),
+ *           increments the progress byte, requests activateFrontendSelection(0x3F, 0x64, 8),
  *           arms D_8014832E to 0x1F, clears D_8014932C, sets D_80149333 to 2 and
- *           calls setFrontLocalMode(1). Substate 11 waits for zero at D_80143C40,
+ *           calls setFrontLocalMode(1). Substate 11 waits for zero at frontModeGateState,
  *           arms the countdown to 0x3C and clears D_8014832E, while substate 15
  *           waits on the same halfword and then runs func_801C16B8,
  *           func_8015D4F8(0, 1, 0x64, 0x10) and func_801636A0(0, 1), writes the
- *           render pair D_80149308/D_8014930C with 0xAC0000 and 0x210000, clears
+ *           render pair renderPairXState/D_8014930C with 0xAC0000 and 0x210000, clears
  *           D_8014832E and resets the overlay through func_80153DE8. Substate 8
  *           reads the countdown as a rate: while it does not read 0x80 the body
  *           stores nine times it into D_8014932C, sets D_80149333 to 2 and
  *           increments it, and at 0x80 it requests func_8015D404(0, 1) and halves
  *           the countdown. Substate 16 waits for a non-zero func_80163EA0(),
- *           requests func_8015D404(0, 1) and func_80161C20(0x30, 0x64, 8), arms
+ *           requests func_8015D404(0, 1) and activateFrontendSelection(0x30, 0x64, 8), arms
  *           D_8014832E to 0x1F and increments the progress byte, while
  *           substates 25 and 26 wait on func_80163EA0() and the loader poll
  *           func_80162D00 and, when either answers non-zero, increment the
  *           progress byte and hand over to substate 27, which has no arm.
  *           Substate 28 waits for D_80143BB0 to differ from 2 and then writes
  *           the front-end cells D_8014865C = -2, D_80148698 = 1 and D_80143B90 =
- *           7 and clears D_80148650 and D_80148699. Substate 29 waits for
+ *           7 and clears D_80148650 and chargeAmountState. Substate 29 waits for
  *           D_80143B90 to read 2 and shares the closing arm of substate 30, which
- *           requests the cue func_80161C20(D_80145029, 0x64, 8), clears the
- *           progress byte, releases the front selector with func_8015C058 and
+ *           requests the cue activateFrontendSelection(frontSelectionState, 0x64, 8), clears the
+ *           progress byte, releases the front selector with releaseFrontendOverlay and
  *           resets both D_80146874 and D_80146875 to 0. The body takes no
  *           arguments, returns nothing, and its 0x18-byte frame holds $ra over
  *           $s0, which keeps the address of D_80146876 across the calls of
@@ -299,8 +299,8 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      func_8015507C(0x57, 0x12);
-      func_8015DF18(0x103u);
+      activateCellPrimitives(0x57, 0x12);
+      queueFrontendCue(0x103u);
       D_80146875 = 3u;
       break;
 
@@ -318,7 +318,7 @@ void runPrimarySubstateSequence(void) {
 
       if (object_index != -1) {
         recordTable[(s32)object_index * 0x74] = 1u;
-        D_80143FCD[(s32)*scratch * 0x74] = 0x29u;
+        frontEntryHandlerState[(s32)*scratch * 0x74] = 0x29u;
       }
 
       D_80146875 = 4u;
@@ -343,7 +343,7 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      func_8015DF18(0x200u);
+      queueFrontendCue(0x200u);
       progress = &g_ScenarioProgress;
       *counter = 0x3cu;
       D_80146875 = 6u;
@@ -367,7 +367,7 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      func_8015C058();
+      releaseFrontendOverlay();
       progress = &g_ScenarioProgress;
       D_80146874 = 0;
       D_80146875 = 0;
@@ -414,7 +414,7 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      func_80150224(0xd);
+      startFrontendAction(0xd);
       D_80143BB0 = 2u;
       D_80146875 = 0xau;
       break;
@@ -429,7 +429,7 @@ void runPrimarySubstateSequence(void) {
       break;
 
     case 11:
-      if (D_80143C40 != 0) {
+      if (frontModeGateState != 0) {
         break;
       }
 
@@ -446,7 +446,7 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      func_80150224(0xe);
+      startFrontendAction(0xe);
       D_80143BB0 = 2u;
       D_80146875 = 0xdu;
       break;
@@ -461,7 +461,7 @@ void runPrimarySubstateSequence(void) {
 
       progress = &g_ScenarioProgress;
       *progress = *progress + 1;
-      func_80161C20(0x3f, 0x64, 8);
+      activateFrontendSelection(0x3f, 0x64, 8);
       D_8014832E = 0x1fu;
       D_8014932C = 0u;
       D_80149333 = 2u;
@@ -480,14 +480,14 @@ void runPrimarySubstateSequence(void) {
       break;
 
     case 15:
-      if (D_80143C40 != 0) {
+      if (frontModeGateState != 0) {
         break;
       }
 
       func_801C16B8();
       func_8015D4F8(0u, 1u, 0x64, 0x10);
       func_801636A0(0, 1);
-      D_80149308 = 0xac0000u;
+      renderPairXState = 0xac0000u;
       D_8014832E = 0;
       D_8014930C = 0x210000u;
       func_80153DE8();
@@ -502,7 +502,7 @@ void runPrimarySubstateSequence(void) {
       }
 
       func_8015D404(0u, 1);
-      func_80161C20(0x30, 0x64, 8);
+      activateFrontendSelection(0x30, 0x64, 8);
       D_8014832E = 0x1fu;
       progress = &g_ScenarioProgress;
       *progress = *progress + 1;
@@ -556,9 +556,9 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       g_ScenarioProgress = 0;
-      func_8015B580(D_8014686C, 4);
+      setSharedFlagBit(D_8014686C, 4);
       resolveFrontSelection(0x28u, 0xac0000u, 0x210000u, 0x82u);
       D_80143F1E = 0xffu;
       D_80146875 = 0x15u;
@@ -573,7 +573,7 @@ void runPrimarySubstateSequence(void) {
       }
 
       *progress = 0;
-      D_80146865 = 1u;
+      scenarioWindowState = 1u;
       resolveFrontSelection(0x28u, 0x6c0000u, 0x70000u, 0u);
       D_80146875 = 0x16u;
       break;
@@ -587,7 +587,7 @@ void runPrimarySubstateSequence(void) {
       }
 
       *progress = 0;
-      D_80146865 = 2u;
+      scenarioWindowState = 2u;
       resolveFrontSelection(0x28u, 0x420000u, 0x60000u, 0u);
       D_80146875 = 0x17u;
       break;
@@ -600,7 +600,7 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *progress = 0;
       resolveFrontSelection(0x28u, 0xac0000u, 0x210000u, 0x83u);
       D_80146875 = 0x18u;
@@ -652,7 +652,7 @@ void runPrimarySubstateSequence(void) {
       D_80148698 = 1u;
       D_80143B90 = 7u;
       D_80148650 = 0;
-      D_80148699 = 0;
+      chargeAmountState = 0;
       D_80146875 = 0x1du;
       break;
 
@@ -663,9 +663,9 @@ void runPrimarySubstateSequence(void) {
 
       /* Substate 29 shares the closing arm of substate 30. */
     case 30:
-      func_80161C20(D_80145029, 0x64, 8);
+      activateFrontendSelection(frontSelectionState, 0x64, 8);
       g_ScenarioProgress = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146874 = 0;
       D_80146875 = 0;
       break;

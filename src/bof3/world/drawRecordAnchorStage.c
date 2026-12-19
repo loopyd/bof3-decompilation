@@ -17,11 +17,11 @@ extern StageEntry D_801F5CEC[]; /* @source 0x801F5CEC @kind table */
 extern StageEntry D_801F5CFC[]; /* @source 0x801F5CFC @kind table */
 
 /* Shared route-step table of the main executable: entry i holds the
- * first-coordinate step at D_80181B00 and the second-coordinate step at
- * D_80181B01, two bytes per entry, so the original indexes it with the route
+ * first-coordinate step at walkStepXTable and the second-coordinate step at
+ * walkStepYTable, two bytes per entry, so the original indexes it with the route
  * byte times two. Both loads are signed here, which is the original's lb. */
-extern s8 D_80181B00[]; /* @source 0x80181B00 @kind table */
-extern s8 D_80181B01[]; /* @source 0x80181B01 @kind table */
+extern s8 walkStepXTable[]; /* @source 0x80181B00 @kind table */
+extern s8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 
 /* Columns of the shared 0x98-byte work records of the main executable: the
  * record position words 0x34 and 0x38 at D_80147A8C and D_80147A90 and the
@@ -51,7 +51,7 @@ s32 renderExtentReturnNext(
 
 /* Shared cue request of the main executable: it takes the cue id in the low
  * half. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F4EDC
  * @behavior Third stage of the chained front-end effect, reached from the
@@ -63,7 +63,7 @@ void func_8015DF18(u16 arg0);
  *           four-byte entries of the payload stage-entry table, which the code
  *           selects as D_801F5CEC when it reads exactly one and D_801F5CFC
  *           otherwise. Entry byte 0 indexes the shared route-step pair
- *           D_80181B00 and D_80181B01, whose signed steps the original shifts
+ *           walkStepXTable and walkStepYTable, whose signed steps the original shifts
  *           left by sixteen to 16.16; entry byte 1 is the stage length and entry
  *           byte 2 the next stage code. The body clamps the elapsed value to that
  *           length and queues the draw request 0x801F5190 for the pair from the
@@ -136,13 +136,13 @@ u8 drawRecordAnchorStage(
   t = (u16)elapsed;
   off = (arg1 & 0xFF) * 0x98;
   limit = stage->length;
-  dx = D_80181B00[stage->route * 2] << 16;
+  dx = walkStepXTable[stage->route * 2] << 16;
   mx = elapsed;
   if (limit < t) {
     mx = limit;
   }
   x = *(s32*)((u8*)&D_80147A8C + off) + dx * (u16)mx;
-  dy = D_80181B01[stage->route * 2] << 16;
+  dy = walkStepYTable[stage->route * 2] << 16;
   my = elapsed;
   if (limit < t) {
     my = limit;
@@ -157,7 +157,7 @@ u8 drawRecordAnchorStage(
     return 1;
   }
   if (t == stage->length) {
-    func_8015DF18(0x206);
+    queueFrontendCue(0x206);
   }
   return renderExtentReturnNext(
       t, stage->next);

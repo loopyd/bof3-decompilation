@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * AdvanceStateByte1BossBoss05416_800C1A54 publishes exactly that word into the
  * scratchpad cell, and this payload's own step 0x800C1A08 does the same before
  * calling its helpers. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Shared main-program readiness helper of the main executable at 0x8014DAEC,
  * outside this overlay image and bound by this target's generated
@@ -57,7 +57,7 @@ void publishSavedPointerPrevious(
   u8 *previous;
 
   previous = g_battle_work;
-  g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
+  g_battle_work = *(u8 **)(queuedSlotState + 0x74);
   if (stepActiveWorkSequence()) {
     previous[1] = previous[1] + 1;
   }

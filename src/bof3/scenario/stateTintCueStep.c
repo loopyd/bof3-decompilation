@@ -5,7 +5,7 @@ extern u8 g_ScenarioProgress;
 
 void renderFullscreenColorTile2(void);
 void stateIndexedBaseService(void);
-void func_80150224(u32 action);
+void startFrontendAction(u32 action);
 
 /* @source 0x801F735C
  * @behavior Work-object step handler of this overlay, the word at 0x801FBF08:
@@ -23,7 +23,7 @@ void func_80150224(u32 action);
  * when it equals 0x37 it stores 0xFF into the object tint triplet at 0x5F, 0x5E
  * and 0x5D in that order, re-reads the cell, stores 4 into the object dispatch
  * byte 0x01 and advances the shared progress byte g_ScenarioProgress; otherwise
- * it queues the front-end action func_80150224 with the phase byte as its
+ * it queues the front-end action startFrontendAction with the phase byte as its
  * argument, stores 2 into the shared front-end phase byte D_80143BB0 and 1 into
  * the object dispatch byte 0x01 through a fresh cell read. Both arms rejoin at
  * the renderFullscreenColorTile2 and stateIndexedBaseService pair, made with no
@@ -33,7 +33,7 @@ void func_80150224(u32 action);
  * Name evidence: the work-object byte-1 dispatcher and the shared work-record
  * layout are the ones the exact step siblings stateTintRampStep (0x801F72A0)
  * and stateTintQueueEnd (0x801F71DC) document; this body extends that phase
- * walk with the 0x0B counter and cues the front end through func_80150224,
+ * walk with the 0x0B counter and cues the front end through startFrontendAction,
  * whose shared role (front-end action queue helper) is recorded by the exact
  * sibling statePrimary8Substeps (0x801FB1B4).
  *
@@ -75,7 +75,7 @@ void stateTintCueStep(void) {
       progress = &g_ScenarioProgress;
       *progress = *progress + 1;
     } else {
-      func_80150224(step);
+      startFrontendAction(step);
       D_80143BB0 = 2;
       commit = PSX_REF(u8 *, SPAD_BASE + slot_offset);
       commit[1] = 1;

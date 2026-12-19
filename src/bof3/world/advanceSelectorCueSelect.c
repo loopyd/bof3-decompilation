@@ -1,7 +1,7 @@
 #include "bof3/world/area00813_internal.h"
 
 extern void selectActiveWorkSequence(u32 flag);
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F33F0
  * @behavior installs the entity selected by the scratch state entity index as
@@ -35,11 +35,11 @@ void advanceSelectorCueSelect(void) {
 
   if (flags & 0x80) {
     state->mode = 14;
-  } else if (D_80146865 == 1) {
+  } else if (scenarioWindowState == 1) {
     next = flags + 1;
-    D_80146865 = 2;
+    scenarioWindowState = 2;
     *selector = next;
-    func_8015DF18(0x20D);
+    queueFrontendCue(0x20D);
     if (((World00Area008Entity*)g_areaWork)->unk_58 < 5) {
       D_80146876 = 0xFF;
     }

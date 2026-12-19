@@ -28,7 +28,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
 
 /* Shared helper of the main executable at 0x800A9820, outside this overlay's
  * image: this body forwards the shared battle byte 0x80146384 to it. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* @source 0x801EF06C
  * @behavior Entry 1 (index 1) of the five-entry handler run at 0x801EEC10
@@ -67,7 +67,7 @@ void stateReadinessCountdownAdvance(void) {
   stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
     func_800AFC98(2, 4);
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     g_battle_work[2]++;
   }
 }

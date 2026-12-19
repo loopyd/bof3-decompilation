@@ -9,13 +9,13 @@ extern void renderPanelBacking(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
  * argument at the position given by the next two, with the size pair and the
  * attribute word 128 following.
  * @source 0x801644D8 */
-extern void func_801644D8(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawIconSpriteAt(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 
 /* Main-exe text handle query: returns the handle that the byte index selects,
  * which this body hands on as the text argument of drawEncodedTextAt.
  * @source 0x801502D0 */
-extern u32 func_801502D0(u32 arg0);
+extern u32 resolveTextHandle(u32 arg0);
 
 /* Main-exe caption drawer: the two signed coordinates, the alignment argument,
  * the 0xFF mask and the text handle.
@@ -25,12 +25,12 @@ extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* Main-exe line-text drawer: the two signed coordinates, the shade the flags
  * select and the string it draws.
  * @source 0x8014FF0C */
-extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 
 /* Main-exe panel cursor helper: submits the marker position built from this
  * body's panel origin and the selected row.
  * @source 0x801647C4 */
-extern void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
+extern void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
 
 /* The two row-number strings of this overlay's leading data blob: the single
  * characters "1" at 0x801D0D94 and "2" at 0x801D0D98, one per row of this
@@ -44,17 +44,17 @@ extern const char D_801D0D98[]; /* @source 0x801D0D98 @kind data */
  *           origin, a flags word, the selected row and a variant byte. It draws
  *           the 7 by 4 cell backing through this overlay's own renderPanelBacking
  *           with the counts 7 and 4, emits the 16 by 16 icon 0x14 through
- *           func_801644D8 at (x + 7, y + 5) with the size pair 16/16 and the
+ *           drawIconSpriteAt at (x + 7, y + 5) with the size pair 16/16 and the
  *           attribute 128, and the caption through drawEncodedTextAt at
  *           (x + 42, y + 7) with the shade 0 and the 0xFF mask. That caption
- *           handle is func_801502D0(0x1C), or func_801502D0(0x1B) when the
+ *           handle is resolveTextHandle(0x1C), or resolveTextHandle(0x1B) when the
  *           variant byte is zero. It then draws the two rows at y + 25 and
- *           y + 41: each row emits the label func_801502D0(0x85) through
+ *           y + 41: each row emits the label resolveTextHandle(0x85) through
  *           drawEncodedTextAt at x + 6 with the shade 0 when the matching bit of the
  *           flags word is set and 7 otherwise, plus the 0xFF mask, and its value
- *           through func_8014FF0C at x + 94 with the same shade, which is the
+ *           through drawTextBufferAt at x + 94 with the same shade, which is the
  *           string "1" for the first row and "2" for the second. Finally it
- *           submits the row marker through func_801647C4 at (x + 8,
+ *           submits the row marker through drawCursorMarker at (x + 8,
  *           row * 16 + y + 28). Nothing is returned, and the 0x40-byte frame
  *           keeps eight saved registers and the return address across the
  *           calls while reading the variant byte from the caller's stack
@@ -82,26 +82,26 @@ void drawValueRowPanel(s16 x, s16 y, u32 flags, u8 row,
   u32 texture;
 
   renderPanelBacking(x, y, 7, 4);
-  func_801644D8(20, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
+  drawIconSpriteAt(20, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
   shade = 0x1C;
   if (variant == 0) {
     shade = 0x1B;
   }
-  texture = func_801502D0(shade);
+  texture = resolveTextHandle(shade);
   left = (s16)(x + 6);
   drawEncodedTextAt((s16)(x + 42), (s16)(y + 7), 0, 0xFF, texture);
 
   color = (flags & 1) ? 0 : 7;
-  drawEncodedTextAt(left, (s16)(y + 25), color, 0xFF, func_801502D0(0x85));
+  drawEncodedTextAt(left, (s16)(y + 25), color, 0xFF, resolveTextHandle(0x85));
   right = (s16)(x + 94);
   text_y = (s16)(y + 25);
-  func_8014FF0C(right, text_y, color, D_801D0D94);
+  drawTextBufferAt(right, text_y, color, D_801D0D94);
 
   color = (flags & 2) ? 0 : 7;
-  drawEncodedTextAt(left, (s16)(y + 41), color, 0xFF, func_801502D0(0x85));
+  drawEncodedTextAt(left, (s16)(y + 41), color, 0xFF, resolveTextHandle(0x85));
   text_y = (s16)(y + 41);
-  func_8014FF0C(right, text_y, color, D_801D0D98);
+  drawTextBufferAt(right, text_y, color, D_801D0D98);
 
   row_offset = (u16)((u32)row << 4);
-  func_801647C4((u16)(x + 8), (u16)(row_offset + y + 28), 0);
+  drawCursorMarker((u16)(x + 8), (u16)(row_offset + y + 28), 0);
 }

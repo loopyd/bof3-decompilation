@@ -2,8 +2,8 @@
 
 extern u32 D_8014686C;
 
-void func_8015B5A8(u32 arg0, s32 arg1);
-void func_8015DF18(u16 arg0);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F4554
  * @behavior Overlay handler: reads the shared scenario flag word D_8014686C
@@ -23,6 +23,6 @@ void func_8015DF18(u16 arg0);
  * @residual none
  */
 void stateFlagBit3Queue(void) {
-  func_8015B5A8(D_8014686C, 0x3C);
-  func_8015DF18(0x203);
+  clearSharedFlagBit(D_8014686C, 0x3C);
+  queueFrontendCue(0x203);
 }

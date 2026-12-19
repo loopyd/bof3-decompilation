@@ -3,7 +3,7 @@
 extern u32 D_80146458;
 extern u32 D_8014646C;
 extern s8  D_80146489;
-extern u8  D_801464A0[];
+extern u8  streamSlotStateTable[];
 extern u8  D_8018B4A0;
 extern u8  D_8018B4A4;
 extern u8  D_8018B4A8;
@@ -38,7 +38,7 @@ void recordEmiPackedDispatch(void) {
 
   dispatch_base = loader_step + 0x13;
   state = 3;
-  D_801464A0[D_80146489] = state;
+  streamSlotStateTable[D_80146489] = state;
   slot = &dispatch_base[D_80146489];
   next_index = D_8018B4AC + 1;
   dispatch_hi = (D_8018B4AC + D_8018B4A0) << 24;

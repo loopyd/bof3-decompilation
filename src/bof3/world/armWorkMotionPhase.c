@@ -28,7 +28,7 @@ extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Global pointer cell of the shared record whose halfword at +0x122 this
  * handler lowers by two. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* @source 0x801F2E9C
  * @behavior Entry 0 of the work-byte-4 handler table at 0x801F49A0 that the
@@ -64,6 +64,6 @@ void armWorkMotionPhase(void) {
   work->unk_10 = -0x18000 / (work->unk_0a * 4);
   ((WorkMotionView*)D_1F800044)->unk_0a = 0x0E;
   ((WorkMotionView*)D_1F800044)->unk_04 = 1;
-  shared = D_80146250;
+  shared = publishedWorkRecordState;
   *(u16*)(shared + 0x122) -= 2;
 }

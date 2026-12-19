@@ -5,7 +5,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
  * @source 0x800E4C1E @kind data */
 extern u16 trailSizeInput;
 
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F7050
  * @behavior Entry 0 of the eight-word overlay handler run based at 0x801FDD50,
@@ -39,7 +39,7 @@ void stepPositionLoopCue(void) {
     *(u32*)&work[0x34] += 0x10000;
     i++;
   } while (i < 0x10);
-  func_8015DF18(0x202);
+  queueFrontendCue(0x202);
   next = workPointerCell;
   *(u32*)&next[0x14] = -*(u32*)&next[0x14];
   next[2]++;

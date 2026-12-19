@@ -14,4 +14,4 @@ dispatchCountdownMatrix = 0x801F0018;
 stateGuardedCountdownAdvance = 0x801F0070;
 stateDrawCountdownRelease = 0x801F00D8;
 renderJitterTriangleBands = 0x801F012C;
-D_801F062C = 0x801F062C;
+actionSlotSeedTable = 0x801F062C;

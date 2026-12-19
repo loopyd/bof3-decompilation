@@ -9,21 +9,21 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle global halfword in main RAM, outside this overlay's image.
  * The original loads it once, tests bit 0x4000 and, when the battle selection
  * byte matches 0x801463CA, stores back the word with that bit cleared. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Battle selection byte in main RAM, outside this overlay's image. The
  * original reloads it for the compare arm, the record index and each later
  * table lookup, after the intervening calls and stores. */
-extern u8 D_801463CA; /* @source 0x801463CA @kind unknown */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 flaggedActorIndexState; /* @source 0x801463CA @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Local work-record table in main RAM, 0x140 bytes per record, selected by
  * the battle selection byte 0x80146374 exactly as the exact siblings on this
  * target publish it; byte 0x27 of the selected record is copied to the
  * parallel D_801EBF47 byte table below. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_80145EB7[]; /* @source 0x80145EB7 @kind data */
-extern u8 D_80145F10[]; /* @source 0x80145F10 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 recordColorRowState[]; /* @source 0x80145EB7 @kind data */
+extern u8 partyStatusFlagsTable[]; /* @source 0x80145F10 @kind data */
 extern u8 D_801EBF47[]; /* @source 0x801EBF47 @kind data */
 
 /* Shared battle byte in main RAM, outside this overlay's image: the palette
@@ -36,7 +36,7 @@ extern u8 D_801463B9; /* @source 0x801463B9 @kind unknown */
  * 0x80166C48 is the palette helper the plchar lifts call with a row pointer and
  * a mode byte, 0x801DDAB4 submits a halfword status, 0x80196B9C marks the
  * palette high bits, and 0x8014D8D4 selects the work sequence. */
-extern void func_80196718(void *arg0); /* @source 0x80196718 */
+extern void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 extern void func_80166C48(u8 *row, s32 mode); /* @source 0x80166C48 */
 extern void func_801DDAB4(u16 status); /* @source 0x801DDAB4 */
 extern void func_80196B9C(void); /* @source 0x80196B9C */
@@ -50,8 +50,8 @@ extern u32 func_8014D8D4(u8 arg0); /* @source 0x8014D8D4 */
  *           selection byte 0x801463CA equals the acting battler byte
  *           0x80146374, saves the scratchpad work-object pointer cell
  *           0x1F800044 and publishes the 0x140-byte-stride local work record
- *           D_80145E90 + battler * 0x140 there. It submits that record through
- *           func_80196718, copies the record byte at 0x80145EB7 into the
+ *           partyWorkRecordTable + battler * 0x140 there. It submits that record through
+ *           submitBattleRecord, copies the record byte at 0x80145EB7 into the
  *           parallel 0x801EBF47 table at the same stride, invokes the palette
  *           helper func_80166C48 with the row at 0x80035600 + work byte 5 * 0x40
  *           and the mode byte 0x801463B9, submits the selected record's
@@ -77,19 +77,19 @@ void submitSelectedRecordStep(void) {
   if (func_80162D00() == 0) {
     return;
   }
-  flags = &D_801462E8;
-  if ((*flags & 0x4000) != 0 && D_801463CA == D_80146374) {
+  flags = &battleFlagsState;
+  if ((*flags & 0x4000) != 0 && flaggedActorIndexState == actingBattlerIndexState) {
     *flags &= 0xBFFF;
   }
-  battler = &D_80146374;
+  battler = &actingBattlerIndexState;
   index = *battler;
   saved = g_battle_work;
-  record = &D_80145E90[index * 0x140];
+  record = &partyWorkRecordTable[index * 0x140];
   g_battle_work = record;
-  func_80196718(record);
-  D_801EBF47[(*battler) * 0x140] = D_80145EB7[(*battler) * 0x140];
+  submitBattleRecord(record);
+  D_801EBF47[(*battler) * 0x140] = recordColorRowState[(*battler) * 0x140];
   func_80166C48((u8 *)(0x80035600u + (g_battle_work[5] << 6)), D_801463B9);
-  func_801DDAB4(*(u16 *)&D_80145F10[(*battler) * 0x140]);
+  func_801DDAB4(*(u16 *)&partyStatusFlagsTable[(*battler) * 0x140]);
   func_80196B9C();
   func_8014D8D4((u8)(g_battle_work[8] + 4));
   g_battle_work = saved;

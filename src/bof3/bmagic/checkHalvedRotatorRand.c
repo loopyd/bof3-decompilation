@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * than re-materialising it at the two accesses, so the source keeps the address
  * in one local. The generated undefined_syms_auto.txt already binds the address,
  * so this lift adds no target-map row. */
-extern u32 D_1F800004; /* @source 0x1F800004 @kind unknown */
+extern u32 scratchpadAngleState; /* @source 0x1F800004 @kind unknown */
 
 /* Battle record pointer published at 0x8014638C in main RAM, outside this
  * overlay's 0x801EEC00-0x801F21E4 image; Splat binds the address through this
@@ -26,7 +26,7 @@ extern u32 D_1F800004; /* @source 0x1F800004 @kind unknown */
  * other lifts of this overlay and of the neighbouring bmagic payloads use. Only
  * the record words 0x34, 0x38 and 0x3C are read here, once into a saved register
  * that stays live across all three calls. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* The overlay-local rotation result pair: the 0x1000-per-turn angle passed in
  * arg0 yields the local sine and cosine result, which the emitters elsewhere
@@ -91,11 +91,11 @@ void checkHalvedRotatorRand(
   s32 jitter;
 
   if (--FIELD_REF(u8, g_battle_work, 9) == 0) {
-    angle_cell = &D_1F800004;
+    angle_cell = &scratchpadAngleState;
     record = g_battle_work;
     angle = (s32)record[0xB] << 7;
     *angle_cell = (u32)angle;
-    battle = D_8014638C;
+    battle = battleSourceRecordState;
     step = mathSineFixed(angle);
     FIELD_REF(u32, g_battle_work, 0x34) =
         FIELD_REF(u32, battle, 0x34) + ((step << 8) >> 9);

@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
  */
 extern u16 D_80143B90;
 
-/* Shared scenario flag word the main-executable flag tester func_8015B5D4
+/* Shared scenario flag word the main-executable flag tester testSharedFlagBit
  * indexes for flag numbers.
  * @source 0x8014686C @kind unknown
  */
@@ -35,7 +35,7 @@ extern u8 D_80146874;
  */
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -57,7 +57,7 @@ extern void stateClearWorkHead(void);
  * in the mode halfword D_80146258 and then calls the shared work-area reset
  * stateClearWorkHead, but only when three tests all allow it: the front-end mode byte
  * D_80143BB0 differs from 2, the front-end cue halfword D_80143B90 differs from
- * 4, and the main-executable flag tester func_8015B5D4 reports flag 0x2E clear
+ * 4, and the main-executable flag tester testSharedFlagBit reports flag 0x2E clear
  * in the flag word D_8014686C. The three tests are one short-circuited
  * conjunction, each compiling to a branch on the single shared exit label
  * .L801F758C, and the flag number 0x2E is materialised in the jal delay slot; a
@@ -77,7 +77,7 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void requestFlagUnless2(void) {
-  if (D_80143BB0 != 2 && D_80143B90 != 4 && func_8015B5D4(D_8014686C, 0x2E) == 0) {
+  if (D_80143BB0 != 2 && D_80143B90 != 4 && testSharedFlagBit(D_8014686C, 0x2E) == 0) {
     D_80146875 = 0x19;
     D_80146874 = 5;
     D_80146258 |= 0x100;

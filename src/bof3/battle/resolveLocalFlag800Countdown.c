@@ -18,14 +18,14 @@ u8 resolveLocalFlag800Countdown(void) {
   index = 0u;
   do {
     if ((checkBattlerBlockedUnavailable(index) == 0u) &&
-        ((D_80145E90[index].unk_80 & 0x0800u) != 0u) &&
-        (D_80145E90[index].unk_137 == 5u)) {
+        ((partyWorkRecordTable[index].unk_80 & 0x0800u) != 0u) &&
+        (partyWorkRecordTable[index].unk_137 == 5u)) {
       last_index = index;
       count += 1u;
-      D_80145E90[index].unk_137 = 0u;
-      D_80145E90[index].unk_88 = D_80145E90[index].unk_90;
-      D_80145E90[index].unk_8a = D_80145E90[index].unk_92;
-      D_80145E90[index].unk_8c = D_80145E90[index].unk_9e;
+      partyWorkRecordTable[index].unk_137 = 0u;
+      partyWorkRecordTable[index].unk_88 = partyWorkRecordTable[index].unk_90;
+      partyWorkRecordTable[index].unk_8a = partyWorkRecordTable[index].unk_92;
+      partyWorkRecordTable[index].unk_8c = partyWorkRecordTable[index].unk_9e;
       stateClearStatusBits(index, 0x8ffu); /* @source 0x800A36F0 @kind data */
     }
     index += 1u;
@@ -40,7 +40,7 @@ u8 resolveLocalFlag800Countdown(void) {
       copyBattlerNameText(last_index);
       event_id = 0x2bu;
     }
-    event_id = func_801502D0(event_id);
+    event_id = resolveTextHandle(event_id);
     setupEventDispatchSlot(2u, 0u, 0u, 0x2du, event_id);
     return 1u;
   }

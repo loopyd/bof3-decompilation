@@ -13,18 +13,18 @@ void clearBattlerActionFlags(u8 arg0) {
 
   arg_copy = arg0;
   if (arg_copy < 3u) {
-    D_80145E90[arg_copy].unk_119 = 0u;
-    D_80145E90[arg_copy].unk_124 &= 0xfffffffdu;
-    D_80145E90[arg_copy].unk_128 &= 0xfffffffbu;
+    partyWorkRecordTable[arg_copy].unk_119 = 0u;
+    partyWorkRecordTable[arg_copy].unk_124 &= 0xfffffffdu;
+    partyWorkRecordTable[arg_copy].unk_128 &= 0xfffffffbu;
   } else {
-    D_801EB630[arg_copy - 3u].unk_f5 = 0u;
-    D_801EB630[arg_copy - 3u].unk_100 &= 0xfffffffdu;
+    enemyReserveRecordsTable[arg_copy - 3u].unk_f5 = 0u;
+    enemyReserveRecordsTable[arg_copy - 3u].unk_100 &= 0xfffffffdu;
   }
 
   index = 0u;
   while (index < *(&rankingCount)) {
-    if (arg0 == (&D_8014630C)[index]) {
-      (&D_8014630C)[index] = 0xffu;
+    if (arg0 == (&rankedOwnerListTable)[index]) {
+      (&rankedOwnerListTable)[index] = 0xffu;
     }
     index += 1u;
   }

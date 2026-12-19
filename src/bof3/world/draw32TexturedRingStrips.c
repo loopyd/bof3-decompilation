@@ -6,12 +6,12 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 @kind function */
 extern u8 D_801F4320[]; /* @source 0x801F4320 @kind data */
 extern u8 D_801F4321[]; /* @source 0x801F4321 @kind data */
-extern s16 D_1F800034[]; /* @source 0x1F800034 @kind unknown */
+extern s16 projectedScreenPairState[]; /* @source 0x1F800034 @kind unknown */
 extern s16 workScreenY; /* @source 0x1F800036 @kind unknown */
 extern s16 D_1F800038; /* @source 0x1F800038 @kind unknown */
 extern u16 scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
-extern u16 D_1F800016[]; /* @source 0x1F800016 @kind unknown */
-extern u16 D_1F800018[]; /* @source 0x1F800018 @kind unknown */
+extern u16 scratchpadEdgeYState[]; /* @source 0x1F800016 @kind unknown */
+extern u16 scratchpadEdgeZState[]; /* @source 0x1F800018 @kind unknown */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
 /* @source 0x801F3584
@@ -39,7 +39,7 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
   s32 flag;
 
   step = 0;
-  center = D_1F800034;
+  center = projectedScreenPairState;
   pair = texture * 2;
   center[0] = -0x3A40;
   workScreenY = -0x2F40;
@@ -53,9 +53,9 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     do {
       angle = (step + i) << 7;
       *(u16 *)((u8 *)scratchpadVectors + offset) = center[0];
-      *(u16 *)((u8 *)D_1F800016 + offset) = center[1] -
+      *(u16 *)((u8 *)scratchpadEdgeYState + offset) = center[1] -
           ((mathSineFixed(angle) * inner) >> 13);
-      *(u16 *)((u8 *)D_1F800018 + offset) = center[2] +
+      *(u16 *)((u8 *)scratchpadEdgeZState + offset) = center[2] +
           ((mathCosineFixed(angle) * inner) >> 13);
       i++;
       offset += 8;
@@ -65,9 +65,9 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     do {
       angle = (step + i) << 7;
       *(u16 *)((u8 *)scratchpadVectors + offset) = center[0];
-      *(u16 *)((u8 *)D_1F800016 + offset) = center[1] -
+      *(u16 *)((u8 *)scratchpadEdgeYState + offset) = center[1] -
           ((mathSineFixed(angle) * outer) >> 13);
-      *(u16 *)((u8 *)D_1F800018 + offset) = center[2] +
+      *(u16 *)((u8 *)scratchpadEdgeZState + offset) = center[2] +
           ((mathCosineFixed(angle) * outer) >> 13);
       i++;
       offset += 8;

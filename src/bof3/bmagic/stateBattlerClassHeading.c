@@ -15,7 +15,7 @@ typedef struct BmagicMagic04403LocalPanelRow {
  * the address through this target generated undefined_syms_auto.txt, which the
  * remaining asm spans of this overlay still reference; a D_ name needs no map
  * row of its own. */
-extern BmagicMagic04403LocalPanelRow D_801EB6AC[]; /* @source 0x801EB6AC @kind table */
+extern BmagicMagic04403LocalPanelRow localPanelRecordTable[]; /* @source 0x801EB6AC @kind table */
 
 /* Row of this overlay pair table at 0x801F0A38: 0x80 bytes, the pitch the
  * original forms with a single sll by seven of work byte 0x4, carrying four
@@ -48,14 +48,14 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * copyRecordTripletMinus4000Plus4000000SetBytes9BTo10AndAToB0ThenAdvanceWorkByte2
  * BmagicMagic07903_801EEE64 and copyWorkWordPairAndHalfwordClearBytes9AThenAdvance
  * WorkByte2BmagicMagic10303_801EEF94 declare it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Acting battler byte in main RAM. A value below 3 addresses the party block of
  * the 0x118-byte-stride local panel records; the 3 or more case is that array
  * index minus three, exactly as the exact bmagic sibling
  * testBattleTargetKindFlagBmagicMagic06000_801EF118 indexes the same array from
  * the battle target byte 0x80146384. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Scratchpad work-object pointer cell. The original re-materialises the cell
  * with its own lui 0x1F80 plus lw 0x44 pair at every read, because a store
@@ -77,7 +77,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * image and keep their raw names. */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* @source 0x801EEEFC
  * @behavior Entry 0 of the three-entry work-byte-2 handler table at 0x801F0A1C
@@ -117,7 +117,7 @@ extern void func_800AF764(void); /* @source 0x800AF764 */
  *           The heading is func_8017A138 of the differences of words 0x34 and
  *           0x38 between the record the saved pointer addresses and the updated
  *           work object; the answer replaces work word 0xC, work word 0x10 is
- *           cleared again and the shared helper func_800AF764 is called with the
+ *           cleared again and the shared helper updateBattleWorkPass is called with the
  *           clearing store in its delay slot.
  *           Last it publishes the work halfword pair at 0x2E and 0x30 into the
  *           two leading halfword pairs of row work[0x4] of the 0x80-byte-row
@@ -144,15 +144,15 @@ void stateBattlerClassHeading(void) {
   u8 *record;
   s32 heading;
 
-  source = D_8014638C;
+  source = battleSourceRecordState;
   g_battle_work[8] = record801EB4E0[8];
-  if (D_80146374 < 3) {
+  if (actingBattlerIndexState < 3) {
     partyWork = g_battle_work;
     *(u32 *)(partyWork + 0xC) = 0x4000;
     *(u32 *)(partyWork + 0x10) = 0;
     *(u32 *)(partyWork + 0x14) = 0x1000000;
   } else {
-    switch (D_801EB6AC[D_80146374 - 3].kind) {
+    switch (localPanelRecordTable[actingBattlerIndexState - 3].kind) {
     case 0x99:
     default:
       defaultWork = g_battle_work;
@@ -186,7 +186,7 @@ void stateBattlerClassHeading(void) {
   headingWork = g_battle_work;
   *(u32 *)(headingWork + 0xC) = heading;
   *(u32 *)(headingWork + 0x10) = 0;
-  func_800AF764();
+  updateBattleWorkPass();
   pairWork = g_battle_work;
   D_801F0A38[pairWork[4]].unk_00 = *(u16 *)(pairWork + 0x2E);
   D_801F0A38[pairWork[4]].unk_02 = *(u16 *)(pairWork + 0x30);

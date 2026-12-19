@@ -28,9 +28,9 @@ extern u8 D_801F3F7D[];
  * this overlay's payload; the generated undefined-syms map binds them.
  * @source 0x80145EC4 @kind data
  */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC8 @kind data */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 
 /* Resident distance helper of the main executable: takes the two coordinate
  * words of a work record and returns their signed distance as a halfword. */
@@ -55,8 +55,8 @@ void renderRouteQuads(s32 arg0);
  *           0x32. Clears the halfword at 0x30, increments the state byte at
  *           0x02, stores the byte at 0x801F3F78 indexed by the original 0x36
  *           halfword shifted left 24 bits into the word at 0x0C, and then tests
- *           the camera window: when D_80145EC4 lies no further than 0x8000 from
- *           (((halfword 0x36 + 1) << 16) | 0x8000) and D_80145EC8 lies no
+ *           the camera window: when sharedPositionXState lies no further than 0x8000 from
+ *           (((halfword 0x36 + 1) << 16) | 0x8000) and sharedPositionYState lies no
  *           further than 0x10000 from halfword 0x3A's own cell start or its next
  *           cell start, it stores 0xC0 at 0x30 and 3 at 0x02. Every path finishes
  *           with renderRouteQuads called with mode 1. Takes no arguments and
@@ -92,7 +92,7 @@ void stateSeedPoseDraw(void) {
   {
     s32 diff;
 
-    diff = D_80145EC4 - (((cur + 1) << 16) | 0x8000);
+    diff = sharedPositionXState - (((cur + 1) << 16) | 0x8000);
     diff = __builtin_abs(diff);
     if (diff > 0x8000) {
       goto draw;
@@ -103,10 +103,10 @@ void stateSeedPoseDraw(void) {
     s32 diff;
 
     row = FIELD_REF(s16, gate, 0x3A);
-    diff = D_80145EC8 - (row << 16);
+    diff = sharedPositionYState - (row << 16);
     diff = __builtin_abs(diff);
     if (diff > 0x10000) {
-      diff = D_80145EC8 - ((row + 1) << 16);
+      diff = sharedPositionYState - ((row + 1) << 16);
       diff = __builtin_abs(diff);
       if (diff > 0x10000) {
         goto draw;

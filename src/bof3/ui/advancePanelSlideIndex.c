@@ -13,19 +13,19 @@
 void advancePanelSlideIndex(void) {
   s32 i;
 
-  D_801D4289 = D_801D4289 + 1;
+  panelSlidePhaseState = panelSlidePhaseState + 1;
 
   for (i = 0; i < D_80146254; i++) {
-    renderMasterListRow(0x11 - D_801D4289 * 36, 0x3E + i * 0x36,
-                  D_80145FCC[i * 0x140], i);
-    renderMasterSummaryPanel(D_801D4289 * 40 + 0x89, 0x3E + i * 0x36,
-                  D_80145FCC[i * 0x140]);
+    renderMasterListRow(0x11 - panelSlidePhaseState * 36, 0x3E + i * 0x36,
+                  characterIndexTable[i * 0x140], i);
+    renderMasterSummaryPanel(panelSlidePhaseState * 40 + 0x89, 0x3E + i * 0x36,
+                  characterIndexTable[i * 0x140]);
   }
 
-  renderPanelStrip(0x14, (0x10 - D_801D4289 * 10) & 0xFFFE, 0x118, 0x13,
+  renderPanelStrip(0x14, (0x10 - panelSlidePhaseState * 10) & 0xFFFE, 0x118, 0x13,
                 clutBank);
 
-  if (D_801D4289 == 4) {
-    D_801D4286 = D_801D4286 + 1;
+  if (panelSlidePhaseState == 4) {
+    handlerIndexState = handlerIndexState + 1;
   }
 }

@@ -6,7 +6,7 @@ void clearQueuedSlotState(void);
  * the same word; it lives outside this overlay, so it keeps its
  * address-qualified name. This target's generated undefined_syms_auto.txt
  * already binds the address, so no target-map row is added. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF9B0
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8
@@ -32,7 +32,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * @residual none
  */
 void stateRaiseFlagCall3(void) {
-  u16 *flags = (u16 *)&D_801462E8;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
   clearQueuedSlotState();

@@ -21,8 +21,8 @@ u8 queryPaletteMapRange(u8 mode) {
   for (row = 0u; row < 4u; row++) {
     for (column = 0u; column < 0x10u; column++) {
       if (D_80145D54[row][column] == 0xffu) {
-        D_1F800000[0] = row;
-        D_1F800000[1] = column;
+        scratchpadTypeFlagsTable[0] = row;
+        scratchpadTypeFlagsTable[1] = column;
         switch (mode) {
           case 0u:
             return (u8)(column + row * 16u - 0x40u);

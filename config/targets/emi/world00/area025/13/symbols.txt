@@ -1,4 +1,4 @@
 seedTickThresholdRecord = 0x801F2C04;
-D_801F2D48 = 0x801F2D48;
-D_801F2E50 = 0x801F2E50;
+tickThresholdDataTable = 0x801F2D48;
+objectMeshSourceTable = 0x801F2E50;
 objectMeshRecordTable = 0x801F3708;

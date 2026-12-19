@@ -19,7 +19,7 @@ u8 selectEnemyResult(u8 arg0) {
   switch (*(u8*)&battleActionMode) {
   case 1u: {
     index = arg0;
-    flags = D_801EB630[index].unk_80;
+    flags = enemyReserveRecordsTable[index].unk_80;
     if ((flags & 1u) != 0u) {
       value = pickTargetOrFf((u8)index);
       if (value == 0xFFu) {
@@ -34,8 +34,8 @@ u8 selectEnemyResult(u8 arg0) {
   }
   case 4u: {
     index = arg0;
-    kind_flags = D_801CA718[(u32)D_801EB630[index].unk_f6 * 0x14u];
-    flags = D_801EB630[index].unk_80;
+    kind_flags = selectionKindFlagsTable[(u32)enemyReserveRecordsTable[index].unk_f6 * 0x14u];
+    flags = enemyReserveRecordsTable[index].unk_80;
 
     if ((flags & 1u) != 0u) {
       if ((kind_flags & 0x10u) != 0u) {
@@ -84,6 +84,6 @@ u8 selectEnemyResult(u8 arg0) {
     return pickWeightedLocalSlot();
   }
   default:
-    return D_801EB630[arg0].unk_05;
+    return enemyReserveRecordsTable[arg0].unk_05;
   }
 }

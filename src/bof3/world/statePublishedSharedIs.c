@@ -2,12 +2,12 @@
 
 /* Record pointer cell published in main RAM: the load reads the record address
  * from the cell, then the handler works on the record it points at. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared main-exe byte-result query. Every reviewed call site masks the result
  * with `andi v0,v0,0xFF` before testing it, so the return is declared word-wide
  * and the caller applies the byte extension. */
-u32 func_80166140(u32 arg0);
+u32 querySharedSelector(u32 arg0);
 
 /* @source 0x801F4304
  * @behavior Overlay handler: queries the shared byte-result selector
@@ -21,7 +21,7 @@ u32 func_80166140(u32 arg0);
  * @residual none
  */
 void statePublishedSharedIs(void) {
-  if ((u8)func_80166140(0xB) != 0) {
-    D_80148210[5] += 3;
+  if ((u8)querySharedSelector(0xB) != 0) {
+    workCounterRecordState[5] += 3;
   }
 }

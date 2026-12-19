@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 
-/* Shared scenario flag word the main-executable flag tester func_8015B5D4
+/* Shared scenario flag word the main-executable flag tester testSharedFlagBit
  * indexes for flag numbers.
  * @source 0x8014686C @kind unknown
  */
@@ -16,8 +16,8 @@ extern u32 D_8014686C;
  */
 extern u16 D_801FD288;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015DF18(u16 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void queueFrontendCue(u16 arg0);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -48,8 +48,8 @@ extern void stateClearWorkHead(void);
  * it increments the seven-bit phase count in bits 8..14, and when that
  * incremented count reaches 0x1E with bit 15 clear, or 0x28 with bit 15 set, it
  * clears the phase count, increments the counter low byte and queues cue 0x20A
- * through func_8015DF18, but only when the main-executable flag tester
- * func_8015B5D4 reports flag 0x14 set in the shared flag word D_8014686C; it
+ * through queueFrontendCue, but only when the main-executable flag tester
+ * testSharedFlagBit reports flag 0x14 set in the shared flag word D_8014686C; it
  * then repacks bit 15, the phase count and the counter low byte into
  * D_801FD288. It takes no arguments, returns nothing and reads no other state;
  * the 0x20-byte frame keeps $ra and $s0, $s1 and $s2 across the two calls, and
@@ -90,8 +90,8 @@ void statePhaseCounterRollover(void) {
   if ((flag == 0 && phase >= 0x1E) || (flag != 0 && phase >= 0x28)) {
     phase = 0;
     counter++;
-    if (func_8015B5D4(D_8014686C, 0x14) != 0) {
-      func_8015DF18(0x20A);
+    if (testSharedFlagBit(D_8014686C, 0x14) != 0) {
+      queueFrontendCue(0x20A);
     }
   }
   D_801FD288 = (flag << 15) | (phase << 8) | counter;

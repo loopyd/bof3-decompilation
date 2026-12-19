@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_8015D71C(s32 selector); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C */
 
 /* @source 0x801EF178
  * @behavior Handler at table word 0x801F08F0. Decrements work byte 0xA
@@ -23,7 +23,7 @@ void decrementInvokeHelperParity(void) {
     if (g_battle_work[0xB] & 1) {
       selector = 0x101;
     }
-    func_8015D71C(selector);
+    requestResourceSelector(selector);
     g_battle_work[9] = 0;
     g_battle_work[0xA] = 0;
     g_battle_work[2]++;

@@ -10,6 +10,6 @@ s32 selectUiMode14(u8* active_ui)
 {
   COMMU00_ACTIVE_UI = active_ui;
   uiMode = 14;
-  func_8015C088();
+  startFrontendSession();
   return 0;
 }

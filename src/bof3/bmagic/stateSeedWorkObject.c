@@ -11,12 +11,12 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
 /* Shared battle record pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt row
- * D_8014638C = 0x8014638C, so no target-map row is added. The sibling lift
+ * battleSourceRecordState = 0x8014638C, so no target-map row is added. The sibling lift
  * decrementSeedHeader
  * reads the same record through this cell: byte 8 as the stamp it copies into
  * the object's byte 8 and the words at 0x34, 0x38 and 0x3C as the record words
  * it accumulates into the object. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Byte 1, byte 9, byte 0xB and word 0x74 of the 0x78-byte-stride action-slot
  * store based at 0x801EC330 in the shared main executable. The original reaches
@@ -29,8 +29,8 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * bound by this target's generated undefined_syms_auto.txt rows. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Motion setup helper of the main executable, called with this overlay's work
  * object and returning nothing; the same prototype the sibling lift
@@ -46,7 +46,7 @@ extern u32 claimFreeActionSlot(u32 mode0, u32 mode1); /* @source 0x801E590C @kin
 
 /* Helper of the main executable at 0x8015D71C, outside this overlay's image,
  * called here with the single immediate 0x100. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* @source 0x801EEE94
  * @behavior Entry 1 of the four-entry work byte 1 handler run at 0x801EEC04
@@ -67,7 +67,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
  *           may have written the two deltas, reads them back while accumulating
  *           the record's words 0x34 and 0x38 into the same offsets of the
  *           object and copying the record's word 0x3C into the object's word
- *           0x3C. The call func_8015D71C(0x100) follows with that last store in
+ *           0x3C. The call requestResourceSelector(0x100) follows with that last store in
  *           its delay slot. The claim loop then runs six times: it claims a
  *           queued slot through claimFreeActionSlot(1, 0x52), uses the low byte of the
  *           result as the index into the 0x78-byte-stride store at 0x801EC330,
@@ -129,7 +129,7 @@ void stateSeedWorkObject(
   if (work[0x0B] != 0) {
     return;
   }
-  record = D_8014638C;
+  record = battleSourceRecordState;
   work[8] = record[8];
   pos = D_1F800044;
   *(u32 *)(pos + 0xC) = 0;
@@ -139,15 +139,15 @@ void stateSeedWorkObject(
   *(s32 *)(acc + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(acc + 0xC);
   *(s32 *)(acc + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(acc + 0x10);
   *(s32 *)(acc + 0x3C) = *(s32 *)(record + 0x3C);
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
   for (index = 0, step = 1; index < 6; index++) {
     offset = (u8)claimFreeActionSlot(1, 0x52) * 0x78;
     slot = D_1F800044;
     D_801EC331[offset] = 0;
-    D_801EC33B[offset] = index;
+    actionSlotSelectorTable[offset] = index;
     D_801EC339[offset] = step;
     count = D_1F800044;
-    *(u32 *)&D_801EC3A4[offset] = (u32)slot;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)slot;
     count[0x0B] = count[0x0B] + 1;
     step += 3;
   }

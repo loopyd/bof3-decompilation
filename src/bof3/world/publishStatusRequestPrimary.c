@@ -4,7 +4,7 @@ extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
 extern u16 D_801F5358[]; /* @source 0x801F5358 @kind table */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
-extern u8 D_80146865; /* @source 0x80146865 @kind data */
+extern u8 scenarioWindowState; /* @source 0x80146865 @kind data */
 extern u8 D_80146866; /* @source 0x80146866 @kind data */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
@@ -16,9 +16,9 @@ extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
  * 0x8015C088 is the front-end startup helper the exact siblings in this target
  * call, 0x8015B5D4 tests one flag of the flag word it is handed and returns
  * nonzero when that flag is set, and 0x8015B580 sets one flag of that word. */
-void func_8015C088(void);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(void* flag_bank, u8 bit_index);
+void startFrontendSession(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F2CB4
  * @behavior Publishes the halfword indexed by the signed shared mode byte
@@ -29,14 +29,14 @@ void func_8015B580(void* flag_bank, u8 bit_index);
  *           publishModeStatusFromTable535cThenRequestPrimaryState7Substate32OrPrimaryState9Substate0Or2ByFlag20World02Area09413_801F2DC4
  *           make from the neighbouring tables at 0x801F5354 and 0x801F535C --
  *           and then acts only on mode 1. With flag 0x16 of the shared flag word
- *           D_8014686C clear it sets that flag through func_8015B580, runs the
- *           front-end startup helper func_8015C088, clears the scenario progress
+ *           D_8014686C clear it sets that flag through setSharedFlagBit, runs the
+ *           front-end startup helper startFrontendSession, clears the scenario progress
  *           byte g_ScenarioProgress, the three shared area state bytes
  *           0x80146865/0x80146866/0x80146867 and the shared sub-state byte
  *           D_80146875, and requests primary state 7 through the shared
  *           primary-state byte D_80146874. With flag 0x16
- *           set it tests flag 0x1A of that same word through func_8015B5D4, runs
- *           func_8015C088 and stores 0x19 into the shared sub-state byte
+ *           set it tests flag 0x1A of that same word through testSharedFlagBit, runs
+ *           startFrontendSession and stores 0x19 into the shared sub-state byte
  *           D_80146875 when the flag is clear or 0x32 when it is set, then
  *           clears the progress and state bytes and requests primary state 7.
  *           Mode 0, a negative mode and every other mode publish the status
@@ -53,9 +53,9 @@ void func_8015B580(void* flag_bank, u8 bit_index);
  *           with 1, so the switch has an empty case 0 and a dead default. Both
  *           flag tests re-read the flag word 0x8014686C with `lui`/`lw` into
  *           $a0 rather than keeping it in a register, and pass 0x16 and 0x1A in
- *           $a1. The flag-clear arm keeps the set call `jal func_8015B580`
- *           before `jal func_8015C088`; each inner arm keeps its own
- *           `jal func_8015C088` and materializes its sub-state literal in $v0 in
+ *           $a1. The flag-clear arm keeps the set call `jal setSharedFlagBit`
+ *           before `jal startFrontendSession`; each inner arm keeps its own
+ *           `jal startFrontendSession` and materializes its sub-state literal in $v0 in
  *           the delay slot of the jump to the merged store; each arm keeps its
  *           own clear run -- the flag-clear arm clears four bytes and the
  *           sub-state byte while the inner arm stores its sub-state literal
@@ -80,7 +80,7 @@ void func_8015B580(void* flag_bank, u8 bit_index);
  *           byte its exact sibling in this target names. Flags 0x16 and 0x1A are
  *           the shared progression flags the same vocabulary reports elsewhere
  *           in the tree (for example
- *           func_8015B5D4(D_8014686C, 0x16) and func_8015B5D4(D_8014686C, 0x1A)
+ *           testSharedFlagBit(D_8014686C, 0x16) and testSharedFlagBit(D_8014686C, 0x1A)
  *           in requestFrontEndStateForWorldFrontSideAndPositionZoneScenarioScena1400_801FB84C),
  *           so the wording follows proven in-repo role vocabulary rather than a
  *           guess.
@@ -113,26 +113,26 @@ void publishStatusRequestPrimary(
   case 0:
     break;
   case 1:
-    if (func_8015B5D4(D_8014686C, 0x16) == 0) {
-      func_8015B580(D_8014686C, 0x16);
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 0x16) == 0) {
+      setSharedFlagBit(D_8014686C, 0x16);
+      startFrontendSession();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;
       state = 7;
     } else {
-      if (func_8015B5D4(D_8014686C, 0x1A) == 0) {
-        func_8015C088();
+      if (testSharedFlagBit(D_8014686C, 0x1A) == 0) {
+        startFrontendSession();
         D_80146875 = 0x19;
       } else {
-        func_8015C088();
+        startFrontendSession();
         D_80146875 = 0x32;
       }
       state = 7;
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
     }

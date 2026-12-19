@@ -7,7 +7,7 @@
  * Byte2WhenWorkWithin20000OfRecordBmagicMagic02003_801EFA70 passes it to the
  * record helpers), and its byte 8 and words 0x34, 0x38 and 0x3C are the fields
  * this handler copies into the work object. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell, spelled with the named cell the exact
  * lifts of this target already use. A named cell symbol lets the assembler fold
@@ -27,7 +27,7 @@ extern u8 D_801EFEC4[]; /* @source 0x801EFEC4 @kind data */
  * the same no-argument prototype and call it once per step, so its role stays
  * unestablished; this handler calls it after the record copy, with $a0 still
  * holding the record it no longer needs. */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Resource request wrapper of the main executable at 0x8014D6B8. The exact
  * bmagic lifts of this target declare the same prototype and pass a resource id
@@ -47,7 +47,7 @@ extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
  *           record published at 0x8014638C once, copies record byte 8 into work
  *           byte 8, re-reads the work pointer cell and copies record words 0x34,
  *           0x38 and 0x3C over the matching work words through one load, then
- *           calls the shared main-executable helper func_800AF764 with no
+ *           calls the shared main-executable helper updateBattleWorkPass with no
  *           argument setup. It seeds the display state next - byte 0x29 = 0,
  *           byte 0x25 = 0x1D, byte 0x26 = 0, byte 0x24 = 0x84, then byte 0x2B = 0
  *           and the halfword at 0x2C = 0 through one load, with the cell load of
@@ -100,14 +100,14 @@ void decrementObjectRequestResource(void) {
   countdown = work[9] - 1;
   work[9] = countdown;
   if (countdown == 0) {
-    source = D_8014638C;
+    source = battleSourceRecordState;
     copyByte = D_1F800044;
     copyByte[8] = source[8];
     copy = (s32 *)D_1F800044;
     copy[13] = ((s32 *)source)[13];
     copy[14] = ((s32 *)source)[14];
     copy[15] = ((s32 *)source)[15];
-    func_800AF764();
+    updateBattleWorkPass();
     index = D_1F800044;
     index[0x29] = 0;
     header = D_1F800044;

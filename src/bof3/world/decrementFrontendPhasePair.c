@@ -20,7 +20,7 @@ extern u8 D_80143BB0;
  * exact sibling handler 0x801F38A4 passes it a cue id and discards any result.
  * @source 0x8015DF18 @kind function
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* Mode helper of this payload, still an `asm` span at 0x801F4158: it indexes
  * the per-mode byte table at 0x801F4BB4 by its first argument, re-reads the same
@@ -42,7 +42,7 @@ extern void setEntryPairMode(s32 index, s8 mode);
  *           tests the stored value as a signed halfword: while that value stays
  *           above zero the handler only runs the tail pair below. Once the
  *           countdown reaches zero or below, the shared front-end phase byte
- *           D_80143BB0 gates the sound cue 0x203 through func_8015DF18, which
+ *           D_80143BB0 gates the sound cue 0x203 through queueFrontendCue, which
  *           fires only while that byte reads zero, and the record's state byte
  *           at offset 0x02 is set to 1 so the next dispatch takes entry 1 of
  *           the same run. The pointer cell is loaded before the frame is
@@ -84,7 +84,7 @@ void decrementFrontendPhasePair(
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x203);
+      queueFrontendCue(0x203);
     }
     work = workRecordCursor1F800044;
     work[2] = 1;

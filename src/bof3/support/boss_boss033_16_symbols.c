@@ -5,3 +5,5 @@
 WEAK_SYMBOL_AT(clearQueuedSlotState, 0x801e5988);
 WEAK_SYMBOL_AT(setFlagsUnlessMarked, 0x800c1af8);
 WEAK_SYMBOL_AT(selectBattleModeTuple, 0x800c1db0);
+WEAK_SYMBOL_AT(battleActionModeState, 0x80146375);
+WEAK_SYMBOL_AT(updateOwnerRecord, 0x8015c264);

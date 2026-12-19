@@ -41,7 +41,7 @@ segments:
     - c
     - stateColorTripletRamp
     - '@source: src/bof3/world/stateColorTripletRamp.c'
-    - '@behavior: Entry 1 of the four-word work-byte-1 handler table at 0x801F3C54: decrements the countdown byte at 0x09 of the work record published through the scratchpad pointer cell 0x1F800044, and while that countdown stays nonzero increments the record colour-channel bytes at 0x5D, 0x5E and 0x5F by one each with a fresh pointer-cell read before every channel; when the countdown reaches zero it queues area action 0x86 through the shared main-program helper func_80150224, latches the shared phase byte D_80143BB0 to 2 and moves the record dispatch byte at 0x01 to 2, and every path redraws the fullscreen fade tile through 0x801F2E34.'
+    - '@behavior: Entry 1 of the four-word work-byte-1 handler table at 0x801F3C54: decrements the countdown byte at 0x09 of the work record published through the scratchpad pointer cell 0x1F800044, and while that countdown stays nonzero increments the record colour-channel bytes at 0x5D, 0x5E and 0x5F by one each with a fresh pointer-cell read before every channel; when the countdown reaches zero it queues area action 0x86 through the shared main-program helper startFrontendAction, latches the shared phase byte D_80143BB0 to 2 and moves the record dispatch byte at 0x01 to 2, and every path redraws the fullscreen fade tile through 0x801F2E34.'
   - - 444
     - c
     - stateWhileNotTile
@@ -64,12 +64,12 @@ segments:
     - c
     - stateStatusPrimaryGate
     - '@source: src/bof3/world/stateStatusPrimaryGate.c'
-    - '@behavior: Entry 1 of the handler pointer run at 0x801F4168: stores 0xFFFF into the shared status halfword D_801490A8 on every path and, while the shared gate byte D_801490C7 is clear, runs the shared front-end startup helper func_8015C088 and then requests primary scene state 1 with secondary state 0x14 through the shared route bytes D_80146874 and D_80146875.'
+    - '@behavior: Entry 1 of the handler pointer run at 0x801F4168: stores 0xFFFF into the shared status halfword D_801490A8 on every path and, while the shared gate byte D_801490C7 is clear, runs the shared front-end startup helper startFrontendSession and then requests primary scene state 1 with secondary state 0x14 through the shared route bytes D_80146874 and D_80146875.'
   - - 916
     - c
     - stateStatusGateRow
     - '@source: src/bof3/world/stateStatusGateRow.c'
-    - '@behavior: Entry 2 of the handler pointer run at 0x801F4168: reads the shared gate byte D_801490C7, resets the shared status halfword D_801490A8 to 0xFFFF, and copies the two bytes of the gate-selected row of the 0x801F41D0 row table into record words +0x18 and +0x1C of the pointer held at D_80148208.'
+    - '@behavior: Entry 2 of the handler pointer run at 0x801F4168: reads the shared gate byte D_801490C7, resets the shared status halfword D_801490A8 to 0xFFFF, and copies the two bytes of the gate-selected row of the 0x801F41D0 row table into record words +0x18 and +0x1C of the pointer held at workRecordPointerState.'
   - - 1004
     - c
     - stateStatusGateElse6
@@ -125,7 +125,7 @@ segments:
     - c
     - queryRowCodeCounter
     - '@source: src/bof3/world/queryRowCodeCounter.c'
-    - '@behavior: Searches the caller code byte in the five-entry row table 0x801F4248, scales the found position by the nine-column stride and clamps the shared counter D_80144F56 to 8, then returns one byte of the matching row: while the shared wait 0x8015B5D4 reports the bank base 0x80144EF8 with id 0x0A as pending the row is read from 0x801F4260 through the sibling lookup 0x801F3924 with the column offset 0x801F4290[level], otherwise the byte at offset 0x1A of the 164-byte field record D_80144982[D_80181B10[code]] picks an offset of 8, of the 0x801F4250 column entry, or of a fixed 7 and the second use of the same wait over D_8014686C with id 2 picks between the 0x801F4218 and 0x801F41E8 rows.'
+    - '@behavior: Searches the caller code byte in the five-entry row table 0x801F4248, scales the found position by the nine-column stride and clamps the shared counter D_80144F56 to 8, then returns one byte of the matching row: while the shared wait 0x8015B5D4 reports the bank base 0x80144EF8 with id 0x0A as pending the row is read from 0x801F4260 through the sibling lookup 0x801F3924 with the column offset 0x801F4290[level], otherwise the byte at offset 0x1A of the 164-byte field record D_80144982[fieldRecordIndexTable[code]] picks an offset of 8, of the 0x801F4250 column entry, or of a fixed 7 and the second use of the same wait over D_8014686C with id 2 picks between the 0x801F4218 and 0x801F41E8 rows.'
   - - 3364
     - c
     - queryRowLevelEntry
@@ -143,12 +143,12 @@ segments:
     - c
     - stateFieldFillRecords
     - '@source: src/bof3/world/stateFieldFillRecords.c'
-    - '@behavior: Walks the eight 164-byte field records of D_80144968 and, for every record whose flag byte at offset 0x07 has bit 0 set, clears the halfword at offset 0x0C and copies the halfwords at 0x1C and 0x1E over the pair at 0x14 and 0x16; it then walks the visible entry count D_80146254 in order, selects the field record index D_80181B10[D_80144F5A[entry]] and copies that whole 164-byte field record into offset 0x74 of the entry work record in the 0x140-byte-stride array whose array base is D_80145E90.'
+    - '@behavior: Walks the eight 164-byte field records of characterRecordTable and, for every record whose flag byte at offset 0x07 has bit 0 set, clears the halfword at offset 0x0C and copies the halfwords at 0x1C and 0x1E over the pair at 0x14 and 0x16; it then walks the visible entry count D_80146254 in order, selects the field record index fieldRecordIndexTable[D_80144F5A[entry]] and copies that whole 164-byte field record into offset 0x74 of the entry work record in the 0x140-byte-stride array whose array base is partyWorkRecordTable.'
   - - 4064
     - c
     - stateFrontSetReset
     - '@source: src/bof3/world/stateFrontSetReset.c'
-    - '@behavior: Guards the handler on the shared flag tester 0x8015B5D4 over the main-RAM bank base exeFlagBank with flag id 0x77: a zero return retires without touching anything. A nonzero return clears the halfword cell D_80144F54 and the front-state bytes D_80146880 and D_80146881, sets bit 0 of the state byte D_80146871, increments the byte cell D_80144F56 of the same bank as D_80144F54, then runs the resident work-area reset 0x80196070.'
+    - '@behavior: Guards the handler on the shared flag tester 0x8015B5D4 over the main-RAM bank base exeFlagBank with flag id 0x77: a zero return retires without touching anything. A nonzero return clears the halfword cell D_80144F54 and the front-state bytes D_80146880 and D_80146881, sets bit 0 of the state byte sharedFrontFlagState, increments the byte cell D_80144F56 of the same bank as D_80144F54, then runs the resident work-area reset 0x80196070.'
   - - 4180
     - textbin
     - workStepHandlers

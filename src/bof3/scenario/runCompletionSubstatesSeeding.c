@@ -1,25 +1,25 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_80146254;
 extern u8 D_80143BB0;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u8 D_8014832E;
 extern s8 D_8014865C;
 extern u8 D_80148698;
 extern u8 D_80148650;
-extern u8 D_80148699;
+extern u8 chargeAmountState;
 extern u16 D_80143B90;
 
 void setFrontLocalMode(u16 arg0);
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
@@ -42,19 +42,19 @@ void func_801C16B8(void);
  *   phase: while the shared progress byte g_ScenarioProgress (0x80146864) reads
  *   0x64 it clears that byte, requests front-end mode 0x0D through
  *   setFrontLocalMode and advances to 0x14, and while that byte reads 0x65 it
- *   clears it, clears D_80146865 and D_80146866, releases the overlay through
- *   func_8015C058 and returns the sub-state and primary-state bytes
+ *   clears it, clears scenarioWindowState and D_80146866, releases the overlay through
+ *   releaseFrontendOverlay and returns the sub-state and primary-state bytes
  *   D_80146875 and D_80146874 (0x80146874) to zero. Sub-states 1, 2, 3, 7 and 8
  *   share that closing arm: once the progress byte reads 1, sub-states 1 and
- *   0x18 clear D_80146865, D_80146866 and D_80146867 before releasing; while
+ *   0x18 clear scenarioWindowState, D_80146866 and D_80146867 before releasing; while
  *   the area-mode byte D_80143BB0 (0x80143BB0) reads zero, sub-states 3 and 8
  *   clear the progress byte and then that same byte triple; and sub-states 2
  *   and 7, unless the area-mode byte already reads 2, continue on progress
  *   0xC8 - seeding the front-end cells D_8014865C with -2, D_80148698 with 1,
  *   the shared halfword D_80143B90 (0x80143B90) with 7 and D_80148650 and
- *   D_80148699 with zero before advancing to sub-state 3 - and on progress
- *   0xC9 clear the progress byte, D_80146865 and D_80146866 and release.
- *   Sub-state 0x14, while the shared halfword D_80143C40 (0x80143C40) reads
+ *   chargeAmountState with zero before advancing to sub-state 3 - and on progress
+ *   0xC9 clear the progress byte, scenarioWindowState and D_80146866 and release.
+ *   Sub-state 0x14, while the shared halfword frontModeGateState (0x80143C40) reads
  *   zero, clears D_8014832E, runs func_801C16B8, advances to 0x15 and starts
  *   the scripted motion func_8015D554(0, 0, 4, 0x1E). Sub-state 0x15 queues
  *   effect group 1 through func_801636A0(0, 1) and advances to 0x16. Sub-state
@@ -63,7 +63,7 @@ void func_801C16B8(void);
  *   selector context through resolveFrontSelection with selection seed 5, taking
  *   0x510000, 0x80000 and kind 0x85 while the mode byte D_80146254
  *   (0x80146254) reads 3 and 0x500000, 0x50000 and kind 0x86 otherwise, then
- *   queues the front-end cue func_80161C20(7, 0x64, 8). It takes no arguments
+ *   queues the front-end cue activateFrontendSelection(7, 0x64, 8). It takes no arguments
  *   and returns nothing; its 0x18-byte frame keeps $ra and $s0, the latter
  *   holding the address of the progress byte that sub-state 0 reads twice and
  *   writes once across the mode request.
@@ -111,16 +111,16 @@ void runCompletionSubstatesSeeding(void) {
     }
     if (*progress == 0x65) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
     break;
   }
   case 0x14:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
@@ -156,25 +156,25 @@ void runCompletionSubstatesSeeding(void) {
     D_80146866 = 5;
     D_80146875 = 0x18;
     resolveFrontSelection(selection_seed, context_a, context_b, context_kind);
-    func_80161C20(7, 0x64, 8);
+    activateFrontendSelection(7, 0x64, 8);
     break;
   }
   case 0x18:
     if (g_ScenarioProgress == 1) {
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
     break;
   case 1:
     if (g_ScenarioProgress == 1) {
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -191,13 +191,13 @@ void runCompletionSubstatesSeeding(void) {
       D_80148698 = 1;
       D_80143B90 = 7;
       D_80148650 = 0;
-      D_80148699 = 0;
+      chargeAmountState = 0;
       D_80146875 = 3;
     } else if (*progress == 0xC9) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -215,13 +215,13 @@ void runCompletionSubstatesSeeding(void) {
       D_80148698 = 1;
       D_80143B90 = 7;
       D_80148650 = 0;
-      D_80148699 = 0;
+      chargeAmountState = 0;
       D_80146875 = 3;
     } else if (*progress == 0xC9) {
       *progress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -231,10 +231,10 @@ void runCompletionSubstatesSeeding(void) {
   case 8:
     if (D_80143BB0 == 0) {
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }

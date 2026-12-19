@@ -25,14 +25,14 @@ s16 mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
   /* The original promotes the defence rate to a percent-times-hundred fixed
    * point before applying it, so the *0x64 against the 0x64u divisor are the
    * original's own operations. */
-  rate = (D_801EC312 + 0x64) * 0x64;
+  rate = (selectionUpperRateState + 0x64) * 0x64;
   damage = base_value * rate / 0x64u;
 
   /* Split statements keep the division unsigned: the dividend is the s32 local
    * and the divisor is 5u, so GCC emits `multu`/`mfhi`/`srl`; the subtraction
    * and the clamp then act on the integer local and the original's `subu`, `slti`
    * and single clamp store follow. */
-  percent = D_801EC2F2;
+  percent = selectionLowerRateState;
   percent = 0x64 - percent / 5u;
   if (percent < 0x32) {
     percent = 0x32;
@@ -41,7 +41,7 @@ s16 mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
    * `multu`/`mfhi`/`srl`, while a signed divide emits `mult`/`sra`/`subu`. */
   damage = damage * percent / 0x64u;
 
-  kind_mask = D_801CA71C[battleStateCode].mask & 0x1FFu;
+  kind_mask = selectionKindMaskTable[battleStateCode].mask & 0x1FFu;
   if (kind_mask != 0u) {
     if (element_flag != 0u) {
       modifier = (s16)queryElementModifierNone(battler_index, kind_mask);
@@ -53,22 +53,22 @@ s16 mathScaledDamageRoll(u8 selection_index, u8 battler_index, u16 base_value,
 
   damage = damage * damageBandTable[rand() & 7] / 10000;
 
-  if (D_80146394 < 3u && PSX_REF(u8, 0x80144F58u) == 2u && damage > 0) {
+  if (damageTargetIndexState < 3u && PSX_REF(u8, 0x80144F58u) == 2u && damage > 0) {
     damage -= damage >> 2;
   }
 
   if (battler_index < 3u) {
-    if (D_80145FB4[battler_index].unk_04 & 0x200u) {
+    if (battlerGuardFlagTable[battler_index].unk_04 & 0x200u) {
       damage /= 2;
     }
-    if (D_80145FB4[battler_index].unk_00 & 0x10000u) {
+    if (battlerGuardFlagTable[battler_index].unk_00 & 0x10000u) {
       damage = 0;
     }
   } else {
-    if (D_801EB730[battler_index - 3].unk_04 & 0x200u) {
+    if (enemyGuardFlagsTable[battler_index - 3].unk_04 & 0x200u) {
       damage /= 2;
     }
-    if (D_801EB730[battler_index - 3].unk_00 & 0x10000u) {
+    if (enemyGuardFlagsTable[battler_index - 3].unk_00 & 0x10000u) {
       damage = 0;
     }
   }

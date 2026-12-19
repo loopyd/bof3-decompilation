@@ -2,7 +2,7 @@
 
 extern u8 D_80143F1F;
 extern u8 D_80144F5A;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
@@ -10,9 +10,9 @@ extern u8 D_80146875;
 extern u32 D_8014686C;
 extern u8 g_ScenarioProgress;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_8015DF18(u32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void queueFrontendCue(u32 arg0);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -35,9 +35,9 @@ void func_801C7A54(s32 arg0);
  *   with 8 otherwise, then advances the sub-state to 1. Slot 1, once the shared
  *   progress byte g_ScenarioProgress (0x80146864) reads 0x3E, runs
  *   func_801C601C with 3 and advances to 2. Slot 2, once that byte reads 0x41,
- *   queues the front-end cue 0x204 through func_8015DF18 and advances to 3.
+ *   queues the front-end cue 0x204 through queueFrontendCue and advances to 3.
  *   Slot 3, once that byte reads 0x42, sets scenario flag bit 0x17 of the
- *   shared flag word D_8014686C (0x8014686C) through func_8015B580, takes the
+ *   shared flag word D_8014686C (0x8014686C) through setSharedFlagBit, takes the
  *   front-end word pair 0x3B0000 and 0x488000 with 0xB to func_801BFE34 and
  *   advances to 4. Slot 4, once that byte reads 0x43, runs func_801C7A54 with
  *   0xB and advances to 5. Slot 5, once that byte reads 0x44, arms
@@ -48,10 +48,10 @@ void func_801C7A54(s32 arg0);
  *   0x8B when D_80144F5A is non-zero and cue 0x8A otherwise, then writes 0x22
  *   to D_80143F1F (0x80143F1F). Slot 7 runs func_801C601C with 4 and advances
  *   to 8. Slot 8, once that byte reads 0x4B, sets scenario flag bit 0x14
- *   through func_8015B580, writes 1 to D_80146866, advances to 10 and seeds
+ *   through setSharedFlagBit, writes 1 to D_80146866, advances to 10 and seeds
  *   resolveFrontSelection with 0x1B, 0x3C0000, 0x480000 and the same party-dependent
  *   cue pair. Slot 10 releases the overlay through the shared release helper
- *   func_8015C058 and clears the shared bytes 0x80146865 through 0x80146867,
+ *   releaseFrontendOverlay and clears the shared bytes 0x80146865 through 0x80146867,
  *   the sub-state byte and D_80146874 (0x80146874), in that order. It takes no
  *   arguments and returns nothing; its 0x18-byte
  *   frame keeps only the return address, the sub-state byte is read once before
@@ -67,8 +67,8 @@ void func_801C7A54(s32 arg0);
  * (0x801F9800, slot 16) and
  * runLadderToggleRelease
  * (0x801F9678, slot 15). The remaining name words follow this overlay own lifts:
- * func_8015DF18 queues a front-end cue, func_8015B580 sets scenario flag bits,
- * resolveFrontSelection seeds the front selector context and func_8015C058 releases the
+ * queueFrontendCue queues a front-end cue, setSharedFlagBit sets scenario flag bits,
+ * resolveFrontSelection seeds the front selector context and releaseFrontendOverlay releases the
  * overlay.
  *
  * Boundary and lever evidence: the payload span 0x801F9BD0-0x801F9EA3 is one
@@ -109,13 +109,13 @@ void runLadderCuesBits(void) {
     break;
   case 2:
     if (g_ScenarioProgress == 0x41) {
-      func_8015DF18(0x204);
+      queueFrontendCue(0x204);
       D_80146875 = 3;
     }
     break;
   case 3:
     if (g_ScenarioProgress == 0x42) {
-      func_8015B580(D_8014686C, 0x17);
+      setSharedFlagBit(D_8014686C, 0x17);
       func_801BFE34(0x3B0000, 0x488000, 0xB);
       D_80146875 = 4;
     }
@@ -154,7 +154,7 @@ void runLadderCuesBits(void) {
     break;
   case 8:
     if (g_ScenarioProgress == 0x4B) {
-      func_8015B580(D_8014686C, 0x14);
+      setSharedFlagBit(D_8014686C, 0x14);
       D_80146866 = 1;
       D_80146875 = 0xA;
       if (D_80144F5A == 0) {
@@ -167,8 +167,8 @@ void runLadderCuesBits(void) {
   case 9:
     break;
   case 10:
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;

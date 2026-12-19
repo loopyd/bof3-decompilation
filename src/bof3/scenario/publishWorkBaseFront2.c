@@ -3,7 +3,7 @@
 /* The shared work base the scenario overlays publish as the scratchpad cursor.
  * @source 0x80145E90 @kind unknown
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* Scratchpad work-object pointer cell; the original re-materialises its
  * address for every access, so it keeps the symbol form.
  * @source 0x1F800044 @kind data
@@ -16,13 +16,13 @@ extern u8* D_1F800044;
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD4 @kind unknown */
-extern u8 D_80143FD4[];
+extern u8 frontEntryStepTable[];
 /* @source 0x80143FD8 @kind unknown */
-extern u8 D_80143FD8[];
+extern u8 entryPositionYTable[];
 /* @source 0x80143FF6 @kind unknown */
 extern u8 D_80143FF6[];
 /* @source 0x80143FF8 @kind unknown */
@@ -40,7 +40,7 @@ extern u8 partyRecordMotionTable[];
 u8 findFreeRecord(void);
 
 /* @source 0x801FCB80
- * @behavior Publishes the shared work base D_80145E90 as the scratchpad cursor
+ * @behavior Publishes the shared work base partyWorkRecordTable as the scratchpad cursor
  * at 0x1F800044, stores the front-end record index returned by findFreeRecord
  * into that base's byte 0x0B and, unless that byte reads 0xFF, seeds the
  * 0x74-byte front-end record it selects at 0x80143FC8: record byte 0x00 = 1,
@@ -72,17 +72,17 @@ u8 findFreeRecord(void);
 void publishWorkBaseFront2(u8 step) {
   u8* work;
 
-  D_1F800044 = D_80145E90;
+  D_1F800044 = partyWorkRecordTable;
   D_1F800044[0x0B] = findFreeRecord();
 
   if (D_1F800044[0x0B] != 0xFFu) {
     recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-    D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
+    frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
     D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = (u8)(step + 0x70u);
 
     work = D_1F800044;
-    *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-    *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = partyRecordMotionTable[D_80144F5A];
+    *(u32*)(frontEntryStepTable + (u32)work[0x0B] * 0x74u) = 0u;
+    *(u32*)(entryPositionYTable + (u32)work[0x0B] * 0x74u) = partyRecordMotionTable[D_80144F5A];
     *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x2E);
     *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x30);
   }

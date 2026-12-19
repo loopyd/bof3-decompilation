@@ -14,7 +14,7 @@ extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
 extern u8 effectGridYCoordinates[];
 /* @source 0x80144006 @kind unknown */
-extern u8 D_80144006[];
+extern u8 entryHeightThresholdTable[];
 
 /* Movement offset tables of the shared main-executable data section: eight-byte
  * records holding the first-coordinate offset at 0x80181B94 and the
@@ -24,9 +24,9 @@ extern u8 D_80144006[];
  * their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Work-record table of the shared main-executable data segment: 0x140-byte
  * records based at 0x80145E90, counted by the byte at 0x80146254. This overlay
@@ -34,7 +34,7 @@ extern s32 D_80181B98[];
  * field of its own, so the record stays a byte view here.
  * @source 0x80145E90 @kind table
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80146254 @kind unknown */
 extern u8 D_80146254;
 
@@ -89,13 +89,13 @@ u8 checkProjectedWorkRecords(
 
   projectionRow = (u32)slot * 0x74u;
   route = SPAD_PTR_SLOT(u8, 0x44u)[8];
-  x = *(s32*)(effectGridXCoordinates + projectionRow) + (D_80181B94[route * 2] << 1);
-  y = *(s32*)(effectGridYCoordinates + projectionRow) + (D_80181B98[route * 2] << 1);
+  x = *(s32*)(effectGridXCoordinates + projectionRow) + (routeOffsetXTable[route * 2] << 1);
+  y = *(s32*)(effectGridYCoordinates + projectionRow) + (routeOffsetYTable[route * 2] << 1);
   for (i = 1; i < D_80146254; i++) {
     /* Keep the reference row's lifetime separate from the projected pair. */
     row = (u32)slot * 0x74u;
-    work = &D_80145E90[i * 0x140];
-    if (matchesProjectedWorkBounds(x, y, *(s16*)(D_80144006 + row), 1, work) != 0) {
+    work = &partyWorkRecordTable[i * 0x140];
+    if (matchesProjectedWorkBounds(x, y, *(s16*)(entryHeightThresholdTable + row), 1, work) != 0) {
       return 1;
     }
   }

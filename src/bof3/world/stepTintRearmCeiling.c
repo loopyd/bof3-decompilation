@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  * same binding the exact lift at 0x801F35E4 reads for its record byte +0x07.
  * @source 0x80146884 @kind unknown
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* @source 0x801F390C
  * @behavior Handler index 3 of the state-byte-4 run of this overlay: the
@@ -128,7 +128,7 @@ void stepTintRearmCeiling(
     FIELD_REF(u8, tint, 0x5D) = 0;
     D_1F800044[0x04] = 0;
   } else {
-    cell = D_80146884;
+    cell = workRecordCursorState;
     FIELD_REF(u16, cell, 0x7E) -= 2;
   }
 }

@@ -32,13 +32,13 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * resourceSpawnRecordRamp
  * stores the published work-object pointer into exactly that word, and this body
  * takes it back out. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Shared main-RAM byte outside this overlay's image, bound by this target's
- * generated undefined_syms_auto.txt row D_80145988 = 0x80145988. Other lifted
+ * generated undefined_syms_auto.txt row paletteStageSerialState = 0x80145988. Other lifted
  * targets in this tree describe it as a stage serial, but nothing in this
  * target establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable helper at 0x8014D6B8, outside this overlay's image.
  * The plchar lifts requestResourceForWorkByte8ThenAdvanceWorkByte3WhenHelper
@@ -106,12 +106,12 @@ void statePoolPoseSetting(void) {
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
     pose = *(u16 *)(record + 0x3E);
-    D_80145988 = 1;
+    paletteStageSerialState = 1;
     *(u16 *)(work + 0x3E) = pose;
     for (index = 0; index < 0x10; index++) {
         ((u16 *)0x8003AC00)[index] = ((u16 *)0x80036C00)[index] | 0x8000;
     }
-    next = D_801EC2E0;
+    next = queuedSlotState;
     saved = g_battle_work;
     *(u16 *)0x8003AC00 = *(u16 *)0x80036C00;
     g_battle_work = *(u8 **)(next + 0x74);

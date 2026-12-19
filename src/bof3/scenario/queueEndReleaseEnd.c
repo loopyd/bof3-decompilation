@@ -21,10 +21,10 @@ extern u8 D_80146874;
 
 /* Front-end mode request of the main executable at 0x80150224, outside this
  * payload: the body sets nothing but $a0 for it. */
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 
 /* Shared front-end release helper at 0x8015C058, outside this payload. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F894C
  * @behavior Overlay secondary-state handler: it is the word at 0x801FD1CC,
@@ -37,13 +37,13 @@ void func_8015C058(void);
  * through an address taken into a local pointer and therefore held in $s0 for
  * the whole body. Sub-state 0x32 requests front-end mode 6 and sub-state 0x3C
  * requests front-end mode 7, both through the shared front-end request
- * func_80150224 (0x80150224, outside this payload), and both arms then store 2
+ * startFrontendAction (0x80150224, outside this payload), and both arms then store 2
  * in the shared front-end mode byte D_80143BB0 and advance the sub-state byte to
  * 0x33; the two arms end in the same call-and-store tail, so each mode id
  * reaches $a0 from the delay slot of that case test and the shared tail follows
  * the taken branch. Sub-state 0x33 tests D_80143BB0 and returns with every cell
  * untouched while that byte still reads 2; once it has left 2 the arm runs the
- * shared front-end release helper func_8015C058 (0x8015C058) and clears the
+ * shared front-end release helper releaseFrontendOverlay (0x8015C058) and clears the
  * sub-state byte and the state byte D_80146874, which returns the overlay to the
  * idle entry 0 of the same handler run. Any other sub-state value returns
  * untouched. It takes no arguments, returns nothing and writes no cell beyond
@@ -70,7 +70,7 @@ void queueEndReleaseEnd(void) {
   substate = &D_80146875;
   switch (*substate) {
   case 0x32:
-    func_80150224(6);
+    startFrontendAction(6);
     D_80143BB0 = 2;
     *substate = 0x33;
     break;
@@ -78,12 +78,12 @@ void queueEndReleaseEnd(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     *substate = 0;
     D_80146874 = 0;
     break;
   case 0x3C:
-    func_80150224(7);
+    startFrontendAction(7);
     D_80143BB0 = 2;
     *substate = 0x33;
     break;

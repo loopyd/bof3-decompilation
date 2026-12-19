@@ -12,19 +12,19 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * of the 0x1F800006 cell, which the `cell` base below also materialises for the
  * two derived pointers; the second arm and every colour store reach the same
  * words through the `shade` pointer. */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad halfwords of the two rim vectors the fan walks: the pair at
  * 0x1F800018 and 0x1F800020 carries the shared x halfword, and the band head
  * writes them together. */
-extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern u16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern u16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern u16 D_1F800028; /* @source 0x1F800028 @kind data */
-extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern SVECTOR scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine of a
@@ -139,7 +139,7 @@ void renderBandsThirtyQuads(
 
   band = 24;
   count = 1;
-  cell = &D_1F800006;
+  cell = &scratchpadExtentState;
   shade = cell + 1;
   radii = (s16 *)cell - 2;
   shape = &D_1F80001C - 1;
@@ -147,15 +147,15 @@ void renderBandsThirtyQuads(
   lower_row = 0x40;
   lower_phase = 0xB80;
   do {
-    D_1F800006 = 129;
-    D_1F800008 = 129;
+    scratchpadExtentState = 129;
+    scratchpadWidthState = 129;
     if (count - 1 < g_battle_work[9] - 16) {
       fade = g_battle_work[9] - 15 - count;
-      D_1F800006 = fade;
+      scratchpadExtentState = fade;
       if (fade < 17) {
-        D_1F800006 = 129 - (fade << 3);
+        scratchpadExtentState = 129 - (fade << 3);
       } else {
-        D_1F800006 = 1;
+        scratchpadExtentState = 1;
       }
     }
     if (count < g_battle_work[9] - 16) {
@@ -170,11 +170,11 @@ void renderBandsThirtyQuads(
     radii[0] = (mathCosineFixed(lower_phase) * radii[-1]) >> 12;
     radii[1] = (mathCosineFixed(band << 7) * radii[-1]) >> 12;
     D_1F80001C.vx = (mathSineFixed(0) * radii[0]) >> 12;
-    D_1F80001E = (mathCosineFixed(0) * radii[0]) >> 12;
-    D_1F800020 = D_1F800018 =
+    scratchpadMidYState = (mathCosineFixed(0) * radii[0]) >> 12;
+    D_1F800020 = scratchpadEdgeZState =
         (u32)(mathSineFixed(lower_phase) * radii[-1]) >> 12;
-    D_1F80002C.vx = (mathSineFixed(0) * radii[1]) >> 12;
-    D_1F80002E = (mathCosineFixed(0) * radii[1]) >> 12;
+    scratchpadFarXState.vx = (mathSineFixed(0) * radii[1]) >> 12;
+    scratchpadFarYState = (mathCosineFixed(0) * radii[1]) >> 12;
     D_1F800030 = D_1F800028 =
         (u32)(mathSineFixed(band << 7) * radii[-1]) >> 12;
     saved_row = lower_row;

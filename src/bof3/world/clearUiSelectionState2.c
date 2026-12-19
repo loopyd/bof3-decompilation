@@ -2,13 +2,13 @@
 
 extern u8 uiMode; /* @source 0x801448EB @kind unknown */
 extern u8 fairyProgress; /* @source 0x801448EC @kind unknown */
-extern u8 D_801448ED; /* @source 0x801448ED @kind unknown */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind unknown */
 
 /* Shared front-end release helper at 0x8015C058: the sibling bodies that carry
  * this span run it immediately before clearing the shared state bytes, and its
  * own row is still `asm`, so its role is reported structurally here.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801F2CA4
  * @behavior Calls the shared front-end release helper at 0x8015C058 and then
@@ -35,8 +35,8 @@ extern void func_8015C058(void);
  * three words as the shared state tuple rather than scratch.
  */
 void clearUiSelectionState(void) {
-  func_8015C058();
+  releaseFrontendOverlay();
   uiMode = 0;
   fairyProgress = 0;
-  D_801448ED = 0;
+  fairySlotIndexState = 0;
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -11,13 +11,13 @@ extern u8 D_80146875;
 
 /* Shared scenario flag bit-set helper of the main executable: it takes the
  * active flag word and the bit id. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front-end mode request of the main executable */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared overlay release helper of the main executable */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared main-executable slot setter, outside this payload */
-extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 /* Shared main-executable slot gate, outside this payload */
 extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
 
@@ -30,17 +30,17 @@ void publishBaseSeedFront(u8 step);
  *   of 18 or more that the unsigned bound rejects, returns without touching the
  *   shared state. Slot 0 seeds the progress byte g_ScenarioProgress (0x80146864)
  *   with 0x15, sets scenario flag bit 0x27 in the flag word D_8014686C
- *   (0x8014686C) through func_8015B580, runs the shared slot setter
- *   func_801665A0 with group 4 and value 2 and advances the sub-state byte to 1.
+ *   (0x8014686C) through setSharedFlagBit, runs the shared slot setter
+ *   setSlotGroupValue with group 4 and value 2 and advances the sub-state byte to 1.
  *   Slot 1, once the progress byte reads 0x16, finishes that ladder: it clears
  *   the progress byte, the shared bytes 0x80146865, 0x80146866 and 0x80146867,
- *   runs the shared overlay release helper func_8015C058 and returns the overlay
+ *   runs the shared overlay release helper releaseFrontendOverlay and returns the overlay
  *   to primary state 0 by clearing the sub-state byte and the primary state byte
  *   D_80146874 (0x80146874), in that order. Slot 10 seeds the progress byte with
  *   0x14, sets flag bit 0x26, runs the shared slot gate addGroupedEntryQuantity with group
  *   4 and value 2, runs the same release helper, clears the same four shared
  *   bytes and returns to primary state 0 through the same two stores. Slot 15
- *   queues the front-end mode 0x73 through the shared request func_80150224,
+ *   queues the front-end mode 0x73 through the shared request startFrontendAction,
  *   arms the shared primary mode byte D_80143BB0 (0x80143BB0) with 2 and
  *   advances the sub-state byte to 0x10. Slot 16, once that mode byte leaves 2,
  *   publishes the front-end record through
@@ -83,8 +83,8 @@ void runSubstateStepsRelease(void) {
   switch (D_80146875) {
   case 0:
     g_ScenarioProgress = 0x15;
-    func_8015B580(D_8014686C, 0x27);
-    func_801665A0(4, 2, 1, 0);
+    setSharedFlagBit(D_8014686C, 0x27);
+    setSlotGroupValue(4, 2, 1, 0);
     D_80146875 = 1;
     break;
   case 1:
@@ -93,10 +93,10 @@ void runSubstateStepsRelease(void) {
 
       if (*progress == 0x16) {
         *progress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0;
         D_80146874 = 0;
       }
@@ -104,17 +104,17 @@ void runSubstateStepsRelease(void) {
     break;
   case 10:
     g_ScenarioProgress = 0x14;
-    func_8015B580(D_8014686C, 0x26);
+    setSharedFlagBit(D_8014686C, 0x26);
     addGroupedEntryQuantity(4, 2, 1, 0);
-    func_8015C058();
-    D_80146865 = 0;
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
     break;
   case 15:
-    func_80150224(0x73);
+    startFrontendAction(0x73);
     D_80143BB0 = 2;
     D_80146875 = 0x10;
     break;
@@ -132,10 +132,10 @@ void runSubstateStepsRelease(void) {
 
       if (*progress == 0x1A) {
         *progress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0;
         D_80146874 = 0;
       }

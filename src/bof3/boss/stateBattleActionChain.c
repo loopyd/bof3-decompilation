@@ -3,17 +3,17 @@
 /* Shared battle mode byte the main program publishes at 0x801462EA: the battle
  * overlays of this archive family read it as the current mode, and the overlay
  * handlers test it against 0x10. */
-extern u8 D_801462EA; /* @source 0x801462EA @kind unknown */
+extern u8 battleModeState; /* @source 0x801462EA @kind unknown */
 
 /* Shared battle flag byte four above the battle flag halfword 0x801462E8; the
  * sibling lifts of this overlay test its bits 0x1, 0x4, 0x8, 0x10 and 0x20 and
  * raise the bits they handle. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* Shared byte the original stores 0 or 3 into before starting an action;
  * sibling lifts of this archive family treat it as the target mode byte and
  * its role is not established further here. */
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
 
 /* Shared byte the main program latches to 2 before starting a front-end
  * action; the sibling lifts of this overlay store 2 here before every such
@@ -22,7 +22,7 @@ extern u8 D_8014864C; /* @source 0x8014864C @kind data */
 
 /* Shared main-program front-end action helper at 0x80150224; its argument is
  * the action id. */
-void func_80150224(s32 action); /* @source 0x80150224 */
+void startFrontendAction(s32 action); /* @source 0x80150224 */
 
 /* @source 0x800C1B4C
  * @behavior Entry 0 of the handler run at 0x800C268C (word 45 of the
@@ -31,7 +31,7 @@ void func_80150224(s32 action); /* @source 0x80150224 */
  * bit 0x1 of the shared battle flag byte 0x801462ED is set, it runs a chain of
  * up to three front-end action starts: while bit 0x4 is clear it stores 0 into
  * 0x80146375, latches 2 into 0x8014864C, starts action 0x25 through
- * func_80150224 and raises bit 0x4; then while bit 0x8 is set and bit 0x10
+ * startFrontendAction and raises bit 0x4; then while bit 0x8 is set and bit 0x10
  * clear it stores 0 into 0x80146375, latches 2 into 0x8014864C, starts action
  * 0x28 and raises bit 0x10; finally, while bit 0x20 is set, it stores 3 into
  * 0x80146375, latches 2 into 0x8014864C and starts action 0x2A without
@@ -45,26 +45,26 @@ void func_80150224(s32 action); /* @source 0x80150224 */
  * @residual none
  */
 void stateBattleActionChain(void) {
-  if (D_801462EA == 0x10u) {
-    if ((D_801462ED & 0x1u) != 0) {
-      if ((D_801462ED & 0x4u) == 0) {
-        D_80146375 = 0;
+  if (battleModeState == 0x10u) {
+    if ((battlePhaseFlagState & 0x1u) != 0) {
+      if ((battlePhaseFlagState & 0x4u) == 0) {
+        battleActionModeState = 0;
         D_8014864C = 2;
-        func_80150224(0x25);
-        D_801462ED = (u8)(D_801462ED | 0x4u);
+        startFrontendAction(0x25);
+        battlePhaseFlagState = (u8)(battlePhaseFlagState | 0x4u);
       }
-      if ((D_801462ED & 0x8u) != 0) {
-        if ((D_801462ED & 0x10u) == 0) {
-          D_80146375 = 0;
+      if ((battlePhaseFlagState & 0x8u) != 0) {
+        if ((battlePhaseFlagState & 0x10u) == 0) {
+          battleActionModeState = 0;
           D_8014864C = 2;
-          func_80150224(0x28);
-          D_801462ED = (u8)(D_801462ED | 0x10u);
+          startFrontendAction(0x28);
+          battlePhaseFlagState = (u8)(battlePhaseFlagState | 0x10u);
         }
       }
-      if ((D_801462ED & 0x20u) != 0) {
-        D_80146375 = 3;
+      if ((battlePhaseFlagState & 0x20u) != 0) {
+        battleActionModeState = 3;
         D_8014864C = 2;
-        func_80150224(0x2Au);
+        startFrontendAction(0x2Au);
       }
     }
   }

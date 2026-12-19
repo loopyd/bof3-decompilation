@@ -5,7 +5,7 @@
  * local it then keeps for the signed radius sample the two rotator products
  * scale, and it reads the shade cell three halfwords further on through the
  * same base at offset 0x6. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work. The original re-reads the cell for every vertex sum and
@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared primitive seed helper: the fan seeds a fresh g_PrimCursor gouraud
  * triangle through it before enabling semi-transparency. No in-image symbol
  * names 0x8017A97C, so it keeps its address name. */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. Each triangle takes the
@@ -50,7 +50,7 @@ extern int rand(void);
  *           byte 0x09 times six, and keeps a pointer to the radius cell for the
  *           signed radius every vertex sum scales.
  *           Each of the eight passes loads a fresh g_PrimCursor primitive, seeds
- *           it through func_8017A97C and marks it semi-transparent, copies the
+ *           it through seedTrianglePrimitive and marks it semi-transparent, copies the
  *           work centre pair at 0x2E and 0x30 into the first vertex, and then
  *           samples the rim at phase i << 9 and at (i + 1) << 9 through the two
  *           rotators, adding the scaled samples shifted right twelve to the same
@@ -96,14 +96,14 @@ void renderShadedCircleFan(void) {
 
   i = 0;
   flag = 1;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = (rand() & 3) + 0x1C;
   SPAD_REF(u16, 0x06u) = g_battle_work[9] * 6;
   cells = radius;
 
   do {
     primitive = g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     *(u16 *)(primitive + 8) = *(u16 *)(g_battle_work + 0x2E);
     *(u16 *)(primitive + 0xA) = *(u16 *)(g_battle_work + 0x30);

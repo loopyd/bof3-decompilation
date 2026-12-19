@@ -30,8 +30,8 @@ s32 projectRoutePosition(struct GameWorkArea* arg0) {
   speed = work->speed_70;
   x = arg0->coord_x_34;
   y = arg0->coord_y_38;
-  x += D_80181B94[route * 2] * (s32)(speed + 1);
-  y += D_80181B98[route * 2] * (s32)(speed + 1);
+  x += routeOffsetXTable[route * 2] * (s32)(speed + 1);
+  y += routeOffsetYTable[route * 2] * (s32)(speed + 1);
   if (speed == 0) {
     y = probeBaseSpeedRoute(x, y, route);
   } else {

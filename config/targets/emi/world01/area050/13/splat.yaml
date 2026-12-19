@@ -34,12 +34,12 @@ segments:
     - c
     - setHandlerIndex3Gate
     - '@source: src/bof3/world/setHandlerIndex3Gate6.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the shared handler index byte D_801D4286; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
+    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the shared handler index byte handlerIndexState; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 144
     - c
     - setHandlerIndex5Gate
     - '@source: src/bof3/world/setHandlerIndex5Gate7.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 5 into the shared handler index byte D_801D4286; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
+    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 5 into the shared handler index byte handlerIndexState; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 192
     - c
     - stateGateStatusMode
@@ -57,7 +57,7 @@ segments:
     - c
     - setupFrontendCursorRow
     - '@source: src/bof3/world/setupFrontendCursorRow2.c'
-    - '@behavior: Runs the shared front-end startup helper D_8015C088 and then stores 4 into the shared front-end state selector byte uiMode and 4 into the shared second state byte D_801448ED, leaving the middle byte fairyProgress untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper D_8015C088 and then stores 4 into the shared front-end state selector byte uiMode and 4 into the shared second state byte fairySlotIndexState, leaving the middle byte fairyProgress untouched, and returns 0.'
 - - 468
   - bin
   - tail

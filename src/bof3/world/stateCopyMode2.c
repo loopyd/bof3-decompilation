@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145E98;
-extern u8 D_80146865;
+extern u8 recordGameModeTable;
+extern u8 scenarioWindowState;
 
 /* @source 0x801F2DBC
  * @behavior Overlay copier: publishes the leading mode byte of the current
@@ -11,5 +11,5 @@ extern u8 D_80146865;
  * @residual none
  */
 void stateCopyMode(void) {
-  D_80146865 = D_80145E98;
+  scenarioWindowState = recordGameModeTable;
 }

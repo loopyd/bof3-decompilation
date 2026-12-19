@@ -4,8 +4,8 @@ typedef void (*Boss00216Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the progress hook
  * at 0x800C1E7C, which tests the 0x6 mask of battleStateFlags and either calls
- * copyOwnerFieldsMode(0, D_801EB630, 0), stores 0x6D into
- * g_ScenarioProgress and 0x18 into D_80145029 and then calls
+ * copyOwnerFieldsMode(0, enemyReserveRecordsTable, 0), stores 0x6D into
+ * g_ScenarioProgress and 0x18 into frontSelectionState and then calls
  * initModeTuple510, or calls initModeTuple520. The second takes no argument and
  * forwards zero to func_800AC844. The third returns a zero result, which the
  * void slot type drops. */
@@ -17,8 +17,8 @@ s32 noopStub(void);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss00216Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss00216Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss00216Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss00216Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss00216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1E3C
@@ -37,8 +37,8 @@ extern Boss00216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooksFlag(void) {
-  D_801463A4 =
+  battleFrontHookState =
       setupFlagOwnerFields;
-  D_801463A8 = callOwnerRecordFlag;
+  battleFrontendHookState = callOwnerRecordFlag;
   D_801463AC = (Boss00216Handler)noopStub;
 }

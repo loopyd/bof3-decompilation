@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Main-executable helper at 0x8015D71C; this overlay passes the selector that
  * ends the work-byte-9 countdown. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* Drawing routine of this overlay at 0x801EF1DC, lifted in its own claimed
  * source under this name. */
@@ -41,7 +41,7 @@ void callHelperDrawRun(void) {
   work = g_battle_work;
   byte9 = work[9];
   if (byte9 == 0x10) {
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     g_battle_work[2]++;
   } else {
     work[9] = byte9 + 4;

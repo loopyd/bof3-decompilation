@@ -11,7 +11,7 @@ typedef void (*Scena16RecordCallback)(void* record, u32 arg1);
 
 /* @source 0x1F800000 @kind unknown — scratchpad byte that publishes the freshly
  * selected object index; the secondary controller re-reads it per row write. */
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 /* @source 0x80143BB0 @kind unknown — front-end mode byte: the secondary
  * controller arms it with 2 and waits for it to leave 2. Plain byte view, the
  * same ownership as the exact scena00 sibling func_801FA27C. */
@@ -72,15 +72,15 @@ extern u8  D_80143F1D;
  * the 0x801F7230 secondary controller. */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind table — +5 byte field of the same object rows. */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FD1 @kind table — +9 byte field of the same object rows. */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* @source 0x8014402C @kind table — +0x64 word field of the same object rows. */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* @source 0x80144030 @kind table — +0x68 word field of the same object rows. */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* @source 0x80144034 @kind table — +0x6C word field of the same object rows. */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 /* @source 0x80010004 @kind unknown */
 extern volatile u16 D_80010004;
 /* @source 0x80010006 @kind unknown */
@@ -95,11 +95,11 @@ extern u16 D_80010022;
 /* @source 0x80145EC4 @kind unknown — front selector pair, plain RAM (every
  * other target declares it non-volatile); the volatile view blocked the
  * original schedule around the closing calls. */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80149308 @kind unknown */
-extern volatile u32 D_80149308;
+extern volatile u32 renderPairXState;
 /* @source 0x801F854C @kind table — primary state handlers indexed by bank byte 0x6872:
  * boot, area route, secondary dispatch. */
 extern Scena16Callback primaryStateTable[];
@@ -113,15 +113,15 @@ extern const u8 D_80181EBA[];
 
 void game_stop_selection_fx(u32 effect_group, s32 effect_id);
 void game_queue_frontend_cue(u32 cue_id);
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 void func_80154FD8(u32 arg0);
 void func_80154698(void);
 void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-void func_8015B580(u32 arg0, s32 arg1);
-s32  func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+s32  testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 void func_8015C100(void);
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8016C0C0(s32 arg0, s32 arg1);
 void func_80161BBC(u32 slot_id);
 u8   findFreeRecord(void);
@@ -130,7 +130,7 @@ void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
 void func_801BE1B0(u32 arg0);
 void dispatchSceneHandler(u32 arg0);
 void func_801C601C(u32 arg0);
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 
 void dispatchRouteState(void);
 void bootRouteSelection(void);

@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FA674
  * @behavior Overlay per-record callback: it runs the shared front-end startup
- * helper func_8015C088 (0x8015C088), clears the three shared main-RAM state
+ * helper startFrontendSession (0x8015C088), clears the three shared main-RAM state
  * bytes 0x80146865, 0x80146866 and 0x80146867, clears the shared secondary
  * sub-state byte D_80146875 and then requests primary scene state 3 by storing
  * 3 in the shared primary state byte D_80146874. It takes no arguments, returns
@@ -26,7 +26,7 @@ void func_8015C088(void);
  * 0x02; the record pointer and second argument that dispatcher passes are
  * ignored, and no in-image jal reaches the address. Its 76 bytes are the same
  * helper-and-clear shape as the still-unlifted immediate neighbour func_801FA6C0
- * (0x801FA6C0), which likewise runs func_8015C088, clears the same three bytes
+ * (0x801FA6C0), which likewise runs startFrontendSession, clears the same three bytes
  * and D_80146875 and requests primary state 5, differing in the one stored
  * constant; the address anchor keeps the name target-qualified.
  * @status exact
@@ -34,8 +34,8 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimary3Reset(void) {
-  func_8015C088();
-  D_80146865 = 0;
+  startFrontendSession();
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0;

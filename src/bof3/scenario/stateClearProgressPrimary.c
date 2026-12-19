@@ -1,20 +1,20 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FC6E0
  * @behavior Overlay per-record callback and entry 11 (the word at 0x801FD218)
  * of the 15-word record-callback table at 0x801FD1EC that
  * callRecordCallback (0x801FC574)
  * selects with the record unsigned byte at offset 0x7A: it runs the shared
- * front-end startup helper func_8015C088 (0x8015C088), requests secondary
+ * front-end startup helper startFrontendSession (0x8015C088), requests secondary
  * sub-state 2 in the shared sub-state byte D_80146875, clears the shared
  * progress byte g_ScenarioProgress (0x80146864) and the shared state bytes
  * 0x80146865, 0x80146866 and 0x80146867, then requests primary scene state 5
@@ -40,10 +40,10 @@ void func_8015C088(void);
  * @residual none
  */
 void stateClearProgressPrimary(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 2;
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146874 = 5;

@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchSubstateTable448c(void) {
-  D_800B448C[D_801462E4]();
+  selectionInitSubstateTable[D_801462E4]();
 }

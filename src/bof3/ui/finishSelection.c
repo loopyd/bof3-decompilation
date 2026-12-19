@@ -20,7 +20,7 @@ void finishSelection(void) {
     *(u8*)&GAME_FRONT_WINDOW_PHASE = 0u;
     *(u8*)&GAME_FRONT_INPUT_GATE = 0u;
     stopSelectionFx();
-    func_80161808(0u);
+    resetLayoutBank(0u);
     clearAllRecords();
     *(u8*)&D_80144FC3 = 0u;
     *(u8*)&D_80144FC2 = 0u;

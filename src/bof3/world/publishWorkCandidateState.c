@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Record pointer cell of the shared main executable, outside this payload. */
-extern u8* D_80148210; /* @source 0x80148210 @kind data */
+extern u8* workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* Scratchpad work-record pointer cell. Naming the cell keeps the original's
  * per-access re-materialization (lui $vN,0x1F80 / lw $vN,68($vN)); the bare
@@ -16,7 +16,7 @@ extern u8* scratchpadWorkPointer;
 u8 queryWorkCandidateIndex(void);
 
 /* Shared main-executable helper at 0x801A17A0. This body passes it the record
- * published through D_80148210; its role is not established by these bytes. */
+ * published through workCounterRecordState; its role is not established by these bytes. */
 void func_801A17A0(void* record);
 
 /* @source 0x801F560C
@@ -44,13 +44,13 @@ void publishWorkCandidateState(
   u8 index;
 
   index = queryWorkCandidateIndex();
-  *(u16*)(D_80148210 + 8) = index + 2;
-  func_801A17A0(D_80148210);
-  D_80148210[0] &= 0xEF;
+  *(u16*)(workCounterRecordState + 8) = index + 2;
+  func_801A17A0(workCounterRecordState);
+  workCounterRecordState[0] &= 0xEF;
   work = scratchpadWorkPointer;
   if ((work[7] & 4) != 0) {
-    D_80148210[0] &= 0xDF;
+    workCounterRecordState[0] &= 0xDF;
   } else {
-    D_80148210[0] |= 0x20;
+    workCounterRecordState[0] |= 0x20;
   }
 }

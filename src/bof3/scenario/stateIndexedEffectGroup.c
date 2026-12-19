@@ -3,11 +3,11 @@
 extern u8 D_80181B1A;
 extern u8 D_80181B19;
 extern u8 stampGateRecordId[];
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 
 /* @source 0x801FE10C
  * @behavior Overlay handler reached only indirectly: its address is word 2 of
@@ -21,10 +21,10 @@ void func_801C187C(s32 arg0);
  * reads the unsigned byte index D_80181B1A, clears bit 0 of that field
  * record's flag byte at 0x8014496F plus 0xA4 times the index, re-arms the
  * three-entry overlay effect group for the ids 9, 3 and 4 through
- * func_80166E88(9, 3, 4, 0), reads the second unsigned byte index D_80181B19,
+ * armEffectGroup(9, 3, 4, 0), reads the second unsigned byte index D_80181B19,
  * clears the shared work-record count D_80146254, writes 9 into that field
  * record's byte at 0x8014496D plus 0xA4 times the index, and finally calls the
- * per-id effect helper func_801C187C with id 9. The 0xA4-byte stride is the
+ * per-id effect helper tearEffectById with id 9. The 0xA4-byte stride is the
  * shared field-record table anchored at 0x80144968, where 0x8014496D is a
  * record's +5 byte and 0x8014496F its +7 flag byte, as the etc/shop overlay
  * reads the same table. The two index cells and the role of the +5 byte are
@@ -46,10 +46,10 @@ void stateIndexedEffectGroup(void) {
   s32 offset;
 
   offset = D_80181B1A * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
-  func_80166E88(9, 3, 4, 0);
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
+  armEffectGroup(9, 3, 4, 0);
   offset = D_80181B19 * 0xA4;
   D_80146254 = 0;
   stampGateRecordId[offset] = 9;
-  func_801C187C(9);
+  tearEffectById(9);
 }

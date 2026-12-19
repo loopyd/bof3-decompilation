@@ -5,7 +5,7 @@
  * the neighbouring lifts of this overlay family read the same cell.
  * @source 0x80146884 @kind data
  */
-extern u8* D_80146884;
+extern u8* workRecordCursorState;
 
 /* Selector byte +0x79 of the first 0x140-stride work record of the shared run
  * at 0x80145E90. It is outside this overlay's image, and the shared-executable
@@ -31,13 +31,13 @@ extern u16* scratchpadWorkRecord;
  * selects in the flag bank its first argument addresses.
  * @source 0x8015B580
  */
-extern void func_8015B580(void* bitmap, s32 bit_index);
+extern void setSharedFlagBit(void* bitmap, s32 bit_index);
 
 /* Shared two-argument request helper of the main executable. This body passes
  * two small positive constants, so the arguments stay anonymous.
  * @source 0x8015507C
  */
-extern void func_8015507C(s32 arg0, s32 arg1);
+extern void activateCellPrimitives(s32 arg0, s32 arg1);
 
 /* Clears bit 0 of the work record byte at +0x74, then gates one teardown run on
  * the shared work-record kind byte.
@@ -53,7 +53,7 @@ extern void func_8015507C(s32 arg0, s32 arg1);
  * source supplied the statement order, the pointer-local spelling and the tail,
  * while every literal here is written from this span's own bytes: flag bit 0x54
  * rather than 0x30, request arguments 2 and 7 rather than 1 and 0x0B, and its
- * `D_80181B10[workRecordField79Table] == 5` table test replaced by this span's own three
+ * `fieldRecordIndexTable[workRecordField79Table] == 5` table test replaced by this span's own three
  * equality tests of the kind byte.
  *
  * The gate reads the kind byte three times in source, but the original holds
@@ -92,11 +92,11 @@ extern void func_8015507C(s32 arg0, s32 arg1);
 void stateFlagBankScratch(void) {
     u8* record;
 
-    record = D_80146884;
+    record = workRecordCursorState;
     record[0x74] &= ~1u;
     if (workRecordField79Table == 5 || workRecordField79Table == 6 || workRecordField79Table == 7) {
-        func_8015B580(exeFlagBank, 0x54);
-        func_8015507C(2, 7);
+        setSharedFlagBit(exeFlagBank, 0x54);
+        activateCellPrimitives(2, 7);
         ((u8*)scratchpadWorkRecord)[0] = 0;
     }
 }

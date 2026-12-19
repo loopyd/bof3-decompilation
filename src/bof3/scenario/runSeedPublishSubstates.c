@@ -3,8 +3,8 @@
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
 extern u8 D_80144F5A;
-extern u8 D_80145E98;
-extern u8 D_80146865;
+extern u8 recordGameModeTable;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -13,15 +13,15 @@ extern u8 D_80146875;
 extern u8 D_80149332;
 
 /* Shared front-end action dispatcher of the main executable. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end action helper of the main executable. */
 void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue helper of the main executable. */
-void func_8015DF18(u32 arg0);
+void queueFrontendCue(u32 arg0);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end effect helper of the shared GAME.EMI payload. */
@@ -39,16 +39,16 @@ void seedChainRecord(u8 step);
  * 0x801FE294. It switches the shared sub-state byte D_80146875 through the
  * thirty-one-word absolute case table at 0x801F7094, bounded by sltiu against
  * 0x1F, so sub-states 0 through 0x1E select a case and larger values return
- * through the single epilogue. Sub-state 0 queues func_8015DF18(0x20B) and
+ * through the single epilogue. Sub-state 0 queues queueFrontendCue(0x20B) and
  * advances to 1. Sub-state 1 increments the counter D_80146867 and, when it
  * reads 0x4B before the increment, runs func_801C601C(2), func_801BE1B0(0xF)
  * and advances to 2. Sub-state 2, on progress 0x27 and a clear D_80149332,
- * clears D_80146865, D_80146866 and D_80146867, releases the overlay and
+ * clears scenarioWindowState, D_80146866 and D_80146867, releases the overlay and
  * returns D_80146875 and D_80146874 to zero. Sub-state 5 sets progress 0x37,
  * runs func_801BE1B0 with mode 0x1A/0x10/0x19 when D_80144F5A reads 3/0/4 and
  * advances to 6. Sub-state 6, on progress 0x39, calls publishBaseSeedFront(0x92),
  * advances to 7 and sets progress 0x3A. Sub-state 7, on progress 0x3C, sets flag
- * 0x2F of D_8014686C, clears D_80146865, D_80146866 and D_80146867, releases the
+ * 0x2F of D_8014686C, clears scenarioWindowState, D_80146866 and D_80146867, releases the
  * overlay and clears D_80146875 and D_80146874. Sub-state 11, while
  * D_80143BB0 differs from 2, releases the overlay and clears D_80146875 and
  * D_80146874. Sub-state 15 dispatches action 0x7F, arms D_80143BB0 with 2 and
@@ -56,13 +56,13 @@ void seedChainRecord(u8 step);
  * sets progress 0x41, runs func_801BE1B0(0x11) and func_801C601C(3), then
  * advances to 0x15. Sub-state 21, on progress 0x47, runs
  * func_801BFE34(0x400000, 0x278000, 0xF) and func_801C7A54(0xF), then advances to
- * 0x18. Sub-state 24, on progress 0x4B, sets flag 0x30, clears D_80146865,
+ * 0x18. Sub-state 24, on progress 0x4B, sets flag 0x30, clears scenarioWindowState,
  * D_80146866 and D_80146867, releases the overlay and clears D_80146875 and
- * D_80146874. Sub-state 25 switches the shared selector D_80145E98 through eight
+ * D_80146874. Sub-state 25 switches the shared selector recordGameModeTable through eight
  * cases: cases 0, 1, 2, 3 and 7 run func_801BE1B0 with mode 0x16, 0x14, 0x17,
  * 0x13 and 0x15 respectively and advance to 0x1A, while cases 4, 5 and 6 and any
  * larger value return through the epilogue. Sub-state 26, on progress 0x51, sets
- * flag 0x32, clears D_80146865, D_80146866 and D_80146867, releases the overlay
+ * flag 0x32, clears scenarioWindowState, D_80146866 and D_80146867, releases the overlay
  * and clears D_80146875 and D_80146874. Sub-state 30 increments the counter
  * D_80146867 and, when it reaches 0x10, clears it together with D_80146875 and
  * D_80146874. It takes no arguments and returns nothing; its 0x18-byte frame
@@ -76,7 +76,7 @@ void seedChainRecord(u8 step);
 void runSeedPublishSubstates(void) {
   switch (D_80146875) {
   case 0:
-    func_8015DF18(0x20B);
+    queueFrontendCue(0x20B);
     D_80146875 = 1;
     break;
   case 1: {
@@ -93,10 +93,10 @@ void runSeedPublishSubstates(void) {
   case 2:
     if (g_ScenarioProgress == 0x27) {
       if (D_80149332 == 0) {
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146875 = 0;
         D_80146874 = 0;
       }
@@ -132,11 +132,11 @@ void runSeedPublishSubstates(void) {
   }
   case 7:
     if (g_ScenarioProgress == 0x3C) {
-      func_8015B580(D_8014686C, 0x2F);
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x2F);
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -146,13 +146,13 @@ void runSeedPublishSubstates(void) {
   case 10:
     break;
   case 15:
-    func_80150224(0x7F);
+    startFrontendAction(0x7F);
     D_80143BB0 = 2;
     D_80146875 = 0xB;
     break;
   case 11:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
@@ -186,17 +186,17 @@ void runSeedPublishSubstates(void) {
     break;
   case 24:
     if (g_ScenarioProgress == 0x4B) {
-      func_8015B580(D_8014686C, 0x30);
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x30);
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }
     break;
   case 25:
-    switch (D_80145E98) {
+    switch (recordGameModeTable) {
     case 0:
       func_801BE1B0(0x16);
       D_80146875 = 0x1A;
@@ -221,11 +221,11 @@ void runSeedPublishSubstates(void) {
     break;
   case 26:
     if (g_ScenarioProgress == 0x51) {
-      func_8015B580(D_8014686C, 0x32);
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x32);
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }

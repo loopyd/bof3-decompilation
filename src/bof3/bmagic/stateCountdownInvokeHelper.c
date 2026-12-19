@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * sibling incrementWorkByte9Until8ThenInvokeHelperAt101AndAdvanceWorkByte2
  * BmagicMagic07803_801F00EC, which publishes the 0x101 argument; this span
  * passes 0x102 from its own bytes. */
-extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(u16 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801F01D0
  * @behavior Entry 4 (index 3, verified against the payload word at 0x801F08D0)
@@ -54,7 +54,7 @@ extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C */
  */
 void stateCountdownInvokeHelper(void) {
   if (--g_battle_work[0xA] == 0) {
-    func_8015D71C(0x102);
+    requestResourceSelector(0x102);
     g_battle_work[2]++;
   }
 }

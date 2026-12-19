@@ -2,9 +2,9 @@
 
 extern u8 uiMode;
 extern u8 fairyProgress;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F2F1C
  * @behavior Calls the shared overlay release helper at 0x8015C058 and then
@@ -27,8 +27,8 @@ void func_8015C058(void);
  * scratch.
  */
 void clearUiSelectionState(void) {
-  func_8015C058();
+  releaseFrontendOverlay();
   uiMode = 0;
   fairyProgress = 0;
-  D_801448ED = 0;
+  fairySlotIndexState = 0;
 }

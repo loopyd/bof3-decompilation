@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
-extern u16 D_80143C40;
+extern u8 scratchpadTypeFlagsTable;
+extern u16 frontModeGateState;
 extern u8 D_80143F1F;
 extern u8 recordTable[];
 extern u8 stampGateRecordId[];
 extern u8 D_801449BC[];
 extern u8 D_801449BF[];
 extern u8 D_801449C0[];
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern s8 D_80146874;
@@ -31,8 +31,8 @@ void setFrontLocalMode(u16 local_mode);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u8 arg0, u8 arg1);
 void dispatchSceneHandler(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 extern void dispatchSoundCue(u32 cue_id);
@@ -53,7 +53,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * countdown to 0x3C and advances to 3; sub-state 3, at progress 7, seeds a row
  * with +0 = 1, +5 = 0x52 and +1 = 1 and advances to 4; sub-state 4, at progress
  * 0x10, runs setFrontLocalMode(4) and advances to 5; sub-state 5, at zero gate
- * D_80143C40, clears D_8014832E, arms the countdown to 0x40, starts the front
+ * frontModeGateState, clears D_8014832E, arms the countdown to 0x40, starts the front
  * selection effect func_8015D4F8 through D_80181EBA/D_80181EBB with 0x64 and
  * 0x40 and advances to 6; sub-state 6 decrements the countdown, and at zero
  * calls func_8015D404 with the same selection pair, seeds the 0xA4-byte field
@@ -62,13 +62,13 @@ extern void dispatchSoundCue(u32 cue_id);
  * 0x650000, 0x80000, 1), clears selector error byte D_80143F1F and advances to
  * 7. Sub-state 7, at progress 0x16, runs resolveFrontSelection(0x20, 0x640000,
  * 0x120000, 1), sets D_80143F1F to 0xFF, sets flag 0 and advances to 8;
- * sub-state 8 waits at zero gate D_80143C40, arms the countdown to 0x1E and
+ * sub-state 8 waits at zero gate frontModeGateState, arms the countdown to 0x1E and
  * advances to 9; sub-state 9 decrements the countdown and at zero dispatches
  * sound cue 0x204, sets D_8014832E to 0x1F, runs setFrontLocalMode(1) and advances
  * to 0xA; sub-state 0xA, at zero gate, sets progress 0x17 and advances to 0xB;
  * sub-state 0xB, at progress 0x1D, runs resolveFrontSelection(0x20, 0x640000,
  * 0x140000, 5), sets flag 1, advances to 0xC and raises bit 5 of D_80146258;
- * sub-state 0xC, at zero gate, runs func_8015C058() and returns the overlay to
+ * sub-state 0xC, at zero gate, runs releaseFrontendOverlay() and returns the overlay to
  * handler 0 by clearing the progress byte and both state bytes. It takes no
  * arguments and returns nothing; its 0x18-byte frame keeps $ra and $s0.
  * Name evidence: follows the accepted exact sibling waitProgressSelectorContext
@@ -124,7 +124,7 @@ void waitProgressObjectRows(void) {
       }
 
       object_index = findFreeRecord();
-      D_1F800000 = object_index;
+      scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
         row = &recordTable[(u32)object_index * 0x74u];
         *(s32*)(row + 0x34) = 0x8e0000;
@@ -150,7 +150,7 @@ void waitProgressObjectRows(void) {
       }
 
       object_index = findFreeRecord();
-      D_1F800000 = object_index;
+      scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
         row = &recordTable[(u32)object_index * 0x74u];
         row[0] = 1;
@@ -172,14 +172,14 @@ void waitProgressObjectRows(void) {
       break;
 
     case 5:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
       D_8014832E = 0;
       D_80146876 = 0x40;
-      func_8015D4F8(D_80181EBA[(u32)D_80145029 * 4u],
-                    D_80181EBB[(u32)D_80145029 * 4u], 0x64, 0x40);
+      func_8015D4F8(D_80181EBA[(u32)frontSelectionState * 4u],
+                    D_80181EBB[(u32)frontSelectionState * 4u], 0x64, 0x40);
       D_80146875 = 6;
       break;
 
@@ -195,8 +195,8 @@ void waitProgressObjectRows(void) {
         break;
       }
 
-      func_8015D404(D_80181EBA[(u32)D_80145029 * 4u],
-                    D_80181EBB[(u32)D_80145029 * 4u]);
+      func_8015D404(D_80181EBA[(u32)frontSelectionState * 4u],
+                    D_80181EBB[(u32)frontSelectionState * 4u]);
       offset = (u32)D_80181B17[0] * 0xa4u;
       stampGateRecordId[offset] = 7;
       offset = (u32)D_80181B17[0] * 0xa4u;
@@ -223,12 +223,12 @@ void waitProgressObjectRows(void) {
 
       resolveFrontSelection(0x20, 0x640000, 0x120000, 1);
       D_80143F1F = 0xff;
-      func_8015B580(D_8014686C, 0);
+      setSharedFlagBit(D_8014686C, 0);
       D_80146875 = 8;
       break;
 
     case 8:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
@@ -255,7 +255,7 @@ void waitProgressObjectRows(void) {
     }
 
     case 10:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
@@ -269,17 +269,17 @@ void waitProgressObjectRows(void) {
       }
 
       resolveFrontSelection(0x20, 0x640000, 0x140000, 5);
-      func_8015B580(D_8014686C, 1);
+      setSharedFlagBit(D_8014686C, 1);
       D_80146875 = 0xc;
       D_80146258 |= 0x20u;
       break;
 
     case 12:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0;
       D_80146874 = 0;
       D_80146875 = 0;

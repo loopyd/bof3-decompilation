@@ -13,7 +13,7 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3864
  * @behavior Byte-2 state handler 4 of the local handler table based at
@@ -24,7 +24,7 @@ void func_8015DF18(u16 cue);
  *           while that value stays above zero the handler returns without
  *           touching anything else. Once the countdown reaches zero or below,
  *           the front-end phase byte D_80143BB0 gates cue 0x201 through
- *           func_8015DF18, which fires only while that byte is zero, and the
+ *           queueFrontendCue, which fires only while that byte is zero, and the
  *           record's state byte at 0x02 is set to 1 so the next dispatch takes
  *           entry 1 at 0x801F35E0 of the same table. The pointer cell is loaded
  *           before the frame is created and re-read after the cue gate, both
@@ -60,7 +60,7 @@ void stateCountdownCue(
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
     work = scratchpadWorkRecord;
     work[2] = 1;

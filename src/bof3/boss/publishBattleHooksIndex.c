@@ -20,8 +20,8 @@ s32  dispatchHookMode(u8);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss00413Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss00413Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss00413Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss00413Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1C0C
@@ -44,7 +44,7 @@ extern Boss00413Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooksIndex(void) {
-  D_801463A4 = stateBattleModeSwitch;
-  D_801463A8 = setupOwner0PairRecord;
+  battleFrontHookState = stateBattleModeSwitch;
+  battleFrontendHookState = setupOwner0PairRecord;
   D_801463AC = (Boss00413Handler)dispatchHookMode;
 }

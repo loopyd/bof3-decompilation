@@ -30,7 +30,7 @@ extern u8 D_80146875;
  */
 extern u16 D_80146876;
 
-/* Shared flag-bank word the six seeding arms pass to func_8015B580.
+/* Shared flag-bank word the six seeding arms pass to setSharedFlagBit.
  * @source 0x8014686C @kind data
  */
 extern u32 D_8014686C;
@@ -43,12 +43,12 @@ extern u8 D_8014832E;
 /* Shared front-end flag halfword the 0x14 arm tests before it starts an action.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared selection byte the record helpers take as their selector.
  * @source 0x80145029 @kind data
  */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 
 /* Shared surface flag byte the 0x16 arm raises.
  * @source 0x80148660 @kind data
@@ -99,22 +99,22 @@ extern u8 recordTable[];
  * the selected row, plus its destination cells, through the bases below.
  * @source 0x80144968 @kind table
  */
-extern u8 D_80144968[];
+extern u8 characterRecordTable[];
 /* @source 0x8014496F @kind table
  */
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 /* @source 0x80144974 @kind table
  */
-extern u8 D_80144974[];
+extern u8 inputRecordFlagTable[];
 /* @source 0x8014497C @kind table
  */
-extern u8 D_8014497C[];
+extern u8 characterRecordHpTable[];
 /* @source 0x8014497E @kind table
  */
-extern u8 D_8014497E[];
+extern u8 characterAbilityLevelTable[];
 /* @source 0x80144980 @kind table
  */
-extern u8 D_80144980[];
+extern u8 characterThresholdTable[];
 /* @source 0x80144984 @kind table
  */
 extern u8 D_80144984[];
@@ -128,7 +128,7 @@ extern u8 D_80144992[];
 /* Shared scratchpad index byte that selects the effect row and the work record.
  * @source 0x1F800000 @kind data
  */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared byte table the scratchpad index maps through.
  * @source 0x80144F5A @kind table
@@ -138,7 +138,7 @@ extern u8 D_80144F5A[];
 /* Shared effect-row selector table the mapped byte indexes.
  * @source 0x80181B10 @kind table
  */
-extern u8 D_80181B10[];
+extern u8 fieldRecordIndexTable[];
 
 /* Shared 0x140-byte-stride work records the 0x17 arm stages its copied rows
  * into.
@@ -157,10 +157,10 @@ u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 
 u32 findFreeRecord(void);
 s32 sampleMapHeight(s32 x, s32 y);
 u32 func_80163EA0(void);
-void func_8015C058(void);
-void func_8015B580(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 void func_801BE1B0(u32 arg0);
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 void func_801F4400(void);
 void func_801F4508(void);
 void func_801F4674(void);
@@ -192,13 +192,13 @@ void func_801A78F8(void);
  *           byte with lbu, bounding it with sltiu against 0x21 and hoisting both
  *           above the frame setup; the eight unpopulated slots and every value
  *           outside the table return untouched. Sub-states 0 to 5 release the
- *           shared front end through func_8015C058, seed one flag of the shared
- *           bank D_8014686C through func_8015B580 with 0x15, 0x16, 0x17, 0x19,
+ *           shared front end through releaseFrontendOverlay, seed one flag of the shared
+ *           bank D_8014686C through setSharedFlagBit with 0x15, 0x16, 0x17, 0x19,
  *           0x1A or 0x1C, queue the front-end action 1, 2, 3, 6, 7 or 0 through
  *           func_801BE1B0, and clear the shared state tuple; 1 to 4 then hand
  *           control to func_801F4400, func_801F4508, func_801F4674 or
  *           func_801F4764. Sub-state 6 starts a timed beat of 8 frames at
- *           progress 7 through func_80161CD0, sub-state 7 counts it down and,
+ *           progress 7 through triggerFrontendSelectionCue, sub-state 7 counts it down and,
  *           at zero, raises mode 0x1F and advances the progress byte, and 0x0A
  *           advances to 0x0B once func_80162D00 reports success. Sub-states 0x0B
  *           and 0x0C run the same 0x0A-frame beat with mode 0x1F, gated on
@@ -212,7 +212,7 @@ void func_801A78F8(void);
  *           claims the free 0x74-byte field record findFreeRecord answers,
  *           seeds its state, row byte, two coordinates and the distance
  *           sampleMapHeight reports; 0x12 starts the 0x78-frame beat. Sub-state
- *           0x14 starts action 0x22 once the shared flag halfword D_80143C40 is
+ *           0x14 starts action 0x22 once the shared flag halfword frontModeGateState is
  *           clear and publishes front-end phase 2; 0x15 hands 0x0B and 1 to
  *           dispatchSceneHandler and yieldCallbackSlotScheduler and publishes phase 6; 0x16 raises
  *           phase 1 with the surface flag D_80148660. Sub-state 0x17 publishes
@@ -220,7 +220,7 @@ void func_801A78F8(void);
  *           func_801BFE34, walks the eight 0xA4-byte effect rows from scratchpad
  *           index 1 and copies each flagged row into the 0x140-byte work records
  *           at D_80145F04 through the selector tables D_80144F5A and
- *           D_80181B10, raises mode 0x1F, queues the 0x40-frame beat and claims
+ *           fieldRecordIndexTable, raises mode 0x1F, queues the 0x40-frame beat and claims
  *           a second field record. Sub-state 0x18 counts that beat down and
  *           queues action 0x34. Sub-states 0x1A and 0x20 release the shared
  *           front end and clear the tuple, 0x1A raising the progress byte and
@@ -250,47 +250,47 @@ void statePrimary7Steps(void) {
 
   switch (D_80146875) {
   case 0:
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x15);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x15);
     func_801BE1B0(1);
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   case 1:
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x16);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x16);
     func_801BE1B0(2);
     func_801F4400();
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   case 2:
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x17);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x17);
     func_801BE1B0(3);
     func_801F4508();
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   case 3:
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x19);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x19);
     func_801BE1B0(6);
     func_801F4674();
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   case 4:
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x1A);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x1A);
     func_801BE1B0(7);
     func_801F4764();
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   case 5:
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x1C);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x1C);
     func_801BE1B0(0);
     D_80146874 = 0;
     D_80146875 = 0;
@@ -300,7 +300,7 @@ void statePrimary7Steps(void) {
       return;
     }
     D_8014832E = 0;
-    func_80161CD0(D_80145029, 0x64, 4);
+    triggerFrontendSelectionCue(frontSelectionState, 0x64, 4);
     D_80146876 = 8;
     D_80146875 = 7;
     return;
@@ -323,7 +323,7 @@ void statePrimary7Steps(void) {
       return;
     }
     func_801BE1B0(3);
-    func_80161C20(0x9F, 0x64, 8);
+    activateFrontendSelection(0x9F, 0x64, 8);
     D_80146875 = 0x0B;
     return;
   case 0x0B:
@@ -401,13 +401,13 @@ void statePrimary7Steps(void) {
   case 0x14: {
     u8* progress;
 
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     progress = &g_ScenarioProgress;
     D_8014832E = 0;
     *progress = *progress + 1;
-    func_80150224(0x22);
+    startFrontendAction(0x22);
     D_80143BB0 = 2;
     D_80146875 = 0x15;
     return;
@@ -449,19 +449,19 @@ void statePrimary7Steps(void) {
     D_80149333 = 2;
     func_801BE1B0(0x0A);
     func_801BFE34(0x258000, 0x278000, 0x22);
-    scratch = (struct ScratchIndex*)D_1F800000;
+    scratch = (struct ScratchIndex*)scratchpadTypeFlagsTable;
     index = &scratch->index;
     scratch->index = 1;
     do {
       offset = (u32)*index * 0xA4u;
-      if ((D_8014496F[offset] & 1) != 0) {
-        D_80144980[offset] = D_80144992[offset];
+      if ((fieldRecordFlagTable[offset] & 1) != 0) {
+        characterThresholdTable[offset] = D_80144992[offset];
         offset = (u32)*index * 0xA4u;
-        *(u16*)(D_8014497C + offset) = *(u16*)(D_80144984 + offset);
+        *(u16*)(characterRecordHpTable + offset) = *(u16*)(D_80144984 + offset);
         offset = (u32)*index * 0xA4u;
-        *(u16*)(D_8014497E + offset) = *(u16*)(D_80144986 + offset);
+        *(u16*)(characterAbilityLevelTable + offset) = *(u16*)(D_80144986 + offset);
         offset = (u32)*index * 0xA4u;
-        *(u16*)(D_80144974 + offset) = 0;
+        *(u16*)(inputRecordFlagTable + offset) = 0;
       }
       *index = *index + 1;
     } while (*index < 8);
@@ -469,8 +469,8 @@ void statePrimary7Steps(void) {
     walk = &scratch->index;
     while (*walk < D_80146254) {
       EffectRecord* row =
-          (EffectRecord*)(D_80144968 +
-                          (u32)D_80181B10[D_80144F5A[*walk]] * 0xA4u);
+          (EffectRecord*)(characterRecordTable +
+                          (u32)fieldRecordIndexTable[D_80144F5A[*walk]] * 0xA4u);
 
       *(EffectRecord*)(D_80145F04 + (u32)*walk * 0x140u) = *row;
       *walk = *walk + 1;
@@ -505,17 +505,17 @@ void statePrimary7Steps(void) {
     u8* progress = &g_ScenarioProgress;
 
     *progress = *progress + 1;
-    func_8015B580(D_8014686C, 0x1F);
+    setSharedFlagBit(D_8014686C, 0x1F);
     resolveFrontSelection(0xAC, 0x208000, 0x268000, 3);
     D_80146874 = 0;
     D_80146875 = 0;
     return;
   }
   case 0x1E:
-    func_80161D20(D_80145029);
+    func_80161D20(frontSelectionState);
     func_801636A0(2, 1);
     func_80166180(0x0C);
-    func_80150224(0x2A);
+    startFrontendAction(0x2A);
     D_80143BB0 = 2;
     D_80146875 = 0x1F;
     return;
@@ -528,7 +528,7 @@ void statePrimary7Steps(void) {
     if (D_80143BB0 == 2) {
       return;
     }
-    func_80161D74(D_80145029);
+    func_80161D74(frontSelectionState);
     progress = &g_ScenarioProgress;
     D_80146875 = 0x20;
     *progress = *progress + 1;
@@ -539,8 +539,8 @@ void statePrimary7Steps(void) {
       return;
     }
     func_801A78F8();
-    func_8015B580(D_8014686C, 0x31);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 0x31);
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0;
     return;

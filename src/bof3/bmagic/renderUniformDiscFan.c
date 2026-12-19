@@ -16,12 +16,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * own symbol for the two primed stores, the cells 0x1F800018, 0x1F800020 and
  * 0x1F800028 are written through absolute addresses only, and the three corners
  * live at 0x1F800014, 0x1F80001C and 0x1F800024 as a second pointer below. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
-extern s16 D_1F800026; /* @source 0x1F800026 @kind data */
+extern s16 scratchpadBandYState; /* @source 0x1F800026 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine samples
@@ -35,7 +35,7 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  * cursor primitive of every pass before the semi-transparency arm, the position
  * the exact draw-group siblings of this target give their own seed helper. No
  * symbol in the main executable names that address, so it keeps its raw name. */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* @source 0x801EF9F0
  * @behavior Draw helper of this overlay's work-byte-2 handler group. Its only
@@ -55,7 +55,7 @@ extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
  *           three cleared corner depths 0x1F800018, 0x1F800020 and 0x1F800028
  *           are written last.
  *           Each of the sixty-four passes then takes the cursor primitive,
- *           seeds it through func_8017A97C, marks it semi-transparent, shifts the
+ *           seeds it through seedTrianglePrimitive, marks it semi-transparent, shifts the
  *           pass index left six (one sixty-fourth of a turn) as the phase, clears
  *           the origin corner pair at 0x1F800014 and 0x1F800016, carries the
  *           previous far corner 0x1F800024 and 0x1F800026 into the middle corner
@@ -121,25 +121,25 @@ void renderUniformDiscFan(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
 
-  near = &D_1F800000;
+  near = &scratchpadTypeFlagsTable;
   *near = g_battle_work[0xB];
   shade = *(s8 *)(g_battle_work + 0x5D);
-  D_1F80000A = shade << 2;
+  scratchpadCentreXState = shade << 2;
 
   mid = (SVECTOR *)&D_1F800024;
   mid->vx = (mathSineFixed(0) * *near) >> 12;
-  D_1F800026 = (mathCosineFixed(0) * *near) >> 12;
+  scratchpadBandYState = (mathCosineFixed(0) * *near) >> 12;
 
   step = 1;
   shape = mid - 2;
   tint = near;
   D_1F800028 = 0;
   D_1F800020 = 0;
-  D_1F800018 = 0;
+  scratchpadEdgeZState = 0;
 
   for (; step < 0x41; step++) {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     phase = step << 6;
     shape[1].vx = shape[2].vx;

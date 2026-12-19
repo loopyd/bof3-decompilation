@@ -1,5 +1,5 @@
-D_1F800000 = 0x1F800000;
-D_1F800004 = 0x1F800004;
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadAngleState = 0x1F800004;
 clearQueuedSlotState = 0x801E5988;
 callLocalHandlersActive = 0x801EEC04;
 setupRecordPoolSeed = 0x801EECE4;

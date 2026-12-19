@@ -34,11 +34,11 @@ void emitRadialTranslucentQuads(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, zero, 1, graph_value, 0);
   appendRenderPrim(2, 12);
   i = 0;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
 
   do {
     primitive = g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     *(u16*)(primitive + 8) = scratchpadWorkPointer->screen_x_2e;

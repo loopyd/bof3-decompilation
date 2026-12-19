@@ -15,8 +15,8 @@ extern u16 D_801F4460[]; /* @source 0x801F4460 @kind data */
 /* Shared camera coordinate words of the main executable. Both lie outside this
  * overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Scratchpad work-object pointer cell. The original loads this cell three times
  * and keeps the loaded record in a register between them, so the source reads
@@ -114,7 +114,7 @@ void statePairsTablesInside(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     if (d < 0) {
       d = -d;
     }
@@ -122,11 +122,11 @@ void statePairsTablesInside(
       goto done;
     }
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     if (d < 0) {
       d = -d;
     }
@@ -134,7 +134,7 @@ void statePairsTablesInside(
       goto done;
     }
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

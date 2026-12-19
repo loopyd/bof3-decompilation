@@ -17,8 +17,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * Both are plain fixed addresses the compiler reaches as an offset load, so the
  * generated undefined_syms_auto.txt row is the binding of the first and the
  * second needs none: a D_<ADDRESS> name binds without a map row. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared per-frame update helper of the main executable, outside this overlay's
  * image; every call site in this overlay sets no argument and discards $v0, so
@@ -79,7 +79,7 @@ void stepProjectionCountersReaches(void) {
   D_1F800044[0x5F] += 4;
 
   *(s32 *)(D_1F800044 + 0x0C) += 1;
-  angle = &D_1F800000;
+  angle = &scratchpadTypeFlagsTable;
   *angle = (*(u32 *)(D_1F800044 + 0x0C) & 0x7F) << 5;
   sample = mathSineFixed(*angle);
   *(s32 *)(D_1F800044 + 0x34) = *(s32 *)(record801EB4E0 + 0x34) + ((sample * 0x20000) >> 12);
@@ -89,9 +89,9 @@ void stepProjectionCountersReaches(void) {
 
   *(s32 *)(D_1F800044 + 0x14) += 1;
   *angle = (*(u32 *)(D_1F800044 + 0x14) & 0x3F) << 6;
-  D_1F800004 = 0x800;
+  scratchpadAngleState = 0x800;
   sample = mathSineFixed(*angle);
-  *(s32 *)(D_1F800044 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C) + sample * D_1F800004;
+  *(s32 *)(D_1F800044 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C) + sample * scratchpadAngleState;
 
   if (((s8 *)D_1F800044)[0x5D] == -0x40) {
     D_1F800044[0] &= 0xDF;

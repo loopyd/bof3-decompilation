@@ -16,7 +16,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * addiu) and then uses offset 0 for the store and both byte re-reads of the
  * unscaled tint, so the spelling below works through a halfword pointer. The
  * generated undefined_syms_auto.txt row already binds the address. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad byte cell at 0x1F800002, the scaled tint the body publishes. The
  * three byte re-reads take this cell through its own address symbol while the
@@ -24,7 +24,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * expands as lui $at / sh %lo($at) and each re-read as lui / lbu %lo; spelling
  * both through one materialized address register costs four instructions. A
  * D_<ADDRESS> declaration binds on its own. */
-extern u8 D_1F800002; /* @source 0x1F800002 @kind data */
+extern u8 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Shared main-executable graph-type query bound by this target's generated
  * support file; it takes no arguments and returns the integer graph type. */
@@ -117,16 +117,16 @@ void renderFullscreenVerticesMirrored(void) {
   }
 
   work = g_battle_work;
-  shade = &D_1F800000;
+  shade = &scratchpadTypeFlagsTable;
   tint = work[9];
   *shade = tint;
   SPAD_REF(u16, 0x2u) = work[9] << 3;
   prim->r0 = prim->r3 = tint;
   prim->g0 = prim->g3 = *(u8 *)shade;
   prim->b0 = prim->b3 = *(u8 *)shade;
-  prim->r1 = prim->r2 = D_1F800002;
-  prim->g1 = prim->g2 = D_1F800002;
-  prim->b1 = prim->b2 = D_1F800002;
+  prim->r1 = prim->r2 = scratchpadParamState;
+  prim->g1 = prim->g2 = scratchpadParamState;
+  prim->b1 = prim->b2 = scratchpadParamState;
   GpuAppendPrim(2, 0x24);
 
   if (GetGraphType() == 1) {

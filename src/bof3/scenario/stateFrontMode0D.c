@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80143C40 @kind data */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* @source 0x80143F1F @kind data */
 extern u8 D_80143F1F;
 /* @source 0x80146258 @kind data */
@@ -16,10 +16,10 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 void setFrontLocalMode(u16 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_801636A0(u32 arg0, u32 arg1);
 s32 func_80163EA0(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
@@ -39,14 +39,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * Sub-state 0 advances the sub-state to 1, sets bit 0x0B of the shared flag
  * word D_8014686C, sets bit 3 of the shared mode halfword D_80146258 and sets
  * front-end mode 0xD through setFrontLocalMode. Sub-state 1, once the shared gate
- * halfword D_80143C40 reads zero, clears the shared effect-bank byte
+ * halfword frontModeGateState reads zero, clears the shared effect-bank byte
  * D_8014832E, runs the shared field-record reinitializer func_801C16B8,
  * advances to 2 and runs func_8015D554(0, 0, 4, 0x1E). Sub-state 2 runs
  * func_801636A0(0, 1) and advances to 3. Sub-state 3 advances to 4 while the
  * low byte func_80163EA0 answers is non-zero. Sub-state 4 advances to 5,
  * requests the shared selector context bundle
  * resolveFrontSelection(0x31, 0x440000, 0x210000, 0x80) and runs
- * func_80161C20(0x10, 0x64, 8). Sub-state 5 advances to 6 and arms the shared
+ * activateFrontendSelection(0x10, 0x64, 8). Sub-state 5 advances to 6 and arms the shared
  * effect-bank byte D_8014832E with 0x1F. Sub-state 6, once g_ScenarioProgress
  * reads 0x28, advances to 7, sets bits 0x0C, 0x0E and 0x0F and clears bit 0x3F
  * of the shared flag word D_8014686C, toggles bit 3 of the shared mode halfword
@@ -70,12 +70,12 @@ void stateFrontMode0D(void) {
   switch (D_80146875) {
   case 0:
     D_80146875 = 1;
-    func_8015B580(D_8014686C, 0xB);
+    setSharedFlagBit(D_8014686C, 0xB);
     D_80146258 |= 8;
     setFrontLocalMode(0xD);
     break;
   case 1:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
@@ -95,7 +95,7 @@ void stateFrontMode0D(void) {
   case 4:
     D_80146875 = 5;
     resolveFrontSelection(0x31, 0x440000, 0x210000, 0x80);
-    func_80161C20(0x10, 0x64, 8);
+    activateFrontendSelection(0x10, 0x64, 8);
     break;
   case 5:
     D_80146875 = 6;
@@ -104,10 +104,10 @@ void stateFrontMode0D(void) {
   case 6:
     if (g_ScenarioProgress == 0x28) {
       D_80146875 = 7;
-      func_8015B580(D_8014686C, 0xC);
-      func_8015B580(D_8014686C, 0xE);
-      func_8015B580(D_8014686C, 0xF);
-      func_8015B5A8(D_8014686C, 0x3F);
+      setSharedFlagBit(D_8014686C, 0xC);
+      setSharedFlagBit(D_8014686C, 0xE);
+      setSharedFlagBit(D_8014686C, 0xF);
+      clearSharedFlagBit(D_8014686C, 0x3F);
       D_80146258 ^= 8;
       resolveFrontSelection(0x45, 0x1E0000, 0x190000, 0x80);
       D_80143F1F = 0xFF;

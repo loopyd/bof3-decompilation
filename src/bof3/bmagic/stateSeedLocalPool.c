@@ -13,7 +13,7 @@ extern u8 D_801F0C9B[]; /* @source 0x801F0C9B @kind data */
 extern u8 D_801F0CED[]; /* @source 0x801F0CED @kind data */
 extern u8 D_801F0D04[]; /* @source 0x801F0D04 @kind data */
 extern s32 claimFreeRecord(void); /* @source 0x801F0B8C @kind function */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF310
  * @behavior Per-frame work handler of this overlay, entry two of the six-word
@@ -99,7 +99,7 @@ void stateSeedLocalPool(void) {
     }
     half = &D_801492D8;
     *half = *half + 0x14;
-    func_8015D71C(0x101);
+    requestResourceSelector(0x101);
     g_battle_work[9] = 8;
     g_battle_work[2]++;
   }

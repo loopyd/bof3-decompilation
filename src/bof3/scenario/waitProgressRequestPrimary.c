@@ -12,8 +12,8 @@ extern u8 g_ScenarioProgress;
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FDC70
  * @behavior Overlay handler reached only indirectly: the address is word 13
@@ -22,15 +22,15 @@ void func_8015C088(void);
  * (0x801FD280) indexes with the signed byte returned by findPendingWorldRecord
  * (0x801FE474, 0x0E) and calls with jalr, and that dispatcher returns this
  * handler's signed low byte, so no in-image jal targets this address. It first
- * takes the two-stage wait func_8015B5D4 on the shared flag word D_8014686C
+ * takes the two-stage wait testSharedFlagBit on the shared flag word D_8014686C
  * (0x8014686C, read with lui/lw into $a0) for wait id 0x33; a non-zero return
  * means the wait is still running and the handler answers -1, materialised as
  * addiu $v0,$zero,-1 in the bnez delay slot, which is the early return to the
  * shared epilogue. A zero return means the wait is done, so it branches on the
  * party byte of local work record 0 (workRecordField79Table, 0x80145F09): when that byte
  * holds 4 it first clears the shared progress byte g_ScenarioProgress
- * (0x80146864), then runs the shared front-end startup helper func_8015C088
- * and arms sub-state 0x32; on every other party it runs func_8015C088 and arms
+ * (0x80146864), then runs the shared front-end startup helper startFrontendSession
+ * and arms sub-state 0x32; on every other party it runs startFrontendSession and arms
  * sub-state 0x34 instead. Both paths then store that sub-state in the shared
  * sub-state byte D_80146875 and request primary scene state 0x0F in the shared
  * state byte D_80146874, answering 1. It takes no arguments, reads no state
@@ -55,19 +55,19 @@ void func_8015C088(void);
  * a trailing block kept the 132-byte size but inverted the arm order (27/33,
  * the party test already differing at 0x2C). */
 s32 waitProgressRequestPrimary(void) {
-  if (func_8015B5D4(D_8014686C, 0x33) != 0) {
+  if (testSharedFlagBit(D_8014686C, 0x33) != 0) {
     return -1;
   }
 
   if (workRecordField79Table != 4) {
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 0x34;
     D_80146874 = 0x0F;
     return 1;
   }
 
   g_ScenarioProgress = 0;
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0x32;
   D_80146874 = 0x0F;
   return 1;

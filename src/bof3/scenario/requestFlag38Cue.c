@@ -13,27 +13,27 @@ extern u16 D_80146876;
 /* Shared main-RAM front-end flag bank, passed by address to the bit helpers. */
 extern u8 exeFlagBank;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C088(void);
-void func_8015DF18(u16 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801FD178
  * @behavior Overlay handler reached only indirectly (no in-image `jal` targets
  * it): it first tests bit 6 of the shared flag word D_8014686C through
- * func_8015B5D4 and answers -1 when that bit reads clear; it then tests bit 9 of
+ * testSharedFlagBit and answers -1 when that bit reads clear; it then tests bit 9 of
  * the same word and answers -1 when that bit reads set. Only when bit 6 is set
  * and bit 9 is clear does it continue: it sets bit 0x26 of the shared main-RAM
- * flag bank exeFlagBank through func_8015B580, runs the shared front-end startup
- * helper func_8015C088, clears the shared main-RAM bytes D_80146866 and
- * D_80146867, sounds the shared cue helper func_8015DF18 with 0x202, advances
+ * flag bank exeFlagBank through setSharedFlagBit, runs the shared front-end startup
+ * helper startFrontendSession, clears the shared main-RAM bytes D_80146866 and
+ * D_80146867, sounds the shared cue helper queueFrontendCue with 0x202, advances
  * the shared sub-state byte D_80146875 to 1 and clears the shared halfword
  * D_80146876, and answers 1. It takes no arguments and the 0x18-byte frame only
  * keeps $ra across the calls; both -1 exits materialise their constant in their
  * branch delay slot while the 1 outcome is materialised once in $v0 (the return
  * value) and once in $v1 (the D_80146875 store). Both rejection tests are the
- * short-circuit chain `func_8015B5D4(D_8014686C, 6) == 0 ||
- * func_8015B5D4(D_8014686C, 9) != 0`, which the original lays out as the two
+ * short-circuit chain `testSharedFlagBit(D_8014686C, 6) == 0 ||
+ * testSharedFlagBit(D_8014686C, 9) != 0`, which the original lays out as the two
  * direct branch-to-epilogue tests with their -1 answers in the delay slots and
  * no separate negative tail block; a pair of separate early-return `if`s
  * measured 35/36 instructions at 144 bytes with the return constant after the
@@ -48,15 +48,15 @@ void func_8015DF18(u16 arg0);
  * @residual none
  */
 s32 requestFlag38Cue(void) {
-  if (func_8015B5D4(D_8014686C, 6) == 0 ||
-      func_8015B5D4(D_8014686C, 9) != 0) {
+  if (testSharedFlagBit(D_8014686C, 6) == 0 ||
+      testSharedFlagBit(D_8014686C, 9) != 0) {
     return -1;
   }
-  func_8015B580((u32)&exeFlagBank, 0x26);
-  func_8015C088();
+  setSharedFlagBit((u32)&exeFlagBank, 0x26);
+  startFrontendSession();
   D_80146866 = 0;
   D_80146867 = 0;
-  func_8015DF18(0x202);
+  queueFrontendCue(0x202);
   D_80146875 = 1;
   D_80146876 = 0;
   return 1;

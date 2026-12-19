@@ -5,11 +5,11 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Request row byte of the current commu request. */
 extern u8 D_801D4E28; /* @source 0x801D4E28 @kind data */
@@ -23,7 +23,7 @@ extern u16 D_801D4E0C; /* @source 0x801D4E0C @kind data */
 
 /* Shared overlay step byte in main RAM; every overlay handler advances it by one
  * as its own step completes, and this body rolls it back on the cancel mask. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* Commu request step byte the confirm paths set and the cancel path rolls back;
  * the dispatcher at 0x801D0E80 indexes the run at 0x801D4BE4 with it. */
@@ -33,7 +33,7 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
  * Shared pad-mask decoder: returns the direction bits of the button mask it is
  * given.
  */
-extern s32 func_8014E640(u32 mask);
+extern s32 decodePadDirection(u32 mask);
 
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
@@ -102,18 +102,18 @@ void handleOrdinalInput(void) {
    * the front end keeps its address in a register across that call. */
   padWord = &GAME_FRONT_PAD_STATE;
   pad = *padWord;
-  if (pad & D_80145AC4) {
+  if (pad & padCancelMaskState) {
     dispatchSoundCue(0x106);
     D_801D4E0C = 0xB5;
-    D_801F294C = D_801F294C - 1;
-  } else if (pad & D_80145AC2) {
+    overlayStepGroupState = overlayStepGroupState - 1;
+  } else if (pad & confirmPadMaskState) {
     dispatchSoundCue(0x104);
     D_801D4E0C = 0x44;
-    D_801D4E28 = D_801448ED;
+    D_801D4E28 = fairySlotIndexState;
     D_801F294D++;
   } else {
-    count = checkActiveRecordsKind(D_801448ED);
-    direction = func_8014E640(*padWord & 0xA000);
+    count = checkActiveRecordsKind(fairySlotIndexState);
+    direction = decodePadDirection(*padWord & 0xA000);
     ordinal = D_801D4E24;
     if (direction & 0x2000) {
       D_801D4E24 = ordinal + 1;
@@ -131,7 +131,7 @@ void handleOrdinalInput(void) {
     }
   }
   renderEntryListScreen();
-  row = &D_801448ED;
+  row = &fairySlotIndexState;
   renderRowMarkerOutline(*row, 1);
   if (*row == 0) {
     /* 8 times the signed ordinal byte, sign extended before the scale. */

@@ -28,7 +28,7 @@ extern u8* D_801FDFBC;
  * three-word code-pointer run based at 0x801FDD70. Its only reader is this
  * handler, which masks the work object's 32-bit countdown word with
  * `mask[step]`, so steps 0 and 1 never reach the claim below. The row sits
- * inside the reviewed data span T_801FDD74 (0x801FDD74 through 0x801FDDB3) and
+ * inside the reviewed data span effectRampHandlerTable (0x801FDD74 through 0x801FDDB3) and
  * no image word points at it. */
 /* @source 0x801FDD7C @kind table */
 extern u8 D_801FDD7C[];
@@ -37,7 +37,7 @@ extern u8 D_801FDD7C[];
  * this handler reads through the same work-object step byte: it is both the
  * amount added to the effect object's draw bound on a gated frame and the
  * number of free records claimed on it. The row follows the mask above inside
- * the reviewed data span T_801FDD74 and no image word points at it. */
+ * the reviewed data span effectRampHandlerTable and no image word points at it. */
 /* @source 0x801FDD84 @kind table */
 extern u8 D_801FDD84[];
 

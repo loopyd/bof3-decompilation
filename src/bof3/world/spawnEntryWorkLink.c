@@ -21,7 +21,7 @@ void spawnEntryWorkLink(void) {
     recordTable[scratchpadWorkPointer[0xB]].flags_00 = 1;
     recordTable[scratchpadWorkPointer[0xB]].unk_05 = 0x4F;
     recordTable[scratchpadWorkPointer[0xB]].unk_0B =
-        (u8)((World00Area032WorkRecord*)D_80146884 -
+        (u8)((World00Area032WorkRecord*)workRecordCursorState -
              (World00Area032WorkRecord*)workRecordTable);
   }
 }

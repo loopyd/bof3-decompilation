@@ -6,7 +6,7 @@
  *           record count) from record `count` down to record 0. Per record and
  *           per length index (byte +3, counted down) the candidate cell is the
  *           work-area coordinate word built from the route step table
- *           D_80181B00 / D_80181B01, loaded unsigned when the work speed byte
+ *           walkStepXTable / walkStepYTable, loaded unsigned when the work speed byte
  *           0x70 is clear and signed when it is set; a non-zero fraction in the
  *           coordinate halfwords 0x34 / 0x38 adds one extra candidate step.
  *           A record whose leading byte (+0) and shifted second byte (+1, or
@@ -51,15 +51,15 @@ u8 *findCellRectangleRecord(void) {
           if (g_game_work->speed_70 == 0) {
             limit = 1;
             off = g_game_work->route_index_08 * 2;
-            dx = (s8)D_80181B00[off];
-            dy = (s8)D_80181B01[off];
+            dx = (s8)walkStepXTable[off];
+            dy = (s8)walkStepYTable[off];
             x = *(u16 *)((u8 *)g_game_work + 0x36) + dx;
             y = *(u16 *)((u8 *)g_game_work + 0x3A) + dy;
             if (*(u16 *)((u8 *)g_game_work + 0x34) == 0) {
               limit = *(u16 *)((u8 *)g_game_work + 0x38) != 0;
             }
           } else {
-            signed_dx = ((s8 *)D_80181B00)[g_game_work->route_index_08 * 2];
+            signed_dx = ((s8 *)walkStepXTable)[g_game_work->route_index_08 * 2];
             sx = *(s16 *)((u8 *)g_game_work + 0x36);
             if (signed_dx != 1) {
               sx += signed_dx;
@@ -67,7 +67,7 @@ u8 *findCellRectangleRecord(void) {
             } else {
               x = sx + 2;
             }
-            signed_dy = ((s8 *)D_80181B01)[g_game_work->route_index_08 * 2];
+            signed_dy = ((s8 *)walkStepYTable)[g_game_work->route_index_08 * 2];
             sy = *(s16 *)((u8 *)g_game_work + 0x3A);
             if (signed_dy != 1) {
               sy += signed_dy;

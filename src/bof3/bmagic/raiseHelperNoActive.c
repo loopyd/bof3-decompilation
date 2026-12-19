@@ -14,7 +14,7 @@ void clearQueuedSlotState(void);
  * keeps its address-qualified name. The original computes the address into one
  * register and keeps it across the read-modify-write, so it is reached through
  * a local pointer. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEE34
  * @behavior Idle step of this overlay, the fourth word (index 3) of the
@@ -39,7 +39,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  */
 void raiseHelperNoActive(void) {
   if ((renderPoolRecordSweep() & 0xFF) == 0) {
-    u16 *flags = (u16 *)&D_801462E8;
+    u16 *flags = (u16 *)&battleFlagsState;
 
     *flags |= 4;
     clearQueuedSlotState();

@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -12,9 +12,9 @@ extern u8 D_80146875;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F7BFC
  * @behavior Word 2 of the overlay-local second-level handler run at 0x801FAEFC,
@@ -29,8 +29,8 @@ void func_8015C058(void);
  * (0x80146864), runs the shared GAME.EMI helper func_801BE1B0 (0x801BE1B0)
  * with argument 0 and advances the sub-state byte to 1. Sub-state 1, once the
  * progress byte reads 3, sets flag bit 5 of the shared flag word D_8014686C
- * (0x8014686C, read with `lw`) through the shared flag helper func_8015B580
- * (0x8015B580) with id 5, runs the shared overlay release helper func_8015C058
+ * (0x8014686C, read with `lw`) through the shared flag helper setSharedFlagBit
+ * (0x8015B580) with id 5, runs the shared overlay release helper releaseFrontendOverlay
  * (0x8015C058), clears the shared bytes 0x80146865, 0x80146866 and 0x80146867,
  * clears the sub-state byte D_80146875 and finally clears the shared primary
  * state byte D_80146874 (0x80146874), ending the chain. Every other sub-state
@@ -74,9 +74,9 @@ void armUnlessWaitFlag(void) {
     if (g_ScenarioProgress != 3u) {
       return;
     }
-    func_8015B580(D_8014686C, 5);
-    func_8015C058();
-    D_80146865 = 0u;
+    setSharedFlagBit(D_8014686C, 5);
+    releaseFrontendOverlay();
+    scenarioWindowState = 0u;
     D_80146866 = 0u;
     D_80146867 = 0u;
     *state = 0u;

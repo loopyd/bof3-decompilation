@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * WorkByte2BmagicMagic00800_801F05FC copy the same two words into the same work
  * words 0x34/0x38, and 0x801F9644 commits the pair 0x260000/0x1B8000. Both names
  * are address-encoded, so Splat binds them with no target-map row. */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Distance helper of the main executable. The scenario and world lifts declare
@@ -61,7 +61,7 @@ void stateChannelDistanceRandom(
   s16 distance;
 
   work = (u32 *)g_battle_work;
-  work[13] = D_80149308[0];
+  work[13] = renderPairXState[0];
   y = (s32)D_8014930C[0];
   work[14] = y;
   distance = sampleMapHeight((s32)work[13], y);

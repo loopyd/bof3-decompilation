@@ -9,6 +9,6 @@
  */
 void submitMaskedEffect(u32 arg0) {
   if ((arg0 & 0x80u) != 0u) {
-    func_8019651C(SPAD_PTR_SLOT(void, 0x44u), -6, -10, 0, 0);
+    submitPositionEffect(SPAD_PTR_SLOT(void, 0x44u), -6, -10, 0, 0);
   }
 }

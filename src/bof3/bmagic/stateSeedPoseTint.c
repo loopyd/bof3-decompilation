@@ -16,7 +16,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Scratchpad angle halfword at 0x1F800004. The original folds the base once
  * into $s0 and stores work byte 0xB shifted left eight into it at halfword
  * width, then reads the signed halfword back for the second rotator. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Eight-entry table of three-byte records at 0x801EF700, the target's
  * textbin row. The body selects one record with (rand() & 7) * 3 and copies
@@ -74,7 +74,7 @@ void stateSeedPoseTint(void) {
         return;
     }
     work2 = g_battle_work;
-    angle = &D_1F800004;
+    angle = &scratchpadAngleState;
     direction = work2[0xB] & 15;
     *angle = (u8)direction << 8;
     sample = mathSineFixed(direction << 8);

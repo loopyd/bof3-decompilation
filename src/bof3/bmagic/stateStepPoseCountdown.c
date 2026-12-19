@@ -15,7 +15,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* Scratchpad angle halfword at 0x1F800004. The original folds the base once
  * into $s0 and stores work byte 0xB shifted left seven into it at halfword
  * width, then reads the signed halfword back for the second rotator. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit turn. Each returned sample is passed through the
@@ -60,7 +60,7 @@ void stateStepPoseCountdown(void) {
     s32 sample;
 
     work = g_battle_work;
-    angle = &D_1F800004;
+    angle = &scratchpadAngleState;
     direction = work[0xB] & 0x1F;
     *angle = (u8)direction << 7;
     sample = mathSineFixed(direction << 7);

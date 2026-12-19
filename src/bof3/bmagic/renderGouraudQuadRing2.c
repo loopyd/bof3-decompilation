@@ -2,12 +2,12 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
-extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
+extern u16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 s32 mathSineFixed(s32 phase);
 s32 mathCosineFixed(s32 phase);
 int rand(void);
@@ -37,14 +37,14 @@ void renderGouraudQuadRing(void) {
     s32 step;
     s32 phase;
 
-    radii = &D_1F800000;
+    radii = &scratchpadTypeFlagsTable;
     *radii = *(s32 *)(g_battle_work + 0x14);
-    D_1F800002 = (*(s32 *)(g_battle_work + 0x14) * 2) + (rand() & 7);
+    scratchpadParamState = (*(s32 *)(g_battle_work + 0x14) * 2) + (rand() & 7);
     seedEdge = &scratchpadVectors;
-    *seedEdge = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * D_1F800002) >> 12);
-    D_1F800016 = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * D_1F800002) >> 12);
+    *seedEdge = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * scratchpadParamState) >> 12);
+    scratchpadEdgeYState = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * scratchpadParamState) >> 12);
     D_1F80001C = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * radii[0]) >> 12);
-    D_1F80001E = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * radii[0]) >> 12);
+    scratchpadMidYState = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * radii[0]) >> 12);
 
     step = 1;
     edge = seedEdge;

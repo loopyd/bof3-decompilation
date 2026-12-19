@@ -9,16 +9,16 @@
  * @residual none
  */
 void copyGridCellAdvance(void) {
-  s16 *dst_row = &D_801485EC;
+  s16 *dst_row = &gridTargetRowState;
   u8 *state = &D_801462E4;
 
-  D_80145518[*dst_row + D_801485EE][0] =
-      D_80145500[D_801485C8 + D_801485CA][0];
-  D_80145518[*dst_row + D_801485EE][1] =
-      D_80145500[D_801485C8 + D_801485CA][1];
-  D_80145518[*dst_row + D_801485EE][2] =
-      D_80145500[D_801485C8 + D_801485CA][2];
-  D_80145518[*dst_row + D_801485EE][3] =
-      D_80145500[D_801485C8 + D_801485CA][3];
+  gridCellStagingTable[*dst_row + gridTargetColumnState][0] =
+      activeGridCellTable[gridRowOffsetState + gridColumnOffsetState][0];
+  gridCellStagingTable[*dst_row + gridTargetColumnState][1] =
+      activeGridCellTable[gridRowOffsetState + gridColumnOffsetState][1];
+  gridCellStagingTable[*dst_row + gridTargetColumnState][2] =
+      activeGridCellTable[gridRowOffsetState + gridColumnOffsetState][2];
+  gridCellStagingTable[*dst_row + gridTargetColumnState][3] =
+      activeGridCellTable[gridRowOffsetState + gridColumnOffsetState][3];
   *state = *state + 1;
 }

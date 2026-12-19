@@ -3,7 +3,7 @@
 /* @source 0x801DDFEC
  * @behavior scans the ranked owner list from the rankingCursor cursor up to the
  * volatile rankingCount count for the local battler named by the low byte of
- * arg0 and, when that battler's D_80145E90 record sits in state 5 with a clear
+ * arg0 and, when that battler's partyWorkRecordTable record sits in state 5 with a clear
  * packed high byte, advances its counter through advanceCounterStorePacked.
  * @status exact
  * @match 100.00
@@ -25,16 +25,16 @@ void advanceRankedLocalCounter(u32 arg0) {
      * delay slot. Folding it with the guard's expression instead leaves the
      * masked value in $a0 across the loop and drops that delay slot. */
     key = arg0;
-    battler = (&D_8014630C)[index & 0xffu];
+    battler = (&rankedOwnerListTable)[index & 0xffu];
     if (battler == key) {
-      if (D_80145E90[battler].unk_119 != 5u) {
+      if (partyWorkRecordTable[battler].unk_119 != 5u) {
         return;
       }
-      if ((D_80145E90[battler].unk_11a >> 8) != 0u) {
+      if ((partyWorkRecordTable[battler].unk_11a >> 8) != 0u) {
         return;
       }
-      advanceCounterStorePacked(D_80145E90[battler].unk_122,
-                                D_80145E90[battler].unk_11a);
+      advanceCounterStorePacked(partyWorkRecordTable[battler].unk_122,
+                                partyWorkRecordTable[battler].unk_11a);
       return;
     }
     index += 1u;

@@ -11,7 +11,7 @@ void func_800AC870(u8 id, u8* band, s32 mode); /* @source 0x800AC870 */
  * band at 0x801EB630, and its 0x4000 bit decides whether this hook starts that
  * band. The other two bands this hook starts sit 0x96 and 0x1AE bytes above the
  * halfword, the three of them one 0x118-byte record stride apart. */
-extern u8 D_801EB6B2[]; /* @source 0x801EB6B2 @kind unknown */
+extern u8 enemyStatusFlagTable[]; /* @source 0x801EB6B2 @kind unknown */
 
 /* @source 0x800C2378
  * @behavior Battle setup hook of this overlay, the second member of the handler
@@ -38,7 +38,7 @@ extern u8 D_801EB6B2[]; /* @source 0x801EB6B2 @kind unknown */
 void setupOwner0Bands(void) {
   u8* band;
 
-  band = D_801EB6B2;
+  band = enemyStatusFlagTable;
   if ((*(u16*)band & 0x4000) == 0) {
     func_800AC870(0, band - 0x82, 1);
     func_800AC844(0);

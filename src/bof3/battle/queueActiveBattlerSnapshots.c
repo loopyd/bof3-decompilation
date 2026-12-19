@@ -12,8 +12,8 @@ void queueActiveBattlerSnapshots(void) {
 
   index = 0u;
   while (index < 3u) {
-    if ((D_80145E90[index].flags_00 & 1u) != 0u) {
-      Battle03LocalWork* battle_work = &D_80145E90[index];
+    if ((partyWorkRecordTable[index].flags_00 & 1u) != 0u) {
+      Battle03LocalWork* battle_work = &partyWorkRecordTable[index];
 
       BATTLE_LOCAL_SCRATCH_PTR = battle_work;
       BATTLE_LOCAL_WORK_PTR = battle_work;
@@ -26,8 +26,8 @@ void queueActiveBattlerSnapshots(void) {
 
   index = 3u;
   while (index < 0x0bu) {
-    if ((D_801EB630[index - 3u].unk_00 & 1u) != 0u) {
-      Battle03EnemyWork* battle_work = &D_801EB630[index - 3u];
+    if ((enemyReserveRecordsTable[index - 3u].unk_00 & 1u) != 0u) {
+      Battle03EnemyWork* battle_work = &enemyReserveRecordsTable[index - 3u];
 
       BATTLE_ENEMY_SCRATCH_PTR = battle_work;
       BATTLE_CURRENT_ENEMY_PTR = battle_work;

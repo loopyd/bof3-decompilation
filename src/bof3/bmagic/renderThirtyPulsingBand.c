@@ -2,13 +2,13 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
-extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
@@ -61,18 +61,18 @@ void renderThirtyPulsingBand(void) {
 
     sample = mathSineFixed(0);
     work = g_battle_work;
-    radius = &D_1F800000;
+    radius = &scratchpadTypeFlagsTable;
     *radius = *(s32 *)(work + 0x10) + ((sample * *(s32 *)(work + 0x14)) >> 12);
-    D_1F800002 = *(s32 *)(work + 0x10);
+    scratchpadParamState = *(s32 *)(work + 0x10);
     angle = work[0xB];
-    D_1F800004 = angle;
+    scratchpadAngleState = angle;
     initial = (angle & 0x3F) << 6;
-    D_1F800006 = initial;
+    scratchpadExtentState = initial;
     shape = (SVECTOR *)&D_1F80001C;
     shape->vx = (mathSineFixed(initial) * *radius) >> 12;
-    D_1F80001E = (mathCosineFixed(D_1F800006) * *radius) >> 12;
-    D_1F80002C = (mathSineFixed(D_1F800006) * D_1F800002) >> 12;
-    D_1F80002E = (mathCosineFixed(D_1F800006) * D_1F800002) >> 12;
+    scratchpadMidYState = (mathCosineFixed(scratchpadExtentState) * *radius) >> 12;
+    scratchpadFarXState = (mathSineFixed(scratchpadExtentState) * scratchpadParamState) >> 12;
+    scratchpadFarYState = (mathCosineFixed(scratchpadExtentState) * scratchpadParamState) >> 12;
 
     step = 1;
     phase = radius + 3;

@@ -14,7 +14,7 @@ extern u8 D_80144C08;
 extern u8 D_80144C09;
 
 void applyLevelGrowth(s32 character);
-void func_80164A44(u8* record);
+void rebuildFieldRecord(u8* record);
 void func_80165280(s32 character, s32 arg1, s32 arg2);
 void func_8016534C(s32 character, s32 arg1, s32 arg2);
 
@@ -22,11 +22,11 @@ void func_8016534C(s32 character, s32 arg1, s32 arg2);
  * @behavior Awards 10000 experience to character record 4: the base
  * 0x80144C00 is materialised once and serves the load and the store of that
  * record's +0x08 experience word and then, eight bytes earlier, the record
- * base handed to the field-record rebuild helper func_80164A44. After the
+ * base handed to the field-record rebuild helper rebuildFieldRecord. After the
  * award it runs the level recalculation applyLevelGrowth with the record index 4,
  * writes 7, 0x38, 0x21 and 0x0E into the record bytes at 0x80144C06 through
  * 0x80144C09 - each store re-materialises its own symbol base - rebuilds the
- * record through func_80164A44, and finishes with two per-character helpers
+ * record through rebuildFieldRecord, and finishes with two per-character helpers
  * func_80165280 and func_8016534C, both taking the record index 4 with two
  * zero arguments. Takes no arguments and returns nothing; the 0x18-byte frame
  * keeps $ra plus $s0 for that shared record base across the first call.
@@ -44,7 +44,7 @@ void exp10000RecalcLevelRebuild(void) {
   D_80144C07 = 0x38;
   D_80144C08 = 0x21;
   D_80144C09 = 0x0E;
-  func_80164A44(recordExp - 8);
+  rebuildFieldRecord(recordExp - 8);
   func_80165280(4, 0, 0);
   func_8016534C(4, 0, 0);
 }

@@ -1,25 +1,25 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 D_80143BB0;
-extern u16 D_80143C40;
-extern s32 D_80143F7C;
+extern u16 frontModeGateState;
+extern s32 viewOriginXState;
 extern s32 D_80143F80;
 extern u8 D_80143F1F;
 extern u8 recordTable[];
-extern u8 D_8014496F[];
-extern u8 D_80144974[];
-extern u8 D_8014497C[];
-extern u8 D_80145029;
-extern s32 D_80145EC4;
-extern s32 D_80145EC8;
+extern u8 fieldRecordFlagTable[];
+extern u8 inputRecordFlagTable[];
+extern u8 characterRecordHpTable[];
+extern u8 frontSelectionState;
+extern s32 sharedPositionXState;
+extern s32 sharedPositionYState;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 extern u8 D_8014832E;
 extern u8 D_80148660;
-extern u32 D_80149308;
+extern u32 renderPairXState;
 extern u32 D_8014930C;
 extern u16 D_8014932E;
 extern u8 D_80149332;
@@ -36,8 +36,8 @@ void func_80166F84(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 s32 func_80162D00(void);
 s32 findFreeRecord(void);
 void dispatchSceneHandler(u32 arg0);
-void func_80161CD0(u8 selection_id, s32 cue_level, s32 cue_shape);
-void func_80150224(u32 arg0);
+void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape);
+void startFrontendAction(u32 arg0);
 void exp10000RecalcLevelRebuild(void);
 void setFrontLocalMode(u16 local_mode);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -48,8 +48,8 @@ s32 func_80163EA0(void);
 s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_80154FD8(u32 arg0);
 void func_80153DE8(void);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_801A78F8(void);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
@@ -61,8 +61,8 @@ extern void dispatchSoundCue(u32 cue_id);
  * driving the shared sub-state byte D_80146875 through the 101-value switch at
  * 0x801F6DB4; sub-state 11 and 22 through 99 are absent (default exit).
  * Sub-state 0 runs func_801BE1B0(0), func_80166F3C(7, 8, 4) and advances to 1;
- * sub-state 1, at progress 1, loads both the D_80149308/D_8014930C and
- * D_80143F7C/D_80143F80 vector pairs with 0x170000 and 0xF0000, advances to 2 and
+ * sub-state 1, at progress 1, loads both the renderPairXState/D_8014930C and
+ * viewOriginXState/D_80143F80 vector pairs with 0x170000 and 0xF0000, advances to 2 and
  * arms D_8014932E with D_80181BD9 shifted left three; sub-state 2, when
  * func_80162D00() is nonzero and D_80149332 is zero, claims an object index
  * through findFreeRecord, publishes it at scratchpad 0x1F800000 and seeds that
@@ -76,12 +76,12 @@ extern void dispatchSoundCue(u32 cue_id);
  * dispatches sound cue 0x200, arms the countdown with 0xC and advances to 5;
  * sub-state 5 decrements the countdown and at zero advances to 6 and raises
  * progress; sub-state 6, at progress 0x17, clears D_8014832E, calls
- * func_80161CD0(D_80145029, 0x64, 0x20) and func_80150224(9), arms D_80143BB0
+ * triggerFrontendSelectionCue(frontSelectionState, 0x64, 0x20) and startFrontendAction(9), arms D_80143BB0
  * to 2 and advances to 7; sub-state 7, unless D_80143BB0 reads 2, runs
  * exp10000RecalcLevelRebuild(), arms D_80143BB0 to 6, sets bit 1 of the
- * D_80181B17 field-record flag byte at D_8014496F, sets bit 1 of the
+ * D_80181B17 field-record flag byte at fieldRecordFlagTable, sets bit 1 of the
  * D_80181B14 record flag byte, clears the D_80181B14 record halfword at
- * D_8014497C and raises bit 13 of its halfword at D_80144974, then advances to
+ * characterRecordHpTable and raises bit 13 of its halfword at inputRecordFlagTable, then advances to
  * 8; sub-state 8, at zero D_80143BB0, sets D_80143BB0 and D_80148660 to 1 and
  * advances to 9; sub-state 9, at zero D_80143BB0, runs func_801BE1B0(2), sets
  * D_8014832E to 0x1F, runs setFrontLocalMode(1) and func_801BFE34(0x150000,
@@ -89,30 +89,30 @@ extern void dispatchSoundCue(u32 cue_id);
  * func_801C7A54(0x22) and advances to 0xB; sub-state 0xC raises progress, runs
  * func_801BE1B0(3), advances to 0xD and sets flag 0x15 of D_8014686C;
  * sub-state 0xD, at progress 0x1E, runs setFrontLocalMode(0) and advances to 0xE;
- * sub-state 0xE, at zero gate D_80143C40, clears D_8014832E, runs
+ * sub-state 0xE, at zero gate frontModeGateState, clears D_8014832E, runs
  * dispatchSceneHandler(6), seeds resolveFrontSelection(0x2B, 0x110000, 0x170000,
  * 0x84), clears D_80143F1F, arms the countdown with 0x78 and advances to 0xF;
  * sub-state 0xF decrements the countdown and at zero sets D_8014832E to 0x1F,
  * runs func_80161B24(0x73, 0x64, 0x20) and setFrontLocalMode(1), advances to 0x10
  * and raises progress; sub-state 0x10, at progress 0x3A, runs
- * func_80161CD0(D_80145029, 0x64, 8) and func_801636A0(3, 1) and advances to
+ * triggerFrontendSelectionCue(frontSelectionState, 0x64, 8) and func_801636A0(3, 1) and advances to
  * 0x11; sub-state 0x11 runs setFrontLocalMode(0) and advances to 0x12 when
  * func_80163EA0()'s low byte is nonzero; sub-state 0x12, at zero gate, clears
- * D_8014832E, runs func_80150224(0x22), arms D_80143BB0 to 2 and advances to
+ * D_8014832E, runs startFrontendAction(0x22), arms D_80143BB0 to 2 and advances to
  * 0x13; sub-state 0x13, unless D_80143BB0 reads 2, arms D_80143BB0 to 6, sets
  * bit 1 of the D_80181B17 field-record flag byte and clears bit 1 of the
  * D_80181B14 field-record flag byte, then advances to 0x14; sub-state 0x14, at
  * zero D_80143BB0, calls func_80161B24(0x64, 0x64, 0x20), sets D_8014832E to
- * 0x1F, runs setFrontLocalMode(1), copies the D_80145EC4/D_80145EC8 pair into
- * D_80149308/D_8014930C, clears progress, runs func_80154FD8 on the signed
+ * 0x1F, runs setFrontLocalMode(1), copies the sharedPositionXState/sharedPositionYState pair into
+ * renderPairXState/D_8014930C, clears progress, runs func_80154FD8 on the signed
  * sampleMapHeight answer and func_80153DE8(), then advances to 0x15; sub-state
- * 0x15, at zero gate, runs func_8015C058() and func_801A78F8() and returns the
+ * 0x15, at zero gate, runs releaseFrontendOverlay() and func_801A78F8() and returns the
  * overlay to handler 0 by clearing D_80146874 and D_80146875. It takes no
  * arguments, returns nothing, and its 0x18-byte frame keeps $ra and $s0.
  * Name evidence: follows the accepted exact siblings waitProgressContextStage
  * and waitSelectorContextStage for the progress-handler identity and front
  * selection helpers, and reinitializeAllKeepFlagged/statePrimary7Steps for the
- * D_8014496F/D_80144974/D_8014497C record-field shapes; stored literals are this
+ * fieldRecordFlagTable/inputRecordFlagTable/characterRecordHpTable record-field shapes; stored literals are this
  * span's own immediates.
  * @status exact
  * @match 100.00
@@ -131,8 +131,8 @@ void runProgressPartyStages(void) {
         break;
       }
 
-      D_80149308 = 0x170000;
-      D_80143F7C = 0x170000;
+      renderPairXState = 0x170000;
+      viewOriginXState = 0x170000;
       D_8014930C = 0xf0000;
       D_80143F80 = 0xf0000;
       D_80146875 = 2;
@@ -152,7 +152,7 @@ void runProgressPartyStages(void) {
       }
 
       object_index = findFreeRecord();
-      D_1F800000 = object_index;
+      scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
         row = &recordTable[(u32)object_index * 0x74u];
         row[0] = 1;
@@ -213,7 +213,7 @@ void runProgressPartyStages(void) {
       }
 
       object_index = findFreeRecord();
-      D_1F800000 = object_index;
+      scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
         row = &recordTable[(u32)object_index * 0x74u];
         row[0] = 1;
@@ -251,8 +251,8 @@ void runProgressPartyStages(void) {
       }
 
       D_8014832E = 0;
-      func_80161CD0(D_80145029, 0x64, 0x20);
-      func_80150224(9);
+      triggerFrontendSelectionCue(frontSelectionState, 0x64, 0x20);
+      startFrontendAction(9);
       D_80143BB0 = 2;
       D_80146875 = 7;
       break;
@@ -270,13 +270,13 @@ void runProgressPartyStages(void) {
       exp10000RecalcLevelRebuild();
       *mode = 6;
       offset17 = (u32)D_80181B17 * 0xa4u;
-      D_8014496F[offset17] = D_8014496F[offset17] | 2;
+      fieldRecordFlagTable[offset17] = fieldRecordFlagTable[offset17] | 2;
       offset14a = (u32)D_80181B14 * 0xa4u;
-      D_8014496F[offset14a] = D_8014496F[offset14a] | 2;
-      *(u16*)(D_8014497C + (u32)D_80181B14 * 0xa4u) = 0;
+      fieldRecordFlagTable[offset14a] = fieldRecordFlagTable[offset14a] | 2;
+      *(u16*)(characterRecordHpTable + (u32)D_80181B14 * 0xa4u) = 0;
       offset14c = (u32)D_80181B14 * 0xa4u;
-      *(u16*)(D_80144974 + offset14c) =
-          *(u16*)(D_80144974 + offset14c) | 0x6000;
+      *(u16*)(inputRecordFlagTable + offset14c) =
+          *(u16*)(inputRecordFlagTable + offset14c) | 0x6000;
       D_80146875 = 8;
       break;
     }
@@ -321,7 +321,7 @@ void runProgressPartyStages(void) {
       *progress = *progress + 1;
       func_801BE1B0(3);
       D_80146875 = 0xd;
-      func_8015B580(D_8014686C, 0x15);
+      setSharedFlagBit(D_8014686C, 0x15);
       break;
     }
 
@@ -335,7 +335,7 @@ void runProgressPartyStages(void) {
       break;
 
     case 14:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
@@ -375,7 +375,7 @@ void runProgressPartyStages(void) {
         break;
       }
 
-      func_80161CD0(D_80145029, 0x64, 8);
+      triggerFrontendSelectionCue(frontSelectionState, 0x64, 8);
       func_801636A0(3, 1);
       D_80146875 = 0x11;
       break;
@@ -390,12 +390,12 @@ void runProgressPartyStages(void) {
       break;
 
     case 18:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
       D_8014832E = 0;
-      func_80150224(0x22);
+      startFrontendAction(0x22);
       D_80143BB0 = 2;
       D_80146875 = 0x13;
       break;
@@ -410,9 +410,9 @@ void runProgressPartyStages(void) {
 
       *mode = 6;
       offset = (u32)D_80181B17 * 0xa4u;
-      D_8014496F[offset] = D_8014496F[offset] | 2;
+      fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] | 2;
       offset = (u32)D_80181B14 * 0xa4u;
-      D_8014496F[offset] = D_8014496F[offset] & 0xfd;
+      fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xfd;
       D_80146875 = 0x14;
       break;
     }
@@ -426,25 +426,25 @@ void runProgressPartyStages(void) {
       D_8014832E = 0x1f;
       setFrontLocalMode(1);
       {
-        u32* context_x = &D_80149308;
-        *context_x = D_80145EC4;
+        u32* context_x = &renderPairXState;
+        *context_x = sharedPositionXState;
       }
       {
         s32* context_y = &D_8014930C;
-        *context_y = D_80145EC8;
+        *context_y = sharedPositionYState;
       }
       g_ScenarioProgress = 0;
-      func_80154FD8((s16)sampleMapHeight(D_80149308, D_8014930C));
+      func_80154FD8((s16)sampleMapHeight(renderPairXState, D_8014930C));
       func_80153DE8();
       D_80146875 = 0x15;
       break;
 
     case 21:
-      if (D_80143C40 != 0u) {
+      if (frontModeGateState != 0u) {
         break;
       }
 
-      func_8015C058();
+      releaseFrontendOverlay();
       func_801A78F8();
       D_80146874 = 0;
       D_80146875 = 0;

@@ -8,4 +8,4 @@ audioStopSelectionEffect = 0x801F2EFC;
 stateCounterRetreat0a = 0x801F2F20;
 stateCounterAdvance0a = 0x801F2F48;
 stateClearCounter = 0x801F2F70;
-D_801F2F8C = 0x801F2F8C;
+counterStateRecordTable = 0x801F2F8C;

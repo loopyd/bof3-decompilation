@@ -6,7 +6,7 @@
  * and
  * consumeRandomDecay,
  * call it the same way, so the prototype keeps its raw name. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* PsyQ libc random source at 0x8017E3D4, the address the three jal words of
  * this body encode. Each answer is consumed as (rand() & 3) + 1 and stored, so
@@ -28,7 +28,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  *           dispatchSubstepDraw
  *           indexes with the scratchpad work object byte 0x2; no jal in this
  *           payload reaches this address, only that table word. It calls the
- *           shared main-executable update pass func_800AF764 first, then reads
+ *           shared main-executable update pass updateBattleWorkPass first, then reads
  *           the work pointer cell 0x1F800044 and adds eight to the work object
  *           unsigned halfword 0x30 (lhu / addiu 8 / sh). Three more reads of the
  *           cell each store (rand() & 3) + 1, so work bytes 0x5D, 0x5E and 0x5F
@@ -50,7 +50,7 @@ void callSeedRandomReset(void) {
   int r;
   u16 *halves;
 
-  func_800AF764();
+  updateBattleWorkPass();
   halves = (u16 *)g_battle_work;
   halves[0x18] += 8;
   r = rand() & 3;

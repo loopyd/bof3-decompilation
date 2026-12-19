@@ -8,7 +8,7 @@
  *           0x13) and the main-RAM CLUT-bank byte clutBank as the fifth
  *           argument. When the saved-state byte D_8014865C holds the -1
  *           sentinel it submits the texture row 0x1C at row 0x16 through
- *           drawEncodedTextAt with the value returned by func_801502D0(0x1D) and
+ *           drawEncodedTextAt with the value returned by resolveTextHandle(0x1D) and
  *           takes the advance decision from the low byte of renderOptionPromptChoice;
  *           otherwise the decision is bit 2 of the global gate halfword
  *           D_801490A4. A nonzero decision advances the UI sub-step byte
@@ -18,7 +18,7 @@
  * @residual none
  *
  * The gate arm is written first, so the sentinel arm is the one the original
- * places out of line behind a forward jump. The func_801502D0 result goes
+ * places out of line behind a forward jump. The resolveTextHandle result goes
  * through a local because the original stores it into the outgoing argument
  * slot directly after that call, before the drawEncodedTextAt argument setup;
  * passing it in place, as the sibling appendDimRedrawStrip does,
@@ -32,7 +32,7 @@ void redrawStripConditionallySubstep(void) {
   if (D_8014865C != -1) {
     advance = D_801490A4 & 0x2;
   } else {
-    prim = func_801502D0(0x1D);
+    prim = resolveTextHandle(0x1D);
     drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, prim);
     advance = renderOptionPromptChoice() & 0xFF;
   }

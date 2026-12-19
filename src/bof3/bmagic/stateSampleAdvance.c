@@ -2,7 +2,7 @@
 
 extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
 extern u8 D_801F1C54[]; /* @source 0x801F1C54 @kind data */
-extern s16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
@@ -44,7 +44,7 @@ void stateSampleAdvance(
   workRecord801F24E0[6] += 2;
   *(u16 *)(workRecord801F24E0 + 0xC) += 0x20;
   speed = D_801F1C54[workRecord801F24E0[7]];
-  phase = &D_1F800006;
+  phase = &scratchpadExtentState;
   *phase = speed << 6;
   sine = mathSineFixed(speed << 6);
   *(s32 *)(workRecord801F24E0 + 0x14) =

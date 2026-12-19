@@ -18,7 +18,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * subtracts 0x1E from D_80149322 and rebases D_8014930C, D_80147A90 and
  * D_80143F80 by -0x1E0000 before running func_80154698; state 2 stores 0x37 in
  * D_80146866 and advances the state byte to 3; state 3, when D_80146866 reads
- * 0x38, queues frontend cue func_80161C20(2, 0x64, 0x20), seeds the front
+ * 0x38, queues frontend cue activateFrontendSelection(2, 0x64, 0x20), seeds the front
  * selector context (2, 0x340000, 0x430000, 3), requests primary state 4 in
  * D_80146874 and returns the state byte to 0.
  * @source 0x801F9FB8
@@ -49,17 +49,17 @@ void stateSecondaryStageChain(void) {
       D_8014832E = 0x1fu;
       setFrontLocalMode(1u);
       object_index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) =
             (s32)((s16)D_801492D8 + 0x1c0);
-        *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-        *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0xffu;
+        *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+        *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0xffu;
       }
 
       *state = 1u;
@@ -96,7 +96,7 @@ void stateSecondaryStageChain(void) {
         break;
       }
 
-      func_80161C20(2u, 0x64, 0x20);
+      activateFrontendSelection(2u, 0x64, 0x20);
       resolveFrontSelection(2u, 0x340000u, 0x430000u, 3u);
       D_80146874 = 4;
       *state = 0u;

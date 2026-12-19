@@ -5,7 +5,7 @@ extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 sha
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Text drawer of the resident executable. */
-extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8 *arg4); /* @source 0x8014FC90 */
 
 /* Text submitter of the resident executable. */
@@ -45,7 +45,7 @@ extern void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
  *           plus 3) through drawFramedTexturedPanel with shade zero and clut byte
  *           0x80144952, then submits the five label cells of D_801DB038 at
  *           (x plus 0x2A, y plus 6 plus eight per row) with mask 0x10 through
- *           func_8014FC90 and draws the three-column marker cell D_801DB054 on
+ *           drawStyledTextRun and draws the three-column marker cell D_801DB054 on
  *           each of those five rows at x plus 0x1A in four-pixel steps with
  *           mask 1. It installs a GetGraphType-selected draw mode whose page is
  *           0x8F when a query answers 1 or 2 and 0x2F otherwise, appends it at
@@ -68,12 +68,12 @@ void renderCommandMenuPanel(u8 pageIndex, s16 x, s16 y) {
   (void)pageIndex;
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x4D, 0x2F, 0, clutBank);
   for (i = 0; i < 5; i++) {
-    func_8014FC90((s16)(x + 0x2A), (s16)(y + i * 8 + 6), 0, 0x10,
+    drawStyledTextRun((s16)(x + 0x2A), (s16)(y + i * 8 + 6), 0, 0x10,
                   D_801DB038[i]);
   }
   for (i = 0; i < 5; i++) {
     for (j = 0; j < 3; j++) {
-      func_8014FC90((s16)(x + j * 4 + 0x1A),
+      drawStyledTextRun((s16)(x + j * 4 + 0x1A),
                     (s16)(y + i * 8 + 6), 0, 1, D_801DB054);
     }
   }

@@ -3,7 +3,7 @@
 /* @source 0x801DF9B4
  * @behavior calls func_801E0F78 (shop list/state rebuild), then advances the
  *           UI phase byte D_80148651 and clears the overlay-local byte
- *           D_801E6260.
+ *           listRebuildFlagState.
  * @status exact
  * @match 100.00
  * @residual none
@@ -15,5 +15,5 @@ void rebuildListPhaseStep(void) {
    * access stays pinned ahead of it (sibling shape:
    * queueScriptRecord0AdvanceRoot). */
   PSX_REF(u8, (u32)&D_80148651) += 1;
-  D_801E6260 = 0;
+  listRebuildFlagState = 0;
 }

@@ -2,7 +2,7 @@
 
 extern u8 D_80143F03;
 extern u8 D_80146866;
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F43B8
  * @behavior Overlay handler: advances the halfword at offset 0x0A of the work
@@ -18,10 +18,10 @@ extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
  */
 void stateAdvanceFrontCondition(void) {
   if (D_80143F03 == 2 && D_80146866 == 0) {
-    D_80148210[5] += 3;
+    workCounterRecordState[5] += 3;
   }
 
   if (D_80143F03 == 1) {
-    D_80148210[5] += 3;
+    workCounterRecordState[5] += 3;
   }
 }

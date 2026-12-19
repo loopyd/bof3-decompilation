@@ -1,18 +1,18 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80145029;
-extern u8 *D_80148208;
+extern u8 frontSelectionState;
+extern u8 *workRecordPointerState;
 extern u8 D_8014832E;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u32 D_8014686C;
 extern s8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
 void setFrontLocalMode(u16 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_80161D20(s32 arg0);
 void func_80161D74(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
@@ -35,25 +35,25 @@ void func_801C16B8(void);
  * Sub-state 0 decrements the shared halfword D_80146876 and, when the value it
  * replaced was zero, runs func_801BE1B0(0) and advances to 1. Sub-state 1, at
  * the shared scenario progress byte g_ScenarioProgress (0x80146864, read with
- * lbu) reading 0, sets scenario flag bit 9 through func_8015B580 on the shared
- * flag word D_8014686C, releases the shared selector through func_8015C058 and
+ * lbu) reading 0, sets scenario flag bit 9 through setSharedFlagBit on the shared
+ * flag word D_8014686C, releases the shared selector through releaseFrontendOverlay and
  * returns the overlay to handler 0 by clearing D_80146874 and the sub-state
  * byte. Sub-state 0xA requests front selector context seed 0 with the two
  * 16.16 context words 0x5C0000 and 0x498000 and kind 0x86 through
  * resolveFrontSelection and advances to 0xB. Sub-state 0xB, at progress byte 0xC, runs
  * the shared front-end mode setter setFrontLocalMode(0) and advances to 0xC.
- * Sub-state 0xC, while the shared gate halfword D_80143C40 reads 0, clears the
+ * Sub-state 0xC, while the shared gate halfword frontModeGateState reads 0, clears the
  * effect bank byte D_8014832E, runs the shared field-record reinitializer
  * func_801C16B8, stops the shared front-end cue through func_80161D20 with the
- * shared selection index byte D_80145029, queues effect group 0 with flag 1
+ * shared selection index byte frontSelectionState, queues effect group 0 with flag 1
  * through func_801636A0 and advances to 0xD. Sub-state 0xD, unless the
  * frontend-transition predicate func_80163EA0 reports a nonzero low byte,
- * finishes that cue through func_80161D74 with D_80145029, arms the effect bank
+ * finishes that cue through func_80161D74 with frontSelectionState, arms the effect bank
  * byte D_8014832E to 0x1F, runs setFrontLocalMode(1) and advances to 0xE.
- * Sub-state 0xE, while D_80143C40 reads 0, sets scenario flag bit 0xB through
- * func_8015B580 on D_8014686C, advances to 0xF and raises g_ScenarioProgress.
+ * Sub-state 0xE, while frontModeGateState reads 0, sets scenario flag bit 0xB through
+ * setSharedFlagBit on D_8014686C, advances to 0xF and raises g_ScenarioProgress.
  * Sub-state 0xF, at progress byte 0, publishes the record reached through the
- * pointer cell D_80148208 (0x80148208, read with lw twice because a record
+ * pointer cell workRecordPointerState (0x80148208, read with lw twice because a record
  * store may alias the cell): byte 6 = 5, word 0x18 = 1 and word 0x1C = 3, and
  * then runs the same release-and-reset tail as sub-state 1. Sub-states 2
  * through 9 and any value outside the table return without touching the tail.
@@ -102,8 +102,8 @@ void waitSelectorContextStage(
     if (g_ScenarioProgress != 0u) {
       break;
     }
-    func_8015B580(D_8014686C, 9);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 9);
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0u;
     break;
@@ -128,12 +128,12 @@ void waitSelectorContextStage(
     D_80146875 = 0xCu;
     break;
   case 0xC:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     D_8014832E = 0u;
     func_801C16B8();
-    func_80161D20(D_80145029);
+    func_80161D20(frontSelectionState);
     func_801636A0(0, 1);
     D_80146875 = 0xDu;
     break;
@@ -141,7 +141,7 @@ void waitSelectorContextStage(
     if ((func_80163EA0() & 0xFFu) == 0u) {
       break;
     }
-    func_80161D74(D_80145029);
+    func_80161D74(frontSelectionState);
     D_8014832E = 0x1Fu;
     setFrontLocalMode(1);
     D_80146875 = 0xEu;
@@ -149,10 +149,10 @@ void waitSelectorContextStage(
   case 0xE: {
     u8 *progress;
 
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
-    func_8015B580(D_8014686C, 0xB);
+    setSharedFlagBit(D_8014686C, 0xB);
     progress = &g_ScenarioProgress;
     D_80146875 = 0xFu;
     *progress = *progress + 1;
@@ -162,10 +162,10 @@ void waitSelectorContextStage(
     if (g_ScenarioProgress != 0u) {
       break;
     }
-    *(u8 *)(D_80148208 + 6) = 5;
-    *(u32 *)(D_80148208 + 0x18) = 1;
-    *(u32 *)(D_80148208 + 0x1C) = 3;
-    func_8015C058();
+    *(u8 *)(workRecordPointerState + 6) = 5;
+    *(u32 *)(workRecordPointerState + 0x18) = 1;
+    *(u32 *)(workRecordPointerState + 0x1C) = 3;
+    releaseFrontendOverlay();
     D_80146874 = 0;
     D_80146875 = 0u;
     break;

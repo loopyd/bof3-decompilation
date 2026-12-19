@@ -3,7 +3,7 @@
 /* Shared front-end startup helper of the main executable, outside this
  * payload. Takes no arguments and returns nothing.
  * @source 0x8015C088 */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, which
  * the sibling world handlers of this family write with one `sb` per arm.
@@ -12,13 +12,13 @@ extern u8 fairyProgress;
 
 /* @source 0x801F4674
  * @behavior Overlay entry that starts one front-end step unconditionally: it
- *           runs the shared front-end startup helper func_8015C088 and stores
+ *           runs the shared front-end startup helper startFrontendSession and stores
  *           progress 5 into the shared progress byte fairyProgress, with the
  *           stored value left in $v0. The 0x18-byte frame saves only $ra.
  *
  * Name evidence: the body is the gate-free arm of the sibling progress
  * request statePackedWindowMatch,
- * which reaches the same two statements (func_8015C088 then progress 5 into
+ * which reaches the same two statements (startFrontendSession then progress 5 into
  * fairyProgress) after its packed-word and flag gates, so this overlay's own row
  * is the unconditional form of that request. No image word of this target
  * holds 0x801F4674 and no jal in the payload targets it, so the body is
@@ -28,6 +28,6 @@ extern u8 fairyProgress;
  * @residual none
  */
 void runFrontEndStartup(void) {
-  func_8015C088();
+  startFrontendSession();
   fairyProgress = 5;
 }

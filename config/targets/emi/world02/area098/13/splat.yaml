@@ -245,7 +245,7 @@ segments:
     - c
     - requestFrontSelectionOnce
     - '@source: src/bof3/world/requestFrontSelectionOnce.c'
-    - '@behavior: Guarded one-shot front selection request. It returns at once while the shared sub-state byte fairyProgress reads nonzero or the shared primary mode byte D_80143BB0 reads 2. When both gates are open it publishes the front selector bundle, storing the shared halfword D_80143F00 into D_80145048 and the shared words D_80145EC4 and D_80145EC8 into D_80145040 and D_80145044, requests selection 0x62 with context 0x380000 and 0x2C0000 of kind 1 through 0x8019FA28, runs the shared overlay release helper 0x8015C058, and clears uiMode and fairyProgress.'
+    - '@behavior: Guarded one-shot front selection request. It returns at once while the shared sub-state byte fairyProgress reads nonzero or the shared primary mode byte D_80143BB0 reads 2. When both gates are open it publishes the front selector bundle, storing the shared halfword D_80143F00 into D_80145048 and the shared words sharedPositionXState and sharedPositionYState into D_80145040 and D_80145044, requests selection 0x62 with context 0x380000 and 0x2C0000 of kind 1 through 0x8019FA28, runs the shared overlay release helper 0x8015C058, and clears uiMode and fairyProgress.'
   - - 12988
     - c
     - stateResetRecordEntry
@@ -259,17 +259,17 @@ segments:
     - workStepHandlerSpan
   - - 13240
     - textbin
-    - T_801F5FB8
+    - sectorRecordScriptTable
   - - 14328
     - textbin
-    - T_801F63F8
+    - sectorScriptEntryTable
   - - 14360
     - textbin
-    - T_801F6418
+    - statusConditionDataTable
   - - 14520
     - textbin
     - statusModeHandlerTable
   - - 14584
     - textbin
-    - T_801F64F8
+    - sectorLatchPointerTable
 - - 14628

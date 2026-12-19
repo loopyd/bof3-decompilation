@@ -27,7 +27,7 @@ u8 lookupAlternateParticipantCountdown(void) {
     return alternateLookupPartyTable[workRecordField79Table[offset]];
   }
   index -= 3u;
-  offset = D_801EB710[index * 0x118u];
+  offset = enemyClassIdTable[index * 0x118u];
   /* The class-table base stays an explicit fixed address: the original encodes
    * it as a full 32-bit constant (assembling to `addu at,index,at`), which a
    * declared symbol reference would not reproduce. */

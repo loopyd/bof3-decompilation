@@ -14,7 +14,7 @@ extern u8 D_801F4960;
 
 /* Local work-record base of the 0x140-byte-stride table at 0x80145E90. */
 /* @source 0x80145E90 @kind table */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 
 /* @source 0x801AFE18 @kind function */
 extern void func_801AFE18(void* arg0);
@@ -23,7 +23,7 @@ extern void func_801AFE18(void* arg0);
 extern void func_801AFF04(const void* arg0, void* arg1);
 
 /* @source 0x8015DF18 @kind function */
-extern void func_8015DF18(u16 cue_id);
+extern void queueFrontendCue(u16 cue_id);
 
 /* @source 0x8014D6B8 @kind function */
 extern void selectActiveWorkSequence(u32 resource);
@@ -42,7 +42,7 @@ extern void renderWorkRecordFan(u8* record);
  *           to its byte 0x18. An active record (byte 0x18 nonzero) sets the
  *           return value to 1 and dispatches on state byte 0x17: state 0 either
  *           counts byte 0x19 down or, at zero, hands the next cue of the u16
- *           table at 0x801F3E60 indexed by byte D_801F4960 to func_8015DF18,
+ *           table at 0x801F3E60 indexed by byte D_801F4960 to queueFrontendCue,
  *           advances D_801F4960 modulo 3, sets byte 0x19 to 0xF and advances
  *           state to 1; state 1 lowers record bytes 0x16 and 0x14 by 0x10,
  *           swaps the scratchpad pointer cell to the local work table
@@ -92,7 +92,7 @@ s32 stepWorkRecordHandlers(void) {
       switch (record[0x17]) {
       case 0:
         if (record[0x19] == 0) {
-          func_8015DF18(D_801F3E60[D_801F4960]);
+          queueFrontendCue(D_801F3E60[D_801F4960]);
           D_801F4960 = D_801F4960 + 1;
           if (D_801F4960 >= 3u) {
             D_801F4960 = 0;
@@ -108,7 +108,7 @@ s32 stepWorkRecordHandlers(void) {
         record[0x16] = record[0x16] - 0x10;
         if (record[0x19] == 0xA) {
           saved = D_1F800044;
-          D_1F800044 = D_80145E90;
+          D_1F800044 = partyWorkRecordTable;
           selectActiveWorkSequence(record[0x1A]);
           D_1F800044 = saved;
         }

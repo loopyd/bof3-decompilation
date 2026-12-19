@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* @source 0x801F3914 @kind function */
 extern void advanceWorkStep(void);
@@ -9,7 +9,7 @@ extern void advanceWorkStep(void);
 /* @source 0x801F3794
  * @behavior Reads the scratchpad work record at 0x1F800044. Route byte +8
  *           selects the camera coordinate and signed record halfword: nonzero
- *           uses D_80145EC8 and +0x3A, zero uses D_80145EC4 and +0x36.
+ *           uses sharedPositionYState and +0x3A, zero uses sharedPositionXState and +0x36.
  *           Advances work byte +2 if the absolute distance from the selected
  *           cell centre (((halfword + 1) << 16) | 0x8000) exceeds 0x20000,
  *           or if the other coordinate is more than 0x20000 from both cell
@@ -34,7 +34,7 @@ void advanceRecordCoordinateWindow(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     if (d < 0) {
       d = -d;
     }
@@ -43,11 +43,11 @@ void advanceRecordCoordinateWindow(
       goto advance;
     }
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     if (d < 0) {
       d = -d;
     }
@@ -56,7 +56,7 @@ void advanceRecordCoordinateWindow(
       goto advance;
     }
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

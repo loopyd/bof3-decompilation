@@ -2,7 +2,7 @@
 
 /* @source 0x801F3844
  * @behavior Boots the scratch cursor record at 0x1F800044: submits the
- * positional effect through func_8019651C and stores the submitted effect byte
+ * positional effect through submitPositionEffect and stores the submitted effect byte
  * at 0x93 of the current work record at 0x80146884, sets record flag bit 0x20,
  * clears flag bit 0x40, sets the 0x5C byte and the -0x80 level triple at
  * 0x5D-0x5F, resets the 0x0C step to 0x2000, advances the 0x34 accumulator by
@@ -17,7 +17,7 @@ void stateBootPositionalEffect(void) {
   u8* cursor;
   u8* work;
 
-  D_80146884[0x93] = func_8019651C(scratchpadWorkPointer, 0, 0, 0, 1);
+  workRecordCursorState[0x93] = submitPositionEffect(scratchpadWorkPointer, 0, 0, 0, 1);
   scratchpadWorkPointer[0] |= 0x20;
   scratchpadWorkPointer[0] &= 0xbf;
   scratchpadWorkPointer[0x5c] = 1;
@@ -28,7 +28,7 @@ void stateBootPositionalEffect(void) {
   cursor = scratchpadWorkPointer;
   *(s32*)(cursor + 0x0c) = 0x2000;
   cursor[4] = 1;
-  work = D_80146884;
+  work = workRecordCursorState;
   *(s32*)(cursor + 0x34) += 0x2000;
   *(u16*)(work + 0x7e) -= 2;
 }

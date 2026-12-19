@@ -19,10 +19,10 @@
  *           clutBank as the fifth argument; then walks the slots while the
  *           byte result of the mode scanner func_801BDB7C(0) has not been
  *           reached, reading the leading byte of the 0x140-byte-stride record
- *           D_80145FCC for each slot and drawing it through the field-list
+ *           characterIndexTable for each slot and drawing it through the field-list
  *           emitter renderPartyMemberBox with the even row offset
  *           (slot * 54 + 0x3E) & 0xFFFE, the record byte, the nonzero state of
- *           the bit-mask byte D_80144981[164 * record] and the constant 0;
+ *           the bit-mask byte fieldSlotMaskTable[164 * record] and the constant 0;
  *           finally draws the money panel through drawShopMoneyPanel at
  *           phaseTimer * 32 + 0xB4 with the y constant 0x26, the constant 0 and
  *           the main-RAM value partyMoney.
@@ -49,9 +49,9 @@ void buildSlotList(u8 arg0) {
     u8 record;
 
     offset = slot * 0x140;
-    record = D_80145FCC[offset];
+    record = characterIndexTable[offset];
     record_offset = record * 164;
-    if (D_80144981[record_offset] != 0) {
+    if (fieldSlotMaskTable[record_offset] != 0) {
       renderPartyMemberBox((u16)(0x11 - timer * 32), (u32)(slot * 54 + 0x3E) & 0xFFFE,
                     record, 1, 0);
     } else {

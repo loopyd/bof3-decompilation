@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * clears the work object's byte 0x0B and advances byte 0x01. 0x801EED1C is the
  * finish step and was still an `asm` row of this target's Splat when this body
  * was last measured: it acts only when byte 0x0B reads 0xFF, then calls
- * func_800A9820, sets bit 0x04 of the halfword at 0x801462E8 and calls
+ * markBattlerTargetReady, sets bit 0x04 of the halfword at 0x801462E8 and calls
  * func_801E5988. */
 void queueActionPointerTriplet(
     void);

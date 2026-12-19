@@ -21,3 +21,4 @@ WEAK_SYMBOL_AT(stateAdvanceRecordMotion, 0x801f05a4);
 WEAK_SYMBOL_AT(renderGouraudLine, 0x801f0b8c);
 WEAK_SYMBOL_AT(stateAwaitSequenceReady, 0x801f0cbc);
 WEAK_SYMBOL_AT(renderSpritePiece, 0x801f0eec);
+WEAK_SYMBOL_AT(submitBattleRecord, 0x80196718);

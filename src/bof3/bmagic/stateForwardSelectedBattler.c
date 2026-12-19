@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
-void func_80196718(void *arg0);
+void submitBattleRecord(void *arg0);
 void copyBattleBuffer(void); /* @source 0x800AFC54 @kind data */
 void func_800AEF98(s32 event, s32 value);
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* Shared battle record pointer cell in main executable RAM at 0x801EB4E0,
  * outside this overlay's image. The sibling lifts of this same target read the
@@ -25,10 +25,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle selection byte at 0x80146374 in main executable RAM, outside
  * this overlay's image; it holds the acting battler and is re-read before every
  * seeded field because the stores may alias it. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * the readiness helper func_800A9820 consumes. */
+ * the readiness helper markBattlerTargetReady consumes. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Local party work-record array at 0x80145E90, whose entries stride by 0x140
@@ -40,11 +40,11 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * +0x88 is 0x80145F18, which the shared battle lifts read as this record's flag
  * halfword and leading halfword. Splat binds all five addresses through this
  * target's generated undefined_syms_auto.txt. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_80145E91[]; /* @source 0x80145E91 @kind unknown */
-extern u8 D_80145E92[]; /* @source 0x80145E92 @kind unknown */
-extern u8 D_80145F10[]; /* @source 0x80145F10 @kind data */
-extern u8 D_80145F18[]; /* @source 0x80145F18 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 workRecordGateTable[]; /* @source 0x80145E91 @kind unknown */
+extern u8 workRecordTypeTable[]; /* @source 0x80145E92 @kind unknown */
+extern u8 partyStatusFlagsTable[]; /* @source 0x80145F10 @kind data */
+extern u8 partyCurrentHpTable[]; /* @source 0x80145F18 @kind data */
 
 /* Local enemy work-record arrays for selection bytes of three and above. The
  * record this body submits is 0x801EB2E8 plus the unresized selection byte
@@ -53,11 +53,11 @@ extern u8 D_80145F18[]; /* @source 0x80145F18 @kind data */
  * each scaled by the selection byte less three, which lands them on bytes +1,
  * +2, +0x82 and +0x94 of the entry the submitted pointer names. They are flat
  * symbols for the same reason as the party fields. */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 extern u8 D_801EB631[]; /* @source 0x801EB631 @kind data */
 extern u8 D_801EB632[]; /* @source 0x801EB632 @kind data */
-extern u8 D_801EB6B2[]; /* @source 0x801EB6B2 @kind data */
-extern u8 D_801EB6C4[]; /* @source 0x801EB6C4 @kind data */
+extern u8 enemyStatusFlagTable[]; /* @source 0x801EB6B2 @kind data */
+extern u8 enemyHpTable[]; /* @source 0x801EB6C4 @kind data */
 
 /* @source 0x801EEF3C
  * @behavior Word 1 of the three-entry code pointer run at 0x801EEC04, whose
@@ -79,7 +79,7 @@ extern u8 D_801EB6C4[]; /* @source 0x801EB6C4 @kind data */
  *           becomes 0, while higher indices seed the same four fields of the
  *           stride-0x118 enemy entry through the selection byte less three at
  *           0x801EB631, 0x801EB632, 0x801EB6B2 and 0x801EB6C4. Each arm submits
- *           its record through func_80196718 - the party base plus the index
+ *           its record through submitBattleRecord - the party base plus the index
  *           times 0x140, or 0x801EB2E8 plus the index times 0x118 - and both
  *           arms jump to one shared call, whose argument add fills the call's
  *           delay slot. The body ends by re-reading the cell and incrementing
@@ -94,12 +94,12 @@ extern u8 D_801EB6C4[]; /* @source 0x801EB6C4 @kind data */
  *
  * Representation notes from the shape probes measured before this body
  * matched: spelling the enemy fields as one expression over the selection byte
- * with the inline reduction, `D_801EB631[(D_80146374 - 3) * 0x118]`, made the
+ * with the inline reduction, `D_801EB631[(actingBattlerIndexState - 3) * 0x118]`, made the
  * compiler fold the reduction into the symbol displacement and drop the four
  * in-place decrements (134/144 instructions, 560 bytes); taking the selector as
  * an `u8[]` whose element is read per field also made the compiler keep the
  * selector address in one register instead of materialising it per read (same
- * score); and `enemy = D_80146374 - 3` in one statement reached the right length
+ * score); and `enemy = actingBattlerIndexState - 3` in one statement reached the right length
  * but loaded the byte and the reduced value into different registers (135/144,
  * 576 bytes). Reading the selector into the local and then decrementing it, as
  * the body below does, keeps both the per-field reload and the in-place
@@ -115,30 +115,30 @@ void stateForwardSelectedBattler(
   record801EB4E0[0] &= 0xBF;
   copyBattleBuffer();
   func_800AEF98(0x1C, 0);
-  func_800A9820(D_80146384);
-  if (D_80146374 < 3u) {
-    D_80145E91[D_80146374 * 0x140] = 6;
-    D_80145E92[D_80146374 * 0x140] = 4;
-    *(u16 *)(D_80145F18 + D_80146374 * 0x140) = 0;
-    *(u16 *)(D_80145F10 + D_80146374 * 0x140) = 0x4000;
-    func_80196718(D_80145E90 + D_80146374 * 0x140);
+  markBattlerTargetReady(D_80146384);
+  if (actingBattlerIndexState < 3u) {
+    workRecordGateTable[actingBattlerIndexState * 0x140] = 6;
+    workRecordTypeTable[actingBattlerIndexState * 0x140] = 4;
+    *(u16 *)(partyCurrentHpTable + actingBattlerIndexState * 0x140) = 0;
+    *(u16 *)(partyStatusFlagsTable + actingBattlerIndexState * 0x140) = 0x4000;
+    submitBattleRecord(partyWorkRecordTable + actingBattlerIndexState * 0x140);
   } else {
     /* The selection byte is read and reduced again before each field because a
      * store may alias it, and the reduction is kept in the local so the symbol
      * offsets stay unscaled by it. */
-    enemy = D_80146374;
+    enemy = actingBattlerIndexState;
     enemy -= 3;
     D_801EB631[enemy * 0x118] = 6;
-    enemy = D_80146374;
+    enemy = actingBattlerIndexState;
     enemy -= 3;
     D_801EB632[enemy * 0x118] = 4;
-    enemy = D_80146374;
+    enemy = actingBattlerIndexState;
     enemy -= 3;
-    *(u16 *)(D_801EB6C4 + enemy * 0x118) = 0;
-    enemy = D_80146374;
+    *(u16 *)(enemyHpTable + enemy * 0x118) = 0;
+    enemy = actingBattlerIndexState;
     enemy -= 3;
-    *(u16 *)(D_801EB6B2 + enemy * 0x118) = 0x4000;
-    func_80196718(D_801EB2E8 + D_80146374 * 0x118);
+    *(u16 *)(enemyStatusFlagTable + enemy * 0x118) = 0x4000;
+    submitBattleRecord(battlerWorkRecordsTable + actingBattlerIndexState * 0x118);
   }
   g_battle_work[1]++;
 }

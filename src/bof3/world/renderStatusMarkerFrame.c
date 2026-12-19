@@ -1,6 +1,6 @@
 #include "bof3/world/area03004_internal.h"
 
-/* @behavior Draw the fixed quad at originX + 88, originY + 8. When D_80143FC9 is set,
+/* @behavior Draw the fixed quad at originX + 88, originY + 8. When entryStateTable is set,
  * subtract the signed-halfword helper result divided by 32 towards zero from
  * originY, then clamp the signed-halfword top to at least originY. Draw the
  * small panel and line pair. At mode 4, draw the 8x8 marker using the original
@@ -24,7 +24,7 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
   y = originY;
   renderGradientQuad((s16)(x + 88), (s16)(y + 8), 4);
 
-  if (D_80143FC9 == 0u) {
+  if (entryStateTable == 0u) {
     top = y;
   } else {
     s32 scrollOffset;
@@ -59,8 +59,8 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
   linePair->x3 = rightStamp;
   appendRenderPrim(4, 24);
 
-  if (D_80143FC9 == 4u) {
-    markerOffset = D_80144006;
+  if (entryStateTable == 4u) {
+    markerOffset = entryHeightThresholdTable;
     if (markerOffset > 0) {
       top = 180;
     } else {

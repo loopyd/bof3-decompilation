@@ -11,11 +11,11 @@ extern u8 g_ScenarioProgress;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end action queue helper at 0x80150224. */
-void func_80150224(u32 action);
+void startFrontendAction(u32 action);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 flags, s32 bit);
+void setSharedFlagBit(u32 flags, s32 bit);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-selector context seeder at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -41,20 +41,20 @@ void func_801A78F8(void);
  * Sub-state 0, once both shared gate bytes D_801460FB (0x801460FB) and
  * D_8014623B (0x8014623B) read zero, runs func_801BE1B0 with 0x0A, sets bit
  * 0x1D of the shared flag word D_8014686C (0x8014686C, read with lw) through
- * func_8015B580, and then clears the primary state byte D_80146874 and the
- * sub-state byte. Sub-state 4 queues front-end action 1 through func_80150224,
+ * setSharedFlagBit, and then clears the primary state byte D_80146874 and the
+ * sub-state byte. Sub-state 4 queues front-end action 1 through startFrontendAction,
  * stores 2 in the shared front-end phase byte D_80143BB0 (0x80143BB0) and
  * advances the sub-state byte to 6; sub-state 5 repeats that tail after queuing
  * action 0x4E, so the two cases share their last two stores and case 4 jumps
  * over the action immediate of case 5 into the common tail. Sub-state 6, while
- * the phase byte leaves 2, runs the shared release helper func_8015C058 and
+ * the phase byte leaves 2, runs the shared release helper releaseFrontendOverlay and
  * falls into the same clearing tail of D_80146874 and D_80146875 that sub-state
  * 0 ends on. Sub-state 8, once the shared progress byte g_ScenarioProgress
  * (0x80146864) reads 0x28, clears it and advances the sub-state byte to 0x0A.
  * Sub-state 0x0A, while the phase byte leaves 2, seeds the front-selector
  * context resolveFrontSelection(0x97, 0x360000, 0x1D0000, 3) and advances the sub-state
  * byte to 0x0B. Sub-state 0x0B, while the phase byte reads 0, sets bit 0x1E of
- * D_8014686C through func_8015B580, runs the release helper func_8015C058,
+ * D_8014686C through setSharedFlagBit, runs the release helper releaseFrontendOverlay,
  * clears D_80146874 and D_80146875 and ends on func_801A78F8.
  *
  * The body reads no other state, writes no other byte and takes no arguments;
@@ -80,23 +80,23 @@ void statePrimary8Substeps(void) {
       break;
     }
     func_801BE1B0(0xA);
-    func_8015B580(D_8014686C, 0x1D);
+    setSharedFlagBit(D_8014686C, 0x1D);
     D_80146874 = 0;
     D_80146875 = 0;
     break;
   case 4:
-    func_80150224(1);
+    startFrontendAction(1);
     D_80143BB0 = 2;
     D_80146875 = 6;
     break;
   case 5:
-    func_80150224(0x4E);
+    startFrontendAction(0x4E);
     D_80143BB0 = 2;
     D_80146875 = 6;
     break;
   case 6:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146874 = 0;
       D_80146875 = 0;
     }
@@ -118,8 +118,8 @@ void statePrimary8Substeps(void) {
     break;
   case 11:
     if (D_80143BB0 == 0) {
-      func_8015B580(D_8014686C, 0x1E);
-      func_8015C058();
+      setSharedFlagBit(D_8014686C, 0x1E);
+      releaseFrontendOverlay();
       D_80146874 = 0;
       D_80146875 = 0;
       func_801A78F8();

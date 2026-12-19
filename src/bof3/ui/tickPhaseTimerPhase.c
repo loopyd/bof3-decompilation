@@ -1,7 +1,7 @@
 #include "bof3/ui/shop00_internal.h"
 
 /* @source 0x801D65EC
- * @behavior shop UI phase step at entry 3 of the phase step table D_801E5360,
+ * @behavior shop UI phase step at entry 3 of the phase step table flagRebuildPhaseTable,
  *           which the dispatcher dispatchUiPhaseTable2 selects with the UI phase byte
  *           D_80148651: appends the fullscreen dim tile through
  *           appendFullscreenDimTile, then counts the shared frame timer

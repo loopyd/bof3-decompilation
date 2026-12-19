@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * of emi/bmagic/magic116/03, which reads the record's words 0x34, 0x38 and 0x3C
  * through 0x74 exactly as this span does. What those three words mean stays
  * address-anchored here. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Effect transform of this overlay's own data run at 0x801EFA9C, the sixteen
  * bytes the ring pass 0x801EF040 reads as its origin point and its signed ring
@@ -50,7 +50,7 @@ void stateSlotCursorStates(void); /* @source 0x801EF6B0 */
  * undefined_funcs_auto.txt; the exact siblings 0x801EEEC4 and 0x801EEDCC of
  * this target call it the same way with a cue word. This span passes cue 0x100
  * and keeps no result. */
-void func_8015DF18(u32 arg0); /* @source 0x8015DF18 */
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801EECA4
  * @behavior Step handler 0 of this overlay, word 0 of the seven-word handler
@@ -95,7 +95,7 @@ void publishEffectTransformFrom(
    * order. */
   u8 *record;
 
-  record = D_801EC2E0;
+  record = queuedSlotState;
   effectOriginState = *(s32 *)(*(u8 **)(record + 0x74) + 0x34) + 0x14000;
   D_801EFAA0 = *(s32 *)(*(u8 **)(record + 0x74) + 0x38);
   D_801EFAA4 = *(s32 *)(*(u8 **)(record + 0x74) + 0x3C) + 0x2C00000;
@@ -105,5 +105,5 @@ void publishEffectTransformFrom(
   stateSlotCursorStates();
   g_battle_work[9] = 0x3C;
   g_battle_work[1]++;
-  func_8015DF18(0x100);
+  queueFrontendCue(0x100);
 }

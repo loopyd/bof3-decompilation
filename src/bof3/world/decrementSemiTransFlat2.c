@@ -6,7 +6,7 @@ extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A9A4(void* arg0);
 s32 GetGraphType(void);
@@ -30,7 +30,7 @@ void renderPhasedFlatLine(void);
  *           routine renderCellTexturedQuad at 0x801F3884 with frame index
  *           record byte 0x0B plus four times the probe of the flag number that
  *           byte indexes in table 0x801F4640, taken through the shared flag
- *           tester func_8015B5D4 against the flag bank at 0x80144ED0, at size
+ *           tester testSharedFlagBit against the flag bank at 0x80144ED0, at size
  *           0x40. It then re-seeds the same cursor as a flat 0x18-byte packet
  *           through func_8017A9A4, sets its semi-transparency bit, writes
  *           record byte 0x09 times 30 into its red, green and blue bytes,
@@ -65,7 +65,7 @@ void decrementSemiTransFlat(void) {
                 FIELD_REF(s32, D_1F800044, 0x38), 1, 0xC);
   renderCellTexturedQuad(
       D_1F800044[0xB] +
-          (func_8015B5D4((u32)&D_80144ED0, D_801F4640[D_1F800044[0xB]]) << 2) +
+          (testSharedFlagBit((u32)&D_80144ED0, D_801F4640[D_1F800044[0xB]]) << 2) +
           1,
       0x40);
 

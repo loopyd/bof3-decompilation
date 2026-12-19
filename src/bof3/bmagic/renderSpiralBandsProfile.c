@@ -19,12 +19,12 @@ typedef struct BmagicMagic09403BandScalars {
   s32 bandDepth;  /* 0x0008 */
 } BmagicMagic09403BandScalars;
 
-extern BmagicMagic09403BandScalars D_1F800000; /* @source 0x1F800000 @kind data */
+extern BmagicMagic09403BandScalars scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad colour word at 0x1F80000C. The original forms its address once
  * per band and keeps it live across the byte stores of the primitive, since
  * those stores may alias the cell and force a fresh read before each. */
-extern u32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad vertex triplet at 0x1F800014, 0x1F80001C and 0x1F800024, the three
  * SVECTOR inputs of RotTransPers3. The original materialises the address of the
@@ -46,7 +46,7 @@ s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive seed helper, called on the fresh cursor primitive before
  * this body writes its colour bytes. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared cell-primitive linker: it takes the record cell origin pair, the kind
  * and the packet size, links the primitive at g_PrimCursor and advances the
@@ -89,7 +89,7 @@ s32 GetGraphType(void);
  *           then picks the draw-mode tpage argument, 0xA5 when GetGraphType
  *           returns 1 or 2 and 0x35 otherwise, seeds SetDrawMode on
  *           g_PrimCursor with dfe 0 and dtd 1, links the 0xC-byte cell, and per
- *           triangle seeds the fresh cursor primitive through func_8017A97C
+ *           triangle seeds the fresh cursor primitive through seedTrianglePrimitive
  *           and marks it semi-transparent. The colour bytes depend on work byte
  *           1: in profile 3 the tint cell at 0x1F80000C takes the band radius
  *           reduced by a sixteenth of it per halved work byte 9, clamped to one
@@ -158,27 +158,27 @@ void renderSpiralBandsProfile(
     case 0:
     case 1:
     default:
-      D_1F800000.bandRadius = radius;
-      D_1F800000.bandScale = (row << 2) * g_battle_work[9];
-      D_1F800000.bandDepth = -(((band ^ 7) + 1) * 5 * g_battle_work[9]);
+      scratchpadTypeFlagsTable.bandRadius = radius;
+      scratchpadTypeFlagsTable.bandScale = (row << 2) * g_battle_work[9];
+      scratchpadTypeFlagsTable.bandDepth = -(((band ^ 7) + 1) * 5 * g_battle_work[9]);
       break;
     case 2:
-      D_1F800000.bandRadius = radius;
-      D_1F800000.bandScale = span;
-      D_1F800000.bandDepth = -(((band ^ 7) + 1) * 5 * 16);
+      scratchpadTypeFlagsTable.bandRadius = radius;
+      scratchpadTypeFlagsTable.bandScale = span;
+      scratchpadTypeFlagsTable.bandDepth = -(((band ^ 7) + 1) * 5 * 16);
       break;
     case 3:
-      D_1F800000.bandRadius = radius;
-      D_1F800000.bandScale = span - g_battle_work[9];
-      D_1F800000.bandDepth = g_battle_work[9] * 2 - ((band ^ 7) + 1) * 5 * 16;
+      scratchpadTypeFlagsTable.bandRadius = radius;
+      scratchpadTypeFlagsTable.bandScale = span - g_battle_work[9];
+      scratchpadTypeFlagsTable.bandDepth = g_battle_work[9] * 2 - ((band ^ 7) + 1) * 5 * 16;
       break;
     }
 
-    *(u16 *)0x1F800024 = mathCosineFixed(0) * D_1F800000.bandRadius >> 12;
-    *(u16 *)0x1F800026 = mathSineFixed(0) * D_1F800000.bandRadius >> 12;
+    *(u16 *)0x1F800024 = mathCosineFixed(0) * scratchpadTypeFlagsTable.bandRadius >> 12;
+    *(u16 *)0x1F800026 = mathSineFixed(0) * scratchpadTypeFlagsTable.bandRadius >> 12;
     *(u16 *)0x1F800028 = 0;
 
-    cell = &D_1F80000C;
+    cell = &scratchpadCentreYState;
     j = 1;
     step = 1;
     do {
@@ -188,8 +188,8 @@ void renderSpiralBandsProfile(
       vertex[1].vx = vertex[2].vx;
       vertex[1].vy = vertex[2].vy;
       vertex[1].vz = 0;
-      vertex[2].vx = mathCosineFixed(j << 9) * D_1F800000.bandRadius >> 12;
-      vertex[2].vy = mathSineFixed(j << 9) * D_1F800000.bandRadius >> 12;
+      vertex[2].vx = mathCosineFixed(j << 9) * scratchpadTypeFlagsTable.bandRadius >> 12;
+      vertex[2].vy = mathSineFixed(j << 9) * scratchpadTypeFlagsTable.bandRadius >> 12;
       vertex[2].vz = 0;
 
       x = (vertex[2].vx << 9) + *(s32 *)(g_battle_work + 0x34);
@@ -204,7 +204,7 @@ void renderSpiralBandsProfile(
       linkGridPrimitive(x, y, 2, 0xC);
 
       prim = (POLY_G3 *)g_PrimCursor;
-      func_8017A97C(prim);
+      seedTrianglePrimitive(prim);
       SetSemiTrans(prim, 1);
 
       if (g_battle_work[1] == 3) {

@@ -5,7 +5,7 @@ extern s8 D_801490C7;
 /* @source 0x801490A8 @kind data */
 extern u16 D_801490A8;
 /* @source 0x801F294C @kind data */
-extern u8 D_801F294C;
+extern u8 overlayStepGroupState;
 
 /* @source 0x801F3C08
  * @behavior Reads the shared gate byte D_801490C7. When it is zero, stores
@@ -20,6 +20,6 @@ void stateGateCounterSet(void) {
     D_801490A8 = 0x89;
   } else {
     D_801490A8 = 0x88;
-    D_801F294C = 2;
+    overlayStepGroupState = 2;
   }
 }

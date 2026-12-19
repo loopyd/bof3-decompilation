@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 
 /* @source 0x1F800044 @kind data */
 extern u8* scratchpadWorkPointer;
@@ -48,7 +48,7 @@ void decrementSetBelowDraw(
   if (*half < -0x2F) {
     record[2] = 0;
   }
-  if (D_801454F2 != 2) {
+  if (workGateModeState != 2) {
     scratchpadWorkPointer[2] = 1;
   }
   draw = scratchpadWorkPointer;

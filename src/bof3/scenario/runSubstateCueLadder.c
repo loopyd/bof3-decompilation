@@ -3,7 +3,7 @@
 extern u16 D_80146258;
 extern u8 D_80146254;
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -11,20 +11,20 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_8014832E;
 extern u8 D_80143BB0;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end mode request of the main executable. */
 void setFrontLocalMode(u16 arg0);
 /* Shared front-end action dispatcher of the main executable. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared scripted motion helper of the main executable. */
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared front-end cue queue of the main executable. */
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 /* Shared frame timer re-arm of the main executable. */
 void func_801636A0(u32 arg0, u32 arg1);
 /* Shared front-end predicate of the main executable. */
@@ -48,13 +48,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * and seeds resolveFrontSelection(0xF, 0x360000, 0x500000, 0x80). Sub-state 1
  * arms the effect bank D_8014832E with 0x1F and advances to 2. Sub-state 2, on
  * progress 8, raises mode flags 6 in D_80146258, releases the overlay, clears
- * D_80146865, D_80146866, D_80146875 and D_80146874 and sets flag 4 of
+ * scenarioWindowState, D_80146866, D_80146875 and D_80146874 and sets flag 4 of
  * D_8014686C. Sub-state 5 runs func_801BE1B0(1) and advances to 6; sub-state 6,
- * on progress 0x22, releases, clears D_80146865, D_80146866, D_80146875 and
+ * on progress 0x22, releases, clears scenarioWindowState, D_80146866, D_80146875 and
  * D_80146874, sets flags 5 and 6 of D_8014686C, toggles mode bits 0xB0 of
  * D_80146258 and seeds resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85).
  * Sub-state 7 runs func_801BE1B0(2) and advances to 8; sub-state 8 repeats the
- * release, clearing D_80146865, D_80146866, D_80146874 and D_80146875 in that
+ * release, clearing scenarioWindowState, D_80146866, D_80146874 and D_80146875 in that
  * order before the same flag and selector steps. Sub-state 20, on progress
  * 0x1E, clears D_80146866, D_80146875 and D_80146874, then chooses resolveFrontSelection
  * kind 0x85 when D_80146254 reads 3 and 0x8B otherwise, toggling mode bit 0x80
@@ -63,9 +63,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * func_801C16B8 and func_8015D554(0, 1, 4, 0x1E), and progress 0x65 by
  * releasing and clearing progress, D_80146875 and D_80146874. Sub-state 31 runs
  * func_801636A0(0, 1) and advances to 0x20; sub-state 32 clears D_8014832E on a
- * clear D_80143C40 gate and advances to 0x21 when the low byte of func_80163EA0
+ * clear frontModeGateState gate and advances to 0x21 when the low byte of func_80163EA0
  * is non-zero; sub-state 33 sets mode 0xE and bank 0x1F and advances to 0x22;
- * sub-state 34, on a clear gate, queues func_80161C20(0x11, 0x64, 8), dispatches
+ * sub-state 34, on a clear gate, queues activateFrontendSelection(0x11, 0x64, 8), dispatches
  * action 0xA, arms D_80143BB0 with 2 and advances to 0x23; sub-state 35 releases
  * and clears D_80146875 and D_80146874 when D_80143BB0 is not 2. It takes no
  * arguments and returns nothing; its 0x18-byte frame keeps $ra and $s0. The
@@ -89,12 +89,12 @@ void runSubstateCueLadder(void) {
   case 2:
     if (g_ScenarioProgress == 8) {
       D_80146258 |= 6;
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146875 = 0;
       D_80146874 = 0;
-      func_8015B580(D_8014686C, 4);
+      setSharedFlagBit(D_8014686C, 4);
     }
     break;
   case 3:
@@ -106,13 +106,13 @@ void runSubstateCueLadder(void) {
     break;
   case 6:
     if (g_ScenarioProgress == 0x22) {
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146875 = 0;
       D_80146874 = 0;
-      func_8015B580(D_8014686C, 5);
-      func_8015B580(D_8014686C, 6);
+      setSharedFlagBit(D_8014686C, 5);
+      setSharedFlagBit(D_8014686C, 6);
       D_80146258 ^= 0xB0;
       resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
     }
@@ -123,13 +123,13 @@ void runSubstateCueLadder(void) {
     break;
   case 8:
     if (g_ScenarioProgress == 0x22) {
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146874 = 0;
       D_80146875 = 0;
-      func_8015B580(D_8014686C, 5);
-      func_8015B580(D_8014686C, 6);
+      setSharedFlagBit(D_8014686C, 5);
+      setSharedFlagBit(D_8014686C, 6);
       D_80146258 ^= 0xB0;
       resolveFrontSelection(0x1A, 0x310000, 0x4B0000, 0x85);
     }
@@ -181,7 +181,7 @@ void runSubstateCueLadder(void) {
         func_801C16B8();
         func_8015D554(0, 1, 4, 0x1E);
       } else if (*progress == 0x65) {
-        func_8015C058();
+        releaseFrontendOverlay();
         *progress = 0;
         D_80146875 = 0;
         D_80146874 = 0;
@@ -193,7 +193,7 @@ void runSubstateCueLadder(void) {
     D_80146875 = 0x20;
     break;
   case 32:
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
       D_8014832E = 0;
       if ((u8)func_80163EA0() != 0) {
         D_80146875 = 0x21;
@@ -206,16 +206,16 @@ void runSubstateCueLadder(void) {
     D_80146875 = 0x22;
     break;
   case 34:
-    if (D_80143C40 == 0) {
-      func_80161C20(0x11, 0x64, 8);
-      func_80150224(0xA);
+    if (frontModeGateState == 0) {
+      activateFrontendSelection(0x11, 0x64, 8);
+      startFrontendAction(0xA);
       D_80143BB0 = 2;
       D_80146875 = 0x23;
     }
     break;
   case 35:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0;
       D_80146874 = 0;
     }

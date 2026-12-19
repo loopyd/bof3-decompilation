@@ -2,11 +2,11 @@
 #include "gpu/prim.h"
 
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80145ECC @kind unknown */
-extern u32 D_80145ECC;
+extern u32 sharedPositionDepthState;
 
 /* Fan drawer of this payload at 0x801F2DB4: projects the three-word descriptor
  * it is handed and emits the 32-step Gouraud triangle fan around that projected
@@ -21,8 +21,8 @@ void renderRadialTriangleFan(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
  *           the texture page GetTPage(0, 1, 0x380, 0x100) for the current
  *           primitive cursor, appends the 0xC-byte draw-mode primitive for it
  *           through appendRenderPrim, then builds the shared three-word world
- *           position descriptor on its own frame: D_80145EC4, D_80145EC8 and
- *           D_80145ECC plus 0x800000. It hands that descriptor to
+ *           position descriptor on its own frame: sharedPositionXState, sharedPositionYState and
+ *           sharedPositionDepthState plus 0x800000. It hands that descriptor to
  *           renderRadialTriangleFan together with its signed argument, the centre colour
  *           0x60 and the rim colour 0, so the fan fades from flat grey at the
  *           projected centre to black at the rim. Takes its signed halfword
@@ -42,7 +42,7 @@ void renderRadialTriangleFan(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
  * position words the exact sibling lift
  * stateRecordsReportActive copies into
  * each work record one statement run later, so they stay address-anchored at
- * their shared main-RAM binding, and the D_80145ECC plus 0x800000 offset is
+ * their shared main-RAM binding, and the sharedPositionDepthState plus 0x800000 offset is
  * the same one that sibling stores. The frame is 0x30 bytes with $s0 at 0x28
  * and $ra at 0x2C, and the descriptor occupies 0x18 through 0x27, which is the
  * 0x10-byte VECTOR the projection helper func_801AFF04 reads. The two ring
@@ -56,8 +56,8 @@ void renderPositionGouraudDisc(s16 arg0) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x380, 0x100), 0);
   GpuAppendPrim(1u, 0x0cu);
-  pos.vx = D_80145EC4;
-  pos.vy = D_80145EC8;
-  pos.vz = D_80145ECC + 0x800000u;
+  pos.vx = sharedPositionXState;
+  pos.vy = sharedPositionYState;
+  pos.vz = sharedPositionDepthState + 0x800000u;
   renderRadialTriangleFan(&pos, arg0, 0x60, 0);
 }

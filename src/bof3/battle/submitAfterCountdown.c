@@ -17,7 +17,7 @@ void submitAfterCountdown(void)
         if (enemyHandlerMode != 0) {
             submitEffectUnlessUnset(battleCurrentEnemyWork->unk_e8[1]);
         } else {
-            func_8015DF18((battleCurrentEnemyWork->unk_e0 << 1) | 0x601);
+            queueFrontendCue((battleCurrentEnemyWork->unk_e0 << 1) | 0x601);
         }
         work = D_1F800044;
         work->unk_02++;

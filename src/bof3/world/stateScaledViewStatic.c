@@ -18,7 +18,7 @@ extern u8* D_1F800044;
  * cell.
  * @source 0x80148210 @kind unknown
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Static main-RAM work record. The original compares the scratch record
  * pointer against this address with `lui`/`addiu` and, on equality, reads the
@@ -34,13 +34,13 @@ extern u8 D_80143F48[];
  * argument for the level byte passed as its second.
  * @source 0x801ABBA8
  */
-extern void func_801ABBA8(u8* record, u8 level);
+extern void armFrontendRecord(u8* record, u8 level);
 
 /* Shared main-executable view routine; its byte argument selects the view
  * mode.
  * @source 0x801C5DFC
  */
-extern void func_801C5DFC(u8 mode);
+extern void updateViewForMode(u8 mode);
 
 /* @source 0x801F35E4
  * @behavior Overlay step handler reached from data rather than a call: the
@@ -69,9 +69,9 @@ extern void func_801C5DFC(u8 mode);
  * Naming evidence: byte +0x08 of the work record is the level index the exact
  *   neighbours store before handing the record on - level 5 at 0x801F48DC,
  *   level 1 at 0x801F49C8, level 7 here, the highest value the modulo-8
- *   stepper 0x801F2E18 reaches. func_801ABBA8 is the shared arming helper the
+ *   stepper 0x801F2E18 reaches. armFrontendRecord is the shared arming helper the
  *   exact World00 area000 lift (0x801F2CD8) and the World01 area048 lifts
- *   (0x801F48DC, 0x801F49C8) name, and func_801C5DFC is the shared view
+ *   (0x801F48DC, 0x801F49C8) name, and updateViewForMode is the shared view
  *   routine the exact World03 area144 lift (0x801F3C78) and the World01
  *   area048 lift name. Byte +0x07 of the record published at 0x80148210 is the
  *   same published byte the World01 area048 lifts write a scaled value into,
@@ -112,14 +112,14 @@ void stateScaledViewStatic(
   work = D_1F800044;
   scale = (FIELD_REF(s32, work, 0x34) - 0x450000) >> 15;
   if (scale != 0) {
-    D_80148210[7] = scale < 0 ? -scale : scale;
+    workCounterRecordState[7] = scale < 0 ? -scale : scale;
     tail = D_1F800044;
     tail[8] = 7;
     tail = D_1F800044;
     if (tail == D_80143F48) {
-      func_801C5DFC(D_80143F48[8]);
+      updateViewForMode(D_80143F48[8]);
     } else {
-      func_801ABBA8(D_80148210, tail[8]);
+      armFrontendRecord(workCounterRecordState, tail[8]);
     }
   }
 }

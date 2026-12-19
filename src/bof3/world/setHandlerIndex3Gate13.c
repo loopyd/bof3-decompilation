@@ -2,12 +2,12 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F2C6C
  * @behavior Loads the shared gate byte D_801490C7 with a signed byte read
  *           (`lb`, so the cell is s8) and, while that byte is nonzero, stores
- *           the constant 3 into the handler index byte D_801D4286 (`addiu
+ *           the constant 3 into the handler index byte handlerIndexState (`addiu
  *           $v0,$zero,3` fills the branch delay slot, then `sb`); it then
  *           stores 0xFFFF into the shared status halfword D_801490A8 (`ori
  *           $v0,$zero,0xFFFF`, `sh`) on every path, so that store runs once,
@@ -25,8 +25,8 @@ extern u8 D_801D4286;
  *           setHandlerIndex5Gate
  *           directly after this span is the same body differing in that one
  *           stored immediate word and nothing else.
- *           Role evidence: D_801D4286 is the shared handler index byte that the
- *           menu handler tables are dispatched through (`D_801D4240[D_801D4286]`
+ *           Role evidence: handlerIndexState is the shared handler index byte that the
+ *           menu handler tables are dispatched through (`entryReleaseStepTable[handlerIndexState]`
  *           and neighbours), and 0x801490A8/0x801490C7 are the shared status
  *           halfword and gate byte the rest of the setStatus* world family
  *           reads and writes.
@@ -36,7 +36,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex3Gate(void) {
   if (D_801490C7 != 0) {
-    D_801D4286 = 3;
+    handlerIndexState = 3;
   }
   D_801490A8 = 0xFFFF;
 }

@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern s8 uiMode;
-extern s8 D_801448ED;
+extern s8 fairySlotIndexState;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2DA0
  * @behavior Runs the shared front-end startup helper at 0x8015C088, then
@@ -36,8 +36,8 @@ void func_8015C088(void);
  * @residual With the original void helper contract, the stored constant uses v0 instead of v1; size remains 52 bytes.
  */
 s32 setupFrontendCursorRow(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 4;
-  D_801448ED = 4;
+  fairySlotIndexState = 4;
   return 0;
 }

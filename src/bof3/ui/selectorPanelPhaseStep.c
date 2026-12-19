@@ -12,9 +12,9 @@
  *           not -1, then advances the frame timer phaseTimer by one and, when
  *           the advanced byte reaches 6, either resets phaseTimer and advances
  *           the UI phase byte D_80148651 by three when the overlay byte
- *           D_801E60F4 is set, or arms phaseTimer with 0x2D when the overlay
- *           byte D_801E60F0 is clear (otherwise 0), clears the UI sub-step byte
- *           D_80148652 and advances D_80148651 by D_801E60F0 + 1.
+ *           selectorCancelState is set, or arms phaseTimer with 0x2D when the overlay
+ *           byte selectorRowState is clear (otherwise 0), clears the UI sub-step byte
+ *           D_80148652 and advances D_80148651 by selectorRowState + 1.
  * @status exact
  * @match 100.00
  * @residual none
@@ -29,7 +29,7 @@ void selectorPanelPhaseStep(void) {
    * symbol access folds and reloads instead (sibling shape: func_801D4CF0,
    * refreshListBackgroundStep, same byte). This function takes that base through an
    * explicitly non-volatile byte view: the original sinks the phaseTimer store
-   * of the D_801E60F0 arm into the following jump's delay slot, which the
+   * of the selectorRowState arm into the following jump's delay slot, which the
    * volatile view blocks with a nop (all access widths, order and values are
    * unchanged; the qualified declaration in the shared header belongs to the
    * other shop phase steps). */
@@ -42,7 +42,7 @@ void selectorPanelPhaseStep(void) {
   next = *timer + 1;
   *timer = next;
   if (next == 6) {
-    if (D_801E60F4 != 0) {
+    if (selectorCancelState != 0) {
       u8 phase;
 
       phase = D_80148651;
@@ -52,7 +52,7 @@ void selectorPanelPhaseStep(void) {
       /* The arm order is load-bearing: with the 0x2D store as the tested
        * fall-through arm the original branches to the zero store and keeps
        * the constant in the test's delay slot. */
-      if (D_801E60F0 == 0) {
+      if (selectorRowState == 0) {
         *timer = 0x2D;
       } else {
         *timer = 0;
@@ -65,7 +65,7 @@ void selectorPanelPhaseStep(void) {
          * re-materializing it per access. */
         phaseByte = &D_80148651;
         D_80148652 = 0;
-        *phaseByte += D_801E60F0 + 1;
+        *phaseByte += selectorRowState + 1;
       }
     }
   }

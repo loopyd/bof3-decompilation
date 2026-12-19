@@ -10,6 +10,6 @@
 void dispatchPanelAccumulation(void) {
   struct GameWorkArea* work = SPAD_PTR_SLOT(struct GameWorkArea, 0x44u);
 
-  D_801C80E0[work->unk_01]();
+  panelAccumulationHandlerTable[work->unk_01]();
   D_80149333 = 2;
 }

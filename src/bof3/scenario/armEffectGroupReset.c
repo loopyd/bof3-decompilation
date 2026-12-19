@@ -36,12 +36,12 @@ extern u8 D_80146254;
  * with the zeroed fourth argument.
  * @source 0x80166E88 @kind function
  */
-extern void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Per-id effect teardown helper of the main executable, outside this payload.
  * @source 0x801C187C @kind function
  */
-extern void func_801C187C(s32 arg0);
+extern void tearEffectById(s32 arg0);
 
 /* @source 0x801FCE6C
  * @behavior Word 1 of the overlay's four-word no-argument handler run at
@@ -53,12 +53,12 @@ extern void func_801C187C(s32 arg0);
  * or `j` word of the payload targets 0x801FCE6C, so it takes no arguments.
  *
  * It re-arms the overlay effect group for the ids 0, 1 and 2 through
- * func_80166E88(0, 1, 2, 0) - $a0 zeroed, $a1=1 and $a2=2 materialised before
+ * armEffectGroup(0, 1, 2, 0) - $a0 zeroed, $a1=1 and $a2=2 materialised before
  * the jal and $a3 zeroed in that call's delay slot - writes 0xFF into the six
  * consecutive shared bytes D_80144F5A through D_80144F5F, which invalidates
  * both three-byte entries of the per-mode record run those cells begin,
  * clears the shared live work-record count byte D_80146254, and finally runs
- * the per-id effect teardown func_801C187C for id 0, its argument materialised
+ * the per-id effect teardown tearEffectById for id 0, its argument materialised
  * in that jal's delay slot. It reads no memory of its own, consumes no result
  * and returns nothing: the body ends on `jr $ra` with no value setup.
  *
@@ -72,7 +72,7 @@ extern void func_801C187C(s32 arg0);
  * @residual none
  */
 void armEffectGroupReset(void) {
-  func_80166E88(0, 1, 2, 0);
+  armEffectGroup(0, 1, 2, 0);
   D_80144F5A = 0xFF;
   D_80144F5B = 0xFF;
   D_80144F5C = 0xFF;
@@ -80,5 +80,5 @@ void armEffectGroupReset(void) {
   D_80144F5E = 0xFF;
   D_80144F5F = 0xFF;
   D_80146254 = 0;
-  func_801C187C(0);
+  tearEffectById(0);
 }

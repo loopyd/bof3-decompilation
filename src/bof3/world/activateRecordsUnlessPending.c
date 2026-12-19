@@ -3,7 +3,7 @@
 extern s8 scenarioState;  /* @source 0x80146870 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void submitFlaggedTableEntries(void);
 
 /* @source 0x801F3964
@@ -30,7 +30,7 @@ void submitFlaggedTableEntries(void);
  */
 void activateRecordsUnlessPending(
     void) {
-  if (scenarioState != 0x0E || func_8015B5D4(D_8014686C, 5) == 0) {
+  if (scenarioState != 0x0E || testSharedFlagBit(D_8014686C, 5) == 0) {
     submitFlaggedTableEntries();
   }
 }

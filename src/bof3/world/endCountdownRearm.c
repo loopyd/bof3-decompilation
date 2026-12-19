@@ -6,11 +6,11 @@ extern u8 D_80146110[];
 /* Word at +0x34 of that base, the limit this handler tests. */
 extern s32 D_80146144;
 /* Published work pointer beside the scratchpad work cursor. */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* Scratchpad work-pointer cell; the original re-reads it for the mode-1 store
  * after restoring it, so the cell keeps its volatile form. */
 extern u8* volatile D_1F800044;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146875;
@@ -26,9 +26,9 @@ extern void stateClearWorkHead(void);
  * @behavior State-byte-1 handler 3 of the five-entry local handler run at
  * 0x801F5804, the table the exact dispatcher
  * callWorkStepTable3 indexes with the work
- * record's byte at +1: when the area status byte D_80146865 already reads 0xFE
+ * record's byte at +1: when the area status byte scenarioWindowState already reads 0xFE
  * it first resets the work-area header through stateClearWorkHead, then publishes
- * the third shared work base D_80146110 as the overlay work pointer D_80146250
+ * the third shared work base D_80146110 as the overlay work pointer publishedWorkRecordState
  * and as the scratchpad work cursor 0x1F800044 while keeping the caller's
  * cursor pointer aside in a register. When the word at +0x34 of that base
  * (D_80146144) reads above 0x33FFFF as a signed word, the area ends: the area
@@ -57,12 +57,12 @@ void endCountdownRearm(
   u8* status;
   u8 count;
 
-  status = &D_80146865;
+  status = &scenarioWindowState;
   if (*status == 0xFE) {
     stateClearWorkHead();
   }
   work = D_1F800044;
-  D_80146250 = D_80146110;
+  publishedWorkRecordState = D_80146110;
   D_1F800044 = D_80146110;
   if (D_80146144 > 0x33FFFF) {
     *status = 0xFF;

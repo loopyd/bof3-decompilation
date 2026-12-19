@@ -2,12 +2,12 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F2CB4
  * @behavior Loads the shared gate byte D_801490C7 with a signed byte read
  *           (`lb`, so the cell is s8); while that byte is nonzero it stores the
- *           constant 5 into the handler index byte D_801D4286 (`addiu v0,0,5`
+ *           constant 5 into the handler index byte handlerIndexState (`addiu v0,0,5`
  *           in the branch delay slot, `sb`), and it then stores 0xFFFF into the
  *           shared status halfword D_801490A8 (`ori v0,0,0xFFFF`, `sh`) on
  *           every path. Takes no arguments and returns nothing; the only
@@ -24,7 +24,7 @@ extern u8 D_801D4286;
  *           forms are the sibling's and the index 5 is this span's own bytes.
  *           The 0x801D4286 handler-index byte is consumed by a dispatcher in
  *           emi/etc/sisyou/00 (exact lift src/bof3/ui/func_801D2688.c
- *           dispatches through D_801D41FC[D_801D4286]).
+ *           dispatches through masterBaseStepTable[handlerIndexState]).
  *           Boundary evidence: the word at 0x801F3B38 inside this payload's
  *           pointer run 0x801F3B30.. is 0x801F2CB4 itself (address-taken entry
  *           of the ordered handler run 0x801F2C04, 0x801F2C84, 0x801F2CB4,
@@ -38,7 +38,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex5Gate(void) {
   if (D_801490C7 != 0) {
-    D_801D4286 = 5;
+    handlerIndexState = 5;
   }
   D_801490A8 = 0xFFFF;
 }

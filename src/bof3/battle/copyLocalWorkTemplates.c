@@ -3,7 +3,7 @@
 /* @source 0x801DCFD0
  * @behavior Writes each active local work record's inline 0xA4-byte block at
  * +0x74 back into the shared template record selected by that record's byte
- * +0x13C (D_80145FCC), for the first D_80146254 records.
+ * +0x13C (characterIndexTable), for the first D_80146254 records.
  * @status exact
  * @match 100.00
  * @residual none
@@ -28,11 +28,11 @@ void copyLocalWorkTemplates(void) {
       const Battle03TemplateRecord* src;
       Battle03TemplateRecord*       dst;
 
-      templates = D_80144968;
-      work_base = (u8*)D_80145E90 + 0x74;
+      templates = characterRecordTable;
+      work_base = (u8*)partyWorkRecordTable + 0x74;
       work_offset = (s32)index * 0x140;
       src = (const Battle03TemplateRecord*)(work_offset + work_base);
-      template_index = D_80145FCC[work_offset];
+      template_index = characterIndexTable[work_offset];
       dst = (Battle03TemplateRecord*)((u8*)templates + template_index * 0xa4);
       *dst = *src;
       index += 1;

@@ -12,7 +12,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * the selected entry of the entity table at 0x80146888. This body lowers the
  * unsigned halfword at +0x7E of that entry, whose role no reviewed record
  * establishes, so the offset stays anchored. */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* @source 0x801F3F80
  * @behavior Overlay step handler, entry 0 of the local handler table at
@@ -60,6 +60,6 @@ void armSelectLowerShared(
   work[0x0a] = 4;
   work = D_1F800044;
   work[4] = 1;
-  shared = D_80146884;
+  shared = workRecordCursorState;
   *(u16*)(shared + 0x7e) -= 2;
 }

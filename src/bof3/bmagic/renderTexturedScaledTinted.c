@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * publishes the radius with a sw and re-reads it with lw before each of the
  * eight corner products, so the base is a live pointer to a signed word cell
  * rather than a folded constant. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair at 0x80159320/0x80159322, links the primitive at g_PrimCursor
@@ -101,7 +101,7 @@ void renderTexturedScaledTinted(
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34), *(s32 *)(g_battle_work + 0x38), 2,
                 0xC);
 
-  scale = &D_1F800000;
+  scale = &scratchpadTypeFlagsTable;
   primitive = (POLY_FT4 *)g_PrimCursor;
   *scale = g_battle_work[9] << 1;
   SetPolyFT4(primitive);

@@ -48,7 +48,7 @@ ASSERT_SIZE(World00Area027Work, 0x98);
 /* @source 0x80143FC8 @kind bss */
 extern World00Area027Record recordTable[];
 /* @source 0x80144E98 @kind unknown */
-extern u8 D_80144E98[];
+extern u8 recordCallbackState[];
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkPointer;
 /* @source 0x801492E8 @kind unknown */
@@ -71,7 +71,7 @@ extern u8 uiMode;
 extern s8 fairyProgress;
 /* @source 0x801448EE @kind unknown — shared halfword seeded with 0x10 and then
  * counted down by this area's startup state machine. */
-extern u16 D_801448EE;
+extern u16 frontendCountdownState;
 /* @source 0x80143BB0 @kind unknown — shared phase byte this area waits on. */
 extern u8 D_80143BB0;
 /* @source 0x80146867 @kind unknown — shared counter byte this area waits on
@@ -87,8 +87,8 @@ extern void (*handlerTable2[])(void);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8   findFreeRecord(void);
 s32  func_80155560(u32 arg0, void* arg1, s32 arg2);
-s32  func_8015B5D4(u32 arg0, s32 arg1);
-void func_8017AA94(void* arg0);
+s32  testSharedFlagBit(u32 arg0, s32 arg1);
+void stampPrimitiveHeader(void* arg0);
 void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x8017B2B4 — PsyQ LIBGPU graphics-type query; the sibling world
@@ -108,16 +108,16 @@ void func_801AFF04(const void* arg0, void* arg1);
 
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
  * the local work-table seeder seedTrailRecords with cue id 0x206. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x8015C088 — shared front-end startup helper run by this area.
  * @source 0x8015C058 — shared front-end release helper run by this area. */
-void func_8015C088(void);
-void func_8015C058(void);
+void startFrontendSession(void);
+void releaseFrontendOverlay(void);
 /* @source 0x8015B580 — shared block release helper (owner, bit). */
-void func_8015B580(void* arg0, u8 bit_index);
+void setSharedFlagBit(void* arg0, u8 bit_index);
 /* @source 0x8015B5A8 — shared block bit-clear helper (owner, bit). */
-void func_8015B5A8(void* arg0, u8 bit_index);
+void clearSharedFlagBit(void* arg0, u8 bit_index);
 /* @source 0x801BE1B0 — shared front-end helper taking the step selector. */
 void func_801BE1B0(u32 arg0);
 /* @source 0x8019FA28 — shared front selector context request

@@ -1,5 +1,5 @@
 paletteStageSerial = 0x80145988;
-D_80146884 = 0x80146884;
+workRecordCursorState = 0x80146884;
 applyMainLookupRecord = 0x8014DD3C;
 callWorkStepTable = 0x801F2C04;
 clearWorkTripletSubstate = 0x801F2C48;

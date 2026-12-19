@@ -9,6 +9,6 @@
 
 void publishModeAndDispatch(void)
 {
-  D_80146250[0x12B] = 2;
-  D_801CD358[((u8*)g_game_work)[3]]();
+  publishedWorkRecordState[0x12B] = 2;
+  modePublishHandlerTable[((u8*)g_game_work)[3]]();
 }

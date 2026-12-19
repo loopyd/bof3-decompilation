@@ -3,7 +3,7 @@
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 *D_801F22BC; /* @source 0x801F22BC @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
@@ -33,7 +33,7 @@ void stepProjectPairLimit(void) {
         D_801F22BC[7]++;
     }
     record = D_801F22BC;
-    angle = &D_1F800004;
+    angle = &scratchpadAngleState;
     direction = record[4] & 15;
     *(s32 *)(record + 8) += 0x80000;
     *angle = (u8)direction << 8;

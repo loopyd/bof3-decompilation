@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  * cell and its role here is not established, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* State byte of the shared main executable that gates the done report of this
  * step: the third arm reports done only while this byte reads zero, so a nonzero
@@ -103,5 +103,5 @@ extern void advanceFrontWorkSequence(void);
  */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone7,
-    D_1F800044, D_80146250, D_80143BB0,
+    D_1F800044, publishedWorkRecordState, D_80143BB0,
     stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

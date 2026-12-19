@@ -2,8 +2,8 @@
 
 extern s8 uiMode; /* @source 0x801448EB @kind data */
 extern s8 fairyProgress; /* @source 0x801448EC @kind data */
-extern s8 D_801448ED; /* @source 0x801448ED @kind data */
-extern void func_8015C088(void); /* @source 0x8015C088 @kind function */
+extern s8 fairySlotIndexState; /* @source 0x801448ED @kind data */
+extern void startFrontendSession(void); /* @source 0x8015C088 @kind function */
 
 /* @source 0x801F2C04
  * @behavior Runs the shared front-end startup helper at 0x8015C088 and then
@@ -32,8 +32,8 @@ extern void func_8015C088(void); /* @source 0x8015C088 @kind function */
  * @residual none
  */
 void stateEntryTupleMode14(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x2C;
   fairyProgress = 0;
-  D_801448ED = 0xE;
+  fairySlotIndexState = 0xE;
 }

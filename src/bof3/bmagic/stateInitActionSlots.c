@@ -14,13 +14,13 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * All four are bound by this target's generated undefined-syms table. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM flag byte written as one through its own lui/sb pair, outside
  * this overlay image. Nothing in this payload reads it back, so its role stays
  * unestablished and the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared battle target byte read once, with one lbu, for the final helper
  * call. */
@@ -35,11 +35,11 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C @kind functi
 /* Shared main-executable helper at 0x8015D71C, called once with selector 0x100
  * and no answer used, so only its effect is established and the role stays
  * address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C @kind function */
 
 /* Shared main-executable helper at 0x800A9610, called with the shared battle
  * target byte and flag 0x10; no answer is used. */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 @kind function */
 
 /* @source 0x801EEC70
  * @behavior Work byte 1 state 0 of this overlay: entry 0 of the three-word
@@ -89,10 +89,10 @@ void stateInitActionSlots(void) {
     slotOffset <<= 3;
     published = D_1F800044;
     D_801EC331[slotOffset] = 0;
-    D_801EC33B[slotOffset] = index;
+    actionSlotSelectorTable[slotOffset] = index;
     D_801EC339[slotOffset] = (index * 4) + 1;
     record = D_1F800044;
-    *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+    *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
     record[0xB]++;
   }
   index = 1;
@@ -102,7 +102,7 @@ void stateInitActionSlots(void) {
     target[index + 0x20] = source[index + 0x20] | 0x8000;
   }
   PSX_PTR(u16, 0x8003AC40u)[0] = 0;
-  D_80145988 = 1;
-  func_8015D71C(0x100);
-  func_800A9610(D_80146384, 0x10);
+  paletteStageSerialState = 1;
+  requestResourceSelector(0x100);
+  raiseBattlerStatusFlag(D_80146384, 0x10);
 }

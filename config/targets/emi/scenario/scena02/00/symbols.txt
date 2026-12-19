@@ -1,4 +1,4 @@
-D_80146865 = 0x80146865;
+scenarioWindowState = 0x80146865;
 resolveFrontSelection = 0x8019FA28;
 runSceneHandler = 0x801C1E3C;
 callProgressChainHandler = 0x801F719C;

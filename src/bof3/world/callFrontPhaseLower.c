@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
  * declared at halfword width.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Helper of the shared main executable at 0x8014E4BC. The bytes prove only that
  * this body passes it the work record the scratchpad cell supplies; its role is
@@ -57,6 +57,6 @@ void callFrontPhaseLower(
   if (D_80143BB0 == 5) {
     func_8014E4BC(SPAD_PTR_TABLE(u8)[0x11]);
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

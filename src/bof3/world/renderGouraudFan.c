@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 
@@ -12,7 +12,7 @@ s32 mathCosineFixed(s32 arg0);
  * texture page GetTPage(0, 1, 0x3C0, 0), installs it through SetDrawMode on
  * g_PrimCursor with dfe 0 and dtd 1 and queues the 0xC-byte draw-mode primitive
  * through GpuAppendPrim at ordering-table index 1. At each pass it loads
- * g_PrimCursor, seeds the primitive through func_8017A97C, turns
+ * g_PrimCursor, seeds the primitive through seedTrianglePrimitive, turns
  * semi-transparency on, writes the centre vertex and the two arc vertices
  * sampled through mathCosineFixed and mathSineFixed at the current angle and the
  * angle advanced by 0x80 with a 16-bit wrap and a signed multiply shifted by
@@ -37,7 +37,7 @@ void renderGouraudFan(s16 arg0, s16 arg1, s16 arg2) {
   angle = 0;
   do {
     primitive = g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     {
       u16 current = angle;

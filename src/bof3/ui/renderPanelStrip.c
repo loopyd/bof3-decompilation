@@ -9,7 +9,7 @@
  *           each queued at texture page 0xF after a GetGraphType call; finally
  *           a second 0x100 by 0x100 texture window draw mode followed by the
  *           inner fill rectangle from (arg0 + 2, arg1 + 2) to
- *           (arg0 + arg2 - 4, arg1 + arg3 - 4) through func_801AEBA0.
+ *           (arg0 + arg2 - 4, arg1 + arg3 - 4) through fillFlatRectangle.
  * @status partial
  * @match 92.63
  * @residual instruction permutation inside five scheduling regions at the
@@ -223,6 +223,6 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, 0xf, texture_window);
   appendRenderPrim(1u, 0x0cu);
-  func_801AEBA0((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4),
+  fillFlatRectangle((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4),
                 (s16)(arg3 - 4), 0);
 }

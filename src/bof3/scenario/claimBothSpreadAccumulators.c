@@ -3,7 +3,7 @@
 /* Scratchpad cursor cell every overlay step reads its work slot from, and the
  * scratchpad halfword that publishes the slot index being activated. */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* 0x98-byte work-slot array of the shared main-executable data segment. The
  * allocator at 0x8015CA48 hands out its free indices and reports 0xFF when none
@@ -12,7 +12,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * per-access `lui %hi` / `addu $at,$at,index` / `%lo($at)` triple instead of one
  * shared base. */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
-extern u8 D_801468BC[]; /* @source 0x801468BC @kind data */
+extern u8 scenarioBandBoundTable[]; /* @source 0x801468BC @kind data */
 extern u8 D_801468C0[]; /* @source 0x801468C0 @kind data */
 extern u8 D_801468E4[]; /* @source 0x801468E4 @kind data */
 
@@ -22,7 +22,7 @@ extern u8 D_801FCF5C[]; /* @source 0x801FCF5C @kind unknown */
 
 u8 func_8015CA48(void);
 void func_801A4D54(void *arg0);
-s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801F754C
  * @behavior Entry 0 of the work-byte-1 handler table at 0x801FCF50; it selects
@@ -37,7 +37,7 @@ s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  * 0x801FCF5C through func_801A4D54, republishing the work object at 0x1F800044,
  * spreads the two records' 0x34 and 0x38 accumulators by -0x1000/+0x1000, sets
  * their 0x20 flag bit, clears their 0x5C byte, submits both through
- * func_8019651C with the 0xF mask and mode 1, and finally sets cursor byte 9 to
+ * submitPositionEffect with the 0xF mask and mode 1, and finally sets cursor byte 9 to
  * 4 and cursor byte 1 to 1.
  * @status partial
  * @match 91.30
@@ -61,7 +61,7 @@ s32 func_8019651C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  * and a pointer-to-array view each measured 169/229 and 916 bytes, retaining
  * the 0x30 frame. Both were reverted. Baseline RTL under the owning compiler
  * contained no standalone orphan USE through global allocation. The tail also
- * schedules the func_8019651C argument constants and cursor loads differently;
+ * schedules the submitPositionEffect argument constants and cursor loads differently;
  * the frame difference alone does not establish that scheduling cause. The
  * source construct behind the unused frame extent remains unknown. Further
  * compiler evidence and independent review are needed; the clean-C ladder is
@@ -93,7 +93,7 @@ void claimBothSpreadAccumulators(void) {
   workRecordTable[offset] = 1;
 
   cursor = scratchpadWorkPointer;
-  slot = &D_1F800000;
+  slot = &scratchpadTypeFlagsTable;
 
   *slot = cursor[3];
   func_801A4D54(&D_801FCF5C);
@@ -102,17 +102,17 @@ void claimBothSpreadAccumulators(void) {
   scratchpadWorkPointer = cursor;
 
   offset = cursor[3] * 0x98;
-  accum = *(s32 *)(D_801468BC + offset);
+  accum = *(s32 *)(scenarioBandBoundTable + offset);
   accum -= 0x1000;
-  *(s32 *)(D_801468BC + offset) = accum;
+  *(s32 *)(scenarioBandBoundTable + offset) = accum;
   offset = cursor[3] * 0x98;
   accum = *(s32 *)(D_801468C0 + offset);
   accum += 0x1000;
   *(s32 *)(D_801468C0 + offset) = accum;
   offset = cursor[4] * 0x98;
-  accum = *(s32 *)(D_801468BC + offset);
+  accum = *(s32 *)(scenarioBandBoundTable + offset);
   accum += 0x1000;
-  *(s32 *)(D_801468BC + offset) = accum;
+  *(s32 *)(scenarioBandBoundTable + offset) = accum;
   offset = cursor[4] * 0x98;
   accum = *(s32 *)(D_801468C0 + offset);
   accum -= 0x1000;
@@ -133,8 +133,8 @@ void claimBothSpreadAccumulators(void) {
   offset = pair[3] * 0x98;
   D_801468E4[offset] = 0;
 
-  func_8019651C(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
-  func_8019651C(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
+  submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
+  submitPositionEffect(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
   scratchpadWorkPointer[9] = 4;
   scratchpadWorkPointer[1] = 1;

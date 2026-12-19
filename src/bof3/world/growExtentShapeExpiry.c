@@ -11,7 +11,7 @@ void renderTranslucentSectorFan(void* point, s16 extent, s32 channels);
 
 /* Shared EXE-side cue dispatcher; the constant argument seeds a caller's
  * channel refresh, so the call-site width is the narrow constant form. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F3368
  * @behavior Overlay step handler, entry 1 of the state-byte-1 handler table at
@@ -24,7 +24,7 @@ void func_8015DF18(u16 arg0);
  *           every frame it runs. It then decrements the record's countdown
  *           byte at +0x09 and, on the frame that byte reaches zero, re-arms it
  *           with 0x80, advances the state byte at +0x01 and queues the
- *           front-end cue 0x214 through func_8015DF18. The extent halfword is
+ *           front-end cue 0x214 through queueFrontendCue. The extent halfword is
  *           read, advanced and stored through one pointer materialisation
  *           because nothing between them calls out, while the countdown, the
  *           re-arm, the state advance and the cue each re-read the scratchpad
@@ -48,6 +48,6 @@ void growExtentShapeExpiry(
   if (--slots[0x11][9] == 0) {
     slots[0x11][9] = 0x80;
     slots[0x11][1]++;
-    func_8015DF18(0x214);
+    queueFrontendCue(0x214);
   }
 }

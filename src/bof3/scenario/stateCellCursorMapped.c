@@ -7,7 +7,7 @@
 extern s16 D_80149320;
 extern s16 D_80149322;
 extern u8 D_80143D44;
-extern u8 D_80142CC4[];
+extern u8 renderCellTable[];
 
 /* @source 0x801F8034
  * @behavior Maps two 16.16 position words onto one render-cell index: the index
@@ -18,7 +18,7 @@ extern u8 D_80142CC4[];
  * position carries a fractional half. An index of 0x38 or more leaves the body
  * untouched, and so does a primitive arena that has no room for the requested
  * byte count below D_80143D44 * 0x9000 + 0x80028FCC. Otherwise the cell entry
- * at D_80142CC4 + ((D_80143D44 + 4) << 3) + index * 0x30 is read as a pointer,
+ * at renderCellTable + ((D_80143D44 + 4) << 3) + index * 0x30 is read as a pointer,
  * the low 24 bits of its leading word are replaced with the low 24 bits of the
  * primitive cursor while its top byte stays, the cursor advances by that byte
  * count, and the entry is republished as the fifth argument's word. No call, no
@@ -67,9 +67,9 @@ void stateCellCursorMapped(
   primitive = g_PrimCursor;
   if ((u8 *)(D_80143D44 * 0x9000 + 0x80028FCC) > (primitive + advance)) {
     offset = ((D_80143D44 + 4) << 3) + delta * 0x30;
-    cell = *(s32 **)(D_80142CC4 + offset);
+    cell = *(s32 **)(renderCellTable + offset);
     g_PrimCursor = primitive + advance;
     *cell = (*cell & 0xFF000000) | ((u32)primitive & 0xFFFFFF);
-    *(s32 **)(D_80142CC4 + offset) = packet;
+    *(s32 **)(renderCellTable + offset) = packet;
   }
 }

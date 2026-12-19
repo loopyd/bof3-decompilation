@@ -15,7 +15,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Acting battler byte of the main executable; the shared helper below reads it as
  * the enemy work record index. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Shared battle helper of the main executable, outside this overlay's image: it
  * publishes the 0x118-byte enemy work record at 0x801EB2E8 indexed by its first
@@ -50,7 +50,7 @@ void callActingEnemyScript(void) {
   u8 *clearByteA;
   u8 *step;
 
-  statePublishEnemyWork(D_80146374, 0xA);
+  statePublishEnemyWork(actingBattlerIndexState, 0xA);
   source = record801EB4E0;
   work = D_1F800044;
   work[0x27] = source[0x27];

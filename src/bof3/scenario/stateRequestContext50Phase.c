@@ -1,21 +1,21 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80143C40 @kind data */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 /* @source 0x80143F1F @kind data */
 extern u8 D_80143F1F;
 /* @source 0x80145024 @kind data */
 extern u8 D_80145024;
 /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 /* @source 0x80145EC8 @kind data */
-extern s32 D_80145EC8;
+extern s32 sharedPositionYState;
 /* @source 0x80146258 @kind data */
 extern u16 D_80146258;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -32,10 +32,10 @@ extern u8 D_8014832E;
 extern u16 D_801490A4;
 
 void setFrontLocalMode(u16 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_8015DF18(u16 arg0);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void queueFrontendCue(u16 arg0);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -56,7 +56,7 @@ void func_801C7A54(s32 arg0);
  * 0x801F7394 (payload offset 0x794), each case ending at the shared epilogue.
  * Sub-state 0, once bit 1 of the shared decision halfword D_801490A4 is set,
  * advances to 1 while g_ScenarioProgress reads 1, and otherwise runs the shared
- * overlay release helper func_8015C058, clears g_ScenarioProgress, D_80146865,
+ * overlay release helper releaseFrontendOverlay, clears g_ScenarioProgress, scenarioWindowState,
  * D_80146866, D_80146867, the sub-state byte and the shared primary state byte
  * D_80146874. Sub-state 1 stores 2 into both g_ScenarioProgress and the
  * sub-state byte. Sub-state 2, once g_ScenarioProgress reads 3, clears
@@ -64,13 +64,13 @@ void func_801C7A54(s32 arg0);
  * D_8014686C, requests resolveFrontSelection(0x50, 0x200000, 0xA0000, 0x8E) and stores
  * 0x4F in the shared cue byte D_80143F1F. Sub-state 3, once g_ScenarioProgress
  * reads 7, advances to 4, sets bit 0x2E of the flag word, sets bit 3 of the
- * shared mode halfword D_80146258, sounds cue 0x208 through func_8015DF18 and
+ * shared mode halfword D_80146258, sounds cue 0x208 through queueFrontendCue and
  * dispatches D_80145024 & 0x7F: mode 1 requests
  * resolveFrontSelection(0x50, 0x810000, 0x70000, 0x85) and mode 2 requests
  * resolveFrontSelection(0x50, 0x810000, 0x70000, 0x84), each storing 0xFF in
  * D_80143F1F. Sub-state 4, once g_ScenarioProgress reads 2, sets front-end mode
  * 0xD through setFrontLocalMode and advances to 5. Sub-state 5, once the shared gate
- * halfword D_80143C40 reads zero, clears the shared effect-bank byte D_8014832E
+ * halfword frontModeGateState reads zero, clears the shared effect-bank byte D_8014832E
  * and advances to 6. Sub-state 6 dispatches D_80145024 & 0x7F: mode 1 calls
  * func_801C1E3C(0) and mode 2 calls func_801C1E3C(1) then func_801C1E3C(3);
  * every mode then stores 1 into D_80146866, advances to 7, requests
@@ -78,14 +78,14 @@ void func_801C7A54(s32 arg0);
  * Sub-state 7 arms D_8014832E with 0x1F and advances to 8. Sub-state 8, once
  * g_ScenarioProgress reads 1, calls func_801C601C(0) and advances to 9.
  * Sub-state 9, once g_ScenarioProgress reads 7, sounds cue 0x209, calls
- * func_80161C20(0x66, 0x64, 8) and advances to 0xA. Sub-state 10, once
- * g_ScenarioProgress reads 0xB, calls func_801BFE34(D_80145EC4, D_80145EC8,
+ * activateFrontendSelection(0x66, 0x64, 8) and advances to 0xA. Sub-state 10, once
+ * g_ScenarioProgress reads 0xB, calls func_801BFE34(sharedPositionXState, sharedPositionYState,
  * 0x16) and func_801C7A54(0x16) and advances to 0xB. Sub-state 11, once
  * g_ScenarioProgress reads 0xC, calls func_801BE1B0(3) and
- * func_80161C20(0x6A, 0x64, 0x10) and advances to 0xC. Sub-state 12, once
+ * activateFrontendSelection(0x6A, 0x64, 0x10) and advances to 0xC. Sub-state 12, once
  * g_ScenarioProgress reads 0x14, advances to 0xD, sets bit 0x2F of the flag
  * word and sets front-end mode 0xD through setFrontLocalMode. Sub-state 13, once
- * D_80143C40 reads zero, clears D_8014832E and advances to 0xE. Sub-state 14
+ * frontModeGateState reads zero, clears D_8014832E and advances to 0xE. Sub-state 14
  * dispatches D_80145024 & 0x7F: both modes advance to 0xF and call
  * dispatchSceneHandler(1); mode 1 then calls dispatchSceneHandler(2) and requests
  * resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x81) while mode 2 calls
@@ -93,7 +93,7 @@ void func_801C7A54(s32 arg0);
  * Sub-state 15 arms D_8014832E with 0x1F and advances to 0x10. Sub-state 0x10,
  * once g_ScenarioProgress reads 8, runs func_801C16B8, toggles bit 3 of the
  * shared mode halfword, sets bit 0x3D of the flag word, runs the release helper
- * and clears D_80146865, D_80146866, D_80146867, the sub-state byte and
+ * and clears scenarioWindowState, D_80146866, D_80146867, the sub-state byte and
  * D_80146874. It takes no arguments and returns nothing; the 0x18-byte frame
  * keeps $ra and $s0 (the g_ScenarioProgress pointer of sub-state 0) across the
  * calls, the clear tail after the release helper is shared by sub-states 0 and
@@ -120,9 +120,9 @@ void stateRequestContext50Phase(void) {
       if (*progress == 1) {
         D_80146875 = 1;
       } else {
-        func_8015C058();
+        releaseFrontendOverlay();
         *progress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
         D_80146875 = 0;
@@ -140,7 +140,7 @@ void stateRequestContext50Phase(void) {
     if (*progress == 3) {
       *progress = 0;
       D_80146875 = 3;
-      func_8015B580(D_8014686C, 0x2D);
+      setSharedFlagBit(D_8014686C, 0x2D);
       resolveFrontSelection(0x50, 0x200000, 0xA0000, 0x8E);
       D_80143F1F = 0x4F;
     }
@@ -149,9 +149,9 @@ void stateRequestContext50Phase(void) {
   case 3:
     if (g_ScenarioProgress == 7) {
       D_80146875 = 4;
-      func_8015B580(D_8014686C, 0x2E);
+      setSharedFlagBit(D_8014686C, 0x2E);
       D_80146258 |= 8;
-      func_8015DF18(0x208);
+      queueFrontendCue(0x208);
       switch (D_80145024 & 0x7F) {
       case 1:
         resolveFrontSelection(0x50, 0x810000, 0x70000, 0x85);
@@ -171,7 +171,7 @@ void stateRequestContext50Phase(void) {
     }
     break;
   case 5:
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
       D_8014832E = 0;
       D_80146875 = 6;
     }
@@ -203,14 +203,14 @@ void stateRequestContext50Phase(void) {
     break;
   case 9:
     if (g_ScenarioProgress == 7) {
-      func_8015DF18(0x209);
-      func_80161C20(0x66, 0x64, 8);
+      queueFrontendCue(0x209);
+      activateFrontendSelection(0x66, 0x64, 8);
       D_80146875 = 0xA;
     }
     break;
   case 10:
     if (g_ScenarioProgress == 0xB) {
-      func_801BFE34(D_80145EC4, D_80145EC8, 0x16);
+      func_801BFE34(sharedPositionXState, sharedPositionYState, 0x16);
       func_801C7A54(0x16);
       D_80146875 = 0xB;
     }
@@ -218,19 +218,19 @@ void stateRequestContext50Phase(void) {
   case 11:
     if (g_ScenarioProgress == 0xC) {
       func_801BE1B0(3);
-      func_80161C20(0x6A, 0x64, 0x10);
+      activateFrontendSelection(0x6A, 0x64, 0x10);
       D_80146875 = 0xC;
     }
     break;
   case 12:
     if (g_ScenarioProgress == 0x14) {
       D_80146875 = 0xD;
-      func_8015B580(D_8014686C, 0x2F);
+      setSharedFlagBit(D_8014686C, 0x2F);
       setFrontLocalMode(0xD);
     }
     break;
   case 13:
-    if (D_80143C40 == 0) {
+    if (frontModeGateState == 0) {
       D_8014832E = 0;
       D_80146875 = 0xE;
     }
@@ -259,9 +259,9 @@ void stateRequestContext50Phase(void) {
     if (g_ScenarioProgress == 8) {
       func_801C16B8();
       D_80146258 ^= 8;
-      func_8015B580(D_8014686C, 0x3D);
-      func_8015C058();
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x3D);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;

@@ -5,10 +5,10 @@ extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u16 D_801F5678[];
 extern u32 D_8014686C;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015DF18(u16 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void queueFrontendCue(u16 arg0);
 u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F3B48
  * @behavior Overlay status setter with one activation sequence. It indexes the
@@ -18,12 +18,12 @@ void func_8015B580(u32 arg0, s32 arg1);
  *           areaStatusCode; the table holds 0x54 at index 0 and 0xFFFF at index 1,
  *           so a clear gate publishes status 0x54 and a set gate publishes
  *           0xFFFF. On the clear-gate arm only it then tests shared scenario
- *           flag 6 of the flag word D_8014686C through func_8015B5D4: while
+ *           flag 6 of the flag word D_8014686C through testSharedFlagBit: while
  *           that flag still reads set the function returns, and once it reads
  *           clear (`bnez $v0` on the helper result) it sends sound cue 0x106
- *           through func_8015DF18, runs the availability gate
+ *           through queueFrontendCue, runs the availability gate
  *           addGroupedEntryQuantity(0, 0x28, 1, 0) with a discarded result, and sets
- *           flag 6 again through func_8015B580. Takes no arguments, returns
+ *           flag 6 again through setSharedFlagBit. Takes no arguments, returns
  *           nothing, and its 0x18-byte frame only keeps $ra across the calls.
  * @status exact
  * @match 100.00
@@ -39,11 +39,11 @@ void func_8015B580(u32 arg0, s32 arg1);
  * setEntryGateClear, which use
  * the same shared status halfword and gate byte, so the name follows their
  * setStatus<values>ByGate grammar and adds the table source. The three calls
- * on the clear-gate arm are the shared flag test func_8015B5D4 (read with
- * flag 6), the main-exe sound cue dispatcher func_8015DF18 (cue 0x106, the
+ * on the clear-gate arm are the shared flag test testSharedFlagBit (read with
+ * flag 6), the main-exe sound cue dispatcher queueFrontendCue (cue 0x106, the
  * same cue the plchar claim handlers send after their own
  * addGroupedEntryQuantity(0, N, 1, 0) availability gate accepts), the gate itself with
- * the constants 0, 0x28, 1, 0, and the flag setter func_8015B580 with the same
+ * the constants 0, 0x28, 1, 0, and the flag setter setSharedFlagBit with the same
  * flag 6, so the tail of the name names those call roles rather than a
  * dispatch role the overlay evidence does not show. The range has its own
  * prologue at 0x801F3B50 and its own `jr $ra` at 0x801F3BC4, and the next
@@ -58,10 +58,10 @@ void stateWaitClaimFlag(
   gate = areaMode;
   areaStatusCode = D_801F5678[gate];
   if (gate == 0) {
-    if (func_8015B5D4(D_8014686C, 6) == 0) {
-      func_8015DF18(0x106);
+    if (testSharedFlagBit(D_8014686C, 6) == 0) {
+      queueFrontendCue(0x106);
       addGroupedEntryQuantity(0, 0x28, 1, 0);
-      func_8015B580(D_8014686C, 6);
+      setSharedFlagBit(D_8014686C, 6);
     }
   }
 }

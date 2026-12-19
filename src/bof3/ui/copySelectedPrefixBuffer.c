@@ -11,9 +11,9 @@ void copySelectedPrefixBuffer(u8 record_index)
     u8* source;
     s32 i;
 
-    source = D_80144968 + ((u32)record_index * 164);
+    source = characterRecordTable + ((u32)record_index * 164);
     for (i = 0; i < 5; i++) {
-        D_801490D8[i] = source[i];
+        itemNameStrings[i] = source[i];
     }
-    D_801490D8[5] = 0;
+    itemNameStrings[5] = 0;
 }

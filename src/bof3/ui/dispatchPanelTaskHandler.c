@@ -10,5 +10,5 @@
  */
 void dispatchPanelTaskHandler(void)
 {
-    D_801C7BEC[panelTaskRoot->unk_00[2]]();
+    panelTaskHandlerTable[panelTaskRoot->unk_00[2]]();
 }

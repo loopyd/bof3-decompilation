@@ -9,7 +9,7 @@
 void initSelectionArmRecord(void) {
   u8 counter;
 
-  func_8015DF18(0x104);
+  queueFrontendCue(0x104);
   battleSelectionGate = 0;
   BATTLE_ACTIVE_SELECTION_SLOT_PTR[1] = 0;
   *(u32*)(BATTLE_ACTIVE_SELECTION_SLOT_PTR + 0xC) |= 1;

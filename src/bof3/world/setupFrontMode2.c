@@ -2,9 +2,9 @@
 
 extern s8 uiMode;
 extern s8 fairyProgress;
-extern s8 D_801448ED;
+extern s8 fairySlotIndexState;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F3BEC
  * @behavior Runs the shared overlay startup helper at 0x8015C088 and then
@@ -26,8 +26,8 @@ void func_8015C088(void);
  * @residual none
  */
 void setupFrontMode2(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x2C;
   fairyProgress = 0;
-  D_801448ED = 2;
+  fairySlotIndexState = 2;
 }

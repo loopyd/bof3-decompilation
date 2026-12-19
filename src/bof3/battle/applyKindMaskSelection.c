@@ -16,8 +16,8 @@ void applyKindMaskSelection(void) {
 
   index = battleStateCode;
   arg0 = actingBattlerWorkIndex;
-  mask = D_801CA71C[index].mask & 0x1FFu;
-  arg1 = D_80146394;
+  mask = selectionKindMaskTable[index].mask & 0x1FFu;
+  arg1 = damageTargetIndexState;
   result = resolveBattlerDamageAmount(arg0, arg1, mask);
-  D_8014639C.record[2] = result;
+  selectionRecordPointerState.record[2] = result;
 }

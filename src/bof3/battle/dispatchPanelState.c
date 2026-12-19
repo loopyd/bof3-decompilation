@@ -11,6 +11,6 @@ void dispatchPanelState(void)
 {
     Battle03EightDispatchTable handlers;
 
-    handlers = D_801D0F80;
+    handlers = panelStateHandlersTable;
     handlers.handlers[((u8*)battlePanelRoot)[2]]();
 }

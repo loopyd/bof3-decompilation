@@ -3,9 +3,9 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /**
  * @source 0x801BEE5C
- * @behavior Scans the 0x140-byte-stride work records at D_80145E90 for a nonzero byte
+ * @behavior Scans the 0x140-byte-stride work records at partyWorkRecordTable for a nonzero byte
  * at 0x0B, bounded by D_80146254. If one exists, walks all records and
- * publishes each at D_80146250 and the scratch work pointer. Input flag
+ * publishes each at publishedWorkRecordState and the scratch work pointer. Input flag
  * 0x4000 selects func_8014D664 with byte 0x4B, clears work byte 0x0B and
  * skips advanceFrontWorkSequence. Otherwise, a route byte 0x08 matching
  * D_801CD478[D_801462EC] selects func_8014D664 only when byte 0x0B is nonzero
@@ -55,7 +55,7 @@ s32 stateRoutesInitializeTint(void) {
   i = 0;
   search_offset = 0;
   for (i = 0; i < D_80146254; i++) {
-    if (D_80145E90[search_offset + 0x0B] != 0) {
+    if (partyWorkRecordTable[search_offset + 0x0B] != 0) {
       break;
     }
     search_offset += 0x140;
@@ -64,10 +64,10 @@ s32 stateRoutesInitializeTint(void) {
     i = 0;
     offset = 0;
     for (; i < D_80146254;) {
-      rec = D_80145E90 + offset;
-      D_80146250 = rec;
+      rec = partyWorkRecordTable + offset;
+      publishedWorkRecordState = rec;
       g_game_work = (struct GameWorkArea*)rec;
-      if ((D_80144974[rec[0x13C]].flags & 0x4000) != 0) {
+      if ((inputRecordFlagTable[rec[0x13C]].flags & 0x4000) != 0) {
         func_8014D664(rec[0x4B], 0, 0x800F0800, 0xA00);
         g_game_work->field_0B = 0;
       } else if ((rec[0x08] & 0xFF) == D_801CD478[D_801462EC]) {
@@ -96,8 +96,8 @@ s32 stateRoutesInitializeTint(void) {
     i = 0;
     offset = 0;
     for (; i < D_80146254;) {
-      rec2 = D_80145E90 + offset;
-      D_80146250 = rec2;
+      rec2 = partyWorkRecordTable + offset;
+      publishedWorkRecordState = rec2;
       g_game_work = (struct GameWorkArea*)rec2;
       for (j = 0; j < 0x20; j++) {
         row = (u8*)(((u32)rec2[0x05] << 6) + base);

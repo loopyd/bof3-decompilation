@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle-kind halfword of the main executable, outside this overlay's
  * image, so it keeps its address-qualified name; the sibling bmagic lifts of
  * this tree read the same halfword as the battle-kind index. */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* Readiness poll helper of the main executable, outside this overlay's image.
  * The sibling bmagic lifts declare the same prototype; this call site issues the
@@ -63,7 +63,7 @@ void callReadinessKindMode(
     void) {
   stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
-    if (D_801463C0 >= 0x85u) {
+    if (battleKindState >= 0x85u) {
       func_800AFC98(2, 4);
     } else {
       func_800AFC98(0, 4);

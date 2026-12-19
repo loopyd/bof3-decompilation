@@ -2,7 +2,7 @@
 
 extern s16 D_80149320; /* @source 0x80149320 @kind data */
 extern s16 D_80149322; /* @source 0x80149322 @kind data */
-extern u8 D_80104001; /* @source 0x80104001 @kind data */
+extern u8 mapHeightState; /* @source 0x80104001 @kind data */
 extern u16 D_80104002; /* @source 0x80104002 @kind data */
 
 /* @source 0x801F12B8
@@ -20,7 +20,7 @@ void textDiagonalOffsetCoordinates(s32 diagonal, s32 offset, u8 *out) {
   y = D_80149322 + diagonal / 2 - offset;
   if (x > 0) {
     map = PSX_PTR(u8, 0x80104000);
-    if (x < map[0] - 1 && y > 0 && y < D_80104001 - 1 &&
+    if (x < map[0] - 1 && y > 0 && y < mapHeightState - 1 &&
         *(u16 *)(y * map[0] * 2 + (D_80104002 * 4 + x * 2) + map) != 0) {
       out[0] = x;
       out[1] = y;

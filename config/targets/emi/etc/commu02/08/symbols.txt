@@ -52,6 +52,6 @@ renderTiledPanelFrame = 0x801D9B80;
 handleCardGridInput = 0x801DA114;
 commitCardFlaggedAction = 0x801DA7A4;
 commitActiveCardAction = 0x801DA8E8;
-T_801DAAA8 = 0x801DAAA8;
+cardGridResourceTable = 0x801DAAA8;
 spriteSheetEntryTable = 0x801DAC60;
 stepHandlerTable = 0x801DAD68;

@@ -4,14 +4,14 @@ extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
 extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
-u32 func_80166140(u32 arg0);
+u32 querySharedSelector(u32 arg0);
 
 /* @source 0x801F46F8
  * @behavior Overlay state setter reached only from a handler-table word, so it
  *           has no `jal` caller. It loads the shared gate byte at 0x801490C7
  *           (`lb`, so the cell is s8) and takes one of two paths. While that
  *           byte is zero it queries the shared selector helper
- *           func_80166140(0xC): a nonzero answer stores 6 into the shared
+ *           querySharedSelector(0xC): a nonzero answer stores 6 into the shared
  *           status halfword at 0x801490A8 (`addiu v1,0,0x6` in the `beqz`
  *           delay slot, then `sh v1`) and sets bit 0 of the shared overlay byte
  *           at 0x8014933B (`lbu`/`ori 0x1`/`sb`), while a zero answer stores 7
@@ -27,7 +27,7 @@ u32 func_80166140(u32 arg0);
  * handlers branch on, 0x8014933B is the shared overlay byte this payload's own
  * handlers write (setSharedByte1ThenDrawWorld03Area14813_801F3788 stores 1 into
  * it, seedWorkTripletAndOverlayStateBytesWorld04Area19913_801F2D7C clears it),
- * and func_80166140 is the shared selector query the world overlays pass their
+ * and querySharedSelector is the shared selector query the world overlays pass their
  * own selector ids to. The selector id 0xC and the status codes 6, 7 and 0xFFFF
  * are this body's own literals. No role for bit 0 of 0x8014933B or for
  * selector 0xC is evidenced beyond that use, so the name records the writes
@@ -49,7 +49,7 @@ u32 func_80166140(u32 arg0);
 void stateStatusGateOverlay(
     void) {
   if (D_801490C7 == 0) {
-    if (func_80166140(0xC) != 0) {
+    if (querySharedSelector(0xC) != 0) {
       D_801490A8 = 6;
       modeAt8014933 |= 1;
     } else {

@@ -29,7 +29,7 @@ void stateAdvanceLevelRamp(void) {
 
   record = scratchpadWorkPointer;
   if ((*(u32*)(record + 0x5c) & 0xffffff00) == 0xc0c0c000) {
-    func_80196670(D_80146884[0x93]);
+    func_80196670(workRecordCursorState[0x93]);
     scratchpadWorkPointer[0] &= 0xdf;
     scratchpadWorkPointer[0x5c] = 0;
     cursor = scratchpadWorkPointer;
@@ -37,9 +37,9 @@ void stateAdvanceLevelRamp(void) {
     cursor[0x5e] = 0;
     cursor[0x5d] = 0;
     scratchpadWorkPointer[4] = 0;
-    D_80146884[0x78] = 2;
+    workRecordCursorState[0x78] = 2;
   } else {
-    work = D_80146884;
+    work = workRecordCursorState;
     *(s32*)(record + 0x34) += *(s32*)(record + 0x0c);
     *(u16*)(work + 0x7e) -= 2;
   }

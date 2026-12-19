@@ -12,13 +12,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * two tint cells 0x1F80000C and 0x1F80000E through one base register with the
  * 0xC and 0xE displacements, so the block is bound as a halfword array whose
  * elements 6 and 7 are those tint cells. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad outer-radius cell at 0x1F800002. It is its own symbol, so every
  * load of it materializes the fixed address with its own `lui`/`lh` pair
  * instead of joining the block base, and the loop reaches both radii through
  * one base pointer at 0x1F800002 with the 0 and -2 displacements. */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Scratchpad phase point at 0x1F80001C. The original materializes this address
  * once into a callee-saved register, stores the outer sine and cosine samples
@@ -117,15 +117,15 @@ void renderScaledRadiiRing(
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = (g_battle_work[0xA] << 4) + 0x10;
-  D_1F800002 = (g_battle_work[0xA] << 4) + 0x80;
+  scratchpadParamState = (g_battle_work[0xA] << 4) + 0x80;
   *(u16 *)0x1F80000C = g_battle_work[0xA] * 9;
   *(u16 *)0x1F80000E = g_battle_work[0xA] * 7;
 
   next = &D_1F80001C;
-  *next = (mathSineFixed(0) * (s16)D_1F800002) >> 12;
-  *(u16 *)0x1F80001E = (mathCosineFixed(0) * (s16)D_1F800002) >> 12;
+  *next = (mathSineFixed(0) * (s16)scratchpadParamState) >> 12;
+  *(u16 *)0x1F80001E = (mathCosineFixed(0) * (s16)scratchpadParamState) >> 12;
   *(u16 *)0x1F80002C = (mathSineFixed(0) * *(s16 *)cells) >> 12;
   *(u16 *)0x1F80002E = (mathCosineFixed(0) * *(s16 *)cells) >> 12;
 

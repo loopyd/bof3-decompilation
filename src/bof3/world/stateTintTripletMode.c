@@ -6,7 +6,7 @@
  * Its own bytes walk the thirty-two 0xC-byte entries of the table at
  * 0x80145BDC and release every entry whose first word equals the argument, so
  * the work record is handed over unmodified and no value comes back. */
-void func_80196718(u8* work);
+void submitBattleRecord(u8* work);
 
 /* Scratchpad work-record pointer cell. Spelled as the named fixed address rather
  * than through the constant-address accessor, because the original re-emits
@@ -44,5 +44,5 @@ void stateTintTripletMode(
   tint[0x5E] = 0;
   tint[0x5D] = 0;
   tint[0x5C] = 0;
-  func_80196718(D_1F800044);
+  submitBattleRecord(D_1F800044);
 }

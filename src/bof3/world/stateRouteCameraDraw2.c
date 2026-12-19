@@ -4,10 +4,10 @@
 
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind data */
 extern u32 stampMapBase; /* @source 0x8014931C @kind data */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern s32 func_8015B5D4(u32 bank, s32 index); /* @source 0x8015B5D4 @kind function */
+extern s32 testSharedFlagBit(u32 bank, s32 index); /* @source 0x8015B5D4 @kind function */
 void renderDistanceSizedQuad(void);
 
 /* @source 0x801F2C60
@@ -23,8 +23,8 @@ void renderDistanceSizedQuad(void);
  *           0x8014931C and stores 5 into the record state byte at offset 0x02;
  *           when the flag is set it stamps 0xA1 into those same two cells,
  *           increments the record state byte, and, when the shared camera
- *           coordinate word D_80145EC4 lies within 0x8000 of 0x28000 and
- *           D_80145EC8 lies within 0x10000 of 0x150000 or 0x160000, writes
+ *           coordinate word sharedPositionXState lies within 0x8000 of 0x28000 and
+ *           sharedPositionYState lies within 0x10000 of 0x150000 or 0x160000, writes
  *           -0x100 into the record halfword at offset 0x30 and 3 into the
  *           state byte. Every path finishes by calling the overlay record draw
  *           routine renderDistanceSizedQuad at 0x801F314C. Takes no arguments
@@ -39,7 +39,7 @@ void stateRouteCameraDraw(void) {
   u8* work;
 
   FIELD_REF(u16, D_1F800044, 0x30) = 0;
-  if (func_8015B5D4((u32)&D_80144ED0, 0x0C) == 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, 0x0C) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
     *(u8*)(stampMapBase + stride[0] * 21 + 1) = 0x50;
     *(u8*)(stampMapBase + stride[0] * 22 + 1) = 0x50;
@@ -49,9 +49,9 @@ void stateRouteCameraDraw(void) {
     *(u8*)(stampMapBase + stride[0] * 21 + 1) = 0xA1;
     *(u8*)(stampMapBase + stride[0] * 22 + 1) = 0xA1;
     D_1F800044[2]++;
-    if (abs(D_80145EC4 - 0x28000) <= 0x8000 &&
-        (abs(D_80145EC8 - 0x150000) <= 0x10000 ||
-         abs(D_80145EC8 - 0x160000) <= 0x10000)) {
+    if (abs(sharedPositionXState - 0x28000) <= 0x8000 &&
+        (abs(sharedPositionYState - 0x150000) <= 0x10000 ||
+         abs(sharedPositionYState - 0x160000) <= 0x10000)) {
       work = D_1F800044;
       FIELD_REF(s16, work, 0x30) = -0x100;
       work[2] = 3;

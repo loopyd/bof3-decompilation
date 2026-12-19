@@ -4,8 +4,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 D_801F0604[]; /* @source 0x801F0604 @kind data */
-extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 extern u8 resourceReserveFreeRecord10(void); /* @source 0x801F0524 */
 extern int rand(void);
 
@@ -40,8 +40,8 @@ void resourceClaimRecordBatch(void) {
     fields = (s32 *)g_battle_work;
     fields[5] -= fields[8];
     if (fields[5] < 0x30) {
-        func_800A9610(D_80146384, 0x10);
-        func_8015D71C(0x101);
+        raiseBattlerStatusFlag(D_80146384, 0x10);
+        requestResourceSelector(0x101);
         for (index = 0; index < 0x40; index++) {
             claimed = resourceReserveFreeRecord10();
             offset = claimed * 0x78;

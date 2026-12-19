@@ -7,8 +7,8 @@ typedef struct DrawMaskedMarkerLayerEntry {
 } DrawMaskedMarkerLayerEntry;
 
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
-extern u16 D_80145AB4; /* @source 0x80145AB4 @kind unknown */
-extern u16 D_80145AC0; /* @source 0x80145AC0 @kind unknown */
+extern u16 markerLayerMaskTable; /* @source 0x80145AB4 @kind unknown */
+extern u16 panelGateMaskState; /* @source 0x80145AC0 @kind unknown */
 extern u16 D_80146258; /* @source 0x80146258 @kind unknown */
 extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
 extern s16 D_8014930A; /* @source 0x8014930A @kind unknown */
@@ -59,7 +59,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
       !(PSX_REF(u16, 0x8014625au) & 0x1000)) {
     renderSemiTransSprite((s16)(arg0 + 0x30), (s16)arg1, 1);
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F4FF8[i].mask)) {
+      if (markerLayerMaskTable & (D_801F4FF8[i].mask)) {
         renderSemiTransSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
             (u8)(D_801F4FF8[i].field_02 + 1));
@@ -68,7 +68,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
     }
   } else {
     for (i = 0; i < 6; i++) {
-      if (D_80145AB4 & (D_801F4FF8[i].mask)) {
+      if (markerLayerMaskTable & (D_801F4FF8[i].mask)) {
         renderSemiTransSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x8),
                               D_801F4FF8[i].field_02);
         break;
@@ -79,7 +79,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
   if ((u32)((marker + 0x60) & 0xff) >= 2) {
     renderSemiTransSprite((s16)(arg0 + 0x30), (s16)(arg1 + 0x10), 2);
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F4FF8[i].mask)) {
+      if (panelGateMaskState & (D_801F4FF8[i].mask)) {
         renderSemiTransSprite(
             (s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
             (u8)(D_801F4FF8[i].field_02 + 1));
@@ -88,7 +88,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
     }
   } else {
     for (i = 0; i < 8; i++) {
-      if (D_80145AC0 & (D_801F4FF8[i].mask)) {
+      if (panelGateMaskState & (D_801F4FF8[i].mask)) {
         renderSemiTransSprite((s16)(arg0 + 0x38), (s16)(arg1 + 0x10),
                               D_801F4FF8[i].field_02);
         break;

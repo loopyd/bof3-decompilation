@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801D4286;
+extern u8 handlerIndexState;
 
 /* @source 0x801F2C60
  * @behavior Loads the shared gate byte D_801490C7; while that byte is nonzero
@@ -26,7 +26,7 @@ extern u8 D_801D4286;
  */
 void setHandlerIndex3Gate(void) {
   if (D_801490C7 != 0) {
-    D_801D4286 = 3;
+    handlerIndexState = 3;
   }
   D_801490A8 = 0xFFFF;
 }

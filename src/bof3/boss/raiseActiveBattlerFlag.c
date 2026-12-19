@@ -5,8 +5,8 @@
  * halfword run at 0x80145F10 and the 0x118-byte enemy records reached through
  * the first halfword run at 0x801EB6B2, the same two runs the sibling battle
  * lifts stateStatusFlagResult and checkBattlerInactiveFlag4000 index. */
-extern u8 D_80145F10[]; /* @source 0x80145F10 @kind data */
-extern u8 D_801EB6B2[]; /* @source 0x801EB6B2 @kind data */
+extern u8 partyStatusFlagsTable[]; /* @source 0x80145F10 @kind data */
+extern u8 enemyStatusFlagTable[]; /* @source 0x801EB6B2 @kind data */
 
 /* Shared main-executable availability test at 0x801DB524, passed an unsigned
  * byte and consumed as an unsigned byte: nonzero means the selector is skipped.
@@ -54,7 +54,7 @@ s32 raiseActiveBattlerFlag(u8 mode) {
         u32 off;
 
         off = index * 0x140;
-        *(u16 *)&D_80145F10[off] |= 0x10;
+        *(u16 *)&partyStatusFlagsTable[off] |= 0x10;
       }
       index++;
     } while (index < 3);
@@ -62,7 +62,7 @@ s32 raiseActiveBattlerFlag(u8 mode) {
     do {
       if (checkBattlerInactiveFlag4000(index) == 0) {
         offset = (index - 3) * 0x118;
-        *(u16 *)&D_801EB6B2[offset] |= 0x10;
+        *(u16 *)&enemyStatusFlagTable[offset] |= 0x10;
       }
       index++;
     } while (index < 11);

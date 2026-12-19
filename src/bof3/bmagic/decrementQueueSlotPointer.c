@@ -24,7 +24,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the asm handlers func_801EFAAC and func_801EEF24 still
  * reference them. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* @source 0x801EFBAC
  * @behavior Work-step handler of the overlay work object. The scratchpad
@@ -70,7 +70,7 @@ void decrementQueueSlotPointer(void) {
         queued_work = g_battle_work;
         D_801EC331[offset] = 3;
         arm_work = g_battle_work;
-        *(u32 *)&D_801EC3A4[offset] = (u32)queued_work;
+        *(u32 *)&actionSlotPointerTable[offset] = (u32)queued_work;
         arm_work[0xB]++;
         g_battle_work[9] = 4;
         g_battle_work[2]++;

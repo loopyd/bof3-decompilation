@@ -3,10 +3,10 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FD574
- * @behavior Runs the shared front-end startup helper func_8015C088 and then
+ * @behavior Runs the shared front-end startup helper startFrontendSession and then
  * requests primary scene state 0x17 by storing 0x17 in the main-RAM state byte
  * D_80146874, clearing the secondary sub-state byte D_80146875 first; it takes
  * no arguments and returns nothing, and its 0x18-byte frame only keeps $ra
@@ -20,7 +20,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimaryClearSubstate(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0;
   D_80146874 = 0x17;
 }

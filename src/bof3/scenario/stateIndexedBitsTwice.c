@@ -2,7 +2,7 @@
 
 extern u8 D_80181B14;
 extern u8 D_80181B13;
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 
 void func_801C1ABC(s32 arg0);
 void func_801C1630(void);
@@ -14,7 +14,7 @@ void func_801C1630(void);
  * record's unsigned byte field at offset 0x7A. No in-image jal targets the
  * address, and the body ignores the two arguments that dispatcher passes. It
  * reads the unsigned byte D_80181B14 with `lbu`, clears bit 0 of the
- * field-record flag byte at D_8014496F plus 0xA4 times that index, repeats the
+ * field-record flag byte at fieldRecordFlagTable plus 0xA4 times that index, repeats the
  * same clear for the unsigned byte D_80181B13, then calls the helper at
  * 0x801C1ABC with the constant 4, the same helper with the constant 3, and
  * finally the no-argument helper at 0x801C1630. The 0xA4-byte stride is the
@@ -38,9 +38,9 @@ void stateIndexedBitsTwice(void) {
   s32 offset;
 
   offset = D_80181B14 * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
   offset = D_80181B13 * 0xA4;
-  D_8014496F[offset] = D_8014496F[offset] & 0xFE;
+  fieldRecordFlagTable[offset] = fieldRecordFlagTable[offset] & 0xFE;
   func_801C1ABC(4);
   func_801C1ABC(3);
   func_801C1630();

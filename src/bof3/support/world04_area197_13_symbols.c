@@ -7,3 +7,5 @@ WEAK_SYMBOL_AT(startBase24PartyAction, 0x801f3db4);
 WEAK_SYMBOL_AT(advanceWorkCounter, 0x801f36f0);
 WEAK_SYMBOL_AT(renderScrollingNearFocus, 0x801f469c);
 WEAK_SYMBOL_AT(queueSharedUiElement, 0x801f49fc);
+WEAK_SYMBOL_AT(pointPairRecordTable, 0x801f46dc);
+WEAK_SYMBOL_AT(overlayHandlerPointerTable, 0x801f49bc);

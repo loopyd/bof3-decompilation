@@ -45,7 +45,7 @@ extern s32 mathSineFixed(s32 angle);
  * assembly spans func_801EF758 and func_801EFAA4 of this target load the same
  * address, so the generated undefined_syms_auto.txt already binds it and the
  * name needs no map row. */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind unknown */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind unknown */
 
 /* @source 0x801EF584
  * @behavior Per-frame handler entered through this target's tabledata segment:
@@ -111,7 +111,7 @@ void mathOffsetWorkPosition(
 
   if (--g_battle_work[9] == 0) {
     angle = g_battle_work[0xB] * 0x200;
-    cell = &D_1F80000A;
+    cell = &scratchpadCentreXState;
     *cell = angle;
     sample34 = mathCosineFixed((s16)angle);
     record = record801EB4E0;

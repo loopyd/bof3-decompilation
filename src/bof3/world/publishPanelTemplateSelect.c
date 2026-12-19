@@ -17,7 +17,7 @@
 void publishPanelTemplateSelect(void) {
   u8* work;
 
-  if (D_80145E92 == 1) {
+  if (workRecordTypeTable == 1) {
     scratchpadWorkPointer[2] = 0;
     return;
   }
@@ -29,14 +29,14 @@ void publishPanelTemplateSelect(void) {
      * (sibling renderPanelPadGate records the same lever). */
     WORLD00_AREA030_SCRATCH_PTR[2] = 3;
   }
-  scratchpadWorkPointer[0x2A] = D_80145EBA;
-  scratchpadWorkPointer[0x49] = D_80145ED9;
-  scratchpadWorkPointer[0x4A] = D_80145EDA;
-  scratchpadWorkPointer[0x4B] = D_80145EDB;
+  scratchpadWorkPointer[0x2A] = panelStepModeState;
+  scratchpadWorkPointer[0x49] = panelTemplateLeadState;
+  scratchpadWorkPointer[0x4A] = panelTemplateModeState;
+  scratchpadWorkPointer[0x4B] = panelTemplateKeyState;
   work = scratchpadWorkPointer;
-  *(s32*)(work + 0x50) = D_80145EE0;
-  *(s32*)(work + 0x54) = D_80145EE4;
-  *(u16*)(work + 0x58) = D_80145EE8;
-  *(u16*)(work + 0x5A) = D_80145EEA;
+  *(s32*)(work + 0x50) = panelTemplateValueState;
+  *(s32*)(work + 0x54) = panelCursorBackupState;
+  *(u16*)(work + 0x58) = panelSequenceOffsetState;
+  *(u16*)(work + 0x5A) = panelOffsetCompanionState;
   queueUnprojectedActiveWork();
 }

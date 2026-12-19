@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_8014832E;
@@ -10,11 +10,11 @@ extern u8 D_8014832E;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end action starter at 0x80150224. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared front selection/context request at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -39,8 +39,8 @@ void func_801A78F8(void);
  * shared GAME.EMI helper func_801BE1B0 (0x801BE1B0) with argument 9 and
  * advances the sub-state byte to 1. Sub-state 1, once the progress byte reads 7,
  * sets flag bit 0x13 of the shared flag word D_8014686C (0x8014686C, read with
- * lw) through the shared flag helper func_8015B580 (0x8015B580), runs the shared
- * overlay release helper func_8015C058 (0x8015C058), clears the progress byte,
+ * lw) through the shared flag helper setSharedFlagBit (0x8015B580), runs the shared
+ * overlay release helper releaseFrontendOverlay (0x8015C058), clears the progress byte,
  * the shared bytes 0x80146865, 0x80146866 and 0x80146867, the sub-state byte
  * D_80146875 and finally the primary state byte D_80146874 (0x80146874), which
  * ends the chain. Sub-state 5 repeats the sub-state 0 arm with the helper
@@ -48,9 +48,9 @@ void func_801A78F8(void);
  * advances to 7 once the progress byte reads 6, sub-state 7 runs the shared
  * front-end mode setter setFrontLocalMode (0x8014ECAC) with mode 4 once the progress
  * byte reads 0xF and advances to 8, and sub-state 8, while the shared gate
- * halfword D_80143C40 (0x80143C40, read with lhu) is clear, clears the shared
+ * halfword frontModeGateState (0x80143C40, read with lhu) is clear, clears the shared
  * effect bank byte D_8014832E (0x8014832E), queues front-end mode 0x3F through
- * the shared front-end action starter func_80150224 (0x80150224), arms the
+ * the shared front-end action starter startFrontendAction (0x80150224), arms the
  * front-end mode byte D_80143BB0 to 2 and advances to 9. Sub-state 9, once that
  * mode byte leaves 2, clears the sub-state byte and the primary state byte,
  * runs the shared scenario state bit setter func_801A78F8 (0x801A78F8), stores
@@ -93,8 +93,8 @@ void statePrimary9Stages(void) {
     if (*progress != 7u) {
       break;
     }
-    func_8015B580(D_8014686C, 0x13);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 0x13);
+    releaseFrontendOverlay();
     *progress = 0u;
     SCENA11_CLEAR_SHARED_STATE();
     break;
@@ -121,11 +121,11 @@ void statePrimary9Stages(void) {
     D_80146875 = 8u;
     break;
   case 8:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     D_8014832E = 0u;
-    func_80150224(0x3Fu);
+    startFrontendAction(0x3Fu);
     D_80143BB0 = 2u;
     D_80146875 = 9u;
     break;

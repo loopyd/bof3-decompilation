@@ -2,7 +2,7 @@
 
 /* Leading byte of the main-RAM game-mode record, read here with a single `lbu`.
  * @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 /* Signed leading byte of the shared scenario-state record, taken with `lb` and
  * tested against 8.
  * @source 0x80146870 @kind unknown */
@@ -63,7 +63,7 @@ s32 selectStateMatchedArguments(u16 arg0,
   if (arg1 != 0x0E) {
     return 0;
   }
-  if (D_80145E98 == 1) {
+  if (recordGameModeTable == 1) {
     if (scenarioState >= 8) {
       uiMode = 0x1A;
     } else {

@@ -8,7 +8,7 @@
  * call-saved register across the resident position call, which costs $s0 and
  * the wider frame. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Resident shared position routine outside this payload. */
 s32 func_80154F28(s32 x, s32 y);
@@ -51,7 +51,7 @@ void stateSeedWorkMotion(
   work = scratchpadWorkPointer;
   FIELD_REF(u16, work, 0x3E) = layer + 0x7D0;
   work[4] = 1;
-  shared = D_80146250;
+  shared = publishedWorkRecordState;
   FIELD_REF(s32, work, 0x0C) = 0;
   FIELD_REF(s32, work, 0x10) = 0;
   FIELD_REF(s32, work, 0x14) = 0;

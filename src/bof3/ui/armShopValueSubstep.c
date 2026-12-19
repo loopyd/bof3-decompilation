@@ -2,21 +2,21 @@
 
 /* @source 0x801D47AC
  * @behavior shop value-panel sub-step handler at table entry 2 of the sub-step
- *           handler table D_801E530C, which dispatchUiSubTable1 dispatches with the
+ *           handler table valuePanelSubstepTable, which dispatchUiSubTable1 dispatches with the
  *           UI sub-step byte D_80148652 as index: it emits the shop panel strip
  *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
  *           CLUT-bank byte clutBank as the fifth argument, submits the
  *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the value
- *           returned by func_801502D0(D_801E60EC + 0x85) as its fifth
+ *           returned by resolveTextHandle(panelVariantState + 0x85) as its fifth
  *           argument, and clears the panel through runEachOccupiedStep with five zero
  *           arguments twice, drawing the main-RAM value word D_8018E260 as 0
  *           before the first clear and as 1 before the second.
  *           The selected panel action id D_8018E228 is read before that second
  *           clear and again after it, and the two reads select which values the
  *           value panel offers: both reads apart from 0 and 2 play the main-exe
- *           sound cue 0x107 through the cue dispatcher func_8015DF18, clear the
- *           value-panel variant byte D_801E60F8 and arm the UI sub-step byte
+ *           sound cue 0x107 through the cue dispatcher queueFrontendCue, clear the
+ *           value-panel variant byte valuePanelVariantState and arm the UI sub-step byte
  *           D_80148652 with 0xC instead. Every other combination arms the
  *           overlay-local pair of selectable values D_801E6088/D_801E608C with
  *           (0, 1) and the drawn value 0 for one read pair, with (0, 0) and the
@@ -35,7 +35,7 @@ void armShopValueSubstep(void) {
   u32 currentActionId;
 
   renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
-  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(D_801E60EC + 0x85));
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, resolveTextHandle(panelVariantState + 0x85));
   shopValueSelectionState = 0;
   runEachOccupiedStep(0, 0, 0, 0, 0);
   armedActionId = D_8018E228;
@@ -47,23 +47,23 @@ void armShopValueSubstep(void) {
       D_801E608C = 1;
       shopValueSelectionState = 0;
       D_801E6088 = 0;
-      D_801E60F8 = 3;
+      valuePanelVariantState = 3;
     } else {
       shopValueSelectionState = 0;
       D_801E6088 = 0;
       D_801E608C = 0;
-      D_801E60F8 = 1;
+      valuePanelVariantState = 1;
     }
   } else {
     if (currentActionId == 0 || currentActionId == 2) {
       D_801E6088 = 1;
       D_801E608C = 1;
       shopValueSelectionState = 1;
-      D_801E60F8 = 2;
+      valuePanelVariantState = 2;
     } else {
-      func_8015DF18(0x107);
+      queueFrontendCue(0x107);
       D_80148652 = 0xC;
-      D_801E60F8 = 0;
+      valuePanelVariantState = 0;
       return;
     }
   }

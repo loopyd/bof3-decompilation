@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x1F80000C and 0x1F80000E, which the loop re-reads through one base register
  * with the 0xA, 0xC and 0xE displacements, so the block is bound as a halfword
  * array and the tint cells are its 5, 6 and 7 elements. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad phase-zero fan point at 0x1F800024. The original materializes this
  * address once into a callee-saved register, stores the sine sample through it
@@ -23,7 +23,7 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 /* Shared primitive seed helper, called on the fresh cursor primitive of every
  * step before this body writes its fields. No in-image symbol names 0x8017A97C,
  * so it keeps its address name. */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 
 /* Shared object-table link helper, called with the scratchpad work words 0x34
  * and 0x38, kind 2 and the packet size. No in-image symbol names 0x80155A08. */
@@ -110,7 +110,7 @@ void renderScaledRadiusFan(
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34),
                 FIELD_REF(s32, g_battle_work, 0x38), 2, 0xC);
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = (g_battle_work[0xA] << 4) + 0x10;
   *(u16 *)0x1F80000A = g_battle_work[0xA] << 3;
   *(u16 *)0x1F80000C = g_battle_work[0xA] * 9;
@@ -127,7 +127,7 @@ void renderScaledRadiusFan(
   *(u16 *)0x1F800018 = 0;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     shape[0].vx = 0;

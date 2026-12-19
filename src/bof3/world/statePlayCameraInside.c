@@ -4,8 +4,8 @@
  * front-end selectors and projected by the world overlays. Both lie outside
  * this overlay's payload; Splat binds them through this target's generated
  * undefined-syms map, so no target-map row is needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's
  * payload. The cue below only fires while the front end holds phase 0. */
@@ -13,7 +13,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* Record draw routine of this overlay at 0x801F3F84. */
 void renderRecordTexturedQuad(void);
@@ -73,7 +73,7 @@ void statePlayCameraInside(
   if (work[8] != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, work, 0x3A) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -85,11 +85,11 @@ void statePlayCameraInside(
      * here rather than once before the arms. */
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, work, 0x36) + 1) << 16) | 0x8000);
     /* The integer absolute-value intrinsic keeps the sign branch and its
      * empty delay slot inside one compiler operation. */
     d = __builtin_abs(d);
@@ -98,7 +98,7 @@ void statePlayCameraInside(
     }
     limit = 0x10000;
     value = FIELD_REF(s16, work, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {
@@ -122,7 +122,7 @@ void statePlayCameraInside(
   }
 
   if (D_80143BB0 == 0) {
-    func_8015DF18(0x200);
+    queueFrontendCue(0x200);
   }
   {
     /* The original reloads the cursor cell after the cue call and keeps that

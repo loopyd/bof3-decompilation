@@ -1,7 +1,7 @@
 #include "bof3/world/area03004_internal.h"
 
 /* @behavior AREA030 work-record entry step: it applies the entry halfword at 0x10 of the
- * D_801E2AB8 scale record selected by work-record byte 0x06 through
+ * areaScaleRecordTable scale record selected by work-record byte 0x06 through
  * applyMainLookupRecord, clears work bytes 0x24, 0x09 and 0x0B, sets work
  * bytes 0x48 to 2 and 0x29 to 5, seeds the record heading byte 0x92 with rand
  * & 3 raised to the scale record byte 0x1A and masked back to two bits,
@@ -33,7 +33,7 @@ void stateEntryPoseCounter(void) {
   /* One cursor variable per reload point: the cell is volatile, so each group
    * re-reads it exactly where the original does. Collapsing the three reads
    * into one variable emits a single load and loses the whole tail. */
-  applyMainLookupRecord(D_801E2AB8[scratchpadWorkPointer[6]].entry_10);
+  applyMainLookupRecord(areaScaleRecordTable[scratchpadWorkPointer[6]].entry_10);
 
   scratchpadWorkPointer[0x24] = 0;
   scratchpadWorkPointer[0x48] = 2;
@@ -41,13 +41,13 @@ void stateEntryPoseCounter(void) {
   scratchpadWorkPointer[9] = 0;
   scratchpadWorkPointer[0xB] = 0;
 
-  *(u8*)((u8*)D_80146884 + 0x92) = rand() & 3;
+  *(u8*)((u8*)workRecordCursorState + 0x92) = rand() & 3;
 
-  scale = D_801E2AB8[scratchpadWorkPointer[6]].unk_1A;
-  if (*(u8*)((u8*)D_80146884 + 0x92) < scale) {
-    *(u8*)((u8*)D_80146884 + 0x92) = scale;
+  scale = areaScaleRecordTable[scratchpadWorkPointer[6]].unk_1A;
+  if (*(u8*)((u8*)workRecordCursorState + 0x92) < scale) {
+    *(u8*)((u8*)workRecordCursorState + 0x92) = scale;
   }
-  *(u8*)((u8*)D_80146884 + 0x92) &= 3;
+  *(u8*)((u8*)workRecordCursorState + 0x92) &= 3;
 
   /* The x ceiling is materialized ahead of its rand call, so it rides in the
    * saved register the original keeps the y accumulator in. */
@@ -58,7 +58,7 @@ void stateEntryPoseCounter(void) {
     u8* headingWork;
     xOffset = (rand() & 0xF) << 16;
     xWork = scratchpadWorkPointer;
-    headingWork = (u8*)D_80146884;
+    headingWork = (u8*)workRecordCursorState;
     *(s32*)(xWork + 0x34) = base - xOffset;
     heading = headingWork[0x92];
   }
@@ -70,7 +70,7 @@ void stateEntryPoseCounter(void) {
 
   /* Sign-extended scale byte, negated and scaled: the -base >> 16 pair is the
    * original's negate-then-shift of the byte placed in the high half. */
-  base = -(D_801E2AB8[yWork[6]].unk_1A << 24);
+  base = -(areaScaleRecordTable[yWork[6]].unk_1A << 24);
   counter = (base >> 16) - ((rand() & 7) << 5);
 
   callWork = scratchpadWorkPointer;

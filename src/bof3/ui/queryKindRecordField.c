@@ -9,10 +9,10 @@
  * leading flag bytes, so the halfword each one holds is a record field rather
  * than the record head.
  */
-extern u16 D_801C8974[]; /* @source 0x801C8974 @kind table */
-extern u16 D_801C90F2[]; /* @source 0x801C90F2 @kind table */
-extern u16 D_801C98B8[]; /* @source 0x801C98B8 @kind table */
-extern u16 D_801C9E8E[]; /* @source 0x801C9E8E @kind table */
+extern u16 itemRecordValueTable[]; /* @source 0x801C8974 @kind table */
+extern u16 weaponRecordValueTable[]; /* @source 0x801C90F2 @kind table */
+extern u16 armorRecordValueTable[]; /* @source 0x801C98B8 @kind table */
+extern u16 accessoryRecordValueTable[]; /* @source 0x801C9E8E @kind table */
 
 /* Body taken from the span at 0x801DA9C4 in emi/etc/shop/00, whose own row was
  * already instruction-exact. A payload cmp of the two 0xB4-byte spans found
@@ -44,16 +44,16 @@ u16 queryKindRecordField(u8 kind, u8 index)
     switch (kind) {
     default:
     case 0:
-        value = D_801C8974[index * 9];
+        value = itemRecordValueTable[index * 9];
         break;
     case 1:
-        value = D_801C90F2[index * 12];
+        value = weaponRecordValueTable[index * 12];
         break;
     case 2:
-        value = D_801C98B8[index * 11];
+        value = armorRecordValueTable[index * 11];
         break;
     case 3:
-        value = D_801C9E8E[index * 10];
+        value = accessoryRecordValueTable[index * 10];
         break;
     }
     return value;

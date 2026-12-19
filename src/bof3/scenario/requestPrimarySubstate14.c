@@ -3,14 +3,14 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FC8AC
  * @behavior Entry 14 of the 16-word in-image callback table at 0x801FE434
  * (its word sits at 0x801FE46C) that the overlay dispatcher func_801FC5E4
  * indexes with byte 0x7A of a record and hands the shared word D_8014686C in
  * the second argument register, so the overlay reaches this handler only
- * indirectly. It runs the shared front-end startup helper func_8015C088 and
+ * indirectly. It runs the shared front-end startup helper startFrontendSession and
  * then requests primary scene state 0x0F with secondary sub-state 0x14 by
  * storing 0x0F in the shared state byte D_80146874 and then 0x14 in the shared
  * sub-state byte D_80146875. Takes no arguments and returns nothing; the
@@ -24,7 +24,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimarySubstate14(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146874 = 0xF;
   D_80146875 = 0x14;
 }

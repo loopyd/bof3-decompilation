@@ -27,7 +27,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_800C1804
+    - modeSwitchJumpTable
   - - 148
     - c
     - publishDataBattlerFields

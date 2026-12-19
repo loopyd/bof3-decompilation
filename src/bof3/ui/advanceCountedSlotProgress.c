@@ -36,14 +36,14 @@ void advanceCountedSlotProgress(void) {
   off = 0;
   do {
     count = 0;
-    if (D_801457A8[off] == 11) {
-      flags = D_801457AB[off];
+    if (localSlotKindTable[off] == 11) {
+      flags = localSlotFlagsTable[off];
       if (flags == 0) {
-        D_801457AB[off] = 5;
+        localSlotFlagsTable[off] = 5;
         *(u32*)slot_snap = *(u32*)base;
       } else if (flags < villageTierCapTable[villageExpansionTier]) {
         for (k = 0; k < 480; k += 8) {
-          if (((volatile u8*)fairyRecords)[k] != 0 && D_801455C9[k] == kind) {
+          if (((volatile u8*)fairyRecords)[k] != 0 && fairyRecordKindTable[k] == kind) {
             count++;
           }
         }
@@ -52,17 +52,17 @@ void advanceCountedSlotProgress(void) {
           prev = *(u32*)slot_snap;
           quotient = (now - prev) / (6 - count);
           if ((u16)quotient != 0) {
-            D_801457AB[off] = D_801457AB[off] + quotient;
+            localSlotFlagsTable[off] = localSlotFlagsTable[off] + quotient;
             if (villageTierCapTable[villageExpansionTier] <
-                (u8)D_801457AB[off]) {
-              D_801457AB[off] = villageTierCapTable[villageExpansionTier];
+                (u8)localSlotFlagsTable[off]) {
+              localSlotFlagsTable[off] = villageTierCapTable[villageExpansionTier];
             }
             *(u32*)(D_801457AC + off) = *(u32*)base;
-            D_80145E60[pendingQueueAppendIndex * 2] = 1;
+            pendingNotificationTable[pendingQueueAppendIndex * 2] = 1;
             index = 0;
             for (k = 0; index < 60; index++, k += 8) {
               if (((volatile u8*)fairyRecords)[k] != 0 &&
-                  D_801455C9[k] == kind) {
+                  fairyRecordKindTable[k] == kind) {
                 break;
               }
             }

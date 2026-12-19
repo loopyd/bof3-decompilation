@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014496F[];
+extern u8 fieldRecordFlagTable[];
 
 void func_801C16B8(void);
 
@@ -29,14 +29,14 @@ void reinitializeAllKeepFlagged(void) {
   i = 0;
   do {
     setOffset = i * 0xA4;
-    D_8014496F[setOffset] = D_8014496F[setOffset] | 1;
+    fieldRecordFlagTable[setOffset] = fieldRecordFlagTable[setOffset] | 1;
     i++;
   } while (i < 8);
   func_801C16B8();
   i = 1;
   do {
     clearOffset = i * 0xA4;
-    D_8014496F[clearOffset] = D_8014496F[clearOffset] & 0xFE;
+    fieldRecordFlagTable[clearOffset] = fieldRecordFlagTable[clearOffset] & 0xFE;
     i++;
   } while (i < 8);
 }

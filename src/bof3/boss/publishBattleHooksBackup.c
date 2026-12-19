@@ -16,8 +16,8 @@ u32 stateBattlePhaseHook(u8 mode);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss02513Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss02513Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss02513Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss02513Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* The 0x140-stride local work record halfword pair this installer backs up and
@@ -26,10 +26,10 @@ extern Boss02513Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * ten bytes above them that supplies the re-seed. The first handler this
  * installer publishes (0x800C2634) reads the two overlay cells declared below
  * back into 0x80145F18/0x80145F1A. */
-extern u16 D_80145F18; /* @source 0x80145F18 @kind unknown */
-extern u16 D_80145F1A; /* @source 0x80145F1A @kind unknown */
-extern u16 D_80145F20; /* @source 0x80145F20 @kind unknown */
-extern u16 D_80145F22; /* @source 0x80145F22 @kind unknown */
+extern u16 partyCurrentHpTable; /* @source 0x80145F18 @kind unknown */
+extern u16 partyLearnedLevelTable; /* @source 0x80145F1A @kind unknown */
+extern u16 partyMaxHpTable; /* @source 0x80145F20 @kind unknown */
+extern u16 partyMaxHealthTable; /* @source 0x80145F22 @kind unknown */
 
 /* Overlay-resident bytes the low half of each of those two halfwords is saved
  * into. Both sit in the zero tail of this payload's 0x800C3174 textbin run, so
@@ -92,19 +92,19 @@ void publishBattleHooksBackup(
   u16 record1;
   u16 reseed1;
 
-  D_801463A4 =
+  battleFrontHookState =
       stateRestoreSavedRecord;
-  D_801463A8 =
+  battleFrontendHookState =
       enterRestoreSavedIds;
   D_801463AC = (Boss02513Handler)stateBattlePhaseHook;
-  cell = &D_80145F18;
+  cell = &partyCurrentHpTable;
   record0 = *cell;
-  reseed0 = D_80145F20;
-  record1 = D_80145F1A;
-  reseed1 = D_80145F22;
+  reseed0 = partyMaxHpTable;
+  record1 = partyLearnedLevelTable;
+  reseed1 = partyMaxHealthTable;
   actorPhaseExclusion = 3;
   D_800C32B4 = record0;
   *cell = reseed0;
   D_800C32B8 = record1;
-  D_80145F1A = reseed1;
+  partyLearnedLevelTable = reseed1;
 }

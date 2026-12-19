@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * at +0x08 and the pointer word at +0x74 of one entry. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable slot allocator, outside this payload, already bound by
  * the generated undefined_funcs_auto.txt under this row name; the sibling
@@ -26,14 +26,14 @@ extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * setupActionSlotPool and the stateSeedWorkMotion family call with no
  * arguments, and both are bound by the generated undefined_funcs_auto.txt. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* @source 0x801EEC70
  * @behavior Work-byte-1 handler of this overlay, entry one of the three-word
  *           code pointer table at 0x801EEC04 whose first word holds this
  *           function address, so the overlays top-level dispatcher
  *           dispatchWorkStep selects it while work object byte 1 is zero. It
- *           calls func_800AFD9C and func_800AF764 with no arguments, then
+ *           calls func_800AFD9C and updateBattleWorkPass with no arguments, then
  *           clears work byte 0xB, seeds work byte 9 with 16 and increments work
  *           byte 1 through the pointer cell at 0x1F800044. It claims two action
  *           slots with (1, 0x60), truncating each returned index to a byte and
@@ -72,7 +72,7 @@ void initWorkSlotTables(void) {
   s32 count;
 
   func_800AFD9C();
-  func_800AF764();
+  updateBattleWorkPass();
   work = g_battle_work;
   work[0xB] = 0;
   work = g_battle_work;
@@ -85,7 +85,7 @@ void initWorkSlotTables(void) {
   D_801EC331[slotOffset] = 1;
   D_801EC339[slotOffset] = 16;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   queued[0xB]++;
 
   slot = (u8)func_801E590C(1u, 0x60u);
@@ -94,7 +94,7 @@ void initWorkSlotTables(void) {
   D_801EC331[slotOffset] = 0;
   D_801EC339[slotOffset] = 16;
   queued2 = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published2;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published2;
   queued2[0xB]++;
 
   count = 0;

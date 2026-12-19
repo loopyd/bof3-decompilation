@@ -12,7 +12,7 @@ u8 func_801E30F8(void); /* @source 0x801E30F8 */
  * bound through this target's generated undefined-funcs map. It consumes the
  * zero-extended battle byte as its only argument, which is how the battle lifts
  * of the shared image call it. */
-void func_800A9820(u8 arg0); /* @source 0x800A9820 */
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Action-slot allocator of the shared battle image at 0x801E590C, outside this
  * overlay's image and bound through this target's generated undefined-funcs map.
@@ -36,12 +36,12 @@ extern u8 battleTargetCode; /* @source 0x80146384 @kind unknown */
  * shared image raise bit 0x4 of and the boss overlay lift at 0x800C227C tests.
  * Its address is outside this payload, so the generated undefined-syms map
  * binds it and no target-map row is added. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared battle phase flag byte at 0x801462ED, five above the flag halfword.
  * The hook-mode dispatcher 0x800C2760 and the flag raiser 0x800C2B98 of this
  * same overlay read and write the same byte. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* @source 0x800C1F90
  * @behavior Random-action handler of this overlay, entry 1 of the handler run
@@ -74,12 +74,12 @@ void forwardRollActionEnemy(
   if (func_801E30F8() == 0) {
     return;
   }
-  func_800A9820(battleTargetCode);
+  markBattlerTargetReady(battleTargetCode);
   if ((rand() & 3) == 0) {
-    D_801462E8 |= 0x80;
-    D_801462ED |= 0x10;
+    battleFlagsState |= 0x80;
+    battlePhaseFlagState |= 0x10;
     claimFreeActionSlot(0, 2);
   }
-  D_801462E8 |= 0x4;
+  battleFlagsState |= 0x4;
   func_801E567C();
 }

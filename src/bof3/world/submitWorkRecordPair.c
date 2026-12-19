@@ -9,14 +9,14 @@ extern void stateClearWorkHead(void);
 /* @source 0x801F35B4
  * @behavior Submits the 0x98-byte work record of 0x80146888 selected by byte
  *           0x03 of the scratch cursor record at 0x1F800044 through
- *           func_80196718, submits the record selected by cursor byte 0x04 the
+ *           submitBattleRecord, submits the record selected by cursor byte 0x04 the
  *           same way, then runs the shared tick stateClearWorkHead.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void submitWorkRecordPair(void) {
-  func_80196718(&((World00Area032WorkRecord*)workRecordTable)[scratchpadWorkPointer[3]]);
-  func_80196718(&((World00Area032WorkRecord*)workRecordTable)[scratchpadWorkPointer[4]]);
+  submitBattleRecord(&((World00Area032WorkRecord*)workRecordTable)[scratchpadWorkPointer[3]]);
+  submitBattleRecord(&((World00Area032WorkRecord*)workRecordTable)[scratchpadWorkPointer[4]]);
   stateClearWorkHead();
 }

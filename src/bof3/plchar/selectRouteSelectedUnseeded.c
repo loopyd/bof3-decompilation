@@ -24,7 +24,7 @@ extern u8 recordTable[];
  * address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared readiness helper of the main executable, outside this payload: it
  * answers an unsigned byte and this body only tests it for zero. Splat binds its
@@ -85,7 +85,7 @@ void selectRouteSelectedUnseeded(
     row = (u32)D_1F800044[0xB] * 0x74;
     if (recordTable[row] == 0) {
       D_1F800044[0x2B] = 0;
-      D_80146250[0x12B] = 0;
+      publishedWorkRecordState[0x12B] = 0;
     }
   }
 }

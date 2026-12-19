@@ -9,7 +9,7 @@ extern u8* D_1F800044;
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* @source 0x801F3278
  * @behavior Per-frame rise step of the scratch work record published through
@@ -57,6 +57,6 @@ void stateRaiseHandOff(
   if (next[0x0a] == 0) {
     next[0x04] = 0;
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

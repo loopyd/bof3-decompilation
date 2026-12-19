@@ -34,6 +34,6 @@ stateStepDataTable = 0x800C26B8;
 advanceFrontWorkSequence = 0x8014D978;
 stepActiveWorkSequence = 0x8014DAEC;
 clearRenderRect = 0x8014E564;
-func_8015DF18 = 0x8015DF18;
+queueFrontendCue = 0x8015DF18;
 initModeTuple510 = 0x801DDED8;
 initModeTuple520 = 0x801DDF00;

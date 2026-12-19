@@ -32,7 +32,7 @@ extern u16 D_80143B90;
  * through renderPanelStrip at (0x8A, 0x1E) with size 0x2D by 0x14, formats the low
  * byte of the overlay-local halfword D_801FD288 through sprintf with the
  * overlay's own format string at 0x801F6C04, which reads "%03d", into the
- * shared text buffer D_80145AD4, and draws that buffer at (0x95, 0x22) with colour 0 through func_8014FF0C, so
+ * shared text buffer D_80145AD4, and draws that buffer at (0x95, 0x22) with colour 0 through drawTextBufferAt, so
  * this call paints the overlay's three-digit counter readout. It then reads the
  * front-end mode byte D_80143BB0 and the front-end cue selector halfword
  * D_80143B90 out of the main executable and calls stateClearWorkHead, the shared

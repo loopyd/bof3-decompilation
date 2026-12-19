@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801EFE08[])(void); /* @source 0x801EFE08 @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void drawRingTrailQuad(void); /* @source 0x801EF7FC @kind function */
 extern void drawRingPolyQuad(void); /* @source 0x801EFA48 @kind function */
 
@@ -22,7 +22,7 @@ void callHelpersNonzero(void) {
     D_801EFE08[g_battle_work[2]]();
     work = g_battle_work;
     if (work[0] != 0 && work[2] != 0) {
-        func_800AF764();
+        updateBattleWorkPass();
         drawRingTrailQuad();
         drawRingPolyQuad();
     }

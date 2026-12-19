@@ -17,9 +17,9 @@ extern u8* D_1F800044;
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Animation byte column of the shared work-record table, 0x98-byte records based
  * at 0x80146888: the byte at 0x801468FC is field 0x74 of a record. This body
@@ -29,7 +29,7 @@ extern s32 D_80181B98[];
  * address-derived symbol of its own.
  * @source 0x801468FC @kind unknown
  */
-extern u8 D_801468FC[];
+extern u8 workRecordAnimationTable[];
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body seeds two row fields through their own
@@ -46,7 +46,7 @@ extern u8 D_80143FD2[];
 /* Cue dispatcher of the shared EXE image, outside this payload. This body queues
  * the work record's unsigned halfword 0x2C plus 0x100 on expiry and the literal
  * cue 0x10B on both the seeded-row and the marked-slot path. */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* No-argument slot search of the shared EXE image, outside this payload: it walks
  * the front-end rows at 0x80143FC8 that carry the free handler selector and
@@ -88,7 +88,7 @@ u8 stepActiveWorkSequence(void);
  *           decrements it and writes nothing else. When the countdown reaches
  *           zero it queues the cue computed from the work record's unsigned
  *           halfword 0x2C plus 0x100 through the shared cue dispatcher
- *           func_8015DF18 and asks the no-argument slot search func_801B5AE4 for
+ *           queueFrontendCue and asks the no-argument slot search func_801B5AE4 for
  *           a front-end row. When that answer is not -1 the step queues the
  *           literal cue 0x10B, writes 1 into field 0x0A and the work route byte
  *           0x08 into field 0x08 of the 0x74-byte row the answer indexes, copies
@@ -137,11 +137,11 @@ void queueFoundSearchC(
   if (D_1F800044[0x0A] != 0) {
     D_1F800044[0x0A] = D_1F800044[0x0A] - 1;
     if (D_1F800044[0x0A] == 0) {
-      func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+      queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
       answer = func_801B5AE4();
       signed_answer = (s8)answer;
       if (signed_answer != -1) {
-        func_8015DF18(0x10B);
+        queueFrontendCue(0x10B);
         b8 = D_1F800044[0x08];
         D_80143FD2[(u32)signed_answer * 0x74u] = 1;
         D_80143FD0[(u32)signed_answer * 0x74u] = b8;
@@ -149,14 +149,14 @@ void queueFoundSearchC(
         D_1F800044[0x03] += 1;
       } else {
         route = D_1F800044[0x08];
-        x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
-        y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
+        x = *(s32*)(D_1F800044 + 0x34) + routeOffsetXTable[route * 2] * 2;
+        y = *(s32*)(D_1F800044 + 0x38) + routeOffsetYTable[route * 2] * 2;
         answer = findProjectedWorkSlot(x, y, 0);
         slot = (s8)answer;
         if (slot != signed_answer) {
           off = slot * 0x98;
-          D_801468FC[off] |= 1;
-          func_8015DF18(0x10B);
+          workRecordAnimationTable[off] |= 1;
+          queueFrontendCue(0x10B);
         }
         cx = x >> 16;
         cy = y >> 16;

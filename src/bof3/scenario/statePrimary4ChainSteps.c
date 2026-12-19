@@ -45,7 +45,7 @@ extern u8 D_80146867;
 /* Shared gate halfword the 0x11 arm waits to clear.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end mode byte the 0x12 arm publishes 0x1F in.
  * @source 0x8014832E @kind data
@@ -86,10 +86,10 @@ extern s16 D_801492DA;
 extern u8 recordTable[];
 /* @source 0x80143FC9 @kind data
  */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* @source 0x80143FCD @kind data
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Shared object-index byte the 1, 4 and 5 arms publish before seeding the
  * record row. */
@@ -98,9 +98,9 @@ extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_80150224(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
@@ -118,7 +118,7 @@ void claimActivateEntrySets(void);
  * secondary sub-state byte D_80146875 through this payload's 25-slot jump
  * table at 0x801F6D5C with an unsigned bound of 0x19. It steps the overlay's
  * stage chain through the D_80145024 selection handoffs, the recordTable row
- * seeds and the sampleMapHeight and func_80161C20 cue arms, ending with the
+ * seeds and the sampleMapHeight and activateFrontendSelection cue arms, ending with the
  * 0x18 reset tail that clears D_80146874 and D_80146875.
  * @status exact
  * @match 100.00
@@ -182,7 +182,7 @@ void statePrimary4ChainSteps(void) {
     D_801FE748 = findFreeRecord();
     if (D_801FE748 != 0xFF) {
       recordTable[(u32)D_801FE748 * 0x74U] = 1;
-      D_80143FCD[(u32)D_801FE748 * 0x74U] = 0xA0;
+      frontEntryHandlerState[(u32)D_801FE748 * 0x74U] = 0xA0;
     }
     func_8015D4F8(0, 0, 0x64, 0x10);
     D_80146875 = 5;
@@ -194,7 +194,7 @@ void statePrimary4ChainSteps(void) {
     D_801FE748 = findFreeRecord();
     if (D_801FE748 != 0xFF) {
       recordTable[(u32)D_801FE748 * 0x74U] = 1;
-      D_80143FCD[(u32)D_801FE748 * 0x74U] = 0x9F;
+      frontEntryHandlerState[(u32)D_801FE748 * 0x74U] = 0x9F;
       D_80146875 = 6;
     }
     func_8015D404(0, 0);
@@ -277,8 +277,8 @@ void statePrimary4ChainSteps(void) {
       claimActivateEntrySets();
       progress = &g_ScenarioProgress;
       (*progress)++;
-      func_80161C20(0xA2, 0x64, 8);
-      D_80143FC9[(u32)D_801FE748 * 0x74U] =
+      activateFrontendSelection(0xA2, 0x64, 8);
+      entryStateTable[(u32)D_801FE748 * 0x74U] =
           recordTable[(u32)D_801FE748 * 0x74U + 1] + 1;
       D_80146875 = 0xC;
     } else {
@@ -293,7 +293,7 @@ void statePrimary4ChainSteps(void) {
     if (func_80162D00() == 0) {
       return;
     }
-    func_8015B580(D_8014686C, 9);
+    setSharedFlagBit(D_8014686C, 9);
     func_8019FA28(0xC4, 0x120000, 0x140000, 0x81);
     D_80143F1F = 0x95;
     D_80146875 = 0xD;
@@ -320,7 +320,7 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0xD) {
       return;
     }
-    func_8015B580(D_8014686C, 0xA);
+    setSharedFlagBit(D_8014686C, 0xA);
     func_8019FA28(0x98, 0x180000, 0x270000, 0x80);
     D_80143F1D = 1;
     D_80143F1F = 0xA2;
@@ -330,7 +330,7 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0) {
       return;
     }
-    func_8015B580(D_8014686C, 0xA);
+    setSharedFlagBit(D_8014686C, 0xA);
     func_8019FA28(0xAE, 0x2F8000, 0x278000, 0x8A);
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
@@ -338,10 +338,10 @@ void statePrimary4ChainSteps(void) {
     D_80146875 = 0x11;
     return;
   case 0x11:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
-    func_80150224(0x1E);
+    startFrontendAction(0x1E);
     D_80143BB0 = 2;
     D_80146875 = 0x12;
     return;
@@ -352,7 +352,7 @@ void statePrimary4ChainSteps(void) {
     if (func_80162D00() == 0) {
       return;
     }
-    func_80161C20(0xA2, 0x64, 8);
+    activateFrontendSelection(0xA2, 0x64, 8);
     D_8014832E = 0x1F;
     setFrontLocalMode(1);
     g_ScenarioProgress = 1;
@@ -414,8 +414,8 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0) {
       return;
     }
-    func_8015C058();
-    func_8015B580(D_8014686C, 0xB);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0xB);
     D_80146874 = 0;
     D_80146875 = 0;
     return;

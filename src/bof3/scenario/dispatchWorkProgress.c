@@ -1,7 +1,8 @@
 #include "bof3/bof3.h"
 
 extern s8 D_80146872;
-extern u32 D_801F6D6C[];
+/* @source 0x801F6D6C @kind table */
+extern u32 workProgressHandlerTable[];
 
 /* @source 0x801F6C04
  * @behavior Reads the signed progress byte at 0x80146872 and calls the
@@ -12,5 +13,5 @@ extern u32 D_801F6D6C[];
  * @residual none
  */
 void dispatchWorkProgress(void) {
-  ((void (*)(void))D_801F6D6C[(s8)D_80146872])();
+  ((void (*)(void))workProgressHandlerTable[(s8)D_80146872])();
 }

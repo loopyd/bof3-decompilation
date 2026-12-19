@@ -18,7 +18,7 @@ void setupUiFixedCue(void) {
     func_8015D300(0u, 2u, 0x64u, 0x64u);
   }
   initUiBundleFixed();
-  cue = func_801502D0(0x11u);
+  cue = resolveTextHandle(0x11u);
   overwriteEventSlot(0u, 2u, 0u, 0u, 0xffu, cue);
   battleDispatchStep += 1;
 }

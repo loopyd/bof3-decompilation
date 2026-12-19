@@ -14,7 +14,7 @@ extern s32 sampleMapHeight(s32 arg0, s32 arg1);
  * answer is dead at this call site - the body reads work byte 9 next - so the
  * declaration carries no return value. Splat binds 0x8015D71C through this
  * target's generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern void func_8015D71C(s32 arg0);
+extern void requestResourceSelector(s32 arg0);
 
 /* @source 0x800C1D90
  * @behavior Per-frame arrival entry of this payload's seven-slot work-state run:
@@ -34,7 +34,7 @@ extern void func_8015D71C(s32 arg0);
  *           that second sample serves every store of the block: it stores the
  *           freshly measured distance plus 0x200 back into halfword 0x3E, clears
  *           word 0x14, seeds word 0x20 with the signed 0x40 and invokes
- *           func_8015D71C with the selector 0x600. It then tests work byte 9, the
+ *           requestResourceSelector with the selector 0x600. It then tests work byte 9, the
  *           countdown entry 1 of the byte-2 run decrements on the way to the
  *           effect submit: while that countdown is still nonzero it decrements
  *           the byte and advances work byte 2 by one, and once the countdown has
@@ -91,7 +91,7 @@ void workPreviousBelowThat(
         0x200;
     *(u32 *)(boss028CurrentRecordState + 0x14) = 0;
     *(u32 *)(boss028CurrentRecordState + 0x20) = 0x40;
-    func_8015D71C(0x600);
+    requestResourceSelector(0x600);
     if (boss028CurrentRecordState[9] != 0) {
       boss028CurrentRecordState[9]--;
       boss028CurrentRecordState[2]++;

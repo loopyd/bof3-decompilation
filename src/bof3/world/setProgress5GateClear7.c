@@ -4,7 +4,7 @@ extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
 extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 uiMode;
 extern u8 fairyProgress;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
 /* @source 0x801F3DBC
  * @behavior Overlay state setter: stores 0xFFFF into the shared status halfword
@@ -23,6 +23,6 @@ void setProgress5GateClear(void) {
   if (areaMode == 0) {
     uiMode = 0xA;
     fairyProgress = 5;
-    D_801448ED = 0xFF;
+    fairySlotIndexState = 0xFF;
   }
 }

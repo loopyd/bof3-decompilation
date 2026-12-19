@@ -16,8 +16,8 @@ void runSelectionGuardFlag(void)
   stateRefreshFlagStatus();
   index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3) {
-    D_80145FB4[index].unk_00 |= 0x10000;
+    battlerGuardFlagTable[index].unk_00 |= 0x10000;
   } else {
-    D_801EB730[index - 3].unk_00 |= 0x10000;
+    enemyGuardFlagsTable[index - 3].unk_00 |= 0x10000;
   }
 }

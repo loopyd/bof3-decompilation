@@ -18,9 +18,9 @@ s32 calculateScaledValueAmount(s32 slotIndex, s32 slotAmount) {
   u8 recordIndex = slotIndex & 0xff;
   u16 amount = slotAmount & 0xffff;
 
-  if (amount >= D_801E2AB8[recordIndex].limit) {
-    return D_801E2AB8[recordIndex].value;
+  if (amount >= areaScaleRecordTable[recordIndex].limit) {
+    return areaScaleRecordTable[recordIndex].value;
   }
-  return (u16)(D_801E2AB8[recordIndex].value *
-               (amount * 10 / D_801E2AB8[recordIndex].limit) / 10);
+  return (u16)(areaScaleRecordTable[recordIndex].value *
+               (amount * 10 / areaScaleRecordTable[recordIndex].limit) / 10);
 }

@@ -13,7 +13,7 @@ extern u8* D_1F800044;
  * reads its bit 0 of byte 0x12C.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* World-flag halfword of the shared main executable. The commit path sets bit
  * 0x1000 of it. No lift of this executable names that flag yet, so the halfword
@@ -42,9 +42,9 @@ extern u8 D_80143FD3[];
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Animation byte column of the shared work-record table, 34 records of 0x98
  * bytes based at 0x80146888: the byte at 0x801468FC is field 0x74 of a record,
@@ -52,7 +52,7 @@ extern s32 D_80181B98[];
  * work record that holds the projected position.
  * @source 0x801468FC @kind unknown
  */
-extern u8 D_801468FC[];
+extern u8 workRecordAnimationTable[];
 
 /* Record lookup of this same payload: it answers the index of the first
  * front-end record that holds the projected work-area position, drifting its
@@ -78,7 +78,7 @@ extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 
 /* Cue queue of the shared main executable, outside this payload: it takes the
  * cue identifier the original materialises from the work halfword 0x2C plus
  * 0x100 and reads no result from $v0. */
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* Sequence selection of the shared main executable, outside this payload: it
  * takes the one-byte sequence identifier the original materialises from the
@@ -119,7 +119,7 @@ void func_801B0DFC(void);
  *           0x801CFB0C and 0x801CFBDC, reports that record as already holding a
  *           work position; the commit seeds row byte 0x0B of the front-end row
  *           through the base 0x80143FD3 and the row stride 0x74, queues the cue
- *           built from the work halfword 0x2C plus 0x100 through func_8015DF18,
+ *           built from the work halfword 0x2C plus 0x100 through queueFrontendCue,
  *           selects the sequence built from the work route byte 0x08 plus 8
  *           through func_8014D8D4, sets the shared work mode byte 0x11C of the
  *           record published at 0x80146250 to 2 and raises bit 0x1000 of the
@@ -156,28 +156,28 @@ void commitProjectedCueSlot(
         checkProjectedWorkRecords(
             slot) == 0) {
       D_80143FD3[(u32)slot * 0x74u] = 1;
-      func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+      queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
       func_8014D8D4(D_1F800044[0x08] + 8);
-      D_80146250[0x11C] = 2;
+      publishedWorkRecordState[0x11C] = 2;
       D_80146258 |= 0x1000;
       gateEntityViewScale();
       D_1F800044[0x09] -= 1;
       func_801B0DFC();
-      D_80146250[0x12B] = 1;
+      publishedWorkRecordState[0x12B] = 1;
       D_1F800044[0x02] += 1;
       return;
     }
   } else {
     route = D_1F800044[0x08];
-    x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
-    y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
-    if ((D_80146250[0x12C] & 1) == 0) {
+    x = *(s32*)(D_1F800044 + 0x34) + routeOffsetXTable[route * 2] * 2;
+    y = *(s32*)(D_1F800044 + 0x38) + routeOffsetYTable[route * 2] * 2;
+    if ((publishedWorkRecordState[0x12C] & 1) == 0) {
       slot = findProjectedWorkSlot(x, y, 1);
       if (slot != 0xFF) {
         off = slot * 0x98;
-        D_801468FC[off] |= 1;
+        workRecordAnimationTable[off] |= 1;
       }
     }
   }
-  D_80146250[0x12B] = 0;
+  publishedWorkRecordState[0x12B] = 0;
 }

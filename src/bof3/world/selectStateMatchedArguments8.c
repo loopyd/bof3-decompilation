@@ -2,7 +2,7 @@
 
 /* Leading byte of the main-RAM game-mode record; the original reads it with a
  * single `lbu`, so the cell keeps its byte width. */
-extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind data */
 
 /* Signed scenario-state byte (the first byte of the etc/game scenario-state
  * record), taken with `lb` and tested against 8, so the declaration keeps the
@@ -51,7 +51,7 @@ s32 selectStateMatchedArguments(u16 arg0,
   if (arg1 != 0xE) {
     return 0;
   }
-  if (D_80145E98 == 1) {
+  if (recordGameModeTable == 1) {
     if (scenarioState >= 8) {
       uiMode = 0x1A;
     } else {

@@ -9,8 +9,8 @@ typedef struct ExceptionQuad {
 } ExceptionQuad;
 
 extern u8          D_80145AD4[];
-extern const char  D_80149990[];
-extern const void* D_8017F470[];
+extern const char  exceptionFormatStrings[];
+extern const void* exceptionLabelTable[];
 extern const void* PTR_s_EXCEPTION_8017f504;
 extern const void* PTR_s_INTERRRUPT_8017f508[];
 
@@ -60,7 +60,7 @@ void displayBootExceptionDump(void) {
 
     PutDispEnv((DISPENV*)D_80143E68);
     PutDrawEnv((DRAWENV*)(D_80143E68 + 0x14));
-    label_table = D_8017F470;
+    label_table = exceptionLabelTable;
     DrawOTag((u_long*)(D_80143E68 + 0x8c));
 
     D_80143D44 = D_80143D44 ^ 1;
@@ -71,7 +71,7 @@ void displayBootExceptionDump(void) {
 
     for (; i < 0x12; i++) {
       drawGlyphString(x1, y, 0, (const u8*)label_table[i]);
-      sprintf((char*)D_80145AD4, D_80149990, saved_context[i + 2]);
+      sprintf((char*)D_80145AD4, exceptionFormatStrings, saved_context[i + 2]);
       drawGlyphString((s16)(x2 >> 16), y, 0, D_80145AD4);
       y += 8;
     }
@@ -82,7 +82,7 @@ void displayBootExceptionDump(void) {
 
     for (i = 0x12; i < 0x25; i++) {
       drawGlyphString(x1, y, 0, (const u8*)label_table[i]);
-      sprintf((char*)D_80145AD4, D_80149990, saved_context[i + 2]);
+      sprintf((char*)D_80145AD4, exceptionFormatStrings, saved_context[i + 2]);
       drawGlyphString((s16)(x2 >> 16), y, 0, D_80145AD4);
       y += 8;
     }
@@ -92,7 +92,7 @@ void displayBootExceptionDump(void) {
                   *(void* const*)((const u8*)PTR_s_INTERRRUPT_8017f508 +
                                   (cause & 0x3c)));
 
-    fmt = D_80149990;
+    fmt = exceptionFormatStrings;
     sprintf((char*)D_80145AD4, fmt, (u32)exception_pc);
     drawGlyphString(0x46, 0x24, 3, D_80145AD4);
     sprintf((char*)D_80145AD4, fmt, exception_pc[0]);

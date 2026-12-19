@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80146258;
-extern u16 D_8014625C;
-extern u16 D_80145ABA;
+extern u16 frontendRouteSelectorState;
+extern u16 padGateMaskState;
 extern u8 D_80143BB0;
 
 /* @source 0x801F55EC
@@ -18,7 +18,7 @@ s32 stateClearMaskOverlap(void) {
   u8* record;
 
   if ((D_80146258 & 0x2000u) == 0) {
-    if ((D_8014625C & D_80145ABA) != 0) {
+    if ((frontendRouteSelectorState & padGateMaskState) != 0) {
       record = SPAD_PTR_SLOT(u8, 0x44);
       D_80143BB0 = 4;
       record[2] = 0;

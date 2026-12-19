@@ -15,10 +15,10 @@ void advanceEntryCursor(void)
         return;
     }
 
-    value = D_801D428A + 1;
-    D_801D428A = value;
+    value = entryCursorStepState + 1;
+    entryCursorStepState = value;
     if (value >= D_80146254) {
         modeIndex = 2;
     }
-    D_801D4286 = 1;
+    handlerIndexState = 1;
 }

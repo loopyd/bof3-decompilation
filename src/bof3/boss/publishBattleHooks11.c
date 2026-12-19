@@ -13,10 +13,10 @@ s32  noopStub(void);
 
 /* Shared hook slots. 0x801463A4 is the battle hook the shared battle step
  * submitBattlerRecordsAndStartPhaseStream loads and calls as
- * D_801463A4(); 0x801463A8 is the second slot of the same trio and
+ * battleFrontHookState(); 0x801463A8 is the second slot of the same trio and
  * 0x801463AC the third, written by every boss overlay of this archive family. */
-extern BossBoss05116Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern BossBoss05116Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern BossBoss05116Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern BossBoss05116Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern BossBoss05116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1A14
@@ -37,7 +37,7 @@ extern BossBoss05116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks11(void) {
-  D_801463A4 = initModeFlagBit;
-  D_801463A8 = noopHandler6;
+  battleFrontHookState = initModeFlagBit;
+  battleFrontendHookState = noopHandler6;
   D_801463AC = (BossBoss05116Handler)noopStub;
 }

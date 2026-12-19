@@ -4,7 +4,7 @@
  * lui plus an offset load, so the cell is its own fixed-address symbol. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
-void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
+void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 */
 void renderTranslucentSectorFan(
     const void* origin, s16 extent, s32 channel_mask);
 void renderSliversSteppedSegments(
@@ -37,7 +37,7 @@ typedef struct ScenarioSce15ef000WorkRamps {
  * that handler it draws no zigzag. It finally ticks the work object's countdown
  * byte at +0x9 down by one and, when that byte reaches zero, re-arms it to
  * 0x3C (60), advances the work byte at +0x1 by one and queues the frontend cue
- * 0x20D through func_8015DF18, so the next frame dispatches run entry 2. Its
+ * 0x20D through queueFrontendCue, so the next frame dispatches run entry 2. Its
  * 0x18-byte frame keeps $ra at 0x10 and nothing else live across the three
  * calls.
  *
@@ -88,6 +88,6 @@ void raiseAngleBandsPrimitives(void) {
   if (--D_1F800044[9] == 0) {
     D_1F800044[9] = 0x3C;
     D_1F800044[1]++;
-    func_8015DF18(0x20D);
+    queueFrontendCue(0x20D);
   }
 }

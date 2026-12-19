@@ -17,40 +17,40 @@ s16 mathSumElementResistance(u8 battler_index, u16 element_mask) {
 
   if (battler_index < 3u) {
     if (element_mask & 1u) {
-      result += battleElementResistanceModifier[D_80145F2F[battler_index * 0x140u]];
+      result += battleElementResistanceModifier[resistanceLowTable[battler_index * 0x140u]];
     }
     if (element_mask & 2u) {
-      result += battleElementResistanceModifier[D_80145F30[battler_index * 0x140u]];
+      result += battleElementResistanceModifier[resistanceLowMidTable[battler_index * 0x140u]];
     }
     if (element_mask & 4u) {
-      result += battleElementResistanceModifier[D_80145F31[battler_index * 0x140u]];
+      result += battleElementResistanceModifier[resistanceMidTable[battler_index * 0x140u]];
     }
     if (element_mask & 8u) {
-      result += battleElementResistanceModifier[D_80145F32[battler_index * 0x140u]];
+      result += battleElementResistanceModifier[resistanceHighMidTable[battler_index * 0x140u]];
     }
     if (element_mask & 0x10u) {
-      result += battleElementResistanceModifier[D_80145F33[battler_index * 0x140u]];
+      result += battleElementResistanceModifier[resistanceHighTable[battler_index * 0x140u]];
     }
   } else {
     if (element_mask & 1u) {
       offset1 = (battler_index - 3) * 0x118;
-      result += battleElementResistanceModifier[D_801EB6DF[offset1]];
+      result += battleElementResistanceModifier[enemyElementFireTable[offset1]];
     }
     if (element_mask & 2u) {
       offset = (battler_index - 3) * 0x118;
-      result += battleElementResistanceModifier[D_801EB6E0[offset]];
+      result += battleElementResistanceModifier[enemyElementIceTable[offset]];
     }
     if (element_mask & 4u) {
       offset = (battler_index - 3) * 0x118;
-      result += battleElementResistanceModifier[D_801EB6E1[offset]];
+      result += battleElementResistanceModifier[enemyElementThunderTable[offset]];
     }
     if (element_mask & 8u) {
       offset = (battler_index - 3) * 0x118;
-      result += battleElementResistanceModifier[D_801EB6E2[offset]];
+      result += battleElementResistanceModifier[enemyResistLowTable[offset]];
     }
     if (element_mask & 0x10u) {
       offset = (battler_index - 3) * 0x118;
-      result += battleElementResistanceModifier[D_801EB6E3[offset]];
+      result += battleElementResistanceModifier[enemyResistHighTable[offset]];
     }
   }
 

@@ -16,10 +16,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * itself, which is the base the loop's pointer is stepped off. The seed stores
  * reach the block by its literal cells; only the loop's repeated accesses go
  * through the pointer. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* The one projected vertex both projections of a pass share: x is cleared per
  * vertex, y is the sampled radial offset the pass's scale produces and z is the
@@ -33,7 +33,7 @@ extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
  * through from the work record's screen word pair 0x34/0x38. */
 s32 GetGraphType(void);
 s32 mathSineFixed(s32 arg0);
-void func_8017AA94(void *arg0);
+void stampPrimitiveHeader(void *arg0);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801EFE24
@@ -109,29 +109,29 @@ void renderScaledLineCounted(
   linkGridPrimitive(FIELD_REF(s32, g_battle_work, 0x34u),
                 FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
-  base = &D_1F800000;
+  base = &scratchpadTypeFlagsTable;
   *base = 0x80;
-  D_1F800002 = (((((u8 *)g_battle_work)[0x0B]) + 2) & 0x0F) << 8;
-  D_1F800008 = ((u8 *)g_battle_work)[0x0A];
+  scratchpadParamState = (((((u8 *)g_battle_work)[0x0B]) + 2) & 0x0F) << 8;
+  scratchpadWidthState = ((u8 *)g_battle_work)[0x0A];
   i = 1;
-  D_1F800004 = rand() & 0x3F;
+  scratchpadAngleState = rand() & 0x3F;
   vertex = &scratchpadVectors;
   vertex->vx = 0;
-  sample = mathSineFixed(D_1F800002);
+  sample = mathSineFixed(scratchpadParamState);
   SPAD_REF(s16, 0x18u) = 0;
   SPAD_REF(s16, 0x16u) = (s16)((sample * *base) >> 12);
   stage = base + 1;
 
   while (i < stage[3]) {
     prim = (LINE_G2 *)g_PrimCursor;
-    func_8017AA94(prim);
+    stampPrimitiveHeader(prim);
     SetSemiTrans(prim, 1);
     RotTransPers(&scratchpadVectors, (long *)&prim->x0, &projected, &depth);
 
     if (rand() & 1) {
-      D_1F800000 = (rand() & 0x1F) + 0xA0;
+      scratchpadTypeFlagsTable = (rand() & 0x1F) + 0xA0;
     } else {
-      D_1F800000 = 0xA0 - (rand() & 0x1F);
+      scratchpadTypeFlagsTable = 0xA0 - (rand() & 0x1F);
     }
 
     phase = (((((u8 *)g_battle_work)[0x0B]) + i + 2) & 0x0F);

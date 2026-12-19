@@ -20,7 +20,7 @@ u8 pickLowestEnemyId(void) {
   index = 3u;
   do {
     if (checkBattlerInactiveFlag4000((u8)index) == 0u) {
-      value = D_801EB630[(u8)index - 3u].unk_94;
+      value = enemyReserveRecordsTable[(u8)index - 3u].unk_94;
       if (value < best) {
         best = value;
         result = index;

@@ -10,15 +10,15 @@ void initMenuPanelPreset(void) {
   u8 *counter;
   u8 count;
 
-  D_801485BB = 3;
+  panelPresetStepState = 3;
   func_80158DB8(0x13, 5);
-  D_801485DE = 4;
-  D_801485DF = 0;
-  D_801485E0 = 0x15b;
+  selectionPanelModeState = 4;
+  panelTransitionModeState = 0;
+  panelModeCodeState = 0x15b;
   counter = (u8 *)&D_801462E4;
   count = *counter;
-  D_801485E2 = 0x3f;
-  D_801485EC = 0;
-  D_801485EE = 0;
+  panelOriginYState = 0x3f;
+  gridTargetRowState = 0;
+  gridTargetColumnState = 0;
   *counter = (u8)(count + 1);
 }

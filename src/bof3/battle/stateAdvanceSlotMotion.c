@@ -15,11 +15,11 @@ void stateAdvanceSlotMotion(void) {
   Battle03QueuedSlot* slot;
   Battle03QueuedSlot* expired;
 
-  slot = D_801EC2E0;
+  slot = queuedSlotState;
   slot->unk_38 += 0x40000;
   if (slot->unk_09-- == 0) {
-    D_801EC2E0->unk_01++;
-    expired = D_801EC2E0;
+    queuedSlotState->unk_01++;
+    expired = queuedSlotState;
     expired->unk_0c = 0x8000;
     expired->unk_10 = -0x60000;
     expired->unk_1c = FIELD_REF(s16, expired, 0x3a);

@@ -4,7 +4,7 @@
  * pad direction with a press and repeat state, and the row drawing code
  * renderRowMarkerOutline indexes the twelve-entry layout table at 0x801D4C44 with it, so
  * it is the row of this overlay's list that its handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Pending world id; the commu entry count of a world is one byte of the table at
  * 0x801F286D indexed by it (the same pair func_801D482C bounds its own entry
@@ -14,7 +14,7 @@ extern u8 D_801F286D[]; /* @source 0x801F286D @kind data */
 
 /* Eight stride-8 local record slots: byte 0 of a slot is its record kind and
  * byte 1 the variant byte of the same slot. */
-extern u8 D_801457A8[]; /* @source 0x801457A8 @kind data */
+extern u8 localSlotKindTable[]; /* @source 0x801457A8 @kind data */
 
 /* Halfword text ids of this overlay's own data, ordered by the commu list row
  * for rows 9 and above. */
@@ -57,7 +57,7 @@ void publishEntryTextId(u8 *rowPtr) {
 
   row = *rowPtr;
 
-  if (row == D_801448ED) {
+  if (row == fairySlotIndexState) {
     value = 0x44;
   } else if (row == 0) {
     value = 0x69;
@@ -69,7 +69,7 @@ void publishEntryTextId(u8 *rowPtr) {
       rowValue = 0x44;
     } else {
       slot = (row - 1) * 8;
-      slotKind = D_801457A8[slot];
+      slotKind = localSlotKindTable[slot];
       if (slotKind == 0) {
         rowValue = 0x69;
       } else {

@@ -2,11 +2,11 @@
 
 /* Shared view-origin mirror of the main executable: the first coordinate of
  * the pair the shared view routine at 0x801C5DFC derives from the view-origin
- * words D_80143F7C/D_80143F80 and mirrors here. The scenario step at
- * 0x801FB204 rebases this cell together with D_80143F7C.
+ * words viewOriginXState/D_80143F80 and mirrors here. The scenario step at
+ * 0x801FB204 rebases this cell together with viewOriginXState.
  * @source 0x80149308 @kind data
  */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 
 /* Second coordinate of the shared view-origin mirror pair.
  * @source 0x8014930C @kind data
@@ -30,9 +30,9 @@ extern u16 D_80149320;
 /* First coordinate of the shared view-origin pair of the main executable.
  * @source 0x80143F7C @kind data
  */
-extern s32 D_80143F7C;
+extern s32 viewOriginXState;
 
-/* Halfword beside the committed view-scale word D_80143F84 that this step
+/* Halfword beside the committed view-scale word viewScaleCommitState that this step
  * refreshes with the distance of the view-origin mirror pair.
  * @source 0x80143F86 @kind data
  */
@@ -52,7 +52,7 @@ extern s32 D_80147A90;
  * position pair.
  * @source 0x80147A96 @kind data
  */
-extern u16 D_80147A96;
+extern u16 workDistanceState;
 
 /* Fixed-point distance helper of the main executable: it answers the s16
  * distance between the two 16.16 coordinates it is passed. Its prototype is the
@@ -84,15 +84,15 @@ extern void func_80154698(void);
  *           While the shared scroll word D_80149310 reads 0x77FF it consumes
  *           that request by rewriting the word as 0x63FF and moves the view one
  *           whole step: it adds 0x140000, that is 20.0 in 16.16, to the shared
- *           view-origin mirror word D_80149308 and to the view-origin word
- *           D_80143F7C, adds 0x14, that is 20 cells, to the render-cell
+ *           view-origin mirror word renderPairXState and to the view-origin word
+ *           viewOriginXState, adds 0x14, that is 20 cells, to the render-cell
  *           reference halfword D_80149320, and stores the s16 distance
- *           sampleMapHeight answers for the moved D_80149308/D_8014930C pair into
+ *           sampleMapHeight answers for the moved renderPairXState/D_8014930C pair into
  *           the view halfword D_80143F86. It hands that same distance, widened,
  *           to the shared view helper func_80154FD8, runs func_80154698, and
  *           then moves the first shared work record by the same 0x140000 along
  *           x - adding it to D_80147A8C - and stores the distance of the moved
- *           record position pair D_80147A8C/D_80147A90 into D_80147A96. A scroll
+ *           record position pair D_80147A8C/D_80147A90 into workDistanceState. A scroll
  *           word other than 0x77FF leaves every cell untouched. The 0x18-byte
  *           frame keeps $ra and $s0 only, $s0 being the live 0x140000 step the
  *           three additions share; the second coordinate of each pair is loaded
@@ -114,7 +114,7 @@ extern void func_80154698(void);
  * jr ra around three jal sites, so neither the data nor the carve lever applied.
  * The three stepped cells are held in pointer locals, which is why the original
  * loads each through its register and stores through it, while the first
- * distance call re-reads D_80149308 with its own lui/lw pair because a store
+ * distance call re-reads renderPairXState with its own lui/lw pair because a store
  * through an unknown pointer discards the known value, and the second call reads
  * its first argument through the record pointer, which reuses the value just
  * stored and lets that store land in the jal delay slot. The measured ladder was
@@ -127,19 +127,19 @@ void stepViewReferenceDistances(
   s16 distance;
 
   if (D_80149310 == 0x77ffu) {
-    s32 *origin = &D_80149308;
-    s32 *view = &D_80143F7C;
+    s32 *origin = &renderPairXState;
+    s32 *view = &viewOriginXState;
     s32 *record = &D_80147A8C;
 
     D_80149310 = 0x63ffu;
     *origin += 0x140000;
     D_80149320 = (u16)(D_80149320 + 0x14);
     *view += 0x140000;
-    distance = sampleMapHeight(D_80149308, D_8014930C);
+    distance = sampleMapHeight(renderPairXState, D_8014930C);
     D_80143F86 = (u16)distance;
     func_80154FD8(distance);
     func_80154698();
     *record += 0x140000;
-    D_80147A96 = (u16)sampleMapHeight(*record, D_80147A90);
+    workDistanceState = (u16)sampleMapHeight(*record, D_80147A90);
   }
 }

@@ -15,7 +15,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Pointer cell of the shared record whose halfword at +0x0A the idle path steps
  * back by 2; the same cell is the armed-record slot of the world step family. */
-extern u8 *D_80148210; /* @source 0x80148210 @kind data */
+extern u8 *workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* Overlay helper that cues the projected cell column pair: it converts each
  * word to a cell coordinate with a 16-bit arithmetic shift and queues the work
@@ -68,7 +68,7 @@ u8 projectCueCellsProgress(
     statePublishWorkRow(*x, *y);
   }
   if (D_80146867 == 0) {
-    FIELD_REF(u16, D_80148210, 0x0A) -= 2;
+    FIELD_REF(u16, workCounterRecordState, 0x0A) -= 2;
     return 0;
   }
   return 1;

@@ -5,14 +5,14 @@ extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u8 g_ScenarioProgress;
 extern u8 D_80146875;
 /* @source 0x80148208 @kind unknown */
-extern u8* D_80148208;
+extern u8* workRecordPointerState;
 
 /* @source 0x801F2F84
  * @behavior Resets the shared status halfword areaStatusCode to 0xFFFF and then
  *           branches on the shared gate byte areaMode, read with a signed
  *           byte read so the cell is s8. When the gate byte is zero it stores
  *           0xB into the unsigned halfword at +0x7E of the work record
- *           published through the pointer cell D_80148208, stores 0xF into the
+ *           published through the pointer cell workRecordPointerState, stores 0xF into the
  *           shared scenario progress byte g_ScenarioProgress, and requests
  *           sub-state 3 through the shared sub-state byte D_80146875. When the
  *           gate byte is nonzero it requests sub-state 8 instead and touches
@@ -27,7 +27,7 @@ extern u8* D_80148208;
  * setStatusFFFFAndScenarioProgress8IfGateElse0AState3Substate10World03Area14514_801F3C90
  * and setStatusFFFFAndStateEntryWhenGateClearWorld03Area14313_801F3B8C, which
  * keep the same reset-then-gate order). The +0x7E halfword of the work record
- * published through D_80148208 carries the WorkHalfword7E spelling that
+ * published through workRecordPointerState carries the WorkHalfword7E spelling that
  * setStatus35IfGateElseResetStatusAndIncrementWorkHalfword7EState0DSubstate8World03Area12013_801F4350
  * uses for the same cell of the same record.
  *
@@ -55,7 +55,7 @@ void stateStatusProgressGate(
 
   areaStatusCode = 0xFFFF;
   if (areaMode == 0) {
-    record = D_80148208;
+    record = workRecordPointerState;
     *(u16*)(record + 0x7E) = 0xB;
     g_ScenarioProgress = 0xF;
     D_80146875 = 3;

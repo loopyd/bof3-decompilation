@@ -15,8 +15,8 @@ s32 noopStub(void);
  * step and the EMI stream starter load and call (jalr); 0x801463AC is the
  * third slot of the same trio, written by every boss overlay of this archive
  * family. */
-extern Boss04216Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss04216Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss04216Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss04216Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss04216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C18FC
@@ -35,7 +35,7 @@ extern Boss04216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishFlagHooks(void) {
-  D_801463A4 = initModeFlagBit;
-  D_801463A8 = noopHandler4;
+  battleFrontHookState = initModeFlagBit;
+  battleFrontendHookState = noopHandler4;
   D_801463AC = (Boss04216Handler)noopStub;
 }

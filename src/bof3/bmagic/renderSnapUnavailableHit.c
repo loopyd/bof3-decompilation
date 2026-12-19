@@ -19,7 +19,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * sibling battle lifts and the bmagic lift forwardBattleByteThenRaiseFlag4And
  * InvokeHelperWhenWorkByteBZeroBmagicMagic10603_801EEE80 read and write the same
  * halfword. Bound through this target's generated undefined_syms_auto.txt. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared battle record pointer in main RAM, outside this overlay's image. The
  * exact same-target siblings decrementGlobalWorkByteBAndInvokeHelperBmagic
@@ -37,8 +37,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * AndStateByteNotSixElseFinishWorkByte2BmagicMagic01200_801EF4B8 uses for the
  * same two arrays. Bound through this target's generated
  * undefined_syms_auto.txt. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind table */
 
 /* Scratchpad work-object pointer cell. The original re-materialises the cell
  * with its own lui 0x1F80 plus lw 0x44 pair at every read, because a store
@@ -66,10 +66,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 u8 checkBattlerInactiveFlag4000(u8 arg0);
 void func_800AF3A0(s32 x, s32 y, s32 z, s32 depth, s32 size);
 u32 func_800AF66C(u8 *record, u32 size);
-void func_800A9820(u8 arg0);
-void func_8015D71C(s32 arg0);
+void markBattlerTargetReady(u8 arg0);
+void requestResourceSelector(s32 arg0);
 s32 func_8017A138(s32 x, s32 y);
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 void renderRotatedTexturedPhased(u8 index, s32 mode);
 
 /* @source 0x801EF188
@@ -142,9 +142,9 @@ void renderSnapUnavailableHit(void) {
     g_battle_work[0xA]++;
   }
   if (D_80146384 & 0x40) {
-    record = &D_801EB630[g_battle_work[4] * 0x118];
+    record = &enemyReserveRecordsTable[g_battle_work[4] * 0x118];
   } else {
-    record = &D_80145E90[g_battle_work[4] * 0x140];
+    record = &partyWorkRecordTable[g_battle_work[4] * 0x140];
   }
   point[0] = (*(s32 *)(record + 0x34) >> 9) - 0x4000;
   point[1] = (*(s32 *)(record + 0x38) >> 9) - 0x4000;
@@ -161,10 +161,10 @@ void renderSnapUnavailableHit(void) {
   func_800AF3A0(point[0], point[1], point[2], point[3], 0x40);
 
   if (func_800AF66C(record, 0x8000)) {
-    flags = &D_801462E8;
+    flags = &battleFlagsState;
     *flags |= 0x2000;
-    func_800A9820(g_battle_work[3]);
-    func_8015D71C(0x203);
+    markBattlerTargetReady(g_battle_work[3]);
+    requestResourceSelector(0x203);
     battle = record801EB4E0;
     target = g_battle_work;
     angle = func_8017A138(*(s32 *)(battle + 0x34) - *(s32 *)(target + 0x34),
@@ -176,6 +176,6 @@ void renderSnapUnavailableHit(void) {
     work[2]++;
   }
 
-  func_800AF764();
+  updateBattleWorkPass();
   renderRotatedTexturedPhased(g_battle_work[0xB], 0);
 }

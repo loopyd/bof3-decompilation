@@ -45,7 +45,7 @@ segments:
     - c
     - publishPointerUpdateForward
     - '@source: src/bof3/bmagic/publishPointerUpdateForward.c'
-    - '@behavior: Overlay header handler, entry index 2 of the nine-word handler pointer run at 0x801EEC04 (payload word 0x801EEC0C); publishes the shared battle work record pointer held at 0x801EB4E0 into the scratchpad work-object pointer cell at 0x1F800044, invokes the shared update helper at 0x8014D978, restores the cell, and when the restored work object byte 0xB is zero forwards the shared battle byte 0x80146384 through func_800A9820, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes clearQueuedSlotState.'
+    - '@behavior: Overlay header handler, entry index 2 of the nine-word handler pointer run at 0x801EEC04 (payload word 0x801EEC0C); publishes the shared battle work record pointer held at 0x801EB4E0 into the scratchpad work-object pointer cell at 0x1F800044, invokes the shared update helper at 0x8014D978, restores the cell, and when the restored work object byte 0xB is zero forwards the shared battle byte 0x80146384 through markBattlerTargetReady, raises bit 0x4 of the shared battle global halfword at 0x801462E8 and invokes clearQueuedSlotState.'
   - - 864
     - c
     - callStateTablef72

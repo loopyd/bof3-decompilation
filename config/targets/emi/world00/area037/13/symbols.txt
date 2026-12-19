@@ -32,4 +32,4 @@ menuInitFrontendSelector4 = 0x801F3ADC;
 toggleModeFlag = 0x801F3B14;
 stateVectorXCoordinates = 0x801F3B34;
 renderMarkerLayers = 0x801F3B38;
-D_801F3B3C = 0x801F3B3C;
+vectorDepthCoordinateTable = 0x801F3B3C;

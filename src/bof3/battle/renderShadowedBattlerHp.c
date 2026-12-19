@@ -22,7 +22,7 @@ extern const char D_801D0C6C[];
  * arg1) and (arg0, arg1 + 0x13). The red, green and blue channels come from
  * palette entry 1 of the CLUT bank byte clutBank. It then reads the record
  * halfword +0x0C of the 0x140-stride row D_80145F04 selected by arg2 and draws
- * that row name string at +0x00 through func_8014FC90 at (arg0 + 4, arg1 + 2),
+ * that row name string at +0x00 through drawStyledTextRun at (arg0 + 4, arg1 + 2),
  * styled 2 while the halfword carries bit 0x4000, 1 while any of its 0xBFC
  * bits is set and 0 otherwise; one emitBattlerStatusAccent accent at
  * (arg0 + 2, arg1 + 0x0A); the row current HP halfword +0x14 through
@@ -80,12 +80,12 @@ void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2) {
   x = arg0;
   y = arg1;
   entry_offset = (u8)arg2 * 0x140;
-  entry_flags = *(volatile u16*)&D_80145F10[entry_offset];
+  entry_flags = *(volatile u16*)&partyStatusFlagsTable[entry_offset];
   style = (entry_flags & 0x4000) ? 2 : ((entry_flags & 0xbfc) != 0);
   offset = (u8)arg2 * 0x140;
-  func_8014FC90((s16)(x + 4), (s16)(y + 2), style, 5,
+  drawStyledTextRun((s16)(x + 4), (s16)(y + 2), style, 5,
                 &D_80145F04[offset]);
-  flags = *(volatile u16*)&D_80145F10[offset];
+  flags = *(volatile u16*)&partyStatusFlagsTable[offset];
   style = (flags & 0x4000) ? 2 : ((flags >> 11) & 4);
   emitBattlerStatusAccent((u16)(x + 2), (u16)(y + 0xa), 0);
   spriteGreen = green;
@@ -93,13 +93,13 @@ void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2) {
   green -= 0x10;
   blue -= 0x10;
   drawDecimalGlyphRun((s16)(x + 0x14), (s16)(y + 0xc), style,
-                      *(volatile u16*)&D_80145F18[offset]);
-  flags = *(volatile u16*)&D_80145F10[offset];
+                      *(volatile u16*)&partyCurrentHpTable[offset]);
+  flags = *(volatile u16*)&partyStatusFlagsTable[offset];
   sprintf((char*)D_80145AD4, D_801D0C6C, flags >> 13);
   style = (flags >> 13) & 2;
   drawGlyphString((s16)(x + 0x28), (s16)(y + 0xa), (u8)style, D_80145AD4);
   drawDecimalGlyphRun((s16)(x + 0x30), (s16)(y + 0xc), (u8)style,
-                      *(volatile u16*)&D_80145F20[offset]);
+                      *(volatile u16*)&partyMaxHpTable[offset]);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 2), (s16)(x + 0x49),
                        (s16)(y + 2), red, spriteGreen, spriteBlue);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 3), (s16)(x + 2),

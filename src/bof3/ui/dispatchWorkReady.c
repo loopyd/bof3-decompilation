@@ -12,6 +12,6 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 void NO_SIBLING_CALLS dispatchWorkReady(void)
 {
-    D_801CD120[g_game_work->flags_02]();
+    workReadyHandlerTable[g_game_work->flags_02]();
     advanceFrontWorkSequence();
 }

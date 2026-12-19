@@ -12,13 +12,13 @@ extern u8 D_80143BB0;
  * address from the scaled record index. The generated undefined_syms_auto.txt
  * rows bind these names. The record stride the index scales by is 0x74. */
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 extern u8 effectGridXCoordinates[];
 extern u8 effectGridYCoordinates[];
 extern u8 effectRowGridSamples[];
 
 /* Front-selection id the front-end cue helpers take as their first argument. */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 
 /* Shared pad-state halfwords of the shared EXE image: the held-state word the
  * record angle arm tests for the two rotation bits 0x2000 and 0x8000, and the
@@ -39,21 +39,21 @@ extern u16 D_80146876;
 extern u32 D_80147B5C;
 
 /* Scratchpad halfword the two record arms publish the masked angle into. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared scenario progress byte the later arms gate on and stride. */
 extern u8 g_ScenarioProgress;
 
 /* Shared front-end sprite/effect id helper at 0x8015DF18. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front-end action queue helper at 0x80150224. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared main-executable helper at 0x8015507C; role not established. */
-void func_8015507C(u32 arg0, u32 arg1);
+void activateCellPrimitives(u32 arg0, u32 arg1);
 /* Shared front-end pair helper at 0x801636A0. */
 void func_801636A0(u32 arg0, u32 arg1);
 /* Shared main-executable helper at 0x80163EA0; the arms test its low byte. */
@@ -79,8 +79,8 @@ void stateSharedAngleOffsets(
  * four values are the default and the body has cases 0 to 3 and 5, 6, 0x0A to
  * 0x10.
  *
- * Sub-state 0 cues the front end with func_80161CD0(D_80145029, 0x64, 8), arms
- * sprite ids 0x208 and 0x207 through func_8015DF18 and advances to 1.
+ * Sub-state 0 cues the front end with triggerFrontendSelectionCue(frontSelectionState, 0x64, 8), arms
+ * sprite ids 0x208 and 0x207 through queueFrontendCue and advances to 1.
  * Sub-state 1 publishes the shared record angle D_80147B5C (0x80147B5C) masked
  * with 0xFFF through the overlay's own
  * stateSharedAngleOffsets and
@@ -96,30 +96,30 @@ void stateSharedAngleOffsets(
  * (unsigned `value - 0x4A0 < 0x41`), advances to 0x0A and otherwise to 5.
  *
  * Sub-state 5 arms sprite ids 0x20A and 0x209, cues the front end with
- * func_80161C20(D_80145029, 0x6E, 0x20), seeds the countdown halfword
+ * activateFrontendSelection(frontSelectionState, 0x6E, 0x20), seeds the countdown halfword
  * D_80146876 (0x80146876) with 0x30 and advances to 6. Sub-state 6 decrements
  * that countdown through its own address and, when the halfword reaches zero,
- * runs the release helper func_8015C058 and func_801BE1B0(1) and then clears
+ * runs the release helper releaseFrontendOverlay and func_801BE1B0(1) and then clears
  * both D_80146874 and D_80146875. Sub-state 0x0A re-arms sprite ids 0x20A and
  * 0x209, seeds the countdown with 0x1E and advances to 0x0B. Sub-state 0x0B
  * decrements the countdown the same way and, when it reaches zero, runs
- * func_801BE1B0(2), queues action 0x0A with func_8015507C(0x0A, 8) and
+ * func_801BE1B0(2), queues action 0x0A with activateCellPrimitives(0x0A, 8) and
  * advances to 0x0C. Sub-state 0x0C, once the shared progress byte
  * g_ScenarioProgress (0x80146864) reads 1, asks findFreeRecord for a front-end
  * record index and, while that index is not 0xFF, claims the record it scales
- * by 0x74: flag byte recordTable set to 1, byte D_80143FCD set to 0x7F and the
+ * by 0x74: flag byte recordTable set to 1, byte frontEntryHandlerState set to 0x7F and the
  * three words effectGridXCoordinates, effectGridYCoordinates and effectRowGridSamples set to 0x98000, 0x68000
  * and 0xF000000; it then seeds the countdown with 0x28 and advances to 0x0D.
  * Sub-state 0x0D decrements the countdown and, at zero, stores 3 in
  * g_ScenarioProgress and advances to 0x0E. Sub-state 0x0E, once that progress
  * byte reads 4, runs func_801636A0(5, 1), queues action 5 through
- * func_80150224, stores 2 in the shared front-end mode byte D_80143BB0
+ * startFrontendAction, stores 2 in the shared front-end mode byte D_80143BB0
  * (0x80143BB0) and advances to 0x0F. Sub-state 0x0F, while func_80163EA0
  * answers a non-zero low byte and the mode byte leaves 2, cues the front end
- * with func_80161C20(D_80145029, 0x6E, 0x20), advances to 0x10 through a
+ * with activateFrontendSelection(frontSelectionState, 0x6E, 0x20), advances to 0x10 through a
  * pointer on g_ScenarioProgress and increments that progress byte. Sub-state
- * 0x10, once the progress byte reads 0, runs func_8015C058, sets bit 0x10 of
- * D_8014686C through func_8015B580 and falls into the same clearing tail of
+ * 0x10, once the progress byte reads 0, runs releaseFrontendOverlay, sets bit 0x10 of
+ * D_8014686C through setSharedFlagBit and falls into the same clearing tail of
  * D_80146874 and D_80146875 that sub-state 6 ends on.
  *
  * The body takes no arguments and returns nothing; its 0x18-byte frame only
@@ -141,9 +141,9 @@ void stateSharedAngleOffsets(
 void statePrimary5Substeps(void) {
   switch (D_80146875) {
   case 0:
-    func_80161CD0(D_80145029, 0x64, 8);
-    func_8015DF18(0x208);
-    func_8015DF18(0x207);
+    triggerFrontendSelectionCue(frontSelectionState, 0x64, 8);
+    queueFrontendCue(0x208);
+    queueFrontendCue(0x207);
     D_80146875 = 1;
     break;
   case 1:
@@ -155,7 +155,7 @@ void statePrimary5Substeps(void) {
     u32 *pAngle = &D_80147B5C;
     u32 angle = *pAngle;
 
-    D_1F800000 = angle & 0xFFF;
+    scratchpadTypeFlagsTable = angle & 0xFFF;
     if (D_80145AA4 & 0x2000) {
       angle += 0x10;
       *pAngle = angle;
@@ -175,7 +175,7 @@ void statePrimary5Substeps(void) {
   case 3: {
     u32 angle = D_80147B5C & 0xFFF;
 
-    D_1F800000 = angle;
+    scratchpadTypeFlagsTable = angle;
     if (angle - 0x4A0 < 0x41) {
       D_80146875 = 0xA;
     } else {
@@ -186,9 +186,9 @@ void statePrimary5Substeps(void) {
   case 4:
     break;
   case 5:
-    func_8015DF18(0x20A);
-    func_8015DF18(0x209);
-    func_80161C20(D_80145029, 0x6E, 0x20);
+    queueFrontendCue(0x20A);
+    queueFrontendCue(0x209);
+    activateFrontendSelection(frontSelectionState, 0x6E, 0x20);
     D_80146876 = 0x30;
     D_80146875 = 6;
     break;
@@ -199,7 +199,7 @@ void statePrimary5Substeps(void) {
     if (*countdown != 0) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     func_801BE1B0(1);
     D_80146874 = 0;
     D_80146875 = 0;
@@ -210,8 +210,8 @@ void statePrimary5Substeps(void) {
   case 9:
     break;
   case 10:
-    func_8015DF18(0x20A);
-    func_8015DF18(0x209);
+    queueFrontendCue(0x20A);
+    queueFrontendCue(0x209);
     D_80146876 = 0x1E;
     D_80146875 = 0xB;
     break;
@@ -223,7 +223,7 @@ void statePrimary5Substeps(void) {
       break;
     }
     func_801BE1B0(2);
-    func_8015507C(0xA, 8);
+    activateCellPrimitives(0xA, 8);
     D_80146875 = 0xC;
     break;
   }
@@ -236,7 +236,7 @@ void statePrimary5Substeps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)index * 0x74u] = 0x7F;
+      frontEntryHandlerState[(u32)index * 0x74u] = 0x7F;
       *(u32 *)(effectGridXCoordinates + (u32)index * 0x74u) = 0x98000;
       *(u32 *)(effectGridYCoordinates + (u32)index * 0x74u) = 0x68000;
       *(u32 *)(effectRowGridSamples + (u32)index * 0x74u) = 0xF000000;
@@ -261,7 +261,7 @@ void statePrimary5Substeps(void) {
       break;
     }
     func_801636A0(5, 1);
-    func_80150224(5);
+    startFrontendAction(5);
     D_80143BB0 = 2;
     D_80146875 = 0xF;
     break;
@@ -274,7 +274,7 @@ void statePrimary5Substeps(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_80161C20(D_80145029, 0x6E, 0x20);
+    activateFrontendSelection(frontSelectionState, 0x6E, 0x20);
     progress = &g_ScenarioProgress;
     D_80146875 = 0x10;
     *progress = *progress + 1;
@@ -284,8 +284,8 @@ void statePrimary5Substeps(void) {
     if (g_ScenarioProgress != 0) {
       break;
     }
-    func_8015C058();
-    func_8015B580(D_8014686C, 0x10);
+    releaseFrontendOverlay();
+    setSharedFlagBit(D_8014686C, 0x10);
     D_80146874 = 0;
     D_80146875 = 0;
     break;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801468BC @kind unknown */
-extern s32 D_801468BC[];
+extern s32 scenarioBandBoundTable[];
 /* @source 0x801468C0 @kind unknown */
 extern s32 D_801468C0[];
 
@@ -15,7 +15,7 @@ extern s32 D_801468C0[];
  * @residual none
  */
 s32 classifyPointDirection(s32 x, s32 y, u8 slot) {
-  x -= D_801468BC[slot * 38];
+  x -= scenarioBandBoundTable[slot * 38];
   y -= D_801468C0[slot * 38];
   if (x < 0 && y < 0) {
     return 0;

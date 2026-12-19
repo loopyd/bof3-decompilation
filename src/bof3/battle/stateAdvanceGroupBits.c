@@ -32,12 +32,12 @@ void stateAdvanceGroupBits(void) {
     if (checkBattlerInactiveFlag4000(work->unk_05) != 0u) {
       return;
     }
-    status = D_80145E90[record801EB4E0->unk_05].unk_80 & 0x58u;
+    status = partyWorkRecordTable[record801EB4E0->unk_05].unk_80 & 0x58u;
   } else {
     if (checkBattlerInactiveFlag4000(work->unk_05) != 0u) {
       return;
     }
-    status = D_801EB630[record801EB4E0->unk_05 - 3u].unk_82 & 0x58u;
+    status = enemyReserveRecordsTable[record801EB4E0->unk_05 - 3u].unk_82 & 0x58u;
   }
 
   if (status != 0u) {

@@ -4,7 +4,7 @@ extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 extern u8 D_801F5138[];
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);
 void renderRecordFlatLine(void);
 
@@ -18,7 +18,7 @@ void renderRecordFlatLine(void);
  *           draw routine 0x801F4634 with mode 0 and size 0x40, then takes the
  *           record cursor byte at offset 0x0B as an index into the four-byte
  *           flag-number table 0x801F5138, probes that flag number in the flag
- *           bank at 0x80144ED0 through the shared flag tester func_8015B5D4
+ *           bank at 0x80144ED0 through the shared flag tester testSharedFlagBit
  *           and draws the record again with frame index record byte 0x0B plus
  *           four times that flag result plus one, so the frame steps by four
  *           once the indexed flag is set, at size record byte 0x09 times eight,
@@ -40,7 +40,7 @@ void decrementIndexedScaledFrame(
   renderCellTexturedQuad(0, 0x40);
   renderCellTexturedQuad(
       scratchpadWorkPointer[0xB] +
-          (func_8015B5D4((u32)&D_80144ED0, D_801F5138[scratchpadWorkPointer[0xB]]) << 2) +
+          (testSharedFlagBit((u32)&D_80144ED0, D_801F5138[scratchpadWorkPointer[0xB]]) << 2) +
           1,
       scratchpadWorkPointer[9] << 3);
   renderRecordFlatLine();

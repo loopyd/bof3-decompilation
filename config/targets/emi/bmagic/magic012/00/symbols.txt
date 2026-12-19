@@ -1,6 +1,6 @@
-D_1F800000 = 0x1F800000;
-D_1F800004 = 0x1F800004;
-D_1F800008 = 0x1F800008;
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadAngleState = 0x1F800004;
+scratchpadWidthState = 0x1F800008;
 g_battle_work = 0x1F800044;
 checkBattlerInactiveFlag4000 = 0x801DB524;
 clearQueuedSlotState = 0x801E5988;

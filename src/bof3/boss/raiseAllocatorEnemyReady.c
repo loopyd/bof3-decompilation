@@ -31,7 +31,7 @@ extern void func_801E567C(void); /* @source 0x801E567C @kind function */
  * halfword (0x80 and 0x10 in the boss025 entry, bit 0x4 here) and the boss055
  * entry tests bit 0x4 of it, but which phase flag each bit reports is not
  * established by this body, so the spelling stays address-anchored. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x800C1AA0
  * @behavior Entry 1 of this overlay's work-byte-2 code pointer run based at
@@ -72,7 +72,7 @@ void raiseAllocatorEnemyReady(
   if (func_801E30F8() == 0) {
     return;
   }
-  flag = &D_801462E8;
+  flag = &battleFlagsState;
   *flag |= 4;
   func_801E5704();
   func_801E567C();

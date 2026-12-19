@@ -33,14 +33,14 @@ extern u16 D_8003AC00; /* @source 0x8003AC00 @kind data */
 /* Shared main-RAM flag byte raised to 1 after the two halfword spans are
  * rewritten, bound by the target's generated undefined_syms_auto.txt. Its role
  * is not established here, so the name stays address-anchored. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Shared main-executable helpers, outside this payload and bound by the
  * target's generated undefined_funcs_auto.txt: 0x800AFD9C is the zero-argument
  * helper the exact siblings of this overlay family call at the same point, and
  * 0x8015D71C is the step helper they call with the selector 0x100. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED28
  * @behavior Pool reset step of this overlay: the body clears the first three
@@ -54,7 +54,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           0x80033C00 into 0x80037C00 and the span at 0x80036C00 into
  *           0x8003AC00, each as `src | 0x8000`. It then raises the flag byte at
  *           0x80145988 to 1, republishes the first halfword of each source span
- *           at the head of its destination span, and invokes func_8015D71C with
+ *           at the head of its destination span, and invokes requestResourceSelector with
  *           the selector 0x100. Takes no arguments and returns nothing; the
  *           0x18-byte frame keeps only $ra at 0x10. The pool clear, the
  *           halfword spans and the flag store follow the statement order of the
@@ -94,8 +94,8 @@ void stateResetPoolTables(void) {
         PSX_PTR(u16, 0x80036C00u)[index] | 0x8000;
   }
 
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
   D_80037C00 = D_80033C00;
   D_8003AC00 = D_80036C00;
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 }

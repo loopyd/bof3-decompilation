@@ -32,7 +32,7 @@ extern u8 D_801F613A[];
  * @source 0x8014832E @kind data
  */
 extern u8 D_8014832E;
-/* Shared main-RAM flag bank the overlay reaches through func_8015B5D4; this
+/* Shared main-RAM flag bank the overlay reaches through testSharedFlagBit; this
  * body draws only while flag 0x6A of the bank is set.
  * @source 0x80144F28 @kind data
  */
@@ -44,7 +44,7 @@ extern u8 exeFlagBank;
 extern u32 D_80143E6C;
 
 /* Shared services of the main executable, outside this payload. */
-u32 func_8015B5D4(void* flag_bank, u8 bit_index);
+u32 testSharedFlagBit(void* flag_bank, u8 bit_index);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_801AFE18();
 void func_8017AA80(void* primitive);
@@ -136,7 +136,7 @@ void renderLineQuadsBetween(
   u16 ang1;
 
   if (D_8014832E != 0) {
-    if (func_8015B5D4(&exeFlagBank, 0x6A) != 0) {
+    if (testSharedFlagBit(&exeFlagBank, 0x6A) != 0) {
       SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
       linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x18u),
                     FIELD_REF(s32, D_1F800044, 0x1Cu), 0, 0xC);

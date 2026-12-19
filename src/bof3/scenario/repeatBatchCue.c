@@ -6,7 +6,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 extern u16 trailSizeInput;
 
 void rebuildTrailHeadings(u8* buffer);
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F7E68
  * @behavior Entry 4 of the twelve-word handler run at 0x801FDDC0 and word 2 of
@@ -33,7 +33,7 @@ void repeatBatchCue(void) {
     i++;
   } while (i < 0x20);
   if (workPointerCell[6] != 0) {
-    func_8015DF18(0x203);
+    queueFrontendCue(0x203);
   }
   work = workPointerCell;
   work[2]++;

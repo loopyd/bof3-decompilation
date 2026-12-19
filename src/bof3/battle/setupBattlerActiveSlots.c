@@ -8,7 +8,7 @@ extern void func_800ABCE0(u8 index, u8 identity, u32 word_04, u32 word_08); /* @
  *   byte is set, initialises the next battler record through func_800ABCE0 with
  *   that slot's identity byte and the word pair at 0x04 and 0x08, passing the
  *   current number of initialised records as the record index. After the walk it
- *   copies the counter D_801462F2 into D_801462F3, the countdown that
+ *   copies the counter D_801462F2 into remainingBattlerCountState, the countdown that
  *   clearBattlerFlagsAndDecrement462F3 decrements as each battler finishes.
  * @status exact
  * @match 100.00
@@ -38,5 +38,5 @@ void setupBattlerActiveSlots(void) {
     }
     i++;
   }
-  D_801462F3 = D_801462F2;
+  remainingBattlerCountState = D_801462F2;
 }

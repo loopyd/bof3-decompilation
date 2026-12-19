@@ -2,13 +2,13 @@
 
 extern u8 D_80146254;
 
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FE800
  * @behavior Overlay per-record callback: it clears the shared live-local
  * work-record count byte D_80146254 to zero, then runs the per-id teardown
- * func_801C187C for ids 7, 8 and 4 in that order and finishes with the helper
+ * tearEffectById for ids 7, 8 and 4 in that order and finishes with the helper
  * func_801C1630. It ignores the record pointer and the second argument its
  * caller passes, reads no other memory and writes none; the 0x18-byte frame
  * only keeps $ra across the four calls, and each call's argument is materialised
@@ -18,10 +18,10 @@ void func_801C1630(void);
  * the record's unsigned byte at offset 0x7A. The three ids it tears down are the
  * three-entry overlay effect group of its immediate neighbour at 0x801FE840
  * (entry 9, armEffectGroupSlots), which
- * arms exactly ids 7, 8 and 4 through func_80166E88(7, 8, 4, 0) and then calls
+ * arms exactly ids 7, 8 and 4 through armEffectGroup(7, 8, 4, 0) and then calls
  * this address - its single in-image jal, at 0x801FE85C. The shape is the same
  * reset sequence the scena18 sibling clearWorkRecordsAndResetEffectSlots_scena18
- * (0x801F6D04) runs for ids 0, 3 and 4 behind its own func_80166E88 call, and
+ * (0x801F6D04) runs for ids 0, 3 and 4 behind its own armEffectGroup call, and
  * entries 3, 6 and 7 of the same callback table (0x801FE698, 0x801FE760,
  * 0x801FE7AC) call func_801C1630 as well.
  * @status exact
@@ -30,8 +30,8 @@ void func_801C1630(void);
  */
 void stateRecordsEffectSlots(void) {
   D_80146254 = 0;
-  func_801C187C(7);
-  func_801C187C(8);
-  func_801C187C(4);
+  tearEffectById(7);
+  tearEffectById(8);
+  tearEffectById(4);
   func_801C1630();
 }

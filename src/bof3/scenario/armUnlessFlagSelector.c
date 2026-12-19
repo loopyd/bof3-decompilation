@@ -12,9 +12,9 @@ extern u8 D_80146875;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end request setter at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -36,7 +36,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * func_801BE1B0(0) and advances the sub-state byte to 1. Sub-state 1, once the
  * front-end phase byte D_80143BB0 (0x80143BB0, read with lbu) leaves 2, sets
  * scenario flag bit 0x13 of the shared flag word D_8014686C (0x8014686C, read
- * with lw) through func_8015B580 and falls into the shared clearing tail.
+ * with lw) through setSharedFlagBit and falls into the shared clearing tail.
  * Sub-state 5, while the halfword flag pair GAME_FRONT_PAD_STATE and D_80145AB8
  * (0x80145AA8 and 0x80145AB8, both read with lhu) has no bit in common and the
  * front-end phase byte reads 0, clears the shared scenario progress byte
@@ -45,7 +45,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * 0x81), whose own tail arms that phase byte to 5. Sub-state 6, once the
  * progress byte reads 1 and the phase byte leaves 2 again, clears the progress
  * byte and falls into that same clearing tail, which runs the shared release
- * helper func_8015C058 and clears the sub-state byte and the primary state byte
+ * helper releaseFrontendOverlay and clears the sub-state byte and the primary state byte
  * D_80146874 back to zero, ending the state. Every other sub-state value returns
  * without touching the tail. It takes no arguments, reads no other state and
  * writes no other byte, and its 0x18-byte frame only keeps $ra and $s0, while
@@ -76,7 +76,7 @@ void armUnlessFlagSelector(void) {
     if (D_80143BB0 == 2u) {
       return;
     }
-    func_8015B580(D_8014686C, 0x13);
+    setSharedFlagBit(D_8014686C, 0x13);
     break;
   case 5:
     if ((GAME_FRONT_PAD_STATE & D_80145AB8) != 0u) {
@@ -105,7 +105,7 @@ void armUnlessFlagSelector(void) {
     return;
   }
 
-  func_8015C058();
+  releaseFrontendOverlay();
   *state = 0u;
   D_80146874 = 0u;
 }

@@ -48,11 +48,11 @@ segments:
     - audioPackedArgRanges
   - - 888
     - textbin
-    - T_801F2F78
+    - audioPackedDataTable
   - - 1528
     - textbin
     - claimQueueFlagLower
   - - 1624
     - textbin
-    - T_801F3258
+    - workPhaseDataTable
 - - 4616

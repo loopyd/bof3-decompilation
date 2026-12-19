@@ -2,7 +2,7 @@
 
 /* @behavior sets the shared flag areaStatusCode to -1 and, while the gate
  * byte areaMode is zero, writes 10, 5, and 0xFF to uiMode,
- * fairyProgress, and D_801448ED.
+ * fairyProgress, and fairySlotIndexState.
  * @source 0x801F36A0
  * @status exact
  * @match 100.00
@@ -14,6 +14,6 @@ void setProgress5GateClear(void)
     if (areaMode == 0) {
         uiMode = 10;
         fairyProgress = 5;
-        D_801448ED = 0xFF;
+        fairySlotIndexState = 0xFF;
     }
 }

@@ -32,7 +32,7 @@ segments:
     - c
     - stateSeedActionGroup
     - '@source: src/bof3/bmagic/stateSeedActionGroup.c'
-    - '@behavior: work byte 1 state 0 of the two-entry local state dispatch at 0x801EEC04; copies the shared battle record byte 8 and position triplet into the work object, clears work byte 0xB, advances work byte 1, claims one head action slot plus eight action slots of class 1 mode 0x51 recording the head index, the one-based and zero-based ordinals and the work pointer, and calls func_8015D71C(0x100)'
+    - '@behavior: work byte 1 state 0 of the two-entry local state dispatch at 0x801EEC04; copies the shared battle record byte 8 and position triplet into the work object, clears work byte 0xB, advances work byte 1, claims one head action slot plus eight action slots of class 1 mode 0x51 recording the head index, the one-based and zero-based ordinals and the work pointer, and calls requestResourceSelector(0x100)'
   - - 472
     - c
     - forwardBattleIdleFlag
@@ -53,7 +53,7 @@ segments:
     - c
     - raisePointHeadingHit
     - '@source: src/bof3/bmagic/raisePointHeadingHit.c'
-    - '@behavior: work byte 2 state 1 of the handler pointer run based at 0x801F0B7C; raises work byte 9 by four when it is below 0x10, passes a point triple built from the record at 0x8014638C and size 0x40 to func_800AF3A0, copies work word 0xC into word 0x10 and computes the heading toward that record into word 0xC through func_8017A138, then takes its trigger arm when func_800AF66C answers nonzero or the masked heading difference minus 0x601 stays below 0x3FF: it calls func_800A9610 and func_8015D71C(0x101), sets work byte 9 to 0x10 and advances work byte 2'
+    - '@behavior: work byte 2 state 1 of the handler pointer run based at 0x801F0B7C; raises work byte 9 by four when it is below 0x10, passes a point triple built from the record at 0x8014638C and size 0x40 to func_800AF3A0, copies work word 0xC into word 0x10 and computes the heading toward that record into word 0xC through func_8017A138, then takes its trigger arm when func_800AF66C answers nonzero or the masked heading difference minus 0x601 stays below 0x3FF: it calls raiseBattlerStatusFlag and requestResourceSelector(0x101), sets work byte 9 to 0x10 and advances work byte 2'
   - - 1956
     - c
     - mathAddPairCountdown

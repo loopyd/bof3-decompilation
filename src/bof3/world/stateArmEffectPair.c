@@ -11,7 +11,7 @@
  * publishing the selected slot index at 0x1F800000, restores the previously
  * published cursor, spreads the two records' 0x34/0x38 accumulators by
  * -0x1000/+0x1000, sets their 0x20 flag bit, clears their 0x5C byte, submits both
- * through func_8019651C with the 0xF mask, and finally sets cursor byte 9 to 4
+ * through submitPositionEffect with the 0xF mask, and finally sets cursor byte 9 to 4
  * and cursor byte 1 to 1.
  * @status partial
  * @match 91.30
@@ -26,7 +26,7 @@
  * stack references are the five saves, the two 0x10 outgoing argument stores and
  * the epilogue), so the extra local area is an allocation artifact that no
  * evidenced source shape reproduces; the prologue/epilogue offsets and the
- * instruction placement of the func_8019651C argument setup (0xF/0/0 argument
+ * instruction placement of the submitPositionEffect argument setup (0xF/0/0 argument
  * constants and the hoisted cursor[3] load) follow from it. Measured and rejected
  * this lane: one folded `offset` local per site (159/229, 920 bytes), struct
  * member indexing through World00Area032WorkRecord (160/229, 840 bytes), the 0xF
@@ -59,12 +59,12 @@ void stateArmEffectPair(void) {
   offset = scratchpadWorkPointer[4] * 0x98;
   workRecordTable[offset] = 1;
   cursor = scratchpadWorkPointer;
-  slot = &D_1F800000;
+  slot = &scratchpadTypeFlagsTable;
 
   *slot = cursor[3];
-  func_801A4D54(&D_801F3F8C);
+  func_801A4D54(&effectPairScriptTable);
   *slot = cursor[4];
-  func_801A4D54(&D_801F3F8C);
+  func_801A4D54(&effectPairScriptTable);
   scratchpadWorkPointer = cursor;
 
   offset = cursor[3] * 0x98;
@@ -99,8 +99,8 @@ void stateArmEffectPair(void) {
   offset = pair[3] * 0x98;
   workRecordTable[offset + 0x5C] = 0;
 
-  func_8019651C(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
-  func_8019651C(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
+  submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
+  submitPositionEffect(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
   scratchpadWorkPointer[9] = 4;
   scratchpadWorkPointer[1] = 1;

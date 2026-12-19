@@ -2,25 +2,25 @@
 
 /* Shared function at 0x80196718: submits the record it is handed.
  * include/bof3/battle/battle03_internal.h declares it
- * `void func_80196718(void* arg0)`, and the exact sibling
+ * `void submitBattleRecord(void* arg0)`, and the exact sibling
  * submitRecordStoreEffectByteBClearWorkByte9SetByteATo2ThenAdvanceWorkByte1BmagicMagic11700_801EEC90
  * calls the same address with the same one-argument shape. */
-void func_80196718(void* arg0);
+void submitBattleRecord(void* arg0);
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the record
  * it is handed and returns the submitted effect byte.
  * include/bof3/battle/battle03_internal.h declares
- * `s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)`, and
+ * `s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)`, and
  * the exact sibling submitRecordStoreEffectByteBClearWorkByte9SetByteATo2Then-
  * AdvanceWorkByte1BmagicMagic11700_801EEC90 passes the same 0/0/0/1 offsets. */
-extern s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Battle record published at 0x8014638C, outside this payload (0x801EEC00-
  * 0x801F0BE8) and shared with the other bmagic overlays: this body hands the
  * loaded pointer to both shared calls. Its role is not proven, so the name stays
  * address-anchored and Splat binds it through the generated
  * undefined_syms_auto.txt row. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row and read once per access: a store through the loaded pointer may alias the
@@ -45,7 +45,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * kept in a saved register across the first call; writing the two accesses on the
  * named symbol instead folds the address into each load and loses that base. The
  * 0x20-byte frame holds that saved register, $ra and the stack slot of the fifth
- * func_8019651C argument. The function takes no arguments, returns nothing and
+ * submitPositionEffect argument. The function takes no arguments, returns nothing and
  * reads or writes no other state. Seeded from the exact sibling
  * submitRecordStoreEffectByteBClearWorkByte9SetByteATo2ThenAdvanceWorkByte1BmagicMagic11700_801EEC90
  * (emi/bmagic/magic117/00@0x801EEC90), which is the same body plus one work-byte
@@ -60,9 +60,9 @@ void submitStoreEffectIncrement(
     void) {
   u8** recordCell;
 
-  recordCell = &D_8014638C;
-  func_80196718(*recordCell);
-  g_battle_work[0xB] = func_8019651C(*recordCell, 0, 0, 0, 1);
+  recordCell = &battleSourceRecordState;
+  submitBattleRecord(*recordCell);
+  g_battle_work[0xB] = submitPositionEffect(*recordCell, 0, 0, 0, 1);
   g_battle_work[9] = 0;
   g_battle_work[2]++;
 }

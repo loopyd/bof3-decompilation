@@ -5,7 +5,7 @@ extern u8* g_PrimCursor;
 void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 
@@ -98,7 +98,7 @@ void renderRotatedRecordFan(
   dxy[1] += D_80143E6C & 1;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = screen[0];
     prim->y0 = screen[1];

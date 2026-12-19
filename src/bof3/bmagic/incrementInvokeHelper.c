@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_8015D71C(u16 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(u16 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801F00EC
  * @behavior Tests scratchpad work byte 9 against 8. If it is 8, invokes helper
@@ -19,7 +19,7 @@ void incrementInvokeHelper(void) {
   u8 count = work[9];
 
   if (count == 8) {
-    func_8015D71C(0x101);
+    requestResourceSelector(0x101);
     g_battle_work[2]++;
   } else {
     work[9] = count + 1;

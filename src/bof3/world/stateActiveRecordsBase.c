@@ -11,7 +11,7 @@ extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
  * same scratchpad cell, but with a 0x140-byte stride and a count byte; the role
  * of the single record published here is not further evidenced, so the name
  * stays address-anchored. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Scratchpad work-object pointer cell shared by this overlay's dispatchers and
  * handlers. It is a named cell symbol, not the bare constant scratchpad slot:
@@ -70,8 +70,8 @@ void stateActiveRecordsBase(
     }
   }
 
-  D_1F800044 = D_80145E90;
-  D_80145E90[0x29] = 5;
+  D_1F800044 = partyWorkRecordTable;
+  partyWorkRecordTable[0x29] = 5;
   func_8014D290();
   D_1F800044 = saved;
 }

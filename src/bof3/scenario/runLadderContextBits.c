@@ -2,16 +2,16 @@
 
 extern u8 g_ScenarioProgress;
 extern u16 D_80146258;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C058(void);
-void func_8015C088(void);
-void func_8015B580(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -33,15 +33,15 @@ void func_801C7A54(s32 arg0);
  *   against 0xB, so sub-states 0 through 0xA select a case and any larger value
  *   returns through the single epilogue. Sub-states 2 and 4 have no body: their
  *   table words hold the epilogue address. Sub-state 0 runs the shared helper
- *   func_8015C088 and then func_801BE1B0 with 3, and advances to 1. Sub-state
+ *   startFrontendSession and then func_801BE1B0 with 3, and advances to 1. Sub-state
  *   1, once the shared progress byte g_ScenarioProgress (0x80146864) reads 1,
  *   stores 4 in the effect-bank byte D_80146866, advances to 3, raises mode bit
  *   8 of the shared halfword D_80146258 (0x80146258) with lhu/ori/sh and seeds
  *   the front selector context resolveFrontSelection(0x1B, 0x400000, 0x1B0000, 0x94).
  *   Sub-state 3, once that byte reads 9, sets flag bits 0xF of the shared flag
- *   word D_8014686C (0x8014686C) through func_8015B580, flips mode bit 8 of
- *   D_80146258 with lhu/xori/sh, releases the overlay through func_8015C058,
- *   clears D_80146865, D_80146866 and D_80146867 and returns the sub-state and
+ *   word D_8014686C (0x8014686C) through setSharedFlagBit, flips mode bit 8 of
+ *   D_80146258 with lhu/xori/sh, releases the overlay through releaseFrontendOverlay,
+ *   clears scenarioWindowState, D_80146866 and D_80146867 and returns the sub-state and
  *   primary-state bytes D_80146875 and D_80146874 (0x80146874) to zero.
  *   Sub-state 5 runs func_801BE1B0 with 4 and advances to 6. Sub-state 6, once
  *   the progress byte reads 1, runs func_801C601C with 0 and advances to 7.
@@ -50,7 +50,7 @@ void func_801C7A54(s32 arg0);
  *   runs func_801C7A54 with 8 and advances to 9. Sub-state 9, once that byte
  *   reads 0x11, runs func_801BE1B0 with 0x12 and advances to 0xA. Sub-state 0xA,
  *   once that byte reads 0x14, sets flag bit 0x10 of D_8014686C through
- *   func_8015B580 and takes the same release tail through a shared copy of it.
+ *   setSharedFlagBit and takes the same release tail through a shared copy of it.
  *   It takes no arguments and returns nothing; its 0x18-byte frame keeps only
  *   $ra, the sub-state byte is read once before the frame is grown, and each
  *   progress gate re-reads the byte through its own address. The roles of the
@@ -63,8 +63,8 @@ void func_801C7A54(s32 arg0);
  * runLadderToggleRelease
  * (0x801F9678, slot 15 of the same run), which switches the same sub-state byte
  * through an absolute table, gates every case on the progress byte, sets a flag
- * bit of D_8014686C through func_8015B580, flips mode bit 8 of D_80146258,
- * releases the overlay through func_8015C058 and clears the shared bytes
+ * bit of D_8014686C through setSharedFlagBit, flips mode bit 8 of D_80146258,
+ * releases the overlay through releaseFrontendOverlay and clears the shared bytes
  * 0x80146865 through 0x80146867 before zeroing D_80146875 and D_80146874, and
  * of the exact slot-14 sibling
  * runCompletionSubstatesSeeding
@@ -89,7 +89,7 @@ void func_801C7A54(s32 arg0);
 void runLadderContextBits(void) {
   switch (D_80146875) {
   case 0:
-    func_8015C088();
+    startFrontendSession();
     func_801BE1B0(3);
     D_80146875 = 1;
     break;
@@ -103,10 +103,10 @@ void runLadderContextBits(void) {
     break;
   case 3:
     if (g_ScenarioProgress == 9) {
-      func_8015B580(D_8014686C, 0xF);
+      setSharedFlagBit(D_8014686C, 0xF);
       D_80146258 ^= 8;
-      func_8015C058();
-      D_80146865 = 0;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;
@@ -143,9 +143,9 @@ void runLadderContextBits(void) {
     break;
   case 0xA:
     if (g_ScenarioProgress == 0x14) {
-      func_8015B580(D_8014686C, 0x10);
-      func_8015C058();
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x10);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;

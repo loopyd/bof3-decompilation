@@ -9,9 +9,9 @@ typedef struct BmagicMagic07603CounterRecord {
     u8 unk_03[9];
 } BmagicMagic07603CounterRecord;
 
-extern BmagicMagic07603CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
-extern void func_80196718(void *record); /* @source 0x80196718 @kind function */
+extern BmagicMagic07603CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 @kind function */
 
 /* @source 0x801EF160
  * @behavior Callback stored at payload word 0x801EEC14. Decrement the three
@@ -26,11 +26,11 @@ extern void func_80196718(void *record); /* @source 0x80196718 @kind function */
  * @residual none
  */
 void stateCountdownRecordSubmit(void) {
-    D_80145BD6[g_battle_work[0xA]].counter_00--;
-    D_80145BD6[g_battle_work[0xA]].counter_01--;
-    D_80145BD6[g_battle_work[0xA]].counter_02--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_00--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_01--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_02--;
     if (--g_battle_work[9] == 0) {
-        func_80196718(D_8014638C);
+        submitBattleRecord(battleSourceRecordState);
         g_battle_work[1]++;
     }
 }

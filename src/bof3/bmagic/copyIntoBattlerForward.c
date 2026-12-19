@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-void func_800AF814(u8 arg0);
-void func_800A9820(u8 arg0);
-void func_80196718(void *arg0);
+void completeBattlerTarget(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
+void submitBattleRecord(void *arg0);
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared with the battle overlays. This
@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * its role stays address-anchored. The neighbouring span stateSeedWorkPosition still
  * references the address, so Splat's generated undefined_syms_auto.txt binds it
  * and no target-map row is needed. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle target byte at 0x80146384: the battler index whose record this
  * body submits and the value it forwards to both battle helpers. It lives
@@ -34,15 +34,15 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 /* Shared battle global halfword at 0x801462E8. The sibling battle lifts bind the
  * same word (BATTLE_GLOBAL_HALF_62E8); it lives outside this overlay, so it
  * keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Local battler work-record arrays selected by the battler index: the party
  * records hold 0x140-byte entries, the enemy records 0x118-byte entries. The
  * exact sibling
  * incrementSubmitSelectedBattler
  * selects them with the same unsigned index test and the same scaled offsets. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 
 /* @source 0x801EED60
  * @behavior Overlay work-step handler of the record published at the scratchpad
@@ -54,9 +54,9 @@ extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
  *           it select the battler record of the shared target byte at
  *           0x80146384 - indices below three take the 0x140-byte-stride party
  *           entries at 0x80145E90, the rest the 0x118-byte-stride enemy entries
- *           at 0x801EB2E8 - submit it through func_80196718, forward the shared
+ *           at 0x801EB2E8 - submit it through submitBattleRecord, forward the shared
  *           target byte, read again after that call through a local pointer to
- *           0x80146384, to func_800AF814 and func_800A9820, raise bit 0x4 of the
+ *           0x80146384, to completeBattlerTarget and markBattlerTargetReady, raise bit 0x4 of the
  *           shared battle global halfword at 0x801462E8 (unsigned halfword load,
  *           ori, halfword store) and invoke the shared helper clearQueuedSlotState. It
  *           takes no arguments, returns nothing, and the 0x18-byte frame keeps
@@ -65,20 +65,20 @@ extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
  *           declaration style follow the exact sibling
  *           incrementSubmitSelectedBattler
  *           (the same unsigned index test, the same two scaled record bases and
- *           the same func_80196718 submit; its select block is instruction for
+ *           the same submitBattleRecord submit; its select block is instruction for
  *           instruction the select block here, minus the register that keeps the
  *           record alive past the call) and the exact siblings
  *           forwardBattleByteThenRaiseFlag4AndInvokeHelperBmagicMagic01000_801EEF58
  *           and
  *           forwardBattleByteThenRaiseFlag4AndInvokeHelperWhenWorkByteBZeroBmagicMagic10603_801EEE80
- *           (the func_800A9820 forward, the flag-0x4 raise and the clearQueuedSlotState
+ *           (the markBattlerTargetReady forward, the flag-0x4 raise and the clearQueuedSlotState
  *           invoke, and the byte-0xB work test that leaves the pointer cell in a
  *           register before the frame is created). This function's own
  *           halfword pair, its 0xFF test, its -0x10 adjustment and its
- *           func_800AF814 forward come from this target's original bytes. No
+ *           completeBattlerTarget forward come from this target's original bytes. No
  *           extracted payload repeats this span: the discriminating immediate
  *           0xFF compared against the work byte 0xB, followed by the party/enemy
- *           select and the func_800AF814 forward, occurs only in this target's
+ *           select and the completeBattlerTarget forward, occurs only in this target's
  *           binary.
  * @status exact
  * @match 100.00
@@ -90,21 +90,21 @@ void copyIntoBattlerForward(void) {
   u8 *source;
   u8 *state;
 
-  source = D_8014638C;
+  source = battleSourceRecordState;
   work = g_battle_work;
   *(u16 *)(work + 0x2E) = *(u16 *)(source + 0x2E);
   *(u16 *)(work + 0x30) = *(u16 *)(source + 0x30) - 0x10;
   if (work[0xB] == 0xFF) {
     if (D_80146384 < 3u) {
-      record = (u8 *)D_80145E90 + D_80146384 * 0x140u;
+      record = (u8 *)partyWorkRecordTable + D_80146384 * 0x140u;
     } else {
-      record = D_801EB2E8 + D_80146384 * 0x118u;
+      record = battlerWorkRecordsTable + D_80146384 * 0x118u;
     }
-    func_80196718(record);
+    submitBattleRecord(record);
     state = &D_80146384;
-    func_800AF814(*state);
-    func_800A9820(*state);
-    D_801462E8 |= 4;
+    completeBattlerTarget(*state);
+    markBattlerTargetReady(*state);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

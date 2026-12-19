@@ -34,7 +34,7 @@ extern s8 D_800B44C0[]; /* @source 0x800B44C0 @kind table */
  * The bmagic channel-pair lifts add their motion pair into the same two words
  * and store the sums into work words 0x34 and 0x38. Splat binds both addresses
  * through this target's generated undefined_syms_auto.txt. */
-extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
+extern u32 renderPairXState[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Shared main-executable resource request helper; the sibling boss and bmagic
@@ -85,13 +85,13 @@ void stateWhileBelowSide(
     *(s32 *)(work + 0x3C) += 0x1000000;
   } else {
     if (D_80146384 >= 3) {
-      *(s32 *)(work + 0x34) = D_80149308[0] + D_800B44C0[D_801462EC * 2];
+      *(s32 *)(work + 0x34) = renderPairXState[0] + D_800B44C0[D_801462EC * 2];
       side = D_801462EC;
     } else {
       work[8] ^= 2;
       work = scratchpadWorkPointer;
       *(s32 *)(work + 0x34) =
-          D_80149308[0] + D_800B44C0[(D_801462EC ^ 2) * 2];
+          renderPairXState[0] + D_800B44C0[(D_801462EC ^ 2) * 2];
       side = D_801462EC ^ 2;
     }
     *(s32 *)(work + 0x38) = D_8014930C[0] + D_800B44C0[side * 2 + 1];

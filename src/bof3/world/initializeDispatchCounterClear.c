@@ -10,8 +10,8 @@
 void initializeDispatchCounterClear(void) {
     u8* work;
 
-    if (D_80144281 == 0) {
-        D_8014403D++;
+    if (panelPhaseState == 0) {
+        frontendStepState++;
         work = scratchpadWorkPointer;
         work[2] = 1;
         scratchpadWorkPointer[3] = 0;

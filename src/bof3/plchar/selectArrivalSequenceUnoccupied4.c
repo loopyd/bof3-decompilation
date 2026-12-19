@@ -25,7 +25,7 @@ extern u8 recordTable[];
  * other byte of it, so the record role stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared readiness helper of the shared main-executable image, outside this
  * payload, answering an unsigned byte that both polling arms of this body test
@@ -106,7 +106,7 @@ void selectArrivalSequenceUnoccupied4(
   } else if (stepActiveWorkSequence() != 0) {
     if (recordTable[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
       D_1F800044[0x2B] = 0;
-      D_80146250[0x12B] = 0;
+      publishedWorkRecordState[0x12B] = 0;
     }
   }
 }

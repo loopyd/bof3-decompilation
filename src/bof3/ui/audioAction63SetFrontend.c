@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
-extern void func_80150224(s32 action_id); /* @source 0x80150224 */
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801D1628
  * @behavior Reads the shared frontend mode byte at 0x80143BB0 and returns while
  *           it already equals 2; otherwise starts action 0x63 through
- *           func_80150224 and latches the same mode byte to 2, returning no
+ *           startFrontendAction and latches the same mode byte to 2, returning no
  *           value. The byte is the only state it reads or writes and it takes no
  *           arguments. Its only in-image reference is the last word of this
  *           overlay's handler run at 0x801D1750, which the step dispatcher
@@ -24,6 +24,6 @@ void audioAction63SetFrontend(void) {
     if (*state == 2) {
         return;
     }
-    func_80150224(0x63);
+    startFrontendAction(0x63);
     *state = 2;
 }

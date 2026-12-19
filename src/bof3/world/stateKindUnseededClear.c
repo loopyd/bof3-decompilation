@@ -2,9 +2,9 @@
 
 /* Leading byte of the shared 0x140-byte-stride record table based at
  * 0x80145FBB. The exact game00 lift func_8019FF88 copies the per-kind byte
- * D_801C8380[kind] into that leading byte of every record, so zero here means
+ * requestRecordKindTable[kind] into that leading byte of every record, so zero here means
  * the first record still carries no kind. */
-extern u8 D_80145FBB; /* @source 0x80145FBB @kind unknown */
+extern u8 workRecordKindTable; /* @source 0x80145FBB @kind unknown */
 
 /* Scratchpad work-record pointer cell. Every access group re-materialises the
  * cell through lui plus the low-half load, which is how the original reads the
@@ -15,11 +15,11 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Same-binary sound-cue dispatcher at 0x8015DF18 in executable space, reached
  * through this payload's undefined_funcs_auto row. */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 
 /* @source 0x801F2E6C
  * @behavior Reads the shared record-kind byte at 0x80145FBB (lbu). While that
- *           byte is zero it dispatches the cue 0x200 through func_8015DF18,
+ *           byte is zero it dispatches the cue 0x200 through queueFrontendCue,
  *           then clears the scratchpad work record read through pointer cell
  *           0x1F800044: byte +0xA (the palette-stage countdown the area091
  *           sibling decrements) and byte +0xB (the colour-row index that
@@ -38,8 +38,8 @@ void func_8015DF18(u16 arg0);
  */
 void stateKindUnseededClear(
     void) {
-  if (D_80145FBB == 0) {
-    func_8015DF18(0x200);
+  if (workRecordKindTable == 0) {
+    queueFrontendCue(0x200);
     scratchpadWorkPointer[0xA] = 0;
     scratchpadWorkPointer[0xB] = 0;
     scratchpadWorkPointer[4] = scratchpadWorkPointer[4] + 1;

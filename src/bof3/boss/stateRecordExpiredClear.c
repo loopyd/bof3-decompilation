@@ -9,7 +9,7 @@ extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared boss state byte. */
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
 
 /* @source 0x800C1CDC
  * @behavior Entry 0 of the per-index handler run based at 0x800C27A0, which
@@ -37,7 +37,7 @@ void stateRecordExpiredClear(
 
   work = battleCurrentEnemyWork;
   if (FIELD_REF(u16, work, 0x94u) == 0xFFFFu) {
-    D_80146375 = 3;
+    battleActionModeState = 3;
     scratchpadWorkPointer[4] = 0;
   }
 }

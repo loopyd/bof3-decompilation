@@ -23,21 +23,21 @@ extern u8 D_80146875;
  * it starts the action its argument ids.
  * @source 0x80150224 @kind function
  */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 /* Shared front-end release helper of the main executable, outside this payload.
  * @source 0x8015C058 @kind function
  */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* @source 0x801FCE30
  * @behavior Two-step handler over the shared sub-state byte D_80146875
  * (0x80146875): it takes that byte's address once into a local pointer, reads it
  * with `lbu` once as the switch selector and runs one of two sequences over it.
- * Sub-state 0 starts action 0x34 through the shared action helper func_80150224
+ * Sub-state 0 starts action 0x34 through the shared action helper startFrontendAction
  * (0x80150224), latches the shared phase byte D_80143BB0 (0x80143BB0) to 2 and
  * advances the sub-state byte to 1. Sub-state 1 returns while that phase byte
  * still reads 2 and, once it differs, runs the shared front-end release helper
- * func_8015C058 (0x8015C058), clears the sub-state byte and stores 0 in the
+ * releaseFrontendOverlay (0x8015C058), clears the sub-state byte and stores 0 in the
  * shared primary state byte D_80146874 (0x80146874). Any other sub-state value
  * returns without touching any byte. It takes no arguments and returns nothing,
  * and its 0x18-byte frame keeps $ra and $s0, the latter because the pointer to
@@ -52,7 +52,7 @@ extern void func_8015C058(void);
  * `out/binaries/emi`; the closest windows are four relocation-different twins in
  * emi/scenario/scena05/00 at 0x801F92EC, 0x801F8C1C, 0x801FC2F0 and 0x801FC778,
  * which share 33 of the 36 words and differ only in the action id handed to
- * func_80150224 (0, 0x26, 0x84 and 0x4C) and in the absolute encodings of the
+ * startFrontendAction (0, 0x26, 0x84 and 0x4C) and in the absolute encodings of the
  * two `j` words, so none of them is clone-eligible; they are shape evidence, and
  * 0x801F92EC is the measured-exact source-shape sibling
  * startActionZeroLatchPhaseByteTwoThenReleaseFrontEndAndRequestPrimaryState0ScenarioScena0500_801F92EC,
@@ -67,13 +67,13 @@ void audioStartAction34(void) {
 
   switch (*substate) {
   case 0:
-    func_80150224(0x34);
+    startFrontendAction(0x34);
     D_80143BB0 = 2;
     *substate = 1;
     break;
   case 1:
     if (D_80143BB0 != 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       *substate = 0;
       D_80146874 = 0;
     }

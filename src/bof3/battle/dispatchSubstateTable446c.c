@@ -7,5 +7,5 @@
  * @residual none
  */
 void dispatchSubstateTable446c(void) {
-  D_800B446C[D_801462E4]();
+  queueEventSubstateTable[D_801462E4]();
 }

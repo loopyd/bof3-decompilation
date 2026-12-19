@@ -33,10 +33,10 @@ s32 checkRecordTypeGate(void) {
   count = D_80146254;
   for (i = 1; i < count; i++) {
     offset = i * 0x140;
-    if (D_80145E91[offset] == 2) {
-      type = D_80145E92[offset];
+    if (workRecordGateTable[offset] == 2) {
+      type = workRecordTypeTable[offset];
       for (j = 0; j < 3; j++) {
-        if (type == D_801CD1C8[j]) {
+        if (type == acceptedRecordTypeTable[j]) {
           break;
         }
       }

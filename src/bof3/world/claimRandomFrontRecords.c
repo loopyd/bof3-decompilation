@@ -35,7 +35,7 @@ void claimRandomFrontRecords(void) {
   s32 count;
   s32* source;
 
-  if ((D_80146871 & 1) != 0) {
+  if ((sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -47,7 +47,7 @@ void claimRandomFrontRecords(void) {
   masked = value & 0x33;
   count = (s32)(value & 3);
   shaped = masked >> 4;
-  source = &D_80145EC4;
+  source = &sharedPositionXState;
 
   for (i = 0; i < count; i++) {
     index = findFreeRecord();

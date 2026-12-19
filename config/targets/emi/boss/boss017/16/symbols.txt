@@ -12,5 +12,5 @@ publishBattleHooksMode14 = 0x800C19C4;
 noopStub = 0x800C19FC;
 initProgressFlagBit = 0x800C1A04;
 callOwnerRecordFlag = 0x800C1A50;
-D_800C1A70 = 0x800C1A70;
+workStepPointerTable = 0x800C1A70;
 advanceFrontWorkSequence = 0x8014D978;

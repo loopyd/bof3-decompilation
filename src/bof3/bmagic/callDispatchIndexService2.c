@@ -12,7 +12,7 @@ extern void (*D_801EF7A4[])(void); /* @source 0x801EF7A4 @kind data */
 /* Global the overlay step rewrites around a handler call; nothing in this
  * payload reads the two literals back, so the cell keeps its address-anchored
  * name. */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. The original re-materialises this cell
  * for the dispatch index and again after the indirect call, so it is read
@@ -45,11 +45,11 @@ void func_8014D290(void);
 void callDispatchIndexService(void) {
   u8 *work;
 
-  D_801459F0 = 0x800C3800;
+  dispatchContextState = 0x800C3800;
   D_801EF7A4[g_battle_work[2]]();
   work = g_battle_work;
   if (work[0] != 0 && work[2] != 0) {
     func_8014D290();
   }
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
 }

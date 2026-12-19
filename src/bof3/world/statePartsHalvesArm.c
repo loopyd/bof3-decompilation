@@ -8,7 +8,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 /* Shared cue dispatcher of the main executable. This payload only calls it, so
  * the role comes from this call site. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F2CA8
  * @behavior Entry handler 0 of the byte-1 dispatch table 0x801F4890 for the
@@ -68,5 +68,5 @@ void statePartsHalvesArm(
   *(u16*)(work + 0x2E) = 0;
   *(u16*)(work + 0x30) = 0x100;
   state[1] += 1;
-  func_8015DF18(0x206);
+  queueFrontendCue(0x206);
 }

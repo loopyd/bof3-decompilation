@@ -8,6 +8,6 @@
  */
 void stateRecordFlag8Field6(void)
 {
-    *((volatile u8*)D_8014639C.record + 8) = 2;
-    (*(s16*)((u32)D_8014639C.record + 6)) = -0x14;
+    *((volatile u8*)selectionRecordPointerState.record + 8) = 2;
+    (*(s16*)((u32)selectionRecordPointerState.record + 6)) = -0x14;
 }

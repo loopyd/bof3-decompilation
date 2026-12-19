@@ -29,7 +29,7 @@ extern u8 D_80143BB0;
  * target generated undefined_syms_auto.txt binds the address.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Shared readiness helper of the shared main executable, outside this payload:
  * it answers an unsigned byte and both polling arms of this body test only that
@@ -105,5 +105,5 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone9,
-    D_1F800044, D_80146250, D_80143BB0,
+    D_1F800044, publishedWorkRecordState, D_80143BB0,
     stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

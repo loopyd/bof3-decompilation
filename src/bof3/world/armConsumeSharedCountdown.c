@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* @source 0x801F3B5C
  * @behavior Entry handler of the byte-4 dispatch table at 0x801F4DCC, whose
@@ -25,6 +25,6 @@ void armConsumeSharedCountdown(void) {
 
   D_1F800044[0x0a] = 0x10;
   D_1F800044[0x04] = 1;
-  shared = D_80146250;
+  shared = publishedWorkRecordState;
   *(u16*)(shared + 0x122) -= 2;
 }

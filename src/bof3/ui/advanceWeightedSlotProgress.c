@@ -43,15 +43,15 @@ void advanceWeightedSlotProgress(void) {
   do {
     total = 0;
     count = 0;
-    if (D_801457A8[off] == 5) {
-      flags = D_801457AB[off];
+    if (localSlotKindTable[off] == 5) {
+      flags = localSlotFlagsTable[off];
       if (flags == 0) {
-        D_801457AB[off] = 1;
+        localSlotFlagsTable[off] = 1;
         *(u32*)slot_snap = *(u32*)base;
       } else if (flags < 11) {
         w = 0;
         for (k = 0; k < 480; k += 8) {
-          if (((volatile u8*)fairyRecords)[k] != 0 && D_801455C9[k] == kind) {
+          if (((volatile u8*)fairyRecords)[k] != 0 && fairyRecordKindTable[k] == kind) {
             total += D_801F2707[w];
             count++;
           }
@@ -60,7 +60,7 @@ void advanceWeightedSlotProgress(void) {
         if ((u8)count != 0) {
           now = *(u32*)base;
           prev = *(u32*)slot_snap;
-          arg = D_801457AA[off];
+          arg = slotPairValueTable[off];
           need = (s16)(arg * 6 - (total - 12));
           if (need < 5) {
             need = 5;
@@ -68,17 +68,17 @@ void advanceWeightedSlotProgress(void) {
           quotient = (now - prev) / (u32)need;
           cap = base[0x598] + 4;
           if (quotient != 0) {
-            if (D_801457AB[off] < cap) {
-              D_801457AB[off] = D_801457AB[off] + quotient;
-              if (cap < (u8)D_801457AB[off]) {
-                D_801457AB[off] = cap;
+            if (localSlotFlagsTable[off] < cap) {
+              localSlotFlagsTable[off] = localSlotFlagsTable[off] + quotient;
+              if (cap < (u8)localSlotFlagsTable[off]) {
+                localSlotFlagsTable[off] = cap;
               }
               *(u32*)(D_801457AC + off) = *(u32*)base;
-              D_80145E60[pendingQueueAppendIndex * 2] = 0;
+              pendingNotificationTable[pendingQueueAppendIndex * 2] = 0;
               index = 0;
               for (k = 0; index < 60; index++, k += 8) {
                 if (((volatile u8*)fairyRecords)[k] != 0 &&
-                    D_801455C9[k] == kind) {
+                    fairyRecordKindTable[k] == kind) {
                   break;
                 }
               }

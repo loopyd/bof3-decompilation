@@ -72,7 +72,7 @@ void func_801AFE18(void* arg0);
 void stateClearWorkHead(void);
 void func_801AFF04(const void* arg0, void* arg1);
 u16  func_8017A620(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* @source 0x801782FC — shared angular helper; the trail's y step rotates the
  * passed radius through it. */

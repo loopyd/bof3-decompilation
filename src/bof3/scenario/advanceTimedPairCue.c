@@ -4,7 +4,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
 void rebuildTrailHeadings(u8* buffer);
 void renderTrailFan(u8* buffer);
-void func_8015DF18(u32 cue);
+void queueFrontendCue(u32 cue);
 
 /* @source 0x801F71C0
  * @behavior Entry 2 of the eight-word overlay handler run based at 0x801FDD50.
@@ -31,7 +31,7 @@ void advanceTimedPairCue(void) {
   count = (u8)(work[9] - 1);
   work[9] = count;
   if (count == 0) {
-    func_8015DF18(0x203);
+    queueFrontendCue(0x203);
     next = workPointerCell;
     next[9] = 0x20;
     workPointerCell[2]++;

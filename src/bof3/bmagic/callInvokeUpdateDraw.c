@@ -25,7 +25,7 @@ extern void (*D_801F07D8[])(void); /* @source 0x801F07D8 @kind data */
 /* Shared main-executable update pass at 0x800AF764. The payload calls it once
  * per active step with no arguments and no result; the generated
  * undefined_funcs_auto.txt row for that address binds it. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's own draw pass at 0x801EFB04, lifted exact in
  * src/bof3/bmagic/renderPerSteppingTexels.c:
@@ -44,7 +44,7 @@ void renderPerSteppingTexels(
  *   is called with no arguments; the original does not bound the index. The
  *   cell is then re-read and the record's bytes at offsets 0x0 and 0x2 are
  *   tested in that order, so only when both are non-zero does the arm run: it
- *   calls the shared main-executable update pass func_800AF764 and then this
+ *   calls the shared main-executable update pass updateBattleWorkPass and then this
  *   overlay's own draw pass
  *   renderPerSteppingTexels,
  *   both with no arguments. The cell is
@@ -62,7 +62,7 @@ void callInvokeUpdateDraw(
     void) {
   D_801F07D8[g_battle_work[2]]();
   if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     renderPerSteppingTexels();
   }
 }

@@ -17,7 +17,7 @@ extern u8 D_801F03BE[]; /* @source 0x801F03BE @kind data */
  * the claimed slot index scales: the state byte at +0x01 and the word +0x74
  * that holds the published work pointer. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable helpers. 0x800AFD9C is the no-argument helper the
  * sibling lifts initWorkSlotTables and stateResetSlotsTables call first, and
@@ -25,7 +25,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * 0x8015D71C is the one-code helper they invoke with 0x100, here with 0x101. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
 extern u32 func_801E590C(u32 arg0, u32 arg1); /* @source 0x801E590C */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EED28
  * @behavior Work-byte-1 state 0 of this overlay: entry 0 of the four-word code
@@ -93,7 +93,7 @@ void initWorkPoolSpans(void) {
   published = g_battle_work;
   D_801EC331[slotOffset] = 0;
   queued = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   queued[0xB]++;
 
   target = (u16 *)0x80037C00;
@@ -105,5 +105,5 @@ void initWorkPoolSpans(void) {
     target2[count] = source2[count];
   }
   *(u8 *)0x80145988 = 1;
-  func_8015D71C(0x101);
+  requestResourceSelector(0x101);
 }

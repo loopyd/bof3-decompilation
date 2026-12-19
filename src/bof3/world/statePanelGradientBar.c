@@ -94,7 +94,7 @@ void statePanelGradientBar(void) {
   width = (s16)(*(s32*)(bar + 0x0C) * 0x60 / 0xFF);
   drawGreenGradientBar(0x88, 0xCB, width, 2);
 
-  if (D_80145E92 == 3) {
+  if (workRecordTypeTable == 3) {
     /* The single-execution scope keeps the real store value ahead of the
      * cursor reload in GCC 2.7.2, allowing branch reorg to fill its delay slot.
      * The consumed width local also holds the later byte value (0..255). */

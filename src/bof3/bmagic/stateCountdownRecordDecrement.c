@@ -16,7 +16,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Main-executable helper reached with the zero-extended work object byte 0x04.
  * It lives outside this overlay, so it keeps its raw name. */
-void func_800A9820(u8 slot);
+void markBattlerTargetReady(u8 slot);
 
 /* Shared helper of this overlay family, outside this overlay's image. Its role
  * is not established, so it stays address-anchored. */
@@ -65,7 +65,7 @@ void stateCountdownRecordDecrement(
     void) {
   if (D_1F800044[0x0B] == 0) {
     record801EB4E0[0x0B]--;
-    func_800A9820(D_1F800044[0x04]);
+    markBattlerTargetReady(D_1F800044[0x04]);
     clearQueuedSlotState();
   }
 }

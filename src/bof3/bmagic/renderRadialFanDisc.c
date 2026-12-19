@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * live base pointer here. The radius itself is the signed halfword read the
  * `lh` and the following `sra` in both products show, while the three tint
  * reads are unsigned halfwords. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad next-sample cell at 0x1F800024, the x halfword this body writes
  * before entering the loop and then carries forward each pass. The original
@@ -42,7 +42,7 @@ s32 mathCosineFixed(s32 arg0);
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
  * helper. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);
@@ -77,7 +77,7 @@ s32 GetGraphType(void);
  *           The loop runs sixteen passes with the phase advancing by 0x100 each
  *           time, so the sixteen wedges span the whole 0x1000 phase circle at
  *           one radius and form a full disc. Each pass takes a fresh
- *           g_PrimCursor primitive, seeds it through func_8017A97C, marks it
+ *           g_PrimCursor primitive, seeds it through seedTrianglePrimitive, marks it
  *           semi-transparent, clears the origin vertex pair, carries the
  *           previous pass sample pair into the second vertex, and fills the
  *           third vertex pair with the mathSineFixed and mathCosineFixed samples
@@ -146,7 +146,7 @@ void renderRadialFanDisc(
 
   next = &D_1F800024;
   work = g_battle_work;
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = 0x100;
   SPAD_REF(u16, 0x0A) = work[9] * 8;
   SPAD_REF(u16, 0x0C) = work[9] * 2;
@@ -163,7 +163,7 @@ void renderRadialFanDisc(
   tint = cells;
   do {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     shape[0].vx = 0;

@@ -25,7 +25,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * arguments and no result as a step ends; the generated undefined_funcs_auto.txt
  * row for that address binds it. No lifted body for it existed in this tree when
  * this seed was written, so it keeps its raw name. */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /* This overlay's own draw step at 0x801EF6A0, still an asm row in this target:
  * it selects a draw mode from GetGraphType, installs it on the prim cursor and
@@ -54,7 +54,7 @@ void func_801EF6A0(void);
  * @residual none
  */
 void stateCountdownClearHead(void) {
-  func_800AF764();
+  updateBattleWorkPass();
   func_801EF6A0();
   record801EB4E0[0xB]--;
   g_battle_work[0] = 0;

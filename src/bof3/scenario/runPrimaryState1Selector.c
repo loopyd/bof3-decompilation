@@ -12,7 +12,7 @@ extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the four claim arms publish the
  * index findFreeRecord answers there and re-read it for every record store,
  * because a store through the record table may alias the slot itself. */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-state 5 arms with 0x20 and sub-state 6 ticks. */
@@ -26,7 +26,7 @@ extern u8 D_80143F1F;
 extern s16 D_801492DA;
 /* Shared mode-index array of the main executable sub-state 4 hands to the
  * shared flag helper. */
-extern u8 D_80181B10[];
+extern u8 fieldRecordIndexTable[];
 /* Shared flag word of the main executable sub-state 4 clears.
  * @source 0x80145548 @kind data */
 extern u32 D_80145548;
@@ -42,23 +42,23 @@ extern u8 recordTable[];
  * claim arms and with 0x13 by the fifth sub-state.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row byte 9, the entry state byte seeded with 0xF0 by the fifth sub-state.
  * @source 0x80143FD1 @kind unknown
  */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* Row word 0x64, the fourth word of the seeded row.
  * @source 0x8014402C @kind unknown
  */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* Row word 0x68, the fifth word of the seeded row.
  * @source 0x80144030 @kind unknown
  */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* Row word 0x6C, the sixth word of the seeded row.
  * @source 0x80144034 @kind unknown
  */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
@@ -73,13 +73,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared cue-and-mode helper the three progress claim arms run once the row is
  * seeded. */
-void func_8015DF18(s32 arg0);
+void queueFrontendCue(s32 arg0);
 /* Shared skill/flag helper sub-state 4 runs before it clears the two flag
  * bits. */
-void func_801651DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void checkAbilityGrant(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F9338
  * @behavior Word 1 (the word stored at 0x801FCFE4) of the nine-word primary
@@ -99,10 +99,10 @@ void func_801651DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * then ask the shared allocator findFreeRecord for a front-end record index,
  * publish that index in scratchpad byte 0 and, unless the byte reads 0xFF, seed
  * the 0x74-byte record it selects with byte 0 = 1 and byte 5 = 0x14, run
- * func_8015DF18(0x203) and advance to the next sub-state. Sub-state 4 waits for
- * the progress byte to read 0x32, then runs func_801651DC(0x97,
- * D_80181B10[0], 0, 0), clears flag bit 0 of D_80145548 and raises flag bit 1
- * of D_8014686C through func_8015B580, requests front selector context seed
+ * queueFrontendCue(0x203) and advance to the next sub-state. Sub-state 4 waits for
+ * the progress byte to read 0x32, then runs checkAbilityGrant(0x97,
+ * fieldRecordIndexTable[0], 0, 0), clears flag bit 0 of D_80145548 and raises flag bit 1
+ * of D_8014686C through setSharedFlagBit, requests front selector context seed
  * 0x2D with the context words 0x280000 and 0x350000 and kind 0x86 through
  * resolveFrontSelection, stores 0x2F in D_80143F1F and 0xFF in D_80143F1D and
  * advances to 5. Sub-state 5 claims and seeds the record the same way, with
@@ -137,12 +137,12 @@ void runPrimaryState1Selector(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x14;
-      func_8015DF18(0x203);
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x14;
+      queueFrontendCue(0x203);
     }
     D_80146875 = 2;
     break;
@@ -151,12 +151,12 @@ void runPrimaryState1Selector(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x14;
-      func_8015DF18(0x203);
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x14;
+      queueFrontendCue(0x203);
     }
     D_80146875 = 3;
     break;
@@ -165,12 +165,12 @@ void runPrimaryState1Selector(void) {
       break;
     }
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x14;
-      func_8015DF18(0x203);
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x14;
+      queueFrontendCue(0x203);
     }
     D_80146875 = 4;
     break;
@@ -178,9 +178,9 @@ void runPrimaryState1Selector(void) {
     if (g_ScenarioProgress != 0x32u) {
       break;
     }
-    func_801651DC(0x97, D_80181B10[0], 0, 0);
-    func_8015B580((u32)&D_80145548, 0);
-    func_8015B580(D_8014686C, 1);
+    checkAbilityGrant(0x97, fieldRecordIndexTable[0], 0, 0);
+    setSharedFlagBit((u32)&D_80145548, 0);
+    setSharedFlagBit(D_8014686C, 1);
     resolveFrontSelection(0x2D, 0x280000, 0x350000, 0x86);
     D_80143F1F = 0x2F;
     D_80143F1D = 0xFF;
@@ -188,15 +188,15 @@ void runPrimaryState1Selector(void) {
     break;
   case 5:
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFFu) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
-      *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x31A;
-      *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
-      *(s32 *)(D_80144034 + (u32)slot[0] * 0x74u) = 0x360;
-      D_80143FD1[(u32)slot[0] * 0x74u] = 0xF0;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x13;
+      *(s32 *)(entryOriginXTable + (u32)slot[0] * 0x74u) = -0x31A;
+      *(s32 *)(entryOriginYTable + (u32)slot[0] * 0x74u) = D_801492DA;
+      *(s32 *)(entryOriginZTable + (u32)slot[0] * 0x74u) = 0x360;
+      frontEntryValueTable[(u32)slot[0] * 0x74u] = 0xF0;
     }
     D_80146876 = 0x20;
     D_80146875 = 6;
@@ -213,7 +213,7 @@ void runPrimaryState1Selector(void) {
     if (g_ScenarioProgress != 2u) {
       break;
     }
-    func_8015B580(D_8014686C, 2);
+    setSharedFlagBit(D_8014686C, 2);
     D_80146258 |= 0x80;
     resolveFrontSelection(0x27, 0x290000, 0x270000, 5);
     D_80143F1D = 0xFF;

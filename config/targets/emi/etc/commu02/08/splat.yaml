@@ -61,7 +61,7 @@ segments:
     - c
     - queueStartLatchFrontend
     - '@source: src/bof3/ui/queueStartLatchFrontend.c'
-    - '@behavior: queues cue 0x106 through func_8015DF18, starts action 0x72 through func_80150224, latches the main-RAM frontend mode byte 0x80143BB0 to 2, clears the byte-1 step index at 0x801F294D and advances the byte-0 step index at 0x801F294C by one'
+    - '@behavior: queues cue 0x106 through queueFrontendCue, starts action 0x72 through startFrontendAction, latches the main-RAM frontend mode byte 0x80143BB0 to 2, clears the byte-1 step index at 0x801F294D and advances the byte-0 step index at 0x801F294C by one'
   - - 8800
     - c
     - renderGreyHorizontalLine
@@ -99,7 +99,7 @@ segments:
     - c
     - renderCardHandTable
     - '@source: src/bof3/ui/renderCardHandTable.c'
-    - '@behavior: paints the 0x52 by 0x7A card hand table at (x, y) with shade zero and clut 0x80144952, draws the card board frame, walks the eight stride-5 rows of 0x801DB080 from offset three writing three card ids and two numbers through sprintf and func_8014FF0C at x plus 6, 0x2F and 0x43 or placeholder runs at the selected row and hidden rows, and draws the dash run 0x801D0C2C through drawGlyphString at (x plus 0x39, y plus 9 plus fourteen per row)'
+    - '@behavior: paints the 0x52 by 0x7A card hand table at (x, y) with shade zero and clut 0x80144952, draws the card board frame, walks the eight stride-5 rows of 0x801DB080 from offset three writing three card ids and two numbers through sprintf and drawTextBufferAt at x plus 6, 0x2F and 0x43 or placeholder runs at the selected row and hidden rows, and draws the dash run 0x801D0C2C through drawGlyphString at (x plus 0x39, y plus 9 plus fourteen per row)'
   - - 17060
     - c
     - renderCardRaisedCard
@@ -121,7 +121,7 @@ segments:
     - c
     - applySelectionLoadStep
     - '@source: src/bof3/ui/applySelectionLoadStep.c'
-    - '@behavior: returns while the global gate halfword 0x80143C40 is nonzero, otherwise publishes 0x80145029 into 0x801DB0CC, clears 0x8014832E, applies the shared selection effect through func_8015D404 on 0x80181EBA and 0x80181EBB scaled by four, starts slot 0x67 through func_80161BBC, waits for func_80162D00 with func_8014B87C(1), queues cue 0x67 with level 100 and shape 8 through func_80161C20, clears 0x801F294D and advances 0x801F294C'
+    - '@behavior: returns while the global gate halfword 0x80143C40 is nonzero, otherwise publishes 0x80145029 into 0x801DB0CC, clears 0x8014832E, applies the shared selection effect through func_8015D404 on 0x80181EBA and 0x80181EBB scaled by four, starts slot 0x67 through func_80161BBC, waits for func_80162D00 with func_8014B87C(1), queues cue 0x67 with level 100 and shape 8 through activateFrontendSelection, clears 0x801F294D and advances 0x801F294C'
   - - 17812
     - asm
     - func_801D5194
@@ -144,7 +144,7 @@ segments:
     - c
     - audioLatchAlreadyBusy
     - '@source: src/bof3/ui/audioLatchAlreadyBusy.c'
-    - '@behavior: returns while the shared frontend mode byte at 0x80143BB0 reads 2, and otherwise starts action 0xEE through the main-executable action starter func_80150224, latches that mode byte to 2 and advances byte 0 of the step group at 0x801F294C by one so the byte-0 dispatcher runs the next handler of the five-entry run at 0x801DADEC; the step cell is read once, after the call and before the mode store, and no other cell is read or written'
+    - '@behavior: returns while the shared frontend mode byte at 0x80143BB0 reads 2, and otherwise starts action 0xEE through the main-executable action starter startFrontendAction, latches that mode byte to 2 and advances byte 0 of the step group at 0x801F294C by one so the byte-0 dispatcher runs the next handler of the five-entry run at 0x801DADEC; the step cell is read once, after the call and before the mode store, and no other cell is read or written'
   - - 20980
     - c
     - dispatchActionSubstep
@@ -154,7 +154,7 @@ segments:
     - c
     - startCardPhaseStep
     - '@source: src/bof3/ui/startCardPhaseStep.c'
-    - '@behavior: returns while the frontend mode byte 0x80143BB0 reads 2, otherwise queues cue 0x102 through func_8015DF18, sets the overlay phase byte 0x801DB0C4 to 4, clears 0x801DB0B4, writes 0xF0 into the halfword at 0x801DB0C8 and advances the byte-1 step index at 0x801F294D by one'
+    - '@behavior: returns while the frontend mode byte 0x80143BB0 reads 2, otherwise queues cue 0x102 through queueFrontendCue, sets the overlay phase byte 0x801DB0C4 to 4, clears 0x801DB0B4, writes 0xF0 into the halfword at 0x801DB0C8 and advances the byte-1 step index at 0x801F294D by one'
   - - 21140
     - asm
     - func_801D5E94
@@ -211,7 +211,7 @@ segments:
     - c
     - renderPanelStrip
     - '@source: src/bof3/ui/renderPanelStrip4.c'
-    - '@behavior: draws the shared translucent panel strip at masked coordinates (arg0, arg1) sized arg2 by arg3 as four FT4 border quads around a texture window with CLUT column arg4 times 32 plus 0x10 and colour 0xAC, then installs the full-page texture window and fills the inner rectangle through func_801AEBA0'
+    - '@behavior: draws the shared translucent panel strip at masked coordinates (arg0, arg1) sized arg2 by arg3 as four FT4 border quads around a texture window with CLUT column arg4 times 32 plus 0x10 and colour 0xAC, then installs the full-page texture window and fills the inner rectangle through fillFlatRectangle'
   - - 33676
     - c
     - emitRecordIconSprite
@@ -240,7 +240,7 @@ segments:
     - c
     - renderCardGridPanel
     - '@source: src/bof3/ui/renderCardGridPanel.c'
-    - '@behavior: paints the 0x110 by 0x7B card grid panel at (x, y) with shade zero and clut 0x80144952, copies the four five-byte button labels at 0x801D0C3C, walks the eight rows and twelve columns of the record-selected 96-byte table at 0x801DAAAC submitting one-byte cells and the column-ten Next Back Quit End labels through drawEncodedTextAt with cursor advances of 0x14 or 0x1C after columns four and nine, and submits the cursor marker through func_801647C4 at the column and row derived from the last two arguments'
+    - '@behavior: paints the 0x110 by 0x7B card grid panel at (x, y) with shade zero and clut 0x80144952, copies the four five-byte button labels at 0x801D0C3C, walks the eight rows and twelve columns of the record-selected 96-byte table at 0x801DAAAC submitting one-byte cells and the column-ten Next Back Quit End labels through drawEncodedTextAt with cursor advances of 0x14 or 0x1C after columns four and nine, and submits the cursor marker through drawCursorMarker at the column and row derived from the last two arguments'
   - - 35784
     - c
     - renderCommandMenuPanel
@@ -260,18 +260,18 @@ segments:
     - c
     - handleCardGridInput
     - '@source: src/bof3/ui/handleCardGridInput.c'
-    - '@behavior: reads the pad through func_8014E640 on the masked halfword 0x80145AA8, moves the 12 by 8 grid cursor at 0x801DB0D4 and 0x801DB0D8 over nonzero cells of the 96-byte block of 0x801DAAAC selected by byte 0 of 0x801DAAA8 on direction bits 0x1000 0x4000 0x8000 and 0x2000 with cue 0x100, handles pad bit 0x40 cell actions on values one through four with cues 0x103 0x107 and 0x801F294E, and handles pad bits 0x20 0x80 0x10 and 0x800 as chosen-card count changes and sentinel clearing in 0x801DB080'
+    - '@behavior: reads the pad through decodePadDirection on the masked halfword 0x80145AA8, moves the 12 by 8 grid cursor at 0x801DB0D4 and 0x801DB0D8 over nonzero cells of the 96-byte block of 0x801DAAAC selected by byte 0 of 0x801DAAA8 on direction bits 0x1000 0x4000 0x8000 and 0x2000 with cue 0x100, handles pad bit 0x40 cell actions on values one through four with cues 0x103 0x107 and 0x801F294E, and handles pad bits 0x20 0x80 0x10 and 0x800 as chosen-card count changes and sentinel clearing in 0x801DB080'
   - - 39844
     - c
     - commitCardFlaggedAction
     - '@source: src/bof3/ui/commitCardFlaggedAction.c'
-    - '@behavior: snapshots the five card bytes of the flagged field record that queryFlaggedFieldSlot answers for the ordinal at 0x801DB0B4 into the shared buffer at 0x801490D8 and clears its terminator, copies the six-byte card run at 0x801DB080 into the shared buffer at 0x801490F8, writes that five-byte run back into the record prefix, starts action 0xF5 through func_80150224, latches the frontend mode byte at 0x80143BB0 to 2 and sets the step group at 0x801F294C to 3 with bytes 1 and 2 cleared'
+    - '@behavior: snapshots the five card bytes of the flagged field record that queryFlaggedFieldSlot answers for the ordinal at 0x801DB0B4 into the shared buffer at 0x801490D8 and clears its terminator, copies the six-byte card run at 0x801DB080 into the shared buffer at 0x801490F8, writes that five-byte run back into the record prefix, starts action 0xF5 through startFrontendAction, latches the frontend mode byte at 0x80143BB0 to 2 and sets the step group at 0x801F294C to 3 with bytes 1 and 2 cleared'
   - - 40168
     - c
     - commitActiveCardAction
     - '@source: src/bof3/ui/commitActiveCardAction.c'
-    - '@behavior: snapshots the selected active record card run from 0x801457E8 into 0x801490D8 trim-trailing sentinel bytes to zero, clears the terminator at 0x801490DD, copies the six-byte work run 0x801DB080 into 0x801490F8, writes the first five bytes back over the record row replacing zero with 0xFF, starts action 0xF5 through func_80150224, latches 0x80143BB0 to 2 and sets the step group at 0x801F294C to 3 with bytes 1 and 2 cleared'
+    - '@behavior: snapshots the selected active record card run from 0x801457E8 into 0x801490D8 trim-trailing sentinel bytes to zero, clears the terminator at 0x801490DD, copies the six-byte work run 0x801DB080 into 0x801490F8, writes the first five bytes back over the record row replacing zero with 0xFF, starts action 0xF5 through startFrontendAction, latches 0x80143BB0 to 2 and sets the step group at 0x801F294C to 3 with bytes 1 and 2 cleared'
   - - 40616
     - textbin
-    - T_801DAAA8
+    - cardGridResourceTable
 - - 42208

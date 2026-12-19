@@ -24,7 +24,7 @@ extern void stateClearWorkHead(void);
 void stampMapCellCode(void) {
   u8 index;
 
-  if (stampGateRecordId == 9 || (D_80146871 & 1) != 0) {
+  if (stampGateRecordId == 9 || (sharedFrontFlagState & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -39,8 +39,8 @@ void stampMapCellCode(void) {
   FIELD_REF(u8, scratchpadWorkPointer, 0x5Fu) = 0;
 
   index = scratchpadWorkPointer->unk_0b;
-  *(u8*)(stampMapBase + D_801F4DA0[index][1] * stampRowStride +
-         D_801F4DA0[index][0]) = 0xA0;
+  *(u8*)(stampMapBase + mapCellOffsetTable[index][1] * stampRowStride +
+         mapCellOffsetTable[index][0]) = 0xA0;
 
   selectActiveWorkSequence(0);
   FIELD_REF(u8, scratchpadWorkPointer, 0x01u) = 1;

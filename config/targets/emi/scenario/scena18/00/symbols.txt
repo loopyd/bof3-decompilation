@@ -10,4 +10,4 @@ noopStub2 = 0x801F6CFC;
 stateResetWorkRecords = 0x801F6D04;
 noopHandler3 = 0x801F6D50;
 scena18HandlerTable = 0x801F6D58;
-D_801F6D6C = 0x801F6D6C;
+workProgressHandlerTable = 0x801F6D6C;

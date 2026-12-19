@@ -15,7 +15,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
 /* Shared main-executable helper that raises battler status flags: its exact
  * callers pass this target byte with one flag word and it ORs that word into
  * the status of the battlers the byte selects. */
-extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind function */
+extern void raiseBattlerStatusFlag(u8 target, s32 flags); /* @source 0x800A9610 @kind function */
 
 /* @source 0x801EEEFC
  * @behavior Counts down work byte 0x9 of the scratchpad work object reached
@@ -25,7 +25,7 @@ extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind fun
  *           hoisted above the frame setup because the countdown needs no stack.
  *           Only when that countdown reaches zero does it pass the shared battle
  *           target byte at 0x80146384 (unsigned load, zero-extended) and the
- *           flag word 0x20 to func_800A9610, which raises that flag on the
+ *           flag word 0x20 to raiseBattlerStatusFlag, which raises that flag on the
  *           battlers the byte selects, and then reload the work pointer cell and
  *           increment work byte 0x1 by one at byte width, advancing the
  *           work-byte-1 state that the dispatcher at 0x801EEC1C uses to pick an
@@ -46,7 +46,7 @@ extern void func_800A9610(u8 target, s32 flags); /* @source 0x800A9610 @kind fun
  */
 void decrementRaiseBattleTarget(void) {
   if (--g_battle_work[9] == 0) {
-    func_800A9610(D_80146384, 0x20);
+    raiseBattlerStatusFlag(D_80146384, 0x20);
     g_battle_work[1]++;
   }
 }

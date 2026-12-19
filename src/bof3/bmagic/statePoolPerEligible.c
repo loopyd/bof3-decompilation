@@ -26,7 +26,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * queueSlotPerEligibleEnemyAndPartyBattlerSetByte1To2OrdinalByte4SelectorByteBA
  * ndRecordPointerBmagicMagic06903_801F0274 rejects a scanned selector when it
  * equals this byte, and this body does the same for both of its scans. */
-extern u8 D_80146374[]; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind data */
 
 /* Action-slot store at 0x801EC330 in main RAM: 0x78-byte stride. The original
  * reaches each field through its own flat symbol - `lui $at,%hi(SYM)`,
@@ -40,7 +40,7 @@ extern u8 D_80146374[]; /* @source 0x80146374 @kind data */
  * slot word 0x74. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Battler-status helper of the battle image at 0x801DB524, outside this overlay
  * and bound through this target's generated undefined_funcs_auto.txt. It reports
@@ -61,7 +61,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
  * call it with one code and use no part of an answer, so only its effect is
  * established and its role stays address-anchored. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EECF8
  * @behavior Init stage 0 of this overlay. The frame entry func_801EEC18 copies
@@ -86,7 +86,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           scratchpad cell 0x1F800044, after which work byte 0x0B is
  *           incremented. Both scans run their whole span whether or not a
  *           selector is accepted, and the body ends by invoking the
- *           main-executable helper func_8015D71C with 0x100. The 0x20-byte frame
+ *           main-executable helper requestResourceSelector with 0x100. The 0x20-byte frame
  *           keeps $ra at 0x18, $s1 at 0x14 and $s0 at 0x10 across the calls; the
  *           roles of the allocator's selector 0x68, of slot bytes 0x01 and 0x04
  *           and of helper code 0x100 remain unestablished, so those constants
@@ -133,28 +133,28 @@ void statePoolPerEligible(
 
   for (index = 0; index < 8; index++) {
     if (((u8)checkBattlerInactiveFlag4000((u8)(index + 3)) == 0u) &&
-        (D_80146374[0] != (index + 3))) {
+        (actingBattlerIndexState[0] != (index + 3))) {
       slotOffset = ((u8)claimFreeActionSlot(1u, 0x68u)) * 0x78u;
       published = g_battle_work;
       D_801EC331[slotOffset] = 0;
       D_801EC334[slotOffset] = (u8)(index + 3);
       record = g_battle_work;
-      *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+      *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
       record[0xB]++;
     }
   }
 
   for (index = 0; index < 3; index++) {
-    if (((u8)checkBattlerInactiveFlag4000(index) == 0u) && (D_80146374[0] != index)) {
+    if (((u8)checkBattlerInactiveFlag4000(index) == 0u) && (actingBattlerIndexState[0] != index)) {
       slotOffset = ((u8)claimFreeActionSlot(1u, 0x68u)) * 0x78u;
       published = g_battle_work;
       D_801EC331[slotOffset] = 0;
       D_801EC334[slotOffset] = index;
       record = g_battle_work;
-      *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+      *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
       record[0xB]++;
     }
   }
 
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 }

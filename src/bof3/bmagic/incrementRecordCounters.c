@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * target's generated undefined_syms_auto.txt through the remaining asm span
  * decrementCounterRecordSubmit, and 0x80145BD7 binds from its address-encoded name.
  */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind table */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 
@@ -55,12 +55,12 @@ void incrementRecordCounters(void) {
   u32 offset;
 
   offset = g_battle_work[0xA] * 12;
-  D_80145BD6[offset]++;
+  battleCounterRecordTable[offset]++;
   offset = g_battle_work[0xA] * 12;
   D_80145BD7[offset]++;
   offset = g_battle_work[0xA] * 12;
   D_80145BD8[offset]++;
-  if ((s8)D_80145BD6[g_battle_work[0xA] * 12] == 0x10) {
+  if ((s8)battleCounterRecordTable[g_battle_work[0xA] * 12] == 0x10) {
     g_battle_work[2]++;
   }
 }

@@ -22,7 +22,7 @@ s32 mathSineFixed(s32 arg0);
 
 /* 0x8017A97C - packet opener: the sibling fan drawers of this family call it
  * on the primitive cursor before they fill a POLY_G3. */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* One 8-byte screen entry of this body's projection scratch: the projector and
  * the size-pair converter write the halfword pair at +0x00/+0x02 and this body
@@ -113,7 +113,7 @@ void renderConvertedExtentCentre(
 
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     next = (phase + 0x80) & 0xFFF;
     prim->x0 = screen[0].x;

@@ -3,7 +3,7 @@
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
-extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
+extern u16 projectedScreenPairState[]; /* @source 0x1F800034 @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 GetGraphType(void);
@@ -80,7 +80,7 @@ void renderRecordFlatLine(void) {
       (D_80143E6C % 48) * 2;
 
   RotTransPers3(v, v + 1, v + 2, (long*)&prim->x0, (long*)&prim->x1,
-                (long*)D_1F800034, &depth, &flag);
+                (long*)projectedScreenPairState, &depth, &flag);
   linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x10);
 

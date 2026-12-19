@@ -7,19 +7,19 @@ extern u8 D_80146867;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
 extern u16 D_801492D8;
 extern u16 D_801492DA;
 
-void func_8015C058(void);
-void func_8015B580(u32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -30,7 +30,7 @@ void func_801BE1B0(u32 arg0);
 void runSceneHandler(u8 index);
 void func_801C601C(u32 arg0);
 u8 findFreeRecord(void);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* @source 0x801F8C78
  * @behavior Slot 12 of the 31-word code-pointer run at 0x801FE288 (pointer
@@ -54,14 +54,14 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  *   the seeding and returns. Sub-state 3 waits for that record's row byte 0 to
  *   clear, then zeroes D_80146867, runs func_801BE1B0(0xA) and advances to 4.
  *   Sub-state 4, on progress 0x63, raises mode bit 8 of the shared halfword
- *   D_80146258 (0x80146258), queues cue func_80161C20(0x20, 0x64, 8), advances
+ *   D_80146258 (0x80146258), queues cue activateFrontendSelection(0x20, 0x64, 8), advances
  *   to 5 and raises mode bit 0x80 of D_80146258. Sub-state 5, on progress 0x71,
  *   runs func_801C601C(1) and advances to 6. Sub-state 6, on progress 0x7E,
  *   clears the effect-bank byte D_80146866, flips mode bit 8, runs
  *   runSceneHandler(0), advances to 7, flips mode bit 0x80 and seeds the front
  *   selector context resolveFrontSelection(0x1B, 0x220000, 0x260000, 0x80). Sub-state
- *   7 sets flag bits 0x3F of D_8014686C through func_8015B580, releases the
- *   overlay through func_8015C058, stores 1 in D_80146866 and returns the
+ *   7 sets flag bits 0x3F of D_8014686C through setSharedFlagBit, releases the
+ *   overlay through releaseFrontendOverlay, stores 1 in D_80146866 and returns the
  *   sub-state and primary-state bytes D_80146875 and D_80146874 (0x80146874)
  *   to zero. It takes no arguments and returns nothing; its 0x18-byte frame
  *   keeps only $ra, and the free-slot probe, the seeding row layout and the
@@ -74,8 +74,8 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * runLadderToggleRelease
  * (0x801F9678, slot 15 of the same run), which switches the same sub-state byte
  * through an absolute table, raises and flips mode bits of D_80146258, sets
- * flag bits of D_8014686C through func_8015B580 and releases the overlay
- * through func_8015C058, and of the exact sibling
+ * flag bits of D_8014686C through setSharedFlagBit and releases the overlay
+ * through releaseFrontendOverlay, and of the exact sibling
  * runLadderContextBits
  * (0x801F9134, slot 13), which clears the same D_80146867 effect-bank byte
  * before zeroing D_80146875 and D_80146874. The record seeding block is the
@@ -101,7 +101,7 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void runLadderRowsToggle(void) {
   switch (D_80146875) {
   case 0:
-    if (func_8015B5D4(D_8014686C, 0x35) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x35) == 0) {
       func_8015D404(0, 1);
     }
     func_8015D404(0, 0);
@@ -114,16 +114,16 @@ void runLadderRowsToggle(void) {
     u8  object_index;
 
     object_index = findFreeRecord();
-    scratch = &D_1F800000;
+    scratch = &scratchpadTypeFlagsTable;
     *scratch = object_index;
 
     if (object_index != 0xffu) {
       recordTable[(u32)object_index * 0x74u] = 1u;
-      D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-      *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
-      *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-      *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0x2C6;
-      D_80143FD1[(u32)*scratch * 0x74u] = 0x10u;
+      frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+      *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
+      *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+      *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x2C6;
+      frontEntryValueTable[(u32)*scratch * 0x74u] = 0x10u;
       D_80146875 = 2u;
     }
 
@@ -138,16 +138,16 @@ void runLadderRowsToggle(void) {
     }
 
     object_index = findFreeRecord();
-    scratch = &D_1F800000;
+    scratch = &scratchpadTypeFlagsTable;
     *scratch = object_index;
 
     if (object_index != 0xffu) {
       recordTable[(u32)object_index * 0x74u] = 1u;
-      D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-      *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
-      *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-      *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0x1FE;
-      D_80143FD1[(u32)*scratch * 0x74u] = 0x10u;
+      frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+      *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
+      *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+      *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x1FE;
+      frontEntryValueTable[(u32)*scratch * 0x74u] = 0x10u;
       D_80146875 = 3u;
       D_80146867 = *scratch;
     }
@@ -168,7 +168,7 @@ void runLadderRowsToggle(void) {
   case 4:
     if (g_ScenarioProgress == 0x63u) {
       D_80146258 |= 8;
-      func_80161C20(0x20u, 0x64, 8);
+      activateFrontendSelection(0x20u, 0x64, 8);
       D_80146875 = 5u;
       D_80146258 |= 0x80;
     }
@@ -190,8 +190,8 @@ void runLadderRowsToggle(void) {
     }
     break;
   case 7:
-    func_8015B580(D_8014686C, 0x3F);
-    func_8015C058();
+    setSharedFlagBit(D_8014686C, 0x3F);
+    releaseFrontendOverlay();
     D_80146866 = 1u;
     D_80146875 = 0u;
     D_80146874 = 0u;

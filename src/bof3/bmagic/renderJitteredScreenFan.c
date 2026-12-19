@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * primitive of every iteration before this body writes its fields. The payload
  * names that address only from this span, so the declaration keeps the raw name
  * and the generated undefined_funcs_auto.txt row for it. */
-void func_8017A97C(void *arg0);
+void seedTrianglePrimitive(void *arg0);
 
 /* Shared primitive linker: it takes the work record projection pair, the
  * primitive kind and the packet size, links the primitive at g_PrimCursor and
@@ -44,7 +44,7 @@ s32 GetGraphType(void);
  * is declared here and the generated undefined_syms_auto.txt row for
  * 0x1F800000 binds it. The tint cell itself is written at its own constant
  * address and read back at this base plus 0x0E. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Naming and shape evidence: the 668-byte span has no byte-identical twin - a
  * whole-span comparison against the 396 payloads under out/binaries finds it
@@ -80,7 +80,7 @@ extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
  *           otherwise, installs it at g_PrimCursor with dfe 0 and dtd 1, and
  *           links the draw-mode packet at the work record projection words 0x34
  *           and 0x38 with kind 2. It then takes a fresh g_PrimCursor POLY_G3,
- *           stamps it through func_8017A97C, marks it semi-transparent, writes
+ *           stamps it through seedTrianglePrimitive, marks it semi-transparent, writes
  *           the work record screen halfwords 0x2E and 0x30 into the primitive
  *           halfwords 0x08 and 0x0A as the shared centre vertex, and adds the
  *           mathSineFixed sample of the counter shifted left 9, scaled by the
@@ -124,7 +124,7 @@ void renderJitteredScreenFan(
   s32 tpage;
   s32 i;
 
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = (rand() & 0xF) + 0x40;
   *(u16 *)0x1F80000E = g_battle_work[9] * 10;
   i = 0;
@@ -140,7 +140,7 @@ void renderJitteredScreenFan(
                   FIELD_REF(s32, g_battle_work, 0x38u), 2, 0xC);
 
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
     primitive->x0 = FIELD_REF(u16, g_battle_work, 0x2Eu);
     primitive->y0 = FIELD_REF(u16, g_battle_work, 0x30u);

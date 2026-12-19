@@ -7,7 +7,7 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table, the third field a
  * trigger record is matched against. */
-extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind data */
 
 /* The two-record trigger table this payload carries at the tail of the data
  * span 0x801F442C, addressed as one byte symbol per field so each of the three
@@ -23,7 +23,7 @@ extern u8 D_801F45E7[]; /* @source 0x801F45E7 @kind data */
  * overlay's payload; Splat binds them through this target's generated
  * undefined-funcs map, so no target-map row is needed. */
 void func_8015B5F4(u32 arg0, s32 arg1);
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* @source 0x801F4364
  * @behavior Matches the two zero-extended word arguments and the shared
@@ -75,7 +75,7 @@ s32 setTriggerRecordFlag(
   i = 0;
   arg0 &= 0xFF;
   arg1 &= 0xFF;
-  mode = &D_80145E98;
+  mode = &recordGameModeTable;
   off = 0;
   for (; i < 2; i++, off += 4) {
     if (arg0 == D_801F45E4[off] && arg1 == D_801F45E5[off] &&
@@ -87,6 +87,6 @@ s32 setTriggerRecordFlag(
     return 0;
   }
   func_8015B5F4((u32)&exeFlagBank, D_801F45E7[i * 4]);
-  func_8015DF18(0x204);
+  queueFrontendCue(0x204);
   return 1;
 }

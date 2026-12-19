@@ -47,8 +47,8 @@ void advanceWeightedCounterTick(u8 active_count) {
   weight_offset = 0;
   offset = 0;
   do {
-    if (((volatile u8*)fairyRecords)[offset] != 0 && D_801455C9[offset] == match_kind) {
-      weight = D_801F2705[weight_offset] + 3;
+    if (((volatile u8*)fairyRecords)[offset] != 0 && fairyRecordKindTable[offset] == match_kind) {
+      weight = slotRedWeightTable[weight_offset] + 3;
       total += weight;
     }
     offset += 8;

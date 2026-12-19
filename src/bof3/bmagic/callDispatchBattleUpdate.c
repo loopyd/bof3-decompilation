@@ -16,7 +16,7 @@ typedef struct BmagicMagic13803DispatchTable {
 extern BmagicMagic13803DispatchTable D_801EEC10; /* @source 0x801EEC10 @kind data */
 
 /* Shared dispatch-context cell published around the handler call. */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * The original re-reads the cell after the handler call, so the second access
@@ -48,11 +48,11 @@ void callDispatchBattleUpdate(void) {
   u8 *work;
 
   handlers = D_801EEC10;
-  D_801459F0 = 0x800C3800;
+  dispatchContextState = 0x800C3800;
   handlers.handlers[g_battle_work[2]]();
   work = g_battle_work;
   if ((work[0] & 1) != 0) {
     queueUnprojectedActiveWork();
   }
-  D_801459F0 = 0x800D3800;
+  dispatchContextState = 0x800D3800;
 }

@@ -14,18 +14,18 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * literal address and re-reads the two radius cells for the four vertex
  * seeds; the pass loop reaches 0x1F800002 and 0x1F800004 as the seventh and
  * sixth halfwords below the phase pointer. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Tint pair. 0x1F80000A takes the signed work byte 0x5E times twelve and is
  * the base of two biased pointers: the phase block and, through the tint
  * pointer, the two colour lanes. 0x1F80000C takes the signed work byte 0x5E
  * shifted left three and is the second lane the colour stores read. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Phase cell of the pass loop, reached through the pointer four bytes above
  * the tint cell. Its low nibble counter shifted left eight is stored here and
@@ -36,13 +36,13 @@ extern s16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * the anchor 0x1F80001C and the remaining primed halfwords through their own
  * literal addresses, then the pass loop rolls the second and fourth vertices
  * into the first and third. */
-extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
 extern s16 D_1F800028; /* @source 0x1F800028 @kind data */
-extern s16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern s16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern s16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
@@ -117,27 +117,27 @@ void renderGouraudTintRing(
   s32 y;
   u8 i;
 
-  tint_cell = (u16 *)&D_1F80000A;
+  tint_cell = (u16 *)&scratchpadCentreXState;
   *tint_cell = (s8)g_battle_work[0x5E] * 12;
-  D_1F80000C = (s8)g_battle_work[0x5E] * 8;
-  D_1F800000 = g_battle_work[9] << 4;
+  scratchpadCentreYState = (s8)g_battle_work[0x5E] * 8;
+  scratchpadTypeFlagsTable = g_battle_work[9] << 4;
   i = 1;
-  D_1F800004 = (mathSineFixed(0x400) * D_1F800000) >> 12;
-  D_1F800008 = (mathCosineFixed(0x400) * D_1F800000) >> 12;
-  D_1F800000 = g_battle_work[9] * 18;
+  scratchpadAngleState = (mathSineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadWidthState = (mathCosineFixed(0x400) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadTypeFlagsTable = g_battle_work[9] * 18;
   phase = ((s8)g_battle_work[0x5F] + (rand() & 3)) << 5;
   D_1F80000E = phase;
-  D_1F800002 = (mathSineFixed(D_1F80000E) * D_1F800000) >> 12;
-  D_1F800006 = (mathCosineFixed(D_1F80000E) * D_1F800000) >> 12;
+  scratchpadParamState = (mathSineFixed(D_1F80000E) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadExtentState = (mathCosineFixed(D_1F80000E) * scratchpadTypeFlagsTable) >> 12;
   ring = (s16 *)(tint_cell + 2);
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
-  D_1F80001E = (mathCosineFixed(0) * D_1F800002) >> 12;
-  D_1F800020 = D_1F800018 = D_1F800006;
-  D_1F80002C = (mathSineFixed(0) * D_1F800004) >> 12;
-  D_1F80002E = (mathCosineFixed(0) * D_1F800004) >> 12;
-  D_1F800030 = D_1F800028 = D_1F800008;
+  mid->vx = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  scratchpadMidYState = (mathCosineFixed(0) * scratchpadParamState) >> 12;
+  D_1F800020 = scratchpadEdgeZState = scratchpadExtentState;
+  scratchpadFarXState = (mathSineFixed(0) * scratchpadAngleState) >> 12;
+  scratchpadFarYState = (mathCosineFixed(0) * scratchpadAngleState) >> 12;
+  D_1F800030 = D_1F800028 = scratchpadWidthState;
 
   shape = mid - 1;
   do {
@@ -162,7 +162,7 @@ void renderGouraudTintRing(
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
-    colors = (u16 *)&D_1F80000A;
+    colors = (u16 *)&scratchpadCentreXState;
     colors2 = colors + 1;
     RotTransPers4(shape, shape + 1, shape + 2, shape + 3, (long *)&prim->x0,
                   (long *)&prim->x1, (long *)&prim->x2, (long *)&prim->x3,

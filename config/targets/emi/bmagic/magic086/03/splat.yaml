@@ -36,7 +36,7 @@ segments:
     - c
     - initWorkActionSlots
     - '@source: src/bof3/bmagic/initWorkActionSlots2.c'
-    - '@behavior: Entry 0 of the six-word work byte 1 handler run at 0x801EEC04. Copies words 0x34, 0x38 and 0x3C of the shared battle record at 0x8014638C into the scratchpad work object, claims two 0x78-byte action slots with mode 0x1D, fills their flat pool fields and work-pose copies, calls func_8015D71C with selector 0x100, clears work bytes 0xB and 9 and increments work byte 1; takes no arguments and returns nothing.'
+    - '@behavior: Entry 0 of the six-word work byte 1 handler run at 0x801EEC04. Copies words 0x34, 0x38 and 0x3C of the shared battle record at 0x8014638C into the scratchpad work object, claims two 0x78-byte action slots with mode 0x1D, fills their flat pool fields and work-pose copies, calls requestResourceSelector with selector 0x100, clears work bytes 0xB and 9 and increments work byte 1; takes no arguments and returns nothing.'
   - - 580
     - asm
     - stateSubmitRecordEffect
@@ -52,7 +52,7 @@ segments:
     - c
     - decrementRecordCountersSubmit
     - '@source: src/bof3/bmagic/decrementRecordCountersSubmit2.c'
-    - '@behavior: Entry 4 of the six-word work byte 1 handler run at 0x801EEC04. Decrements the three leading counters of the 12-byte record selected by work byte 0xA in table 0x80145BD6 and, when the selected record signed leading counter reads zero, submits record 0x8014638C through func_80196718, forwards byte 0x80146384 to func_800AF814 and increments work byte 1; takes no arguments and returns nothing.'
+    - '@behavior: Entry 4 of the six-word work byte 1 handler run at 0x801EEC04. Decrements the three leading counters of the 12-byte record selected by work byte 0xA in table 0x80145BD6 and, when the selected record signed leading counter reads zero, submits record 0x8014638C through submitBattleRecord, forwards byte 0x80146384 to completeBattlerTarget and increments work byte 1; takes no arguments and returns nothing.'
   - - 1384
     - c
     - forwardBattleRaiseIs

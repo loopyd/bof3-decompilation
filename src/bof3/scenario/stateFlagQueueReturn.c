@@ -17,11 +17,11 @@ extern u32 D_8014686C;
  * the answer it returns is discarded here. */
 void func_8016666C(s32 arg0, s32 arg1);
 /* Shared scenario flag bit-set helper */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front-end cue dispatcher */
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 /* Shared overlay release helper */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801FB300
  * @behavior Primary-state 0x17 handler of this overlay. It reads the shared
@@ -29,8 +29,8 @@ void func_8015C058(void);
  *   unless that byte reads zero, so every action below runs on the entry step
  *   only. On that step it runs the shared helper func_8016666C with the amount
  *   0x32 and a zero flag, sets scenario flag bit 0x23 in the flag word
- *   D_8014686C through func_8015B580, queues the front-end cue 0x106 through
- *   func_8015DF18, releases the shared overlay selector through func_8015C058
+ *   D_8014686C through setSharedFlagBit, queues the front-end cue 0x106 through
+ *   queueFrontendCue, releases the shared overlay selector through releaseFrontendOverlay
  *   and returns the overlay to handler 0 by clearing the sub-state byte and the
  *   primary state byte D_80146874, in that order. It takes no arguments and
  *   returns nothing; its 0x18-byte frame keeps $ra and $s0, the $s0 held address
@@ -69,9 +69,9 @@ void stateFlagQueueReturn(void) {
     return;
   }
   func_8016666C(0x32, 0);
-  func_8015B580(D_8014686C, 0x23);
-  func_8015DF18(0x106);
-  func_8015C058();
+  setSharedFlagBit(D_8014686C, 0x23);
+  queueFrontendCue(0x106);
+  releaseFrontendOverlay();
   *state = 0;
   D_80146874 = 0;
 }

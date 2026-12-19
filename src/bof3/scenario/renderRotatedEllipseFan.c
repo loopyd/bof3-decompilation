@@ -6,7 +6,7 @@ extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind func
 extern void func_801AFE18(void* arg0); /* @source 0x801AFE18 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
 extern void func_801AFFD8(const void* arg0, void* arg1, void* arg2); /* @source 0x801AFFD8 @kind function */
-extern void func_8017A97C(void* arg0); /* @source 0x8017A97C @kind function */
+extern void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C @kind function */
 extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC @kind function */
 extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 @kind function */
 
@@ -59,7 +59,7 @@ void renderRotatedEllipseFan(VECTOR* point, s16 width, s16 height,
   dxy[1] += parity;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = screen[0];
     prim->y0 = screen[1];

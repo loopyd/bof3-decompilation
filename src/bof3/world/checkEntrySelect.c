@@ -17,12 +17,12 @@ u8 checkEntrySelect(void) {
   u8 sharedByteValue;
   s32 referenceByte;
 
-  if (D_80143FC9 == 4 && D_801E3208 == 0xFF && D_80145E92 == 3) {
-    if (scratchpadWorkPointer[6] == 0x16 && (D_801E3210[0x0E] & 0xF) == D_80143FC9) {
+  if (entryStateTable == 4 && activeRecordIndexState == 0xFF && workRecordTypeTable == 3) {
+    if (scratchpadWorkPointer[6] == 0x16 && (limitRecordPointerState[0x0E] & 0xF) == entryStateTable) {
       return 1;
     }
-    sharedBytes = D_801E3210;
-    sharedByteAddress = (u8*)&D_80143FCF;
+    sharedBytes = limitRecordPointerState;
+    sharedByteAddress = (u8*)&entryLimitTable;
     sharedByteValue = *sharedByteAddress;
     /* The sharedBytes byte enters the range difference as a promoted word value. */
     referenceByte = sharedBytes[0x0F];

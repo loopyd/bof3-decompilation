@@ -10,7 +10,7 @@ extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
  * by the sibling function at 0x801EF678 before this body runs. The body keeps
  * the address of the first cell in a register and reads the three halfwords as
  * its red, green and blue tint sources. */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad inner vertex halfword at 0x1F80001C. The body keeps its address
  * in a register and re-bases the quad frame by minus eight bytes; the two
@@ -64,7 +64,7 @@ void renderGradedQuadRing(void) {
   i = 1;
   inner = &D_1F80001C;
   ring = (SVECTOR *)(inner - 4);
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   *inner = mathSineFixed(0) >> 5;
   SPAD_REF(u16, 0x1Eu) = mathCosineFixed(0) >> 5;
   SPAD_REF(u16, 0x2Cu) = mathSineFixed(0) >> 4;

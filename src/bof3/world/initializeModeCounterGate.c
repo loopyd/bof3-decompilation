@@ -13,7 +13,7 @@ void initializeModeCounterGate(void)
   u8* counter;
 
   if (frontModeGate == 0) {
-    counter = &D_8014403D;
+    counter = &frontendStepState;
     (*counter)++;
     scratchpadWorkPointer[2] = 1;
     scratchpadWorkPointer[3] = 0;

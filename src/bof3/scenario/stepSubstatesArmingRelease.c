@@ -12,7 +12,7 @@ extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
 
 /* Shared main-RAM byte of the main executable: sub-state 0 switches on it to
- * pick the action id its request arms pass to func_80150224.
+ * pick the action id its request arms pass to startFrontendAction.
  * @source 0x80143F03 @kind unknown */
 extern u8 D_80143F03;
 
@@ -24,7 +24,7 @@ extern u8 workRecordField79Table;
 /* Shared gate halfword of the main executable: sub-states 3 and 5 return while
  * it reads non-zero.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared effect-bank byte of the main executable: sub-states 4 and 0x15 arm it
  * with 0x1F and the gating arms clear it.
@@ -34,7 +34,7 @@ extern u8 D_8014832E;
 /* Shared signed main-RAM byte of the main executable: sub-state 0x14 requires it
  * to read 1 before it selects a scenario flag.
  * @source 0x8014865F @kind unknown */
-extern s8 D_8014865F;
+extern s8 shopTransitionCodeState;
 
 /* Shared work byte of the main executable: sub-state 0x14 masks it with 0x7F and
  * selects one scenario flag per masked value.
@@ -42,13 +42,13 @@ extern s8 D_8014865F;
 extern u8 D_80145024;
 
 /* Shared scenario flag word of the main executable: every flag request passes it
- * to func_8015B580 and func_8015B5A8 as the word to arm or clear.
+ * to setSharedFlagBit and clearSharedFlagBit as the word to arm or clear.
  * @source 0x8014686C @kind data */
 extern u32 D_8014686C;
 
 /* Shared main-RAM byte of the main executable: the clearing arms zero it.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared main-RAM byte of the main executable: the clearing arms zero it.
  * @source 0x80146866 @kind unknown */
@@ -73,7 +73,7 @@ extern u8 D_80146875;
 /* Shared action trigger at 0x80150224: the sub-state 0 arms pass it the action
  * ids 0x18, 0x19 and 0x1A and sub-state 0x1E passes 0x20.
  * @source 0x80150224 @kind function */
-extern void func_80150224(s32 action_id);
+extern void startFrontendAction(s32 action_id);
 
 /* Shared front-end mode setter at 0x8014ECAC: sub-state 1 sets mode 0xD and
  * sub-state 4 sets mode 0xE through it.
@@ -102,12 +102,12 @@ extern u32 func_80163EA0(void);
 /* Shared front-end selection at 0x80161C20: sub-state 5 runs it with
  * (0x8B, 0x64, 8).
  * @source 0x80161C20 @kind function */
-extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* Shared front-end release helper at 0x8015C058: the releasing arms run it
  * before they clear the progress byte or the whole state.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared front-end context setter at 0x8019FA28: sub-state 0x14 requests the
  * kind 0x95 with the seed 0xBC and the two context words.
@@ -118,12 +118,12 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared scenario flag setter at 0x8015B580: sub-state 0x14 arms one flag of
  * the run 0x32 through 0x3B.
  * @source 0x8015B580 @kind function */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared scenario flag clearer at 0x8015B5A8: sub-state 0x14 clears the nine
  * flags of that run the selected value does not name.
  * @source 0x8015B5A8 @kind function */
-extern void func_8015B5A8(u32 arg0, s32 arg1);
+extern void clearSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Probe record for the case 1 arm: keeping the scenario progress byte in a
  * local read before the arm tests it, and taking the cell address from a
@@ -147,32 +147,32 @@ extern void func_8015B5A8(u32 arg0, s32 arg1);
  * front-end mode byte D_80143BB0 still reads 2, switches on the shared byte
  * D_80143F03 and then on workRecordField79Table through the two seven-entry absolute jump
  * tables at 0x801F7044 and 0x801F7064 to pass the shared action trigger
- * func_80150224 (0x80150224) the action ids 0x18, 0x19 and 0x1A before it arms
+ * startFrontendAction (0x80150224) the action ids 0x18, 0x19 and 0x1A before it arms
  * D_80143BB0 with 2 and advances to sub-state 1 or 0xA. Sub-state 1 takes one of
  * two exits on the shared progress byte g_ScenarioProgress (0x80146864): at
  * 0x0A it clears that byte, sets front-end mode 0xD through setFrontLocalMode
  * (0x8014ECAC), arms the effect group through func_801C16B8 (0x801C16B8) and
  * runs func_8015D554 (0x8015D554) with (0, 1, 4, 0x1E); the zero exit waits for
- * progress 5 and releases the front-end through func_8015C058 (0x8015C058). Sub-
+ * progress 5 and releases the front-end through releaseFrontendOverlay (0x8015C058). Sub-
  * states 2, 3 and 4 step a short setup chain: func_801636A0 (0x801636A0) with
- * (0, 1), then a wait on the shared gate halfword D_80143C40 with a clear of
+ * (0, 1), then a wait on the shared gate halfword frontModeGateState with a clear of
  * D_8014832E and a step gated on the masked func_80163EA0 (0x80163EA0) answer,
  * then front-end mode 0xE with D_8014832E armed to 0x1F; sub-state 5 waits on
- * the same gate halfword, runs func_80161C20 (0x80161C20) with (0x8B, 0x64, 8)
+ * the same gate halfword, runs activateFrontendSelection (0x80161C20) with (0x8B, 0x64, 8)
  * and releases the front-end. Sub-state 0x14 gates on D_80143BB0 reading 0 and
- * the signed shared byte D_8014865F reading 1, clears D_8014832E, advances to
+ * the signed shared byte shopTransitionCodeState reading 1, clears D_8014832E, advances to
  * 0x15 and selects one scenario flag per masked value of the shared work byte
  * D_80145024 through the twelve-entry absolute jump table at 0x801F7084: masked
- * values 7 through 0x12 arm the flag 0x32 through 0x3B with func_8015B580
- * (0x8015B580) and clear the other nine flags of that run with func_8015B5A8
+ * values 7 through 0x12 arm the flag 0x32 through 0x3B with setSharedFlagBit
+ * (0x8015B580) and clear the other nine flags of that run with clearSharedFlagBit
  * (0x8015B5A8), masked values 0x0B and 0x0C and every value outside 7 through
  * 0x12 leave the run untouched, and every path then requests the front-end
  * context kind 0x95 with the seed 0xBC and the context words 0xC8000 and 0xA8000
  * through resolveFrontSelection (0x8019FA28). Sub-state 0x15 arms D_8014832E with 0x1F,
  * releases the front-end, clears the progress byte and the window bytes
- * D_80146865, D_80146866 and D_80146867. Sub-states 0x1E, 0x1F and 0x20 drive
+ * scenarioWindowState, D_80146866 and D_80146867. Sub-states 0x1E, 0x1F and 0x20 drive
  * one front-end excursion through the armed byte D_80143BB0 and the progress
- * byte, run the action trigger func_80150224 with 0x20 and clear the progress
+ * byte, run the action trigger startFrontendAction with 0x20 and clear the progress
  * byte and those three window bytes on the way out, and every exiting arm
  * clears D_80146875 and D_80146874 to return the overlay to its idle entry. Its
  * 0xA60 bytes have no copy in the tree: a sixteen-byte window scan over every
@@ -201,13 +201,13 @@ void stepSubstatesArmingRelease(void) {
       case 4:
       case 6:
       case 7:
-        func_80150224(0x19);
+        startFrontendAction(0x19);
         D_80143BB0 = 2;
         D_80146875 = 1;
         return;
       case 5:
       case 8:
-        func_80150224(0x1A);
+        startFrontendAction(0x1A);
         D_80143BB0 = 2;
         D_80146875 = 0xA;
         return;
@@ -219,13 +219,13 @@ void stepSubstatesArmingRelease(void) {
       case 4:
       case 6:
       case 7:
-        func_80150224(0x18);
+        startFrontendAction(0x18);
         D_80143BB0 = 2;
         D_80146875 = 0xA;
         return;
       case 5:
       case 8:
-        func_80150224(0x19);
+        startFrontendAction(0x19);
         D_80143BB0 = 2;
         D_80146875 = 1;
         return;
@@ -252,7 +252,7 @@ void stepSubstatesArmingRelease(void) {
     if (value != 5) {
       return;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     *progress = 0;
     break;
   }
@@ -261,7 +261,7 @@ void stepSubstatesArmingRelease(void) {
     D_80146875 = 3;
     return;
   case 3:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
     D_8014832E = 0;
@@ -276,17 +276,17 @@ void stepSubstatesArmingRelease(void) {
     D_80146875 = 5;
     return;
   case 5:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       return;
     }
-    func_80161C20(0x8B, 0x64, 8);
-    func_8015C058();
+    activateFrontendSelection(0x8B, 0x64, 8);
+    releaseFrontendOverlay();
     break;
   case 10:
     if (D_80143BB0 == 2) {
       return;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     g_ScenarioProgress = 0;
     break;
   case 20:
@@ -294,139 +294,139 @@ void stepSubstatesArmingRelease(void) {
       return;
     }
     D_8014832E = 0;
-    if (D_8014865F != 1) {
+    if (shopTransitionCodeState != 1) {
       return;
     }
     D_80146875 = 0x15;
     switch (D_80145024 & 0x7F) {
     case 7:
-      func_8015B580(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 8:
-      func_8015B580(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 9:
-      func_8015B580(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 10:
-      func_8015B580(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 13:
-      func_8015B580(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 14:
-      func_8015B580(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 15:
-      func_8015B580(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 16:
-      func_8015B580(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 17:
-      func_8015B580(D_8014686C, 0x3A);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3B);
+      setSharedFlagBit(D_8014686C, 0x3A);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3B);
       break;
     case 18:
-      func_8015B580(D_8014686C, 0x3B);
-      func_8015B5A8(D_8014686C, 0x32);
-      func_8015B5A8(D_8014686C, 0x33);
-      func_8015B5A8(D_8014686C, 0x34);
-      func_8015B5A8(D_8014686C, 0x35);
-      func_8015B5A8(D_8014686C, 0x36);
-      func_8015B5A8(D_8014686C, 0x37);
-      func_8015B5A8(D_8014686C, 0x38);
-      func_8015B5A8(D_8014686C, 0x39);
-      func_8015B5A8(D_8014686C, 0x3A);
+      setSharedFlagBit(D_8014686C, 0x3B);
+      clearSharedFlagBit(D_8014686C, 0x32);
+      clearSharedFlagBit(D_8014686C, 0x33);
+      clearSharedFlagBit(D_8014686C, 0x34);
+      clearSharedFlagBit(D_8014686C, 0x35);
+      clearSharedFlagBit(D_8014686C, 0x36);
+      clearSharedFlagBit(D_8014686C, 0x37);
+      clearSharedFlagBit(D_8014686C, 0x38);
+      clearSharedFlagBit(D_8014686C, 0x39);
+      clearSharedFlagBit(D_8014686C, 0x3A);
       break;
     }
     resolveFrontSelection(0xBC, 0xC8000, 0xA8000, 0x95);
     return;
   case 21:
     D_8014832E = 0x1F;
-    func_8015C058();
+    releaseFrontendOverlay();
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     break;
@@ -436,7 +436,7 @@ void stepSubstatesArmingRelease(void) {
       return;
     }
     g_ScenarioProgress = 1;
-    func_80150224(0x20);
+    startFrontendAction(0x20);
     *armed = 2;
     D_80146875 = 0x1F;
     return;
@@ -453,9 +453,9 @@ void stepSubstatesArmingRelease(void) {
     if (*progress != 3) {
       return;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     *progress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     break;

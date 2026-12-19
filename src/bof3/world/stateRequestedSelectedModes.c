@@ -17,8 +17,8 @@ void stateRequestedSelectedModes(s32 state)
   mode = selectionMode;
   if ((mode == 4) || (mode == 6) || (mode == 0)) {
     modePtr = &selectionMode;
-    D_8014412B = 1;
+    modeAdvanceFlagState = 1;
     *modePtr = *modePtr + 1;
   }
-  D_8014412A = savedState;
+  requestedModeState = savedState;
 }

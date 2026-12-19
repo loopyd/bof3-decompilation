@@ -7,7 +7,7 @@
  * callee-saved register across the first call; writing both accesses on the
  * named symbol instead folds the address into each load and loses that base.
  * Each load still re-reads the cell, because the helper may republish it. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Scratchpad work-object pointer cell, spelled with the named cell the exact
  * lifts of this target already use. A named cell symbol lets the assembler fold
@@ -55,7 +55,7 @@ void stateBattleRecordRecord(
   u8 **recordCell;
   u8 *work;
 
-  recordCell = &D_8014638C;
+  recordCell = &battleSourceRecordState;
   func_800AF2B4(*recordCell, 0x60);
   if (func_800AF66C(*recordCell, 0x20000)) {
     work = D_1F800044;

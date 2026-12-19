@@ -21,7 +21,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * survive the mathSineFixed call, stores it with sw and re-reads it with lw, so
  * the body keeps one pointer local instead of naming the cell at each use. The
  * generated undefined_syms_auto.txt already binds the address. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared no-argument main-executable update helper. The call site sets up no
  * argument register and this body overwrites the answer immediately, so the
@@ -105,7 +105,7 @@ void stateTintOrbitAdvance(
   g_battle_work[0x5F] -= 4;
   advanceFrontWorkSequence();
   phase = ++g_battle_work[9];
-  cell = &D_1F800000;
+  cell = &scratchpadTypeFlagsTable;
   angle = (phase & 0x3F) << 6;
   *cell = angle;
   sample34 = mathSineFixed(angle);

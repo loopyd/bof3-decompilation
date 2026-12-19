@@ -14,7 +14,7 @@
  * candidate's base does not survive allocation, so both of those stores
  * rematerialise as absolute `lui $at; sb`, and the non-volatile stores are
  * emitted in a different order. Measured shapes: the previous
- * `(u8 *)&D_801485B8` base with `base - 0x24` matched 54 of 74 at 296 bytes;
+ * `(u8 *)&panelBandEnableState` base with `base - 0x24` matched 54 of 74 at 296 bytes;
  * the 0x80148570 base with 0x48/0x24 offsets used here matches 54 of 73 at 292
  * bytes; the same base as a plain `u8 *` with explicit volatile casts matches
  * 54 of 73 at 292 bytes. Nine earlier shapes with different store orders,
@@ -28,19 +28,19 @@ void resetPanelBandPosition(void) {
 
   base = BATTLE_UNK_80148570_BASE;
   base[0x48] = 1;
-  work = D_801EBF08;
+  work = battleMessageSlotState;
   D_801485BA = 3;
-  D_801485BB = 2;
+  panelPresetStepState = 2;
   D_801485B9 = 8;
   D_801485C2 = 0;
   D_801485C3 = 0xFF;
-  D_801485D8 = (u32)panelBandState;
-  D_801485BC = -0xAA;
-  D_801485C5 = 1;
-  D_801485BE = 0x3F;
-  D_801485C4 = work[5];
+  panelBandPointerState = (u32)panelBandState;
+  panelStartXState = -0xAA;
+  panelBandIndexState = 1;
+  panelStartYState = 0x3F;
+  panelConfigValueState = work[5];
   base[0x24] = 1;
-  D_80148597 = 1;
+  selectionSubstepState = 1;
   {
     u16 old_x;
     u16 old_y;
@@ -55,10 +55,10 @@ void resetPanelBandPosition(void) {
     D_8014859C = 0;
     D_801485A1 = 0;
     D_8014859D = 0;
-    D_80148570.first = 0;
+    battleSelectionState.first = 0;
     panelBandX = 0x140;
-    D_80148598 = old_x;
-    D_8014859A = old_y;
-    D_80148656 = work[5];
+    panelSavedXState = old_x;
+    panelSavedYState = old_y;
+    shopWorkBlockState = work[5];
   }
 }

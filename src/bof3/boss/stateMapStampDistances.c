@@ -30,12 +30,12 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * band at 0x801EB630 with the distance halfword +0x3E at 0x801EB66E, and
  * 0x80145EC4/0x80145EC8 are the same two words of the 0x140-stride local work
  * record at 0x80145E90 with its distance halfword +0x3E at 0x80145ECE. */
-extern s32 D_801EB664; /* @source 0x801EB664 @kind unknown */
+extern s32 enemyActionRecordTable; /* @source 0x801EB664 @kind unknown */
 extern s32 D_801EB668; /* @source 0x801EB668 @kind unknown */
 extern u16 D_801EB66E; /* @source 0x801EB66E @kind unknown */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind unknown */
-extern u16 D_80145ECE; /* @source 0x80145ECE @kind unknown */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind unknown */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind unknown */
+extern u16 sharedPositionDistanceState; /* @source 0x80145ECE @kind unknown */
 
 /* @source 0x800C1F28
  * @behavior Overlay handler at 0x800C1F28, word 4 of the six-word handler run
@@ -72,8 +72,8 @@ void stateMapStampDistances(void) {
   } else {
     stateMapBlockStamp(0, 2);
   }
-  D_801EB66E = sampleMapHeight(D_801EB664, D_801EB668);
-  D_80145ECE = sampleMapHeight(D_80145EC4, D_80145EC8);
+  D_801EB66E = sampleMapHeight(enemyActionRecordTable, D_801EB668);
+  sharedPositionDistanceState = sampleMapHeight(sharedPositionXState, sharedPositionYState);
   work = D_1F800044;
   work[0] &= 0xBF;
   D_1F800044[1] = 3;

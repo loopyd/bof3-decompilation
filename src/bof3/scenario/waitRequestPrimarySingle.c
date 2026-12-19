@@ -4,8 +4,8 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FDC1C
  * @behavior Overlay handler reached only indirectly: the address is word 12
@@ -14,12 +14,12 @@ void func_8015C088(void);
  * (0x801FD280) indexes with the signed byte returned by findPendingWorldRecord
  * (0x801FE474, 14) and calls with jalr, and that dispatcher returns this
  * handler's signed low byte, so no in-image jal targets this address. It first
- * takes the two-stage wait func_8015B5D4 on the shared flag word D_8014686C
+ * takes the two-stage wait testSharedFlagBit on the shared flag word D_8014686C
  * (0x8014686C, read with lui/lw into $a0) for wait id 0x2C: a non-zero return
  * means the wait is still running and the handler answers -1, materialised as
  * addiu $v0,$zero,-1 in the bnez delay slot, which is the early return jumping
  * to the shared epilogue. A zero return means the wait is done, so it runs the
- * shared front-end startup helper func_8015C088 and then requests primary scene
+ * shared front-end startup helper startFrontendSession and then requests primary scene
  * state 9 with secondary sub-state 0x14 by storing 0x14 in the shared sub-state
  * byte D_80146875 and then 9 in the shared state byte D_80146874, answering 1.
  * It takes no arguments, reads no other state and writes no other byte; the
@@ -38,8 +38,8 @@ void func_8015C088(void);
  * @residual none
  */
 s32 waitRequestPrimarySingle(void) {
-  if (func_8015B5D4(D_8014686C, 0x2C) == 0) {
-    func_8015C088();
+  if (testSharedFlagBit(D_8014686C, 0x2C) == 0) {
+    startFrontendSession();
     D_80146875 = 0x14;
     D_80146874 = 9;
     return 1;

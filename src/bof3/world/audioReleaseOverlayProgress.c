@@ -10,23 +10,23 @@ extern u8 fairyProgress[]; /* @source 0x801448EC @kind data */
 /* Shared progress byte of the released front-end work. */
 extern u8 D_80146867[]; /* @source 0x80146867 @kind data */
 
-void func_8015C058(void);
-void func_8015C088(void);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2C04
  * @behavior Steps the shared progress byte 0x801448EC through this overlay's
  *           front-end arm and release. While that byte reads 0 the body starts
- *           the shared front-end through func_8015C088 and advances the byte to
+ *           the shared front-end through startFrontendSession and advances the byte to
  *           1. While it reads 1 the body waits for the shared progress byte
  *           0x80146867 to read 2 and then releases the overlay through
- *           func_8015C058, clears 0x80146867, clears the shared state entry byte
+ *           releaseFrontendOverlay, clears 0x80146867, clears the shared state entry byte
  *           0x801448EB and returns the progress byte to 0. Any other progress
  *           value is left untouched. Takes no arguments and returns nothing.
  *
  * Shape: the switch topology and the release tail follow the reviewed sibling
  *        stepSharedModeStartAction1ThenReleaseOverlayOnPhaseChangeWorld02Area10513_801F3180,
  *        which carried the same switch on the signed byte 0x801448EC and the
- *        same release tail of func_8015C058 plus the cleared 0x801448EB, and
+ *        same release tail of releaseFrontendOverlay plus the cleared 0x801448EB, and
  *        whose gate measured exact. The reviewed sibling func_801F2C38 of
  *        world00/area016/13 gave the dispatch skeleton and the cell
  *        representation: `lb` of 0x801448EC through a signed cast of its array
@@ -50,12 +50,12 @@ void audioReleaseOverlayProgress(
     void) {
   switch (*(s8*)fairyProgress) {
   case 0:
-    func_8015C088();
+    startFrontendSession();
     fairyProgress[0] = 1;
     break;
   case 1:
     if (D_80146867[0] == 2) {
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146867[0] = 0;
       uiMode = 0;
       fairyProgress[0] = 0;

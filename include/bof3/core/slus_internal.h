@@ -30,103 +30,103 @@ enum {
 };
 
 /* @source 0x8018B308 @kind unknown */
-extern s16 D_8018B308;
+extern s16 channelProgramState;
 /* @source 0x8018B310 @kind unknown */
-extern s16 D_8018B310;
+extern s16 channelToneState;
 /* @source 0x8018B314 @kind unknown */
-extern s16 D_8018B314;
+extern s16 channelNoteState;
 /* @source 0x8018B318 @kind unknown */
-extern s16 D_8018B318;
+extern s16 channelVoiceState;
 /* @source 0x8018B31C @kind unknown */
-extern s16 D_8018B31C;
+extern s16 keyOnResultState;
 /* @source 0x8018B320 @kind unknown */
-extern s16 D_8018B320;
+extern s16 channelFineState;
 /* @source 0x8018B324 @kind unknown */
-extern s16 D_8018B324;
+extern s16 channelLeftVolumeState;
 /* @source 0x8018B328 @kind unknown */
-extern s16 D_8018B328;
+extern s16 channelRightVolumeState;
 /* @source 0x8018B32C @kind unknown */
-extern s16 D_8018B32C;
+extern s16 baseFadeState;
 /* @source 0x8018B330 @kind unknown */
-extern s16 D_8018B330;
+extern s16 innerProgramState;
 /* @source 0x8018B338 @kind unknown */
-extern s16 D_8018B338;
+extern s16 innerToneState;
 /* @source 0x8018B33C @kind unknown */
-extern s16 D_8018B33C;
+extern s16 innerNoteState;
 /* @source 0x8018B340 @kind unknown */
-extern s16 D_8018B340;
+extern s16 innerVoiceState;
 /* @source 0x8018B344 @kind unknown */
-extern s16 D_8018B344;
+extern s16 innerVoiceHandleState;
 /* @source 0x8018B348 @kind unknown */
-extern s16 D_8018B348;
+extern s16 innerFineState;
 /* @source 0x8018B34C @kind unknown */
-extern s16 D_8018B34C;
+extern s16 innerLeftVolumeState;
 /* @source 0x8018B350 @kind unknown */
-extern s16 D_8018B350;
+extern s16 innerRightVolumeState;
 /* @source 0x8018B354 @kind unknown */
-extern s16 D_8018B354;
+extern s16 innerFadeState;
 /* @source 0x8018B358 @kind unknown */
-extern s16 D_8018B358;
+extern s16 middleProgramState;
 /* @source 0x8018B360 @kind unknown */
-extern s16 D_8018B360;
+extern s16 middleToneState;
 /* @source 0x8018B364 @kind unknown */
-extern s16 D_8018B364;
+extern s16 middleNoteState;
 /* @source 0x8018B368 @kind unknown */
-extern s16 D_8018B368;
+extern s16 middleVoiceState;
 /* @source 0x8018B36C @kind unknown */
-extern s16 D_8018B36C;
+extern s16 middleVoiceHandleState;
 /* @source 0x8018B370 @kind unknown */
-extern s16 D_8018B370;
+extern s16 middleFineState;
 /* @source 0x8018B374 @kind unknown */
-extern s16 D_8018B374;
+extern s16 middleLeftVolumeState;
 /* @source 0x8018B378 @kind unknown */
-extern s16 D_8018B378;
+extern s16 middleRightVolumeState;
 /* @source 0x8018B37C @kind unknown */
-extern s16 D_8018B37C;
+extern s16 middleFadeState;
 /* @source 0x8018B380 @kind unknown */
-extern s16 D_8018B380;
+extern s16 outerProgramState;
 /* @source 0x8018B388 @kind unknown */
-extern s16 D_8018B388;
+extern s16 outerToneState;
 /* @source 0x8018B38C @kind unknown */
-extern s16 D_8018B38C;
+extern s16 outerNoteState;
 /* @source 0x8018B390 @kind unknown */
-extern s16 D_8018B390;
+extern s16 outerVoiceState;
 /* @source 0x8018B394 @kind unknown */
-extern s16 D_8018B394;
+extern s16 outerVoiceHandleState;
 /* @source 0x8018B398 @kind unknown */
-extern s16 D_8018B398;
+extern s16 outerFineState;
 /* @source 0x8018B39C @kind unknown */
-extern s16 D_8018B39C;
+extern s16 outerLeftVolumeState;
 /* @source 0x8018B3A0 @kind unknown */
-extern s16 D_8018B3A0;
+extern s16 outerRightVolumeState;
 /* @source 0x8018B3A4 @kind unknown */
-extern s16 D_8018B3A4;
+extern s16 outerFadeState;
 /* @source 0x8018B30C @kind unknown */
-extern s16 D_8018B30C;
+extern s16 cueVabIdState;
 /* @source 0x8018B3D8 @kind unknown */
-extern s16 D_8018B3D8;
+extern s16 cueLeftVolumeState;
 /* @source 0x8018B3DC @kind unknown */
-extern s16 D_8018B3DC;
+extern s16 cueRightVolumeState;
 /* @source 0x8018B3E4 @kind unknown */
-extern s16 D_8018B3E4;
+extern s16 cueLayerCountState;
 /* @source 0x8018B3E8 @kind unknown */
-extern u16 D_8018B3E8;
+extern u16 currentCueArbitrationState;
 /* @source 0x8018B3EC @kind unknown */
-extern u16 D_8018B3EC;
+extern u16 previousCueArbitrationState;
 /* @source 0x8018B3F0 @kind unknown */
-extern u16 D_8018B3F0;
+extern u16 acceptedCueVoiceState;
 /* @source 0x8018B3F4 @kind unknown */
-extern s16 D_8018B3F4;
+extern s16 cueVolumeEnableState;
 /* @source 0x8018B404 @kind unknown */
-extern s16 D_8018B404;
+extern s16 currentCueRowState;
 /* @source 0x8018B408 @kind unknown */
-extern s16 D_8018B408;
+extern s16 currentCueHandlerState;
 /* @source 0x8018232A @kind unknown */
-extern s8  D_8018232A;
+extern s8  cueVoiceGateState;
 /* @source 0x8018232C @kind table */
 extern void (*soundCueHandlerTable[])(u32);
 /* @source 0x8018E140 @kind unknown */
-extern s32 D_8018E140[];
+extern s32 voiceKeyStatusTable[];
 
 /* @source 0x801C8964 @kind table */
 extern const ItemObject      ITEM_OBJECTS[];

@@ -2,7 +2,7 @@
 
 /* Overlay-wide step cell group. Byte 0 is the step this overlay's handlers
  * advance by one or roll back by one as their commu request completes. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* Current commu request: mode byte plus its two parameter bytes. */
 extern u8 D_801D4DF4; /* @source 0x801D4DF4 @kind data */
@@ -25,9 +25,9 @@ void statePublishRequestMode(void) {
     u8 step;
 
     D_801D4DF4 = 1;
-    step = D_801F294C;
+    step = overlayStepGroupState;
     D_801D4DF8 = 0;
     D_801D4DFC = 0;
     D_801D4E0C = 0xB5;
-    D_801F294C = step + 1;
+    overlayStepGroupState = step + 1;
 }

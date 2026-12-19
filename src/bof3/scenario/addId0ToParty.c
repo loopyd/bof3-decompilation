@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801C187C(s32 arg0);
+void tearEffectById(s32 arg0);
 /* @source 0x801FD36C
  * @behavior Thin overlay wrapper: calls the helper at 0x801C187C with argument zero.
  * @status exact
@@ -8,5 +8,5 @@ void func_801C187C(s32 arg0);
  * @residual none
  */
 void addId0ToParty(void) {
-  func_801C187C(0);
+  tearEffectById(0);
 }

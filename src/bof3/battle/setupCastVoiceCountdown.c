@@ -25,7 +25,7 @@ void setupCastVoiceCountdown(void) {
   Battle03LocalWork* tail;
 
   if (func_80162D00() != 0) {
-    work = D_80146250;
+    work = publishedWorkRecordState;
     if (work->unk_119 == 4u) {
       if ((work->unk_128 & 0x2u) == 0u) {
         if (scanTriggerTableSubmit(work->unk_79, D_801463CD) != 0u) {
@@ -43,8 +43,8 @@ void setupCastVoiceCountdown(void) {
     } else {
       D_1F800044->unk_09 = 0;
     }
-    if ((D_801CA71C[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) == 0u) {
-      tail = D_80146250;
+    if ((selectionKindMaskTable[BATTLE_GLOBAL_HALF_63C0].mask_00 & 0x800u) == 0u) {
+      tail = publishedWorkRecordState;
       if ((tail->unk_128 & 0x2u) != 0u) {
         D_1F800044->unk_09 = D_801EB23C[dragonFormCode];
       } else {

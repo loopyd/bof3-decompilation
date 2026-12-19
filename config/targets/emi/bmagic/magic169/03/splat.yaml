@@ -88,7 +88,7 @@ segments:
     - c
     - decrementCountersSubmitRecord
     - '@source: src/bof3/bmagic/decrementCountersSubmitRecord.c'
-    - '@behavior: Entry 8 of the thirteen-word code pointer run at 0x801EEC04: decrements bytes 0x00, 0x01 and 0x02 of the 12-byte record selected by work byte 0xA in the table at 0x80145BD6, decrements work byte 9, and when that countdown reaches zero submits the 0x140-byte record at 0x80145E90 selected by work byte 4 through func_80196718, calls func_800AF814 with work byte 4 and increments work byte 2.'
+    - '@behavior: Entry 8 of the thirteen-word code pointer run at 0x801EEC04: decrements bytes 0x00, 0x01 and 0x02 of the 12-byte record selected by work byte 0xA in the table at 0x80145BD6, decrements work byte 9, and when that countdown reaches zero submits the 0x140-byte record at 0x80145E90 selected by work byte 4 through submitBattleRecord, calls completeBattlerTarget with work byte 4 and increments work byte 2.'
   - - 3024
     - asm
     - decrementLinkedCounter

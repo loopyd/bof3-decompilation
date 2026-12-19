@@ -3,7 +3,7 @@
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -17,8 +17,8 @@ extern u8 D_80146875;
 /* @source 0x80144F28 @kind unknown */
 extern u8 exeFlagBank;
 
-void func_8015C088(void);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+void startFrontendSession(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FDEA4
  * @behavior Overlay coordinate-lookup handler reached only indirectly: no
@@ -27,10 +27,10 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * that dispatchCoordinateLookup (0x801FDD14)
  * indexes with the answer of findPendingWorldRecord and calls with jalr, so this body
  * takes no arguments and answers 1. It first runs the shared flag tester
- * func_8015B5D4 (0x8015B5D4) on the shared scenario flag word D_8014686C
+ * testSharedFlagBit (0x8015B5D4) on the shared scenario flag word D_8014686C
  * (0x8014686C) for flag 0x27; a zero answer runs the shared front-end startup
- * helper func_8015C088 (0x8015C088), clears the shared progress byte
- * g_ScenarioProgress (0x80146864) and the shared bytes D_80146865..D_80146867
+ * helper startFrontendSession (0x8015C088), clears the shared progress byte
+ * g_ScenarioProgress (0x80146864) and the shared bytes scenarioWindowState..D_80146867
  * (0x80146865..0x80146867) in that order, and clears the shared sub-state byte
  * D_80146875 (0x80146875). A non-zero answer tests the main-RAM flag bank at
  * exeFlagBank (0x80144F28), passed by address as the tester base, for flags 5
@@ -55,39 +55,39 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @residual none
  */
 s32 waitMainRamProgress(void) {
-  if (func_8015B5D4(D_8014686C, 0x27) == 0) {
-    func_8015C088();
+  if (testSharedFlagBit(D_8014686C, 0x27) == 0) {
+    startFrontendSession();
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0x0F;
     return 1;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 5) == 0 ||
-      func_8015B5D4((u32)&exeFlagBank, 6) == 0) {
-    func_8015C088();
+  if (testSharedFlagBit((u32)&exeFlagBank, 5) == 0 ||
+      testSharedFlagBit((u32)&exeFlagBank, 6) == 0) {
+    startFrontendSession();
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0x0F;
     return 1;
   }
-  if (func_8015B5D4(D_8014686C, 0x2C) == 0) {
-    func_8015C088();
+  if (testSharedFlagBit(D_8014686C, 0x2C) == 0) {
+    startFrontendSession();
     D_80146875 = 5;
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146874 = 0x0F;
     return 1;
   }
   else {
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 0x1E;
     D_80146874 = 0x0F;
     return 1;

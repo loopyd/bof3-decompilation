@@ -4,7 +4,7 @@ extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 extern u8 D_801F5198[];
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);
 
 /* @source 0x801F43FC
@@ -16,7 +16,7 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1);
  *           pointer cell 0x1F800044, takes its cursor byte 0x0B as an index
  *           into the four-byte flag-number table 0x801F5198 and probes that
  *           flag number in the flag bank at 0x80144ED0 through the shared flag
- *           tester func_8015B5D4. When the flag is set, stores 9 into the
+ *           tester testSharedFlagBit. When the flag is set, stores 9 into the
  *           record byte at 0x09, which its neighbours at 0x801F4340 and
  *           0x801F447C count down before advancing the same record state byte,
  *           and increments the record state byte at 0x02 so the next dispatch
@@ -32,7 +32,7 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1);
  */
 void stateIndexedFlagDraw(
     void) {
-  if (func_8015B5D4((u32)&D_80144ED0, D_801F5198[scratchpadWorkPointer[0xB]]) != 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, D_801F5198[scratchpadWorkPointer[0xB]]) != 0) {
     scratchpadWorkPointer[9] = 9;
     scratchpadWorkPointer[2]++;
   }

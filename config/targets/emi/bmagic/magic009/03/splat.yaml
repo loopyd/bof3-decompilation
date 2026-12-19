@@ -64,7 +64,7 @@ segments:
     - c
     - decrementCopyMotionPair
     - '@source: src/bof3/bmagic/decrementCopyMotionPair.c'
-    - '@behavior: Work-byte-2 handler entered as entry 0 of the handler run at 0x801EF8A4. Decrements the work object countdown byte 0x9 and, on zero, copies the 0x8014638C record byte 0x8 into work byte 0x8, stores the step triplet row the work byte 0xB selects into work words 0xC and 0x10, calls func_801DD350, adds the record words 0x34 and 0x38 into the work words 0x34 and 0x38, sets work word 0x3C from the record word 0x3C plus the row z word, calls func_800AF764, then clears work byte 0xA and advances work byte 0x2.'
+    - '@behavior: Work-byte-2 handler entered as entry 0 of the handler run at 0x801EF8A4. Decrements the work object countdown byte 0x9 and, on zero, copies the 0x8014638C record byte 0x8 into work byte 0x8, stores the step triplet row the work byte 0xB selects into work words 0xC and 0x10, calls func_801DD350, adds the record words 0x34 and 0x38 into the work words 0x34 and 0x38, sets work word 0x3C from the record word 0x3C plus the row z word, calls updateBattleWorkPass, then clears work byte 0xA and advances work byte 0x2.'
   - - 1748
     - c
     - incrementPairReachLimit

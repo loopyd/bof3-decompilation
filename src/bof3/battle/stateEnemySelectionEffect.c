@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 extern u8 D_80145BD4[]; /* @source 0x80145BD4 @kind unknown */
-extern u8 D_80145BD6[]; /* @source 0x80145BD6 @kind unknown */
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 @kind unknown */
 void func_80196670(u8 arg0); /* @source 0x80196670 */
 
 /* @source 0x801E38C0
@@ -24,9 +24,9 @@ void stateEnemySelectionEffect(void) {
   record = &D_80145BD4[offset];
   record[4] = factor;
   record[3] = factor;
-  D_80145BD6[offset] = factor;
+  battleCounterRecordTable[offset] = factor;
   if (battleSelectionGate != 0) {
-    if (*D_801EB4D8 == battleWork[5] || (*D_801EB4D8 & 0x40) != 0) {
+    if (*activeSelectionSlotState == battleWork[5] || (*activeSelectionSlotState & 0x40) != 0) {
       return;
     }
   }

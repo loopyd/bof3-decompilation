@@ -13,7 +13,7 @@ extern u8* D_1F800044;
 extern u8 D_80143BB0;
 
 /* Shared main-program front-end action helper at 0x80150224. */
-void func_80150224(s32 action_id);
+void startFrontendAction(s32 action_id);
 
 void renderFullscreenColorTile(void);
 
@@ -28,7 +28,7 @@ void renderFullscreenColorTile(void);
  * re-reading the cell before every channel because a store through the loaded
  * pointer may alias the cell; this is the ramp that the preceding entry
  * 0x801F2CC4 seeds with a 0x3C frame countdown. When the countdown reaches zero
- * it queues area action 0x86 through the shared front-end helper func_80150224,
+ * it queues area action 0x86 through the shared front-end helper startFrontendAction,
  * re-reads the cell, latches the shared phase byte D_80143BB0 to 2, and moves
  * the record's dispatch byte at 0x01 to 2 so the next frame reaches entry 2,
  * 0x801F2DBC. Every path then calls renderFullscreenColorTile to redraw the
@@ -53,7 +53,7 @@ void stateColorTripletRamp(void) {
     work = D_1F800044;
     work[0x5F] += 1;
   } else {
-    func_80150224(0x86);
+    startFrontendAction(0x86);
     work = D_1F800044;
     D_80143BB0 = 2;
     work[1] = 2;

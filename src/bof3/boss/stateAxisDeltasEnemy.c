@@ -9,13 +9,13 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Battle selection byte in main RAM, outside this overlay's image. The battle
  * targets own the address; this lift only reads it as the enemy action record
  * index, the same selector the exact battle lift func_800A36F0 and the sibling
- * boss handler at 0x800C24DC read through D_80146374 - 3. Declared volatile
+ * boss handler at 0x800C24DC read through actingBattlerIndexState - 3. Declared volatile
  * because the original re-reads the byte and recomputes the whole scaled index
  * for each of the three record fields instead of keeping the fetched byte live;
  * a plain load let the index computation fold to one copy. Splat binds the
  * address through this target's generated undefined_syms_auto.txt, so no
  * target-map row is added here. */
-extern volatile u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern volatile u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 
 /* One 0x118-byte enemy action record. The shared battle header
@@ -37,7 +37,7 @@ typedef struct Boss033EnemyActionRecord {
 /* Shared enemy action record array in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added here. */
-extern Boss033EnemyActionRecord D_801EB664[]; /* @source 0x801EB664 @kind unknown */
+extern Boss033EnemyActionRecord enemyActionRecordTable[]; /* @source 0x801EB664 @kind unknown */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
@@ -82,16 +82,16 @@ void stateAxisDeltasEnemy(
   u8 *work;
 
   if (stepActiveWorkSequence()) {
-    sel = &D_80146374;
+    sel = &actingBattlerIndexState;
     work = scratchpadWorkPointer;
     *(s32 *)(work + 0xC) =
-        (D_801EB664[sel[0] - 3u].unk_00 - *(s32 *)(work + 0x34)) / 16;
+        (enemyActionRecordTable[sel[0] - 3u].unk_00 - *(s32 *)(work + 0x34)) / 16;
     *(s32 *)(work + 0x10) =
-        (D_801EB664[sel[0] - 3u].unk_04 - *(s32 *)(work + 0x38)) / 16;
+        (enemyActionRecordTable[sel[0] - 3u].unk_04 - *(s32 *)(work + 0x38)) / 16;
     *(s32 *)(work + 0x14) = 0x40;
     *(s32 *)(work + 0x20) = -8;
     *(s32 *)(work + 0x18) =
-        (D_801EB664[sel[0] - 3u].unk_08 - *(s32 *)(work + 0x3C)) / 16;
+        (enemyActionRecordTable[sel[0] - 3u].unk_08 - *(s32 *)(work + 0x3C)) / 16;
     work[2]++;
     stepActiveWorkSequence();
   }

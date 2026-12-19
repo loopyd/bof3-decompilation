@@ -12,7 +12,7 @@ extern u8 D_80144984[];
  * byte 0x06, which this panel tests against the level cap, and the experience
  * word at record byte 0x08, which it formats into the experience row.
  * @source 0x8014496E @kind data */
-extern u8 D_8014496E[];
+extern u8 partyLevelTable[];
 /* @source 0x80144970 @kind data */
 extern u8 D_80144970[];
 
@@ -108,7 +108,7 @@ typedef struct ShisuAttributeBlock {
  *   0x20($sp) and the alignment byte to 0x18($sp) across the calls.
  *   The payload names this span from the jal at 0x801D6ED0 inside
  *   func_801D6E38, which passes the task origin halfwords, the leading byte of
- *   the 0x140-byte record D_80145FCC[task byte 0xC] and the low byte of its own
+ *   the 0x140-byte record characterIndexTable[task byte 0xC] and the low byte of its own
  *   second argument, right after the equipment-slot block
  *   renderEquipSlotRows for the same arguments. One payload cmp
  *   proved these 0x3A0 bytes equal func_801D37AC at 0x801D37AC in
@@ -171,7 +171,7 @@ void renderMemberAttributesExp(s16 x, s16 y,
   drawGlyphString((s16)(x + 0x4E), (s16)(y + 0x30), align, D_80145AD4);
   renderTpageGraphType((u16)(x + 0x36),
                                                    (u16)(y + 0x39), 5, flag);
-  level = D_8014496E[index * 164];
+  level = partyLevelTable[index * 164];
   if (level < 0x63) {
     sprintf((char*)D_80145AD4, D_801D0C28,
             sumLevelExp(index, (u8)(level + 1)));

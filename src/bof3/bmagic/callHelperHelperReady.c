@@ -26,7 +26,7 @@ u8 stepActiveWorkSequence(void);
  * AndAdvanceWorkByte2WhenZeroBmagicMagic15103_801EFC68) and declare the same
  * one-argument prototype. Splat binds the address through this target's
  * generated undefined_funcs_auto.txt, so no target-map row is needed. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* @source 0x801F047C
  * @behavior Entry 3 (index 3) of the six-entry handler table at 0x801EEC58
@@ -50,7 +50,7 @@ void func_8015D71C(s32 arg0);
  */
 void callHelperHelperReady(void) {
   if (stepActiveWorkSequence() != 0u) {
-    func_8015D71C(0x101);
+    requestResourceSelector(0x101);
     g_battle_work[9] = 0xF;
     g_battle_work[2]++;
   }

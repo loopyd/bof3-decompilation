@@ -19,7 +19,7 @@ extern u8* D_1F800044;
  * area048 lifts 0x801F48DC and 0x801F49C8 read the same cell.
  * @source 0x80148210 @kind unknown
  */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Shared facing halfword of the main executable. It is cleared here together
  * with the work record's word +0x14, the pair the exact World01 area048 lifts
@@ -44,7 +44,7 @@ extern s32 D_8014930C;
  * purpose, and this body passes its own mode literal 7.
  * @source 0x801C5DFC
  */
-extern void func_801C5DFC(u8 mode);
+extern void updateViewForMode(u8 mode);
 
 /* @source 0x801F373C
  * @behavior Overlay step handler reached from data rather than from a call, so
@@ -64,7 +64,7 @@ extern void func_801C5DFC(u8 mode);
  * Naming evidence: byte +0x07 of the record published at 0x80148210 is the byte
  *   the exact World01 area048 lifts write a scaled value into (a shifted mode
  *   there, the remapped +0x34 coordinate word at World03 area141 0x801F35E4)
- *   and func_801C5DFC is the shared view routine those lifts and the World03
+ *   and updateViewForMode is the shared view routine those lifts and the World03
  *   area144 lift 0x801F3C78 name. The shared halfword 0x80149330 with the work
  *   record's word +0x14 are the facing pair the same lifts clear, and
  *   0x80149308/0x8014930C are the shared packet-submission coordinate pair the
@@ -96,10 +96,10 @@ void stateScaleStoreReset(
   u8* record;
   u8* tail;
 
-  D_80148210[7] = (s32)(FIELD_REF(u32, D_1F800044, 0x34) - 0x160000u) >> 15;
-  func_801C5DFC(7);
+  workCounterRecordState[7] = (s32)(FIELD_REF(u32, D_1F800044, 0x34) - 0x160000u) >> 15;
+  updateViewForMode(7);
   work = D_1F800044;
-  record = D_80148210;
+  record = workCounterRecordState;
   D_80149330 = 0;
   *(u32*)(work + 0x14) = 0;
   record[0] |= 0x40;

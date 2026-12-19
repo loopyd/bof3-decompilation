@@ -18,10 +18,10 @@ void commitMasterSelectionReset(void)
     u8 recordIndex;
 
     if (D_80143BB0 != 2) {
-        value = D_801D4270[masterIndex];
+        value = masterSlotValueTable[masterIndex];
         if (value != 0xFF) {
             recordIndex = D_80146867;
-            D_80146889[recordIndex * 152] = value;
+            slotPanelFlagTable[recordIndex * 152] = value;
         }
         modeIndex = 0;
         fairyProgress++;

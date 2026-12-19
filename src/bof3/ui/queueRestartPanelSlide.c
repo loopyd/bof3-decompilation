@@ -9,6 +9,6 @@
  */
 void queueRestartPanelSlide(void) {
   game_queue_frontend_cue(0x102);
-  D_801D4289 = 4;
-  D_801D4286 = D_801D4286 + 1;
+  panelSlidePhaseState = 4;
+  handlerIndexState = handlerIndexState + 1;
 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic
@@ -14,14 +14,14 @@ void clearQueuedSlotState(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. It lives in the main executable, outside this
+ * markBattlerTargetReady consumes. It lives in the main executable, outside this
  * overlay, so it keeps its address-qualified name; Splat's generated
  * undefined_syms_auto.txt already binds the address for the asm spans. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Shared battle global halfword at 0x801462E8. It lives in the main
  * executable, outside this overlay, so it keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EEE84
  * @behavior Entry index 1 of the two-entry work-byte-1 handler run that the
@@ -34,7 +34,7 @@ extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  *           materialised into a register ahead of the branch instead of being
  *           tested against zero or a mask. Only on that equality does it load
  *           the shared battle byte at 0x80146384 unsigned and pass it to the
- *           shared helper func_800A9820, raise bit 0x4 of the shared battle
+ *           shared helper markBattlerTargetReady, raise bit 0x4 of the shared battle
  *           global halfword at 0x801462E8 (unsigned halfword load, ori,
  *           halfword store that re-materialises the address into $at) and then
  *           invoke the shared helper clearQueuedSlotState. It takes no arguments,
@@ -61,8 +61,8 @@ void forwardBattleRaiseIs(void) {
   u8 *work = g_battle_work;
 
   if (work[0xB] == 0xFF) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

@@ -5,7 +5,7 @@
  * records, one per party slot, whose bytes 0x0E through 0x13 hold the six
  * equipped ids this body draws.
  * @source 0x80144968 @kind table */
-extern u8 D_80144968[];
+extern u8 characterRecordTable[];
 
 /* Equipment object tables of the main executable, whose record strides come
  * from include/data/equipment.h: 0x18, 0x16 and 0x14 bytes.
@@ -36,7 +36,7 @@ extern void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
  * @behavior Equipment-slot block of the BATE overlay: it paints the inset
  *   backing rectangle of the block through func_801AED54 at (x+2, y+0x44) with
  *   the size 0x87 by 0x58 and the shade 0xF1, then draws the six equipped slots
- *   of the 164-byte field record the index byte selects out of D_80144968 - the
+ *   of the 164-byte field record the index byte selects out of characterRecordTable - the
  *   weapon record of WEAPON_OBJECTS for record byte 0x0E, the armor records of
  *   ARMOR_OBJECTS for bytes 0x0F through 0x11 and the accessory records of
  *   ACCESSORY_OBJECTS for bytes 0x12 and 0x13. Each slot is submitted through
@@ -46,7 +46,7 @@ extern void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
  *   y+0x49/0x56/0x63/0x70/0x84/0x91) through func_801AEA80 with that same flag
  *   byte as the fourth argument. The payload names this span only from the jal
  *   at 0x801D5EFC inside func_801D5E90, which passes the task origin halfwords,
- *   the leading byte of the 0x140-byte record D_80145FCC[task byte 0xC] and the
+ *   the leading byte of the 0x140-byte record characterIndexTable[task byte 0xC] and the
  *   low byte of its own second argument, right after painting the panel backing
  *   through drawFramedTexturedPanel and right before the jal it makes to func_801D37AC
  *   for the same arguments. Its 0x38-byte frame keeps $s0 through $s6 and $ra.
@@ -63,7 +63,7 @@ void renderEquipSlotRows(s16 x, s16 y, u8 index, u8 flag) {
 
   align = flag ? 7 : 0;
   func_801AED54((s16)(x + 2), (s16)(y + 0x44), 0x87, 0x58, 0xF1);
-  record = &D_80144968[index * 164];
+  record = &characterRecordTable[index * 164];
   drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x46), align, 8,
                 (u32)&WEAPON_OBJECTS[record[0x0E]]);
   drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x53), align, 8,

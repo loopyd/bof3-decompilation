@@ -12,21 +12,21 @@ extern u8 uiMode;
 extern u8 fairyProgress;
 /* Shared area status byte, read unsigned with `lbu` and cleared with `sb`.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F2C04
  * @behavior Four-state overlay handler keyed by the shared state-entry
  *   progress byte fairyProgress read once as a signed byte through an address
  *   local kept in $s1 across the release call. Progress 0 advances the byte to
- *   1. Progress 1 reads the shared area status byte D_80146865; when it reads
- *   2 the body runs the shared overlay release helper func_8015C058, clears
+ *   1. Progress 1 reads the shared area status byte scenarioWindowState; when it reads
+ *   2 the body runs the shared overlay release helper releaseFrontendOverlay, clears
  *   the status byte, clears the state-entry selector uiMode and returns
  *   the progress byte to 0. Progress 10 calls func_801BE1B0(1) and advances the
  *   progress byte to 11. Progress 11 reads the status byte; when it reads 0
- *   the body runs func_8015C058 and clears uiMode and the progress byte.
+ *   the body runs releaseFrontendOverlay and clears uiMode and the progress byte.
  *   Every other progress value leaves the cells untouched. Takes no arguments
  *   and returns nothing; the 0x20-byte frame saves $ra, $s0 and $s1.
  *
@@ -65,9 +65,9 @@ void stepStateEntryProgress(void) {
     {
       u8* status;
 
-      status = &D_80146865;
+      status = &scenarioWindowState;
       if (*status == 2) {
-        func_8015C058();
+        releaseFrontendOverlay();
         *status = 0;
         uiMode = 0;
         *state = 0;
@@ -79,8 +79,8 @@ void stepStateEntryProgress(void) {
     *state = 11;
     break;
   case 11:
-    if (D_80146865 == 0) {
-      func_8015C058();
+    if (scenarioWindowState == 0) {
+      releaseFrontendOverlay();
       uiMode = 0;
       *state = 0;
     }

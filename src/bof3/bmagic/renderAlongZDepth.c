@@ -35,7 +35,7 @@ extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
  * product. A per-read absolute address would emit six extra address pairs the
  * original does not have, so the cell is a live base here rather than a folded
  * constant. */
-extern u32 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair at 0x80159320/0x80159322, links the primitive at g_PrimCursor
@@ -134,7 +134,7 @@ void renderAlongZDepth(
   RotTransPers3(shape, mid, far, (long *)&prim->x0, (long *)&prim->x1,
                 (long *)&prim->x2, &depth, &flag);
 
-  tint = &D_1F80000C;
+  tint = &scratchpadCentreYState;
   *tint = g_battle_work[0xA] * 6;
   prim->r0 = *tint;
   prim->g0 = *tint;

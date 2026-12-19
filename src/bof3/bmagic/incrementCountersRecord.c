@@ -12,12 +12,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * effect factor and the sibling counter lifts on this overlay spell as the
  * selected record's counter bytes 0x0/0x1/0x2. The original folds the +1
  * displacement of the second byte into this symbol's own address
- * (lui $at,%hi(D_80145BD6 + 0x1) / lbu %lo(D_80145BD6 + 0x1)($at)), so the
+ * (lui $at,%hi(battleCounterRecordTable + 0x1) / lbu %lo(battleCounterRecordTable + 0x1)($at)), so the
  * source keeps one base plus the constant displacement rather than a distinct
  * 0x80145BD7 row, matching the area172/13 counter lift.
  * @source 0x80145BD6 @kind table
  */
-extern u8 D_80145BD6[];
+extern u8 battleCounterRecordTable[];
 
 /* @source 0x801EEEB4
  * @behavior Overlay handler reached through the third word (index 2) of the
@@ -30,7 +30,7 @@ extern u8 D_80145BD6[];
  *           the index byte for each of the remaining two counters and adds 1 to
  *           the selected record's byte 0x1 and byte 0x2 (lbu / addiu
  *           $v0,$v0,1 / sb), the second one addressed through the folded
- *           D_80145BD6 + 0x1 relocation. Finally it re-reads the cell once more,
+ *           battleCounterRecordTable + 0x1 relocation. Finally it re-reads the cell once more,
  *           increments the work object's byte at offset 0xA (lbu / addiu 1 /
  *           sb), zero-extends that stored byte with andi 0xFF and compares it
  *           with 8 (addiu $v0,$zero,8 / bne); only on equality does it re-read
@@ -57,11 +57,11 @@ void incrementCountersRecord(void) {
   u32 offset;
 
   offset = g_battle_work[9] * 12;
-  D_80145BD6[offset] += 2;
+  battleCounterRecordTable[offset] += 2;
   offset = g_battle_work[9] * 12;
-  D_80145BD6[offset + 1] += 1;
+  battleCounterRecordTable[offset + 1] += 1;
   offset = g_battle_work[9] * 12;
-  D_80145BD6[offset + 2] += 1;
+  battleCounterRecordTable[offset + 2] += 1;
   if (++g_battle_work[0xA] == 8) {
     g_battle_work[1]++;
   }

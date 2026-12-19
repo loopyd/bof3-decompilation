@@ -8,7 +8,7 @@ extern u8 exeFlagBank;
  * cell address across the calls. */
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void renderPartsTexturedQuad(void);
 
 /* @source 0x801F319C
@@ -43,7 +43,7 @@ void renderPartsTexturedQuad(void);
  * @residual none
  */
 void stateHandlerDraw(void) {
-  if (func_8015B5D4((u32)&exeFlagBank, 0x28) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x28) != 0) {
     workRecordSlot[2] = workRecordSlot[2] + 1;
   }
   renderPartsTexturedQuad();

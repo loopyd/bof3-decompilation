@@ -2,7 +2,7 @@
 
 /* Shared main-RAM flag bank of the main executable, outside this overlay's
  * payload. Only its address is used, as the base argument of the shared flag
- * tester func_8015B5D4. Splat binds the address through this target's
+ * tester testSharedFlagBit. Splat binds the address through this target's
  * generated undefined-syms map, so no target-map row is needed. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
@@ -14,21 +14,21 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
  * reports whether the flag whose index is the second argument is set in the
  * bank the first argument points at. The sibling world targets declare the
  * same prototype. */
-s32 func_8015B5D4(u32 bank, s32 flag);
+s32 testSharedFlagBit(u32 bank, s32 flag);
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* Both passes use the variant to select fixed or distance-based depths. */
 void renderPassTexturedDepth(s32 variant);
 
 /* @source 0x801F4574
  * @behavior Byte-2 state handler gated on flag 0x67. Asks the shared flag
- *           tester func_8015B5D4 whether flag 0x67 is set in the main-RAM flag
+ *           tester testSharedFlagBit whether flag 0x67 is set in the main-RAM flag
  *           bank exeFlagBank. When the flag is clear the handler only draws.
  *           When it is set, the front-end phase byte D_80143BB0 gates sound
- *           cue 0x200 through func_8015DF18 and the record's step byte at
+ *           cue 0x200 through queueFrontendCue and the record's step byte at
  *           offset 0x02 of the work record published at the scratchpad pointer
  *           cell 0x1F800044, the byte the overlay dispatcher indexes, is
  *           advanced by one so the next dispatch takes the following entry.
@@ -59,11 +59,11 @@ void renderPassTexturedDepth(s32 variant);
  */
 void statePlaySetDraw(
     void) {
-  if (func_8015B5D4((u32)&exeFlagBank, 0x67) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x67) != 0) {
     u8* cursor;
 
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x200);
+      queueFrontendCue(0x200);
     }
     /* The original reloads the cursor cell after the cue call and keeps that
      * pointer in its own register, so the increment takes a local of its own

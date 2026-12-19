@@ -21,7 +21,7 @@ void stateSubmitPendingEffects(void) {
   Battle03LocalWork* counted;
   u16 remaining;
 
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if (record->unk_88 <= (s16)record->unk_11c) {
     record->unk_80 = 0x4000;
     record->unk_88 = 0;
@@ -30,9 +30,9 @@ void stateSubmitPendingEffects(void) {
     if ((s16)record->unk_11c >= 0) {
       submitCurrentWorkEffect(0u);
     } else {
-      func_8015D71C(0x206u);
+      requestResourceSelector(0x206u);
     }
-    counted = D_80146250;
+    counted = publishedWorkRecordState;
     remaining = (u16)(counted->unk_88 - counted->unk_11c);
     counted->unk_88 = remaining;
     if ((u32)remaining > counted->unk_90) {
@@ -40,10 +40,10 @@ void stateSubmitPendingEffects(void) {
     }
   }
 
-  record = D_80146250;
+  record = publishedWorkRecordState;
   if ((record->unk_120 & 1u) != 0u) {
     func_800AAC88((s16)record->unk_11c, D_1F800044->unk_05);
-    record = D_80146250;
+    record = publishedWorkRecordState;
   }
   if ((record->unk_120 & 2u) != 0u) {
     setupActionTargetSlot((s16)record->unk_11e, D_1F800044->unk_05);

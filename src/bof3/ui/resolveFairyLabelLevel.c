@@ -9,7 +9,7 @@
  * label helper, clears that record's state bytes when the helper reports the
  * record as consumed, selects one of the two record labels, and advances the
  * fairy progress byte. Every path starts the selected action through
- * func_80150224 and latches the shared phase byte to 2.
+ * startFrontendAction and latches the shared phase byte to 2.
  * @status exact
  * @match 100.00
  * @residual none
@@ -25,8 +25,8 @@ void resolveFairyLabelLevel(void) {
   state = fairyRecords[fairySlotIndex].unk_03;
   level = state >> 4;
 
-  if (D_801F26CC[level].unk_04 == 0) {
-    label = D_801F26CC[level].unk_00;
+  if (fairyLevelLabelTable[level].unk_04 == 0) {
+    label = fairyLevelLabelTable[level].unk_00;
     if (level == 0) {
       fairyProgress[0] = 2;
     } else {
@@ -36,24 +36,24 @@ void resolveFairyLabelLevel(void) {
     name = getEquipRecordBase(state & 0xF,
                          fairyRecords[fairySlotIndex].record_state);
     for (i = 0; i < 12; i++) {
-      D_801490D8[i] = name[i];
+      itemNameStrings[i] = name[i];
     }
     slot = &fairySlotIndex;
     itemNameTerminator[0] = 0;
     if (addGroupedEntryQuantity(fairyRecords[*slot].unk_03 & 0xF,
                       fairyRecords[*slot].record_state,
-                      (u8)D_801F26CC[level].unk_04, 0) != 0) {
+                      (u8)fairyLevelLabelTable[level].unk_04, 0) != 0) {
       fairyRecords[*slot].record_state = 0;
       fairyRecords[*slot].unk_03 = 0;
       do {
-        label = D_801F26CC[level].unk_00;
+        label = fairyLevelLabelTable[level].unk_00;
       } while (0);
     } else {
-      label = D_801F26CC[level].unk_02;
+      label = fairyLevelLabelTable[level].unk_02;
     }
     fairyProgress[0] += 1;
   }
 
-  func_80150224(label);
+  startFrontendAction(label);
   D_80143BB0 = 2;
 }

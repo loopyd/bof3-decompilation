@@ -13,7 +13,7 @@
 void submitCastVoiceEvent(void) {
   if (D_1F800044->unk_09 == 0) {
     submitCurrentWorkEffect(5);
-    if ((D_80146250->unk_128 & 0x2u) != 0u && dragonFormCode != 4u &&
+    if ((publishedWorkRecordState->unk_128 & 0x2u) != 0u && dragonFormCode != 4u &&
         (dragonFormCode < 7u || dragonFormCode > 8u)) {
       submitCurrentWorkEffect(3);
     }

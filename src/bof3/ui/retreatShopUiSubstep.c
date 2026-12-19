@@ -10,7 +10,7 @@
  *           saved-state byte D_8014865C is not the -1 sentinel it submits the
  *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the
  *           constant 0xFF as the fourth argument and the value returned by
- *           func_801502D0(0xA1) as the fifth, then draws the money panel
+ *           resolveTextHandle(0xA1) as the fifth, then draws the money panel
  *           through drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and
  *           the main-RAM value partyMoney. Finally it decrements the frame
  *           timer phaseTimer through its address and, when the decremented
@@ -36,7 +36,7 @@ void retreatShopUiSubstep(void) {
      * drawEncodedTextAt instead of through a local: the original keeps it in $v0
      * and stores it into the outgoing argument slot in the delay slot
      * (sibling shape: drawShopPanelsThenDecrementUiSubstep). */
-    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA1));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, resolveTextHandle(0xA1));
     drawShopMoneyPanel(0x62, 0x28, 0, partyMoney);
   }
   value = *timer - 1;

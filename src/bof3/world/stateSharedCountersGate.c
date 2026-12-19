@@ -13,7 +13,7 @@ void stateSharedCountersGate(void)
   u8* work;
 
   if (frontModeGate == 0) {
-    D_8014419E = 0;
+    selectionPhaseState = 0;
     D_80144199[0]++;
     work = scratchpadWorkPointer;
     work[3]++;

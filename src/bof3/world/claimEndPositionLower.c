@@ -14,7 +14,7 @@ extern u8* scratchpadWorkPointer;
  * stateBy17WorkNonzero.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body addresses every field through its own
@@ -27,7 +27,7 @@ extern u8 recordTable[];
  * 0x801C7C70 documents +0x05 as that selector.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* Row word 0x34, the first word of the seeded position triple.
  * @source 0x80143FFC @kind unknown
  */
@@ -75,12 +75,12 @@ void claimEndPositionLower(
   if (index != 0xFFu) {
     row = (u32)index * 0x74u;
     recordTable[row] = 1;
-    D_80143FCD[row] = 0x4D;
+    frontEntryHandlerState[row] = 0x4D;
     work = scratchpadWorkPointer;
     *(u32*)(effectGridXCoordinates + row) = *(u32*)(work + 0x34);
     *(u32*)(effectGridYCoordinates + row) = *(u32*)(work + 0x38);
     *(u32*)(effectRowGridSamples + row) = *(u32*)(work + 0x3C);
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

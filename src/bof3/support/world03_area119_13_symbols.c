@@ -9,3 +9,6 @@ WEAK_SYMBOL_AT(seedSlot2Kind4Record, 0x801f44a4);
 WEAK_SYMBOL_AT(setFlaggedWorkValue, 0x801f3298);
 WEAK_SYMBOL_AT(advanceRampCounter, 0x801f3608);
 WEAK_SYMBOL_AT(stateRandomModeTable, 0x801f45c4);
+WEAK_SYMBOL_AT(setSharedFlagBit, 0x8015b580);
+WEAK_SYMBOL_AT(clearSharedFlagBit, 0x8015b5a8);
+WEAK_SYMBOL_AT(queueFrontendCue, 0x8015df18);

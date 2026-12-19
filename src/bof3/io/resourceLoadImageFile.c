@@ -7,9 +7,9 @@ typedef struct ExeImageLoad {
   s32   size;
 } ExeImageLoad;
 
-extern u32*         D_801459F8;
-extern u32          D_80143E70[];
-extern ExeImageLoad D_80143E88;
+extern u32*         bootReadBufferState;
+extern u32          exeImageHeaderTable[];
+extern ExeImageLoad exeImageBufferState;
 
 extern s32 cdReadSync(s32 size, void* buffer, s32 sectors);
 
@@ -33,11 +33,11 @@ s32 resourceLoadImageFile(const char* path) {
   do {
     if (CdSearchFile(&file, (char*)path) != NULL) {
       CdControl(CdlSetloc, (u_char*)&file, NULL);
-      if (cdReadSync(0x800, D_801459F8, sectors) == 0) {
-        __builtin_memcpy(&D_80143E70, D_801459F8, 0x88);
+      if (cdReadSync(0x800, bootReadBufferState, sectors) == 0) {
+        __builtin_memcpy(&exeImageHeaderTable, bootReadBufferState, 0x88);
         CdIntToPos(CdPosToInt(&file.pos) + 1, &file.pos);
         CdControlB(CdlSetloc, (u_char*)&file, NULL);
-        if (cdReadSync(D_80143E88.size, D_80143E88.buffer, sectors) != 0) {
+        if (cdReadSync(exeImageBufferState.size, exeImageBufferState.buffer, sectors) != 0) {
           attempts++;
           continue;
         }

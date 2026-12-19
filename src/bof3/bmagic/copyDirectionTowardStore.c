@@ -27,7 +27,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * BmagicMagic04500_801EF608 declares the same two addresses. This target's
  * generated undefined_syms_auto.txt carries both addresses while the selected
  * function is still an asm row. */
-extern u8 D_801EC364[]; /* @source 0x801EC364 @kind data */
+extern u8 slotTargetXTable[]; /* @source 0x801EC364 @kind data */
 extern u8 D_801EC368[]; /* @source 0x801EC368 @kind data */
 
 /* Two-argument heading helper of the main executable at 0x8017A138. The bmagic
@@ -89,7 +89,7 @@ void copyDirectionTowardStore(void) {
     *(u16 *)(work + 0x3E) = *(u16 *)(record + 0x3E) + 0x100;
     index = record[0xA];
     offset = index * 0x78;
-    direction = func_8017A138(*(s32 *)(D_801EC364 + offset) - *(s32 *)(work + 0x34),
+    direction = func_8017A138(*(s32 *)(slotTargetXTable + offset) - *(s32 *)(work + 0x34),
                               *(s32 *)(D_801EC368 + offset) - *(s32 *)(work + 0x38));
     tail = g_battle_work;
     tail[9] = 0;

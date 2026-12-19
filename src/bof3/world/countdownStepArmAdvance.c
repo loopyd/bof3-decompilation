@@ -4,7 +4,7 @@ extern u16 GAME_FRONT_PAD_STATE;
 extern u16 D_801F4E04;
 extern u8 D_801F4E00;
 extern u8 D_801F4E0C;
-extern u32 D_80146865;
+extern u32 scenarioWindowState;
 
 /* @source 0x801F3578
  * @behavior Overlay step: counts this overlay's gate byte D_801F4E00 down by
@@ -19,10 +19,10 @@ extern u32 D_80146865;
  *           the shared pad halfword GAME_FRONT_PAD_STATE reads exactly 0x40, the
  *           overlay's own 16-bit counter D_801F4E04 is advanced by one, the
  *           byte D_801F4E0C is cleared, 0x11 is stored and the shared byte
- *           D_80146865 is advanced by one; every other case advances
+ *           scenarioWindowState is advanced by one; every other case advances
  *           D_801F4E0C by one and stores 0x10 while the new byte is below
  *           0x1C, else 0x16.
- *           The D_80146865 cell is the shared story-progress byte that follows
+ *           The scenarioWindowState cell is the shared story-progress byte that follows
  *           0x80146864. Declaring it wide and advancing only its low byte
  *           through a u8 cast makes the address be computed once into a
  *           register, which is the same spelling the exact sibling
@@ -59,7 +59,7 @@ void countdownStepArmAdvance(void) {
     D_801F4E0C = 0;
     D_801F4E04 = count + 1;
     slots[0x11][0x01] = 0x11;
-    *(u8*)&D_80146865 += 1;
+    *(u8*)&scenarioWindowState += 1;
   } else {
     state = D_801F4E0C + 1;
     D_801F4E0C = state;

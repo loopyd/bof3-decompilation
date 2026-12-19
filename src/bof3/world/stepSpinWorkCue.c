@@ -14,9 +14,9 @@ void stepSpinWorkCue(void) {
   scratchpadWorkPointer[9] += 2;
 
   if (scratchpadWorkPointer[9] >= 0x80u) {
-    func_8015DF18(0x206);
-    func_8015DF18(0x20E);
-    func_8015DF18(0x203);
+    queueFrontendCue(0x206);
+    queueFrontendCue(0x20E);
+    queueFrontendCue(0x203);
     scratchpadWorkPointer[9] = 0;
     scratchpadWorkPointer[1]++;
   }

@@ -32,13 +32,13 @@ typedef struct World03Area14413WorkRecord {
 
 extern World03Area14413FrontEndRecord recordTable[];
 /* @source 0x80146884 @kind unknown */
-extern World03Area14413WorkRecord* D_80146884;
+extern World03Area14413WorkRecord* workRecordCursorState;
 extern World03Area14413WorkRecord workRecordTable[];
 /* Record published through the global pointer cell at 0x80148210. The original
  * reads and writes its halfword 0x0A through one loaded address, so the cell is
  * declared at halfword width here. */
 /* @source 0x80148210 @kind unknown */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Record allocator of the shared EXE image, outside this payload: it answers the
  * index of a free 0x74-byte row of the front-end record table, or 0xFF when
@@ -75,8 +75,8 @@ void claimStoreIndexLower(
   if (index != 0xFF) {
     recordTable[index].flags_00 = 1;
     recordTable[index].handler_05 = 0x85;
-    recordTable[index].unk_06 = (u8)(D_80146884 - workRecordTable);
+    recordTable[index].unk_06 = (u8)(workRecordCursorState - workRecordTable);
   } else {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

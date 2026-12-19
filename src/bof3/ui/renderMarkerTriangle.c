@@ -4,7 +4,7 @@
  * initialiser that stamps the primitive the shared cursor points at, and
  * 0x8014E5A0 appends a primitive of the given size class to the ordering
  * table. */
-extern void func_8017A954(void* prim); /* @source 0x8017A954 */
+extern void initFlatTrianglePacket(void* prim); /* @source 0x8017A954 */
 /* @source 0x8014E5A0 */
 extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind data */
 
@@ -46,7 +46,7 @@ void renderMarkerTriangle(s32 x, s16 y, u8 selected) {
         color = 0xFF;
     }
     prim = (u32)g_PrimCursor;
-    func_8017A954((void*)prim);
+    initFlatTrianglePacket((void*)prim);
     *(s16*)(prim + 12) = x - 4;
     *(s16*)(prim + 8) = x;
     *(s16*)(prim + 10) = y;

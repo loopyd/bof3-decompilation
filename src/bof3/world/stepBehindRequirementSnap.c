@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 extern s8 D_801F6754[]; /* @source 0x801F6754 @kind table */
 extern u8 g_ScenarioProgress;
 
@@ -32,8 +32,8 @@ void stepBehindRequirementSnap(
   u8* records;
   u8* entry;
 
-  obj = D_80146250;
-  shared = D_80148210;
+  obj = publishedWorkRecordState;
+  shared = workCounterRecordState;
   records = *(u8**)(obj + 0x124);
   entry = records + shared[5] + 2;
   if (g_ScenarioProgress < *entry) {
@@ -48,7 +48,7 @@ void stepBehindRequirementSnap(
     *(s32*)(work + 0x34) += D_801F6754[work[0x0a] & 0x0f] << 11;
     step = D_801F6754[work[0x0a] & 0x0f] << 11;
     work[0x0a] = work[0x0a] - 1;
-    counter = D_80146250;
+    counter = publishedWorkRecordState;
     *(s32*)(work + 0x38) -= step;
     *(u16*)(counter + 0x122) -= 2;
   } else {

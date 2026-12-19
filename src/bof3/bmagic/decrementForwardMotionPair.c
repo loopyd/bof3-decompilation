@@ -4,7 +4,7 @@
  * at 0x80146384. It lives outside this overlay's image, so it keeps its raw
  * address name and the binding this target's generated undefined_funcs_auto.txt
  * supplies. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * The cell is read once per access, so the original re-materializes its address
@@ -53,7 +53,7 @@ void decrementForwardMotionPair(void) {
     countdown = work[9] - 1;
     work[9] = countdown;
     if (countdown == 0) {
-        func_800A9820(D_80146384);
+        markBattlerTargetReady(D_80146384);
         mode = D_801462EC;
         if (mode == 0 || mode == 3) {
             pair = (u32 *)g_battle_work;

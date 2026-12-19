@@ -24,12 +24,12 @@ extern s8 D_801F43B0[];
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Pointer cell of the shared record whose halfword 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Shared state byte of the main executable's scenario area, the byte after the
  * scenario progress word g_ScenarioProgress at 0x80146864 that the scenario
@@ -37,7 +37,7 @@ extern u16* D_80148210;
  * flag and clears it, so the byte stays address-anchored.
  * @source 0x80146865 @kind unknown
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Front-end record allocator of the shared main executable, outside this
  * payload: it answers the index of the next free 0x74-byte row of the table at
@@ -127,16 +127,16 @@ void stepAccumulatorsLevelTriple(
   *(s32*)(work + 0x38) -= D_801F43B0[work[0x0A] & 0x0F] << 11;
   angle = D_801F43B0[work[0x0A] & 0x0F] << 4;
   work[0x0A] = work[0x0A] - 1;
-  shared = D_80148210;
+  shared = workCounterRecordState;
   *(u16*)(work + 0x3E) += angle;
   shared[5] -= 2;
 
-  flag = &D_80146865;
+  flag = &scenarioWindowState;
   if (*flag != 0) {
     slot = findFreeRecord();
     if (slot != 0xFFu) {
       recordTable[(u32)slot * 0x74u] = 1;
-      D_80143FCD[(u32)slot * 0x74u] = 0xAC;
+      frontEntryHandlerState[(u32)slot * 0x74u] = 0xAC;
     }
     *flag = 0;
     levels = scratchpadWorkPointer;

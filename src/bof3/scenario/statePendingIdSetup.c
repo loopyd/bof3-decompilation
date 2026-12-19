@@ -8,8 +8,8 @@ extern u16 D_80143F00;
  * read, as the selector of the phase switches in worlds 0x27 and 0x2E. */
 extern u8 D_80145024;
 
-/* Shared flag word this body probes through func_8015B5D4 and rewrites through
- * func_8015B580. */
+/* Shared flag word this body probes through testSharedFlagBit and rewrites through
+ * setSharedFlagBit. */
 extern u32 D_8014686C;
 
 /* Shared effect bank byte the arms of worlds 0x35, 0x57, 0x5C and 0x5E arm with
@@ -29,7 +29,7 @@ extern s8 D_80146872;
 /* Party record table of the shared main image, walked here at the 164-byte
  * stride of the records at 0x80144968: this body clears bit 0 of the first byte
  * of each row, the byte at record offset 7 that spimdisasm names 0x8014496F. */
-extern u8 D_8014496F[][0xA4];
+extern u8 fieldRecordFlagTable[][0xA4];
 
 /* Shared party slot indexes the world 0x27 arms use to pick two record rows. */
 extern u8 D_80181B12;
@@ -37,16 +37,16 @@ extern u8 D_80181B15;
 extern u8 D_80181B16;
 
 /* Shared flag tester of the shared main image: nonzero when the bit is set. */
-s32 func_8015B5D4(u32 flags, u32 bit);
+s32 testSharedFlagBit(u32 flags, u32 bit);
 
 /* Shared flag writer of the shared main image: sets the bit. */
-void func_8015B580(u32 flags, u32 bit);
+void setSharedFlagBit(u32 flags, u32 bit);
 
 /* Shared front-end startup helper of the shared main image. */
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* Shared front-end release helper of the shared main image. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* Shared scenario handler dispatchers: each runs one indexed handler of the
  * active scenario handler table, the first without and the second with the
@@ -84,7 +84,7 @@ void dispatchSceneHandlerPair(void);
  * runSceneHandler, the record byte being bit 0 of the +7 byte of the 164-byte
  * records at 0x80144968. World 0x2E requires flag 0xB set and flag 0x3C clear,
  * then clears D_8014832E (0x8014832E), requests primary state 0x11 through the
- * progress helpers (func_8015C088, the four cleared state bytes and
+ * progress helpers (startFrontendSession, the four cleared state bytes and
  * D_80146874), sets flag 0x3C, and on the same phase byte dispatches handler 6
  * or 4 followed by handler 7 (phases 1 and 2), 8 (phases 3 and 4) or 9 (phase
  * 6) through runSceneHandler and dispatchSceneHandler, phases 0 and 5 dispatching
@@ -95,7 +95,7 @@ void dispatchSceneHandlerPair(void);
  * four state bytes, sets flag 0x3F and runs func_801A78F8. World 0x57 takes the
  * address of the shared state byte D_80146866 (0x80146866) once and switches on
  * it: state 1 probes flag 0x1F, and state 2 probes flag 0x21 and sets it; on a
- * clear probe each runs func_8015C058, clears g_ScenarioProgress, 0x80146865,
+ * clear probe each runs releaseFrontendOverlay, clears g_ScenarioProgress, 0x80146865,
  * that state byte itself, 0x80146867, D_80146875 and D_80146874 in that order,
  * state 1 arming D_8014832E with 0x1F first. World 0x5C switches on that state
  * byte: state 1 clears D_8014832E when flag 0x1A reads clear, state 2 arms it
@@ -116,46 +116,46 @@ void dispatchSceneHandlerPair(void);
  * @residual none
  *
  * The record clears in world 0x27 fix the shape of this body: writing the
- * access as one flat expression, D_8014496F[slot * 0xA4] &= 0xFE, measured
+ * access as one flat expression, fieldRecordFlagTable[slot * 0xA4] &= 0xFE, measured
  * 315/448 instructions because gcc materialized the symbol address into a
  * register with lui/addiu and folded the scaled index into it, and naming the
  * product in a u32 index local measured 416/448 with the address form right but
  * the index homed in $v1 instead of $v0. Writing the table as rows of 0xA4 and
- * indexing D_8014496F[slot][0] measured 446/448, the two remaining words being
+ * indexing fieldRecordFlagTable[slot][0] measured 446/448, the two remaining words being
  * the jump-table displacements of the held-out .rodata placement row.
  */
 void statePendingIdSetup(void) {
   u8 *sub;
 
   if (D_80143F00 == 0x27) {
-    if (func_8015B5D4(D_8014686C, 3) == 0) {
+    if (testSharedFlagBit(D_8014686C, 3) == 0) {
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       switch (D_80145024 & 0x7F) {
       case 0:
-        D_8014496F[D_80181B15][0] &= 0xFE;
-        D_8014496F[D_80181B16][0] &= 0xFE;
+        fieldRecordFlagTable[D_80181B15][0] &= 0xFE;
+        fieldRecordFlagTable[D_80181B16][0] &= 0xFE;
         runSceneHandler(0);
         break;
       case 1:
-        D_8014496F[D_80181B16][0] &= 0xFE;
-        D_8014496F[D_80181B12][0] &= 0xFE;
+        fieldRecordFlagTable[D_80181B16][0] &= 0xFE;
+        fieldRecordFlagTable[D_80181B12][0] &= 0xFE;
         runSceneHandler(1);
         break;
       case 2:
-        D_8014496F[D_80181B12][0] &= 0xFE;
-        D_8014496F[D_80181B15][0] &= 0xFE;
+        fieldRecordFlagTable[D_80181B12][0] &= 0xFE;
+        fieldRecordFlagTable[D_80181B15][0] &= 0xFE;
         runSceneHandler(2);
         break;
       }
     }
   }
   if (D_80143F00 == 0x2E) {
-    if (func_8015B5D4(D_8014686C, 0xB) != 0 &&
-        func_8015B5D4(D_8014686C, 0x3C) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0xB) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x3C) == 0) {
       D_8014832E = 0;
       SCENA06_RESET_PROGRESS_AND_REQUEST(0x11);
-      func_8015B580(D_8014686C, 0x3C);
+      setSharedFlagBit(D_8014686C, 0x3C);
       switch (D_80145024 & 0x7F) {
       case 0:
         break;
@@ -185,27 +185,27 @@ void statePendingIdSetup(void) {
     }
   }
   if (D_80143F00 == 0x35) {
-    if (func_8015B5D4(D_8014686C, 0xB) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0xB) == 0) {
       dispatchSceneHandler(0);
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
     }
-    if (func_8015B5D4(D_8014686C, 0xE) != 0 &&
-        func_8015B5D4(D_8014686C, 0x11) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0xE) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x11) == 0) {
       D_8014832E = 0x1F;
       dispatchSceneHandlerPair();
     }
   }
   if (D_80143F00 == 0x4C) {
-    if (func_8015B5D4(D_8014686C, 0x2C) != 0 &&
-        func_8015B5D4(D_8014686C, 0x3F) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x2C) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x3F) == 0) {
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015B580(D_8014686C, 0x3F);
+      setSharedFlagBit(D_8014686C, 0x3F);
       func_801A78F8();
     }
   }
@@ -215,11 +215,11 @@ void statePendingIdSetup(void) {
     case 0:
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 0x1F) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x1F) == 0) {
         D_8014832E = 0x1F;
-        func_8015C058();
+        releaseFrontendOverlay();
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         *sub = 0;
         D_80146867 = 0;
         D_80146875 = 0;
@@ -227,11 +227,11 @@ void statePendingIdSetup(void) {
       }
       break;
     case 2:
-      if (func_8015B5D4(D_8014686C, 0x21) == 0) {
-        func_8015B580(D_8014686C, 0x21);
-        func_8015C058();
+      if (testSharedFlagBit(D_8014686C, 0x21) == 0) {
+        setSharedFlagBit(D_8014686C, 0x21);
+        releaseFrontendOverlay();
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         *sub = 0;
         D_80146867 = 0;
         D_80146875 = 0;
@@ -245,7 +245,7 @@ void statePendingIdSetup(void) {
     case 0:
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 0x1A) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x1A) == 0) {
         D_8014832E = 0;
       }
       break;
@@ -264,12 +264,12 @@ void statePendingIdSetup(void) {
     case 0:
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 0xF) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0xF) == 0) {
         D_8014832E = 0x1F;
       }
       break;
     case 2:
-      if (func_8015B5D4(D_8014686C, 0x13) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x13) == 0) {
         D_8014932C = 0x480;
         D_80146867 = 0;
         D_80149333 = 2;
@@ -278,9 +278,9 @@ void statePendingIdSetup(void) {
       }
       break;
     }
-    if (func_8015B5D4(D_8014686C, 0x11) != 0 &&
-        func_8015B5D4(D_8014686C, 0x3B) == 0) {
-      func_8015B580(D_8014686C, 0x3B);
+    if (testSharedFlagBit(D_8014686C, 0x11) != 0 &&
+        testSharedFlagBit(D_8014686C, 0x3B) == 0) {
+      setSharedFlagBit(D_8014686C, 0x3B);
       D_8014832E = 0;
       dispatchSceneHandlerPair();
       D_80146875 = 0x1E;
@@ -290,7 +290,7 @@ void statePendingIdSetup(void) {
   if (D_80143F00 == 0x2D || D_80143F00 == 0x41 || D_80143F00 == 0x57 ||
       D_80143F00 == 0x10) {
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
   }

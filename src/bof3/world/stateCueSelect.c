@@ -1,7 +1,7 @@
 #include "bof3/world/area00813_internal.h"
 
 extern void selectActiveWorkSequence(u32 flag);
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F3010
  * @behavior clears scratch byte 9, selects area mode 9 when the shared
@@ -26,8 +26,8 @@ void stateCueSelect(void) {
   previous = g_areaWork;
   currentState = &areaState;
   g_areaWork = &areaState;
-  D_801460E8 |= 0x40;
-  func_8015DF18(0x20E);
+  resourceInstalledFlagState |= 0x40;
+  queueFrontendCue(0x20E);
   selectActiveWorkSequence(0x57);
   g_areaWork = previous;
   previous->mode = 7;

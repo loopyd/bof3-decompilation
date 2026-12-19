@@ -13,12 +13,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * own absolute address and then reached in the loop through the pointer
  * `outer = radius + 1` and its -2 displacement. The first cell is reached
  * through a pointer local for the two pre-loop seeds and the loop copy. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Doubled scratchpad radius halfword at 0x1F800002, written once with the work
  * word 0x14 shifted left one and read with a signed load for the inner pair of
  * vertex samples. */
-extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 
 /* Scratchpad second quad vertex at 0x1F80001C. The address is formed once and
  * kept in a saved register, so the four-vector shape handed to RotTransPers4 is
@@ -93,14 +93,14 @@ void renderFanQuadRing(void) {
   GpuAppendPrim(5, 0xC);
 
   work = g_battle_work;
-  radius = &D_1F800000;
+  radius = &scratchpadTypeFlagsTable;
   *radius = *(s32 *)(work + 0x14);
-  D_1F800002 = *(s32 *)(work + 0x14) << 1;
+  scratchpadParamState = *(s32 *)(work + 0x14) << 1;
   SPAD_REF(u16, 0x0Au) = work[9] << 2;
 
   mid = (SVECTOR *)&D_1F80001C;
-  mid->vx = (mathSineFixed(0) * D_1F800002) >> 12;
-  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * D_1F800002) >> 12;
+  mid->vx = (mathSineFixed(0) * scratchpadParamState) >> 12;
+  SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * scratchpadParamState) >> 12;
   SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * *radius) >> 12;
   SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * *radius) >> 12;
 

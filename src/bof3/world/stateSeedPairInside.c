@@ -10,8 +10,8 @@ extern u8 D_801F3939[]; /* @source 0x801F3939 @kind data */
 
 /* Shared camera coordinate words of the main executable. Both lie outside
  * this overlay's payload and are bound by their generated D_ names. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* @source 0x801F3484
  * @behavior Byte-2 state handler entry 0 of the five-word local handler table
@@ -25,9 +25,9 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
  *           0x801F3939 at that same doubled index. It increments the state
  *           byte at offset 0x02 and clears the halfword at offset 0x30. It
  *           then reads the route byte at 0x08 again: when it is non-zero the
- *           window test takes shared camera word D_80145EC8 against the cell
+ *           window test takes shared camera word sharedPositionYState against the cell
  *           centre of the halfword at 0x3A, and when it is zero it takes
- *           D_80145EC4 against the centre of the halfword at 0x36, the centre
+ *           sharedPositionXState against the centre of the halfword at 0x36, the centre
  *           being (((halfword - 2) << 16) | 0x8000). When that first distance
  *           is no further than 0x8000, the other axis halfword (0x36 on the
  *           non-zero route, 0x3A on the zero route) and its matching camera
@@ -69,25 +69,25 @@ void stateSeedPairInside(void) {
   if (FIELD_REF(u8, gate, 0x08) != 0) {
     s32 d;
 
-    d = D_80145EC8 - (((FIELD_REF(s16, gate, 0x3A) - 2) << 16) | 0x8000);
+    d = sharedPositionYState - (((FIELD_REF(s16, gate, 0x3A) - 2) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto done;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x36);
-    base = D_80145EC4;
+    base = sharedPositionXState;
   } else {
     s32 d;
 
-    d = D_80145EC4 - (((FIELD_REF(s16, gate, 0x36) - 2) << 16) | 0x8000);
+    d = sharedPositionXState - (((FIELD_REF(s16, gate, 0x36) - 2) << 16) | 0x8000);
     d = __builtin_abs(d);
     if (d > 0x8000) {
       goto done;
     }
     limit = 0x10000;
     value = FIELD_REF(s16, gate, 0x3A);
-    base = D_80145EC8;
+    base = sharedPositionYState;
   }
 
   {

@@ -7,7 +7,7 @@
  *
  * Three original shapes are kept verbatim because the original bytes prove
  * them: states 0 and 2 share one tail (the original loads the mode argument
- * before the branch and enters a single func_80150224 / D_80143BB0 = 2 block)
+ * before the branch and enters a single startFrontendAction / D_80143BB0 = 2 block)
  * and reach it through a label; the states that advance through a scratch
  * pointer address of D_80146875 are 1, 5 and 9, while the shared tail and the
  * remaining states use the plain store wording; and the block-local pointer in
@@ -20,7 +20,7 @@
  * thirteen-entry absolute jump table at 0x801F6C5C, keyed by the state byte
  * D_80146875, and advances that byte by one on the states that finish: state 0,
  * while the gate word frontModeGate is clear, queues front-end mode 1 in
- * func_80150224, arms D_80143BB0 = 2 and advances; state 1 advances once that
+ * startFrontendAction, arms D_80143BB0 = 2 and advances; state 1 advances once that
  * mode byte leaves 2; state 2 waits for scenario progress byte 3, re-queues mode
  * 2 and re-arms D_80143BB0; state 3 waits for mode byte 2 to drop and progress
  * byte 4, then reloads the 0x130-frame countdown D_80146876; state 4 publishes
@@ -39,7 +39,7 @@
  * 2 in D_8014932C while it runs; state 8, on progress byte 0xB, runs
  * setFrontLocalMode(0) and clears the countdown; state 9, while the gate word is
  * clear, clears the effect bank D_8014832E, runs setFrontLocalMode(1) and queues
- * func_80161CD0(2, 0x6E, 0x20); state 10 draws that window and, while the gate
+ * triggerFrontendSelectionCue(2, 0x6E, 0x20); state 10 draws that window and, while the gate
  * word stays clear, reloads 0x7F into the countdown; state 11 keeps drawing that
  * window while the countdown runs and runs setFrontLocalMode(0) when it reaches
  * zero; state 12 either requests keyed state 1 in D_80146874 and returns the
@@ -81,7 +81,7 @@ void stateWindowFadeHold(void) {
     seal: {
       u8* state;
 
-      func_80150224(mode);
+      startFrontendAction(mode);
       D_80143BB0 = 2u;
       state = &D_80146875;
       *state = (u8)(*state + 1u);
@@ -104,7 +104,7 @@ void stateWindowFadeHold(void) {
       u16* published;
       u16* counter;
 
-      published = (u16*)&D_1F800000;
+      published = (u16*)&scratchpadTypeFlagsTable;
       *published = (u16)(0x130u - D_80146876);
       if (*published < 0xbfu) {
         SCENA16_DRAW_TEXT_OFFSET(0x48, 0x50, D_80010006);
@@ -141,16 +141,16 @@ void stateWindowFadeHold(void) {
       }
 
       object_index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x34a;
-        *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-        *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0x60u;
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x34a;
+        *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+        *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0x60u;
       }
 
       next = &D_80146875;
@@ -167,16 +167,16 @@ void stateWindowFadeHold(void) {
       }
 
       object_index = findFreeRecord();
-      scratch = &D_1F800000;
+      scratch = &scratchpadTypeFlagsTable;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
         recordTable[(u32)object_index * 0x74u] = 1u;
-        D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-        *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ac;
-        *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-        *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-        D_80143FD1[(u32)*scratch * 0x74u] = 0x20u;
+        frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+        *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2ac;
+        *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+        *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+        frontEntryValueTable[(u32)*scratch * 0x74u] = 0x20u;
       }
 
       D_80146876 = 0x200u;
@@ -219,7 +219,7 @@ void stateWindowFadeHold(void) {
 
       D_8014832E = 0u;
       setFrontLocalMode(1u);
-      func_80161CD0(2u, 0x6e, 0x20);
+      triggerFrontendSelectionCue(2u, 0x6e, 0x20);
       next = &D_80146875;
       *next = (u8)(*next + 1u);
       break;

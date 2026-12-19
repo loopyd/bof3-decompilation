@@ -51,7 +51,7 @@ segments:
     - c
     - renderRadialTriangleFan
     - '@source: src/bof3/world/renderRadialTriangleFan2.c'
-    - '@behavior: translucent Gouraud triangle fan of this overlay: fills a 0x20-byte projection scratch through func_801AFE18, projects the three-word world position handed as arg0 through func_801AFF04, stores the signed halfword extent arg1 into the first halfword of a size pair and converts it at the same depth through func_801AFFD8, takes the converted unsigned halfword plus twice the low bit of the shared frame counter D_80143E6C as the signed radius, then emits 32 semi-transparent POLY_G3 triangles at g_PrimCursor, each seeded by func_8017A97C and joining the projected centre to vertices scaled by mathCosineFixed and mathSineFixed at the phase and at the phase plus 0x80 with colour arg2 on the centre vertex and arg3 on the other two, and queues each 0x1C-byte packet at ordering table slot 1.'
+    - '@behavior: translucent Gouraud triangle fan of this overlay: fills a 0x20-byte projection scratch through func_801AFE18, projects the three-word world position handed as arg0 through func_801AFF04, stores the signed halfword extent arg1 into the first halfword of a size pair and converts it at the same depth through func_801AFFD8, takes the converted unsigned halfword plus twice the low bit of the shared frame counter D_80143E6C as the signed radius, then emits 32 semi-transparent POLY_G3 triangles at g_PrimCursor, each seeded by seedTrianglePrimitive and joining the projected centre to vertices scaled by mathCosineFixed and mathSineFixed at the phase and at the phase plus 0x80 with colour arg2 on the centre vertex and arg3 on the other two, and queues each 0x1C-byte packet at ordering table slot 1.'
   - - 864
     - c
     - renderFadingGouraudRing
@@ -61,7 +61,7 @@ segments:
     - c
     - renderPositionGouraudDisc
     - '@source: src/bof3/world/renderPositionGouraudDisc.c'
-    - '@behavior: selects the texture page GetTPage(0, 1, 0x380, 0x100) for the current primitive cursor, appends its 0xC-byte draw-mode primitive, builds the shared three-word world position descriptor from D_80145EC4, D_80145EC8 and D_80145ECC plus 0x800000 on its own frame, and hands it to the fan drawer renderRadialTriangleFan with its signed halfword argument and the centre colour 0x60 against the rim colour 0, so the disc fades from grey at the projected centre to black at the rim.'
+    - '@behavior: selects the texture page GetTPage(0, 1, 0x380, 0x100) for the current primitive cursor, appends its 0xC-byte draw-mode primitive, builds the shared three-word world position descriptor from sharedPositionXState, sharedPositionYState and sharedPositionDepthState plus 0x800000 on its own frame, and hands it to the fan drawer renderRadialTriangleFan with its signed halfword argument and the centre colour 0x60 against the rim colour 0, so the disc fades from grey at the projected centre to black at the rim.'
   - - 1688
     - c
     - stateRecordsClearActive

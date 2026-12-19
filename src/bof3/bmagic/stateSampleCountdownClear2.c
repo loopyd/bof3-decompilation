@@ -14,7 +14,7 @@ extern u8 *D_801F21F0; /* @source 0x801F21F0 @kind data */
 /* Scratchpad halfword cell. The original addresses it as `lui $at,0x1F80` plus
  * `sh $v0,0x6($at)`, the absolute-constant store form the compiler emits for a
  * direct assignment to a fixed-cell symbol. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Shared per-frame counter in main RAM, outside this overlay's image, bound
  * through this target's generated undefined_syms_auto.txt. Its low two bits
@@ -89,7 +89,7 @@ void stateSampleCountdownClear(
 
   phase = ((u16 *)D_801F21F0)[6] + 1;
   ((u16 *)D_801F21F0)[6] = phase;
-  D_1F800006 = (phase & 0x3F) << 6;
+  scratchpadExtentState = (phase & 0x3F) << 6;
   sample = mathSineFixed((phase & 0x3F) << 6);
   ((u16 *)D_801F21F0)[0x10] = ((u16 *)D_801F21F0)[4] + ((sample * 0x18) >> 12);
   ((u16 *)D_801F21F0)[0x11] += ((u16 *)D_801F21F0)[5];

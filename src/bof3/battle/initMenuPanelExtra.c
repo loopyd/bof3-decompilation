@@ -11,12 +11,12 @@ void initMenuPanelExtra(void) {
   u8 count;
 
   func_80158DB8(0x15, 5);
-  D_80148628 = 0x142;
-  D_80148626 = 0;
-  D_80148627 = 0;
-  D_8014862A = 0x3f;
+  panelCursorXState = 0x142;
+  panelColumnCountState = 0;
+  menuArmModeState = 0;
+  panelCursorYState = 0x3f;
   counter = (u8 *)&D_801462E4;
   count = *counter;
-  D_801485BB = 2;
+  panelPresetStepState = 2;
   *counter = (u8)(count + 1);
 }

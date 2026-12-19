@@ -27,7 +27,7 @@ void seedTrailRecords(void) {
     i += 1u;
   } while (i < 3u);
 
-  func_8015DF18(0x206);
+  queueFrontendCue(0x206);
   WORLD00_AREA027_SCRATCH_PTR[9] = 0x40u;
   WORLD00_AREA027_SCRATCH_PTR[1] += 1u;
 }

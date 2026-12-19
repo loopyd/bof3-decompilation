@@ -8,17 +8,17 @@ extern u8* workObjectPointer;
 /* Shared mode byte the work facing is derived from.
  * @source 0x80145E98 @kind data
  */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015BAC4(u8 resource_id);
-void func_8015C088(void);
+void selectRouteResource(u8 resource_id);
+void startFrontendSession(void);
 
 /* @source 0x801FD6CC
  * @behavior Entry 7 of this overlay's 18-entry record callback table at
@@ -27,11 +27,11 @@ void func_8015C088(void);
  * selects it with unsigned byte 0x7A of a record, handing that record in $a0
  * and the address of D_80144E90 in $a1, so the overlay reaches this handler
  * only indirectly and only the record argument is read. It runs the shared
- * front-end startup helper func_8015C088 (0x8015C088), stores 4 in the
+ * front-end startup helper startFrontendSession (0x8015C088), stores 4 in the
  * record's byte at offset 1, clears its byte at 0x7B and stores 0x0A in its
- * byte at 0x77, then publishes the shared mode byte D_80145E98 (0x80145E98)
+ * byte at 0x77, then publishes the shared mode byte recordGameModeTable (0x80145E98)
  * with bit 2 toggled into the scratch work object's facing byte at offset 8,
- * passes that byte to the resident resource helper func_8015BAC4 (0x8015BAC4)
+ * passes that byte to the resident resource helper selectRouteResource (0x8015BAC4)
  * and sets bit 3 of the work object's byte at offset 7. It then requests
  * primary scenario state 0x0D in D_80146874 and sub-state 0x0D in D_80146875,
  * clearing the shared progress byte g_ScenarioProgress (0x80146864) and the
@@ -55,15 +55,15 @@ void func_8015C088(void);
  */
 void stateFacingSub13Request(
     u8* record) {
-  func_8015C088();
+  startFrontendSession();
   record[1] = 4;
   record[0x7B] = 0;
   record[0x77] = 0xA;
-  workObjectPointer[8] = D_80145E98 ^ 4;
-  func_8015BAC4(workObjectPointer[8]);
+  workObjectPointer[8] = recordGameModeTable ^ 4;
+  selectRouteResource(workObjectPointer[8]);
   workObjectPointer[7] |= 8;
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   D_80146875 = 0xD;

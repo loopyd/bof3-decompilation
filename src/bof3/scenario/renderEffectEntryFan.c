@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 void func_801AFF04(const void* arg0, void* arg1);
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 extern s32 sampleMapHeight(s32 x, s32 y);
@@ -14,7 +14,7 @@ extern s32 sampleMapHeight(s32 x, s32 y);
  * func_801AFF04 into a local screen pair, then adds (mathCosineFixed(0) << 2) and
  * (mathSineFixed(0) << 2) to that pair and projects again into a second pair.
  * Each of sixteen iterations re-reads g_PrimCursor, stamps the primitive through
- * func_8017A97C, marks it semi-transparent, writes the first projected pair as
+ * seedTrianglePrimitive, marks it semi-transparent, writes the first projected pair as
  * vertex 0 and the second as vertex 1, advances the running phase by 0x100, then
  * projects the record position offset by the phase samples scaled left by two
  * with the shared distance as depth as vertex 2. The first colour triplet is
@@ -47,7 +47,7 @@ void renderEffectEntryFan(u8* record) {
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = screenA[0];
     prim->y0 = screenA[1];

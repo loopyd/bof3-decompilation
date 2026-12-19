@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * undefined_syms_auto.txt, and 0x80145BD7 binds from its address-encoded name.
  * @source 0x80145BD6 @kind table
  */
-extern u8 D_80145BD6[];
+extern u8 battleCounterRecordTable[];
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 
@@ -61,7 +61,7 @@ void stateIncrementRecordCounters(void) {
   u32 offset;
 
   offset = D_1F800044[0xA] * 12;
-  D_80145BD6[offset]++;
+  battleCounterRecordTable[offset]++;
   offset = D_1F800044[0xA] * 12;
   D_80145BD7[offset]++;
   offset = D_1F800044[0xA] * 12;

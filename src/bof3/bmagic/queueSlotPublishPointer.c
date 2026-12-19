@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * this family fill. Splat already binds both addresses through this target's
  * generated undefined_syms_auto.txt. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared action-slot allocator in the main executable: claims a slot for the
  * given kind/mode pair and returns the index of the entry it took, or 0xFF when
@@ -61,7 +61,7 @@ void queueSlotPublishPointer(void) {
     offset = slot * 0x78;
     slotWork = g_battle_work;
     D_801EC331[offset] = 2;
-    *(u32 *)&D_801EC3A4[offset] = (u32)slotWork;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)slotWork;
     g_battle_work[9] = 0x10;
     g_battle_work[1]++;
   }

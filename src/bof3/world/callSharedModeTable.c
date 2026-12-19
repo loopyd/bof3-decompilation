@@ -6,7 +6,7 @@
 extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared halfword countdown the mode steps below arm and consume. */
-extern u16 D_801448EE; /* @source 0x801448EE @kind data */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 
 /* Shared state byte the release tail clears. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
@@ -23,7 +23,7 @@ extern s8 D_801F5071; /* @source 0x801F5071 @kind data */
 
 /* Shared cue queue of the main executable. */
 /* @source 0x80150224 */
-extern void func_80150224(s32 arg0);
+extern void startFrontendAction(s32 arg0);
 
 /* Shared three-argument helper of the main executable. */
 /* @source 0x80155038 */
@@ -36,11 +36,11 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
 /* Shared bit-clear helper of the main executable: it takes the flag bank base by
  * address and the flag id as its second argument. */
 /* @source 0x8015B5A8 */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index);
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* Shared release helper of the main executable. */
 /* @source 0x8015C058 */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Overlay helper that reseeds the front-end record handler this overlay claims. */
 /* @source 0x801F3D24 */
@@ -55,10 +55,10 @@ extern void callRecordSeeder(void);
  *           and, while fewer than 4 remain, clears the progress byte and
  *           advances to mode 2. Mode 2 consumes the countdown and, at zero,
  *           clears bit 0x24 of the shared flag bank at 0x80144F28 through the
- *           shared bit-clear helper func_8015B5A8, sets the payload step byte to
- *           -1, runs the shared release helper func_8015C058 and clears the
+ *           shared bit-clear helper clearSharedFlagBit, sets the payload step byte to
+ *           -1, runs the shared release helper releaseFrontendOverlay and clears the
  *           shared bytes 0x801448EB and 0x801448EC. Mode 10 queues the shared
- *           cue func_80150224(0x39), stores 2 into the shared byte 0x80143BB0
+ *           cue startFrontendAction(0x39), stores 2 into the shared byte 0x80143BB0
  *           and advances to 0xB. Mode 11 returns untouched while that byte still
  *           reads 2 and otherwise runs the same shared release helper and the
  *           same two shared byte clears. Modes 20, 21 and 22 repeat the 0, 1, 2
@@ -90,13 +90,13 @@ void callSharedModeTable(void) {
   switch (fairyProgress) {
   case 0:
     D_80146867 = 1;
-    D_801448EE = 0x10;
+    frontendCountdownState = 0x10;
     fairyProgress = 1;
     D_801F5071 = 0;
     break;
   case 1:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown < 4) {
@@ -107,21 +107,21 @@ void callSharedModeTable(void) {
     break;
   case 2:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
         break;
       }
-      func_8015B5A8((u8*)countdown + 0x63A, 0x24);
+      clearSharedFlagBit((u8*)countdown + 0x63A, 0x24);
       D_801F5071 = -1;
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       fairyProgress = 0;
     }
     break;
   case 10:
-    func_80150224(0x39);
+    startFrontendAction(0x39);
     D_80143BB0 = 2;
     fairyProgress = 0xB;
     break;
@@ -129,19 +129,19 @@ void callSharedModeTable(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress = 0;
     break;
   case 20:
     D_80146867 = 0xA;
-    D_801448EE = 0x10;
+    frontendCountdownState = 0x10;
     D_801F5071 = 0;
     fairyProgress = 0x15;
     break;
   case 21:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown < 4) {
@@ -152,28 +152,28 @@ void callSharedModeTable(void) {
     break;
   case 22:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
         break;
       }
-      func_8015B5A8((u8*)countdown + 0x63A, 0x26);
+      clearSharedFlagBit((u8*)countdown + 0x63A, 0x26);
       D_801F5071 = -1;
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       fairyProgress = 0;
     }
     break;
   case 40:
     D_80146867 = 0x14;
-    D_801448EE = 0x10;
+    frontendCountdownState = 0x10;
     D_801F5071 = 0;
     fairyProgress = 0x29;
     break;
   case 41:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown < 4) {
@@ -184,15 +184,15 @@ void callSharedModeTable(void) {
     break;
   case 42:
     {
-      u16* countdown = &D_801448EE;
+      u16* countdown = &frontendCountdownState;
 
       *countdown = *countdown - 1;
       if (*countdown != 0) {
         break;
       }
-      func_8015B5A8((u8*)countdown + 0x63A, 0x25);
+      clearSharedFlagBit((u8*)countdown + 0x63A, 0x25);
       D_801F5071 = -1;
-      func_8015C058();
+      releaseFrontendOverlay();
       uiMode = 0;
       fairyProgress = 0;
     }
@@ -220,7 +220,7 @@ void callSharedModeTable(void) {
     func_801A4BC0(0x87, 0x11, 0x10);
     func_80155038(0x87, 0x12, 0);
     func_801A4BC0(0x87, 0x12, 0x10);
-    D_801448EE = 0xA;
+    frontendCountdownState = 0xA;
     fairyProgress = 0x29;
     break;
   }

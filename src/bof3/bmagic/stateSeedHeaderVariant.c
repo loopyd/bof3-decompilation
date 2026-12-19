@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * object and re-reads the cell before each copy, because a store through the
  * work pointer may alias the cell, so the pointer cell is declared volatile.
  * Bound through this target's generated undefined-syms map. */
-extern u8 *volatile D_8014638C; /* @source 0x8014638C @kind data */
+extern u8 *volatile battleSourceRecordState; /* @source 0x8014638C @kind data */
 
 /* Overlay-local byte table at 0x801EFE34 in the payload's trailing data block,
  * indexed without scaling by work byte 4; its selected value seeds work byte
@@ -62,9 +62,9 @@ void stateSeedHeaderVariant(void) {
   u32 word3C;
 
   work = g_battle_work;
-  *(u32 *)(work + 0x34) = *(u32 *)(D_8014638C + 0x34);
-  *(u32 *)(work + 0x38) = *(u32 *)(D_8014638C + 0x38);
-  word3C = *(u32 *)(D_8014638C + 0x3C);
+  *(u32 *)(work + 0x34) = *(u32 *)(battleSourceRecordState + 0x34);
+  *(u32 *)(work + 0x38) = *(u32 *)(battleSourceRecordState + 0x38);
+  word3C = *(u32 *)(battleSourceRecordState + 0x3C);
   work[0x25] = 0x1D;
   next = g_battle_work;
   *(u32 *)(work + 0x3C) = word3C + 0x800000u;

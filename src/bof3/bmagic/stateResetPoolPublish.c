@@ -28,7 +28,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * decrementCopyTripletClear
  * copies the same word triplet from its own record cell 0x801EB4E0 into the
  * work object, so the triplet is the shared record pose this body republishes. */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Action-slot store in main RAM spanning 0x801EC330 plus the 0x78-byte stride.
  * The original reaches each field through its own flat symbol - `lui
@@ -42,13 +42,13 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * and publishes the work-object pointer into slot word 0x74. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-RAM byte outside this overlay's image, bound by this target's
- * generated undefined_syms_auto.txt row D_80145988 = 0x80145988. Other lifted
+ * generated undefined_syms_auto.txt row paletteStageSerialState = 0x80145988. Other lifted
  * targets in this tree describe it as a stage serial, but nothing in this
  * target establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* Battle-state test of this target at 0x801EF2E8. Its body reports
  * whether the battle state byte is four and the kind byte is neither 0x4C nor
@@ -69,7 +69,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * through this target's generated undefined_funcs_auto.txt. The bmagic siblings
  * call it with one code and use no part of an answer, so only its effect is
  * established and its role stays address-anchored. */
-extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
+extern void requestResourceSelector(u16 selector); /* @source 0x8015D71C */
 
 /* @source 0x801EED48
  * @behavior Entry stage 0 of this overlay: word 0 of the nine-word code pointer
@@ -98,7 +98,7 @@ extern void func_8015D71C(u16 selector); /* @source 0x8015D71C */
  *           0x80033C00 into the table at 0x80037C00, with bit 15 set on every
  *           entry, stores 1 into the shared main-RAM byte 0x80145988 and
  *           restores entry 0 of both destinations to the source value without
- *           that bit. Last it invokes the main-executable helper func_8015D71C
+ *           that bit. Last it invokes the main-executable helper requestResourceSelector
  *           with 0x100. Takes no arguments and returns nothing; the 0x18-byte
  *           frame keeps ra at 0x10 across the two calls. The roles of pool
  *           bytes 0x01 and 0x02, of the two halfword tables, of the allocator's
@@ -138,7 +138,7 @@ void stateResetPoolPublish(
   flag = g_battle_work;
   flag[4] = state;
 
-  record = D_8014638C;
+  record = battleSourceRecordState;
   byte8 = g_battle_work;
   byte8[8] = record[8];
   source = (u32 *)record;
@@ -164,10 +164,10 @@ void stateResetPoolPublish(
   D_801EC331[slotOffset] = 0;
   D_801EC339[slotOffset] = 1;
   counter = g_battle_work;
-  *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
   counter[0xB]++;
 
-  func_8015D71C(0x100);
+  requestResourceSelector(0x100);
 
   for (index = 0; index < 0x100; index++) {
     PSX_PTR(u16, 0x8003AC00u)[index] = PSX_PTR(u16, 0x80036C00u)[index] | 0x8000;
@@ -175,7 +175,7 @@ void stateResetPoolPublish(
   for (index = 0; index < 0x10; index++) {
     PSX_PTR(u16, 0x80037C00u)[index] = PSX_PTR(u16, 0x80033C00u)[index] | 0x8000;
   }
-  D_80145988 = 1;
+  paletteStageSerialState = 1;
   PSX_REF(u16, 0x8003AC00u) = PSX_REF(u16, 0x80036C00u);
   PSX_REF(u16, 0x80037C00u) = PSX_REF(u16, 0x80033C00u);
 }

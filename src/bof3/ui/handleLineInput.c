@@ -5,16 +5,16 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Kind and grid line bytes of each of the eight stride-8 local record slots;
  * this body reads the slot the list row points at, at that row minus one, and
  * takes its kind byte at 0 and its grid line byte at 2. */
-extern u8 D_801457A8[][8]; /* @source 0x801457A8 @kind data */
+extern u8 localSlotKindTable[][8]; /* @source 0x801457A8 @kind data */
 
 /* Per-kind entry of the kind grid this step moves a line cursor in: the first
  * byte is the number of grid lines the line cursor wraps inside, the second the
@@ -49,7 +49,7 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
  * Shared pad-mask decoder: returns the direction bits of the button mask it is
  * given.
  */
-extern s32 func_8014E640(u32 mask);
+extern s32 decodePadDirection(u32 mask);
 
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
@@ -66,7 +66,7 @@ extern void renderMarkerTriangle(s32 x, s16 y, u8 selected);
 extern s16 computeListTop(void);
 extern void drawEntryListPanel(s16 x, s16 y, u8 mode);
 extern s16 drawKindGridPanel(s16 x, s16 y, u8 kind, u8 mode);
-extern void func_801647C4(u16 x, u16 y, s32 mode);
+extern void drawCursorMarker(u16 x, u16 y, s32 mode);
 
 /* @source 0x801D1A94
  * @behavior Input and redraw step of the commu01/07 commu request flow, entry
@@ -102,7 +102,7 @@ extern void func_801647C4(u16 x, u16 y, s32 mode);
  * byte is not 0xFF, draws that kind grid in mode 0 at 0x4A plus that same term
  * on the bottom of the entry list advanced by twelve pixels plus sixteen per
  * unit of the request row byte, then submits the grid line cursor box through
- * func_801647C4 at 0x4C plus that same term rounded down to a multiple of four
+ * drawCursorMarker at 0x4C plus that same term rounded down to a multiple of four
  * on x and at the bottom of that grid plus 4 plus sixteen per unit of the grid
  * line byte on y.
  * @status exact
@@ -120,17 +120,17 @@ void handleLineInput(void) {
   s16 y;
 
   pad = GAME_FRONT_PAD_STATE;
-  if (pad & D_80145AC4) {
+  if (pad & padCancelMaskState) {
     dispatchSoundCue(0x106);
     D_801D4E1C = 0xFF;
     D_801F294D = D_801F294D - 1;
-  } else if (pad & D_80145AC2) {
+  } else if (pad & confirmPadMaskState) {
     if (D_801D4C18[D_801D4E1C][1] == 0xFF) {
       saveRequestSelect();
     } else {
       srow = D_801D4E28;
-      if (srow == D_801457A8[D_801448ED - 1][0] - 4) {
-        D_801D4E30 = D_801457A8[D_801448ED - 1][2];
+      if (srow == localSlotKindTable[fairySlotIndexState - 1][0] - 4) {
+        D_801D4E30 = localSlotKindTable[fairySlotIndexState - 1][2];
       } else {
         D_801D4E30 = 0;
       }
@@ -140,7 +140,7 @@ void handleLineInput(void) {
       D_801F294D = D_801F294D + 1;
     }
   } else {
-    direction = func_8014E640(pad & 0x5000);
+    direction = decodePadDirection(pad & 0x5000);
     line = D_801D4E2C;
     if (direction & 0x1000) {
       next = D_801D4E2C - 1;
@@ -160,7 +160,7 @@ void handleLineInput(void) {
     }
   }
   renderEntryListScreen();
-  cursor = &D_801448ED;
+  cursor = &fairySlotIndexState;
   renderRowMarkerOutline(*cursor, 1);
   computeKindSlotOrigin(&x, &y, *cursor, 0);
   renderMarkerTriangle(x, y, 1);
@@ -170,7 +170,7 @@ void handleLineInput(void) {
     y = y + (12 + 16 * D_801D4E28);
     y = drawKindGridPanel((s16)(52 * ((*cursor - 1) % 4) + 0x4A), y,
                           D_801D4E1C, 0);
-    func_801647C4((u16)((52 * ((*cursor - 1) % 4) + 0x4C) & 0xFFFC),
+    drawCursorMarker((u16)((52 * ((*cursor - 1) % 4) + 0x4C) & 0xFFFC),
                   (u16)(y + 4 + (s8)D_801D4E2C * 16), 0);
   }
 }

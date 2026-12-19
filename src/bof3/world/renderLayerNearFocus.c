@@ -24,7 +24,7 @@ extern u32 D_80143E6C;
 
 /* Shared map row byte at 0x80104001, the vertical bound the entry clamp tests.
  * @source 0x80104001 @kind unknown */
-extern u8 D_80104001;
+extern u8 mapHeightState;
 
 /* Shared overlay-focus halfwords at 0x8014930A/0x8014930E, the point the work
  * record halfwords 0x36/0x3A are compared against.
@@ -132,7 +132,7 @@ void renderLayerNearFocus(void) {
     scroll = scroll + 0x800;
     scroll = scroll + (layer << 10);
     FIELD_REF(u32, scrollWork, 0x38u) = scroll;
-    if (D_80104001 + 8 < FIELD_REF(s16, scrollWork, 0x3au)) {
+    if (mapHeightState + 8 < FIELD_REF(s16, scrollWork, 0x3au)) {
       FIELD_REF(s16, scrollWork, 0x3au) = -8;
     }
   }

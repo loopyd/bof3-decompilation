@@ -13,13 +13,13 @@ typedef struct DispatchEffectConditionEntry {
 /* Shared overlay work-record pointer cell at 0x80146884: this handler clears
  * bit 0 of its byte 0x74, writes its state byte 0x77 and clears its halfword
  * countdown 0x7E. */
-extern u8* D_80146884; /* @source 0x80146884 @kind data */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind data */
 
 /* Shared selector bytes of the main executable: 0x80145F09 gates the whole
  * handler (it runs only when that byte reads 2) and the low three bits of
  * 0x80145E98 select the condition table entry. */
 extern u8 workRecordField79Table; /* @source 0x80145F09 @kind unknown */
-extern u8 D_80145E98; /* @source 0x80145E98 @kind unknown */
+extern u8 recordGameModeTable; /* @source 0x80145E98 @kind unknown */
 
 /* Shared halfword key pair at 0x80147B26 and 0x80147B2A, compared with the
  * condition table's first two bytes. */
@@ -47,7 +47,7 @@ typedef struct DispatchEffectConditionRecord {
   u8                          unk_3C[0x13A];
 } DispatchEffectConditionRecord;
 
-extern DispatchEffectConditionRecord D_80145EC6[]; /* @source 0x80145EC6 @kind unknown */
+extern DispatchEffectConditionRecord sharedScrollXState[]; /* @source 0x80145EC6 @kind unknown */
 extern u8 D_80146254;   /* @source 0x80146254 @kind unknown */
 
 /* Shared main-RAM flag bank the arms test through 0x8015B5D4, the shared
@@ -57,16 +57,16 @@ extern u8 exeFlagBank;  /* @source 0x80144F28 @kind unknown */
 extern u8 D_80147CC8;  /* @source 0x80147CC8 @kind data */
 extern u8 uiMode;  /* @source 0x801448EB @kind unknown */
 extern u8 fairyProgress;  /* @source 0x801448EC @kind unknown */
-extern u16 D_801448EE; /* @source 0x801448EE @kind unknown */
+extern u16 frontendCountdownState; /* @source 0x801448EE @kind unknown */
 
 /* This target's block-cell queue helper, the flushed lift of 0x801F55F0. */
 void queueBlockElementsSize(u8 arg0);
 
 /* Shared main-executable services: the flag tester, the live-record mask
  * service, and the overlay release helper. */
-s32  func_8015B5D4(void* flag_bank, u8 bit_index);
+s32  testSharedFlagBit(void* flag_bank, u8 bit_index);
 void func_801BE1B0(u32 arg0);
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F4414
  * @behavior Overlay condition handler, entry 7 of the code-pointer run based
@@ -97,7 +97,7 @@ void func_8015C088(void);
  *           stores 8 or 9 into byte 0x77 depending on flag bit 0x1B. Index 5
  *           and every other value return. Both finishing arms then clear the
  *           work record's halfword countdown 0x7E, set bit 0 of 0x80147CC8,
- *           call func_8015C088, and seed the shared front-end tuple with
+ *           call startFrontendSession, and seed the shared front-end tuple with
  *           0x801448EB = 0x0C, 0x801448EC = 0 and 0x801448EE = 0x0F. Takes no
  *           arguments, returns nothing and keeps a 0x18-byte frame holding $s0
  *           and $ra.
@@ -127,7 +127,7 @@ void dispatchEffectCondition(void) {
   u8* gate;
   u8* flag;
 
-  D_80146884[0x74] &= 0xFE;
+  workRecordCursorState[0x74] &= 0xFE;
   gate = &workRecordField79Table;
   if (*gate != 2) {
     return;
@@ -144,84 +144,84 @@ void dispatchEffectCondition(void) {
   case 0:
     mask = 0;
     for (j = 1; j < D_80146254; j++) {
-      if (D_80145EC6[j].field_36.s >= 0x28 &&
-          (u32)(D_80145EC6[j].field_3A.u - 0x53) < 2u) {
+      if (sharedScrollXState[j].field_36.s >= 0x28 &&
+          (u32)(sharedScrollXState[j].field_3A.u - 0x53) < 2u) {
         mask |= 1 << (j - 1);
       }
     }
     func_801BE1B0(mask);
-    if (func_8015B5D4(&exeFlagBank, 0x18) == 0) {
-      D_80146884[0x77] = 1;
-    } else if (func_8015B5D4(&exeFlagBank, 0x19) == 0) {
+    if (testSharedFlagBit(&exeFlagBank, 0x18) == 0) {
+      workRecordCursorState[0x77] = 1;
+    } else if (testSharedFlagBit(&exeFlagBank, 0x19) == 0) {
       queueBlockElementsSize(1);
-      D_80146884[0x77] = 2;
-    } else if (func_8015B5D4(&exeFlagBank, 0x1A) == 0) {
-      D_80146884[0x77] = 3;
+      workRecordCursorState[0x77] = 2;
+    } else if (testSharedFlagBit(&exeFlagBank, 0x1A) == 0) {
+      workRecordCursorState[0x77] = 3;
     } else {
-      D_80146884[0x77] = 4;
+      workRecordCursorState[0x77] = 4;
     }
     break;
   case 1:
     mask = 0;
     for (j = 1; j < D_80146254; j++) {
-      if (D_80145EC6[j].field_36.s < 0x39 &&
-          (u32)(D_80145EC6[j].field_3A.u - 0x53) < 2u) {
+      if (sharedScrollXState[j].field_36.s < 0x39 &&
+          (u32)(sharedScrollXState[j].field_3A.u - 0x53) < 2u) {
         mask |= 1 << (j - 1);
       }
     }
     func_801BE1B0(mask);
     state = (u8)(i + 4);
-    D_80146884[0x77] = state;
+    workRecordCursorState[0x77] = state;
     break;
   case 2:
     mask = 0;
     for (j = 1; j < D_80146254; j++) {
-      if (D_80145EC6[j].field_3A.s >= 0x3B &&
-          (u32)(D_80145EC6[j].field_36.u - 0x33) < 2u) {
+      if (sharedScrollXState[j].field_3A.s >= 0x3B &&
+          (u32)(sharedScrollXState[j].field_36.u - 0x33) < 2u) {
         mask |= 1 << (j - 1);
       }
     }
     func_801BE1B0(mask);
     queueBlockElementsSize(0);
     state = (u8)(i + 4);
-    D_80146884[0x77] = state;
+    workRecordCursorState[0x77] = state;
     break;
   case 3:
     mask = 0;
     for (j = 1; j < D_80146254; j++) {
-      if (D_80145EC6[j].field_36.s >= 0x22 &&
-          (u32)(D_80145EC6[j].field_3A.u - 0x41) < 2u) {
+      if (sharedScrollXState[j].field_36.s >= 0x22 &&
+          (u32)(sharedScrollXState[j].field_3A.u - 0x41) < 2u) {
         mask |= 1 << (j - 1);
       }
     }
     func_801BE1B0(mask);
     state = (u8)(i + 4);
-    D_80146884[0x77] = state;
+    workRecordCursorState[0x77] = state;
     break;
   case 4:
     mask = 0;
     for (j = 1; j < D_80146254; j++) {
-      if (D_80145EC6[j].field_3A.s < 0x41 &&
-          (u32)(D_80145EC6[j].field_36.u - 0x1C) < 2u) {
+      if (sharedScrollXState[j].field_3A.s < 0x41 &&
+          (u32)(sharedScrollXState[j].field_36.u - 0x1C) < 2u) {
         mask |= 1 << (j - 1);
       }
     }
     func_801BE1B0(mask);
-    if (func_8015B5D4(&exeFlagBank, 0x1B) == 0) {
-      D_80146884[0x77] = 8;
+    if (testSharedFlagBit(&exeFlagBank, 0x1B) == 0) {
+      workRecordCursorState[0x77] = 8;
     } else {
-      D_80146884[0x77] = 9;
+      workRecordCursorState[0x77] = 9;
     }
     break;
   case 5:
   default:
     return;
   }
-  *(u16*)(D_80146884 + 0x7E) = 0;
+  *(u16*)(workRecordCursorState + 0x7E) = 0;
   flag = &D_80147CC8;
   *flag |= 1;
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x0C;
   fairyProgress = 0;
-  D_801448EE = 0x0F;
+  frontendCountdownState = 0x0F;
 }

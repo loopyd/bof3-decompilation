@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
@@ -10,7 +10,7 @@ void clearQueuedSlotState(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
- * func_800A9820 consumes. This target's generated undefined_syms_auto.txt
+ * markBattlerTargetReady consumes. This target's generated undefined_syms_auto.txt
  * already binds the address, and the byte lives outside this overlay, so it
  * keeps its address-qualified name. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
@@ -19,14 +19,14 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * target's generated undefined_syms_auto.txt. Bit 0x4 is raised through an
  * unsigned halfword load, an ori and a halfword store. It lives outside this
  * overlay, so it keeps its address-qualified name. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* @source 0x801EF130
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once
  *           and returns immediately when the work object's byte at offset 0xB
  *           is non-zero. Otherwise it loads the shared battle byte at
  *           0x80146384 unsigned and passes it to the shared helper
- *           func_800A9820, raises bit 0x4 of the shared battle global halfword
+ *           markBattlerTargetReady, raises bit 0x4 of the shared battle global halfword
  *           0x801462E8 (unsigned halfword load, ori, halfword store) and then
  *           invokes the shared helper clearQueuedSlotState. It takes no arguments,
  *           returns nothing and writes no other state; the 0x18-byte frame only
@@ -53,8 +53,8 @@ void forwardBattleIdleFlag(void) {
   u8 *work = g_battle_work;
 
   if (work[0xB] == 0) {
-    func_800A9820(D_80146384);
-    D_801462E8 |= 4;
+    markBattlerTargetReady(D_80146384);
+    battleFlagsState |= 4;
     clearQueuedSlotState();
   }
 }

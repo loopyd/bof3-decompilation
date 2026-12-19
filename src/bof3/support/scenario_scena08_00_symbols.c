@@ -9,3 +9,5 @@ WEAK_SYMBOL_AT(seedRandomLoopCue, 0x801f743c);
 WEAK_SYMBOL_AT(advancePeriodicCountdownCue, 0x801f79ec);
 WEAK_SYMBOL_AT(replaceMatchingCodes, 0x801fe12c);
 WEAK_SYMBOL_AT(addTimedFixedStep, 0x801f7ba8);
+WEAK_SYMBOL_AT(effectSlotConfigTable, 0x801fe994);
+WEAK_SYMBOL_AT(zeroedEffectSlotState, 0x801fe9f4);

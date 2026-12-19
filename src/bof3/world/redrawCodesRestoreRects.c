@@ -32,8 +32,8 @@ void queueCellBlock(s16 row, s16 col, u32 size);
 
 /* Shared flag helpers of the resident executable: the bit setter and the bit
  * tester against the main-RAM bank above. */
-void func_8015B5A8(void* arg0, u8 bit_index);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+void clearSharedFlagBit(void* arg0, u8 bit_index);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared UI element queue of the resident executable. */
 void func_801A4BC0(s16 x, s16 y, u32 size);
@@ -104,7 +104,7 @@ void redrawCodesRestoreRects(
   s16 row;
 
   if (D_80143F03 == 0) {
-    func_8015B5A8(&exeFlagBank, 0x28);
+    clearSharedFlagBit(&exeFlagBank, 0x28);
   }
   if (D_80143F03 == 1) {
     for (col = 0; col < 7; col++) {
@@ -115,7 +115,7 @@ void redrawCodesRestoreRects(
     for (row = 0; row < 7; row++) {
       D_801F5C18[row] = D_801F5BFC[row];
     }
-    if (func_8015B5D4((u32)&exeFlagBank, 0x28) == 0) {
+    if (testSharedFlagBit((u32)&exeFlagBank, 0x28) == 0) {
       func_801A4BC0(0x11, 0xAD, 0x50);
       func_801A4BC0(0x12, 0xAD, 0x50);
       func_801A4BC0(0x11, 0xAE, 0x00);

@@ -2,11 +2,11 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
-extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern u8 D_801F03D4[]; /* @source 0x801F03D4 @kind data */
 
@@ -63,14 +63,14 @@ void renderRadialTranslucentQuads(void) {
   linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),
                 *(s32 *)(g_battle_work + 0x38), 2, 0xC);
 
-  tint = &D_1F800008;
+  tint = &scratchpadWidthState;
   *tint = g_battle_work[4] * 12;
-  D_1F800000 = (mathSineFixed(0) << 6) >> 12;
-  D_1F800004 = D_801F03D4[g_battle_work[8]] << 7;
-  edge = &D_1F80002C;
-  *edge = (u32)mathSineFixed(D_1F800004) >> 5;
-  D_1F80002E = (u32)mathCosineFixed(D_1F800004) >> 5;
-  D_1F800030 = (mathSineFixed(0) * D_1F800000) >> 12;
+  scratchpadTypeFlagsTable = (mathSineFixed(0) << 6) >> 12;
+  scratchpadAngleState = D_801F03D4[g_battle_work[8]] << 7;
+  edge = &scratchpadFarXState;
+  *edge = (u32)mathSineFixed(scratchpadAngleState) >> 5;
+  scratchpadFarYState = (u32)mathCosineFixed(scratchpadAngleState) >> 5;
+  D_1F800030 = (mathSineFixed(0) * scratchpadTypeFlagsTable) >> 12;
 
   step = 1;
   values = tint - 2;

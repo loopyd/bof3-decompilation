@@ -13,5 +13,5 @@ void callCurrentTaskVariant(void) {
   task = currentTask;
   commu00ScratchTask = task;
   task->resource_id = task->variant_state;
-  func_8015BAC4(commu00ScratchTask->resource_id);
+  selectRouteResource(commu00ScratchTask->resource_id);
 }

@@ -14,7 +14,7 @@ extern u8 *D_801F17B0; /* @source 0x801F17B0 @kind data */
 /* Scratchpad halfword cell. The original addresses it as `lui $at,0x1F80` plus
  * `sh $v0,0x6($at)`, the absolute-constant store form the compiler emits for a
  * direct assignment to a fixed-cell symbol. */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 s32 mathSineFixed(s32 arg0);
 
@@ -49,7 +49,7 @@ void stateSampleIntoLimit(
 
   counter = ((u16 *)D_801F17B0)[6] + 1;
   ((u16 *)D_801F17B0)[6] = counter;
-  D_1F800006 = (counter & 0x3F) << 6;
+  scratchpadExtentState = (counter & 0x3F) << 6;
   sample = mathSineFixed((counter & 0x3F) << 6);
   ((u16 *)D_801F17B0)[0x10] = ((u16 *)D_801F17B0)[4] + ((sample * 0x18) >> 12);
   ((u16 *)D_801F17B0)[0x11] += ((u16 *)D_801F17B0)[5];

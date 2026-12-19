@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014496F[]; /* @source 0x8014496F @kind data */
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F @kind data */
 
 /* @source 0x801D92F4
  * @behavior Returns the record position of the ordinal-th (zero-based) field
@@ -20,7 +20,7 @@ u8 queryFlaggedFieldSlot(u8 ordinal) {
     matches = 0;
     for (index = 0; index < 0x7; index++) {
         offset = index * 0xA4;
-        if ((D_8014496F[offset] & 1) != 0) {
+        if ((fieldRecordFlagTable[offset] & 1) != 0) {
             if ((u8)matches == ordinal) {
                 return (u8)index;
             }

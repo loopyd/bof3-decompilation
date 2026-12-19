@@ -11,9 +11,9 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  * so it takes no arguments. It first asks the shared command-code mapper
  * func_8016628C (0x8016628C) for the mapped code of table 1 at code 0x47 and
  * tests the whole answer against zero. A non-zero answer runs the shared
- * front-end startup helper func_8015C088 (0x8015C088), sets the shared
+ * front-end startup helper startFrontendSession (0x8015C088), sets the shared
  * sub-state byte D_80146875 (0x80146875) to 5, clears the shared progress byte
- * g_ScenarioProgress (0x80146864) and the shared bytes D_80146865..D_80146867
+ * g_ScenarioProgress (0x80146864) and the shared bytes scenarioWindowState..D_80146867
  * (0x80146865..0x80146867) in that order and requests primary scene state 0x0B.
  * A zero answer runs the same startup helper, clears those four bytes in the
  * same order, clears D_80146875 and requests the same primary state 0x0B. Both

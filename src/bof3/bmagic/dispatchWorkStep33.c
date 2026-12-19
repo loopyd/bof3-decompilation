@@ -37,7 +37,7 @@ extern HandlerTable D_801EEC04;
  *           it, the handler at 0x801EED2C advances it once the countdown byte
  *           9 completes, the handler at 0x801EEE40 steps it back or forward,
  *           and the run's last entry at 0x801EEFB8 sets bit 0x4 of the shared
- *           flag word D_801462E8 as the closing action.
+ *           flag word battleFlagsState as the closing action.
  *
  *           Shape and naming evidence: this 0x6C-byte span is byte-identical
  *           to the 0x801EEC14 span of emi/bmagic/magic115/03 and

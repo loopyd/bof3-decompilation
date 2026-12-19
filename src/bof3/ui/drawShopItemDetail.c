@@ -61,7 +61,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           task byte +0x0C through sprintf into the shared buffer D_80145AD4
  *           with "%7dZ" and drawGlyphString at (x+0x69, y+0x12), and the
  *           multiplier through "*%2d" at (x+0x89, y+7). Two more rows follow:
- *           each submits a texture handle from func_801502D0 (0x27 then 0x28)
+ *           each submits a texture handle from resolveTextHandle (0x27 then 0x28)
  *           through drawEncodedTextAt at (x+0xE, y+0x20 then y+0x2D) with the 0xFF
  *           mask, then formats func_8016628C(kind, index, 0 then 1) with
  *           "*%2d" into the shared buffer and draws it through drawGlyphString at
@@ -104,11 +104,11 @@ void drawShopItemDetail(PanelTask* task) {
   sprintf((char*)D_80145AD4, D_801D0E98, view->unk_0C);
   drawGlyphString((s16)(view->x + 0x89), (s16)(view->y + 7), 0, D_80145AD4);
   drawEncodedTextAt((s16)(view->x + 0xE), (s16)(view->y + 0x20), 0, 0xFF,
-                func_801502D0(0x27));
+                resolveTextHandle(0x27));
   sprintf((char*)D_80145AD4, D_801D0E98, (u16)func_8016628C(kind, index, 0));
   drawGlyphString((s16)(view->x + 0x89), (s16)(view->y + 0x23), 0, D_80145AD4);
   drawEncodedTextAt((s16)(view->x + 0xE), (s16)(view->y + 0x2D), 0, 0xFF,
-                func_801502D0(0x28));
+                resolveTextHandle(0x28));
   sprintf((char*)D_80145AD4, D_801D0E98, (u16)func_8016628C(kind, index, 1));
   drawGlyphString((s16)(view->x + 0x89), (s16)(view->y + 0x30), 0, D_80145AD4);
 

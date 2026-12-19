@@ -11,13 +11,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * one lui/addiu pair, keeps that base in a saved register across all eight
  * rotator calls, publishes the constant 0x100 through it and re-reads the cell
  * with a signed halfword load before each product. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Scratchpad tint halfword at 0x1F80000A, published once from work byte 0xA
  * times six and read back three times as the quad colour bytes. The original
  * re-forms the cell address for every store and load, never through a live base
  * register, so the cell keeps its own absolute symbol. */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 
 /* Scratchpad shape base at 0x1F800014: the four SVECTOR corners projected by
  * RotTransPers4. The original forms the address of this cell once into a saved
@@ -92,9 +92,9 @@ void renderFixedTintedQuad(void) {
   SetSemiTrans(primitive, 1);
 
   work = g_battle_work;
-  scale = &D_1F800000;
+  scale = &scratchpadTypeFlagsTable;
   *scale = 0x100;
-  D_1F80000A = work[0xA] * 6;
+  scratchpadCentreXState = work[0xA] * 6;
 
   ((SVECTOR *)&scratchpadVectors)[0].vx = (mathCosineFixed(0x200) * *scale) >> 12;
   SPAD_REF(s16, 0x16u) = (mathSineFixed(0x200) * *scale) >> 12;
@@ -121,9 +121,9 @@ void renderFixedTintedQuad(void) {
   primitive->u3 = 0x20;
   primitive->v3 = 0xA0;
 
-  primitive->r0 = D_1F80000A;
-  primitive->g0 = D_1F80000A;
-  primitive->b0 = D_1F80000A;
+  primitive->r0 = scratchpadCentreXState;
+  primitive->g0 = scratchpadCentreXState;
+  primitive->b0 = scratchpadCentreXState;
 
   RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&scratchpadVectors + 1,
                 (SVECTOR *)&scratchpadVectors + 2, (SVECTOR *)&scratchpadVectors + 3,

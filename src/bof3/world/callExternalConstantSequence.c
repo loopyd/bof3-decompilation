@@ -11,7 +11,7 @@ extern u32 D_8014686C; /* @source 0x8014686C @kind data */
  * selector query/set pair whose read half is 0x80166140; 0x8015B580 sets one
  * flag of the byte bank it is handed. */
 void func_80166180(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F33B0
  * @behavior Slot 11 of this overlay's handler table at 0x801F52B0, whose 12th
@@ -19,7 +19,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  *           reference: no `jal` and no branch in the payload targets 0x801F33B0,
  *           so its entry roles stay structural and it takes no arguments and
  *           returns nothing. It calls external func_80166180 with 7, then
- *           calls external func_8015B580 with the value loaded from D_8014686C
+ *           calls external setSharedFlagBit with the value loaded from D_8014686C
  *           and constant 0x1E. The argument roles and helper purposes remain
  *           unverified in this payload; inherited selector/flag terminology
  *           below is a source lead, not proof of identifier semantics. The 0x18-byte frame keeps only $ra at 0x10 across the two
@@ -40,7 +40,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * Shape evidence: statement order, operand forms and declaration style follow
  * those two exact siblings, whose 0x18-byte frames also keep only $ra, and the
  * flag word is bound as the u32 cell that the armProgress1 body read with
- * `lw` before passing it to func_8015B580. No byte-identical sibling exists:
+ * `lw` before passing it to setSharedFlagBit. No byte-identical sibling exists:
  * the 12-word pattern of this span occurs once in the 398 payloads under
  * out/binaries, at offset 0x7B0 of this one, so the clone lever is declined
  * and the body is seeded from the original bytes.
@@ -48,5 +48,5 @@ void func_8015B580(u32 arg0, s32 arg1);
 void callExternalConstantSequence(
     void) {
   func_80166180(7);
-  func_8015B580(D_8014686C, 0x1E);
+  setSharedFlagBit(D_8014686C, 0x1E);
 }

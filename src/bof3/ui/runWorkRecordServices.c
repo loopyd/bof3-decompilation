@@ -14,8 +14,8 @@ void runWorkRecordServices(void) {
 
   for (index = D_80146254 - 1; index >= 0; index--) {
     offset = index * 0x140;
-    if ((D_80145E90[offset] & 0x40) == 0) {
-      g_game_work = (struct GameWorkArea*)&D_80145E90[offset];
+    if ((partyWorkRecordTable[offset] & 0x40) == 0) {
+      g_game_work = (struct GameWorkArea*)&partyWorkRecordTable[offset];
       if (D_80143BB0 == 3) {
         func_8014D260();
       } else {

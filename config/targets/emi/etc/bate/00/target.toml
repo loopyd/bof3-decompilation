@@ -42,6 +42,7 @@ support_sources = [
     "src/bof3/ui/sumLevelExp.c",
     "src/bof3/ui/initializeBateUiState.c",
     "src/bof3/support/bate_00_psyq.c",
+    "src/bof3/support/emi_etc_bate_00_symbols.c",
 ]
 psyq_source = "src/bof3/support/bate_00_psyq.c"
 

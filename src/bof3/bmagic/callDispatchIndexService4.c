@@ -2,7 +2,7 @@
 
 /* Interior base of the handler run beginning at 0x801F03AC. */
 extern void (*D_801F03B0[])(void); /* @source 0x801F03B0 @kind data */
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* This call site passes no arguments to the shared main-executable service. */
@@ -23,11 +23,11 @@ extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
 void callDispatchIndexService(void) {
     u8 *work;
 
-    D_801459F0 = 0x800C3800;
+    dispatchContextState = 0x800C3800;
     D_801F03B0[g_battle_work[2]]();
     work = g_battle_work;
     if (work[0] != 0 && work[2] != 0) {
         func_8014D290();
     }
-    D_801459F0 = 0x800D3800;
+    dispatchContextState = 0x800D3800;
 }

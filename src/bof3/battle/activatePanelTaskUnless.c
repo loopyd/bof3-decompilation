@@ -7,7 +7,7 @@
  * gate set it takes panel byte +0x0A as a battler index and returns only when
  * checkBattlerInactiveFlag4000 reports that battler inactive while both
  * selection setup predicates report disabled; otherwise it activates the panel
- * task for the queued selection slot whose first byte D_801EB4D8 equals panel
+ * task for the queued selection slot whose first byte activeSelectionSlotState equals panel
  * byte +0x0A and again when that slot byte carries bit 0x80.
  * @status exact
  * @match 100.00
@@ -21,10 +21,10 @@ void activatePanelTaskUnless(void) {
       selectionSetupEnabled() == 0 && selectionSetupEnabledB() == 0) {
     return;
   }
-  if (*D_801EB4D8 == ((u8*)battlePanelRoot)[0xA]) {
+  if (*activeSelectionSlotState == ((u8*)battlePanelRoot)[0xA]) {
     activatePanelTask();
   }
-  if ((*D_801EB4D8 & 0x80) != 0) {
+  if ((*activeSelectionSlotState & 0x80) != 0) {
     activatePanelTask();
   }
 }

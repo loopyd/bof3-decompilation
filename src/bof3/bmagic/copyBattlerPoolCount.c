@@ -15,8 +15,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * addresses sit outside this overlay image, so the reference binds through the
  * target's generated undefined-symbol table, which Splat rebuilds from these
  * declarations; neither base needs a row in this target's symbols.txt. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 
 /* Record pool at 0x801F0454: 0x60 records of stride 0x20 whose byte 0 carries
  * the in-use bit resourceReserveFreeRecord3 sets and whose
@@ -82,9 +82,9 @@ void copyBattlerPoolCount(void) {
   work = g_battle_work;
   index = work[4];
   if (index < 3) {
-    record = (u8 *)D_80145E90 + index * 0x140u;
+    record = (u8 *)partyWorkRecordTable + index * 0x140u;
   } else {
-    record = D_801EB2E8 + index * 0x118u;
+    record = battlerWorkRecordsTable + index * 0x118u;
   }
   target = g_battle_work;
   *(u32 *)(target + 0x34) = *(u32 *)(record + 0x34);

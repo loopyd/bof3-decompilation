@@ -3,11 +3,11 @@
 /* Shared published work-pointer cell: retain each original handoff and reload. */
 extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 workRecordTable[];
-extern s32 D_801468BC;
-extern s32 D_80145EC4;
-extern u8 D_80145E90[];
-extern u8* D_80146250;
-extern u8 D_80146865;
+extern s32 scenarioBandBoundTable;
+extern s32 sharedPositionXState;
+extern u8 partyWorkRecordTable[];
+extern u8* publishedWorkRecordState;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
@@ -49,10 +49,10 @@ void selectStatusWorkState2(void) {
 
   saved = D_1F800044;
   D_1F800044 = workRecordTable;
-  smaller = D_801468BC < D_80145EC4;
-  D_80146250 = D_80145E90;
+  smaller = scenarioBandBoundTable < sharedPositionXState;
+  publishedWorkRecordState = partyWorkRecordTable;
   D_1F800044 = saved;
-  D_1F800044 = D_80145E90;
+  D_1F800044 = partyWorkRecordTable;
   D_1F800044 = saved;
   if (!smaller) {
     saved[1] = 0x16;
@@ -60,7 +60,7 @@ void selectStatusWorkState2(void) {
   if (D_80146866 == 0x80) {
     SPAD_PTR_SLOT(u8, 0x44)[1] = 0x17;
   }
-  switch (D_80146865) {
+  switch (scenarioWindowState) {
   case 0xFF:
     stateClearWorkHead();
     break;

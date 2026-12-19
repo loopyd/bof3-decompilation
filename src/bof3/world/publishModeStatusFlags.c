@@ -22,12 +22,12 @@ extern u16 D_801F4F5C[]; /* @source 0x801F4F5C @kind table */
 
 /* Shared set-bit and clear-bit helpers of the resident executable: they take
  * the flag bank base by address and the bit index as their second argument. */
-extern void func_8015B580(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+extern void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* Shared flag query of the resident executable; the mode-3 arm tests its
  * answer for selector 6 against zero. */
-extern u32 func_80166140(u32 arg0); /* @source 0x80166140 */
+extern u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
 
 /* @source 0x801F37AC
  * @behavior Overlay mode status and flag handler. It loads the shared mode
@@ -72,28 +72,28 @@ void publishModeStatusFlags(void) {
   switch (mode) {
   case 0:
   default:
-    func_8015B580(&exeFlagBank, 0x93);
-    func_8015B5A8(&exeFlagBank, 0x94);
-    func_8015B580(&exeFlagBank, 0x33);
+    setSharedFlagBit(&exeFlagBank, 0x93);
+    clearSharedFlagBit(&exeFlagBank, 0x94);
+    setSharedFlagBit(&exeFlagBank, 0x33);
     break;
   case 1:
-    func_8015B5A8(&exeFlagBank, 0x93);
-    func_8015B580(&exeFlagBank, 0x94);
-    func_8015B580(&exeFlagBank, 0x33);
+    clearSharedFlagBit(&exeFlagBank, 0x93);
+    setSharedFlagBit(&exeFlagBank, 0x94);
+    setSharedFlagBit(&exeFlagBank, 0x33);
     break;
   case 2:
-    func_8015B5A8(&exeFlagBank, 0x93);
-    func_8015B5A8(&exeFlagBank, 0x94);
-    func_8015B580(&exeFlagBank, 0x33);
+    clearSharedFlagBit(&exeFlagBank, 0x93);
+    clearSharedFlagBit(&exeFlagBank, 0x94);
+    setSharedFlagBit(&exeFlagBank, 0x33);
     break;
   case 3:
-    if (func_80166140(6) != 0) {
-      func_8015B580(&exeFlagBank, 0x93);
-      func_8015B580(&exeFlagBank, 0x94);
-      func_8015B580(&exeFlagBank, 0x33);
+    if (querySharedSelector(6) != 0) {
+      setSharedFlagBit(&exeFlagBank, 0x93);
+      setSharedFlagBit(&exeFlagBank, 0x94);
+      setSharedFlagBit(&exeFlagBank, 0x33);
     } else {
       D_801490A8 = 9;
-      func_8015B5A8(&exeFlagBank, 0x33);
+      clearSharedFlagBit(&exeFlagBank, 0x33);
     }
     break;
   case 4:

@@ -4,14 +4,14 @@ extern u8 g_ScenarioProgress;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FC668
  * @behavior Entry 2 of the 16-word in-image callback table at 0x801FE434 (word
  * at 0x801FE43C) that the overlay dispatcher
  * dispatchRecordFieldCallback indexes with byte 0x7A of a
  * record, so the overlay reaches this handler only indirectly. It runs the
- * shared front-end startup helper func_8015C088 and then clears the shared
+ * shared front-end startup helper startFrontendSession and then clears the shared
  * scenario progress byte g_ScenarioProgress (0x80146864) to zero and requests
  * primary scene state 5 with secondary sub-state 5: it stores 5 in the shared
  * sub-state byte D_80146875 and then 5 in the shared state byte D_80146874.
@@ -32,7 +32,7 @@ void func_8015C088(void);
  */
 void stateClearProgressResume(
     void) {
-  func_8015C088();
+  startFrontendSession();
   g_ScenarioProgress = 0;
   D_80146875 = 5;
   D_80146874 = 5;

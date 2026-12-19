@@ -16,7 +16,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Main-executable helper at 0x8015D71C; this overlay passes the selector that
  * re-arms the work-byte-9 countdown. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* @source 0x801EF1D0
  * @behavior Work-byte-1 state 6 handler, entry 6 (word 0x801F0510) of the
@@ -55,7 +55,7 @@ void oscillateUsingDirectionIs(void) {
     g_battle_work[0x0B] = 1;
   }
   if (record801EB4E0[0x0B] == 1) {
-    func_8015D71C(0x101);
+    requestResourceSelector(0x101);
     g_battle_work[0x09] = 0x10;
     g_battle_work[0x02] += 1;
   }

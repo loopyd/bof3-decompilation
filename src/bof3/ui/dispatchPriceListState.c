@@ -2,7 +2,7 @@
 
 /* @source 0x801E2EB0
  * @behavior panel state dispatcher: calls the handler selected by the panel
- *           task root's state byte (D_801E5DFC[shopPanelRoot->state]) with no
+ *           task root's state byte (priceListStateTable[shopPanelRoot->state]) with no
  *           arguments (framed jalr), then steps the same panel task root
  *           through drawShopPriceList.
  * @status exact
@@ -10,6 +10,6 @@
  * @residual none
  */
 void dispatchPriceListState(void) {
-  D_801E5DFC[shopPanelRoot->state]();
+  priceListStateTable[shopPanelRoot->state]();
   drawShopPriceList(shopPanelRoot);
 }

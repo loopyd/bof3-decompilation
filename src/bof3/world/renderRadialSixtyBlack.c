@@ -9,7 +9,7 @@ s32 mathCosineFixed(s32 arg0);
 
 /* Cursor stamping helper the whole draw family calls before SetSemiTrans, bound
  * by this target's generated undefined_funcs_auto.txt row. */
-void func_8017A97C(void* arg0);
+void seedTrianglePrimitive(void* arg0);
 
 /* @source 0x801F3EA0
  * @behavior Overlay radial fade fan: stamps the primitive cursor g_PrimCursor
@@ -35,7 +35,7 @@ void func_8017A97C(void* arg0);
  * $ra,0x2C, the argument copies addu $s4,$a0 / addu $s5,$a1 / addu $s3,$a2 /
  * addu $s6,$a3 with no sign-extension pair anywhere, so the four arguments are
  * full words and the s16 stores truncate them. The loop head reloads g_PrimCursor
- * and calls func_8017A97C and SetSemiTrans(prim, 1), sll $s1,$s2,6 then
+ * and calls seedTrianglePrimitive and SetSemiTrans(prim, 1), sll $s1,$s2,6 then
  * addu $a0,$s1,$zero before the sh $s4,0x8 / sh $s5,0xA pair, mult $v0,$s3 with
  * the call result as the first operand, the bgez / addiu $v0,0xFFF / sra
  * $v0,12 rounding triple that a signed division by 0x1000 emits, and
@@ -83,7 +83,7 @@ void renderRadialSixtyBlack(
   i = 0;
   do {
     prim = (POLY_G3*)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     do {
       angle = i << 6;

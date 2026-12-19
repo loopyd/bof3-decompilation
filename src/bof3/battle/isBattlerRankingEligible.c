@@ -18,16 +18,16 @@ u8 isBattlerRankingEligible(u32 arg0) {
   eligible = 0u;
   index = (u8)arg0;
   if (index < 3u) {
-    if ((D_80145E90[index].flags_00 & 1u) == 0u) {
+    if ((partyWorkRecordTable[index].flags_00 & 1u) == 0u) {
       return 0u;
     }
-    flags = D_80145E90[index].unk_80 & 0x4944u;
+    flags = partyWorkRecordTable[index].unk_80 & 0x4944u;
   } else {
     index = (u8)(arg0 - 3u);
-    if ((D_801EB630[index].unk_00 & 1u) == 0u) {
+    if ((enemyReserveRecordsTable[index].unk_00 & 1u) == 0u) {
       return 0u;
     }
-    flags = D_801EB630[index].unk_82 & 0x4144u;
+    flags = enemyReserveRecordsTable[index].unk_82 & 0x4144u;
   }
 
   if (flags == 0u) {

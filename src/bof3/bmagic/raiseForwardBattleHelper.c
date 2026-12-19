@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 void clearQueuedSlotState(void);
 
 /* Shared battle global halfword at 0x801462E8. It lives outside this overlay,
  * so it keeps its address-qualified name; this target's generated
  * undefined_syms_auto.txt already binds the address because the remaining
  * assembly spans in this payload load it, so no target-map row is added. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared battle target byte at 0x80146384: the zero-extended battle byte that
- * func_800A9820 consumes. It lives outside this overlay, so it keeps its
+ * markBattlerTargetReady consumes. It lives outside this overlay, so it keeps its
  * address-qualified name, and this target's generated undefined_syms_auto.txt
  * already binds the address. */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
@@ -18,7 +18,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 /* @source 0x801EEFEC
  * @behavior Raises bit 0x4 of the shared battle global halfword at 0x801462E8,
  *           then forwards the shared battle byte at 0x80146384 to the shared
- *           helper func_800A9820 and invokes the shared helper clearQueuedSlotState
+ *           helper markBattlerTargetReady and invokes the shared helper clearQueuedSlotState
  *           with no arguments. The original materialises the halfword address
  *           once in a register (lui / addiu into $v1), reads it unsigned (lhu),
  *           ORs the immediate 0x4 and stores it back through that same register,
@@ -46,9 +46,9 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * @residual none
  */
 void raiseForwardBattleHelper(void) {
-  u16 *flags = (u16 *)&D_801462E8;
+  u16 *flags = (u16 *)&battleFlagsState;
 
   *flags |= 4;
-  func_800A9820(D_80146384);
+  markBattlerTargetReady(D_80146384);
   clearQueuedSlotState();
 }

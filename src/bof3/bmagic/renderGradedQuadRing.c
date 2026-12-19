@@ -8,7 +8,7 @@ extern u32 mathCosineFixed(s32 phase); /* @source 0x801783C8 @kind function */
 
 /* Scratchpad tint word at 0x1F800004. The original re-reads it before each
  * colour byte store because the primitive stores may alias the cell. */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad inner vertex halfword at 0x1F80001C. The body keeps its address
  * in a register and re-bases the quad frame by minus eight bytes; the two
@@ -68,7 +68,7 @@ void renderGradedQuadRing(void) {
     i = 1;
     inner = &D_1F80001C;
     ring = (SVECTOR *)(inner - 4);
-    tint = &D_1F800004;
+    tint = &scratchpadAngleState;
     *inner = (mathSineFixed(0) * 3) >> 6;
     SPAD_REF(u16, 0x1Eu) = (mathCosineFixed(0) * 3) >> 6;
     SPAD_REF(u16, 0x2Cu) = mathSineFixed(0) >> 4;

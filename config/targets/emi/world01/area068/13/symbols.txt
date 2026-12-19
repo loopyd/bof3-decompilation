@@ -1,4 +1,4 @@
-func_8015C088 = 0x8015C088;
+startFrontendSession = 0x8015C088;
 stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 armCountdownAdvanceState = 0x801F2C48;
@@ -50,4 +50,4 @@ noopHandler9 = 0x801F3E40;
 seedSlot1Kind3Record = 0x801F3E48;
 seedSlot2Kind3Record = 0x801F3EC8;
 stateRecordPublishIndex = 0x801F3F48;
-D_801F3FE4 = 0x801F3FE4;
+handlerRunTable = 0x801F3FE4;

@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * halfword to the first rotator; the second rotator reads the cell back, so the
  * original folds the base once into a saved register instead of re-materialising
  * it at the two accesses. */
-extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay image. Its
  * words 0x34 and 0x38 anchor the two cursor words the rotator samples are added
@@ -82,7 +82,7 @@ void mathAngleRecordAccumulate(void) {
   u8 *work2;
 
   angle = g_battle_work[0xB] * 0x100;
-  cell = &D_1F800004;
+  cell = &scratchpadAngleState;
   *cell = angle;
   sample = mathSineFixed((s16)angle);
   record = record801EB4E0;

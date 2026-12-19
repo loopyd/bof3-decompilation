@@ -3,7 +3,7 @@
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -15,8 +15,8 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F8B94
  * @behavior Primary state 6 handler of this overlay: it acts only while the
@@ -24,9 +24,9 @@ void func_8015C058(void);
  * scenario progress byte g_ScenarioProgress (0x80146864) reads 0x18, and
  * otherwise returns without touching anything. On that entry it sets flag bit
  * 0xA of the shared scenario flag word D_8014686C through the shared bit-set
- * helper func_8015B580 (0x8015B580), which receives that word loaded with
+ * helper setSharedFlagBit (0x8015B580), which receives that word loaded with
  * `lui`/`lw` and the bit index 0xA, then runs the shared front-end release
- * helper func_8015C058 (0x8015C058), then clears the three shared main-RAM
+ * helper releaseFrontendOverlay (0x8015C058), then clears the three shared main-RAM
  * state bytes 0x80146865, 0x80146866 and 0x80146867, clears the shared
  * sub-state byte D_80146875 and requests primary scene state 0 in the shared
  * primary state byte D_80146874. It leaves the progress byte alone, takes no
@@ -56,9 +56,9 @@ void stateFlagReleasePrimary(void) {
   u8 *substate = &D_80146875;
 
   if (*substate == 0 && g_ScenarioProgress == 0x18) {
-    func_8015B580(D_8014686C, 0xA);
-    func_8015C058();
-    D_80146865 = 0;
+    setSharedFlagBit(D_8014686C, 0xA);
+    releaseFrontendOverlay();
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     *substate = 0;

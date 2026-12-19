@@ -9,7 +9,7 @@ extern u8 *D_1F800044;
 /* Factor table of the shared main image read with the work record handler
  * byte at +4. */
 /* @source 0x80181BD4 @kind unknown */
-extern u8 D_80181BD4[];
+extern u8 workHandlerFactorTable[];
 
 /* Coordinate-pair to depth helper of the shared main executable: it takes a
  * signed 16.16 word pair as its two coordinates and answers their distance as
@@ -40,7 +40,7 @@ void func_8015C9CC(void);
  *           not 0xFF, it stores whether argument 6 is non-zero into work byte
  *           0x2A and runs func_8014D8D4 with argument 5. Once work byte 0xA
  *           reads zero it either reloads that byte to 0x10 divided by
- *           D_80181BD4[record byte 4] and decrements work byte 0xB, or runs
+ *           workHandlerFactorTable[record byte 4] and decrements work byte 0xB, or runs
  *           func_8015C9CC and sets work byte 4 to 2; every path returns 1.
  *           The 0x28-byte frame keeps $ra, $s3, $s2, $s1 and $s0 across the
  *           calls.
@@ -83,7 +83,7 @@ s32 advanceWorkCursorMotion(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4,
   }
   if (D_1F800044[0x0A] == 0u) {
     if (D_1F800044[0x0B] != 0u) {
-      D_1F800044[0x0A] = (u8)(0x10 / D_80181BD4[((u8 *)arg0)[4]]);
+      D_1F800044[0x0A] = (u8)(0x10 / workHandlerFactorTable[((u8 *)arg0)[4]]);
       D_1F800044[0x0B] = D_1F800044[0x0B] - 1;
     } else {
       func_8015C9CC();

@@ -2,7 +2,7 @@
 
 /* The 0x118-byte reserve enemy work records the main program keeps at
  * 0x801EB630; only the base address (record 0) is used here. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back, for example 0x801E24F8 and 0x801E2284 of
@@ -39,6 +39,6 @@ extern void (*D_800C35F8[])(void); /* @source 0x800C35F8 @kind data */
  * @residual none
  */
 void publishEnemyBaseBoss(void) {
-  battleCurrentEnemyWork = D_801EB630;
+  battleCurrentEnemyWork = enemyReserveRecordsTable;
   D_800C35F8[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

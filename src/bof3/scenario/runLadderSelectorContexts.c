@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-extern u8 D_1F800000;
+extern u8 scratchpadTypeFlagsTable;
 extern u8 D_80143F1F;
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
-extern u8 D_80143FD1[];
-extern u8 D_8014402C[];
-extern u8 D_80144030[];
-extern u8 D_80144034[];
-extern u16 D_80143C40;
+extern u8 frontEntryHandlerState[];
+extern u8 frontEntryValueTable[];
+extern u8 entryOriginXTable[];
+extern u8 entryOriginYTable[];
+extern u8 entryOriginZTable[];
+extern u16 frontModeGateState;
 extern u16 D_80146258;
 extern s16 D_801492DA;
 extern u8 D_80146866;
@@ -19,9 +19,9 @@ extern u8 D_8014832E;
 extern u8 g_ScenarioProgress;
 
 void setFrontLocalMode(u16 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 void func_8015D404(u32 arg0, s32 arg1);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 s32 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -42,7 +42,7 @@ void func_801C7A54(s32 arg0);
  *   sub-states 0x12, 0x13 and 0x14 are the ones that point at the body exit, and
  *   a sub-state the unsigned bound of 11 rejects returns without touching
  *   shared state. Sub-state 0x0A advances to 0x0B, sets scenario flag bit 0x1D
- *   of the shared flag word D_8014686C (0x8014686C) through func_8015B580 and
+ *   of the shared flag word D_8014686C (0x8014686C) through setSharedFlagBit and
  *   seeds the front selector context resolveFrontSelection with 0x0B, 0x200000,
  *   0x110000 and kind 0x80. Sub-state 0x0B sets front-end mode 5 through
  *   setFrontLocalMode, stores 0x1F in the shared effect-bank byte D_8014832E
@@ -55,14 +55,14 @@ void func_801C7A54(s32 arg0);
  *   (0x801492DA) lands at +0x68, the word at +0x6C reads 0x2B0 (0x200 on 0x0D)
  *   and the byte at +9 reads 0xB4 (0x40 on 0x0D); the sub-state byte then
  *   advances to the next slot. 0x0C enters only once the shared gate halfword
- *   D_80143C40 (0x80143C40) reads zero and first stores 1 in the progress byte
+ *   frontModeGateState (0x80143C40) reads zero and first stores 1 in the progress byte
  *   g_ScenarioProgress (0x80146864) and runs func_801C601C with 0, while 0x0D
  *   waits for that progress byte to read 2 and claims directly.
  *   Sub-state 0x0E, once the progress byte reads 3, raises mode bit 8 of the
  *   shared mode word D_80146258 (0x80146258) and runs func_801BE1B0 with 1,
  *   then advances to 0x0F. Sub-state 0x0F, once the progress byte reads 1
  *   through an address-taken pointer, calls func_8015D404 with two zero
- *   arguments, queues the front-end cue func_80161C20(0x0D, 0x64, 8), advances
+ *   arguments, queues the front-end cue activateFrontendSelection(0x0D, 0x64, 8), advances
  *   to 0x10, stores 0x1E in the progress byte, seeds resolveFrontSelection with 0x0B,
  *   0x220000, 0x110000 and kind 0x82, and writes 0x0D to the shared prompt byte
  *   D_80143F1F (0x80143F1F).
@@ -70,7 +70,7 @@ void func_801C7A54(s32 arg0);
  *   pair 0x1E0000 and 0x110000 with 0x0D to func_801BFE34, runs func_801C7A54
  *   with 0x0D and advances to 0x11. Sub-state 0x11, once the progress byte reads
  *   0x3C, clears the sub-state byte, D_80146874 (0x80146874) and D_80146866
- *   (0x80146866), sets scenario flag bit 0x1E through func_8015B580, seeds
+ *   (0x80146866), sets scenario flag bit 0x1E through setSharedFlagBit, seeds
  *   resolveFrontSelection with 3, 0x4F0000, 0x1A0000 and kind 0x80, and writes 0xFF to
  *   D_80143F1F, which ends the chain.
  *   It takes no arguments and returns nothing; its 0x18-byte frame keeps $ra
@@ -111,7 +111,7 @@ void runLadderSelectorContexts(void) {
   switch (D_80146875) {
   case 0xA:
     D_80146875 = 0xB;
-    func_8015B580(D_8014686C, 0x1D);
+    setSharedFlagBit(D_8014686C, 0x1D);
     resolveFrontSelection(0xB, 0x200000, 0x110000, 0x80);
     break;
   case 0xB:
@@ -120,23 +120,23 @@ void runLadderSelectorContexts(void) {
     D_80146875 = 0xC;
     break;
   case 0xC:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     g_ScenarioProgress = 1;
     func_801C601C(0);
     object_index = findFreeRecord();
-    scratch = &D_1F800000;
+    scratch = &scratchpadTypeFlagsTable;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
     recordTable[(u32)object_index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-    *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x4D0;
-    *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-    *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0x2B0;
-    D_80143FD1[(u32)*scratch * 0x74u] = 0xB4u;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+    *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x4D0;
+    *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+    *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x2B0;
+    frontEntryValueTable[(u32)*scratch * 0x74u] = 0xB4u;
     D_80146875 = 0xD;
     break;
   case 0xD:
@@ -144,17 +144,17 @@ void runLadderSelectorContexts(void) {
       break;
     }
     object_index = findFreeRecord();
-    scratch = &D_1F800000;
+    scratch = &scratchpadTypeFlagsTable;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
     recordTable[(u32)object_index * 0x74u] = 1u;
-    D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-    *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
-    *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-    *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = 0x200;
-    D_80143FD1[(u32)*scratch * 0x74u] = 0x40u;
+    frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+    *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) = -0x2AA;
+    *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+    *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = 0x200;
+    frontEntryValueTable[(u32)*scratch * 0x74u] = 0x40u;
     D_80146875 = 0xE;
     break;
   case 0xE:
@@ -171,7 +171,7 @@ void runLadderSelectorContexts(void) {
       break;
     }
     func_8015D404(0, 0);
-    func_80161C20(0x0D, 0x64, 8);
+    activateFrontendSelection(0x0D, 0x64, 8);
     D_80146875 = 0x10;
     *progress = 0x1E;
     resolveFrontSelection(0xB, 0x220000, 0x110000, 0x82);
@@ -192,7 +192,7 @@ void runLadderSelectorContexts(void) {
     D_80146875 = 0;
     D_80146874 = 0;
     D_80146866 = 0;
-    func_8015B580(D_8014686C, 0x1E);
+    setSharedFlagBit(D_8014686C, 0x1E);
     resolveFrontSelection(3, 0x4F0000, 0x1A0000, 0x80);
     D_80143F1F = 0xFF;
     break;

@@ -15,16 +15,16 @@ u8 resetFlag80Countdown(void) {
   index = 0u;
   do {
     if (checkBattlerBlockedUnavailable(index) == 0u) {
-      if ((D_80145E90[index].unk_80 & 0x80u) != 0u) {
-        D_80145E90[index].unk_11e = 0u;
-        D_80145E90[index].unk_11c = 0u;
+      if ((partyWorkRecordTable[index].unk_80 & 0x80u) != 0u) {
+        partyWorkRecordTable[index].unk_11e = 0u;
+        partyWorkRecordTable[index].unk_11c = 0u;
         initDeferredBattlerCountdown(index);
         count += 1u;
-        D_80145E90[index].unk_01 = 6u;
-        D_80145E90[index].unk_02 = 5u;
-        D_80145E90[index].unk_04 = 0u;
-        D_80145E90[index].unk_03 = 0u;
-        D_80145E90[index].unk_120 = 0x11u;
+        partyWorkRecordTable[index].unk_01 = 6u;
+        partyWorkRecordTable[index].unk_02 = 5u;
+        partyWorkRecordTable[index].unk_04 = 0u;
+        partyWorkRecordTable[index].unk_03 = 0u;
+        partyWorkRecordTable[index].unk_120 = 0x11u;
         markPendingBit(index);
       }
     }
@@ -37,16 +37,16 @@ u8 resetFlag80Countdown(void) {
 
     if (checkBattlerBlockedUnavailable(index) == 0u) {
       slot = index - 3u;
-      if ((D_801EB630[slot].unk_82 & 0x80u) != 0u) {
-        D_801EB630[slot].unk_fa = 0u;
-        D_801EB630[slot].unk_f8 = 0u;
+      if ((enemyReserveRecordsTable[slot].unk_82 & 0x80u) != 0u) {
+        enemyReserveRecordsTable[slot].unk_fa = 0u;
+        enemyReserveRecordsTable[slot].unk_f8 = 0u;
         initDeferredBattlerCountdown(index);
         count += 1u;
-        D_801EB630[slot].unk_01 = 6u;
-        D_801EB630[slot].unk_02 = 5u;
-        D_801EB630[slot].unk_04 = 0u;
-        D_801EB630[slot].unk_03 = 0u;
-        D_801EB630[slot].unk_fc = 0x11u;
+        enemyReserveRecordsTable[slot].unk_01 = 6u;
+        enemyReserveRecordsTable[slot].unk_02 = 5u;
+        enemyReserveRecordsTable[slot].unk_04 = 0u;
+        enemyReserveRecordsTable[slot].unk_03 = 0u;
+        enemyReserveRecordsTable[slot].unk_fc = 0x11u;
         markPendingBit(index);
       }
     }
@@ -57,7 +57,7 @@ u8 resetFlag80Countdown(void) {
     u32 event_id;
 
     initUiBundleFixed();
-    event_id = func_801502D0(0x18u);
+    event_id = resolveTextHandle(0x18u);
     setupEventDispatchSlot(2u, 0u, 0u, 0x2du, event_id);
     return 1u;
   }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
-extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3D4C
  * @behavior First handler in the table at 0x801F4634, indexed by work byte 2.
@@ -16,7 +16,7 @@ void stateWorkQueueAdvance(void) {
   u8* work;
 
   scratchpadWorkRecord[9] = 0;
-  func_8015DF18(0x202);
+  queueFrontendCue(0x202);
   work = scratchpadWorkRecord;
   work[2] += 1;
 }

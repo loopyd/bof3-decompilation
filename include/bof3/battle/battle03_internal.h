@@ -174,7 +174,7 @@ typedef struct Battle03EnemyWork {
   u8                       unk_03;
   u8                       unk_04;
   /* selectEnemyResult returns byte unk_05 in its default arm and tests halfword
-   * unk_80 in cases 1 and 4. Both use the folded D_801EB630 record base. */
+   * unk_80 in cases 1 and 4. Both use the folded enemyReserveRecordsTable record base. */
   u8                       unk_05;
   u8                       pad_06[0x77];
   /* unk_7d is the enemy kind byte the damage resolver at 0x801DC044 compares
@@ -218,7 +218,7 @@ typedef struct Battle03EnemyWork {
   u8                       unk_f0;
   u8                       pad_f1[4];
   u8                       unk_f5;
-  /* unk_f6 indexes the D_801CA718 kind table in selectEnemyResult; the original
+  /* unk_f6 indexes the selectionKindFlagsTable kind table in selectEnemyResult; the original
    * reads it as lhu %lo(D_801EB726)($at). */
   u16                      unk_f6;
   /* unk_f8/unk_fa/unk_fc proven by the resetFlag80Countdown reset path */
@@ -259,8 +259,8 @@ typedef struct Battle03QueuedSlot {
   u32 unk_74;
 } Battle03QueuedSlot;
 
-/* The 0x74-byte record image copied from a D_80145E90 work record into a
- * D_801EC330 slot-store entry by copySelectedWorkQueued; the original
+/* The 0x74-byte record image copied from a partyWorkRecordTable work record into a
+ * queuedSlotStoreTable slot-store entry by copySelectedWorkQueued; the original
  * moves it as one block. */
 typedef struct Battle03SlotBody {
   u32 words_00[29];
@@ -321,21 +321,21 @@ typedef struct Battle03UiRingEntry {
 
 extern volatile AbilityObject       ABILITY_OBJECTS[]; /* @source 0x801CA70C @kind unknown */
 extern volatile u8                  localBattlerCount; /* @source 0x801462F0 @kind unknown */
-extern volatile u16                 D_801EC2EE; /* @source 0x801EC2EE @kind unknown */
-extern Battle03TemplateRecord       D_80144968[]; /* @source 0x80144968 @kind unknown */
+extern volatile u16                 averageBonusState; /* @source 0x801EC2EE @kind unknown */
+extern Battle03TemplateRecord       characterRecordTable[]; /* @source 0x80144968 @kind unknown */
 extern volatile Battle03FlagRecord battlerFlagRecords[]; /* @source 0x80145FB8 @kind unknown */
-extern volatile Battle03LocalHalfRecord D_80145F28[]; /* @source 0x80145F28 @kind unknown */
+extern volatile Battle03LocalHalfRecord partyRankingValueTable[]; /* @source 0x80145F28 @kind unknown */
 extern volatile Battle03EnemyHalfRecord enemyThresholdValues[]; /* @source 0x801EB6D8 @kind unknown */
-extern volatile Battle03EnemyWordRecord D_801EB734[]; /* @source 0x801EB734 @kind unknown */
+extern volatile Battle03EnemyWordRecord enemyStatusFlagsTable[]; /* @source 0x801EB734 @kind unknown */
 extern s32                          damageVarianceScales[]; /* @source 0x801EAFA0 @kind unknown */
 extern s16                          damagePercentages[]; /* @source 0x801EAFC0 @kind unknown */
-extern volatile u16                 D_1F800000; /* @source 0x1F800000 @kind unknown */
+extern volatile u16                 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind unknown */
 extern u16                          frontEndGate; /* @source 0x80143F04 @kind unknown */
 /* @source 0x80143F00 @kind unknown — shared u16 added to 0x2AB to select the
  * EMI stream slot started by audioEmiStreamLoader. */
 extern u16                          D_80143F00;
-extern s32                          D_80143F24; /* @source 0x80143F24 @kind unknown */
-extern s32                          D_80143F28; /* @source 0x80143F28 @kind unknown */
+extern s32                          workPositionXState; /* @source 0x80143F24 @kind unknown */
+extern s32                          workPositionYState; /* @source 0x80143F28 @kind unknown */
 extern u8                           battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8                           D_80146329; /* @source 0x80146329 @kind unknown */
 /* @source 0x80146854 @kind unknown — shared EMI loader state byte whose 0x20
@@ -358,10 +358,10 @@ extern u8                           frontSelection;
 /* @source 0x80146855 @kind unknown — first staged byte of the emiLoaderState EMI
  * loader state record; audioSelectionEmiStream copies it from
  * the selected 0x80181EB8 entry. */
-extern u8                           D_80146855;
+extern u8                           loaderPrimaryEffectState;
 /* @source 0x80146856 @kind unknown — second staged byte of the same EMI loader
  * state record. */
-extern u8                           D_80146856;
+extern u8                           loaderSecondaryEffectState;
 /* @source 0x801463B0 @kind unknown
  * audioSelectionEmiStream publishes the selected stream slot here.
  * Retained code at 0x801D1E60 sets a timer to 14 at the same address
@@ -371,26 +371,26 @@ extern u16                          streamSlotOrTimer;
  * selection records: the EMI stream slot at +0x00 and the two staged effect
  * bytes at +0x02/+0x03. audioSelectionEmiStream re-materialises
  * the base for each access, so the three cells stay flat symbols. */
-extern u16                          D_80181EB8[];
+extern u16                          audioSelectionRecordsTable[];
 /* @source 0x80181EBA @kind table */
 extern const u8                     D_80181EBA[];
 /* @source 0x80181EBB @kind table */
 extern const u8                     D_80181EBB[];
-extern u8                           D_80144955; /* @source 0x80144955 @kind unknown */
-extern const u8                     D_801D0C98[]; /* @source 0x801D0C98 @kind unknown */
-extern volatile u32                 D_801463D0; /* @source 0x801463D0 @kind unknown */
-extern u8                           D_801462F3; /* @source 0x801462F3 @kind unknown */
+extern u8                           commandStripGateState; /* @source 0x80144955 @kind unknown */
+extern const u8                     modeEventIdsTable[]; /* @source 0x801D0C98 @kind unknown */
+extern volatile u32                 battleTurnCounterState; /* @source 0x801463D0 @kind unknown */
+extern u8                           remainingBattlerCountState; /* @source 0x801462F3 @kind unknown */
 extern u8                           battleTargetCode; /* @source 0x80146384 @kind unknown */
 /* Two-bit entry pack indexed by record byte +0x7E; the original reaches it
  * symbol-relative (lui $at,%hi(X) + addu $at,$at,index + lbu %lo(X)($at)), so it
  * is bound as a symbol rather than as a fixed-address macro. */
 extern u8                           D_800B51F8[]; /* @source 0x800B51F8 @kind unknown */
-extern u8                           D_801462F4; /* @source 0x801462F4 @kind unknown */
+extern u8                           selectedActorIndexState; /* @source 0x801462F4 @kind unknown */
 /* Seven per-actor countdown bytes 0x801462FC..0x80146302; the group-queue cursor
  * at 0x80146303 abuts the array's end. */
-extern u8                           D_801462FC[]; /* @source 0x801462FC @kind unknown */
-extern Battle03Handler              D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Battle03Handler              D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern u8                           actorCountdownTable[]; /* @source 0x801462FC @kind unknown */
+extern Battle03Handler              battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Battle03Handler              battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern u8                           groupQueueTable[]; /* @source 0x801462F6 @kind unknown */
 extern u8                           groupQueueCursor; /* @source 0x80146303 @kind unknown */
 extern PanelTask* battlePanelRoot; /* @source 0x80148648 @kind unknown */
@@ -405,74 +405,74 @@ extern const volatile Battle03Handler enemyAlternateModeHandlers[];
 extern Battle03Handler              localStateResetHandlers[]; /* @source 0x801EB258 @kind unknown */
 extern u16                          scriptEventIds[]; /* @source 0x801EB09C @kind unknown */
 extern Battle03Handler              enemyStateResetHandlers[]; /* @source 0x801EB46C @kind unknown */
-extern u8                           D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8                           battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 extern u8                           frontScriptData[]; /* @source 0x801EB288 @kind unknown */
 /* Actor-keyed cast-voice countdown tables read by the countdown arming entry of
  * the 0x801EB224 cast-voice class table: 0x801463C9 selects one and the local
  * work record byte +0x79 the other. Each is reached symbol-relative (`lui
  * $at,%hi(X)` + `addu $at,$at,index` + `lbu %lo(X)($at)`), so both bind as flat
- * symbols the same way the enemyPanelBiasSelector family binds the D_801EB630 record
+ * symbols the same way the enemyPanelBiasSelector family binds the enemyReserveRecordsTable record
  * bytes. */
 extern u8                           D_801EB230[]; /* @source 0x801EB230 @kind unknown */
 extern u8                           D_801EB23C[]; /* @source 0x801EB23C @kind unknown */
-extern Battle03LocalWork            D_80145E90[]; /* @source 0x80145E90 @kind unknown */
-/* Fields of the D_80145E90 local work record selected by panel byte +0x0A in
+extern Battle03LocalWork            partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
+/* Fields of the partyWorkRecordTable local work record selected by panel byte +0x0A in
  * applyPanelHpOffsets: byte +0x08, halfword +0x2E, halfword +0x30 and byte +0x79. The
  * original reaches each with its own 32-bit displacement (`lui $at,%hi(X)` +
  * `addu at,at,offset` + load `%lo(X)(at)`), so they are bound as flat symbols
- * the same way the enemyPanelBiasSelector family binds the D_801EB630 record bytes. */
-extern u8                           D_80145E98[]; /* @source 0x80145E98 @kind unknown */
-extern u8                           D_80145EBE[]; /* @source 0x80145EBE @kind unknown */
-extern u8                           D_80145EC0[]; /* @source 0x80145EC0 @kind unknown */
+ * the same way the enemyPanelBiasSelector family binds the enemyReserveRecordsTable record bytes. */
+extern u8                           recordGameModeTable[]; /* @source 0x80145E98 @kind unknown */
+extern u8                           recordPosXTable[]; /* @source 0x80145EBE @kind unknown */
+extern u8                           recordPosYTable[]; /* @source 0x80145EC0 @kind unknown */
 extern u8                           workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 /* Bytes +0x7A and +0x119 of the same 0x140-stride record, read by the phase-2
  * local arm of buildRankingList. The original reaches both with `lui $at,%hi(X)` +
  * `addu at,at,index*0x140` + `lbu %lo(X)(at)` instead of a shared record base, so
  * they join the flat-symbol family above; +0x119 is volatile because the arm
  * re-reads it after the value store. */
-extern volatile Battle03LocalByteRecord D_80145F0A[]; /* @source 0x80145F0A @kind unknown */
-extern volatile Battle03LocalByteRecord D_80145FA9[]; /* @source 0x80145FA9 @kind unknown */
-extern volatile u8 D_80144974[]; /* @source 0x80144974 @kind unknown */
-extern volatile u8 D_8014497C[]; /* @source 0x8014497C @kind unknown */
-extern volatile u8 D_8014497E[]; /* @source 0x8014497E @kind unknown */
-extern volatile u8 D_80144980[]; /* @source 0x80144980 @kind unknown */
-extern Battle03DispatchTable D_801D0FE0; /* @source 0x801D0FE0 @kind table */
-extern volatile u8 D_80145F10[]; /* @source 0x80145F10 @kind unknown */
-extern volatile u8 D_80145F18[]; /* @source 0x80145F18 @kind unknown */
-/* Halfword 0x80145F26 (offset 0x0E of the D_80145F18 field block, which sits at
- * +0x88 of a 0x140-stride D_80145E90 local work record): the original folds the
+extern volatile Battle03LocalByteRecord partyRollThresholdTable[]; /* @source 0x80145F0A @kind unknown */
+extern volatile Battle03LocalByteRecord battleSetupModeState[]; /* @source 0x80145FA9 @kind unknown */
+extern volatile u8 inputRecordFlagTable[]; /* @source 0x80144974 @kind unknown */
+extern volatile u8 characterRecordHpTable[]; /* @source 0x8014497C @kind unknown */
+extern volatile u8 characterAbilityLevelTable[]; /* @source 0x8014497E @kind unknown */
+extern volatile u8 characterThresholdTable[]; /* @source 0x80144980 @kind unknown */
+extern Battle03DispatchTable panelHandlersTable; /* @source 0x801D0FE0 @kind table */
+extern volatile u8 partyStatusFlagsTable[]; /* @source 0x80145F10 @kind unknown */
+extern volatile u8 partyCurrentHpTable[]; /* @source 0x80145F18 @kind unknown */
+/* Halfword 0x80145F26 (offset 0x0E of the partyCurrentHpTable field block, which sits at
+ * +0x88 of a 0x140-stride partyWorkRecordTable local work record): the original folds the
  * zero-extended load (`lhu %lo(sym)($at)`), so the symbol stays non-volatile. */
-extern u8 D_80145F26[]; /* @source 0x80145F26 @kind unknown */
-extern volatile u8 D_80145F1A[]; /* @source 0x80145F1A @kind unknown */
-extern volatile u8 D_80145F1C[]; /* @source 0x80145F1C @kind unknown */
-extern volatile u8 D_80145F20[]; /* @source 0x80145F20 @kind unknown */
+extern u8 partyDefenseStatTable[]; /* @source 0x80145F26 @kind unknown */
+extern volatile u8 partyLearnedLevelTable[]; /* @source 0x80145F1A @kind unknown */
+extern volatile u8 partySpillThresholdTable[]; /* @source 0x80145F1C @kind unknown */
+extern volatile u8 partyMaxHpTable[]; /* @source 0x80145F20 @kind unknown */
 /* Halfword and byte of the same 0x140-stride record (+0x92 and +0x9E) that the
  * 0x800-flagged status path of submitBattlerStartStream copies
- * into D_80145F1A and D_80145F1C. */
-extern u8 D_80145F22[]; /* @source 0x80145F22 @kind unknown */
+ * into partyLearnedLevelTable and partySpillThresholdTable. */
+extern u8 partyMaxHealthTable[]; /* @source 0x80145F22 @kind unknown */
 extern u8 D_80145F2E[]; /* @source 0x80145F2E @kind unknown */
-extern u8 D_80145FCC[]; /* @source 0x80145FCC @kind unknown */
+extern u8 characterIndexTable[]; /* @source 0x80145FCC @kind unknown */
 extern volatile u16           frontModeGate; /* @source 0x80143C40 @kind unknown */
 extern volatile u16           GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 extern u8                     D_801462E0; /* @source 0x801462E0 @kind unknown */
 extern volatile u8            D_8014832E; /* @source 0x8014832E @kind unknown */
-extern Battle03LocalWork* volatile D_80146250; /* @source 0x80146250 @kind unknown */
+extern Battle03LocalWork* volatile publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 extern u8                           D_80146254; /* @source 0x80146254 @kind unknown */
 extern const volatile u16 workEffectIds[]; /* @source 0x801EAFD0 @kind table */
 extern Battle03LocalWork*          D_1F800044; /* @source 0x1F800044 @kind bss */
 extern volatile u8* battleWork; /* @source 0x1F800044 @kind unknown */
 extern u8*          g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern u8           D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
-extern const char   D_801D0C70[]; /* @source 0x801D0C70 @kind rodata */
-extern const char   D_801D0C74[]; /* @source 0x801D0C74 @kind unknown */
+extern const char   decimalGlyphBlankStrings[]; /* @source 0x801D0C70 @kind rodata */
+extern const char   decimalGlyphValueStrings[]; /* @source 0x801D0C74 @kind unknown */
 extern const char   textDecimalWidthFormat[]; /* @source 0x801D0C78 @kind rodata */
-extern Battle03FiveDispatchTable D_801D0C84; /* @source 0x801D0C84 @kind table */
+extern Battle03FiveDispatchTable activeDispatchHandlersTable; /* @source 0x801D0C84 @kind table */
 extern u8           D_801462E1[]; /* @source 0x801462E1 @kind unknown */
 extern const u8     rankThresholds[][6]; /* @source 0x801EAF88 @kind table */
-extern Battle03NineteenDispatchTable D_801D0CD0; /* @source 0x801D0CD0 @kind unknown */
-extern Battle03QueuedSlot* volatile D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern Battle03NineteenDispatchTable activeSlotHandlersTable; /* @source 0x801D0CD0 @kind unknown */
+extern Battle03QueuedSlot* volatile queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 extern Battle03FourDispatchTable    advanceWorkExtentTick; /* @source 0x801D0CC0 @kind table */
-extern Battle03SlotStore            D_801EC330[]; /* @source 0x801EC330 @kind unknown */
+extern Battle03SlotStore            queuedSlotStoreTable[]; /* @source 0x801EC330 @kind unknown */
 extern Battle03LocalWork            localWorkRecordsBf20[]; /* @source 0x801EBF20 @kind unknown */
 /* 0x140-stride battle status records paired with the local work records; bit 0
  * of word 0 is cleared for the first three records by queueEligibleWorkRecord
@@ -480,13 +480,13 @@ extern Battle03LocalWork            localWorkRecordsBf20[]; /* @source 0x801EBF2
 extern Battle03FlagRecord            battleLocalStatusArray[]; /* @source 0x801EC048 @kind unknown */
 /* @kind: bss (map symbol: uiRingHead) — UI ring consumer index. */
 extern u8                            uiRingHead; /* @source 0x801EBF04 */
-extern u8                            D_801EC2E4; /* @source 0x801EC2E4 */
+extern u8                            panelRingGuardState; /* @source 0x801EC2E4 */
 /* @kind: bss (map symbol: uiRingEntries) — 16-entry UI ring of (byte, byte, word) triples. */
 extern volatile Battle03UiRingEntry uiRingEntries[]; /* @source 0x801EB5B0 */
 /* @kind: bss (map symbol: uiRingTail) — UI ring producer index. */
 extern volatile u8                   uiRingTail; /* @source 0x801EC328 */
 extern u8                            D_801462E5; /* @source 0x801462E5 */
-extern u8                            D_801462EE; /* @source 0x801462EE @kind unknown */
+extern u8                            selectedBattlerIndexState; /* @source 0x801462EE @kind unknown */
 extern volatile u8                   battleSelectionGate; /* @source 0x801462EF @kind unknown */
 /* stepEffectOscillator raises the factor while selectionEffectFalling is
  * zero and lowers it when the flag is one. stateEnemySelectionEffect and
@@ -500,63 +500,63 @@ extern u8                            selectionEffectFalling; /* @source 0x801463
 /* Ranked owner list: buildRankingList publishes the selected owner ids here and
  * advanceRankedLocalCounter walks entries [rankingCursor - 1, rankingCount). Kept as the plain
  * byte spelling because the exact callers index it through its address
- * (`(&D_8014630C)[index]`), which an array declaration would make a
+ * (`(&rankedOwnerListTable)[index]`), which an array declaration would make a
  * pointer-to-incomplete-array use. */
-extern u8                            D_8014630C; /* @source 0x8014630C @kind unknown */
+extern u8                            rankedOwnerListTable; /* @source 0x8014630C @kind unknown */
 extern u8                            D_8014864C; /* @source 0x8014864C @kind unknown */
-extern u8                            D_80181B10[]; /* @source 0x80181B10 @kind unknown */
+extern u8                            fieldRecordIndexTable[]; /* @source 0x80181B10 @kind unknown */
 /* The pair is bound as two symbols because the original storeScratchHalvesEntry reads
  * both bytes at one 2-byte stride and reaches them as separate symbol
  * relocations; a single array with a `+ 1` addend keeps one shared base-address
  * pseudo that forces an 8-byte stack frame (asm-diff vars= 8 versus vars= 0). */
-extern u8                            D_80181D98[]; /* @source 0x80181D98 @kind unknown */
-extern u8                            D_80181D99[]; /* @source 0x80181D99 @kind unknown */
-extern Battle03FlagRecord            D_80145FB4[]; /* @source 0x80145FB4 @kind unknown */
-extern u8*                           D_801EB4D8; /* @source 0x801EB4D8 @kind unknown */
+extern u8                            scratchDeltaXTable[]; /* @source 0x80181D98 @kind unknown */
+extern u8                            scratchDeltaYTable[]; /* @source 0x80181D99 @kind unknown */
+extern Battle03FlagRecord            battlerGuardFlagTable[]; /* @source 0x80145FB4 @kind unknown */
+extern u8*                           activeSelectionSlotState; /* @source 0x801EB4D8 @kind unknown */
 extern volatile u8*                  dispatchSlot; /* @source 0x801EB4DC @kind unknown */
 extern volatile Battle03LocalWork*   record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
-extern Battle03EightDispatchTable    D_801D0ED4; /* @source 0x801D0ED4 @kind unknown */
-extern Battle03FiveDispatchTable     D_801D0EF4; /* @source 0x801D0EF4 @kind table */
+extern Battle03EightDispatchTable    queuedSlotHandlersTable; /* @source 0x801D0ED4 @kind unknown */
+extern Battle03FiveDispatchTable     queuedEntryHandlersTable; /* @source 0x801D0EF4 @kind table */
 extern u8                           D_801462EC; /* @source 0x801462EC @kind unknown */
-extern Battle03SeventyDispatchTable D_801D0D1C; /* @source 0x801D0D1C @kind unknown */
+extern Battle03SeventyDispatchTable longSlotHandlersTable; /* @source 0x801D0D1C @kind unknown */
 
 void integrateMotionVector(void);
-extern Battle03EightDispatchTable   D_801D0F80; /* @source 0x801D0F80 @kind unknown */
+extern Battle03EightDispatchTable   panelStateHandlersTable; /* @source 0x801D0F80 @kind unknown */
 extern Battle03FiveDispatchTable   dimGreenPrimitivesZigzag; /* @source 0x801D0F44 @kind unknown */
-extern Battle03FiveDispatchTable    D_801D0F58; /* @source 0x801D0F58 @kind unknown */
-extern Battle03FiveDispatchTable    D_801D0F6C; /* @source 0x801D0F6C @kind table */
-extern Battle03DispatchTable        D_801D0F20; /* @source 0x801D0F20 @kind unknown */
+extern Battle03FiveDispatchTable    modePhaseHandlersTable; /* @source 0x801D0F58 @kind unknown */
+extern Battle03FiveDispatchTable    previewResultHandlersTable; /* @source 0x801D0F6C @kind table */
+extern Battle03DispatchTable        slotTilesHandlersTable; /* @source 0x801D0F20 @kind unknown */
 
 Battle03LocalWork *queryLocalWorkKind(u8 arg0);
 
 s16 scalePercentClamp999(s32 arg0, s32 arg1);
-extern Battle03DispatchTable        D_801D0F2C; /* @source 0x801D0F2C @kind unknown */
-extern Battle03DispatchTable        D_801D0F38; /* @source 0x801D0F38 @kind table */
-extern Battle03DispatchTable        D_801D0FA0; /* @source 0x801D0FA0 @kind unknown */
+extern Battle03DispatchTable        slotColorsHandlersTable; /* @source 0x801D0F2C @kind unknown */
+extern Battle03DispatchTable        completionHandlersTable; /* @source 0x801D0F38 @kind table */
+extern Battle03DispatchTable        panelClampHandlersTable; /* @source 0x801D0FA0 @kind unknown */
 extern Battle03DispatchTable        renderModeBands; /* @source 0x801D0FAC @kind unknown */
 extern Battle03DispatchTable        updatePrompt; /* @source 0x801D0FB8 @kind unknown */
-extern Battle03DispatchTable        D_801D0FC4; /* @source 0x801D0FC4 @kind unknown */
-extern Battle03FourDispatchTable    D_801D0FD0; /* @source 0x801D0FD0 @kind table */
+extern Battle03DispatchTable        panelMessageHandlersTable; /* @source 0x801D0FC4 @kind unknown */
+extern Battle03FourDispatchTable    panelFieldHandlersTable; /* @source 0x801D0FD0 @kind table */
 extern Battle03ForwardingTable      panelForwardingHandlers0fec; /* @source 0x801D0FEC @kind table */
-extern Battle03DispatchTable        D_801D0FF8; /* @source 0x801D0FF8 @kind table */
+extern Battle03DispatchTable        panelStripHandlersTable; /* @source 0x801D0FF8 @kind table */
 extern Battle03FourDispatchTable    panelRingStateHandlers; /* @source 0x801D1004 @kind table */
-extern u8*            D_801C893C[]; /* @source 0x801C893C @kind unknown */
-extern u32*           D_800B6178[]; /* @source 0x800B6178 @kind unknown */
-extern u8*            D_801C8950[]; /* @source 0x801C8950 @kind unknown */
+extern u8*            equipmentCategoryIdsTable[]; /* @source 0x801C893C @kind unknown */
+extern u32*           triggerPointerTable[]; /* @source 0x800B6178 @kind unknown */
+extern u8*            equipmentCategoryMarksTable[]; /* @source 0x801C8950 @kind unknown */
 extern Battle03Handler localSelectionHandlers[]; /* @source 0x801EB154 @kind unknown */
 extern Battle03Handler scratchTimerHandlers[]; /* @source 0x801EB15C @kind unknown */
 extern Battle03Handler alternateSubstateHandlers[]; /* @source 0x801EB218 @kind unknown */
 extern Battle03Handler workStepHandlers[]; /* @source 0x801EB3B0 @kind unknown */
-extern Battle03EnemyWork          D_801EB630[]; /* @source 0x801EB630 @kind unknown */
-/* Unknown bytes of the 0x118-byte D_801EB630 record read by renderShadowedSlotStatus. The
+extern Battle03EnemyWork          enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind unknown */
+/* Unknown bytes of the 0x118-byte enemyReserveRecordsTable record read by renderShadowedSlotStatus. The
  * original encodes each of them as its own 32-bit displacement (`lui $at,%hi(X)`
  * + `addu at,at,index*0x118` + load `%lo(X)(at)`), so they are bound as flat
- * symbols the same way battle15 binds the D_801EB712/D_801EB713 pair. */
+ * symbols the same way battle15 binds the enemyXDeltaTable/enemyYDeltaTable pair. */
 extern u8  enemyPanelBiasSelector[]; /* @source 0x801EB638 @kind unknown */
-extern u8  D_801EB65E[]; /* @source 0x801EB65E @kind unknown */
-extern u8  D_801EB660[]; /* @source 0x801EB660 @kind unknown */
-extern u8  D_801EB712[]; /* @source 0x801EB712 @kind unknown */
-extern u8  D_801EB713[]; /* @source 0x801EB713 @kind unknown */
+extern u8  enemyPanelXTable[]; /* @source 0x801EB65E @kind unknown */
+extern u8  enemyPanelYTable[]; /* @source 0x801EB660 @kind unknown */
+extern u8  enemyXDeltaTable[]; /* @source 0x801EB712 @kind unknown */
+extern u8  enemyYDeltaTable[]; /* @source 0x801EB713 @kind unknown */
 extern Battle03Handler defaultClassHandler; /* @source 0x801EB188 @kind unknown */
 /* Kind-keyed byte table read by armScratchTimerPair with the current local work
  * record's kind byte +0x79 as its index. The original reaches it
@@ -599,34 +599,34 @@ extern u8               D_801EB000[]; /* @source 0x801EB000 @kind unknown */
 extern u8               criticalMessage[];
 /* @source 0x801EB068 @kind unknown — the 0xD-stride row 8 sibling of criticalMessage. */
 extern u8               luckyStrikeMessage[];
-/* Panel correction bytes selected by the D_80145E90 local work record bytes
+/* Panel correction bytes selected by the partyWorkRecordTable local work record bytes
  * +0x08/+0x79 read by applyPanelHpOffsets; the original reaches each with its own
  * displacement, so they are bound as two flat symbols the same way the
- * enemyPanelBiasSelector family binds the D_801EB630 record bytes. */
+ * enemyPanelBiasSelector family binds the enemyReserveRecordsTable record bytes. */
 extern u8               panelXOffsets[]; /* @source 0x801EB0B0 @kind unknown */
 extern u8               panelYOffsets[]; /* @source 0x801EB0B1 @kind unknown */
 /* Y deltas of the queued-slot position pairs recomposed by deriveQueuedDrawPosition: the
  * first-three-record table pair is selected by record byte +0x79 and the enemy
- * class byte at 0x801EB710 selects the 0x88-byte D_800E40CB row. Each is bound as
+ * class byte at 0x801EB710 selects the 0x88-byte enemyClassBiasTable row. Each is bound as
  * its own flat symbol because the original reaches them symbol-relative. */
-extern u8               D_801EB108[]; /* @source 0x801EB108 @kind unknown */
-extern u8               D_801EB109[]; /* @source 0x801EB109 @kind unknown */
-extern u8               D_801EB710[]; /* @source 0x801EB710 @kind unknown */
-extern u8               D_800E40CB[]; /* @source 0x800E40CB @kind unknown */
+extern u8               partyLowDeltaTable[]; /* @source 0x801EB108 @kind unknown */
+extern u8               partyHighDeltaTable[]; /* @source 0x801EB109 @kind unknown */
+extern u8               enemyClassIdTable[]; /* @source 0x801EB710 @kind unknown */
+extern u8               enemyClassBiasTable[]; /* @source 0x800E40CB @kind unknown */
 extern volatile u8      battleDispatchSlots[]; /* @source 0x801EB4F0 @kind unknown */
 /* @source 0x801EB4F4 @kind table — the message view of the 12-byte
  * battleDispatchSlots entries read by renderSlotMessagePanel: the original reaches the
  * message pointer at the base and the panel byte at +0x06 of that base, so the
  * table is bound at its own address the same way the enemyPanelBiasSelector family binds
- * the D_801EB630 record bytes. */
+ * the enemyReserveRecordsTable record bytes. */
 extern Battle03SlotMessageView slotMessages[];
 extern s8               D_801EB4F2; /* @source 0x801EB4F2 @kind unknown */
 extern volatile u8  battleDispatchStep; /* @source 0x801462E2 @kind unknown */
 extern volatile u16 BATTLE_GLOBAL_HALF_62E8; /* @source 0x801462E8 @kind unknown */
 extern volatile u8  enemyHandlerMode; /* @source 0x801462EA @kind unknown */
-extern u8  D_801EC303; /* @source 0x801EC303 @kind unknown */
+extern u8  damageNegationThresholdState; /* @source 0x801EC303 @kind unknown */
 extern volatile u8  BATTLE_GLOBAL_BYTE_62F3;
-extern volatile u32 D_801459F0; /* @source 0x801459F0 @kind unknown */
+extern volatile u32 dispatchContextState; /* @source 0x801459F0 @kind unknown */
 
 void initializeDisplayWork(void);
 void stateQueuedSlotReady(void);
@@ -638,10 +638,10 @@ extern volatile u16 D_8014932C;
 /* @source 0x80149333 @kind unknown — mode byte the same fade handlers publish
  * as 2, seven bytes above the channel above. */
 extern u8           D_80149333;
-extern volatile u8  D_801483C3; /* @source 0x801483C3 @kind unknown */
-extern u8           D_80146374; /* @source 0x80146374 @kind unknown */
-extern u8           D_80146375; /* @source 0x80146375 @kind unknown */
-extern u16          D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern volatile u8  battleEffectModeState; /* @source 0x801483C3 @kind unknown */
+extern u8           actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
+extern u8           battleActionModeState; /* @source 0x80146375 @kind unknown */
+extern u16          battleKindState; /* @source 0x801463C0 @kind unknown */
 extern volatile u8  battleActionMode; /* @source 0x80146375 @kind unknown */
 extern volatile u8  flaggedActorMode; /* @source 0x801463BA @kind unknown */
 extern volatile u16 BATTLE_GLOBAL_HALF_63C0; /* @source 0x801463C0 @kind unknown */
@@ -649,13 +649,13 @@ extern u8           modeDecrement; /* @source 0x801463C8 @kind unknown */
 extern u8           dragonFormCode; /* @source 0x801463C9 @kind unknown */
 /* @source 0x801463CD @kind unknown — trigger-table selector byte four bytes above
  * dragonFormCode, the second argument of the cast-voice trigger scan
- * (D_800B6178 slot index) run by the 0x801EB224 entry 0 handler. */
+ * (triggerPointerTable slot index) run by the 0x801EB224 entry 0 handler. */
 extern u8           D_801463CD;
-extern Battle03SelectionKind D_801CA71C[]; /* @source 0x801CA71C @kind unknown */
+extern Battle03SelectionKind selectionKindMaskTable[]; /* @source 0x801CA71C @kind unknown */
 /* @source 0x801CA718 @kind unknown — 0x14-stride kind-keyed byte four bytes below
- * the D_801CA71C mask table; resolveLocalReadyFlags reaches it as its own displacement
- * (`lbu %lo(D_801CA718)($at)`), so it is bound as a flat symbol. */
-extern u8           D_801CA718[];
+ * the selectionKindMaskTable mask table; resolveLocalReadyFlags reaches it as its own displacement
+ * (`lbu %lo(selectionKindFlagsTable)($at)`), so it is bound as a flat symbol. */
+extern u8           selectionKindFlagsTable[];
 extern volatile u8  rankingCursor; /* @source 0x80146322 @kind unknown */
 extern volatile u8  rankingCount; /* @source 0x80146323 @kind unknown */
 /* @source 0x80146324 @kind unknown — actor-phase byte read by
@@ -699,7 +699,7 @@ void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  * justification argument and the string passed as the last argument; the body
  * is not lifted in this target.
  * @source 0x8014FC90 */
-void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3, const u8* arg4);
+void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3, const u8* arg4);
 u32  func_8014D8D4(u8 arg0);
 u8   checkBattlerInactiveFlag4000(u8 arg0);
 s32  testFlag400WhenEligible(u8 arg0);
@@ -733,44 +733,44 @@ u8   selectionSetupEnabledB(void);
  * default-class countdown handler submitRolledEffectAdvance and by the
  * local byte-2 handler callLocalSubmitRolled. */
 u8   func_800A8F58(void);
-/* Owned by the SLUS address space (boundary func_800A9820 in emi/battle/battle/15);
+/* Owned by the SLUS address space (boundary markBattlerTargetReady in emi/battle/battle/15);
  * the first parameter is the zero-extended battle byte battleTargetCode. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 /* Shared front-end startup helper run by this target's battle hook
  * requestFrontSelector (and by the sibling scenario, ui and
  * world targets); the sibling targets declare the same prototype. */
-void func_8015C088(void);
+void startFrontendSession(void);
 /* Frontend cue dispatcher reached from startScratchWorkTransform with the
- * constant 0x205; same family/shape as func_8015DF18. */
-void func_8015D71C(u16 arg0);
+ * constant 0x205; same family/shape as queueFrontendCue. */
+void requestResourceSelector(u16 arg0);
 /* Owned by the SLUS address space (selection/display effect helpers in the
  * 0x8015D3xx-0x8015D5xx front-end block); armActiveLocalUi and
  * setupUiFixedCue call both, the first with no arguments and the
  * second with the recorded constant quadruple 0/1/0x64/0x64 and 0/2/0x64/0x64. */
 void func_8015D5D8(void);
 void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
-void func_80164A44(u32 arg0);
-s32  func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_80196718(void* arg0);
+void rebuildFieldRecord(u32 arg0);
+s32  submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void submitBattleRecord(void* arg0);
 void drawBattlePanelStrip(s32 arg0, s32 arg1);
 u8   checkBattlerBlockedUnavailable(u32 arg0);
 u8   shouldTriggerBattlerCountdown(u32 arg0);
-void func_801644D8(u32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 arg5);
+void drawIconSpriteAt(u32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 arg5);
 extern Battle03Handler localStateHandlers[]; /* @source 0x801EB120 @kind unknown */
 
 void dispatchLocalStateTable(void);
 void markPendingBit(u32 arg0);
 void setupEventDispatchSlot(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u32 arg4);
 void copyBattlerNameText(u32 arg0);
-extern u8 D_801490D8[]; /* @source 0x801490D8 @kind unknown */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind unknown */
 extern u8 battlerScriptFields[]; /* @source 0x801EB35C @kind unknown */
 
 void submitEnemyScriptBlock(u32 arg0);
 void initDeferredBattlerCountdown(u32 arg0);
-u32  func_801502D0(u32 arg0);
-void func_801501E4(void* arg0, u32 arg1, u32 arg2);
+u32  resolveTextHandle(u32 arg0);
+void copyBoundedString(void* arg0, u32 arg1, u32 arg2);
 void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, void* arg3);
 u32  claimFreeActionSlot(u32 arg0, u32 arg1);
 void copySelectedWorkQueued(void);
@@ -846,7 +846,7 @@ void drawDecimalGlyphRun(s16 arg0, s16 arg1, u8 arg2, u16 arg3);
  * caller-side extension. */
 void renderDecimalDigits(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
 extern s8  clutBank; /* @source 0x80144952 @kind unknown */
-extern u16 D_80033A08[]; /* @source 0x80033A08 @kind table */
+extern u16 clutPaletteTable[]; /* @source 0x80033A08 @kind table */
 extern u16 quadCornerOffsets[]; /* @source 0x801EAD30 @kind table */
 extern u16 tileDimensions[][2]; /* @source 0x801EAE50 @kind table */
 /* Byte views of the per-command data drawBattleCommandStrip reads with one
@@ -855,26 +855,26 @@ extern u16 tileDimensions[][2]; /* @source 0x801EAE50 @kind table */
  * 0x801EAEB0 ("Atk", "Abl", "Use", "Exa", "Def", "Chg", "Esc"). The
  * original reaches each with its own symbol-relative base (`lui $at,%hi(X)` +
  * `addu $at,$at,index` + load `%lo(X)($at)`), so they bind as flat symbols the
- * same way the D_801EB230 family binds the D_80145E90 record bytes. */
+ * same way the D_801EB230 family binds the partyWorkRecordTable record bytes. */
 extern u8  D_801EAEE8[]; /* @source 0x801EAEE8 @kind data */
 extern u8  D_801EAEEA[]; /* @source 0x801EAEEA @kind data */
 extern u8  D_801EAEB0[]; /* @source 0x801EAEB0 @kind data */
 /* Byte views of the 0x24-byte UI owner records scanned by canReuseUiOwner: every
  * record carries its mode byte at +0x33 and its kind byte at +0x3A, and the
  * scan reaches both with one 0x24-scaled index. */
-extern u8  D_80148333[]; /* @source 0x80148333 @kind unknown */
-extern u8  D_8014833A[]; /* @source 0x8014833A @kind unknown */
-/* Byte view of the kind byte at +0x7C of the 0x118-byte D_801EB630 enemy work
+extern u8  uiOwnerModeState[]; /* @source 0x80148333 @kind unknown */
+extern u8  selectedBankIndexState[]; /* @source 0x8014833A @kind unknown */
+/* Byte view of the kind byte at +0x7C of the 0x118-byte enemyReserveRecordsTable enemy work
  * records, reached by the canReuseUiOwner UI-slot reuse scan. */
-extern u8  D_801EB6AC[]; /* @source 0x801EB6AC @kind unknown */
+extern u8  localPanelRecordTable[]; /* @source 0x801EB6AC @kind unknown */
 /* Text pointer at +0x74 and mode byte at +0x7F of the same 0x118-byte
- * D_801EB630 records, read by drawBattlerStatusPanel for the record
- * D_801EB630[panel index - 3]. Both fold onto the record base the original
+ * enemyReserveRecordsTable records, read by drawBattlerStatusPanel for the record
+ * enemyReserveRecordsTable[panel index - 3]. Both fold onto the record base the original
  * reaches with one 0x118-scaled index, so they bind as flat byte views the
- * same way D_801EB6AC does. */
-extern u8  D_801EB6A4[]; /* @source 0x801EB6A4 @kind unknown */
-extern u8  D_801EB6AF[]; /* @source 0x801EB6AF @kind unknown */
-/* Panel correction bytes selected by the D_801EB630 record byte +0x08 read by
+ * same way localPanelRecordTable does. */
+extern u8  enemyRecordNameTable[]; /* @source 0x801EB6A4 @kind unknown */
+extern u8  enemyStatusModeTable[]; /* @source 0x801EB6AF @kind unknown */
+/* Panel correction bytes selected by the enemyReserveRecordsTable record byte +0x08 read by
  * renderShadowedSlotStatus; bound as two symbols because the original reaches each with its
  * own displacement. */
 extern s8  panelEdgeBias; /* @source 0x801EAEA4 @kind unknown */

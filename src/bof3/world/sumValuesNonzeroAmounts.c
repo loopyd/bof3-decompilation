@@ -14,7 +14,7 @@ u32 sumValuesNonzeroAmounts(void) {
   s32 totalValue = 0;
 
   for (slotIndex = 0; slotIndex < 0x20; slotIndex++) {
-    u8 amount = D_80144FE4[slotIndex];
+    u8 amount = entryAvailabilityTable[slotIndex];
 
     if (amount != 0) {
       totalValue += calculateScaledValueAmount(slotIndex & 0xff, amount);

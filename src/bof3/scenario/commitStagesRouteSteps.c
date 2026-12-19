@@ -27,7 +27,7 @@ extern u8 D_80146875;
 /* Mode byte of the shared main-RAM state tuple, taken here with one `lbu`; the
  * two-value switch on it selects which of two helpers runs.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* Shared mode byte the front-end arms write with one `sb`.
  * @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
@@ -44,14 +44,14 @@ extern u32 g_ScenarioProgress;
 /* First byte of the sound/submission argument block, passed to the shared
  * submit helper as its first argument.
  * @source 0x80145029 @kind unknown */
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 /* Pad/party record flags of the main-RAM record table at 0x80145E98: this body
  * clears bit 0x20 of three of them with `andi` plus one `sb` each. The first
  * clear goes through a pointer local because the original materialises that
  * cell's symbol address into a register once and reuses it for both the `lbu`
  * and the `sb`, while the other two keep the named-symbol form.
  * @source 0x80145EB4 @kind unknown */
-extern u8 D_80145EB4;
+extern u8 partyRecordFlagState;
 /* @source 0x80145FF4 @kind unknown */
 extern u8 D_80145FF4;
 /* @source 0x80146134 @kind unknown */
@@ -64,15 +64,15 @@ extern u8 D_80146134;
  * @source 0x80143FC8 @kind table */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind table */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FD1 @kind table */
-extern u8 D_80143FD1[];
+extern u8 frontEntryValueTable[];
 /* @source 0x8014402C @kind table */
-extern u8 D_8014402C[];
+extern u8 entryOriginXTable[];
 /* @source 0x80144030 @kind table */
-extern u8 D_80144030[];
+extern u8 entryOriginYTable[];
 /* @source 0x80144034 @kind table */
-extern u8 D_80144034[];
+extern u8 entryOriginZTable[];
 /* Row halfword pair of the shared main-RAM data segment, read with one `lh`
  * each and widened to a word store into the claimed row.
  * @source 0x801492DA @kind unknown */
@@ -84,21 +84,21 @@ extern s16 D_801492DC;
  * and then re-reads it before every row store, and keeps its address in $s0
  * across the second allocator call.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared stage wait and stage commit helpers of the main executable, outside
  * this payload: the wait answers nonzero once the stage it is asked about has
  * been armed, and the commit clears that stage.
  */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Remaining shared helpers of the main executable, all outside this payload:
  * front-end startup, primary state arming and the 0x74-byte record allocator,
  * which answers 0xFF when every row is occupied. The sound block submission
- * pair func_80161CD0/func_80161C20 is declared by include/bof3/core.h, so it
+ * pair triggerFrontendSelectionCue/activateFrontendSelection is declared by include/bof3/core.h, so it
  * takes no target-local prototype here. */
-void func_8015C088(void);
+void startFrontendSession(void);
 void func_8015C100(void);
 void dispatchSceneHandler(s32 arg0);
 void func_801BE1B0(s32 arg0);
@@ -113,17 +113,17 @@ u8 findFreeRecord(void);
  *   sibling advances that byte to 1 and this body closes by storing 2 into it,
  *   so the chain moves from state 1 to state 2. It gates on the shared route
  *   word D_80143F00 and, for two routes, on the sub-step byte D_80143F03; every
- *   stage test goes through the shared stage wait func_8015B5D4 with the shared
+ *   stage test goes through the shared stage wait testSharedFlagBit with the shared
  *   scenario bank word D_8014686C as its first argument, and every committed
- *   stage through func_8015B580 with the same argument.
+ *   stage through setSharedFlagBit with the same argument.
  *   Route 0x28 with sub-step 7, when the stage-3 wait reports zero, commits
- *   stage 3, submits the pair 0x64/8 through func_80161CD0 with D_80145029 and
- *   through func_80161C20 with 0x3F, runs the front-end startup helper
- *   func_8015C088, requests primary state 1 with sub-state 7 (D_80146874 = 1,
+ *   stage 3, submits the pair 0x64/8 through triggerFrontendSelectionCue with frontSelectionState and
+ *   through activateFrontendSelection with 0x3F, runs the front-end startup helper
+ *   startFrontendSession, requests primary state 1 with sub-state 7 (D_80146874 = 1,
  *   D_80146875 = 7) and arms helpers 1 and 1 through dispatchSceneHandler and
  *   func_801BE1B0. The same route then takes the stage-4 wait and, when it is
  *   armed and the stage-5 wait reports zero, selects on the shared mode byte
- *   D_80146865: mode 0 stores 0x1F into D_8014832E, and mode 1 arms through
+ *   scenarioWindowState: mode 0 stores 0x1F into D_8014832E, and mode 1 arms through
  *   func_801C601C(1); every mode from 2 up, and mode 1 after that arming, runs
  *   func_8015C100.
  *   Route 0x2A, when the stage-1 wait reports zero, commits stage 1, clears
@@ -141,7 +141,7 @@ u8 findFreeRecord(void);
  *   of the shared cell rather than the one the 0x36 test consumed.
  *   Route 0x41, when the stage-7 wait is armed and the stage-0xC wait reports
  *   zero, clears the progress word, disarms through func_801C601C(0), clears
- *   bit 0x20 of the three record flags D_80145EB4, D_80145FF4 and D_80146134,
+ *   bit 0x20 of the three record flags partyRecordFlagState, D_80145FF4 and D_80146134,
  *   and claims up to two front-end records from the shared allocator
  *   findFreeRecord. Each allocator answer is published in scratchpad byte
  *   0x1F800000 before it is tested, so a full table still leaves that byte
@@ -160,7 +160,7 @@ u8 findFreeRecord(void);
  *   entry 1 ends by advancing D_80146872 to 2; both dispatch comments and
  *   requestPrimaryState1AndFrontEndModeOnPackedRecordMatch-
  *   ScenarioScena0400_801F9DF4 (0x801F9DF4) call D_80143F00 the shared route
- *   word and func_8015B5D4/func_8015B580 the stage wait and stage commit, so the
+ *   word and testSharedFlagBit/setSharedFlagBit the stage wait and stage commit, so the
  *   route gating, the stage commits and the closing state advance are read from
  *   those sources rather than inferred from this body's own shape.
  *
@@ -209,21 +209,21 @@ void commitStagesRouteSteps(
 
   if (D_80143F00 == 0x28) {
     if (D_80143F03 == 7) {
-      if (func_8015B5D4(D_8014686C, 3) == 0) {
-        func_8015B580(D_8014686C, 3);
+      if (testSharedFlagBit(D_8014686C, 3) == 0) {
+        setSharedFlagBit(D_8014686C, 3);
         g_ScenarioProgress = 0;
-        func_80161CD0(D_80145029, 0x64, 8);
-        func_80161C20(0x3F, 0x64, 8);
-        func_8015C088();
+        triggerFrontendSelectionCue(frontSelectionState, 0x64, 8);
+        activateFrontendSelection(0x3F, 0x64, 8);
+        startFrontendSession();
         D_80146874 = 1;
         D_80146875 = 7;
         dispatchSceneHandler(1);
         func_801BE1B0(1);
       }
     }
-    if (func_8015B5D4(D_8014686C, 4) != 0) {
-      if (func_8015B5D4(D_8014686C, 5) == 0) {
-        switch (D_80146865) {
+    if (testSharedFlagBit(D_8014686C, 4) != 0) {
+      if (testSharedFlagBit(D_8014686C, 5) == 0) {
+        switch (scenarioWindowState) {
           case 0:
             D_8014832E = 0x1F;
             break;
@@ -238,14 +238,14 @@ void commitStagesRouteSteps(
     }
   }
   if (D_80143F00 == 0x2A) {
-    if (func_8015B5D4(D_8014686C, 1) == 0) {
-      func_8015B580(D_8014686C, 1);
+    if (testSharedFlagBit(D_8014686C, 1) == 0) {
+      setSharedFlagBit(D_8014686C, 1);
       g_ScenarioProgress = 0;
       dispatchSceneHandler(0);
       func_801BE1B0(0);
     }
-    if (func_8015B5D4(D_8014686C, 3) != 0) {
-      if (func_8015B5D4(D_8014686C, 4) == 0) {
+    if (testSharedFlagBit(D_8014686C, 3) != 0) {
+      if (testSharedFlagBit(D_8014686C, 4) == 0) {
         func_8015C100();
         D_8014832E = 0x1F;
       }
@@ -254,12 +254,12 @@ void commitStagesRouteSteps(
   if (D_80143F00 == 0x30) {
     if (D_80143F03 == 3) {
       g_ScenarioProgress = 0;
-      if (func_8015B5D4(D_8014686C, 6) == 0) {
-        func_8015B580(D_8014686C, 6);
+      if (testSharedFlagBit(D_8014686C, 6) == 0) {
+        setSharedFlagBit(D_8014686C, 6);
         D_80143F1D = 5;
         func_801BE1B0(3);
       }
-      if (func_8015B5D4(D_8014686C, 7) == 0) {
+      if (testSharedFlagBit(D_8014686C, 7) == 0) {
         func_801A4BC0(0x83, 6, 0x51);
         func_801A4BC0(0x84, 6, 0x51);
       }
@@ -269,30 +269,30 @@ void commitStagesRouteSteps(
     PSX_REF(u32, 0x80146864u) = 0;
   }
   if (D_80143F00 == 0x41) {
-    if (func_8015B5D4(D_8014686C, 7) != 0) {
-      if (func_8015B5D4(D_8014686C, 0xC) == 0) {
+    if (testSharedFlagBit(D_8014686C, 7) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0xC) == 0) {
         g_ScenarioProgress = 0;
         func_801C601C(0);
-        padFlag = &D_80145EB4;
+        padFlag = &partyRecordFlagState;
         *padFlag &= 0xDF;
         D_80145FF4 &= 0xDF;
         D_80146134 &= 0xDF;
-        slot = D_1F800000;
+        slot = scratchpadTypeFlagsTable;
         index = findFreeRecord();
         *slot = index;
         if (index != 0xFFu) {
           recordTable[*slot * 0x74u] = 1;
-          D_80143FCD[*slot * 0x74u] = 0x13;
-          *(s32 *)(D_8014402C + *slot * 0x74u) = -0xC6;
-          *(s32 *)(D_80144030 + *slot * 0x74u) = D_801492DA;
-          *(s32 *)(D_80144034 + *slot * 0x74u) = D_801492DC;
-          D_80143FD1[*slot * 0x74u] = 0x40;
+          frontEntryHandlerState[*slot * 0x74u] = 0x13;
+          *(s32 *)(entryOriginXTable + *slot * 0x74u) = -0xC6;
+          *(s32 *)(entryOriginYTable + *slot * 0x74u) = D_801492DA;
+          *(s32 *)(entryOriginZTable + *slot * 0x74u) = D_801492DC;
+          frontEntryValueTable[*slot * 0x74u] = 0x40;
         }
         index = findFreeRecord();
         *slot = index;
         if (index != 0xFFu) {
           recordTable[*slot * 0x74u] = 1;
-          D_80143FCD[*slot * 0x74u] = 0x2E;
+          frontEntryHandlerState[*slot * 0x74u] = 0x2E;
         }
       }
     }

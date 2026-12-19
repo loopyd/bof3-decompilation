@@ -34,7 +34,7 @@ segments:
     - c
     - setHandlerIndex3Gate
     - '@source: src/bof3/world/setHandlerIndex3Gate13.c'
-    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the shared handler index byte D_801D4286; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
+    - '@behavior: Loads the shared gate byte D_801490C7 and, while that byte is nonzero, stores 3 into the shared handler index byte handlerIndexState; the shared status halfword D_801490A8 is then stored with 0xFFFF on every path.'
   - - 156
     - c
     - setHandlerIndex5Gate
@@ -59,7 +59,7 @@ segments:
     - c
     - stateClearFieldSubmit
     - '@source: src/bof3/world/stateClearFieldSubmit5.c'
-    - '@behavior: Clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, reloads that cell and passes the record to the shared main-executable submitter func_80196718. No jal encodes this address and the word 0x801F2D80 occurs only as data at 0x801F347C, the tenth entry of the code-pointer run beginning at 0x801F3458 in the tail blob, so the entry takes no arguments and returns nothing. The role of record byte 0x48 is unknown.'
+    - '@behavior: Clears byte 0x48 of the work record published through the scratchpad pointer cell 0x1F800044, reloads that cell and passes the record to the shared main-executable submitter submitBattleRecord. No jal encodes this address and the word 0x801F2D80 occurs only as data at 0x801F347C, the tenth entry of the code-pointer run beginning at 0x801F3458 in the tail blob, so the entry takes no arguments and returns nothing. The role of record byte 0x48 is unknown.'
   - - 436
     - asm
     - checkFlag51Bounds
@@ -67,7 +67,7 @@ segments:
     - c
     - stateFrontendStartupSelect
     - '@source: src/bof3/world/stateFrontendStartupSelect.c'
-    - '@behavior: Runs the shared front-end startup helper at 0x8015C088 and then stores 4 into the shared front-end state selector uiMode and 8 into the shared byte D_801448ED, leaving the middle byte 0x801448EC untouched, and returns 0. No jal and no pointer word in this payload names 0x801F2E68, so the overlay reaches the handler from outside its payload.'
+    - '@behavior: Runs the shared front-end startup helper at 0x8015C088 and then stores 4 into the shared front-end state selector uiMode and 8 into the shared byte fairySlotIndexState, leaving the middle byte 0x801448EC untouched, and returns 0. No jal and no pointer word in this payload names 0x801F2E68, so the overlay reaches the handler from outside its payload.'
   - - 672
     - c
     - callWorkStepTable

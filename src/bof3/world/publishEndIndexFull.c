@@ -13,7 +13,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
  * reads and writes back the halfword at its +0x0A offset through one base. The
  * same declaration and access spelling is exact in this target's sibling
  * stateGateRecordDecrement. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
@@ -41,6 +41,6 @@ void publishEndIndexFull(void) {
   index = findFreeRecord();
   workRecordSlot[0xb] = index;
   if (workRecordSlot[0xb] == 0xff) {
-    D_80148210[5] -= 2;
+    workCounterRecordState[5] -= 2;
   }
 }

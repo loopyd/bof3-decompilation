@@ -17,10 +17,10 @@ extern u8 D_80143BB0;
  * re-forms its own address from the scaled work index. The generated
  * undefined_syms_auto.txt rows bind these names. */
 extern u8 recordTable[];
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 extern u8 D_80143FCE[];
-extern u8 D_80143FD4[];
-extern u8 D_80143FD8[];
+extern u8 frontEntryStepTable[];
+extern u8 entryPositionYTable[];
 extern u8 D_80143FF6[];
 extern u8 D_80143FF8[];
 
@@ -30,17 +30,17 @@ extern u8 D_80143F1F;
 
 /* Front-end work-record run of the shared EXE image, published by the arms
  * that hand this overlay a work record. */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 
 /* Selected-entry flag byte of the shared EXE image: bit 6 marks the front-end
  * sequence the claim arm of sub-state 6 starts and the release arm ends. */
-extern u8 D_80145FA8;
+extern u8 battleSetupPhaseState;
 
 /* Published work-record pointer cell of the shared EXE image. */
-extern u8 *D_80146250;
+extern u8 *publishedWorkRecordState;
 
 /* Shared flag word of the shared EXE image, handed to the flag helper
- * func_8015B580 with the bit ids this body stores. */
+ * setSharedFlagBit with the bit ids this body stores. */
 extern u32 D_8014686C;
 
 /* Shared scenario progress byte and the shared state bytes that follow it: the
@@ -53,13 +53,13 @@ extern u8 D_80146875;
 
 /* Twelve-byte name buffer of the shared EXE image and the terminator byte the
  * name-copy arm clears directly after it. */
-extern u8 D_801490D8[];
+extern u8 itemNameStrings[];
 extern u8 itemNameTerminator;
 
 /* Scratchpad byte 0 of the shared main executable: the two claim arms store the
  * index the allocator answers there and re-read it for every record store,
  * because a store through the record table may alias the slot itself. */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Scratchpad work-record pointer cell at 0x1F800044, which the arms of this
  * body read as the work record and which sub-state 9 publishes the work-record
@@ -75,11 +75,11 @@ extern u8 findFreeRecord(void);
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end action starter at 0x80150224. */
-void func_80150224(u32 arg0);
+void startFrontendAction(u32 arg0);
 /* Shared scenario flag-word helper at 0x8015B580. */
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 /* Shared front-end scripted-motion starter at 0x8015D554. */
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared front-end sequence helper at 0x801636A0. */
@@ -123,7 +123,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * selection context: sub-state 1, once it reads 3, clears the progress byte and
  * then starts the scripted motion func_8015D554 (0x8015D554) with
  * (0, 0, 4, 0x1E), sets flag bit 7 of the shared flag word D_8014686C
- * (0x8014686C) through func_8015B580 (0x8015B580), advances to 2 and seeds the
+ * (0x8014686C) through setSharedFlagBit (0x8015B580), advances to 2 and seeds the
  * context (0x44, 0x300000, 0x198000, 0x82) through resolveFrontSelection
  * (0x8019FA28) before storing 0x7D in the shared flag byte D_80143F1F
  * (0x80143F1F); sub-state 0x29, once it reads 1, does the same with the context
@@ -131,8 +131,8 @@ extern void dispatchSoundCue(u32 cue_id);
  * the progress byte reads 1, asks addGroupedEntryQuantity (0x801650B4) about entry 4 of
  * stream 0x24: a zero answer copies the twelve-byte name getEquipRecordBase
  * (0x80165D48) answers for stream 0x24 through strncpy into the shared name
- * buffer D_801490D8 (0x801490D8), clears the terminator byte itemNameTerminator
- * (0x801490E4) and queues front-end action 0x33 through func_80150224
+ * buffer itemNameStrings (0x801490D8), clears the terminator byte itemNameTerminator
+ * (0x801490E4) and queues front-end action 0x33 through startFrontendAction
  * (0x80150224), while a non-zero answer queues action 0x32 and then dispatches
  * cue 0x106 through the exact cue dispatcher dispatchSoundCue (0x8015DF18);
  * both halves store 2 in the mode byte and advance the sub-state byte to 0x14.
@@ -142,13 +142,13 @@ extern void dispatchSoundCue(u32 cue_id);
  * func_801BE1B0 with 3 and advance to 2, and otherwise on it reading 0x14
  * advance to 5. Sub-state 5, while the mode byte is not 2, advances to 6.
  * Sub-state 6 claims two front-end records through findFreeRecord, publishing
- * each index in scratchpad byte 0 of D_1F800000 (0x1F800000) and skipping the
+ * each index in scratchpad byte 0 of scratchpadTypeFlagsTable (0x1F800000) and skipping the
  * record seed while that index reads 0xFF; each seeded record gets byte 0 = 1
  * and the byte-5 field set to 0x8C for the first claim and 0x8B for the second,
  * every store re-reading the published index. It then publishes the work-record
- * run D_80145E90 (0x80145E90) into D_80146250 (0x80146250) and into the
+ * run partyWorkRecordTable (0x80145E90) into publishedWorkRecordState (0x80146250) and into the
  * scratchpad pointer cell 0x1F800044, advances to 7 and sets bit 6 of
- * D_80145FA8 (0x80145FA8). Sub-state 8 does the same publication, clears that
+ * battleSetupPhaseState (0x80145FA8). Sub-state 8 does the same publication, clears that
  * bit, dispatches cue 0x201, starts the scripted motion with (0, 1, 4, 0x1E)
  * and advances to 9. Sub-state 9 publishes the work-record run into the
  * scratchpad pointer cell only, stores the index findFreeRecord answers in work
@@ -167,7 +167,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * sets flag bit 8 of D_8014686C, and both store 0x7C in D_80143F1F. Sub-states
  * 0x0D, 0x16 and 0x28 end the sequence in one clearing tail: 0x0D once the
  * progress byte reads 1 and 0x16 once it reads 3 run the shared overlay release
- * helper func_8015C058 (0x8015C058) and clear the sub-state byte and the
+ * helper releaseFrontendOverlay (0x8015C058) and clear the sub-state byte and the
  * primary state byte, while 0x28, after refusing to act while the mode byte
  * reads 2, does the same once the progress byte reads 0xFF and otherwise
  * clears the progress byte, runs func_801BE1B0 with 9 and advances to 0x29.
@@ -209,7 +209,7 @@ void statePrimary5Stages(void) {
     }
     *progress = 0u;
     func_8015D554(0, 0, 4, 0x1E);
-    func_8015B580(D_8014686C, 7);
+    setSharedFlagBit(D_8014686C, 7);
     D_80146875 = 2u;
     resolveFrontSelection(0x44u, 0x300000u, 0x198000u, 0x82u);
     D_80143F1F = 0x7Du;
@@ -245,28 +245,28 @@ void statePrimary5Stages(void) {
     u8 *slot;
 
     index = findFreeRecord();
-    slot = D_1F800000;
+    slot = scratchpadTypeFlagsTable;
     slot[0] = index;
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x8C;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x8C;
     }
     index = findFreeRecord();
     slot[0] = index;
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74u] = 1;
-      D_80143FCD[(u32)slot[0] * 0x74u] = 0x8B;
+      frontEntryHandlerState[(u32)slot[0] * 0x74u] = 0x8B;
     }
-    D_80146250 = D_80145E90;
-    D_1F800044 = D_80145E90;
+    publishedWorkRecordState = partyWorkRecordTable;
+    D_1F800044 = partyWorkRecordTable;
     D_80146875 = 7u;
-    D_80145FA8 |= 0x40u;
+    battleSetupPhaseState |= 0x40u;
     break;
   }
   case 8:
-    D_80146250 = D_80145E90;
-    D_1F800044 = D_80145E90;
-    D_80145FA8 &= 0xBFu;
+    publishedWorkRecordState = partyWorkRecordTable;
+    D_1F800044 = partyWorkRecordTable;
+    battleSetupPhaseState &= 0xBFu;
     dispatchSoundCue(0x201u);
     func_8015D554(0, 1, 4, 0x1E);
     D_80146875 = 9u;
@@ -274,15 +274,15 @@ void statePrimary5Stages(void) {
   case 9: {
     u8 *work;
 
-    D_1F800044 = D_80145E90;
+    D_1F800044 = partyWorkRecordTable;
     D_1F800044[0xB] = findFreeRecord();
     if (D_1F800044[0xB] != 0xFFu) {
       recordTable[(u32)D_1F800044[0xB] * 0x74u] = 1;
-      D_80143FCD[(u32)D_1F800044[0xB] * 0x74u] = 6;
+      frontEntryHandlerState[(u32)D_1F800044[0xB] * 0x74u] = 6;
       D_80143FCE[(u32)D_1F800044[0xB] * 0x74u] = 3;
       work = D_1F800044;
-      *(u32 *)(D_80143FD4 + (u32)work[0xB] * 0x74u) = 0;
-      *(u32 *)(D_80143FD8 + (u32)work[0xB] * 0x74u) = 0x3A;
+      *(u32 *)(frontEntryStepTable + (u32)work[0xB] * 0x74u) = 0;
+      *(u32 *)(entryPositionYTable + (u32)work[0xB] * 0x74u) = 0x3A;
       *(u16 *)(D_80143FF6 + (u32)work[0xB] * 0x74u) =
           *(u16 *)(work + 0x2E);
       *(u16 *)(D_80143FF8 + (u32)work[0xB] * 0x74u) =
@@ -299,7 +299,7 @@ void statePrimary5Stages(void) {
     if ((func_80163EA0() & 0xFFu) == 0u) {
       break;
     }
-    func_80150224(0x28u);
+    startFrontendAction(0x28u);
     D_80143BB0 = 2u;
     D_80146875 = 0xCu;
     break;
@@ -316,14 +316,14 @@ void statePrimary5Stages(void) {
     if (g_ScenarioProgress != 1u) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0u;
     D_80146874 = 0u;
     break;
   case 0xF:
-    D_80146250 = D_80145E90;
-    D_1F800044 = D_80145E90;
-    D_80145FA8 &= 0xBFu;
+    publishedWorkRecordState = partyWorkRecordTable;
+    D_1F800044 = partyWorkRecordTable;
+    battleSetupPhaseState &= 0xBFu;
     func_8015D554(0, 1, 4, 0x1E);
     func_801BE1B0(5u);
     D_80146875 = 0x10u;
@@ -347,7 +347,7 @@ void statePrimary5Stages(void) {
     }
     *progress = 0u;
     D_80146875 = 0x13u;
-    func_8015B580(D_8014686C, 8);
+    setSharedFlagBit(D_8014686C, 8);
     resolveFrontSelection(0x44u, 0x2E8000u, 0x178000u, 0x86u);
     D_80143F1F = 0x7Cu;
     break;
@@ -357,13 +357,13 @@ void statePrimary5Stages(void) {
       break;
     }
     if ((addGroupedEntryQuantity(0, 0x24, 4, 0) & 0xFFu) == 0u) {
-      strncpy(D_801490D8, getEquipRecordBase(0, 0x24), 12);
+      strncpy(itemNameStrings, getEquipRecordBase(0, 0x24), 12);
       itemNameTerminator = 0u;
-      func_80150224(0x33u);
+      startFrontendAction(0x33u);
       D_80143BB0 = 2u;
       D_80146875 = 0x14u;
     } else {
-      func_80150224(0x32u);
+      startFrontendAction(0x32u);
       D_80143BB0 = 2u;
       dispatchSoundCue(0x106u);
       D_80146875 = 0x14u;
@@ -380,7 +380,7 @@ void statePrimary5Stages(void) {
     if (g_ScenarioProgress != 3u) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     D_80146875 = 0u;
     D_80146874 = 0u;
     break;
@@ -392,7 +392,7 @@ void statePrimary5Stages(void) {
     }
     progress = &g_ScenarioProgress;
     if (*progress == 0xFFu) {
-      func_8015C058();
+      releaseFrontendOverlay();
       *progress = 0u;
       D_80146875 = 0u;
       D_80146874 = 0u;

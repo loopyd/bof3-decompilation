@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the store site with a single `lui $at,0x1F80` and writes through it, and no
  * row of this target's map names the cell, so the D_-form declaration binds
  * the fixed address with no map row. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined_syms_auto.txt already binds the address
@@ -51,7 +51,7 @@ void publishScaledCounterExpire(void) {
   u8 *work;
 
   work = g_battle_work;
-  D_1F800000 = (work[0x09] << 2) + 0x120;
+  scratchpadTypeFlagsTable = (work[0x09] << 2) + 0x120;
   work[0x0A] += 1;
   if (++g_battle_work[0x09] == 0x28) {
     record801EB4E0[0x0B] -= 1;

@@ -12,6 +12,6 @@ void dispatchPreviewResult(void)
 {
     Battle03FiveDispatchTable handlers;
 
-    handlers = D_801D0F6C;
+    handlers = previewResultHandlersTable;
     handlers.handlers[battleWork[1]]();
 }

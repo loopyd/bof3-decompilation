@@ -13,5 +13,6 @@ support_sources = [
     "src/bof3/world/dispatchPhaseHandler.c",
     "src/bof3/world/stateStepPhase.c",
     "src/bof3/support/area079_13_psyq.c",
+    "src/bof3/support/emi_world02_area079_13_symbols.c",
 ]
 psyq_source = "src/bof3/support/area079_13_psyq.c"

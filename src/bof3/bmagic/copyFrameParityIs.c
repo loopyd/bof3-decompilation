@@ -37,7 +37,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
 /* Shared helper in the main executable at 0x800A9820, outside this overlay's
  * image: this body forwards the battle byte 0x80146384 to it. Splat binds the
  * address through this target's generated undefined_funcs_auto.txt. */
-void func_800A9820(u8 arg0);
+void markBattlerTargetReady(u8 arg0);
 
 /* @source 0x801F1090
  * @behavior Entry 2 (index 2) of the six-entry code pointer table at
@@ -75,7 +75,7 @@ void copyFrameParityIs(
     if (--work[9] == 0) {
       if (g_battle_work[0xB] == 0) {
         func_800AFC98(2, 4);
-        func_800A9820(D_80146384);
+        markBattlerTargetReady(D_80146384);
       }
       g_battle_work[2]++;
     }

@@ -15,7 +15,7 @@ void stateResetPhaseMismatch(void) {
 
   if (D_80143BB0 != 2) {
     if ((g_game_work->unk_07 & 8) == 0) {
-      func_8015BAC4(g_game_work->route_index_08);
+      selectRouteResource(g_game_work->route_index_08);
     }
     work = GAME_WORK_AREA_PTR;
     *(u8*)&work->anim_state_74 &= 0xFE;

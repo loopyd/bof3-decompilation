@@ -8,5 +8,5 @@
  * @residual none
  */
 void stateSetMinus5(void) {
-  ((s16*)D_8014639C.record)[2] = -5;
+  ((s16*)selectionRecordPointerState.record)[2] = -5;
 }

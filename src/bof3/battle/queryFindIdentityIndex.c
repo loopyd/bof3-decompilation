@@ -11,7 +11,7 @@
  * scaled index is held in a named local, so the address reaches the assembler
  * as a full 32-bit constant displacement (`lbu $2,-2146549680($2)`). The
  * original expands it as `lui $at,%hi(X)` + `addu at,index,at` + `lbu %lo(X)($at)`.
- * A declared symbol reference (`D_800E4050[i].id`) instead emits
+ * A declared symbol reference (`battlerIdentityTable[i].id`) instead emits
  * `addu at,at,index` (measured 19/20 instructions, 95.00%), and inlining the
  * scaled index in the address expression lets gcc materialize the constant
  * (`lui`+`ori` base) and hoist it out of the loop.

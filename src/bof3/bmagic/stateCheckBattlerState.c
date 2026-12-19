@@ -9,15 +9,15 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Party action record array at 0x80145E90 in main RAM, outside this overlay
  * image, with 0x140-byte entries; the first three target values index it. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 
 /* Enemy action record base at 0x801EB2E8 in main RAM, outside this overlay
  * image, with 0x118-byte entries; the other target values index it. */
-extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
+extern u8 battlerWorkRecordsTable[]; /* @source 0x801EB2E8 @kind unknown */
 
 /* Shared battle global halfword at 0x801462E8 in main RAM, outside this
  * overlay image; this body raises bit 0x4 with a load/or/store sequence. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared battler status helper of the battle image at 0x801DB524, outside this
  * overlay image and bound through this target's generated undefined-funcs map.
@@ -54,13 +54,13 @@ void stateCheckBattlerState(void) {
   u8 *record;
 
   if (D_80146384 < 3u) {
-    record = (u8 *)D_80145E90 + D_80146384 * 0x140u;
+    record = (u8 *)partyWorkRecordTable + D_80146384 * 0x140u;
   } else {
-    record = D_801EB2E8 + D_80146384 * 0x118u;
+    record = battlerWorkRecordsTable + D_80146384 * 0x118u;
   }
   if (((u8)func_801DB524(D_80146384) == 0u) && (record[1] == 6u)) {
     return;
   }
-  D_801462E8 |= 4;
+  battleFlagsState |= 4;
   clearQueuedSlotState();
 }

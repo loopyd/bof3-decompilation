@@ -22,7 +22,7 @@ void drawScratchStatus(void) {
   sprintf(buf, (const char*)D_801F2C04, field_5e,
           (field_5d * 100) / 30);
 
-  func_8014FF0C(0x86, 0x3b, 0, buf);
+  drawTextBufferAt(0x86, 0x3b, 0, buf);
 
   buf[0] = 0x3eu;
   buf[1] = 0u;

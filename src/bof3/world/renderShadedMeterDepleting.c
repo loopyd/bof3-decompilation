@@ -3,7 +3,7 @@
 /* @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
 /* @source 0x80146871 @kind unknown */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x80145E9A @kind unknown */
 extern u8 D_80145E9A;
 /* @source 0x80145E9B @kind unknown */
@@ -44,7 +44,7 @@ void renderShadedMeterDepleting(void) {
   if ((D_8014832E & 0x1B) == 0) {
     return;
   }
-  if ((D_80146871 & 0x40) == 0) {
+  if ((sharedFrontFlagState & 0x40) == 0) {
     if ((D_80145E9A == 0)) {
       emitShadedMeterSprite(0xDC, 0x10, 0);
       emitMeterBarPalette(0x40, 0);

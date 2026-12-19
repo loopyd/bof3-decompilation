@@ -16,10 +16,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * store, reaches the loop through a copy of that value in a saved register and
  * reads both radii and all three tint cells at their own constant offsets.
  * Only the remaining four cells are stored through their own addresses. */
-extern u16 D_1F800000[]; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
 /* Shared rotator of the main executable at 0x801782FC: it takes a 12-bit angle
@@ -105,12 +105,12 @@ void renderMirroredRibbonInner(
 
   work = g_battle_work;
   i = 0;
-  D_1F800000[0] = work[0xB];
-  D_1F800002 = work[0xB] << 1;
-  D_1F80000A = work[9] * 15;
-  D_1F80000C = work[9] * 8;
+  scratchpadTypeFlagsTable[0] = work[0xB];
+  scratchpadParamState = work[0xB] << 1;
+  scratchpadCentreXState = work[9] * 15;
+  scratchpadCentreYState = work[9] * 8;
   D_1F80000E = work[9] * 8;
-  cells = D_1F800000;
+  cells = scratchpadTypeFlagsTable;
   x = *(u16 *)(work + 0x2E) - 0x100;
   cy = *(u16 *)(work + 0x30);
 

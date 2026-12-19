@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80145FA8;
+extern u8 battleSetupPhaseState;
 extern u8 battleTargetCode; /* @source 0x80146384 @kind data */
 
 /* @source 0x800C1B50
@@ -14,7 +14,7 @@ extern u8 battleTargetCode; /* @source 0x80146384 @kind data */
  * @residual none
  */
 void stateBossAdvance2(void) {
-  if (D_80145FA8 == 4) {
+  if (battleSetupPhaseState == 4) {
     battleTargetCode = 5;
   }
 }

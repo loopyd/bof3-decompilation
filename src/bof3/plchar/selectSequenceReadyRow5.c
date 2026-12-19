@@ -34,7 +34,7 @@ extern u32 func_8014D8D4(u8 sequence);
 /* Cue dispatcher of the shared EXE image, outside this payload. It takes the
  * work halfword offset by 0x100 here and the literal 0x10B here.
  */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* @source 0x801CF5CC
  * @behavior Step of the front-end work object published at the scratchpad
@@ -55,7 +55,7 @@ extern void func_8015DF18(u32 cue);
  *           through a second read of the same work byte; only a countdown that
  *           reaches zero continues. That path queues the cue computed from the
  *           work record unsigned halfword 0x2C plus 0x100 through the shared
- *           cue dispatcher func_8015DF18, copies work byte 8 into field 0x08 of
+ *           cue dispatcher queueFrontendCue, copies work byte 8 into field 0x08 of
  *           the front-end row selected by work byte 0x0B, whose row stride is
  *           0x74 over the table based at 0x80143FC8, defaults work byte 7 to 1
  *           when it reads zero and copies that byte into the same row field
@@ -90,13 +90,13 @@ void selectSequenceReadyRow5(
   } else if (D_1F800044[0x0A] != 0) {
     D_1F800044[0x0A]--;
     if (D_1F800044[0x0A] == 0) {
-      func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);
+      queueFrontendCue(*(u16*)(D_1F800044 + 0x2C) + 0x100);
       D_80143FD0[(u32)D_1F800044[0x0B] * 0x74u] = D_1F800044[8];
       if (D_1F800044[7] == 0) {
         D_1F800044[7] = 1;
       }
       D_80143FD2[(u32)D_1F800044[0x0B] * 0x74u] = D_1F800044[7];
-      func_8015DF18(0x10B);
+      queueFrontendCue(0x10B);
     }
   }
 }

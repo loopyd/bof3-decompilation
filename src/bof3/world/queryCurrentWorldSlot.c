@@ -14,5 +14,5 @@ s32 queryCurrentWorldSlot(void)
   u8 index;
 
   index = queryCurrentWorldIndex();
-  return D_801C7F70[index][0];
+  return worldSlotPointerTable[index][0];
 }

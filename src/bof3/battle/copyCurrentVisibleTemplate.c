@@ -7,9 +7,9 @@
  * @match 100.00
  * @residual none
  */
-/* The volatile views on D_80145F10..D_80145F1C/D_80144974..D_80144980 pin the
+/* The volatile views on partyStatusFlagsTable..partySpillThresholdTable/inputRecordFlagTable..characterThresholdTable pin the
  * original per-field load->store interleave; without them gcc hoists all loads
- * above the stores (asm-diff proven). D_80145FCC stays non-volatile: a volatile
+ * above the stores (asm-diff proven). characterIndexTable stays non-volatile: a volatile
  * selector read emits a redundant andi 0xff after the lbu.
  */
 void copyCurrentVisibleTemplate(u32 arg0) {
@@ -19,13 +19,13 @@ void copyCurrentVisibleTemplate(u32 arg0) {
 
   arg0 &= 0xffu;
   local_offset = ((arg0 << 2) + arg0) << 6;
-  if ((((u8*)D_80145E90)[local_offset] & 1u) != 0u) {
-    template_offset = D_80145FCC[local_offset] * 0xa4u;
-    *(volatile u16*)&D_8014497C[template_offset] = *(volatile u16*)&D_80145F18[local_offset];
-    *(volatile u16*)&D_8014497E[template_offset] = *(volatile u16*)&D_80145F1A[local_offset];
-    D_80144980[template_offset] = D_80145F1C[local_offset];
-    flags = *(volatile u16*)&D_80145F10[local_offset] & 0x60a0u;
-    *(volatile u16*)&D_80145F10[local_offset] = flags;
-    *(volatile u16*)&D_80144974[template_offset] = flags;
+  if ((((u8*)partyWorkRecordTable)[local_offset] & 1u) != 0u) {
+    template_offset = characterIndexTable[local_offset] * 0xa4u;
+    *(volatile u16*)&characterRecordHpTable[template_offset] = *(volatile u16*)&partyCurrentHpTable[local_offset];
+    *(volatile u16*)&characterAbilityLevelTable[template_offset] = *(volatile u16*)&partyLearnedLevelTable[local_offset];
+    characterThresholdTable[template_offset] = partySpillThresholdTable[local_offset];
+    flags = *(volatile u16*)&partyStatusFlagsTable[local_offset] & 0x60a0u;
+    *(volatile u16*)&partyStatusFlagsTable[local_offset] = flags;
+    *(volatile u16*)&inputRecordFlagTable[template_offset] = flags;
   }
 }

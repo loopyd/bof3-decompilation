@@ -1,20 +1,20 @@
 #include "bof3/bof3.h"
 
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 extern s8 uiMode; /* @source 0x801448EB @kind data */
 
 /* @source 0x8015B5D4 @kind function */
-extern s32 func_8015B5D4(void* bank, u8 bit_index);
+extern s32 testSharedFlagBit(void* bank, u8 bit_index);
 /* @source 0x801F30B8 @kind function */
 extern s32 readCellNodeFlag(s32 pos0, s32 pos1);
 /* @source 0x8015507C @kind function */
-extern void func_8015507C(s16 x, s16 y);
+extern void activateCellPrimitives(s16 x, s16 y);
 /* @source 0x80155218 @kind function */
 extern void func_80155218(s32 x, s32 y);
 /* @source 0x8015DF18 @kind function */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 /* @source 0x801F369C @kind function */
 extern void queueUiBlockFill(void);
 /* @source 0x801F372C @kind function */
@@ -26,15 +26,15 @@ extern s32 matchGridCue(void);
  * @behavior Overlay marker-block update handler. It returns zero unless
  *           D_80143F03 reads 6, work byte 0x2B of the pointer at 0x80146250
  *           reads zero, flag 0x27 of the main-RAM bank at 0x80144F28 reads
- *           clear through func_8015B5D4 and uiMode reads 0x10. It then
+ *           clear through testSharedFlagBit and uiMode reads 0x10. It then
  *           queues the sixteen shared marker-block elements through
  *           queueUiBlockFill, extracts the signed cell coordinates from the
  *           packed high halves of its two arguments and, when they lie in the
  *           0x94..0x97 by 0x20..0x23 block, queries the cell node flag through
- *           0x801F30B8: a zero low byte requests the pair through func_8015507C
+ *           0x801F30B8: a zero low byte requests the pair through activateCellPrimitives
  *           and a nonzero one through func_80155218. That path then queues the
  *           shifted block element through queueShiftedInsideBlock and cues
- *           0x205 through func_8015DF18 before returning zero. When the pair is
+ *           0x205 through queueFrontendCue before returning zero. When the pair is
  *           outside the block, a zero low byte from matchGridCue makes the
  *           handler request every cell of the four-by-four block through
  *           func_80155218 before returning zero. Takes two packed s32
@@ -54,10 +54,10 @@ s32 updateMarkerBlock(s32 pos0, s32 pos1) {
   if (D_80143F03 != 6) {
     return 0;
   }
-  if (D_80146250[0x2B] != 0) {
+  if (publishedWorkRecordState[0x2B] != 0) {
     return 0;
   }
-  if (func_8015B5D4(exeFlagBank, 0x27) != 0) {
+  if (testSharedFlagBit(exeFlagBank, 0x27) != 0) {
     return 0;
   }
   if (uiMode != 0x10) {
@@ -69,12 +69,12 @@ s32 updateMarkerBlock(s32 pos0, s32 pos1) {
       x = pos0 >> 16;
       y = pos1 >> 16;
       if ((readCellNodeFlag(x, y) & 0xFF) == 0) {
-        func_8015507C(x, y);
+        activateCellPrimitives(x, y);
       } else {
         func_80155218(x, y);
       }
       queueShiftedInsideBlock(pos0, pos1);
-      func_8015DF18(0x205);
+      queueFrontendCue(0x205);
       return 0;
     }
   }

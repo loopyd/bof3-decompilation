@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern void func_80196718(void *record); /* @source 0x80196718 @kind function */
-extern s32 func_8019651C(void *record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C @kind function */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 @kind function */
+extern s32 submitPositionEffect(void *record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C @kind function */
 
 /* @source 0x801EF444
  * @behavior Decrements scratchpad work byte 9 and selects the 0x140-byte
@@ -24,10 +24,10 @@ void decrementSubmitIndexedStore(void) {
 
     work = g_battle_work;
     countdown = --work[9];
-    record = D_80145E90 + work[4] * 0x140u;
+    record = partyWorkRecordTable + work[4] * 0x140u;
     if (countdown == 0) {
-        func_80196718(record);
-        g_battle_work[0xA] = func_8019651C(record, 0, 0, 0, 1);
+        submitBattleRecord(record);
+        g_battle_work[0xA] = submitPositionEffect(record, 0, 0, 0, 1);
         g_battle_work[9] = 8;
         g_battle_work[2]++;
     }

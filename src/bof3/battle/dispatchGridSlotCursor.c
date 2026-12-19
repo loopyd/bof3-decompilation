@@ -9,5 +9,5 @@
  */
 void dispatchGridSlotCursor(void)
 {
-    BATTLE_DISPATCH_WORK_TABLE(D_800969B8);
+    BATTLE_DISPATCH_WORK_TABLE(gridSlotCursorTable);
 }

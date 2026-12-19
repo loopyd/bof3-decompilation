@@ -8,11 +8,11 @@
  * @residual none
  */
 void runFrameFinalizationServices(void) {
-  func_801527E4();
-  func_8015A758();
+  updateWorldSceneFrame();
+  advanceSharedWorkRecords();
   runWorkRecordServices();
   stateActiveGameRecords();
   publishActiveWorkRecord();
   renderPaletteWorkRecords();
-  func_8014BA54();
+  finishFrameServices();
 }

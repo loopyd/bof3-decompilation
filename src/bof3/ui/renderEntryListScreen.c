@@ -13,7 +13,7 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height,
 
 /* Text emitter of the resident executable: draws the string it is handed at
  * (x, y). */
-extern void func_8014FF0C(s16 x, s16 y, s32 arg2,
+extern void drawTextBufferAt(s16 x, s16 y, s32 arg2,
                           const void* arg3); /* @source 0x8014FF0C */
 
 /* Graphics-type query of the running executable, owned by the SDK map. */
@@ -54,7 +54,7 @@ extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
  * handle drawEncodedTextAt takes as its fifth argument. */
 /* Kind byte and variant byte of each of the eight stride-8 local record
  * slots. */
-extern u8 D_801457A8[][8]; /* @source 0x801457A8 @kind data */
+extern u8 localSlotKindTable[][8]; /* @source 0x801457A8 @kind data */
 
 /* Two-digit field format "%2d" of this overlay's data run. */
 extern const char callStageHandlers[]; /* @source 0x801D0C10 @kind data */
@@ -121,7 +121,7 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  *           the kind's active record count. Two caption fields close the body on
  *           the footer row of tile piece 2 at (0x30, 0x4C): the signed counter
  *           0x801455C2 printed with the "%2d" format at 0x801D0C10 into the
- *           shared text buffer 0x80145AD4 and submitted through func_8014FF0C at
+ *           shared text buffer 0x80145AD4 and submitted through drawTextBufferAt at
  *           (0x50, 0x4C), the caption at 0x801D4C30 submitted through
  *           drawEncodedTextAt at (0x78, 0x4C) with mask 7, and the counter
  *           0x801455C4 printed with the "%d" format at 0x801D0C14 into the same
@@ -221,10 +221,10 @@ void renderEntryListScreen(void) {
       drawFramedTexturedPanel(x + 0x20, y + 0x6B, 0x28, 0x28, 1, clutBank);
     } else {
       drawWindowTilePiece((s16)(x + 0x1A), (s16)(y + 0x5B), 0);
-      sel = D_801457A8[i][0];
+      sel = localSlotKindTable[i][0];
       if (sel != 0) {
         if (sel == 5) {
-          color = D_801D4C39 + D_801457A8[i][1];
+          color = D_801D4C39 + localSlotKindTable[i][1];
         } else {
           color = D_801D4C34[sel];
         }
@@ -240,8 +240,8 @@ void renderEntryListScreen(void) {
 
   drawWindowTilePiece(0x30, 0x4C, 2);
   sprintf((char*)D_80145AD4, (const char*)callStageHandlers, weightedTickCounter);
-  func_8014FF0C(0x50, 0x4C, 0, D_80145AD4);
+  drawTextBufferAt(0x50, 0x4C, 0, D_80145AD4);
   drawEncodedTextAt(0x78, 0x4C, 0, 7, (u32)D_801D4C30);
   sprintf((char*)D_80145AD4, (const char*)D_801D0C14, D_801455C4);
-  func_8014FF0C(0xB8, 0x4C, 0, D_80145AD4);
+  drawTextBufferAt(0xB8, 0x4C, 0, D_80145AD4);
 }

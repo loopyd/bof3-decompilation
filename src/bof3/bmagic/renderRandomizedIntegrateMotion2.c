@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 extern void renderArgumentGreyCentre(s32 scale); /* @source 0x801F0910 @kind function */
 extern void renderWorkObjectMatrix(void); /* @source 0x801EF414 @kind function */
 extern void renderFansOppositeDepths(void); /* @source 0x801F026C @kind function */
@@ -29,7 +29,7 @@ void renderRandomizedIntegrateMotion(void) {
   u8 *reset;
   u8 *step;
 
-  func_800AF764();
+  updateBattleWorkPass();
   renderArgumentGreyCentre((rand() & 3) | 24);
   renderWorkObjectMatrix();
   renderFansOppositeDepths();

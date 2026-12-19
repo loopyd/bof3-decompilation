@@ -3,14 +3,14 @@
 /* The three 16.16 panel accumulators driven by func_8019AA44 (0x8019AA44) of
  * emi/etc/game/00; that update adds the per-frame deltas below and writes the
  * integer part back to the signed halfword panel coordinates. */
-extern s32 D_801481E8;
-extern s32 D_801481EC;
-extern s32 D_801481F0;
+extern s32 panelAxisXState;
+extern s32 panelAxisYState;
+extern s32 panelAxisZState;
 
 /* The paired per-frame deltas the same update adds to the accumulators. */
-extern s32 D_801481F8;
-extern s32 D_801481FC;
-extern s32 D_80148200;
+extern s32 panelDeltaXState;
+extern s32 panelDeltaYState;
+extern s32 panelDeltaZState;
 
 /* Signed halfword panel coordinates the accumulators are reseeded from. */
 extern s16 D_801492D8;
@@ -21,11 +21,11 @@ extern s16 D_801492DC;
 extern u8 D_80149333;
 
 /* @source 0x801F7104
- * @behavior Reseeds the three 16.16 panel accumulators D_801481E8 /
- * D_801481EC / D_801481F0 with the integer part of the signed halfword panel
+ * @behavior Reseeds the three 16.16 panel accumulators panelAxisXState /
+ * panelAxisYState / panelAxisZState with the integer part of the signed halfword panel
  * coordinates D_801492D8 / D_801492DA / D_801492DC (each coordinate shifted
- * left sixteen), zeroes the paired per-frame deltas D_801481F8 / D_801481FC /
- * D_80148200, then reads the work-record byte at offset 9 through the
+ * left sixteen), zeroes the paired per-frame deltas panelDeltaXState / panelDeltaYState /
+ * panelDeltaZState, then reads the work-record byte at offset 9 through the
  * scratchpad pointer cell 0x1F800044 and publishes it in the shared mode byte
  * D_80149333, and finally selects handler 1 by storing 1 in that work record's
  * byte at offset 1, which is what $v0 holds as 1 at the return. The pointer
@@ -42,12 +42,12 @@ extern u8 D_80149333;
 void statePanelAccumulatorsSelect(void) {
   u8* work;
 
-  D_801481E8 = D_801492D8 << 16;
-  D_801481EC = D_801492DA << 16;
-  D_801481F0 = D_801492DC << 16;
-  D_801481F8 = 0;
-  D_801481FC = 0;
-  D_80148200 = 0;
+  panelAxisXState = D_801492D8 << 16;
+  panelAxisYState = D_801492DA << 16;
+  panelAxisZState = D_801492DC << 16;
+  panelDeltaXState = 0;
+  panelDeltaYState = 0;
+  panelDeltaZState = 0;
   work = SPAD_PTR_SLOT(u8, 0x44u);
   D_80149333 = work[9];
   work[1] = 1;

@@ -29,7 +29,7 @@ extern u8 D_8014686B;
  * nonzero return value.
  * @source 0x8015B5D4
  */
-extern s32 func_8015B5D4(u32 flag_bank, s32 bit_index);
+extern s32 testSharedFlagBit(u32 flag_bank, s32 bit_index);
 
 /* Per-row draw routine at 0x801F4258, unlifted. Its own bytes index the byte
  * tables at 0x801F4E78, 0x801F4E7C, 0x801F4E80 and 0x801F4E84 with the grid row
@@ -115,7 +115,7 @@ void stateIsNonzeroWrap(
   u8* rowWork;
 
   if ((FIELD_REF(s16, workRecordCursor1F800044, 0x36) == 0 &&
-       func_8015B5D4((u32)&exeFlagBank, 0xD) == 0) ||
+       testSharedFlagBit((u32)&exeFlagBank, 0xD) == 0) ||
       (FIELD_REF(s16, workRecordCursor1F800044, 0x36) != 0 &&
        D_8014686B == 0)) {
     clearWork = workRecordCursor1F800044;

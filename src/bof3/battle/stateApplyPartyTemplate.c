@@ -33,59 +33,59 @@ void stateApplyPartyTemplate(void) {
     offset = (u32)slot * 0x140u;
     if ((battlerFlagRecords[slot].flags_00 & 0x2u) != 0u) {
       x = *(s16*)&tmpl[0];
-      x = x - (x * D_80145F1E[offset] + 5) / 10;
-      record = (u8*)D_80145E90;
+      x = x - (x * characterLevelTable[offset] + 5) / 10;
+      record = (u8*)partyWorkRecordTable;
       record += offset;
 
       *(u16*)&record[0xB0] = x;
       value = *(u16*)&battleWorkAdjustmentFields[offset];
-      *(u16*)&D_80145F20[offset] = x;
+      *(u16*)&partyMaxHpTable[offset] = x;
       value += *(u16*)&tmpl[2];
       *(u16*)&record[0xB4] = value;
-      *(u16*)&D_80145F24[offset] = value;
+      *(u16*)&partyVerticalPositionTable[offset] = value;
 
-      value = *(u16*)&D_80145F46[offset];
+      value = *(u16*)&partyOffsetSourceTable[offset];
       value += *(u16*)&tmpl[4];
       *(u16*)&record[0xB6] = value;
-      *(u16*)&D_80145F26[offset] = value;
+      *(u16*)&partyDefenseStatTable[offset] = value;
 
-      value = *(u16*)&D_80145F48[offset];
+      value = *(u16*)&partyMidOffsetState[offset];
       value += *(u16*)&tmpl[6];
       *(u16*)&record[0xB8] = value;
-      *(u16*)&D_80145F28[offset] = value;
+      *(u16*)&partyRankingValueTable[offset] = value;
 
-      value = *(u16*)&D_80145F4A[offset];
+      value = *(u16*)&partyTailOffsetState[offset];
       value += *(u16*)&tmpl[8];
       *(u16*)&record[0xBA] = value;
-      *(u16*)&D_80145F2A[offset] = value;
+      *(u16*)&partyBandThresholdTable[offset] = value;
 
       colour = tmpl[0x0A];
       record[0xBF] = colour;
-      D_80145F2F[offset] = colour;
+      resistanceLowTable[offset] = colour;
       colour = tmpl[0x0B];
       record[0xC0] = colour;
-      D_80145F30[offset] = colour;
+      resistanceLowMidTable[offset] = colour;
       colour = tmpl[0x0C];
       record[0xC1] = colour;
-      D_80145F31[offset] = colour;
+      resistanceMidTable[offset] = colour;
       colour = tmpl[0x0D];
       record[0xC2] = colour;
-      D_80145F32[offset] = colour;
+      resistanceHighMidTable[offset] = colour;
       colour = tmpl[0x0E];
       record[0xC3] = colour;
-      D_80145F33[offset] = colour;
+      resistanceHighTable[offset] = colour;
       colour = tmpl[0x0F];
       record[0xC4] = colour;
-      D_80145F34[offset] = colour;
+      elementModifierSelectorTable[offset] = colour;
       colour = tmpl[0x10];
       record[0xC5] = colour;
-      D_80145F35[offset] = colour;
+      modifierSelectorLowTable[offset] = colour;
       colour = tmpl[0x11];
       record[0xC6] = colour;
-      D_80145F36[offset] = colour;
+      modifierSelectorMidTable[offset] = colour;
       colour = tmpl[0x12];
       record[0xC7] = colour;
-      D_80145F37[offset] = colour;
+      modifierSelectorHighTable[offset] = colour;
     }
     slot++;
   } while (slot < 3u);

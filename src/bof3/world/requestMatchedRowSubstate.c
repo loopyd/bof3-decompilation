@@ -16,7 +16,7 @@ extern u8 stateGateMatchFlag[];
 /* @source 0x801F5CC3 @kind table */
 extern u8 stateGateResultValue[];
 
-/* First main-RAM flag bank tested through func_8015B5D4. The original forms the
+/* First main-RAM flag bank tested through testSharedFlagBit. The original forms the
  * bank address with one `lui`/`addiu` pair and passes it whole, so the cell
  * keeps byte type and its address is what the helper receives.
  * @source 0x80144EF0 @kind unknown */
@@ -25,10 +25,10 @@ extern u8 D_80144EF0;
 /* Leading byte of the main-RAM game-mode record, read with one `lbu` at the
  * record base as the category the matched row's third column must agree with.
  * @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
- * D_801C84BC handler table with this byte, and the world overlays publish their
+ * uiModeHandlerTable handler table with this byte, and the world overlays publish their
  * next state entry here.
  * @source 0x801448EB @kind unknown */
 extern u8 uiMode;
@@ -42,10 +42,10 @@ extern u8 fairyProgress;
  * flag of the bank it is given is set, taking the bank base and the flag id.
  * Prototype and argument types follow the exact sibling that reaches it from
  * the same family. */
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared front-end startup helper; takes no arguments and answers nothing. */
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F4504
  * @behavior Overlay entry gate of the primary state 0x14 family. Both byte
@@ -57,9 +57,9 @@ void func_8015C088(void);
  *   second argument and the low nibble of its third byte the leading byte of
  *   the main-RAM game-mode record 0x80145E98, the same low-nibble category gate
  *   the record walkers of this project use. When the walk runs past the seventh
- *   row, or when the shared two-stage flag wait func_8015B5D4(&D_80144EF0, 9)
+ *   row, or when the shared two-stage flag wait testSharedFlagBit(&D_80144EF0, 9)
  *   reports the flag clear, it answers 0; otherwise it runs the shared front-end
- *   startup helper func_8015C088, publishes primary state 0x14 in uiMode
+ *   startup helper startFrontendSession, publishes primary state 0x14 in uiMode
  *   with the matched row's fourth byte as the sub-state in fairyProgress, and
  *   answers 1. The 0x18-byte frame keeps $s0 - both the row counter and the row
  *   index the sub-state column is read with - and $ra. No word and no jal of any
@@ -67,12 +67,12 @@ void func_8015C088(void);
  *   payload.
  *
  * Name evidence: 0x801448EB is the state-entry selector that etc/game/00
- *   dispatches its D_801C84BC handler table through (dispatchIndexedStateHandler
+ *   dispatches its uiModeHandlerTable handler table through (dispatchIndexedStateHandler
  *   reads it as a table index) and that the world overlays publish their next
  *   state entry into; the scenario overlays write the same pair as primary state
  *   and sub-state, so 0x14 names the family and fairyProgress the row sub-state.
  *   0x80144EF0 with the id 9 is the bank/id pair of the shared flag wait
- *   func_8015B5D4, the helper the same families call to test one flag bit (the
+ *   testSharedFlagBit, the helper the same families call to test one flag bit (the
  *   sibling at 0x801E4C2C reads flag 0x6C of the neighbouring bank 0x80144F28
  *   the same way). The arguments carry no evidenced role beyond table keys, so
  *   the name keeps them structural.
@@ -109,17 +109,17 @@ s32 requestMatchedRowSubstate(
     if (arg1 != stateGatePairKey[offset]) {
       continue;
     }
-    if ((stateGateMatchFlag[offset] & 0xF) != *(volatile u8*)&D_80145E98) {
+    if ((stateGateMatchFlag[offset] & 0xF) != *(volatile u8*)&recordGameModeTable) {
       continue;
     }
     break;
   }
 
-  if (i == 7 || func_8015B5D4((u32)&D_80144EF0, 9) == 0) {
+  if (i == 7 || testSharedFlagBit((u32)&D_80144EF0, 9) == 0) {
     return 0;
   }
 
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x14;
   fairyProgress = stateGateResultValue[i * 4];
   return 1;

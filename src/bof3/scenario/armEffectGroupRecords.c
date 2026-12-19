@@ -2,14 +2,14 @@
 
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 
 /* @source 0x801FBC88
  * @behavior Overlay per-record callback: it first re-arms the overlay effect
- * group for the ids 7, 5 and 8 through func_80166E88(7, 5, 8, 0), then clears
+ * group for the ids 7, 5 and 8 through armEffectGroup(7, 5, 8, 0), then clears
  * the shared live-local work-record count byte D_80146254 (0x80146254) to zero,
- * and then runs the per-id effect teardown func_801C187C for id 7. It takes no
+ * and then runs the per-id effect teardown tearEffectById for id 7. It takes no
  * arguments, returns nothing, reads no memory of its own and its only store is
  * that one byte; the body is straight line (one basic block, no branches) and
  * the 0x18-byte frame exists only to keep $ra across the two calls. The three
@@ -29,7 +29,7 @@ void func_801C187C(s32 arg0);
  * @residual none
  */
 void armEffectGroupRecords(void) {
-  func_80166E88(7, 5, 8, 0);
+  armEffectGroup(7, 5, 8, 0);
   D_80146254 = 0;
-  func_801C187C(7);
+  tearEffectById(7);
 }

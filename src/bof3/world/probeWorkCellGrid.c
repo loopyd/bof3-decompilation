@@ -10,7 +10,7 @@ extern u8 D_80143BB0;
 /* Pointer cell of the shared record whose halfword at +0x0A the mode-5 arm
  * steps back by 2; the exact neighbour lift projectCueCellsProgress reads the
  * same cell at the same offset. */
-extern u8 *D_80148210; /* @source 0x80148210 @kind data */
+extern u8 *workCounterRecordState; /* @source 0x80148210 @kind data */
 
 /* Scratchpad work-object pointer cell. The original loads the cell afresh at
  * every access group, so it keeps the named scratchpad cell rather than a
@@ -69,7 +69,7 @@ void probeWorkCellGrid(void) {
   u8 i;
 
   if (D_80143BB0 == 5) {
-    FIELD_REF(u16, D_80148210, 0x0A) -= 2;
+    FIELD_REF(u16, workCounterRecordState, 0x0A) -= 2;
     return;
   }
   work = (s32 *)D_1F800044;

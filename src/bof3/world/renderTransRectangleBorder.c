@@ -4,7 +4,7 @@
  * code indexes it with the byte offset of a 16-colour sub-palette row and reads
  * the first 15-bit colour of that row.
  * @source 0x80033A08 @kind table */
-extern u16 D_80033A08[];
+extern u16 clutPaletteTable[];
 
 /* @source 0x801D95C4
  * @behavior draws the semi-transparent border of the requested rectangle in a

@@ -10,7 +10,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's payload. */
-void func_8015DF18(u16 cue);
+void queueFrontendCue(u16 cue);
 
 /* Local drawing routine of this overlay (still an `asm` span of this target).
  * It reads the work record's halfword at +0x30 as a sprite screen offset. */
@@ -25,7 +25,7 @@ void renderRecordTexturedQuad(void);
  *           tests the stored value as a signed halfword: while that value stays
  *           above zero the handler only draws. Once the countdown reaches zero
  *           or below, the front-end phase byte D_80143BB0 gates the sound cue
- *           0x201 through func_8015DF18, which fires only while the phase byte
+ *           0x201 through queueFrontendCue, which fires only while the phase byte
  *           is zero, and the record's step byte at offset 0x02 is advanced by
  *           one so the next dispatch takes entry 3 at 0x801F30D4, this
  *           overlay's draw routine. The draw routine runs on every call,
@@ -47,7 +47,7 @@ void stateDecrementCountdownDraw(
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
     work = scratchpadWorkPointer;
     work[2]++;

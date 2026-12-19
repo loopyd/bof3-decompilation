@@ -20,19 +20,19 @@ extern void initShopPanelRecords(void); /* @source 0x801E2724 */
 
 /* @source 0x801E2150
  * @behavior shop sub-step handler reached as entry 0 of the three-entry
- *           sub-step table D_801E5D50 (the shipped word at 0x801E5D50 is this
+ *           sub-step table listPanelSubstepTable (the shipped word at 0x801E5D50 is this
  *           function), which the dispatcher dispatchUiSubTable7 indexes with the UI
  *           sub-step byte D_80148652. Every call first republishes the list
- *           cursor: it arms the s16 panel-state cell D_80148340 with 0x32,
- *           raises the cursor-visible flag D_80148624, clears the state byte
- *           D_8014845A, publishes the x halfword D_80148628 as the panel x
- *           origin D_80148358 plus 4 and the y halfword D_8014862A as the
- *           panel y origin D_8014835A plus 13 times the row offset
- *           D_8014835F - D_8014835E plus 0x1A. It then
- *           reads the pad direction func_8014E640 returns for the mask 0xF00C
+ *           cursor: it arms the s16 panel-state cell panelCodeState with 0x32,
+ *           raises the cursor-visible flag cursorVisibleFlagState, clears the state byte
+ *           D_8014845A, publishes the x halfword panelCursorXState as the panel x
+ *           origin listPanelXState plus 4 and the y halfword panelCursorYState as the
+ *           panel y origin listPanelYState plus 13 times the row offset
+ *           listPanelRowState - listPanelColumnState plus 0x1A. It then
+ *           reads the pad direction decodePadDirection returns for the mask 0xF00C
  *           of the pad state GAME_FRONT_PAD_STATE: bit 0x1000 decrements the cursor row
- *           unless it is already zero and arms the scroll byte D_8014835C with
- *           0xF0 when the row ends up above the column origin D_8014835E; bit
+ *           unless it is already zero and arms the scroll byte listPanelScrollState with
+ *           0xF0 when the row ends up above the column origin listPanelColumnState; bit
  *           0x4000 increments the row while it stays below 16 and arms the
  *           scroll byte with 0x10 once the row reaches nine past that origin;
  *           bit 0x4 moves the row and the origin one column back (to row 0 when
@@ -42,14 +42,14 @@ extern void initShopPanelRecords(void); /* @source 0x801E2724 */
  *           8, otherwise the row position of that column with the origin set to
  *           8). It plays cue 0x100 when the row changed and returns while the
  *           scroll byte is nonzero. Otherwise, when the pad state carries the
- *           confirm mask D_80145AC2 it rejects an empty selection (the
- *           selection byte D_80148361 already at 0xFF) with cue 0x107 and
+ *           confirm mask confirmPadMaskState it rejects an empty selection (the
+ *           selection byte selectedFieldRecordState already at 0xFF) with cue 0x107 and
  *           returns; a real selection instead plays the cues 0x103 and 0x102,
  *           runs the panel opener initShopPanelRecords, arms the panel step byte
- *           D_80148357 with 3, drops the cursor-visible flag, re-arms the frame
+ *           listPanelStepState with 3, drops the cursor-visible flag, re-arms the frame
  *           timer phaseTimer with 8 and advances the UI sub-step byte by one.
- *           When the pad state carries the cancel mask D_80145AC4 instead it
- *           plays the cues 0x106 and 0x102, arms the shop mode byte D_80148333
+ *           When the pad state carries the cancel mask padCancelMaskState instead it
+ *           plays the cues 0x106 and 0x102, arms the shop mode byte uiOwnerModeState
  *           with 1 and the panel step byte with 1, drops the cursor-visible
  *           flag, re-arms phaseTimer with 10, clears the UI sub-step byte and
  *           advances the UI phase byte D_80148651 by one.
@@ -61,79 +61,79 @@ void stepListItemOpen(void) {
   s32 direction;
   u8  start;
 
-  D_80148340 = 0x32;
-  D_80148624 = 1;
+  panelCodeState = 0x32;
+  cursorVisibleFlagState = 1;
   D_8014845A = 0;
-  D_80148628 = D_80148358 + 4;
-  D_8014862A = D_8014835A + (D_8014835F - D_8014835E) * 13 + 0x1A;
+  panelCursorXState = listPanelXState + 4;
+  panelCursorYState = listPanelYState + (listPanelRowState - listPanelColumnState) * 13 + 0x1A;
 
-  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF00C);
-  start = D_8014835F;
+  direction = decodePadDirection(GAME_FRONT_PAD_STATE & 0xF00C);
+  start = listPanelRowState;
 
   if (direction & 0x1000) {
     if (start != 0) {
-      D_8014835F = start - 1;
+      listPanelRowState = start - 1;
     }
-    if (D_8014835F < D_8014835E) {
-      D_8014835C = 0xF0;
+    if (listPanelRowState < listPanelColumnState) {
+      listPanelScrollState = 0xF0;
     }
   } else if (direction & 0x4000) {
     if (start < 0x10) {
-      D_8014835F = start + 1;
+      listPanelRowState = start + 1;
     }
-    if (D_8014835F >= D_8014835E + 9) {
-      D_8014835C = 0x10;
+    if (listPanelRowState >= listPanelColumnState + 9) {
+      listPanelScrollState = 0x10;
     }
   } else if (direction & 0x4) {
-    u8 column = D_8014835E;
+    u8 column = listPanelColumnState;
 
     if (column == 0) {
-      D_8014835F = 0;
+      listPanelRowState = 0;
     } else if (column < 9) {
-      D_8014835F = start - column;
-      D_8014835E = 0;
+      listPanelRowState = start - column;
+      listPanelColumnState = 0;
     } else {
-      D_8014835F = start - 9;
-      D_8014835E = column - 9;
+      listPanelRowState = start - 9;
+      listPanelColumnState = column - 9;
     }
   } else if (direction & 0x8) {
-    u8  column = D_8014835E;
+    u8  column = listPanelColumnState;
     s32 next;
 
     if (column == 8) {
-      D_8014835F = 0x10;
+      listPanelRowState = 0x10;
     } else {
       next = start + 8;
-      D_8014835F = next - column;
-      D_8014835E = 8;
+      listPanelRowState = next - column;
+      listPanelColumnState = 8;
     }
   }
 
-  if (start != D_8014835F) {
-    func_8015DF18(0x100);
+  if (start != listPanelRowState) {
+    queueFrontendCue(0x100);
   }
-  if (D_8014835C != 0) {
+  if (listPanelScrollState != 0) {
     return;
   }
 
-  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
-    if (D_80148361 != 0xFF) {
-      func_8015DF18(0x103);
-      func_8015DF18(0x102);
+  if (GAME_FRONT_PAD_STATE & confirmPadMaskState) {
+    if (selectedFieldRecordState != 0xFF) {
+      queueFrontendCue(0x103);
+      queueFrontendCue(0x102);
       initShopPanelRecords();
-      D_80148357 = 3;
-      D_80148624 = 0;
+      listPanelStepState = 3;
+      cursorVisibleFlagState = 0;
       phaseTimer = 8;
       D_80148652 += 1;
     } else {
-      func_8015DF18(0x107);
+      queueFrontendCue(0x107);
     }
-  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
-    func_8015DF18(0x106);
-    func_8015DF18(0x102);
-    D_80148333 = 1;
-    D_80148357 = 1;
-    D_80148624 = 0;
+  } else if (GAME_FRONT_PAD_STATE & padCancelMaskState) {
+    queueFrontendCue(0x106);
+    queueFrontendCue(0x102);
+    uiOwnerModeState = 1;
+    listPanelStepState = 1;
+    cursorVisibleFlagState = 0;
     phaseTimer = 10;
     D_80148652 = 0;
     D_80148651 += 1;

@@ -3,9 +3,9 @@
 extern s8 D_801490C7;
 extern u16 D_801490A8;
 extern s8 uiMode;
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
-void func_8015B580(void *bitmap, s32 bit_index);
+void setSharedFlagBit(void *bitmap, s32 bit_index);
 
 /* @source 0x801F4298
  * @behavior Overlay state setter, entry 0 of the in-image code-pointer run based
@@ -42,14 +42,14 @@ void stateStatusFlagFrontend(
   D_801490A8 = 0xFFFF;
   switch (gate) {
   case 0:
-    entry = &D_801448ED;
+    entry = &fairySlotIndexState;
     *entry = 3;
-    func_8015B580(entry + 0x63B, 0x1E);
+    setSharedFlagBit(entry + 0x63B, 0x1E);
     break;
   case 1:
-    entry = &D_801448ED;
+    entry = &fairySlotIndexState;
     *entry = 2;
-    func_8015B580(entry + 0x63B, 0x1F);
+    setSharedFlagBit(entry + 0x63B, 0x1F);
     break;
   default:
     return;

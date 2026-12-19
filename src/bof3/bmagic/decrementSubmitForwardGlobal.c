@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
-void func_80196718(void *arg0);
-void func_800AF814(u8 arg0);
+void submitBattleRecord(void *arg0);
+void completeBattlerTarget(u8 arg0);
 void clearQueuedSlotState(void);
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
@@ -29,8 +29,8 @@ void decrementSubmitForwardGlobal(void)
         g_battle_work[9]--;
     }
     if (g_battle_work[0xB] == 0x80) {
-        func_80196718(D_8014638C);
-        func_800AF814(D_80146384);
+        submitBattleRecord(battleSourceRecordState);
+        completeBattlerTarget(D_80146384);
         record801EB4E0[0xB]--;
         clearQueuedSlotState();
     }

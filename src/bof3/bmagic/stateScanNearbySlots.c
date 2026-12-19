@@ -7,18 +7,18 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Scratchpad halfword at 0x1F800000: receives work-object byte 9 shifted left
  * four as the published radius. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Per-slot flag table at 0x801EF790, cleared by the overlay initializer and
  * tested and stamped -1 here. The original reads it signed. */
 extern s8 D_801EF790[]; /* @source 0x801EF790 @kind data */
 
 /* Shared battle target byte at 0x80146374, compared against the selector. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Enemy record table base at 0x801EB630 in main executable RAM; this body
  * indexes one record per selector at the 0x118-byte stride. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Shared main-RAM flag word whose low bit gates the optional byte 0xA step. */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
@@ -28,7 +28,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 func_801DB524(u8 arg0); /* @source 0x801DB524 */
 
 /* Shared main-executable helper invoked with the selector and mode 0x10. */
-extern void func_800A9610(u8 arg0, u32 arg1); /* @source 0x800A9610 */
+extern void raiseBattlerStatusFlag(u8 arg0, u32 arg1); /* @source 0x800A9610 */
 
 /* Same-target spatial dominance predicate over a record at 0x801EB630. */
 extern s32 recordWithinPositionRadius(u8 *record);
@@ -46,7 +46,7 @@ extern s32 recordWithinPositionRadius(u8 *record);
  *           at 0x801EB630 plus slot times 0x118 answers zero, and skips when
  *           the shared target byte at 0x80146374 already equals the slot plus
  *           three. Otherwise it stamps -1 into the signed flag table and calls
- *           func_800A9610 with the selector and 0x10. After the walk it tests
+ *           raiseBattlerStatusFlag with the selector and 0x10. After the walk it tests
  *           bit 0 of the shared word at 0x80143E6C and, when set, advances work
  *           byte 0xA by one while below 0x20. Finally it re-reads the work
  *           pointer cell and advances work byte 2 by one when work byte 9
@@ -63,17 +63,17 @@ void stateScanNearbySlots(void) {
   u8 selector;
 
   g_battle_work[9] += 2;
-  D_1F800000 = g_battle_work[9] << 4;
+  scratchpadTypeFlagsTable = g_battle_work[9] << 4;
   index = 0;
   do {
     slot = (u8)index;
     if (D_801EF790[slot] == 0) {
       selector = (u8)(index + 3);
       if (func_801DB524(selector) == 0) {
-        if (recordWithinPositionRadius(D_801EB630 + slot * 0x118) != 0) {
-          if (D_80146374 != slot + 3) {
+        if (recordWithinPositionRadius(enemyReserveRecordsTable + slot * 0x118) != 0) {
+          if (actingBattlerIndexState != slot + 3) {
             D_801EF790[slot] = -1;
-            func_800A9610(selector, 0x10);
+            raiseBattlerStatusFlag(selector, 0x10);
           }
         }
       }

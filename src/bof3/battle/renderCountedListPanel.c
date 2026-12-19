@@ -1,5 +1,5 @@
 #include "bof3/bof3.h"
-extern u8 D_80146327; /* @source 0x80146327 @kind data */
+extern u8 countedListLengthState; /* @source 0x80146327 @kind data */
 extern u8 D_80146354[]; /* @source 0x80146354 @kind data */
 
 /* The overlay panel frame drawer at 0x801F039C, lifted as
@@ -53,7 +53,7 @@ void renderCountedListPanel(void) {
                                    *(s16 *)((u8 *)((u8*)panelTaskRoot) + 6), 0x118,
                                    ((u8 *)panelTaskRoot)[9]);
 
-  count = &D_80146327;
+  count = &countedListLengthState;
   if (*count == 0) {
     return;
   }

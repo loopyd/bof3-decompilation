@@ -32,7 +32,7 @@ s32 resolveCommandCodeLong(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     n++;
   }
   for (i = 0; i < n; i++) {
-    buf[i] = D_1F800000[buf[i]];
+    buf[i] = scratchpadTypeFlagsTable[buf[i]];
   }
   if (n == 2 && buf[0] == 0x70 && buf[1] == buf[0]) {
     return 0x70;

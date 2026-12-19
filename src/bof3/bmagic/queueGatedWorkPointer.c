@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * offset-anchored. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable slot allocator, outside this payload. It returns the
  * index of the entry it claimed, or 0xFF when the pool holds no free entry; this
@@ -79,7 +79,7 @@ void queueGatedWorkPointer(void) {
     queuedWork = g_battle_work;
     D_801EC331[offset] = 1;
     slotWork = g_battle_work;
-    *(u32 *)&D_801EC3A4[offset] = (u32)queuedWork;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)queuedWork;
     D_801EC334[offset] = slotWork[4] & 0xF;
     g_battle_work[0xB]++;
     g_battle_work[4]++;

@@ -31,14 +31,14 @@ void stateFrontendRoutePrep(void) {
   updateWorkAreaRecords();
   runFrameFinalizationServices();
   if (ready) {
-    func_80161808(1);
+    resetLayoutBank(1);
     flags = &D_80146325;
     if ((*flags & 1) == 0) {
       do {
         coord_x = &D_8014930A;
         *coord_x += D_801C7B74[D_801462EC * 2];
       } while (0);
-      step_y = (u8)D_801C7B75[D_801462EC * 2];
+      step_y = (u8)frontRouteVerticalTable[D_801462EC * 2];
       do {
         value = D_801CD954;
         base = D_80149318;

@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * address. This target's generated undefined_syms_auto.txt carries the address
  * because the asm handlers func_801EF138 and func_801EF484 still reference it,
  * so no target-map row is added here. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Acting battler byte in main RAM, outside this overlay's image. The original
  * reads it twice, once per flag-word access below, and the second read is
@@ -25,7 +25,7 @@ extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * selectWorkRecordClearFlag40ThenAdvanceWorkByte1AndClearWorkBytes2And3
  * BmagicMagic15103_801EF2A0 indexes the parallel 0x140-byte local record array
  * with this same byte. */
-extern volatile u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern volatile u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Flag word of the acting battler's 0x140-byte row in the local flag array at
  * 0x80145FB8, in main RAM outside this overlay's image. The row is 0x140 bytes,
@@ -53,7 +53,7 @@ extern Bmagic151ActingBattlerFlagRow battlerFlagRecords[]; /* @source 0x80145FB8
  *           bit 0x4 of the shared battle global halfword at 0x801462E8 through
  *           one register-held address, set bit 0x20 and then clear bit 0x4 of
  *           the acting battler's flag word at 0x80145FB8; each of the two flag
- *           accesses re-reads the acting battler byte D_80146374, so the row
+ *           accesses re-reads the acting battler byte actingBattlerIndexState, so the row
  *           index is computed twice. The step then invokes the shared helper at
  *           0x801E5988. The 0x18-byte frame only keeps $ra across that call;
  *           nothing is returned and no other state is read or written.
@@ -68,10 +68,10 @@ void raiseActingBattlerHelper(
 
   work = g_battle_work;
   if (work[0xB] == 2) {
-    flags = (u16 *)&D_801462E8;
+    flags = (u16 *)&battleFlagsState;
     *flags |= 4;
-    battlerFlagRecords[D_80146374].flags |= 0x20;
-    battlerFlagRecords[D_80146374].flags &= ~4;
+    battlerFlagRecords[actingBattlerIndexState].flags |= 0x20;
+    battlerFlagRecords[actingBattlerIndexState].flags &= ~4;
     clearQueuedSlotState();
   }
 }

@@ -3,7 +3,7 @@
 extern u32 D_80146458;
 extern u32 D_8014646C;
 extern s8  D_80146489;
-extern u8  D_801464A0[];
+extern u8  streamSlotStateTable[];
 
 /* @behavior records the current EMI dispatch handler for the active ring slot,
  * marks that slot active, and advances the loader step.
@@ -22,9 +22,9 @@ void recordEmiDispatchHandler(void) {
    * the reviewed sibling lift startEmiEntryTransfer (0x80162898) stores to the
    * same table through the same volatile view. */
   *(volatile u32*)&table[*slot] = D_80146458;
-  D_801464A0[*slot] = 1;
+  streamSlotStateTable[*slot] = 1;
   if (D_8014646C == 0) {
-    D_801464A0[*slot] = 2;
+    streamSlotStateTable[*slot] = 2;
   }
   D_8014646C += 1;
 }

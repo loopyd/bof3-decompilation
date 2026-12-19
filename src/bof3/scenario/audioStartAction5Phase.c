@@ -3,7 +3,7 @@
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -17,9 +17,9 @@ extern u8 D_80146875;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 
-void func_80150224(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -30,14 +30,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * @behavior Overlay primary-state handler reached only indirectly (through the
  * overlay's thirty-two-word primary-state handler table at 0x801FD5E8): it
  * switches on the shared sub-state byte D_80146875. In sub-state 0 it starts
- * audio action 5 through func_80150224(5), latches the shared front-end phase
+ * audio action 5 through startFrontendAction(5), latches the shared front-end phase
  * byte D_80143BB0 to 2 and advances the sub-state to 1. In sub-state 1, once
  * D_80143BB0 reads anything other than 2, it sets the shared main-RAM byte
  * D_80146866 to 1, advances the sub-state to 2, sets bit 0 of the shared flag
- * word D_8014686C through func_8015B580 and requests the shared selector
+ * word D_8014686C through setSharedFlagBit and requests the shared selector
  * context bundle resolveFrontSelection(0x44, 0x1D0000, 0x1E0000, 0x80). In sub-state 2,
  * once g_ScenarioProgress reads 0x2D, it sets bit 1 of the flag word, runs the
- * shared overlay release helper func_8015C058, clears D_80146865, D_80146866,
+ * shared overlay release helper releaseFrontendOverlay, clears scenarioWindowState, D_80146866,
  * D_80146867, the sub-state byte D_80146875 and the shared primary state byte
  * D_80146874. Every other sub-state value leaves the state untouched. It takes
  * no arguments and returns nothing; the 0x18-byte frame keeps $ra and $s0, and
@@ -48,7 +48,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * flag bit 0, context 0x44 bundle, progress 0x2D and D_80146866 publication
  * read from its own bytes. The name records the evidenced action-5 start that
  * opens the handler, matching the audioStartActionN Phase naming of the exact
- * siblings that open through func_80150224.
+ * siblings that open through startFrontendAction.
  * @status exact
  * @match 100.00
  * @residual none
@@ -58,7 +58,7 @@ void audioStartAction5Phase(void) {
 
   switch (*state) {
   case 0:
-    func_80150224(5);
+    startFrontendAction(5);
     D_80143BB0 = 2;
     *state = 1;
     break;
@@ -66,15 +66,15 @@ void audioStartAction5Phase(void) {
     if (D_80143BB0 != 2) {
       D_80146866 = 1;
       *state = 2;
-      func_8015B580(D_8014686C, 0);
+      setSharedFlagBit(D_8014686C, 0);
       resolveFrontSelection(0x44, 0x1D0000, 0x1E0000, 0x80);
     }
     break;
   case 2:
     if (g_ScenarioProgress == 0x2D) {
-      func_8015B580(D_8014686C, 1);
-      func_8015C058();
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 1);
+      releaseFrontendOverlay();
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       *state = 0;

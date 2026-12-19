@@ -3,7 +3,7 @@
 /* @source 0x801DE45C
  * @behavior calls the shop background painter
  *           renderBackgroundTilesKind with the main-RAM
- *           index byte D_80144953 and then the shop slot-list renderer
+ *           index byte spriteGridIndexState and then the shop slot-list renderer
  *           renderNumberedShopStrip; afterwards it
  *           decrements the frame timer phaseTimer through its address and,
  *           when the decremented byte reaches zero, reads the UI phase byte
@@ -19,7 +19,7 @@ void refreshListBackgroundStep(void) {
   u8           value;
   u8           phase;
 
-  renderBackgroundTilesKind(D_80144953);
+  renderBackgroundTilesKind(spriteGridIndexState);
   renderNumberedShopStrip();
   /* The original materializes the timer address once and reuses that base for
    * the load, the decrement store and the re-arm store (lui+addiu / lbu / sb

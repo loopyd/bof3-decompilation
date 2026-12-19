@@ -3,9 +3,9 @@
 /* @source 0x800A243C
  * @behavior Selection-action handler, entry 124 of the battle selection-action
  *   table selectionActionHandlerTable. Stores into the signed halfword at byte +0x04 of the
- *   selection record pointer D_8014639C.record the func_800A4294 estimate for
+ *   selection record pointer selectionRecordPointerState.record the func_800A4294 estimate for
  *   request kind 2 minus the selected battler's work-record halfword: for an
- *   active battler byte D_80146394 below 3 that is the 0x140-stride party work
+ *   active battler byte damageTargetIndexState below 3 that is the 0x140-stride party work
  *   record halfword at 0x80145F26, otherwise the 0x118-stride enemy work record
  *   halfword at 0x801EB6C4 + 0x12 selected by that byte rebased by -3. The
  *   battler byte is re-read after the estimate call in each arm, and the stored
@@ -33,16 +33,16 @@ void stateEstimateKind2Clamp(void) {
   s16 value;
   s16* record;
 
-  selection = &D_80146394;
+  selection = &damageTargetIndexState;
   if (*selection < 3) {
-    D_8014639C.record[2] =
-        func_800A4294(2) - *(u16*)(D_80145F26 + (*selection) * 0x140u);
+    selectionRecordPointerState.record[2] =
+        func_800A4294(2) - *(u16*)(partyDefenseStatTable + (*selection) * 0x140u);
   } else {
     value = func_800A4294(2);
     index = *selection - 3;
-    D_8014639C.record[2] = value - *(u16*)(D_801EB6C4 + index * 0x118u + 0x12);
+    selectionRecordPointerState.record[2] = value - *(u16*)(enemyHpTable + index * 0x118u + 0x12);
   }
-  record = D_8014639C.record;
+  record = selectionRecordPointerState.record;
   if (record[2] < 0) {
     record[2] = 0;
   }

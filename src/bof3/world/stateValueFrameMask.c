@@ -9,8 +9,8 @@
  */
 void stateValueFrameMask(void) {
   if ((D_80143E6C & (3 >> ((u8*)setupFrontScriptHooks)[3])) == 0) {
-    D_801468A4[D_801E3208].value = -1;
+    workSlotValueTable[activeRecordIndexState].value = -1;
   } else {
-    D_801468A4[D_801E3208].value = 0;
+    workSlotValueTable[activeRecordIndexState].value = 0;
   }
 }

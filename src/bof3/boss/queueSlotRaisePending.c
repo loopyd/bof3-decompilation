@@ -10,8 +10,8 @@ extern u16 D_801463BE; /* @source 0x801463BE @kind unknown */
  * through
  * claimHeadHeadStamp
  * with its first two arguments masked to bytes (that
- * callee allocates a D_801EC330 record through func_801E590C(3, 5), copies the
- * 0x74-byte D_801EB630 work head into it and stores the two byte parameters),
+ * callee allocates a queuedSlotStoreTable record through func_801E590C(3, 5), copies the
+ * 0x74-byte enemyReserveRecordsTable work head into it and stores the two byte parameters),
  * then raises byte +0xB of the scratchpad work object at 0x1F800044 to 1 and
  * stores the third masked byte into the battle halfword 0x801463BE. The
  * sibling handler endSequenceRaisePending of this

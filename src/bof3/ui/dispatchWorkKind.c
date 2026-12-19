@@ -10,5 +10,5 @@
  */
 void dispatchWorkKind(void)
 {
-    D_801C8090[g_game_work->unk_01]();
+    workKindHandlerTable[g_game_work->unk_01]();
 }

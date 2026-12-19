@@ -22,7 +22,7 @@ u8 queryTableEntryListed(u8 index, u8 value)
   i = 0;
   if (count != 0) {
     do {
-      if (D_801463C4[i] == entry) {
+      if (activeEntryListState[i] == entry) {
         return 1;
       }
       i++;

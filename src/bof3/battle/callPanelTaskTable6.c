@@ -11,6 +11,6 @@ void callPanelTaskTable6(void)
 {
     BattlePanelTaskDispatchTable handlers;
 
-    handlers = D_80096A14;
+    handlers = panelMotionTaskTable;
     handlers.handlers[panelTaskRoot->unk_00[3]]();
 }

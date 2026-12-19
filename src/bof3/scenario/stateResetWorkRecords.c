@@ -2,12 +2,12 @@
 
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 
 /* @source 0x801F6D04
- * @behavior Calls func_80166E88(0, 3, 4, 0), clears the party count
- * at 0x80146254 and requests party IDs 0, 3 and 4 through func_801C187C.
+ * @behavior Calls armEffectGroup(0, 3, 4, 0), clears the party count
+ * at 0x80146254 and requests party IDs 0, 3 and 4 through tearEffectById.
  * Its pointer at 0x801F6D80 occupies slot 1 of the record callback table
  * at 0x801F6D7C, five words from the progress table base at 0x801F6D6C.
  * @status exact
@@ -15,9 +15,9 @@ void func_801C187C(s32 arg0);
  * @residual none
  */
 void stateResetWorkRecords(void) {
-  func_80166E88(0, 3, 4, 0);
+  armEffectGroup(0, 3, 4, 0);
   D_80146254 = 0;
-  func_801C187C(0);
-  func_801C187C(3);
-  func_801C187C(4);
+  tearEffectById(0);
+  tearEffectById(3);
+  tearEffectById(4);
 }

@@ -4,13 +4,13 @@
  * with a zero-extending halfword load while the panel pair is already drawn.
  * It lies outside this EMI payload and keeps the original `lhu` width.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared sprite-grid index byte of the main executable, handed straight to the
  * overlay sprite emitter renderSpriteGrid. The original reads it with `lbu` into
  * the first argument register ahead of the frame setup.
  * @source 0x80144953 @kind unknown */
-extern u8 D_80144953;
+extern u8 spriteGridIndexState;
 
 /* Shared UI phase byte of the main executable: the index this overlay's
  * three-entry phase handler table is dispatched with. Owned by the shared map.
@@ -55,11 +55,11 @@ extern void setupSlotRampLimits(void);
  *           which callUiSubStep indexes with the shared
  *           UI sub-step byte, and the same drawing pair its sibling handler
  *           func_801D2190 opens with. Every visit first redraws the shared
- *           screen: it passes the shared sprite-grid index byte D_80144953 to
+ *           screen: it passes the shared sprite-grid index byte spriteGridIndexState to
  *           this overlay sprite emitter renderSpriteGrid and then draws this
  *           overlay panel at the fixed coordinates 0x37, 0x37 through
  *           renderMasterListPanel. It then reads the shared front-end effect-busy gate
- *           halfword D_80143C40 once and, while that gate is set, returns with
+ *           halfword frontModeGateState once and, while that gate is set, returns with
  *           the redraw as its whole effect. Once the gate is clear it resets
  *           this overlay's slot-ramp state through
  *           setupSlotRampLimits, clears the
@@ -75,9 +75,9 @@ extern void setupSlotRampLimits(void);
 void renderPanelAdvancePhase(void) {
   u8 phase;
 
-  renderSpriteGrid(D_80144953);
+  renderSpriteGrid(spriteGridIndexState);
   renderMasterListPanel(0x37, 0x37);
-  if (D_80143C40 != 0) {
+  if (frontModeGateState != 0) {
     return;
   }
   setupSlotRampLimits();

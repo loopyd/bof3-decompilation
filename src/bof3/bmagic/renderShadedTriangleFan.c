@@ -13,7 +13,7 @@ extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
  * halfwords is the signed radius published at 0x1F800000 and minus three the
  * phase halfword at 0x1F800006. This body publishes the pair through one local
  * and then copies that base into the walk's own local. */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* PsyQ random generator: only the low two bits of each result reach the fan,
  * once for the radius and once for the conditional centre shade. */
@@ -22,7 +22,7 @@ extern int rand(void);
 /* Shared gouraud triangle seed helper, addressed by its own name in this
  * target's generated undefined function table. No in-image symbol names
  * 0x8017A97C, so it keeps its address name. */
-extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared phase samplers of a 12-bit turn in the fixed-point scale the >> 12
  * products below divide out: 0x801782FC feeds the x vertices and 0x801783C8
@@ -62,7 +62,7 @@ extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
  * @match 95.49
  * @residual 127 of 133 original instructions match at the original 532-byte
  *           size. The one remaining site is the centre-publication block: the
- *           payload forms &D_1F80000C in a caller-saved register, copies it
+ *           payload forms &scratchpadCentreYState in a caller-saved register, copies it
  *           into the callee-saved loop base and publishes the screen pair
  *           through that copy, while this body publishes through the temporary
  *           base and copies it into the loop base after the store group, which
@@ -95,7 +95,7 @@ void renderShadedTriangleFan(
   }
 
   i = 0;
-  cells = &D_1F80000C;
+  cells = &scratchpadCentreYState;
   cells[0] = *(u16 *)(workRecord801F24E0 + 0x20);
   *(u16 *)0x1F80000E = *(u16 *)(workRecord801F24E0 + 0x22);
   rim = 1;
@@ -103,7 +103,7 @@ void renderShadedTriangleFan(
 
   for (; i < 8; i++) {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
 
     prim->x0 = cell[0];

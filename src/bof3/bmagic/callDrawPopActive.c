@@ -4,7 +4,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*ribbonStageHandlers[])(void); /* @source 0x801F09A0 @kind data */
 
 /* @source 0x800AF764 */
-extern void func_800AF764(void);
+extern void updateBattleWorkPass(void);
 /* @source 0x801EF1B0 */
 extern void installWorkTransform(void);
 /* @source 0x801EF8F0 */
@@ -24,7 +24,7 @@ extern void renderJitteredQuadRibbon(s32, s32, s32);
  */
 void callDrawPopActive(void) {
     ribbonStageHandlers[g_battle_work[2]]();
-    func_800AF764();
+    updateBattleWorkPass();
     if (g_battle_work[2] != 0) {
         installWorkTransform();
         renderJitteredQuadRibbon(0x60, 0x20, 7);

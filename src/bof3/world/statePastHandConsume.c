@@ -11,7 +11,7 @@
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Pointer cell of the shared work record whose halfword at 0x122 this step
  * consumes two units of. */
-extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 /* Shared world-flag pair: bit 3 of either halfword gates the hand-off of the
  * work record's signed 0x3E halfword. */
 extern u16 D_80146258; /* @source 0x80146258 @kind data */
@@ -85,5 +85,5 @@ void statePastHandConsume(
   if (scratchpadWorkPointer[5] == 0 && ((D_80146258 | D_8014625A) & 8u) == 0) {
     func_80154FD8(*(s16*)(scratchpadWorkPointer + 0x3e));
   }
-  *(u16*)(D_80146250 + 0x122) -= 2;
+  *(u16*)(publishedWorkRecordState + 0x122) -= 2;
 }

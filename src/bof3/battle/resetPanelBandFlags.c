@@ -21,22 +21,22 @@ void resetPanelBandFlags(void) {
 
   one = 1;
   D_801485B9 = 8;
-  work_cell = D_801EBF08;
+  work_cell = battleMessageSlotState;
   work = work_cell;
-  D_801485B8 = one;
+  panelBandEnableState = one;
   D_801485BA = 3;
-  D_801485BB = 3;
+  panelPresetStepState = 3;
   D_801485C2 = 0;
   D_801485C3 = 0xff;
   value = work[5];
-  D_801485D8 = (u32)panelBandState;
-  D_801485BC = -0xaa;
-  D_801485BE = 0x3f;
-  D_801485C5 = one;
-  D_80148573 = 4;
-  D_801485C4 = value;
+  panelBandPointerState = (u32)panelBandState;
+  panelStartXState = -0xaa;
+  panelStartYState = 0x3f;
+  panelBandIndexState = one;
+  selectionStreamState = 4;
+  panelConfigValueState = value;
   trailing_value = work[5];
-  D_801485C5 = 3;
+  panelBandIndexState = 3;
   one = trailing_value;
-  D_80148656 = one;
+  shopWorkBlockState = one;
 }

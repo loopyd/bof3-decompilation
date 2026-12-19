@@ -2,24 +2,24 @@
 
 extern u32 D_8014686C;
 extern u16 D_80146258;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FD1DC
  * @behavior Overlay record callback reached from the local callback table
  * beside callRecordCallbackTable; it reads
- * neither argument. It first takes the two-stage wait func_8015B5D4 on the
+ * neither argument. It first takes the two-stage wait testSharedFlagBit on the
  * shared scenario flag word D_8014686C (0x8014686C, read with lui/lw into
  * $a0) for wait id 5: a non-zero return leaves the bnez arm jumping straight
  * to the shared epilogue, so the handler ends without touching any state. A
  * zero return means the wait is done, so it flips bits 0x36 of the shared
  * halfword mode word D_80146258 with lhu/xori/sh, runs the shared front-end
- * startup helper func_8015C088, sets the shared sub-state byte D_80146875 to
+ * startup helper startFrontendSession, sets the shared sub-state byte D_80146875 to
  * 7, clears the shared bytes 0x80146865 and 0x80146866, and requests primary
  * scene state 4 through D_80146874. The 0x18-byte frame only keeps $ra across
  * the two calls, the wait's constant argument is materialised in the jal
@@ -38,11 +38,11 @@ void func_8015C088(void);
  * @residual none
  */
 void stateToggleModeRequest(void) {
-  if (func_8015B5D4(D_8014686C, 5) == 0) {
+  if (testSharedFlagBit(D_8014686C, 5) == 0) {
     D_80146258 ^= 0x36;
-    func_8015C088();
+    startFrontendSession();
     D_80146875 = 7;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146874 = 4;
   }

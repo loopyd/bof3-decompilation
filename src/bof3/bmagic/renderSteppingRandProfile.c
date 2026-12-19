@@ -16,9 +16,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * block, stores the work record's byte 0x0A through it and reads it back signed
  * once per profile statement, so it is a named halfword rather than a literal
  * address. */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s16 D_1F80000C; /* @source 0x1F80000C @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 
 /* Scratchpad driven-radius cell at 0x1F80000E and the primed ring cell at
  * 0x1F80001C. The original keeps the 0x1F80000E address in a callee-saved
@@ -156,14 +156,14 @@ void renderSteppingRandProfile(
   long depth;
   long flag;
 
-  amp = &D_1F800008;
+  amp = &scratchpadWidthState;
   *amp = g_battle_work[0xA];
   jitter = (rand() & 3) + g_battle_work[9];
-  D_1F80000A = (jitter & 0xF) << 8;
+  scratchpadCentreXState = (jitter & 0xF) << 8;
   sample = mathSineFixed((jitter << 8) & 0xF00);
   *SPAD_ADDR(u16, 0x0C) = 0x80;
   *SPAD_ADDR(s16, 0x06) = ((sample << 1) * *amp >> 12) - *amp * 6;
-  sample = mathSineFixed(D_1F80000A);
+  sample = mathSineFixed(scratchpadCentreXState);
   delta = ((sample << 2) * *amp >> 12) - 0x80;
   *SPAD_ADDR(s16, 0x0E) = *amp * 8 - delta;
 
@@ -184,8 +184,8 @@ void renderSteppingRandProfile(
   shape[0] = (mathCosineFixed(0) * *edge) >> 12;
   *SPAD_ADDR(u16, 0x1E) = (mathSineFixed(0) * *edge) >> 12;
   *SPAD_ADDR(u16, 0x20) = *SPAD_ADDR(u16, 0x06);
-  *SPAD_ADDR(u16, 0x2C) = (mathCosineFixed(0) * D_1F80000C) >> 12;
-  *SPAD_ADDR(u16, 0x2E) = (mathSineFixed(0) * D_1F80000C) >> 12;
+  *SPAD_ADDR(u16, 0x2C) = (mathCosineFixed(0) * scratchpadCentreYState) >> 12;
+  *SPAD_ADDR(u16, 0x2E) = (mathSineFixed(0) * scratchpadCentreYState) >> 12;
   i = 1;
   cells = edge - 2;
   tint = (u16 *)(edge - 7);

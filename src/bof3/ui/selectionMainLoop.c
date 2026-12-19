@@ -20,7 +20,7 @@ void selectionMainLoop(void) {
 
   GAME_SEL_STATE->state = 0u;
   GAME_SEL_STATE->substate = 0u;
-  func_8014BA04();
+  seedFrameDispatchState();
   func_80158E50();
 
   while (1) {

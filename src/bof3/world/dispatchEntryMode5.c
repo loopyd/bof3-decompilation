@@ -10,7 +10,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared state-entry tuple bytes the release arm clears. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Shared context seed compared with the local action table. */
 extern u16 D_80143F10; /* @source 0x80143F10 @kind data */
@@ -18,19 +18,19 @@ extern u16 D_80143F10; /* @source 0x80143F10 @kind data */
 /* Local four-entry halfword action table at 0x801F67BC. */
 extern u16 D_801F67BC[]; /* @source 0x801F67BC @kind table */
 
-void func_80150224(s32 action_id);
-void func_8015C058(void);
-void func_8015C088(void);
+void startFrontendAction(s32 action_id);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2E1C
  * @behavior Steps the shared front-end mode byte 0x801448EC through this
  *           overlay's two-mode entry sequence. Mode 0 runs the shared
- *           front-end startup helper func_8015C088, scans the four halfword
+ *           front-end startup helper startFrontendSession, scans the four halfword
  *           action ids at 0x801F67BC for the entry equal to the shared context
- *           seed 0x80143F10, starts action (index + 1) through func_80150224,
+ *           seed 0x80143F10, starts action (index + 1) through startFrontendAction,
  *           latches the shared phase byte 0x80143BB0 to 2 and increments the
  *           mode byte. Mode 1, while the phase byte no longer reads 2, runs the
- *           shared release helper func_8015C058 and clears the state-entry
+ *           shared release helper releaseFrontendOverlay and clears the state-entry
  *           bytes 0x801448EB, 0x801448EC and 0x801448ED in that order. Every
  *           other mode value returns untouched. Takes no arguments and returns
  *           nothing; the 0x18-byte frame keeps ra and the mode-byte base.
@@ -43,13 +43,13 @@ void dispatchEntryMode(void) {
 
   switch (*(s8*)fairyProgress) {
   case 0:
-    func_8015C088();
+    startFrontendSession();
     for (index = 0; index < 4; index++) {
       if (D_80143F10 == D_801F67BC[index]) {
         break;
       }
     }
-    func_80150224((s16)(index + 1));
+    startFrontendAction((s16)(index + 1));
     D_80143BB0 = 2;
     fairyProgress[0] = fairyProgress[0] + 1;
     break;
@@ -57,10 +57,10 @@ void dispatchEntryMode(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8015C058();
+    releaseFrontendOverlay();
     uiMode = 0;
     fairyProgress[0] = 0;
-    D_801448ED = 0;
+    fairySlotIndexState = 0;
     break;
   }
 }

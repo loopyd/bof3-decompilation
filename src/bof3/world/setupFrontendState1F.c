@@ -3,7 +3,7 @@
 extern s8 uiMode;
 extern s8 fairyProgress;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F4168
  * @behavior Runs the shared front-end startup helper at 0x8015C088 and then
@@ -20,7 +20,7 @@ void func_8015C088(void);
  *
  * Name evidence: this is the shape of the exact siblings initArea14514State
  * (0x801F439C), setupFrontendState2C, initArea10513State (0x801F3140),
- * initArea093State and initArea07714State, which all call func_8015C088 and
+ * initArea093State and initArea07714State, which all call startFrontendSession and
  * then write the same pair of shared mode bytes at 0x801448EB/0x801448EC;
  * they differ only in the stored tuple (0x2C/0/0xF, 0x2C/0/9, 0x2C/0). This
  * one writes 0x1F/0xA, matching the preceding gate variant requestStateInStrip,
@@ -30,7 +30,7 @@ void func_8015C088(void);
  * @residual none
  */
 void setupFrontendState1F(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x1F;
   fairyProgress = 0xA;
 }

@@ -61,7 +61,7 @@ u8 markBattlersMeetingOpposing(void) {
     if (isBattlerRankingEligible(index) != 0u) {
       u16 value;
 
-      value = D_80145F28[index].half_00;
+      value = partyRankingValueTable[index].half_00;
       total += value;
       if (maximum < value) {
         maximum = value;
@@ -79,7 +79,7 @@ u8 markBattlersMeetingOpposing(void) {
   while (index < 0x0bu) {
     if ((isBattlerActorEligible(index) != 0u) &&
         (enemyBattlerMeetsThresholds(index, total, maximum) != 0u)) {
-      D_801EB734[index - 3u].word_00 |= 0x8000u;
+      enemyStatusFlagsTable[index - 3u].word_00 |= 0x8000u;
     }
     index += 1u;
   }

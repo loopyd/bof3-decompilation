@@ -14,7 +14,7 @@ u8 copySelectedKindTask(Commu00TaskSlot *slot)
 
   task_index = slot->variant_arg_1;
   stride = 8;
-  D_801CA28C[(task_index * 24) - task_index] =
-      D_801457AB[(D_801455C9[slot->source_index * stride] - 1) * stride];
+  taskRecordKindTable[(task_index * 24) - task_index] =
+      localSlotFlagsTable[(fairyRecordKindTable[slot->source_index * stride] - 1) * stride];
   return 0;
 }

@@ -16,12 +16,12 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * addiu. Its two published words at 0x1F800008 and 0x1F80000C are addressed by
  * literal constants instead, because the original stores them as
  * `lui $at,0x1F80` plus the offset, the absolute-constant form. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Shared battle-kind halfword read by the sibling battle lifts (0x27 and 0xA3
  * in resolveKindResultCodeBmagicMagic03903_801EEF3C); the original reloads it
  * on every iteration with `lui` plus `lhu`, so it stays a named cell. */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class, and is the same helper scenario/drawLinkedRecordCursorBeam
@@ -103,7 +103,7 @@ void renderPrimitivesSwappingOrder(
   s32 i;
 
   work = D_1F800044;
-  cell = &D_1F800000;
+  cell = &scratchpadTypeFlagsTable;
   *cell = work[0xA] * 3;
   *(s32 *)0x1F800008 = work[9] * 6;
   *(s32 *)0x1F80000C = work[9];
@@ -130,7 +130,7 @@ void renderPrimitivesSwappingOrder(
     *(u16 *)(primitive + 0xA) = *(u16 *)(D_1F800044 + 0x30) +
         ((mathCosineFixed(phase) * *radius) >> 12);
 
-    if (D_801463C0 == 0x32) {
+    if (battleKindState == 0x32) {
       primitive[4] = radius[2];
       primitive[5] = radius[2];
       primitive[6] = radius[3];

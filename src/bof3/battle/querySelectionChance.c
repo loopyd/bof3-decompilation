@@ -16,20 +16,20 @@ s32 querySelectionChance(s32 battler_index, s32 selection_kind)
   s16 modifier;
 
   (void)battler_index;
-  upper_base = D_801EC312;
+  upper_base = selectionUpperRateState;
   upper = (upper_base / 5) + 50;
   if (upper >= 101) {
     upper = 100;
   }
 
-  lower = D_801EC2F2;
+  lower = selectionLowerRateState;
   lower = 125 - (lower / 5);
   if (lower < 50) {
     lower = 50;
   }
 
   modifier = queryElementModifierSentinel(selection_kind & 0xFF,
-                           D_801CA71C[battleStateCode].mask & 0x1FF);
+                           selectionKindMaskTable[battleStateCode].mask & 0x1FF);
   if (modifier != -1) {
     return (rand() % 100) >= ((upper * lower * modifier) / 10000);
   }

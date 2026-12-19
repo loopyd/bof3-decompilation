@@ -7,7 +7,7 @@ extern u8 D_80146875;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -30,13 +30,13 @@ extern u8 D_80144F5A[];
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD4 @kind unknown */
-extern u8 D_80143FD4[];
+extern u8 frontEntryStepTable[];
 /* @source 0x80143FD8 @kind unknown */
-extern u8 D_80143FD8[];
+extern u8 entryPositionYTable[];
 /* @source 0x80143FF6 @kind unknown */
 extern u8 D_80143FF6[];
 /* @source 0x80143FF8 @kind unknown */
@@ -45,7 +45,7 @@ extern u8 D_80143FF8[];
  * slot, 0x140 bytes apart.
  * @source 0x80145E90 @kind unknown
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80145FD0 @kind unknown */
 extern u8 D_80145FD0[];
 /* @source 0x80146110 @kind unknown */
@@ -61,9 +61,9 @@ extern u8* D_1F800044;
  */
 extern u8 partyRecordMotionTable[];
 
-void func_80150224(u32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(u32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -89,7 +89,7 @@ void publishWorkBaseFront2(u8 step);
  *           for each slot holding 1, then latches the shared phase byte
  *           D_80143BB0 to 2 and arms secondary state 2. State 2, unless the
  *           phase byte already reads 2, publishes each of the three shared
- *           work records in turn - D_80145E90, D_80145FD0 and D_80146110 - as
+ *           work records in turn - partyWorkRecordTable, D_80145FD0 and D_80146110 - as
  *           the scratchpad cursor at 0x1F800044, but only for a selection slot
  *           that still reads zero, claims one front-end record per published
  *           work record through findFreeRecord and, unless the returned index
@@ -99,11 +99,11 @@ void publishWorkBaseFront2(u8 step);
  *           array] and the halfwords at 0x2E/0x30 copied from the work record
  *           at the same offsets; it then stores 5 into both D_80146875 and
  *           g_ScenarioProgress. States 5 and 13 release the overlay through
- *           func_8015B580 with flag bits 0x28 and 0x29 at progress 0x0A and
+ *           setSharedFlagBit with flag bits 0x28 and 0x29 at progress 0x0A and
  *           0x0F, and state 35 clears bit 3 of the mode halfword D_80146258 and
  *           releases with flag bit 0x2A at progress 0x1E; those three arms join
- *           one reset tail that clears D_80146865..D_80146867, runs the shared
- *           overlay release helper func_8015C058 and clears both scene state
+ *           one reset tail that clears scenarioWindowState..D_80146867, runs the shared
+ *           overlay release helper releaseFrontendOverlay and clears both scene state
  *           bytes. State 10, unless the phase byte reads 2, seeds a front-end
  *           record through publishWorkBaseFront2
  *           with selector 0x93 and arms secondary state 0x0B; state 11 runs the
@@ -170,19 +170,19 @@ void runPrimaryState14Phases(void) {
 
       for (i = 0; i < 3u; i++) {
         if (D_80144F5A[i] == 2u) {
-          func_80150224(0x12u);
+          startFrontendAction(0x12u);
         }
       }
 
       for (i = 0; i < 3u; i++) {
         if (D_80144F5A[i] == 5u) {
-          func_80150224(0x11u);
+          startFrontendAction(0x11u);
         }
       }
 
       for (i = 0; i < 3u; i++) {
         if (D_80144F5A[i] == 1u) {
-          func_80150224(0x10u);
+          startFrontendAction(0x10u);
         }
       }
 
@@ -199,16 +199,16 @@ void runPrimaryState14Phases(void) {
       }
 
       if (D_80144F5A[0] == 0u) {
-        D_1F800044 = D_80145E90;
+        D_1F800044 = partyWorkRecordTable;
         D_1F800044[0x0B] = findFreeRecord();
 
         if (D_1F800044[0x0B] != 0xFFu) {
           recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-          D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
+          frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
           D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
           work = D_1F800044;
-          *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-          *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) =
+          *(u32*)(frontEntryStepTable + (u32)work[0x0B] * 0x74u) = 0u;
+          *(u32*)(entryPositionYTable + (u32)work[0x0B] * 0x74u) =
               partyRecordMotionTable[D_80144F5A[0]];
           *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) =
               *(u16*)(work + 0x2E);
@@ -223,11 +223,11 @@ void runPrimaryState14Phases(void) {
 
         if (D_1F800044[0x0B] != 0xFFu) {
           recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-          D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
+          frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
           D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
           work = D_1F800044;
-          *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-          *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) =
+          *(u32*)(frontEntryStepTable + (u32)work[0x0B] * 0x74u) = 0u;
+          *(u32*)(entryPositionYTable + (u32)work[0x0B] * 0x74u) =
               partyRecordMotionTable[D_80144F5A[1]];
           *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) =
               *(u16*)(work + 0x2E);
@@ -242,11 +242,11 @@ void runPrimaryState14Phases(void) {
 
         if (D_1F800044[0x0B] != 0xFFu) {
           recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-          D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
+          frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
           D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
           work = D_1F800044;
-          *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-          *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) =
+          *(u32*)(frontEntryStepTable + (u32)work[0x0B] * 0x74u) = 0u;
+          *(u32*)(entryPositionYTable + (u32)work[0x0B] * 0x74u) =
               partyRecordMotionTable[D_80144F5A[2]];
           *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) =
               *(u16*)(work + 0x2E);
@@ -265,11 +265,11 @@ void runPrimaryState14Phases(void) {
         break;
       }
 
-      func_8015B580(D_8014686C, 0x28);
-      D_80146865 = 0u;
+      setSharedFlagBit(D_8014686C, 0x28);
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       break;
@@ -301,11 +301,11 @@ void runPrimaryState14Phases(void) {
         break;
       }
 
-      func_8015B580(D_8014686C, 0x29);
-      D_80146865 = 0u;
+      setSharedFlagBit(D_8014686C, 0x29);
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       break;
@@ -344,19 +344,19 @@ void runPrimaryState14Phases(void) {
 
       for (i = 0; i < 3u; i++) {
         if (D_80144F5A[i] == 5u) {
-          func_80150224(0x19u);
+          startFrontendAction(0x19u);
         }
       }
 
       for (i = 0; i < 3u; i++) {
         if (D_80144F5A[i] == 1u) {
-          func_80150224(0x18u);
+          startFrontendAction(0x18u);
         }
       }
 
       for (i = 0; i < 3u; i++) {
         if (D_80144F5A[i] == 2u) {
-          func_80150224(0x17u);
+          startFrontendAction(0x17u);
         }
       }
 
@@ -380,11 +380,11 @@ void runPrimaryState14Phases(void) {
       }
 
       D_80146258 ^= 8u;
-      func_8015B580(D_8014686C, 0x2A);
-      D_80146865 = 0u;
+      setSharedFlagBit(D_8014686C, 0x2A);
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
-      func_8015C058();
+      releaseFrontendOverlay();
       D_80146875 = 0u;
       D_80146874 = 0u;
       break;

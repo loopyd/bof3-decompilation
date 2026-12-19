@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801462ED;
-extern u8 D_80146375;
+extern u8 battlePhaseFlagState;
+extern u8 battleActionModeState;
 extern u8 battleTargetCode; /* @source 0x80146384 @kind data */
 
 /* @source 0x800C2128
@@ -16,9 +16,9 @@ extern u8 battleTargetCode; /* @source 0x80146384 @kind data */
  * @residual none
  */
 void stateFlagBitSelect(void) {
-  if ((D_801462ED & 0x08) == 0) {
+  if ((battlePhaseFlagState & 0x08) == 0) {
     battleTargetCode = 3;
   } else {
-    D_80146375 = 0;
+    battleActionModeState = 0;
   }
 }

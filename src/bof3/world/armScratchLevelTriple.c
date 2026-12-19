@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F440C
  * @behavior Arms the scratch work record published through the pointer cell at
@@ -32,5 +32,5 @@ void armScratchLevelTriple(void) {
   words[4] = 0;
   words[5] = 0;
   words[8] = -8;
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

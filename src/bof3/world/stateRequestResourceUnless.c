@@ -10,7 +10,7 @@ void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* @source 0x801F34D0
  * @behavior Scratch work-record handler that complements the 0x801F3458
@@ -46,5 +46,5 @@ void stateRequestResourceUnless(
     slots = SPAD_PTR_TABLE(u8);
     slots[0x11][4] = 0;
   }
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

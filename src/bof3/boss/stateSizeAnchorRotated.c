@@ -18,7 +18,7 @@ void clearRenderRect(s16 x, s16 y, s16 w, s16 h); /* @source 0x8014E564 */
 
 /* Shared main-program sound-cue dispatcher, carried by the main executable as
  * dispatchSoundCue(cue_id). */
-void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
+void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 */
 
 /* This payload's rotated-quad draw pass: it samples the texture page at
  * (0x340, 0x100) through GetTPage, takes the drawn quad's size from record
@@ -89,7 +89,7 @@ void stateSizeAnchorRotated(
   FIELD_REF(s32, work, 0x18u) = anchor_x;
   FIELD_REF(s32, work, 0x1Cu) = anchor_y;
   FIELD_REF(u8, record, 0x24u) |= 0x88u;
-  func_8015DF18(0x602u);
+  queueFrontendCue(0x602u);
   renderSpinQuad(scratchpadWorkPointer[9]);
   scratchpadWorkPointer[3]++;
 }

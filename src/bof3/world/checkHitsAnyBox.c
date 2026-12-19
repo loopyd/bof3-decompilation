@@ -6,26 +6,26 @@
  * generated undefined_syms_auto.txt.
  * @source 0x80145E99 @kind data
  */
-extern u8 D_80145E99[];
+extern u8 workRecordScaleState[];
 
 /* Word +0xC of the same records: the first position word that the scale byte
  * multiplies. Addressed through a byte offset so the word keeps its own symbol
  * base and re-materialises $at per access, as the original does.
  * @source 0x80145E9C @kind data
  */
-extern u8 D_80145E9C[];
+extern u8 scaledPositionXState[];
 
 /* Word +0x10 of the same records: the second position word, scaled by the same
  * byte. */
-extern u8 D_80145EA0[]; /* @source 0x80145EA0 @kind data */
+extern u8 scaledPositionYState[]; /* @source 0x80145EA0 @kind data */
 
 /* Word +0x34 of the same records: the whole-unit base the first scaled word is
  * added to before the 16-fraction shift. */
-extern u8 D_80145EC4[]; /* @source 0x80145EC4 @kind data */
+extern u8 sharedPositionXState[]; /* @source 0x80145EC4 @kind data */
 
 /* Word +0x38 of the same records: the base the second scaled word is added
  * to. */
-extern u8 D_80145EC8[]; /* @source 0x80145EC8 @kind data */
+extern u8 sharedPositionYState[]; /* @source 0x80145EC8 @kind data */
 
 /* Record count of the same table; read once into a signed local, so the
  * original's own loop test is signed. */
@@ -106,11 +106,11 @@ s32 checkHitsAnyBox(void) {
     limit = count;
     offset = 0;
     do {
-      scale = D_80145E99[offset];
-      sx = *(s32 *)(D_80145E9C + offset) * scale;
-      baseX = *(s32 *)(D_80145EC4 + offset);
-      baseY = *(s32 *)(D_80145EC8 + offset);
-      sy = *(s32 *)(D_80145EA0 + offset) * scale;
+      scale = workRecordScaleState[offset];
+      sx = *(s32 *)(scaledPositionXState + offset) * scale;
+      baseX = *(s32 *)(sharedPositionXState + offset);
+      baseY = *(s32 *)(sharedPositionYState + offset);
+      sy = *(s32 *)(scaledPositionYState + offset) * scale;
       sx = (baseX + sx) >> 16;
       sy = (baseY + sy) >> 16;
       j = 0;

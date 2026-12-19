@@ -4,7 +4,7 @@
  * query result here and then index the shared record run with it, so the reads
  * that follow the record stores are real lbu.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared scenario progress byte at 0x80146864: the sub-state 2 arm arms it to
  * 1, the sub-state 4 arm waits for 2, the sub-state 5 arm counts on 3 and the
@@ -20,7 +20,7 @@ extern u8 D_80143BB0;
 /* Shared gate halfword at 0x80143C40, read with lhu: sub-states 0, 2 and 9 wait
  * for it to read zero.
  * @source 0x80143C40 @kind unknown */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared effect bank byte at 0x8014832E: sub-state 1 arms it to 0x1F, sub-state
  * 9 clears it and the closing tail arms it to 0x1F again.
@@ -102,12 +102,12 @@ extern void func_801C601C(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580: the arms pass it the
  * shared flag word and bit 5 or 6.
  * @source 0x8015B580 @kind function */
-extern void func_8015B580(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared overlay release helper at 0x8015C058: the closing tail runs it before
  * clearing the progress, sub-state and primary state bytes.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared front-end request setter at 0x8019FA28: the sub-state 7 arm passes it
  * seed 0x37 with the context words 0x250000 and 0x130000 and kind 0x81, and the
@@ -140,7 +140,7 @@ extern void dispatchSceneHandler(u8 index); /* @source 0x801C1DF0 @kind data */
 /* Shared front-end action helper at 0x80150224: the sub-state 0 arm requests
  * action 0 and the sub-state 9 arm requests action 0x14.
  * @source 0x80150224 @kind function */
-extern void func_80150224(s32 action_id);
+extern void startFrontendAction(s32 action_id);
 
 /* @source 0x801F8770
  * @behavior Word 3 (the word stored at 0x801FE3F8) of the seventeen-word
@@ -152,8 +152,8 @@ extern void func_80150224(s32 action_id);
  * D_80146875 through the fourteen-entry absolute jump table at 0x801F6C94, an
  * overlay-local table in this payload's leading tabledata blob, reading that
  * byte before it creates its 0x18-byte frame, which keeps only $ra. Sub-state
- * 0, while the shared gate halfword D_80143C40 (0x80143C40, read with lhu)
- * reads 0, requests front-end action 0 through func_80150224, arms the shared
+ * 0, while the shared gate halfword frontModeGateState (0x80143C40, read with lhu)
+ * reads 0, requests front-end action 0 through startFrontendAction, arms the shared
  * phase byte D_80143BB0 (0x80143BB0) to 2, runs the shared overlay reset helper
  * func_801C601C(0) and the shared window opener func_801BE1B0(0), and advances
  * the sub-state byte to 1. Sub-state 1, once that phase byte leaves 2, runs the
@@ -162,7 +162,7 @@ extern void func_80150224(s32 action_id);
  * gate halfword reads 0, stores 1 in the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) and advances to 3. Sub-state 3 asks the
  * shared slot query findFreeRecord for a record index and publishes it in the
- * scratchpad byte D_1F800000 (0x1F800000); unless that byte reads 0xFF it
+ * scratchpad byte scratchpadTypeFlagsTable (0x1F800000); unless that byte reads 0xFF it
  * stores six fields of the 0x74-byte record the index selects in the shared run
  * at 0x80143FC8 - the active byte 1 at +0, the arm byte 0x13 at +5, the word
  * -0x252 at +0x64, the shared signed halfword D_801492DA (0x801492DA, read with
@@ -176,7 +176,7 @@ extern void func_80150224(s32 action_id);
  * and on reaching 0xD it arms D_8014932C to -0x280, publishes mode 2 again,
  * clears D_80146867, stores 3 in the progress byte and advances to 7. Sub-state
  * 7, once the progress byte reads 4, advances to 8, sets flag bit 5 of the
- * shared flag word D_8014686C (0x8014686C, read with lw) through func_8015B580
+ * shared flag word D_8014686C (0x8014686C, read with lw) through setSharedFlagBit
  * and requests front selector context seed 0x37 with the two 16.16 context
  * words 0x250000 and 0x130000 and kind 0x81 through resolveFrontSelection. Sub-state 8,
  * once the progress byte reads 0x16, runs setFrontLocalMode(0xD) and advances to 9.
@@ -188,11 +188,11 @@ extern void func_80150224(s32 action_id);
  * 1) and advances to 0xB. Sub-state 0xB, unless the record-state query
  * func_80163EA0 returns a zero low byte, runs the shared effect helper
  * dispatchSceneHandler(5), advances to 0xC and sets flag bit 6 of D_8014686C through
- * func_8015B580. Sub-state 0xC, once the phase byte reads 0, advances to 0xD,
+ * setSharedFlagBit. Sub-state 0xC, once the phase byte reads 0, advances to 0xD,
  * requests front selector context seed 0x37 with the context words 0x160000 and
  * 0x130000 and kind 0x82 through resolveFrontSelection and queues the cue
- * func_80161C20(0x79, 0x64, 8). Sub-state 0xD arms the effect bank byte to 0x1F,
- * runs the shared release helper func_8015C058 and clears the progress byte,
+ * activateFrontendSelection(0x79, 0x64, 8). Sub-state 0xD arms the effect bank byte to 0x1F,
+ * runs the shared release helper releaseFrontendOverlay and clears the progress byte,
  * the sub-state byte and the primary state byte D_80146874, which ends the
  * state. Sub-state 6 and every value from 0xE up return without touching any
  * state. It takes no arguments, reads no other state and writes no other byte.
@@ -208,10 +208,10 @@ extern void func_80150224(s32 action_id);
 void runPrimaryState3Sequence(void) {
   switch (D_80146875) {
   case 0:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
-    func_80150224(0);
+    startFrontendAction(0);
     D_80143BB0 = 2u;
     func_801C601C(0);
     func_801BE1B0(0);
@@ -226,40 +226,40 @@ void runPrimaryState3Sequence(void) {
     D_80146875 = 2u;
     break;
   case 2:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     g_ScenarioProgress = 1u;
     D_80146875 = 3u;
     break;
   case 3:
-    D_1F800000[0] = findFreeRecord();
-    if ((D_1F800000[0] & 0xFFu) == 0xFFu) {
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if ((scratchpadTypeFlagsTable[0] & 0xFFu) == 0xFFu) {
       break;
     }
-    recordTable[D_1F800000[0]].unk_00 = 1;
-    recordTable[D_1F800000[0]].unk_05 = 0x13;
-    recordTable[D_1F800000[0]].unk_64 = -0x252;
-    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
-    recordTable[D_1F800000[0]].unk_6C = 0xA0;
-    recordTable[D_1F800000[0]].unk_09 = 0x14;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x13;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_64 = -0x252;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_68 = D_801492DA;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_6C = 0xA0;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_09 = 0x14;
     D_80146875 = 4u;
     break;
   case 4:
     if (g_ScenarioProgress != 2u) {
       break;
     }
-    D_1F800000[0] = findFreeRecord();
-    if ((D_1F800000[0] & 0xFFu) == 0xFFu) {
+    scratchpadTypeFlagsTable[0] = findFreeRecord();
+    if ((scratchpadTypeFlagsTable[0] & 0xFFu) == 0xFFu) {
       break;
     }
-    recordTable[D_1F800000[0]].unk_00 = 1;
-    recordTable[D_1F800000[0]].unk_05 = 0x13;
-    recordTable[D_1F800000[0]].unk_64 = -0x35A;
-    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
-    recordTable[D_1F800000[0]].unk_6C = 0x3FA;
-    recordTable[D_1F800000[0]].unk_09 = 0x8C;
-    D_80146867 = D_1F800000[0];
+    recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x13;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_64 = -0x35A;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_68 = D_801492DA;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_6C = 0x3FA;
+    recordTable[scratchpadTypeFlagsTable[0]].unk_09 = 0x8C;
+    D_80146867 = scratchpadTypeFlagsTable[0];
     D_80146875 = 5u;
     break;
   case 5: {
@@ -294,7 +294,7 @@ void runPrimaryState3Sequence(void) {
       break;
     }
     D_80146875 = 8u;
-    func_8015B580(D_8014686C, 5);
+    setSharedFlagBit(D_8014686C, 5);
     resolveFrontSelection(0x37, 0x250000, 0x130000, 0x81);
     break;
   case 8:
@@ -305,12 +305,12 @@ void runPrimaryState3Sequence(void) {
     D_80146875 = 9u;
     break;
   case 9:
-    if (D_80143C40 != 0u) {
+    if (frontModeGateState != 0u) {
       break;
     }
     D_8014832E = 0u;
     g_ScenarioProgress = 0x17u;
-    func_80150224(0x14);
+    startFrontendAction(0x14);
     D_80143BB0 = 2u;
     D_80146875 = 0xAu;
     func_8015D554(0, 1, 4, 0x1E);
@@ -328,7 +328,7 @@ void runPrimaryState3Sequence(void) {
     }
     dispatchSceneHandler(5);
     D_80146875 = 0xCu;
-    func_8015B580(D_8014686C, 6);
+    setSharedFlagBit(D_8014686C, 6);
     break;
   case 12:
     if (D_80143BB0 != 0u) {
@@ -336,11 +336,11 @@ void runPrimaryState3Sequence(void) {
     }
     D_80146875 = 0xDu;
     resolveFrontSelection(0x37, 0x160000, 0x130000, 0x82);
-    func_80161C20(0x79, 0x64, 8);
+    activateFrontendSelection(0x79, 0x64, 8);
     break;
   case 13:
     D_8014832E = 0x1Fu;
-    func_8015C058();
+    releaseFrontendOverlay();
     g_ScenarioProgress = 0u;
     D_80146875 = 0u;
     D_80146874 = 0u;

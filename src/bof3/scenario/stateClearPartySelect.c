@@ -4,13 +4,13 @@
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FCCBC
  * @behavior Overlay handler reached only indirectly: the three words at
@@ -20,7 +20,7 @@ void func_8015C088(void);
  * with jalr, so three of the four selectable lookup records run this body and
  * that selector answers its signed low byte. No in-image jal and no other image
  * word names this address. It runs the shared front-end startup helper
- * func_8015C088 (0x8015C088), clears the shared progress byte g_ScenarioProgress
+ * startFrontendSession (0x8015C088), clears the shared progress byte g_ScenarioProgress
  * (0x80146864) and the shared state bytes 0x80146865, 0x80146866 and 0x80146867,
  * then requests primary scene state 5 in the shared state byte D_80146874 and
  * selects the secondary sub-state from the party byte of local work record 0
@@ -66,9 +66,9 @@ void func_8015C088(void);
  */
 s32 stateClearPartySelect(
     void) {
-  func_8015C088();
+  startFrontendSession();
   g_ScenarioProgress = 0;
-  D_80146865 = 0;
+  scenarioWindowState = 0;
   D_80146866 = 0;
   D_80146867 = 0;
   if (workRecordField79Table != 5) {

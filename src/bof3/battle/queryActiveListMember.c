@@ -13,7 +13,7 @@ u32 queryActiveListMember(u8 value)
 
   count = activeListMatchCount;
   for (i = 0; i < count; i++) {
-    if (D_801463C4[i] == value) {
+    if (activeEntryListState[i] == value) {
       return 1;
     }
   }

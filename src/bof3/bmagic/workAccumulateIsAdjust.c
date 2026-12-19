@@ -8,7 +8,7 @@
  * copies from the same record. The pointer cell is declared volatile because
  * the original re-reads it before each of the three uses, including twice
  * across a store through the work object. */
-extern u8 *volatile D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *volatile battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Shared battle work pointer in main RAM. The sibling lifts of this target
  * read its word 0x3C through this same declaration. */
@@ -61,12 +61,12 @@ void workAccumulateIsAdjust(void) {
   if (*(u32 *)(copy + 0x14) != 0) {
     return;
   }
-  source = D_8014638C;
+  source = battleSourceRecordState;
   *(u32 *)(copy + 0x34) = *(u32 *)(source + 0x34);
-  source = D_8014638C;
+  source = battleSourceRecordState;
   *(u32 *)(copy + 0x38) = *(u32 *)(source + 0x38);
   record = record801EB4E0;
-  origin = D_8014638C;
+  origin = battleSourceRecordState;
   delta = *(u32 *)(record + 0x3C) - *(u32 *)(origin + 0x3C);
   copy[9] = 0x1F;
   step = D_1F800044;

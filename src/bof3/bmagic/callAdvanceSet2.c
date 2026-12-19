@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * no target-map row is added here. This body reads the halfword once and only
  * tests bit 0x0004; the bmagic lifts that raise that bit declare the same
  * volatile halfword. */
-extern volatile u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern volatile u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared main-executable helpers at 0x8014D978 and 0x8014D4E0, outside this
  * overlay image. This body calls both with no arguments and discards their
@@ -57,7 +57,7 @@ void callAdvanceSet(
     void) {
   advanceFrontWorkSequence();
   queueUnprojectedActiveWork();
-  if (D_801462E8 & 4) {
+  if (battleFlagsState & 4) {
     g_battle_work[2]++;
   }
 }

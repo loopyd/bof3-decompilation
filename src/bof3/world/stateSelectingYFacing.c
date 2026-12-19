@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80146250 @kind unknown */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 /* @source 0x1F800044 @kind data */
 extern u8* volatile D_1F800044;
 
@@ -56,7 +56,7 @@ void stateSelectingYFacing(
   u8* work;
 
   work = D_1F800044;
-  record = D_80146250;
+  record = publishedWorkRecordState;
   *(u32*)(work + 0x34) = 0x4E8000;
   *(u32*)(work + 0x3C) = 0;
   if (record[0x79] == 2) {

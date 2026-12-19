@@ -9,7 +9,7 @@ extern u8 exeFlagBank;
  * the cell address. */
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -57,7 +57,7 @@ void renderPartsTexturedQuad(void);
 void stateClearStepGate(
     void) {
   *(u16*)(workRecordSlot + 0x30) = 0;
-  if (func_8015B5D4((u32)&exeFlagBank, 0x28) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x28) != 0) {
     stateClearWorkHead();
   } else {
     workRecordSlot[2] = workRecordSlot[2] + 1;

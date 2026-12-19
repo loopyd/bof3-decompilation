@@ -5,7 +5,7 @@ extern u8 D_80143F1F;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind data */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind data */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind data */
@@ -17,9 +17,9 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void func_8015B580(u32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -38,8 +38,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * byte D_80143F1F, and while bit 0x16 is clear sets D_80146866 to 1, requests
  * the same context bundle with kind 0x83 and stores 0xFF in D_80143F1F again.
  * In sub-state 4, once g_ScenarioProgress reads 3, it sets bit 0x19, bit 0x14 and
- * bit 0x1A of D_8014686C in that order, clears D_80146865, D_80146866 and
- * D_80146867, runs the shared overlay release helper func_8015C058 and clears
+ * bit 0x1A of D_8014686C in that order, clears scenarioWindowState, D_80146866 and
+ * D_80146867, runs the shared overlay release helper releaseFrontendOverlay and clears
  * the sub-state byte D_80146875 and the shared primary state byte D_80146874.
  * Every other sub-state value leaves the state untouched. It takes no arguments
  * and returns nothing; the 0x20-byte frame keeps $ra, $s0 (the address of
@@ -67,13 +67,13 @@ void stateRequestContext4E(void) {
   case 1:
     if (g_ScenarioProgress == 0x23) {
       *state = 4;
-      func_8015B580(D_8014686C, 0x18);
-      if (func_8015B5D4(D_8014686C, 0x17) == 0) {
+      setSharedFlagBit(D_8014686C, 0x18);
+      if (testSharedFlagBit(D_8014686C, 0x17) == 0) {
         D_80146866 = 4;
         resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 3);
         D_80143F1F = 0xFF;
       }
-      if (func_8015B5D4(D_8014686C, 0x16) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x16) == 0) {
         D_80146866 = 1;
         resolveFrontSelection(0x4E, 0x270000, 0xAD0000, 0x83);
         D_80143F1F = 0xFF;
@@ -82,13 +82,13 @@ void stateRequestContext4E(void) {
     break;
   case 4:
     if (g_ScenarioProgress == 3) {
-      func_8015B580(D_8014686C, 0x19);
-      func_8015B580(D_8014686C, 0x14);
-      func_8015B580(D_8014686C, 0x1A);
-      D_80146865 = 0;
+      setSharedFlagBit(D_8014686C, 0x19);
+      setSharedFlagBit(D_8014686C, 0x14);
+      setSharedFlagBit(D_8014686C, 0x1A);
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      func_8015C058();
+      releaseFrontendOverlay();
       *state = 0;
       D_80146874 = 0;
     }

@@ -2,13 +2,13 @@
 
 /* Shared main-RAM cells. Both sit below this overlay's 0x801F6C00 load address
  * and resolve through this target's generated undefined-symbol map. */
-extern u8 D_80145029; /* @source 0x80145029 @kind data */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared main-EXE helpers, all outside this payload and unlifted, so only the
  * call-site prototypes are declared. */
 void func_80166180(s32 arg0);
-void func_80150224(s32 arg0);
+void startFrontendAction(s32 arg0);
 void func_80161D20(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
@@ -28,7 +28,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           with the same id. It then queues front-end mode 0x2F through the
  *           shared dispatcher 0x80150224 and latches the shared front-end
  *           phase byte D_80143BB0 to 2. Next it hands the shared selection
- *           index byte D_80145029, loaded unsigned, to the shared helper
+ *           index byte frontSelectionState, loaded unsigned, to the shared helper
  *           0x80161D20 and queues the shared two-argument effect group 2 with
  *           the flag 1 through 0x801636A0. The rest of the handler polls the
  *           main-EXE frontend-transition predicate 0x80163EA0, whose body
@@ -36,7 +36,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           or below: while its masked low byte is zero the handler runs the
  *           shared helper 0x801992B8 and yields one callback-scheduler count
  *           through 0x8014B87C with 1, and the first nonzero report leaves the
- *           loop, at which point it loads D_80145029 a second time and hands it
+ *           loop, at which point it loads frontSelectionState a second time and hands it
  *           to the shared helper 0x80161D74 before returning.
  * @status exact
  * @match 100.00
@@ -44,13 +44,13 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  */
 void queueEndWaitTransition(void) {
   func_80166180(1);
-  func_80150224(0x2F);
+  startFrontendAction(0x2F);
   D_80143BB0 = 2;
-  func_80161D20(D_80145029);
+  func_80161D20(frontSelectionState);
   func_801636A0(2, 1);
   while ((u8)func_80163EA0() == 0) {
     func_801992B8();
     yieldCallbackSlotScheduler(1);
   }
-  func_80161D74(D_80145029);
+  func_80161D74(frontSelectionState);
 }

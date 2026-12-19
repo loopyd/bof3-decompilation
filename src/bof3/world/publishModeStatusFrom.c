@@ -33,7 +33,7 @@ extern u8 g_ScenarioProgress;
  * handler passes it.
  * @source 0x8015DF18
  */
-extern void func_8015DF18(u16 cue);
+extern void queueFrontendCue(u16 cue);
 
 /* @source 0x801F4048
  * @behavior Overlay mode handler: loads the shared mode byte 0x801490C7 with a
@@ -89,7 +89,7 @@ void publishModeStatusFrom(
   case 3:
   case 4:
     g_ScenarioProgress = 0xA;
-    func_8015DF18(0x205);
+    queueFrontendCue(0x205);
     break;
   case 2:
     g_ScenarioProgress = 0x14;

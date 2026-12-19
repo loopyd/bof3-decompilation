@@ -27,14 +27,14 @@ extern u8 g_ScenarioProgress;
  * per step and stores through the loaded pointer.
  * @source 0x80148210 @kind unknown
  */
-extern u16* D_80148210;
+extern u16* workCounterRecordState;
 
 /* Shared X channel word at 0x80149308, read into a signed register and widened
  * by the 0x20000 window this step compares against. Signed width comes from the
  * original's slt.
  * @source 0x80149308 @kind data
  */
-extern s32 D_80149308;
+extern s32 renderPairXState;
 
 /* Shared coordinate word at 0x80147A8C, head of the three-word run that
  * func_801F2EC4 copies into work record bytes 0x34 and on. Signed width comes
@@ -44,7 +44,7 @@ extern s32 D_80149308;
 extern s32 D_80147A8C;
 
 /* Resident front-end cue dispatcher; this step queues cue 1. */
-void func_8015DF18(u16 cue_id);
+void queueFrontendCue(u16 cue_id);
 
 /* Local step helper at 0x801F3140. The four handlers of the 0x801F4580 run call
  * it with -4, -3, -2 and -1, so step 2 passes -2. */
@@ -56,7 +56,7 @@ void seedOffsetPositionRecords(s16 step_code);
  * byte 4. Reads the shared signed
  * halfword 0x8014932C once, before the frame is set up, and only when it is zero
  * stores 0x14 into the scenario progress byte, queues front-end cue 1 through
- * func_8015DF18 and increments byte 4 of the scratchpad work record published at
+ * queueFrontendCue and increments byte 4 of the scratchpad work record published at
  * pointer cell 0x1F800044 so the dispatcher advances to step 3. Whether or not
  * that gate fires it then compares the shared coordinate word 0x80147A8C
  * against the shared X channel 0x80149308 widened by a 0x20000 window, stores 3
@@ -100,13 +100,13 @@ void requestWhileCoordBelow(
   countdown = D_8014932C;
   if (countdown == 0) {
     g_ScenarioProgress = 0x14;
-    func_8015DF18(1u);
+    queueFrontendCue(1u);
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[4] += 1;
   }
-  if (D_80147A8C < D_80149308 + 0x20000) {
+  if (D_80147A8C < renderPairXState + 0x20000) {
     D_80147AD0 = 3;
   }
   seedOffsetPositionRecords(-2);
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

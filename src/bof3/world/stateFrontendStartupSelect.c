@@ -1,18 +1,18 @@
 #include "bof3/bof3.h"
 
 extern s8 uiMode; /* @source 0x801448EB @kind data */
-extern s8 D_801448ED; /* @source 0x801448ED @kind data */
+extern s8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Shared front-end startup helper of the main executable, also reached from the
  * neighbouring handlers of this target.
  */
-s32 func_8015C088(void);
+s32 startFrontendSession(void);
 
 /* @source 0x801F2E68
  * @behavior Runs the shared front-end startup helper at 0x8015C088, then writes
  *           4 into the shared front-end state selector at 0x801448EB, which
  *           dispatchIndexedStateHandler indexes into the handler table
- *           D_801C84BC, and 8 into the shared byte at 0x801448ED, leaving the
+ *           uiModeHandlerTable, and 8 into the shared byte at 0x801448ED, leaving the
  *           middle byte 0x801448EC untouched; takes no arguments and returns 0.
  *           The 0x18-byte frame only keeps $ra across the call, the delay slot
  *           behind that jal stays a nop because the helper takes no arguments,
@@ -47,8 +47,8 @@ s32 func_8015C088(void);
  * @residual none
  */
 s32 stateFrontendStartupSelect(void) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 4;
-  D_801448ED = 8;
+  fairySlotIndexState = 8;
   return 0;
 }

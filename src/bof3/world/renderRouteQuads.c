@@ -16,7 +16,7 @@ extern u8* scratchpadWorkPointer;
 /* Scratchpad y component cell of the first of the four 8-byte vectors that
  * start at 0x1F800014 and are handed to RotTransPers4. */
 /* @source 0x1F800016 @kind data */
-extern s16 D_1F800016;
+extern s16 scratchpadEdgeYState;
 
 /* Texture-state filler of the main executable: completes the packet at the
  * given pointer with the packed texture page/colour word in its first
@@ -91,7 +91,7 @@ void renderRouteQuads(s32 arg0) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   GpuAppendPrim(6, 0xC);
   i = 0;
-  vy = &D_1F800016;
+  vy = &scratchpadEdgeYState;
   v = (SVECTOR*)((u8*)vy - 2);
   for (; i < 2; i++) {
     prim = (POLY_FT4*)g_PrimCursor;

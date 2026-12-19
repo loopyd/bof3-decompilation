@@ -8,5 +8,5 @@
  * @residual none
  */
 void dispatchSubstateTable447c(void) {
-  D_800B447C[D_801462E4]();
+  selectionStepSubstateTable[D_801462E4]();
 }

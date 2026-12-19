@@ -3,13 +3,13 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 func_8015C088(void);
+s32 startFrontendSession(void);
 
 /* @source 0x801FC690
  * @behavior Slot 7 of the overlay's nine-pointer handler table at 0x801FD00C
  * (D_801FD00C), which the record dispatcher func_801FC46C selects with byte
  * 0x7A of its record argument and calls as (record, D_8014686C): it runs the
- * shared front-end startup helper func_8015C088 and then requests primary scene
+ * shared front-end startup helper startFrontendSession and then requests primary scene
  * state 6 with a cleared secondary sub-state by storing 6 in the shared state
  * byte D_80146874 and 0 in the shared sub-state byte D_80146875, and finally
  * returns 0 for the caller. The record pointer in $a0 and the shared scenario
@@ -22,7 +22,7 @@ s32 func_8015C088(void);
  * @residual none
  */
 s32 requestPrimarySequence(s32 arg0, s32 arg1) {
-  func_8015C088();
+  startFrontendSession();
   D_80146874 = 6;
   D_80146875 = 0;
   return 0;

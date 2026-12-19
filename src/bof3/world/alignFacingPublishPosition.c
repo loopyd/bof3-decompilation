@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x80145E98 @kind unknown */
-extern u8 D_80145E98;
+extern u8 recordGameModeTable;
 
 void publishMeterPosition(
     void);
@@ -33,7 +33,7 @@ void alignFacingPublishPosition(
   u8* mode;
   u8 facing;
 
-  mode = &D_80145E98;
+  mode = &recordGameModeTable;
   facing = scratchpadWorkRecord[8];
   if (facing != *mode) {
     if ((func_801F5ECC(facing, *mode) & 0xFF) != 0) {

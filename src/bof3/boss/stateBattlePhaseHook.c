@@ -11,11 +11,11 @@ extern u8 D_801462E0; /* @source 0x801462E0 @kind unknown */
 
 /* Shared battle phase flag byte at 0x801462ED; the dispatcher gates its mode-3
  * arms on bits 0x20, 0x10, 0x1 and 0x2 and raises each bit it handles. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* Shared battle flag halfword at 0x801462E8; the mode-3 cursor arm raises its
  * 0x40 bit and the mode-0 arms test that bit. */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
 
 /* Shared battle flag word at 0x801462EC; the mode-3 gate masks bits 0x600 and
  * compares them with 0x200. */
@@ -23,12 +23,12 @@ extern u32 D_801462EC; /* @source 0x801462EC @kind unknown */
 
 /* Base of the 0x140-stride local work record run at 0x80145E90 whose leading
  * word the mode-3 cursor arms mask with 0xFFFF00. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
 
 /* Shared battle setup bytes and halfwords the mode-3 and mode-0 arms stamp. */
-extern u8 D_80145FA8; /* @source 0x80145FA8 @kind unknown */
-extern u8 D_80145FA9; /* @source 0x80145FA9 @kind unknown */
-extern u16 D_80145FAA; /* @source 0x80145FAA @kind unknown */
+extern u8 battleSetupPhaseState; /* @source 0x80145FA8 @kind unknown */
+extern u8 battleSetupModeState; /* @source 0x80145FA9 @kind unknown */
+extern u16 battlerSetupStateTable; /* @source 0x80145FAA @kind unknown */
 extern u16 D_80145FAC; /* @source 0x80145FAC @kind unknown */
 extern u16 D_80145FAE; /* @source 0x80145FAE @kind unknown */
 extern u8 D_80145F3A; /* @source 0x80145F3A @kind unknown */
@@ -36,7 +36,7 @@ extern u8 D_80145F3C; /* @source 0x80145F3C @kind unknown */
 
 /* Shared battle setup byte run the mode-3 block clears and the mode-3 gates
  * raise; each byte sits in one alternating event/state pair. */
-extern u8 D_8014630C; /* @source 0x8014630C @kind unknown */
+extern u8 rankedOwnerListTable; /* @source 0x8014630C @kind unknown */
 extern u8 D_8014630D; /* @source 0x8014630D @kind unknown */
 extern u8 D_8014630E; /* @source 0x8014630E @kind unknown */
 extern u8 D_8014630F; /* @source 0x8014630F @kind unknown */
@@ -48,27 +48,27 @@ extern u8 D_80146312; /* @source 0x80146312 @kind unknown */
  * mode-0 arms test against 1 through 6, and the word it derives at 0x801463D0. */
 extern u8 rankingCursor; /* @source 0x80146322 @kind unknown */
 extern u8 rankingCount; /* @source 0x80146323 @kind unknown */
-extern u32 D_801463D0; /* @source 0x801463D0 @kind unknown */
+extern u32 battleTurnCounterState; /* @source 0x801463D0 @kind unknown */
 
 /* Shared battle state byte the mode-3 cursor arm stamps with 0xFF. */
-extern u8 D_80146375; /* @source 0x80146375 @kind unknown */
+extern u8 battleActionModeState; /* @source 0x80146375 @kind unknown */
 
 /* Shared byte the main program latches to 2 before each front-end action this
  * dispatcher starts. */
 extern u8 D_8014864C; /* @source 0x8014864C @kind data */
 
 /* Enemy work record base and cells the mode-3 and mode-0 arms stamp. */
-extern u8 D_801EB630; /* @source 0x801EB630 @kind unknown */
-extern u16 D_801EB6C4; /* @source 0x801EB6C4 @kind unknown */
+extern u8 enemyReserveRecordsTable; /* @source 0x801EB630 @kind unknown */
+extern u16 enemyHpTable; /* @source 0x801EB6C4 @kind unknown */
 extern u8 D_801EB724; /* @source 0x801EB724 @kind unknown */
 extern u8 D_801EB725; /* @source 0x801EB725 @kind unknown */
-extern u32 D_801EB730; /* @source 0x801EB730 @kind unknown */
+extern u32 enemyGuardFlagsTable; /* @source 0x801EB730 @kind unknown */
 
 /* Shared action-slot allocator at 0x801E590C. */
 u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 
 /* Shared main-program front-end action helper at 0x80150224. */
-void func_80150224(s32 action); /* @source 0x80150224 */
+void startFrontendAction(s32 action); /* @source 0x80150224 */
 
 /* Shared main-program enemy script byte helper at 0x801E2314. */
 void func_801E2314(u32 arg0); /* @source 0x801E2314 */
@@ -116,7 +116,7 @@ void func_801E2314(u32 arg0); /* @source 0x801E2314 */
  *           0x18-byte frame keeps $ra at 0x14 and $s0 at 0x10; the body takes a
  *           byte argument and returns zero. The switch emits the six-entry
  *           `.rodata` jump table the original links at 0x800C1804 inside this
- *           payload's leading D_800C1804 table data, so target.toml carries that
+ *           payload's leading modeSwitchJumpTable table data, so target.toml carries that
  *           address as a reviewed section placement for this function.
  * @status partial
  * @match 96.63
@@ -128,105 +128,105 @@ s32 stateBattlePhaseHook(u8 mode) {
 
   switch (mode) {
   case 3:
-    phase_flags = &D_801462ED;
+    phase_flags = &battlePhaseFlagState;
     if ((*phase_flags & 0x20) == 0 && D_801462E0 == 1) {
       claimFreeActionSlot(0, 8);
       *phase_flags |= 0x20;
     }
-    gate_flags = &D_801462ED;
+    gate_flags = &battlePhaseFlagState;
     if ((*gate_flags & 0x10) == 0 &&
         *(u16 *)(void *)&D_801462E0 == 3) {
-      D_80145FA9 = 1;
+      battleSetupModeState = 1;
       D_80145F3C = 0x64;
       D_801EB725 = 2;
       rankingCount = 7;
-      D_801EB730 |= 2;
-      D_80145FA8 = 3;
+      enemyGuardFlagsTable |= 2;
+      battleSetupPhaseState = 3;
       D_8014630D = 3;
       D_8014630F = 3;
       D_80146311 = 3;
       D_80145F3A = 0;
       D_801EB724 = 0;
-      D_8014630C = 0;
+      rankedOwnerListTable = 0;
       D_8014630E = 0;
       D_80146310 = 0;
       D_80146312 = 0;
       *gate_flags |= 0x10;
     }
-    phase_flags = &D_801462ED;
+    phase_flags = &battlePhaseFlagState;
     if ((*phase_flags & 0x1) == 0) {
       D_8014864C = 2;
-      func_80150224(0x19);
+      startFrontendAction(0x19);
       *phase_flags |= 0x1;
       break;
     }
     if ((*phase_flags & 0x2) == 0) {
-      g_battle_work = &D_801EB630;
+      g_battle_work = &enemyReserveRecordsTable;
       func_801E2314(8);
       *phase_flags |= 0x2;
       break;
     }
     if ((D_801462EC & 0x600) == 0x200) {
       D_8014864C = 2;
-      func_80150224(0x1A);
+      startFrontendAction(0x1A);
       *phase_flags |= 0x4;
       break;
     }
     if (rankingCursor == 4) {
-      if ((*(u32 *)(void *)D_80145E90 & 0xFFFF00u) == 0x10600u) {
+      if ((*(u32 *)(void *)partyWorkRecordTable & 0xFFFF00u) == 0x10600u) {
         D_80145FAC = 0;
         D_80145FAE = 0;
-        D_80146375 = 0xFF;
+        battleActionModeState = 0xFF;
         break;
       }
-      if ((*(u32 *)(void *)D_80145E90 & 0xFFFF00u) == 0x200u) {
-        D_801462E8 |= 0x40;
+      if ((*(u32 *)(void *)partyWorkRecordTable & 0xFFFF00u) == 0x200u) {
+        battleFlagsState |= 0x40;
         break;
       }
     }
     if (rankingCursor == 6) {
-      if ((*(u32 *)(void *)D_80145E90 & 0xFFFF00u) == 0x200u) {
-        D_801462E8 |= 0x40;
+      if ((*(u32 *)(void *)partyWorkRecordTable & 0xFFFF00u) == 0x200u) {
+        battleFlagsState |= 0x40;
       }
     }
     break;
   case 0:
-    D_801463D0 = (rankingCursor >> 1) + 1;
+    battleTurnCounterState = (rankingCursor >> 1) + 1;
     if (rankingCursor == 1) {
       D_8014864C = 2;
-      func_80150224(0x1B);
+      startFrontendAction(0x1B);
       break;
     }
     if (rankingCursor == 2) {
       D_8014864C = 2;
-      D_80145FA9 = 1;
-      func_80150224(0x1C);
+      battleSetupModeState = 1;
+      startFrontendAction(0x1C);
       break;
     }
     if (rankingCursor == 3) {
       D_8014864C = 2;
-      func_80150224(0x1D);
+      startFrontendAction(0x1D);
       break;
     }
     if (rankingCursor == 4) {
-      if ((D_801462E8 & 0x40) == 0) {
-        D_80145FA9 = 4;
-        D_80145FAA = 0x46;
+      if ((battleFlagsState & 0x40) == 0) {
+        battleSetupModeState = 4;
+        battlerSetupStateTable = 0x46;
         break;
       }
     }
     if (rankingCursor == 5) {
       D_8014864C = 2;
-      func_80150224(0x1E);
+      startFrontendAction(0x1E);
       break;
     }
     if (rankingCursor == 6) {
-      if ((D_801462E8 & 0x40) == 0) {
+      if ((battleFlagsState & 0x40) == 0) {
         D_8014864C = 2;
-        func_80150224(0x1F);
-        D_80145FA9 = 1;
+        startFrontendAction(0x1F);
+        battleSetupModeState = 1;
         D_80145F3A = 0x64;
-        D_801EB6C4 = 1;
+        enemyHpTable = 1;
       }
       break;
     }

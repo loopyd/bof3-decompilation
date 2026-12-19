@@ -13,16 +13,16 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * are published once through their own absolute addresses, each a `lui $at`
  * plus the store at the cell's own offset, so they bind by name at those
  * addresses rather than through the live base. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800006; /* @source 0x1F800006 @kind data */
-extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
+extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. No map names it,
  * so it keeps its address name. */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the two samples of a
  * 12-bit phase in the fixed-point scale that the `>> 12` products below undo.
@@ -46,7 +46,7 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
  * these roles: the centre from work halfwords 0x2E and 0x30, the signed work
  * bytes 0x5D, 0x5E and 0x5F as the rim tint source, the scratchpad tint cells
  * 0x1F800006, 0x1F800008 and 0x1F80000A read back as colour bytes, the
- * func_8017A97C seed plus SetSemiTrans on each fresh POLY_G3, and the
+ * seedTrianglePrimitive seed plus SetSemiTrans on each fresh POLY_G3, and the
  * linkGridPrimitive link with kind 2 and size 0x1C. Every literal, cell, work
  * offset, phase count and tint form here comes from this span's own bytes. */
 /* @source 0x801EFE3C
@@ -92,20 +92,20 @@ void renderTintedDiscFan(
     s16 i;
 
     work = g_battle_work;
-    radius = &D_1F800000;
+    radius = &scratchpadTypeFlagsTable;
     centre_x = *(u16 *)(work + 0x2E);
     centre_y = *(u16 *)(work + 0x30);
     *radius = 8;
-    D_1F800006 = work[9] * 12;
-    D_1F800008 = *(s8 *)(work + 0x5D) * work[9];
-    D_1F80000A = *(s8 *)(work + 0x5E) * work[9];
-    D_1F80000C = *(s8 *)(work + 0x5F) * work[9];
+    scratchpadExtentState = work[9] * 12;
+    scratchpadWidthState = *(s8 *)(work + 0x5D) * work[9];
+    scratchpadCentreXState = *(s8 *)(work + 0x5E) * work[9];
+    scratchpadCentreYState = *(s8 *)(work + 0x5F) * work[9];
     i = 0;
     colours = (u16 *)radius;
 
     do {
         primitive = (POLY_G3 *)g_PrimCursor;
-        func_8017A97C(primitive);
+        seedTrianglePrimitive(primitive);
         SetSemiTrans(primitive, 1);
         phase = i << 9;
         primitive->x0 = centre_x;

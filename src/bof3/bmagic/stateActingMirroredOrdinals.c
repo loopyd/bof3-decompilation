@@ -21,19 +21,19 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * panel slots are 3 and above, so the unsigned compare against 3 below splits
  * the two record arrays; the tail tests the same byte again after the publish
  * calls, so only a party selector takes the final helper call. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Local party record array at 0x80145E90, in main executable RAM outside this
  * overlay image, scaled by the 0x140-byte party stride. The 0x74-byte head the
  * body copies out of it is the record image the exact battle lift
  * copySelectedWorkToQueuedSlot copies into the same slot store from the full
  * record base. */
-extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 
 /* Enemy record array at 0x801EB630, in main executable RAM outside this overlay
  * image, scaled by the 0x118-byte enemy stride; the acting battler selector minus
  * three indexes it. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
 
 /* Queued slot store at 0x801EC330 in main executable RAM, whose 0x78-byte stride
  * this body scales the allocated index by to reach the copy destination. The
@@ -41,14 +41,14 @@ extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
  * $at,$at,offset` + `sb|sw %lo(ADDR)($at)`, so every addressed field keeps its
  * own flat symbol rather than one shared record base: bytes +0x01, +0x02, +0x05,
  * +0x06, +0x09 and +0x0B and the pointer word at +0x74. */
-extern u8 D_801EC330[]; /* @source 0x801EC330 @kind data */
+extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC332[]; /* @source 0x801EC332 @kind data */
 extern u8 D_801EC335[]; /* @source 0x801EC335 @kind data */
 extern u8 D_801EC336[]; /* @source 0x801EC336 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared slot-4 event dispatcher of the battle overlays at 0x800AEF98, outside
  * this overlay image and owned by the battle targets; the first argument is a
@@ -180,16 +180,16 @@ void stateActingMirroredOrdinals(
   func_800AEF98(0xC, 2);
   for (i = 0; i < 4; i++) {
     slot = claimFreeActionSlot(1, 0x2E);
-    sel = D_80146374;
+    sel = actingBattlerIndexState;
     if (sel < 3) {
       BmagicMagic02003SlotBody *src =
-          (BmagicMagic02003SlotBody *)&D_80145E90[sel * 0x140];
-      *(BmagicMagic02003SlotBody *)&D_801EC330[(u8)slot * 0x78] =
+          (BmagicMagic02003SlotBody *)&partyWorkRecordTable[sel * 0x140];
+      *(BmagicMagic02003SlotBody *)&queuedSlotStoreTable[(u8)slot * 0x78] =
           *(BmagicMagic02003SlotBody *)src;
     } else {
       BmagicMagic02003SlotBody *src =
-          (BmagicMagic02003SlotBody *)&D_801EB630[(sel - 3) * 0x118];
-      *(BmagicMagic02003SlotBody *)&D_801EC330[(u8)slot * 0x78] =
+          (BmagicMagic02003SlotBody *)&enemyReserveRecordsTable[(sel - 3) * 0x118];
+      *(BmagicMagic02003SlotBody *)&queuedSlotStoreTable[(u8)slot * 0x78] =
           *(BmagicMagic02003SlotBody *)src;
     }
     offset = (u8)slot * 0x78;
@@ -198,22 +198,22 @@ void stateActingMirroredOrdinals(
     D_801EC332[offset] = 0;
     D_801EC336[offset] = 1;
     D_801EC339[offset] = (i ^ 3) + 1;
-    D_801EC33B[offset] = i ^ 3;
-    *(u32 *)&D_801EC3A4[offset] = (u32)D_1F800044;
+    actionSlotSelectorTable[offset] = i ^ 3;
+    *(u32 *)&actionSlotPointerTable[offset] = (u32)D_1F800044;
   }
   slot = claimFreeActionSlot(1, 0x2E);
-  sel = D_80146374;
+  sel = actingBattlerIndexState;
   if (sel < 3) {
     BmagicMagic02003SlotBody *src =
-        (BmagicMagic02003SlotBody *)&D_80145E90[sel * 0x140];
+        (BmagicMagic02003SlotBody *)&partyWorkRecordTable[sel * 0x140];
     BmagicMagic02003SlotBody *dst =
-        (BmagicMagic02003SlotBody *)&D_801EC330[(u8)slot * 0x78];
+        (BmagicMagic02003SlotBody *)&queuedSlotStoreTable[(u8)slot * 0x78];
     *dst = *src;
   } else {
     BmagicMagic02003SlotBody *src =
-        (BmagicMagic02003SlotBody *)&D_801EB630[(sel - 3) * 0x118];
+        (BmagicMagic02003SlotBody *)&enemyReserveRecordsTable[(sel - 3) * 0x118];
     BmagicMagic02003SlotBody *dst =
-        (BmagicMagic02003SlotBody *)&D_801EC330[(u8)slot * 0x78];
+        (BmagicMagic02003SlotBody *)&queuedSlotStoreTable[(u8)slot * 0x78];
     *dst = *src;
   }
   offset = (u8)slot * 0x78;
@@ -223,12 +223,12 @@ void stateActingMirroredOrdinals(
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x2E;
   record = record801EB4E0;
-  *(u32 *)&D_801EC3A4[offset] = (u32)work;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
   D_1F800044[0x27] = (u8)func_800AFB48(record);
   D_1F800044[0x28] = record801EB4E0[0x28];
   D_1F800044[0x24] = record801EB4E0[0x24];
   func_800AF8F0(D_1F800044);
-  if (D_80146374 < 3) {
+  if (actingBattlerIndexState < 3) {
     func_800AFC98(2, 0);
   }
   record801EB4E0[0] |= 0x40;

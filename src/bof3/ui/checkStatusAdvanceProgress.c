@@ -17,7 +17,7 @@ void checkStatusAdvanceProgress(void) {
   if (areaStatusCode == 0xF9) {
     fairyProgress[0] += 1;
   } else {
-    func_80150224(0xF8);
+    startFrontendAction(0xF8);
     *state = 2;
   }
 }

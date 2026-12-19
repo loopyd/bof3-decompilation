@@ -3,10 +3,10 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801FD684
- * @behavior Runs the shared front-end startup helper func_8015C088 and then
+ * @behavior Runs the shared front-end startup helper startFrontendSession and then
  * requests primary scene state 0x1A with secondary sub-state 0x19: it stores
  * 0x19 in the shared sub-state byte D_80146875 and then 0x1A in the shared state
  * byte D_80146874. Takes no arguments and returns nothing; its 0x18-byte frame
@@ -28,7 +28,7 @@ void func_8015C088(void);
  * @residual none
  */
 void requestPrimarySubstate19(void) {
-  func_8015C088();
+  startFrontendSession();
   D_80146875 = 0x19;
   D_80146874 = 0x1A;
 }

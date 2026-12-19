@@ -24,7 +24,7 @@ void selectNextAvailableEntry(void) {
   work[30] = 0;
   for (;;) {
     s32 index = work[31];
-    if (D_80144FE4[index] != 0) {
+    if (entryAvailabilityTable[index] != 0) {
       goto selected;
     }
     work[31] = index + 1;

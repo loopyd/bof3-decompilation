@@ -3,7 +3,7 @@
 /* Shared field record of the main executable this overlay edits: a 164-byte
  * record whose slot bytes sit at 0x0E through 0x13, the same six bytes the
  * overlay helper setFieldRecordSlotValue writes by slot. It is rebuilt here
- * through func_80164A44 once the slots below have been committed. */
+ * through rebuildFieldRecord once the slots below have been committed. */
 extern u8 D_80144DE4[]; /* @source 0x80144DE4 @kind data */
 
 /* First of the six shared slot bytes 0x80144DF2 through 0x80144DF7, which are
@@ -25,7 +25,7 @@ extern u8 D_801D8EE0[]; /* @source 0x801D8EE0 @kind data */
 /* Main-exe slot setter: the helper group of the slot, the new byte value, 1 and
  * 0. Its result is discarded here, so the widths are the ones observed at the
  * reviewed call sites. */
-extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 
 /* Main-exe gate called with the same helper group and the shared slot byte the
  * store has not replaced yet. Its result is discarded here. */
@@ -33,7 +33,7 @@ extern u8 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @s
 
 /* Main-exe field-record rebuild helper, called with the address of the record
  * whose slot bytes this body just updated. */
-extern void func_80164A44(void *record); /* @source 0x80164A44 */
+extern void rebuildFieldRecord(void *record); /* @source 0x80164A44 */
 
 /* @source 0x801D1E8C
  * @behavior Commits the pending six-slot snapshot of the BATE overlay into the
@@ -43,13 +43,13 @@ extern void func_80164A44(void *record); /* @source 0x80164A44 */
  *           when its snapshot byte is zero and skipped too when that snapshot
  *           byte already equals the shared slot byte, so an unchanged or empty
  *           slot costs no call. A differing slot first calls the main-exe slot
- *           setter func_801665A0 with the slot's helper group from the six-byte
+ *           setter setSlotGroupValue with the slot's helper group from the six-byte
  *           table 0x801D875C, the snapshot byte, 1 and 0; it then calls the
  *           main-exe gate addGroupedEntryQuantity with the same group and the shared byte
  *           the store has not replaced yet, and only then stores the snapshot
  *           byte into the shared slot byte. Both helper answers are discarded.
  *           After the walk it rebuilds the field record 0x80144DE4 through
- *           func_80164A44. Nothing is returned; the 0x38-byte frame keeps the
+ *           rebuildFieldRecord. Nothing is returned; the 0x38-byte frame keeps the
  *           return address at 0x34, the three saved registers at 0x28 through
  *           0x30 and the six pointer cells 0x10 through 0x27.
  * @status exact
@@ -74,9 +74,9 @@ void commitBateSnapshotField(void) {
     if (D_801D8EE0[i] == *slotFields[i]) {
       continue;
     }
-    func_801665A0(D_801D875C[i], D_801D8EE0[i], 1, 0);
+    setSlotGroupValue(D_801D875C[i], D_801D8EE0[i], 1, 0);
     addGroupedEntryQuantity(D_801D875C[i], *slotFields[i], 1, 0);
     *slotFields[i] = D_801D8EE0[i];
   }
-  func_80164A44(D_80144DE4);
+  rebuildFieldRecord(D_80144DE4);
 }

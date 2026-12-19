@@ -17,7 +17,7 @@ void renderModeBands(void) {
   slot_offset = 0x44u;
   scratch = PSX_REF(u8*, SPAD_BASE + slot_offset);
   handler_index = scratch[3];
-  D_801D2714[handler_index]();
+  bandModeStepTable[handler_index]();
 
   projectScratchScreenPosition();
 

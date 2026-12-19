@@ -9,9 +9,9 @@
 void storeSlot3AdvanceSubstate(void) {
   u8 value;
 
-  *D_801EB4D8 = queryAvailableBattlerSlot(3);
+  *activeSelectionSlotState = queryAvailableBattlerSlot(3);
   value = D_801462E4;
   battleSelectionGate = 1;
-  D_80145AC8 = 0;
+  panelExitHighState = 0;
   D_801462E4 = value + 1;
 }

@@ -15,18 +15,18 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * saved pointer to 0x1F800000, and the second loop takes 0x1F800004 as its base
  * and reaches the inner radius and the colour lanes through the pointer one
  * word below it. */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Scratchpad colour words: 0x1F80000C takes four times work byte 9 and the
  * three words at 0x1F800010, 0x1F800014 and 0x1F800018 take the three channels
  * of the entry that the fourth argument selects, each times work byte 9. The
  * setup writes them through absolute `lui $at` stores and the two loops re-read
  * the three channels as word offsets of the 0x1F800000 pointer. */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
-extern s32 D_1F800010; /* @source 0x1F800010 @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
+extern s32 turnDeltaPointerState; /* @source 0x1F800010 @kind data */
 extern s32 scratchpadVectors; /* @source 0x1F800014 @kind data */
-extern s32 D_1F800018; /* @source 0x1F800018 @kind data */
+extern s32 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* Colour table at 0x801F038C inside this overlay image: three byte lanes per
  * entry, addressed through one shared scaled index of the third argument, the
@@ -46,7 +46,7 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  * cursor primitive of every fan pass before the semi-transparency arm, the
  * position the exact draw-group siblings of the bmagic overlays give their own
  * seed helper. */
-extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
+extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
 
 /* Shared graphic-type query feeding the draw-mode texture-page selection: 0x125
  * when it reports 1 or 2 and 0x55 otherwise, the same pair the exact sibling
@@ -135,21 +135,21 @@ void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
   GpuAppendPrim(g_battle_work[0x29], 0xC);
 
   rad = radius;
-  inner = &D_1F800000;
+  inner = &scratchpadTypeFlagsTable;
   *inner = rad;
-  D_1F800004 = rad + rad / 2;
+  scratchpadAngleState = rad + rad / 2;
   work = g_battle_work;
-  D_1F80000C = work[9] << 2;
+  scratchpadCentreYState = work[9] << 2;
   index = (colorIndex & 0xFF) * 3;
-  D_1F800010 = D_801F038C[index] * work[9];
+  turnDeltaPointerState = D_801F038C[index] * work[9];
   scratchpadVectors = D_801F038D[index] * work[9];
-  D_1F800018 = D_801F038E[index] * work[9];
+  scratchpadEdgeZState = D_801F038E[index] * work[9];
 
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   i = 0;
   for (; i < 0x20; i++) {
     prim = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(prim);
+    seedTrianglePrimitive(prim);
     SetSemiTrans(prim, 1);
     prim->x0 = x;
     prim->y0 = y;
@@ -170,7 +170,7 @@ void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
   }
 
   i = 0;
-  outer = &D_1F800004;
+  outer = &scratchpadAngleState;
   tint = outer - 1;
   for (; i < 0x20; i++) {
     quad = (POLY_G4 *)g_PrimCursor;

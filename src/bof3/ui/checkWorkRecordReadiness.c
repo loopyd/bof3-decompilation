@@ -16,8 +16,8 @@ u8 checkWorkRecordReadiness(void) {
     return 1;
   }
   for (index = 0; index < D_80146254; index++) {
-    record = &D_80145E90[index * 0x140];
-    D_80146250 = record;
+    record = &partyWorkRecordTable[index * 0x140];
+    publishedWorkRecordState = record;
     g_game_work = (struct GameWorkArea*)record;
     for (slot = 0; slot < 3; slot++) {
       if (D_80144F5A[slot] == record[0x79]) {

@@ -2,15 +2,15 @@
 
 extern u8 D_80146254;
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x801FE698
  * @behavior Overlay per-record callback: it first re-arms the overlay effect
- * group for the ids 7, 2 and 0x0A through func_80166E88(7, 2, 0x0A, 0), then
+ * group for the ids 7, 2 and 0x0A through armEffectGroup(7, 2, 0x0A, 0), then
  * clears the shared live-local work-record count byte D_80146254, then runs the
- * per-id effect teardown func_801C187C with the constant id 0x0A, and finishes
+ * per-id effect teardown tearEffectById with the constant id 0x0A, and finishes
  * with the helper func_801C1630. It ignores the record pointer and the second
  * argument its caller passes, reads no other memory and writes none; the
  * 0x18-byte frame only keeps $ra across the four calls, the three leading
@@ -24,7 +24,7 @@ void func_801C1630(void);
  * D_80146254: entry 8 stateRecordsEffectSlots
  * (0x801FE800) tears down ids 7, 8 and 4, and entry 9
  * armEffectGroupSlots (0x801FE840) arms
- * those same three ids through func_80166E88(7, 8, 4, 0); entries 6 and 7 of the
+ * those same three ids through armEffectGroup(7, 8, 4, 0); entries 6 and 7 of the
  * table (0x801FE760, 0x801FE7AC) and entry 5 (0x801FE740) use the same helper
  * set.
  * @status exact
@@ -32,8 +32,8 @@ void func_801C1630(void);
  * @residual none
  */
 void armEffectGroupEffect(void) {
-  func_80166E88(7, 2, 0xA, 0);
+  armEffectGroup(7, 2, 0xA, 0);
   D_80146254 = 0;
-  func_801C187C(0xA);
+  tearEffectById(0xA);
   func_801C1630();
 }

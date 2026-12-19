@@ -3,7 +3,7 @@
 extern s8 D_801490C7;
 extern u16 D_801490A8;
 /* @source 0x801D4285 @kind bss — shared mode index: selects the handler from
- * the D_801D41E0 table and is set to 6 when an entry action starts
+ * the modeDispatchTable table and is set to 6 when an entry action starts
  * (include/bof3/ui/sisyou00_internal.h). */
 extern u8 D_801D4285;
 

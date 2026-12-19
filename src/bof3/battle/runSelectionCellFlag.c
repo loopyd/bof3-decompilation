@@ -18,6 +18,6 @@ void runSelectionCellFlag(void)
   if (index < 3) {
     battlerFlagRecords[index].flags_00 |= 0x100;
   } else {
-    D_801EB734[index - 3].word_00 |= 0x100;
+    enemyStatusFlagsTable[index - 3].word_00 |= 0x100;
   }
 }

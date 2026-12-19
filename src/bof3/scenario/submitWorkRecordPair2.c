@@ -3,7 +3,7 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
-void func_80196718(void *arg0);
+void submitBattleRecord(void *arg0);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -15,7 +15,7 @@ extern void stateClearWorkHead(void);
  * 0x801FCF50, which dispatchSpreadHandler selects
  * with byte 1 of the work object published at scratchpad pointer slot
  * 0x1F800044 and calls with no arguments. Reads that work pointer, submits the
- * 0x98-byte record at 0x80146888 selected by work byte 3 through func_80196718,
+ * 0x98-byte record at 0x80146888 selected by work byte 3 through submitBattleRecord,
  * reloads the work pointer and submits the record selected by work byte 4 the
  * same way, then calls stateClearWorkHead, which clears the scratchpad work-area
  * header flags_00, unk_01, flags_02 and pad_03[0..1]. It writes no other state.
@@ -31,7 +31,7 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void submitWorkRecordPair2(void) {
-  func_80196718(&workRecordTable[scratchpadWorkPointer[3] * 0x98]);
-  func_80196718(&workRecordTable[scratchpadWorkPointer[4] * 0x98]);
+  submitBattleRecord(&workRecordTable[scratchpadWorkPointer[3] * 0x98]);
+  submitBattleRecord(&workRecordTable[scratchpadWorkPointer[4] * 0x98]);
   stateClearWorkHead();
 }

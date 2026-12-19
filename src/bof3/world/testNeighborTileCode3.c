@@ -16,25 +16,25 @@ extern u8 fairyProgress;
 /* Scratchpad byte counting matching neighbour probes.
  * @source 0x1F800000 @kind data
  */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared flag tester of the main executable. */
-extern s32 func_8015B5D4(u32 bank, s32 flag); /* @source 0x8015B5D4 */
+extern s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 /* Shared front-end startup helper of the main executable. */
-void func_8015C088(void);
+void startFrontendSession(void);
 /* Map code probe of the shared main executable. */
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 
 /* @source 0x801F3CF0
  * @behavior Overlay handler that runs only when the shared front-side byte
- *           0x80143F03 reads 2 and the flag tester func_8015B5D4 reports flag
+ *           0x80143F03 reads 2 and the flag tester testSharedFlagBit reports flag
  *           0x73 of bank 0x80144F28 clear. It clears scratchpad byte
  *           0x1F800000 and probes the map cell at the supplied packed signed
  *           coordinate pair and, when their low halves are nonzero, the cells
  *           one column further, one row further and both one column and one
  *           row further through readMapCellCode, incrementing that scratch byte
  *           for every probe whose low byte is 0x89. When the scratch count is
- *           nonzero it runs func_8015C088 and writes 0x30 to 0x801448EB and
+ *           nonzero it runs startFrontendSession and writes 0x30 to 0x801448EB and
  *           0x14 to 0x801448EC. Every path returns 0.
  * @status exact
  * @match 100.00
@@ -44,30 +44,30 @@ s32 testNeighborTileCode(s32 x, s32 y) {
   if (D_80143F03 != 2) {
     return 0;
   }
-  if (func_8015B5D4((u32)&exeFlagBank, 0x73) != 0) {
+  if (testSharedFlagBit((u32)&exeFlagBank, 0x73) != 0) {
     return 0;
   }
-  D_1F800000[0] = 0;
+  scratchpadTypeFlagsTable[0] = 0;
   if ((readMapCellCode(x >> 16, y >> 16) & 0xFF) == 0x89) {
-    D_1F800000[0] = D_1F800000[0] + 1;
+    scratchpadTypeFlagsTable[0] = scratchpadTypeFlagsTable[0] + 1;
   }
   if ((x & 0xFFFF) != 0) {
     if ((readMapCellCode((x >> 16) + 1, y >> 16) & 0xFF) == 0x89) {
-      D_1F800000[0] = D_1F800000[0] + 1;
+      scratchpadTypeFlagsTable[0] = scratchpadTypeFlagsTable[0] + 1;
     }
   }
   if ((y & 0xFFFF) != 0) {
     if ((readMapCellCode(x >> 16, (y >> 16) + 1) & 0xFF) == 0x89) {
-      D_1F800000[0] = D_1F800000[0] + 1;
+      scratchpadTypeFlagsTable[0] = scratchpadTypeFlagsTable[0] + 1;
     }
   }
   if (((x & 0xFFFF) != 0) && ((y & 0xFFFF) != 0)) {
     if ((readMapCellCode((x >> 16) + 1, (y >> 16) + 1) & 0xFF) == 0x89) {
-      D_1F800000[0] = D_1F800000[0] + 1;
+      scratchpadTypeFlagsTable[0] = scratchpadTypeFlagsTable[0] + 1;
     }
   }
-  if ((D_1F800000[0] & 0xFF) != 0) {
-    func_8015C088();
+  if ((scratchpadTypeFlagsTable[0] & 0xFF) != 0) {
+    startFrontendSession();
     uiMode = 0x30;
     fairyProgress = 0x14;
   }

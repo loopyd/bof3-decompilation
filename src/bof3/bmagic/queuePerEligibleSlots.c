@@ -27,8 +27,8 @@ extern u8 D_800B6BF0[]; /* @source 0x800B6BF0 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC33A[]; /* @source 0x801EC33A @kind data */
-extern u8 D_801EC33B[]; /* @source 0x801EC33B @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotSelectorTable[]; /* @source 0x801EC33B @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable availability test, passed an unsigned byte and
  * consumed as an unsigned byte: nonzero skips the selector. */
@@ -128,10 +128,10 @@ void queuePerEligibleSlots(void) {
             D_801EC334[offset] = 8;
           }
           D_801EC339[offset] = ordinal * 5 + 1;
-          D_801EC33B[offset] = index + 3;
+          actionSlotSelectorTable[offset] = index + 3;
           D_801EC33A[offset] = ordinal * 12;
           queued = g_battle_work;
-          *(u32 *)&D_801EC3A4[offset] = (u32)published;
+          *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
           queued[0xB]++;
         }
       }
@@ -165,10 +165,10 @@ void queuePerEligibleSlots(void) {
             D_801EC334[offset] = 8;
           }
           D_801EC339[offset] = ordinal * 5 + 1;
-          D_801EC33B[offset] = index;
+          actionSlotSelectorTable[offset] = index;
           D_801EC33A[offset] = ordinal * 12;
           queued = g_battle_work;
-          *(u32 *)&D_801EC3A4[offset] = (u32)published;
+          *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
           queued[0xB]++;
         }
       }

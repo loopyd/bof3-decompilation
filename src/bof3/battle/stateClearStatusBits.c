@@ -19,9 +19,9 @@ u16 stateClearStatusBits(u8 battler_index, u16 flags)
   u8 *saved_work;
 
   if (battler_index < 3u) {
-    status = D_80145EC4[battler_index].status;
+    status = sharedPositionXState[battler_index].status;
   } else {
-    status = D_801EB664[battler_index - 3].status;
+    status = enemyActionRecordTable[battler_index - 3].status;
   }
 
   if (flags & 0x4000u) {
@@ -55,28 +55,28 @@ u16 stateClearStatusBits(u8 battler_index, u16 flags)
   if ((flags & 0x20u) && (status & 0x20u)) {
     status &= 0xFFDFu;
     if (battler_index < 3u) {
-      D_80145EC4[battler_index].unk_00 = D_801EC364[battler_index].unk_00;
-      D_80145EC4[battler_index].unk_04 = D_801EC364[battler_index].unk_04;
-      D_80145EC4[battler_index].unk_08 = D_801EC364[battler_index].unk_08;
+      sharedPositionXState[battler_index].unk_00 = slotTargetXTable[battler_index].unk_00;
+      sharedPositionXState[battler_index].unk_04 = slotTargetXTable[battler_index].unk_04;
+      sharedPositionXState[battler_index].unk_08 = slotTargetXTable[battler_index].unk_08;
     } else {
-      D_801EB664[battler_index - 3].unk_00 = D_801EC364[battler_index].unk_00;
-      D_801EB664[battler_index - 3].unk_04 = D_801EC364[battler_index].unk_04;
-      D_801EB664[battler_index - 3].unk_08 = D_801EC364[battler_index].unk_08;
+      enemyActionRecordTable[battler_index - 3].unk_00 = slotTargetXTable[battler_index].unk_00;
+      enemyActionRecordTable[battler_index - 3].unk_04 = slotTargetXTable[battler_index].unk_04;
+      enemyActionRecordTable[battler_index - 3].unk_08 = slotTargetXTable[battler_index].unk_08;
     }
   }
 
   if (battler_index < 3u) {
-    func_80196718((u8 *)D_80145E90 + battler_index * 0x140u);
+    submitBattleRecord((u8 *)partyWorkRecordTable + battler_index * 0x140u);
     saved_work = g_battle_work;
-    D_80145EC4[battler_index].status = status;
-    applied = D_80145EC4[battler_index].status;
-    g_battle_work = (u8 *)D_80145E90 + battler_index * 0x140u;
+    sharedPositionXState[battler_index].status = status;
+    applied = sharedPositionXState[battler_index].status;
+    g_battle_work = (u8 *)partyWorkRecordTable + battler_index * 0x140u;
   } else {
-    func_80196718(D_801EB2E8 + battler_index * 0x118u);
+    submitBattleRecord(battlerWorkRecordsTable + battler_index * 0x118u);
     saved_work = g_battle_work;
-    D_801EB664[battler_index - 3].status = status;
-    applied = D_801EB664[battler_index - 3].status;
-    g_battle_work = D_801EB2E8 + battler_index * 0x118u;
+    enemyActionRecordTable[battler_index - 3].status = status;
+    applied = enemyActionRecordTable[battler_index - 3].status;
+    g_battle_work = battlerWorkRecordsTable + battler_index * 0x118u;
   }
   func_801DDAB4(applied);
   g_battle_work = saved_work;

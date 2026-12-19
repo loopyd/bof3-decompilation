@@ -20,7 +20,7 @@ void clearEnemyMode(void) {
   *flags |= 0x800u;
   battleCurrentEnemyWork->unk_f5 = 0u;
   index = BATTLE_GLOBAL_HALF_63C0;
-  if ((D_801CA71C[index].mask_00 & 0x800u) == 0u) {
+  if ((selectionKindMaskTable[index].mask_00 & 0x800u) == 0u) {
     enemyReadyOrHelper2();
   }
   D_1F800044->unk_02++;

@@ -2,7 +2,7 @@
 
 /* @source 0x801E1BCC
  * @behavior normalizes adjacent byte pairs of the main-RAM skill-notes bank
- *           D_8014546C: for every outer pass i in 0..0x7E it re-seeds the
+ *           skillNotesBankTable: for every outer pass i in 0..0x7E it re-seeds the
  *           byte cursor p at the bank start and walks j from 0 while j is
  *           below the signed pass limit 0x7F - i; each step derives the next
  *           byte address q from the current cursor and, when the byte at p is
@@ -22,7 +22,7 @@ void normalizeSkillBankPairs(void) {
   u8 j;
 
   for (i = 0; i < 0x7F; i++) {
-    p = D_8014546C;
+    p = skillNotesBankTable;
     for (j = 0; j < 0x7F - i; j++) {
       q = p + 1;
       if (*p == 0 && *q != 0) {

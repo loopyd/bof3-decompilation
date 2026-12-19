@@ -24,10 +24,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void func_8014E3A0(u32 action); /* @source 0x8014E3A0 */
 
 /* Shared main-RAM byte outside this overlay's image, bound by this target's
- * generated undefined_syms_auto.txt row D_80145988 = 0x80145988. Other lifted
+ * generated undefined_syms_auto.txt row paletteStageSerialState = 0x80145988. Other lifted
  * targets in this tree describe it as a stage serial, but nothing in this
  * target establishes that role, so the name keeps the address anchor. */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 
 /* @source 0x801EECB0
  * @behavior First handler of this overlay's three-word handler table at
@@ -69,6 +69,6 @@ void stateCopyRecordTriplet(void) {
   work[14] = source[14];
   work[15] = source[15];
   func_8014E3A0(0x1A);
-  D_80145988 = D_80145988 + 1;
+  paletteStageSerialState = paletteStageSerialState + 1;
   g_battle_work[1] = g_battle_work[1] + 1;
 }

@@ -12,8 +12,8 @@ typedef struct World02Area11113FrontEndRecord {
 /* Shared scroll pair of the exe-resident world state: the halfword at
  * 0x80145EC6 and the halfword four bytes later at 0x80145ECA, both read here
  * with `lh` so they are signed halfwords. */
-extern s16 D_80145EC6[]; /* @source 0x80145EC6 @kind data */
-extern s16 D_80145ECA; /* @source 0x80145ECA @kind data */
+extern s16 sharedScrollXState[]; /* @source 0x80145EC6 @kind data */
+extern s16 sharedScrollYState; /* @source 0x80145ECA @kind data */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
  * per byte, four bytes per map column, so the original addresses it as
@@ -22,12 +22,12 @@ extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* Base of the shared 0x140-byte front-end record table and the pointer cell
  * that publishes the record the front end currently works on. */
-extern World02Area11113FrontEndRecord D_80145E90[]; /* @source 0x80145E90 @kind table */
-extern World02Area11113FrontEndRecord* D_80146250; /* @source 0x80146250 @kind unknown */
+extern World02Area11113FrontEndRecord partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
+extern World02Area11113FrontEndRecord* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
 
 /* Record published through the global pointer cell at 0x80148210; this body
  * saves and restores its halfword at +0x0A around the request call. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Selector byte of the 0x98-byte record cells the scroll-cell selection
  * writes: 0x80147A60 is byte 8 of the table based at 0x80147A58, addressed by
@@ -97,8 +97,8 @@ void publishCodeScrollOrdinal(
   u16 saved;
   u8 ordinal;
 
-  col = (D_80145ECA - 0xB1) / 2;
-  row = (D_80145EC6[0] - 0xB) / 2;
+  col = (sharedScrollYState - 0xB1) / 2;
+  row = (sharedScrollXState[0] - 0xB) / 2;
   if (row & 1) {
     cell = (const u8*)D_801F5C18 + (col & 0xFF) * 4;
     code = cell[row >> 1] & 0xF;
@@ -108,10 +108,10 @@ void publishCodeScrollOrdinal(
   }
   slot = code - 1;
   if (slot != 0xFF) {
-    ordinal = (u8)(D_80146250 - D_80145E90 + 1);
-    saved = D_80148210[5];
-    func_801AC768(D_80148210, 7, slot, ordinal, 0x10);
-    D_80148210[5] = saved;
+    ordinal = (u8)(publishedWorkRecordState - partyWorkRecordTable + 1);
+    saved = workCounterRecordState[5];
+    func_801AC768(workCounterRecordState, 7, slot, ordinal, 0x10);
+    workCounterRecordState[5] = saved;
     code = D_80147A60[slot * 0x98] & 0x7;
     SPAD_PTR_SLOT(u8, 0x44)[8] = code;
     D_80143F50 = code;

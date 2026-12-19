@@ -16,7 +16,7 @@ void activateTaskStatusC004(u8 source_index, u8 task_index, u8 record_kind_index
   u8 state;
 
   /* Record view: stride-8 state byte following the record's kind byte. */
-  state = D_801455C9[(source_index & 0xFF) * 8 + 1];
+  state = fairyRecordKindTable[(source_index & 0xFF) * 8 + 1];
 
   if (state == 0) {
     commu00ScratchTask->active = 1;

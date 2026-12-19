@@ -20,7 +20,7 @@ void loadResourceSelect(void) {
   previous = g_areaWork;
   currentState = &areaState;
   g_areaWork = &areaState;
-  D_801460E8 |= 0x40;
+  resourceInstalledFlagState |= 0x40;
   selectActiveWorkSequence(0x10);
   D_80146866 = 1;
   g_areaWork = previous;

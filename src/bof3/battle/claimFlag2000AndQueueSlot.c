@@ -20,13 +20,13 @@ void claimFlag2000QueueSlot(void) {
   index = 0;
   if (count != 0) {
     do {
-      if ((D_80145FB4[index].flags_00 & 0x2000u) != 0u) {
+      if ((battlerGuardFlagTable[index].flags_00 & 0x2000u) != 0u) {
         return;
       }
       index += 1;
     } while (index < count);
   }
-  work = D_80146250;
+  work = publishedWorkRecordState;
   work->unk_124 |= 0x2000u;
   if (work->unk_79 == 4) {
     slot = claimFreeActionSlot(0u, 0xBu) & 0xffu;
@@ -34,6 +34,6 @@ void claimFlag2000QueueSlot(void) {
     slot = claimFreeActionSlot(0u, 0xCu) & 0xffu;
   }
   scratch = D_1F800044;
-  D_801EC330[slot].ptr_74 = (u32)scratch;
+  queuedSlotStoreTable[slot].ptr_74 = (u32)scratch;
   scratch->unk_04++;
 }

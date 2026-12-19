@@ -2,7 +2,7 @@
 
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 
@@ -44,7 +44,7 @@ void stateGateCountDraw(
       record[0x0B]++;
     }
   }
-  if ((D_801454F2 != 0 && scratchpadWorkRecord[0x0B] != 0) || D_80143BB0 == 2 ||
+  if ((workGateModeState != 0 && scratchpadWorkRecord[0x0B] != 0) || D_80143BB0 == 2 ||
       (D_80146258 & 0x100u) != 0) {
     scratchpadWorkRecord[3]++;
   }

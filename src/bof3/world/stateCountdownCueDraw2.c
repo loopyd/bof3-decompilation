@@ -19,7 +19,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
  * payload and reached only through this body's cue gate; other `asm` spans of
  * this target still reference it, so the generated undefined-funcs map keeps its
  * row and no map entry is added. */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* Draw routine renderRouteQuads of this overlay at 0x801F3070: it re-reads the
  * same work record, projects its route
@@ -38,7 +38,7 @@ void renderRouteQuads(s32 arg0);
  *           the stored value read back as a signed halfword: while that value
  *           stays above zero the handler only draws. Once it reaches zero or
  *           below, the front-end phase byte D_80143BB0 gates sound cue 0x201
- *           through func_8015DF18, which fires only while that byte reads zero,
+ *           through queueFrontendCue, which fires only while that byte reads zero,
  *           and the record state byte at offset 0x02 is set to 1 so the next
  *           dispatch takes entry 1 at 0x801F2E1C, then an `asm` span of this
  *           target. The draw routine renderRouteQuads at 0x801F3070 runs on
@@ -88,7 +88,7 @@ void stateCountdownCueDraw(
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
     work = scratchpadWorkPointer;
     work[2] = 1;

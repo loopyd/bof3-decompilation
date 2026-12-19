@@ -22,7 +22,7 @@ void pickEnemyTargetSlot(void) {
   slot = 3u;
   do {
     if (checkBattlerInactiveFlag4000(slot) == 0u) {
-      value = D_801EB630[slot - 3u].unk_88;
+      value = enemyReserveRecordsTable[slot - 3u].unk_88;
       if (best < value) {
         best = value;
       }
@@ -35,8 +35,8 @@ void pickEnemyTargetSlot(void) {
   slot = 3u;
   do {
     if (checkBattlerInactiveFlag4000(slot) == 0u) {
-      if (best == D_801EB630[slot - 3u].unk_88) {
-        value = D_801EB630[slot - 3u].unk_94;
+      if (best == enemyReserveRecordsTable[slot - 3u].unk_88) {
+        value = enemyReserveRecordsTable[slot - 3u].unk_94;
         if (value <= lowest) {
           lowest = value;
           selected = slot;

@@ -9,17 +9,17 @@ typedef struct BmagicMagic08203CounterRecord {
     u8 unk_03[9];
 } BmagicMagic08203CounterRecord;
 
-extern BmagicMagic08203CounterRecord D_80145BD6[]; /* @source 0x80145BD6 @kind table */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern BmagicMagic08203CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 @kind table */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 D_800B6BF0[]; /* @source 0x800B6BF0 @kind table */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC33A[]; /* @source 0x801EC33A @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
-extern void func_80196718(void *record); /* @source 0x80196718 */
-extern void func_800AF814(u8 value); /* @source 0x800AF814 */
+extern void submitBattleRecord(void *record); /* @source 0x80196718 */
+extern void completeBattlerTarget(u8 value); /* @source 0x800AF814 */
 extern u32 func_800AED5C(u32 first, u32 second); /* @source 0x800AED5C */
 extern u32 claimFreeActionSlot(u32 kind, u32 mode); /* @source 0x801E590C */
 
@@ -45,17 +45,17 @@ void stateCountdownClaimSlot(void) {
     u32 offset;
     u8 *record;
 
-    D_80145BD6[g_battle_work[0xA]].counter_00--;
-    D_80145BD6[g_battle_work[0xA]].counter_01--;
-    D_80145BD6[g_battle_work[0xA]].counter_02--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_00--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_01--;
+    battleCounterRecordTable[g_battle_work[0xA]].counter_02--;
     if (--g_battle_work[9] == 0) {
-        func_80196718(D_8014638C);
-        func_800AF814(D_80146384);
+        submitBattleRecord(battleSourceRecordState);
+        completeBattlerTarget(D_80146384);
         if ((u8)func_800AED5C(D_800B6BF0[g_battle_work[4]], D_80146384) != 0) {
             slot = (u8)claimFreeActionSlot(1, 0x48);
             offset = slot * 0x78u;
             record = g_battle_work;
-            *(u8 **)&D_801EC3A4[offset] = record;
+            *(u8 **)&actionSlotPointerTable[offset] = record;
             D_801EC339[offset] = 1;
             D_801EC33A[offset] = 0;
             D_801EC334[offset] = record[4];
@@ -66,7 +66,7 @@ void stateCountdownClaimSlot(void) {
             D_801EC334[offset] = 8;
             D_801EC339[offset] = 1;
             D_801EC33A[offset] = 0;
-            *(u8 **)&D_801EC3A4[offset] = record;
+            *(u8 **)&actionSlotPointerTable[offset] = record;
         }
         g_battle_work[0xB]++;
         g_battle_work[1]++;

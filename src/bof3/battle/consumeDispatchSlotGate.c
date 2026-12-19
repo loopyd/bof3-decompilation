@@ -31,7 +31,7 @@ void consumeDispatchSlotGate(void) {
       next = dispatchSlot;
       *mask &= (u8)~next[1];
       if (queuedSlotKindAbsent(1) != 0u) {
-        D_801483C3 = 0;
+        battleEffectModeState = 0;
       }
       return;
     }

@@ -5,7 +5,7 @@ extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
 extern u8 fairyProgress;
 
-void func_8015C088(void);
+void startFrontendSession(void);
 
 /* @source 0x801F2CA8
  * @behavior Runs the shared front-end startup helper at 0x8015C088, writes 0x3E
@@ -25,11 +25,11 @@ void func_8015C088(void);
  *
  * Name evidence: 0x801448EB is the shared state-entry byte and 0x801448EC its
  * progress byte, the pair the exact World03 area143, World04 area167/168/171
- * and world initialisers write through func_8015C088; the in-target reviewed
+ * and world initialisers write through startFrontendSession; the in-target reviewed
  * candidate initStateSelectorTriple@0x801F2C68 writes the same two bytes from the
  * same helper. The halfword at +0x7C is the record field the in-target
  * advanceModeSequenceCue also seeds (with 9 at 0x801F2E34, through the pointer it loads
- * from D_80148208), so the store is named by its anchored offset because no
+ * from workRecordPointerState), so the store is named by its anchored offset because no
  * lifted source gives that field a semantic role.
  *
  * Shape and lever ledger: the body was seeded directly from the original bytes
@@ -61,7 +61,7 @@ void func_8015C088(void);
  *           initStateSelectorTriple@0x801F2C68 retains at 68.75 percent.
  */
 s32 initializeEntrySelector(u8 *arg0) {
-  func_8015C088();
+  startFrontendSession();
   uiMode = 0x3E;
   fairyProgress = 0;
   *(u16 *)(arg0 + 0x7C) = 5;

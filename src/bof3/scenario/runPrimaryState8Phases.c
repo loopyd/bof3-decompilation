@@ -7,7 +7,7 @@ extern u8 D_80146874;
 /* @source 0x80146864 @kind unknown */
 extern u8 g_ScenarioProgress;
 /* @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
 /* @source 0x80146867 @kind unknown */
@@ -15,7 +15,7 @@ extern u8 D_80146867;
 /* @source 0x8014686C @kind unknown */
 extern u32 D_8014686C;
 /* @source 0x80146871 @kind unknown */
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x8018E244 @kind unknown */
@@ -29,7 +29,7 @@ extern u8 D_80144F5E;
 /* @source 0x80144F5F @kind unknown */
 extern u8 D_80144F5F;
 /* @source 0x80145E90 @kind unknown */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80145F09 @kind unknown */
 extern u8 workRecordField79Table[];
 /* @source 0x801FE4E4 @kind unknown */
@@ -41,9 +41,9 @@ typedef struct {
   u32 words[0x50];
 } ScenarioWorkRecord140;
 
-void func_80150224(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015C058(void);
+void startFrontendAction(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C16B8(void);
@@ -73,7 +73,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           mode 0x19 and arms state 3. State 4 runs func_801C16B8, raises
  *           D_80146866 to 2, arms state 5 and runs resolveFrontSelection
  *           with 0x5C, 0x190000, 0x3C0000 and 0x85; state 5, at progress 4,
- *           runs func_8015C058 and clears D_80146865 to D_80146867 and both
+ *           runs releaseFrontendOverlay and clears scenarioWindowState to D_80146867 and both
  *           scene state bytes. State 10, unless D_80143BB0 already reads 2,
  *           runs func_801BE1B0 mode 6, func_801C601C mode 2 and arms state
  *           0x0B; state 11, at progress 2, runs func_801BFE34 with 0x190000,
@@ -85,16 +85,16 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           0x0F; state 15 arms 0x10 while D_80143BB0 reads zero; state 16
  *           queues action 0x23, latches the phase byte to 2 and arms 0x11;
  *           state 17, unless the phase byte reads 2, arms 0x12, runs
- *           func_801C16B8, toggles bit 0 of D_80146871, hands D_8014686C
- *           and mode 0x1C to func_8015B580 and runs resolveFrontSelection
+ *           func_801C16B8, toggles bit 0 of sharedFrontFlagState, hands D_8014686C
+ *           and mode 0x1C to setSharedFlagBit and runs resolveFrontSelection
  *           with 0x57, 0x310000, 0x2D0000 and 4. States 18, 22, 32 and 41
- *           release the overlay through func_8015C058 and clear progress and
+ *           release the overlay through releaseFrontendOverlay and clear progress and
  *           the shared state bytes. State 20, unless D_80143BB0 already
  *           reads 2, latches it to 6 and arms 0x15; state 21 arms 0x16 while
  *           it reads zero; state 30, on the same test, latches it to 7,
  *           clears D_8018E244 and arms 0x1F; state 31 arms 0x20 while the
  *           phase byte reads zero; state 40, on the same test, arms 0x29,
- *           runs func_801C16B8, toggles bit 0 of D_80146871 and runs
+ *           runs func_801C16B8, toggles bit 0 of sharedFrontFlagState and runs
  *           resolveFrontSelection with 0x57, 0x310000, 0x2D0000 and 4. The
  *           0x158-byte frame keeps $ra and the 0x140-byte swap temporary,
  *           and the 42-word case table sits in the overlay table data at
@@ -120,10 +120,10 @@ void runPrimaryState8Phases(void) {
           offsetI = i * 0x140;
           offsetJ = j * 0x140;
           if (workRecordField79Table[offsetI] > workRecordField79Table[offsetJ]) {
-            temp = *(ScenarioWorkRecord140 *)&D_80145E90[i * 0x140];
-            *(ScenarioWorkRecord140 *)&D_80145E90[i * 0x140] =
-                *(ScenarioWorkRecord140 *)&D_80145E90[j * 0x140];
-            *(ScenarioWorkRecord140 *)&D_80145E90[j * 0x140] = temp;
+            temp = *(ScenarioWorkRecord140 *)&partyWorkRecordTable[i * 0x140];
+            *(ScenarioWorkRecord140 *)&partyWorkRecordTable[i * 0x140] =
+                *(ScenarioWorkRecord140 *)&partyWorkRecordTable[j * 0x140];
+            *(ScenarioWorkRecord140 *)&partyWorkRecordTable[j * 0x140] = temp;
           }
         }
       }
@@ -166,8 +166,8 @@ void runPrimaryState8Phases(void) {
         return;
       }
 
-      func_8015C058();
-      D_80146865 = 0u;
+      releaseFrontendOverlay();
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;
@@ -231,7 +231,7 @@ void runPrimaryState8Phases(void) {
       return;
 
     case 16:
-      func_80150224(0x23);
+      startFrontendAction(0x23);
       D_80143BB0 = 2u;
       D_80146875 = 0x11u;
       return;
@@ -243,15 +243,15 @@ void runPrimaryState8Phases(void) {
 
       D_80146875 = 0x12u;
       func_801C16B8();
-      D_80146871 ^= 1u;
-      func_8015B580(D_8014686C, 0x1C);
+      sharedFrontFlagState ^= 1u;
+      setSharedFlagBit(D_8014686C, 0x1C);
       resolveFrontSelection(0x57u, 0x310000u, 0x2D0000u, 4u);
       return;
 
     case 18:
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0u;
-      D_80146865 = 0u;
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;
@@ -280,9 +280,9 @@ void runPrimaryState8Phases(void) {
       return;
 
     case 22:
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0u;
-      D_80146865 = 0u;
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;
@@ -312,9 +312,9 @@ void runPrimaryState8Phases(void) {
       return;
 
     case 32:
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0u;
-      D_80146865 = 0u;
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;
@@ -328,14 +328,14 @@ void runPrimaryState8Phases(void) {
 
       D_80146875 = 0x29u;
       func_801C16B8();
-      D_80146871 ^= 1u;
+      sharedFrontFlagState ^= 1u;
       resolveFrontSelection(0x57u, 0x310000u, 0x2D0000u, 4u);
       return;
 
     case 41:
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0u;
-      D_80146865 = 0u;
+      scenarioWindowState = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;
       D_80146875 = 0u;

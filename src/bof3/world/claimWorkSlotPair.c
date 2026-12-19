@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * pointer local. The scenario lift
  * claimTwoEffectSlotsThenActivateBothWithTemplatesScenarioScena0800_801FD07C
  * declares the same cell the same way. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* Work-record flag and row cells of the 0x98-byte-stride table in main RAM,
  * outside this overlay's image. The exact target lifts of this family reach the
@@ -27,7 +27,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * binds these addresses through the generated undefined_syms_auto.txt rows the
  * remaining asm keeps, so no target-map row is added. */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
-extern u8 D_801468BC[]; /* @source 0x801468BC @kind data */
+extern u8 scenarioBandBoundTable[]; /* @source 0x801468BC @kind data */
 extern u8 D_801468C0[]; /* @source 0x801468C0 @kind data */
 extern u8 D_801468C4[]; /* @source 0x801468C4 @kind data */
 extern u8 D_801468E4[]; /* @source 0x801468E4 @kind data */
@@ -38,14 +38,14 @@ extern u8 D_801468E4[]; /* @source 0x801468E4 @kind data */
  * setFlag40UntilWorkByte9ExpiresThenClearSelectedRecordsWorld02Area08513_801F35A0
  * gates bit 0x40 on. They are keyed against the five-row table at 0x801F3D70.
  * What the key selects is not evidenced, so both cells stay address-anchored. */
-extern u8 D_80145EDB; /* @source 0x80145EDB @kind data */
+extern u8 panelTemplateKeyState; /* @source 0x80145EDB @kind data */
 extern u8 D_80146A03; /* @source 0x80146A03 @kind data */
 
 /* Word cell at 0x80145ECC -- word 0x3C of the first 0x140-byte record based at
  * 0x80145E90, the template word clearFlag40...801F37C0 copies into a record's
  * 0x3C. This body copies that one word into offset 0x3C of both selected
  * 0x98-byte records, so it is declared at word width here. */
-extern s32 D_80145ECC; /* @source 0x80145ECC @kind data */
+extern s32 sharedPositionDepthState; /* @source 0x80145ECC @kind data */
 
 /* Read-only tables inside this payload, in the textbin region labelled
  * workStepHandlers. 0x801F3D4C is the base of a run of 0x11-byte rows this handler
@@ -74,14 +74,14 @@ extern u8 D_801F3D72[]; /* @source 0x801F3D72 @kind data */
  * passes as (0x4C, 0) / (0x36, 0); here both arguments come from the searched
  * table row.
  *
- * func_8019651C takes the selected record plus four scalar arguments, the last
+ * submitPositionEffect takes the selected record plus four scalar arguments, the last
  * one on the stack; this body passes the 0xF and the 1 in two different
  * argument positions for its two records. The roles of those scalars are not
  * evidenced, so the prototype keeps positional names. */
 s32 func_8015CA48(void); /* @source 0x8015CA48 */
 void func_801A4D54(u8* entry); /* @source 0x801A4D54 */
 void func_8014D6DC(s32 resource, s32 mode); /* @source 0x8014D6DC */
-void func_8019651C(u8* record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
+void submitPositionEffect(u8* record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F30E0
  * @behavior Work-byte-1 step handler, entry 0 of the local handler table at
@@ -104,7 +104,7 @@ void func_8019651C(u8* record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @sour
  *           by 0x1000; for the slot in work byte 4 it raises 0x34 and lowers
  *           0x38 by the same amount. It copies the shared word at 0x80145ECC
  *           into offset 0x3C of both records, sets bit 0x20 of both flag bytes,
- *           clears byte 0x5C of both, runs func_8019651C on both with the 0xF
+ *           clears byte 0x5C of both, runs submitPositionEffect on both with the 0xF
  *           and the stack argument 1 split between the second and fourth
  *           arguments, and finally arms work byte 9 to 4 and switches work byte
  *           1 to 1, the countdown and next table index
@@ -120,7 +120,7 @@ void func_8019651C(u8* record, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @sour
  *           local masked to a byte for the 3-byte row stride and the
  *           unsigned-compared bound 5; the 0x1F800000 base and the 0x80146888
  *           base are each materialised once into a saved register; and the two
- *           func_8019651C calls share that base register across the first call.
+ *           submitPositionEffect calls share that base register across the first call.
  * @status partial
  * @match 93.77
  * @residual The current build matches 286 of 305 compared instructions;
@@ -166,7 +166,7 @@ void claimWorkSlotPair(
 
   cursor = D_1F800044;
   if (cursor[0xB] != 0) {
-    key = D_80145EDB;
+    key = panelTemplateKeyState;
   } else {
     key = D_80146A03;
   }
@@ -175,7 +175,7 @@ void claimWorkSlotPair(
       break;
     }
   }
-  slot = &D_1F800000;
+  slot = &scratchpadTypeFlagsTable;
 
   *slot = cursor[3];
   func_801A4D54(D_801F3D4C + cursor[0xB] * 0x11);
@@ -187,23 +187,23 @@ void claimWorkSlotPair(
   D_1F800044 = cursor;
 
   offset = cursor[3] * 0x98;
-  accum = *(s32*)(D_801468BC + offset);
+  accum = *(s32*)(scenarioBandBoundTable + offset);
   accum -= 0x1000;
-  *(s32*)(D_801468BC + offset) = accum;
+  *(s32*)(scenarioBandBoundTable + offset) = accum;
   offset = cursor[3] * 0x98;
   accum = *(s32*)(D_801468C0 + offset);
   accum += 0x1000;
   *(s32*)(D_801468C0 + offset) = accum;
   offset = cursor[4] * 0x98;
-  accum = *(s32*)(D_801468BC + offset);
+  accum = *(s32*)(scenarioBandBoundTable + offset);
   accum += 0x1000;
-  *(s32*)(D_801468BC + offset) = accum;
+  *(s32*)(scenarioBandBoundTable + offset) = accum;
   offset = cursor[4] * 0x98;
   accum = *(s32*)(D_801468C0 + offset);
   accum -= 0x1000;
   *(s32*)(D_801468C0 + offset) = accum;
 
-  word = D_80145ECC;
+  word = sharedPositionDepthState;
   offset = cursor[4] * 0x98;
   *(s32*)(D_801468C4 + offset) = word;
   offset = cursor[3] * 0x98;
@@ -224,8 +224,8 @@ void claimWorkSlotPair(
   offset = pair[3] * 0x98;
   D_801468E4[offset] = 0;
 
-  func_8019651C(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
-  func_8019651C(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
+  submitPositionEffect(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
+  submitPositionEffect(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
   D_1F800044[9] = 4;
   D_1F800044[1] = 1;

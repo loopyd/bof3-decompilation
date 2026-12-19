@@ -61,7 +61,7 @@ typedef struct Commu00BandRecord {
  * removal scan appends the slot index it clears here, indexed by the append
  * counter at 0x80145E44.
  */
-extern u8           D_80145E30[];
+extern u8           removalQueueTable[];
 /* @source 0x80145E44 @kind unknown: notification gate byte; the settle path
  * requests UI mode 6 only while this byte, the pending queue count, and the
  * queue append index are all clear.
@@ -76,14 +76,14 @@ extern volatile u8  pendingQueueAppendIndex;
 /* @source 0x80145E60 @kind unknown: pending notification queue bytes, indexed in
  * pairs by the append index.
  */
-extern volatile u8  D_80145E60[];
+extern volatile u8  pendingNotificationTable[];
 /* @source 0x80145E61 @kind unknown: second byte of each pending notification
  * pair at 0x80145E60; it carries the row label or record index the notification
  * kind selects.
  */
 extern volatile u8  D_80145E61[];
 /* @source 0x8014688E @kind bss */
-extern u8           D_8014688E[];
+extern u8           ownerScanRecordTable[];
 /* @source 0x80146888 @kind bss: 0x98-byte commu00 task slots; the scratchpad
  * task cursor at 0x1F800044 points into this array.
  */
@@ -180,29 +180,29 @@ extern s8           weightedTickCounter;
  */
 extern u16          D_80143F00;
 /* @source 0x80144FC0 @kind unknown: shared byte that the commu00 counter-formatting
- * handler at 0x801F1318 prints into the first D_801490D8 text slot.
+ * handler at 0x801F1318 prints into the first itemNameStrings text slot.
  */
 extern u8           D_80144FC0;
 /* @source 0x80144FC1 @kind unknown: shared byte that the commu00 counter-formatting
- * handler at 0x801F1318 prints into the second D_801490D8 text slot.
+ * handler at 0x801F1318 prints into the second itemNameStrings text slot.
  */
 extern u8           D_80144FC1;
 extern u32          D_8014502C;
 /* @source 0x80145030 @kind unknown: shared counter word that the commu00
- * counter-formatting handler at 0x801F1318 prints into the fourth D_801490D8
+ * counter-formatting handler at 0x801F1318 prints into the fourth itemNameStrings
  * text slot.
  */
 extern u32          clockCounter;
 /* @source 0x80145034 @kind unknown: shared counter word that the commu00
- * counter-formatting handlers print into a D_801490D8 text slot.
+ * counter-formatting handlers print into a itemNameStrings text slot.
  */
 extern u32          D_80145034;
 /* @source 0x80145038 @kind unknown: shared counter word that the commu00
- * counter-formatting handlers print into a D_801490D8 text slot.
+ * counter-formatting handlers print into a itemNameStrings text slot.
  */
 extern u32          D_80145038;
 /* @source 0x8014503C @kind unknown: shared counter word that the commu00
- * counter-formatting handlers print into a D_801490D8 text slot.
+ * counter-formatting handlers print into a itemNameStrings text slot.
  */
 extern u32          D_8014503C;
 /* @source 0x80145024 @kind unknown: stream index hint byte; the low seven bits
@@ -239,12 +239,12 @@ extern volatile Commu00ActiveRecord fairyRecords[];
 /* @source 0x801455C9 @kind unknown: kind/owning-slot byte at +1 of the stride-8
  * active record slots; consumers compare it against record kinds and slot+1 owners.
  */
-extern u8           D_801455C9[];
+extern u8           fairyRecordKindTable[];
 /* @source 0x801455CA @kind unknown: state byte at +2 of the stride-8 active
  * record slots; the non-volatile byte view the fairy outcome draw
  * tests twice, so the compiler folds both tests into one load.
  */
-extern u8           D_801455CA[];
+extern u8           fairyRecordStateTable[];
 /* @source 0x801455CC @kind unknown: progress-anchor word at +4 of the stride-8
  * active record slots; resolveSlotRecordStates subtracts it from the shared
  * battle counter for the elapsed count.
@@ -253,20 +253,20 @@ extern u8           D_801455CC[];
 /* @source 0x801457A8 @kind unknown: kind byte at +0 of the stride-8 local
  * record slots; the variant dispatcher selects its record-kind handler from it.
  */
-extern u8           D_801457A8[];
+extern u8           localSlotKindTable[];
 /* @source 0x801457A9 @kind unknown: argument/second byte at +1 of the stride-8
  * local record slots; compared against record arguments, gated nonzero, and
  * shifted to seed a task slot's variant argument.
  */
-extern u8           D_801457A9[];
+extern u8           localSlotVariantTable[];
 /* @source 0x801457AA @kind unknown: record-kind table pair value at +2 of the
  * stride-8 local record slots; seeds a task slot's variant argument with it.
  */
-extern u8           D_801457AA[];
+extern u8           slotPairValueTable[];
 /* @source 0x801457AB @kind unknown: flags byte at +3 of the stride-8 local
  * record slots; a nonzero flag gates the unclaimed-slot counter walk.
  */
-extern u8           D_801457AB[];
+extern u8           localSlotFlagsTable[];
 /* @source 0x801457AC @kind unknown: counter snapshot word at +4 of the stride-8
  * local record slots; advanceWeightedSlotProgress and advanceCountedSlotProgress
  * publish the shared battle counter into it when a slot advance is consumed.
@@ -280,7 +280,7 @@ extern u8           D_801457EC[];
 /* @source 0x801CA28C @kind unknown: task-indexed UI record bytes; copySelectedKindTask
  * stores the selected record-kind byte at a 23-byte stride.
  */
-extern u8           D_801CA28C[];
+extern u8           taskRecordKindTable[];
 /* @source 0x80181EBA @kind table: shared EXE selection-effect record pair; the
  * 4-byte-stride entry selected by 0x80145029 carries the two effect indices at
  * bytes +0 and +1 that the frontend selection-effect helper consumes.
@@ -295,7 +295,7 @@ extern u8           paletteStageSerial;
 /* @source 0x801490D8 @kind unknown: twelve-byte item-name buffer filled from
  * the local label helper before the selected action starts.
  */
-extern u8           D_801490D8[];
+extern u8           itemNameStrings[];
 /* @source 0x801490E4 @kind unknown: terminator byte of the 0x801490D8 item-name
  * buffer.
  */
@@ -308,7 +308,7 @@ extern u8           itemNameTerminator[];
 extern s8           slotChanceTable[];
 /* @source 0x801EEC44 @kind rodata: container-local decimal format string at
  * payload offset 0x44; the commu00 counter-formatting handlers pass its address
- * as the sprintf format for each D_801490D8 text slot.
+ * as the sprintf format for each itemNameStrings text slot.
  */
 extern u8           D_801EEC44[];
 /* @source 0x801EEC48 @kind table: container-local twenty-entry band table at
@@ -325,17 +325,17 @@ extern Commu00BandRecord commu00BandTable[];
  * subtracts the first three bytes of the record selected by the local
  * record-kind slot byte from its clamped random value to pick a band.
  */
-extern u8           D_801EEC98[];
+extern u8           outcomeWeightTable[];
 
 /* Local commu00 mutable data at the tail of the T_801F24FC blob. */
 /* @source 0x801F2944 @kind unknown: two bytes cleared by commitStreamedSlotState; the
  * fairy progress state-0 handler reads byte 0 as a flag (effect group 10 when
  * set, otherwise 8) and stores a selected record index into byte 1.
  */
-extern u8           D_801F2944[2];
+extern u8           selectionGatePairState[2];
 /* @source 0x801F294C @kind unknown: four bytes cleared by commitStreamedSlotState.
  */
-extern u8           D_801F294C[4];
+extern u8           overlayStepGroupState[4];
 
 /* Local commu00 dispatch tables (data blob T_801F24FC). */
 /* @source 0x801F24FC @kind unknown: u16 table read with the source index
@@ -396,12 +396,12 @@ extern void (*progressHandlerTable6[])(void);
  * precedes the 0x801F2706 weight) -- both are walked at the same stride, so the
  * 0x801F2705 byte is a record field rather than the tail of its predecessor.
  */
-extern u8           D_801F2705[];
+extern u8           slotRedWeightTable[];
 /* @source 0x801F2706 @kind table: sixty stride-9 local weight records walked in
  * lockstep with the active-record table by accumulateKindWeightTotals, which reads the +0
  * byte of each record.
  */
-extern u8           D_801F2706[];
+extern u8           slotGreenChannelTable[];
 /* @source 0x801F2707 @kind table: +2 byte column of the sixty stride-9 local
  * slot records at 0x801F2700; advanceWeightedSlotProgress sums it over the
  * active records owned by the slot it advances.
@@ -411,20 +411,20 @@ extern u8           D_801F2707[];
  * records; advanceVillageExpansionTier sums it over the active records whose
  * kind byte equals the tier index plus one.
  */
-extern u8           D_801F2708[];
+extern u8           slotCyanChannelTable[];
 /* @source 0x801F268C @kind table: function pointers indexed by the fairy slot index byte. */
 extern void (*slotHandlerTable[])(void);
 /* @source 0x801F26CC @kind table: 6-byte label records indexed by the high
  * nibble of the stride-8 active-record state byte.
  */
-extern const Commu00FairyLabelRecord D_801F26CC[];
+extern const Commu00FairyLabelRecord fairyLevelLabelTable[];
 
 void func_8014E284(void);
-void func_80150224(s32 action_id);
-s32  func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015BAC4(u8 resource_id);
-void func_8015C058(void);
-s32  func_8015C088(void);
+void startFrontendAction(s32 action_id);
+s32  testSharedFlagBit(u32 arg0, s32 arg1);
+void selectRouteResource(u8 resource_id);
+void releaseFrontendOverlay(void);
+s32  startFrontendSession(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_801636A0(u32 arg0, u32 arg1);
 u32  func_80163EA0(void);
@@ -464,8 +464,8 @@ void dispatchProgressTable6(void);
 void clearUiSelectionState(void);
 void callCurrentTaskVariant(void);
 
-void func_801F0534(void);
-void func_801F0718(u8 source_index, u8 task_index);
+void populateFairyVillage(void);
+void activateTaskSlot(u8 source_index, u8 task_index);
 void activateVariantTaskSlot(u8 source_index, u8 task_index);
 void activateTaskRandomLabel(u8 task_index);
 

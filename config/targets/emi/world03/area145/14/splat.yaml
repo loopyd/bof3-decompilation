@@ -78,7 +78,7 @@ segments:
     - c
     - renderBeamEndFan
     - '@source: src/bof3/world/renderBeamEndFan.c'
-    - '@behavior: Overlay beam end-cap drawer: eight translucent 0x1C-byte gouraud triangles around the passed screen point, each seeded through func_8017A97C and SetSemiTrans with the grey 0x80/0x80/0 centre vertex and its two arc vertices at the cosine and sine of the current and next 0x100-step 12-bit phase scaled by the passed extent, then linked through the shared append helper with slot 1.'
+    - '@behavior: Overlay beam end-cap drawer: eight translucent 0x1C-byte gouraud triangles around the passed screen point, each seeded through seedTrianglePrimitive and SetSemiTrans with the grey 0x80/0x80/0 centre vertex and its two arc vertices at the cosine and sine of the current and next 0x100-step 12-bit phase scaled by the passed extent, then linked through the shared append helper with slot 1.'
   - - 2584
     - c
     - renderBeamBodyQuads
@@ -141,12 +141,12 @@ segments:
     - c
     - startPriorityPartyAction
     - '@source: src/bof3/world/startPriorityPartyAction.c'
-    - '@behavior: walks the four candidate bytes of the table at 0x801F5CA8 and, for each candidate, scans the D_80146254 live 0x140-byte-stride local work records for one whose party byte at 0x80145F09 equals it; on the first match it starts that candidate action through func_80150224 with the paired halfword of the table at 0x801F5CAC, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns, and with no match it still returns after both loops.'
+    - '@behavior: walks the four candidate bytes of the table at 0x801F5CA8 and, for each candidate, scans the D_80146254 live 0x140-byte-stride local work records for one whose party byte at 0x80145F09 equals it; on the first match it starts that candidate action through startFrontendAction with the paired halfword of the table at 0x801F5CAC, publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns, and with no match it still returns after both loops.'
   - - 5572
     - c
     - startBTo0E
     - '@source: src/bof3/world/startBTo0E.c'
-    - '@behavior: walks the four candidate bytes of the table at 0x801F5CB4 (8, 5, 2, 4) and, for each candidate, scans the D_80146254 live 0x140-byte-stride local work records for one whose party byte at 0x80145F09 equals it; on the first match it starts that candidate action through func_80150224 with the paired halfword of the table at 0x801F5CB8 (0x0B to 0x0E), publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns, and with no match it still returns after both loops.'
+    - '@behavior: walks the four candidate bytes of the table at 0x801F5CB4 (8, 5, 2, 4) and, for each candidate, scans the D_80146254 live 0x140-byte-stride local work records for one whose party byte at 0x80145F09 equals it; on the first match it starts that candidate action through startFrontendAction with the paired halfword of the table at 0x801F5CB8 (0x0B to 0x0E), publishes phase 2 in the shared front-end phase byte D_80143BB0 and returns, and with no match it still returns after both loops.'
   - - 5768
     - asm
     - copyAndTerminateRecord
@@ -154,7 +154,7 @@ segments:
     - c
     - statePublishedSharedIs
     - '@source: src/bof3/world/statePublishedSharedIs.c'
-    - '@behavior: Queries the shared byte-result selector func_80166140 with the constant 0xB and, when the byte-extended result is nonzero, advances the halfword at offset 0x0A of the work record published through the main-RAM pointer cell 0x80148210 by 3.'
+    - '@behavior: Queries the shared byte-result selector querySharedSelector with the constant 0xB and, when the byte-extended result is nonzero, advances the halfword at offset 0x0A of the work record published through the main-RAM pointer cell 0x80148210 by 3.'
   - - 5964
     - c
     - callValue1
@@ -165,7 +165,7 @@ segments:
     - c
     - setupFrontEndState
     - '@source: src/bof3/world/setupFrontEndState.c'
-    - '@behavior: Runs the shared front-end startup helper func_8015C088 and then writes the shared state-entry tuple 0x801448EB = 0x2C, 0x801448EC = 0 and 0x801448ED = 0xF. No in-image jal or pointer word addresses this 64-byte handler, so the overlay reaches it from outside its payload.'
+    - '@behavior: Runs the shared front-end startup helper startFrontendSession and then writes the shared state-entry tuple 0x801448EB = 0x2C, 0x801448EC = 0 and 0x801448ED = 0xF. No in-image jal or pointer word addresses this 64-byte handler, so the overlay reaches it from outside its payload.'
   - - 6108
     - asm
     - checkFlag45Bounds
@@ -173,12 +173,12 @@ segments:
     - c
     - requestMatchedRowSubstate
     - '@source: src/bof3/world/requestMatchedRowSubstate.c'
-    - '@behavior: Overlay entry gate of the 0x14 state family: it walks the seven four-byte rows of the payload table at 0x801F5CC0 with both byte arguments zero-extended and takes the first row whose first two bytes equal those arguments and whose third byte low nibble equals the leading byte of the main-RAM game-mode record 0x80145E98. When no row matches it answers 0; on a match it waits through the shared flag helper func_8015B5D4(D_80144EF0, 9) and answers 0 while that flag is clear, otherwise it runs the shared front-end startup helper func_8015C088, publishes primary state 0x14 in uiMode with the matched row fourth byte as the sub-state in fairyProgress and answers 1.'
+    - '@behavior: Overlay entry gate of the 0x14 state family: it walks the seven four-byte rows of the payload table at 0x801F5CC0 with both byte arguments zero-extended and takes the first row whose first two bytes equal those arguments and whose third byte low nibble equals the leading byte of the main-RAM game-mode record 0x80145E98. When no row matches it answers 0; on a match it waits through the shared flag helper testSharedFlagBit(D_80144EF0, 9) and answers 0 while that flag is clear, otherwise it runs the shared front-end startup helper startFrontendSession, publishes primary state 0x14 in uiMode with the matched row fourth byte as the sub-state in fairyProgress and answers 1.'
   - - 6636
     - c
     - stateMatchedRowScript
     - '@source: src/bof3/world/stateMatchedRowScript.c'
-    - '@behavior: Overlay front-end sub-state script of the primary state 0x14 family: it switches on the signed byte (fairyProgress - 2) through the 35-word jump table in the leading table data at 0x801F2C04, carrying the shared scenario byte D_80146867, clearing and setting flags of the bank 0x80144F28, claiming 0x74-byte work-record rows through findFreeRecord, stepping the countdown halfword D_801448EE through stepSpanDelegateWalk, requesting sound cues and selector contexts and walking states 2 through 0x24; every other value returns untouched.'
+    - '@behavior: Overlay front-end sub-state script of the primary state 0x14 family: it switches on the signed byte (fairyProgress - 2) through the 35-word jump table in the leading table data at 0x801F2C04, carrying the shared scenario byte D_80146867, clearing and setting flags of the bank 0x80144F28, claiming 0x74-byte work-record rows through findFreeRecord, stepping the countdown halfword frontendCountdownState through stepSpanDelegateWalk, requesting sound cues and selector contexts and walking states 2 through 0x24; every other value returns untouched.'
   - - 8432
     - c
     - stepSpanDelegateWalk
@@ -188,12 +188,12 @@ segments:
     - c
     - renderAnchorDelegateWalk
     - '@source: src/bof3/world/renderAnchorDelegateWalk.c'
-    - '@behavior: Second stage of the chained front-end effect, reached from the front-end step at 0x801F4CF0 for step values from five on. It takes the step value, subtracts five, and uses bits 9 and 10 of the first shared work record status word as a four-byte offset into the payload stage-entry table at 0x801F5CDC. Entry byte 0 indexes the shared route-step pair D_80181B00 and D_80181B01, whose signed steps the original shifts left by sixteen to 16.16; entry byte 1 is the stage length and entry byte 2 the next stage code. The body clamps the elapsed value to that length and queues the draw request 0x801F5190 for the pair from the fixed 16.16 point 0x3D8000/0x638000 to the shared record position advanced by each step times the clamped value. It answers 1 while the elapsed value stays under the length and 1 again when the entry carries no next stage code, queues cue 0x206 at the step where the length is reached, and otherwise hands that pair to the stage walk at 0x801F4EDC and answers its narrowed result.'
+    - '@behavior: Second stage of the chained front-end effect, reached from the front-end step at 0x801F4CF0 for step values from five on. It takes the step value, subtracts five, and uses bits 9 and 10 of the first shared work record status word as a four-byte offset into the payload stage-entry table at 0x801F5CDC. Entry byte 0 indexes the shared route-step pair walkStepXTable and walkStepYTable, whose signed steps the original shifts left by sixteen to 16.16; entry byte 1 is the stage length and entry byte 2 the next stage code. The body clamps the elapsed value to that length and queues the draw request 0x801F5190 for the pair from the fixed 16.16 point 0x3D8000/0x638000 to the shared record position advanced by each step times the clamped value. It answers 1 while the elapsed value stays under the length and 1 again when the entry carries no next stage code, queues cue 0x206 at the step where the length is reached, and otherwise hands that pair to the stage walk at 0x801F4EDC and answers its narrowed result.'
   - - 8924
     - c
     - drawRecordAnchorStage
     - '@source: src/bof3/world/drawRecordAnchorStage.c'
-    - '@behavior: Third stage of the chained front-end effect, reached from the fixed-anchor stage drawer at 0x801F4DA4 with the stage code that drawer selects. It takes the elapsed step value and the stage code, subtracts five from the elapsed value, and indexes the shared 0x98-byte work records with the code to read that record packed status word. Bits 9 and 10 of the word pick one of the four four-byte entries of the payload stage-entry table, which the code selects as D_801F5CEC when it reads exactly one and D_801F5CFC otherwise. Entry byte 0 indexes the shared route-step pair D_80181B00 and D_80181B01, whose signed steps the original shifts left by sixteen to 16.16; entry byte 1 is the stage length and entry byte 2 the next stage code. The body clamps the elapsed value to that length and queues the draw request 0x801F5190 for the pair from the record position to that position advanced by each step times the clamped value. It answers 1 while the elapsed value stays under the length and 1 again when the entry carries no next stage code, queues cue 0x206 at the step that reaches the length, and otherwise hands the elapsed value and the next stage code to the stage at 0x801F504C and answers its narrowed result. The 0x20-byte frame keeps $ra, $s0 and $s1.'
+    - '@behavior: Third stage of the chained front-end effect, reached from the fixed-anchor stage drawer at 0x801F4DA4 with the stage code that drawer selects. It takes the elapsed step value and the stage code, subtracts five from the elapsed value, and indexes the shared 0x98-byte work records with the code to read that record packed status word. Bits 9 and 10 of the word pick one of the four four-byte entries of the payload stage-entry table, which the code selects as D_801F5CEC when it reads exactly one and D_801F5CFC otherwise. Entry byte 0 indexes the shared route-step pair walkStepXTable and walkStepYTable, whose signed steps the original shifts left by sixteen to 16.16; entry byte 1 is the stage length and entry byte 2 the next stage code. The body clamps the elapsed value to that length and queues the draw request 0x801F5190 for the pair from the record position to that position advanced by each step times the clamped value. It answers 1 while the elapsed value stays under the length and 1 again when the entry carries no next stage code, queues cue 0x206 at the step that reaches the length, and otherwise hands the elapsed value and the next stage code to the stage at 0x801F504C and answers its narrowed result. The 0x20-byte frame keeps $ra, $s0 and $s1.'
   - - 9292
     - c
     - renderExtentReturnNext
@@ -220,5 +220,5 @@ segments:
     - D_801F566C
   - - 10892
     - textbin
-    - D_801F568C
+    - candidateRecordTextTable
 - - 12588

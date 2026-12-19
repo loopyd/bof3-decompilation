@@ -5,11 +5,11 @@ extern u8 D_80143F03;
 extern u16 D_80143F04;
 extern u16 D_80146258;
 extern u8 g_ScenarioProgress;
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 extern s8 D_80146872;
 extern u8 D_80146874;
 extern u8 D_80146875;
@@ -21,15 +21,15 @@ void runSceneHandler(u8 index);
 void stateSkillAfterAbility(s32 record_index);
 /* Shared front-end helpers of the main executable. */
 void func_8014B87C(u16 countdown);
-void func_8015507C(u32 arg0, u32 arg1);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_8015B5A8(u32 arg0, s32 arg1);
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C058(void);
-void func_8015C088(void);
+void activateCellPrimitives(u32 arg0, u32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void releaseFrontendOverlay(void);
+void startFrontendSession(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161BBC(u32 arg0);
-void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 s32 func_80162D00(void);
 
 /* @source 0x801F71FC
@@ -40,41 +40,41 @@ s32 func_80162D00(void);
  * event halfword D_80143F00. Event 0 clears D_8014832E to 0x1F when flag 0x37
  * of D_8014686C is clear and sets flag 3 when flag 0x19 is set. Event 3, once
  * flag 0x1D is set, runs runSceneHandler(1), stateSkillAfterAbility(3) and (4)
- * and clears progress, D_80146865 through D_80146867, D_80146875 and sets
+ * and clears progress, scenarioWindowState through D_80146867, D_80146875 and sets
  * D_80146874 to 0x15 when flag 0x1F is clear; when flag 0x20 is clear it calls
  * func_80161BBC(0xF), loops func_80162D00 until non-zero while calling
- * func_8014B87C(1), and clears progress and D_80146865 through D_80146867.
+ * func_8014B87C(1), and clears progress and scenarioWindowState through D_80146867.
  * Event 5 switches D_80146866 through cases 0, 2, 4, 5 and 6, toggling mode
  * bits 7, advancing by 3 and setting D_80146874 to 6, arming D_8014832E with
- * 0x1F, and on case 6 clearing progress, D_80146865, D_80146867, setting
+ * 0x1F, and on case 6 clearing progress, scenarioWindowState, D_80146867, setting
  * D_80146874 to 0x11 and flags 0x19 and 0x37 when flag 0x19 is clear. Event
  * 0xB clears D_8014832E, sets progress zero and D_80146875 to 0xA and
  * D_80146874 to 0x13 when flag 0x1D is clear. Event 0xD switches D_80146866:
  * case 0, once flags 0x1A set, 0x1B clear and D_80143F03 differs from 1, runs
- * func_8015C088, clears progress, D_80146865, D_80146866, D_80146867, sets
+ * startFrontendSession, clears progress, scenarioWindowState, D_80146866, D_80146867, sets
  * D_80146875 to 5 and D_80146874 to 0x12; case 1 arms D_8014832E with 0x1F.
  * Event 0xF, once flag 0 is clear, sets flag 0 of D_8014686C, sets bit 1 of
- * D_80146871, raises mode bits 0x80, runs func_8015C088, clears progress,
- * D_80146865 through D_80146867, D_80146875, sets D_80146874 to 2 and raises
+ * sharedFrontFlagState, raises mode bits 0x80, runs startFrontendSession, clears progress,
+ * scenarioWindowState through D_80146867, D_80146875, sets D_80146874 to 2 and raises
  * mode bits 0x30. Events 0x12, 0x16, 0x17, 0x1D and 0x2D clear progress,
- * D_80146865 through D_80146867, D_80146875, D_80146874 and the halfword
+ * scenarioWindowState through D_80146867, D_80146875, D_80146874 and the halfword
  * D_80146876. Event 0x1A switches D_80146866: case 0 releases, clears progress
- * and D_80146865 through D_80146867; case 1 or 3, when flag 7 or 0xC of
- * D_8014686C is clear, clears progress, D_80146865, D_80146867 and sets
+ * and scenarioWindowState through D_80146867; case 1 or 3, when flag 7 or 0xC of
+ * D_8014686C is clear, clears progress, scenarioWindowState, D_80146867 and sets
  * D_80146875 to 4 or 0xF respectively. Event 0x1B switches D_80146866: case 0,
- * when flag 8 is clear, clears progress and D_80146865 through D_80146867 and
+ * when flag 8 is clear, clears progress and scenarioWindowState through D_80146867 and
  * sets flag 8; case 2 arms D_8014832E with 0x1F; case 4 clears progress. Event
  * 0x1C switches D_80146866: case 0, when flag 0x15 is clear, clears progress,
- * D_80146865 through D_80146867, D_8014832E and D_80146875 and sets D_80146874
- * to 0x10; case 2 sets flag 0x16 of D_8014686C and calls func_8015507C(0x27,
- * 0x15). Event 0x5A, when bit 1 of D_80146871 is set and flag 2 clear, sets
+ * scenarioWindowState through D_80146867, D_8014832E and D_80146875 and sets D_80146874
+ * to 0x10; case 2 sets flag 0x16 of D_8014686C and calls activateCellPrimitives(0x27,
+ * 0x15). Event 0x5A, when bit 1 of sharedFrontFlagState is set and flag 2 clear, sets
  * flag 2, runs func_8015D404(0, 0), calls func_80161BBC(0x4D), loops
  * func_80162D00 until non-zero while calling func_8014B87C(1), then queues
- * func_80161C20(0x4D, 0x64, 8). Event 0x10 clears progress, D_80146865
+ * activateFrontendSelection(0x4D, 0x64, 8). Event 0x10 clears progress, scenarioWindowState
  * through D_80146867, D_80146875, D_80146874 and D_80146876 and, when bit 1 of
- * D_80146871 is set and D_80143F04 reads 0x5A, clears flag 2, runs
+ * sharedFrontFlagState is set and D_80143F04 reads 0x5A, clears flag 2, runs
  * func_8015D404(0, 0), calls func_80161BBC(0x11), loops func_80162D00 until
- * non-zero while calling func_8014B87C(1), then queues func_80161C20(0x11,
+ * non-zero while calling func_8014B87C(1), then queues activateFrontendSelection(0x11,
  * 0x64, 8). It takes no arguments and returns nothing; its 0x18-byte frame
  * keeps $ra and $s0. The span is a complete function with its own prologue and
  * one jr $ra, holds no byte-identical copy in the payload set, and was written
@@ -85,33 +85,33 @@ s32 func_80162D00(void);
  */
 void runStartupEventHandlers(void) {
   if (D_80143F00 == 0) {
-    if (func_8015B5D4(D_8014686C, 0x37) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x37) == 0) {
       D_8014832E = 0x1F;
     }
-    if (func_8015B5D4(D_8014686C, 0x19) != 0) {
-      func_8015B580(D_8014686C, 3);
+    if (testSharedFlagBit(D_8014686C, 0x19) != 0) {
+      setSharedFlagBit(D_8014686C, 3);
     }
   }
   if (D_80143F00 == 3) {
-    if (func_8015B5D4(D_8014686C, 0x1D) != 0) {
-      if (func_8015B5D4(D_8014686C, 0x1F) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1D) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x1F) == 0) {
         runSceneHandler(1);
         stateSkillAfterAbility(3);
         stateSkillAfterAbility(4);
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
         D_80146874 = 0x15;
         D_80146875 = 0;
       }
-      if (func_8015B5D4(D_8014686C, 0x20) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x20) == 0) {
         func_80161BBC(0xF);
         while (func_80162D00() == 0) {
           func_8014B87C(1);
         }
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
       }
@@ -135,20 +135,20 @@ void runStartupEventHandlers(void) {
       D_8014832E = 0x1F;
       break;
     case 6:
-      if (func_8015B5D4(D_8014686C, 0x19) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x19) == 0) {
         D_8014832E = 0x1F;
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146867 = 0;
         D_80146874 = 0x11;
-        func_8015B580(D_8014686C, 0x19);
-        func_8015B580(D_8014686C, 0x37);
+        setSharedFlagBit(D_8014686C, 0x19);
+        setSharedFlagBit(D_8014686C, 0x37);
       }
       break;
     }
   }
   if (D_80143F00 == 0xB) {
-    if (func_8015B5D4(D_8014686C, 0x1D) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x1D) == 0) {
       D_80146874 = 0x13;
       D_8014832E = 0;
       g_ScenarioProgress = 0;
@@ -160,13 +160,13 @@ void runStartupEventHandlers(void) {
 
     switch (*mode) {
     case 0:
-      if (func_8015B5D4(D_8014686C, 0x1A) != 0 &&
-          func_8015B5D4(D_8014686C, 0x1B) == 0 &&
+      if (testSharedFlagBit(D_8014686C, 0x1A) != 0 &&
+          testSharedFlagBit(D_8014686C, 0x1B) == 0 &&
           D_80143F03 != 1) {
         D_8014832E = 0;
-        func_8015C088();
+        startFrontendSession();
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         *mode = 0;
         D_80146875 = 5;
         D_80146867 = 0;
@@ -179,16 +179,16 @@ void runStartupEventHandlers(void) {
     }
   }
   if (D_80143F00 == 0xF) {
-    if (func_8015B5D4(D_8014686C, 0) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0) == 0) {
       u8 *flags;
 
-      func_8015B580(D_8014686C, 0);
-      flags = &D_80146871;
+      setSharedFlagBit(D_8014686C, 0);
+      flags = &sharedFrontFlagState;
       *flags |= 1;
       D_80146258 |= 0x80;
-      func_8015C088();
+      startFrontendSession();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;
@@ -199,7 +199,7 @@ void runStartupEventHandlers(void) {
   if (D_80143F00 == 0x12 || (u32)(D_80143F00 - 0x16) < 2 ||
       D_80143F00 == 0x1D || D_80143F00 == 0x2D) {
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
@@ -211,24 +211,24 @@ void runStartupEventHandlers(void) {
 
     switch (*mode) {
     case 0:
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *mode = 0;
       D_80146867 = 0;
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 7) == 0) {
+      if (testSharedFlagBit(D_8014686C, 7) == 0) {
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146867 = 0;
         D_80146875 = 4;
       }
       break;
     case 3:
-      if (func_8015B5D4(D_8014686C, 0xC) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0xC) == 0) {
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146867 = 0;
         D_80146875 = 0xF;
       }
@@ -241,12 +241,12 @@ void runStartupEventHandlers(void) {
     case 3:
       break;
     case 0:
-      if (func_8015B5D4(D_8014686C, 8) == 0) {
+      if (testSharedFlagBit(D_8014686C, 8) == 0) {
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_8015B580(D_8014686C, 8);
+        setSharedFlagBit(D_8014686C, 8);
       }
       break;
     case 2:
@@ -262,9 +262,9 @@ void runStartupEventHandlers(void) {
 
     switch (*mode) {
     case 0:
-      if (func_8015B5D4(D_8014686C, 0x15) == 0) {
+      if (testSharedFlagBit(D_8014686C, 0x15) == 0) {
         g_ScenarioProgress = 0;
-        D_80146865 = 0;
+        scenarioWindowState = 0;
         *mode = 0;
         D_80146867 = 0;
         D_8014832E = 0;
@@ -275,38 +275,38 @@ void runStartupEventHandlers(void) {
     case 1:
       break;
     case 2:
-      func_8015B580(D_8014686C, 0x16);
-      func_8015507C(0x27, 0x15);
+      setSharedFlagBit(D_8014686C, 0x16);
+      activateCellPrimitives(0x27, 0x15);
       break;
     }
   }
   if (D_80143F00 == 0x5A) {
-    if ((D_80146871 & 1) != 0 && func_8015B5D4(D_8014686C, 2) == 0) {
-      func_8015B580(D_8014686C, 2);
+    if ((sharedFrontFlagState & 1) != 0 && testSharedFlagBit(D_8014686C, 2) == 0) {
+      setSharedFlagBit(D_8014686C, 2);
       func_8015D404(0, 0);
       func_80161BBC(0x4D);
       while (func_80162D00() == 0) {
         func_8014B87C(1);
       }
-      func_80161C20(0x4D, 0x64, 8);
+      activateFrontendSelection(0x4D, 0x64, 8);
     }
   }
   if (D_80143F00 == 0x10) {
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;
     D_80146874 = 0;
     D_80146876 = 0;
-    if ((D_80146871 & 1) != 0 && D_80143F04 == 0x5A) {
-      func_8015B5A8(D_8014686C, 2);
+    if ((sharedFrontFlagState & 1) != 0 && D_80143F04 == 0x5A) {
+      clearSharedFlagBit(D_8014686C, 2);
       func_8015D404(0, 0);
       func_80161BBC(0x11);
       while (func_80162D00() == 0) {
         func_8014B87C(1);
       }
-      func_80161C20(0x11, 0x64, 8);
+      activateFrontendSelection(0x11, 0x64, 8);
     }
   }
   D_80146872 = 2;

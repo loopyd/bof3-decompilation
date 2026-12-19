@@ -7,7 +7,7 @@
  * @residual none
  */
 u8 mapTemplateIndex(s32 arg0) {
-  u8 var = D_80181B10[arg0 & 0xFF];
+  u8 var = fieldRecordIndexTable[arg0 & 0xFF];
 
   if ((var & 0xFF) == 7) {
     var = 0;

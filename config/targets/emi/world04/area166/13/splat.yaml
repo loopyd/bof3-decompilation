@@ -57,7 +57,7 @@ segments:
     - c
     - stateSeedStepInside
     - '@source: src/bof3/world/stateSeedStepInside.c'
-    - '@behavior: Copies the stride-2 step row selected by the work record halfword 0x36 from the table at 0x801F3748 into halfwords 0x36 and 0x3A, sets halfword 0x3E to -0x80 and byte 0x08 from the 0x3A zero test, then measures the camera window around D_80145EC8 and D_80145EC4; while inside it stores -0x100 into halfword 0x30 and increments state byte 0x02, otherwise it stores zero into halfword 0x30 and state 3.'
+    - '@behavior: Copies the stride-2 step row selected by the work record halfword 0x36 from the table at 0x801F3748 into halfwords 0x36 and 0x3A, sets halfword 0x3E to -0x80 and byte 0x08 from the 0x3A zero test, then measures the camera window around sharedPositionYState and sharedPositionXState; while inside it stores -0x100 into halfword 0x30 and increments state byte 0x02, otherwise it stores zero into halfword 0x30 and state 3.'
   - - 2408
     - c
     - stateAdvanceAfterCount

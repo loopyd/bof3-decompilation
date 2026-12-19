@@ -9,11 +9,11 @@ extern u32 battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
 
 /* Shared EXE selected-record index byte. */
-extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind unknown */
 
 /* Shared battle record base the main program keeps the current battle records
  * in; this hook passes its address as the copy source. */
-extern u8 D_801EB630[]; /* @source 0x801EB630 @kind unknown */
+extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind unknown */
 
 /* Shared main-program copy of one field group of a caller-supplied record into
  * the battle record the owner id selects, choosing the group by mode. */
@@ -32,10 +32,10 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
  * through that slot; no word of this payload holds the address and no jal
  * reaches it. It reads the shared battle flag word battleStateFlags and tests the
  * 0x6 mask of its low byte: while the mask is set it copies the owner-0 field
- * group of the shared battle record base D_801EB630 with
- * copyOwnerFieldsMode(0, D_801EB630, 0), stores 0x6D into the shared
+ * group of the shared battle record base enemyReserveRecordsTable with
+ * copyOwnerFieldsMode(0, enemyReserveRecordsTable, 0), stores 0x6D into the shared
  * scenario progress byte g_ScenarioProgress, stores 0x18 into the shared
- * selected-record index byte D_80145029 and runs initModeTuple510 at
+ * selected-record index byte frontSelectionState and runs initModeTuple510 at
  * 0x801DDED8, which seeds the three battle-global bytes with 5, 1 and 0; when
  * the mask is clear it runs initModeTuple520 at 0x801DDF00 instead, which seeds
  * those bytes with 5, 2 and 0. It takes no arguments and returns nothing, and
@@ -53,9 +53,9 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
 void setupFlagOwnerFields(
     void) {
   if (battleStateFlags & 0x6) {
-    copyOwnerFieldsMode(0, D_801EB630, 0);
+    copyOwnerFieldsMode(0, enemyReserveRecordsTable, 0);
     g_ScenarioProgress = 0x6D;
-    D_80145029 = 0x18;
+    frontSelectionState = 0x18;
     initModeTuple510();
   } else {
     initModeTuple520();

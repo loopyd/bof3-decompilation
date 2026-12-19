@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x80145ECC @kind unknown */
-extern u32 D_80145ECC;
+extern u32 sharedPositionDepthState;
 /* @source 0x1F800044 @kind data */
 extern u8 *scratchWorkPointerAt1;
 
@@ -25,9 +25,9 @@ void stateSeedCountdownAdvance(void) {
     u32 third;
 
     work = scratchWorkPointerAt1;
-    FIELD_REF(u32, work, 0x64) = D_80145EC4;
-    FIELD_REF(u32, work, 0x68) = D_80145EC8;
-    third = D_80145ECC;
+    FIELD_REF(u32, work, 0x64) = sharedPositionXState;
+    FIELD_REF(u32, work, 0x68) = sharedPositionYState;
+    third = sharedPositionDepthState;
     work[9] = 8;
     next = scratchWorkPointerAt1;
     FIELD_REF(u16, work, 0x2E) = 0;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_800AF764(void); /* @source 0x800AF764 @kind function */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 @kind function */
 
 /* @source 0x801EFCF4
  * @behavior Calls 0x800AF764, increments work byte 9, and subtracts
@@ -18,7 +18,7 @@ void callSubtractHalfPrevious(void) {
   s32 delta;
   u16 value;
 
-  func_800AF764();
+  updateBattleWorkPass();
   work = g_battle_work;
   counter = work[9] + 1;
   delta = ((s32)work[9] - 8) / 2;

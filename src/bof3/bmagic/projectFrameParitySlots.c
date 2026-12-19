@@ -39,7 +39,7 @@ extern u8 resourceReserveFreeRecord(void); /* @source 0x801F0628 */
 
 /* Shared main-executable helper at 0x8015D71C, invoked here with the selector
  * 0x102. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF4EC
  * @behavior Per-frame work-handler step of this overlay: entry 5 of the
@@ -56,7 +56,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           cell once, the offset word once per cursor word, and keeps no local
  *           shared between the pairs.
  *           It then re-reads the shared frame counter and, only when its low
- *           three bits are clear, invokes func_8015D71C with 0x102 and runs a
+ *           three bits are clear, invokes requestResourceSelector with 0x102 and runs a
  *           loop of 0x10 iterations: each iteration calls
  *           resourceReserveFreeRecord, masks the answer to a byte against the
  *           hoisted 0xFF failure value and skips the iteration when the pool is
@@ -109,7 +109,7 @@ void projectFrameParitySlots(void) {
   }
 
   if ((D_80143E6C & 7u) == 0) {
-    func_8015D71C(0x102);
+    requestResourceSelector(0x102);
     for (i = 0; i < 0x10; i++) {
       index = resourceReserveFreeRecord();
       if (index == 0xFF) {

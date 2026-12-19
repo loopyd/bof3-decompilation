@@ -8,7 +8,7 @@ extern u8 D_80144DF6; /* @source 0x80144DF6 @kind data */
 extern u8 D_80144DF7; /* @source 0x80144DF7 @kind data */
 extern u8 D_80148338; /* @source 0x80148338 @kind data */
 extern u8 D_8014833D; /* @source 0x8014833D @kind data */
-extern u8 D_8014835E; /* @source 0x8014835E @kind data */
+extern u8 listPanelColumnState; /* @source 0x8014835E @kind data */
 extern u8 D_80148511; /* @source 0x80148511 @kind data */
 extern u8 D_801D8EE0[]; /* @source 0x801D8EE0 @kind data */
 extern u8 D_801D8EE4; /* @source 0x801D8EE4 @kind data */
@@ -46,5 +46,5 @@ void publishBateMaskSnapshot(void) {
   D_801D8EE0[3] = D_80144DF5;
   D_801D8EE0[4] = D_80144DF6;
   D_801D8EE4 = D_80144DF7;
-  D_801D8EE0[D_8014835E] = mask;
+  D_801D8EE0[listPanelColumnState] = mask;
 }

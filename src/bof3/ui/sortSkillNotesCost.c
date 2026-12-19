@@ -1,7 +1,7 @@
 #include "bof3/ui/shop00_internal.h"
 
 /* @source 0x801E1C88
- * @behavior orders the main-RAM 128-slot skill-notes bank D_8014546C by
+ * @behavior orders the main-RAM 128-slot skill-notes bank skillNotesBankTable by
  *           ability cost after normalizing it: it first runs the scanner
  *           normalizeSkillBankPairs over the bank, then for every outer pass i in
  *           0..0x7E re-seeds the byte cursor p at the bank start and walks j
@@ -30,7 +30,7 @@ void sortSkillNotesCost(u32 arg0) {
 
   normalizeSkillBankPairs();
   for (i = 0; i < 0x7F; i++) {
-    p = D_8014546C;
+    p = skillNotesBankTable;
     for (j = 0; j < 0x7F - i; j++) {
       q = p + 1;
       if (*p != 0 && *q != 0 &&

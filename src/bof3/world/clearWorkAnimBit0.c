@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern void* D_80146884; /* @source 0x80146884 @kind data */
+extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 
 /* @source 0x801F2E74
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record
@@ -12,6 +12,6 @@ extern void* D_80146884; /* @source 0x80146884 @kind data */
 void clearWorkAnimBit0(void) {
   u8* record;
 
-  record = D_80146884;
+  record = workRecordCursorState;
   record[0x74] &= 0xFE;
 }

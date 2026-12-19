@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
-extern void func_80196718(void *work); /* @source 0x80196718 @kind function */
+extern void submitBattleRecord(void *work); /* @source 0x80196718 @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF9FC
@@ -30,7 +30,7 @@ void integrateHeadingSubmit(void) {
       *(u32 *)(updatedWork + 0x38) == *(u32 *)(updatedWork + 0x1C)) {
     u8 *globalWork;
 
-    func_80196718(updatedWork);
+    submitBattleRecord(updatedWork);
     globalWork = record801EB4E0;
     globalWork[0xB]--;
     clearQueuedSlotState();

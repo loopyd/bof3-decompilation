@@ -56,7 +56,7 @@ segments:
     - c
     - requestSetApplyBoss
     - '@source: src/bof3/boss/requestSetApplyBoss.c'
-    - '@behavior: Entry 0 of this overlay work-byte-2 handler run, the code pointer run based at 0x800C2190 that the dispatcher callWorkTable2190Boss indexes with the work record byte +2 scaled by four: requests resource 2 through the shared main-executable helper selectActiveWorkSequence, writes the constant 0x80 to the main-RAM battle state byte 0x80146384, runs the shared main-executable state handler func_800A9820 with that same 0x80, then re-reads the work record pointer cell 0x1F800044 and advances scratch work byte +0x02 by one, moving the dispatcher to entry 1 (0x800C1AA0).'
+    - '@behavior: Entry 0 of this overlay work-byte-2 handler run, the code pointer run based at 0x800C2190 that the dispatcher callWorkTable2190Boss indexes with the work record byte +2 scaled by four: requests resource 2 through the shared main-executable helper selectActiveWorkSequence, writes the constant 0x80 to the main-RAM battle state byte 0x80146384, runs the shared main-executable state handler markBattlerTargetReady with that same 0x80, then re-reads the work record pointer cell 0x1F800044 and advances scratch work byte +0x02 by one, moving the dispatcher to entry 1 (0x800C1AA0).'
   - - 672
     - c
     - raiseAllocatorEnemyReady
@@ -101,7 +101,7 @@ segments:
     - c
     - workPreviousBelowThat
     - '@source: src/bof3/boss/workPreviousBelowThat.c'
-    - '@behavior: Slot 1 of this overlay seven-slot work-state code pointer run based at 0x800C21AC, the run the dispatcher dispatchWorkStep indexes with work record byte 2 scaled by four, and the slot its own entry 0 at 0x800C1C9C advances that byte to reach: loads the work record published through the scratchpad pointer cell 0x1F800044 before its own frame setup, adds record unsigned halfword 0x3E by record word 0x14 as that word stood before the update, advances word 0x14 by word 0x20, and then, while the signed halfword 0x3E is still below the sampleMapHeight distance of the record position word pair 0x34 and 0x38 plus 0x200, stores that remeasured distance plus 0x200 back into halfword 0x3E, clears word 0x14, seeds word 0x20 with 0x40, invokes func_8015D71C with selector 0x600, decrements work countdown byte 9 while it is nonzero and advances work byte 2 by one, and advances work byte 2 by two once that countdown has reached zero, handing the dispatcher to its next slot.'
+    - '@behavior: Slot 1 of this overlay seven-slot work-state code pointer run based at 0x800C21AC, the run the dispatcher dispatchWorkStep indexes with work record byte 2 scaled by four, and the slot its own entry 0 at 0x800C1C9C advances that byte to reach: loads the work record published through the scratchpad pointer cell 0x1F800044 before its own frame setup, adds record unsigned halfword 0x3E by record word 0x14 as that word stood before the update, advances word 0x14 by word 0x20, and then, while the signed halfword 0x3E is still below the sampleMapHeight distance of the record position word pair 0x34 and 0x38 plus 0x200, stores that remeasured distance plus 0x200 back into halfword 0x3E, clears word 0x14, seeds word 0x20 with 0x40, invokes requestResourceSelector with selector 0x600, decrements work countdown byte 9 while it is nonzero and advances work byte 2 by one, and advances work byte 2 by two once that countdown has reached zero, handing the dispatcher to its next slot.'
   - - 1664
     - c
     - workPreviousAboveRemeasured
@@ -127,7 +127,7 @@ segments:
     - boss028DataHandlerTable
   - - 2432
     - textbin
-    - T_800C2180
+    - workStepHandlerTable
   - - 2496
     - textbin
     - workStepHandlerTail

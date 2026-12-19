@@ -33,14 +33,14 @@ extern u8 fairyProgress;
  * byte rather than a proven one.
  * @source 0x801448ED @kind data
  */
-extern u8 D_801448ED;
+extern u8 fairySlotIndexState;
 
 /* Shared front-end startup helper of the main executable, outside this
  * overlay's payload. The neighbouring handler of this target runs it before it
  * arms a front-end entry.
  * @source 0x8015C088
  */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* @source 0x801F34F8
  * @behavior Overlay handler named only by data: the payload word at 0x801F4138
@@ -50,7 +50,7 @@ extern void func_8015C088(void);
  *           dispatcher enters it and its argument roles stay structural. It
  *           stores 0xFFFF into the shared status halfword D_801490A8 on every
  *           path and, while the shared gate byte D_801490C7 reads zero, runs the
- *           shared front-end startup helper func_8015C088 and then writes the
+ *           shared front-end startup helper startFrontendSession and then writes the
  *           shared front-end tuple: state entry 0xA at 0x801448EB, progress 5 at
  *           0x801448EC and 0xFF at 0x801448ED. The gate byte is read with `lb`
  *           and that load is hoisted above the status store; `bnez` jumps to the
@@ -89,9 +89,9 @@ void stateSubstateStartFrontend(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015C088();
+    startFrontendSession();
     uiMode = 0xA;
     fairyProgress = 5;
-    D_801448ED = 0xFF;
+    fairySlotIndexState = 0xFF;
   }
 }

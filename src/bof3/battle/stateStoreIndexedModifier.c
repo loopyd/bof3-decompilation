@@ -15,11 +15,11 @@ void stateStoreIndexedModifier(void)
   u8 battler_index;
   s16 result;
 
-  ((u8 *)D_8014639C.record)[8] = 2;
+  ((u8 *)selectionRecordPointerState.record)[8] = 2;
   index = battleStateCode;
   selection_index = actingBattlerWorkIndex;
-  battler_index = D_80146394;
+  battler_index = damageTargetIndexState;
   result = mathScaledDamageRoll(selection_index, battler_index,
-                        D_801CA71B[index * 0x14], 1);
-  D_8014639C.record[3] = result;
+                        selectionActionPercentTable[index * 0x14], 1);
+  selectionRecordPointerState.record[3] = result;
 }

@@ -18,7 +18,7 @@ s32 sumValueRowPrefix(u8 row, u8 count) {
 
   total = 0;
   for (index = 0; index < count; index++) {
-    total += D_801CB8DC[row][index].value;
+    total += characterLevelGrowthTable[row][index].value;
   }
   return total;
 }

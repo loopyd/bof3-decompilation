@@ -2,8 +2,8 @@
 
 /* @source 0x801D30C4
  * @behavior when the phase byte D_80143BB0 is not 2, starts the selected
- *           master's +0xB action through func_80150224, writes the phase byte
- *           as 2, then advances the handler index D_801D4286.
+ *           master's +0xB action through startFrontendAction, writes the phase byte
+ *           as 2, then advances the handler index handlerIndexState.
  * @status exact
  * @match 100.00
  * @residual none
@@ -14,7 +14,7 @@ void startEntryClaimAction(void) {
   if (*phase == 2) {
     return;
   }
-  func_80150224((s16)(masterActionBaseTable[masterIndex] + 0xB));
+  startFrontendAction((s16)(masterActionBaseTable[masterIndex] + 0xB));
   *phase = 2;
-  D_801D4286 = D_801D4286 + 1;
+  handlerIndexState = handlerIndexState + 1;
 }

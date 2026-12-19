@@ -2,11 +2,11 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
-extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
-extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
-extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
+extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s32 scratchpadAngleState; /* @source 0x1F800004 @kind data */
+extern s32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
+extern u16 scratchpadFarXState; /* @source 0x1F80002C @kind data */
+extern u16 scratchpadFarYState; /* @source 0x1F80002E @kind data */
 extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
@@ -61,18 +61,18 @@ void renderSegmentsOscillatingDepth(void) {
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(5, 0xC);
   if (g_battle_work[2] != 0) {
-    D_1F800000 = 0xC0;
+    scratchpadTypeFlagsTable = 0xC0;
   } else {
-    D_1F800000 = g_battle_work[9] * 12;
+    scratchpadTypeFlagsTable = g_battle_work[9] * 12;
   }
-  radius = &D_1F800004;
+  radius = &scratchpadAngleState;
   *radius = g_battle_work[9] * 14;
-  D_1F80000C = g_battle_work[10] << 4;
+  scratchpadCentreYState = g_battle_work[10] << 4;
   selected = D_80143E6C & 7;
   selectedNext = (D_80143E6C + 1) & 7;
-  edge = &D_1F80002C;
-  *edge = (mathCosineFixed(0) * D_1F800000) >> 12;
-  D_1F80002E = (mathSineFixed(0) * D_1F800000) >> 12;
+  edge = &scratchpadFarXState;
+  *edge = (mathCosineFixed(0) * scratchpadTypeFlagsTable) >> 12;
+  scratchpadFarYState = (mathSineFixed(0) * scratchpadTypeFlagsTable) >> 12;
   step = 1;
   shape = edge - 12;
   values = radius;

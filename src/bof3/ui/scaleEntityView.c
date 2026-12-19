@@ -13,7 +13,7 @@
  * (the frozen queue row's 51-instruction count was one short; the reviewed
  * Splat boundary is 0xD0 bytes = 52 instructions).
  * The scale update is written in place (`D_8014932E = D_8014932E *
- * D_80181BD4[index];`) with no `scale` temporary: the scheduler then lifts the
+ * workHandlerFactorTable[index];`) with no `scale` temporary: the scheduler then lifts the
  * in-place multiply's load/mult above that store and gives the field value
  * `$v0`, matching the original. A named `scale` local instead keeps the
  * explicit store after the field load and allocates the field value to `$a0`
@@ -32,11 +32,11 @@ void scaleEntityView(void) {
     D_8014932E = 8;
   }
 
-  index = D_80146250[0x11C];
+  index = publishedWorkRecordState[0x11C];
   work = g_game_work;
   facing_ptr = &work->unk_14;
-  D_8014932E = D_8014932E * D_80181BD4[index];
-  D_80149308 = work->coord_x_34 + work->field_0C * work->pad_09[0];
+  D_8014932E = D_8014932E * workHandlerFactorTable[index];
+  renderPairXState = work->coord_x_34 + work->field_0C * work->pad_09[0];
   D_8014930C = work->coord_y_38 + work->field_10 * work->pad_09[0];
   D_80149330 = *facing_ptr;
 }

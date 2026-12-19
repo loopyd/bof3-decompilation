@@ -43,7 +43,7 @@ extern u8 exeFlagBank;
 /* Shared gate halfword the nine action arms wait to clear.
  * @source 0x80143C40 @kind data
  */
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 
 /* Shared front-end mode byte the action arms publish 0, 0xFB or 0x1F in.
  * @source 0x8014832E @kind data
@@ -104,7 +104,7 @@ extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind data
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Shared object-index byte the 6 and 0xD arms read. */
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
@@ -115,12 +115,12 @@ u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u32 arg5);
 void func_80161BBC(s32 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
-void func_80150224(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendAction(s32 action_id);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
-void func_8015DF18(u16 arg0);
+void queueFrontendCue(u16 arg0);
 void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
 void func_801A78F8(void);
@@ -147,7 +147,7 @@ void statePrimary6ChainSteps(void) {
   case 0: {
     u8* progress;
 
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0xFB;
@@ -177,7 +177,7 @@ void statePrimary6ChainSteps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74U] = 1;
-      D_80143FCD[(u32)index * 0x74U] = 0xA9;
+      frontEntryHandlerState[(u32)index * 0x74U] = 0xA9;
     }
     D_80146875 = 3;
     break;
@@ -212,7 +212,7 @@ void statePrimary6ChainSteps(void) {
                                 0x380) == 0) {
       break;
     }
-    func_80161C20(0x5F, 0x64, 8);
+    activateFrontendSelection(0x5F, 0x64, 8);
     D_80146875 = 6;
     break;
   case 6:
@@ -232,7 +232,7 @@ void statePrimary6ChainSteps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74U] = 1;
-      D_80143FCD[(u32)index * 0x74U] = 0xA8;
+      frontEntryHandlerState[(u32)index * 0x74U] = 0xA8;
     }
     D_8014832E = 0x1F;
     func_801BFE34(0x170000, 0x120000, 0x22);
@@ -268,7 +268,7 @@ void statePrimary6ChainSteps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74U] = 1;
-      D_80143FCD[(u32)index * 0x74U] = 0xAA;
+      frontEntryHandlerState[(u32)index * 0x74U] = 0xAA;
     }
     func_8015D404(0, 0);
     D_80146876 = 4;
@@ -316,7 +316,7 @@ void statePrimary6ChainSteps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74U] = 1;
-      D_80143FCD[(u32)index * 0x74U] = 0xAB;
+      frontEntryHandlerState[(u32)index * 0x74U] = 0xAB;
     }
     D_80146876 = 0x3C;
     D_80146875 = 0x11;
@@ -330,7 +330,7 @@ void statePrimary6ChainSteps(void) {
     }
     D_801FE74C = 0;
     cycleRandomCountdown();
-    func_8015DF18(0x206);
+    queueFrontendCue(0x206);
     *counter = 0x3C;
     D_80146875 = 0x12;
     break;
@@ -363,11 +363,11 @@ void statePrimary6ChainSteps(void) {
     break;
   }
   case 0x15:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_8015DF18(0x206);
+    queueFrontendCue(0x206);
     D_80146876 = 0x78;
     D_80146875 = 0x16;
     break;
@@ -377,7 +377,7 @@ void statePrimary6ChainSteps(void) {
     if (--*counter != 0) {
       break;
     }
-    func_8015B580(D_8014686C, 0x13);
+    setSharedFlagBit(D_8014686C, 0x13);
     func_8019FA28(0xAE, 0x350000, 0x270000, 0);
     D_80143F1E = 0xFF;
     D_80143F1F = 0xFF;
@@ -391,7 +391,7 @@ void statePrimary6ChainSteps(void) {
     func_80161BBC(0x5F);
     D_801FE750 = 1;
     D_801FE754 = 4;
-    func_8015DF18(0x205);
+    queueFrontendCue(0x205);
     D_80146876 = 8;
     D_80146875 = 0x18;
     break;
@@ -412,7 +412,7 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 7) {
       break;
     }
-    func_80161C20(0x5F, 0x64, 8);
+    activateFrontendSelection(0x5F, 0x64, 8);
     D_801FE750 = 1;
     D_801FE754 = 3;
     D_80146875 = 0x1A;
@@ -426,7 +426,7 @@ void statePrimary6ChainSteps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74U] = 1;
-      D_80143FCD[(u32)index * 0x74U] = 0xAD;
+      frontEntryHandlerState[(u32)index * 0x74U] = 0xAD;
     }
     D_80146875 = 0x1B;
     break;
@@ -448,7 +448,7 @@ void statePrimary6ChainSteps(void) {
     index = findFreeRecord();
     if (index != 0xFF) {
       recordTable[(u32)index * 0x74U] = 1;
-      D_80143FCD[(u32)index * 0x74U] = 0xAE;
+      frontEntryHandlerState[(u32)index * 0x74U] = 0xAE;
     }
     D_80146876 = 0xC;
     D_80146875 = 0x1D;
@@ -474,11 +474,11 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 0x1F;
     break;
   case 0x1F:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80150224(0xA);
+    startFrontendAction(0xA);
     D_80143BB0 = 2;
     D_80146875 = 0x20;
     break;
@@ -489,7 +489,7 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 0x21;
     break;
   case 0x21:
-    func_8015B580(D_8014686C, 0x14);
+    setSharedFlagBit(D_8014686C, 0x14);
     func_8019FA28(0xAE, 0x340000, 0x270000, 0x94);
     D_80143F1E = 0xFF;
     D_80143F1F = 0x5F;
@@ -503,11 +503,11 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 0x23;
     break;
   case 0x23:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80150224(0x6B);
+    startFrontendAction(0x6B);
     D_80143BB0 = 2;
     D_80146875 = 0x24;
     break;
@@ -535,11 +535,11 @@ void statePrimary6ChainSteps(void) {
     break;
   }
   case 0x27:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80150224(0xC);
+    startFrontendAction(0xC);
     D_80143BB0 = 2;
     D_80146875 = 0x28;
     break;
@@ -550,8 +550,8 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 0x29;
     break;
   case 0x29:
-    func_8015B580(D_8014686C, 0x15);
-    func_8015B580((u32)&exeFlagBank, 0x58);
+    setSharedFlagBit(D_8014686C, 0x15);
+    setSharedFlagBit((u32)&exeFlagBank, 0x58);
     func_8019FA28(0xAD, 0x2E0000, 0x610000, 0);
     D_80143F1E = 0xFF;
     D_80143F1F = 0xA1;
@@ -576,11 +576,11 @@ void statePrimary6ChainSteps(void) {
     break;
   }
   case 0x2C:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_8014832E = 0;
-    func_80150224(0xC);
+    startFrontendAction(0xC);
     D_80143BB0 = 2;
     D_80146875 = 0x2D;
     break;
@@ -617,7 +617,7 @@ void statePrimary6ChainSteps(void) {
     if (D_8014932C < 0x781) {
       break;
     }
-    func_8015B580(D_8014686C, 0x16);
+    setSharedFlagBit(D_8014686C, 0x16);
     func_8019FA28(0x95, 0x80000, 0xC0000, 0x82);
     D_80143F1E = 8;
     D_80143F1D = 9;
@@ -625,7 +625,7 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 0x32;
     break;
   case 0x32:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_80146875 = 0x33;
@@ -633,14 +633,14 @@ void statePrimary6ChainSteps(void) {
   case 0x33:
     if (g_ScenarioProgress == 0x15) {
       func_8015D4F8(0, 0, 0x64, 8);
-      func_8015DF18(2);
+      queueFrontendCue(2);
       setFrontLocalMode(0xF);
       D_80146875 = 0x34;
     }
     func_801F32D4();
     break;
   case 0x34:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     func_8015D404(0, 0);
@@ -649,7 +649,7 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 0x35;
     break;
   case 0x35:
-    if (D_80143C40 != 0) {
+    if (frontModeGateState != 0) {
       break;
     }
     D_80146876 = 0x96;

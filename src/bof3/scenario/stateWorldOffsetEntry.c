@@ -12,7 +12,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * byte D_80146875: state 0 waits until func_8015BEA0(0x2D, 10) returns 0, then
  * arms the 0x32-frame countdown D_80146876 and advances to state 1; state 1,
  * while bit 0 of the shared mode byte D_80146866 is set, disturbs the world
- * offsets D_80147C54 and D_80147C58 by (rand() & 7) - 3 scaled by 0x400 around
+ * offsets worldOffsetXState and worldOffsetYState by (rand() & 7) - 3 scaled by 0x400 around
  * their 0x1A8000/0x158000 baselines, and while D_80146866 reads 3 either
  * counts D_80146876 down or, at zero, seeds the front selector context
  * (1, 0x1A0000, 0x160000, 1) and advances to state 2; state 2 waits until
@@ -47,8 +47,8 @@ void stateWorldOffsetEntry(void)
         u8 *mode = &D_80146866;
 
         if (*mode & 1u) {
-            D_80147C54 = (((rand() & 7) - 3) << 10) + 0x1A8000;
-            D_80147C58 = (((rand() & 7) - 3) << 10) + 0x158000;
+            worldOffsetXState = (((rand() & 7) - 3) << 10) + 0x1A8000;
+            worldOffsetYState = (((rand() & 7) - 3) << 10) + 0x158000;
         }
         if (*mode == 3u) {
             if (D_80146876 != 0u) {

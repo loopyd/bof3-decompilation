@@ -5,7 +5,7 @@
  * the value's role is the shared EXE selection index byte that other overlays
  * document, which this lane does not re-verify here. Splat resolves the address
  * through this target's generated undefined-symbol map. */
-extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind unknown */
 
 /* Shared EXE helper at 0x80161D74, outside this overlay's payload and still
  * unlifted, so only its prototype is declared. It consumes the byte in $a0 and
@@ -13,7 +13,7 @@ extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
 void func_80161D74(s32 arg0);
 
 /* @source 0x801F4EE4
- * @behavior Thin overlay wrapper: passes the shared main-RAM byte D_80145029,
+ * @behavior Thin overlay wrapper: passes the shared main-RAM byte frontSelectionState,
  * loaded unsigned, as the single argument of the shared helper at 0x80161D74
  * and returns. The load is materialised before the stack frame because the
  * argument is its only consumer: `lui $a0,%hi` plus the folded
@@ -28,5 +28,5 @@ void func_80161D74(s32 arg0);
  * @residual none
  */
 void callSharedValueHelper2(void) {
-  func_80161D74(D_80145029);
+  func_80161D74(frontSelectionState);
 }

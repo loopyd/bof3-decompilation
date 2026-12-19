@@ -21,34 +21,34 @@ void initSelectionGridBand(void) {
   u32  flags;
   u32  row_offset;
 
-  state = &D_80148570;
+  state = &battleSelectionState;
   state->first = 1;
   D_80148571 = 8;
   D_80148572 = 2;
-  D_80148573 = 2;
-  slot = D_801EBF08[5];
-  active = D_801EB4D8;
+  selectionStreamState = 2;
+  slot = battleMessageSlotState[5];
+  active = activeSelectionSlotState;
   flags = *(u32 *)(active + 0x10);
   selectionGroup = slot;
   /* Name the shared scale so folded table addresses need no orphan slots. */
   row_offset = slot * 3;
-  selectionScroll = D_801454F4[row_offset];
-  D_80148580 = D_801454F4[row_offset + 1];
+  selectionScroll = selectionGridBandTable[row_offset];
+  selectionRowSavedState = selectionGridBandTable[row_offset + 1];
   D_8014857D = 0xFF;
   D_80148578 = 2;
   D_80148579 = 0;
-  selectionStateCursor = D_801454F4[row_offset + 2];
+  selectionStateCursor = selectionGridBandTable[row_offset + 2];
 
   if ((flags & 0x20002u) != 2u) {
-    D_80148584 = 0;
+    selectionSlotFlagState = 0;
   } else {
-    D_80148584 = flags & 2u;
+    selectionSlotFlagState = flags & 2u;
   }
 
   state->unk_04 = 0x140;
   state->unk_06 = 0x3F;
-  D_801485DC = 0;
-  D_801485DD = 8;
-  D_801485DE = 0;
-  D_80148656 = D_801EBF08[5];
+  panelClearFlagState = 0;
+  selectionRowLimitState = 8;
+  selectionPanelModeState = 0;
+  shopWorkBlockState = battleMessageSlotState[5];
 }

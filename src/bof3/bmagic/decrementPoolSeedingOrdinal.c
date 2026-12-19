@@ -27,7 +27,7 @@ u8 resourceReserveFreeRecord6(void);
  * that this overlay wants the shared code to run; here it is 0x100 on the same
  * slot the sibling handlers reach with 0x101/0x102/0x103. Splat binds the
  * address through this target's generated undefined_syms_auto.txt. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF0CC
  * @behavior Entry 0 of the fifteen non-zero words of the in-image handler-
@@ -51,7 +51,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *   store, advances the work record's byte 0xB, which counts the records this
  *   tick published. Both reads are separate cell loads in the original.
  *   After the loop the original calls the main-executable helper
- *   func_8015D71C with the constant 0x100 and then re-reads the cell once more
+ *   requestResourceSelector with the constant 0x100 and then re-reads the cell once more
  *   to increment work byte 0x2, which advances this overlay's work byte 2
  *   handler sequence.
  *   Frame 0x18 keeps $ra at 0x18, $s1 at 0x14 - the hoisted 0xFF claim failure
@@ -88,7 +88,7 @@ void decrementPoolSeedingOrdinal(
       *(u32 *)&D_801F07F8[offset + 0x74] = (u32)work;
       counter[0x0B]++;
     }
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
     g_battle_work[0x02]++;
   }
 }

@@ -9,9 +9,9 @@
  *           main-RAM CLUT-bank byte clutBank as the fifth argument. It then
  *           decrements the frame timer phaseTimer through its address and,
  *           when the decremented byte reaches zero, arms the work-block byte
- *           D_8014865B with 1, advances the UI sub-step byte D_80148652 by one
+ *           chargeArmedState with 1, advances the UI sub-step byte D_80148652 by one
  *           and, unless the saved-state byte D_8014865C still holds the -1
- *           sentinel, calls the main-exe cue dispatcher func_80150284 with the
+ *           sentinel, calls the main-exe cue dispatcher playMainCue with the
  *           cue id 0xD1.
  * @status exact
  * @match 100.00
@@ -29,10 +29,10 @@ void retreatPanelStripStep(void) {
   value = *timer - 1;
   *timer = value;
   if (value == 0) {
-    D_8014865B = 1;
+    chargeArmedState = 1;
     D_80148652 = D_80148652 + 1;
     if (D_8014865C != -1) {
-      func_80150284(0xD1);
+      playMainCue(0xD1);
     }
   }
 }

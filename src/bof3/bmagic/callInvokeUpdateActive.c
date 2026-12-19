@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * active. Unlifted and unnamed, so it keeps its raw name; this caller passes no
  * arguments and reads no result.
  */
-void func_800AF764(void);
+void updateBattleWorkPass(void);
 
 /*
  * This overlay's draw routine at 0x801F0308: copies the GTE matrix to the
@@ -69,7 +69,7 @@ void callInvokeUpdateActive(
   handlers = D_801EEC1C;
   handlers.handlers[g_battle_work[2]]();
   if (g_battle_work[0] != 0 && g_battle_work[2] != 0) {
-    func_800AF764();
+    updateBattleWorkPass();
     renderExtentsGradedDark();
   }
 }

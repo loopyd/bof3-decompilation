@@ -15,7 +15,7 @@ extern u8 D_80143BB0;
  * clears.
  * @source 0x80146865 @kind unknown
  */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* Shared sub-state byte the two arms read and advance.
  * @source 0x80146875 @kind unknown
@@ -28,7 +28,7 @@ extern u8 D_80146875;
 extern u8 D_80146874;
 
 /* Shared front-end release helper at 0x8015C058. */
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801F88B0
  * @behavior Overlay secondary-state handler: it is the word at 0x801FD1C8,
@@ -42,9 +42,9 @@ void func_8015C058(void);
  * requests together with state 1, returns untouched while the shared front-end
  * mode byte D_80143BB0 reads 2 and otherwise stores 0x32 in the shared progress
  * byte g_ScenarioProgress (0x80146864) and advances the sub-state byte to 0x0B.
- * Sub-state 0x0B tests the shared main-RAM byte D_80146865 against 0x0A and
+ * Sub-state 0x0B tests the shared main-RAM byte scenarioWindowState against 0x0A and
  * returns untouched when it differs; when it matches, the arm clears that byte,
- * runs the shared front-end release helper func_8015C058 (0x8015C058) and
+ * runs the shared front-end release helper releaseFrontendOverlay (0x8015C058) and
  * clears the sub-state byte and the state byte D_80146874, returning the
  * overlay state machine to its idle state. Any other sub-state value returns
  * untouched. It takes no arguments, returns nothing, and its 0x18-byte frame
@@ -54,7 +54,7 @@ void func_8015C058(void);
  * stepSharedModeStartAction1ThenReleaseOverlayOnPhaseChangeWorld02Area10513_801F3180
  * (0x801F3180 of emi/world02/area105/13) uses for its own mode byte, so this
  * seed holds it in a local pointer; every other shared byte store materialises
- * the 0x8014 page in $at on its own. The D_80146865 address reaches its load
+ * the 0x8014 page in $at on its own. The scenarioWindowState address reaches its load
  * and its clearing store through one base register with a zero offset.
  * @status exact
  * @match 100.00
@@ -74,12 +74,12 @@ void stateUnlessEndRelease(void) {
     *substate = 0xB;
     break;
   case 0xB:
-    byte65 = &D_80146865;
+    byte65 = &scenarioWindowState;
     if (*byte65 != 0xA) {
       break;
     }
     *byte65 = 0;
-    func_8015C058();
+    releaseFrontendOverlay();
     *substate = 0;
     D_80146874 = 0;
     break;

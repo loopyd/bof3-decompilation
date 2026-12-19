@@ -10,11 +10,11 @@
  * address-derived symbol and a byte view carries the scaled row offset.
  * @source 0x80145E90 @kind table
  */
-extern u8 D_80145E90[];
+extern u8 partyWorkRecordTable[];
 /* @source 0x80145EC4 @kind data */
-extern u8 D_80145EC4[];
+extern u8 sharedPositionXState[];
 /* @source 0x80145EC8 @kind data */
-extern u8 D_80145EC8[];
+extern u8 sharedPositionYState[];
 
 /* Scratchpad work cursor of this overlay, holding the record the byte-2 state
  * handlers below read and advance. The cell itself is outside the payload and
@@ -77,18 +77,18 @@ void stateNoInsideCamera(
   work = workRecordCursor1F800044;
   for (i = 0; i < 3; i++) {
     row = i * 0x140;
-    if (D_80145E90[row] == 0) {
+    if (partyWorkRecordTable[row] == 0) {
       continue;
     }
     value = FIELD_REF(s16, work, 0x3A);
-    d = *(s32*)(D_80145EC8 + row) - (value << 16);
+    d = *(s32*)(sharedPositionYState + row) - (value << 16);
     d = __builtin_abs(d);
     d = d > 0x28000;
     if (d) {
       continue;
     }
     value = FIELD_REF(s16, work, 0x36);
-    base = *(s32*)(D_80145EC4 + row);
+    base = *(s32*)(sharedPositionXState + row);
     d = base - (value << 16);
     d = __builtin_abs(d);
     d = d > 0x20000;

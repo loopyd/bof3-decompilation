@@ -3,9 +3,9 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* stateWorkCursor;
 /* @source 0x80145EC4 @kind unknown */
-extern u32 D_80145EC4;
+extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
-extern u32 D_80145EC8;
+extern u32 sharedPositionYState;
 /* @source 0x801F532C @kind table */
 extern u16 D_801F532C[][2];
 /* @source 0x801F533C @kind table */
@@ -52,8 +52,8 @@ void stateSeedFacingRequest(
   record = stateWorkCursor;
   FIELD_REF(s32, record, 0x0C) = (s16)D_801F532C[record[0x08]][0];
   FIELD_REF(s32, record, 0x10) = (s16)D_801F532C[record[0x08]][1];
-  FIELD_REF(u32, record, 0x34) = D_80145EC4;
-  FIELD_REF(u32, record, 0x38) = D_80145EC8;
+  FIELD_REF(u32, record, 0x34) = sharedPositionXState;
+  FIELD_REF(u32, record, 0x38) = sharedPositionYState;
 
   if (record[0x06] != 0) {
     FIELD_REF(u16, record, 0x36) -= (s16)D_801F532C[record[0x08]][0] >> 13;

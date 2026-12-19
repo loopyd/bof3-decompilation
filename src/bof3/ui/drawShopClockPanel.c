@@ -19,7 +19,7 @@ extern const u8 D_801E5574[];
 extern const u8 D_801E5568[];
 
 /* Payload word 0x3E at 0x801E58B4, handed to the main-exe text drawer
- * func_8014FC90 as its last argument: the word sits one 4-byte cell after the
+ * drawStyledTextRun as its last argument: the word sits one 4-byte cell after the
  * 0x60 handle drawShopMoneyPanel submits through drawEncodedTextAt, and the
  * "Use"/"Sort" caption strings of the command row follow it. The role of the
  * cell beyond being that call's data pointer is not recovered.
@@ -46,7 +46,7 @@ extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
  * target submits the payload cell D_801E58B4 with 0xFF. The widths below are
  * the widths observed at that battle call site, not a recovered contract. */
 /* @source 0x8014FC90 */
-extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawStyledTextRun(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           const u8* arg4);
 
 /* @source 0x801DA47C
@@ -56,11 +56,11 @@ extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
  *           CLUT-bank byte clutBank as the trailing argument pair, then
  *           formats the front-end play-time clock cells through this EMI's
  *           "%02d" string D_801D0DE0 into the shared text buffer D_80145AD4 and
- *           draws each field through the shared text drawer func_8014FF0C: the
+ *           draws each field through the shared text drawer drawTextBufferAt: the
  *           hour byte D_80144FC0 at (x + 0x21, y + 4) and the minute byte
  *           D_80144FC1 at (x + 0x3C, y + 4). While the sub-second byte
  *           D_80144FC3 reads below 0xF it submits the payload cell D_801E58B4
- *           twice through the main-exe text drawer func_8014FC90 at
+ *           twice through the main-exe text drawer drawStyledTextRun at
  *           (x + 0x34, y + 3) and (x + 0x34, y + 7) with the constant 0xFF as
  *           the fourth argument, so the separator between the two fields blinks
  *           at half the clock tick rate. It then submits three tile-record
@@ -78,12 +78,12 @@ void drawShopClockPanel(u16 x, u16 y, s32 arg2, s32 arg3) {
 
   drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x55, 0x10, 0, clutBank);
   sprintf((char*)D_80145AD4, D_801D0DE0, D_80144FC0);
-  func_8014FF0C((s16)(x + 0x21), (s16)(y + 4), 0, D_80145AD4);
+  drawTextBufferAt((s16)(x + 0x21), (s16)(y + 4), 0, D_80145AD4);
   sprintf((char*)D_80145AD4, D_801D0DE0, D_80144FC1);
-  func_8014FF0C((s16)(x + 0x3C), (s16)(y + 4), 0, D_80145AD4);
+  drawTextBufferAt((s16)(x + 0x3C), (s16)(y + 4), 0, D_80145AD4);
   if (D_80144FC3 < 0xF) {
-    func_8014FC90((s16)(x + 0x34), (s16)(y + 3), 0, 0xFF, D_801E58B4);
-    func_8014FC90((s16)(x + 0x34), (s16)(y + 7), 0, 0xFF, D_801E58B4);
+    drawStyledTextRun((s16)(x + 0x34), (s16)(y + 3), 0, 0xFF, D_801E58B4);
+    drawStyledTextRun((s16)(x + 0x34), (s16)(y + 7), 0, 0xFF, D_801E58B4);
   }
   drawSpriteRecordTable((s16)x, (s16)y, D_801E5580, 0);
   for (i = 0; i < 6; i++) {

@@ -4,12 +4,12 @@
  * pad direction with a press and repeat state, and the row drawing code
  * renderRowMarkerOutline indexes the twelve-entry layout table at 0x801D4C44 with it, so
  * it is the row of this overlay's list that its handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Eight stride-8 local record slots: byte 0 of a slot is its record kind and
  * byte 1 the variant byte of the same slot. */
-extern u8 D_801457A8[]; /* @source 0x801457A8 @kind data */
-extern u8 D_801457A9[]; /* @source 0x801457A9 @kind data */
+extern u8 localSlotKindTable[]; /* @source 0x801457A8 @kind data */
+extern u8 localSlotVariantTable[]; /* @source 0x801457A9 @kind data */
 
 /* Nine halfword values the overlay keeps in its own header data, ordered by
  * record kind; this function reads them through a stack copy. */
@@ -49,7 +49,7 @@ void publishTextId(void) {
   u16 slotValue;
 
   __builtin_memcpy(values, D_801D0C18, sizeof(values));
-  row = D_801448ED;
+  row = fairySlotIndexState;
 
   if ((row & 0xFF) == 0) {
     value = 0x6A;
@@ -57,13 +57,13 @@ void publishTextId(void) {
     value = row * 2 + 0x2C;
   } else {
     slot = ((row & 0xFF) - 1) * 8;
-    kind = D_801457A8[slot];
+    kind = localSlotKindTable[slot];
     if (kind == 0) {
       slotValue = 0x6A;
     } else {
       index = (kind - 4) & 0xFF;
       if (index == 0) {
-        slotValue = D_801457A9[slot] + 0x4A;
+        slotValue = localSlotVariantTable[slot] + 0x4A;
       } else {
         slotValue = values[index - 1];
       }

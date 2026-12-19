@@ -14,7 +14,7 @@ void runActiveLocalHandlers(void) {
   do {
     Battle03LocalWork* battle_work;
 
-    battle_work = &D_80145E90[index];
+    battle_work = &partyWorkRecordTable[index];
     BATTLE_LOCAL_WORK_PTR = battle_work;
     BATTLE_LOCAL_SCRATCH_PTR = battle_work;
 

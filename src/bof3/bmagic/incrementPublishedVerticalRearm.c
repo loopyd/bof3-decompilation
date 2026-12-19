@@ -21,7 +21,7 @@ extern u8 *volatile D_1F800044; /* @source 0x1F800044 @kind unknown */
  * object, and copyWorkWordPairAndHalfwordClearBytes9AThenAdvanceWorkByte2Bmagic
  * Magic10303_801EEF94 measures its word pair 0x34/0x38 from this parallel
  * record published at 0x8014638C. */
-extern u8 *volatile D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *volatile battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 
 /* Motion helper of the battle image, outside this overlay's image, unlifted and
  * not semantically named anywhere in the tree, so it keeps its
@@ -37,7 +37,7 @@ extern void func_801DD350(u8 *work);
  * oscillateWorkByte9UsingWorkByteBDirectionThenInvokeHelperAt101SetByte9To10
  * AndAdvanceWorkByte2WhenGlobalWorkByteBIsOneBmagicMagic06903_801EF1D0
  * declares the same prototype. */
-void func_8015D71C(s32 arg0);
+void requestResourceSelector(s32 arg0);
 
 /* @source 0x801EF300
  * @behavior Step handler of this overlay's work-byte-2 handler run: the word at
@@ -109,12 +109,12 @@ void incrementPublishedVerticalRearm(void) {
     }
     func_801DD350(D_1F800044);
 
-    source = D_8014638C;
+    source = battleSourceRecordState;
     motion = D_1F800044;
     *(u32 *)(motion + 0x34) = *(u32 *)(source + 0x34) + *(u32 *)(motion + 0xC);
-    *(u32 *)(motion + 0x38) = *(u32 *)(D_8014638C + 0x38) + *(u32 *)(motion + 0x10);
+    *(u32 *)(motion + 0x38) = *(u32 *)(battleSourceRecordState + 0x38) + *(u32 *)(motion + 0x10);
 
-    step = *(u32 *)(D_8014638C + 0x3C);
+    step = *(u32 *)(battleSourceRecordState + 0x3C);
     *(u32 *)(motion + 0x3C) = step;
 
     step = motion[0xB];
@@ -129,7 +129,7 @@ void incrementPublishedVerticalRearm(void) {
 
     func_801DD350(D_1F800044);
     if (D_1F800044[0xB] == 0) {
-      func_8015D71C(0x101);
+      requestResourceSelector(0x101);
     }
     D_1F800044[9] = 0x10;
     D_1F800044[2] += 1;

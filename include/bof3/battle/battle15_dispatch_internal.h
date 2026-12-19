@@ -9,9 +9,9 @@
         u8 *dispatch_work; \
         dispatch_table = (source_table); \
         dispatch_work = g_battle_work; \
-        D_801459F0 = 0x800F0800; \
+        dispatchContextState = 0x800F0800; \
         dispatch_table.handlers[dispatch_work[1]](); \
-        D_801459F0 = 0x800D3800; \
+        dispatchContextState = 0x800D3800; \
     } while (0)
 
 #endif

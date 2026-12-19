@@ -16,7 +16,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 D_801F40F8[]; /* @source 0x801F40F8 @kind data */
 extern u8 D_801F40F9[]; /* @source 0x801F40F9 @kind data */
 /* Shared record pointer whose +0x0A halfword is this step's countdown. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared work-sequence selector of the resident EXE image. */
 u32 func_8014D8D4(u8 arg0);
@@ -53,5 +53,5 @@ void selectStepFrameParity(void) {
   func_8014D8D4(D_801F40F8[slot * 2]);
   D_1F800044[0x2A] = D_801F40F9[slot * 2];
   D_1F800044[4] = 1;
-  D_80148210[5] -= 2;
+  workCounterRecordState[5] -= 2;
 }

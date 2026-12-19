@@ -3,7 +3,7 @@
 /* Resident flag tester of the shared flag bank: returns nonzero when the flag
  * number passed as its second argument reads set in the bank at the address
  * passed as its first, the same shape its exact callers in this tree use. */
-s32 func_8015B5D4(u32 bank, s32 flag);
+s32 testSharedFlagBit(u32 bank, s32 flag);
 
 /* Shared work-area reset clearWorkFlags in emi/etc/game/00: zeroes work-object
  * bytes 0x00-0x04 and so returns the overlay to work state 0. */
@@ -17,7 +17,7 @@ void mathKeepGreenUnscaled(
     s32 scale);
 
 /* Shared flag bank at 0x80144ED0 in main RAM, the bank the resident tester
- * func_8015B5D4 reads; this overlay probes flag 0x3E of it.
+ * testSharedFlagBit reads; this overlay probes flag 0x3E of it.
  * @source 0x80144ED0 @kind unknown
  */
 extern u8 D_80144ED0;
@@ -35,7 +35,7 @@ extern u8* scratchpadWorkPointer;
  * callWorkStepTable2 indexes from the
  * published work record's byte at offset 2, so this is the handler the overlay
  * runs while that byte still reads 0. It probes flag 0x3E of the shared flag
- * bank 0x80144ED0 through the resident tester func_8015B5D4 and, when the flag
+ * bank 0x80144ED0 through the resident tester testSharedFlagBit and, when the flag
  * reports set, scales the shared palette row's red and blue channels to half
  * through mathKeepGreenUnscaled
  * with the factor 0x40, half the 0x80 unity scale, carrying green unscaled,
@@ -56,7 +56,7 @@ extern u8* scratchpadWorkPointer;
  */
 void mathRedBlueHalf(
     void) {
-  if (func_8015B5D4((u32)&D_80144ED0, 0x3E) != 0) {
+  if (testSharedFlagBit((u32)&D_80144ED0, 0x3E) != 0) {
     mathKeepGreenUnscaled(
         0x40);
     stateClearWorkHead();

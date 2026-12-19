@@ -23,7 +23,7 @@ extern BmagicMagic05203Work *g_battle_work; /* @source 0x1F800044 @kind data */
  * so the pointer is read through this volatile-qualified declaration: without
  * that qualification the compiler folds the third read into the second and the
  * body lands two instructions short of the original. */
-extern u8 *volatile D_8014638C; /* @source 0x8014638C @kind data */
+extern u8 *volatile battleSourceRecordState; /* @source 0x8014638C @kind data */
 
 /* Action-slot pool at 0x801EC330 in main RAM, whose 0x78-byte stride these
  * accesses scale by. The original reaches each field as `lui $at,%hi(ADDR)` +
@@ -36,7 +36,7 @@ extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
 extern u8 D_801EC35E[]; /* @source 0x801EC35E @kind data */
 extern u8 D_801EC360[]; /* @source 0x801EC360 @kind data */
 extern u8 D_801EC362[]; /* @source 0x801EC362 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Shared main-executable slot allocator at 0x801E590C: it returns the index of
  * the slot it claimed, whose low byte this body scales by 0x78 without
@@ -91,16 +91,16 @@ void decrementJitterPointerExpiry(
 
   if (g_battle_work->unk_0A-- == 0) {
     slot = (u8)claimFreeActionSlot(1, 0x50) * 0x78;
-    *(u8 **)&D_801EC3A4[slot] = (u8 *)g_battle_work;
+    *(u8 **)&actionSlotPointerTable[slot] = (u8 *)g_battle_work;
     D_801EC331[slot] = 0;
     D_801EC332[slot] = 0;
     rand();
-    *(u16 *)&D_801EC35E[slot] = *(s16 *)(D_8014638C + 0x2E) + (rand() & 0xF);
-    *(u16 *)&D_801EC360[slot] = *(u16 *)(D_8014638C + 0x30) - (rand() & 0x1F);
+    *(u16 *)&D_801EC35E[slot] = *(s16 *)(battleSourceRecordState + 0x2E) + (rand() & 0xF);
+    *(u16 *)&D_801EC360[slot] = *(u16 *)(battleSourceRecordState + 0x30) - (rand() & 0x1F);
     /* The work pointer for the byte-9 copy is read before the halfword store
      * so the byte load itself stays after it, as the original schedules it. */
     work = (u8 *)g_battle_work;
-    *(u16 *)&D_801EC362[slot] = *(u16 *)(D_8014638C + 0x32);
+    *(u16 *)&D_801EC362[slot] = *(u16 *)(battleSourceRecordState + 0x32);
     D_801EC339[slot] = work[9];
     if (g_battle_work->unk_09-- != 0) {
       g_battle_work->unk_0A = 8;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
+extern u8* workRecordCursorState; /* @source 0x80146884 @kind unknown */
 extern s8 D_801F4A88[]; /* @source 0x801F4A88 @kind table */
 
 /* @source 0x801F3FC0
@@ -39,7 +39,7 @@ void stateStepPhaseDelta(
     *(s32*)(work + 0x34) += D_801F4A88[phase & 0x0f] << 11;
     step = D_801F4A88[work[0x0a] & 0x0f] << 11;
     work[0x0a] = work[0x0a] - 1;
-    shared = D_80146884;
+    shared = workRecordCursorState;
     *(s32*)(work + 0x38) -= step;
     *(u16*)(shared + 0x7e) -= 2;
   } else {

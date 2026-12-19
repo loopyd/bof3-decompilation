@@ -7,7 +7,7 @@
  * @residual none
  */
 void stateClearFlagLimit(void) {
-  if (D_80145E93 >= 10u) {
+  if (frontendRequestSelectorState >= 10u) {
     *WORLD00_AREA030_SCRATCH_PTR = 0u;
   }
 }

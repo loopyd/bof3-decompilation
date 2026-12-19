@@ -11,6 +11,6 @@ void callQueuedSlotHandler(void)
 {
     Battle03EightDispatchTable handlers;
 
-    handlers = D_801D0ED4;
-    handlers.handlers[D_801EC2E0->unk_05]();
+    handlers = queuedSlotHandlersTable;
+    handlers.handlers[queuedSlotState->unk_05]();
 }

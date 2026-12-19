@@ -7,7 +7,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                           u8 context_kind);
 
 /* The 0x74-byte row at recordTable is seeded through one extern base per field
- * (D_80143FCD/D_80143FD1 and the word bases D_8014402C/D_80144030/D_80144034)
+ * (frontEntryHandlerState/frontEntryValueTable and the word bases entryOriginXTable/entryOriginYTable/entryOriginZTable)
  * because the original re-materialises `lui at,0x8014` for every statement: a
  * single struct base lets the compiler fold the trailing stores into one
  * base+offset chain. Same spelling as the exact scena00 row seeders.
@@ -33,7 +33,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * reloads 0x20 and advances; state 7 counts D_80146876 down and, above zero,
  * re-draws that window and clamps the palette channels with the fresh count,
  * otherwise copies the palette block, reloads 0x1E and advances; state 8 counts
- * D_80146876 down and advances at zero; state 9 runs func_80161C20(2, 100,
+ * D_80146876 down and advances at zero; state 9 runs activateFrontendSelection(2, 100,
  * 0x20), seeds the front selector context resolveFrontSelection(2, 0x340000, 0x430000,
  * 3), requests secondary state 4 in D_80146874 and returns the state byte to 0.
  * The advancing states either increment D_80146875 through its address or
@@ -94,17 +94,17 @@ void stateWindowFadeIntro(void) {
         u8  object_index;
 
         object_index = findFreeRecord();
-        scratch = &D_1F800000;
+        scratch = &scratchpadTypeFlagsTable;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
           recordTable[(u32)object_index * 0x74u] = 1u;
-          D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
-          *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
+          frontEntryHandlerState[(u32)*scratch * 0x74u] = 0x13u;
+          *(s32*)(entryOriginXTable + (u32)*scratch * 0x74u) =
               (s32)((s16)D_801492D8 + 0x1c0);
-          *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
-          *(s32*)(D_80144034 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
-          D_80143FD1[(u32)*scratch * 0x74u] = 0xffu;
+          *(s32*)(entryOriginYTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
+          *(s32*)(entryOriginZTable + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DC;
+          frontEntryValueTable[(u32)*scratch * 0x74u] = 0xffu;
         }
       }
 
@@ -182,7 +182,7 @@ void stateWindowFadeIntro(void) {
     }
 
     case 9:
-      func_80161C20(2u, 100, 0x20);
+      activateFrontendSelection(2u, 100, 0x20);
       resolveFrontSelection(2u, 0x340000u, 0x430000u, 3u);
       D_80146874 = 4;
       D_80146875 = 0u;

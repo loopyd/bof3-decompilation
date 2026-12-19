@@ -5,7 +5,7 @@ typedef void (*Boss05016Handler)(void);
 /* Overlay entrypoints this installer publishes. The first is the overlay's
  * state switch: it tests the 0x2 bit of battleStateFlags and, while it is set, stores
  * 0x10 into D_80146875, calls func_801DDED8 and then stores 0x8C into
- * D_80145029, and otherwise calls func_801DDF00. The second is an inert
+ * frontSelectionState, and otherwise calls func_801DDF00. The second is an inert
  * handler; the third returns a zero result, which the void slot type drops. */
 void
     setupFlagBitSelected(
@@ -16,8 +16,8 @@ s32  noopStub(void);
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
  * written by every boss overlay of this archive family. */
-extern Boss05016Handler D_801463A4; /* @source 0x801463A4 @kind unknown */
-extern Boss05016Handler D_801463A8; /* @source 0x801463A8 @kind unknown */
+extern Boss05016Handler battleFrontHookState; /* @source 0x801463A4 @kind unknown */
+extern Boss05016Handler battleFrontendHookState; /* @source 0x801463A8 @kind unknown */
 extern Boss05016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1908
@@ -25,7 +25,7 @@ extern Boss05016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * setupFlagBitSelected
  * (state switch: tests the 0x2 bit of battleStateFlags and, while it is set, stores
  * 0x10 into D_80146875, calls func_801DDED8 and then stores 0x8C into
- * D_80145029, and otherwise calls func_801DDF00) into 0x801463A4, the
+ * frontSelectionState, and otherwise calls func_801DDF00) into 0x801463A4, the
  * inert noopHandler4 into 0x801463A8, and the zero-result
  * accessor noopStub into 0x801463AC; the accessor's s32
  * result is dropped by the void slot type. Same trio shape as the two exact
@@ -42,8 +42,8 @@ extern Boss05016Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks29(void) {
-  D_801463A4 =
+  battleFrontHookState =
       setupFlagBitSelected;
-  D_801463A8 = noopHandler4;
+  battleFrontendHookState = noopHandler4;
   D_801463AC = (Boss05016Handler)noopStub;
 }

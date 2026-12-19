@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801454F2 @kind unknown */
-extern u8 D_801454F2;
+extern u8 workGateModeState;
 
 /* The local layer drawer narrows both arguments with `sll`/`sra 16` in its
  * own prologue and neither call site consumes a result. */
@@ -34,7 +34,7 @@ void setWorkState2To3(
     void) {
   u8* record;
 
-  if (D_801454F2 == 2) {
+  if (workGateModeState == 2) {
     SPAD_PTR_SLOT(u8, 0x44)[2] = 3;
   }
   record = SPAD_PTR_SLOT(u8, 0x44);

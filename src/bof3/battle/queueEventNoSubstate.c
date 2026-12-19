@@ -8,9 +8,9 @@
  * @residual none
  */
 void queueEventNoSubstate(void) {
-  func_8015DF18(0x106u);
+  queueFrontendCue(0x106u);
   bateUiState = 1u;
-  D_8014837B = 1u;
+  notePanelRunState = 1u;
   submitSlotScriptEvent((s32)BATTLE_ACTIVE_MESSAGE_SLOT_PTR);
   battleSelectionGate = 0u;
   D_801462E1 = 2u;

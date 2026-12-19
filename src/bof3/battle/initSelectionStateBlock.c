@@ -8,7 +8,7 @@
  * @status partial
  * @match 81.58
  * @residual 31/38 instructions at the original 152-byte size. The original
- *   holds &D_80148570 in $v1 for stores at offsets 0 and 0x6C and keeps 8 in
+ *   holds &battleSelectionState in $v1 for stores at offsets 0 and 0x6C and keeps 8 in
  *   $a0. This build folds those accesses into absolute stores, changing the
  *   base and constant register allocation from the first instruction.
  */
@@ -18,12 +18,12 @@ void initSelectionStateBlock(void)
     u8 one;
     u8 eight;
 
-    state = &D_80148570;
+    state = &battleSelectionState;
     one = 1;
     eight = 8;
     state->first = one;
     D_80148572 = one;
-    D_80148573 = 2;
+    selectionStreamState = 2;
     D_8014857D = 0xFF;
     panelBandX = -0xAA;
     D_80148571 = eight;
@@ -31,9 +31,9 @@ void initSelectionStateBlock(void)
     selectionScroll = 0;
     selectionStateCursor = 0;
     D_80148579 = 0;
-    D_80148580 = 0;
+    selectionRowSavedState = 0;
     panelBandY = 0x3F;
     state->field_6C = 0;
-    D_801485DD = eight;
-    D_801485DE = 0;
+    selectionRowLimitState = eight;
+    selectionPanelModeState = 0;
 }

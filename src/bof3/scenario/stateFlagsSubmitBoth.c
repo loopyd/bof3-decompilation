@@ -25,7 +25,7 @@ extern u8* D_1F800044;
  * through. It is out of payload and its own body is not lifted anywhere in the
  * tree, so the name stays address-anchored and the parameter is the published
  * record pointer this call site passes. */
-extern void func_80196718(void* record); /* @source 0x80196718 @kind function */
+extern void submitBattleRecord(void* record); /* @source 0x80196718 @kind function */
 
 /* Shared work-area reset at 0x80196070: the exact ui lift clearWorkFlags
  * records it clearing the work-area header bytes 0x00-0x04 and nothing else.
@@ -53,14 +53,14 @@ extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
  *           by object byte 3 and then for the one selected by byte 4. The base
  *           is materialised into $s0 once, at the third reference, and the last
  *           two references pass each selected record to the shared routine
- *           func_80196718 with `addu $a0,$a0,$s0` in the jal delay slot, byte 3
+ *           submitBattleRecord with `addu $a0,$a0,$s0` in the jal delay slot, byte 3
  *           first and byte 4 second. The body then calls the shared work-area
  *           reset stateClearWorkHead with a nop delay slot and returns; it reads and
  *           writes no other state. The 0x18-byte frame keeps $ra at 0x14 and
  *           $s0 at 0x10, and the first cell load precedes that frame.
  *
  *           The record flags byte and the selected object bytes are the only
- *           roles this body establishes; what func_80196718 does with a
+ *           roles this body establishes; what submitBattleRecord does with a
  *           submitted record is not established here, so the body is named for
  *           the two records it clears and submits and for the work-area reset
  *           that closes it. Statement order, operand forms, offset-local
@@ -82,7 +82,7 @@ extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
 void stateFlagsSubmitBoth(void) {
   workRecordTable[D_1F800044[3]].flags_00 = 0;
   workRecordTable[D_1F800044[4]].flags_00 = 0;
-  func_80196718(&workRecordTable[D_1F800044[3]]);
-  func_80196718(&workRecordTable[D_1F800044[4]]);
+  submitBattleRecord(&workRecordTable[D_1F800044[3]]);
+  submitBattleRecord(&workRecordTable[D_1F800044[4]]);
   stateClearWorkHead();
 }

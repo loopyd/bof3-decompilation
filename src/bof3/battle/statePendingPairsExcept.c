@@ -8,34 +8,34 @@
  * @residual none
  */
 void statePendingPairsExcept(void) {
-  if ((D_80146375 != 4u) ||
-      (D_801463C0 != 0x27u)) {
-    if (D_80146374 < 3u) {
-      if ((D_80145E90[D_80146374].unk_128 & 0x40u) != 0u) {
-        D_80145E90[D_80146374].unk_138 = 0u;
-        D_80145E90[D_80146374].unk_128 &= 0xffffffbfu;
+  if ((battleActionModeState != 4u) ||
+      (battleKindState != 0x27u)) {
+    if (actingBattlerIndexState < 3u) {
+      if ((partyWorkRecordTable[actingBattlerIndexState].unk_128 & 0x40u) != 0u) {
+        partyWorkRecordTable[actingBattlerIndexState].unk_138 = 0u;
+        partyWorkRecordTable[actingBattlerIndexState].unk_128 &= 0xffffffbfu;
       }
     } else {
-      if ((D_801EB630[D_80146374 - 3u].unk_104 & 0x40u) !=
+      if ((enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_104 & 0x40u) !=
           0u) {
-        D_801EB630[D_80146374 - 3u].unk_114 = 0u;
-        D_801EB630[D_80146374 - 3u].unk_104 &= 0xffffffbfu;
+        enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_114 = 0u;
+        enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_104 &= 0xffffffbfu;
       }
     }
   }
 
-  if ((D_80146375 != 4u) ||
-      (D_801463C0 != 0xa3u)) {
-    if (D_80146374 < 3u) {
-      if ((D_80145E90[D_80146374].unk_128 & 0x80u) != 0u) {
-        D_80145E90[D_80146374].unk_139 = 0u;
-        D_80145E90[D_80146374].unk_128 &= 0xffffff7fu;
+  if ((battleActionModeState != 4u) ||
+      (battleKindState != 0xa3u)) {
+    if (actingBattlerIndexState < 3u) {
+      if ((partyWorkRecordTable[actingBattlerIndexState].unk_128 & 0x80u) != 0u) {
+        partyWorkRecordTable[actingBattlerIndexState].unk_139 = 0u;
+        partyWorkRecordTable[actingBattlerIndexState].unk_128 &= 0xffffff7fu;
       }
     } else {
-      if ((D_801EB630[D_80146374 - 3u].unk_104 & 0x80u) !=
+      if ((enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_104 & 0x80u) !=
           0u) {
-        D_801EB630[D_80146374 - 3u].unk_115 = 0u;
-        D_801EB630[D_80146374 - 3u].unk_104 &= 0xffffff7fu;
+        enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_115 = 0u;
+        enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_104 &= 0xffffff7fu;
       }
     }
   }

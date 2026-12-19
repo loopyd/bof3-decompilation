@@ -17,9 +17,9 @@ extern u8* D_1F800044;
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Animation byte column of the shared work-record table, 0x98-byte records based
  * at 0x80146888: the byte at 0x801468FC is field 0x74 of a record, the animation
@@ -29,7 +29,7 @@ extern s32 D_80181B98[];
  * column keeps an address-derived symbol of its own.
  * @source 0x801468FC @kind unknown
  */
-extern u8 D_801468FC[];
+extern u8 workRecordAnimationTable[];
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body addresses two row fields through their own
@@ -49,7 +49,7 @@ extern u8 D_80143FD2[];
  * passes the literal cue 0x10B and discards any result; its address resolves
  * from this target's generated undefined funcs list.
  */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* Readiness poll helper of the main executable, outside this payload. This body
  * calls it once on every path, as its last statement, and discards the answer.
@@ -98,7 +98,7 @@ u8 claimMapCodesCue(s16 col, s16 row);
  *           seed that row of the shared 0x74-byte front-end table: it writes 1
  *           into row byte 0x0A and the work route byte 0x08 into row byte 0x08,
  *           then queues the literal cue 0x10B through the shared cue dispatcher
- *           func_8015DF18, copies the answered slot into work byte 0x06 and
+ *           queueFrontendCue, copies the answered slot into work byte 0x06 and
  *           advances work byte 3. A -1 answer makes the step project the work
  *           position by adding the doubled movement offsets of 0x80181B94 and
  *           0x80181B98 selected by the route byte 0x08 to work words 0x34 and
@@ -180,19 +180,19 @@ void tickFoundSearchMark(
         route = D_1F800044[0x08];
         D_80143FD2[off] = 1;
         D_80143FD0[off] = route;
-        func_8015DF18(0x10B);
+        queueFrontendCue(0x10B);
         D_1F800044[0x06] = slot;
         D_1F800044[0x03] += 1;
       } else {
         work = D_1F800044;
         route = work[0x08];
-        x = *(s32*)(work + 0x34) + D_80181B94[route * 2] * 2;
-        y = *(s32*)(work + 0x38) + D_80181B98[route * 2] * 2;
+        x = *(s32*)(work + 0x34) + routeOffsetXTable[route * 2] * 2;
+        y = *(s32*)(work + 0x38) + routeOffsetYTable[route * 2] * 2;
         found = findProjectedWorkSlot(x, y, 0);
         if (found != -1) {
           aoff = found * 0x98;
-          D_801468FC[aoff] = D_801468FC[aoff] | 1;
-          func_8015DF18(0x10B);
+          workRecordAnimationTable[aoff] = workRecordAnimationTable[aoff] | 1;
+          queueFrontendCue(0x10B);
         }
         cx = x >> 16;
         cy = y >> 16;

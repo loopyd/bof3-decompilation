@@ -46,7 +46,7 @@ extern u8 g_ScenarioProgress;
  * world arm 0x79 clears the state byte 0x80146875 and the world arm 0x85
  * requests sub-state 0x19 in it.
  * @source 0x80146865 @kind unknown */
-extern u8 D_80146865;
+extern u8 scenarioWindowState;
 
 /* @source 0x80146866 @kind unknown */
 extern u8 D_80146866;
@@ -71,14 +71,14 @@ extern u8 D_80146872;
 /* Shared word of the main executable compared against 0x2FFFFF by the world
  * arm 0x86 before it clears the overlay state.
  * @source 0x80145EC4 @kind unknown */
-extern s32 D_80145EC4;
+extern s32 sharedPositionXState;
 
 /* Scratchpad byte at 0x1F800000: the world arm 0xBC stores the record index
  * the shared allocator answers here and then indexes the record run with this
  * byte. Every read after a record store is a real lbu, because that store may
  * alias the byte.
  * @source 0x1F800000 @kind data */
-extern u8 D_1F800000[];
+extern u8 scratchpadTypeFlagsTable[];
 
 /* One 0x74-byte front-end record of the shared main-RAM run the world arm 0xBC
  * fills in from the shared allocator: the arm stores an active byte, an arm
@@ -98,19 +98,19 @@ extern FieldRecord recordTable[];
 /* Shared front-end flag tester at 0x8015B5D4 of the main executable: nonzero
  * when the bit is set in the flag word its first argument holds.
  * @source 0x8015B5D4 @kind function */
-extern s32 func_8015B5D4(u32 flags, s32 id);
+extern s32 testSharedFlagBit(u32 flags, s32 id);
 
 /* Shared front-end flag setter at 0x8015B580 of the main executable.
  * @source 0x8015B580 @kind function */
-extern void func_8015B580(u32 flags, s32 bit);
+extern void setSharedFlagBit(u32 flags, s32 bit);
 
 /* Shared front-end startup helper at 0x8015C088 of the main executable.
  * @source 0x8015C088 @kind function */
-extern void func_8015C088(void);
+extern void startFrontendSession(void);
 
 /* Shared front-end release helper at 0x8015C058 of the main executable.
  * @source 0x8015C058 @kind function */
-extern void func_8015C058(void);
+extern void releaseFrontendOverlay(void);
 
 /* Shared cue dispatcher at 0x80154FD8 of the main executable: the world arms
  * 0x83 and 0xBC queue cues 0x498, 0x200, 0x290 and 0x100 through it.
@@ -148,7 +148,7 @@ extern void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @ki
 /* Shared front-end cue helper at 0x80161C20 of the main executable: both
  * selection waits close with selection id, cue level 0x64 and shape 8.
  * @source 0x80161C20 @kind function */
-extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* @source 0x801F7F78
  * @behavior Overlay per-frame progress handler, word 1 of the progress handler
@@ -163,7 +163,7 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * D_80146866: state 1 arms the shared effect bank byte D_8014832E and state 2
  * clears it. World 0x79 takes the address of that state byte once and switches
  * on it: state 1 clears D_8014832E, and state 2 arms it, runs the shared
- * front-end release helper func_8015C058 and clears g_ScenarioProgress,
+ * front-end release helper releaseFrontendOverlay and clears g_ScenarioProgress,
  * 0x80146865, the state byte itself and 0x80146867. World 0x82 arms D_8014832E
  * on state 1. World 0x83 dispatches cue 0x498 through func_80154FD8 and stores
  * 2 in D_80149333 on state 1, arms D_8014832E and sets bit 0x16 of the shared
@@ -171,7 +171,7 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * 0x84 clears D_8014832E and sets bit 0x16 of D_80146258 on state 1 and arms
  * D_8014832E on state 2. World 0x85 first probes the flag word D_8014686C for
  * flags 0x24 and 0x26 and, only when the first reads set, the second clear and
- * D_80143F03 reads 2, runs func_8015C088 and requests sub-state 0x19 in
+ * D_80143F03 reads 2, runs startFrontendSession and requests sub-state 0x19 in
  * D_80146875 and state 5 in D_80146874; it then switches on D_80146866 through
  * the eleven-word absolute jump table at 0x801F6C0C, where state 3 sets bits
  * 0x0E of D_80146258 and switches on the low seven bits of the front-end phase
@@ -179,8 +179,8 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * (phases 8, 13, 16 and 17 dispatch handlers 0, 1, 2 and 4 through
  * runSceneHandler followed by dispatchSceneHandler with ids 3, 3, 3 and 9), and state
  * 0x0A allocates a front-end record index and seeds that record. World 0x86
- * probes flag 0x2F and requires D_80145EC4 to be at most 0x2FFFFF, then sets
- * that flag through func_8015B580, runs func_8015C088 and clears
+ * probes flag 0x2F and requires sharedPositionXState to be at most 0x2FFFFF, then sets
+ * that flag through setSharedFlagBit, runs startFrontendSession and clears
  * g_ScenarioProgress, 0x80146865, 0x80146866, 0x80146867 and D_80146875 before
  * storing 9 in D_80146874. World 0x87 seeds one front-end record on state
  * 0x0A. World 0x88 switches on D_80146866 through the eleven-word absolute jump
@@ -192,7 +192,7 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * 0x7B and 0x7C, sets bit 0x08 of D_80146258, queues cues 0x290 and 0x100 with
  * D_80149333 = 2, and runs the front-end selections 0x8F and 0x8B: it starts
  * one through func_80161BBC, steps yieldCallbackSlotScheduler(1) until func_80162D00 reports
- * the selection finished, and closes with func_80161C20(selection, 0x64, 8).
+ * the selection finished, and closes with activateFrontendSelection(selection, 0x64, 8).
  * Worlds 0x2D, 0x41, 0x57, 0x10 and 0x73 fall into the clearing tail, which
  * clears g_ScenarioProgress, 0x80146865, 0x80146866, 0x80146867, D_80146875 and
  * D_80146874 in that order. It takes no arguments, returns nothing and its
@@ -244,9 +244,9 @@ void statePendingWorldSetup(void) {
       break;
     case 2:
       D_8014832E = 0x1F;
-      func_8015C058();
+      releaseFrontendOverlay();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       *sub = 0;
       D_80146867 = 0;
       break;
@@ -292,10 +292,10 @@ void statePendingWorldSetup(void) {
     }
   }
   if (D_80143F00 == 0x85) {
-    if (func_8015B5D4(D_8014686C, 0x24) != 0) {
-      if (func_8015B5D4(D_8014686C, 0x26) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x24) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x26) == 0) {
         if (D_80143F03 == 2) {
-          func_8015C088();
+          startFrontendSession();
           D_80146875 = 0x19;
           D_80146874 = 5;
         }
@@ -374,11 +374,11 @@ void statePendingWorldSetup(void) {
     }
   }
   if (D_80143F00 == 0x86) {
-    if (func_8015B5D4(D_8014686C, 0x2F) == 0 && D_80145EC4 <= 0x2FFFFF) {
-      func_8015B580(D_8014686C, 0x2F);
-      func_8015C088();
+    if (testSharedFlagBit(D_8014686C, 0x2F) == 0 && sharedPositionXState <= 0x2FFFFF) {
+      setSharedFlagBit(D_8014686C, 0x2F);
+      startFrontendSession();
       g_ScenarioProgress = 0;
-      D_80146865 = 0;
+      scenarioWindowState = 0;
       D_80146866 = 0;
       D_80146867 = 0;
       D_80146875 = 0;
@@ -451,27 +451,27 @@ void statePendingWorldSetup(void) {
     case 0:
       break;
     case 1:
-      if (func_8015B5D4(D_8014686C, 0x28) != 0) {
+      if (testSharedFlagBit(D_8014686C, 0x28) != 0) {
         break;
       }
-      D_1F800000[0] = findFreeRecord();
-      if ((D_1F800000[0] & 0xFF) == 0xFF) {
+      scratchpadTypeFlagsTable[0] = findFreeRecord();
+      if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
         break;
       }
-      recordTable[D_1F800000[0]].unk_00 = 1;
-      recordTable[D_1F800000[0]].unk_05 = 0x76;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x76;
       break;
     case 2:
-      D_1F800000[0] = findFreeRecord();
-      if ((D_1F800000[0] & 0xFF) != 0xFF) {
-        recordTable[D_1F800000[0]].unk_00 = 1;
-        recordTable[D_1F800000[0]].unk_05 = 0x79;
+      scratchpadTypeFlagsTable[0] = findFreeRecord();
+      if ((scratchpadTypeFlagsTable[0] & 0xFF) != 0xFF) {
+        recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+        recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x79;
       }
       func_80161BBC(0x8F);
       while (func_80162D00() == 0) {
         yieldCallbackSlotScheduler(1);
       }
-      func_80161C20(0x8F, 0x64, 8);
+      activateFrontendSelection(0x8F, 0x64, 8);
       break;
     case 3:
       D_80146258 |= 8;
@@ -489,42 +489,42 @@ void statePendingWorldSetup(void) {
       break;
     case 6:
       D_8014832E = 0x1F;
-      D_1F800000[0] = findFreeRecord();
-      if ((D_1F800000[0] & 0xFF) == 0xFF) {
+      scratchpadTypeFlagsTable[0] = findFreeRecord();
+      if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
         break;
       }
-      recordTable[D_1F800000[0]].unk_00 = 1;
-      recordTable[D_1F800000[0]].unk_05 = 0x7B;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x7B;
       break;
     case 7:
-      D_1F800000[0] = findFreeRecord();
-      if ((D_1F800000[0] & 0xFF) == 0xFF) {
+      scratchpadTypeFlagsTable[0] = findFreeRecord();
+      if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
         break;
       }
-      recordTable[D_1F800000[0]].unk_00 = 1;
-      recordTable[D_1F800000[0]].unk_05 = 0x7B;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x7B;
       break;
     case 8:
-      D_1F800000[0] = findFreeRecord();
-      if ((D_1F800000[0] & 0xFF) == 0xFF) {
+      scratchpadTypeFlagsTable[0] = findFreeRecord();
+      if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
         break;
       }
-      recordTable[D_1F800000[0]].unk_00 = 1;
-      recordTable[D_1F800000[0]].unk_05 = 0x7C;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_00 = 1;
+      recordTable[scratchpadTypeFlagsTable[0]].unk_05 = 0x7C;
       break;
     case 9:
       func_80161BBC(0x8B);
       while (func_80162D00() == 0) {
         yieldCallbackSlotScheduler(1);
       }
-      func_80161C20(0x8B, 0x64, 8);
+      activateFrontendSelection(0x8B, 0x64, 8);
       break;
     }
   }
   if (D_80143F00 == 0x2D || D_80143F00 == 0x41 || D_80143F00 == 0x57 ||
       D_80143F00 == 0x10 || D_80143F00 == 0x73) {
     g_ScenarioProgress = 0;
-    D_80146865 = 0;
+    scenarioWindowState = 0;
     D_80146866 = 0;
     D_80146867 = 0;
     D_80146875 = 0;

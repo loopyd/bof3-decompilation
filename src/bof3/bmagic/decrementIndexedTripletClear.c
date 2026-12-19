@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 extern u32 D_801F07AC[]; /* @source 0x801F07AC @kind data */
 extern u32 D_801F07B0[]; /* @source 0x801F07B0 @kind data */
 extern u32 D_801F07B4[]; /* @source 0x801F07B4 @kind data */
@@ -27,7 +27,7 @@ void decrementIndexedTripletClear(void) {
 
   if (--g_battle_work[9] == 0) {
     work = g_battle_work;
-    record = D_8014638C;
+    record = battleSourceRecordState;
     *(u32 *)(work + 0x34) =
         *(u32 *)(record + 0x34) + D_801F07AC[work[0xB] * 3];
     *(u32 *)(work + 0x38) =

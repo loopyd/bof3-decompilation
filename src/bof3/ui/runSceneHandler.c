@@ -9,5 +9,5 @@
  */
 void runSceneHandler(u8 index)
 {
-  D_801CD510[scenarioState.scenario_id][index]();
+  scenarioRunHandlerTable[scenarioState.scenario_id][index]();
 }

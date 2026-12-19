@@ -8,3 +8,6 @@ WEAK_SYMBOL_AT(clearQueuedSlotState, 0x801e5988);
 WEAK_SYMBOL_AT(setupActionSlotsBands, 0x801eec94);
 WEAK_SYMBOL_AT(stateCountdownSubmitRecord, 0x801ef44c);
 WEAK_SYMBOL_AT(callWorkStepHandler, 0x801ef4e4);
+WEAK_SYMBOL_AT(battleKindState, 0x801463c0);
+WEAK_SYMBOL_AT(recordHandlerTable, 0x801f0404);
+WEAK_SYMBOL_AT(workStepHandlersTable, 0x801f0424);

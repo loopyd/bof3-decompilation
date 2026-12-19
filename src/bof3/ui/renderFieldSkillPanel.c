@@ -54,11 +54,11 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
  * @behavior Per-record skill list panel of the shop overlay: it paints the
  *           0x92 by 0xA0 inset at (x+3, y+3) through drawFramedTexturedPanel with the
  *           shade 0 and the shared CLUT-bank byte clutBank, takes the ten
- *           skill bytes at offset +0x7A of the 164-byte field record D_80144968
+ *           skill bytes at offset +0x7A of the 164-byte field record characterRecordTable
  *           selected by the task byte +0x0A, and walks them 13 pixels apart
  *           from the panel origin. A zero entry emits nothing; every other
  *           entry is one ability kind: the icon func_801660DC returns and the
- *           20-byte ability object D_801CA70C[kind] reach func_801AF930 at
+ *           20-byte ability object abilityRecordTable[kind] reach func_801AF930 at
  *           (x+7, y+0x1A or y+0x18). A row whose index matches the +0x0B or
  *           +0x0C byte is emitted twice - a shadow emission at 0x1A with shade
  *           7 and flag 1, then its own emission at 0x18 with shade 2 when it
@@ -120,7 +120,7 @@ void renderFieldSkillPanel(PanelTask* task) {
     rowY += 0xD;
   } while ((u8)i < 0xA);
 
-  record = D_80144968 + view->unk_0A * 164;
+  record = characterRecordTable + view->unk_0A * 164;
   len = func_801AF20C(record);
   if ((u8)len >= 6) {
     len = 5;

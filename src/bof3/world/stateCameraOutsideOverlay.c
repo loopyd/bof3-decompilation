@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 extern u8 modeAt8014933;  /* @source 0x8014933B @kind data */
 
 /* @source 0x801F31BC @kind function */
@@ -14,10 +14,10 @@ extern void renderSignedScaleQuads(void);
  *           state byte modeAt8014933 holds 0x20. On every other value it reads
  *           the scratchpad work record through the pointer cell 0x1F800044
  *           once and advances work byte +2 at most once per run: the record
- *           halfword +0x36 and the shared camera word D_80145EC4 are compared
+ *           halfword +0x36 and the shared camera word sharedPositionXState are compared
  *           first through the cell centre (((halfword + 1) << 16) | 0x8000),
  *           and only when that absolute difference stays within 0x20000 is the
- *           halfword +0x3A and the shared camera word D_80145EC8 compared the
+ *           halfword +0x3A and the shared camera word sharedPositionYState compared the
  *           same way, once against the cell start (halfword << 16) and once
  *           against the next cell start ((halfword + 1) << 16). Calls the
  *           render helper 0x801F31BC on every path. Takes no arguments and
@@ -80,7 +80,7 @@ void stateCameraOutsideOverlay(
     {
       s32 d;
 
-      d = (s32)((u32)D_80145EC4 -
+      d = (s32)((u32)sharedPositionXState -
           ((((u32)FIELD_REF(s16, work, 0x36) + 1u) << 16) | 0x8000u));
       if (d < 0) {
         d = (s32)(0u - (u32)d);
@@ -90,7 +90,7 @@ void stateCameraOutsideOverlay(
         goto advance;
       }
       value = FIELD_REF(s16, work, 0x3A);
-      base = D_80145EC8;
+      base = sharedPositionYState;
     }
 
     {

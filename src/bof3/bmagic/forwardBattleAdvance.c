@@ -4,7 +4,7 @@
  * through this target's generated undefined_funcs_auto.txt. The exact bmagic
  * siblings pass it the same battle target byte, so its role beyond receiving
  * that byte remains unestablished. */
-extern void func_800A9820(u8 value); /* @source 0x800A9820 */
+extern void markBattlerTargetReady(u8 value); /* @source 0x800A9820 */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol rather than
  * through SPAD_PTR_SLOT so that the second access re-materialises the cell
@@ -32,7 +32,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  */
 void forwardBattleAdvance(void) {
   if (D_1F800044[0xB] == 0) {
-    func_800A9820(D_80146384);
+    markBattlerTargetReady(D_80146384);
     D_1F800044[1]++;
   }
 }

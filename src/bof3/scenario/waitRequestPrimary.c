@@ -6,7 +6,7 @@ extern u32 D_8014686C;
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FD2E8
  * @behavior Overlay handler reached only indirectly: the address is word 0
@@ -17,13 +17,13 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * handler's signed low byte, so no in-image jal or image data word of this
  * payload addresses 0x801FD2E8. It branches on the party byte of local work
  * record 0 (workRecordField79Table, 0x80145F09, read with lui/lbu): when that byte holds 5
- * it takes the two-stage wait func_8015B5D4 on the shared flag word D_8014686C
+ * it takes the two-stage wait testSharedFlagBit on the shared flag word D_8014686C
  * (0x8014686C, read with lui/lw into $a0) for wait id 0x0C. A zero return means
  * the wait is done, so it runs the shared front-end startup helper
- * func_8015C088 and arms sub-state 0x14 in the shared sub-state byte
+ * startFrontendSession and arms sub-state 0x14 in the shared sub-state byte
  * D_80146875; a non-zero return means the wait is still running, so it runs
- * func_8015C088 and arms sub-state 5 instead. When the party byte holds
- * anything other than 5, no wait is taken: it runs func_8015C088 and arms
+ * startFrontendSession and arms sub-state 5 instead. When the party byte holds
+ * anything other than 5, no wait is taken: it runs startFrontendSession and arms
  * sub-state 0. All three paths then store 6 in the shared state byte
  * D_80146874, so primary scene state 6 is requested unconditionally and only
  * the sub-state differs, and all three answer 1, materialised as
@@ -55,7 +55,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  */
 s32 waitRequestPrimary(void) {
   if (workRecordField79Table == 5) {
-    if (func_8015B5D4(D_8014686C, 0x0C) == 0) {
+    if (testSharedFlagBit(D_8014686C, 0x0C) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(0x14);
       return 1;
     }

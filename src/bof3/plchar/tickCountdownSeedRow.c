@@ -17,9 +17,9 @@ extern u8* D_1F800044;
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 D_80181B94[];
+extern s32 routeOffsetXTable[];
 /* @source 0x80181B98 @kind table */
-extern s32 D_80181B98[];
+extern s32 routeOffsetYTable[];
 
 /* Animation byte column of the shared work-record table, 0x98-byte records based
  * at 0x80146888: the byte at 0x801468FC is field 0x74 of a record, the animation
@@ -29,7 +29,7 @@ extern s32 D_80181B98[];
  * column keeps an address-derived symbol of its own.
  * @source 0x801468FC @kind unknown
  */
-extern u8 D_801468FC[];
+extern u8 workRecordAnimationTable[];
 
 /* Front-end record table field bases of the shared main-executable data segment:
  * rows of 0x74 bytes based at 0x80143FC8. This body addresses two row fields
@@ -53,7 +53,7 @@ u8 stepActiveWorkSequence(void);
 /* Cue dispatcher of the shared EXE image, outside this payload. The original
  * passes the literal cue 0x10B and keeps no result.
  */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* No-argument slot search of the shared main executable, outside this payload:
  * it answers the signed slot of the first eligible 0x74-byte front-end row of
@@ -99,7 +99,7 @@ u8 claimCodesItemName2(
  *           answered slot seeds that row of the shared 0x74-byte front-end
  *           table, writing 1 into row byte 0x0A and the work route byte 0x08
  *           into row byte 0x08, queues the literal cue 0x10B through the shared
- *           cue dispatcher func_8015DF18, copies the answered byte into work
+ *           cue dispatcher queueFrontendCue, copies the answered byte into work
  *           byte 0x06 and advances work byte 3. A -1 answer projects the work
  *           position by adding the doubled movement offsets of 0x80181B94 and
  *           0x80181B98 selected by the route byte 0x08 to work words 0x34 and
@@ -165,19 +165,19 @@ void tickCountdownSeedRow(
         b8 = D_1F800044[0x08];
         D_80143FD2[(u32)signed_answer * 0x74u] = 1;
         D_80143FD0[(u32)signed_answer * 0x74u] = b8;
-        func_8015DF18(0x10B);
+        queueFrontendCue(0x10B);
         D_1F800044[0x06] = answer;
         D_1F800044[0x03] += 1;
       } else {
         route = D_1F800044[0x08];
-        x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2] * 2;
-        y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2] * 2;
+        x = *(s32*)(D_1F800044 + 0x34) + routeOffsetXTable[route * 2] * 2;
+        y = *(s32*)(D_1F800044 + 0x38) + routeOffsetYTable[route * 2] * 2;
         answer = findProjectedWorkSlot(x, y, 0);
         slot = (s8)answer;
         if (slot != signed_answer) {
           off = slot * 0x98;
-          D_801468FC[off] |= 1;
-          func_8015DF18(0x10B);
+          workRecordAnimationTable[off] |= 1;
+          queueFrontendCue(0x10B);
         }
         cx = x >> 16;
         cy = y >> 16;

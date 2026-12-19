@@ -5,15 +5,15 @@ extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
-extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
-extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
+extern u16 confirmPadMaskState; /* @source 0x80145AC2 @kind data */
+extern u16 padCancelMaskState; /* @source 0x80145AC4 @kind data */
 
 /* Shared commu list cursor: the list row this overlay's handlers act on. */
-extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Kind byte of each of the eight stride-8 local record slots. This body reads
  * the slot the list row points at, at that row minus one. */
-extern u8 D_801457A8[][8]; /* @source 0x801457A8 @kind data */
+extern u8 localSlotKindTable[][8]; /* @source 0x801457A8 @kind data */
 
 /* Request row byte of the current commu request. */
 extern u8 D_801D4E28; /* @source 0x801D4E28 @kind data */
@@ -36,7 +36,7 @@ extern u8 D_801D4E30; /* @source 0x801D4E30 @kind data */
 
 /* Shared overlay step byte in main RAM; every overlay handler advances it by one
  * as its own step completes, and this body rolls it back on the cancel mask. */
-extern u8 D_801F294C; /* @source 0x801F294C @kind data */
+extern u8 overlayStepGroupState; /* @source 0x801F294C @kind data */
 
 /* Commu request step byte: the dispatcher at 0x801D1328 indexes the table at
  * 0x801D4BEC with it, and its entry zero is this body. */
@@ -46,7 +46,7 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
  * Shared pad-mask decoder: returns the direction bits of the button mask it is
  * given.
  */
-extern s32 func_8014E640(u32 mask);
+extern s32 decodePadDirection(u32 mask);
 
 /* @source 0x8015DF18 @kind unknown
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
@@ -62,7 +62,7 @@ extern u8 checkActiveRecordsKind(s32 kind);
 extern u8 queryActiveSlotKind(u8 kind, u8 ordinal);
 
 /* Representation notes: the slot run is read as 8-byte rows because the byte
- * spelling `D_801457A8[(D_801448ED - 1) * 8]` let the row minus one fold into the
+ * spelling `localSlotKindTable[(fairySlotIndexState - 1) * 8]` let the row minus one fold into the
  * base address, which measured 177 of 179 instructions; the row view keeps the
  * subtract ahead of the scale. The ordinal byte tests sign extend their operand
  * through the `ord` copy, and the advanced step byte is materialized before the
@@ -123,20 +123,20 @@ void handleRowInput(void) {
   s16 y;
 
   pad = GAME_FRONT_PAD_STATE;
-  if (pad & D_80145AC4) {
+  if (pad & padCancelMaskState) {
     dispatchSoundCue(0x106);
     D_801D4E0C = 0xB5;
-    D_801F294C = D_801F294C - 1;
-  } else if (pad & D_80145AC2) {
+    overlayStepGroupState = overlayStepGroupState - 1;
+  } else if (pad & confirmPadMaskState) {
     dispatchSoundCue(0x103);
     ord = D_801D4E24;
     if (ord != 0) {
       D_801D4E0C = 0x44;
       step = D_801F294D + 1;
-      D_801D4E28 = D_801448ED;
+      D_801D4E28 = fairySlotIndexState;
       D_801F294D = step;
     } else {
-      slot = D_801457A8[D_801448ED - 1][0];
+      slot = localSlotKindTable[fairySlotIndexState - 1][0];
       if (slot == 0) {
         D_801D4E28 = 0;
       } else {
@@ -149,9 +149,9 @@ void handleRowInput(void) {
       D_801F294D = 2;
     }
   } else {
-    direction = func_8014E640(pad & 0xA000);
+    direction = decodePadDirection(pad & 0xA000);
     ordinal = D_801D4E24;
-    count = checkActiveRecordsKind(D_801448ED);
+    count = checkActiveRecordsKind(fairySlotIndexState);
     if (direction & 0x8000) {
       D_801D4E24 = D_801D4E24 - 1;
       if ((s8)D_801D4E24 < 0) {
@@ -168,7 +168,7 @@ void handleRowInput(void) {
     }
   }
   renderEntryListScreen();
-  row = &D_801448ED;
+  row = &fairySlotIndexState;
   renderRowMarkerOutline(*row, 1);
   computeKindSlotOrigin(&x, &y, *row, D_801D4E24);
   ord = D_801D4E24;

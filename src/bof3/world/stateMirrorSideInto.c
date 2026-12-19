@@ -12,12 +12,12 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. Word 5 of the record it publishes is the halfword at +0x0A, the same
  * counter the exact sibling 0x801F43B8 advances by 3. */
-extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
+extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared block bit setter and bit clear helper of the main executable, outside
  * this overlay's payload. */
-extern void func_8015B580(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
-extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+extern void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F42C4
  * @behavior Entry 11 of the 25-entry overlay handler table at 0x801F6830 of
@@ -58,16 +58,16 @@ void stateMirrorSideInto(
   if (FIELD_REF(s16, work, 0x3E) != 0x3C0) {
     work[0] &= 0xBF;
     if (D_80143F03 == 1) {
-      func_8015B580(&exeFlagBank, 0x48);
-      func_8015B5A8(&exeFlagBank, 0x49);
+      setSharedFlagBit(&exeFlagBank, 0x48);
+      clearSharedFlagBit(&exeFlagBank, 0x49);
     } else if (D_80143F03 == 2) {
-      func_8015B5A8(&exeFlagBank, 0x48);
-      func_8015B580(&exeFlagBank, 0x49);
+      clearSharedFlagBit(&exeFlagBank, 0x48);
+      setSharedFlagBit(&exeFlagBank, 0x49);
     } else if (D_80143F03 == 3) {
-      func_8015B5A8(&exeFlagBank, 0x48);
-      func_8015B5A8(&exeFlagBank, 0x49);
+      clearSharedFlagBit(&exeFlagBank, 0x48);
+      clearSharedFlagBit(&exeFlagBank, 0x49);
     }
   } else {
-    D_80148210[5] += 8;
+    workCounterRecordState[5] += 8;
   }
 }

@@ -2,8 +2,8 @@
 
 void func_801E567C(void);
 
-extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 extern u16 D_801463BE; /* @source 0x801463BE @kind unknown */
 
 /* @source 0x800C227C
@@ -29,8 +29,8 @@ extern u16 D_801463BE; /* @source 0x801463BE @kind unknown */
 void endSequenceRaisePending(void) {
   u8** scratch = SPAD_PTR_TABLE(u8);
 
-  if (D_801462E8 & 4) {
-    if (D_801463C0 == 0x81) {
+  if (battleFlagsState & 4) {
+    if (battleKindState == 0x81) {
       scratch[0x11][0xB] = 1;
       D_801463BE = 8;
       scratch[0x11][2] = 3;

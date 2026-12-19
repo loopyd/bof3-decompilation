@@ -10,7 +10,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
  * undefined-syms map binds it and no target-map row is needed. The bytes at
  * 0x801F515C and 0x801F515D are the two halves of one two-byte pose entry. */
 extern u8 D_801F5138[];  /* @source 0x801F5138 @kind data */
-extern u16 D_801F513C[]; /* @source 0x801F513C @kind data */
+extern u16 spriteMetricTable[]; /* @source 0x801F513C @kind data */
 extern u16 D_801F514C[]; /* @source 0x801F514C @kind data */
 extern u8 D_801F515C[];  /* @source 0x801F515C @kind data */
 extern u8 D_801F515D[];  /* @source 0x801F515D @kind data */
@@ -19,8 +19,8 @@ extern u8 D_801F515D[];  /* @source 0x801F515D @kind data */
  * overlays. Both lie outside this overlay's payload and are D_<ADDRESS> names,
  * so the generated undefined-syms map binds them and no target-map row is
  * needed. */
-extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
-extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Resident map base pointer and map row stride byte of the main executable.
  * Both outside this overlay's payload and bound by their D_<ADDRESS> names. */
@@ -105,8 +105,8 @@ void statePoseTablesInside(
 
   dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                        FIELD_REF(s32, scratchpadWorkPointer, 0x38));
-  FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - D_801F513C[col];
-  FIELD_REF(s16, scratchpadWorkPointer, 0x32) = D_801F513C[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - spriteMetricTable[col];
+  FIELD_REF(s16, scratchpadWorkPointer, 0x32) = spriteMetricTable[col];
 
   stride = PSX_PTR(u8, 0x80104000u);
   FIELD_REF(s16, scratchpadWorkPointer, 0x2E) = D_801F514C[col];
@@ -122,7 +122,7 @@ void statePoseTablesInside(
   {
     s32 diff;
 
-    diff = D_80145EC4 - (((cur + 1) << 16) | 0x8000);
+    diff = sharedPositionXState - (((cur + 1) << 16) | 0x8000);
     if (diff < 0) {
       diff = -diff;
     }
@@ -135,12 +135,12 @@ void statePoseTablesInside(
   {
     s32 diff;
 
-    diff = D_80145EC8 - (row << 16);
+    diff = sharedPositionYState - (row << 16);
     if (diff < 0) {
       diff = -diff;
     }
     if (diff > 0x10000) {
-      diff = D_80145EC8 - ((row + 1) << 16);
+      diff = sharedPositionYState - ((row + 1) << 16);
       if (diff < 0) {
         diff = -diff;
       }

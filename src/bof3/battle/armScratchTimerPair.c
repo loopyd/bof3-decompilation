@@ -18,14 +18,14 @@ void armScratchTimerPair(void) {
   Battle03LocalWork* work;
   u8*                index;
 
-  work = D_80146250;
+  work = publishedWorkRecordState;
   if ((work->unk_128 & 0x2u) != 0u) {
     index = &dragonFormCode;
     D_1F800044->unk_09 = dragonFormTimers[*index];
     D_1F800044->pad_0a[0] = dragonFormTimers[*index];
   } else {
     D_1F800044->unk_09 = workKindTimers[work->unk_79];
-    D_1F800044->pad_0a[0] = workKindTimers[D_80146250->unk_79];
+    D_1F800044->pad_0a[0] = workKindTimers[publishedWorkRecordState->unk_79];
   }
   func_8014D8D4(D_1F800044->unk_08 + 0x0Cu);
   localReadyOrHelper1();

@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
-extern u16 D_801462E8; /* @source 0x801462E8 @kind data */
-extern u8 *D_8014638C; /* @source 0x8014638C @kind data */
-extern u8 D_80145988; /* @source 0x80145988 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
+extern u16 battleFlagsState; /* @source 0x801462E8 @kind data */
+extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind data */
+extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_800A9820(u8 value); /* @source 0x800A9820 @kind function */
+extern void markBattlerTargetReady(u8 value); /* @source 0x800A9820 @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EECE0
@@ -32,14 +32,14 @@ void forwardBattlePoseGate(void) {
     u8 *clear9;
     u8 *step;
 
-    if ((D_80146384 < 3 && D_80146374 < 3) ||
-        (D_80146384 >= 3 && D_80146374 >= 3)) {
-        func_800A9820(D_80146384);
-        D_801462E8 |= 4;
+    if ((D_80146384 < 3 && actingBattlerIndexState < 3) ||
+        (D_80146384 >= 3 && actingBattlerIndexState >= 3)) {
+        markBattlerTargetReady(D_80146384);
+        battleFlagsState |= 4;
         clearQueuedSlotState();
     } else {
         index = 0;
-        record = D_8014638C;
+        record = battleSourceRecordState;
         work = g_battle_work;
         *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
         *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
@@ -49,7 +49,7 @@ void forwardBattlePoseGate(void) {
                 PSX_PTR(u16, 0x80036C00u)[index] | 0x8000;
         }
         clearB = g_battle_work;
-        D_80145988 = 1;
+        paletteStageSerialState = 1;
         clearB[0xB] = 0;
         clear9 = g_battle_work;
         clear9[9] = 0;

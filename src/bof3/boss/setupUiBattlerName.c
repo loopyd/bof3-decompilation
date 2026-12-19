@@ -7,17 +7,17 @@ typedef struct Boss01316FieldRecord {
   u32 words_00[41];
 } Boss01316FieldRecord;
 
-extern Boss01316FieldRecord D_80144968[]; /* @source 0x80144968 @kind unknown */
+extern Boss01316FieldRecord characterRecordTable[]; /* @source 0x80144968 @kind unknown */
 
 /* Record index of local battler slot 1. The original spells the address as a
- * byte of its own, one above the D_80181B10 index array the battle and shop
+ * byte of its own, one above the fieldRecordIndexTable index array the battle and shop
  * lifts use, so this reference keeps that address instead of indexing the
  * array. */
 extern u8 D_80181B11; /* @source 0x80181B11 @kind data */
 
 /* The shared name slot the bounded string copy at 0x801501E4 writes into; the
  * equipment-name lift copies record names here with its own bounded count. */
-extern u8 D_801490D8[]; /* @source 0x801490D8 @kind data */
+extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind data */
 
 /* Overlay step countdown byte this payload's step handler decrements and fires
  * on; publishHooksSeedCountdown seeds it and
@@ -33,7 +33,7 @@ extern u8 D_800C25FC; /* @source 0x800C25FC @kind data */
 
 /* Shared battle flag byte four above the battle flag halfword 0x801462E8; the
  * sibling lifts of this overlay test its bit 0x40 and set its bits 0x2 and 0x8. */
-extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
+extern u8 battlePhaseFlagState; /* @source 0x801462ED @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
@@ -57,8 +57,8 @@ typedef struct Boss01316WorkTail {
  * 0x801DE560 queues an event row, 0x801C1254 is the shared battle transition
  * helper and 0x8014D6B8 requests a resource by id. */
 void func_801D9484(void); /* @source 0x801D9484 */
-void func_801501E4(void *destination, void *source, u32 count); /* @source 0x801501E4 */
-u32 func_801502D0(u32 texture_id); /* @source 0x801502D0 */
+void copyBoundedString(void *destination, void *source, u32 count); /* @source 0x801501E4 */
+u32 resolveTextHandle(u32 texture_id); /* @source 0x801502D0 */
 void setupEventDispatchSlot(u8 kind, u8 arg1, u8 arg2, u8 row, u32 texture); /* @source 0x801DE560 */
 void func_801C1254(u32 arg0, u32 arg1); /* @source 0x801C1254 */
 void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
@@ -94,8 +94,8 @@ void setupUiBattlerName(
   u32 texture;
 
   func_801D9484();
-  func_801501E4(D_801490D8, &D_80144968[D_80181B11], 8u);
-  texture = func_801502D0(0x25u);
+  copyBoundedString(itemNameStrings, &characterRecordTable[D_80181B11], 8u);
+  texture = resolveTextHandle(0x25u);
   setupEventDispatchSlot(2u, 0u, 0u, 0x2du, texture);
   D_800C26E0 = 0;
   func_801C1254(1u, 1u);
@@ -104,7 +104,7 @@ void setupUiBattlerName(
   work->data_row = &D_800C25FC;
   selectActiveWorkSequence((u8)(D_1F800044[8] + 4));
   {
-    u8 *flags = &D_801462ED;
+    u8 *flags = &battlePhaseFlagState;
     *flags |= 0x40;
   }
 }

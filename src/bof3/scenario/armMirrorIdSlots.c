@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_801C187C(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void tearEffectById(s32 arg0);
 void func_801C1630(void);
 
 /* @source 0x80144908 @kind unknown — six-byte party-id mirror of the live
@@ -17,9 +17,9 @@ extern u8 D_80146254;
  * @behavior Overlay per-record callback: it first re-arms the three-entry
  *           overlay effect group for ids 7, 4 and the party id held in the
  *           first slot of the six-byte party mirror D_80144908, through
- *           func_80166E88(7, 4, D_80144908[0], 0), then clears the shared live
+ *           armEffectGroup(7, 4, D_80144908[0], 0), then clears the shared live
  *           work-record count byte D_80146254, then runs the per-id effect
- *           teardown func_801C187C for id 7, for id 4 and finally for the
+ *           teardown tearEffectById for id 7, for id 4 and finally for the
  *           mirror's first slot, which it re-reads after those two calls
  *           instead of reusing the id it passed to the arm call, and it
  *           finishes with the no-argument helper func_801C1630. It ignores the
@@ -53,10 +53,10 @@ extern u8 D_80146254;
  */
 void armMirrorIdSlots(
     void) {
-  func_80166E88(7, 4, D_80144908[0], 0);
+  armEffectGroup(7, 4, D_80144908[0], 0);
   D_80146254 = 0;
-  func_801C187C(7);
-  func_801C187C(4);
-  func_801C187C(D_80144908[0]);
+  tearEffectById(7);
+  tearEffectById(4);
+  tearEffectById(D_80144908[0]);
   func_801C1630();
 }

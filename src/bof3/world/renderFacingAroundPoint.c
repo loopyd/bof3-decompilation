@@ -12,7 +12,7 @@ extern s16 func_801AFF90(const void* a, const void* b, const void* c);
 /* Shared libgpu POLY_F3 setter at 0x8017A954: it writes the four-word packet
  * header and the flat-triangle primitive code that this body then fills.
  * @source 0x8017A954 */
-extern void func_8017A954(void* prim);
+extern void initFlatTrianglePacket(void* prim);
 
 /* @source 0x801F33DC
  * @behavior Opens the drawing environment of the record render step: the
@@ -92,7 +92,7 @@ void renderFacingAroundPoint(
     if (func_801AFF90(record + 0x24, record + 0x2C + (u8)i * 4,
                       record + 0x2C + ((i + 1) & 0xF) * 4) > 0) {
       prim = (POLY_F3*)g_PrimCursor;
-      func_8017A954(prim);
+      initFlatTrianglePacket(prim);
       SetSemiTrans(prim, 1);
       prim->x0 = *(u16*)(record + 0x24);
       prim->y0 = *(u16*)(record + 0x26);

@@ -9,8 +9,8 @@
  *           through drawEncodedTextAt at x + 0x1C and y + 0xB + slot * 0x14 with the
  *           texture handles 0xD2 + row, the constant 0 and 0xFF, and finally
  *           the selected row's marker position through the panel coordinate
- *           helper func_801647C4 at (x + 0x1C, y + 0xD + D_801E60F0 * 0x14)
- *           with the constant 0, so the overlay row index D_801E60F0 - the
+ *           helper drawCursorMarker at (x + 0x1C, y + 0xD + selectorRowState * 0x14)
+ *           with the constant 0, so the overlay row index selectorRowState - the
  *           byte the sibling pad step func_801D3D84 walks up and down over the
  *           range 0..2 - selects the row the marker sits on. The callers pass
  *           the panel origin (0x6E, 0x4C), two of them sliding x with the frame
@@ -38,8 +38,8 @@ void renderRowSelectorPanel(s32 x, s32 y) {
   slot = 0;
   for (row = 0; row < 3; row++) {
     drawEncodedTextAt((s16)(x + 0x1C), (s16)(((u32)slot * 0x14 + 0xB) + top), 0,
-                  0xFF, func_801502D0(row + 0xD2));
+                  0xFF, resolveTextHandle(row + 0xD2));
     slot = slot + 1;
   }
-  func_801647C4((u16)(left + 0x1C), (u16)(top + 0xD + D_801E60F0 * 0x14), 0);
+  drawCursorMarker((u16)(left + 0x1C), (u16)(top + 0xD + selectorRowState * 0x14), 0);
 }

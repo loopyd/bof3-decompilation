@@ -27,7 +27,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
  * accesses. The slot byte 1 is cleared here; the value 0 is the only one this
  * overlay writes into it, so its role stays address-anchored. */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
-extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
+extern u8 actionSlotPointerTable[]; /* @source 0x801EC3A4 @kind data */
 
 /* Queued action-slot allocator of the shared main executable at 0x801E590C,
  * outside this overlay image, bound by this target's generated
@@ -96,7 +96,7 @@ void copyTripletStorePointer(
   offset = (u8)claimFreeActionSlot(1u, 0x1Cu) * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
-  *(u32 *)&D_801EC3A4[offset] = (u32)published;
+  *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
 
   g_battle_work[0xB] = 1;
   g_battle_work[1]++;

@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
-extern u8 *D_80148208; /* @source 0x80148208 @kind unknown */
+extern u8 *workRecordPointerState; /* @source 0x80148208 @kind unknown */
 extern u8 D_801F380C[]; /* @source 0x801F380C @kind table */
 extern u8 D_801F380D[]; /* @source 0x801F380D @kind table */
 
@@ -11,7 +11,7 @@ extern u8 D_801F380D[]; /* @source 0x801F380D @kind table */
  * payload publishes at 0x801F37D0). Reads the shared gate byte D_801490C7,
  * resets the shared status halfword D_801490A8 to 0xFFFF, and copies the two
  * bytes of the row the gate byte selects from the 0x801F380C row table into the
- * words at +0x18 and +0x1C of the record pointer held at D_80148208. Rows have a
+ * words at +0x18 and +0x1C of the record pointer held at workRecordPointerState. Rows have a
  * byte stride of two, so the second copy takes the 0x801F380D byte of the same
  * row. The gate byte is read again for that second row; the original folds the
  * re-read into its own `lui`/`lb` pair instead of reusing the first value, which
@@ -35,7 +35,7 @@ void setFromGateRow(
     void) {
   u8 *record;
 
-  record = D_80148208;
+  record = workRecordPointerState;
   D_801490A8 = 0xFFFF;
   *(u32 *)(record + 0x18) = D_801F380C[D_801490C7 * 2];
   *(u32 *)(record + 0x1C) = D_801F380D[PSX_REF(s8, 0x801490C7u) * 2];

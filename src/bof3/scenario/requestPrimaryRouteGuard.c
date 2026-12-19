@@ -8,7 +8,7 @@
  */
 extern u16 D_80143F00;
 
-/* Shared scenario flag word the main-executable flag tester func_8015B5D4
+/* Shared scenario flag word the main-executable flag tester testSharedFlagBit
  * indexes for flag numbers.
  * @source 0x8014686C @kind unknown
  */
@@ -24,8 +24,8 @@ extern u8 D_80146874;
  */
 extern u8 D_80146875;
 
-s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_8015C088(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void);
 
 /* @source 0x801FC80C
  * @behavior Overlay per-frame work handler and the word at 0x801FD1B0, entry 14
@@ -37,11 +37,11 @@ void func_8015C088(void);
  * callCoordinateRecordSelect), and its own
  * pointer word is the only little-endian word of the payload that holds
  * 0x801FC80C while no jal targets the address. On the arm it selects, it first
- * runs the shared front-end startup helper func_8015C088 and then requests
+ * runs the shared front-end startup helper startFrontendSession and then requests
  * primary scene state 2 with secondary sub-state 0x3C by storing 0x3C in
  * D_80146875 and 2 in D_80146874, and returns 1. Three tests must all allow
  * that arm: the shared route word D_80143F00 reads 0x79, the main-executable
- * flag tester func_8015B5D4 reports flag 0 set in the flag word D_8014686C, and
+ * flag tester testSharedFlagBit reports flag 0 set in the flag word D_8014686C, and
  * the word the dispatching frame left in $a0, which the dispatcher itself never
  * writes because it only touches $v0 and $at, is at most 0x160000 under a
  * signed comparison. The three tests form one short-circuited conjunction: the
@@ -57,7 +57,7 @@ void func_8015C088(void);
  * and callRecordCallback), the route and
  * flag-guard wording follows the exact sibling
  * requestPrimaryState4Or5OnClearedFlag6Or7AndSetFlagBit16OnRoute46PackedWordMatchScenarioScena0800_801FE170,
- * and the route-word role of D_80143F00 plus the func_8015B5D4 flag test are
+ * and the route-word role of D_80143F00 plus the testSharedFlagBit flag test are
  * the accepted exact forms of seedPrimaryStateOnRecordCallback (0x801FC818).
  * The stored 0x3C and 2, the route constant 0x79 and the bound 0x160000 are
  * this span's own immediates.
@@ -67,8 +67,8 @@ void func_8015C088(void);
  */
 s32 requestPrimaryRouteGuard(
     s32 arg0) {
-  if (D_80143F00 == 0x79 && func_8015B5D4(D_8014686C, 0) != 0 && arg0 <= 0x160000) {
-    func_8015C088();
+  if (D_80143F00 == 0x79 && testSharedFlagBit(D_8014686C, 0) != 0 && arg0 <= 0x160000) {
+    startFrontendSession();
     D_80146875 = 0x3C;
     D_80146874 = 2;
     return 1;

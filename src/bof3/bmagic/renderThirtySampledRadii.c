@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
@@ -42,14 +42,14 @@ void renderThirtySampledRadii(void)
 
     sample = mathCosineFixed(0x800) * 34;
     work = g_battle_work;
-    radius = &D_1F800000;
+    radius = &scratchpadTypeFlagsTable;
     *radius = (sample * (work[9] + 1)) >> 12;
     sample = mathCosineFixed(0x800) * 34;
-    D_1F800002 = (sample * g_battle_work[9]) >> 12;
+    scratchpadParamState = (sample * g_battle_work[9]) >> 12;
     SPAD_REF(s16, 0x1Cu) = (mathSineFixed(0) * *(s16 *)radius) >> 12;
     SPAD_REF(s16, 0x1Eu) = (mathCosineFixed(0) * *(s16 *)radius) >> 12;
-    SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * (s16)D_1F800002) >> 12;
-    SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * (s16)D_1F800002) >> 12;
+    SPAD_REF(s16, 0x2Cu) = (mathSineFixed(0) * (s16)scratchpadParamState) >> 12;
+    SPAD_REF(s16, 0x2Eu) = (mathCosineFixed(0) * (s16)scratchpadParamState) >> 12;
 
     if (GetGraphType() == 1 || GetGraphType() == 2) {
         graph = 0xA5;

@@ -10,3 +10,5 @@ WEAK_SYMBOL_AT(statePhaseScaleAdvance, 0x801ef5d8);
 WEAK_SYMBOL_AT(statePhaseScaleRelease, 0x801ef654);
 WEAK_SYMBOL_AT(dispatchFanQuads, 0x801f020c);
 WEAK_SYMBOL_AT(renderTintTripletFan, 0x801f03e0);
+WEAK_SYMBOL_AT(scratchpadWidthState, 0x1f800008);
+WEAK_SYMBOL_AT(scratchpadCentreXState, 0x1f80000a);

@@ -4,7 +4,7 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 extern void stateGateCueDraw(void); /* @source 0x801F301C @kind function */
 extern void renderDistanceSizedQuad(void); /* @source 0x801F3324 @kind function */
-extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 @kind function */
+extern void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 @kind function */
 
 /* @source 0x801F3210
  * @behavior Adds 0x20 to the work record halfword at offset 0x30 and stores
@@ -36,7 +36,7 @@ void incrementNonNegativeDraw(
     }
     resumedWork[2] = 1;
     if (D_80143BB0 == 0) {
-      func_8015DF18(0x201);
+      queueFrontendCue(0x201);
     }
   }
   renderDistanceSizedQuad();

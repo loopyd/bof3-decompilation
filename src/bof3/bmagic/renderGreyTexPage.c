@@ -17,10 +17,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * `lui $at` plus `sh` pairs and reads it back as `lhu` offsets of the radius
  * base register, so the two access forms are separate spellings of the same
  * cells. */
-extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
-extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
-extern s16 D_1F80000C; /* @source 0x1F80000C @kind data */
+extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
+extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
+extern s16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 
 /* Scratchpad x halfword of the first ring vertex at 0x1F80001C. The original
  * forms this address into a saved register with its own `lui 0x1F80` plus
@@ -29,7 +29,7 @@ extern s16 D_1F80000C; /* @source 0x1F80000C @kind data */
  * halfword at 0x1F80001E takes the same seed through the absolute `lui $at`
  * form. */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
-extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
+extern s16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. */
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
@@ -122,17 +122,17 @@ void renderGreyTexPage(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, tpage, 0);
   GpuAppendPrim(3, 0xC);
   work = g_battle_work;
-  cells = &D_1F800000;
+  cells = &scratchpadTypeFlagsTable;
   *cells = *(s32 *)(work + 0x14);
-  D_1F800008 = work[9] << 3;
-  D_1F80000A = work[9] << 3;
-  D_1F80000C = work[9] << 3;
+  scratchpadWidthState = work[9] << 3;
+  scratchpadCentreXState = work[9] << 3;
+  scratchpadCentreYState = work[9] << 3;
   next = &D_1F80001C;
   next[0] = (mathSineFixed(0) * *cells) >> 12;
-  D_1F80001E = (mathCosineFixed(0) * *cells) >> 12;
+  scratchpadMidYState = (mathCosineFixed(0) * *cells) >> 12;
   shape = (SVECTOR *)(next - 4);
   for (i = 1; i < 17; i++) {
-    s16 *radius = &D_1F800000;
+    s16 *radius = &scratchpadTypeFlagsTable;
     phase = i << 8;
     vx = shape[1].vx;
     vy = shape[1].vy;

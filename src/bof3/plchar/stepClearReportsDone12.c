@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * established in this overlay, so it stays address-anchored.
  * @source 0x80146250 @kind unknown
  */
-extern u8* D_80146250;
+extern u8* publishedWorkRecordState;
 
 /* Front-end phase byte of the shared main executable. Other lifts store the
  * values 0 and 5 into it and treat 2 as busy; this handler only reads it for
@@ -78,5 +78,5 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
-    D_1F800044, D_80146250, D_80143BB0,
+    D_1F800044, publishedWorkRecordState, D_80143BB0,
     stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

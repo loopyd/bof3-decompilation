@@ -3,10 +3,10 @@
 /* Shared published work-pointer cell: retain each original handoff and reload. */
 extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 workRecordTable[];
-extern s32 D_801468BC;
-extern s32 D_80145EC4;
-extern u8 D_80145E90[];
-extern u8* D_80146250;
+extern s32 scenarioBandBoundTable;
+extern s32 sharedPositionXState;
+extern u8 partyWorkRecordTable[];
+extern u8* publishedWorkRecordState;
 
 /* @source 0x801F2F90
  * @behavior Saves the scratchpad work pointer, publishes the work record at
@@ -26,10 +26,10 @@ void selectWorkState3(void) {
 
   saved = D_1F800044;
   D_1F800044 = workRecordTable;
-  smaller = D_801468BC < D_80145EC4;
-  D_80146250 = D_80145E90;
+  smaller = scenarioBandBoundTable < sharedPositionXState;
+  publishedWorkRecordState = partyWorkRecordTable;
   D_1F800044 = saved;
-  D_1F800044 = D_80145E90;
+  D_1F800044 = partyWorkRecordTable;
   D_1F800044 = saved;
   if (!smaller) {
     saved[1] = 13;

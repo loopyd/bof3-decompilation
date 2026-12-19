@@ -11,7 +11,7 @@ extern void* selectedRecordPointerTable[];
 /* Pointer cell of the shared record whose step halfword at 0x0A this handler
  * both reads and advances. */
 /* @source 0x80148210 @kind data */
-extern u8* D_80148210;
+extern u8* workCounterRecordState;
 
 /* Scratchpad cell holding the work record this overlay publishes. The cell is
  * materialised as `lui` plus an offset load for every access, so the source
@@ -105,14 +105,14 @@ void callSelectedOffsetDistance(
   u8* scratch;
   s32 distance;
 
-  work = D_80148210;
+  work = workCounterRecordState;
   states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   base = (u8*)states[work[3]];
   entry = base + *(u16*)(work + 0xA);
   index = entry[2];
   if (func_801FD34C(work, D_801F6B60[index][0], D_801F6B60[index][1], 0x40, -0x400,
                     4, 0)) {
-    record = D_80148210;
+    record = workCounterRecordState;
     value = *(u16*)(record + 0xA) - 2;
   } else {
     if (index == 4) {
@@ -121,7 +121,7 @@ void callSelectedOffsetDistance(
       *(u16*)(workRecordCursor1F800044 + 0x3E) = distance;
       selectActiveWorkSequence(0);
     }
-    record = D_80148210;
+    record = workCounterRecordState;
     value = *(u16*)(record + 0xA) + 1;
   }
   *(u16*)(record + 0xA) = value;

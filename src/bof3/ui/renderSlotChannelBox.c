@@ -26,7 +26,7 @@ extern u8 clutBank; /* @source 0x80144952 @kind data */
 extern s8 D_801D4E28; /* @source 0x801D4E28 @kind data */
 
 /* Kind byte of each of the eight stride-8 local record slots. */
-extern u8 D_801457A8[][8]; /* @source 0x801457A8 @kind data */
+extern u8 localSlotKindTable[][8]; /* @source 0x801457A8 @kind data */
 
 /* Channel table indexed by record kind: the channel 0 through 3 this body
  * blinks while a row is pending. */
@@ -34,10 +34,10 @@ extern u8 D_801D4C20[]; /* @source 0x801D4C20 @kind data */
 
 /* The four colour-channel bytes of each of the sixty stride-9 records that
  * start at 0x801F2705: one byte per red, green, blue and cyan channel. */
-extern u8 D_801F2705[]; /* @source 0x801F2705 @kind data */
-extern u8 D_801F2706[]; /* @source 0x801F2706 @kind data */
+extern u8 slotRedWeightTable[]; /* @source 0x801F2705 @kind data */
+extern u8 slotGreenChannelTable[]; /* @source 0x801F2706 @kind data */
 extern u8 D_801F2707[]; /* @source 0x801F2707 @kind data */
-extern u8 D_801F2708[]; /* @source 0x801F2708 @kind data */
+extern u8 slotCyanChannelTable[]; /* @source 0x801F2708 @kind data */
 
 void renderSmallWindowFrame(s16 x, s16 y);
 void renderChannelGradientBar(s16 x, s16 y, s32 width,
@@ -109,13 +109,13 @@ void renderSlotChannelBox(s16 x, s16 y, u8 slot, s32 selected) {
     sel = selected;
     if (sel == 0) {
         renderChannelGradientBar(
-            (s16)(x + 6), (s16)(y + 0x12), D_801F2705[slot * 9] * 12, 0, 0);
+            (s16)(x + 6), (s16)(y + 0x12), slotRedWeightTable[slot * 9] * 12, 0, 0);
         renderChannelGradientBar(
-            (s16)(x + 6), (s16)(y + 0x16), D_801F2706[slot * 9] * 12, 1, 0);
+            (s16)(x + 6), (s16)(y + 0x16), slotGreenChannelTable[slot * 9] * 12, 1, 0);
         renderChannelGradientBar(
             (s16)(x + 6), (s16)(y + 0x1A), D_801F2707[slot * 9] * 12, 2, 0);
         renderChannelGradientBar(
-            (s16)(x + 6), (s16)(y + 0x1E), D_801F2708[slot * 9] * 12, 3, 0);
+            (s16)(x + 6), (s16)(y + 0x1E), slotCyanChannelTable[slot * 9] * 12, 3, 0);
     } else {
         row = D_801D4E28;
         if (row == 0) {
@@ -123,21 +123,21 @@ void renderSlotChannelBox(s16 x, s16 y, u8 slot, s32 selected) {
         } else if (row > 8) {
             kind = row - 8;
         } else {
-            kind = D_801457A8[row - 1][0];
+            kind = localSlotKindTable[row - 1][0];
         }
         if (D_801D4C20[kind] == 0) {
             renderChannelGradientBar(
-                (s16)(x + 6), (s16)(y + 0x12), D_801F2705[slot * 9] * 12, 0, 1);
+                (s16)(x + 6), (s16)(y + 0x12), slotRedWeightTable[slot * 9] * 12, 0, 1);
         } else {
             renderChannelGradientBar(
-                (s16)(x + 6), (s16)(y + 0x12), D_801F2705[slot * 9] * 12, 0, 0);
+                (s16)(x + 6), (s16)(y + 0x12), slotRedWeightTable[slot * 9] * 12, 0, 0);
         }
         if (D_801D4C20[kind] == 1) {
             renderChannelGradientBar(
-                (s16)(x + 6), (s16)(y + 0x16), D_801F2706[slot * 9] * 12, 1, 1);
+                (s16)(x + 6), (s16)(y + 0x16), slotGreenChannelTable[slot * 9] * 12, 1, 1);
         } else {
             renderChannelGradientBar(
-                (s16)(x + 6), (s16)(y + 0x16), D_801F2706[slot * 9] * 12, 1, 0);
+                (s16)(x + 6), (s16)(y + 0x16), slotGreenChannelTable[slot * 9] * 12, 1, 0);
         }
         if (D_801D4C20[kind] == 2) {
             renderChannelGradientBar(
@@ -148,10 +148,10 @@ void renderSlotChannelBox(s16 x, s16 y, u8 slot, s32 selected) {
         }
         if (D_801D4C20[kind] == 3) {
             renderChannelGradientBar(
-                (s16)(x + 6), (s16)(y + 0x1E), D_801F2708[slot * 9] * 12, 3, 1);
+                (s16)(x + 6), (s16)(y + 0x1E), slotCyanChannelTable[slot * 9] * 12, 3, 1);
         } else {
             renderChannelGradientBar(
-                (s16)(x + 6), (s16)(y + 0x1E), D_801F2708[slot * 9] * 12, 3, 0);
+                (s16)(x + 6), (s16)(y + 0x1E), slotCyanChannelTable[slot * 9] * 12, 3, 0);
         }
     }
 }

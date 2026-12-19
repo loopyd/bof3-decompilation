@@ -10,7 +10,7 @@
 s32 decodeScratchpadKindCode(u8 arg0) {
   s32 kind;
 
-  kind = D_1F800000[arg0] & 0x0F;
+  kind = scratchpadTypeFlagsTable[arg0] & 0x0F;
 
   switch (kind) {
   case 1:

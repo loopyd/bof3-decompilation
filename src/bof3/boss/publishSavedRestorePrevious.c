@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * of that record is the saved work-object pointer: the bmagic lifts at
  * 0x801EEE50, 0x801EEE74 and 0x801EEEDC publish exactly that word into the
  * scratchpad cell and restore the previous pointer after the helper call. */
-extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
+extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
 
 /* Shared active-work sequence selector of the main executable at 0x8014D6B8,
  * outside this overlay image and bound by this target's generated
@@ -51,7 +51,7 @@ void publishSavedRestorePrevious(
   u8 *previous;
 
   previous = g_battle_work;
-  g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
+  g_battle_work = *(u8 **)(queuedSlotState + 0x74);
   selectActiveWorkSequence(2);
   g_battle_work = previous;
   previous[1] = previous[1] + 1;

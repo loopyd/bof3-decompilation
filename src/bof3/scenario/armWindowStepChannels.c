@@ -11,7 +11,7 @@ extern u16 D_80146876;
 extern u16 D_801490A8; /* @source 0x801490A8 @kind data */
 /* Scratchpad halfwords holding the fade step difference and the fade step
  * total of this overlay's palette ramp. */
-extern u16 D_1F800000[]; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 
 /* @source 0x801FAFA0
  * @behavior Phases this overlay's palette fade against the shared scenario
@@ -71,17 +71,17 @@ void armWindowStepChannels(
   u16 remain;
   u16 *steps;
 
-  steps = &D_1F800000[1];
+  steps = &scratchpadTypeFlagsTable[1];
   total = 0x1Eu * (frames & 0xFFu) - 1u;
   limit = total & 0xFFFFu;
   *steps = (u16)total;
   D_801490A8 = (u16)id;
-  D_1F800000[0] = (u16)(total - D_80146876);
+  scratchpadTypeFlagsTable[0] = (u16)(total - D_80146876);
 
-  if (D_1F800000[0] < limit) {
+  if (scratchpadTypeFlagsTable[0] < limit) {
     drawEncodedTextAt(0x50, 0x3C, 0, 0xFFu,
                   0x80010002u + (u32)PSX_PTR(u16, 0x80010000u)[(u16)id]);
-    remain = D_1F800000[0];
+    remain = scratchpadTypeFlagsTable[0];
     if (remain < 0x20u) {
       mathPaletteChannels(remain & 0xFFu);
     } else if (remain == 0x20u) {
@@ -90,7 +90,7 @@ void armWindowStepChannels(
       mathPaletteChannels(
           (0x20 - (remain - (*steps - 0x20u))) & 0xFF);
     }
-  } else if (D_1F800000[0] == limit) {
+  } else if (scratchpadTypeFlagsTable[0] == limit) {
     copyPaletteSerial();
   }
 }

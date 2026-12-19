@@ -24,15 +24,15 @@ void stateAdvanceSlotCountdown(void) {
   if ((BATTLE_ENEMY_FLAGS_82(battleCurrentEnemyWork) & 0x20u) != 0u) {
     if ((BATTLE_ENEMY_WORD_100(battleCurrentEnemyWork) & 0x800u) != 0u) {
       index = battleWork[5];
-      count = D_801EC330[index].flag_09 + 1;
-      D_801EC330[index].flag_09 = count;
+      count = queuedSlotStoreTable[index].flag_09 + 1;
+      queuedSlotStoreTable[index].flag_09 = count;
       if ((s8)count >= 0xc) {
         BATTLE_ENEMY_WORD_100(battleCurrentEnemyWork) ^= 0x800u;
       }
     } else {
       index = battleWork[5];
-      count = D_801EC330[index].flag_09 - 1;
-      D_801EC330[index].flag_09 = count;
+      count = queuedSlotStoreTable[index].flag_09 - 1;
+      queuedSlotStoreTable[index].flag_09 = count;
       if ((s8)count < -0xb) {
         BATTLE_ENEMY_WORD_100(battleCurrentEnemyWork) ^= 0x800u;
       }
@@ -41,11 +41,11 @@ void stateAdvanceSlotCountdown(void) {
     if (work->unk_08 == 1u || work->unk_08 == 3u) {
       index = work->unk_05;
       work->unk_34 =
-          D_801EC330[index].unk_34 + (((s8)D_801EC330[index].flag_09) << 9);
+          queuedSlotStoreTable[index].unk_34 + (((s8)queuedSlotStoreTable[index].flag_09) << 9);
     } else {
       index = work->unk_05;
       work->unk_38 =
-          D_801EC330[index].unk_38 + (((s8)D_801EC330[index].flag_09) << 9);
+          queuedSlotStoreTable[index].unk_38 + (((s8)queuedSlotStoreTable[index].flag_09) << 9);
     }
   }
   if ((BATTLE_ENEMY_WORD_100(battleCurrentEnemyWork) & 0x1000u) == 0u) {

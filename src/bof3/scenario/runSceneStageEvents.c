@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80143C40;
+extern u16 frontModeGateState;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
-extern u8 D_80145029;
+extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
-extern u8 D_80146871;
+extern u8 sharedFrontFlagState;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_8014832E;
@@ -17,28 +17,28 @@ void func_80161D20(u8 arg0);
 void func_801636A0(s32 arg0, s32 arg1);
 s32 func_80163EA0(void);
 void func_80161D74(u8 arg0);
-void func_8015B580(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8015C058(void);
+void releaseFrontendOverlay(void);
 
 /* @source 0x801FB6DC
  * @behavior Overlay primary-state handler: it switches the shared sub-state
  * byte D_80146875 over seven cases. State 0 advances to 1 when
  * g_ScenarioProgress reads 3; state 1 advances to 2 at progress 0x0D; state 2 at
  * progress 0x10 calls setFrontLocalMode(0) and advances to 3; state 3, while the
- * shared halfword D_80143C40 reads zero, increments g_ScenarioProgress, calls
- * func_801C16B8, queues func_80161D20(D_80145029), calls func_801636A0(0, 1),
+ * shared halfword frontModeGateState reads zero, increments g_ScenarioProgress, calls
+ * func_801C16B8, queues func_80161D20(frontSelectionState), calls func_801636A0(0, 1),
  * clears D_8014832E and advances to 4; state 4, when func_80163EA0 returns a
- * non-zero low byte, calls func_80161D74(D_80145029), clears bit 0 of
- * D_80146871, clears scenario flag mode 2 through func_8015B580(D_8014686C, 2),
+ * non-zero low byte, calls func_80161D74(frontSelectionState), clears bit 0 of
+ * sharedFrontFlagState, clears scenario flag mode 2 through setSharedFlagBit(D_8014686C, 2),
  * queues resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83), sets D_80143F1D and
- * D_80143F1E to 0xFF and advances to 5; state 5, while D_80143C40 reads zero,
+ * D_80143F1E to 0xFF and advances to 5; state 5, while frontModeGateState reads zero,
  * sets D_8014832E to 0x1F, calls setFrontLocalMode(1) and advances to 6; and state
- * 6, while D_80143C40 reads zero, increments g_ScenarioProgress, calls
- * func_8015C058, clears bit 0x08 of D_80146258 and clears D_80146874 and
+ * 6, while frontModeGateState reads zero, increments g_ScenarioProgress, calls
+ * releaseFrontendOverlay, clears bit 0x08 of D_80146258 and clears D_80146874 and
  * D_80146875. Every other value returns untouched; its 0x18-byte frame keeps
  * only $ra.
  * @status exact
@@ -70,11 +70,11 @@ void runSceneStageEvents(void) {
       break;
 
     case 3:
-      if (D_80143C40 == 0) {
+      if (frontModeGateState == 0) {
         u8* value = &g_ScenarioProgress;
         (*value)++;
         func_801C16B8();
-        func_80161D20(D_80145029);
+        func_80161D20(frontSelectionState);
         func_801636A0(0, 1);
         D_8014832E = 0;
         D_80146875 = 4;
@@ -83,10 +83,10 @@ void runSceneStageEvents(void) {
 
     case 4:
       if ((func_80163EA0() & 0xFF) != 0) {
-        func_80161D74(D_80145029);
-        flags = &D_80146871;
+        func_80161D74(frontSelectionState);
+        flags = &sharedFrontFlagState;
         *flags &= 0xFE;
-        func_8015B580(D_8014686C, 2);
+        setSharedFlagBit(D_8014686C, 2);
         resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83);
         D_80143F1D = 0xFF;
         D_80143F1E = 0xFF;
@@ -95,7 +95,7 @@ void runSceneStageEvents(void) {
       break;
 
     case 5:
-      if (D_80143C40 == 0) {
+      if (frontModeGateState == 0) {
         D_8014832E = 0x1F;
         setFrontLocalMode(1);
         D_80146875 = 6;
@@ -103,10 +103,10 @@ void runSceneStageEvents(void) {
       break;
 
     case 6:
-      if (D_80143C40 == 0) {
+      if (frontModeGateState == 0) {
         u8* value = &g_ScenarioProgress;
         (*value)++;
-        func_8015C058();
+        releaseFrontendOverlay();
         D_80146258 &= 0xFFF7;
         D_80146874 = 0;
         D_80146875 = 0;

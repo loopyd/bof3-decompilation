@@ -27,15 +27,15 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * one this body makes before choosing between the two step-pair paths. The
  * address keeps its generated undefined_syms_auto.txt row because the remaining
  * asm spans dispatchStepDrawTrail and stateGrowTrailAdvance still load it. */
-extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind unknown */
 
 /* Two no-argument overlay helpers the original calls back to back with nothing
  * set up by this body, the form the exact bmagic sibling
  * seedWorkMotionFromBattlerClassThenSetHeadingToward8014638CPublishHalfwordPair
- * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC calls func_800AF764 with. Both
+ * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC calls updateBattleWorkPass with. Both
  * are bound by this target's generated undefined_funcs_auto.txt rows. */
 extern void func_800AFD9C(void); /* @source 0x800AFD9C */
-extern void func_800AF764(void); /* @source 0x800AF764 */
+extern void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Party-side overlay helper, reached with no argument set up by this body. */
 extern void func_800B0118(void); /* @source 0x800B0118 */
@@ -49,7 +49,7 @@ extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 /* One-argument overlay helper; every caller in this tree passes an encoded
  * constant, here 0x100. Bound by this target's generated
  * undefined_funcs_auto.txt row. */
-extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EEF2C
  * @behavior Frame step of the overlay work object reached through the
@@ -63,12 +63,12 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           after a call or a store.
  *           On zero it copies the shared battle record's byte 8 at 0x801EB4E0
  *           into work byte 8, then calls the two no-argument overlay helpers
- *           func_800AFD9C and func_800AF764. Next it publishes the work object's
+ *           func_800AFD9C and updateBattleWorkPass. Next it publishes the work object's
  *           halfwords 0x2E and 0x30, its projected position pair, into the
  *           scratchpad halfword cells 0x1F80000C and 0x1F80000E as the previous
  *           position, copies the record's words 0x34, 0x38 and 0x3C into the
  *           same offsets of the work object as the current position triplet, and
- *           calls func_800AF764 again.
+ *           calls updateBattleWorkPass again.
  *           The acting battler byte at 0x80146374 then selects the step source:
  *           below 3 (the party side) it runs func_800B0118 and leaves the step
  *           pair alone; otherwise a switch on the work byte 8 just copied from
@@ -81,7 +81,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           stored as work word 0x14.
  *           Last it re-arms the work object: byte 4 to 0x10, byte 0xB to 0x11,
  *           byte 9 to zero, byte 0xA to 1 and byte 2 incremented to advance the
- *           work step, and calls func_8015D71C with 0x100, the byte-2
+ *           work step, and calls requestResourceSelector with 0x100, the byte-2
  *           increment filling that call's delay slot. It takes no arguments,
  *           returns nothing and reads or writes no other state. The roles of
  *           work bytes 2, 4, 8, 9, 0xA and 0xB and of words 0xC, 0x10, 0x14,
@@ -114,7 +114,7 @@ void decrementRefreshHeadingRearm(void) {
   if (--g_battle_work[9] == 0) {
     g_battle_work[8] = record801EB4E0[8];
     func_800AFD9C();
-    func_800AF764();
+    updateBattleWorkPass();
     work = g_battle_work;
     record = record801EB4E0;
     *(u16 *)0x1F80000C = *(u16 *)(work + 0x2E);
@@ -122,8 +122,8 @@ void decrementRefreshHeadingRearm(void) {
     *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
     *(u32 *)(work + 0x3C) = *(u32 *)(record + 0x3C);
-    func_800AF764();
-    if (D_80146374 < 3) {
+    updateBattleWorkPass();
+    if (actingBattlerIndexState < 3) {
       func_800B0118();
     } else {
     step = g_battle_work;
@@ -162,6 +162,6 @@ void decrementRefreshHeadingRearm(void) {
     g_battle_work[9] = 0;
     g_battle_work[0xA] = 1;
     g_battle_work[2] += 1;
-    func_8015D71C(0x100);
+    requestResourceSelector(0x100);
   }
 }

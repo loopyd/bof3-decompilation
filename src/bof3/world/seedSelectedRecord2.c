@@ -18,13 +18,13 @@ extern u8* D_1F800044;
  */
 extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD4 @kind unknown */
-extern u8 D_80143FD4[];
+extern u8 frontEntryStepTable[];
 /* @source 0x80143FD8 @kind unknown */
-extern u8 D_80143FD8[];
+extern u8 entryPositionYTable[];
 /* @source 0x80143FF6 @kind unknown */
 extern u8 D_80143FF6[];
 /* @source 0x80143FF8 @kind unknown */
@@ -92,12 +92,12 @@ void seedSelectedRecord(
 
     if (D_1F800044[0x0B] != 0xFFu) {
       recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
-      D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
+      frontEntryHandlerState[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
       D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
 
       work = D_1F800044;
-      *(u32*)(D_80143FD4 + (u32)work[0x0B] * 0x74u) = 0u;
-      *(u32*)(D_80143FD8 + (u32)work[0x0B] * 0x74u) = partyModeTable[*selector];
+      *(u32*)(frontEntryStepTable + (u32)work[0x0B] * 0x74u) = 0u;
+      *(u32*)(entryPositionYTable + (u32)work[0x0B] * 0x74u) = partyModeTable[*selector];
       *(u16*)(D_80143FF6 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x2E);
       *(u16*)(D_80143FF8 + (u32)work[0x0B] * 0x74u) = *(u16*)(work + 0x30);
     }

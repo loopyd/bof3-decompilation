@@ -9,7 +9,7 @@ extern void func_801C57B4(void);
  * func_801C57B4 adds the work-area words at 0x0C and 0x10 and the packed word
  * at 0x14 into the coordinate words at 0x34 / 0x38 and the counter halfword at
  * 0x3E. The shared no-argument update advanceFrontWorkSequence is then run only when the
- * shared-work mode byte at D_80146250 + 0x11C is at least 4 (unsigned compare),
+ * shared-work mode byte at publishedWorkRecordState + 0x11C is at least 4 (unsigned compare),
  * so the mode values 0 to 3 skip that update.
  * @status exact
  * @match 100.00
@@ -17,7 +17,7 @@ extern void func_801C57B4(void);
  */
 void advanceWorkAndUpdate(void) {
   func_801C57B4();
-  if (D_80146250[0x11C] >= 4u) {
+  if (publishedWorkRecordState[0x11C] >= 4u) {
     advanceFrontWorkSequence();
   }
 }

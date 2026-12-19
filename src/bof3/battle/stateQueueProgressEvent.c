@@ -17,10 +17,10 @@ void stateQueueProgressEvent(void) {
   } else {
     setupEventDispatchSlot(1u, 0u, 0u, 0x1Eu, (u32)luckyStrikeMessage);
   }
-  work = D_801EC2E0;
-  D_801483C3 = 1;
+  work = queuedSlotState;
+  battleEffectModeState = 1;
   work->unk_09 = 2;
   work->unk_0c = 0x100;
   work->unk_10 = 0;
-  D_801EC2E0->unk_01++;
+  queuedSlotState->unk_01++;
 }

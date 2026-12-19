@@ -42,12 +42,12 @@ void runSelectionPassCounter(void)
       ((u8 *)battlerFlagRecords)[offset + 0x10] = (u8)(advance + 1);
     }
   } else {
-    D_801EB734[index - 3].word_00 |= 0x40;
+    enemyStatusFlagsTable[index - 3].word_00 |= 0x40;
     current = selected->index;
     offset = (current - 3) * 0x118;
-    advance = D_801EB744[offset];
+    advance = selectionPassCountTable[offset];
     if (advance < 2) {
-      ((u8 *)D_801EB734)[offset + 0x10] = (u8)(advance + 1);
+      ((u8 *)enemyStatusFlagsTable)[offset + 0x10] = (u8)(advance + 1);
     }
   }
 }

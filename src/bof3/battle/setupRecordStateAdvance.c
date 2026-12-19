@@ -13,10 +13,10 @@ void setupRecordStateAdvance(void) {
   u8           value;
 
   selection_index = &actingBattlerWorkIndex;
-  D_80145E90[*selection_index].unk_01 = 6u;
+  partyWorkRecordTable[*selection_index].unk_01 = 6u;
   value = 4u;
-  D_80145E90[*selection_index].unk_02 = value;
-  D_80145E90[*selection_index].unk_03 = value;
-  D_80145E90[*selection_index].unk_04 = 0u;
+  partyWorkRecordTable[*selection_index].unk_02 = value;
+  partyWorkRecordTable[*selection_index].unk_03 = value;
+  partyWorkRecordTable[*selection_index].unk_04 = 0u;
   g_battle_work[1]++;
 }

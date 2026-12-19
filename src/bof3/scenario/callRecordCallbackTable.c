@@ -14,7 +14,7 @@ typedef void (*ScenarioScena0200RecordCallback)(u8* record, u8* work);
  */
 extern ScenarioScena0200RecordCallback D_801FE304[];
 
-extern u8 D_80144E98;
+extern u8 recordCallbackState;
 
 /* @source 0x801FD084
  * @behavior Overlay-local record-callback dispatcher: it takes the record
@@ -22,7 +22,7 @@ extern u8 D_80144E98;
  * `lbu`, scales that index by four and selects a callback word of the
  * overlay-local table at 0x801FE304, then invokes the selected callback with
  * `jalr`, passing the record pointer unchanged as the first argument and the
- * address of the shared main-RAM byte D_80144E98 (0x80144E98, materialised
+ * address of the shared main-RAM byte recordCallbackState (0x80144E98, materialised
  * with `lui`/`addiu` into $a1) as the second. It reads no other state and
  * writes none; the 0x18-byte frame only keeps $ra across the indirect call,
  * and the original bytes carry a `nop` in the $v0 load-delay slot between
@@ -49,5 +49,5 @@ extern u8 D_80144E98;
  * @residual none
  */
 void callRecordCallbackTable(u8* record) {
-  D_801FE304[record[0x7A]](record, &D_80144E98);
+  D_801FE304[record[0x7A]](record, &recordCallbackState);
 }

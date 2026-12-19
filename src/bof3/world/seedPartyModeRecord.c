@@ -13,12 +13,12 @@ extern u8 partyModeTable[]; /* @source 0x801F398C @kind table */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
 
 /* @source 0x801F34D4
  * @behavior Publishes the second shared work base D_80145FD0 as the scratchpad
  *           work cursor at 0x1F800044 and then seeds one front-end record of
- *           kind 4 through the shared allocator/seeder func_8015CB18 with word
+ *           kind 4 through the shared allocator/seeder seedFrontendRecord with word
  *           +0x0C = 0, word +0x10 = the mode-indexed byte of the table at
  *           0x801F398C (indexed by the shared party-id byte D_80144F5B) and
  *           halfwords +0x2E/+0x30 = D_80145FFE/D_80146000; unless the call
@@ -49,7 +49,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * base D_80145FD0, the party-id byte D_80144F5B and the two forwarded halfwords
  * D_80145FFE/D_80146000 are already identical to those siblings: D_80145FD0 is
  * the second of the three 0x140-byte-stride work bases
- * D_80145E90/D_80145FD0/D_80146110 and D_80144F5B the second of the three
+ * partyWorkRecordTable/D_80145FD0/D_80146110 and D_80144F5B the second of the three
  * shared party-id bytes at 0x80144F5A through 0x80144F5C, so base, selected
  * table byte and the +0x2E/+0x30 halfwords all belong to one party member. The
  * table is this payload's byte-entry mode table at the head of the partyModeTable
@@ -64,7 +64,7 @@ void seedPartyModeRecord(
   u8 result;
 
   D_1F800044 = D_80145FD0;
-  result = func_8015CB18(4, 0, partyModeTable[D_80144F5B], D_80145FFE, D_80146000);
+  result = seedFrontendRecord(4, 0, partyModeTable[D_80144F5B], D_80145FFE, D_80146000);
   if (result != 0xFF) {
     D_1F800044[0xB] = result;
   }

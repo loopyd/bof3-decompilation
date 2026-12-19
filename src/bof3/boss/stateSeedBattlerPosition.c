@@ -24,12 +24,12 @@ typedef struct Boss054EnemyActionRow {
  * 0x140-byte stride is carried by the row type so the subscript scale is the
  * record stride, and the index keeps the selection byte as its own value. No
  * target-map row is added here. */
-extern Boss054PartyActionRow D_80145EC4[]; /* @source 0x80145EC4 @kind table */
+extern Boss054PartyActionRow sharedPositionXState[]; /* @source 0x80145EC4 @kind table */
 
 /* Enemy action record array in main RAM, outside this overlay image, indexed
  * at the selection byte minus three so its rows continue the party slots. No
  * target-map row is added here. */
-extern Boss054EnemyActionRow D_801EB664[]; /* @source 0x801EB664 @kind table */
+extern Boss054EnemyActionRow enemyActionRecordTable[]; /* @source 0x801EB664 @kind table */
 
 /* Scratchpad work-object pointer cell, bound as g_battle_work by this target's
  * own map and reached through that named symbol so the original re-reads the
@@ -89,12 +89,12 @@ void stateSeedBattlerPosition(void) {
   sel = &D_80146384;
   if (sel[0] < 3u) {
     work = g_battle_work;
-    *(u32 *)(work + 0x34) = D_80145EC4[sel[0]].coord_00;
-    *(u32 *)(work + 0x38) = D_80145EC4[*(volatile u8 *)sel].coord_04;
+    *(u32 *)(work + 0x34) = sharedPositionXState[sel[0]].coord_00;
+    *(u32 *)(work + 0x38) = sharedPositionXState[*(volatile u8 *)sel].coord_04;
   } else {
     work = g_battle_work;
-    *(u32 *)(work + 0x34) = D_801EB664[sel[0] - 3u].coord_00;
-    *(u32 *)(work + 0x38) = D_801EB664[*(volatile u8 *)sel - 3u].coord_04;
+    *(u32 *)(work + 0x34) = enemyActionRecordTable[sel[0] - 3u].coord_00;
+    *(u32 *)(work + 0x38) = enemyActionRecordTable[*(volatile u8 *)sel - 3u].coord_04;
   }
   state = g_battle_work;
   *(s32 *)(state + 0x20) = -16;

@@ -10,7 +10,7 @@
 void mainLoop(void) {
   GAME_FRONT_STATE = 0u;
   GAME_FRONT_SUBSTATE = 0u;
-  func_8014BA04();
+  seedFrameDispatchState();
 
   for (;;) {
     yieldCallbackSlotScheduler(1);

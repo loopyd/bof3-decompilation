@@ -19,7 +19,7 @@ extern void stateClearRecordSlots(void); /* @source 0x801F35B8 */
 
 /* Same-binary cue dispatcher at 0x8015DF18, which the generated
  * undefined_funcs_auto file of this target binds for comparison. */
-extern void func_8015DF18(u32 cue);
+extern void queueFrontendCue(u32 cue);
 
 /* @source 0x801F2C5C
  * @behavior Step 0 of the run this overlay dispatches through the handler
@@ -37,7 +37,7 @@ extern void func_8015DF18(u32 cue);
  *           the second read. Byte 0x01 is the byte the table dispatcher
  *           indexes, so the increment sends the next frame to entry 1, the
  *           handler at 0x801F2CB4. It closes by queueing cue 0x201 through the
- *           same-binary cue dispatcher func_8015DF18. Takes no arguments,
+ *           same-binary cue dispatcher queueFrontendCue. Takes no arguments,
  *           returns nothing, and its 0x18-byte frame holds only the saved
  *           return address at 0x10. The roles of the reset words, of the
  *           countdown and of the cue stay described by address.
@@ -56,5 +56,5 @@ void step0ResetEffectRefill(
   stage = scratchpadWorkPointer;
   *(u16*)(work + 0x32) = 0x78;
   stage[1]++;
-  func_8015DF18(0x201);
+  queueFrontendCue(0x201);
 }

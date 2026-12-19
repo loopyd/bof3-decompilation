@@ -5,7 +5,7 @@
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Scratchpad halfword that publishes the work-record index being activated. */
-extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
+extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 
 /* This overlay's own 16-byte activation entry in the payload's leading data
  * run, at payload offset 0x21FC. This body hands its address to func_801A65A0,
@@ -63,7 +63,7 @@ void claimFlagIndexActivate(
   entry = D_801F4DFC;
   offset = slot * 152;
   workRecordTable[offset] = 1;
-  scratch = &D_1F800000;
+  scratch = &scratchpadTypeFlagsTable;
   *scratch = slot;
   func_801A65A0(entry);
   func_8014D6DC(3, 0);

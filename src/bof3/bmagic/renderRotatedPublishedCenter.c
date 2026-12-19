@@ -33,13 +33,13 @@ extern u8 D_801F015A[]; /* @source 0x801F015A @kind table */
  * form: the same register then serves as the loop base, four bytes below, and
  * every loop read of the cells 0x1F800000 through 0x1F80000E is an offset from
  * that derived base. No other span of this overlay references the cell. */
-extern u16 D_1F800004; /* @source 0x1F800004 @kind data */
+extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
 /* Shared engine primitive stamper, called on the cursor before the body writes
  * the primitive fields. The payload names 0x8017A97C only from this span, so
  * the target map row carries the address. Its prototype is the one the
  * scenario quad emitters bind for the same role. */
-void func_8017A97C(void *arg0); /* @source 0x8017A97C */
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared grid-cell primitive linker: it resolves the (x, y) cell through the
  * shared cell-size pair, links the primitive at g_PrimCursor with the given
@@ -93,7 +93,7 @@ s32 GetGraphType(void);
  *           record byte 0x05, and cell 0x1F80000E takes record byte 0x05
  *           itself. The body then runs eight iterations of one triangle each:
  *           every iteration takes a fresh g_PrimCursor primitive, seeds it
- *           through func_8017A97C and marks it semi-transparent, puts the
+ *           through seedTrianglePrimitive and marks it semi-transparent, puts the
  *           published centre into the primitive halfwords 0x08 and 0x0A, adds
  *           the mathSineFixed and mathCosineFixed samples of the counter shifted
  *           left 9, scaled by the radius cell and shifted right 12, into the
@@ -135,7 +135,7 @@ void renderRotatedPublishedCenter(
                 0xC);
 
   i = 0;
-  radius = (s16 *)&D_1F800004;
+  radius = (s16 *)&scratchpadAngleState;
   *radius = D_801F17B0[6] + (rand() & 3);
   *(u16 *)0x1F800000 = *(u16 *)(D_801F17B0 + 0x20);
   *(u16 *)0x1F800002 = *(u16 *)(D_801F17B0 + 0x22);
@@ -150,7 +150,7 @@ void renderRotatedPublishedCenter(
   cell = (u16 *)radius - 2;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;
-    func_8017A97C(primitive);
+    seedTrianglePrimitive(primitive);
     SetSemiTrans(primitive, 1);
 
     primitive->x0 = cell[0];

@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * are 0, 1 and 2 and enemy panel slots are 3 and above, the split the exact
  * lifts of this target use for the same compare against 3. Read once for that
  * compare and once as the enemy work index statePublishEnemyWork takes. */
-extern u8 D_80146374; /* @source 0x80146374 @kind data */
+extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 
 /* Party record table in main RAM, outside this overlay's image: the
  * 0x140-byte-stride party rows the battle targets own, read here at the byte
@@ -35,7 +35,7 @@ extern u8 D_80146374; /* @source 0x80146374 @kind data */
  * Magic00800_801EED5C used for the same table. Splat binds the address through
  * this target's generated undefined_syms_auto.txt, which the remaining asm
  * rows reference. */
-extern u8 D_80145E91[]; /* @source 0x80145E91 @kind table */
+extern u8 workRecordGateTable[]; /* @source 0x80145E91 @kind table */
 
 /* Enemy record table in main RAM, outside this overlay's image: the
  * 0x118-byte-stride enemy rows, read here at the byte of the row whose index
@@ -73,7 +73,7 @@ extern u8 D_80145A7C[]; /* @source 0x80145A7C @kind table */
  * this tree bind the same cell at (isBattleStateFourWithKindOtherThan4COrB4B
  * BmagicMagic07603_801EF2E8 tests it against 0x2B). No role beyond that
  * equality is established, so the name stays address-anchored. */
-extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
+extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 
 /* Shared battler-status helper of the main executable at 0x801DB524, outside
  * this overlay's image. The original passes the shared battle byte zero
@@ -93,7 +93,7 @@ void selectActiveWorkSequence(u8 arg0);
  * overlay's image: it publishes the enemy work record indexed by its first
  * argument and runs the script byte helper for the second. Declared with the
  * two byte-wide parameters the sibling lift above uses at its own
- * statePublishEnemyWork(D_80146374, 2) site. */
+ * statePublishEnemyWork(actingBattlerIndexState, 2) site. */
 void statePublishEnemyWork(u8 index, u8 scriptByte);
 
 /* Shared seed helper of the main executable at 0x800AFF98, outside this
@@ -191,10 +191,10 @@ void callNonQueuedRepark(void) {
   if (checkBattlerInactiveFlag4000(battle[0]) == 0) {
     selector = battle[0];
     if (selector < 3) {
-      if (D_80145E91[selector * 0x140] == 6) {
+      if (workRecordGateTable[selector * 0x140] == 6) {
         goto tail;
       }
-      if (D_80146374 < 3) {
+      if (actingBattlerIndexState < 3) {
         selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
@@ -202,7 +202,7 @@ void callNonQueuedRepark(void) {
         *(u16 *)&D_80145A7C[slot * 2] = 0;
       } else {
         g_battle_work[0x4B] = 0xFF;
-        statePublishEnemyWork(D_80146374, 2);
+        statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
@@ -212,7 +212,7 @@ void callNonQueuedRepark(void) {
       if (D_801EB631[index * 0x118] == 6) {
         goto tail;
       }
-      if (D_80146374 < 3) {
+      if (actingBattlerIndexState < 3) {
         selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
@@ -220,7 +220,7 @@ void callNonQueuedRepark(void) {
         *(u16 *)&D_80145A7C[slot * 2] = 0;
       } else {
         g_battle_work[0x4B] = 0xFF;
-        statePublishEnemyWork(D_80146374, 2);
+        statePublishEnemyWork(actingBattlerIndexState, 2);
       }
       g_battle_work[9] = lookupParticipantCountdown();
       work = g_battle_work;
@@ -237,7 +237,7 @@ tail:
   if (g_battle_work[2] == 9) {
     return;
   }
-  if (D_801463C0 != 0xB) {
+  if (battleKindState != 0xB) {
     return;
   }
   if ((rand() & 7) != 0) {

@@ -29,7 +29,7 @@ extern u8 recordTable[];
 /* Row byte 1, the entry state byte of the record family; seeded with 0x17.
  * @source 0x80143FC9 @kind unknown
  */
-extern u8 D_80143FC9[];
+extern u8 entryStateTable[];
 /* Row byte 2, seeded with 0x0A. No other lifted body writes this byte, so its
  * role stays described by offset and value.
  * @source 0x80143FCA @kind unknown
@@ -38,7 +38,7 @@ extern u8 D_80143FCA[];
 /* Row byte 5, the handler selector, seeded with 0x18.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 D_80143FCD[];
+extern u8 frontEntryHandlerState[];
 
 /* Scenario progress byte of the main executable; the seed block runs only once
  * the story has reached value 0x0C. */
@@ -110,8 +110,8 @@ void stateSeedFrontendRecord(
     index = findFreeRecord();
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;
-    D_80143FCD[offset] = 0x18u;
-    D_80143FC9[offset] = 0x17u;
+    frontEntryHandlerState[offset] = 0x18u;
+    entryStateTable[offset] = 0x17u;
     D_80143FCA[offset] = 0x0Au;
   }
   frame = D_80143E6C;

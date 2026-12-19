@@ -12,7 +12,7 @@ void stateClearPendingReset(void) {
   Battle03LocalWork* work;
 
   clearPendingBit(D_1F800044->unk_05);
-  work = D_80146250;
+  work = publishedWorkRecordState;
   work->unk_124 &= ~0xF0u;
   work->unk_124 &= ~0x200u;
   D_1F800044->unk_01 = 3;

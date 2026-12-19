@@ -7,7 +7,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * entry 0 = 0x800C18E4, entry 1 = 0x800C1950, entry 2 = 0x800C1A08,
  * entry 3 = 0x800C1A54, entry 4 = 0x800C1AA0, entry 5 = 0x800C1B28,
  * entry 6 = 0x800C1B30, entry 7 = 0x800C1B38. The base sits inside the
- * overlay's pointer run labelled T_800C2180, which the reviewed Splat layout
+ * overlay's pointer run labelled workStepHandlerTable, which the reviewed Splat layout
  * places as one data row, so only the indexed word is named here.
  */
 extern void (*D_800C2184[])(void); /* @source 0x800C2184 @kind data */
