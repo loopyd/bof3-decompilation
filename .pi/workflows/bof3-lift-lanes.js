@@ -15,7 +15,7 @@ const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "ma
 
 const DEFAULT_LADDER = [
   { provider: "ninerouter", model: "ds-combo", thinking: "medium" },
-  { provider: "ninerouter", model: "gpt-combo", thinking: "high" },
+  { provider: "ninerouter", model: "gpt-combo", thinking: "medium" },
 ];
 
 const normalizeModel = (value, path) => {
