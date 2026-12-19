@@ -67,5 +67,5 @@ segments:
     - '@source: src/bof3/bmagic/reserveFreeRecord.c'
   - - 2924
     - textbin
-    - D_801EF76C
+    - tintSeedTable
 - - 10644

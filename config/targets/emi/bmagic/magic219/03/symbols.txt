@@ -15,5 +15,5 @@ renderProjectRecord = 0x801EF664;
 renderProjectedFan = 0x801EF71C;
 resourceReserveFreeRecord = 0x801EF934;
 stateClearWorkHead = 0x801EF998;
-D_801EF9E8 = 0x801EF9E8;
+seedCountdownBaseTable = 0x801EF9E8;
 stateRecordFlags = 0x801EFA14;

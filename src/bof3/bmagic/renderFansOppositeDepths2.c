@@ -5,7 +5,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800002[]; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80000E[]; /* @source 0x1F80000E @kind data */
 extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
-extern u8 D_801F0E74[]; /* @source 0x801F0E74 @kind data */
+extern u8 tablePaletteColorRamp[]; /* @source 0x801F0E74 @kind data */
 extern u8 D_801F0E75[]; /* @source 0x801F0E75 @kind data */
 extern u8 D_801F0E76[]; /* @source 0x801F0E76 @kind data */
 extern u8 D_801F0EA4[]; /* @source 0x801F0EA4 @kind data */
@@ -65,7 +65,7 @@ void renderFansOppositeDepths(void) {
     D_1F800002[0] = 80;
     D_1F800002[-1] = 48;
     D_1F800002[6] = (phase - g_battle_work[9]) / 8;
-    D_1F800002[3] = D_801F0E74[g_battle_work[4] * 12 + D_1F800002[6] * 3];
+    D_1F800002[3] = tablePaletteColorRamp[g_battle_work[4] * 12 + D_1F800002[6] * 3];
     D_1F800002[4] = D_801F0E75[g_battle_work[4] * 12 + D_1F800002[6] * 3];
     D_1F800002[5] = D_801F0E76[g_battle_work[4] * 12 + D_1F800002[6] * 3];
     D_1F800014[0].vx = 0;

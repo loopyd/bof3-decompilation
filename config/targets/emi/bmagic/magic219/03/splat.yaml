@@ -40,7 +40,7 @@ segments:
     - c
     - stateSeedPoolSlots
     - '@source: src/bof3/bmagic/stateSeedPoolSlots.c'
-    - '@behavior: Slot seeding step of this overlay: walks a byte counter below 0x18, claims a pool record per pass with resourceReserveFreeRecord, skips the 0xFF answer, and for a claimed index scaled by the 0x78-byte stride clears record byte 0x01, stores the counter in record byte 0x0B, publishes the scratchpad work pointer into record word 0x74, writes D_801EF9E8 counter byte plus the low bit of rand plus one into record byte 0x09 and increments work byte 0xB; then seeds work byte 9 with 8 and increments work byte 1.'
+    - '@behavior: Slot seeding step of this overlay: walks a byte counter below 0x18, claims a pool record per pass with resourceReserveFreeRecord, skips the 0xFF answer, and for a claimed index scaled by the 0x78-byte stride clears record byte 0x01, stores the counter in record byte 0x0B, publishes the scratchpad work pointer into record word 0x74, writes seedCountdownBaseTable counter byte plus the low bit of rand plus one into record byte 0x09 and increments work byte 0xB; then seeds work byte 9 with 8 and increments work byte 1.'
   - - 852
     - c
     - decrementInvokeRaiseTarget
@@ -94,5 +94,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead16.c'
   - - 3560
     - textbin
-    - D_801EF9E8
+    - seedCountdownBaseTable
 - - 7444

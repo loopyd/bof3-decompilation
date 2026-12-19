@@ -9,5 +9,5 @@ stateStepPoseCountdown = 0x801EF138;
 projectInstallTransformParity = 0x801EF284;
 renderFlatWedgesRadii = 0x801EF380;
 reserveFreeRecord = 0x801EF69C;
-D_801EF700 = 0x801EF700;
+tintSeedTable = 0x801EF700;
 stateRecordFlags = 0x801EF724;

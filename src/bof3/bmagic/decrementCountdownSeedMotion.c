@@ -6,7 +6,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 
-extern u8 D_801EF76C[]; /* @source 0x801EF76C @kind data */
+extern u8 tintSeedTable[]; /* @source 0x801EF76C @kind data */
 extern u8 D_801EF76D[]; /* @source 0x801EF76D @kind data */
 extern u8 D_801EF76E[]; /* @source 0x801EF76E @kind data */
 
@@ -42,7 +42,7 @@ extern int rand(void);
  *           The first gate matched all 97 instructions and 388 bytes on this
  *           transcription; the work pointer cell is bound as g_battle_work,
  *           scratchpad halfword 0x1F800004 as s16, the shared record pointer
- *           as D_801EB4E0 and the three table byte bases as D_801EF76C,
+ *           as D_801EB4E0 and the three table byte bases as tintSeedTable,
  *           D_801EF76D and D_801EF76E, each reloaded where the original reads
  *           it.
  * @status exact
@@ -80,7 +80,7 @@ void decrementCountdownSeedMotion(void) {
       *(s32 *)(D_801EB4E0 + 0x38) + ((sample << 15) >> 12);
   *(s32 *)(work4 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C) + 0x4800000;
   index = (rand() & 7) * 3;
-  g_battle_work[0x5D] = D_801EF76C[index];
+  g_battle_work[0x5D] = tintSeedTable[index];
   g_battle_work[0x5E] = D_801EF76D[index];
   g_battle_work[0x5F] = D_801EF76E[index];
   work5 = g_battle_work;

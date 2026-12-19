@@ -26,7 +26,7 @@ extern u8 D_801EFA88[]; /* @source 0x801EFA88 @kind data */
  * the loop counter and adds the low bit of the random draw plus one, so each
  * claimed record gets its own base value; bound by the target's generated
  * undefined_syms_auto.txt. */
-extern u8 D_801EF9E8[]; /* @source 0x801EF9E8 @kind data */
+extern u8 seedCountdownBaseTable[]; /* @source 0x801EF9E8 @kind data */
 
 /* Claimed-record allocator of this overlay at 0x801EF934, whose exact lift
  * returns the index of the first pool record whose flags byte has bit 0 clear
@@ -49,7 +49,7 @@ extern int rand(void);
  *           record byte 0x01, stores the truncated loop counter into record
  *           byte 0x0B, publishes the scratchpad work pointer read from the cell
  *           at 0x1F800044 into the record word at 0x74, and stores the one-based
- *           countdown `D_801EF9E8[counter] + (rand() & 1) + 1` into record
+ *           countdown `seedCountdownBaseTable[counter] + (rand() & 1) + 1` into record
  *           byte 0x09; it then re-reads the pointer cell and increments the
  *           record byte 0xB count the previous store may have republished. After
  *           the loop it seeds work byte 9 with 8 and increments work byte 1
@@ -82,7 +82,7 @@ void stateSeedPoolSlots(void) {
       D_801EFA15[offset] = 0;
       D_801EFA1F[offset] = index;
       *(u8 **)(D_801EFA88 + offset) = work;
-      D_801EFA1D[offset] = D_801EF9E8[index] + (rand() & 1) + 1;
+      D_801EFA1D[offset] = seedCountdownBaseTable[index] + (rand() & 1) + 1;
       counter = g_battle_work;
       counter[0xB]++;
     }

@@ -10,5 +10,5 @@ advancePositionCountdownClear = 0x801EF1C8;
 projectWorkInstallTransform = 0x801EF2F0;
 renderFlatWedgesRadii = 0x801EF3EC;
 reserveFreeRecord = 0x801EF708;
-D_801EF76C = 0x801EF76C;
+tintSeedTable = 0x801EF76C;
 stateRecordFlags = 0x801EF794;

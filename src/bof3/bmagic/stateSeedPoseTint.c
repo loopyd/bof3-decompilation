@@ -21,7 +21,7 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 /* Eight-entry table of three-byte records at 0x801EF700, the target's
  * textbin row. The body selects one record with (rand() & 7) * 3 and copies
  * its three bytes into the work record's tint channels 0x5D through 0x5F. */
-extern u8 D_801EF700[]; /* @source 0x801EF700 @kind data */
+extern u8 tintSeedTable[]; /* @source 0x801EF700 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit turn in the fixed-point scale the shift pair below
@@ -85,9 +85,9 @@ void stateSeedPoseTint(void) {
     *(s32 *)(work4 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + ((sample << 15) >> 12);
     *(s32 *)(work4 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C);
     index = (rand() & 7) * 3;
-    g_battle_work[0x5D] = D_801EF700[index];
-    g_battle_work[0x5E] = D_801EF700[index + 1];
-    g_battle_work[0x5F] = D_801EF700[index + 2];
+    g_battle_work[0x5D] = tintSeedTable[index];
+    g_battle_work[0x5E] = tintSeedTable[index + 1];
+    g_battle_work[0x5F] = tintSeedTable[index + 2];
     work5 = g_battle_work;
     *(s32 *)(work5 + 0x14) = 0x80;
     *(s32 *)(work5 + 0x20) = -8;

@@ -26,4 +26,4 @@ renderFansOppositeDepths = 0x801F050C;
 renderWithScale = 0x801F0BA8;
 resourceReserveFreeRecord5 = 0x801F0DC0;
 stateClearWorkHead = 0x801F0E24;
-D_801F0E74 = 0x801F0E74;
+tablePaletteColorRamp = 0x801F0E74;
