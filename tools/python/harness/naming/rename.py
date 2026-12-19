@@ -25,6 +25,7 @@ from harness.common.models import HarnessModel
 from harness.build.compiler import CONFIGURATION_PATH, sanitize_identifier
 from harness.common.git import read_git
 from harness.common.inputs import InputBatch, observed_text
+from harness.repository.memory import InMemoryCache
 from harness.common.lease import acquire_writer
 from harness.common.lexicon import c_identifiers, mask_c_text
 from harness.common.paths import (
@@ -99,8 +100,7 @@ class _RenameIndex(HarnessRecord):
     names: dict[str, list[tuple[str, int, frozenset[Path]]]]
 
 
-_CENSUS: dict[Path, _RenameIndex] = {}
-_MEASURED: dict[tuple[str, int, str, int, int], dict] = {}
+_IDENTIFIERS = InMemoryCache("naming.source_identifiers", maxsize=16384)
 
 
 def _boundary(name: str) -> re.Pattern[str]:
@@ -652,9 +652,6 @@ def _stem_name(stem: str) -> str:
 
 def _census(root: Path, manifests):
     """Index source mentions and cross-target names from the same map reads."""
-    cached = _CENSUS.get(root)
-    if cached is not None:
-        return cached
     names: dict[str, list[tuple[str, int, frozenset[Path]]]] = {}
     owned: dict[str, set[str]] = {}
     files: list[tuple[str, Path]] = []
@@ -685,7 +682,9 @@ def _census(root: Path, manifests):
             text = observed_text(source)
             if text is None:
                 text = source.read_text(encoding="utf-8")
-            tokens = c_identifiers(text)
+            tokens = _IDENTIFIERS.get_or_load(
+                source, lambda: frozenset(c_identifiers(text)), fingerprint=text
+            )
         except (OSError, UnicodeError):
             continue
         mentions = spellings & tokens
@@ -698,9 +697,7 @@ def _census(root: Path, manifests):
             location = (owner, format_relative_path(root, source))
             for name in mentions:
                 rows.setdefault(name, []).append(location)
-    cached = _RenameIndex(rows, owned, names)
-    _CENSUS[root] = cached
-    return cached
+    return _RenameIndex(rows, owned, names)
 
 
 def _plan_dirs(root: Path, plan: RenamePlan) -> frozenset[Path]:
@@ -1581,10 +1578,7 @@ def _source_after(plan: RenamePlan) -> Path | None:
 
 
 def _measure(plan: RenamePlan, source: Path | None) -> dict:
-    """Measure one source; a rename must leave this result identical.
-
-    Reuse only the same target-qualified member and unchanged source identity.
-    """
+    """Measure live inputs; a rename must leave this result identical."""
     if source is None or plan.address is None:
         return {
             "selector": f"{plan.target}@0x{plan.address:08X}"
@@ -1593,11 +1587,6 @@ def _measure(plan: RenamePlan, source: Path | None) -> dict:
             "state": "unavailable",
             "reason": "no authored unit to compile; spelling-only validation is not a native measurement",
         }
-    stat = source.stat()
-    key = (plan.target, plan.address, source.as_posix(), stat.st_mtime_ns, stat.st_size)
-    spent = _MEASURED.get(key)
-    if spent is not None:
-        return spent
     # The manifest lists claimed unit paths, so it must describe the tree as it
     # is now: a rename has already moved the file this measurement reads.
     manifest = plan.manifest
@@ -1613,9 +1602,6 @@ def _measure(plan: RenamePlan, source: Path | None) -> dict:
         "size_delta": payload.get("size_delta"),
         "status": payload.get("status"),
     }
-    if len(_MEASURED) > 2048:
-        _MEASURED.clear()
-    _MEASURED[key] = result
     return result
 
 
@@ -1660,8 +1646,6 @@ class _Journal:
                 restored.append(path.relative_to(self.root).as_posix())
             except OSError:
                 restored.append(f"{path}: unconfirmed")
-        _CENSUS.pop(self.root, None)
-        _MEASURED.clear()
         return restored
 
 
@@ -1829,7 +1813,6 @@ def _apply_local_transaction(
     final_records = []
     with acquire_writer(root):
         try:
-            _CENSUS.pop(root, None)
             plans = resolve()
             if not plans or dropped or not all(plan.passed for plan in plans):
                 raise ValueError("local batch has refused or missing rows")
@@ -1848,7 +1831,6 @@ def _apply_local_transaction(
             census = _guarded_route(root, plans, resolve=resolve, reviewed=reviewed)
             if any(plan.foreign for plan in plans):
                 raise ValueError("guarded batch closure requires atomic foreign apply")
-            _MEASURED.clear()
             measured = [
                 (plan, _measure(plan, plan.source))
                 for plan in plans
@@ -1870,7 +1852,6 @@ def _apply_local_transaction(
             _verify_reviewed_composition(root, reviewed, planned)
 
             def final_check():
-                _MEASURED.clear()
                 manifests = load_target_manifests(root)
                 for plan, before in measured:
                     if plan.old == plan.new:
@@ -1901,8 +1882,6 @@ def _apply_local_transaction(
             publish_combined(
                 root, planned, verify_current=verify_current, verify_final=final_check
             )
-            _CENSUS.pop(root, None)
-            _MEASURED.clear()
         except (
             OSError,
             RuntimeError,
@@ -2007,7 +1986,10 @@ def _validate_combined_destinations(root, plans, *, combined=None):
                                 f"combined destination would override a reviewed support binding: {owner} {plan.new}"
                             )
             effective = load_target_bindings(
-                root, post_manifests[owner], read_file=captured, manifests=post_manifests
+                root,
+                post_manifests[owner],
+                read_file=captured,
+                manifests=post_manifests,
             )
             if any(
                 name.casefold() == plan.new.casefold() and address != plan.address
@@ -3116,7 +3098,6 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
     shared = next(iter(census.values()))
     verify_census_current(root, shared)
     if resolve is not None:
-        _CENSUS.pop(root, None)
         fresh = resolve()
 
         def identities(rows):
@@ -3340,7 +3321,6 @@ def _apply_foreign_transaction(
 
     try:
         with acquire_writer(root):
-            _CENSUS.pop(root, None)
             plans = resolve()
             ready = [_payload(root, plan, attempted=False) for plan in plans]
             if group_start is not None:
@@ -3408,8 +3388,6 @@ def _apply_foreign_transaction(
                 root, planned, verify_current=verify_current, verify_final=verify_final
             )
             published = final_records, transaction
-            _CENSUS.pop(root, None)
-            _MEASURED.clear()
         return published
     except (
         OSError,
@@ -3774,8 +3752,6 @@ def _write(
         raise ValueError("cannot write a refused rename plan")
     if plan.foreign or plan.inserts:
         raise ValueError(_FOREIGN_WRITE_UNAVAILABLE)
-    _CENSUS.pop(plan.root, None)
-    _MEASURED.clear()
     forward = source_name == plan.old
     if forward:
         # Check every planned unit before touching a file, so a stale plan cannot
@@ -3807,7 +3783,6 @@ def _write(
             if resolved.source is None:
                 raise ValueError(f"raw alias caller has no authored body: {selector}")
             caller = plan.model_copy(update={"address": function.address})
-            _MEASURED.clear()
             before = _measure(caller, resolved.source)
             if before.get("byte_match") is not True:
                 raise ValueError(f"raw alias caller is not exact: {selector}")
@@ -3852,7 +3827,6 @@ def _write(
             else:
                 journal.write_text(path, rewritten)
     for caller, source, before in alias_proofs:
-        _MEASURED.clear()
         if _measure(caller, source) != before:
             raise ValueError("raw alias caller measurement changed after rewrite")
     if forward:

@@ -10,9 +10,11 @@ from __future__ import annotations
 from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
 
 from harness.common.models import HarnessRecord, dataclass
+from harness.repository.memory import InMemoryCache
 from collections.abc import Callable, Mapping
 from pathlib import Path
 import re
+import stat
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -163,7 +165,9 @@ def validate_symbols(symbols: list[MapSymbol], *, source: str = "map") -> None:
         folded[name.casefold()] = symbol
 
 
-_MAP_CACHE: dict[str, tuple[tuple[int, int, int], list[MapSymbol]]] = {}
+_MAP_CACHE: InMemoryCache[Path, tuple[MapSymbol, ...]] = InMemoryCache(
+    "repository.symbol_maps", maxsize=4096
+)
 
 
 def load_map(
@@ -176,30 +180,34 @@ def load_map(
             if content is None
             else parse_map(content.decode("utf-8"), source=str(path))
         )
-    # One stat proves an unchanged map still parses to the remembered rows, so
-    # repeated loads of the same map within a process reuse the parsed list.
     try:
         status = path.stat()
-    except OSError:
-        status = None
-    stamp = (
-        None
-        if status is None
-        else (status.st_size, status.st_mtime_ns, status.st_ctime_ns)
-    )
-    key = str(path)
-    if stamp is not None:
-        entry = _MAP_CACHE.get(key)
-        if entry is not None and entry[0] == stamp:
-            return list(entry[1])
-    if not path.is_file():
+    except FileNotFoundError:
         return []
-    symbols = parse_map(path.read_text(encoding="utf-8"), source=str(path))
-    if stamp is not None:
-        if len(_MAP_CACHE) >= 4096:
-            _MAP_CACHE.clear()
-        _MAP_CACHE[key] = (stamp, symbols)
-    return symbols
+    if not stat.S_ISREG(status.st_mode):
+        raise ValueError(f"not a regular symbol map: {path}")
+    stamp = (
+        status.st_dev,
+        status.st_ino,
+        status.st_size,
+        status.st_mtime_ns,
+        status.st_ctime_ns,
+    )
+
+    def parse() -> tuple[MapSymbol, ...]:
+        text = path.read_text(encoding="utf-8")
+        after = path.stat()
+        if (
+            after.st_dev,
+            after.st_ino,
+            after.st_size,
+            after.st_mtime_ns,
+            after.st_ctime_ns,
+        ) != stamp:
+            raise ValueError(f"symbol map changed during read: {path}")
+        return tuple(parse_map(text, source=str(path)))
+
+    return list(_MAP_CACHE.get_or_load(path, parse, fingerprint=stamp))
 
 
 def format_map(symbols: list[MapSymbol]) -> str:

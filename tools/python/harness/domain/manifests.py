@@ -672,5 +672,6 @@ def load_manifest_generation(
                     "in sources or support_sources"
                 )
         cache.store_validation(root, fingerprint, claims.fingerprint)
-    cache.store_manifests(root, fingerprint, manifests)
+    if cached is None:
+        cache.store_manifests(root, fingerprint, manifests)
     return ManifestGeneration(manifests, claims)

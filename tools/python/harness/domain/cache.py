@@ -13,7 +13,7 @@ from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 from harness.common.directory import open_parent_fd
-from harness.common.inputs import InputBoundaryError, read_input, relative
+from harness.common.inputs import InputBoundaryError, read_resolved_input, relative
 from harness.common.links import read_linked_input
 from harness.common.paths import TARGETS_ROOT, is_path_within
 
@@ -247,7 +247,7 @@ def collect_claim_files(
                         destination,
                         _observe_claim_parent(destination),
                     )
-            state, content = read_input(resolved)
+            state, content = read_resolved_input(resolved)
         if content is not None and not isinstance(content, bytes):
             raise ValueError(
                 f"claim reader must return immutable bytes or None: {relative_path}"

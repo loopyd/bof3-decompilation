@@ -25,6 +25,7 @@ from pathlib import Path
 
 from harness.common.observation import PathWatch, capture_directory_identity
 from harness.common.io import unique_object, repo_layout
+from harness.repository.memory import InMemoryCache
 
 _INPUT_FIELDS = (
     "st_dev",
@@ -66,30 +67,19 @@ def _input_ancestors(path: Path) -> tuple[Path, ...]:
     return (path, *path.parents)
 
 
-# Memoized observed inputs: one stat of the file itself proves that the
-# remembered bytes and hash are still exact, so a repeated read of an unchanged
-# input costs a single stat instead of re-observing every path component.
-# Ancestors were observed when the entry was remembered; a replaced, retargeted
-# or mutated file changes its identity or mutation metadata and misses here.
-_OBSERVED: dict[Path, tuple[tuple[int, ...], str, bytes]] = {}
-_OBSERVED_CAP = 16384
+_OBSERVED: InMemoryCache[Path, tuple[str, bytes]] = InMemoryCache(
+    "repository.inputs", maxsize=16384
+)
 
 
-def _remember_observed(
-    path: Path, metadata: tuple[int, ...], digest: str, content: bytes
-) -> None:
-    if len(_OBSERVED) >= _OBSERVED_CAP:
-        for stale in list(_OBSERVED)[: _OBSERVED_CAP // 2]:
-            _OBSERVED.pop(stale, None)
-    _OBSERVED[path] = (metadata, digest, content)
-
-
-# Ancestor observations are memoized per parent directory: every sibling in a
-# directory would otherwise re-stat the same chain. A component swapped
-# mid-process is still caught where it matters — the claim pass re-checks each
-# claimed directory's identity after the sweep — and a new directory is never
-# in the cache, so it observes fresh.
-_ANCESTORS_OBSERVED: dict[Path, tuple[tuple[Path, bool], ...]] = {}
+def _check_ancestors(path: Path) -> None:
+    for part in reversed(_input_ancestors(path.parent)):
+        try:
+            status = os.lstat(part)
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        if stat.S_ISLNK(status.st_mode):
+            raise ValueError(f"symlink input: {path}")
 
 
 def observed_text(path: Path) -> str | None:
@@ -106,10 +96,11 @@ def observed_text(path: Path) -> str | None:
         return None
     if not stat.S_ISREG(observed.st_mode):
         return None
-    entry = _OBSERVED.get(path)
-    if entry is None or entry[0] != _capture_metadata(observed):
+    _check_ancestors(path)
+    entry = _OBSERVED.get(path, fingerprint=_capture_metadata(observed))
+    if entry is None:
         return None
-    content = entry[2]
+    content = entry[1]
     if b"\r" in content:
         return None
     return content.decode("utf-8")
@@ -117,38 +108,18 @@ def observed_text(path: Path) -> str | None:
 
 def read_input(path: Path) -> tuple[dict | None, bytes | None]:
     """Bind input state to the exact bytes read between stable metadata samples."""
-    before = None
+    _check_ancestors(path)
+    return read_resolved_input(path)
+
+
+def read_resolved_input(path: Path) -> tuple[dict | None, bytes | None]:
+    """Read a leaf whose canonical parent is verified by the caller before and after a batch."""
     try:
-        observed = path.stat(follow_symlinks=False)
+        before = path.stat(follow_symlinks=False)
     except (FileNotFoundError, NotADirectoryError):
-        observed = None
-    if observed is not None:
-        if stat.S_ISLNK(observed.st_mode):
-            raise ValueError(f"symlink input: {path}")
-        if stat.S_ISREG(observed.st_mode):
-            entry = _OBSERVED.get(path)
-            if entry is not None and entry[0] == _capture_metadata(observed):
-                return {"sha256": entry[1]}, entry[2]
-        before = observed
-    parent = path.parent
-    ancestors = _input_ancestors(parent) if parent != path else ()
-    observations = _ANCESTORS_OBSERVED.get(parent)
-    if observations is None:
-        observations = []
-        for part in ancestors:
-            try:
-                observed = part.stat(follow_symlinks=False)
-            except (FileNotFoundError, NotADirectoryError):
-                observations.append((part, False))
-                continue
-            observations.append((part, stat.S_ISLNK(observed.st_mode)))
-        observations = tuple(observations)
-        if len(_ANCESTORS_OBSERVED) >= 4096:
-            _ANCESTORS_OBSERVED.clear()
-        _ANCESTORS_OBSERVED[parent] = observations
-    for part, is_link in observations:
-        if is_link:
-            raise ValueError(f"symlink input: {path}")
+        before = None
+    if before is not None and stat.S_ISLNK(before.st_mode):
+        raise ValueError(f"symlink input: {path}")
     if before is None:
         try:
             path.stat(follow_symlinks=False)
@@ -160,18 +131,22 @@ def read_input(path: Path) -> tuple[dict | None, bytes | None]:
     # The key binds identity, file type and mutation metadata, so a changed file is
     # always re-read; repeated stable reads of the same input reuse the hash.
     metadata = _capture_metadata(before)
-    digest, content = _read_stable_input(path, metadata)
-    _remember_observed(path, metadata, digest, content)
+    digest, content = _OBSERVED.get_or_load(
+        path, lambda: _read_stable_input(path, metadata), fingerprint=metadata
+    )
     return {"sha256": digest}, content
 
 
-# Leave room for a full manifest scan plus the current target's build inputs.
-@lru_cache(maxsize=16384)
 def _read_stable_input(path: Path, metadata: tuple[int, ...]) -> tuple[str, bytes]:
-    content = path.read_bytes()
-    after = path.stat(follow_symlinks=False)
-    # Reading may update atime; identity and mutation metadata must stay stable.
-    if metadata != _capture_metadata(after):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if metadata != _capture_metadata(os.fstat(stream.fileno())):
+            raise ValueError(f"moving input: {path}")
+        content = stream.read()
+        if metadata != _capture_metadata(os.fstat(stream.fileno())):
+            raise ValueError(f"moving input: {path}")
+    _check_ancestors(path)
+    if metadata != _capture_metadata(path.stat(follow_symlinks=False)):
         raise ValueError(f"moving input: {path}")
     return hashlib.sha256(content).hexdigest(), content
 
