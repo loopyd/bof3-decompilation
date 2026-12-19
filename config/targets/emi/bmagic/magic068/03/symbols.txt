@@ -16,4 +16,4 @@ stateCountdownSelectInvoke = 0x801EF908;
 decrementAfterHelpersGlobal = 0x801EF9D0;
 renderTintTexturedQuad = 0x801EFA48;
 renderWorkObjectMatrix = 0x801EFBE8;
-D_801EFC98 = 0x801EFC98;
+stateGradeRingTable = 0x801EFC98;

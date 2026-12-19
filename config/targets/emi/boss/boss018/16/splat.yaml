@@ -206,5 +206,5 @@ segments:
     - '@behavior: Overlay mode starter called by the mode dispatchers raiseModeFlags, raiseModeFlags2 and raiseModeFlags3 in mode 0 once the battle flag byte is non-zero and in mode 5 unconditionally: for the presence halfword 0x801EB7CA of the enemy work record at 0x801EB748 and then the halfword 0x801EB8E2 of the record at 0x801EB860, when the 0x4000 bit is clear it selects by the 0x2000 bit whether to set flag 0x34 or 0x33 of the shared flag-bank word 0x8014686C through func_8015B580 or clear it through func_8015B5A8, publishes that record base into the scratchpad pointer cell 0x1F800044, requests work sequence 3 or 2 through func_8014D8D4 and stamps the resident map block through stateMapBlockStamp(1, 1), (1, 0), (0, 1) or (0, 0); it then measures both records through func_8015477C into the halfword distance fields 0x801EB66E and 0x80145ECE and copies 0x80145ECC into 0x801EBF5C while bit 0x2 of 0x80145FB8 is set.'
   - - 5176
     - textbin
-    - D_800C2C38
+    - stateStepDataTable
 - - 5588

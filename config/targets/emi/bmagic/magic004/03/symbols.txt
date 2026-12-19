@@ -19,5 +19,5 @@ renderModeDispatch = 0x801EFAF4;
 stateIncrementStepIndex = 0x801EFBA8;
 stateSeedHeaderVariant = 0x801EFBEC;
 stateCountdownRetire = 0x801EFD84;
-D_801EFE10 = 0x801EFE10;
+tintSeedTable = 0x801EFE10;
 dispatchHandlerTable801EFE58 = 0x801EFE58;

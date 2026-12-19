@@ -9,4 +9,4 @@ renderCornerSampledHeights = 0x801F016C;
 renderRotatedCellQuads = 0x801F0488;
 renderPerspectiveCellQuad = 0x801F0778;
 sampleNegatedMirroredAxes = 0x801F0ADC;
-D_801F0C94 = 0x801F0C94;
+tableAxisOriginOffsets = 0x801F0C94;

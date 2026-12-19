@@ -94,5 +94,5 @@ segments:
     - callSharedRoutine
   - - 1852
     - textbin
-    - D_800C1F3C
+    - stateDispatchTable
 - - 1960

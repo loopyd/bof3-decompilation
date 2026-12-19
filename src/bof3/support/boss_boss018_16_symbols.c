@@ -16,3 +16,4 @@ WEAK_SYMBOL_AT(selectMode27Branch, 0x800c2258);
 WEAK_SYMBOL_AT(selectMode35Branch, 0x800c253c);
 WEAK_SYMBOL_AT(selectMode41Branch, 0x800c2820);
 WEAK_SYMBOL_AT(selectPairByParity, 0x800c20bc);
+WEAK_SYMBOL_AT(stateStepDataTable, 0x800c2c38);

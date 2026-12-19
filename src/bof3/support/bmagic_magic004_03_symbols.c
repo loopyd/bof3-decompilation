@@ -12,3 +12,4 @@ WEAK_SYMBOL_AT(renderFadeScreenAdvance, 0x801ef1f0);
 WEAK_SYMBOL_AT(stateSelectKindVariant, 0x801ef490);
 WEAK_SYMBOL_AT(renderModeDispatch, 0x801efaf4);
 WEAK_SYMBOL_AT(stateCountdownRetire, 0x801efd84);
+WEAK_SYMBOL_AT(tintSeedTable, 0x801efe10);

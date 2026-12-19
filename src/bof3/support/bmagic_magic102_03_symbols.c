@@ -9,3 +9,4 @@ WEAK_SYMBOL_AT(stateRestorePrimCommands, 0x801efd7c);
 WEAK_SYMBOL_AT(renderSampledCellQuads, 0x801efefc);
 WEAK_SYMBOL_AT(renderRotatedCellQuads, 0x801f0488);
 WEAK_SYMBOL_AT(renderPerspectiveCellQuad, 0x801f0778);
+WEAK_SYMBOL_AT(tableAxisOriginOffsets, 0x801f0c94);

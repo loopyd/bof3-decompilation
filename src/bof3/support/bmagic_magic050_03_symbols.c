@@ -10,3 +10,4 @@ WEAK_SYMBOL_AT(stateSeedDeltaAdvance, 0x801eefdc);
 WEAK_SYMBOL_AT(decrementReleaseSlot, 0x801ef138);
 WEAK_SYMBOL_AT(renderScaledGridCells, 0x801ef1b0);
 WEAK_SYMBOL_AT(renderRingQuadBand, 0x801ef4c4);
+WEAK_SYMBOL_AT(slotTintSeedTable, 0x801efa90);

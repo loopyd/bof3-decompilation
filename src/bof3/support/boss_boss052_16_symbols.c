@@ -8,3 +8,4 @@ WEAK_SYMBOL_AT(publishBattleWorkPointer, 0x800c1d14);
 WEAK_SYMBOL_AT(installFlaggedIndexedStep, 0x800c1854);
 WEAK_SYMBOL_AT(advanceFlaggedCue, 0x800c1e7c);
 WEAK_SYMBOL_AT(markRecordResetPhase, 0x800c18fc);
+WEAK_SYMBOL_AT(stateDispatchTable, 0x800c1f3c);

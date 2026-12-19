@@ -233,7 +233,7 @@ segments:
     - T_800C3534
   - - 7604
     - textbin
-    - D_800C35B4
+    - stateStepHandlerTable
   - - 7636
     - textbin
     - workStepHandlerTable
