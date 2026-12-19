@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from pathlib import Path
 
 from harness.domain.functions import select_lift_metadata
-from harness.repository.reverse_index import create_temporary_index
+from harness.repository.reverse_index import (
+    ReverseIndexRepository,
+    create_temporary_index,
+)
 from harness.repository.validation import validate_candidate_index
 
 from harness.macros.index import (
@@ -19,17 +23,16 @@ from harness.types.inputs import type_input_digest
 from harness.types.usages import insert_source_usages
 
 from ..domain.claims import index_source_paths
-from ..domain.repository_layout import load_repository_layout
+from ..domain.repository_layout import RepositoryLayout, load_repository_layout
 from ..domain.mips import data_references, trivial_kind
 from ..domain.psx import payload_for
-from ..domain.sources import reviewed_function_name
+from ..domain.sources import CompiledSymbolError, reviewed_function_name
 from ..domain.symbols import load_map, load_target_symbols, map_path
 from ..domain.tags import lift_lifecycle
 from .symbols import insert_symbols
 from .index import SCHEMA_VERSION, index_path
 from .index_groups import insert_duplicate_groups, insert_unconfirmed_candidates
 from .index_snapshot import snapshot_for
-from .project import prepare_target
 
 
 def _validate_candidate(
@@ -50,114 +53,17 @@ def rebuild(root: Path) -> Path:
     root = root.resolve()
     repository = load_repository_layout(root)
     manifests = repository.manifests
-    records = []
-    for target, manifest in sorted(manifests.items()):
-        binary = root / manifest.binary
-        records.append(
-            (
-                target,
-                manifest,
-                binary,
-                *snapshot_for(
-                    root,
-                    target,
-                    binary,
-                    manifest=manifest,
-                    manifests=manifests,
-                    layout=repository.splats[target],
-                    files=repository.files,
-                ),
-            )
-        )
+    targets = sorted(manifests)
     output = index_path(root)
     index, temporary_path = create_temporary_index(output, root=root)
     try:
         try:
             index.set_metadata("schema", SCHEMA_VERSION)
             insert_shared_scalar_types(index, root, files=repository.files)
-            for target, manifest, binary, path, snapshot in records:
-                target_spec = prepare_target(
-                    root,
-                    target,
-                    manifest=manifest,
-                    manifests=manifests,
-                    layout=repository.splats[target],
-                    files=repository.files,
-                )
-                symbols = load_target_symbols(
-                    root,
-                    target,
-                    psyq_space=manifest.psyq_space,
-                    read_file=repository.files.read_optional,
-                    manifests=manifests,
-                )
-                local_symbols = load_map(
-                    map_path(root, target), read_file=repository.files.read
-                )
-                source_addresses = index_source_paths(
-                    target_spec.source_paths, read_source=repository.files.text
-                )
-                _insert_target(
-                    index,
-                    root,
-                    target,
-                    manifest,
-                    binary,
-                    path,
-                    snapshot,
-                    repository,
-                )
-                _insert_function_candidates(
-                    index,
-                    root,
-                    target,
-                    manifest,
-                    target_spec,
-                    binary,
-                    repository,
-                    symbols,
-                    source_addresses,
-                )
-                insert_authored_types(
-                    index, root, target, manifest, files=repository.files
-                )
-                insert_symbols(
-                    index,
-                    root,
-                    target,
-                    manifest,
-                    layout=repository.splats[target],
-                    symbols=symbols,
-                )
-                _insert_functions(
-                    index,
-                    root,
-                    target,
-                    manifest,
-                    target_spec,
-                    binary,
-                    snapshot,
-                    repository,
-                    symbols,
-                    local_symbols,
-                    source_addresses,
-                )
-                insert_source_usages(
-                    index, root, target, manifest, files=repository.files
-                )
-                _insert_data_references(
-                    index,
-                    root,
-                    target,
-                    manifest,
-                    binary,
-                    snapshot,
-                    repository,
-                    symbols,
-                )
-                _insert_calls(index, target, snapshot)
-                infer_type_candidates(index, target)
-            for target, manifest, *_unused in records:
+            for target in targets:
+                TargetIndexBuilder(repository, target).populate(index)
+            for target in targets:
+                manifest = manifests[target]
                 insert_macro_registry(
                     index,
                     root,
@@ -177,6 +83,75 @@ def rebuild(root: Path) -> Path:
         temporary_path.unlink(missing_ok=True)
         raise
     return output
+
+
+class TargetIndexBuilder:
+    """One target's validated snapshot, payload and symbol projections."""
+
+    def __init__(self, repository: RepositoryLayout, target: str) -> None:
+        self.repository = repository
+        self.target = target
+        self.root = repository.files.root
+        self.manifest = repository.manifests[target]
+        self.layout = repository.splats[target]
+        self.binary = self.root / self.manifest.binary
+        self.path, self.snapshot, self.project = snapshot_for(
+            self.root,
+            target,
+            self.binary,
+            manifest=self.manifest,
+            manifests=repository.manifests,
+            layout=self.layout,
+            files=repository.files,
+        )
+        self.content = repository.files.read(self.binary)
+        self.payload = payload_for(
+            self.content, self.manifest.load_address, binary_name=self.manifest.binary
+        )
+        self.symbols = load_target_symbols(
+            self.root,
+            target,
+            psyq_space=self.manifest.psyq_space,
+            read_file=repository.files.read_optional,
+            manifests=repository.manifests,
+        )
+        self.claims = index_source_paths(
+            self.project.source_paths, read_source=repository.files.text
+        )
+
+    def populate(self, index: ReverseIndexRepository) -> None:
+        files = self.repository.files
+        _insert_target(
+            index,
+            self.root,
+            self.target,
+            self.manifest,
+            self.binary,
+            self.path,
+            self.snapshot,
+            self.repository,
+        )
+        _insert_function_candidates(index, self)
+        insert_authored_types(index, self.root, self.target, self.manifest, files=files)
+        insert_symbols(
+            index,
+            self.root,
+            self.target,
+            self.manifest,
+            layout=self.layout,
+            symbols=self.symbols,
+        )
+        _insert_functions(index, self)
+        insert_source_usages(index, self.root, self.target, self.manifest, files=files)
+        _insert_data_references(index, self)
+        _insert_calls(index, self.target, self.snapshot)
+        infer_type_candidates(index, self.target)
+
+    def function_bytes(self, function) -> bytes:
+        start = (
+            self.payload.binary_offset + function.address - self.payload.load_address
+        )
+        return self.content[start : start + function.analyzer_size]
 
 
 def _insert_target(
@@ -213,23 +188,10 @@ def _insert_target(
     index.set_metadata(f"macro_inputs:{target}", macro_input_digest(macro_inputs))
 
 
-def _insert_function_candidates(
-    index,
-    root: Path,
-    target: str,
-    manifest,
-    target_spec,
-    binary: Path,
-    repository,
-    target_symbols,
-    source_addresses,
-) -> None:
-    layout = repository.splats[target]
-    payload = payload_for(
-        repository.files.read(binary),
-        manifest.load_address,
-        binary_name=manifest.binary,
-    )
+def _insert_function_candidates(index, build: TargetIndexBuilder) -> None:
+    target, manifest = build.target, build.manifest
+    layout, payload = build.layout, build.payload
+    target_symbols, source_addresses = build.symbols, build.claims
     candidates = []
     for boundary in layout.boundaries:
         if not boundary.is_function:
@@ -279,33 +241,23 @@ def _compiled_symbol(
         return reviewed_function_name(
             root, target, address, layout=layout, manifest=manifest, symbols=symbols
         )
-    except Exception:
+    except CompiledSymbolError:
         return None
 
 
-def _insert_functions(
-    index,
-    root: Path,
-    target: str,
-    manifest,
-    target_spec,
-    binary: Path,
-    snapshot,
-    repository,
-    symbols,
-    local_symbols,
-    claimed_by_address,
-) -> None:
-    binary_bytes = repository.files.read(binary)
-    payload = payload_for(
-        binary_bytes, manifest.load_address, binary_name=manifest.binary
+def _insert_functions(index, build: TargetIndexBuilder) -> None:
+    root, target, manifest = build.root, build.target, build.manifest
+    repository, layout, snapshot = build.repository, build.layout, build.snapshot
+    local_symbols = load_map(map_path(root, target), read_file=repository.files.read)
+    reviewed_identity = layout.reviewed_range_identity(
+        build.payload, binary=build.content
     )
-    layout = repository.splats[target]
-    reviewed_identity = layout.reviewed_range_identity(payload, binary=binary_bytes)
-    claimed_paths = target_spec.source_paths
-    data_addresses = [
-        symbol.address for symbol in symbols if symbol.canonical_name.startswith("D_")
-    ]
+    claimed_paths, claimed_by_address = build.project.source_paths, build.claims
+    data_addresses = sorted(
+        symbol.address
+        for symbol in build.symbols
+        if symbol.canonical_name.startswith("D_")
+    )
     functions = []
     for function in snapshot.functions:
         identity = reviewed_identity.get(function.address)
@@ -324,6 +276,7 @@ def _insert_functions(
         compiled_symbol = _compiled_symbol(
             root, target, function.address, layout, manifest, local_symbols
         )
+        position = bisect_left(data_addresses, function.address)
         functions.append(
             {
                 "id": function.id,
@@ -350,54 +303,25 @@ def _insert_functions(
                 "stack_frame": function.stack_frame,
                 "local_count": function.local_count,
                 "argument_count": function.argument_count,
-                "trivial_kind": trivial_kind(
-                    binary_bytes[
-                        payload.binary_offset
-                        + function.address
-                        - payload.load_address : payload.binary_offset
-                        + function.address
-                        - payload.load_address
-                        + function.analyzer_size
-                    ]
-                ),
+                "trivial_kind": trivial_kind(build.function_bytes(function)),
                 "contains_data": int(
-                    any(
-                        function.address
-                        <= address
-                        < function.address + function.analyzer_size
-                        for address in data_addresses
-                    )
+                    position < len(data_addresses)
+                    and data_addresses[position]
+                    < function.address + function.analyzer_size
                 ),
             }
         )
     index.insert_functions(functions)
 
 
-def _insert_data_references(
-    index,
-    root: Path,
-    target: str,
-    manifest,
-    binary: Path,
-    snapshot,
-    repository,
-    symbols,
-) -> None:
-    binary_bytes = repository.files.read(binary)
-    payload = payload_for(
-        binary_bytes, manifest.load_address, binary_name=manifest.binary
-    )
-    symbol_by_address = {symbol.address: symbol.canonical_name for symbol in symbols}
+def _insert_data_references(index, build: TargetIndexBuilder) -> None:
+    target, snapshot = build.target, build.snapshot
+    symbol_by_address = {
+        symbol.address: symbol.canonical_name for symbol in build.symbols
+    }
     references = []
     for function in snapshot.functions:
-        function_bytes = binary_bytes[
-            payload.binary_offset
-            + function.address
-            - payload.load_address : payload.binary_offset
-            + function.address
-            - payload.load_address
-            + function.analyzer_size
-        ]
+        function_bytes = build.function_bytes(function)
         for source_offset, address, access_kind, opcode in data_references(
             function_bytes
         ):
