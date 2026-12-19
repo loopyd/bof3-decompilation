@@ -15,6 +15,7 @@ sources = [
     "src/bof3/world/stateWhileNotTile.c",
     "src/bof3/world/runStartupAnimPrimary.c",
     "src/bof3/world/stateStatusPrimaryGate.c",
+    "src/bof3/world/stateColorTripletRamp.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area191_13_symbols.c",

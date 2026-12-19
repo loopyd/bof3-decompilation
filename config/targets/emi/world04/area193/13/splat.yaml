@@ -46,8 +46,10 @@ segments:
     - '@source: src/bof3/world/stateClearBitStartup.c'
     - '@behavior: Clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884, then, when the party byte of local work record 0 at 0x80145F09 holds 7, runs the shared front-end startup helper 0x8015C088 and increments the unsigned halfword at offset 0x7E of the record re-read from 0x80146884 after that call. Takes no arguments and returns nothing.'
   - - 672
-    - asm
-    - func_801F2EA0
+    - c
+    - dispatchEntryMode
+    - '@source: src/bof3/world/dispatchEntryMode7.c'
+    - '@behavior: Steps the shared front-end entry byte 0x801448EC through this overlay 23-slot jump table at 0x801F2C14, whose cases 10, 12, 14, 16, 20, 21 and 22 carry bodies while every other slot returns untouched. Case 10 requests action 0x1C through func_80150224, latches the shared phase byte D_80143BB0 to 2 and advances to 0xB. Cases 12 and 14 return while D_80143BB0 reads 2; otherwise they clear flag 0x77 of the main-RAM flag bank D_80144F28, run func_8015C058 and request a front selector context through func_8019FA28: case 12 passes 0xBD, 0x12000000, 0x17FF0000 and kind 2, sets D_8014504B to 2, D_80144F57 to 0xF0, clears D_80144F54, D_80144F56, D_80146880, D_80146881, D_801448EB and D_801448EC, raises bit 0x40 of D_8014625A and sets bit 0 of D_80146871, while case 14 passes 0x97, 0x160000, 0x150000 and kind 3, clears D_801448EB and D_801448EC and raises bit 0x40 of D_8014625A. Case 16 returns while D_80143BB0 reads 2, otherwise runs func_8015C058 and clears D_801448EB and D_801448EC. Case 20 returns while D_80143BB0 is nonzero, probes flag 3 of D_80144EF8 through func_8015B5D4, requests action 0x25 through func_80150224 when nonzero or 0x20 otherwise, latches D_80143BB0 to 2 and advances to 0x15. Case 21 returns while D_80143BB0 reads 2, otherwise runs func_801C16B8, arms func_801636A0(0, 1) and advances to 0x16. Case 22 returns when the low byte from func_80163EA0 is zero; otherwise it stamps g_ScenarioProgress with 1, runs func_80161B24(0x95, 0x64, 0x10) and func_8014ECAC(1), sets D_8014832E to 0x1F, clears flags 3 and 0x8A of D_80144EF8 through func_8015B5A8 and clears D_801448EB and D_801448EC. Takes no arguments and returns nothing.'
   - - 1372
     - c
     - stateStartArgsMatch

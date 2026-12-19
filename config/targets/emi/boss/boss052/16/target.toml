@@ -10,6 +10,8 @@ load_address = 0x800C1800
 sources = [
     "src/bof3/boss/callSecondaryHandler12.c",
     "src/bof3/boss/callWorkStepTable30.c",
+    "src/bof3/boss/claimSlotHeadStamp.c",
+    "src/bof3/boss/refreshPartyModeStep.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss052_16_symbols.c",

@@ -12,10 +12,10 @@ extern u16 D_801EB8E2; /* @source 0x801EB8E2 @kind unknown */
 extern u8 D_80146328;  /* @source 0x80146328 @kind unknown */
 extern u8 D_801462ED;  /* @source 0x801462ED @kind unknown */
 
-/* Overlay mode starter at 0x800C2AA4 of this payload, still an asm row of this
- * target: mode 5 runs it unconditionally and mode 0 runs it once the battle
- * flag byte is non-zero. */
-void func_800C2AA4(void);
+/* Overlay mode starter startOverlayMode (0x800C2AA4) of this payload: mode 5
+ * runs it unconditionally and mode 0 runs it once the battle flag byte is
+ * non-zero. */
+void startOverlayMode(void);
 
 /* @source 0x800C2714
  * @behavior Overlay mode dispatcher, the third member of the handler trio the
@@ -31,7 +31,7 @@ void func_800C2AA4(void);
  *           halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while
  *           the third record's halfword 0x801EB8E2 holds it; once any of those
  *           arms left 0x80146328 non-zero it runs the overlay mode starter
- *           func_800C2AA4. Mode 5 runs func_800C2AA4 with no test at all.
+ *           startOverlayMode. Mode 5 runs startOverlayMode with no test.
  *           Same body as the sibling dispatchers 0x800C214C and 0x800C2430 of
  *           this overlay, which differ only in the six-entry jump table base
  *           their own switch emits. The switch emits the six-entry `.rodata`
@@ -80,7 +80,7 @@ s32 raiseModeFlags3(u8 mode) {
       D_80146328 = battle_value;
     }
     if (D_80146328 != 0) {
-      func_800C2AA4();
+      startOverlayMode();
     }
     break;
   case 1:
@@ -92,7 +92,7 @@ s32 raiseModeFlags3(u8 mode) {
   case 4:
     break;
   case 5:
-    func_800C2AA4();
+    startOverlayMode();
     break;
   }
   return 0;

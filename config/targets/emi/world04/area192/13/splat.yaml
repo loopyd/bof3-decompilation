@@ -62,8 +62,10 @@ segments:
     - '@source: src/bof3/world/runStartupAnimIncrement2.c'
     - '@behavior: Entry 6 of the target handler table at 0x801F37AC: runs the shared front-end startup helper 0x8015C088, clears bit 0 of the byte at offset 0x74 of the work record published at 0x80146884 with an `andi 0xFE` read-modify-write, then increments the unsigned halfword at offset 0x7E of that record in place.'
   - - 664
-    - asm
-    - func_801F2E98
+    - c
+    - dispatchEntryMode
+    - '@source: src/bof3/world/dispatchEntryMode8.c'
+    - '@behavior: Steps the shared front-end mode byte 0x801448EC through this overlay area-entry sequence, selecting the arm from the 31-slot jump table the payload keeps at 0x801F2C04; modes 0, 2, 3, 4, 10, 20 and 30 have bodies and every other slot returns untouched. Mode 0 requests the area action 0x6D, latches the shared phase byte 0x80143BB0 to 2 and advances the mode to 1. Mode 2 waits until that phase byte differs from 2, sets the shared front-end mode to 0 and advances to 3. Mode 3 waits until the shared halfword 0x80143C40 reads zero, clears the byte 0x8014832E, passes the shared byte 0x80145029 to the shared helper 0x80161D20, fills the overlay field records through stateFieldFillRecords, re-arms the shared frame timer through 0x801636A0 with the pair 0 and 1, and advances to 4. Mode 4 waits for the shared predicate 0x80163EA0, raises bit 0x82 of the shared bank 0x80144F28, stamps the shared front halfword 0x80144F54 with 0x1E0, clears the bytes 0x80146880 and 0x80146881, advances to 10 and clears bit 0 of the shared state byte 0x80146871. Mode 10 releases the overlay through 0x8015C058, requests the front selector context from 0x80145048 with 0x80145040 and 0x80145044 as kind 4, clears 0x8014504A, raises bit 0x40 of 0x8014625A, clears flag 0x77 of the shared bank through 0x8015B5A8 and drops the shared flag byte 0x801448EB and the mode byte to zero. Mode 20 only releases the overlay and clears that pair. Mode 30 does the same release and bank clear, requests the context 0x96 with 0x180000 and 0x300000 as kind 1, clears 0x8014504A, raises bit 0x40 of 0x8014625A, clears the shared flag and mode bytes and clears bit 0 of 0x80146871.'
   - - 1304
     - c
     - testNeighborTileCode

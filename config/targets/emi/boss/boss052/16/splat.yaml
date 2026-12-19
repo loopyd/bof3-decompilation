@@ -56,8 +56,10 @@ segments:
     - c
     - noopHandler2
   - - 460
-    - asm
-    - func_800C19CC
+    - c
+    - claimSlotHeadStamp
+    - '@source: src/bof3/boss/claimSlotHeadStamp.c'
+    - '@behavior: Overlay handler at 0x800C19CC of this payload handler run: loads the scratchpad work-record pointer at 0x1F800044, returns unless the masked leading word of that record equals 0x00010700 and its byte 0x09 is zero, then claims an action-slot entry through claimFreeActionSlot with the identity pair (3, 4), copies the 0x74-byte enemy work head D_801EB630[(D_80146374 - 3) * 0x118] into the entry at D_801EC330[slot * 0x78] as seven 16-byte chunks plus one trailing word, and stamps entry bytes +0x01 = 0, +0x02 = 0, +0x06 = 3, +0x05 = 4, +0x09 = 0 and +0x29 = 3. Takes no arguments and returns nothing; the 0x18-byte frame keeps the return address at 0x10 across the single call.'
   - - 780
     - c
     - publishBattleHooks26
@@ -65,8 +67,10 @@ segments:
     - c
     - noopStub
   - - 844
-    - asm
-    - func_800C1B4C
+    - c
+    - refreshPartyModeStep
+    - '@source: src/bof3/boss/refreshPartyModeStep.c'
+    - '@behavior: Battle-flag state switch of this overlay: tests bit 0x2 of the shared battle flag byte 0x80146328; while it is set, walks the three 0x140-stride local work records at 0x80145E90, and for each record whose activity bit 0x1 is set clears the battler action flags through clearBattlerActionFlags with record byte +0x05, reads the party-flag halfword at +0x80, publishes the record address into the scratchpad work cell 0x1F800044, and calls func_8014D5F0 with 0x800F0800 and 0x1800 using record byte +0x08 plus 0x1C when bit 0x4000 is set and plus 0x04 when clear; then stores 0x1A into the shared step byte 0x80146875 and runs initModeTuple510. When bit 0x2 is clear it runs initModeTuple520 instead. Takes no arguments and returns nothing; the 0x18-byte frame keeps the return address at 0x14 and saved register at 0x10.'
   - - 1300
     - asm
     - publishBattleWorkPointer

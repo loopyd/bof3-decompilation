@@ -13,7 +13,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * the resulting ring of vertices to the primitive cursor, so the argument is
  * the ring's scale. It takes the byte this handler loads from work byte +9 and
  * returns nothing. */
-void func_800C236C(u8 scale); /* @source 0x800C236C */
+void renderScaledRing(u8 scale); /* @source 0x800C236C */
 
 /* Shared main-executable lookup helper: its exact lift at 0x8014DD3C applies the
  * main lookup record whose id matches its argument to the active work record, so
@@ -62,7 +62,7 @@ void accumulateEnemyTotals(void); /* @source 0x801E54EC */
  */
 void shrinkScaleHandOff(
     void) {
-  func_800C236C(D_1F800044[9]);
+  renderScaledRing(D_1F800044[9]);
   if (D_1F800044[9] == 0) {
     D_1F800044[0x48] = 0;
     applyMainLookupRecord(0x83);

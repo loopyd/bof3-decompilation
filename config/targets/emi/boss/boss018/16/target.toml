@@ -18,6 +18,8 @@ sources = [
     "src/bof3/boss/raiseModeFlags2.c",
     "src/bof3/boss/setupOwner1Bands.c",
     "src/bof3/boss/raiseModeFlags3.c",
+    "src/bof3/boss/setupOwner2Bands.c",
+    "src/bof3/boss/startOverlayMode.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss018_16_symbols.c",

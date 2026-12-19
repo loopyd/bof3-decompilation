@@ -3424,7 +3424,9 @@ slot, including the slots no case owns. Recognise that case before the first gat
 switch whose build reaches the original `.text` size at a short instruction count,
 first difference the `lui` that forms the table base, is the missing row and not arm
 spelling, because the emitted table sits at another section address and its words
-compare as instructions. Declaring the row in the same edit as the C measured exact on
+compare as instructions. The row also clears a first difference on the `lw` that loads
+a case word, its offset naming the other table address, with `.text` size already equal
+and no arm change. Declaring the row in the same edit as the C measured exact on
 the first gate; the same body without it measured short of count on that `lui` until
 the row existed. When that base `lui` is the first difference and an arm length is
 also wrong, add the row before shaping any arm: the base mismatch cascades every

@@ -46,8 +46,10 @@ segments:
     - asm
     - seedIndexedMotion
   - - 384
-    - asm
-    - func_800C1980
+    - c
+    - stateCountdownEffectAdvance
+    - '@source: src/bof3/boss/stateCountdownEffectAdvance.c'
+    - '@behavior: Overlay work-state handler: decrements the 0x1F800044 work record byte 9 in place and, on zero, submits the unsigned halfword effect id loaded from the 0x801EB4E8 work record word 0xE8 pointer through 0x801E52F0; then adds work word 0xC to word 0x34, stores the sum in the branch delay slot and, when it equals word 0x18, forwards 0x80146384 to 0x800A9820, calls 0x801E5704, increments work byte 1, subtracts 0x30000 from word 0x18 and clears work byte 2; every path ends by calling 0x801E30F8.'
   - - 596
     - c
     - callStateTable206Boss
@@ -70,8 +72,10 @@ segments:
     - c
     - noopHandler3
   - - 876
-    - asm
-    - func_800C1B6C
+    - c
+    - stateQueueActingEnemy
+    - '@source: src/bof3/boss/stateQueueActingEnemy.c'
+    - '@behavior: Overlay work-state handler: when the 0x1F800044 work record leading word masked with 0xFFFF00 equals 0x10700, claims one action slot through 0x801E590C(3, 3), copies the 0x74-byte head of the enemy work record at 0x801EB630 selected by 0x80146374 minus 3 into the 0x78-byte slot at 0x801EC330, and stamps slot bytes 0x01 = 0, 0x02 = 0, 0x06 = 3, 0x05 = 3, 0x09 = 0 and 0x29 = 3; otherwise returns without touching state.'
   - - 1176
     - c
     - callStateTable2080Boss

@@ -7,8 +7,8 @@ typedef void (*Boss00113Handler)(void);
  * dispatcher, which reads a byte index in $a0, so it is stored through the
  * void slot type. */
 void selectOrAdvanceSubstate(void);
-void func_800C2060(void);
-void func_800C1E88(u8 index);
+void setupOwner6PairRecord(void);
+void dispatchHookMode(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -22,12 +22,12 @@ extern Boss00113Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * the progress hook selectOrAdvanceSubstate (tests bit 0x1 of D_80146328; when set it
  * forces 6 into D_80146874 and 0x32 into D_80146875, otherwise it advances the
  * byte counter at D_80146875, then calls func_801DDF28) into 0x801463A4, the
- * segment setup routine func_800C2060 (starts the 0x801EB630 and 0x801EB748
- * records through func_800AC844/func_800AC870, loads each through
+ * segment setup routine setupOwner6PairRecord (starts the 0x801EB630 and
+ * 0x801EB748 records through func_800AC844/func_800AC870, loads each through
  * func_800AC754 into the scratchpad work cell 0x1F800044, clears its +0x2A and
  * +0x48 bytes, and copies the record's x/y halfwords into +0x58/+0x5A after
  * func_8014DD3C and func_8014D6B8) into 0x801463A8, and the mode dispatcher
- * func_800C1E88 (masks a byte index, rejects indices above six and jumps
+ * dispatchHookMode (masks a byte index, rejects indices above six and jumps
  * through the seven-entry table at 0x800C1804) into 0x801463AC; the
  * dispatcher's index argument is dropped by the void slot type. No in-payload
  * caller: neither this function's address nor the addresses it stores appear
@@ -42,6 +42,6 @@ extern Boss00113Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooks(void) {
   D_801463A4 = selectOrAdvanceSubstate;
-  D_801463A8 = func_800C2060;
-  D_801463AC = (Boss00113Handler)func_800C1E88;
+  D_801463A8 = setupOwner6PairRecord;
+  D_801463AC = (Boss00113Handler)dispatchHookMode;
 }

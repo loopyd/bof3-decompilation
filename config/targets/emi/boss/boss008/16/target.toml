@@ -12,6 +12,8 @@ sources = [
     "src/bof3/boss/callWorkStateStep.c",
     "src/bof3/boss/stateScaleThresholdQueue.c",
     "src/bof3/boss/publishStepDataSet.c",
+    "src/bof3/boss/shrinkScaleHalveThreshold.c",
+    "src/bof3/boss/renderScaledRing.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss008_16_symbols.c",

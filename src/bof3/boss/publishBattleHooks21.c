@@ -6,7 +6,7 @@ typedef void (*Boss01816Handler)(void);
  * routines; the third is the overlay's mode dispatcher, which reads a byte
  * index in $a0, so it is stored through the void slot type. */
 void selectMode41Branch(void);
-void func_800C292C(void);
+void setupOwner2Bands(void);
 s32 raiseModeFlags3(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
@@ -21,7 +21,7 @@ extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * selectMode41Branch (progress switch: reads the D_80146328 bit 0x2, selects
  * progress 0x1A/0x29 from the D_801462ED bit 0x2 or 0x1C/0x3A from
  * func_8015B5D4 probes, stores it to D_80146875, then copies four halfwords
- * into D_801FD6FC..D_801FD702) into 0x801463A4, func_800C292C (setup: starts
+ * into D_801FD6FC..D_801FD702) into 0x801463A4, setupOwner2Bands (setup: starts
  * the 0x801EB630 segments through func_800AC870 and flushes with
  * func_800AC844) into 0x801463A8, and the mode dispatcher raiseModeFlags3
  * (six-entry jump table at 0x800C1834) into 0x801463AC; the dispatcher's index
@@ -35,6 +35,6 @@ extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  */
 void publishBattleHooks21(void) {
   D_801463A4 = selectMode41Branch;
-  D_801463A8 = func_800C292C;
+  D_801463A8 = setupOwner2Bands;
   D_801463AC = (Boss01816Handler)raiseModeFlags3;
 }

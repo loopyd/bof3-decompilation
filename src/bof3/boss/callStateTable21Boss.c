@@ -4,7 +4,7 @@
  *
  * The 0x1C bytes before this function at 0x800C1804 are not code: they are this
  * overlay's seven-entry mode table, which the reviewed layout places as its own
- * `textbin` row. The mode dispatcher func_800C1E88 masks its byte index to 0xFF,
+ * `textbin` row. The mode dispatcher dispatchHookMode masks its byte index to 0xFF,
  * rejects indices of seven and above with `sltiu $v0,$a0,0x7`, scales the rest
  * by four and jumps through the word it loads from 0x800C1804, so that run is
  * one table base and this body starts at 0x800C1820.

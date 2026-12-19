@@ -148,7 +148,7 @@ segments:
     - c
     - raiseModeFlags
     - '@source: src/bof3/boss/raiseModeFlags.c'
-    - '@behavior: Overlay mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks10 publishes into the shared battle hook slot 0x801463AC: it masks its argument with 0xFF and switches through the six-entry jump table at 0x800C1804, where modes 1 to 4 fall straight to the one return. Mode 0 raises bit 0x2 of the battle flag byte 0x80146328 while bit 0x4000 of the enemy work record halfword 0x801EB6B2 is set, raises bit 0x2 of 0x801462ED and 0x80146328 while the next record halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while the third halfword 0x801EB8E2 holds it, then runs the overlay mode starter func_800C2AA4 once the battle flag byte is non-zero; mode 5 runs func_800C2AA4 with no test. Every path returns zero.'
+    - '@behavior: Overlay mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks10 publishes into the shared battle hook slot 0x801463AC: it masks its argument with 0xFF and switches through the six-entry jump table at 0x800C1804, where modes 1 to 4 fall straight to the one return. Mode 0 raises bit 0x2 of the battle flag byte 0x80146328 while bit 0x4000 of the enemy work record halfword 0x801EB6B2 is set, raises bit 0x2 of 0x801462ED and 0x80146328 while the next record halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while the third halfword 0x801EB8E2 holds it, then runs the overlay mode starter startOverlayMode once the battle flag byte is non-zero; mode 5 runs startOverlayMode with no test. Every path returns zero.'
   - - 2648
     - asm
     - selectMode27Branch
@@ -164,7 +164,7 @@ segments:
     - c
     - raiseModeFlags2
     - '@source: src/bof3/boss/raiseModeFlags2.c'
-    - '@behavior: Overlay mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks24 publishes into the shared battle hook slot 0x801463AC: it masks its argument with 0xFF and switches through the six-entry jump table at 0x800C181C, where modes 1 to 4 fall straight to the one return. Mode 0 raises bit 0x2 of the battle flag byte 0x80146328 while bit 0x4000 of the enemy work record halfword 0x801EB6B2 is set, raises bit 0x2 of 0x801462ED and 0x80146328 while the next record halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while the third halfword 0x801EB8E2 holds it, then runs the overlay mode starter func_800C2AA4 once the battle flag byte is non-zero; mode 5 runs func_800C2AA4 with no test. Every path returns zero.'
+    - '@behavior: Overlay mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks24 publishes into the shared battle hook slot 0x801463AC: it masks its argument with 0xFF and switches through the six-entry jump table at 0x800C181C, where modes 1 to 4 fall straight to the one return. Mode 0 raises bit 0x2 of the battle flag byte 0x80146328 while bit 0x4000 of the enemy work record halfword 0x801EB6B2 is set, raises bit 0x2 of 0x801462ED and 0x80146328 while the next record halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while the third halfword 0x801EB8E2 holds it, then runs the overlay mode starter startOverlayMode once the battle flag byte is non-zero; mode 5 runs startOverlayMode with no test. Every path returns zero.'
   - - 3388
     - asm
     - selectMode35Branch
@@ -180,13 +180,15 @@ segments:
     - c
     - raiseModeFlags3
     - '@source: src/bof3/boss/raiseModeFlags3.c'
-    - '@behavior: Overlay mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks21 publishes into the shared battle hook slot 0x801463AC: it masks its argument with 0xFF and switches through the six-entry jump table at 0x800C1834, where modes 1 to 4 fall straight to the one return. Mode 0 raises bit 0x2 of the battle flag byte 0x80146328 while bit 0x4000 of the enemy work record halfword 0x801EB6B2 is set, raises bit 0x2 of 0x801462ED and 0x80146328 while the next record halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while the third halfword 0x801EB8E2 holds it, then runs the overlay mode starter func_800C2AA4 once the battle flag byte is non-zero; mode 5 runs func_800C2AA4 with no test. Every path returns zero.'
+    - '@behavior: Overlay mode dispatcher, the third member of the handler trio the exact installer publishBattleHooks21 publishes into the shared battle hook slot 0x801463AC: it masks its argument with 0xFF and switches through the six-entry jump table at 0x800C1834, where modes 1 to 4 fall straight to the one return. Mode 0 raises bit 0x2 of the battle flag byte 0x80146328 while bit 0x4000 of the enemy work record halfword 0x801EB6B2 is set, raises bit 0x2 of 0x801462ED and 0x80146328 while the next record halfword 0x801EB7CA holds that bit, and raises bit 0x1 of both while the third halfword 0x801EB8E2 holds it, then runs the overlay mode starter startOverlayMode once the battle flag byte is non-zero; mode 5 runs startOverlayMode with no test. Every path returns zero.'
   - - 4128
     - asm
     - selectMode41Branch
   - - 4396
-    - asm
-    - func_800C292C
+    - c
+    - setupOwner2Bands
+    - '@source: src/bof3/boss/setupOwner2Bands.c'
+    - '@behavior: Battle setup hook of this overlay, the second member of the handler trio the installer publishBattleHooks21 publishes into the shared battle hook slot 0x801463A8: it tests the 0x4000 bit of the enemy work segment halfword 0x801EB6B2 and, while that bit is clear, starts the band at 0x801EB630 for owner 2 through func_800AC870 with mode 1 and settles that owner record with func_800AC844(2); on every path it then starts the bands at 0x801EB748 and 0x801EB860 for owners 3 and 4 with mode 0 and settles each of those owner records with func_800AC844 under the same id.'
   - - 4524
     - c
     - stateMapBlockStamp
@@ -198,8 +200,10 @@ segments:
     - '@source: src/bof3/boss/selectModeLocalKind.c'
     - '@behavior: Reads the unsigned kind byte +0x79 of the first local work record of the 0x140-stride battle work run at 0x80145E90 and publishes one mode byte for it into 0x80146255: kind 0 stores 0x2C, kind 1 stores 0x2D, kind 5 stores 0x2E and kind 6 stores 0x2F, while every other kind stores nothing.'
   - - 4772
-    - asm
-    - func_800C2AA4
+    - c
+    - startOverlayMode
+    - '@source: src/bof3/boss/startOverlayMode.c'
+    - '@behavior: Overlay mode starter called by the mode dispatchers raiseModeFlags, raiseModeFlags2 and raiseModeFlags3 in mode 0 once the battle flag byte is non-zero and in mode 5 unconditionally: for the presence halfword 0x801EB7CA of the enemy work record at 0x801EB748 and then the halfword 0x801EB8E2 of the record at 0x801EB860, when the 0x4000 bit is clear it selects by the 0x2000 bit whether to set flag 0x34 or 0x33 of the shared flag-bank word 0x8014686C through func_8015B580 or clear it through func_8015B5A8, publishes that record base into the scratchpad pointer cell 0x1F800044, requests work sequence 3 or 2 through func_8014D8D4 and stamps the resident map block through stateMapBlockStamp(1, 1), (1, 0), (0, 1) or (0, 0); it then measures both records through func_8015477C into the halfword distance fields 0x801EB66E and 0x80145ECE and copies 0x80145ECC into 0x801EBF5C while bit 0x2 of 0x80145FB8 is set.'
   - - 5176
     - textbin
     - D_800C2C38

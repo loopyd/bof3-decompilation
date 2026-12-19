@@ -16,7 +16,8 @@ extern u32 D_800C2DC8[]; /* @source 0x800C2DC8 @kind table */
  * row. The original reloads the stride byte, both origin bytes and the fill
  * dword on every inner iteration, so both loops stay as written. Its callers
  * are stateMapStampDistances, which selects block 0 or 1 from a battle state byte
- * and fill 2, and func_800C2AA4, which passes block 1 with fill 0 or 1.
+ * and fill 2, and startOverlayMode, which stamps block 1 with fill 0 or 1 for
+ * its first record and block 0 with fill 0 or 1 for its second.
  * @status exact
  * @match 100.00
  * @residual none

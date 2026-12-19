@@ -11,6 +11,8 @@ sources = [
     "src/bof3/boss/callStateTable2034Boss.c",
     "src/bof3/boss/dispatchWorkHandler.c",
     "src/bof3/boss/publishStepDataFlag4.c",
+    "src/bof3/boss/stateCountdownEffectAdvance.c",
+    "src/bof3/boss/stateQueueActingEnemy.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss036_16_symbols.c",

@@ -11,7 +11,7 @@ typedef void (*Boss05216Handler)(void);
  * func_800AC754(0), publishes the result to D_80146884 and the scratchpad work
  * cell, then calls func_8014D6B8(5). The third returns a zero result, which the
  * void slot type drops. */
-void func_800C1B4C(void);
+void refreshPartyModeStep(void);
 void publishBattleWorkPointer(void);
 s32  noopStub(void);
 
@@ -24,7 +24,7 @@ extern Boss05216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1B0C
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * func_800C1B4C (state switch: tests the 0x2 bit of D_80146328 and, while it is
+ * refreshPartyModeStep (state switch: tests the 0x2 bit of D_80146328 and, while it is
  * set, walks three channel groups D_80145E90/D_80145FD0/D_80146110, each
  * publishing its record pointer to the scratchpad work cell and calling
  * func_8014D5F0, then stores 0x1A into D_80146875 and calls func_801DDED8, and
@@ -43,7 +43,7 @@ extern Boss05216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @residual none
  */
 void publishBattleHooks26(void) {
-  D_801463A4 = func_800C1B4C;
+  D_801463A4 = refreshPartyModeStep;
   D_801463A8 = publishBattleWorkPointer;
   D_801463AC = (Boss05216Handler)noopStub;
 }
