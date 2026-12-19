@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F3F84(void);
+void renderRecordTexturedQuad(void);
 
 /* @source 0x801F3DA8
  * @behavior Byte-2 state handler entry 2 of the five-entry handler table based
@@ -43,5 +43,5 @@ void decrementMinusFfDraw(
   if ((s16)half < -0xFF) {
     work[2]++;
   }
-  func_801F3F84();
+  renderRecordTexturedQuad();
 }

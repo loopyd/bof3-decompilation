@@ -354,6 +354,12 @@ each pass's temporary in its own block scope matches at the original size and
 count. The same split covers sequential guarded call-and-store blocks too: a scaled row-offset local
 declared once at function scope measured 102 of 123 instructions where one declared
 inside each block, or the scaled product inlined at each store, matched 123 of 123.
+A route switch that shares one offset local across its arms is that split again: a body
+already at the original size and count stalled on a register exchange between a pointer
+and the offset local with the offset in a branch delay slot, while declaring the offset
+inside each arm's block, or one local per arm, matched exact; statement and declaration
+order shuffles held at the same stall and folding the offset into the value expression
+measured lower, so the scope is the lever.
 Mirror that at the head of an arm: where the original's compare names
 the epilogue block, the arm's work is its success path, so write that test as an
 arm-leading exit guard (`if (slot == NO_FREE) break;`) and leave the seeding and the
@@ -2605,7 +2611,12 @@ halfword cast can create a fresh word result, letting combine move the OR into
 that result instead of the real accumulator. Remove it only after proving the
 packed range and the destination conversion equivalent. Check both CSE passes,
 combine, access order and the complete native gate. Restoring the destination
-does not establish the OR operand order or an exact match.
+does not establish the OR operand order or an exact match. A command word built as
+one bit-OR fixes its own order: write the shifted term first, the constant next and
+the narrow field last (`(v << S) | K | FIELD_REF(s16, p, o)`). With the field first
+or the operands cast to `u32` the body stayed at the original byte size and lost
+nine instructions, first difference the tail's pointer register, while the ordered
+expression matched exact.
 
 Consumer width can change sign-extension lowering. In a measured low-byte-only
 coordinate loop, a halfword carrier retained the QI-to-HI shift pair where a word

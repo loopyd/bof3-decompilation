@@ -56,8 +56,10 @@ segments:
     - '@source: src/bof3/world/decrementQueueFrontendPhase.c'
     - '@behavior: Entry 4 of the five-entry handler table based at 0x801F4FC4, which the overlay dispatcher at 0x801F2C5C indexes by the state byte at offset 0x02 of the work record published at the scratchpad pointer cell 0x1F800044. Subtracts 0x10 from the record halfword at offset 0x30, stores the truncated halfword and tests the stored value as a signed halfword: while it stays above zero the handler only draws. Once the countdown reaches zero or below, the front-end phase byte D_80143BB0 gates the sound cue 0x201 through func_8015DF18, which fires only while that byte is zero, the record state byte at offset 0x02 is set to 1, and the handler then re-reads the pointer cell, reads the signed record halfword at offset 0x32 and calls the overlay draw routine at 0x801F31AC with mode -1 when that halfword is zero and mode 0 when it is not. Takes no arguments and returns nothing while keeping a 0x18-byte frame whose only saved register is ra at +0x10; the pointer load precedes the frame creation.'
   - - 1452
-    - asm
-    - func_801F31AC
+    - c
+    - renderTexturedCellQuads
+    - '@source: src/bof3/world/renderTexturedCellQuads.c'
+    - '@behavior: Overlay draw routine called by the state handlers 0x801F2CA0, 0x801F2FA4 and 0x801F311C with a signed byte mode. Seeds the four scratchpad corner vectors at 0x1F800014 and the depth cells from the work record published at 0x1F800044, draws two POLY_FT4 textured quads whose free column is scaled by the record unsigned halfword 0x30 times the signed table byte 0x801F5018[pass], projects them through RotTransPers4, fills the texture state through 0x80155560 and links them through 0x80155A08, then draws one closing quad with its texture word taken from 0x801F5018 indexed by the record halfword 0x32 when that halfword is nonzero.'
   - - 2520
     - c
     - callStateStepTable2

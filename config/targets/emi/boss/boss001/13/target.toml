@@ -11,6 +11,8 @@ sources = [
     "src/bof3/boss/callStateTable2204Boss.c",
     "src/bof3/boss/callStateTable221Boss.c",
     "src/bof3/boss/callStateTable21Boss.c",
+    "src/bof3/boss/dispatchHookMode4.c",
+    "src/bof3/boss/setupOwner6PairRecord.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss001_13_symbols.c",
@@ -31,6 +33,18 @@ support_sources = [
     "src/bof3/boss/callSecondaryHandler.c",
 ]
 psyq_source = "src/bof3/support/boss001_13_psyq.c"
+
+# The hook-mode dispatcher lowers its seven-case switch into a `.rodata` jump
+# table the original build linked at 0x800C1804 inside this payload's leading
+# table data, which the splat map reads as the seven-word selectorCaseTargets
+# textbin row. The table is 0x1C bytes and 4-mod-8 while the compiler's
+# `.align 3` asks for 8, so the placement route lowers only that section's
+# alignment. The table's entries are the function's own case labels.
+[[matching.section_placements]]
+function = 0x800C1E88
+section = ".rodata"
+address = 0x800C1804
+size = 0x1C
 
 [[game_residency]]
 caller = { disc_id = "BIN/BOSS/BOSS001.EMI#13", payload_sha256 = "f486ace63483e27a9d42d4743462de437154d78fcab8ed43f88dcf81f96d8989", load_address = 0x800c1800, size = 2684 }

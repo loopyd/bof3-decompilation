@@ -2,11 +2,12 @@
 
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
-/* Overlay draw routine of this payload. Its one argument is a signed byte
- * mode: the body shifts it left by 24 before the SetShadeTex call, so the
- * routine consumes the low byte only. Declared here as an address-anchored
- * callee of this target. */
-void func_801F31AC(s8 arg0);
+/* Overlay draw routine of this payload at 0x801F31AC, lifted at
+ * src/bof3/world/renderTexturedCellQuads.c. Its one argument is a signed byte
+ * mode: the body shifts it left by 24 before the primitive linker call, so the
+ * routine consumes the low byte only. Declared here with the prototype the
+ * lifted callee carries. */
+void renderTexturedCellQuads(s32 arg0);
 
 /* @source 0x801F2FA4
  * @behavior Handler at word 2 of the state-byte-2 dispatch run based at
@@ -55,8 +56,8 @@ void stateAdvanceDrawMode(
   }
   emitter = D_1F800044;
   if (*(s16*)(emitter + 0x32) != 0) {
-    func_801F31AC(0);
+    renderTexturedCellQuads(0);
   } else {
-    func_801F31AC(-1);
+    renderTexturedCellQuads(-1);
   }
 }

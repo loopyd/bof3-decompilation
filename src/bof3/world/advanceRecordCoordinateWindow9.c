@@ -7,9 +7,9 @@
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 
-/* Local draw routine of this overlay at 0x801F3F84; its role is not
- * established. */
-void func_801F3F84(void);
+/* Record draw routine of this overlay at 0x801F3F84, named from the record
+ * draw role the byte-2 state handlers of this payload call. */
+void renderRecordTexturedQuad(void);
 
 /* @source 0x801F3E04
  * @behavior Byte-2 state handler entry 3 of the local handler table based at
@@ -111,5 +111,5 @@ advance:
     }
   }
 
-  func_801F3F84();
+  renderRecordTexturedQuad();
 }

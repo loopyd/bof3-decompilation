@@ -17,10 +17,10 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Sound-cue dispatcher of the main executable, outside this overlay payload. */
 void func_8015DF18(u16 arg0);
 
-/* Overlay draw routine of this payload, still an `asm` span of this target at
- * 0x801F31AC. Its one argument is a signed byte mode: the routine consumes the
- * low byte only. */
-void func_801F31AC(s8 arg0);
+/* Overlay draw routine of this payload at 0x801F31AC, lifted at
+ * src/bof3/world/renderTexturedCellQuads.c. Its one argument is a signed byte
+ * mode: the routine consumes the low byte only. */
+void renderTexturedCellQuads(s32 arg0);
 
 /* @source 0x801F311C
  * @behavior Entry 4 of the five-entry handler table based at 0x801F4FC4, the
@@ -83,8 +83,8 @@ void decrementQueueFrontendPhase(
   }
   emitter = D_1F800044;
   if (*(s16*)(emitter + 0x32) != 0) {
-    func_801F31AC(0);
+    renderTexturedCellQuads(0);
   } else {
-    func_801F31AC(-1);
+    renderTexturedCellQuads(-1);
   }
 }

@@ -13,6 +13,20 @@ support_sources = [
     "src/bof3/world/publishModeStatusTable3808.c",
     "src/bof3/world/stateGateStatusSelect.c",
     "src/bof3/world/audioPackedArgRanges.c",
+    "src/bof3/world/dispatchEntryMode9.c",
     "src/bof3/support/area150_13_psyq.c",
 ]
 psyq_source = "src/bof3/support/area150_13_psyq.c"
+
+# The reviewed switch at 0x801F2D0C dispatches the shared entry byte
+# 0x801448EC through a 13-entry table that the original placed in this
+# payload's leading table data at 0x801F2C04 (0x34 bytes). psyq gcc emits the
+# jump table after .rdata + .align 3, so the section carries 8-byte alignment
+# while that address is 4-mod-8; the placement route lowers only the affected
+# section's alignment to the reviewed address's own alignment so the table
+# lands exactly and the emitted lui/lw relocation matches.
+[[matching.section_placements]]
+function = 0x801F2D0C
+section = ".rodata"
+address = 0x801F2C04
+size = 0x34

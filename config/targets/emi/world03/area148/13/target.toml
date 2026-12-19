@@ -39,6 +39,7 @@ support_sources = [
     "src/bof3/world/renderQuadsAroundTriple.c",
     "src/bof3/world/dispatchEntryMode.c",
     "src/bof3/world/renderLineQuadsBetween.c",
+    "src/bof3/world/renderTexturedCellQuads.c",
 ]
 psyq_source = "src/bof3/support/area148_13_psyq.c"
 

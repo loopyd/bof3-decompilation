@@ -44,8 +44,10 @@ segments:
     - '@source: src/bof3/world/clearUiSelectionState2.c'
     - '@behavior: Runs the shared front-end release helper func_8015C058 and then writes zero to the three consecutive shared state bytes at 0x801448EB, 0x801448EC and 0x801448ED in ascending address order. Takes no arguments, returns nothing, and the 0x18-byte frame only holds the return address across the call. Called twice by the state dispatcher at 0x801F2CDC (its offsets 0x16C and 0x190).'
   - - 220
-    - asm
-    - func_801F2CDC
+    - c
+    - stateFrontendSelection
+    - '@source: src/bof3/world/stateFrontendSelection2.c'
+    - '@behavior: Three-state front-end sequence of this overlay keyed by the shared state-entry progress byte at 0x801448EC: state 0 runs the shared front-end startup helper func_8015C088, requests action 2 through func_80150224, latches the shared phase byte 0x80143BB0 to 2 and increments the progress byte; state 1 clears the UI selection state through the target-local helper at 0x801F2CA4 when that phase byte leaves 2; state 2 clears the UI selection state and the shared flag byte 0x8014504A, raises flag 0x77 of the shared main-RAM flag bank reached 0x63C bytes past the progress byte through func_8015B5A8 and requests the front selection context from the shared bundle cells 0x80145048, 0x80145040 and 0x80145044 with kind 4 through func_8019FA28 when that phase byte leaves 2.'
 - - 480
   - bin
   - tail

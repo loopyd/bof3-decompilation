@@ -86,7 +86,11 @@ line: the YAML is at fault, not the seed, so restore the break and re-gate. When
 
 Before first gate: evidence-backed name/module, complete ownership and canonical
 metadata. Unknown roles stay on their raw `func_<ADDRESS>` placeholder, since a semantic
-name carries no target token or address; `@status`/`@match`/`@residual` reflect
+name carries no target token or address; a same-shape sibling is no role evidence when
+the passed constant changes the emitted instruction (a zero-register `addu` against an
+`addiu`), and a shared handler-slot table entry names a callback slot rather than a
+role because each overlay places its own function at that slot, so both keep the raw
+placeholder as naming debt. `@status`/`@match`/`@residual` reflect
 measurements. Placeholder tags (`@status partial`, `@match 0.00`) fail the gate on
 byte-identical code, so write the measured tags in the same edit as the source
 instead of spending a gate cycle on metadata alone. If the gate reports

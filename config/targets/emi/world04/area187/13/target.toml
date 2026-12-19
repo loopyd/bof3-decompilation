@@ -11,6 +11,7 @@ sources = [
     "src/bof3/world/setFromGateRow2.c",
     "src/bof3/world/stateStatusResetGate10.c",
     "src/bof3/world/clearUiSelectionState2.c",
+    "src/bof3/world/stateFrontendSelection2.c",
 ]
 support_sources = [
     "src/bof3/world/stateSetGlobalValue.c",

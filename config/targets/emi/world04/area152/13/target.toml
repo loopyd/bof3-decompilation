@@ -23,6 +23,7 @@ sources = [
     "src/bof3/world/stateArmGatedDraw9.c",
     "src/bof3/world/advanceDrawMarker.c",
     "src/bof3/world/decrementDrawMarker.c",
+    "src/bof3/world/renderSpriteMainRam3.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area152_13_symbols.c",

@@ -12,7 +12,7 @@ extern u16 D_80146258;
 /* Both call sites in this overlay pass the mode 0x5C and the signed work
  * halfword 0x30; the drawer's own prologue narrows two arguments with
  * `sll`/`sra 16` and no call site consumes a result. */
-void func_801F3F88(s16 arg0, s16 arg1);
+void renderSpriteMainRam(s16 arg0, s16 arg1);
 
 /* @source 0x801F3614
  * @behavior Byte-3 state handler 1 of this overlay's handler run based at
@@ -54,5 +54,5 @@ void decrementGatedDraw(
     workRecordCursor1F800044[3] = 3;
   }
   emitter = workRecordCursor1F800044;
-  func_801F3F88(0x5C, FIELD_REF(s16, emitter, 0x30));
+  renderSpriteMainRam(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

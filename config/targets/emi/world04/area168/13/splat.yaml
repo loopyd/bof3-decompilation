@@ -44,8 +44,10 @@ segments:
     - asm
     - stampColumnAndReset
   - - 528
-    - asm
-    - func_801F2E10
+    - c
+    - renderLineQuadsBetween
+    - '@source: src/bof3/world/renderLineQuadsBetween3.c'
+    - '@behavior: Seeds draw mode with GetTPage(0, 1, 0x3C0, 0) on the shared primitive cursor, links a 0xC-byte draw-mode packet through 0x80155A08 with the work record position pair at 0xC/0x10 and kind 1, fills the 0x20-byte projection scratch through 0x801AFE18, stamps a 0x10-byte flat line packet through 0x8017AA80 with semi-transparency cleared, projects the two three-word points into its vertex pairs through 0x801AFF04, tints the line bytes from the 0x801F4B2C shade triple selected by work byte 6, links the line through 0x80155A08 with size 0x10, then takes the heading of the packet vertex delta through 0x8017A138, converts the fixed size pair 0x40/0 at each point through 0x801AFFD8 to an extent plus the low bit of 0x80143E6C, and hands both projected centres, extents and quarter-turn offset phases to the beam emitter at 0x801F3040.'
   - - 1088
     - c
     - renderBeamBetweenWidths

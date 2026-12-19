@@ -25,9 +25,9 @@ extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 
 /* The overlay draw routine this step finishes with, called with a zero mode
- * argument. It is a later code span of the same overlay and carries its own
- * target-map row. */
-void func_801F31AC(s8 arg0);
+ * argument. It is the lifted routine at 0x801F31AC of the same overlay and
+ * carries its own target-map row. */
+void renderTexturedCellQuads(s32 arg0);
 
 /* @source 0x801F2CA0
  * @behavior Byte-2 state handler that the overlay's first state-byte-2
@@ -141,5 +141,5 @@ void stateTablesCameraInside(
   FIELD_REF(u8, gate, 0x02) = 3;
 
 draw:
-  func_801F31AC(0);
+  renderTexturedCellQuads(0);
 }

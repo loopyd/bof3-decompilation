@@ -15,8 +15,8 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
  * payload. */
 void func_8015DF18(u16 cue);
 
-/* Record draw routine of this overlay, still an `asm` span of this target. */
-void func_801F3F84(void);
+/* Record draw routine of this overlay at 0x801F3F84. */
+void renderRecordTexturedQuad(void);
 
 /* @source 0x801F3C68
  * @behavior Byte-2 state handler entry 1 of the five-entry handler table based
@@ -135,5 +135,5 @@ void statePlayCameraInside(
   }
 
 draw:
-  func_801F3F84();
+  renderRecordTexturedQuad();
 }

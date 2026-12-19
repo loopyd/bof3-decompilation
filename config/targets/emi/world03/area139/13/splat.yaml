@@ -97,8 +97,10 @@ segments:
     - asm
     - advancePairCue
   - - 4996
-    - asm
-    - func_801F3F84
+    - c
+    - renderRecordTexturedQuad
+    - '@source: src/bof3/world/renderRecordTexturedQuad4.c'
+    - '@behavior: Overlay record draw routine called by the byte-2 state handlers of this payload at 0x801F3AD0, 0x801F3C68, 0x801F3DA8 and 0x801F3E04. It probes GetGraphType twice and picks draw-mode texture depth 0x225 for types 1 and 2 and 0x95 otherwise, arms SetDrawMode on the shared primitive cursor g_PrimCursor with both dither arguments zero, and links a 0xC-byte packet at the record position words 0x34 and 0x38 through func_80155A08 with kind -2. It seeds the cursor as a POLY_FT4 through SetPolyFT4 and SetShadeTex, then fills the four scratchpad vectors at 0x1F800014 from the work record published at scratchpad pointer cell 0x1F800044. Route byte 0x08 selects the shared column: nonzero puts ((halfword 0x3A - 0x80) << 7) | 0x40 into all four y cells and zero puts ((halfword 0x36 - 0x80) << 7) | 0x40 into all four x cells. The remaining axis then takes (base -/+ (unsigned halfword 0x30 -/+ 0x40)) on the nonzero route and (base + (unsigned halfword 0x30 +/- 0x40)) on the zero route, with base ((halfword - 0x7F) << 7) for corners 0 and 2 and ((halfword - 0x80) << 7) for corners 1 and 3. Each corner depth takes -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 plus 0x40 for corners 0 and 1 and plus 0x180 for corners 2 and 3, the first pair using deck vector 0 and the second pair deck vector 1. RotTransPers4 projects the deck into the primitive vertex pairs, func_80155560 fills its texture state from (route byte << 21) | 0x01500000 | (signed halfword 0x2E) through a reloaded record pointer, and a 0x28-byte packet is linked at the same record position words through func_80155A08 with kind -2.'
   - - 5876
     - asm
     - setFlag77ClearWork

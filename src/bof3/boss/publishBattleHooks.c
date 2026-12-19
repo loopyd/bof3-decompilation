@@ -8,7 +8,7 @@ typedef void (*Boss00113Handler)(void);
  * void slot type. */
 void selectOrAdvanceSubstate(void);
 void setupOwner6PairRecord(void);
-void dispatchHookMode(u8 mode);
+s32 dispatchHookMode(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -29,7 +29,8 @@ extern Boss00113Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * func_8014DD3C and func_8014D6B8) into 0x801463A8, and the mode dispatcher
  * dispatchHookMode (masks a byte index, rejects indices above six and jumps
  * through the seven-entry table at 0x800C1804) into 0x801463AC; the
- * dispatcher's index argument is dropped by the void slot type. No in-payload
+ * dispatcher's s32 result and byte index argument are dropped by the void
+ * slot type. No in-payload
  * caller: neither this function's address nor the addresses it stores appear
  * in any word of this payload, so the main program reaches it through its
  * overlay entry point, as it does the sibling installers 0x800C2B60 of

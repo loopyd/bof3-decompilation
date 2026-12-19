@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F3F84(void);
+void renderRecordTexturedQuad(void);
 
 /* Step tables of this overlay's own payload tail. The pair tables at
  * 0x801F4464 and 0x801F4465 hold one byte per step and the two halfword tables
@@ -159,5 +159,5 @@ void statePairsTablesInside(
   FIELD_REF(s16, work, 0x30) = -0x100;
   work[2] = 3;
 done:
-  func_801F3F84();
+  renderRecordTexturedQuad();
 }
