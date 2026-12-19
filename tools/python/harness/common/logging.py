@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import sys
+from contextlib import contextmanager
 from dataclasses import field
 from enum import Enum
 from typing import Any, Mapping, TextIO
@@ -143,6 +144,23 @@ class Logger:
         root.handlers.clear()
         root.addHandler(handler)
         root.setLevel(self._level)
+
+    @contextmanager
+    def isolated(self):
+        """Restore the caller's handlers before closing action capture streams."""
+        root = logging.getLogger()
+        handlers, level = root.handlers[:], root.level
+        settings = self._level, self._use_color, self._configured
+        try:
+            yield
+        finally:
+            for handler in root.handlers[:]:
+                if handler not in handlers:
+                    root.removeHandler(handler)
+                    handler.close()
+            root.handlers[:] = handlers
+            root.setLevel(level)
+            self._level, self._use_color, self._configured = settings
 
     def configure_from_args(self, args: argparse.Namespace) -> None:
         self.configure(
@@ -342,12 +360,6 @@ _DEFAULT = HarnessLog()
 def get_log() -> HarnessLog:
     """The process-default operational log."""
     return _DEFAULT
-
-
-def set_log(log: HarnessLog) -> None:
-    """Install the process-default operational log."""
-    global _DEFAULT
-    _DEFAULT = log
 
 
 def emit_json(

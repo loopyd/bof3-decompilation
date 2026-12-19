@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from types import MappingProxyType
 
 from .common.cache import InMemoryCache
 from .common.dispatch import Action, Domain
@@ -571,31 +572,48 @@ DOMAINS: Mapping[str, Domain] = {
 }
 
 
-#: Shared command-tree lookup cache adapter.
-COMMAND_CACHE: InMemoryCache[str, object] = InMemoryCache(
-    "harness.registry.commands", maxsize=2048
-)
+class CommandCatalog:
+    """Resolve command owners within a single domain catalog."""
+
+    def __init__(self, domains: Mapping[str, Domain]) -> None:
+        self.domains = MappingProxyType(dict(domains))
+        self.cache: InMemoryCache[tuple[str, ...], Domain | Action | None] = (
+            InMemoryCache("harness.registry.commands", maxsize=2048)
+        )
+
+    def lookup_domain(self, name: str) -> Domain | None:
+        return self.cache.get_or_load(("domain", name), lambda: self.domains.get(name))
+
+    def lookup_action(self, domain_name: str, action_name: str) -> Action | None:
+        domain = self.lookup_domain(domain_name)
+        if domain is None:
+            return None
+        return self.cache.get_or_load(
+            ("action", domain_name, action_name),
+            lambda: domain.actions.get(action_name),
+        )
+
+    def lookup_passthrough(self, domain_name: str) -> Action | None:
+        domain = self.lookup_domain(domain_name)
+        if domain is None:
+            return None
+        return self.cache.get_or_load(
+            ("passthrough", domain_name), lambda: domain.passthrough
+        )
+
+    def resolve(self, words: Sequence[str]) -> tuple[str, str | None, Action]:
+        if len(words) not in (1, 2):
+            raise ValueError(f"invalid registry node: {' '.join(words)}")
+        domain = words[0]
+        name = words[1] if len(words) == 2 else None
+        action = (
+            self.lookup_passthrough(domain)
+            if name is None
+            else self.lookup_action(domain, name)
+        )
+        if action is None:
+            raise ValueError(f"unknown registry node: {' '.join(words)}")
+        return domain, name, action
 
 
-def lookup_domain(name: str) -> Domain | None:
-    """Resolve one domain through the command-tree cache adapter."""
-    key = f"domain:{name}"
-    return COMMAND_CACHE.get_or_load(key, lambda: DOMAINS.get(name))
-
-
-def lookup_action(domain_name: str, action_name: str) -> Action | None:
-    """Resolve one action through the command-tree cache adapter."""
-    domain = lookup_domain(domain_name)
-    if domain is None:
-        return None
-    key = f"action:{domain_name}:{action_name}"
-    return COMMAND_CACHE.get_or_load(key, lambda: domain.actions.get(action_name))
-
-
-def lookup_passthrough(domain_name: str) -> Action | None:
-    """Resolve one domain pass-through action through the cache adapter."""
-    domain = lookup_domain(domain_name)
-    if domain is None:
-        return None
-    key = f"passthrough:{domain_name}"
-    return COMMAND_CACHE.get_or_load(key, lambda: domain.passthrough)
+COMMANDS = CommandCatalog(DOMAINS)

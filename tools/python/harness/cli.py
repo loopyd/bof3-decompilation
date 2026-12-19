@@ -15,20 +15,21 @@ import json
 import os
 import sys
 import tempfile
+from threading import RLock
 
 from .common.command import CommandNode, CommandRegistry
 from .common.dispatch import Action, Argv, Domain
 from .common.logging import emit_error, emit_text, LOG
-from .registry import DOMAINS, lookup_action, lookup_passthrough
+from .registry import COMMANDS, DOMAINS, CommandCatalog
 
 
-def root_help() -> str:
+def root_help(domains=DOMAINS) -> str:
     lines = [
         "usage: bin/harness <domain> <action> [options]",
         "",
         "domains and actions:",
     ]
-    for name, domain in DOMAINS.items():
+    for name, domain in domains.items():
         names = list(domain.actions)
         if domain.passthrough is not None:
             names.append(
@@ -59,9 +60,9 @@ def _action_handler(action: Action, action_name: str):
     return handler
 
 
-def _domain_handler(name: str, domain: Domain):
+def _domain_handler(name: str, domain: Domain, catalog: CommandCatalog):
     def handler(args: argparse.Namespace, extra_args: list[str]) -> int:
-        passthrough = lookup_passthrough(name)
+        passthrough = catalog.lookup_passthrough(name)
         rest = list(extra_args)
         if not rest:
             if passthrough is not None:
@@ -73,7 +74,7 @@ def _domain_handler(name: str, domain: Domain):
                 return passthrough.run(["--help"])
             emit_text(domain_help(name, domain))
             return 0
-        action = lookup_action(name, rest[0])
+        action = catalog.lookup_action(name, rest[0])
         if action is None:
             if passthrough is not None:
                 return passthrough.run(rest)
@@ -96,11 +97,12 @@ def _root_handler(args: argparse.Namespace, extra_args: list[str]) -> int:
 
 def build_registry(domains=DOMAINS) -> CommandRegistry:
     """Build the Pydantic command tree over the harness domain registry."""
+    catalog = COMMANDS if domains is DOMAINS else CommandCatalog(domains)
     registry = CommandRegistry(
         prog="bin/harness",
         description="BOF3 reverse-engineering harness",
         usage="bin/harness <domain> <action> [options]",
-        epilog=root_help(),
+        epilog=root_help(catalog.domains),
         root_handler=_root_handler,
     )
     for name, domain in domains.items():
@@ -110,7 +112,7 @@ def build_registry(domains=DOMAINS) -> CommandRegistry:
                 CommandNode(
                     name=name,
                     help=domain.help,
-                    handler=_domain_handler(name, domain),
+                    handler=_domain_handler(name, domain, catalog),
                     add_help=False,
                 )
             )
@@ -119,7 +121,7 @@ def build_registry(domains=DOMAINS) -> CommandRegistry:
                 CommandNode(
                     name=name,
                     help=domain.help,
-                    handler=_domain_handler(name, domain),
+                    handler=_domain_handler(name, domain, catalog),
                     add_help=False,
                 )
             )
@@ -183,25 +185,66 @@ def _batch_error(detail: str) -> int:
     return 2
 
 
-def _resolve_node(words: list[str]):
-    if len(words) == 1:
-        domain_name = words[0]
-        domain = DOMAINS.get(domain_name)
-        if domain is None or domain.passthrough is None:
-            raise ValueError(f"unknown registry node: {' '.join(words)}")
-        return domain_name, None, domain.passthrough
-    if len(words) == 2:
-        domain_name, action_name = words
-        domain = DOMAINS.get(domain_name)
-        if domain is None or action_name not in domain.actions:
-            raise ValueError(f"unknown registry node: {' '.join(words)}")
-        return domain_name, action_name, domain.actions[action_name]
-    raise ValueError(f"invalid registry node: {' '.join(words)}")
+class ActionCapture:
+    """Capture one action's Python and native output, including subprocesses."""
+
+    @staticmethod
+    @contextlib.contextmanager
+    def redirect(descriptor: int, stream):
+        saved = os.dup(descriptor)
+        try:
+            os.dup2(stream.fileno(), descriptor)
+            try:
+                yield
+            finally:
+                os.dup2(saved, descriptor)
+        finally:
+            os.close(saved)
+
+    def run(self, argv: list[str]):
+        from harness.common.config import ActionOutput
+
+        with (
+            tempfile.TemporaryFile(
+                mode="w+", encoding="utf-8", errors="replace"
+            ) as stdout,
+            tempfile.TemporaryFile(
+                mode="w+", encoding="utf-8", errors="replace"
+            ) as stderr,
+        ):
+            sys.stdout.flush()
+            sys.stderr.flush()
+            with (
+                self.redirect(1, stdout),
+                self.redirect(2, stderr),
+                contextlib.redirect_stdout(stdout),
+                contextlib.redirect_stderr(stderr),
+                LOG.isolated(),
+            ):
+                try:
+                    code = int(_dispatch(argv))
+                except KeyboardInterrupt:
+                    code = 130
+                except SystemExit as error:
+                    code = int(error.code) if isinstance(error.code, int) else 2
+                except Exception as error:
+                    code = 2
+                    stderr.write(f"error: {error}\n")
+            stdout.seek(0)
+            stderr.seek(0)
+            return ActionOutput(
+                exit_code=code,
+                status="ok" if code == 0 else "error",
+                stdout=stdout.read(),
+                stderr=stderr.read(),
+            )
+
+
+_DISPATCH_LOCK = RLock()
 
 
 def _run_json_pipe(payload: str) -> int:
     from harness.common import fields as common_fields
-    from harness.common.config import ActionOutput
 
     try:
         if not payload.strip():
@@ -221,7 +264,7 @@ def _run_json_pipe(payload: str) -> int:
         if not all(isinstance(key, str) for key in values):
             return _batch_error("batch field names must be strings")
         try:
-            domain_name, action_name, action = _resolve_node(node.split())
+            domain_name, action_name, action = COMMANDS.resolve(node.split())
         except ValueError as error:
             return _batch_error(str(error))
         parser = common_fields.parser_for(domain_name, action_name, action)
@@ -232,43 +275,12 @@ def _run_json_pipe(payload: str) -> int:
         entries.append(([domain_name] + ([action_name] if action_name else []), argv))
     outputs = []
     overall = 0
+    capture = ActionCapture()
     for words, argv in entries:
-        stdout = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
-        stderr = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
-        saved_stdout = os.dup(1)
-        saved_stderr = os.dup(2)
-        try:
-            os.dup2(stdout.fileno(), 1)
-            os.dup2(stderr.fileno(), 2)
-            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                code = _dispatch([*words, *argv])
-        except SystemExit as error:
-            code = int(error.code) if isinstance(error.code, int) else 2
-        except Exception as error:
-            code = 2
-            stderr.write(f"error: {error}\n")
-        finally:
-            stdout.flush()
-            stderr.flush()
-            os.dup2(saved_stdout, 1)
-            os.dup2(saved_stderr, 2)
-            os.close(saved_stdout)
-            os.close(saved_stderr)
-        code = int(code)
-        if code and overall == 0:
-            overall = code
-        stdout.seek(0)
-        stderr.seek(0)
-        outputs.append(
-            ActionOutput(
-                exit_code=code,
-                status="ok" if code == 0 else "error",
-                stdout=stdout.read(),
-                stderr=stderr.read(),
-            )
-        )
-        stdout.close()
-        stderr.close()
+        output = capture.run([*words, *argv])
+        outputs.append(output)
+        if output.exit_code and overall == 0:
+            overall = output.exit_code
     sys.stdout.write(
         json.dumps([output.model_dump() for output in outputs], sort_keys=True) + "\n"
     )
@@ -276,6 +288,11 @@ def _run_json_pipe(payload: str) -> int:
 
 
 def main(argv: Argv | None = None) -> int:
+    with _DISPATCH_LOCK:
+        return _invoke(argv)
+
+
+def _invoke(argv: Argv | None) -> int:
     raw = sys.argv[1:] if argv is None else list(argv)
     explicit_pipe = "--json-stdin" in raw
     if explicit_pipe:

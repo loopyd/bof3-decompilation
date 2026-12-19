@@ -5,13 +5,7 @@ from __future__ import annotations
 import time
 
 from harness.common.cache import InMemoryCache
-from harness.registry import (
-    COMMAND_CACHE,
-    DOMAINS,
-    lookup_action,
-    lookup_domain,
-    lookup_passthrough,
-)
+from harness.registry import COMMANDS, DOMAINS
 
 HIT_LOOKUPS = 50_000
 HIT_TARGET_SECONDS = 0.25
@@ -60,19 +54,19 @@ def test_cache_adapter_lookup_speed_budget() -> None:
 
 
 def test_command_registry_cached_lookups_meet_target() -> None:
-    COMMAND_CACHE.clear()
-    before = COMMAND_CACHE.stats()
+    COMMANDS.cache.clear()
+    before = COMMANDS.cache.stats()
     started = time.perf_counter()
     for _ in range(REGISTRY_LOOKUPS):
-        domain = lookup_domain("analysis")
+        domain = COMMANDS.lookup_domain("analysis")
         assert domain is DOMAINS["analysis"]
-        action = lookup_action("analysis", "index")
+        action = COMMANDS.lookup_action("analysis", "index")
         assert action is not None
-        if lookup_passthrough("cleanup") is None:
+        if COMMANDS.lookup_passthrough("cleanup") is None:
             raise AssertionError("missing cleanup passthrough")
     elapsed = time.perf_counter() - started
     assert elapsed <= REGISTRY_TARGET_SECONDS, elapsed
-    stats = COMMAND_CACHE.stats()
+    stats = COMMANDS.cache.stats()
     assert stats.hits - before.hits >= REGISTRY_LOOKUPS * 2
     assert stats.loads - before.loads == 4
 
