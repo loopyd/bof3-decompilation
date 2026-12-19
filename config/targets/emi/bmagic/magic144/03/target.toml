@@ -23,6 +23,8 @@ sources = [
     "src/bof3/bmagic/workAdvanceAt112.c",
     "src/bof3/bmagic/stateRampPairPublish.c",
     "src/bof3/bmagic/callPoolRecordStep.c",
+    "src/bof3/bmagic/stateClaimPoolRecords.c",
+    "src/bof3/bmagic/stateSubmitEffectAdvance.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic144_03_symbols.c",

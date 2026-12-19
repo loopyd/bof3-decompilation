@@ -1,11 +1,11 @@
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC1C;
-func_801EEC94 = 0x801EEC94;
+initWorkActionSlots = 0x801EEC94;
 stateSubmitRecordEffect = 0x801EEE44;
 stateCounterRecordAdvance = 0x801EEEE0;
 incrementWorkStep = 0x801EEFF0;
-func_801EF024 = 0x801EF024;
+decrementRecordCountersSubmit = 0x801EF024;
 forwardBattleRaiseIs = 0x801EF168;
 renderWorkObjectMatrix = 0x801EF1C8;
 callStateTable0354 = 0x801EF278;

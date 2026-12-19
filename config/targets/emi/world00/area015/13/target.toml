@@ -11,6 +11,8 @@ sources = [
     "src/bof3/world/stateWorldFrontClear.c",
     "src/bof3/world/callStepTableHandler.c",
     "src/bof3/world/callSequenceTableHandler.c",
+    "src/bof3/world/selectStepFrameParity.c",
+    "src/bof3/world/advanceSelectionCountdown.c",
 ]
 support_sources = [
     "src/bof3/world/stateClearCounter4.c",

@@ -53,11 +53,15 @@ segments:
     - '@source: src/bof3/world/callStepTableHandler.c'
     - '@behavior: Calls the local handler selected by byte +4 of the work record published at scratchpad pointer cell 0x1F800044. The unchecked two-entry handler table at 0x801F40F0 holds the routines at 0x801F2DBC and 0x801F2E60. Takes no arguments and returns nothing.'
   - - 444
-    - asm
-    - func_801F2DBC
+    - c
+    - selectStepFrameParity
+    - '@source: src/bof3/world/selectStepFrameParity.c'
+    - '@behavior: Overlay step handler and entry 0 of the two-word handler table at 0x801F40F0 that the dispatcher callStepTableHandler indexes with work byte 0x04; entry 1 of that table is advanceSelectionCountdown. Reads the shared frame counter 0x80143E6C once, keeps bit 0x2 and shifts it down to 0 or 1, doubles it into the byte offset of the two-entry selection record run at 0x801F40F8 whose records are (1,1) and (0,1), writes rand() & 7 into work byte 0x0A through the scratchpad pointer cell 0x1F800044, passes the selected record first byte to the shared work-sequence selector func_8014D8D4, copies the selected record second byte into work byte 0x2A after a fresh cell load, writes 1 into work byte 0x04 so the next frame dispatches through the same table to advanceSelectionCountdown, then reloads the shared record pointer 0x80148210 and subtracts 2 from its +0x0A halfword.'
   - - 608
-    - asm
-    - func_801F2E60
+    - c
+    - advanceSelectionCountdown
+    - '@source: src/bof3/world/advanceSelectionCountdown.c'
+    - '@behavior: Overlay handler and entry 1 of both two-word work-byte-0x04 handler tables of this payload, the step table at 0x801F40F0 and the sequence table at 0x801F40FC. Reads work byte 0x0A through the scratchpad pointer cell 0x1F800044 into a local, stores that value minus 1 back into work byte 0x0A, and when the previously read value was 0 also clears work byte 0x04; then reads the shared countdown halfword 0x80146876: when it reads 0 it clears work byte 0x04 and work byte 0x0A to 0, and when it is nonzero it reloads the shared record pointer 0x80148210 and subtracts 2 from its +0x0A halfword. Takes no arguments, calls nothing and returns nothing.'
   - - 744
     - c
     - callSequenceTableHandler
@@ -67,7 +71,7 @@ segments:
     - c
     - selectSequenceFrameParity
     - '@source: src/bof3/world/selectSequenceFrameParity.c'
-    - '@behavior: Overlay step handler and handler-table entry 0 of this payload: reads bit 0x2 of the shared frame counter 0x80143E6C, shifts it down to 0 or 1 and doubles it into the byte offset of the two-entry selection run at 0x801F4104 whose records are (1,1) and (0,1), writes rand() & 7 into work byte 0x0A through the scratchpad pointer cell 0x1F800044, passes the selected record first byte to the shared work-sequence selector func_8014D8D4, copies the selected record second byte into work byte 0x2A after a fresh cell load, writes 1 into work byte 0x04 so the next frame dispatches through the local table at 0x801F40FC to func_801F2E60, then reloads the shared record pointer 0x80148210 and subtracts 2 from its +0x0A halfword.'
+    - '@behavior: Overlay step handler and handler-table entry 0 of this payload: reads bit 0x2 of the shared frame counter 0x80143E6C, shifts it down to 0 or 1 and doubles it into the byte offset of the two-entry selection run at 0x801F4104 whose records are (1,1) and (0,1), writes rand() & 7 into work byte 0x0A through the scratchpad pointer cell 0x1F800044, passes the selected record first byte to the shared work-sequence selector func_8014D8D4, copies the selected record second byte into work byte 0x2A after a fresh cell load, writes 1 into work byte 0x04 so the next frame dispatches through the local table at 0x801F40FC to advanceSelectionCountdown, then reloads the shared record pointer 0x80148210 and subtracts 2 from its +0x0A halfword.'
 - - 976
   - bin
   - tail

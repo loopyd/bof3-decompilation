@@ -11,6 +11,8 @@ sources = [
     "src/bof3/bmagic/dispatchWorkStep37.c",
     "src/bof3/bmagic/stateIncrementHandlerIndex3.c",
     "src/bof3/bmagic/incrementPairReachLimit3.c",
+    "src/bof3/bmagic/stateInitActionSlots.c",
+    "src/bof3/bmagic/stateApplyMotionOffsets.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic145_03_symbols.c",

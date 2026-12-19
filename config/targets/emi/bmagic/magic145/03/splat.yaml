@@ -34,8 +34,10 @@ segments:
     - '@source: src/bof3/bmagic/dispatchWorkStep37.c'
     - '@behavior: Dispatches one frame of the overlay work handler from the scratchpad work object: the work-object pointer cell at 0x1F800044 is read before the frame is created, its state byte at offset 1 selects an entry of the three-entry code pointer table at 0x801EEC04 (0x801EEC70, 0x801EEDB0, 0x801EEDE4), and that entry is invoked with no arguments. The three table words are copied into its own 0x28-byte frame first, so the call target is read back from the copy; the index is not bounds-checked, it reads no other state and writes none.'
   - - 112
-    - asm
-    - func_801EEC70
+    - c
+    - stateInitActionSlots
+    - '@source: src/bof3/bmagic/stateInitActionSlots.c'
+    - '@behavior: Work byte 1 state 0 of this overlay: entry 0 of the three-word code pointer run at 0x801EEC04 (0x801EEC70, 0x801EEDB0, 0x801EEDE4) that dispatchWorkStep at 0x801EEC10 copies into its 0x28-byte frame and calls through work object byte 0x01, so no jal word in the payload names this span. It clears work byte 0x0B through the scratchpad pointer cell 0x1F800044, re-reads that cell and increments work byte 0x01 so the dispatcher moves to entry 1, then claims three action slots: every iteration calls the shared allocator at 0x801E590C with class 1 and mode 0x6C, truncates the answer to its low byte and scales it by the 0x78-byte slot stride as (slot << 4) - slot shifted left three. With that stride it clears slot byte 0x01 at 0x801EC331, stores the loop ordinal into slot byte 0x0B at 0x801EC33B, stores (ordinal * 4) + 1 into slot byte 0x09 at 0x801EC339 after reading the pointer cell, publishes that work pointer into slot word 0x74 at 0x801EC3A4 over a second cell read, and counts the claim in work byte 0x0B. It then copies entries 1 through 15 of the shared halfword row at 0x80036C00 offset 0x40 into the row at 0x8003AC00 offset 0x40 with bit 0x8000 set, clears the halfword at 0x8003AC40, stores 1 into the shared flag byte 0x80145988, and calls the shared helper at 0x8015D71C with 0x100 and the shared helper at 0x800A9610 with the shared battle target byte 0x80146384 and 0x10. Takes no arguments, returns nothing and reads or writes no other state; the 0x18-byte frame keeps $ra at 0x14 and $s0 at 0x10.'
   - - 432
     - c
     - stateIncrementHandlerIndex
@@ -52,8 +54,10 @@ segments:
     - asm
     - dispatchWorkSubstep
   - - 744
-    - asm
-    - func_801EEEE8
+    - c
+    - stateApplyMotionOffsets
+    - '@source: src/bof3/bmagic/stateApplyMotionOffsets.c'
+    - '@behavior: Entry 1 of this overlay''s four-entry handler run at 0x801EF414 (0x801EEE70, 0x801EEEE8, 0x801EF034, 0x801EF0A0), whose word at 0x801EF418 holds this address and which the dispatcher at 0x801EEE2C selects on unsigned byte 0x01 of the scratchpad work object published at the pointer cell 0x1F800044. It decrements that object''s unsigned byte 0x09 by one at byte width and tests the stored byte truncated to eight bits, leaving through the shared epilogue unless the result is zero. On the zero path it reads the shared battle record pointer cell 0x8014638C and copies that record''s byte 0x08 into work byte 0x08. Over one work-pointer read it then reads work byte 0x0B twice, scaling each reading by the 12-byte stride of the offset table at 0x801EF424: word 0 of the selected entry is stored into work word 0x0C and word 4 into work word 0x10. It calls the shared helper at 0x801DD350 with that work pointer, re-reads the pointer cell and adds the record''s words 0x34 and 0x38 to work words 0x34 and 0x38. It adds the record''s word 0x3C to word 8 of the entry selected by work byte 0x0B and stores the sum into work word 0x3C in the call delay slot as it invokes the shared helper at 0x800AF764. Finally, through three separate cell reads, it clears work byte 0x09, clears work byte 0x0A and increments work byte 0x02 by one. Takes no arguments, returns nothing and reads or writes no other state; the 0x18-byte frame keeps $ra at 0x14 and $s0 at 0x10.'
   - - 1076
     - c
     - incrementPairReachLimit

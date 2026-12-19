@@ -34,8 +34,10 @@ segments:
     - '@source: src/bof3/ui/initializeRowCountsCursor.c'
     - '@behavior: Step 0 of the handler run at 0x801D1950. Stores the three section row counts into the payload bytes at 0x801D19F0, 0x801D19F1 and 0x801D19F2 as ceil(counter / entriesPerRow) with capacities 7, 0x14 and 8, read from the shared commu queue counters at 0x80145E44, 0x80145E5C and 0x80145E5D, clears the row cursor at 0x801D19F4 and advances the shared step byte at 0x801F294C by one.'
   - - 332
-    - asm
-    - func_801D0D4C
+    - c
+    - renderCurrentListSection
+    - '@source: src/bof3/ui/renderCurrentListSection.c'
+    - '@behavior: Step 1 of this overlay''s handler run at 0x801D1950, which the leading blob''s step dispatcher at 0x801D0C10 indexes with the shared step byte 0x801F294C and calls with no arguments and no used result. It reads the row cursor at 0x801D19F4 and walks the three section row counts at 0x801D19F0 through 0x801D19F2, subtracting each count until the remaining cursor is below the section row count, which selects the active section and its row. It paints the panel background through renderPanelBackgroundTiles at (0x20, 0x18), then dispatches on that section to the matching row drawer at (0x28, 0x28, row): section 0 to renderRemovalQueueRows, section 1 to renderFairySectionRows and every other section to renderPendingNotificationRows. It then formats the row counter as (cursor + 1)/total through the overlay format "%d/%d" at 0x801D0C04 into the shared text buffer at 0x80145AD4 and draws it through func_80150098 at (0xEE, 0x2C). While the shared pad-state halfword at 0x80145AA8 carries 0x2000 it advances the cursor and wraps it to 0 once it reaches the total row count; while it carries 0x8000 it decrements the cursor and wraps it below zero to total - 1. When the pad state shares a bit with either the confirm mask at 0x80145AC2 or the cancel mask at 0x80145AC4 it advances the shared step byte at 0x801F294C by one. It returns no value.'
   - - 820
     - c
     - stateFairyProgress
@@ -47,8 +49,10 @@ segments:
     - '@source: src/bof3/ui/renderRowIconSprite.c'
     - '@behavior: Draws one 0xC-by-0xC icon sprite of this overlay''s fairy-list rows at (arg0, arg1) with the graph-type texture page 0x2E for graph types 1 and 2 and 0x1E otherwise, the icon index arg2 selecting texture column arg2 * 12 - 0x38 at row 0xF0 with CLUT 0x7849 and the neutral gray 0x80 on all three channels; the two in-image rows at 0x801D1048 and 0x801D129C pass icon 1 and icon 0 at (x + 8, y + 0x14).'
   - - 1096
-    - asm
-    - func_801D1048
+    - c
+    - renderRemovalQueueRows
+    - '@source: src/bof3/ui/renderRemovalQueueRows.c'
+    - '@behavior: Submits the header and entry grid of the first of this overlay''s three list sections, the removal-queue section the step 1 dispatcher at 0x801D0D4C selects when its walk lands on section 0 and calls it with (0x28, 0x28, row). It first submits the section image through func_8014F800 at (arg0 + 0x28, arg1) with colour 0 and flag 0xFF, the handle being the 0x80010000 main-RAM base plus the fixed table halfword at 0x8001006E, draws the section icon 1 through renderRowIconSprite at (arg0 + 8, arg1 + 0x14), and submits a second image at (arg0 + 0x18, arg1 + 0x14) with the halfword at 0x80010070 on the same base. It prints the section entry count, the shared counter at 0x80145E44, through the overlay format "%2d" at 0x801D0C0C into the shared text buffer at 0x80145AD4 and submits that buffer through func_8014FF0C at (arg0 + 0x6C, arg1 + 0x14), then submits the section title at (arg0 + 0x84, arg1 + 0x14) with mask 7: the singular "faery" at 0x801D1964 once the counter reads 1, or the plural "faeries" at 0x801D195C otherwise. It then walks up to seven entries of the removal-queue byte run at 0x80145E30, stopping at the first position arg2 * 7 + i the counter does not reach. Entry i is submitted through func_8014F800 at (arg0 + 0x14, arg1 + 0x2C + i * 0x10) with colour 0 and mask 5, carrying the five-character label that the low seven bits of the entry byte select from the name table at 0x801457E8; when the high bit 0x80 is set it also submits a second image at (arg0 + 0x48, arg1 + 0x2C + i * 0x10) with colour 0 and flag 0xFF using the halfword at 0x80010074 on the 0x80010000 base, and otherwise the halfword at 0x80010072. The count is re-read on every loop test, the entry byte is read once for the label and again for the high bit, and the body writes no memory of its own and returns no value.'
   - - 1692
     - c
     - renderFairySectionRows

@@ -44,11 +44,15 @@ segments:
     - asm
     - dispatchWorkSubstep
   - - 872
-    - asm
-    - func_801EEF68
+    - c
+    - stateClaimPoolRecords
+    - '@source: src/bof3/bmagic/stateClaimPoolRecords.c'
+    - '@behavior: Entry 1 of the fifteen words of the handler-pointer run at 0x801F04D0. Clears work bytes 9 and 0xB through the pointer cell at 0x1F800044, runs three claim passes through 0x801F046C that skip 0xFF, stamps each claimed 0x78-byte record field, publishes the work pointer at +0x74, increments work byte 0xB per claim, then calls 0x8015D71C with 0x100 and increments work byte 2.'
   - - 1144
-    - asm
-    - func_801EF078
+    - c
+    - stateSubmitEffectAdvance
+    - '@source: src/bof3/bmagic/stateSubmitEffectAdvance.c'
+    - '@behavior: Entry 2 of the fifteen words of the handler-pointer run at 0x801F04D0. Adds two to work byte 9 through the pointer cell at 0x1F800044 and, only when the stored byte equals 0x10, submits the record at 0x8014638C through 0x80196718 and 0x8019651C with offsets -8, -8, -8 and mode 1, forwards 0x80146384 to 0x800A9820, and increments work byte 2.'
   - - 1308
     - c
     - stateGatedSubstepAdvance

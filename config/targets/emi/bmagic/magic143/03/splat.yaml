@@ -62,15 +62,19 @@ segments:
     - asm
     - installWorkTransform
   - - 1596
-    - asm
-    - func_801EF23C
+    - c
+    - renderJitteredQuadBands
+    - '@source: src/bof3/bmagic/renderJitteredQuadBands.c'
+    - '@behavior: Jittered quad ribbon step over the record published at the scratchpad pointer cell 0x1F800044: takes the vertical offset 0x10, 0x50 or 0x80, the base 0x30, 0x20 or 0x18 and the mask 3, 0xF or 0x1F, seeds the scratchpad word block at 0x1F800000, 0x1F800004, 0x1F800008 and 0x1F80000C from the halved base and record bytes 0xB and 0xA, samples 0x801782FC for the first top, selects the 0xA5 or 0x35 draw-mode page through GetGraphType, links one 0xC-byte draw-mode packet and then walks twenty-three bands that each re-seed the radius from the base plus or minus a random fraction of the mask and emit four 0x24-byte Gouraud quads from the scratchpad vectors at 0x1F800014 through RotTransPers4 while the running depth falls by 0x30 per band.'
   - - 3492
     - c
     - renderGouraudBandOver
     - '@source: src/bof3/bmagic/renderGouraudBandOver.c'
   - - 4212
-    - asm
-    - func_801EFC74
+    - c
+    - renderTintedFanJittered
+    - '@source: src/bof3/bmagic/renderTintedFanJittered.c'
+    - '@behavior: Draws eight semi-transparent Gouraud fan triangles around the screen centre the record published at the scratchpad pointer cell 0x1F800044 keeps at halfwords 0x2E and 0x30: seeds the radius word at 0x1F800000 with record byte 0xA shifted left two plus the low three bits of rand, selects the 0xA5 or 0x35 draw-mode page through GetGraphType, links one 0xC-byte draw-mode packet and then per triangle seeds the fresh cursor through 0x8017A97C, turns semi-transparency on, fills the centre and the two rim vertices from the 0x801782FC x and 0x801783C8 y samples at the phase and next phase scaled by the radius and shifted right twelve, tints the centre from record byte 0xA times eight, eight and six with white rim vertices, and links one 0x1C-byte packet.'
   - - 4840
     - textbin
     - workStepHandlers

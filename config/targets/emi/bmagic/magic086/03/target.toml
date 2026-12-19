@@ -22,6 +22,8 @@ sources = [
     "src/bof3/bmagic/stateCountdownClearRecord.c",
     "src/bof3/bmagic/stateIncrementStepAdvance5.c",
     "src/bof3/bmagic/stateIncrementAdvance.c",
+    "src/bof3/bmagic/initWorkActionSlots2.c",
+    "src/bof3/bmagic/decrementRecordCountersSubmit2.c",
 ]
 support_sources = [
     "src/bof3/support/bmagic_magic086_03_symbols.c",

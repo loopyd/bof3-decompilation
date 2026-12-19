@@ -1,11 +1,11 @@
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC10;
-func_801EEC70 = 0x801EEC70;
+stateInitActionSlots = 0x801EEC70;
 stateIncrementHandlerIndex = 0x801EEDB0;
 forwardBattleRaiseHelper = 0x801EEDE4;
 callStateTablef414 = 0x801EEE2C;
 dispatchWorkSubstep = 0x801EEE70;
-func_801EEEE8 = 0x801EEEE8;
+stateApplyMotionOffsets = 0x801EEEE8;
 incrementPairReachLimit = 0x801EF034;
 stateBattleCountdownExpire = 0x801EF0A0;
 renderTranslucentTexturedTinted = 0x801EF118;

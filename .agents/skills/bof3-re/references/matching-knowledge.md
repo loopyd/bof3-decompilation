@@ -2228,7 +2228,13 @@ those narrow loads even when the expression is the same at every store.
 A constant local's assignment site can control where its load appears. An inline
 `0xFF` loop store measured 26 of 27 instructions at 108 bytes, with the load after
 two zero initialisations. Assigning a local between those initialisations moved
-the load there and matched 27 of 27. Width and declaration form measured neutral.
+the load there and matched 27 of 27. The slot holds among pointer initialisers
+too: a repeated literal stored at three loop sites through one local assigned
+before the loop matched only with that assignment between two pointer locals,
+while placing it before both or after both left one instruction unmatched at
+original size with the first difference moving between two offsets. That
+one-instruction residual persisted through repeated sweeps until the slot moved.
+Width and declaration form measured neutral.
 
 ## Permuter input safety
 

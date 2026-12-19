@@ -12,6 +12,8 @@ sources = [
     "src/bof3/ui/renderFairySectionRows.c",
     "src/bof3/ui/renderPanelBackgroundTiles.c",
     "src/bof3/ui/renderRowIconSprite.c",
+    "src/bof3/ui/renderCurrentListSection.c",
+    "src/bof3/ui/renderRemovalQueueRows.c",
 ]
 support_sources = [
     "src/bof3/ui/initializeRowCountsCursor.c",

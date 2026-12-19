@@ -33,8 +33,10 @@ segments:
     - dispatchWorkStep
     - '@source: src/bof3/bmagic/dispatchWorkStep25.c'
   - - 148
-    - asm
-    - func_801EEC94
+    - c
+    - initWorkActionSlots
+    - '@source: src/bof3/bmagic/initWorkActionSlots2.c'
+    - '@behavior: Entry 0 of the six-word work byte 1 handler run at 0x801EEC04. Copies words 0x34, 0x38 and 0x3C of the shared battle record at 0x8014638C into the scratchpad work object, claims two 0x78-byte action slots with mode 0x1D, fills their flat pool fields and work-pose copies, calls func_8015D71C with selector 0x100, clears work bytes 0xB and 9 and increments work byte 1; takes no arguments and returns nothing.'
   - - 580
     - asm
     - stateSubmitRecordEffect
@@ -47,8 +49,10 @@ segments:
     - '@source: src/bof3/bmagic/incrementWorkStep2.c'
     - '@behavior: Reads the scratchpad work-object pointer cell at 0x1F800044 once and tests the work object''s byte at offset 0xB against two; only when that byte equals 2 it increments the work byte at offset 0x1 by one at byte width through the same base. It is the handler the overlay entry point at 0x801EEC1C selects with the work byte at offset 0x1, takes no arguments, returns nothing and keeps no frame.'
   - - 1060
-    - asm
-    - func_801EF024
+    - c
+    - decrementRecordCountersSubmit
+    - '@source: src/bof3/bmagic/decrementRecordCountersSubmit2.c'
+    - '@behavior: Entry 4 of the six-word work byte 1 handler run at 0x801EEC04. Decrements the three leading counters of the 12-byte record selected by work byte 0xA in table 0x80145BD6 and, when the selected record signed leading counter reads zero, submits record 0x8014638C through func_80196718, forwards byte 0x80146384 to func_800AF814 and increments work byte 1; takes no arguments and returns nothing.'
   - - 1384
     - c
     - forwardBattleRaiseIs
