@@ -9,6 +9,8 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/stateFlagCountdownReseed.c",
+    "src/bof3/world/dispatchEntryMode5.c",
+    "src/bof3/world/drawMaskedMarkerLayers4.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area121_14_symbols.c",

@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared main-executable helpers and the in-overlay step handler this span
  * calls; each is declared per caller, none of them is in a shared header. */
 void func_800AF764(void); /* @source 0x800AF764 */
-void func_801F075C(void); /* @source 0x801F075C */
+void renderShadedCircleFan(void); /* @source 0x801F075C */
 void func_8014D290(void); /* @source 0x8014D290 */
 
 /* @source 0x801F0488
@@ -33,7 +33,7 @@ void func_8014D290(void); /* @source 0x8014D290 */
  *           After the handler returns it re-reads the pointer cell and, when
  *           the work object's byte 0 is non-zero, calls the shared
  *           main-executable helper func_800AF764 and the in-overlay step
- *           handler func_801F075C, re-reads the pointer cell once more and,
+ *           handler renderShadedCircleFan, re-reads the pointer cell once more and,
  *           when work byte 2 is below 3 in an unsigned compare, calls the
  *           shared main-executable service func_8014D290. It then publishes
  *           0x800D3800 into 0x801459F0. The first literal reaches the cell
@@ -65,7 +65,7 @@ void callDispatchStepService(void) {
   work = g_battle_work;
   if (work[0] != 0) {
     func_800AF764();
-    func_801F075C();
+    renderShadedCircleFan();
     work = g_battle_work;
     if (work[2] < 3) {
       func_8014D290();

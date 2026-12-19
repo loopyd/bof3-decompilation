@@ -12,6 +12,8 @@ sources = [
     "src/bof3/world/renderIndexedSprite.c",
     "src/bof3/world/renderPulsingPanel.c",
     "src/bof3/world/stateStatusResetGate6.c",
+    "src/bof3/world/decrementGatedDraw2.c",
+    "src/bof3/world/advanceGatedDraw2.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area065_13_symbols.c",

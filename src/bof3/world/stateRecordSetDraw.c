@@ -5,7 +5,7 @@ extern u16 *scratchpadWorkRecord;
 /* @source 0x801F47F4 @kind data */
 extern u8 D_801F47F4[];
 /* @source 0x801F3950 */
-extern void func_801F3950(s32 arg0, s32 arg1);
+extern void renderShapeQuadStrip(s32 arg0, s32 arg1);
 
 /* @source 0x801F3320
  * @behavior Entry 0 of the handler run based at 0x801F47DC, the table this
@@ -82,5 +82,5 @@ void stateRecordSetDraw(void) {
     }
     ((u8 *)stateWork)[2] = state;
     tailWork = scratchpadWorkRecord;
-    func_801F3950(((u8 *)tailWork)[8], (s16)tailWork[0x1F]);
+    renderShapeQuadStrip(((u8 *)tailWork)[8], (s16)tailWork[0x1F]);
 }

@@ -14,6 +14,8 @@ sources = [
     "src/bof3/boss/callStateTableFrame.c",
     "src/bof3/boss/stateRaiseFlagCall.c",
     "src/bof3/boss/publishSavedRestorePrevious.c",
+    "src/bof3/boss/advanceBattlerStep.c",
+    "src/bof3/boss/stateSeedBattlerPosition.c",
 ]
 support_sources = [
     "src/bof3/support/boss_boss054_16_symbols.c",

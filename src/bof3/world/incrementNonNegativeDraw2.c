@@ -8,7 +8,7 @@ void stateCameraInsideWindow(
 
 /* The overlay record draw routine every reaching path of this step finishes
  * with, called here with a zero mode argument. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* Front-end phase byte of the main executable, the same gate the overlay step
  * routine at 0x801F33A4 and the neighbouring handlers read. */
@@ -68,5 +68,5 @@ void incrementNonNegativeDraw(
     }
     scratchpadWorkPointer[2] = 1;
   }
-  func_801F381C(0);
+  renderCellOrientedQuad(0);
 }

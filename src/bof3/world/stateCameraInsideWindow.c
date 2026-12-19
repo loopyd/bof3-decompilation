@@ -30,7 +30,7 @@ extern void dispatchSoundCue(u32 cue_id);
 
 /* The overlay record draw routine this step always finishes with, called with
  * mode 1. It is a later code span of this same overlay. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* @source 0x801F33A4
  * @behavior Byte-2 state handler that the first byte-2 dispatch table of this
@@ -132,5 +132,5 @@ void stateCameraInsideWindow(
   }
   FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 2;
 draw:
-  func_801F381C(1);
+  renderCellOrientedQuad(1);
 }

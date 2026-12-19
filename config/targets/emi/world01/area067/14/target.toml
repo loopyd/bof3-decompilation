@@ -9,6 +9,8 @@ load_address = 0x801F2C00
 
 sources = [
     "src/bof3/world/armCountdownResetQueue.c",
+    "src/bof3/world/renderRadialCircleOutline.c",
+    "src/bof3/world/renderRadialQuadRing.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area067_14_symbols.c",

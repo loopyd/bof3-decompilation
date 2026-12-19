@@ -5,7 +5,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017AA94(void* arg0);
 s32 func_801782FC(s32 arg0);
 s32 func_801783C8(s32 arg0);
-void func_801F3394(u8* point);
+void renderRadialCircleOutline(u8* point);
 
 /* @source 0x801F31C8
  * @behavior Draws the eight-segment Gouraud line burst of one screen-space
@@ -21,7 +21,7 @@ void func_801F3394(u8* point);
  *           func_801782FC of the phase, each product shifted by (i & 1) + 0xC,
  *           and the packet takes 0x80 for the base red, green and blue bytes
  *           and zero for the tip ones. Afterwards it hands the record to the
- *           overlay's next draw stage func_801F3394 and restores the same
+ *           overlay's next draw stage renderRadialCircleOutline and restores the same
  *           texture page draw mode with its own 0xC-byte linked packet.
  * @status exact
  * @match 100.00
@@ -59,7 +59,7 @@ void renderRadialLineBurst(u8* point) {
     i++;
   } while (i < 8);
 
-  func_801F3394(point);
+  renderRadialCircleOutline(point);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 1, 0x380, 0x100), 0);
   func_80155A08(PSX_REF(s32, 0x801F53A0u), PSX_REF(s32, 0x801F53A4u), 4, 0xC);
 }

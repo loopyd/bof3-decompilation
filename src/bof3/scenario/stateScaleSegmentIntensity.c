@@ -2,7 +2,7 @@
 
 void renderTranslucentBoxQuads(
     u8* record);
-void func_801F75BC(u8 fraction, u8 intensity);
+void renderSegmentKeyLines(u8 fraction, u8 intensity);
 
 /* @source 0x1F800044 @kind unknown */
 extern u8* D_1F800044;
@@ -55,7 +55,7 @@ void stateScaleSegmentIntensity(
   } else {
     intensity = 0xFF;
   }
-  func_801F75BC(0x10, intensity);
+  renderSegmentKeyLines(0x10, intensity);
   if (--D_1F800044[9] == 0) {
     next = D_1F800044;
     next[9] = 0x20;

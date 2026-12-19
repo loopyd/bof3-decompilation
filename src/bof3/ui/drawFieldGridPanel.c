@@ -18,7 +18,7 @@
  *           (x, y) icon offset (record byte at +0 as the third argument).
  *           The x offset steps by 0x25 and wraps to 0 with the y offset
  *           stepping by 0x2A once it reaches 0x4B. Finally it draws the panel
- *           frame through func_801DD350 with the task's x/field-6 halfwords and
+ *           frame through renderPanelFrame with the task's x/field-6 halfwords and
  *           the constants 0xD and 0xA. The walk base is the documented
  *           0xA4-byte record table at 0x80144968 plus 7, so the bytes read at
  *           +0x1B, +0x1D and +0x31 are record offsets +7, +9 and +0x1D.
@@ -48,5 +48,5 @@ void drawFieldGridPanel(PanelTask* task) {
     }
     bank += 0xA4;
   }
-  func_801DD350(task->x, task->field_06, 0xD, 0xA);
+  renderPanelFrame(task->x, task->field_06, 0xD, 0xA);
 }

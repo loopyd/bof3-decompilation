@@ -99,16 +99,20 @@ segments:
     - asm
     - stateArmGatedDraw
   - - 2952
-    - asm
-    - func_801F3788
+    - c
+    - decrementGatedDraw
+    - '@source: src/bof3/world/decrementGatedDraw2.c'
+    - '@behavior: Entry 1 of the four-entry work-byte-3 handler table 0x801F52A0, reached through the byte-3 dispatcher 0x801F36C4, and entry 5 of the eight-entry byte-2 handler table 0x801F5290, reached through the byte-2 dispatcher 0x801F3500. Reads the work record published at the scratchpad pointer cell 0x1F800044, subtracts 0x0A from the signed halfword at offset 0x30 and stores the truncated halfword, then increments record byte 0x03 while that stored signed value stays below 0xC9. When the shared byte 0x801454F2 is nonzero and record byte 0x0B is nonzero, or the byte at 0x80143BB0 is 2, or bit 0x100 of the halfword at 0x80146258 is set, it writes 3 to record byte 0x03 through a second read of the pointer cell. Finally it reads the cell once more and passes 0x5C and the signed halfword at offset 0x30 to the local frame drawer at 0x801F40FC. Takes no arguments and returns nothing.'
   - - 3168
     - c
     - stateCounterFrameDraw
     - '@source: src/bof3/world/stateCounterFrameDraw.c'
     - '@behavior: Byte-2 state handler 6 of the eight-entry handler table 0x801F5290. While work byte 0x0B is still zero it increments work byte 0x09 and, once that stored byte reaches 0x5A, increments work byte 0x0B through a second read of the scratchpad pointer cell 0x1F800044. It then increments state byte 0x03 through another read of the cell when the shared byte 0x801454F2 is nonzero and work byte 0x0B is nonzero, or the byte 0x80143BB0 is 2, or bit 0x100 of halfword 0x80146258 is set. Finally it reads the cell again and passes 0x5C and the signed halfword at offset 0x30 to the local emitter 0x801F40FC. Takes no arguments and returns nothing.'
   - - 3424
-    - asm
-    - func_801F3960
+    - c
+    - advanceGatedDraw
+    - '@source: src/bof3/world/advanceGatedDraw2.c'
+    - '@behavior: Entry 3 of the four-entry work-byte-3 handler table 0x801F52A0, reached through the byte-3 dispatcher 0x801F36C4, and entry 7 of the eight-entry byte-2 handler table 0x801F5290, reached through the byte-2 dispatcher 0x801F3500. Reads the work record published at the scratchpad pointer cell 0x1F800044, adds 0x0A to the signed halfword at offset 0x30 and stores the truncated halfword, then clears record byte 0x03 once that stored signed value reaches 0xF0. Unless the shared byte 0x801454F2 is nonzero, the byte at 0x80143BB0 is 2, or bit 0x100 of the halfword at 0x80146258 is set, it then writes 1 to record byte 0x03 through a second read of the pointer cell. Finally it reads the cell once more and passes 0x5C and the signed halfword at offset 0x30 to the local frame drawer at 0x801F40FC. Takes no arguments and returns nothing.'
   - - 3600
     - c
     - renderIndexedSprite

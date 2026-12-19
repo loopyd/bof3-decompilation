@@ -6,7 +6,7 @@ extern u8 tableStepRamp[]; /* @source 0x801F3E90 @kind data */
 extern u8 D_801F3EBC[]; /* @source 0x801F3EBC @kind data */
 extern u8 D_801F3ED8[]; /* @source 0x801F3ED8 @kind data */
 
-extern void func_801F2F38(s32 arg0, s32 arg1); /* @source 0x801F2F38 */
+extern void renderRotatedTemplateQuads(s32 arg0, s32 arg1); /* @source 0x801F2F38 */
 extern void renderTexturedQuadPrim(s32 arg0, s32 arg1); /* @source 0x801F31DC */
 extern void renderSampledTileRing(s32 arg0); /* @source 0x801F33D4 */
 extern void func_8015B580(void* arg0, u8 bit_index); /* @source 0x8015B580 */
@@ -37,7 +37,7 @@ void stateTableCallsReset(void) {
 
   step = scratchpadWorkPointer[9];
   if (step != 0) {
-    func_801F2F38(1, tableStepRamp[step] << 4);
+    renderRotatedTemplateQuads(1, tableStepRamp[step] << 4);
     scratchpadWorkPointer[9]++;
   }
   if (scratchpadWorkPointer[9] == 23) {

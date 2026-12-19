@@ -77,6 +77,11 @@ extern volatile u8  pendingQueueAppendIndex;
  * pairs by the append index.
  */
 extern volatile u8  D_80145E60[];
+/* @source 0x80145E61 @kind unknown: second byte of each pending notification
+ * pair at 0x80145E60; it carries the row label or record index the notification
+ * kind selects.
+ */
+extern volatile u8  D_80145E61[];
 /* @source 0x8014688E @kind bss */
 extern u8           D_8014688E[];
 /* @source 0x80146888 @kind bss: 0x98-byte commu00 task slots; the scratchpad
@@ -119,6 +124,18 @@ extern u8           frontSelection;
  * variant scanners.
  */
 extern u8           D_801F2928[1];
+/* @source 0x801455AC @kind unknown: shared counter snapshot word of the
+ * active-record add cadence; advanceActiveRecordPool compares the counter at
+ * 0x8014502C against it, seeds it ten ticks behind that counter and republishes
+ * it after each add pass.
+ */
+extern u32          recordAddSnapshot;
+/* @source 0x801455B0 @kind unknown: shared counter snapshot word of the
+ * active-record remove cadence; advanceActiveRecordPool compares the counter at
+ * 0x8014502C against it, seeds it twenty ticks behind that counter and
+ * republishes it after each remove pass.
+ */
+extern u32          recordRemoveSnapshot;
 /* @source 0x801F2928 @kind rodata: variant rotation bytes backing COMMU00_VARIANT_ROTATION;
  * variant-derived labels are entries minus 0x3FFB.
  */
@@ -144,12 +161,17 @@ extern u32          tickCounterSnapshot;
  * consumed.
  */
 extern u32          tierCounterSnapshot;
+/* @source 0x801455BC @kind unknown: shared counter snapshot word of the list
+ * entry count advance; advanceListEntryCount compares the counter at 0x8014502C
+ * against it and advances it by the consumed requirement.
+ */
+extern u32          listEntrySnapshot;
 /* @source 0x801455C0 @kind unknown: u16 notification scan count latched to the
  * scan limit by the type-45 notification scan.
  */
 extern u16          notificationScanCount;
 /* @source 0x801455C2 @kind unknown: signed counter byte that advanceWeightedCounterTick
- * clamps to 0..99; the filler init path seeds it with 10 and func_801EEEF0
+ * clamps to 0..99; the filler init path seeds it with 10 and advanceActiveRecordPool
  * reads it as the signed entry bound it scales the row index against.
  */
 extern s8           weightedTickCounter;
@@ -223,6 +245,11 @@ extern u8           D_801455C9[];
  * tests twice, so the compiler folds both tests into one load.
  */
 extern u8           D_801455CA[];
+/* @source 0x801455CC @kind unknown: progress-anchor word at +4 of the stride-8
+ * active record slots; resolveSlotRecordStates subtracts it from the shared
+ * battle counter for the elapsed count.
+ */
+extern u8           D_801455CC[];
 /* @source 0x801457A8 @kind unknown: kind byte at +0 of the stride-8 local
  * record slots; the variant dispatcher selects its record-kind handler from it.
  */
@@ -240,6 +267,16 @@ extern u8           D_801457AA[];
  * record slots; a nonzero flag gates the unclaimed-slot counter walk.
  */
 extern u8           D_801457AB[];
+/* @source 0x801457AC @kind unknown: counter snapshot word at +4 of the stride-8
+ * local record slots; advanceWeightedSlotProgress and advanceCountedSlotProgress
+ * publish the shared battle counter into it when a slot advance is consumed.
+ */
+extern u8           D_801457AC[];
+/* @source 0x801457EC @kind unknown: end of the eight stride-8 local slot
+ * records at 0x801457AC; the slot progress advances scan the slots against this
+ * bound.
+ */
+extern u8           D_801457EC[];
 /* @source 0x801CA28C @kind unknown: task-indexed UI record bytes; copySelectedKindTask
  * stores the selected record-kind byte at a 23-byte stride.
  */
@@ -263,6 +300,12 @@ extern u8           D_801490D8[];
  * buffer.
  */
 extern u8           itemNameTerminator[];
+/* @source 0x801EEC04 @kind table: three-entry signed byte threshold table at
+ * payload offset 0x4 indexed by the local slot argument byte at 0x801457A9;
+ * resolveSlotRecordStates copies it to its frame and compares a reduced random
+ * draw against the selected entry to choose record state two or three.
+ */
+extern s8           slotChanceTable[];
 /* @source 0x801EEC44 @kind rodata: container-local decimal format string at
  * payload offset 0x44; the commu00 counter-formatting handlers pass its address
  * as the sprintf format for each D_801490D8 text slot.
@@ -305,6 +348,17 @@ extern u16          mainLookupRecordIds[];
  * snapshot before the tier byte may advance.
  */
 extern u16          tierTotalTable[];
+/* @source 0x801F2523 @kind table: ten-entry byte gate table indexed by the
+ * list-entry count byte at 0x801455C3; advanceListEntryCount requires the
+ * village-expansion tier at 0x801455C4 to reach the selected entry before it
+ * advances the count.
+ */
+extern u8           listEntryGateTable[];
+/* @source 0x801F2560 @kind table: nine-entry byte cap table indexed by the
+ * village-expansion tier byte at 0x801455C4; advanceCountedSlotProgress gates
+ * and caps the slot progress byte it advances at the selected entry.
+ */
+extern u8           villageTierCapTable[];
 /* @source 0x801F25A4 @kind unknown: three-byte variant records indexed by the
  * record index times nine plus the rotation byte times three; the bytes seed a
  * task slot's coordinate pair and resource id.
@@ -348,6 +402,11 @@ extern u8           D_801F2705[];
  * byte of each record.
  */
 extern u8           D_801F2706[];
+/* @source 0x801F2707 @kind table: +2 byte column of the sixty stride-9 local
+ * slot records at 0x801F2700; advanceWeightedSlotProgress sums it over the
+ * active records owned by the slot it advances.
+ */
+extern u8           D_801F2707[];
 /* @source 0x801F2708 @kind table: +3 byte column of the sixty stride-9 local
  * records; advanceVillageExpansionTier sums it over the active records whose
  * kind byte equals the tier index plus one.
@@ -376,14 +435,14 @@ void initFamilyStreamSlot(u8 index, u8 family);
 s16  func_8015477C(s32 coord_x, s32 coord_y);
 void func_8014DD3C(u16 arg0);
 void scanNotificationQueue(void);
-void func_801EEEF0(u32 row_index);
+void advanceActiveRecordPool(u8 row_index);
 void advanceWeightedCounterTick(u8 active_count);
 void advanceVillageExpansionTier(void);
-void func_801EF398(void);
-void func_801EF52C(void);
-void func_801EF784(void);
+void advanceListEntryCount(void);
+void advanceWeightedSlotProgress(void);
+void resolveSlotRecordStates(void);
 void resolveSlotBattleOutcomes(void);
-void func_801EFEA8(void);
+void advanceCountedSlotProgress(void);
 void func_801F00D4(void);
 void removeRandomActiveRecord(void);
 u8   countActiveRecords(void);

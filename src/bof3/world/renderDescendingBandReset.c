@@ -21,7 +21,7 @@ void submitIndexedBlockCopy(u32 variant);
 
 /* Drawing pass at 0x801F49A0, still unlifted assembly inside this target; the
  * sibling step handlers run it with pass 1 after advancing the band counter. */
-void func_801F49A0(u32 pass);
+void renderIndexedQuadPass(u32 pass);
 
 /* @source 0x801F42E0
  * @behavior Overlay step handler, the word at 0x801F5978 of the handler
@@ -35,7 +35,7 @@ void func_801F49A0(u32 pass);
  *           byte 0x09 is a multiple of five, it hands the block drawer
  *           submitIndexedBlockCopy the descending band variant 7 - band index; it then
  *           re-reads the cell, advances byte 0x09 by one and runs the drawing
- *           pass func_801F49A0(1). Takes no arguments, returns nothing and uses
+ *           pass renderIndexedQuadPass(1). Takes no arguments, returns nothing and uses
  *           a 0x18-byte frame that holds only the return address at 0x10. The
  *           roles of the two in-target callees beyond their drawing effects and
  *           of the handler pointer run stay described by address.
@@ -62,5 +62,5 @@ void renderDescendingBandReset(
   }
   tickCursor = scratchpadWorkPointer;
   tickCursor[9]++;
-  func_801F49A0(1);
+  renderIndexedQuadPass(1);
 }

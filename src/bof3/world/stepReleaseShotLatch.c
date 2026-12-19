@@ -15,7 +15,7 @@ extern u8 D_801F6514;
  *           Dispatch evidence: the payload word 0x801F4FEC is the third entry of
  *           the three-word row at 0x801F5FBC (0x801F4F60, 0x801F4FB8, 0x801F4FEC;
  *           the script blob begins at 0x801F5FC8), read directly from this
- *           target's payload. func_801F4E7C, still an asm span here, walks the 16
+ *           target's payload. renderSectorRecordPass walks the 16
  *           records of stride 0x1C at 0x800E4800, skips the records whose byte at
  *           +0x00 reads zero, scales each record byte at +0x01 by four onto that
  *           row base, jalrs the selected entry with the record pointer in $a0, and

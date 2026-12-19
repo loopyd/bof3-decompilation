@@ -1,0 +1,66 @@
+#include "bof3/bof3.h"
+
+/* Shared front-end mode byte this overlay steps. The dispatch reads it with
+ * lb, so the array base is read through a signed byte pointer while the
+ * advance arm reloads it unsigned before incrementing. */
+extern u8 D_801448EC[]; /* @source 0x801448EC @kind data */
+
+/* Shared phase byte the advance arm latches to 2 and the release arm tests. */
+extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
+
+/* Shared state-entry tuple bytes the release arm clears. */
+extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 D_801448ED; /* @source 0x801448ED @kind data */
+
+/* Shared context seed compared with the local action table. */
+extern u16 D_80143F10; /* @source 0x80143F10 @kind data */
+
+/* Local four-entry halfword action table at 0x801F67BC. */
+extern u16 D_801F67BC[]; /* @source 0x801F67BC @kind table */
+
+void func_80150224(s32 action_id);
+void func_8015C058(void);
+void func_8015C088(void);
+
+/* @source 0x801F2E1C
+ * @behavior Steps the shared front-end mode byte 0x801448EC through this
+ *           overlay's two-mode entry sequence. Mode 0 runs the shared
+ *           front-end startup helper func_8015C088, scans the four halfword
+ *           action ids at 0x801F67BC for the entry equal to the shared context
+ *           seed 0x80143F10, starts action (index + 1) through func_80150224,
+ *           latches the shared phase byte 0x80143BB0 to 2 and increments the
+ *           mode byte. Mode 1, while the phase byte no longer reads 2, runs the
+ *           shared release helper func_8015C058 and clears the state-entry
+ *           bytes 0x801448EB, 0x801448EC and 0x801448ED in that order. Every
+ *           other mode value returns untouched. Takes no arguments and returns
+ *           nothing; the 0x18-byte frame keeps ra and the mode-byte base.
+ * @status exact
+ * @match 100.00
+ * @residual none
+ */
+void dispatchEntryMode(void) {
+  s32 index;
+
+  switch (*(s8*)D_801448EC) {
+  case 0:
+    func_8015C088();
+    for (index = 0; index < 4; index++) {
+      if (D_80143F10 == D_801F67BC[index]) {
+        break;
+      }
+    }
+    func_80150224((s16)(index + 1));
+    D_80143BB0 = 2;
+    D_801448EC[0] = D_801448EC[0] + 1;
+    break;
+  case 1:
+    if (D_80143BB0 == 2) {
+      break;
+    }
+    func_8015C058();
+    D_801448EB = 0;
+    D_801448EC[0] = 0;
+    D_801448ED = 0;
+    break;
+  }
+}

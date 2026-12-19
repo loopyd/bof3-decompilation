@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F358C(u8* quad);
+void renderRadialQuadRing(u8* quad);
 void stateWorkRecordCountdowns(void);
 
 extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
@@ -11,7 +11,7 @@ extern u8* volatile scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  *           scratchpad work record published at pointer cell 0x1F800044, steps
  *           that record's halfword at +0x10 up by 1 and clamps it to 0x40,
  *           grows the halfword at +0x12 by 0x40 and redraws the quad at +0xC
- *           through the overlay draw helper func_801F358C, then decrements the
+ *           through the overlay draw helper renderRadialQuadRing, then decrements the
  *           record countdown byte at +9. Once that byte reaches zero it clears
  *           the +0xC countdown of every 0xE-stride record at 0x800E4800 through
  *           stateWorkRecordCountdowns,
@@ -42,7 +42,7 @@ void stepGrowClearCountdowns(
     FIELD_REF(u16, work, 0x10u) = 0x40;
   }
   FIELD_REF(u16, work, 0x12u) += 0x40;
-  func_801F358C(quad);
+  renderRadialQuadRing(quad);
   count_work = scratchpadWorkPointer;
   count = (u8)(count_work[9] - 1);
   count_work[9] = count;

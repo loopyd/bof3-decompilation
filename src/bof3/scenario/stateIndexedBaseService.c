@@ -38,7 +38,7 @@ extern u8* D_1F800044;
  *           armWhileNotHelpers,
  *           0x801F7344 inside
  *           stateTintRampStep,
- *           0x801F742C inside the still-unlifted func_801F735C, and 0x801F746C
+ *           0x801F742C inside stateTintCueStep, and 0x801F746C
  *           inside stateAreaTwoHelpers,
  *           which runs it after renderFullscreenColorTile2. It takes no arguments and
  *           returns nothing.

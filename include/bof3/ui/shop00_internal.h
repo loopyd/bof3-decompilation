@@ -405,7 +405,7 @@ extern u8 D_801E5E0C[];
 /* Second panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state); dispatched by the sibling dispatcher dispatchPanelState1,
  * which calls the selected handler with no arguments and then forwards the
- * same task root to func_801DC6FC. The three pointer entries present in the
+ * same task root to renderEquipCategoryAvailability. The three pointer entries present in the
  * shipped payload are noopHandler (0x801E2800), advancePanelXClamp2
  * (0x801E3774) and retreatPanelXTo75 (0x801E37B4).
  * @source 0x801E5E2C
@@ -415,7 +415,7 @@ extern void (*D_801E5E2C[])(void);
 /* Third panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state); dispatched by the sibling dispatcher dispatchPanelState2,
  * which calls the selected handler with no arguments and then forwards the
- * same task root to the shop panel step func_801E112C. The five pointer
+ * same task root to the shop panel step renderNoteListPanel. The five pointer
  * entries present in the shipped payload are noopHandler (0x801E2800),
  * advancePanelXClamp3 (0x801E3BF8), retreatPanelXTo150 (0x801E3C38),
  * advancePanelXTo40 (0x801E3C78) and retreatPanelXNeg170 (0x801E3CB8);
@@ -428,7 +428,7 @@ extern void (*D_801E5E48[])(void);
 /* Fourth panel handler table indexed with the panel task root's state byte
  * (shopPanelRoot->state); dispatched by the sibling dispatcher dispatchPanelState3,
  * which calls the selected handler with no arguments (framed jalr) and then
- * forwards the same task root to the shop panel step func_801E1710. The five
+ * forwards the same task root to the shop panel step renderFieldSkillPanel. The five
  * pointer entries present in the shipped payload are noopHandler (0x801E2800),
  * advancePanelXClamp4 (0x801E3D4C), retreatPanelXTo1502 (0x801E3D8C),
  * retreatPanelXTo17 (0x801E3DCC) and advancePanelXTo150 (0x801E3E0C).
@@ -441,7 +441,7 @@ extern void (*D_801E5E5C[])(void);
  * sibling dispatcher dispatchFieldListState, which calls the selected handler with no
  * arguments (framed jalr) and then forwards the same task root's x and field-6
  * halfwords, byte 0xA and the constants 0 and 0 to the shop field-list emitter
- * func_801D826C. The three pointer entries present in the shipped payload are
+ * renderPartyMemberBox. The three pointer entries present in the shipped payload are
  * noopHandler (0x801E2800), retreatPanelXNeg1503 (0x801E3EB4) and
  * advancePanelXTo172 (0x801E3EF4); the table ends 0xC bytes in, where the
  * following pointer-free word starts.
@@ -1366,10 +1366,13 @@ void drawShopMoneyPanel(u16 x, u16 y, s32 arg2, s32 amount);
  * The fifth argument is never read by the body.
  * @source 0x801DA77C */
 void drawShopCommandRow(s16 x, s16 y, u8 group, u8 selected, s32 arg4);
-/* Shop panel helper (this EMI); the shop forwarders call it with the global
- * panel task root.
+/* Shop row detail panel of this EMI (lifted in
+ * src/bof3/ui/drawShopItemDetail.c); the shop forwarders call it with the
+ * global panel task root, which carries the origin halfwords, the percent
+ * byte, the selected row index, the multiplier byte and the row list pointer
+ * at +0x20.
  * @source 0x801E3284 */
-void func_801E3284(PanelTask* task);
+void drawShopItemDetail(PanelTask* task);
 
 /* Shop command handler dispatcher of this EMI (src/bof3/ui/dispatchCommand.c);
  * it calls commandHandlerTable at 0x801E5D2C with the command id scaled by 4 as
@@ -1397,54 +1400,60 @@ void drawShopInkPanel(s32 x, s32 y);
  * global panel task root after the state dispatch. It reads the u16 x/field-6
  * halfwords at offsets 0x4/0x6, the bytes at 0xA/0xB/0xC and the count-prefixed
  * row list pointer at 0x20 of its first argument, so the argument is the panel
- * task root (same layout as func_801E3284).
+ * task root (same layout as drawShopItemDetail).
  * @source 0x801E2F04 */
 void drawShopPriceListPanel(PanelTask* task);
 
-/* Shop panel step in this EMI (unlifted); the sibling dispatcher dispatchPanelState1
- * forwards the global panel task root to it after the state dispatch. Its body
- * reads the u16 at offsets 0x4/0x6 and bytes at 0x9/0xA/0xB/0x12 of its first
+/* Shop equipment category availability panel of this EMI (lifted in
+ * src/bof3/ui/renderEquipCategoryAvailability2.c); the sibling dispatcher
+ * dispatchPanelState1 forwards the global panel task root to it after the
+ * state dispatch. Its body reads the u16 at offsets 0x4/0x6 and bytes at
+ * 0x8/0x9/0xA/0xB/0xC/0xD plus the halfwords at 0x10/0x12 of its first
  * argument, so the argument is the panel task root (same layout as
- * func_801E3284).
+ * drawShopItemDetail).
  * @source 0x801DC6FC */
-void func_801DC6FC(PanelTask* task);
+void renderEquipCategoryAvailability(PanelTask* task);
 
-/* Shop panel step in this EMI (unlifted); the sibling dispatcher dispatchPanelState2
+/* Shop note-list panel of this EMI (lifted in
+ * src/bof3/ui/renderNoteListPanel.c); the sibling dispatcher dispatchPanelState2
  * forwards the global panel task root to it after the state dispatch. Its body
  * reads the u16 x/field-6 halfwords at offsets 0x4/0x6 and the bytes at
- * 0xA/0xD of its first argument, so the argument is the panel task root (same
- * layout as func_801E3284).
+ * 0x9/0xA/0xB/0xC/0xD of its first argument, so the argument is the panel task
+ * root (same layout as drawShopItemDetail).
  * @source 0x801E112C */
-void func_801E112C(PanelTask* task);
+void renderNoteListPanel(PanelTask* task);
 
-/* Shop panel step in this EMI (unlifted); the sibling dispatcher dispatchPanelState3
- * forwards the global panel task root to it after the state dispatch. Its body
- * reads the u16 x/field-6 halfwords at offsets 0x4/0x6 and the bytes at
- * 0xA/0xB/0xC/0xD of its first argument and writes the 0xD byte back, so the
- * argument is the panel task root (same layout as func_801E3284).
+/* Shop per-record skill list panel of this EMI (lifted in
+ * src/bof3/ui/renderFieldSkillPanel.c); the sibling dispatcher
+ * dispatchPanelState3 forwards the global panel task root to it after the
+ * state dispatch. Its body reads the u16 x/field-6 halfwords at offsets 0x4/0x6
+ * and the bytes at 0xA/0xB/0xC/0xD of its first argument and writes the 0xD
+ * byte back, so the argument is the panel task root (same layout as
+ * drawShopItemDetail).
  * @source 0x801E1710 */
-void func_801E1710(PanelTask* task);
+void renderFieldSkillPanel(PanelTask* task);
 
-/* Shop panel draw helper (this EMI); forwardPanelTask2 forwards the global panel
- * task root to it. It reads the same task layout as func_801E3284 (u16 x/y at
- * 0x4/0x6 and bytes at 0xA/0xB/0xD of the argument).
+/* Shop row value panel of this EMI (lifted in
+ * src/bof3/ui/drawShopItemValue.c); forwardPanelTask2 forwards the global panel
+ * task root to it. It reads the same task layout as drawShopItemDetail (u16 x/y
+ * at 0x4/0x6 and bytes at 0xA/0xB/0xC/0xD of the argument).
  * @source 0x801E37F4 */
-void func_801E37F4(PanelTask* task);
+void drawShopItemValue(PanelTask* task);
 
 /* Shop panel step in this EMI (unlifted); the sibling dispatcher dispatchListBuildState
  * forwards the global panel task root to it after the state dispatch. Its body
  * copies its first argument into a callee-saved register and reads the u16
  * x/field-6 halfwords at offsets 0x4/0x6 and the bytes at 0xB/0xC/0xD of that
  * argument (writing byte 0xD back), so the argument is the panel task root
- * (same layout as func_801E3284).
+ * (same layout as drawShopItemDetail).
  * @source 0x801E45C0 */
 void func_801E45C0(PanelTask* task);
 
 /* Shop panel emitter (this EMI); the dispatcher dispatchPanelFrameState forwards the
  * global panel task root to it. It reads the u16 x/y at 0x4/0x6 and the byte
- * at 0xA of the argument task (same layout as func_801E3284 and
+ * at 0xA of the argument task (same layout as drawShopItemDetail and
  * func_801E45C0) and drives the primitive helpers func_801AE3F0,
- * func_801DD350, func_801502D0 and func_8014F800 with coordinates derived
+ * renderPanelFrame, func_801502D0 and func_8014F800 with coordinates derived
  * from those fields.
  * @source 0x801E4DF4 */
 void drawShopTexturePanel(PanelTask* task);
@@ -1453,7 +1462,7 @@ void drawShopTexturePanel(PanelTask* task);
  * dispatcher dispatchFieldIconState forwards the global panel task root to it after the
  * state dispatch. Its body reads the u16 x/field-6 halfwords at offsets 0x4/0x6
  * of its first argument, so the argument is the panel task root (same layout as
- * func_801E3284).
+ * drawShopItemDetail).
  * @source 0x801E4E9C */
 void drawFieldGridPanel(PanelTask* task);
 
@@ -1470,14 +1479,16 @@ void drawFieldGridPanel(PanelTask* task);
  * @source 0x801E4FC8 */
 void emitShopFieldIcon(u16 arg0, u16 arg1, u8 arg2, u8 arg3);
 
-/* Main-exe panel frame drawer called by this EMI's panel emitters
+/* Shop panel frame drawer of this EMI (lifted in
+ * src/bof3/ui/renderPanelFrame3.c), called by this EMI's panel emitters
  * renderRowSelectorPanel, renderShopPriceList, drawShopPriceListPanel,
- * drawShopTexturePanel and
- * drawFieldGridPanel with two sign-extended task halfwords (`lh`) and two small
- * constants. The widths below are the widths observed at those call sites, not
- * a recovered callee contract.
+ * drawShopTexturePanel and drawFieldGridPanel with two sign-extended task
+ * halfwords (`lh`) and two small constants. It installs the texture page
+ * GetTPage(0, 0, 0x380, 0x100) as a draw-mode packet and draws an 8-pixel cell
+ * grid border with eight border-piece sprites; the two trailing counts are
+ * bytes.
  * @source 0x801DD350 */
-void func_801DD350(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
+void renderPanelFrame(s16 x, s16 y, u8 w, u8 h);
 
 /* Main-exe pair lookups the shop price list panel resolves once per row from
  * that row's (kind, index) bytes. func_80165D48 answers the record pointer the
@@ -1493,22 +1504,21 @@ u32 func_80165E04(s32 arg0, u8 arg1);
 /* Shop sort option panel (this EMI, lifted:
  * src/bof3/ui/renderShopSortOption.c); forwardSortOptionTask forwards the global
  * panel task root to it. It reads the u16 x/y at 0x4/0x6 of the argument task
- * (same layout as func_801E3284) and emits the panel rectangle through
+ * (same layout as drawShopItemDetail) and emits the panel rectangle through
  * func_801AE3F0, the caption and the LOOK/High/Low option rows through
  * func_8014F800 and the tile-record streams through func_801AF390.
  * @source 0x801E3F5C */
 void renderShopSortOption(PanelTask* task);
 
-/* Shop field-list emitter in this EMI (unlifted); the sibling dispatcher
- * dispatchFieldListState calls it with the panel task root's x and field-6 halfwords,
- * its byte 0xA and the constants 0 and 0. The byte argument indexes the same
- * 164-byte field records this target's isSkillRecorded scans (0x80144968 +
- * 0xA4 * index), and the fourth argument's low byte selects between the forced
- * highlight value 1 and a value derived from the record's 0xC halfword. The
- * widths below are the widths observed at that call site (lhu/lbu arguments),
- * not a recovered callee contract.
+/* Shop party-member status box of this EMI (lifted in
+ * src/bof3/ui/renderPartyMemberBox2.c); the sibling dispatcher
+ * dispatchFieldListState calls it with the panel task root's x and field-6
+ * halfwords, its byte 0xA and the constants 0 and 0. The byte argument indexes
+ * the same 164-byte field records this target's isSkillRecorded scans
+ * (0x80144968 + 0xA4 * index), and the fourth argument is the row flag byte;
+ * the fifth argument is never read by the body.
  * @source 0x801D826C */
-void func_801D826C(u16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4);
+void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag, u8 arg4);
 
 /* Shop value-panel emitter in this EMI (lifted partial: drawShopValuePanel); the
  * phase step valuePanelPhaseStep draws the sliding shop value panel through it with
@@ -1564,7 +1574,7 @@ void func_801D67B0(s16 arg0, s32 arg1, s32 arg2);
  * word register and the y constant is materialized as an `li`), so no narrower
  * width is proven; the widths below are the widths observed at those call
  * sites, not a recovered callee contract. Its body emits the frame through
- * func_801DD350 with 16-bit sign extensions (`sll`/`sra`), while
+ * renderPanelFrame with 16-bit sign extensions (`sll`/`sra`), while
  * func_801AE3F0 receives the same arguments truncated with `andi 0xFFFF`.
  * @source 0x801D6D6C */
 void renderRowSelectorPanel(s32 arg0, s32 arg1);
@@ -1767,7 +1777,7 @@ void normalizeSkillBankPairs(void);
 
 /* Shop slot-list renderer in this EMI (lifted: renderNumberedShopStrip,
  * 0x801DEE64); called by the phase step refreshListBackgroundStep with no arguments. It
- * reads phaseTimer and the value tables through func_801D826C/sprintf/
+ * reads phaseTimer and the value tables through renderPartyMemberBox/sprintf/
  * func_80150098, then emits the slidable off-screen slot region through
  * func_801DF00C and the shop panel strip through renderPanelStrip.
  * @source 0x801DEE64 */

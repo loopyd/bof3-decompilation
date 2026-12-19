@@ -7,9 +7,9 @@ extern s8 D_801448EC; /* @source 0x801448EC @kind data */
 /* @source 0x801F3980 */
 extern u8 projectCueCellsProgress(s32 *x, s32 *y);
 /* @source 0x801F3BA0 */
-extern void func_801F3BA0(s32 x, s32 y);
+extern void retreatWorkCellColumn(s32 x, s32 y);
 /* @source 0x801F3A14 */
-extern void func_801F3A14(s32 x, s32 y);
+extern void advanceWorkCellColumn(s32 x, s32 y);
 
 /* @source 0x801F37A8
  * @behavior Obtains two work-position words through 0x801F3980. When its
@@ -29,11 +29,11 @@ void stateWorkPositionAdvance(void) {
   if (projectCueCellsProgress(&x, &y)) {
     if (D_80146867 == 10) {
       if (SPAD_PTR_SLOT(s32, 0x44u)[0xD] != 0x688000) {
-        func_801F3BA0(x, y);
+        retreatWorkCellColumn(x, y);
         FIELD_REF(u16, D_80148210, 0x0A) += 6;
       }
     } else if (D_80146867 == 20) {
-      func_801F3A14(x, y);
+      advanceWorkCellColumn(x, y);
       if (SPAD_PTR_SLOT(s32, 0x44u)[0xD] == 0x858000) {
         FIELD_REF(u16, D_80148210, 0x0A) += 3;
         D_801448EC = 0x2D;

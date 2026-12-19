@@ -16,6 +16,8 @@ sources = [
     "src/bof3/world/renderEntriesAngleShade.c",
     "src/bof3/world/renderConvertedExtentCentre.c",
     "src/bof3/world/renderTriangleShadeBlue.c",
+    "src/bof3/world/seedEffectEntryRotation.c",
+    "src/bof3/world/renderJitteredWorkLine.c",
 ]
 support_sources = [
     "src/bof3/support/world02_area077_14_symbols.c",

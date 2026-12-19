@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F3070(s32 arg0);
+void renderRouteQuads(s32 arg0);
 
 /* @source 0x801F2F00
  * @behavior Per-frame byte-2 handler of the overlay work record published at
@@ -13,7 +13,7 @@ void func_801F3070(s32 arg0);
  *           truncated halfword, and compares the value that store wrote, read
  *           back as a signed halfword: once it reaches 0xC0 the record state
  *           byte at 0x02 advances by one, so the next dispatch takes entry 3.
- *           It then calls the payload draw routine at 0x801F3070 with argument
+ *           It then calls renderRouteQuads at 0x801F3070 with argument
  *           0, that routine's base-only stage, which re-reads the same record,
  *           projects its route halfwords into the scratchpad pair and builds
  *           its sprite primitive; a non-zero argument there also runs its extra
@@ -52,5 +52,5 @@ void stateAdvanceCounterDraw(
   if (*half >= 0xC0) {
     record[2]++;
   }
-  func_801F3070(0);
+  renderRouteQuads(0);
 }

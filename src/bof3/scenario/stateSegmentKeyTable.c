@@ -18,8 +18,8 @@ extern s32 D_801FA2C0[];
  *           func_801F6D44 (step 0 of the work-byte-1 handler run), calls it
  *           after it stamps the frame primitive words into the scratch work
  *           object at 0x1F800044 and before it sets work byte 1 to 1; its only
- *           reader, func_801F75BC (0x801F75BC), walks the five records by the
- *           index byte it is given, lerps each pair by that call's other byte
+ *           reader, renderSegmentKeyLines (0x801F75BC), walks the five records
+ *           by the index byte it is given, lerps each pair by that call's other byte
  *           over 16, projects the record start point and the lerped point
  *           through func_801AFF04 into the two primitive slots it fills, and
  *           stops once the index reaches five, so each record is one segment

@@ -3,7 +3,7 @@
 u8* findFreeWorkRecord(void);
 void claimSizeHeadingObject(
     u8* record);
-void func_801F2EC4(void);
+u32 stepClaimedWorkRecords(void);
 
 /* Published scratchpad work-record pointer cell. This body re-materialises the
  * cell for each access group - once for the substate-counter mask, once for the
@@ -69,7 +69,7 @@ void spawnWorkRecordTicks(
   }
   scratchpadWorkPointer[9] += 1;
   if (scratchpadWorkPointer[6] != 0) {
-    func_801F2EC4();
+    stepClaimedWorkRecords();
   }
   if (D_80147A8C == 0x3C8000) {
     scratchpadWorkPointer[1] += 1;

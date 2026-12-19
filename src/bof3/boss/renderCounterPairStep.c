@@ -7,20 +7,21 @@
  * 0x1F800044 in a callee-saved register and load through offset zero. */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
-/* This payload's own render helpers at 0x800C1C08 and 0x800C1CD8, still on
- * their `asm` rows: each takes one unsigned halfword, the texture V coordinate
- * it stamps into the primitive it emits (0x800C1C08 draws through SetSprt,
- * 0x800C1CD8 through SetPolyFT4). No `andi` narrows the argument at either call
- * site, so the parameter is the halfword the caller loads. */
-extern void func_800C1C08(u16 arg0);
-extern void func_800C1CD8(u16 arg0);
+/* This payload's own render helpers at 0x800C1C08 and 0x800C1CD8: each takes
+ * one unsigned halfword, the texture V coordinate it stamps into the primitive
+ * it emits (renderRecordSprite draws through SetSprt, renderRecordQuad through
+ * SetPolyFT4). No `andi` narrows the argument at either call site, so the
+ * parameter is the halfword the caller loads. */
+extern void renderRecordSprite(u16 arg0); /* @source 0x800C1C08 */
+extern void renderRecordQuad(u16 arg0); /* @source 0x800C1CD8 */
 
 /* @source 0x800C1A24
  * @behavior Overlay frame step, entry 2 of this payload's byte-3 handler run
  *   based at 0x800C1EBC: it loads the work-record pointer published at the
  *   scratchpad pointer cell 0x1F800044 and passes that record's unsigned
- *   halfword at 0x20 to the render helper func_800C1C08, re-reads the pointer
- *   cell and passes the same halfword to func_800C1CD8, then re-reads the cell
+ *   halfword at 0x20 to the sprite render helper renderRecordSprite, re-reads
+ *   the pointer cell and passes the same halfword to the quad render helper
+ *   renderRecordQuad, then re-reads the cell
  *   once more, adds two to the record's word at 0x20, stores the sum back and,
  *   when that sum equals 0x56, writes 3 into the record's byte at offset 3, the
  *   byte the byte-3 dispatcher callTertiaryHandler
@@ -56,8 +57,8 @@ void renderCounterPairStep(
   u8 *work;
   u32 counter;
 
-  func_800C1C08(*(u16 *)(D_1F800044 + 0x20));
-  func_800C1CD8(*(u16 *)(D_1F800044 + 0x20));
+  renderRecordSprite(*(u16 *)(D_1F800044 + 0x20));
+  renderRecordQuad(*(u16 *)(D_1F800044 + 0x20));
   work = D_1F800044;
   counter = *(u32 *)(work + 0x20) + 2;
   *(u32 *)(work + 0x20) = counter;

@@ -6,7 +6,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 
 /* The overlay record draw routine this step finishes with, called with mode 1.
  * It is a later code span of this same overlay. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* Flag bank of the main executable, probed at the record cursor byte 0x0B. */
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
@@ -78,5 +78,5 @@ void stampColumnNeighbourCell(
     FIELD_REF(u8, record, 0x02) = 1;
   }
 
-  func_801F381C(1);
+  renderCellOrientedQuad(1);
 }

@@ -2,7 +2,7 @@
 
 extern u8* D_1F800044;
 
-void func_801F2F44(u32 level);
+void renderLevelBandQuads(s32 level);
 
 /* @source 0x801F2EC0
  * @behavior Overlay step handler, entry 4 of the state-byte-+0x02 dispatch
@@ -24,7 +24,7 @@ void renderLevelRearmSaved(void) {
   u8* countdown;
   u8* work;
 
-  func_801F2F44(D_1F800044[9] >> 2);
+  renderLevelBandQuads(D_1F800044[9] >> 2);
   countdown = D_1F800044;
   countdown[9]--;
   work = D_1F800044;

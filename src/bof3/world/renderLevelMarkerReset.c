@@ -4,9 +4,10 @@
  * because a byte store through the record may alias it. */
 extern u8* D_1F800044;
 
-/* Local level drawer at 0x801F2F44, still an asm boundary in this target, so
- * only the prototype the call site needs is declared here. */
-void func_801F2F44(u32 level);
+/* Local level band renderer at 0x801F2F44, lifted in this target as
+ * renderLevelBandQuads, so only the prototype the call site needs is declared
+ * here. */
+void renderLevelBandQuads(s32 level);
 
 /* Shared world-marker queue, absent from the shipped headers. */
 extern void func_801A4BC0(s16 x, s16 y, u32 size);
@@ -35,7 +36,7 @@ void renderLevelMarkerReset(
   u8* reset;
   u8* handler;
 
-  func_801F2F44(D_1F800044[9]);
+  renderLevelBandQuads(D_1F800044[9]);
   countdown = D_1F800044;
   countdown[9]++;
   step = D_1F800044;

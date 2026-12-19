@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F75BC(u8 fraction, u8 intensity);
+void renderSegmentKeyLines(u8 fraction, u8 intensity);
 void renderTranslucentBoxQuads(
     u8* record);
 
@@ -57,7 +57,7 @@ void stateRampSegmentFraction(
   *(u32*)(work + 0x38) += 0x220000;
 
   record = work + 0x0C;
-  func_801F75BC(fraction, 0xFF);
+  renderSegmentKeyLines(fraction, 0xFF);
   renderTranslucentBoxQuads(
       record);
   if (--D_1F800044[9] == 0) {

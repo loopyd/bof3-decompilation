@@ -31,7 +31,7 @@ void submitIndexedBlockCopy(u32 variant);
 /* Drawing pass at 0x801F49A0, still unlifted assembly inside this target; the
  * sibling step handlers run it with pass 0 and pass 1, this handler with pass
  * 2 on the fifth-tick variant path. */
-void func_801F49A0(u32 pass);
+void renderIndexedQuadPass(u32 pass);
 
 /* Shared request helper of the main executable, outside this overlay's payload
  * and reached only through this body. Its role is unresolved: the exact lifts
@@ -55,7 +55,7 @@ extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C */
  *           the unsigned constant sequence and, when the counter is an exact
  *           multiple of five, hands the block drawer the current fifth-tick
  *           variant (counter / 5) & 3; it then runs the drawing pass
- *           func_801F49A0(2). Takes no arguments, returns nothing and uses a
+ *           renderIndexedQuadPass(2). Takes no arguments, returns nothing and uses a
  *           0x18-byte frame that keeps only the return address at 0x10. The
  *           roles of the two in-target callees beyond their drawing effects
  *           and of the shared request helper's parameters stay described by
@@ -82,5 +82,5 @@ void renderFixedVariantRequest(
   if (ticks == band * 5) {
     submitIndexedBlockCopy(band & 3);
   }
-  func_801F49A0(2);
+  renderIndexedQuadPass(2);
 }

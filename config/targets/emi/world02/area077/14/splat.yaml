@@ -139,11 +139,15 @@ segments:
     - '@source: src/bof3/world/renderTriangleShadeBlue.c'
     - '@behavior: draws one 0x2C-byte effect entry handed as arg0 as a single semi-transparent POLY_G3 at the shared primitive cursor 0x8014598C: projects the entry position triple at +0x0/+0x4/+0x8 into the vertex at cursor byte 0x08, rotates the signed extent pair at +0x10/+0x12 by the spin halfword at +0x24 and scales it by the halfword at +0x28 with the halfword at +0x14 shifted left by 12 as z to build the vertex at cursor byte 0x10, does the same over the pair at +0x18/+0x1A with the halfword at +0x1C for the vertex at cursor byte 0x18, translates both by the entry position, clamps the shade halfword at +0x2A to 0..0xFF into the red and green channels of the first vertex with half of it in blue, zeroes the six colour bytes of the other two vertices, and appends the 0x1C-byte packet through 0x8014E5A0 under OT slot 1.'
   - - 7784
-    - asm
-    - func_801F4A68
+    - c
+    - seedEffectEntryRotation
+    - '@source: src/bof3/world/seedEffectEntryRotation.c'
+    - '@behavior: seeds one 0x2C-byte effect entry of the 0x800E5504 table from the scratchpad work position, random rotated corner offsets at +0x20/-0x20, and a random scale at +0x28, clearing +0x20/+0x22/+0x24/+0x2A.'
   - - 8064
-    - asm
-    - func_801F4B80
+    - c
+    - renderJitteredWorkLine
+    - '@source: src/bof3/world/renderJitteredWorkLine.c'
+    - '@behavior: jitters two copies of the scratchpad work position by -0x8000 + ((rand() & 0xFF) << 8) on x and y, projects both and appends one opaque grey 0x10-byte flat line through the shared primitive cursor inside a PushMatrix/PopMatrix pair.'
   - - 8412
     - c
     - callWorkStepTable5

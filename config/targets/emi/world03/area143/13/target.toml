@@ -14,6 +14,8 @@ sources = [
     "src/bof3/world/setProgress5GateClear3.c",
     "src/bof3/world/stateAdvanceDispatchStep.c",
     "src/bof3/world/stateCoordsInitializeRecords.c",
+    "src/bof3/world/renderWorkRecordTile.c",
+    "src/bof3/world/renderStaggeredRingBands.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area143_13_symbols.c",

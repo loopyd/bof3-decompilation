@@ -10,8 +10,8 @@ extern u8 D_80147AF9;
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8015DF18(u16 arg0);
-void func_801F2DF4(void);
-void func_801F318C(u32 index, u32 level);
+void queueTaskFacingMarkers(void);
+void armTaskRecordVariant(u8 index, u8 level);
 
 /* @source 0x801F3740
  * @behavior Steps the shared area task whose state byte is D_801448EC, reading
@@ -22,7 +22,7 @@ void func_801F318C(u32 index, u32 level);
  *           the low nibble alone, and either success queues frontend cue 0x201
  *           and latches state 1 while every other level latches state 10. State
  *           1 first returns while the render gate byte D_80147AF9 is set, then
- *           ticks the animation records through func_801F2DF4 and falls into
+ *           ticks the animation records through queueTaskFacingMarkers and falls into
  *           state 10's block, which arms variant 5 and sets the mode byte's low
  *           bits to 2 over the kept high nibble, or arms variant 1 and keeps the
  *           high nibble alone, each only when flag 0x17 answers its own polarity;
@@ -55,7 +55,7 @@ void stepTaskCues(void) {
         D_801448EC = 10;
         break;
       }
-      func_801F318C(7, 1);
+      armTaskRecordVariant(7, 1);
       func_8015DF18(0x201);
       {
         u8 *gate;
@@ -73,7 +73,7 @@ void stepTaskCues(void) {
         D_801448EC = 10;
         break;
       }
-      func_801F318C(3, 1);
+      armTaskRecordVariant(3, 1);
       func_8015DF18(0x201);
       {
         u8 *gate;
@@ -92,12 +92,12 @@ void stepTaskCues(void) {
     if (D_80147AF9 != 0) {
       break;
     }
-    func_801F2DF4();
+    queueTaskFacingMarkers();
     /* fall through */
   case 10:
     if (choice == 0) {
       if (func_8015B5D4((u32)D_80144F28, 0x17) != 0) {
-        func_801F318C(5, 0);
+        armTaskRecordVariant(5, 0);
         {
           u8 *gate;
           u8 byte;
@@ -115,7 +115,7 @@ void stepTaskCues(void) {
       }
     } else if (choice == 2) {
       if (func_8015B5D4((u32)D_80144F28, 0x17) == 0) {
-        func_801F318C(1, 0);
+        armTaskRecordVariant(1, 0);
         {
           u8 *gate;
           u8 byte;
@@ -144,7 +144,7 @@ void stepTaskCues(void) {
     if (D_80147A61 != 0) {
       break;
     }
-    func_801F2DF4();
+    queueTaskFacingMarkers();
     func_8015DF18(0x202);
     D_801448EC = 0x14;
     break;

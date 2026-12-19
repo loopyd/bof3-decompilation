@@ -4,14 +4,14 @@ typedef void (*Boss02513Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first two are void
  * routines lifted in this target; the third is the overlay's hook-mode
- * dispatcher func_800C2208, which masks a byte mode in $a0, rejects modes above
- * six and jumps through the seven-entry table at 0x800C1804, so it is stored
- * through the void slot type and keeps its raw name until it is lifted. */
+ * dispatcher stateBattlePhaseHook, which masks a byte mode in $a0, rejects
+ * modes of six and above and jumps through the six-entry table at 0x800C1804,
+ * so it is stored through the void slot type. */
 void stateRestoreSavedRecord(
     void);
 void enterRestoreSavedIds(
     void);
-void func_800C2208(u8 mode);
+u32 stateBattlePhaseHook(u8 mode);
 
 /* Shared hook slots. 0x801463A4/0x801463A8 are the battle hooks the battle
  * step loads and calls (jalr); 0x801463AC is the third slot of the same trio,
@@ -52,7 +52,8 @@ extern u8 D_80146324; /* @source 0x80146324 @kind unknown */
  * stateRestoreSavedRecord
  * into 0x801463A4, the front-end handoff handler
  * enterRestoreSavedIds
- * into 0x801463A8 and the hook-mode dispatcher func_800C2208 into 0x801463AC.
+ * into 0x801463A8 and the hook-mode dispatcher stateBattlePhaseHook into
+ * 0x801463AC.
  * It then backs up the local work record's halfword pair: it loads the record
  * halfwords 0x80145F18/0x80145F1A and their 0x80145F20/0x80145F22
  * re-seed pair before it writes anything but the slots, stores the low byte of
@@ -95,7 +96,7 @@ void publishBattleHooksBackup(
       stateRestoreSavedRecord;
   D_801463A8 =
       enterRestoreSavedIds;
-  D_801463AC = (Boss02513Handler)func_800C2208;
+  D_801463AC = (Boss02513Handler)stateBattlePhaseHook;
   cell = &D_80145F18;
   record0 = *cell;
   reseed0 = D_80145F20;

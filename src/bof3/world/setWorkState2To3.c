@@ -3,7 +3,7 @@
 /* @source 0x801454F2 @kind unknown */
 extern u8 D_801454F2;
 
-void func_801F3B18(s16 arg0, s16 arg1);
+void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 
 /* @source 0x801F35D0
  * @behavior When the shared byte at 0x801454F2 is 2, writes 3 to byte 0x02 of
@@ -21,5 +21,5 @@ void setWorkState2To3(void) {
     SPAD_PTR_SLOT(u8, 0x44)[2] = 3;
   }
   record = SPAD_PTR_SLOT(u8, 0x44);
-  func_801F3B18(0x10, FIELD_REF(s16, record, 0x2E));
+  drawMaskedMarkerLayers(0x10, FIELD_REF(s16, record, 0x2E));
 }

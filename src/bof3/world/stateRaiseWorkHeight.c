@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer;
 extern u32 D_80143E6C;
 
 void submitIndexedBlockCopy(u32 variant);
-void func_801F49A0(u32 pass);
+void renderIndexedQuadPass(u32 pass);
 void renderSplitBlockBackdrop(void);
 
 /* @source 0x801F3E10
@@ -25,8 +25,8 @@ void renderSplitBlockBackdrop(void);
  *           dispatches entry 4. It then reads the shared frame counter at
  *           0x80143E6C and, when the counter is a multiple of five, calls the
  *           block drawer submitIndexedBlockCopy with the four-way variant
- *           (counter / 5) & 3. Every frame ends with func_801F49A0(0),
- *           func_801F49A0(1) and the drawer
+ *           (counter / 5) & 3. Every frame ends with renderIndexedQuadPass(0),
+ *           renderIndexedQuadPass(1) and the drawer
  *           renderSplitBlockBackdrop, which
  *           emits four
  *           SetDrawMove blocks anchored on the record's fixed-point x/y pair at
@@ -53,7 +53,7 @@ void stateRaiseWorkHeight(
   if (frame % 5 == 0) {
     submitIndexedBlockCopy((frame / 5) & 3);
   }
-  func_801F49A0(0);
-  func_801F49A0(1);
+  renderIndexedQuadPass(0);
+  renderIndexedQuadPass(1);
   renderSplitBlockBackdrop();
 }

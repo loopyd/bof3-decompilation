@@ -86,8 +86,10 @@ segments:
     - asm
     - publishIndexedWork
   - - 1048
-    - asm
-    - func_800C1C18
+    - c
+    - advanceBattlerStep
+    - '@source: src/bof3/boss/advanceBattlerStep.c'
+    - '@behavior: Step handler held as entry 4, 6 and 8 of the ten-word handler run at 0x800C1804 that callStateTableFrame copies into its frame and indexes by work-record byte 1; no jal names this span. It reads the work-record pointer at the scratchpad cell 0x1F800044 and returns while work byte 0x0A is non-zero; otherwise it calls the shared battler-status helper 0x801DB524 with the shared battle selection byte 0x80146384 in a callee-saved register across the call, stores 9 into work byte 1 when the byte answer is non-zero, and otherwise reads byte 1 of the 0x140-byte party run at 0x80145E91 or of the 0x118-byte enemy run at 0x801EB631 indexed by that byte minus three, incrementing work byte 1 only when the record byte is not 6.'
   - - 1276
     - c
     - stateRaiseFlagCall
@@ -100,8 +102,10 @@ segments:
     - asm
     - dispatchWorkSubstep
   - - 1548
-    - asm
-    - func_800C1E0C
+    - c
+    - stateSeedBattlerPosition
+    - '@source: src/bof3/boss/stateSeedBattlerPosition.c'
+    - '@behavior: Step handler held as entry 10 of the thirteen-word handler run at 0x800C1804; no jal names this span. It calls the shared lookup helper 0x8014DD3C with 0x1D3, then copies words 0 and 4 of the party or enemy action record selected by the shared battle selection byte 0x80146384 into work words 0x34 and 0x38, stores -16 into work word 0x20, adds 0x800 into work halfword 0x3E, clears work word 0x14 and work bytes 0x5D, 0x5E, 0x5F, 0x5C, 0x24, 0x48 and 0x2A, stores 2 into work byte 0x29, requests resource 3 through 0x8014D6B8, and increments work byte 2.'
   - - 1960
     - c
     - workPreviousWhileBelow

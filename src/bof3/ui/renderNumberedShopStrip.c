@@ -4,7 +4,7 @@
  * @behavior shop slot-list renderer called with no arguments by the phase step
  *           refreshListBackgroundStep: it reads the visible-list length through
  *           func_801BDB7C(0) and, while the slot index stays below it, draws
- *           each visible slot through the field-list emitter func_801D826C
+ *           each visible slot through the field-list emitter renderPartyMemberBox
  *           with the panel-relative x (0x11 - phaseTimer * 40) masked to
  *           0xFFFF, the even row offset (slot * 54 + 0x3E) & 0xFFFE, the
  *           field-record index D_80181B10[D_80144F5A[slot]] and bit 1 of that
@@ -47,7 +47,7 @@ void renderNumberedShopStrip(void) {
 
       record = D_80181B10[D_80144F5A[slot]];
       offset = record * 164;
-      func_801D826C((u16)(0x11 - *timer * 40),
+      renderPartyMemberBox((u16)(0x11 - *timer * 40),
                     (u32)(slot * 54 + 0x3E) & 0xFFFE, record,
                     D_8014496F[offset] & 2, 0);
       sprintf((char*)D_80145AD4, D_801D0E60, slot + 1);

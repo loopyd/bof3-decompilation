@@ -20,7 +20,7 @@
  *           byte result of the mode scanner func_801BDB7C(0) has not been
  *           reached, reading the leading byte of the 0x140-byte-stride record
  *           D_80145FCC for each slot and drawing it through the field-list
- *           emitter func_801D826C with the even row offset
+ *           emitter renderPartyMemberBox with the even row offset
  *           (slot * 54 + 0x3E) & 0xFFFE, the record byte, the nonzero state of
  *           the bit-mask byte D_80144981[164 * record] and the constant 0;
  *           finally draws the money panel through drawShopMoneyPanel at
@@ -52,10 +52,10 @@ void buildSlotList(u8 arg0) {
     record = D_80145FCC[offset];
     record_offset = record * 164;
     if (D_80144981[record_offset] != 0) {
-      func_801D826C((u16)(0x11 - timer * 32), (u32)(slot * 54 + 0x3E) & 0xFFFE,
+      renderPartyMemberBox((u16)(0x11 - timer * 32), (u32)(slot * 54 + 0x3E) & 0xFFFE,
                     record, 1, 0);
     } else {
-      func_801D826C((u16)(0x11 - timer * 32), (u32)(slot * 54 + 0x3E) & 0xFFFE,
+      renderPartyMemberBox((u16)(0x11 - timer * 32), (u32)(slot * 54 + 0x3E) & 0xFFFE,
                     record, 0, 0);
     }
   }

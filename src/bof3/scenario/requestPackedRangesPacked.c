@@ -54,10 +54,10 @@ void func_8015507C(s32 arg0, s32 arg1);
  * which is why every test shifts by 16 first and the low halves stay unread.
  *
  * Shape: statement order, operand forms, guard idiom and declaration style come
- * from two siblings of this target. The disassembly of func_801FB464
- * (0x801FB464), the previous entry of the same four-entry table, is original
- * bytes and shows the same frame, the same route/byte/flag gates and, in its
- * final arm, the same `sra 16` range test followed by func_8015C088 and the
+ * from two siblings of this target. The lifted sibling requestPackedRouteStates
+ * (0x801FB464), the previous entry of the same four-entry table, shows the
+ * same route/byte/flag gates and, in its final arm, the same `sra 16` range
+ * test followed by func_8015C088 and the
  * D_80146874/D_80146875 store pair with `return 1`; the exact lift
  * requestPrimaryState8Substate2AndArmCountdown30OnPackedRecordMatchScenarioScena0300_801FCD1C
  * supplies the `extern u32 D_8014686C` cell, the `s32 func_8015B5D4(u32, s32)`

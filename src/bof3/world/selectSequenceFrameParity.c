@@ -23,7 +23,8 @@ u32 func_8014D8D4(u8 arg0);
 /* @source 0x801F2F2C
  * @behavior Overlay step handler: the payload's dispatcher func_801F2EE8
  *           indexes the local word table at 0x801F40FC with work byte 0x04,
- *           whose entry 0 is this function and whose entry 1 is func_801F2E60.
+ *           whose entry 0 is this function and whose entry 1 is
+ *           advanceSelectionCountdown.
  *           This body reads the shared frame counter at 0x80143E6C once, keeps
  *           bit 0x2 of it and shifts that bit down to 0 or 1, then doubles the
  *           result into the byte offset of the two-entry selection run at
@@ -34,17 +35,17 @@ u32 func_8014D8D4(u8 arg0);
  *           func_8014D8D4, copies the selected record's second byte (the same
  *           offset in the 0x801F4105 column) into work byte 0x2A after a fresh
  *           load of the pointer cell, writes 1 into work byte 0x04 so the next
- *           frame dispatches to func_801F2E60, and finally reloads the shared
- *           record pointer at 0x80148210 and subtracts 2 from its +0x0A
+ *           frame dispatches to advanceSelectionCountdown, and finally reloads
+ *           the shared record pointer at 0x80148210 and subtracts 2 from its +0x0A
  *           halfword. Takes no arguments and returns nothing; its only
  *           in-image reference is the handler-table word at 0x801F40FC, so the
  *           overlay step that dispatches the table is what calls it. The 0x18
  *           frame keeps $s0, which holds the doubled index live across both
- *           calls, and $ra. The neighbouring asm row func_801F2DBC carries the
- *           same 164-byte body and differs only in its own two table-base
- *           immediates (0x801F40F8/0x801F40F9): a payload `cmp` reports 4 of the
- *           164 bytes differing, so that sibling is shape evidence and not a
- *           clone.
+ *           calls, and $ra. The neighbouring row at 0x801F2DBC, now lifted as
+ *           selectStepFrameParity, carried the same 164-byte body and differed
+ *           only in its own two table-base immediates (0x801F40F8/0x801F40F9):
+ *           a payload `cmp` measured 4 of the 164 bytes differing, so that
+ *           sibling supplied this statement shape as a seed and not a clone.
  * @status exact
  * @match 100.00
  * @residual none

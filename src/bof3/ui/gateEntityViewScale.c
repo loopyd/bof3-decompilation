@@ -8,7 +8,7 @@
  * @residual none
  */
 void gateEntityViewScale(void) {
-  func_801C2538();
+  advanceWorkProjection();
 
   if (g_game_work->field_05 == 0 &&
       ((D_80146258 | D_8014625A) & 8u) == 0) {

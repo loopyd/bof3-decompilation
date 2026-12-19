@@ -34,7 +34,7 @@ extern s16 D_8014930E;
  * as a vector, builds the rotation matrix around it and emits the record
  * primitives. */
 /* @source 0x801F2D44 */
-extern void func_801F2D44(void);
+extern void renderWorkVectorQuads(void);
 
 /* @source 0x801F2C04
  * @behavior Two independent steps. The seeding step, taken while the work state
@@ -114,7 +114,7 @@ void stateVectorRunsFocus(
       dz += 6;
       dz -= D_801F3B38[index];
       if (__builtin_abs(dz) < 11) {
-        func_801F2D44();
+        renderWorkVectorQuads();
       }
     }
   }

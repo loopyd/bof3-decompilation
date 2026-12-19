@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* @source 0x801F3534
  * @behavior Byte-2 state handler that both byte-2 dispatch tables of this
@@ -35,5 +35,5 @@ void decrementMinusFfDraw(
   if ((s16)half < -0xFF) {
     work[2]++;
   }
-  func_801F381C(0);
+  renderCellOrientedQuad(0);
 }

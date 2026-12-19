@@ -53,8 +53,10 @@ segments:
     - '@source: src/bof3/world/findFreeWorkRecord3.c'
     - '@behavior: Returns the address of the first record whose lead byte reads zero among the 0x100 records of 0x18-byte stride at 0x800E4800, or zero when all of them are claimed.'
   - - 440
-    - asm
-    - func_801F2DB8
+    - c
+    - renderWorkRecordTile
+    - '@source: src/bof3/world/renderWorkRecordTile.c'
+    - '@behavior: Draws a gated work record marker: projects record point +4 and emits a one-pixel tile, a draw-mode packet for tpage 0x3C0/2 and a 3x3 tile, linking each through func_80155A08.'
   - - 752
     - asm
     - stateUpdateWorkTable
@@ -81,8 +83,10 @@ segments:
     - asm
     - stepStaggeredRamp
   - - 1796
-    - asm
-    - func_801F3304
+    - c
+    - renderStaggeredRingBands
+    - '@source: src/bof3/world/renderStaggeredRingBands.c'
+    - '@behavior: Advances work word 0x3C by 8, clamps nine staggered radii, draws eight draw32TexturedRingStrips bands, cues func_8015507C(0xB, 0x22) once when the outer radius reaches 0x100, and completes the state when the last radius reaches 0x100.'
   - - 2436
     - c
     - draw32TexturedRingStrips

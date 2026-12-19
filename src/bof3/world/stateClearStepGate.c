@@ -15,7 +15,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @source 0x80196070
  */
 extern void stateClearWorkHead(void);
-void func_801F3244(void);
+void renderPartsTexturedQuad(void);
 
 /* @source 0x801F3130
  * @behavior First of the three byte-2 state handlers dispatched through the
@@ -61,6 +61,6 @@ void stateClearStepGate(
     stateClearWorkHead();
   } else {
     workRecordSlot[2] = workRecordSlot[2] + 1;
-    func_801F3244();
+    renderPartsTexturedQuad();
   }
 }

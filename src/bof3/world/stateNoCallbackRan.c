@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801F34FC @kind function */
-extern int func_801F34FC(void);
+extern s32 stepWorkRecordHandlers(void);
 
 /* @source 0x801F2CFC
  * @behavior Overlay step handler, entry 2 of the per-frame handler pointer run
@@ -30,7 +30,7 @@ extern int func_801F34FC(void);
  * @residual none
  */
 void stateNoCallbackRan(void) {
-  if ((func_801F34FC() & 0xFF) == 0) {
+  if ((stepWorkRecordHandlers() & 0xFF) == 0) {
     SPAD_PTR_SLOT(u8, 0x44)[1]++;
   }
 }

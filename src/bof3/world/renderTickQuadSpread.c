@@ -36,7 +36,7 @@ extern s8 D_801F4355[]; /* @source 0x801F4355 @kind data */
 /* Local rotated textured quad band at a turn fraction of six times the
  * argument. Its first act is to negate the argument and store it as the band's
  * half turn at frame offset 0x32. */
-extern void func_801F387C(s32 arg0); /* @source 0x801F387C */
+extern void renderRotatedQuadBand(s32 arg0); /* @source 0x801F387C */
 
 /* Local three-by-two textured grid drawer this overlay already lifts. */
 extern void
@@ -100,7 +100,7 @@ void renderTickQuadSpread(
 
   angle = D_801F4334[D_1F800044[9]];
   if (angle != 0) {
-    func_801F387C(angle << 4);
+    renderRotatedQuadBand(angle << 4);
   } else {
     renderGridColumnsCommand();
   }

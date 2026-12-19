@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
-void func_801F9F8C(void* words, s32 unused, s32 offset, s32 mode);
+void renderRotatingCircleLines(u8* words, s32 unused, s32 offset, s32 mode);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -32,7 +32,7 @@ void stateRiseEqualityReset(void) {
   *(u32*)(work + 0x38) += 0x10000u;
   *(u32*)(work + 0x3C) += *(u32*)(work + 0x14);
   *(u32*)(work + 0x14) -= 0x200000u;
-  func_801F9F8C(work + 0x34, 0x20, 8, 0);
+  renderRotatingCircleLines(work + 0x34, 0x20, 8, 0);
   nextWork = workObjectPointer;
   if (*(u32*)(nextWork + 0x34) == 0xF0000u) {
     stateClearWorkHead();

@@ -4,7 +4,7 @@ typedef void (*ScenarioScena0800WorkStateHandler)(void);
 
 extern ScenarioScena0800WorkStateHandler D_801FE8E4[];
 void func_801F8D98(u8* buffer);
-void func_801F90C8(u8* buffer);
+void renderTrailFan(u8* buffer);
 
 /* @source 0x801F7AD0
  * @behavior Reads the scratchpad work pointer at 0x1F800044 and dispatches
@@ -23,5 +23,5 @@ void func_801F90C8(u8* buffer);
 void callHandlerProcessBuffer(void) {
   D_801FE8E4[SPAD_PTR_SLOT(u8, 0x44u)[2]]();
   func_801F8D98(PSX_PTR(u8, 0x800E48E0u));
-  func_801F90C8(PSX_PTR(u8, 0x800E48E0u));
+  renderTrailFan(PSX_PTR(u8, 0x800E48E0u));
 }

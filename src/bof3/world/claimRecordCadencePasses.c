@@ -18,8 +18,8 @@ void stateClaimFreeRecord(void);
  * decrementing the byte at +0x00 and the halfword at +0x12 of each. This
  * handler runs the draw pass first and the record tick pass second, the order
  * the payload's own two jal words give. */
-void func_801F5940(void);
-void func_801F5308(void);
+void drawEffectEntryPass(void);
+void tickCentreRimRecords(void);
 
 /* @source 0x801F3B5C
  * @behavior Overlay progress step handler, entry 5 of the nine-word handler
@@ -92,8 +92,8 @@ void claimRecordCadencePasses(
   if ((tick & 3) == 0) {
     stateClaimFreeRecord();
   }
-  func_801F5940();
-  func_801F5308();
+  drawEffectEntryPass();
+  tickCentreRimRecords();
   scratchWorkPointerAt1[9] = 0x20;
   scratchWorkPointerAt1[1]++;
 }

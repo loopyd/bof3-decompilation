@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F7CF0(u8* record);
+void renderWorkRecordSprite(u8* record);
 
 /* @source 0x801AFE18 @kind unknown
  * Shared projection setup: it consumes the caller's 0x20-byte scratch buffer
@@ -74,7 +74,7 @@ void stepClampHeightDecay(
   index = 0u;
   do {
     if (base[0x25] != 0) {
-      func_801F7CF0(base);
+      renderWorkRecordSprite(base);
       *(s32*)(base + 0x00) += *(s32*)(base + 0x10);
       *(s32*)(base + 0x04) += *(s32*)(base + 0x14);
       *(s32*)(base + 0x08) += *(s32*)(base + 0x18);

@@ -7,7 +7,7 @@ extern void func_8015507C(s32 arg0, s32 arg1);
 /* @source 0x80155218 */
 extern void func_80155218(s32 arg0, s32 arg1);
 /* @source 0x801F3950 */
-extern void func_801F3950(s32 arg0, s32 arg1);
+extern void renderShapeQuadStrip(s32 arg0, s32 arg1);
 
 /* @source 0x801F34F4
  * @behavior Overlay step handler: entry 8 of the handler run based at
@@ -68,5 +68,5 @@ void stateRampRaiseDraw(void) {
         ((u8 *)scratchpadWorkRecord)[2] += 1;
     }
     tailWork = scratchpadWorkRecord;
-    func_801F3950(((u8 *)tailWork)[8], (s16)tailWork[0x1F]);
+    renderShapeQuadStrip(((u8 *)tailWork)[8], (s16)tailWork[0x1F]);
 }

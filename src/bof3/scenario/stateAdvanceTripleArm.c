@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
-void func_801F9F8C(void* words, s32 unused, s32 offset, s32 mode);
+void renderRotatingCircleLines(u8* words, s32 unused, s32 offset, s32 mode);
 
 /* @source 0x801F9A10
  * @behavior Add work words 0x0C, 0x10 and 0x14 to words 0x34, 0x38
@@ -30,7 +30,7 @@ void stateAdvanceTripleArm(void) {
   *(u32*)(work + 0x38) += second;
   *(u32*)(work + 0x3C) += third;
   *(u32*)(work + 0x14) -= 0x200000u;
-  func_801F9F8C(work + 0x34, 32, 8, 0);
+  renderRotatingCircleLines(work + 0x34, 32, 8, 0);
   nextWork = workObjectPointer;
   if (*(u32*)(nextWork + 0x38) == 0x4B0000u) {
     nextWork[9] = 60;

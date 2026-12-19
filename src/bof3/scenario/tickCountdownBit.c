@@ -3,7 +3,7 @@
 
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
 void claimFreeAngleVector(void);
-u32 func_801F7E14(void);
+u32 tickRenderRecordQuads(void);
 
 /* @source 0x801F6FC4
  * @behavior Call local helper 0x801F802C when shared word 0x80143E6C
@@ -24,7 +24,7 @@ void tickCountdownBit(void) {
   if ((D_80143E6C & 3) == 0) {
     claimFreeAngleVector();
   }
-  func_801F7E14();
+  tickRenderRecordQuads();
   work = workObjectPointer;
   countdown = (u8)(work[9] - 1);
   work[9] = countdown;

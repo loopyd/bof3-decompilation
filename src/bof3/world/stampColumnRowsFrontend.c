@@ -23,7 +23,7 @@ extern void dispatchSoundCue(u32 cue_id);
 
 /* The overlay record draw routine this step finishes with, called with mode 1.
  * It is a later code span of this same overlay. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* @source 0x801F3EEC
  * @behavior Byte-2 state handler that the overlay's second byte-2 dispatch
@@ -67,5 +67,5 @@ void stampColumnRowsFrontend(
     FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 2;
   }
 
-  func_801F381C(1);
+  renderCellOrientedQuad(1);
 }

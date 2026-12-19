@@ -4,7 +4,7 @@
  * 0x800E4800 work table in workRecordCursor and rewrites all sixteen 0x28-byte
  * records of it from the work object at the scratchpad pointer cell, giving each
  * a rand velocity pair, a set claim byte and a cleared step byte. */
-void func_801172D0(void);
+void seedWorkRecordTable(void);
 
 /* World/mode flag halfword of the shared main executable. This body raises bit
  * 0x40 of it; no lift of that executable names the bit yet, so the halfword and
@@ -26,7 +26,7 @@ extern u8* scratchpadWorkPointer;
  * row workStepHandlers places: word 4 at 0x8011819C, the base
  * callRunRecordPass indexes
  * from the work object's byte at offset 1. It raises bit 0x40 of the shared
- * world/mode flag halfword 0x80146258, runs the work-table seed func_801172D0,
+ * world/mode flag halfword 0x80146258, runs the work-table seed seedWorkRecordTable,
  * which republishes the 0x800E4800 table in workRecordCursor and rewrites all sixteen
  * of its records from the work object, and then arms that object's countdown
  * byte at offset 9 to 0xB4, the 180 the next handler
@@ -47,7 +47,7 @@ void raiseFlagReseedRecords(
   u8* work;
 
   D_80146258 |= 0x40;
-  func_801172D0();
+  seedWorkRecordTable();
   work = scratchpadWorkPointer;
   work[9] = 0xB4;
   work = scratchpadWorkPointer;

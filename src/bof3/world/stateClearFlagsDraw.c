@@ -5,7 +5,7 @@
  * @source 0x80196070
  */
 extern void stateClearWorkHead(void);
-void func_801F3244(void);
+void renderPartsTexturedQuad(void);
 
 /* @source 0x801F31F0
  * @behavior Last of the three byte-2 state handlers dispatched through the
@@ -47,5 +47,5 @@ void stateClearFlagsDraw(
   if ((s16)half >= 0x100) {
     stateClearWorkHead();
   }
-  func_801F3244();
+  renderPartsTexturedQuad();
 }

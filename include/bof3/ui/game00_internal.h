@@ -129,7 +129,7 @@ int commitPendingWorkRequest(s32 arg0);
 void countActiveRecords(u8 arg0, s32* counter);
 void advanceUnclaimedSlotCounter(u8 arg0);
 void markPaletteRowEntries(void);
-void func_801C2538(void);
+void advanceWorkProjection(void);
 void scaleEntityView(void);
 /* Shared tint-fade step of this overlay: the three signed tint channels of the
  * scratchpad work record (0x5D-0x5F) are ramped by the signed byte argument,
@@ -137,7 +137,7 @@ void scaleEntityView(void);
  * which point the palette row selected by the work record's field_05 byte is
  * restored and the tint is cleared. */
 u8 func_801C27E0(s8 arg0);
-int func_801C5474(void);
+s32 stepWorkMotionState(void);
 void selectWorkSequence(void);
 void func_801C4D58(void);
 u8 func_801C4E14(void);
@@ -157,11 +157,11 @@ s16 func_801BDCF8(s32 coord_x, s32 coord_y);
 u8 matchesProjectedWorkBounds(s32 x, s32 y, s32 reference, s32 range,
                  struct GameWorkArea* work);
 
-void func_801ACF2C(void);
-void func_801AD0EC(void);
-void func_801AD184(void);
-void func_801AD218(void);
-void func_801AD2CC(void);
+void stateRollWorkRoute(void);
+void stateReportInactivePhase(void);
+void stateReportInactiveCue(void);
+void stateResetInactiveWork(void);
+void stateResetPhaseMismatch(void);
 void func_801AD3B4(void);
 
 /* Publishes handler index 2 into the work-area handler index at 0x03 once the
@@ -208,8 +208,8 @@ void advanceWorkOnGeometry(void);
  * 0xFF before testing it. */
 s32 offsetTintChannels(s8 delta);
 
-u8 func_801C3A18(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
-u8 func_801C3B78(s32 arg0, s32 arg1, u8 arg2, u8 arg3);
+u8 queryTileForwardUniform(s32 arg0, s32 arg1, u8 value, u8 option);
+u8 queryTileBoundaryUniform(s32 arg0, s32 arg1, u8 value, u8 option);
 /* Route-step positioning attempt of the active work record, referenced by the
  * two gated wrappers requestRouteStepValue89 (value 0x89, step 2) and
  * requestRouteStepValue8 (value 0x8A, step 1): the first argument is the
@@ -719,8 +719,8 @@ extern u8          D_801462E0;
 extern u8          D_801462E1;
 /* @source 0x801462E2 @kind unknown */
 extern u8          battleDispatchStep;
-/* @source 0x80145E9B @kind unknown */
-extern u8          D_80145E9B;
+/* @source 0x80145E9B @kind table */
+extern u8          D_80145E9B[];
 /* @source 0x80145FDB @kind unknown */
 extern u8          D_80145FDB;
 /* @source 0x80145FD1 @kind unknown */
@@ -1079,7 +1079,7 @@ void dispatchStateHandler(void);
  */
 void func_801527E4(void);
 void func_8015A758(void);
-void func_801BDAB8(void);
+void runWorkRecordServices(void);
 void runFrameFinalizationServices(void);
 void publishActiveWorkRecord(void);
 void stateSaveWorkCoordinates(void);
@@ -1180,15 +1180,15 @@ void dispatchSubstate7(void);
 void func_80199230(void);
 void adjustPairedValuesMask(void);
 void stepWorldPositionTarget(void);
-void func_801991B8(void);
-void func_801BEDD0(void);
+void runFrontWorkServices(void);
+void initializeWorkRouteSteps(void);
 s32  stateRoutesInitializeTint(void);
-void func_801A06D8(void);
+void updateWorkAreaRecords(void);
 void applyRemapRequest(u8 arg0);
-u8   func_801BF11C(void);
-void func_801BF8E0(void);
-void func_801BFAC4(void);
-u8   func_801BF78C(void);
+u8   advanceWorkRecordStages(void);
+void updateSelectedWorkPosition(void);
+void advanceWorkRecordsSequence(void);
+u8   checkWorkRecordReadiness(void);
 u8   findModeFreeSlot(u8 mode);
 void updateWorkRouteIndex(u8 arg_a, u8 arg_b, u8 arg_c);
 /* @behavior tests the 16.16 x/y position handed in by stateProjectWorkOffset against
@@ -1274,5 +1274,69 @@ void retreatPanelField6Neg20(void);
 
 #define GAME_ALT_FRONT_CALLBACK_TABLE D_801C7B08
 #define GAME_SELECTION_CALLBACK_TABLE D_801C7B14
+
+
+typedef void (*GameWorkAreaHandler)(struct GameWorkArea*);
+
+/* Shared main-executable and support services called by the lifted bodies. */
+extern void func_8015A7E8(void); /* @source 0x8015A7E8 */
+extern void func_80199440(void); /* @source 0x80199440 */
+extern void func_80196C8C(void); /* @source 0x80196C8C */
+extern void func_8014D260(void); /* @source 0x8014D260 */
+extern u32 func_8014D8D4(u8 arg0); /* @source 0x8014D8D4 */
+extern void func_80150284(u32 arg0); /* @source 0x80150284 */
+extern s16 func_8015477C(s32 x, s32 y); /* @source 0x8015477C */
+extern void func_8015BAC4(u8 resource_id); /* @source 0x8015BAC4 */
+extern void func_8016666C(s32 arg0, s32 arg1); /* @source 0x8016666C */
+extern void func_80166C48(u8* row, s32 mode); /* @source 0x80166C48 */
+extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
+extern s32 func_801A17A0(u8* arg0); /* @source 0x801A17A0 */
+extern void func_801A18C8(void); /* @source 0x801A18C8 */
+extern void func_801A27C4(struct GameWorkArea* record); /* @source 0x801A27C4 */
+extern void func_801A3A08(void); /* @source 0x801A3A08 */
+extern void func_801ADAC0(s32 arg0); /* @source 0x801ADAC0 */
+extern void func_801ADCF4(u8 arg0); /* @source 0x801ADCF4 */
+extern void func_801C57B4(void); /* @source 0x801C57B4 */
+
+void callSubstate(void);
+void stateClearWorkMotion(void);
+s32 routeIndexStepSign(u8 index);
+s32 raiseWorkTintChannels(s8 delta);
+
+/* Additional main-RAM and data cells referenced by the lifted bodies. */
+/* @source 0x80143F22 @kind unknown */
+extern u16 D_80143F22;
+/* @source 0x80146878 @kind unknown */
+extern u16 D_80146878;
+/* @source 0x80143F24 @kind unknown */
+extern s32 D_80143F24;
+/* @source 0x80143F28 @kind unknown */
+extern s32 D_80143F28;
+/* @source 0x80143F2C @kind table */
+extern s32 D_80143F2C[];
+/* @source 0x80143F30 @kind table */
+extern s32 D_80143F30[];
+/* @source 0x80144F5D @kind table */
+extern u8 D_80144F5D[];
+/* @source 0x80145F09 @kind table */
+extern u8 D_80145F09[];
+/* @source 0x801468FC @kind table */
+extern u8 D_801468FC[];
+/* @source 0x80146900 @kind table */
+extern u8 D_80146900[];
+/* @source 0x80146901 @kind table */
+extern u8 D_80146901[];
+/* @source 0x80146918 @kind table */
+extern u8 D_80146918[];
+/* @source 0x801C83D8 @kind table */
+extern GameWorkAreaHandler D_801C83D8[];
+/* @source 0x801CD458 @kind table */
+extern s8 D_801CD458[];
+/* @source 0x801CD459 @kind table */
+extern s8 D_801CD459[];
+/* @source 0x801490D8 @kind unknown */
+extern char D_801490D8[];
+/* @source 0x80195F0C @kind unknown */
+extern char D_80195F0C[];
 
 #endif

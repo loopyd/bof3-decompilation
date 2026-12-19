@@ -2,7 +2,7 @@
 
 /* The overlay record draw routine this step finishes with, called with a zero
  * mode argument. It is a later code span of this same overlay. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* Shared camera coordinate words of the main executable, projected by the world
  * overlays. Both lie outside this overlay's payload and are D_<ADDRESS> names,
@@ -113,5 +113,5 @@ stamp:
   }
 
 draw:
-  func_801F381C(0);
+  renderCellOrientedQuad(0);
 }

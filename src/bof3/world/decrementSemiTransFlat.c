@@ -11,7 +11,7 @@ void func_80155A08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017A9A4(void* arg0);
 s32 GetGraphType(void);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);
-void func_801F48E0(void);
+void renderRecordFlatLine(void);
 
 /* @source 0x801F447C
  * @behavior Byte-2 state handler that the last byte-2 dispatch table of this
@@ -76,5 +76,5 @@ void decrementSemiTransFlat(
                 (long*)&prim->x3, &depth, &flag);
   func_80155A08(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                 FIELD_REF(s32, scratchpadWorkPointer, 0x38), 1, 0x18);
-  func_801F48E0();
+  renderRecordFlatLine();
 }

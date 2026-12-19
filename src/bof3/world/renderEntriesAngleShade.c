@@ -38,7 +38,7 @@ extern u8* workRecordCursor1F800044;
  *           of its frame through func_801AFE18. It then walks the 32 entries of
  *           the 0x2C-byte-stride effect table at 0x800E5504, the table the
  *           neighbouring handler entry 0 (0x801F3E48) seeds through
- *           func_801F4A68: each entry is drawn through
+ *           seedEffectEntryRotation: each entry is drawn through
  *           renderTriangleShadeBlue,
  *           its unsigned spin angle halfword at +0x24 is advanced by 0x10, and
  *           the unsigned halfword at +0x2A is raised by 0x20 while the work

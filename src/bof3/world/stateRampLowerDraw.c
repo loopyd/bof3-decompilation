@@ -5,7 +5,7 @@ extern u16 *scratchpadWorkRecord;
 /* @source 0x80155218 */
 extern void func_80155218(s32 arg0, s32 arg1);
 /* @source 0x801F3950 */
-extern void func_801F3950(s32 arg0, s32 arg1);
+extern void renderShapeQuadStrip(s32 arg0, s32 arg1);
 
 /* @source 0x801F38C4
  * @behavior Subtracts 16 from the scratchpad work record's halfword at +0x3E.
@@ -28,5 +28,5 @@ void stateRampLowerDraw(void) {
         ((u8 *)scratchpadWorkRecord)[2] = 1;
     }
     tailWork = scratchpadWorkRecord;
-    func_801F3950(((u8 *)tailWork)[8], (s16)tailWork[0x1F]);
+    renderShapeQuadStrip(((u8 *)tailWork)[8], (s16)tailWork[0x1F]);
 }

@@ -28,7 +28,7 @@ void stateFrontendRoutePrep(void) {
   u32 base;
 
   ready = stateRoutesInitializeTint();
-  func_801A06D8();
+  updateWorkAreaRecords();
   runFrameFinalizationServices();
   if (ready) {
     func_80161808(1);

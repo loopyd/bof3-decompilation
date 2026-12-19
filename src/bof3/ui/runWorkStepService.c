@@ -2,11 +2,11 @@
 
 /**
  * @source 0x801B3670
- * @behavior Calls func_801C5474 and returns.
+ * @behavior Calls stepWorkMotionState and returns.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void runWorkStepService(void) {
-  func_801C5474();
+  stepWorkMotionState();
 }

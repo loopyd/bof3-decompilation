@@ -71,7 +71,7 @@ void func_801C601C(u32 arg0);
 void func_801C7A54(s32 arg0);
 /* Sibling subsegment of this same overlay that seeds the front-end record
  * table from the shared selection array. */
-void func_801FBC88(void);
+void queueSelectionSlotCues(void);
 u8 func_8019601C(void);
 void publishWorkBaseFront2(u8 step);
 
@@ -107,7 +107,8 @@ void publishWorkBaseFront2(u8 step);
  *           bytes. State 10, unless the phase byte reads 2, seeds a front-end
  *           record through publishWorkBaseFront2
  *           with selector 0x93 and arms secondary state 0x0B; state 11 runs the
- *           sibling subsegment func_801FBC88; state 12, unless the phase byte
+ *           sibling subsegment queueSelectionSlotCues; state 12, unless the
+ *           phase byte
  *           reads 2, releases the overlay with mode 4 and arms state 0x0D;
  *           state 20 sets bit 3 of D_80146258, runs func_8015D404 with mode 0
  *           and releases the overlay with mode 5 before arming state 0x15;
@@ -283,7 +284,7 @@ void runPrimaryState14Phases(void) {
       break;
 
     case 11:
-      func_801FBC88();
+      queueSelectionSlotCues();
       break;
 
     case 12:

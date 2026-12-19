@@ -42,7 +42,7 @@ extern s32 func_8015B5D4(u32 arg0, s32 arg1);
 
 /* The overlay record draw routine this step finishes with, called with a zero
  * mode argument. It is a later code span of this same overlay. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* @source 0x801F3058
  * @behavior Byte-2 state handler that the first byte-2 dispatch table of this
@@ -213,5 +213,5 @@ void routeNextCellsCamera(
   FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 3;
 
 draw:
-  func_801F381C(0);
+  renderCellOrientedQuad(0);
 }

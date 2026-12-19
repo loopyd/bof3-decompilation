@@ -11,7 +11,7 @@ void updateStateMachine(void) {
   u32* counter;
 
   callSceneHandlerState();
-  func_801991B8();
+  runFrontWorkServices();
 
   switch (D_80143BB0) {
     case 0:
@@ -29,7 +29,7 @@ void updateStateMachine(void) {
       D_801462E0 = 0;
       D_801462E1 = 0;
       battleDispatchStep = 0;
-      D_80145E9B = 0;
+      D_80145E9B[0] = 0;
       D_80145FDB = 0;
       D_8014611B = 0;
       counter = &D_8014502C;

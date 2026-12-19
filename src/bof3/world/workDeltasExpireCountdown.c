@@ -2,7 +2,7 @@
 
 /* Current AREA108 work-record cursor. The overlay seeds this cell with the
  * 0x800E4800 work-table base and walks it by the 0x28-byte record stride
- * (func_801F2FC8 and func_801F3034 do that for the 16-record table), so the
+ * (func_801F2FC8 and dispatchWorkRecordHandlers do that for the 16-record table), so the
  * cell always points at the record the per-frame handlers update. It is the
  * payload's last word and is zero on disc; the address is bound by this
  * target's generated undefined_syms_auto.txt, so no map row is needed. */
@@ -14,7 +14,7 @@ extern u8* workRecordCursor; /* @source 0x801F63EC @kind data */
  * +0x04, +0x08 and +0x0C by the deltas at +0x14, +0x18 and +0x1C, decrements
  * its byte countdowns at +0x03 and +0x02, and clears the record's active byte
  * at +0x00 when the +0x02 countdown reaches zero. The active byte is what
- * func_801F3034 tests before it dispatches the record's +0x01 handler, so the
+ * dispatchWorkRecordHandlers tests before it dispatches the record's +0x01 handler, so the
  * clear retires the record. The cell is re-read for the +0x02 group and again
  * before the active-byte clear: the original loads it three times because the
  * intervening stores through the old pointer may alias the cell. The record is

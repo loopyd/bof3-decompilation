@@ -20,7 +20,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           and returns nothing.
  *
  *           Consumers in this payload: byte 0 is the claim flag, because the
- *           per-frame pass func_801F5308 - still an asm span here - reads it,
+ *           per-frame pass tickCentreRimRecords reads it,
  *           and clears it when the life counter runs out. Bytes 2 and 0x14 are
  *           that record's life pair: the same pass subtracts 1 from byte 2 and
  *           0x10 from the halfword at 0x14 on every active record, so the 0x10
@@ -46,7 +46,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * (func_801F3AA8, func_801F3B5C, func_801F3BD4, stepCycleCue). Each of them
  * post-increments the published work object's byte 6 and reaches this address
  * only when (byte 6 & 3) == 0, the cadence that spawns one record per 4
- * frames, and each calls func_801F5308 right after; there is no other
+ * frames, and each calls tickCentreRimRecords right after; there is no other
  * reference to this address in the payload.
  *
  * Shape evidence: the 156-byte span is byte-identical to the already-exact

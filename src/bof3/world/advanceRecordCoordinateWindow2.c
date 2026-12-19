@@ -7,14 +7,16 @@
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 
-/* Local routine of this overlay at 0x801F3108; its role is not established. */
-void func_801F3108(void);
+/* Overlay record draw routine at 0x801F3108. */
+/* @source 0x801F3108 @kind function */
+extern void renderRecordQuad(void);
 
 /* @source 0x801F2F88
  * @behavior Byte-2 state handler 3 of the local handler table based at
  *           0x801F38CC, the word that table stores at 0x801F38D8, for the
  *           work record published at the scratchpad pointer cell 0x1F800044,
- *           followed by the overlay's own routine at 0x801F3108. Reads the
+ *           followed by the overlay record draw routine renderRecordQuad.
+ *           Reads the
  *           record's route byte at +8 once: when it is non-zero the gate
  *           compares the shared camera word D_80145EC8 with the record's
  *           halfword at +0x3A, and when it is zero it compares
@@ -28,9 +30,9 @@ void func_801F3108(void);
  *           tail's operands: the step byte is advanced when the absolute
  *           difference from both the halfword's own cell start (halfword
  *           << 16) and the next cell's start ((halfword + 1) << 16) exceeds
- *           0x20000. The routine at 0x801F3108 runs either way. Takes no
- *           arguments and returns nothing; the frame is 0x18 bytes and only
- *           keeps $ra.
+ *           0x20000. The overlay record draw routine renderRecordQuad runs
+ *           either way. Takes no arguments and returns nothing; the frame is
+ *           0x18 bytes and only keeps $ra.
  * @status exact
  * @match 100.00
  * @residual none
@@ -97,5 +99,5 @@ advance:
     }
   }
 
-  func_801F3108();
+  renderRecordQuad();
 }

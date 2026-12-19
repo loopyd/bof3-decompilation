@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * 0x28-byte stride whose lead byte is the claim flag) and seeds it from the
  * scratch work object published at the scratchpad pointer cell 0x1F800044. The
  * record's claim byte at offset 0 takes 1, its byte at 1 takes 0 - the
- * per-frame handler index this overlay's pass func_80117410 reads against the
+ * per-frame handler index this overlay's pass runClaimedRecordPass reads against the
  * handler table at 0x80118194 - its byte at 2 takes 0x20, its byte at 3 takes
  * 0xC0, its halfword at 0x24 takes 0x80, its byte at 0x26 takes 2, its word at
  * 0x1C is cleared, and the position triple at 0x04/0x08/0x0C takes the
@@ -21,7 +21,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * claimFreeWorkRecordSeedPositionAndFadeWorld04Area18813_801F3DE0 also copies
  * into a record. Both callers, claimFixedSpawn and claimDescendSpawn, publish the
  * record in workRecordCursor and then overwrite the word at 0x1C with their own
- * value, so that clear is only the record's default. The renderer func_801170D8
+ * value, so that clear is only the record's default. The renderer renderTintedRecordQuad
  * tests the byte at 0x26 bitwise and substitutes the record's byte at 3 as one
  * of the three color components it passes to func_8014E5A0, so the 2 and the
  * 0xC0 written here select that channel. The roles of the bytes at 2 and the

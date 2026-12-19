@@ -5,7 +5,7 @@ extern u8* scratchpadWorkRecord;
 /* @source 0x801454F2 @kind unknown */
 extern u8 D_801454F2;
 
-void func_801F3B18(s16 arg0, s16 arg1);
+void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 
 /* @source 0x801F3620
  * @behavior Byte-2 state handler 3 of the byte-2 handler table 0x801F67E0 for
@@ -36,5 +36,5 @@ void stateDescendDraw(
     scratchpadWorkRecord[2] = 1;
   }
   draw = scratchpadWorkRecord;
-  func_801F3B18(0x10, FIELD_REF(s16, draw, 0x2E));
+  drawMaskedMarkerLayers(0x10, FIELD_REF(s16, draw, 0x2E));
 }

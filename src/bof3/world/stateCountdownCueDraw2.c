@@ -21,11 +21,11 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
  * row and no map entry is added. */
 extern void func_8015DF18(u32 cue);
 
-/* Draw routine of this overlay at 0x801F3070, still an `asm` span of this target
- * at the time of this lift: it re-reads the same work record, projects its route
+/* Draw routine renderRouteQuads of this overlay at 0x801F3070: it re-reads the
+ * same work record, projects its route
  * halfwords into the scratchpad pair and builds its sprite primitive, and a
  * non-zero argument also runs its extra stage. */
-void func_801F3070(s32 arg0);
+void renderRouteQuads(s32 arg0);
 
 /* @source 0x801F3000
  * @behavior Byte-2 state handler, entry 4 of the five-word handler run based at
@@ -41,7 +41,8 @@ void func_801F3070(s32 arg0);
  *           through func_8015DF18, which fires only while that byte reads zero,
  *           and the record state byte at offset 0x02 is set to 1 so the next
  *           dispatch takes entry 1 at 0x801F2E1C, then an `asm` span of this
- *           target. The draw routine at 0x801F3070 runs on every call, including
+ *           target. The draw routine renderRouteQuads at 0x801F3070 runs on
+ *           every call, including
  *           the frame that expires the countdown, with argument 0, its base-only
  *           stage. The pointer cell 0x1F800044 is loaded before the frame is
  *           created and re-read after the cue gate, both times as `lui` plus the
@@ -92,5 +93,5 @@ void stateCountdownCueDraw(
     work = scratchpadWorkPointer;
     work[2] = 1;
   }
-  func_801F3070(0);
+  renderRouteQuads(0);
 }

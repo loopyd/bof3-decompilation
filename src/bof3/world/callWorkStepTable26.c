@@ -3,7 +3,7 @@
 /* This overlay's handler pointer run starts at 0x8011818C and holds thirteen
  * in-image code pointers, 0x8011818C through 0x801181BC. This dispatcher indexes
  * it from 0x801181AC, so the base is entry 8 and the five reachable entries are
- * mathRedBlueHalf, resetFlaggedWorkState, func_80117C38, func_80117C58 and stateFramesComplementShade,
+ * mathRedBlueHalf, resetFlaggedWorkState, func_80117C38, stateSpawnBandRecords and stateFramesComplementShade,
  * the last word of the run. The Splat `textbin` row workStepHandlers places the words,
  * so the table is only referenced here. */
 extern void (*D_801181AC[])(void); /* @source 0x801181AC @kind data */

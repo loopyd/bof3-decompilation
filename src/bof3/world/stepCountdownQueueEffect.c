@@ -3,10 +3,11 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* workRecordCursor1F800044;
 
-/* Overlay draw helper at 0x801F4B80: loads work words +0x34/+0x38/+0x3C, takes
- * two rand offsets and submits the resulting quad through the shared prim
- * helpers, so the span it draws is offset from the published work position. */
-void func_801F4B80(void);
+/* Overlay draw helper renderJitteredWorkLine (0x801F4B80): loads work words
+ * +0x34/+0x38/+0x3C, jitters two copies of them with four rand() offsets and
+ * draws the resulting flat line through the shared prim helpers, so the span
+ * it draws is offset from the published work position. */
+void renderJitteredWorkLine(void);
 /* Shared EXE-side cue dispatcher. */
 void func_8015DF18(u32 arg0);
 /* Shared EXE-side work-area reset. */
@@ -37,7 +38,7 @@ void stepCountdownQueueEffect(void) {
     func_8015DF18(0x20B);
   }
   if (*(s32*)(workRecordCursor1F800044 + 0x0C) % 30 < 15) {
-    func_801F4B80();
+    renderJitteredWorkLine();
   }
   if (--*(s32*)(workRecordCursor1F800044 + 0x0C) == 0) {
     stateClearWorkHead();

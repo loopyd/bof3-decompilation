@@ -17,7 +17,7 @@ extern u8 D_801F6510;
  *           Dispatch evidence: the word 0x801F4F60 (cmp of the payload word
  *           against 0x801F4F60) is the first entry of the three-word handler row
  *           based at 0x801F5FBC (0x801F4F60, 0x801F4FB8, 0x801F4FEC; the row ends
- *           where the script blob at 0x801F5FC8 begins). func_801F4E7C walks the
+ *           where the script blob at 0x801F5FC8 begins). renderSectorRecordPass walks the
  *           16 records of stride 0x1C at 0x800E4800, skips the ones whose lead
  *           byte is zero, scales each record's byte +0x01 by four onto that base,
  *           jalrs the selected entry with the record pointer in $a0, and then

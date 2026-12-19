@@ -14,6 +14,6 @@ void settleLoadedSlotTotals(void) {
     clearUiSelectionState();
     callCurrentTaskVariant();
     accumulateKindWeightTotals();
-    func_801EF52C();
+    advanceWeightedSlotProgress();
   }
 }

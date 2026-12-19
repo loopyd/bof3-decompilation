@@ -7,7 +7,7 @@
  * raiseFlagReseedRecords,
  * followed by claimFixedSpawn, claimDescendSpawn,
  * stateResetClearFlag,
- * mathRedBlueHalf, resetFlaggedWorkState, func_80117C38, func_80117C58 and
+ * mathRedBlueHalf, resetFlaggedWorkState, func_80117C38, stateSpawnBandRecords and
  * stateFramesComplementShade, the last word of the run. The run stays one row, so this
  * declaration binds the interior word through the generated
  * undefined_syms_auto.txt row and owes no target-map row. */
@@ -15,7 +15,7 @@ extern void (*D_8011819C[])(void); /* @source 0x8011819C @kind data */
 
 /* Record pass of this overlay: sets the draw state up and walks the sixteen
  * records of the 0x800E4800 work table, repointing the record cell workRecordCursor
- * once per record and running the renderer func_801170D8 on each claimed one. */
+ * once per record and running the renderer renderTintedRecordQuad on each claimed one. */
 extern void stateRunRecordPass(void); /* @source 0x80117900 */
 
 /* @source 0x80117610

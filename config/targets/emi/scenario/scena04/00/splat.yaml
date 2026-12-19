@@ -73,10 +73,12 @@ segments:
     - c
     - stateSegmentKeyTable
     - '@source: src/bof3/scenario/stateSegmentKeyTable.c'
-    - '@behavior: Seeds the overlay-local five-record segment key table at 0x801FA2C0: each 0x20-byte record receives three start/end word pairs at +0/+0x10, +0x4/+0x14 and +0x8/+0x18, the first pair is 0x00568000 to 0x005E8000 in every record, the second and third pairs vary per record as the C source lists, and the words at +0xC and +0x1C stay untouched. Its only caller func_801F6D44 calls it after stamping the frame primitive words into the scratch work object at 0x1F800044 and before it sets work byte 1 to 1; its only reader func_801F75BC walks the five records by index, lerps each pair over 16 and draws one projected segment per record, so each record is one segment that grows from its start point. It reads nothing, makes no call and keeps no stack frame.'
+    - '@behavior: Seeds the overlay-local five-record segment key table at 0x801FA2C0: each 0x20-byte record receives three start/end word pairs at +0/+0x10, +0x4/+0x14 and +0x8/+0x18, the first pair is 0x00568000 to 0x005E8000 in every record, the second and third pairs vary per record as the C source lists, and the words at +0xC and +0x1C stay untouched. Its only caller func_801F6D44 calls it after stamping the frame primitive words into the scratch work object at 0x1F800044 and before it sets work byte 1 to 1; its only reader renderSegmentKeyLines walks the five records by index, lerps each pair over 16 and draws one projected segment per record, so each record is one segment that grows from its start point. It reads nothing, makes no call and keeps no stack frame.'
   - - 2492
-    - asm
-    - func_801F75BC
+    - c
+    - renderSegmentKeyLines
+    - '@source: src/bof3/scenario/renderSegmentKeyLines.c'
+    - '@behavior: Five-segment translucent Gouraud line drawer of the overlay segment key table at 0x801FA2C0: it arms the draw mode with GetTPage(0, 1, 0x3C0, 0), SetDrawMode on g_PrimCursor with dfe 0 and dtd 1, appendRenderPrim(1, 0xC) and the projection setup call at 0x801AFE18, then walks the five 0x20-byte records; each record carries start and end word pairs at +0/+0x10, +0x4/+0x14 and +0x8/+0x18, and the body lerps each pair by its first masked byte over 16 with an arithmetic shift, projects the record start point and the lerped point through func_801AFF04 into the two endpoint slots of a LINE_G2 stamped by func_8017AA94 and marked semi-transparent, and sets the endpoint colours from its second masked byte intensity and bit 0 of the shared frame counter D_80143E6C: first endpoint r and g are (0x80 + 4 * parity) * intensity >> 8 and second endpoint r and g are (4 * parity) * intensity >> 8, with blue half of red on each endpoint; every 0x14-byte line is queued by appendRenderPrim(1, 0x14) and the loop stops once its byte counter reaches 5. It returns no value.'
   - - 2984
     - c
     - callWorkSeedHandler
@@ -119,8 +121,10 @@ segments:
     - '@source: src/bof3/scenario/stepActiveWorkRecords.c'
     - '@behavior: Overlay handler with no caller in this payload - no jal reaches 0x801F7CA8 and no word of the payload holds that address, aligned or not - so the loader dispatches it by address rather than through a table word. It runs the record stepper at 0x801F7EC0, which walks the 0x80 entries of the 0x28-byte-stride work table at 0x800E4800 and advances, draws and decays every entry whose byte at offset 0x25 is set, then re-reads the scratch work-object pointer from the cell at 0x1F800044 because the stepper may rewrite that cell, and decrements the work object''s word at +0x0C by one, storing it unconditionally because the store sits in the branch delay slot. When the stored value reaches zero it calls the shared work-area reset helper at 0x80196070, which clears bytes 0x00 through 0x04 of the shared work area. The arming writer of that countdown inside this overlay is claimUpTo16Free, which calls the same stepper and then stores 0x40 into that word. It takes no arguments, consumes no result, and its 0x18-byte frame only keeps $ra across the two calls.'
   - - 4336
-    - asm
-    - func_801F7CF0
+    - c
+    - renderWorkRecordSprite
+    - '@source: src/bof3/scenario/renderWorkRecordSprite.c'
+    - '@behavior: Per-record translucent sprite emitter of the 0x80-entry, 0x28-byte-stride work table at 0x800E4800, called with the entry base by stepClampHeightDecay at 0x801F7EC0 for every entry whose claim byte at +0x25 is non-zero: it arms the draw mode through GetTPage(0, 1, 0x2C0, 0x100), SetDrawMode on g_PrimCursor with both dither fields clear, and func_80155A08 with the entry words at +0x00 and +0x04, kind 1 and size 0xC, then seeds the primitive cursor as a POLY_FT4 with SetPolyFT4 and SetSemiTrans(prim, 1); it writes the entry word at +0x20 shifted right by 6 into the first halfword of a local screen pair, copies the leading four entry words as a VECTOR, shifts that point third word left by 8, converts the size pair through func_801AFFD8 and projects the point through func_801AFF04 into the first screen entry; the four quad vertices take the projected pair plus and minus the converted size halfword on both axes, the texel cell is 0x20 by 0x20 at (0xE0, 0x30) through setUVWH, the CLUT is GetClut(0xA0, 0x1E3), the texture page is GetTPage(0, 1, 0x2C0, 0x100), and each of the three colour bytes reloads the entry byte at +0x24; it closes by queueing the 0x28-byte primitive through func_80155A08 with the entry words +0x00 and +0x04, kind 1 and size 0x28. Its 0x68-byte frame keeps saved $s0-$s2 and $ra above the accessed locals, with 0x20 unaccessed bytes restored by frame_reserve.'
   - - 4800
     - c
     - stepClampHeightDecay

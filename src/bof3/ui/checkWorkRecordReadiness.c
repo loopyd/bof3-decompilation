@@ -1,0 +1,41 @@
+#include "bof3/ui/game00_internal.h"
+
+/* @behavior Walks the records, advances step bytes and reports whether every record step equals one.
+ * @source 0x801BF78C
+ * @status partial
+ * @match 97.65
+ * @residual Second loop address materialization differs from the original symbol-indexed form.
+ */
+u8 checkWorkRecordReadiness(void) {
+  u8* record;
+  u8  slot;
+  s32 index;
+  s32 offset;
+
+  if ((D_80146325 & 0x10) != 0) {
+    return 1;
+  }
+  for (index = 0; index < D_80146254; index++) {
+    record = &D_80145E90[index * 0x140];
+    D_80146250 = record;
+    g_game_work = (struct GameWorkArea*)record;
+    for (slot = 0; slot < 3; slot++) {
+      if (D_80144F5A[slot] == record[0x79]) {
+        break;
+      }
+    }
+    if (g_game_work->field_0B == 0) {
+      if (func_8014DAEC() != 0) {
+        g_game_work->field_0B = 1;
+      }
+    }
+  }
+  offset = 0;
+  for (index = 0; index < D_80146254; index++) {
+    if (D_80145E9B[offset] != 1) {
+      return 0;
+    }
+    offset += 0x140;
+  }
+  return 1;
+}

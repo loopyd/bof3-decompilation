@@ -13,6 +13,8 @@ sources = [
     "src/bof3/world/stateAdvanceWorkStep22.c",
     "src/bof3/world/stateCountdownSeedRandom.c",
     "src/bof3/world/stateRestartCycle.c",
+    "src/bof3/world/renderRampQuadLayers.c",
+    "src/bof3/world/stateCountdownSeedRecord.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area119_13_symbols.c",

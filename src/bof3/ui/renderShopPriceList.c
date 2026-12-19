@@ -4,7 +4,7 @@
  * @behavior shop slot price list of the eight-row shop panel: it draws the 0x9E
  *           by 0x70 shaded rectangle at (x + 3, y + 3) through func_801AE3F0
  *           with the shade 0 and the caller's flag byte as the trailing
- *           argument, its frame through func_801DD350 at (x, y) with the
+ *           argument, its frame through renderPanelFrame at (x, y) with the
  *           constants 0x12 and 0xD, and then one row per shop slot. Every row
  *           draws the icon handle func_801502D0(row + 0xDE) through
  *           func_8014F800 at x + 8 with the 0xFF mask and, at x + 0x70, the
@@ -49,7 +49,7 @@ void renderShopPriceList(u8 arg0, u16 arg1, u16 arg2, u8 arg3, u8 arg4) {
   u8 shade;
 
   func_801AE3F0((u16)(arg1 + 3), (u16)(arg2 + 3), 0x9E, 0x70, 0, arg3);
-  func_801DD350((s16)arg1, (s16)arg2, 0x12, 0xD);
+  renderPanelFrame((s16)arg1, (s16)arg2, 0x12, 0xD);
   record = D_80145FCC[arg0 * 0x140];
   amount = D_80144968[record * 164 + 6] * 10;
   y = arg2 + 6;

@@ -23,7 +23,7 @@ extern volatile u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* Overlay cell draw: queues the four shared UI elements around the grid point
  * of a cell through the exe-resident queue at 0x801A4BC0. */
-void func_801F4604(s16 row, s16 col, u32 size);
+void queueCellBlock(s16 row, s16 col, u32 size);
 
 /* Shared cue dispatcher of the main executable. */
 void func_8015DF18(u16 cue);
@@ -94,7 +94,7 @@ void stateStampPublishedPacked(
   work = SPAD_PTR_SLOT(u8, 0x44);
   rowHalf = (*(s16*)(work + 0x36) - 0xB) / 2;
   colHalf = (*(s16*)(work + 0x3A) - 0xB1) / 2;
-  func_801F4604(rowHalf, colHalf, 0);
+  queueCellBlock(rowHalf, colHalf, 0);
   for (col = 0; col < 7; col++) {
     map = D_801F5C18 + (col & 0xFF) * 4;
     for (row = 0; row < 7; row++) {

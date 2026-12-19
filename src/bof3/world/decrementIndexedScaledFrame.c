@@ -6,7 +6,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);
-void func_801F48E0(void);
+void renderRecordFlatLine(void);
 
 /* @source 0x801F4340
  * @behavior Byte-2 state handler that the last byte-2 dispatch table of this
@@ -43,5 +43,5 @@ void decrementIndexedScaledFrame(
           (func_8015B5D4((u32)&D_80144ED0, D_801F5138[scratchpadWorkPointer[0xB]]) << 2) +
           1,
       scratchpadWorkPointer[9] << 3);
-  func_801F48E0();
+  renderRecordFlatLine();
 }

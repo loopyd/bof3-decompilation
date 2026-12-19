@@ -28,7 +28,7 @@ extern u32 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 
 /* This overlay's own cell draw: queues the four shared UI elements around the
  * grid point of a cell and takes that cell's code as the element size. */
-void func_801F4604(s16 row, s16 col, u32 size);
+void queueCellBlock(s16 row, s16 col, u32 size);
 
 /* Shared flag helpers of the resident executable: the bit setter and the bit
  * tester against the main-RAM bank above. */
@@ -109,7 +109,7 @@ void redrawCodesRestoreRects(
   if (D_80143F03 == 1) {
     for (col = 0; col < 7; col++) {
       for (row = 0; row < 7; row++) {
-        func_801F4604(row, col, D_801F5BC8[col][row]);
+        queueCellBlock(row, col, D_801F5BC8[col][row]);
       }
     }
     for (row = 0; row < 7; row++) {

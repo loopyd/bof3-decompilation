@@ -13,7 +13,7 @@
  *           arguments 0x14, 0x12, 0x118 and 0x13 plus the main-RAM CLUT-bank
  *           byte D_80144952. While the slot index stays below that length it
  *           draws each visible slot through the field-list emitter
- *           func_801D826C with the fixed x 0x11, the even row offset
+ *           renderPartyMemberBox with the fixed x 0x11, the even row offset
  *           (slot * 54 + 0x3E) & 0xFFFE, the field-record index
  *           D_80181B10[D_80144F5A[slot]] and bit 1 of that record's flag byte
  *           D_8014496F shifted down to 0/1, then formats the one-based slot
@@ -59,7 +59,7 @@ void renderShopListCursors(void) {
 
       record = D_80181B10[D_80144F5A[slot]];
       offset = record * 164;
-      func_801D826C(0x11, (u32)(slot * 54 + 0x3E) & 0xFFFE, record,
+      renderPartyMemberBox(0x11, (u32)(slot * 54 + 0x3E) & 0xFFFE, record,
                     (D_8014496F[offset] >> 1) & 1, 0);
       sprintf((char*)D_80145AD4, D_801D0E60, slot + 1);
       func_80150098(0x1A, (s16)(slot * 54 + 0x43),

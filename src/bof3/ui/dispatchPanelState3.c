@@ -5,12 +5,12 @@
  *           dispatchPanelState2: calls the handler D_801E5E5C[shopPanelRoot->state]
  *           selected by the panel task root state byte with no arguments
  *           (framed jalr), then forwards the same panel task root to the shop
- *           panel step func_801E1710.
+ *           panel step renderFieldSkillPanel.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void dispatchPanelState3(void) {
   D_801E5E5C[shopPanelRoot->state]();
-  func_801E1710(shopPanelRoot);
+  renderFieldSkillPanel(shopPanelRoot);
 }

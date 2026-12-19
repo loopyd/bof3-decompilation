@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-/* Work-record pointer cell of this overlay. func_801172D0 seeds a record in it,
+/* Work-record pointer cell of this overlay. seedWorkRecordTable seeds a record in it,
  * claimFixedSpawn and claimDescendSpawn publish the record they claim in it, and the
  * record pass stateRunRecordPass walks the sixteen records of the 0x800E4800 table
  * by repointing it. The word is zero in the image and lies inside the Splat
@@ -21,7 +21,7 @@ extern u8* workRecordCursor; /* @source 0x801181DC @kind data */
  * claimRecordSeedPosition seeds from the shared
  * coordinate triple, moved per frame by the random angle-step velocity pair those
  * two words hold. It also adds 0x80 to the record halfword at 0x24, the value
- * the renderer func_801170D8 reads twice into the halfword pair it passes on, and
+ * the renderer renderTintedRecordQuad reads twice into the halfword pair it passes on, and
  * the original writes that halfword unconditionally before its test, in the
  * branch delay slot. The bytes at 0x02 and 0x24 are localised only by offset in
  * this payload, so they keep offset roles: byte 0x02 counts down by one and takes

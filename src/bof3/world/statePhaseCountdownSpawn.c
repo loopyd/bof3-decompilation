@@ -21,9 +21,9 @@ u8* stateFindFreeRecord(void);
 void spawnSectorRecord(u8* record);
 
 /* Per-frame record pass over the same 0x800E4800 table: dispatches each live
- * record's own handler and returns the count of records it ran, which the next
- * handler of this row tests for zero. */
-u8 func_801F4E7C(void);
+ * record's own handler, draws the record, and returns 1 when any record was
+ * active and 0 when every record was idle. */
+u8 renderSectorRecordPass(void);
 
 /* @source 0x801F3EB0
  * @behavior Overlay progress step handler, entry 1 of the four-word handler row
@@ -117,7 +117,7 @@ void statePhaseCountdownSpawn(
       spawnSectorRecord(record);
     }
   }
-  func_801F4E7C();
+  renderSectorRecordPass();
   tail = scratchWorkPointerAt1;
   remaining = --*(u16*)(tail + 0x2E);
   if (remaining == 0) {

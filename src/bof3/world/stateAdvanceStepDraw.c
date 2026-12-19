@@ -5,12 +5,12 @@
  * state byte only while it still reads 1. */
 extern u8 D_8014933B; /* @source 0x8014933B @kind data */
 
-/* Overlay draw routine at 0x801F3030, still unlifted assembly inside this
- * target, so only its prototype is declared. It takes one mode argument, whose
- * low byte it reads back off its own frame, projects the eight panel records
- * seeded at 0x801F412C through RotTransPers4 and appends them to the primitive
+/* Overlay rotated panel grid draw routine at 0x801F3030, lifted in this
+ * target as renderRotatedPanelGrid. It takes one signed mode argument whose
+ * low byte it reads back off its own frame, projects the eight panel arrays
+ * seeded at 0x801F412C through RotTransPers4 and links them at the primitive
  * cursor at 0x8014598C. */
-void func_801F3030(s32 mode);
+void renderRotatedPanelGrid(s32 mode);
 
 /* @source 0x801F2CA4
  * @behavior Overlay step handler, entry 3 of the state dispatch table at
@@ -34,5 +34,5 @@ void stateAdvanceStepDraw(void) {
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[2]++;
   }
-  func_801F3030(0);
+  renderRotatedPanelGrid(0);
 }

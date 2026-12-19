@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801F34FC @kind function */
-extern int func_801F34FC(void);
+extern s32 stepWorkRecordHandlers(void);
 
 /* @source 0x801F30CC @kind function */
 extern void setupWorkRecordSeeds(void);
@@ -48,7 +48,7 @@ extern void func_8015DF18(u16 cue_id);
  * @residual none
  */
 void statePlayNoRan(void) {
-  if ((func_801F34FC() & 0xFF) == 0) {
+  if ((stepWorkRecordHandlers() & 0xFF) == 0) {
     setupWorkRecordSeeds();
     func_8015DF18(0x203);
     SPAD_PTR_SLOT(u8, 0x44)[1]++;

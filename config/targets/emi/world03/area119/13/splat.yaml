@@ -112,8 +112,10 @@ segments:
     - asm
     - advanceRampCounter
   - - 2716
-    - asm
-    - func_801F369C
+    - c
+    - renderRampQuadLayers
+    - '@source: src/bof3/world/renderRampQuadLayers.c'
+    - '@behavior: Overlay draw routine called by advanceRampCounter with the ramp intensity in its argument: for three layers it draws eight textured POLY_FT4 quads from the low three bits of D_80143E6C, the layer base from -0x2120 stepping by 0x60, the phase rotator func_801782FC and RotTransPers4, appends each 0x28-byte primitive through func_8014E5A0 and then projects (-0x1F40, layer base, -0x1C0) with RotTransPers to draw one centered quad linked by func_80155A08 with kind 1.'
   - - 3836
     - c
     - callStateTable460World
@@ -123,8 +125,10 @@ segments:
     - armCountdownClearShared
     - '@source: src/bof3/world/armCountdownClearShared.c'
   - - 3992
-    - asm
-    - func_801F3B98
+    - c
+    - stateCountdownSeedRecord
+    - '@source: src/bof3/world/stateCountdownSeedRecord.c'
+    - '@behavior: Second entry of the byte-2 handler table at 0x801F460C: calls stateClearWorkHead when D_8014933B is zero; otherwise decrements work byte 0x09 and, when it reads zero, claims a 0x74-byte record of 0x80143FC8 through func_8019601C, seeds its fields, copies the position pair D_801F4614[work byte 0x0B] shifted left twelve into record words 0x34 and 0x38, rearms work byte 0x09 with (rand() & 0xF) + 0x14 and advances work byte 0x0B modulo 8.'
   - - 4360
     - c
     - callStateTable4634World

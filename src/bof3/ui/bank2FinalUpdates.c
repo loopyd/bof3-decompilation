@@ -10,9 +10,9 @@
 void bank2FinalUpdates(void) {
   u16* state;
 
-  func_801BF8E0();
-  func_801BFAC4();
-  func_801A06D8();
+  updateSelectedWorkPosition();
+  advanceWorkRecordsSequence();
+  updateWorkAreaRecords();
   runFrameFinalizationServices();
   state = &D_80143B92;
   (*state)++;

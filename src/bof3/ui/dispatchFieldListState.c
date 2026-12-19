@@ -5,7 +5,7 @@
  *           dispatchPanelState2, dispatchPanelState3 and func_801E4224: calls the handler
  *           D_801E5E70[shopPanelRoot->state] selected by the panel task root state
  *           byte with no arguments (framed jalr), then forwards the same panel
- *           task root to the shop field-list emitter func_801D826C with its x
+ *           task root to the shop field-list emitter renderPartyMemberBox with its x
  *           and field-6 halfwords (lhu), its byte 0xA (lbu) and the constants
  *           0 and 0, the last one on the stack.
  * @status exact
@@ -14,6 +14,6 @@
  */
 void dispatchFieldListState(void) {
   D_801E5E70[shopPanelRoot->state]();
-  func_801D826C(shopPanelRoot->x, shopPanelRoot->field_06,
+  renderPartyMemberBox(shopPanelRoot->x, shopPanelRoot->field_06,
                 *((u8*)((u8*)shopPanelRoot) + 0xA), 0, 0);
 }

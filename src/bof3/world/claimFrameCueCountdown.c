@@ -16,7 +16,7 @@ void claimFreeWorkRecord(void);
  * their addresses. 0x801F3E7C is the record pass over the 0x800E4800 table
  * that ticks and draws the active records; 0x801F44B4 is the 0x800E48C0-table
  * effect draw pass. */
-void func_801F3E7C(void);
+void tickCentreRimRecords(void);
 void drawEffectEntriesAdvance(void);
 
 /* Overlay quad renderer of this area: it primes a semi-transparent four-vertex
@@ -92,7 +92,7 @@ void claimFrameCueCountdown(
   if ((tick & 3) == 0) {
     claimFreeWorkRecord();
   }
-  func_801F3E7C();
+  tickCentreRimRecords();
   drawEffectEntriesAdvance();
   renderBeamBetweenPoints(D_1F800044 + 0x18, D_1F800044 + 0x34, 0x40);
   if (g_ScenarioProgress == 3) {

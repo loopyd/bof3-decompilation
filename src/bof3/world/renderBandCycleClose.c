@@ -22,7 +22,7 @@ void submitIndexedBlockCopy(u32 variant);
 /* Drawing pass at 0x801F49A0, still unlifted assembly inside this target; the
  * sibling step handlers run it with pass 0 and pass 1 before the closing
  * drawer renderSplitBlockBackdrop. */
-void func_801F49A0(u32 pass);
+void renderIndexedQuadPass(u32 pass);
 
 /* @source 0x801F4030
  * @behavior Overlay step handler, entry 6 of the work-byte-2 handler table at
@@ -31,7 +31,7 @@ void func_801F49A0(u32 pass);
  *           five-tick band counter: while the byte's remainder modulo five is
  *           zero it hands the block drawer submitIndexedBlockCopy the band index
  *           (byte 0x09 / 5) + 4. It then re-reads the cell, advances byte 0x09
- *           by one and runs the drawing pass func_801F49A0(1). A further cell
+ *           by one and runs the drawing pass renderIndexedQuadPass(1). A further cell
  *           read tests the advanced byte's band again: once it has reached
  *           band 3 (byte 0x09 = 0x0F through 0x13) the handler clears the
  *           shared overlay state byte at 0x8014933B, restarts byte 0x09 at 1
@@ -61,7 +61,7 @@ void renderBandCycleClose(
   }
   tickCursor = scratchpadWorkPointer;
   tickCursor[9]++;
-  func_801F49A0(1);
+  renderIndexedQuadPass(1);
   bandCursor = scratchpadWorkPointer;
   bandTicks = bandCursor[9];
   if ((u8)(bandTicks / 5) == 3) {

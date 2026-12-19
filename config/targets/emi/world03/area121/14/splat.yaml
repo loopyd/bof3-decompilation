@@ -49,8 +49,10 @@ segments:
     - '@source: src/bof3/world/claimFrontEndHandler.c'
     - '@behavior: asks the shared free-record selector func_8019601C for an index, masks it to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and stores handler selector 0xBA in record byte +5. Takes no arguments and returns nothing.'
   - - 540
-    - asm
-    - func_801F2E1C
+    - c
+    - dispatchEntryMode
+    - '@source: src/bof3/world/dispatchEntryMode5.c'
+    - '@behavior: steps the shared front-end mode byte 0x801448EC through this overlay mode 0 and mode 1 entry sequence'
   - - 772
     - asm
     - renderProjectScrollScratch
@@ -138,8 +140,10 @@ segments:
     - '@source: src/bof3/world/emitSemiTransSprite2.c'
     - '@behavior: Emits one semi-transparent sprite of the AREA121 sprite table. The draw-mode texture page word is 0x22C when the graph type reads 1 or 2 and 0x9C otherwise, and that DR_MODE is sized 0xC and appended to the primitive cursor at 0x8014598C under ordering-table index 1. The SPRT that follows is flagged semi-transparent, drawn in flat 0x80 grey with CLUT 0x7B80, and takes its width, height and two texture bytes from the four-byte entry of the byte table 0x801F6800 that the entry argument selects, then is appended at 0x14 bytes. The only caller at 0x801F40DC passes entries 4 and 5, which that table fills as 0x80 by 0x18 at texture (0, 0x38) and 8 by 0x18 at texture (0, 0x50).'
   - - 3864
-    - asm
-    - func_801F3B18
+    - c
+    - drawMaskedMarkerLayers
+    - '@source: src/bof3/world/drawMaskedMarkerLayers4.c'
+    - '@behavior: draws the AREA121 marker sprite layers selected by the shared field state and appends the transformed background panel'
   - - 4836
     - asm
     - renderAnchorQuadPanel

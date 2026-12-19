@@ -14,8 +14,8 @@ void stateClaimFreeRecord(void);
  * 0x801F5308 is the record pass over the 0x800E4800 table. This handler runs
  * the draw pass first and the record tick pass second, the order its own two
  * jal words give. */
-void func_801F5940(void);
-void func_801F5308(void);
+void drawEffectEntryPass(void);
+void tickCentreRimRecords(void);
 
 /* @source 0x801F3AA8
  * @behavior Overlay progress step handler, entry 4 of the nine-word handler
@@ -97,8 +97,8 @@ void stateCountdownRewindAdvance(
   if ((tick & 3) == 0) {
     stateClaimFreeRecord();
   }
-  func_801F5940();
-  func_801F5308();
+  drawEffectEntryPass();
+  tickCentreRimRecords();
   if (--scratchWorkPointerAt1[9] == 0) {
     work = scratchWorkPointerAt1;
     *(s32*)(work + 0xC) = -0x1000;

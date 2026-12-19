@@ -19,8 +19,8 @@ void stateClaimFreeRecord(void);
  * as the pass that reads and clears the claim flag this handler's spawn sets.
  * 0x801F5940 is the pass that follows it here and in the sibling handlers
  * 0x801F3AA8 and 0x801F3B5C of the same row. */
-void func_801F5308(void);
-void func_801F5940(void);
+void tickCentreRimRecords(void);
+void drawEffectEntryPass(void);
 
 /* Overlay quad renderer of this area, still anchored to its address: it primes
  * a four-vertex semi-transparent polygon through the shared primitive cursor,
@@ -126,8 +126,8 @@ void claimPassesIntegrateReload(
   if ((tick & 3) == 0) {
     stateClaimFreeRecord();
   }
-  func_801F5308();
-  func_801F5940();
+  tickCentreRimRecords();
+  drawEffectEntryPass();
   renderBeamBetweenPoints(scratchWorkPointerAt1 + 0x18,
                 scratchWorkPointerAt1 + 0x34, 0x40);
   work = scratchWorkPointerAt1;

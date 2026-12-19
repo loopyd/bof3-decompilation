@@ -9,7 +9,7 @@ extern u8* volatile workObjectPointer; /* @source 0x1F800044 @kind unknown */
  * Resident executable sound-cue dispatcher; consumes one u32 cue ID.
  */
 extern void dispatchSoundCue(u32 cue_id);
-void func_801F85F0(s32 arg0, s32 arg1, s16 arg2);
+void renderRotatingRingQuads(s32 arg0, s32 arg1, s32 arg2);
 
 /* @source 0x801F7320
  * @behavior Call the overlay helper at 0x801F85F0 with the signed work
@@ -35,7 +35,7 @@ void callDecrementTickQueue(void) {
   u16 countdown;
 
   work = workObjectPointer;
-  func_801F85F0(*(s16*)(work + 0x2E), *(s16*)(work + 0x30),
+  renderRotatingRingQuads(*(s16*)(work + 0x2E), *(s16*)(work + 0x30),
                 *(s16*)(work + 0x32));
   next = workObjectPointer;
   if ((*(u16*)(next + 0x5A) & 3) == 0) {

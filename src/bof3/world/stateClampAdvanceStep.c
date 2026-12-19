@@ -4,7 +4,7 @@
  * address and reloads the pointer for each of the four access groups below. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
-void func_801F38DC(void);
+void renderTexturedTrailQuads(void);
 
 /* @source 0x801F37A0
  * @behavior Overlay work-record step handler, entry 1 of the byte-1 handler
@@ -19,7 +19,7 @@ void func_801F38DC(void);
  *           0x08000000, so the interpolated +0x1C value cannot pass its limit.
  *           It then reloads the cell, sweeps the halfword at +0x20 down by
  *           0x200 with that store in the call delay slot of the overlay
- *           helper 0x801F38DC, reloads the cell again, and decrements the
+ *           helper renderTexturedTrailQuads, reloads the cell again, and decrements the
  *           countdown byte at +0x09 modulo 256. When the countdown reads zero
  *           it re-arms that byte with 0x10 through a fresh cell read and
  *           advances the record's byte at +0x01 by one, so the next frame
@@ -75,7 +75,7 @@ void stateClampAdvanceStep(
   }
   sweep = scratchpadWorkPointer;
   FIELD_REF(u16, sweep, 0x20) -= 0x200;
-  func_801F38DC();
+  renderTexturedTrailQuads();
   cursor = scratchpadWorkPointer;
   countdown = (u8)(cursor[9] - 1);
   cursor[9] = countdown;

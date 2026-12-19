@@ -11,7 +11,7 @@ void NO_SIBLING_CALLS dispatchWorkModePair(void)
 {
     GameEntry0StateHandler handlers[2] = {
         func_801AD3B4,
-        func_801AD218
+        stateResetInactiveWork
     };
     handlers[g_game_work->field_04]();
 }

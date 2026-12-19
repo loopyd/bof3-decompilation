@@ -10,8 +10,8 @@
 void bank2Init(void) {
   u16* state;
 
-  func_801BEDD0();
-  func_801A06D8();
+  initializeWorkRouteSteps();
+  updateWorkAreaRecords();
   runFrameFinalizationServices();
   state = &D_80143B92;
   (*state)++;

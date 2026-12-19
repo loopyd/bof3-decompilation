@@ -11,7 +11,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
  * GetTPage, SetDrawMode, SetPolyG4 and SetSemiTrans for the parts block at its
  * first argument, placed at the signed pair it takes second and third. This
  * payload only calls it, so the roles come from this call site. */
-void func_801F2DA0(u8* parts, s16 x, s16 y);
+void renderPartsQuadRing(u8* parts, s16 x, s16 y);
 
 /* @source 0x801F2CFC
  * @behavior State handler 1 of the byte-1 dispatch table 0x801F4890 for the
@@ -45,9 +45,9 @@ void func_801F2DA0(u8* parts, s16 x, s16 y);
  */
 void renderPartsCountdownExpiry(
     void) {
-  func_801F2DA0(workRecordSlot + 0x34,
-                *(s16*)(workRecordSlot + 0x2E),
-                *(s16*)(workRecordSlot + 0x30));
+  renderPartsQuadRing(workRecordSlot + 0x34,
+                      *(s16*)(workRecordSlot + 0x2E),
+                      *(s16*)(workRecordSlot + 0x30));
   *(u16*)(workRecordSlot + 0x2E) += 0x40;
   *(u16*)(workRecordSlot + 0x30) += 0x40;
   if (--workRecordSlot[9] == 0) {

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void func_801F31E8(s32* args, s32 offset);
+void renderOffsetQuadRing(s32* args, s32 offset);
 
 /* Shared published work-record pointer cell of the scratchpad. The original
  * materialises the cell address once and keeps the pointer in a register, which
@@ -17,7 +17,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           this entry is the state that follows that rise. It loads the work
  *           record published at the scratchpad cell 0x1F800044, copies the
  *           record's words at +0x34, +0x38 and +0x3C into a three-word local
- *           array, and calls the overlay draw routine at 0x801F31E8 with that
+ *           array, and calls the overlay draw routine renderOffsetQuadRing at 0x801F31E8 with that
  *           array and the fixed word 0x08000000. That routine adds its second
  *           argument to the array's third word before projecting it through
  *           0x801AFF04, so this handler draws the record's quad at the fixed
@@ -53,5 +53,5 @@ void renderQuadFixedOffset(void) {
   args[0] = FIELD_REF(s32, work, 0x34);
   args[1] = FIELD_REF(s32, work, 0x38);
   args[2] = FIELD_REF(s32, work, 0x3C);
-  func_801F31E8(args, 0x8000000);
+  renderOffsetQuadRing(args, 0x8000000);
 }

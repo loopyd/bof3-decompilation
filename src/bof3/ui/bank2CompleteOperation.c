@@ -11,8 +11,8 @@ void bank2CompleteOperation(void) {
   u8   local_ready;
   u16* state;
 
-  local_ready = func_801BF78C();
-  func_801A06D8();
+  local_ready = checkWorkRecordReadiness();
+  updateWorkAreaRecords();
   runFrameFinalizationServices();
   if (func_80162D00() && local_ready) {
     D_8014932E = 0;

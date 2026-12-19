@@ -36,7 +36,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           halfword, clears the handler index byte 0x04 so the next dispatch
  *           takes table word 0 and returns 0. The dispatcher narrows the answer
  *           to a signed byte, so only 0 and 1 travel back. Work word 0x14 keeps
- *           its address-anchored role: the same payload's func_801FD568 adds
+ *           its address-anchored role: the same payload's advanceWorkCursorMotion adds
  *           the caller's fifth argument to it and folds its high bits into the
  *           same depth halfword. The 0x240 bias, the direction the return value
  *           selects and the reason the index byte is cleared on the snap arm are

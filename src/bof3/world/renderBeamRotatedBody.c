@@ -12,14 +12,14 @@ void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 s32 func_8017A138(s32 arg0, s32 arg1);
 
-/* This overlay's own two drawing helpers: 0x801F34C8 emits the translucent
- * quad rotated a quarter turn per vertex around the passed screen point at the
- * passed extent and phase, and 0x801F3618 emits the semi-transparent gouraud
- * quad spanned by the two screen pairs with one converted extent and phase at
- * each end. */
-void func_801F34C8(s16 arg0, s16 arg1, s16 arg2, u16 arg3);
-void func_801F3618(s16 arg0, s16 arg1, s16 arg2, u16 arg3, s16 arg4, s16 arg5,
-                   s16 arg6, u16 arg7);
+/* This overlay's own two drawing helpers: renderBeamEndFan emits the eight
+ * translucent gouraud triangles of one rotated end cap around the passed
+ * screen point at the passed extent and phase, and renderBeamBodyQuads emits
+ * the two semi-transparent gouraud quads of the beam body spanned by the two
+ * screen pairs with one converted extent and phase at each end. */
+void renderBeamEndFan(s16 arg0, s16 arg1, s16 arg2, u16 arg3);
+void renderBeamBodyQuads(s16 arg0, s16 arg1, s16 arg2, u16 arg3, s16 arg4,
+                         s16 arg5, s16 arg6, u16 arg7);
 
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
@@ -46,9 +46,10 @@ typedef struct World03Area14514ScreenPoint {
  * is that width biased by the low bit of D_80143E6C, which is why the two ends
  * share the pair but not the result. The heading is offset by 0x400 for the
  * first end and by 0xC00 for the second, each masked to 16 bits, so the two
- * rotated end quads of func_801F34C8 are a quarter turn apart. Finally
- * func_801F3618 receives both projected screen pairs with their own extents
- * and phases and emits the gouraud body quad between them. Nothing is returned
+ * rotated end caps of renderBeamEndFan are a quarter turn apart. Finally
+ * renderBeamBodyQuads receives both projected screen pairs with their own
+ * extents and phases and emits the two gouraud body quads between them.
+ * Nothing is returned
  * and no other state is read.
  * @status exact
  * @match 100.00
@@ -79,13 +80,13 @@ void renderBeamRotatedBody(
   func_801AFFD8(arg0, &screen[2], &screen[3]);
   first_angle = (u16)(heading + 0x400);
   first_extent = screen[3].x + (D_80143E6C & 1);
-  func_801F34C8(screen[0].x, screen[0].y, first_extent, first_angle);
+  renderBeamEndFan(screen[0].x, screen[0].y, first_extent, first_angle);
 
   func_801AFFD8(arg1, &screen[2], &screen[3]);
   second_angle = (u16)(heading + 0xC00);
   second_extent = screen[3].x + (D_80143E6C & 1);
-  func_801F34C8(screen[1].x, screen[1].y, second_extent, second_angle);
+  renderBeamEndFan(screen[1].x, screen[1].y, second_extent, second_angle);
 
-  func_801F3618(screen[0].x, screen[0].y, first_extent, first_angle,
-                screen[1].x, screen[1].y, second_extent, second_angle);
+  renderBeamBodyQuads(screen[0].x, screen[0].y, first_extent, first_angle,
+                      screen[1].x, screen[1].y, second_extent, second_angle);
 }

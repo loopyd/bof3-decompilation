@@ -16,7 +16,7 @@ typedef struct ShopPriceRowList {
 
 /* Local view of the panel task root this step reads. Its prefix repeats the
  * shared panel layout (the two origin halfwords at +0x04 and +0x06, same as
- * func_801E3284); the bytes the row loop reads follow it and the row-list
+ * drawShopItemDetail); the bytes the row loop reads follow it and the row-list
  * pointer closes the run at +0x20. Only the offsets this body reads are named,
  * and the roles no byte proves stay address anchored. */
 typedef struct ShopPriceListTask {
@@ -55,7 +55,7 @@ typedef struct ShopPriceListTask {
  *           record and the buffer text with the literal shade 7 at the row's
  *           own y, then every highlighted row draws again with its computed
  *           shade and mode two pixels up, and the position is restored before
- *           the step. The panel frame func_801DD350 closes the body at (x, y)
+ *           the step. The panel frame renderPanelFrame closes the body at (x, y)
  *           with the constants 0x14 and 0x13.
  * @status exact
  * @match 100.00
@@ -115,5 +115,5 @@ void drawShopPriceList(PanelTask* task) {
     }
     y += 0xD;
   }
-  func_801DD350((s16)view->x, (s16)view->field_06, 0x14, 0x13);
+  renderPanelFrame((s16)view->x, (s16)view->field_06, 0x14, 0x13);
 }

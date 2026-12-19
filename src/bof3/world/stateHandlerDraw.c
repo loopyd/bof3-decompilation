@@ -9,7 +9,7 @@ extern u8 D_80144F28;
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
-void func_801F3244(void);
+void renderPartsTexturedQuad(void);
 
 /* @source 0x801F319C
  * @behavior State handler 1 of the byte-2 dispatch table based at 0x801F489C
@@ -46,5 +46,5 @@ void stateHandlerDraw(void) {
   if (func_8015B5D4((u32)&D_80144F28, 0x28) != 0) {
     workRecordSlot[2] = workRecordSlot[2] + 1;
   }
-  func_801F3244();
+  renderPartsTexturedQuad();
 }

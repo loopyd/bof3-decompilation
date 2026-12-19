@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-/* Work-record pointer cell of this overlay. func_801172D0 seeds a record in it,
+/* Work-record pointer cell of this overlay. seedWorkRecordTable seeds a record in it,
  * claimFixedSpawn and claimDescendSpawn publish the record they claim in it, and the
  * record pass stateRunRecordPass walks the sixteen records of the 0x800E4800 table
  * by repointing it. The word is zero in the image and lies inside the Splat
@@ -17,10 +17,10 @@ extern u8* workRecordCursor; /* @source 0x801181DC @kind data */
  * published work object's byte at offset 1 reads 3. It moves the work record
  * published in workRecordCursor by adding the record's word at 0x14 to its word at
  * 0x04 and its word at 0x18 to its word at 0x08: the position pair
- * func_801172D0 seeds from the shared coordinate triple, moved per frame by the
+ * seedWorkRecordTable seeds from the shared coordinate triple, moved per frame by the
  * random angle-step velocity pair it stores in those two words. Between those
  * two stores it decrements the record fade byte at 0x03, the single value the
- * renderer func_801170D8 passes as the color component of every channel the
+ * renderer renderTintedRecordQuad passes as the color component of every channel the
  * bits of byte 0x26 select, and it re-reads the pointer cell for the countdown
  * byte at 0x02 that claimRecordSeedPosition
  * seeds to 0x20. When that countdown reaches zero it reads the cell a third time

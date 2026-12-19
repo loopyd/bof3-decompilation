@@ -4,7 +4,7 @@
  * @behavior panel state dispatcher sibling of dispatchPriceListState: calls the handler
  *           D_801E5E2C[shopPanelRoot->state] selected by the panel task root's
  *           state byte with no arguments (framed jalr), then forwards the same
- *           panel task root to the shop panel step func_801DC6FC. The three
+ *           panel task root to the shop panel step renderEquipCategoryAvailability. The three
  *           pointer entries present in the shipped payload are noopHandler
  *           (0x801E2800), advancePanelXClamp2 and retreatPanelXTo75.
  * @status exact
@@ -13,5 +13,5 @@
  */
 void dispatchPanelState1(void) {
   D_801E5E2C[shopPanelRoot->state]();
-  func_801DC6FC(shopPanelRoot);
+  renderEquipCategoryAvailability(shopPanelRoot);
 }

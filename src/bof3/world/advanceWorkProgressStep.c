@@ -16,7 +16,7 @@ void claimFreeWorkRecord(void);
  * halfword at 0x800E48E4 by 0x10. 0x801F3E7C is the record pass over the
  * 0x800E4800 table that ticks and draws the active records. */
 void drawEffectEntriesAdvance(void);
-void func_801F3E7C(void);
+void tickCentreRimRecords(void);
 
 /* @source 0x801F3598
  * @behavior Overlay progress step handler. It reads the byte at offset 0x06 of
@@ -87,7 +87,7 @@ void advanceWorkProgressStep(
     claimFreeWorkRecord();
   }
   drawEffectEntriesAdvance();
-  func_801F3E7C();
+  tickCentreRimRecords();
   if (--D_1F800044[9] == 0) {
     work = D_1F800044;
     *(s32*)(work + 0xC) = -0x1000;

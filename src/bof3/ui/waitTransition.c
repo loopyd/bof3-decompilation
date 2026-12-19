@@ -17,7 +17,7 @@ void waitTransition(u32 arg0) {
       yieldCallbackSlotScheduler(1);
       break;
     }
-    func_801991B8();
+    runFrontWorkServices();
     if (effectBusy == 0) {
       break;
     }

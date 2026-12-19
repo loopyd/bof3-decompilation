@@ -44,6 +44,8 @@ sources = [
     "src/bof3/scenario/runSubstateController.c",
     "src/bof3/scenario/runPrimarySubstateSequence.c",
     "src/bof3/scenario/commitStagesRouteSteps.c",
+    "src/bof3/scenario/renderSegmentKeyLines.c",
+    "src/bof3/scenario/renderWorkRecordSprite.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena04_00_symbols.c",

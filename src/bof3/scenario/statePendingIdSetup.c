@@ -61,7 +61,7 @@ void func_801A78F8(void);
 void func_801BFE34(u32 arg0, u32 arg1, u32 arg2);
 
 /* Overlay-local helper the arms of worlds 0x35 and 0x5E invoke. */
-void func_801FCD38(void);
+void dispatchSceneHandlerPair(void);
 
 /* @source 0x801F7300
  * @behavior Word 1 of the three-word outer state table at 0x801FE3D8, which
@@ -90,7 +90,7 @@ void func_801FCD38(void);
  * 6) through runSceneHandler and dispatchSceneHandler, phases 0 and 5 dispatching
  * nothing. World 0x35 dispatches handler 0 and clears g_ScenarioProgress with
  * 0x80146865..0x80146867 when flag 0xB reads clear, and when flag 0xE reads set
- * while flag 0x11 reads clear arms D_8014832E with 0x1F and runs func_801FCD38.
+ * while flag 0x11 reads clear arms D_8014832E with 0x1F and runs dispatchSceneHandlerPair.
  * World 0x4C requires flag 0x2C set and flag 0x3F clear, then clears the same
  * four state bytes, sets flag 0x3F and runs func_801A78F8. World 0x57 takes the
  * address of the shared state byte D_80146866 (0x80146866) once and switches on
@@ -103,9 +103,9 @@ void func_801FCD38(void);
  * World 0x5E switches on that state byte again: state 1 arms D_8014832E with
  * 0x1F when flag 0xF reads clear, state 2 stores 0x480 in the shared counter
  * halfword D_8014932C (0x8014932C), clears 0x80146867 and D_8014832E, stores 2
- * in D_80149333 (0x80149333) and runs func_801FCD38 when flag 0x13 reads clear;
+ * in D_80149333 (0x80149333) and runs dispatchSceneHandlerPair when flag 0x13 reads clear;
  * it then requires flag 0x11 set and flag 0x3B clear, sets flag 0x3B, clears
- * D_8014832E, runs func_801FCD38, requests secondary state 0x1E through
+ * D_8014832E, runs dispatchSceneHandlerPair, requests secondary state 0x1E through
  * D_80146875 and primary state 6 through D_80146874. Worlds 0x2D, 0x41, 0x57
  * and 0x10 fall into the clearing tail, which clears g_ScenarioProgress,
  * 0x80146865, 0x80146866 and 0x80146867 in that order. Takes no arguments and
@@ -195,7 +195,7 @@ void statePendingIdSetup(void) {
     if (func_8015B5D4(D_8014686C, 0xE) != 0 &&
         func_8015B5D4(D_8014686C, 0x11) == 0) {
       D_8014832E = 0x1F;
-      func_801FCD38();
+      dispatchSceneHandlerPair();
     }
   }
   if (D_80143F00 == 0x4C) {
@@ -274,7 +274,7 @@ void statePendingIdSetup(void) {
         D_80146867 = 0;
         D_80149333 = 2;
         D_8014832E = 0;
-        func_801FCD38();
+        dispatchSceneHandlerPair();
       }
       break;
     }
@@ -282,7 +282,7 @@ void statePendingIdSetup(void) {
         func_8015B5D4(D_8014686C, 0x3B) == 0) {
       func_8015B580(D_8014686C, 0x3B);
       D_8014832E = 0;
-      func_801FCD38();
+      dispatchSceneHandlerPair();
       D_80146875 = 0x1E;
       D_80146874 = 6;
     }

@@ -35,7 +35,7 @@ extern s16 func_8015477C(s32 x, s32 y);
 
 /* The overlay record draw routine this step finishes with, called with a zero
  * mode argument. It is a later code span of this same overlay. */
-void func_801F381C(s32 arg0);
+void renderCellOrientedQuad(s32 arg0);
 
 /* @source 0x801F3C54
  * @behavior Byte-2 state handler that the overlay's second byte-2 dispatch
@@ -157,5 +157,5 @@ void statePoseTablesInside(
   FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 3;
 
 draw:
-  func_801F381C(0);
+  renderCellOrientedQuad(0);
 }

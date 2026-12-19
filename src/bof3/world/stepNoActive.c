@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-u32 func_801F2EC4(void);
+u32 stepClaimedWorkRecords(void);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070
@@ -59,7 +59,7 @@ extern void stateClearWorkHead(void);
  */
 void stepNoActive(
     void) {
-  if ((func_801F2EC4() & 0xFF) == 0) {
+  if ((stepClaimedWorkRecords() & 0xFF) == 0) {
     stateClearWorkHead();
   }
 }

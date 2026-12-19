@@ -12,7 +12,7 @@ extern void stateClearWorkHead(void);
  *           runs the 0x800E4800 work-record step stateStepWorkRecords, which walks
  *           the 0x10 records of the 0x18-byte-stride block whose occupancy
  *           bytes start at 0x800E4815, draws each occupied record through
- *           func_801F2EC8 and answers 1 when any record was occupied, 0 when
+ *           renderWorkRecordQuad and answers 1 when any record was occupied, 0 when
  *           none was. Only while that answer reads 0 - no record of the
  *           shared work area is active - does it reach the shared work-flag
  *           reset stateClearWorkHead, so the overlay clears the shared flags on a

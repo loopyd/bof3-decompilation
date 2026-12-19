@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void func_801F34B8(void);
-u32 func_801F3034(void);
+void advanceQuadMotionRecords(void);
+s32 dispatchWorkRecordHandlers(void);
 
 /* @source 0x801F2CC8
  * @behavior Overlay step handler, entry 1 of the local state-byte-1 handler
@@ -36,8 +36,8 @@ void stateAdvanceIdle(void) {
   u32 unusedFrameSlot[4];
 
   (void)unusedFrameSlot;
-  func_801F34B8();
-  if ((func_801F3034() & 0xFF) == 0) {
+  advanceQuadMotionRecords();
+  if ((dispatchWorkRecordHandlers() & 0xFF) == 0) {
     SPAD_PTR_SLOT(u8, 0x44)[1]++;
   }
 }

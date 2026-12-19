@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
-void func_801172D0(void);
+void seedWorkRecordTable(void);
 
 /* Published work object of the shared main executable, read through the
  * scratchpad pointer cell 0x1F800044. */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* View of the spawn coordinate triple the work object carries at 0x34/0x38/0x3C,
- * the three words func_801172D0 copies into every record of the 0x800E4800 work
+ * the three words seedWorkRecordTable copies into every record of the 0x800E4800 work
  * table. Fields are declared in the order the original stores them, not in
  * address order. */
 typedef struct {
@@ -24,10 +24,10 @@ typedef struct {
  * object at the scratchpad pointer cell 0x1F800044 still reads 0. It stores the
  * spawn coordinate triple into that object, word 0x38 taking 0x548000, word
  * 0x34 taking 0x0B8000 and word 0x3C taking 0x01000000; those are the words
- * func_801172D0 and claimRecordSeedPosition
+ * seedWorkRecordTable and claimRecordSeedPosition
  * copy into the position triple at 0x04/0x08/0x0C of every 0x28-byte work
  * record and that the step handlers add their velocity words to, and read as
- * 16.16 fixed point they are 84.5, 11.5 and 256.0. It then calls func_801172D0,
+ * 16.16 fixed point they are 84.5, 11.5 and 256.0. It then calls seedWorkRecordTable,
  * which republishes the 0x800E4800 work table in workRecordCursor and rewrites all
  * sixteen records from this object, giving each a rand() velocity pair at
  * 0x14/0x18, claim byte 0 = 1 and step byte 1 = 0. Finally it re-reads the
@@ -51,7 +51,7 @@ void bootCoordinateTripleRecords(void) {
   pos->y = y;
   pos->x = x;
   pos->z = 0x1000000;
-  func_801172D0();
+  seedWorkRecordTable();
   work = scratchpadWorkPointer;
   work[1] = work[1] + 1;
 }

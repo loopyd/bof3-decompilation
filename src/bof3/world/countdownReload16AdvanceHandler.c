@@ -16,7 +16,7 @@
  *           is 0x801F5FC0 (`cmp` of the payload word against 0x801F4FB8), the
  *           second entry of the three-word handler row based at 0x801F5FBC
  *           (0x801F4F60, 0x801F4FB8, 0x801F4FEC; the row ends where the script
- *           blob at 0x801F5FC8 begins). func_801F4E7C walks the 16 records of
+ *           blob at 0x801F5FC8 begins). renderSectorRecordPass walks the 16 records of
  *           stride 0x1C at 0x800E4800, skips the ones whose lead byte is zero,
  *           scales each record's byte +0x01 by four onto that 0x801F5FBC base,
  *           `jalr`s the selected entry with the record pointer in $a0, and then

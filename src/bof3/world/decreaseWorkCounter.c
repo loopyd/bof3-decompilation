@@ -6,10 +6,13 @@
  */
 extern void stateClearWorkHead(void);
 
-/* Overlay draw routine at 0x801F3030, still unlifted assembly inside this
- * target, so only its prototype is declared. It takes one mode argument whose
+/* Scratchpad work-record pointer cell at 0x1F800044. */
+extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
+
+/* Overlay rotated panel grid draw routine at 0x801F3030, lifted in this
+ * target as renderRotatedPanelGrid. It takes one signed mode argument whose
  * low byte it reads back off its own frame. */
-void func_801F3030(s32 mode);
+void renderRotatedPanelGrid(s32 mode);
 
 /* @source 0x801F2FC4
  * @behavior Decrements byte +9 of the shared scratch work record published
@@ -24,9 +27,9 @@ void func_801F3030(s32 mode);
  * @residual none
  */
 void decreaseWorkCounter(void) {
-  PSX_REF(u8* volatile, SPAD_ADDRESS(0x44))[9] -= 4;
-  if (PSX_REF(u8* volatile, SPAD_ADDRESS(0x44))[9] == 0) {
+  D_1F800044[9] -= 4;
+  if (D_1F800044[9] == 0) {
     stateClearWorkHead();
   }
-  func_801F3030(PSX_REF(u8* volatile, SPAD_ADDRESS(0x44))[9]);
+  renderRotatedPanelGrid(D_1F800044[9]);
 }

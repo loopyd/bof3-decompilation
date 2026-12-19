@@ -11,8 +11,8 @@ void bank2AdvanceWhenReady(void) {
   u8   local_ready;
   u16* state;
 
-  local_ready = func_801BF11C();
-  func_801A06D8();
+  local_ready = advanceWorkRecordStages();
+  updateWorkAreaRecords();
   runFrameFinalizationServices();
   if (func_80162D00() && local_ready && D_80149332 == 0) {
     state = &D_80143B92;
