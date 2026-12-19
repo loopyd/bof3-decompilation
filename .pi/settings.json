@@ -2,7 +2,7 @@
   "sessionDir": ".pi/sessions",
   "defaultProvider": "ninerouter",
   "defaultModel": "qwen-combo",
-  "defaultThinkingLevel": "xhigh",
+  "defaultThinkingLevel": "medium",
   "subagents": {
     "defaultModel": "ninerouter/qwen-combo"
   }
