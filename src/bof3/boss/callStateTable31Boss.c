@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's handler run: the reviewed Splat layout places the payload's
- * trailing pointer and text block in the `textbin` row D_800C3174, and the run
+ * trailing pointer and text block in the `textbin` row stateStepDataTable, and the run
  * of in-image code pointers starts at 0x800C319C with this overlay's entry
  * setup 0x800C1894. This dispatcher indexes that run from its word 12, the
  * interior word 0x800C31CC, whose entries are 0x801E3BAC, 0x801E3BD0,

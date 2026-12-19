@@ -7,7 +7,7 @@ typedef void (*Boss02513StepHandler)(u8 index);
  * 0x148 bytes of the segment. 0x800C3174 is that row's own label and
  * 0x800C318C is the word at its +0x18, so the second is referenced as its own
  * data symbol rather than as a row start. */
-extern u8 D_800C3174; /* @source 0x800C3174 @kind data */
+extern u8 stateStepDataTable; /* @source 0x800C3174 @kind data */
 extern u8 D_800C318C; /* @source 0x800C318C @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -79,7 +79,7 @@ void publishDataBattlerFields(
   u8 *work;
 
   work = D_801EB4E8;
-  FIELD_REF(void *, work, 0xECu) = &D_800C3174;
+  FIELD_REF(void *, work, 0xECu) = &stateStepDataTable;
   FIELD_REF(Boss02513StepHandler, work, 0xE4u) =
       callIndexedHandler20;
   FIELD_REF(void *, work, 0xE8u) = &D_800C318C;

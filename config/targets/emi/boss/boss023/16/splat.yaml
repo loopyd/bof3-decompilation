@@ -67,5 +67,5 @@ segments:
     - '@behavior: Second shared battle hook of this overlay: calls the main-program helper at 0x800AC934 for owner ids 0, 1 and 2 in ascending order, then returns.'
   - - 576
     - textbin
-    - D_800C1A40
+    - resourceStepData
 - - 684

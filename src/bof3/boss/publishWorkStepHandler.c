@@ -5,7 +5,7 @@ typedef void (*Boss03113StepHandler)(u8 index);
 /* This payload's last data row: the 0x68-byte `textbin` run the Splat layout
  * keeps from 0x800C1AB8 to the end of the segment at 0x800C1B20. This function
  * publishes the row base into the work record. */
-extern u8 D_800C1AB8; /* @source 0x800C1AB8 @kind data */
+extern u8 stepDispatchTable; /* @source 0x800C1AB8 @kind data */
 
 /* Word +0x0C of that same row, the halfword run the work record keeps beside it
  * and not a row boundary, so it is declared at its own address rather than as a
@@ -58,7 +58,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void publishWorkStepHandler(void) {
   u8 *work = D_801EB4E8;
 
-  FIELD_REF(void *, work, 0xECu) = &D_800C1AB8;
+  FIELD_REF(void *, work, 0xECu) = &stepDispatchTable;
   FIELD_REF(Boss03113StepHandler, work, 0xE4u) =
       callIndexedHandler;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1AC4;

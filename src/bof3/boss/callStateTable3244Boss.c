@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's second handler table: the run of code pointers inside the
- * reviewed `textbin` row D_800C3174, which places the words, so the table is
+ * reviewed `textbin` row stateStepDataTable, which places the words, so the table is
  * only referenced here. Entry 0 is this overlay's 0x800C1DCC (installs the
  * overlay's hooks and work bytes), entries 2, 5, 6, 12 and 13 are this
  * overlay's 0x800C1E34, 0x800C1EC8, 0x800C2030, 0x800C1F0C and 0x800C1F90, and

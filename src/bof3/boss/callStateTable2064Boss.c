@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run: the payload's reviewed `textbin` row D_800C2020
+/* This overlay's handler run: the payload's reviewed `textbin` row stepDispatchTable
  * spans 0x800C2020 through 0x800C20BF. Its first five words are a small record
  * (0x04040000, 0x02020303, 0, 0x06010600, 0xFFFFFFFF) and the thirty-five words
  * from 0x800C2034 to 0x800C20BC are in-image code pointers, this payload's

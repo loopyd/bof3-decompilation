@@ -18,7 +18,7 @@ typedef struct Boss03616PublishWork {
  * payload's dispatchers index with a work byte. 0x800C202C is that record's
  * +0xC word, 0x06010600, inside the row and not a row boundary, so it is
  * referenced as its own data symbol rather than as a row start. */
-extern u8 D_800C2020; /* @source 0x800C2020 @kind data */
+extern u8 stepDispatchTable; /* @source 0x800C2020 @kind data */
 extern u8 D_800C202C; /* @source 0x800C202C @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -66,7 +66,7 @@ void publishStepDataFlag4(
   Boss03616PublishWork *work = (Boss03616PublishWork *)D_801EB4E8;
   u8 *state;
 
-  work->data_row = &D_800C2020;
+  work->data_row = &stepDispatchTable;
   work->step_handler = callIndexedHandler30;
   work->step_data = &D_800C202C;
   state = SPAD_PTR_SLOT(u8, 0x44u);

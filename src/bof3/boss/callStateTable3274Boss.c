@@ -4,7 +4,7 @@
  * in-image code pointers, this payload's functions plus shared main-executable
  * handlers, and the word at 0x800C32A8 is not a pointer, so the run ends there.
  * The reviewed Splat layout places those words in the trailing `textbin` row
- * D_800C3174, so the run is only referenced here. This dispatcher indexes it
+ * stateStepDataTable, so the run is only referenced here. This dispatcher indexes it
  * from 0x800C3274, an interior word of the run, and the reachable entries are
  * 0x800C1F0C, 0x800C1F90, 0x801E3BAC, 0x801E3BD0, 0x801E3BAC, 0x801E4490,
  * 0x800C2074, 0x801E4928 and then the five-entry 0x800C3294 handler table of

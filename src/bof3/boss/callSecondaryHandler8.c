@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* The overlay's pointer run is the reviewed `textbin` row D_800C1C2C, which
+/* The overlay's pointer run is the reviewed `textbin` row stateHandlerPointerTable, which
  * covers 0x800C1C2C through the payload's last word and is placed whole by the
  * Splat layout, so only the entry base this dispatcher indexes is named here.
  * From 0x800C1C70 the run holds 0x801E3BAC, 0x801E3BD0, 0x801E3BAC, 0x801E4490,

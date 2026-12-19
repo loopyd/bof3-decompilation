@@ -18,7 +18,7 @@ typedef struct Boss02416PublishWork {
  * holds start at 0x800C1B58, at 0x800C1B88 and at 0x800C1BC4. 0x800C1B50 is
  * that record's +0xC word, inside the row and not a row boundary, so it is
  * referenced as its own data symbol rather than as a row start. */
-extern u8 D_800C1B44; /* @source 0x800C1B44 @kind data */
+extern u8 resourceStepData; /* @source 0x800C1B44 @kind data */
 extern u8 D_800C1B50; /* @source 0x800C1B50 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -66,7 +66,7 @@ void publishWorkStepFlag8(
   Boss02416PublishWork *work = (Boss02416PublishWork *)D_801EB4E8;
   u8 *state;
 
-  work->data_row = &D_800C1B44;
+  work->data_row = &resourceStepData;
   work->step_handler = callIndexedHandler26;
   work->step_data = &D_800C1B50;
   state = SPAD_PTR_SLOT(u8, 0x44u);

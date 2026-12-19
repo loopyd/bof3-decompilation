@@ -8,7 +8,7 @@ typedef void (*Boss03616Handler)(void);
  * entry 2 = 0x800C1B6C, entry 3 = 0x800C1EE4, the byte-2 work dispatcher of this
  * overlay, whose word is the last one of the run. The base is the thirty-second
  * word of the thirty-five-word in-image code pointer run the textbin row
- * D_800C2020 covers, so it binds as its own data symbol rather than a row
+ * stepDispatchTable covers, so it binds as its own data symbol rather than a row
  * boundary, as the run stays one reviewed row.
  */
 extern Boss03616Handler D_800C20B0[]; /* @source 0x800C20B0 @kind data */

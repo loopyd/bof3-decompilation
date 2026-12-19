@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's handler run based at 0x800C1D68 sits inside the 0xDC-byte
- * `textbin` row D_800C1D04 that Splat places after this payload's code. Its
+ * `textbin` row stateStepDataTable that Splat places after this payload's code. Its
  * twelve words are this payload's own step setup 0x800C1994 followed by the
  * shared main-program handlers 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980,
  * 0x801E3A00, 0x801E3B68, 0x801E4AE8, 0x801E4D8C, 0x801E4F64, 0x801E52E8 and

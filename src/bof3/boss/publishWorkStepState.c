@@ -8,7 +8,7 @@ typedef void (*Boss02316StepHandler)(u8 index);
  * words inside that same row, so each is referenced as its own data symbol
  * rather than as a row start. The row's pointer run starts at 0x800C1A70,
  * whose entry 0 is this function's address 0x800C1848. */
-extern u8 D_800C1A40; /* @source 0x800C1A40 @kind data */
+extern u8 resourceStepData; /* @source 0x800C1A40 @kind data */
 extern u8 D_800C1A4C; /* @source 0x800C1A4C @kind data */
 extern u8 D_800C1A58; /* @source 0x800C1A58 @kind data */
 extern u8 D_800C1A60; /* @source 0x800C1A60 @kind data */
@@ -56,7 +56,7 @@ void publishWorkStepState(void) {
     FIELD_REF(void *, work, 0xECu) = &D_800C1A4C;
   } else {
     work = D_801EB4E8;
-    FIELD_REF(void *, work, 0xECu) = &D_800C1A40;
+    FIELD_REF(void *, work, 0xECu) = &resourceStepData;
   }
   if (SPAD_PTR_SLOT(u8, 0x44u)[5] == 3) {
     work = D_801EB4E8;

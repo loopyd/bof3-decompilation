@@ -23,7 +23,7 @@ typedef struct Boss03216PublishWork {
  * generated undefined_syms_auto.txt binds both words, so these declarations
  * need no map row.
  */
-extern u8 D_800C1C2C; /* @source 0x800C1C2C @kind data */
+extern u8 stateHandlerPointerTable; /* @source 0x800C1C2C @kind data */
 extern u8 D_800C1C38; /* @source 0x800C1C38 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -80,7 +80,7 @@ void publishWorkStepBit(
   Boss03216PublishWork *work = (Boss03216PublishWork *)D_801EB4E8;
   u8 *state;
 
-  work->data_row = &D_800C1C2C;
+  work->data_row = &stateHandlerPointerTable;
   work->step_handler = callIndexedHandler;
   work->step_data = &D_800C1C38;
   state = SPAD_PTR_SLOT(u8, 0x44u);

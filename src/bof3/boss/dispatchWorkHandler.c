@@ -28,7 +28,7 @@ extern Boss03616StepTable workPhaseHandlers; /* @source 0x800C1804 @kind data */
  * register, and the epilogue leaves the selected handler's $v0 untouched, so
  * this function returns whatever that handler returns. The payload holds no jal
  * naming 0x800C1EE4; the single in-image pointer word that names it is
- * 0x800C20BC, the last word of the reviewed run D_800C2020 and the base the
+ * 0x800C20BC, the last word of the reviewed run stepDispatchTable and the base the
  * byte-1 dispatcher at 0x800C1EA0 indexes. Its 24-instruction, 96-byte body
  * measured equal to the previously lifted sibling
  * dispatchStateByte1Table1804BossBoss05016_800C19A8 in every word but the

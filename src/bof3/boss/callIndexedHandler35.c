@@ -6,7 +6,7 @@ typedef void (*Boss03616Handler)(void);
  * Handler table at 0x800C2074, the base this dispatcher's scaled index is added
  * to: entry 0 = 0x800C1B5C and entry 1 = 0x800C1B64 (inert handlers), entry 2 =
  * 0x800C1B6C, entry 3 = 0x800C1CDC, entry 4 = 0x801E52E8, which is outside this
- * payload. The base sits inside the pointer run the textbin row D_800C2020
+ * payload. The base sits inside the pointer run the textbin row stepDispatchTable
  * covers, so it binds as its own data symbol rather than a row boundary.
  */
 extern Boss03616Handler D_800C2074[]; /* @source 0x800C2074 @kind data */

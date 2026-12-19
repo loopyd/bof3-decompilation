@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's handler run begins at 0x800C1D2C, the first code pointer of the
- * 0xDC-byte `textbin` row D_800C1D04 that Splat places after this payload's code;
+ * 0xDC-byte `textbin` row stateStepDataTable that Splat places after this payload's code;
  * the ten words before it are byte-sized game data, not pointers. From 0x800C1D2C
  * the run starts with this payload's entry point 0x800C1860, then the shared
  * main-program handlers 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980,

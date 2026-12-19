@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's handler table: the run of code pointers starting at
- * 0x800C31F0 and reaching the reviewed `textbin` row D_800C3174, which places
+ * 0x800C31F0 and reaching the reviewed `textbin` row stateStepDataTable, which places
  * the words, so the table is only referenced here. Entry 0 is this overlay's
  * 0x800C1BB0, entries 1 through 5 are shared main-executable handlers
  * (0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980, 0x801E3A00), entry 6 is

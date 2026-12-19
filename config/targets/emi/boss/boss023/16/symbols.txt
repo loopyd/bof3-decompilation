@@ -9,5 +9,5 @@ publishBattleHooks19 = 0x800C1984;
 noopStub = 0x800C19BC;
 initProgressFlagBit = 0x800C19C4;
 stateOwnerRecordHeads = 0x800C1A10;
-D_800C1A40 = 0x800C1A40;
+resourceStepData = 0x800C1A40;
 advanceFrontWorkSequence = 0x8014D978;

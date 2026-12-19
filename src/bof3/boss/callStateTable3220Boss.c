@@ -5,12 +5,12 @@
  * interleaved with shared main-executable handlers (0x801E52E8, 0x801E35D8,
  * 0x801E3638, 0x801E3980, 0x801E3A00, 0x801E4AE8, 0x801E4D8C, 0x801E4F64,
  * 0x801E5288), and word 0 is this payload's 0x800C1BB0. The run sits inside the
- * reviewed trailing `textbin` row D_800C3174, so it is only referenced here, and
+ * reviewed trailing `textbin` row stateStepDataTable, so it is only referenced here, and
  * the sibling byte-1 dispatcher at 0x800C1B6C indexes that same interior base.
  * This dispatcher is word 6 of that run, at 0x800C3208, and it indexes the
  * six-word table that follows the run at 0x800C3220: 0x801E3BAC, 0x801E3BD0,
  * 0x801E3BAC, 0x801E4490, this payload's 0x800C1CB0 and 0x801E4928. The table
- * also lies in the D_800C3174 row and ends where the next run starts, at
+ * also lies in the stateStepDataTable row and ends where the next run starts, at
  * 0x800C3238, so the run stays one reviewed row and this declaration binds only
  * the word the scaled index is added to. */
 extern void (*D_800C3220[])(void); /* @source 0x800C3220 @kind data */

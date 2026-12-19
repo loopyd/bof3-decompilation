@@ -6,7 +6,7 @@
  * (0x800C2184), saves the low byte of each halfword it overwrites into these two
  * cells as it replaces the record's 0x80145F18/0x80145F1A pair with the
  * 0x80145F20/0x80145F22 pair,
- * so both cells sit in the zero tail of this payload's D_800C3174 table run and
+ * so both cells sit in the zero tail of this payload's stateStepDataTable table run and
  * start at zero. Nothing else in the payload reads or writes them. */
 extern u8 D_800C32B4; /* @source 0x800C32B4 @kind unknown */
 extern u8 D_800C32B8; /* @source 0x800C32B8 @kind unknown */

@@ -42,7 +42,7 @@ typedef struct Boss03616EnemyWorkHead {
 /* @source 0x800C1B6C
  * @behavior Overlay work-state handler: the payload's in-image pointer words
  *           that name it are 0x800C207C, entry 6 of the byte-2 run based at the
- *           interior word 0x800C2064 of the reviewed row D_800C2020 (and entry
+ *           interior word 0x800C2064 of the reviewed row stepDispatchTable (and entry
  *           4 of the byte-2 run based at 0x800C206C), and 0x800C20B8, entry 2
  *           of the run tail based at 0x800C20B0 that the byte-indexed
  *           dispatcher at 0x800C1D40 indexes; no jal in the payload names it.

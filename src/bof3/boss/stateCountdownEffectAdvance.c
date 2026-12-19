@@ -42,7 +42,7 @@ extern u8 func_801E30F8(void); /* @source 0x801E30F8 */
 /* @source 0x800C1980
  * @behavior Overlay work-state handler: the payload's only in-image word that
  *           names it is 0x800C2068, entry 1 of the byte-2 dispatch run based at
- *           the interior word 0x800C2064 of the reviewed row D_800C2020 (the
+ *           the interior word 0x800C2064 of the reviewed row stepDispatchTable (the
  *           same word is entry 13 of the byte-1 run based at 0x800C2034), so
  *           no jal in the payload names it. It loads the work-record pointer
  *           published at the scratchpad pointer cell 0x1F800044, decrements
