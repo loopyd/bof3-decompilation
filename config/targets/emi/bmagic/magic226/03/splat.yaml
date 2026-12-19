@@ -61,8 +61,8 @@ segments:
     - '@behavior: Work-byte-1 handler 2: accumulates work deltas into 0x34/0x38/0x3C and adjusts 0x14, adds 6 to byte 0xB, conditionally claims a slot from shared word 0x80143E6C low bits, then decrements byte 9 and on zero seeds 0x20 pool records with table bytes 0x801F0C58/0x801F0C5C, adds 0x14 to 0x801492D8, requests resource 0x101, seeds byte 9 with 8 and advances work byte 2.'
   - - 2368
     - c
-    - stepParitySeedHalfword
-    - '@source: src/bof3/bmagic/stepParitySeedHalfword.c'
+    - stepParityBitSeed
+    - '@source: src/bof3/bmagic/stepParityBitSeed.c'
     - '@behavior: Work-byte-1 handler 3: steps shared halfword 0x801492D8 by 0x14 up when work bit 0 of byte 9 is set and down otherwise, decrements byte 9, and on zero seeds 0x801492D8 with -0x2AA, sets byte 9 to 0x3C and advances work byte 2.'
   - - 2544
     - c

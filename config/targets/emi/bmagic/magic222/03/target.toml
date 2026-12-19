@@ -17,7 +17,7 @@ sources = [
     "src/bof3/bmagic/stateCountdownRearmAdvance2.c",
     "src/bof3/bmagic/initWorkSlotTables.c",
     "src/bof3/bmagic/stateSetupWorkTransform.c",
-    "src/bof3/bmagic/stateSeedEightSlots.c",
+    "src/bof3/bmagic/stateSeedSlotBatch.c",
     "src/bof3/bmagic/claimSlotSeedTint.c",
     "src/bof3/bmagic/fadeTintTripletAdvance.c",
     "src/bof3/bmagic/renderFanTriangleRing.c",

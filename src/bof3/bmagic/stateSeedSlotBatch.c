@@ -64,7 +64,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  * @match 100.00
  * @residual none
  */
-void stateSeedEightSlots(void) {
+void stateSeedSlotBatch(void) {
   u8 *work;
   u8 *published;
   u8 *record;

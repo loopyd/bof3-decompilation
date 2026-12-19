@@ -33,7 +33,7 @@ extern u16 D_801492D8; /* @source 0x801492D8 @kind unknown */
  * @match 100.00
  * @residual none
  */
-void stepParitySeedHalfword(void) {
+void stepParityBitSeed(void) {
   u16 *half;
   u16 value;
 

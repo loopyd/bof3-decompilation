@@ -50,7 +50,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           arguments and returns nothing; the 0x20-byte frame keeps $ra at
  *           0x18 and $s0/$s1 at 0x10/0x14 for the loop ordinal and the hoisted
  *           0x10 stamp. The slot-claim and 0x78-stride idiom follows the exact
- *           siblings stateInitWorkSlots and stateSeedEightSlots of the same slot
+ *           siblings stateInitWorkSlots and stateSeedSlotBatch of the same slot
  *           family; no byte-identical twin exists in the payloads, so the clone
  *           lever was declined and the siblings supplied shape evidence only.
  * @status exact

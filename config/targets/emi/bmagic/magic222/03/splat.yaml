@@ -58,8 +58,8 @@ segments:
     - '@behavior: Work-byte-1 handler, entry two of the three-word pointer table at 0x801EEC04. Decrements work byte 9 in place and, when that countdown reaches zero, seeds work words 0x14 and 0x20 with 0x07800000 and 0x600000, copies the shared record position words 0x34 and 0x38, publishes record word 0x3C plus work word 0x14 into work word 0x3C, writes work bytes 0x25 to 0x1D, 0x26 to 0, 0x27 to 0x1A, 0x28 to 1, 0x48 to 2 and both words 0x40 and 0x44 to 0x10000, clears tint bytes 0x5D to 0x5C, writes 0x2A to 0, 0x29 to 4, 0x2B to 1, halfword 0x2C to 0 and byte 0x24 to 0, calls func_8014D6B8(0), then seeds work byte 9 with 0x10 and advances work byte 2.'
   - - 1352
     - c
-    - stateSeedEightSlots
-    - '@source: src/bof3/bmagic/stateSeedEightSlots.c'
+    - stateSeedSlotBatch
+    - '@source: src/bof3/bmagic/stateSeedSlotBatch.c'
     - '@behavior: Work-byte-1 handler, entry three of the three-word pointer table at 0x801EEC04. Subtracts work word 0x20 from work word 0x14 in place, publishes record word 0x3C plus that word into work word 0x3C, and decrements work byte 9 in place; when that countdown reaches zero it calls func_8015D71C(0x101), claims eight action slots with (1, 0x60) writing state byte 2, the loop index at +0x0A and the shared record pointer at +0x74 of each 0x78-byte-stride entry while incrementing record byte 0xB, then adds 0x14 to the shared halfword at 0x801492D8, seeds work byte 9 with 8 and advances work byte 2.'
   - - 1652
     - c
