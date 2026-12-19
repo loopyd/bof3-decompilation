@@ -6,7 +6,7 @@
  * indexes with work byte 2, so this base covers that run's entries 6 through 14
  * and its own entry 8, 0x800C1CD0, sits at 0x800C26C8, one word before the word
  * at 0x800C26CC where the byte-1 run begins. The words themselves sit inside the
- * Splat `textbin` row D_800C2640, so the run is only referenced here. */
+ * Splat `textbin` row stateStepDataTable, so the run is only referenced here. */
 extern void (*D_800C26A8[])(void); /* @source 0x800C26A8 @kind data */
 
 /* @source 0x800C18E4

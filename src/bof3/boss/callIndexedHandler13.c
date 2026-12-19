@@ -3,7 +3,7 @@
 typedef void (*Boss00716Handler)(void);
 
 /* Handler run this dispatcher selects from, based at 0x800C1DD0, the 0x58-byte
- * offset inside the data row the Splat `textbin` row D_800C1D78 places at the
+ * offset inside the data row the Splat `textbin` row stateStepDataTable places at the
  * end of this payload. Its first three words are this overlay's inert handlers
  * 0x800C18F4, 0x800C18FC and 0x800C1904, entry 3 is the step-setup publisher
  * 0x800C1950 and the words after it are the main-program handlers the same row

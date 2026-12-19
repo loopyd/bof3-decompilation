@@ -10,7 +10,7 @@ typedef void (*Boss01316Handler)(void);
  * 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980, 0x801E3A00, 0x801E3B68,
  * 0x801E4AE8, 0x801E4D8C, 0x801E4F64, 0x801E52E8 and 0x801E5288 before this
  * overlay's steps 0x800C1B4C, 0x800C1C4C, 0x800C1CBC and 0x800C1D08 resume at
- * entry 15. The word is interior to the reviewed `textbin` row D_800C25D8, whose
+ * entry 15. The word is interior to the reviewed `textbin` row stepPayloadRow, whose
  * run starts at its word 18 and ends with the zero word 0x800C26E0, so the row
  * stays one data row and this word is named at the offset the scaled index adds.
  */

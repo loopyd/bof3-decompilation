@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's step-handler run: twelve in-image code pointers starting at
- * 0x800C1DA0, inside the reviewed `textbin` row D_800C1D78, which spans
+ * 0x800C1DA0, inside the reviewed `textbin` row stateStepDataTable, which spans
  * 0x800C1D78 through 0x800C1E18. Entry 0 is this payload's step-0 publisher
  * 0x800C1864 and entries 1 through 11 are the shared main-executable handlers
  * 0x801E52E8, 0x801E35D8, 0x801E3638, 0x801E3980, 0x801E3A00, 0x801E3B68,

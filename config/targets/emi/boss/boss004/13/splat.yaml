@@ -28,7 +28,7 @@ segments:
   subsegments:
   - - 4
     - textbin
-    - D_800C1804
+    - selectorCaseTargets
   - - 96
     - c
     - callStateTable2740Boss
@@ -132,5 +132,5 @@ segments:
     - '@behavior: Battle setup hook of this overlay, the second member of the handler trio publishBattleHooks12 publishes into shared battle hook slot 0x801463A8. It tests bit 0x1 of the shared battle flag byte 0x80146328: while the bit is set it only settles owner records 4 and 5 through func_800AC844; while the bit is clear it runs the record setup of owners 4 and 5 in turn, clearing the owner flag with func_800AC844, starting the 0x801EB630 band and its 0x118-byte-strided neighbour with func_800AC870, publishing the func_800AC754 work record into the scratchpad cursor 0x1F800044, applying main lookup record 0x5F, clearing record byte 0x48 and setting byte 0x2A, requesting resource 1 through func_8014D6B8, copying the halfword pairs 0x801EB688/0x801EB68A and 0x801EB7A0/0x801EB7A2 into record +0x58 and +0x5A and, off the same loaded base of the second owner record, copying the words 0x801EB77C, 0x801EB780 and 0x801EB784 into record +0x34, +0x38 and +0x3C.'
   - - 3872
     - textbin
-    - D_800C2720
+    - stateStepDataTable
 - - 4000

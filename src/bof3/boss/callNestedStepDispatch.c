@@ -3,7 +3,7 @@
 /* Overlay step dispatcher at 0x800C1D58.
  *
  * The dispatcher selects its handler from the code-pointer run held by this
- * overlay's reviewed `textbin` row D_800C25D8 (0x800C25D8 through the zero word
+ * overlay's reviewed `textbin` row stepPayloadRow (0x800C25D8 through the zero word
  * 0x800C26E0). The word the scaled index is added to is the table base
  * 0x800C26C8, the row's word 60, so the run stays one row and this declaration
  * binds only that word. The entries reachable from it are this payload's own

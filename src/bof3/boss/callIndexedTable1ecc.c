@@ -6,7 +6,7 @@ typedef void (*Boss01216Handler)(void);
  * Handler table at 0x800C1ECC, the table this dispatcher selects from:
  * entry 0 = 0x800C1B50, entry 1 = 0x800C1B58, entry 2 = 0x800C1B60, the three
  * inert handlers this overlay ends on. The base is word 46 of this overlay's
- * reviewed textbin pointer run D_800C1E14 (0x800C1E14 through the payload end
+ * reviewed textbin pointer run stepSequenceTable (0x800C1E14 through the payload end
  * 0x800C1ED8) and its last entry is that run's last word, so the run stays one
  * row and this declaration binds only the interior word the scaled index adds
  * to.

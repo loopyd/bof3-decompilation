@@ -2,3 +2,4 @@
 
 /* The low argument byte selects a guarded branch destination. */
 WEAK_SYMBOL_AT(selectorCaseTargets, 0x800c1804);
+WEAK_SYMBOL_AT(stateStepDataTable, 0x800c1d78);

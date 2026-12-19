@@ -27,5 +27,5 @@ publishBattleHooks = 0x800C1E50;
 dispatchHookMode = 0x800C1E88;
 selectOrAdvanceSubstate = 0x800C1FF8;
 setupOwner6PairRecord = 0x800C2060;
-D_800C217C = 0x800C217C;
+stateStepDataTable = 0x800C217C;
 advanceFrontWorkSequence = 0x8014D978;

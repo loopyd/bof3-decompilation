@@ -7,7 +7,7 @@ typedef void (*Boss00216StepHandler)(u8 index);
  * of the segment. 0x800C1F9C is that row's own label; 0x800C1FAC is its +0x10
  * word, the 0x0600 halfword run inside the row and not a row boundary, so it is
  * referenced as its own data symbol rather than as a row start. */
-extern u8 D_800C1F9C; /* @source 0x800C1F9C @kind data */
+extern u8 stepDispatchTable; /* @source 0x800C1F9C @kind data */
 extern u8 D_800C1FAC; /* @source 0x800C1FAC @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -52,7 +52,7 @@ void publishWorkStepHandler(
     void) {
   u8 *work = D_801EB4E8;
 
-  FIELD_REF(void *, work, 0xECu) = &D_800C1F9C;
+  FIELD_REF(void *, work, 0xECu) = &stepDispatchTable;
   FIELD_REF(Boss00216StepHandler, work, 0xE4u) =
       callIndexedHandler1;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1FAC;

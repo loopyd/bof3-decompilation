@@ -39,7 +39,7 @@ psyq_source = "src/bof3/support/boss004_13_psyq.c"
 # The three hook-mode dispatchers of this overlay each lower their seven-case
 # switch into a `.rodata` jump table that the original build linked into the
 # payload's leading table data at 0x800C1804, which the splat map reads as one
-# D_800C1804 textbin row. Each table is 0x1C bytes (seven words), and each is
+# selectorCaseTargets textbin row. Each table is 0x1C bytes (seven words), and each is
 # 4-mod-8 while the compiler's `.align 3` asks for 8, so the placement route
 # lowers only that section's alignment. The table's entries are the function's
 # own case labels.

@@ -9,7 +9,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @source 0x800C193C
  * @behavior Entry 0 of the byte-3 handler run this overlay bases at 0x800C1EBC,
- * the seven-word group inside its reviewed `textbin` row D_800C1E14:
+ * the seven-word group inside its reviewed `textbin` row stepSequenceTable:
  * callTertiaryHandler scales the work record's
  * unsigned byte 3 by four and calls that entry with no arguments, and the
  * table's own void-returning type is what this body returns. The word 0x800C193C

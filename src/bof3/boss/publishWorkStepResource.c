@@ -10,7 +10,7 @@ typedef struct Boss01316PublishWork {
 } Boss01316PublishWork;
 
 /* The two data pointers this publisher installs are interior words of the
- * payload's reviewed `textbin` row D_800C25D8 (0x800C25D8 through the zero word
+ * payload's reviewed `textbin` row stepPayloadRow (0x800C25D8 through the zero word
  * 0x800C26E0). 0x800C25F0 is that row's +0x18 word and 0x800C2618 its +0x40
  * word, both inside the eighteen words of payload data the row holds before the
  * handler run that starts at +0x48 (0x800C2620), so neither is a row boundary

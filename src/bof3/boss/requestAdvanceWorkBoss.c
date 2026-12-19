@@ -13,7 +13,7 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
 /* Entry 0 of this overlay's second handler run: the twelve words based at
  * 0x800C1FEC hold in-image code pointers of this payload's functions and shared
  * main-executable handlers, and they are the payload's reviewed `textbin` row
- * D_800C1F9C. The dispatcher at 0x800C18A0 indexes that run from work-record
+ * stepDispatchTable. The dispatcher at 0x800C18A0 indexes that run from work-record
  * byte 2 and calls the selected entry with no arguments, and the only payload
  * word that names this body is the run word 0x800C1FEC itself, so the
  * parameters stay structural.

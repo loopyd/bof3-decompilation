@@ -12,7 +12,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's colour table at 0x800C2640: three byte lanes selected by the
  * current enemy work record byte 0xF0 minus eight, times three. */
-extern u8 D_800C2640[]; /* @source 0x800C2640 @kind data */
+extern u8 stateStepDataTable[]; /* @source 0x800C2640 @kind data */
 extern u8 D_800C2641[]; /* @source 0x800C2641 @kind data */
 extern u8 D_800C2642[]; /* @source 0x800C2642 @kind data */
 
@@ -81,13 +81,13 @@ void renderScaledRing(u8 scale) {
     primitive->g0 = 0xFF;
     primitive->b0 = 0xFF;
     index = (D_801EB4E8[0xF0] - 8) * 3;
-    primitive->r1 = D_800C2640[index];
+    primitive->r1 = stateStepDataTable[index];
     index = (D_801EB4E8[0xF0] - 8) * 3;
     primitive->g1 = D_800C2641[index];
     index = (D_801EB4E8[0xF0] - 8) * 3;
     primitive->b1 = D_800C2642[index];
     index = (D_801EB4E8[0xF0] - 8) * 3;
-    primitive->r2 = D_800C2640[index];
+    primitive->r2 = stateStepDataTable[index];
     index = (D_801EB4E8[0xF0] - 8) * 3;
     primitive->g2 = D_800C2641[index];
     index = (D_801EB4E8[0xF0] - 8) * 3;

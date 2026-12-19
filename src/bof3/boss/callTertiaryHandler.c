@@ -4,7 +4,7 @@
  * Handler run the byte-3 dispatcher at 0x800C18F8 indexes.
  *
  * The seven words from 0x800C1EBC through the payload end 0x800C1ED4 sit inside
- * this overlay's reviewed textbin pointer row D_800C1E14 (0x800C1E14 through
+ * this overlay's reviewed textbin pointer row stepSequenceTable (0x800C1E14 through
  * 0x800C1ED8) and hold 0x800C193C, 0x800C1978, 0x800C1A24, 0x800C1A90,
  * 0x800C1B50, 0x800C1B58 and 0x800C1B60, all functions of this payload. The row
  * stays one map entry, so this declaration binds only the word the scaled index

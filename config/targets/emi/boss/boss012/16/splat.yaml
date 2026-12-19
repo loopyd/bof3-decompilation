@@ -98,5 +98,5 @@ segments:
     - '@behavior: Overlay textured quad draw helper: arms SetDrawMode on the shared primitive cursor g_PrimCursor with GetTPage(2, 0, 0x340, 0x100), dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode packet on output list 1 through func_8014E5A0, then fills a POLY_FT4 with the constant grey 0x80 colours, tpage from GetTPage(2, 0, 0x340, 0x100), x0 and x2 from the work record word at 0x18 minus 0x28, x1 and x3 from that word plus 0x40, y0 and y1 zero, y2 and y3 from the record words at 0x1C and 0x20 minus 0x3C, u0 and u2 zero, u1 and u3 0x68, all four v coordinates from the halfword argument, runs SetPolyFT4 and queues the 0x28-byte quad on output list 1.'
   - - 1556
     - textbin
-    - D_800C1E14
+    - stepSequenceTable
 - - 1752

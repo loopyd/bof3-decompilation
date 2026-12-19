@@ -3,7 +3,7 @@
 /* Overlay step dispatcher at 0x800C18B4.
  *
  * The dispatcher selects its handler from the code-pointer run held by this
- * overlay's reviewed `textbin` row D_800C1E14 (0x800C1E14 through the end of the
+ * overlay's reviewed `textbin` row stepSequenceTable (0x800C1E14 through the end of the
  * payload at 0x800C1ED8). The word the scaled index is added to is the table base
  * 0x800C1EA4, the row's word 36, so the run stays one row and this declaration
  * binds only that word. The reachable entries are the main-executable handlers

@@ -31,7 +31,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  *           This function's own address is the word at 0x800C26C8, entry 0 of
  *           the handler run that callNestedStepDispatch
  *           indexes with work byte 2, inside the reviewed `textbin` row
- *           D_800C25D8, so the overlay dispatcher is its only caller and no jal
+ *           stepPayloadRow, so the overlay dispatcher is its only caller and no jal
  *           in the payload names it. The 0x18-byte prologue frame only keeps $ra
  *           at 0x10 across the two calls; the 0xFE mask store fills the second
  *           call's delay slot, the slots after the cell loads and after the step

@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run inside the reviewed `textbin` row D_800C25D8: the
+/* This overlay's handler run inside the reviewed `textbin` row stepPayloadRow: the
  * row's words 18 through 66, starting at 0x800C2620, hold this payload's own step
  * entries 0x800C1860, 0x800C1934, 0x800C1A04, 0x800C1A2C, 0x800C1A78, 0x800C1B4C,
  * 0x800C1C4C, 0x800C1CBC, 0x800C1D08, 0x800C1D58, 0x800C1D9C, 0x800C1DF4,

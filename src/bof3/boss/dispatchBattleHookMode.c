@@ -24,7 +24,7 @@ extern u8 D_801490D8[]; /* @source 0x801490D8 @kind data */
  * this hook tests it as a guard and clears it. */
 extern u8 D_800C26E0; /* @source 0x800C26E0 @kind data */
 
-/* Interior word of the payload data row D_800C25D8 (its +0x24 word), the row
+/* Interior word of the payload data row stepPayloadRow (its +0x24 word), the row
  * the overlay step setup publishes into the same work-record word this
  * function overwrites, so it is referenced as its own data symbol rather than
  * as a row start. */

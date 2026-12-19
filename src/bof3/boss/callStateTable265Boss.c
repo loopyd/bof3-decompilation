@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run inside the reviewed `textbin` row D_800C25D8: this
+/* This overlay's handler run inside the reviewed `textbin` row stepPayloadRow: this
  * dispatcher indexes from 0x800C265C, the row's word 33 of the 67 words the row
  * holds, so entry 0 is this payload's next body 0x800C1A78. Entries 1 through 11
  * are shared main-executable handlers, entries 12 through 15 are this payload's

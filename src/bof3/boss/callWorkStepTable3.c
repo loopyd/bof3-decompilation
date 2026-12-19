@@ -4,7 +4,7 @@
  * Handler run the byte-1 dispatcher at 0x800C1804 indexes.
  *
  * The twelve words from 0x800C1E74 through 0x800C1EA0 sit inside this overlay's
- * reviewed textbin pointer row D_800C1E14 (0x800C1E14 through the payload end
+ * reviewed textbin pointer row stepSequenceTable (0x800C1E14 through the payload end
  * 0x800C1ED8) and hold 0x800C1848, 0x801E52E8, 0x801E35D8, 0x801E3638,
  * 0x801E3980, 0x801E3A00, 0x800C18B4, 0x801E4AE8, 0x801E4D8C, 0x801E4F64,
  * 0x801E52E8 and 0x801E5288. The byte-2 table base 0x800C1EA4 of

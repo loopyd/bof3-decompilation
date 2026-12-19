@@ -26,7 +26,7 @@ void func_80150224(s32 action); /* @source 0x80150224 */
 
 /* @source 0x800C1B4C
  * @behavior Entry 0 of the handler run at 0x800C268C (word 45 of the
- * D_800C25D8 data row) that the byte-indexed dispatcher callIndexedTable268c
+ * stepPayloadRow data row) that the byte-indexed dispatcher callIndexedTable268c
  * selects from. While the shared battle mode byte 0x801462EA reads 0x10 and
  * bit 0x1 of the shared battle flag byte 0x801462ED is set, it runs a chain of
  * up to three front-end action starts: while bit 0x4 is clear it stores 0 into

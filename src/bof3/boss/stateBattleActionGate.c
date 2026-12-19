@@ -26,7 +26,7 @@ void func_80150224(s32 action); /* @source 0x80150224 */
 
 /* @source 0x800C1934
  * @behavior Entry 0 of the handler run at 0x800C2650 (word 30 of the
- * D_800C25D8 data row) that the byte-indexed dispatcher callIndexedHandler6
+ * stepPayloadRow data row) that the byte-indexed dispatcher callIndexedHandler6
  * selects from. It gates two front-end action starts on the shared battle mode
  * byte 0x801462EA: only while that mode reads 0x10 does it load the shared
  * battle flag byte 0x801462ED. When bit 0x1 is set and bit 0x2 is clear it

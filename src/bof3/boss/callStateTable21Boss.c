@@ -10,7 +10,7 @@
  * one table base and this body starts at 0x800C1820.
  *
  * The dispatcher selects its handler from the code-pointer run held by this
- * overlay's reviewed `textbin` row D_800C217C, which spans 0x800C217C through
+ * overlay's reviewed `textbin` row stateStepDataTable, which spans 0x800C217C through
  * the end of the payload at 0x800C227C. The word the scaled index is added to
  * is the table base 0x800C21BC, the row's word 16, so the run stays one row and
  * this declaration binds only that word. Its six words run from 0x800C21BC up

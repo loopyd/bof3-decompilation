@@ -8,7 +8,7 @@ typedef void (*Boss01516StepHandler)(u8 index);
  * row's own label; 0x800C19A8 is its +0xC word, inside the row and not a row
  * boundary, so it is referenced as its own data symbol rather than as a row
  * start. */
-extern u8 D_800C199C; /* @source 0x800C199C @kind data */
+extern u8 resourceStepData; /* @source 0x800C199C @kind data */
 extern u8 D_800C19A8; /* @source 0x800C19A8 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -51,7 +51,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void publishWorkStepHandler1(void) {
   u8 *work = D_801EB4E8;
 
-  FIELD_REF(void *, work, 0xECu) = &D_800C199C;
+  FIELD_REF(void *, work, 0xECu) = &resourceStepData;
   FIELD_REF(Boss01516StepHandler, work, 0xE4u) =
       dispatchIndexedHandler;
   FIELD_REF(void *, work, 0xE8u) = &D_800C19A8;

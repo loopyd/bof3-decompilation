@@ -4,7 +4,7 @@ typedef void (*Boss00113Handler)(void);
 
 /*
  * Handler table at 0x800C2210, the table this dispatcher selects from: word 37
- * of this overlay's reviewed `textbin` row D_800C217C. Its entries 0 through 2
+ * of this overlay's reviewed `textbin` row stateStepDataTable. Its entries 0 through 2
  * are this overlay's inert handlers 0x800C1B28, 0x800C1B30 and 0x800C1B38,
  * entry 3 is this payload's 0x800C1B84, and the run continues with main
  * executable handlers interleaved with this overlay's own 0x800C1BDC and

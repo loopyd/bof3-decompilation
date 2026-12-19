@@ -20,7 +20,7 @@ typedef struct Boss00216PublishWork {
  * 0x800C1FAC + 8, index 4 of the 0x0600 halfword run the row holds from +0x10
  * to +0x1F, and not a row boundary, so it is referenced as its own data symbol
  * rather than as a row start. */
-extern u8 D_800C1F9C; /* @source 0x800C1F9C @kind data */
+extern u8 stepDispatchTable; /* @source 0x800C1F9C @kind data */
 extern u8 D_800C1FB4; /* @source 0x800C1FB4 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -65,7 +65,7 @@ void publishWorkStepFlag(
   Boss00216PublishWork *work = (Boss00216PublishWork *)D_801EB4E8;
   u8 *state;
 
-  work->data_row = &D_800C1F9C;
+  work->data_row = &stepDispatchTable;
   work->step_handler =
       callIndexedTable2084;
   work->step_data = &D_800C1FB4;

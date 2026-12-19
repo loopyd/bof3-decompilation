@@ -61,7 +61,7 @@ extern u16 D_801EB7E8; /* @source 0x801EB7E8 @kind unknown */
  * of this target, which differ only in the jump table base their own switch
  * emits. The switch emits the seven-entry `.rodata` jump table the original
  * links at 0x800C1844 inside the payload's leading table data, which the splat
- * map reads as the D_800C1804 textbin row, so target.toml carries that address
+ * map reads as the selectorCaseTargets textbin row, so target.toml carries that address
  * as a reviewed section placement for this function.
  * @status exact
  * @match 100.00

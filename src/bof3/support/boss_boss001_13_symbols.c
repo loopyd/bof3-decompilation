@@ -14,3 +14,4 @@ WEAK_SYMBOL_AT(expireHeightSequence, 0x800c1d24);
 WEAK_SYMBOL_AT(advanceIdleHeightSequence, 0x800c1a08);
 WEAK_SYMBOL_AT(callPairAdvanceSubstep, 0x800c19c4);
 WEAK_SYMBOL_AT(selectOrAdvanceSubstate, 0x800c1ff8);
+WEAK_SYMBOL_AT(stateStepDataTable, 0x800c217c);

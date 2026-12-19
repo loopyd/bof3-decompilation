@@ -4,7 +4,7 @@ typedef void (*Boss01316Handler)(void);
 
 /*
  * Handler-run word at 0x800C268C, the table this dispatcher selects from: word
- * 27 of the run that the reviewed `textbin` row D_800C25D8 holds from its word
+ * 27 of the run that the reviewed `textbin` row stepPayloadRow holds from its word
  * 18 at 0x800C2620, ending with the zero word 0x800C26E0. From this word the
  * entries are 0x800C1B4C, the step handler 0x800C1C4C, the inert handler
  * 0x800C1CBC, 0x800C1D08 (entry 0 of the run at 0x800C2698 that

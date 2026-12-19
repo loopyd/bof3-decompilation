@@ -12,7 +12,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's colour table at 0x800C2640: three byte lanes selected by the
  * current enemy work record byte 0xF0 minus eight, times three. */
-extern u8 D_800C2640[]; /* @source 0x800C2640 @kind data */
+extern u8 stateStepDataTable[]; /* @source 0x800C2640 @kind data */
 extern u8 D_800C2641[]; /* @source 0x800C2641 @kind data */
 extern u8 D_800C2642[]; /* @source 0x800C2642 @kind data */
 
@@ -51,7 +51,7 @@ void shrinkScaleHalveThreshold(
   if (D_1F800044[9] == D_1F800044[0x0A]) {
     enemy = D_801EB4E8;
     index = (enemy[0xF0] - 8) * 3;
-    red = (u32)D_800C2640[index] >> 3;
+    red = (u32)stateStepDataTable[index] >> 3;
     green = (u32)D_800C2641[index] >> 3;
     blue = (u32)D_800C2642[index] >> 3;
     drawColorTilePrim(0, 0, 0x0B, blue | ((red << 10) + (green << 5)), 1);

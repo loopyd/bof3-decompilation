@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-/* This overlay's handler run: the payload's reviewed `textbin` row D_800C2720
+/* This overlay's handler run: the payload's reviewed `textbin` row stateStepDataTable
  * spans 0x800C2720 through 0x800C279F. Its first eight words are a small record
  * (0x83028100, 0x83028504, 0x8100, 0x81018101, 0x81018101, 0x8101, 0xFFFF0600,
  * 0xFFFFFFFF) and the twenty-four words from 0x800C2740 to 0x800C279C are

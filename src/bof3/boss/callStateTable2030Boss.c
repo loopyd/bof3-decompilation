@@ -1,7 +1,7 @@
 #include "bof3/emi/dispatchers.h"
 
 /* This overlay's third handler run window: the words from 0x800C1F9C through
- * 0x800C208F are the payload's reviewed `textbin` row D_800C1F9C, which holds
+ * 0x800C208F are the payload's reviewed `textbin` row stepDispatchTable, which holds
  * the in-image code pointers of this payload's functions and the shared
  * main-executable handlers at 0x801E..... This dispatcher indexes it from the
  * interior word 0x800C2030, so its base entry is 0x801E3BAC and its twelve

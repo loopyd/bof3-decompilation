@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
+from harness.common.lease import BUSY_MESSAGE
 from harness.common.resources import cpu_capacity
 from harness.common.stages import stage_timings
 from harness.common.logging import emit_json, emit_text, get_log
@@ -294,7 +295,19 @@ def run_operation(args: argparse.Namespace) -> int:
                 ) from error
             reviewed = {**result, "pre_capture": capture}
             stage_start = time.monotonic()
-            result = combined(reviewed)
+            try:
+                result = combined(reviewed)
+            except RuntimeError as error:
+                if str(error) == BUSY_MESSAGE:
+                    failed = bundle.with_name(f"{bundle.name}.lease-busy")
+                    suffix = 1
+                    while failed.exists():
+                        suffix += 1
+                        failed = bundle.with_name(
+                            f"{bundle.name}.lease-busy-{suffix}"
+                        )
+                    bundle.rename(failed)
+                raise
             timings["apply"] = round(time.monotonic() - stage_start, 3)
             timings["stages"] = stage_timings()
             result["pre_capture"] = capture

@@ -1,4 +1,4 @@
-D_800C1804 = 0x800C1804;
+selectorCaseTargets = 0x800C1804;
 callStateTable2740Boss = 0x800C1860;
 installIndexedStep = 0x800C18A4;
 callStateTable2770Boss = 0x800C18FC;
@@ -23,6 +23,6 @@ publishBattleHooks12 = 0x800C234C;
 dispatchHookMode3 = 0x800C2384;
 stateBattleModeSwitch3 = 0x800C2524;
 setupOwner4PairRecord = 0x800C25A4;
-D_800C2720 = 0x800C2720;
+stateStepDataTable = 0x800C2720;
 advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;

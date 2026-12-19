@@ -7,7 +7,7 @@ typedef void (*Boss00216Handler)(void);
  * through 2 are the noop handlers at 0x800C1C40, 0x800C1C48 and 0x800C1C50,
  * and the next word 0x800C2054 begins the table the dispatcher at 0x800C1C58
  * indexes. The base sits inside the overlay's reviewed `textbin` row
- * D_800C1F9C, at its +0xAC word, so it is referenced as its own data symbol
+ * stepDispatchTable, at its +0xAC word, so it is referenced as its own data symbol
  * rather than as a row start.
  */
 extern Boss00216Handler D_800C2048[]; /* @source 0x800C2048 @kind data */

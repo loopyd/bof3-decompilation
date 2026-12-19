@@ -7,7 +7,7 @@ typedef void (*Boss00716StepHandler)(u8 index);
  * of the segment. 0x800C1D78 is that row's own label; 0x800C1D90 is its +0x18
  * word, the flag-byte run inside the row and not a row boundary, so it is
  * referenced as its own data symbol rather than as a row start. */
-extern u8 D_800C1D78; /* @source 0x800C1D78 @kind data */
+extern u8 stateStepDataTable; /* @source 0x800C1D78 @kind data */
 extern u8 D_800C1D90; /* @source 0x800C1D90 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
@@ -51,7 +51,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void publishWorkStepSetup(void) {
   u8 *work = D_801EB4E8;
 
-  FIELD_REF(void *, work, 0xECu) = &D_800C1D78;
+  FIELD_REF(void *, work, 0xECu) = &stateStepDataTable;
   FIELD_REF(Boss00716StepHandler, work, 0xE4u) =
       callIndexedHandler;
   FIELD_REF(void *, work, 0xE8u) = &D_800C1D90;
