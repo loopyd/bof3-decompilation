@@ -21,7 +21,7 @@ extern u8 D_801D4286;
  *           3 there is corroborated by the 0x801D4286 handler-index consumer in
  *           emi/etc/sisyou/00 (exact lift src/bof3/ui/func_801D2688.c dispatches
  *           through D_801D41FC[D_801D4286]). Inside this payload the function is
- *           an entry of the word handler table at 0x801F64B8 (func_801F5F58),
+ *           an entry of the word handler table at 0x801F64B8 (effectRecordSetupTable),
  *           which is the standing role of this address-anchored family.
  * @status exact
  * @match 100.00

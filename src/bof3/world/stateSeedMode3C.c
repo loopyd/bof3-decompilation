@@ -5,7 +5,7 @@ extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind unknown */
 extern u8 D_80144F5C; /* @source 0x80144F5C @kind unknown */
 extern s16 D_8014613E; /* @source 0x8014613E @kind unknown */
 extern s16 D_80146140; /* @source 0x80146140 @kind unknown */
-extern u8 func_801F3504[]; /* @source 0x801F3504 @kind data */
+extern u8 stateHandlerData[]; /* @source 0x801F3504 @kind data */
 
 /* Shared front-end record allocator and seeder at 0x8015CB18: takes the next
  * free 0x74-byte record index from func_8019601C and fills record byte +0 = 1,
@@ -59,7 +59,7 @@ void stateSeedMode3C(
   u8 result;
 
   workRecordCursor1F800044 = D_80146110;
-  result = func_8015CB18(3, 0, func_801F3504[D_80144F5C], D_8014613E, D_80146140);
+  result = func_8015CB18(3, 0, stateHandlerData[D_80144F5C], D_8014613E, D_80146140);
   if (result != 0xFF) {
     workRecordCursor1F800044[0xB] = result;
   }

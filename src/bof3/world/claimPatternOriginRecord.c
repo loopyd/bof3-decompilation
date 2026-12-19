@@ -33,7 +33,7 @@ extern u8* scratchpadWorkPointer;
  * halfwords 0x2E and 0x30 from it.
  * @source 0x801F43B8 @kind data
  */
-extern u16 D_801F43B8;
+extern u16 patternGridData;
 /* @source 0x801F43BA @kind data */
 extern u16 D_801F43BA;
 
@@ -102,7 +102,7 @@ void claimPatternOriginRecord(
     *(s32*)(record + 0x34) = D_801469EC;
     *(s32*)(record + 0x38) = D_801469F0;
     *(s32*)(record + 0x3C) = D_801469F4;
-    *(u16*)(record + 0x2E) = D_801F43B8;
+    *(u16*)(record + 0x2E) = patternGridData;
     originY = D_801F43BA;
     record[0x24] |= 0x88;
     previous = scratchpadWorkPointer;

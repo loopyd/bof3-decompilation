@@ -8,3 +8,4 @@ WEAK_SYMBOL_AT(seedSlot2Kind3Record, 0x801f4424);
 WEAK_SYMBOL_AT(seedSlot2Kind4Record, 0x801f44a4);
 WEAK_SYMBOL_AT(setFlaggedWorkValue, 0x801f3298);
 WEAK_SYMBOL_AT(advanceRampCounter, 0x801f3608);
+WEAK_SYMBOL_AT(stateRandomModeTable, 0x801f45c4);

@@ -26,7 +26,7 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  *           handlers of this overlay read as their flag-number index. Takes no
  *           arguments and returns nothing. No jal reaches this address: its only
  *           in-image reference is the code-pointer word at 0x801F5990 in this
- *           payload's D_801F511C textbin blob, where it follows the three data
+ *           payload's tableColourRamp textbin blob, where it follows the three data
  *           pointers 0x801F595C/0x801F5968/0x801F5974 and directly precedes the
  *           six-byte bounds records starting at 0x801F5994.
  * @status exact

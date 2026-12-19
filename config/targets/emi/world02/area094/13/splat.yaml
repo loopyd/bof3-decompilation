@@ -113,7 +113,7 @@ segments:
     - '@behavior: acts only when the shared halfword D_80143F04 reads 0x79, sets flag 0x42 and clears flag 0x43 of the shared flag bank at 0x80144F28 through the main-EXE flag services 0x8015B580 and 0x8015B5A8, then walks one record chain of the resident map block whose header halfword at 0x80104028 is a word offset into the block, handing every record with a nonzero leading word to the main-EXE map record consumer 0x801576FC and stepping 4 + 4 * the count in the upper half of that word until a zero leading word ends the walk. Its only reference is the payload word at offset 0x2738 and no jal immediate targets it, so it takes no arguments and returns nothing.'
   - - 2308
     - asm
-    - func_801F3504
+    - stateHandlerData
   - - 7108
     - textbin
     - T_801F47C4

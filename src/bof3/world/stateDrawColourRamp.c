@@ -3,7 +3,7 @@
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8 D_801F59E8;
 extern u8 D_801F59EC;
-extern u8 D_801F511C[]; /* @source 0x801F511C @kind data */
+extern u8 tableColourRamp[]; /* @source 0x801F511C @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 void func_8014E5A0(u32 ot_index, u32 primitive_size);
@@ -48,7 +48,7 @@ void stateDrawColourRamp(void) {
   POLY_G4* quad;
 
   if (scratchpadWorkPointer[9]++ >= 0x10) {
-    D_801F59EC = D_801F511C[D_801F59E8];
+    D_801F59EC = tableColourRamp[D_801F59E8];
     scratchpadWorkPointer[9] = 0;
     if (D_801F59E8++ >= 7) {
       D_801F59E8 = 0;

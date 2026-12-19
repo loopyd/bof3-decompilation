@@ -10,4 +10,4 @@ seedSlot0Kind1Record = 0x801F355C;
 seedSlot1Kind1Record = 0x801F3708;
 seedSelectedRecord = 0x801F38B4;
 stateQueueFrontCue = 0x801F3A60;
-D_801F3A88 = 0x801F3A88;
+partyModeTable = 0x801F3A88;

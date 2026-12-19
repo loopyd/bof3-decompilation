@@ -16,7 +16,7 @@ typedef struct Area12013PatternGridLayout {
   s16 rows;
 } Area12013PatternGridLayout;
 
-extern Area12013PatternGridLayout D_801F43B8;
+extern Area12013PatternGridLayout patternGridData;
 
 /* Per-column maximum reference table of this overlay's payload tail: the body
  * clears its 0x50 signed halfwords, then stores the highest signed cell row
@@ -132,17 +132,17 @@ void seedPatternGridRecords(
   D_801F4FD4 = 0;
   cell = PSX_PTR(u16, 0x800E4800u);
   record = PSX_PTR(Area12013PatternRecord, 0x800E7500u);
-  for (i = 0; i < D_801F43B8.rows; i++) {
-    for (column = 0; column < D_801F43B8.columns; column++) {
+  for (i = 0; i < patternGridData.rows; i++) {
+    for (column = 0; column < patternGridData.columns; column++) {
       cellValue = *cell;
       if (cellValue != 0) {
         record->color_02 = cellValue;
-        record->x_04 = (screen.x - D_801F43B8.baseX + column) << 4;
-        record->y_06 = (screen.y - D_801F43B8.baseY + i) << 4;
+        record->x_04 = (screen.x - patternGridData.baseX + column) << 4;
+        record->y_06 = (screen.y - patternGridData.baseY + i) << 4;
         if (D_801F4F34[column] < (s16)record->y_06) {
           D_801F4F34[column] = record->y_06;
         }
-        record->timer_01 = (u8)D_801F43B8.rows - i + (rand() & 7);
+        record->timer_01 = (u8)patternGridData.rows - i + (rand() & 7);
         record->step_08 = rand() & 0x1F;
         record->column_0a = column;
         D_801F4FD4 = D_801F4FD4 + 1;

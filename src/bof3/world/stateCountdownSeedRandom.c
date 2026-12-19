@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801F45C4[];
+extern u8 stateRandomModeTable[];
 extern int rand(void);
 
 /* @source 0x801F2C48
@@ -33,5 +33,5 @@ void stateCountdownSeedRandom(void) {
   mode = rand() & 7;
   slots = SPAD_PTR_TABLE(u8);
   work2 = slots[0x11];
-  work2[0x01] = D_801F45C4[mode];
+  work2[0x01] = stateRandomModeTable[mode];
 }

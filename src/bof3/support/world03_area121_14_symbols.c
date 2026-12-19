@@ -13,3 +13,4 @@ WEAK_SYMBOL_AT(retreatWorkRamp, 0x801f3378);
 WEAK_SYMBOL_AT(claimRandomFrontRecords, 0x801f41d0);
 WEAK_SYMBOL_AT(advanceWorkSequenceStep, 0x801f453c);
 WEAK_SYMBOL_AT(requestPrimary4Cue, 0x801f2d30);
+WEAK_SYMBOL_AT(seedResourceTable, 0x801f64d8);

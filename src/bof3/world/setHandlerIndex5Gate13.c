@@ -19,7 +19,7 @@ extern u8 D_801D4286;
  *           the consumer in emi/etc/sisyou/00 (exact lift
  *           src/bof3/ui/func_801D2688.c dispatches D_801D41FC[D_801D4286]).
  *           Inside this payload both are entries of the word handler table at
- *           0x801F64B8 (func_801F5F58).
+ *           0x801F64B8 (effectRecordSetupTable).
  * @status exact
  * @match 100.00
  * @residual none

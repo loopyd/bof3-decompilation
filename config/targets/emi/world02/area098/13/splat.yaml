@@ -253,7 +253,7 @@ segments:
     - '@behavior: Runs the shared front-end startup helper at 0x8015C088, then resets the work record published through the pointer cell 0x80148208 by storing 4 into its byte at +1, 0 into its byte at 0x77 and 0 into its halfword at 0x7E, publishes into the shared byte 0x80146867 the index of that record inside the 0x98-byte record array based at 0x80146888, and finally writes 4 into the shared state entry byte 0x801448EB and 9 into the shared substate byte 0x801448ED, leaving the middle byte 0x801448EC untouched. Takes no arguments and returns 0.'
   - - 13144
     - asm
-    - func_801F5F58
+    - effectRecordSetupTable
   - - 13176
     - textbin
     - workStepHandlerSpan

@@ -31,5 +31,5 @@ renderPassTexturedSpread = 0x801F3F5C;
 stateStatusGate = 0x801F42F0;
 stateStatusGateElse28 = 0x801F4320;
 stateGateResetStatus = 0x801F4350;
-D_801F43B8 = 0x801F43B8;
+patternGridData = 0x801F43B8;
 T_801F45CC = 0x801F45CC;

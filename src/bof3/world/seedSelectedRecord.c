@@ -35,7 +35,7 @@ extern u8 D_80143FF8[];
  * @source 0x80144F5C @kind unknown
  */
 extern u8 D_80144F5C;
-/* Overlay-local mode table: the payload's D_801F3A88 textbin run, eight bytes
+/* Overlay-local mode table: the payload's partyModeTable textbin run, eight bytes
  * in, supplies the byte this seeder copies into record word 0x10. The generated
  * undefined_syms_auto row names the address, and the same payload's asm rows at
  * 0x801F355C and 0x801F3708 read it at this base.

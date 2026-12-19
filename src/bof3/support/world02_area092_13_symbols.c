@@ -9,3 +9,4 @@ WEAK_SYMBOL_AT(seedSlot2Kind3Record, 0x801f33ac);
 WEAK_SYMBOL_AT(seedSlot0Kind1Record, 0x801f355c);
 WEAK_SYMBOL_AT(seedSlot1Kind1Record, 0x801f3708);
 WEAK_SYMBOL_AT(selectFlaggedModePair, 0x801f2dd4);
+WEAK_SYMBOL_AT(partyModeTable, 0x801f3a88);

@@ -18,7 +18,7 @@ extern void func_80196718(void *record); /* @source 0x80196718 */
  *           because the byte store may reach the cell word itself. The call
  *           delay slot is a nop. The aligned pointer word at 0x801F4EF8
  *           names this entry inside the run beginning at 0x801F4EF0 in the
- *           D_801F409C data blob. The body takes no arguments and returns
+ *           stateHandlerData data blob. The body takes no arguments and returns
  *           nothing. The role of record byte 0x48 is unknown.
  * @status exact
  * @match 100.00

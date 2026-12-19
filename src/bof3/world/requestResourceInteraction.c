@@ -20,7 +20,7 @@ typedef struct Area12114WorkRecord {
 /* @source 0x1F800044 @kind unknown */
 extern Area12114WorkRecord* scratchpadWorkRecord;
 
-extern u8  D_801F64D8[];
+extern u8  seedResourceTable[];
 extern u16 D_80143F10;
 
 void func_8014D6B8(u32 resource);
@@ -61,7 +61,7 @@ void requestResourceInteraction(void) {
     value = D_80143F10;
     offset = 0;
   search:
-    if (FIELD_REF(u16, D_801F64D8, offset) == value) {
+    if (FIELD_REF(u16, seedResourceTable, offset) == value) {
       goto seed_found;
     }
     offset += 4;
@@ -87,7 +87,7 @@ seed_found:
   work->unk_44 = 0x10000;
   work->unk_48 = next;
   scratchpadWorkRecord->unk_09 = 8;
-  value = FIELD_REF(u8, D_801F64D8, offset + 2);
+  value = FIELD_REF(u8, seedResourceTable, offset + 2);
   goto request;
 
 interaction_four:

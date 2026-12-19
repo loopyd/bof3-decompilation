@@ -33,4 +33,4 @@ publishBaseFrontEnd = 0x801F4B88;
 findWorkPositionBounds = 0x801F4C08;
 syncAgainstBoundsMirror = 0x801F4CD0;
 stateTriggerMatchedArguments = 0x801F502C;
-D_801F511C = 0x801F511C;
+tableColourRamp = 0x801F511C;

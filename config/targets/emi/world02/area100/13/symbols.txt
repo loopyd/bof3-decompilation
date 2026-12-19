@@ -29,4 +29,4 @@ callWorkStepTable4 = 0x801F3C98;
 stateStoreCursorDistance = 0x801F3CDC;
 renderProjectedCursorQuad = 0x801F3D28;
 renderProjectedQuadPrim = 0x801F3D70;
-D_801F409C = 0x801F409C;
+stateHandlerData = 0x801F409C;
