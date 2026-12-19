@@ -3,7 +3,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern void func_8017A97C(void *arg0); /* @source 0x8017A97C */
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
@@ -59,7 +59,7 @@ void renderOriginTimesCapped(
   PSX_REF(u16, 0x1F80000Eu) = shade;
 
   i = 1;
-  shape = (SVECTOR *)&D_1F800014;
+  shape = (SVECTOR *)&scratchpadVectors;
   tint = &D_1F800000;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;

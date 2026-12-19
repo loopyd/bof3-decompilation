@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 
 /* The word handler table based at 0x801F64B8: sixteen argument-free entry
  * pointers, entries 0..3 the status/mode handlers 0x801F5A68, 0x801F5A98,
@@ -49,7 +49,7 @@ void stateStatusClearGate(
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
     func_8015C088();
-    D_801448EB = 0x2D;
-    D_801448EC = 0;
+    uiMode = 0x2D;
+    fairyProgress = 0;
   }
 }

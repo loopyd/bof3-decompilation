@@ -9,7 +9,7 @@
  * displacement rather than through a literal address of its own.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014;
+extern SVECTOR scratchpadVectors;
 
 /* Shared world-angle halfword triplet the rotation matrix is built from. The
  * same cell carries the world position in the front-end and battle-magic
@@ -58,11 +58,11 @@ void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   SetTransMatrix(&matrix);
 
   prim = (POLY_G4*)g_PrimCursor;
-  vertices = &D_1F800014;
+  vertices = &scratchpadVectors;
 
   /* One record per cross offset: the x halfword is stored through the
    * advancing base and the other two through their own fixed addresses. */
-  seed = &D_1F800014;
+  seed = &scratchpadVectors;
   seed->vx = -10;
   SPAD_REF(SVECTOR, 0x14u).vy = 0;
   SPAD_REF(SVECTOR, 0x14u).vz = 0;

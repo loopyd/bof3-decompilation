@@ -39,7 +39,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  * 0x801E590C returns the index of the entry it claimed, and this body does not
  * test its 0xFF "pool full" answer. func_8015D71C takes one literal and returns
  * nothing. */
-extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
 extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 
@@ -52,7 +52,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  *           byte 0x08 of the record the pointer at 0x8014638C holds. On the next
  *           cell read the work word at 0x34 receives the main-RAM word
  *           0x80143F24, the work word at 0x38 receives 0x80143F28 through a
- *           signed local, and the shared distance helper func_8015477C is called
+ *           signed local, and the shared distance helper sampleMapHeight is called
  *           with the work word 0x34 read back from the frame together with that
  *           local, its signed-halfword answer landing in work halfword 0x3E. Both
  *           the read-back and the helper's second argument are the original's:
@@ -97,7 +97,7 @@ void copyTargetDistancePointer(
   target = D_80143F28;
   *(u32 *)(work + 0x34) = (u32)D_80143F24;
   *(u32 *)(work + 0x38) = (u32)target;
-  distance = func_8015477C((s32) * (u32 *)(work + 0x34), target);
+  distance = sampleMapHeight((s32) * (u32 *)(work + 0x34), target);
   work = g_battle_work;
   *(u16 *)(work + 0x3E) = (u16)distance;
   work[0x0B] = 0;

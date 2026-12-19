@@ -20,7 +20,7 @@ extern u8 D_801EFE34[]; /* @source 0x801EFE34 @kind table */
 
 /* Shared main-executable resource request helper at 0x8014D6B8, invoked with
  * the literal zero; its result is discarded. */
-extern void func_8014D6B8(u32 arg0); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 arg0); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EFBEC
  * @behavior Work-byte-1 handler of this overlay, entry index 3 of the
@@ -94,7 +94,7 @@ void stateSeedHeaderVariant(void) {
   pair = g_battle_work;
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 1;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   tableWork = g_battle_work;
   tableWork[9] = D_801EFE34[tableWork[4]];
   step = g_battle_work;

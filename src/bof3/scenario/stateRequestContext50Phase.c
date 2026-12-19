@@ -31,7 +31,7 @@ extern u8 D_8014832E;
 /* Shared main-RAM decision halfword whose bit 1 gates sub-state 0. */
 extern u16 D_801490A4;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8015DF18(u16 arg0);
@@ -44,7 +44,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C16B8(void);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_801C1E3C(s32 arg0);
 void func_801C601C(u32 arg0);
 void func_801C7A54(s32 arg0);
@@ -69,7 +69,7 @@ void func_801C7A54(s32 arg0);
  * resolveFrontSelection(0x50, 0x810000, 0x70000, 0x85) and mode 2 requests
  * resolveFrontSelection(0x50, 0x810000, 0x70000, 0x84), each storing 0xFF in
  * D_80143F1F. Sub-state 4, once g_ScenarioProgress reads 2, sets front-end mode
- * 0xD through func_8014ECAC and advances to 5. Sub-state 5, once the shared gate
+ * 0xD through setFrontLocalMode and advances to 5. Sub-state 5, once the shared gate
  * halfword D_80143C40 reads zero, clears the shared effect-bank byte D_8014832E
  * and advances to 6. Sub-state 6 dispatches D_80145024 & 0x7F: mode 1 calls
  * func_801C1E3C(0) and mode 2 calls func_801C1E3C(1) then func_801C1E3C(3);
@@ -84,12 +84,12 @@ void func_801C7A54(s32 arg0);
  * g_ScenarioProgress reads 0xC, calls func_801BE1B0(3) and
  * func_80161C20(0x6A, 0x64, 0x10) and advances to 0xC. Sub-state 12, once
  * g_ScenarioProgress reads 0x14, advances to 0xD, sets bit 0x2F of the flag
- * word and sets front-end mode 0xD through func_8014ECAC. Sub-state 13, once
+ * word and sets front-end mode 0xD through setFrontLocalMode. Sub-state 13, once
  * D_80143C40 reads zero, clears D_8014832E and advances to 0xE. Sub-state 14
  * dispatches D_80145024 & 0x7F: both modes advance to 0xF and call
- * func_801C1DF0(1); mode 1 then calls func_801C1DF0(2) and requests
+ * dispatchSceneHandler(1); mode 1 then calls dispatchSceneHandler(2) and requests
  * resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x81) while mode 2 calls
- * func_801C1DF0(3) and requests resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x80).
+ * dispatchSceneHandler(3) and requests resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x80).
  * Sub-state 15 arms D_8014832E with 0x1F and advances to 0x10. Sub-state 0x10,
  * once g_ScenarioProgress reads 8, runs func_801C16B8, toggles bit 3 of the
  * shared mode halfword, sets bit 0x3D of the flag word, runs the release helper
@@ -166,7 +166,7 @@ void stateRequestContext50Phase(void) {
     break;
   case 4:
     if (g_ScenarioProgress == 2) {
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 5;
     }
     break;
@@ -226,7 +226,7 @@ void stateRequestContext50Phase(void) {
     if (g_ScenarioProgress == 0x14) {
       D_80146875 = 0xD;
       func_8015B580(D_8014686C, 0x2F);
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
     }
     break;
   case 13:
@@ -239,14 +239,14 @@ void stateRequestContext50Phase(void) {
     switch (D_80145024 & 0x7F) {
     case 1:
       D_80146875 = 0xF;
-      func_801C1DF0(1);
-      func_801C1DF0(2);
+      dispatchSceneHandler(1);
+      dispatchSceneHandler(2);
       resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x81);
       break;
     case 2:
       D_80146875 = 0xF;
-      func_801C1DF0(1);
-      func_801C1DF0(3);
+      dispatchSceneHandler(1);
+      dispatchSceneHandler(3);
       resolveFrontSelection(0x50, 0x810000, 0xB0000, 0x80);
       break;
     }

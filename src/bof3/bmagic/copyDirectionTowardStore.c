@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * records through the same cell. This body reads the record word pair 0x34 and
  * 0x38, its unsigned halfword 0x3E and its byte 0xA; the roles beyond what the
  * body does with them are not proven, so the address stays address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Word fields 0x34 and 0x38 of the 0x78-byte-stride queued action-slot store
  * record based at 0x801EC330 in main RAM. The original reaches each field
@@ -82,7 +82,7 @@ void copyDirectionTowardStore(void) {
     s32 offset;
     s32 direction;
 
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + 0x2000;
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

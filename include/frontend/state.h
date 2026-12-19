@@ -10,6 +10,6 @@
 
 #define g_GlobalFlag832E PSX_REF(volatile u8, 0x8014832Eu)
 
-#define FrontendSetMode func_8014ECAC
+#define FrontendSetMode setFrontLocalMode
 
 #endif

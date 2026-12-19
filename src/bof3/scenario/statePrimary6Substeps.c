@@ -15,7 +15,7 @@ extern s16 D_801492D8;
 extern s16 D_801492DA;
 extern s16 D_801492DC;
 extern s16 D_8014932C;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_80143FD4[];
@@ -29,7 +29,7 @@ extern u16 D_8014614E;
 extern u8 *D_80148208;
 extern u8 g_ScenarioProgress;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(u32 action);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015B5A8(u32 arg0, s32 arg1);
@@ -37,8 +37,8 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015DF18(u32 arg0);
-u8 func_8019601C(void);
-s16 func_8015477C(s32 x, s32 y);
+u8 findFreeRecord(void);
+s16 sampleMapHeight(s32 x, s32 y);
 void func_801BE1B0(u32 arg0);
 void dispatchSceneHandler(u8 index);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
@@ -59,11 +59,11 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * Sub-state 0 seeds the front selector context (0x8F, 0x3A8000, 0x1F8000, 0x82)
  * through resolveFrontSelection and advances to 1. Sub-state 1, once the shared
  * progress byte g_ScenarioProgress reads 7, claims a front-end record through
- * func_8019601C, publishes the returned index in D_801FBFEC and, unless it is
+ * findFreeRecord, publishes the returned index in D_801FBFEC and, unless it is
  * 0xFF, seeds the 0x74-byte row that index scales (+0 = 1, +5 = 0x13,
  * +0x64 = the signed channel word D_801492D8, +0x6C = 0x200, +9 = 0x20 and
  * +0x68 = D_801492DA) then advances to 2. Sub-states 2 and 7, while the claimed
- * record's flag byte at D_80143FC8 (+0) still carries bit 0, advance the
+ * record's flag byte at recordTable (+0) still carries bit 0, advance the
  * scratchpad-free progress byte and move the sub-state to 3 and 8. Sub-state 3,
  * once g_ScenarioProgress reads 0xE, sets bit 0x20 of D_8014686C, seeds the
  * selector context (0x8F, 0x98000, 0x518000, 0x28) and advances to 4.
@@ -72,15 +72,15 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * arms D_80143F1D and D_80143F1F with 0xFF and advances to 5. Sub-state 5 waits
  * for the gate halfword D_80143C40 to clear, clears bit 0x20 of D_8014686C,
  * arms the countdown D_80146876 with 0x3C and advances to 6. Sub-state 6
- * decrements that countdown and, at zero, runs func_8014ECAC(1), arms the
+ * decrements that countdown and, at zero, runs setFrontLocalMode(1), arms the
  * effect bank D_8014832E with 0x1F, stores -0x1CE in D_801492D8 and -0x780 in
- * D_8014932C, claims a front-end record through func_8019601C, publishes it in
+ * D_8014932C, claims a front-end record through findFreeRecord, publishes it in
  * D_801FBFEC and, unless it is 0xFF, seeds the row (+0 = 1, +5 = 0x31,
  * +0x64 = -0x2AA, +0x68 = D_801492DA, +0xC = 0, +9 = 0x3C and +0x6C = D_801492DC),
  * then advances to 7. Sub-state 8, once g_ScenarioProgress reads 0xB, claims a
- * record through func_8019601C and, unless the index is 0xFF, sets its +0 byte
+ * record through findFreeRecord and, unless the index is 0xFF, sets its +0 byte
  * to 1 and its +5 byte to 0x81 before advancing to 9. Sub-state 9, once
- * g_ScenarioProgress reads 0xC, runs func_8014ECAC(0) and advances to 0x0A.
+ * g_ScenarioProgress reads 0xC, runs setFrontLocalMode(0) and advances to 0x0A.
  * Sub-state 0x0A waits on D_80143C40, arms the countdown with 0x3C, clears the
  * effect bank and advances to 0x0B. Sub-state 0x0B decrements the countdown and,
  * at zero, runs func_8015DF18(0x205), queues func_80150224(0x14), stores 2 in
@@ -88,7 +88,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * sets bits 0x22 and clears bit 0x21 of D_8014686C, seeds the selector context
  * (0x8F, 0x90000, 0x4C0000, 0x85), arms D_80143F1E and D_80143F1D with 0xFF
  * and advances to 0x0D. Sub-state 0x0D waits on D_80143C40, runs
- * func_8014ECAC(1), arms the effect bank with 0x1F and advances to 0x0E.
+ * setFrontLocalMode(1), arms the effect bank with 0x1F and advances to 0x0E.
  * Sub-state 0x0E, while D_80143C40 reads zero, advances the progress byte and
  * moves the sub-state to 0x0F. Sub-state 0x0F, while g_ScenarioProgress reads
  * zero, runs func_8015C058, sets bit 0x12 of D_8014686C, clears D_80146874 and
@@ -98,7 +98,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * func_8015C058 and clears D_80146874 and D_80146875. Sub-state 0x19, while
  * D_80143BB0 leaves 2, runs dispatchSceneHandler(7) and func_801BE1B0(7), copies
  * the words at +0x34 and +0x38 of the D_80148208 record into D_80146144 and
- * D_80146148, stores the func_8015477C distance answer in D_8014614E, clears the
+ * D_80146148, stores the sampleMapHeight distance answer in D_8014614E, clears the
  * record's byte 0 and advances to 0x1A. Sub-state 0x1A, once g_ScenarioProgress
  * reads 2, sets bit 0x14 and clears bit 0x22 of D_8014686C, seeds the selector
  * context (0x8F, 0x78000, 0x508000, 0x88), arms D_80143F1E and D_80143F1D with
@@ -116,7 +116,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * at 0x801FBF54 and the entry-6 word at 0x801FBF6C match the naming of the
  * exact siblings statePrimary2Substeps (0x801F873C), statePrimary5Substeps
  * (0x801F9A44), statePrimary7Substeps (0x801FA844) and statePrimary8Substeps
- * (0x801FB1B4); the 0x74-byte record seed and its claim through func_8019601C
+ * (0x801FB1B4); the 0x74-byte record seed and its claim through findFreeRecord
  * follow the exact sibling claimSelectorContextBank (0x801F84B8) and the shared
  * front-selector context seeder resolveFrontSelection (0x8019FA28).
  *
@@ -147,12 +147,12 @@ void statePrimary6Substeps(void) {
     if (g_ScenarioProgress != 7) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
     if (index == 0xFF) {
       break;
     }
-    D_80143FC8[(u32)index * 116] = 1;
+    recordTable[(u32)index * 116] = 1;
     D_80143FCD[(u32)D_801FBFEC * 116] = 0x13;
     slot = D_801FBFEC;
     *(s32 *)(D_8014402C + (u32)slot * 116) = (s32)D_801492D8;
@@ -166,7 +166,7 @@ void statePrimary6Substeps(void) {
   case 2: {
     u8 *progress;
 
-    if ((D_80143FC8[(u32)D_801FBFEC * 116] & 1) != 0) {
+    if ((recordTable[(u32)D_801FBFEC * 116] & 1) != 0) {
       break;
     }
     progress = &g_ScenarioProgress;
@@ -211,14 +211,14 @@ void statePrimary6Substeps(void) {
     if (--*countdown != 0u) {
       break;
     }
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     D_801492D8 = -0x1CE;
     D_8014932C = -0x780;
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 116] = 1;
+      recordTable[(u32)index * 116] = 1;
       D_80143FCD[(u32)D_801FBFEC * 116] = 0x31;
       slot = D_801FBFEC;
       *(s32 *)(D_8014402C + (u32)slot * 116) = -0x2AA;
@@ -235,7 +235,7 @@ void statePrimary6Substeps(void) {
   case 7: {
     u8 *progress;
 
-    if ((D_80143FC8[(u32)D_801FBFEC * 116] & 1) != 0) {
+    if ((recordTable[(u32)D_801FBFEC * 116] & 1) != 0) {
       break;
     }
     progress = &g_ScenarioProgress;
@@ -249,10 +249,10 @@ void statePrimary6Substeps(void) {
     if (g_ScenarioProgress != 0xB) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 116] = 1;
+      recordTable[(u32)index * 116] = 1;
       D_80143FCD[(u32)D_801FBFEC * 116] = 0x81;
     }
     D_80146875 = 9;
@@ -262,7 +262,7 @@ void statePrimary6Substeps(void) {
     if (g_ScenarioProgress != 0xC) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0xA;
     break;
   case 10:
@@ -300,7 +300,7 @@ void statePrimary6Substeps(void) {
     if (D_80143C40 != 0) {
       break;
     }
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     D_80146875 = 0xE;
     break;
@@ -350,7 +350,7 @@ void statePrimary6Substeps(void) {
     work = D_80148208;
     D_80146144 = *(u32 *)(work + 0x34);
     D_80146148 = *(u32 *)(work + 0x38);
-    D_8014614E = func_8015477C(D_80146144, D_80146148);
+    D_8014614E = sampleMapHeight(D_80146144, D_80146148);
     commit = D_80148208;
     *commit = 0;
     D_80146875 = 0x1A;

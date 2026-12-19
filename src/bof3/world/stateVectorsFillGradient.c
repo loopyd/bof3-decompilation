@@ -17,7 +17,7 @@ extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
  * offsets come from the overlay's signed-byte row table at 0x801F578A scaled
  * by the fourth argument, and the third argument reaches func_80179F98
  * together with the projected matrix. Every row is queued through
- * func_8014E5A0, and the routine closes with PopMatrix. Splat binds the
+ * appendRenderPrim, and the routine closes with PopMatrix. Splat binds the
  * address through this target's generated asm label. */
 void func_801F46C8(s32 first_row, s32 row_limit, s32 matrix_seed, s32 row_scale);
 

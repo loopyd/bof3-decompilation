@@ -19,7 +19,7 @@ void func_8015C058(void);
 /* Shared main-executable slot setter, outside this payload */
 extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 /* Shared main-executable slot gate, outside this payload */
-extern u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
 
 void publishBaseSeedFront(u8 step);
 
@@ -37,7 +37,7 @@ void publishBaseSeedFront(u8 step);
  *   runs the shared overlay release helper func_8015C058 and returns the overlay
  *   to primary state 0 by clearing the sub-state byte and the primary state byte
  *   D_80146874 (0x80146874), in that order. Slot 10 seeds the progress byte with
- *   0x14, sets flag bit 0x26, runs the shared slot gate func_801650B4 with group
+ *   0x14, sets flag bit 0x26, runs the shared slot gate addGroupedEntryQuantity with group
  *   4 and value 2, runs the same release helper, clears the same four shared
  *   bytes and returns to primary state 0 through the same two stores. Slot 15
  *   queues the front-end mode 0x73 through the shared request func_80150224,
@@ -105,7 +105,7 @@ void runSubstateStepsRelease(void) {
   case 10:
     g_ScenarioProgress = 0x14;
     func_8015B580(D_8014686C, 0x26);
-    func_801650B4(4, 2, 1, 0);
+    addGroupedEntryQuantity(4, 2, 1, 0);
     func_8015C058();
     D_80146865 = 0;
     D_80146866 = 0;

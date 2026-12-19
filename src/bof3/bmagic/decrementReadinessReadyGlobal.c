@@ -2,14 +2,14 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
  * needed. The sibling lifts of this target read the same record through this
  * pointer: forwardBattleByteThenRaiseFlag4AndInvokeHelperWhenWorkByteBZero and
  * decrementWorkMotionWord44By1000ThenDecrementGlobalWorkByteBAndInvokeHelper
  * WhenTintChannel5FIsMinus80 decrement its global work byte 0xB exactly as this
  * body does, and decrementGlobalWorkByte9AndAdvanceWorkByte2WhenHelperReady
  * reads the record byte 9 this body counts down. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name there,
  * so the cell is reached through its address-anchored name, the spelling the
@@ -19,13 +19,13 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the shared main executable, bound by this target's
- * generated undefined_funcs_auto.txt row func_8014DAEC = 0x8014DAEC. The
+ * generated undefined_funcs_auto.txt row stepActiveWorkSequence = 0x8014DAEC. The
  * original keeps only the low byte of the returned word as a guard
  * (andi $v0,0xFF then beqz), so the declared return type is that byte, the
  * prototype the exact sibling
  * decrementGlobalWorkByte9AndAdvanceWorkByte2WhenHelperReady measures with the
  * same call shape. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 
 /* Shared helper of the main executable, bound by this target's generated
  * undefined_funcs_auto.txt row func_800AFC98 = 0x800AFC98. Both call sites here
@@ -48,10 +48,10 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           to eight bits (andi 0xFF / bnez), so the zero arm runs only when
  *           that count reaches zero and the other arm runs while it stays
  *           non-zero.
- *           On zero it invokes the shared readiness helper func_8014DAEC and
+ *           On zero it invokes the shared readiness helper stepActiveWorkSequence and
  *           discards that answer, then invokes the shared helper func_800AFC98
  *           with the constant pair (2, 4). While the countdown is still
- *           non-zero it invokes func_8014DAEC again and tests the returned byte
+ *           non-zero it invokes stepActiveWorkSequence again and tests the returned byte
  *           truncated to eight bits: a zero answer leaves the body, so only the
  *           frame epilogue runs, while a non-zero answer invokes
  *           func_800AFC98(2, 4), re-reads the pointer cell and stores 0 into
@@ -81,14 +81,14 @@ void func_800AFC98(s32 arg0, s32 arg1);
 void decrementReadinessReadyGlobal(
     void) {
   if (--D_1F800044[9] == 0) {
-    func_8014DAEC();
+    stepActiveWorkSequence();
     func_800AFC98(2, 4);
-  } else if (func_8014DAEC() != 0) {
+  } else if (stepActiveWorkSequence() != 0) {
     func_800AFC98(2, 4);
     D_1F800044[9] = 0;
   } else {
     return;
   }
-  D_801EB4E0[0xB]--;
+  record801EB4E0[0xB]--;
   D_1F800044[2]++;
 }

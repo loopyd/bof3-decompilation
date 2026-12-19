@@ -48,12 +48,12 @@ segments:
     - c
     - stampRunCellGrids
     - '@source: src/bof3/world/stampRunCellGrids.c'
-    - '@behavior: Stamps the map cell grids for the work run the scratchpad work record halfword 0x36 selects through the four 4-byte band records at 0x801F4218: run zero writes the 0x11 mask into the byte grid 0x8014931C and every other run writes the broadcast fill byte of the eleven-cell table 0x801F4228 selected by the flag answer 0x8015B5D4 returns into the dword grid 0x80104030, then both write the distance grid from func_8015477C.'
+    - '@behavior: Stamps the map cell grids for the work run the scratchpad work record halfword 0x36 selects through the four 4-byte band records at 0x801F4218: run zero writes the 0x11 mask into the byte grid 0x8014931C and every other run writes the broadcast fill byte of the eleven-cell table 0x801F4228 selected by the flag answer 0x8015B5D4 returns into the dword grid 0x80104030, then both write the distance grid from sampleMapHeight.'
   - - 1652
     - c
     - renderQuadRunSliced
     - '@source: src/bof3/world/renderQuadRunSliced.c'
-    - '@behavior: Draws the run of textured quads the work record halfword 0x36 selects through the bound byte tables at 0x801F4250 and 0x801F4251, one POLY_FT4 per 8-byte record of 0x801F4294 with its corners biased by the record corner offset row, projected by RotTransPers4 and linked through linkGridPrimitive or appended with kind 3 through func_8014E5A0.'
+    - '@behavior: Draws the run of textured quads the work record halfword 0x36 selects through the bound byte tables at 0x801F4250 and 0x801F4251, one POLY_FT4 per 8-byte record of 0x801F4294 with its corners biased by the record corner offset row, projected by RotTransPers4 and linked through linkGridPrimitive or appended with kind 3 through appendRenderPrim.'
   - - 2392
     - asm
     - submitFlaggedVariant

@@ -32,7 +32,7 @@ extern void func_800AF764(void); /* @source 0x800AF764 */
 /* Resource request wrapper of the main executable at 0x8014D6B8. The exact
  * bmagic lifts of this target declare the same prototype and pass a resource id
  * in the first slot. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801EFBA0
  * @behavior Work byte 2 step handler of the two-entry run 0x801EFAF4 stages on
@@ -59,7 +59,7 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
  *           byte 0xB plus 0xB0, so it lands in 0xB0-0xB5. It re-reads the cell
  *           and sets work byte 0x2A to 1 when the unsigned value (work byte 8 -
  *           1) is below 2, and to 0 otherwise, requests the resource named by
- *           work byte 0xB through func_8014D6B8, and advances work byte 2 by one
+ *           work byte 0xB through selectActiveWorkSequence, and advances work byte 2 by one
  *           at byte width, which moves the dispatch to 0x801EFD10. It takes no
  *           arguments, returns nothing and writes no state outside the
  *           scratchpad work object. The frame is 0x18 bytes with the return
@@ -130,7 +130,7 @@ void decrementObjectRequestResource(void) {
       tail[0x2A] = 0;
     }
     clear = D_1F800044;
-    func_8014D6B8(clear[0xB]);
+    selectActiveWorkSequence(clear[0xB]);
     step = D_1F800044;
     step[2]++;
   }

@@ -136,7 +136,7 @@ segments:
     - c
     - claimIndexedRecord
     - '@source: src/bof3/world/claimIndexedRecord.c'
-    - '@behavior: Front-end record seeder: it claims one row through the shared allocator func_8019601C and, for a free index other than 0xFF, seeds the 0x74-byte row at 0x80143FC8 with occupancy 1, handler selector 0x92, the halfword -0x1E at row 0x30, 6 at row byte 0x29, zero at row halfword 0x2E and the slot index of the work record published at 0x80146884 in row byte 0x0B, then returns.'
+    - '@behavior: Front-end record seeder: it claims one row through the shared allocator findFreeRecord and, for a free index other than 0xFF, seeds the 0x74-byte row at 0x80143FC8 with occupancy 1, handler selector 0x92, the halfword -0x1E at row 0x30, 6 at row byte 0x29, zero at row halfword 0x2E and the slot index of the work record published at 0x80146884 in row byte 0x0B, then returns.'
   - - 5412
     - c
     - stateBy3WorkIs7

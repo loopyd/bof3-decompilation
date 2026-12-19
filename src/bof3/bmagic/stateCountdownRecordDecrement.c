@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * bound through this target's generated undefined_syms_auto.txt. The exact
  * lifts of this target read the same record through this pointer and decrement
  * the same byte 0xB. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Main-executable helper reached with the zero-extended work object byte 0x04.
  * It lives outside this overlay, so it keeps its raw name. */
@@ -64,7 +64,7 @@ void clearQueuedSlotState(void);
 void stateCountdownRecordDecrement(
     void) {
   if (D_1F800044[0x0B] == 0) {
-    D_801EB4E0[0x0B]--;
+    record801EB4E0[0x0B]--;
     func_800A9820(D_1F800044[0x04]);
     clearQueuedSlotState();
   }

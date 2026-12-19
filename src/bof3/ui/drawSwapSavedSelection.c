@@ -5,13 +5,13 @@
  *           the dispatcher dispatchUiPhaseTable4 indexes with the UI phase byte
  *           D_80148651: it draws the slot list with its selection cursors
  *           through renderShopListCursors, then submits the shop
- *           panel row through func_8014F800 at 0x1A by 0x14 with the texture
+ *           panel row through drawEncodedTextAt at 0x1A by 0x14 with the texture
  *           0x60 while the published saved-selection id D_801E6254 still holds
  *           the 0xFF no-selection sentinel, and with 0x61 plus that id's
  *           164-byte field record D_80144968[164 * D_80181B10[id]] through
  *           func_8016620C(0, 5, record) once a saved id exists. It then reads
  *           the pad direction func_8014E640 returns for the 0xF000 mask of the
- *           pad state D_80145AA8 and the visible-list length func_801BDB7C(0):
+ *           pad state GAME_FRONT_PAD_STATE and the visible-list length func_801BDB7C(0):
  *           a 0x8000 or 0x2000 direction while the off-screen list D_801E6250
  *           holds a slot flips the cursor kind byte D_80148658 between the
  *           visible id list and the off-screen one, and the cursor slot byte
@@ -29,7 +29,7 @@
  *           state shares the cancel mask D_80145AC4 instead it plays cue 0x106
  *           and clears the saved pair, or, with nothing saved, clears the UI
  *           sub-step byte D_80148652, increments the UI phase byte D_80148651
- *           and switches the frontend-local mode through func_8014ECAC with
+ *           and switches the frontend-local mode through setFrontLocalMode with
  *           the constant 2.
  * @status partial
  * @match 87.61
@@ -57,13 +57,13 @@ void drawSwapSavedSelection(void) {
 
   renderShopListCursors();
   if (D_801E6254 == 0xFF) {
-    func_8014F800(0x1A, 0x14, 0, 0xFF, func_801502D0(0x60));
+    drawEncodedTextAt(0x1A, 0x14, 0, 0xFF, func_801502D0(0x60));
   } else {
     func_8016620C(0, 5, (u32)(D_80144968 + 164 * D_80181B10[D_801E6254]));
-    func_8014F800(0x1A, 0x14, 0, 0xFF, func_801502D0(0x61));
+    drawEncodedTextAt(0x1A, 0x14, 0, 0xFF, func_801502D0(0x61));
   }
 
-  direction = func_8014E640(D_80145AA8 & 0xF000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF000);
   count = func_801BDB7C(0);
   kind = D_80148656[2];
   slot = D_80148656[3];
@@ -119,7 +119,7 @@ void drawSwapSavedSelection(void) {
     func_8015DF18(0x100);
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     if (PSX_REF(s8, (u32)&D_8014865A) == 0x7F) {
       func_8015DF18(0x103);
       PSX_REF(s8, (u32)&D_8014865A) = D_80148656[2];
@@ -130,7 +130,7 @@ void drawSwapSavedSelection(void) {
       D_8014865A = 0x7F;
       D_8014865D = 0x7F;
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     if (PSX_REF(s8, (u32)&D_8014865A) != 0x7F) {
       PSX_REF(s8, (u32)&D_8014865A) = 0x7F;
@@ -138,7 +138,7 @@ void drawSwapSavedSelection(void) {
     } else {
       D_80148652 = 0;
       D_80148651 += 1;
-      func_8014ECAC(2);
+      setFrontLocalMode(2);
     }
   }
 }

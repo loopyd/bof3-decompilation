@@ -35,7 +35,7 @@ void initShopPanelRecords(void) {
   base[0] = 1;
   D_8014839D = 7;
   D_8014839E = 17;
-  D_8014839F = 2;
+  bateUiState = 2;
   D_801483A0 = 180;
   D_801483A2 = 240;
   base += 0x24;

@@ -2,7 +2,7 @@
 
 /* Shared 0x98-byte work-record table in main RAM, outside this overlay's image.
  * The generated undefined_syms_auto.txt binds the address. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind data */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Scratchpad halfword that publishes the work-record index being activated. */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
@@ -71,15 +71,15 @@ void claimActivateBothActivation(
     return;
   }
   offset = first * 152;
-  D_80146888[offset] = 1;
+  workRecordTable[offset] = 1;
   second = func_8015CA48();
   if (second == 0xFF) {
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     return;
   }
   entry = D_801FBF78;
   scratch = &D_1F800000;
-  D_80146888[second * 152] = 1;
+  workRecordTable[second * 152] = 1;
   *scratch = first;
   func_801A65A0(entry);
   *scratch = second;

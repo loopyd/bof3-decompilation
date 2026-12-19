@@ -6,10 +6,10 @@
  *           UI sub-step byte D_80148652 as index: it emits the shop panel strip
  *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
- *           CLUT-bank byte D_80144952 as the fifth argument, submits the
- *           texture row 0x1C at row 0x16 through func_8014F800 with the value
+ *           CLUT-bank byte clutBank as the fifth argument, submits the
+ *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the value
  *           returned by func_801502D0(D_801E60EC + 0x85) as its fifth
- *           argument, and clears the panel through func_801EEC30 with five zero
+ *           argument, and clears the panel through runEachOccupiedStep with five zero
  *           arguments twice, drawing the main-RAM value word D_8018E260 as 0
  *           before the first clear and as 1 before the second.
  *           The selected panel action id D_8018E228 is read before that second
@@ -34,13 +34,13 @@ void armShopValueSubstep(void) {
   u32 armedActionId;
   u32 currentActionId;
 
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
-  func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(D_801E60EC + 0x85));
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(D_801E60EC + 0x85));
   shopValueSelectionState = 0;
-  func_801EEC30(0, 0, 0, 0, 0);
+  runEachOccupiedStep(0, 0, 0, 0, 0);
   armedActionId = D_8018E228;
   shopValueSelectionState = 1;
-  func_801EEC30(0, 0, 0, 0, 0);
+  runEachOccupiedStep(0, 0, 0, 0, 0);
   currentActionId = D_8018E228;
   if (armedActionId == 0 || armedActionId == 2) {
     if (currentActionId == 0 || currentActionId == 2) {

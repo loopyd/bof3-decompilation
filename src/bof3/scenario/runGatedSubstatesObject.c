@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_1F800000;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
@@ -12,7 +12,7 @@ extern u8 g_ScenarioProgress;
 extern void dispatchSoundCue(u32 cue_id);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -38,7 +38,7 @@ void func_801C601C(s32 arg0);
  * func_8015B580(D_8014686C, 0xF) and returns the overlay to handler 0 and
  * sub-state 0. Sub-state 4 does nothing. Sub-state 5 runs func_801BE1B0(5) and
  * advances to sub-state 6. Sub-state 6 waits for g_ScenarioProgress to read 5,
- * claims an object index from func_8019601C, publishes it at scratchpad
+ * claims an object index from findFreeRecord, publishes it at scratchpad
  * 0x1F800000 and, unless that byte reads 0xFF, seeds the object 0x74-byte row
  * at 0x80143FC8 (+0 = 1, +5 = 0x5F, +1 = 6); it then arms D_80146876 with 0x1E
  * and advances to sub-state 7. Sub-state 7 decrements D_80146876 and, at zero,
@@ -129,10 +129,10 @@ void runGatedSubstatesObject(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_1F800000 = object_index;
       if (object_index != 0xffu) {
-        record = D_80143FC8 + (u32)object_index * 0x74u;
+        record = recordTable + (u32)object_index * 0x74u;
         record[0] = 1;
         record[5] = 0x5f;
         record[1] = 6;

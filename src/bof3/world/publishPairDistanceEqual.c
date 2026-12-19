@@ -11,7 +11,7 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
  * coordinate words and answers their distance as a halfword. The original adds
  * 0x100 to that answer with a plain 32-bit add and no widening or masking, so
  * this overlay sees a word return and narrows it at the assignment. */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Shared distance word this handler publishes to. It lies outside this
  * overlay's payload and is covered by the same generated map.
@@ -47,7 +47,7 @@ void publishPairDistanceEqual(
     void) {
   s32 distance;
 
-  distance = (s16)func_8015477C(D_80145EC4, D_80145EC8);
+  distance = (s16)sampleMapHeight(D_80145EC4, D_80145EC8);
   if (D_80149318 == distance) {
     distance = distance - 0x20;
   }

@@ -21,7 +21,7 @@ s32 enterPanelTransition(void) {
   if (panel_mode == 9 || panel_mode == 10) {
     return 0;
   }
-  if ((D_80145AA8 & D_80145AC0) == 0) {
+  if ((GAME_FRONT_PAD_STATE & D_80145AC0) == 0) {
     return 0;
   }
   if (D_80143F02 & 1) {

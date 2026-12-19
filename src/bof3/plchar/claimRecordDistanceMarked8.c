@@ -6,7 +6,7 @@
  * scaled row offset for each access, so each field base stays separate.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 1, the entry state byte the family selection tests compare with 1;
  * this body seeds it from its first argument.
  * @source 0x80143FC9 @kind unknown
@@ -24,11 +24,11 @@ extern u8 D_80143FD3[];
 /* Row word 0x34, the first coordinate of the seeded position pair.
  * @source 0x80143FFC @kind unknown
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* Row word 0x38, the second coordinate of the seeded position pair.
  * @source 0x80144000 @kind unknown
  */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* Row halfword 0x3E, the distance halfword the gate helpers read as a signed
  * reference.
  * @source 0x80144006 @kind unknown
@@ -40,7 +40,7 @@ extern u8 D_80144006[];
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt.
  */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword. The
@@ -48,7 +48,7 @@ u8 func_8019601C(void);
  * masking, so this overlay sees a word return. Splat binds its address through
  * this target's generated undefined_funcs_auto.txt.
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801CF430
  * @behavior Claims one free front-end record and seeds it from a
@@ -62,7 +62,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           caller's fourth argument has no role here and the parameter list
  *           stays three wide. No word of this payload holds 0x801CF430, so no
  *           code-pointer run names it, and every call site ignores the result.
- *           The body asks the shared allocator func_8019601C for a row index,
+ *           The body asks the shared allocator findFreeRecord for a row index,
  *           masks it to a byte and, unless that byte is 0xFF, scales it by the
  *           0x74-byte row stride and seeds the row at 0x80143FC8: row byte 0
  *           takes 1, the occupancy flag, row byte 5 takes the handler selector
@@ -70,7 +70,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           the first signed coordinate shifted left 16 and row word 0x38 takes
  *           the second the same way, so the pair lands in signed 16.16 form. It
  *           then re-reads row word 0x34 and passes it with the shifted second
- *           coordinate to the shared distance helper func_8015477C, storing
+ *           coordinate to the shared distance helper sampleMapHeight, storing
  *           that answer plus 0x200 in row halfword 0x3E, and finally writes 1
  *           into row byte 0x0B. Nothing is returned and a full table leaves
  *           every row untouched. The roles of row byte 0x0B, of the +0x200 bias
@@ -108,16 +108,16 @@ void claimRecordDistanceMarked(
   u32 row;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFFu) {
     row = (u32)index * 0x74u;
-    D_80143FC8[row] = 1;
+    recordTable[row] = 1;
     D_80143FCD[row] = 0x34;
     D_80143FC9[row] = state;
-    *(s32*)(D_80143FFC + row) = x << 16;
-    *(s32*)(D_80144000 + row) = y << 16;
+    *(s32*)(effectGridXCoordinates + row) = x << 16;
+    *(s32*)(effectGridYCoordinates + row) = y << 16;
     *(s16*)(D_80144006 + row) =
-        func_8015477C(*(s32*)(D_80143FFC + row), y << 16) + 0x200;
+        sampleMapHeight(*(s32*)(effectGridXCoordinates + row), y << 16) + 0x200;
     D_80143FD3[row] = 1;
   }
 }

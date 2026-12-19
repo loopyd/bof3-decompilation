@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * handler of this same dispatch tests it for 1.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared main-executable reset helper of the main executable, outside this
  * payload: it clears the scratchpad game work-area header fields, and the
@@ -55,7 +55,7 @@ extern void renderTexturedQuadsShifted(
 void advanceWorkShiftDraw(
     void) {
   D_1F800044[9]++;
-  if (D_8014933B == 0) {
+  if (modeAt8014933 == 0) {
     stateClearWorkHead();
   }
   renderTexturedQuadsShifted(

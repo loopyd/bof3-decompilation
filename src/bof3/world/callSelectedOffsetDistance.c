@@ -6,7 +6,7 @@ extern u16 D_80143F00;
 
 /* World record table indexed by the shared world/state id. */
 /* @source 0x8017F974 @kind table */
-extern void* D_8017F974[];
+extern void* selectedRecordPointerTable[];
 
 /* Pointer cell of the shared record whose step halfword at 0x0A this handler
  * both reads and advances. */
@@ -36,12 +36,12 @@ extern s8 func_801FD34C(u8* arg0, s8 arg1, s8 arg2, s16 arg3, s16 arg4, u8 arg5,
 /* Shared main-executable distance helper: takes the two position words of a
  * record and answers the planar distance between them. */
 /* @source 0x8015477C */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Shared main-executable resource request helper; the sibling world, plchar
  * and bmagic lifts pass a resource id and declare the same prototype. */
 /* @source 0x8014D6B8 */
-extern void func_8014D6B8(u32 arg0);
+extern void selectActiveWorkSequence(u32 arg0);
 
 /* @source 0x801F60C4
  * @behavior State handler of this overlay, reached only through the code
@@ -59,9 +59,9 @@ extern void func_8014D6B8(u32 arg0);
  *           dispatcher answers nonzero the handler steps the record's halfword
  *           0x0A back by two; otherwise, when the selected entry index is 4, it
  *           first takes the distance between the scratchpad work record's
- *           position words at 0x34 and 0x38 through func_8015477C, stores that
+ *           position words at 0x34 and 0x38 through sampleMapHeight, stores that
  *           distance in halfword 0x3E of the record re-read from the scratchpad
- *           cell 0x1F800044 and requests resource 0 through func_8014D6B8, and
+ *           cell 0x1F800044 and requests resource 0 through selectActiveWorkSequence, and
  *           then steps the halfword 0x0A forward by one. The pointer cell
  *           0x80148210 is re-read after the dispatcher call, so the step it
  *           advances is the one the callee left behind. Takes no arguments and
@@ -106,7 +106,7 @@ void callSelectedOffsetDistance(
   s32 distance;
 
   work = D_80148210;
-  states = *(u32**)((u8*)D_8017F974[D_80143F00] + 0x10);
+  states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   base = (u8*)states[work[3]];
   entry = base + *(u16*)(work + 0xA);
   index = entry[2];
@@ -117,9 +117,9 @@ void callSelectedOffsetDistance(
   } else {
     if (index == 4) {
       scratch = workRecordCursor1F800044;
-      distance = func_8015477C(*(s32*)(scratch + 0x34), *(s32*)(scratch + 0x38));
+      distance = sampleMapHeight(*(s32*)(scratch + 0x34), *(s32*)(scratch + 0x38));
       *(u16*)(workRecordCursor1F800044 + 0x3E) = distance;
-      func_8014D6B8(0);
+      selectActiveWorkSequence(0);
     }
     record = D_80148210;
     value = *(u16*)(record + 0xA) + 1;

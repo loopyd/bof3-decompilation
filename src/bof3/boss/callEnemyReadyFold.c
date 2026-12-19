@@ -13,7 +13,7 @@ extern u8 D_801463C8; /* @source 0x801463C8 @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad pointer cell holding this overlay work record. Declared as the
  * absolute-address symbol so the use reloads the cell with the lui plus offset
@@ -47,14 +47,14 @@ void callEnemyReadyFold(void) {
 
   func_801E3160();
 
-  if (FIELD_REF(u8, D_801EB4E8, 0xF5u) == 4u) {
-    FIELD_REF(u16, D_801EB4E8, 0x96u) -= D_801463C8;
+  if (FIELD_REF(u8, battleCurrentEnemyWork, 0xF5u) == 4u) {
+    FIELD_REF(u16, battleCurrentEnemyWork, 0x96u) -= D_801463C8;
   }
 
   flags = &D_801462E8;
   *flags |= 0x800u;
 
-  FIELD_REF(u8, D_801EB4E8, 0xF5u) = 0u;
+  FIELD_REF(u8, battleCurrentEnemyWork, 0xF5u) = 0u;
 
   g_battle_work[2]++;
 }

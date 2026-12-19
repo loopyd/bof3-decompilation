@@ -22,7 +22,7 @@ extern u16* D_80148210;
  * scaled row offset for each access, so each field base stays separate.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector seeded with 0x4D; the handler table at
  * 0x801C7C70 documents +0x05 as that selector.
  * @source 0x80143FCD @kind unknown
@@ -31,24 +31,24 @@ extern u8 D_80143FCD[];
 /* Row word 0x34, the first word of the seeded position triple.
  * @source 0x80143FFC @kind unknown
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* Row word 0x38, the second word of the seeded position triple.
  * @source 0x80144000 @kind unknown
  */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* Row word 0x3C, the third word of the seeded position triple.
  * @source 0x80144004 @kind unknown
  */
-extern u8 D_80144004[];
+extern u8 effectRowGridSamples[];
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte row
  * at 0x80143FC8, or 0xFF when the table is full. This overlay calls it once and
  * does not read the published scratchpad copy. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F5834
  * @behavior Claims one front-end record through the shared allocator
- *           func_8019601C and, unless the returned index is 0xFF, scales it by
+ *           findFreeRecord and, unless the returned index is 0xFF, scales it by
  *           the 0x74-byte row stride and seeds the claimed row at 0x80143FC8:
  *           row byte +0 takes 1, the occupancy flag every seeder of this family
  *           writes, row byte +5 takes the handler selector 0x4D, and the word
@@ -71,15 +71,15 @@ void claimEndPositionLower(
   u32 row;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFFu) {
     row = (u32)index * 0x74u;
-    D_80143FC8[row] = 1;
+    recordTable[row] = 1;
     D_80143FCD[row] = 0x4D;
     work = scratchpadWorkPointer;
-    *(u32*)(D_80143FFC + row) = *(u32*)(work + 0x34);
-    *(u32*)(D_80144000 + row) = *(u32*)(work + 0x38);
-    *(u32*)(D_80144004 + row) = *(u32*)(work + 0x3C);
+    *(u32*)(effectGridXCoordinates + row) = *(u32*)(work + 0x34);
+    *(u32*)(effectGridYCoordinates + row) = *(u32*)(work + 0x38);
+    *(u32*)(effectRowGridSamples + row) = *(u32*)(work + 0x3C);
   } else {
     D_80148210[5] -= 2;
   }

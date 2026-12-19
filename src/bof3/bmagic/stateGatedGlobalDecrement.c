@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * because the remaining assembly spans reach it through a lui percent-hi /
  * lw percent-lo pair, so the name needs no target-map row, and the access here
  * is byte-addressed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared overlay-family helper in the main executable, outside this overlay's
  * image. Its role is not established, so it stays address-anchored. */
@@ -61,7 +61,7 @@ void clearQueuedSlotState(void);
  */
 void stateGatedGlobalDecrement(void) {
   if (g_battle_work[0x04] == 0) {
-    D_801EB4E0[0x0B]--;
+    record801EB4E0[0x0B]--;
     clearQueuedSlotState();
   }
 }

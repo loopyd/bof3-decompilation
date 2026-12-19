@@ -12,7 +12,7 @@ extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
  * binds the address through the generated undefined_syms_auto.txt row, so no
  * map row is needed. The two position reads take word fields, so the local
  * declaration keeps the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, the same pair the step
  * handlers at 0x801EFF18 and 0x801F0220 hand the record angle to. Both
@@ -59,7 +59,7 @@ void stepAngleCountdownAdvance(void) {
   s32 step;
   u32 position;
 
-  if (FIELD_REF(u8, D_801EB4E0, 0x02) == 3) {
+  if (FIELD_REF(u8, record801EB4E0, 0x02) == 3) {
     record = D_801F1054;
     FIELD_REF(u8, record, 0x0B) += 4;
     record2 = D_801F1054;
@@ -76,10 +76,10 @@ void stepAngleCountdownAdvance(void) {
   step = mathSineFixed((s32)FIELD_REF(s16, record3, 0x0E));
   record4 = D_801F1054;
   FIELD_REF(u32, record4, 0x10) =
-      FIELD_REF(u32, D_801EB4E0, 0x34) + (step << 5);
+      FIELD_REF(u32, record801EB4E0, 0x34) + (step << 5);
   step = mathCosineFixed((s32)FIELD_REF(s16, record4, 0x0E));
   record5 = D_801F1054;
-  position = FIELD_REF(u32, D_801EB4E0, 0x38);
+  position = FIELD_REF(u32, record801EB4E0, 0x38);
   FIELD_REF(u32, record5, 0x14) = position + (step << 5);
   if (--FIELD_REF(u8, record5, 0x0A) == 0) {
     FIELD_REF(u8, D_801F1054, 0x02)++;

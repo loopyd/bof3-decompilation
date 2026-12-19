@@ -27,6 +27,6 @@ void drawScratchStatus(void) {
   buf[0] = 0x3eu;
   buf[1] = 0u;
 
-  func_8014F800(0x97, 0x35, 0, 0xffu, (u32)buf);
-  func_8014F800(0x97, 0x39, 0, 0xffu, (u32)buf);
+  drawEncodedTextAt(0x97, 0x35, 0, 0xffu, (u32)buf);
+  drawEncodedTextAt(0x97, 0x39, 0, 0xffu, (u32)buf);
 }

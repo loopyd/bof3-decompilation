@@ -10,7 +10,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * byte, which the exact lifts of this target read as a non-zero ready flag.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EFB90
  * @behavior Entry 13 of the overlay handler table that starts at 0x801EEC04,
@@ -40,7 +40,7 @@ u8 func_8014DAEC(void);
  * @residual none
  */
 void stateHelperReady(void) {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     D_1F800044[2]++;
   }
 }

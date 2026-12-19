@@ -15,7 +15,7 @@ extern void drawWithRecordRamp(void);
  * this overlay defines it, so only its call is bound here.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* The source position pair of the UI work block: both cells lie outside this
  * overlay's payload, so they belong to the shared image; the second is already
@@ -45,7 +45,7 @@ extern u8 D_801DA04E; /* @source 0x801DA04E @kind data */
  *           record based at 0x801DA048 that 0x801D27BC seeds to the shared
  *           distance shifted left 16 and lowered by 0x2000000, adds 0x200000
  *           and stores the sum back in the delay slot of its first call. That
- *           call is the shared distance helper func_8015477C with the two
+ *           call is the shared distance helper sampleMapHeight with the two
  *           shared coordinate cells 0x80149308 and 0x8014930C; when its answer
  *           shifted left 16 lies below the incremented word, this handler
  *           replaces the word with that shifted answer and sets the byte
@@ -67,8 +67,8 @@ void advanceWorkDistanceStep(void)
     s32 *ramp = &D_801DA084;
 
     *ramp += 0x200000;
-    if ((func_8015477C(D_80149308, D_8014930C) << 16) < *ramp) {
-        *ramp = func_8015477C(D_80149308, D_8014930C) << 16;
+    if ((sampleMapHeight(D_80149308, D_8014930C) << 16) < *ramp) {
+        *ramp = sampleMapHeight(D_80149308, D_8014930C) << 16;
         D_801DA04E = 1;
     } else {
         D_801DA04E = 0;

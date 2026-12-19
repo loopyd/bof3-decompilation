@@ -381,7 +381,7 @@ segments:
     - c
     - statePendingEstimateClamp
     - '@source: src/bof3/battle/statePendingEstimateClamp.c'
-    - '@behavior: Stores 9999 in the pending-damage halfword at byte +0x04 of the battle selection record reached through D_8014639C.record, after running the selection-input pass stateRefreshFlagStatus, when the acting battler''s 0x140-stride local-work byte at D_80145F09[actingBattlerWorkIndex * 0x140] is 0x0A; otherwise stores the func_800A4294 kind-3 estimate minus the 0x118-stride enemy-work halfword at 0x801EB6D6 + (D_80146394 - 3) * 0x118, then clamps that halfword to zero when it is negative.'
+    - '@behavior: Stores 9999 in the pending-damage halfword at byte +0x04 of the battle selection record reached through D_8014639C.record, after running the selection-input pass stateRefreshFlagStatus, when the acting battler''s 0x140-stride local-work byte at workRecordField79Table[actingBattlerWorkIndex * 0x140] is 0x0A; otherwise stores the func_800A4294 kind-3 estimate minus the 0x118-stride enemy-work halfword at 0x801EB6D6 + (D_80146394 - 3) * 0x118, then clamps that halfword to zero when it is negative.'
   - - 30232
     - c
     - storeNegatedScaledValue
@@ -1237,7 +1237,7 @@ segments:
     - c
     - stateSetScaledTriplet
     - '@source: src/bof3/battle/stateSetScaledTriplet.c'
-    - '@behavior: Loads the scratch work object at the pointer cell 0x1F800044, raises bit 0x20 of byte 0, sets byte 0x5C to 3, writes -(byte 0xB << 4) to bytes 0x5D, 0x5F and 0x5E in that order, sets byte 0x9 to 8 and advances byte 0x01 before the readiness helper func_8014DAEC.'
+    - '@behavior: Loads the scratch work object at the pointer cell 0x1F800044, raises bit 0x20 of byte 0, sets byte 0x5C to 3, writes -(byte 0xB << 4) to bytes 0x5D, 0x5F and 0x5E in that order, sets byte 0x9 to 8 and advances byte 0x01 before the readiness helper stepActiveWorkSequence.'
   - - 75448
     - asm
     - func_800A8EB8

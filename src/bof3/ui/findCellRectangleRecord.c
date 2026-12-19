@@ -2,7 +2,7 @@
 
 /* @source 0x801B5C54
  * @behavior Scans the stride-8 cell-rectangle records reached from the world
- *           entry D_8017F974[D_80143F00] (+0x2C record pointer, +0x31 signed
+ *           entry selectedRecordPointerTable[D_80143F00] (+0x2C record pointer, +0x31 signed
  *           record count) from record `count` down to record 0. Per record and
  *           per length index (byte +3, counted down) the candidate cell is the
  *           work-area coordinate word built from the route step table
@@ -37,7 +37,7 @@ u8 *findCellRectangleRecord(void) {
   s8   signed_dx;
   s8   signed_dy;
 
-  world = (u8 *)D_8017F974[D_80143F00];
+  world = (u8 *)selectedRecordPointerTable[D_80143F00];
   count = *(u8 *)(world + 0x31);
   rec = *(u8 **)(world + 0x2C);
   i = count;

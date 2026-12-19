@@ -78,12 +78,12 @@ extern u8 D_80143F1F;
  */
 extern s16 D_801492DA;
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte, byte 5 colour and 0x0C/0x10/0x14/0x34/
  * 0x38/0x3C words the 1, 4 and 5 arms seed, and the record the 0xB arm bumps.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FC9 @kind data
  */
 extern u8 D_80143FC9[];
@@ -96,7 +96,7 @@ extern u8 D_80143FCD[];
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -106,7 +106,7 @@ void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80166F84(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_80166F3C(u32 arg0, u32 arg1, u32 arg2);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_801C601C(s32 arg0);
 void func_80161BBC(s32 arg0);
 void claimActivateEntrySets(void);
@@ -117,8 +117,8 @@ void claimActivateEntrySets(void);
  * shared primary state byte D_80146874, and the switch over the shared
  * secondary sub-state byte D_80146875 through this payload's 25-slot jump
  * table at 0x801F6D5C with an unsigned bound of 0x19. It steps the overlay's
- * stage chain through the D_80145024 selection handoffs, the D_80143FC8 row
- * seeds and the func_8015477C and func_80161C20 cue arms, ending with the
+ * stage chain through the D_80145024 selection handoffs, the recordTable row
+ * seeds and the sampleMapHeight and func_80161C20 cue arms, ending with the
  * 0x18 reset tail that clears D_80146874 and D_80146875.
  * @status exact
  * @match 100.00
@@ -137,9 +137,9 @@ void statePrimary4ChainSteps(void) {
     if (D_80146867 != 0x10) {
       return;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      u8* rec = &D_80143FC8[(u32)index * 0x74U];
+      u8* rec = &recordTable[(u32)index * 0x74U];
 
       rec[0] = 1;
       rec[5] = 0x88;
@@ -179,9 +179,9 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0xF) {
       return;
     }
-    D_801FE748 = func_8019601C();
+    D_801FE748 = findFreeRecord();
     if (D_801FE748 != 0xFF) {
-      D_80143FC8[(u32)D_801FE748 * 0x74U] = 1;
+      recordTable[(u32)D_801FE748 * 0x74U] = 1;
       D_80143FCD[(u32)D_801FE748 * 0x74U] = 0xA0;
     }
     func_8015D4F8(0, 0, 0x64, 0x10);
@@ -191,9 +191,9 @@ void statePrimary4ChainSteps(void) {
     if (g_ScenarioProgress != 0x11) {
       return;
     }
-    D_801FE748 = func_8019601C();
+    D_801FE748 = findFreeRecord();
     if (D_801FE748 != 0xFF) {
-      D_80143FC8[(u32)D_801FE748 * 0x74U] = 1;
+      recordTable[(u32)D_801FE748 * 0x74U] = 1;
       D_80143FCD[(u32)D_801FE748 * 0x74U] = 0x9F;
       D_80146875 = 6;
     }
@@ -266,12 +266,12 @@ void statePrimary4ChainSteps(void) {
         u8* slot = &D_80145024;
 
         *slot = D_801FE74C;
-        func_801C1DF0(0);
+        dispatchSceneHandler(0);
         *slot = 0xFF;
         func_80166F3C(7, 4, 2);
         *slot = D_801FE74C;
       } else {
-        func_801C1DF0(0);
+        dispatchSceneHandler(0);
       }
       func_801BE1B0(8);
       claimActivateEntrySets();
@@ -279,7 +279,7 @@ void statePrimary4ChainSteps(void) {
       (*progress)++;
       func_80161C20(0xA2, 0x64, 8);
       D_80143FC9[(u32)D_801FE748 * 0x74U] =
-          D_80143FC8[(u32)D_801FE748 * 0x74U + 1] + 1;
+          recordTable[(u32)D_801FE748 * 0x74U + 1] + 1;
       D_80146875 = 0xC;
     } else {
       (*counter)--;
@@ -354,7 +354,7 @@ void statePrimary4ChainSteps(void) {
     }
     func_80161C20(0xA2, 0x64, 8);
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     g_ScenarioProgress = 1;
     D_80146875 = 0x13;
     return;

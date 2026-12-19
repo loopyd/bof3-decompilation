@@ -2,9 +2,9 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_80144F28[];
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 exeFlagBank[];
+extern u8 uiMode;
+extern u8 fairyProgress;
 
 /* Shared bit helper of the main executable: writes the bit its second argument
  * selects in the flag bank its first argument addresses. This target's own
@@ -59,7 +59,7 @@ void func_8015C088(void);
  * 0x0A in place of this span's zero progress, so that body carried the order of
  * the status store, the hoisted gate load, the startup call and the entry tuple
  * while every literal here is written from this span's own bytes. The inserted
- * `func_8015B580(D_80144F28, 0x8F)` statement takes its operand form from
+ * `func_8015B580(exeFlagBank, 0x8F)` statement takes its operand form from
  * clearWorkByte74Bit0AndSetSharedFlagBankBit54ThenResetScratchWorkByteWhenWorkRecordKind5To7World03Area14013_801F3DAC,
  * an exact lift that passes the same bank base and bit index pair.
  *
@@ -76,9 +76,9 @@ void stateStatusFlagGate(
     void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    func_8015B580(D_80144F28, 0x8F);
+    func_8015B580(exeFlagBank, 0x8F);
     func_8015C088();
-    D_801448EB = 0x3B;
-    D_801448EC = 0;
+    uiMode = 0x3B;
+    fairyProgress = 0;
   }
 }

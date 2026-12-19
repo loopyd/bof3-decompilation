@@ -19,10 +19,10 @@ s8 findProjectedWorkSlot(s32 x, s32 y, s32 range)
   i = 0;
   offset = 0;
   do {
-    work = (struct GameWorkArea*)((u8*)D_80146888 + offset);
+    work = (struct GameWorkArea*)((u8*)workRecordTable + offset);
     if (work != g_game_work &&
-        ((struct GameWorkArea*)((u8*)D_80146888 + offset))->flags_00 != 0 &&
-        (((struct GameWorkArea*)((u8*)D_80146888 + offset))->unk_07 & 0x80) ==
+        ((struct GameWorkArea*)((u8*)workRecordTable + offset))->flags_00 != 0 &&
+        (((struct GameWorkArea*)((u8*)workRecordTable + offset))->unk_07 & 0x80) ==
             0 &&
         matchesProjectedWorkBounds(x, y, reference, range, work)) {
       return (s8)i;

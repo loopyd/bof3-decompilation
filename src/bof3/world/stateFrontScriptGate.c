@@ -11,8 +11,8 @@ extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
 
 /* Shared party work-record class byte at offset 0 of the 0x140-byte-stride
  * table based at 0x80145E90; the bmagic lifts index the same field as
- * D_80145F09[index * 0x140]. */
-extern u8 D_80145F09; /* @source 0x80145F09 @kind data */
+ * workRecordField79Table[index * 0x140]. */
+extern u8 workRecordField79Table; /* @source 0x80145F09 @kind data */
 
 /* Shared main-executable flag tester: returns nonzero when the selected flag of
  * the context bank is set. */
@@ -48,31 +48,31 @@ void stateFrontScriptGate(void) {
     D_80148210[3] = 2;
     *(u16*)(D_80148210 + 0xA) = 0xFFFE;
   } else if (func_8015B5D4(D_8014686C, 0x18) == 0) {
-    if (D_80145F09 != 2) {
+    if (workRecordField79Table != 2) {
       D_80148210[3] = 3;
     } else {
       D_80148210[3] = 4;
       func_8015B580(D_8014686C, 0x18);
     }
   } else if (func_8015B5D4(D_8014686C, 0x19) == 0) {
-    if (D_80145F09 == 8) {
+    if (workRecordField79Table == 8) {
       D_80148210[3] = 7;
       func_8015B580(D_8014686C, 0x19);
-    } else if (D_80145F09 == 5) {
+    } else if (workRecordField79Table == 5) {
       D_80148210[3] = 6;
     } else {
       D_80148210[3] = 5;
     }
   } else if (func_8015B5D4(D_8014686C, 0x1A) == 0) {
-    if (D_80145F09 == 7) {
+    if (workRecordField79Table == 7) {
       D_80148210[3] = 0xA;
-    } else if (D_80145F09 == 8) {
+    } else if (workRecordField79Table == 8) {
       D_80148210[3] = 9;
     } else {
       D_80148210[3] = 8;
     }
   } else if (func_8015B5D4(D_8014686C, 0x1B) == 0) {
-    if (D_80145F09 == 7) {
+    if (workRecordField79Table == 7) {
       D_80148210[3] = 0xD;
       func_8015B580(D_8014686C, 0x1B);
     } else {

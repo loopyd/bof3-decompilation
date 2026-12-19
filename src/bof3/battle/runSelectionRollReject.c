@@ -26,7 +26,7 @@ void runSelectionRollReject(void)
      * remedy runSelectionRollRefresh uses. */
     index = *(u8 *)&D_80146394;
     if (index < 3) {
-      D_80145FB8[index].flags_00 |= 0x800;
+      battlerFlagRecords[index].flags_00 |= 0x800;
     } else {
       D_801EB734[index - 3].word_00 |= 0x800;
     }

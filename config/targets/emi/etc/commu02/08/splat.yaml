@@ -51,7 +51,7 @@ segments:
     - c
     - drawCardLabelCell
     - '@source: src/bof3/ui/drawCardLabelCell.c'
-    - '@behavior: paints the 0x2A by 0x14 card cell backing at (x, y) with shade zero, installs the draw mode at g_PrimCursor, blits the label sprite through renderOpaqueSpriteSheet and submits the HIGH LOW or SET label cell of D_801DAC54[label] through func_8014F800 at y plus 3 with glyph-selected colour and mask'
+    - '@behavior: paints the 0x2A by 0x14 card cell backing at (x, y) with shade zero, installs the draw mode at g_PrimCursor, blits the label sprite through renderOpaqueSpriteSheet and submits the HIGH LOW or SET label cell of D_801DAC54[label] through drawEncodedTextAt at y plus 3 with glyph-selected colour and mask'
   - - 8440
     - c
     - drawCardFaceTile
@@ -66,12 +66,12 @@ segments:
     - c
     - renderGreyHorizontalLine
     - '@source: src/bof3/ui/renderGreyHorizontalLine.c'
-    - '@behavior: seeds the 0x10-byte flat line packet at g_PrimCursor through func_8017AA80, writes 0x80 into its three colour bytes, places its endpoints at (x, y) and (x + 8, y) and appends it as a 0x10-byte primitive at ordering-table slot 1 through func_8014E5A0'
+    - '@behavior: seeds the 0x10-byte flat line packet at g_PrimCursor through func_8017AA80, writes 0x80 into its three colour bytes, places its endpoints at (x, y) and (x + 8, y) and appends it as a 0x10-byte primitive at ordering-table slot 1 through appendRenderPrim'
   - - 8924
     - c
     - renderOpaqueSpriteSheet
     - '@source: src/bof3/ui/renderOpaqueSpriteSheet.c'
-    - '@behavior: draws one sprite of the overlay sheet through SetSprt at the shared primitive cursor and appends it as 0x14 bytes at ordering-table slot 1 through func_8014E5A0, taking the cell u and v, the width and the height from the four-byte entry the sprite index selects in the sheet table at 0x801DAC60, leaving the three colour bytes at the opaque gray 0x80 and the CLUT word at the panel palette 0x7887'
+    - '@behavior: draws one sprite of the overlay sheet through SetSprt at the shared primitive cursor and appends it as 0x14 bytes at ordering-table slot 1 through appendRenderPrim, taking the cell u and v, the width and the height from the four-byte entry the sprite index selects in the sheet table at 0x801DAC60, leaving the three colour bytes at the opaque gray 0x80 and the CLUT word at the panel palette 0x7887'
   - - 9124
     - c
     - drawCardPanelBackdrop
@@ -99,7 +99,7 @@ segments:
     - c
     - renderCardHandTable
     - '@source: src/bof3/ui/renderCardHandTable.c'
-    - '@behavior: paints the 0x52 by 0x7A card hand table at (x, y) with shade zero and clut 0x80144952, draws the card board frame, walks the eight stride-5 rows of 0x801DB080 from offset three writing three card ids and two numbers through sprintf and func_8014FF0C at x plus 6, 0x2F and 0x43 or placeholder runs at the selected row and hidden rows, and draws the dash run 0x801D0C2C through func_80150098 at (x plus 0x39, y plus 9 plus fourteen per row)'
+    - '@behavior: paints the 0x52 by 0x7A card hand table at (x, y) with shade zero and clut 0x80144952, draws the card board frame, walks the eight stride-5 rows of 0x801DB080 from offset three writing three card ids and two numbers through sprintf and func_8014FF0C at x plus 6, 0x2F and 0x43 or placeholder runs at the selected row and hidden rows, and draws the dash run 0x801D0C2C through drawGlyphString at (x plus 0x39, y plus 9 plus fourteen per row)'
   - - 17060
     - c
     - renderCardRaisedCard
@@ -116,7 +116,7 @@ segments:
     - c
     - stateFrontLocalStep
     - '@source: src/bof3/ui/stateFrontLocalStep.c'
-    - '@behavior: requests frontend-local mode 0 through the main-exe setter func_8014ECAC and advances the byte-1 step index at 0x801F294D by one'
+    - '@behavior: requests frontend-local mode 0 through the main-exe setter setFrontLocalMode and advances the byte-1 step index at 0x801F294D by one'
   - - 17636
     - c
     - applySelectionLoadStep
@@ -134,7 +134,7 @@ segments:
     - c
     - renderComposedLabelRows
     - '@source: src/bof3/ui/renderComposedLabelRows.c'
-    - '@behavior: writes 0x2A into the first byte of the shared text run at 0x80145AD4 and copies the text that the halfword offset selected by the name id at 0x801DB0AD from the table on the fixed 0x80010200 main-RAM address points at in the 0x80010000 pool, one byte per pass while also copying the byte after a 0x12 or 0x13, repeats that walk for the id at 0x801DB0AE unless it reads 0xFF, writes 0x2B and 0xFF into the run, appends the five bytes of the name table row that byte 5 of the commu task at 0x801F2948 selects, terminates the run and submits it through func_8014F800 at (0x32, 0x1E) with colour 0 and mask 0xFF before submitting the text the signed byte at 0x801DB0B4 selects from the table at 0x800101C6 at (0x32, 0x42)'
+    - '@behavior: writes 0x2A into the first byte of the shared text run at 0x80145AD4 and copies the text that the halfword offset selected by the name id at 0x801DB0AD from the table on the fixed 0x80010200 main-RAM address points at in the 0x80010000 pool, one byte per pass while also copying the byte after a 0x12 or 0x13, repeats that walk for the id at 0x801DB0AE unless it reads 0xFF, writes 0x2B and 0xFF into the run, appends the five bytes of the name table row that byte 5 of the commu task at 0x801F2948 selects, terminates the run and submits it through drawEncodedTextAt at (0x32, 0x1E) with colour 0 and mask 0xFF before submitting the text the signed byte at 0x801DB0B4 selects from the table at 0x800101C6 at (0x32, 0x42)'
   - - 20828
     - c
     - dispatchActionStep
@@ -173,12 +173,12 @@ segments:
     - c
     - renderActiveSlotBar
     - '@source: src/bof3/ui/renderActiveSlotBar.c'
-    - '@behavior: draws the 0xAC by 0x1A active-record slot bar at (x, y) through func_801AE3F0 with shade 0x80 and the main-RAM clut-bank byte D_80144952, frames it through drawWindowFrame at the same origin, then draws the eight-wide sixteen-high slot tile piece 1 of the six-byte sprite rect table at 0x801DAE88 at (x + 7, y + 9) once per active record countActiveRecords counts'
+    - '@behavior: draws the 0xAC by 0x1A active-record slot bar at (x, y) through drawFramedTexturedPanel with shade 0x80 and the main-RAM clut-bank byte clutBank, frames it through drawWindowFrame at the same origin, then draws the eight-wide sixteen-high slot tile piece 1 of the six-byte sprite rect table at 0x801DAE88 at (x + 7, y + 9) once per active record countActiveRecords counts'
   - - 29996
     - c
     - renderStripSubmitImage
     - '@source: src/bof3/ui/renderStripSubmitImage.c'
-    - '@behavior: draws the 0x118 by 0x13 panel strip at (0x14, 0x10) through renderPanelStrip with the main-RAM CLUT-bank byte D_80144952, then submits the texture named by the 0x801DB0C8 image selector at (0x1B, 0x13) unless that selector holds the 0xFFFF no-image sentinel'
+    - '@behavior: draws the 0x118 by 0x13 panel strip at (0x14, 0x10) through renderPanelStrip with the main-RAM CLUT-bank byte clutBank, then submits the texture named by the 0x801DB0C8 image selector at (0x1B, 0x13) unless that selector holds the 0xFFFF no-image sentinel'
   - - 30116
     - c
     - drawSmallWindowFrame
@@ -240,7 +240,7 @@ segments:
     - c
     - renderCardGridPanel
     - '@source: src/bof3/ui/renderCardGridPanel.c'
-    - '@behavior: paints the 0x110 by 0x7B card grid panel at (x, y) with shade zero and clut 0x80144952, copies the four five-byte button labels at 0x801D0C3C, walks the eight rows and twelve columns of the record-selected 96-byte table at 0x801DAAAC submitting one-byte cells and the column-ten Next Back Quit End labels through func_8014F800 with cursor advances of 0x14 or 0x1C after columns four and nine, and submits the cursor marker through func_801647C4 at the column and row derived from the last two arguments'
+    - '@behavior: paints the 0x110 by 0x7B card grid panel at (x, y) with shade zero and clut 0x80144952, copies the four five-byte button labels at 0x801D0C3C, walks the eight rows and twelve columns of the record-selected 96-byte table at 0x801DAAAC submitting one-byte cells and the column-ten Next Back Quit End labels through drawEncodedTextAt with cursor advances of 0x14 or 0x1C after columns four and nine, and submits the cursor marker through func_801647C4 at the column and row derived from the last two arguments'
   - - 35784
     - c
     - renderCommandMenuPanel

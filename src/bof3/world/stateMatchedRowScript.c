@@ -6,9 +6,9 @@
  * and the countdown halfword 0x801448EE the arms of this script step.
  * @source 0x801448EC @kind data
  */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EE @kind data */
 extern u16 D_801448EE;
 
@@ -20,14 +20,14 @@ extern u16 D_801448EE;
 extern u8 D_80146867;
 
 /* Shared 0x74-byte work-record table of the main executable: base 0x80143FC8
- * held by D_80143FC8, the dispatch byte at row offset 0x05 the arms set
+ * held by recordTable, the dispatch byte at row offset 0x05 the arms set
  * through D_80143FCD, the category byte at row offset 0x09 set through
  * D_80143FD1, and the three word columns at row offsets 0x64, 0x68 and 0x6C
  * reached through their own bases. The arms re-form each column base with one
  * lui plus the row offset, which is why each column keeps its own symbol.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind table */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind table */
@@ -80,7 +80,7 @@ extern u16 D_80143C40;
  * argument of the shared flag helpers below.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Scratchpad byte the two row-claim arms publish the claimed slot into. The
  * original materialises the absolute address with one lui plus addiu of the
@@ -101,7 +101,7 @@ void func_8015B5A8(u32 arg0, s32 arg1);
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015DF18(u16 arg0);
 void func_801C601C(u32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
                                   u32 context_b, u8 context_kind);
 
@@ -111,16 +111,16 @@ u8 stepSpanDelegateWalk(u32 arg0);
 
 /* @source 0x801F45EC
  * @behavior Front-end state script of the primary state 0x14 family: it
- *   switches on the signed byte (D_801448EC - 2), so states 2 through 0x24
+ *   switches on the signed byte (fairyProgress - 2), so states 2 through 0x24
  *   index the 35-word jump table held in this payload's leading table data at
  *   0x801F2C04 and every other value returns untouched. States 2, 4 and 6
  *   carry the shared scenario byte D_80146867 and store 8 into the sub-state.
  *   State 8 releases the front-end through func_8015C058 and clears the state
  *   tuple when D_80146867 reads zero. State 10 clears flag 0x2C of the bank
  *   0x80144F28, requests cue 0x200, triggers action 0 with func_801C601C and
- *   claims a row with func_8019601C: the claimed slot is published into the
+ *   claims a row with findFreeRecord: the claimed slot is published into the
  *   scratchpad byte 0x1F800000 and, unless it reads 0xFF, the row it indexes
- *   at the 0x74 stride takes 1 in D_80143FC8, 0x13 in D_80143FCD, -0x31A in
+ *   at the 0x74 stride takes 1 in recordTable, 0x13 in D_80143FCD, -0x31A in
  *   D_8014402C, D_801492DA in D_80144030, 0x260 in D_80144034 and 0x30 in
  *   D_80143FD1, and the sub-state advances to 0x0B. State 11 waits for
  *   D_80146867 to read 0x40 before it stores 0x0C, clears the countdown and
@@ -138,7 +138,7 @@ u8 stepSpanDelegateWalk(u32 arg0);
  *   nonzero; at zero it releases the front-end, requests the selector context
  *   (seed 0x91, words 0x3B8000 and 0x5D0000, kind 0x82), tests flag 0x2E and,
  *   while clear, requests cue 0x20C and sets that flag, then clears the state
- *   tuple. State 30 requests front-end mode 8 through func_8014ECAC, stores
+ *   tuple. State 30 requests front-end mode 8 through setFrontLocalMode, stores
  *   0x308000 and 0x638000 into 0x80149308/0x8014930C and advances to 0x1F.
  *   State 31, while the gate halfword D_80143C40 reads zero, requests mode 9,
  *   claims a row the same way as state 10 with the single 0x3E value in
@@ -158,12 +158,12 @@ u8 stepSpanDelegateWalk(u32 arg0);
  */
 void stateMatchedRowScript(
     void) {
-  switch ((s8)(D_801448EC - 2)) {
+  switch ((s8)(fairyProgress - 2)) {
   case 0:
   case 2:
   case 4:
     {
-      u8* state = &D_801448EC;
+      u8* state = &fairyProgress;
 
       D_80146867 = *state;
       *state = 8;
@@ -172,35 +172,35 @@ void stateMatchedRowScript(
   case 6:
     if (D_80146867 == 0) {
       func_8015C058();
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   case 8:
-    func_8015B580((u32)&D_80144F28, 0x2C);
+    func_8015B580((u32)&exeFlagBank, 0x2C);
     func_8015DF18(0x200);
     func_801C601C(0);
     {
       u8* slot;
       u8 result;
 
-      result = func_8019601C();
+      result = findFreeRecord();
       slot = &D_1F800000;
       *slot = result;
       if (result != 0xFF) {
-        D_80143FC8[*slot * 0x74] = 1;
+        recordTable[*slot * 0x74] = 1;
         D_80143FCD[*slot * 0x74] = 0x13;
         *(s32*)(D_8014402C + *slot * 0x74) = -0x31A;
         *(s32*)(D_80144030 + *slot * 0x74) = D_801492DA;
         *(s32*)(D_80144034 + *slot * 0x74) = 0x260;
         D_80143FD1[*slot * 0x74] = 0x30;
-        D_801448EC = 0xB;
+        fairyProgress = 0xB;
       }
     }
     break;
   case 9:
     if (D_80146867 == 0x40) {
-      D_801448EC = 0xC;
+      fairyProgress = 0xC;
       D_801448EE = 0;
       func_8015DF18(0x204);
     }
@@ -215,17 +215,17 @@ void stateMatchedRowScript(
       if (result != 0) {
         if (result != 1) {
           func_8015DF18(0x205);
-          D_801448EC = 0x14;
+          fairyProgress = 0x14;
         }
         break;
       }
       if (func_8015B5D4((u32)(countdown + 0x31D), 0x2D) == 0) {
         func_8015DF18(0x205);
         func_8015DF18(0x207);
-        D_801448EC = 0x1E;
+        fairyProgress = 0x1E;
       } else {
         func_8015DF18(0x205);
-        D_801448EC = 0x14;
+        fairyProgress = 0x14;
       }
     }
     break;
@@ -234,11 +234,11 @@ void stateMatchedRowScript(
       u8* slot;
       u8 result;
 
-      result = func_8019601C();
+      result = findFreeRecord();
       slot = &D_1F800000;
       *slot = result;
       if (result != 0xFF) {
-        D_80143FC8[*slot * 0x74] = 1;
+        recordTable[*slot * 0x74] = 1;
         D_80143FCD[*slot * 0x74] = 0x13;
         *(s32*)(D_8014402C + *slot * 0x74) = -0x2AA;
         *(s32*)(D_80144030 + *slot * 0x74) = D_801492DA;
@@ -246,28 +246,28 @@ void stateMatchedRowScript(
         D_80143FD1[*slot * 0x74] = 0x30;
         D_80149308 = D_80145EC4;
         D_8014930C = D_80145EC8;
-        D_801448EC = 0x15;
+        fairyProgress = 0x15;
       }
     }
     break;
   case 19:
     if (D_80149332 == 0) {
       D_80146867 = 0;
-      D_801448EC = 0x16;
+      fairyProgress = 0x16;
     }
     break;
   case 20:
-    func_8015B5A8((u32)&D_80144F28, 0x2C);
+    func_8015B5A8((u32)&exeFlagBank, 0x2C);
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     break;
   case 23:
     D_80145E91 = 2;
     D_80145E92 = 3;
     D_801448EE = 0x17;
     D_80145E93 = 0;
-    D_801448EC = 0x1A;
+    fairyProgress = 0x1A;
     break;
   case 24:
     {
@@ -280,39 +280,39 @@ void stateMatchedRowScript(
           func_8015DF18(0x20C);
           func_8015B580((u32)(countdown + 0x31D), 0x2E);
         }
-        D_801448EB = 0;
-        D_801448EC = 0;
+        uiMode = 0;
+        fairyProgress = 0;
         break;
       }
       *countdown = *countdown - 1;
     }
     break;
   case 28:
-    func_8014ECAC(8);
+    setFrontLocalMode(8);
     D_80149308 = 0x308000;
     D_8014930C = 0x638000;
-    D_801448EC = 0x1F;
+    fairyProgress = 0x1F;
     break;
   case 29:
     if (D_80143C40 == 0) {
       u8* slot;
       u8 result;
 
-      func_8014ECAC(9);
-      result = func_8019601C();
+      setFrontLocalMode(9);
+      result = findFreeRecord();
       slot = &D_1F800000;
       *slot = result;
       if (result != 0xFF) {
-        D_80143FC8[*slot * 0x74] = 1;
+        recordTable[*slot * 0x74] = 1;
         D_80143FCD[*slot * 0x74] = 0x3E;
       }
-      D_801448EC = 0x20;
+      fairyProgress = 0x20;
     }
     break;
   case 30:
     if (D_80149332 == 0) {
       D_801448EE = 0x1E;
-      D_801448EC = 0x21;
+      fairyProgress = 0x21;
     }
     break;
   case 31:
@@ -320,21 +320,21 @@ void stateMatchedRowScript(
       u16* countdown = &D_801448EE;
 
       if (*countdown == 0) {
-        D_801448EC = 0x22;
+        fairyProgress = 0x22;
       } else {
         *countdown = *countdown - 1;
       }
     }
     break;
   case 32:
-    func_8015B580((u32)&D_80144F28, 0x2D);
+    func_8015B580((u32)&exeFlagBank, 0x2D);
     resolveFrontSelection(0x91, 0xA0000, 0x630000, 0x80);
-    D_801448EC = 0x23;
+    fairyProgress = 0x23;
     break;
   case 33:
     if (D_80143C40 == 0) {
       D_801448EE = 0x5A;
-      D_801448EC = 0x24;
+      fairyProgress = 0x24;
     }
     break;
   case 34:
@@ -343,7 +343,7 @@ void stateMatchedRowScript(
 
       if (*countdown == 0) {
         resolveFrontSelection(0x91, 0x3E0000, 0x5F0000, 1);
-        D_801448EC = 0x16;
+        fairyProgress = 0x16;
       } else {
         *countdown = *countdown - 1;
       }

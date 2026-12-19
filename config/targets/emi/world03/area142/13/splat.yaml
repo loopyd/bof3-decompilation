@@ -62,7 +62,7 @@ segments:
     - c
     - stateRequestResourceUnless
     - '@source: src/bof3/world/stateRequestResourceUnless.c'
-    - '@behavior: Runs when the shared mode byte at 0x80143BB0 is not 3. It clears the work-record flag bit 0x40 published through the pointer cell at 0x1F800044 by loading record byte 0 into a value register, masking the bit off and storing the value back through the record pointer, then passes record byte 8 of a freshly loaded record pointer to the resource helper func_8014D6B8 and writes 0 into record byte 4 through a third load of the same cell. Whatever the mode byte reads it subtracts 2 from the halfword at 0x0A of the record published through the global pointer cell 0x80148210. Takes no arguments and returns nothing.'
+    - '@behavior: Runs when the shared mode byte at 0x80143BB0 is not 3. It clears the work-record flag bit 0x40 published through the pointer cell at 0x1F800044 by loading record byte 0 into a value register, masking the bit off and storing the value back through the record pointer, then passes record byte 8 of a freshly loaded record pointer to the resource helper selectActiveWorkSequence and writes 0 into record byte 4 through a third load of the same cell. Whatever the mode byte reads it subtracts 2 from the halfword at 0x0A of the record published through the global pointer cell 0x80148210. Takes no arguments and returns nothing.'
   - - 2388
     - textbin
     - tableStepHandlers

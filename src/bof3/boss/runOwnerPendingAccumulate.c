@@ -20,7 +20,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle flag byte: the finish tail reads it as a byte and writes it
  * back with bit 0x2 raised. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared battle accumulator: the main program adds the current enemy work
  * halfwords 0x86 and 0x84 into it while it finishes a battler. */
@@ -28,15 +28,15 @@ extern u32 D_8014632C; /* @source 0x8014632C @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and this target siblings read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared main-program readiness helper; its result is dropped here. */
-extern void func_8014DAEC(void); /* @source 0x8014DAEC */
+extern void stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-program battle record scan: returns the index of the first
  * 0x98-byte record whose leading byte is 7 and whose byte 0x8C matches the
  * given owner id, or 0xFF when no record matches. */
-extern u8 func_800AC7D0(u8 id); /* @source 0x800AC7D0 */
+extern u8 findPendingOwnerRecord(u8 id); /* @source 0x800AC7D0 */
 
 /* Shared main-program record routine at 0x8015C264: it takes a record address
  * plus six word-sized values and returns a status the caller tests for zero.
@@ -51,7 +51,7 @@ extern void clearPendingBit(u32 bit); /* @source 0x801DE1B0 */
 
 /* Shared main-program battle work reset: clears bytes 0x00 through 0x04 of the
  * scratch work area. */
-extern void func_800ACFF4(void); /* @source 0x800ACFF4 */
+extern void stateClearWorkHead(void); /* @source 0x800ACFF4 */
 
 /* @source 0x800C1BD4
  * @behavior Byte-1 handler entry 16 of this overlay code-pointer run based at
@@ -65,7 +65,7 @@ extern void func_800ACFF4(void); /* @source 0x800ACFF4 */
  * 0x8015C264 together with 0, -0xE, 0x40, -0x400, 0xFF and 0. Only when that
  * routine returns zero does the finish tail run, in this order: it clears the
  * pending bit of byte +5 of the work object held by the scratchpad pointer cell
- * 0x1F800044, raises bit 0x2 of the shared battle flag byte D_80146328, adds
+ * 0x1F800044, raises bit 0x2 of the shared battle flag byte battleStateFlags, adds
  * the current enemy work record halfword at byte offset 0x86, read through the
  * pointer published at 0x801EB4E8, into the shared accumulator D_8014632C, and
  * calls the shared battle work reset at 0x800ACFF4. The head and the tail are
@@ -84,14 +84,14 @@ void runOwnerPendingAccumulate(
     void) {
   u8 *flags;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
 
-  if (func_8015C264(&D_801468FC[func_800AC7D0(0)], 0, -0xE, 0x40, -0x400, 0xFF,
+  if (func_8015C264(&D_801468FC[findPendingOwnerRecord(0)], 0, -0xE, 0x40, -0x400, 0xFF,
                     0) == 0) {
     clearPendingBit(scratchpadWorkPointer[5]);
-    flags = &D_80146328;
+    flags = &battleStateFlags;
     *flags |= 0x2;
-    D_8014632C += FIELD_REF(u16, D_801EB4E8, 0x86u);
-    func_800ACFF4();
+    D_8014632C += FIELD_REF(u16, battleCurrentEnemyWork, 0x86u);
+    stateClearWorkHead();
   }
 }

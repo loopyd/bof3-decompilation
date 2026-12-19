@@ -31,23 +31,23 @@ void drawBattlePanelSlots(s16 base_x, s16 base_y) {
   slot = 0;
   do {
     slot_x = base_x + slot * 0x30;
-    func_801AE3F0(slot_x, base_y, 0x2D, 0x14, 0, D_80144952);
+    drawFramedTexturedPanel(slot_x, base_y, 0x2D, 0x14, 0, clutBank);
     selection = selectionCursor;
     if (selection & 0x80) {
       active = selection & 0x7F;
       if (slot == active) {
-        func_8014F800((s16)(slot_x + 4), (s16)cursor_y, 0, 0x10,
+        drawEncodedTextAt((s16)(slot_x + 4), (s16)cursor_y, 0, 0x10,
                       (u32)&panelSlotLabels[slot * 3]);
-        func_801AF390(slot_x, base_y, cursorLabelString0, 1);
+        drawSpriteRecordTable(slot_x, base_y, cursorLabelString0, 1);
       } else {
-        func_8014F800((s16)(slot_x + 4), (s16)cursor_y, 7, 0x10,
+        drawEncodedTextAt((s16)(slot_x + 4), (s16)cursor_y, 7, 0x10,
                       (u32)&panelSlotLabels[slot * 3]);
-        func_801AF390(slot_x, base_y, cursorLabelString1, 1);
+        drawSpriteRecordTable(slot_x, base_y, cursorLabelString1, 1);
       }
     } else {
-      func_8014F800((s16)(slot_x + 4), (s16)cursor_y, 0, 0x10,
+      drawEncodedTextAt((s16)(slot_x + 4), (s16)cursor_y, 0, 0x10,
                     (u32)&panelSlotLabels[slot * 3]);
-      func_801AF390(slot_x, base_y, cursorLabelString1, 1);
+      drawSpriteRecordTable(slot_x, base_y, cursorLabelString1, 1);
     }
     slot++;
   } while (slot < 3);

@@ -22,7 +22,7 @@ extern GameEntry0StateHandler stateHandlerTable[];
 /* @source 0x801448EA @kind unknown */
 extern s8 stateSelector;
 /* @source 0x801448EB @kind unknown */
-extern s8 D_801448EB;
+extern s8 uiMode;
 /* @source 0x801C84AC @kind table */
 extern u8 D_801C84AC[];
 /* @source 0x801C84BC @kind table */
@@ -69,7 +69,7 @@ extern GameEntry0DispatchSet D_80195F44;
 /* Main-RAM bitmap geometry referenced by this overlay (main exe data
  * segment, ref'd by overlay). */
 /* @source 0x80104000 @kind unknown */
-extern u8 D_80104000;
+extern u8 stampRowStride;
 /* @source 0x80104001 @kind unknown */
 extern u8 D_80104001;
 
@@ -98,7 +98,7 @@ extern u8 D_801457AC[];
 struct GameWorkArea;
 
 /* Shared readiness helper of the main executable, referenced by this overlay. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 /* NOTE: the shared main-executable service func_8014D290 is deliberately NOT
  * declared here. Its callers disagree on the signature - eight sources call it
  * with no arguments (and include/bof3/battle/battle03_internal.h declares
@@ -149,7 +149,7 @@ u8 func_801C520C(void);
 /* Reports success as a byte flag: the callee's own bodies return only 0 or 1 and
  * both of its callers mask the result with 0xFF before testing it. */
 u8 func_801C539C(void);
-/* Forwards x/y to func_8015477C and compares its result with the scratchpad
+/* Forwards x/y to sampleMapHeight and compares its result with the scratchpad
  * work-record counter at 0x3E. Returns the result when their difference is
  * less than 0x101, otherwise the counter. */
 s16 func_801BDCF8(s32 coord_x, s32 coord_y);
@@ -539,7 +539,7 @@ extern u8 D_80143BB0;
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
 extern u8 *D_80146884;
-extern void *D_8017F974[];
+extern void *selectedRecordPointerTable[];
 extern void (*D_801C890C[])(s32, s32);
 /* @behavior one 0x1C-byte record of the eleven world-slot records read by the
  * record dispatchers 0x8019A210/0x8019A258/0x8019A2A0/0x8019A2E8/0x8019A370:
@@ -579,7 +579,7 @@ extern u16 D_80145ABA;
 /* Work gate pair ANDed together before the pending front-end request path may
  * run; a clear common bit blocks that path. */
 /* @source 0x80145AA8 @kind unknown */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 /* @source 0x80145AC0 @kind unknown */
 extern u16 D_80145AC0;
 /* @behavior context selection seed passed to entry-0 ctx init */
@@ -647,7 +647,7 @@ extern u8  D_80145024;
 /* @source 0x8014502C @kind unknown */
 extern u32 D_8014502C;
 /* @source 0x801459F4 @kind unknown */
-extern u8* D_801459F4;
+extern u8* tableMainLookupRecords;
 /* @behavior palette stage serial for GPU upload sequencing */
 /* @source 0x80145988 @kind bss */
 extern volatile u8 paletteStageSerial;
@@ -697,11 +697,11 @@ extern u8          D_80145F1A[];
 extern u8          D_80145F1E[];
 /* @behavior leading byte of each D_80146254-entry, 0x140-byte-stride record;
  * publishFrontendRequest copies the per-kind byte D_801C8380[kind] into it and sets
- * bit 1 of the record's second byte at D_80145FBC. */
+ * bit 1 of the record's second byte at partyStatModifiers. */
 /* @source 0x80145FBB @kind table */
 extern u8          D_80145FBB[];
 /* @source 0x80145FBC @kind table */
-extern u8          D_80145FBC[];
+extern u8          partyStatModifiers[];
 /* @behavior leading byte of each D_80146254-entry, 0x140-byte-stride record;
  * selects the 164-byte game input record in D_80144974 whose flags bit 5 marks
  * the record as visible to publishFrontendRoute. */
@@ -914,7 +914,7 @@ extern u8                  D_80149333;
 /* @source 0x8014933E @kind unknown */
 extern u8                  D_8014933E;
 /* @source 0x80146888 @kind unknown */
-extern struct GameWorkArea D_80146888[];
+extern struct GameWorkArea workRecordTable[];
 /* @source 0x8014933F @kind unknown */
 extern u8                  D_8014933F;
 /* @source 0x801CD954 @kind unknown */
@@ -931,7 +931,7 @@ extern volatile u8         g_ScenarioProgress;
 /* @source 0x801490A4 @kind unknown */
 extern volatile u16        D_801490A4;
 /* @source 0x80144F28 @kind unknown */
-extern u8                  D_80144F28[];
+extern u8                  exeFlagBank[];
 /* @behavior no-argument handler table selected by the current world state ID
  * resolved through queryCurrentWorldIndex; its 0x2C span ends where the
  * D_801C85F0 table begins. */
@@ -1252,7 +1252,7 @@ void retreatPanelField6Neg20(void);
 #define GAME_ENTITY_ENTRY_DATA SPAD_REF(u16, 0x2u)
 
 /* Work-area pointer cell in RAM at 0x80146884 (immediately before the
- * D_80146888 work-area array). */
+ * workRecordTable work-area array). */
 #define GAME_WORK_AREA_PTR PSX_REF(volatile struct GameWorkArea*, 0x80146884u)
 
 /* Per-record spawn-gate byte table at 0x80144FC4, indexed by byte. */
@@ -1285,7 +1285,7 @@ extern void func_80196C8C(void); /* @source 0x80196C8C */
 extern void func_8014D260(void); /* @source 0x8014D260 */
 extern u32 func_8014D8D4(u8 arg0); /* @source 0x8014D8D4 */
 extern void func_80150284(u32 arg0); /* @source 0x80150284 */
-extern s16 func_8015477C(s32 x, s32 y); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 extern void func_8015BAC4(u8 resource_id); /* @source 0x8015BAC4 */
 extern void func_8016666C(s32 arg0, s32 arg1); /* @source 0x8016666C */
 extern void func_80166C48(u8* row, s32 mode); /* @source 0x80166C48 */
@@ -1319,7 +1319,7 @@ extern s32 D_80143F30[];
 /* @source 0x80144F5D @kind table */
 extern u8 D_80144F5D[];
 /* @source 0x80145F09 @kind table */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x801468FC @kind table */
 extern u8 D_801468FC[];
 /* @source 0x80146900 @kind table */

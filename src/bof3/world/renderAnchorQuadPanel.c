@@ -29,7 +29,7 @@ void renderAnchorQuadPanel(s16 arg0, s16 arg1) {
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   prim = (POLY_G4*)WORLD00_AREA016_PRIMITIVE_PTR;
 
   vertices[0].vx = -10;

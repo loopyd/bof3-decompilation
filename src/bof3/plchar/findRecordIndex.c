@@ -9,13 +9,13 @@
  * every access, so each address-derived symbol stays separate.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FFC @kind unknown */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 
 /* Movement offset tables of the shared main-executable data section: eight-byte
  * records holding the first-coordinate offset at 0x80181B94 and the
@@ -118,12 +118,12 @@ s8 findRecordIndex(void) {
   x = *(s32*)(D_1F800044 + 0x34) + D_80181B94[route * 2];
   y = *(s32*)(D_1F800044 + 0x38) + D_80181B98[route * 2];
   do {
-    if (D_80143FC8[row] != 0 && D_80143FCD[row] == 0x30) {
+    if (recordTable[row] != 0 && D_80143FCD[row] == 0x30) {
       if (matchesProjectedWorkBounds(x, y, *(s16*)(D_1F800044 + 0x3E), 1,
-                        D_80143FC8 + row) != 0) {
+                        recordTable + row) != 0) {
         work = D_1F800044;
-        if (*(s32*)(D_80143FFC + row) == *(s32*)(work + 0x34) ||
-            *(s32*)(D_80144000 + row) == *(s32*)(work + 0x38)) {
+        if (*(s32*)(effectGridXCoordinates + row) == *(s32*)(work + 0x34) ||
+            *(s32*)(effectGridYCoordinates + row) == *(s32*)(work + 0x38)) {
           return (s8)i;
         }
       }

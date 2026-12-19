@@ -20,7 +20,7 @@ void updateSelectedWorkPosition(void) {
     *(u32*)((u8*)&D_80145EC8 + offset) = *(u32*)((u8*)&D_80143F30 + off8);
   }
   for (i = 0, offset = 0; i < D_80146254; i++, offset += 0x140) {
-    if (D_80145F09[offset] == D_80144F5A[0]) {
+    if (workRecordField79Table[offset] == D_80144F5A[0]) {
       break;
     }
   }
@@ -42,7 +42,7 @@ void updateSelectedWorkPosition(void) {
     if ((s32)dist < dy) {
       dist = dy;
     }
-    sample = func_8015477C(D_80149308, D_8014930C);
+    sample = sampleMapHeight(D_80149308, D_8014930C);
     dist >>= 13;
     if ((u8)dist == 0) {
       D_80149330 = 0;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shared battle flag byte whose bit 0x2 gates this overlay state switch. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared battle step byte the state switch stamps with 0x1A immediately before
  * seeding mode tuple 510 on the bit-set path. */
@@ -78,7 +78,7 @@ void refreshPartyModeStep(
   u8 *rec;
   u16 flag;
 
-  if ((D_80146328 & 0x2) != 0) {
+  if ((battleStateFlags & 0x2) != 0) {
     rec = &D_80145E90[0x0];
     if ((rec[0] & 0x1) != 0) {
       clearBattlerActionFlags(D_80145E90[0x5]);

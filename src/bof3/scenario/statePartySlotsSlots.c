@@ -15,7 +15,7 @@ extern u8 D_80144908[];
  * @behavior Overlay handler reached only indirectly: the address is word 23
  * (the word stored 0x801FE518) of the 38-entry in-image code-pointer table at
  * 0x801FE4BC that func_801FD280 (0x801FD280) indexes with the signed byte
- * returned by func_801A7AD8(0x801FE474, 0x0E) and calls with jalr, so no
+ * returned by findPendingWorldRecord(0x801FE474, 0x0E) and calls with jalr, so no
  * in-image jal targets this address. It clears the first three slots of the
  * D_80144908 party mirror while remembering the last slot byte whose value is
  * neither 7 nor 2 - those two bytes are cleared but never selected - and it

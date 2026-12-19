@@ -9,7 +9,7 @@
 extern u16 D_801EB6B2; /* @source 0x801EB6B2 @kind unknown */
 extern u16 D_801EB7CA; /* @source 0x801EB7CA @kind unknown */
 extern u16 D_801EB8E2; /* @source 0x801EB8E2 @kind unknown */
-extern u8 D_80146328;  /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags;  /* @source 0x80146328 @kind unknown */
 extern u8 D_801462ED;  /* @source 0x801462ED @kind unknown */
 
 /* Overlay mode starter startOverlayMode (0x800C2AA4) of this payload: mode 5
@@ -53,7 +53,7 @@ s32 raiseModeFlags3(u8 mode) {
       u8* battle_flags;
       u8 battle_value;
 
-      battle_flags = &D_80146328;
+      battle_flags = &battleStateFlags;
       battle_value = *battle_flags | 0x2;
       *battle_flags = battle_value;
     }
@@ -64,9 +64,9 @@ s32 raiseModeFlags3(u8 mode) {
 
       phase_flags = &D_801462ED;
       phase_value = *phase_flags | 0x2;
-      battle_value = D_80146328 | 0x2;
+      battle_value = battleStateFlags | 0x2;
       *phase_flags = phase_value;
-      D_80146328 = battle_value;
+      battleStateFlags = battle_value;
     }
     if ((D_801EB8E2 & 0x4000) != 0) {
       u8* phase_flags;
@@ -75,11 +75,11 @@ s32 raiseModeFlags3(u8 mode) {
 
       phase_flags = &D_801462ED;
       phase_value = *phase_flags | 0x1;
-      battle_value = D_80146328 | 0x1;
+      battle_value = battleStateFlags | 0x1;
       *phase_flags = phase_value;
-      D_80146328 = battle_value;
+      battleStateFlags = battle_value;
     }
-    if (D_80146328 != 0) {
+    if (battleStateFlags != 0) {
       startOverlayMode();
     }
     break;

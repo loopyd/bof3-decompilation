@@ -3,7 +3,7 @@
 /* @source 0x801DE1D4
  * @behavior Copies each active local and enemy battler work record into a kind
  * 7 queued slot entry: local slots 0..2 whose record byte +0x00 carries bit 0x1
- * while their D_80145FB8 flag word lacks bit 0x8, and enemy slots 3..10 that
+ * while their battlerFlagRecords flag word lacks bit 0x8, and enemy slots 3..10 that
  * checkBattlerInactiveFlag4000 reports available while their D_801EB734 flag word lacks bit
  * 0x8. For each such record it allocates the slot, copies the 0x74-byte record
  * image, publishes the record pointer into the entry +0x74 pointer and the
@@ -33,7 +33,7 @@ void copyActiveBattlerRecords(void) {
 
       work_offset = ((u32)index * 5u) << 6;
       if (((((u8*)D_80145E90)[work_offset]) & 1u) == 0u ||
-          ((D_80145FB8[index].flags_00 & 8u) != 0u)) {
+          ((battlerFlagRecords[index].flags_00 & 8u) != 0u)) {
         goto advance;
       }
       {

@@ -79,7 +79,7 @@ extern u32 checkSizeWithinRecord(u8 *record, u32 value); /* @source 0x800AF5FC @
 
 /* Shared main-executable resource request helper; the sibling boss and bmagic
  * lifts declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Per-state handler of the main executable, not lifted; the original passes the
  * battle state byte it selects the record with. */
@@ -88,7 +88,7 @@ extern void func_800A9820(u8 arg0);
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
  * before testing it, so the declared return type is the byte it reports. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x800C20CC
  * @behavior Work-step handler at index 3 of this overlay's code-pointer run
@@ -113,10 +113,10 @@ extern u8 func_8014DAEC(void);
  *           at the 0x118-byte stride. When the range test checkSizeWithinRecord, given
  *           that record and the constant 0x10000, reports the scratch work
  *           object inside the record range, it requests resource 5 through
- *           func_8014D6B8, runs the per-state handler func_800A9820 with the
+ *           selectActiveWorkSequence, runs the per-state handler func_800A9820 with the
  *           state byte and advances work byte 2, the step index, by one;
  *           otherwise that step index is untouched. It finishes with the
- *           readiness helper func_8014DAEC, whose returned byte it discards.
+ *           readiness helper stepActiveWorkSequence, whose returned byte it discards.
  *           Takes no arguments and returns nothing; the 0x20-byte frame only
  *           keeps the return address at 0x18 and the two callee-saved pointers
  *           at 0x14 and 0x10 across its calls. The roles of the allocation pair
@@ -162,17 +162,17 @@ void copyHeadRangeCovers(
   if (*state < 3u) {
     func_800AF2B4(D_80145E90 + *state * 0x140, 0x50);
     if (checkSizeWithinRecord(D_80145E90 + *state * 0x140, 0x10000) != 0u) {
-      func_8014D6B8(0x5);
+      selectActiveWorkSequence(0x5);
       func_800A9820(*state);
       scratchpadWorkPointer[2]++;
     }
   } else {
     func_800AF2B4(D_801EB2E8 + *state * 0x118, 0x50);
     if (checkSizeWithinRecord(D_801EB2E8 + *state * 0x118, 0x10000) != 0u) {
-      func_8014D6B8(0x5);
+      selectActiveWorkSequence(0x5);
       func_800A9820(*state);
       scratchpadWorkPointer[2]++;
     }
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

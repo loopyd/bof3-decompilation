@@ -7,7 +7,7 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank of the main executable, outside this overlay's
  * payload. Its block bit setter and bit clear helper are the two calls below. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. Word 5 of the record it publishes is the halfword at +0x0A, the same
@@ -58,14 +58,14 @@ void stateMirrorSideInto(
   if (FIELD_REF(s16, work, 0x3E) != 0x3C0) {
     work[0] &= 0xBF;
     if (D_80143F03 == 1) {
-      func_8015B580(&D_80144F28, 0x48);
-      func_8015B5A8(&D_80144F28, 0x49);
+      func_8015B580(&exeFlagBank, 0x48);
+      func_8015B5A8(&exeFlagBank, 0x49);
     } else if (D_80143F03 == 2) {
-      func_8015B5A8(&D_80144F28, 0x48);
-      func_8015B580(&D_80144F28, 0x49);
+      func_8015B5A8(&exeFlagBank, 0x48);
+      func_8015B580(&exeFlagBank, 0x49);
     } else if (D_80143F03 == 3) {
-      func_8015B5A8(&D_80144F28, 0x48);
-      func_8015B5A8(&D_80144F28, 0x49);
+      func_8015B5A8(&exeFlagBank, 0x48);
+      func_8015B5A8(&exeFlagBank, 0x49);
     }
   } else {
     D_80148210[5] += 8;

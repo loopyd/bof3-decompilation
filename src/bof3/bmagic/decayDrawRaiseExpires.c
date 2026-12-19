@@ -6,7 +6,7 @@
 void func_800AF764(void);
 
 /* The two draw variants this entry selects by the work object's byte 0x0B; each
- * one emits SetPolyFT4, GetTPage, GetClut and func_8014E5A0 prims over the work
+ * one emits SetPolyFT4, GetTPage, GetClut and appendRenderPrim prims over the work
  * halfwords at 0x2E and 0x30. The zero-mask variant is the six-tile row
  * renderTileLowerPage
  * and the non-zero-mask variant is the seven-tile row

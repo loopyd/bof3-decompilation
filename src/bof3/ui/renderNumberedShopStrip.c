@@ -12,13 +12,13 @@
  *           formats the one-based slot ordinal through sprintf into the shared
  *           text buffer D_80145AD4 with the EMI-local "%d" format string
  *           D_801D0E60 and draws it through the main-exe text emitter
- *           func_80150098 at (0x1A - phaseTimer * 40) by the sign-extended row
+ *           drawGlyphString at (0x1A - phaseTimer * 40) by the sign-extended row
  *           y slot * 54 + 0x43 with the alignment constant 0. Afterwards it
  *           emits the slidable off-screen slot region through func_801DF00C at
  *           (0x96 + phaseTimer * 45) masked to 0xFFFF with the y constant 0x3B
  *           and the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments 0x14, (0x12 - phaseTimer * 8) & 0xFFFE, 0x118 and 0x13
- *           plus the main-RAM CLUT-bank byte D_80144952.
+ *           plus the main-RAM CLUT-bank byte clutBank.
  * @status exact
  * @match 100.00
  * @residual none
@@ -51,7 +51,7 @@ void renderNumberedShopStrip(void) {
                     (u32)(slot * 54 + 0x3E) & 0xFFFE, record,
                     D_8014496F[offset] & 2, 0);
       sprintf((char*)D_80145AD4, D_801D0E60, slot + 1);
-      func_80150098(0x1A - *timer * 40, (s16)(slot * 54 + 0x43), 0,
+      drawGlyphString(0x1A - *timer * 40, (s16)(slot * 54 + 0x43), 0,
                     D_80145AD4);
       slot++;
     } while (slot < count);
@@ -59,5 +59,5 @@ void renderNumberedShopStrip(void) {
   tailTimer = &phaseTimer;
   func_801DF00C((u16)(*tailTimer * 45 + 0x96), 0x3B);
   renderPanelStrip(0x14, (0x12 - *tailTimer * 8) & 0xFFFE, 0x118, 0x13,
-                D_80144952);
+                clutBank);
 }

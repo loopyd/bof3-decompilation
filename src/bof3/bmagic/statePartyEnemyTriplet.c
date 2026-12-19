@@ -6,7 +6,7 @@
  * record: seedWorkWordsAndCopyRecordByte27ThenAdvanceWorkByte2BmagicMagic01500
  * _801F0D48 copies its byte 0x27 and the two exact motion steps of this overlay
  * copy its 0x34/0x38/0x3C word triplet. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler byte in main RAM, outside this overlay's image. The battle
  * targets own the address; this lift only reads it to separate a party battler
@@ -56,12 +56,12 @@ void statePartyEnemyTriplet(
     next = step[2] + 2;
   }
   step[2] = next;
-  source = D_801EB4E0;
+  source = record801EB4E0;
   copyByte = D_1F800044;
   copyByte[0x27] = source[0x27];
   seed = D_1F800044;
   seed[0x2B] = 1;
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = D_1F800044;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

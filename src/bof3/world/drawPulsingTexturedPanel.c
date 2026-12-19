@@ -35,7 +35,7 @@ extern s16 D_8014930E;
 
 /* This payload's four projected vertices. */
 /* @source 0x1F800014 @kind data */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* This payload's trailing cell tables, each indexed by work byte 0x0B minus
  * two: the base texture coordinate in u, the base coordinate in v and the cell
@@ -143,7 +143,7 @@ void drawPulsingTexturedPanel(void) {
   SetPolyFT4((POLY_FT4*)primitive);
   SetShadeTex((POLY_FT4*)primitive, 0);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   SPAD_REF(s16, 0x18u) = -0x300;
   SPAD_REF(s16, 0x20u) = -0x300;
   SPAD_REF(s16, 0x28u) = -0x300;

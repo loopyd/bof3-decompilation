@@ -9,9 +9,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared screen matrix composed under the freshly built work-record transform.
  * Outside this payload; the target's generated undefined_syms_auto.txt already
- * binds the address as D_801492E8, so no map row is needed and every access is a
+ * binds the address as workRotationMatrix, so no map row is needed and every access is a
  * matrix base handed to MulMatrix2. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EFBE8
  * @behavior Pushes the GTE matrix stack and reads the work record pointer
@@ -58,7 +58,7 @@ void renderWorkObjectMatrix(void) {
   rotation[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

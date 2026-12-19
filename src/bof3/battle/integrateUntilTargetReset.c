@@ -3,7 +3,7 @@
 /* @source 0x801E352C
  * @behavior Integrates the scratch work delta pair +0x0C/+0x10 into the
  * position pair +0x34/+0x38 and publishes the signed distance of that pair
- * through func_8015477C in work halfword +0x3E; once the position pair equals
+ * through sampleMapHeight in work halfword +0x3E; once the position pair equals
  * the mirrored target pair +0x18/+0x1C it reseeds the scratch state bytes
  * +0x01..+0x03 with 3/0/0.
  * @status exact
@@ -19,7 +19,7 @@ void integrateUntilTargetReset(void) {
   motion_work = D_1F800044;
   motion_work->unk_34 += motion_work->unk_0c;
   motion_work->unk_38 += motion_work->unk_10;
-  distance = func_8015477C(motion_work->unk_34, motion_work->unk_38);
+  distance = sampleMapHeight(motion_work->unk_34, motion_work->unk_38);
   distance_work = D_1F800044;
   distance_work->unk_3e = distance;
   if (distance_work->unk_34 == distance_work->unk_18 &&

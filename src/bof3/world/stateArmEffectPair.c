@@ -48,16 +48,16 @@ void stateArmEffectPair(void) {
   }
 
   offset = scratchpadWorkPointer[3] * 0x98;
-  D_80146888[offset] = 1;
+  workRecordTable[offset] = 1;
   scratchpadWorkPointer[4] = func_8015CA48();
   if (scratchpadWorkPointer[4] == 0xFF) {
     offset = scratchpadWorkPointer[3] * 0x98;
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     return;
   }
 
   offset = scratchpadWorkPointer[4] * 0x98;
-  D_80146888[offset] = 1;
+  workRecordTable[offset] = 1;
   cursor = scratchpadWorkPointer;
   slot = &D_1F800000;
 
@@ -68,39 +68,39 @@ void stateArmEffectPair(void) {
   scratchpadWorkPointer = cursor;
 
   offset = cursor[3] * 0x98;
-  accum = *(s32*)(D_80146888 + offset + 0x34);
+  accum = *(s32*)(workRecordTable + offset + 0x34);
   accum -= 0x1000;
-  *(s32*)(D_80146888 + offset + 0x34) = accum;
+  *(s32*)(workRecordTable + offset + 0x34) = accum;
   offset = cursor[3] * 0x98;
-  accum = *(s32*)(D_80146888 + offset + 0x38);
+  accum = *(s32*)(workRecordTable + offset + 0x38);
   accum += 0x1000;
-  *(s32*)(D_80146888 + offset + 0x38) = accum;
+  *(s32*)(workRecordTable + offset + 0x38) = accum;
   offset = cursor[4] * 0x98;
-  accum = *(s32*)(D_80146888 + offset + 0x34);
+  accum = *(s32*)(workRecordTable + offset + 0x34);
   accum += 0x1000;
-  *(s32*)(D_80146888 + offset + 0x34) = accum;
+  *(s32*)(workRecordTable + offset + 0x34) = accum;
   offset = cursor[4] * 0x98;
-  accum = *(s32*)(D_80146888 + offset + 0x38);
+  accum = *(s32*)(workRecordTable + offset + 0x38);
   accum -= 0x1000;
-  *(s32*)(D_80146888 + offset + 0x38) = accum;
+  *(s32*)(workRecordTable + offset + 0x38) = accum;
 
   offset = cursor[3] * 0x98;
-  value = D_80146888[offset];
+  value = workRecordTable[offset];
   value |= 0x20;
-  D_80146888[offset] = value;
+  workRecordTable[offset] = value;
   offset = scratchpadWorkPointer[4] * 0x98;
-  value = D_80146888[offset];
+  value = workRecordTable[offset];
   value |= 0x20;
-  D_80146888[offset] = value;
+  workRecordTable[offset] = value;
 
   pair = scratchpadWorkPointer;
   offset = pair[4] * 0x98;
-  D_80146888[offset + 0x5C] = 0;
+  workRecordTable[offset + 0x5C] = 0;
   offset = pair[3] * 0x98;
-  D_80146888[offset + 0x5C] = 0;
+  workRecordTable[offset + 0x5C] = 0;
 
-  func_8019651C(D_80146888 + cursor[3] * 0x98, 0xF, 0, 0, 1);
-  func_8019651C(D_80146888 + cursor[4] * 0x98, 0, 0, 0xF, 1);
+  func_8019651C(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
+  func_8019651C(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
   scratchpadWorkPointer[9] = 4;
   scratchpadWorkPointer[1] = 1;

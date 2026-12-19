@@ -11,7 +11,7 @@ typedef struct ScenarioScena1300WorkRecord {
   u8 pad_01[0x97];
 } ScenarioScena1300WorkRecord; /* 0x98 bytes */
 
-extern ScenarioScena1300WorkRecord D_80146888[]; /* @source 0x80146888 @kind data */
+extern ScenarioScena1300WorkRecord workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Scratchpad work-object pointer cell 0x1F800044, shared by this overlay's
  * dispatchers and handlers. The cell is spelled as the named symbol the other
@@ -80,9 +80,9 @@ extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
  * @residual none
  */
 void stateFlagsSubmitBoth(void) {
-  D_80146888[D_1F800044[3]].flags_00 = 0;
-  D_80146888[D_1F800044[4]].flags_00 = 0;
-  func_80196718(&D_80146888[D_1F800044[3]]);
-  func_80196718(&D_80146888[D_1F800044[4]]);
+  workRecordTable[D_1F800044[3]].flags_00 = 0;
+  workRecordTable[D_1F800044[4]].flags_00 = 0;
+  func_80196718(&workRecordTable[D_1F800044[3]]);
+  func_80196718(&workRecordTable[D_1F800044[4]]);
   stateClearWorkHead();
 }

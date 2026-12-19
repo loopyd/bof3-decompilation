@@ -228,7 +228,7 @@ extern BattleSelectionHandler battlePanelStateHandler3[]; /* @source 0x800B6E50 
 extern BattleLocalOffsetPair localOffsetPairTable[]; /* @source 0x800B6C90 @kind unknown */
 extern u8 offsetPairModeTable[]; /* @source 0x800B6D00 @kind unknown */
 /* Eight-byte rodata blocks holding the "1" and "0" cursor-label strings at
- * +0x02; drawBattlePanelSlots passes their base addresses to func_801AF390. */
+ * +0x02; drawBattlePanelSlots passes their base addresses to drawSpriteRecordTable. */
 extern u8 cursorLabelString1[]; /* @source 0x800B6D20 @kind string */
 extern u8 cursorLabelString0[]; /* @source 0x800B6D28 @kind string */
 /* "Data"/"Pick"/"Best" string run; drawBattlePanelSlots passes &panelSlotLabels[slot*3]
@@ -250,7 +250,7 @@ extern u8            D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 extern u8*           D_801EB4D8; /* @source 0x801EB4D8 @kind unknown */
 /* Pointer cell holding the current local battle-work record; its byte 0x01 is
  * the byte compared with 5 by pollReadyInvokeHelper. */
-extern BattleLocalWork* D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern BattleLocalWork* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8            D_801EBEFA[]; /* @source 0x801EBEFA @kind unknown */
 extern u8*           D_801EBF08; /* @source 0x801EBF08 @kind unknown */
 /* Sixteen-entry UI ring shared with the battle UI overlay: entries stride eight
@@ -464,7 +464,7 @@ extern u8 D_80145518[][4]; /* @source 0x80145518 @kind unknown */
 /* 3-byte saved group/scroll/cursor rows indexed by three times the active
  * message slot (initSelectionGridBand). Same table as the index-3 symbols below. */
 extern u8 D_801454F4[]; /* @source 0x801454F4 @kind table */
-extern u8 D_80144952; /* @source 0x80144952 @kind unknown */
+extern u8 clutBank; /* @source 0x80144952 @kind unknown */
 extern u8 savedGroup; /* @source 0x801454FD @kind unknown */
 extern u8 savedScroll; /* @source 0x801454FE @kind unknown */
 extern u8 savedCursor; /* @source 0x801454FF @kind unknown */
@@ -492,11 +492,11 @@ extern s16 D_80149322; /* @source 0x80149322 @kind unknown */
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
 /* Panel-slot primitive/text helpers owned by the main EXE (0x8014xxxx).
  * Argument widths come from drawBattlePanelSlots's live original bytes: the two
- * coordinate arguments are zero-extended to u16 for func_801AE3F0 and
- * sign-extended to s16 for func_801AF390. func_8014F800 stays declared by
+ * coordinate arguments are zero-extended to u16 for drawFramedTexturedPanel and
+ * sign-extended to s16 for drawSpriteRecordTable. drawEncodedTextAt stays declared by
  * <gpu/prim.h> (s32, s32, s32, u32, u32). */
-void func_801AE3F0(u16 arg0, u16 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5);
-void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, s32 arg3);
+void drawFramedTexturedPanel(u16 arg0, u16 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5);
+void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, s32 arg3);
 /* INFERRED: 0x8014E3A0 is reached only from enterSelectionWhenReady, which passes the
  * literal 0x1B in $a0; the callee itself lives outside this target, so the
  * parameter is modelled as an engine action id. Promotion needs the EXE-side
@@ -756,7 +756,7 @@ extern u8 D_801462F3; /* @source 0x801462F3 @kind unknown */
  * setupBattlerActiveSlots and filled by the battle
  * setup passes: the leading byte marks an active slot, the second indexes the
  * 0x88-byte identity records at D_800E4050, and the words at 0x04 and 0x08 are
- * the pair func_800ABCE0 forwards to func_8015477C. */
+ * the pair func_800ABCE0 forwards to sampleMapHeight. */
 typedef struct BattleSlotRecord {
   u8  active;
   u8  identity;
@@ -776,7 +776,7 @@ typedef struct BattlePartyFlagRecord {
   u8  pad_04[0x13C];
 } BattlePartyFlagRecord;
 
-extern BattlePartyFlagRecord D_80145FB8[]; /* @source 0x80145FB8 @kind unknown */
+extern BattlePartyFlagRecord battlerFlagRecords[]; /* @source 0x80145FB8 @kind unknown */
 
 /* Guard words read by mathScaledDamageRoll: the 0x10000 "takes no damage" word at
  * +0x00 and the 0x200 guard word at +0x04 of each record. Every address keeps
@@ -835,7 +835,7 @@ typedef struct BattleDefenceRow {
 extern BattlePartyActionRecord D_80145EC4[]; /* @source 0x80145EC4 @kind unknown */
 extern BattleEnemyActionRecord D_801EB664[]; /* @source 0x801EB664 @kind unknown */
 extern BattleDefenceRow D_801EC364[]; /* @source 0x801EC364 @kind unknown */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 extern u8 participantLookupPartyTable[]; /* @source 0x800B6C40 @kind unknown */
 extern u8 participantLookupModeTable[]; /* @source 0x800B6C4C @kind unknown */
 extern u8 alternateLookupPartyTable[]; /* @source 0x800B6C68 @kind unknown */

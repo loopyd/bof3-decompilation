@@ -12,7 +12,7 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 /* Shared front-end mode request of the main executable. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
 void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
@@ -22,7 +22,7 @@ s32 func_8015BDA0(s32 arg0, s32 arg1);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end helper of the etc/game overlay. */
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 /* Shared front-end effect helper of the shared GAME.EMI payload. */
 void func_801C601C(u32 arg0);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
@@ -46,7 +46,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80146874 to zero after releasing the overlay. Sub-state 15, when
  * D_801460FB differs from 7, runs func_801BE1B0(2) and advances to 0x10.
  * Sub-state 16, on progress 2, stores 1 in D_80146866, runs
- * func_801C1DF0(0), advances to 0x11, sets flag 1 of D_8014686C and seeds
+ * dispatchSceneHandler(0), advances to 0x11, sets flag 1 of D_8014686C and seeds
  * resolveFrontSelection(0x1C, 0x280000, 0x70000, 0x83). Sub-state 17, on
  * progress 0x12, raises mode bit 8, runs func_801C601C(1) and advances to 0x12.
  * Sub-state 18, on progress 0x17, advances to 0x13 and clears D_80146867 when
@@ -74,7 +74,7 @@ void runCounterGateSubstates(void) {
     break;
   case 1:
     if (g_ScenarioProgress == 1) {
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_8014832E = 0x1F;
       D_80146875 = 2;
     }
@@ -121,7 +121,7 @@ void runCounterGateSubstates(void) {
   case 16:
     if (g_ScenarioProgress == 2) {
       D_80146866 = 1;
-      func_801C1DF0(0);
+      dispatchSceneHandler(0);
       D_80146875 = 0x11;
       func_8015B580(D_8014686C, 1);
       resolveFrontSelection(0x1C, 0x280000, 0x70000, 0x83);

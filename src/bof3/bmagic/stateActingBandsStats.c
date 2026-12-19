@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x800AFB48, copies its bytes 0x28 and 0x24 into the work object and raises
  * bit 0x40 of its byte 0, each after a store that may alias the cell. It
  * belongs to the battle targets, so the field roles stay address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable at 0x80146374, outside this
  * overlay's image: party records are indexed 0 to 2 and enemy records by
@@ -187,9 +187,9 @@ void stateActingBandsStats(
   D_8003AC00 = 0;
   D_8003AC20 = 0;
   D_80145988 = 1;
-  g_battle_work[0x27] = (u8)func_800AFB48(D_801EB4E0);
-  g_battle_work[0x28] = D_801EB4E0[0x28];
-  g_battle_work[0x24] = D_801EB4E0[0x24];
+  g_battle_work[0x27] = (u8)func_800AFB48(record801EB4E0);
+  g_battle_work[0x28] = record801EB4E0[0x28];
+  g_battle_work[0x24] = record801EB4E0[0x24];
   func_800AF8F0(g_battle_work);
-  D_801EB4E0[0] |= 0x40;
+  record801EB4E0[0] |= 0x40;
 }

@@ -5,7 +5,7 @@ void clearQueuedSlotState(void);
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, so the name needs no map row. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF884
  * @behavior Work-byte-1 handler, entry 6 of this overlay's handler-pointer
@@ -23,6 +23,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void decrementGlobalStateFlush(void) {
-  D_801EB4E0[0xB]--;
+  record801EB4E0[0xB]--;
   clearQueuedSlotState();
 }

@@ -5,7 +5,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Graph-type selector of the main executable: the draw-mode depth is 0x225
  * for graph types 1 and 2 and 0x95 otherwise. */
@@ -13,7 +13,7 @@ extern s32 GetGraphType(void);
 
 /* Shared distance helper of the main executable: returns the projected signed
  * distance of the coordinate pair. */
-s16 func_8015477C(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
+s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* Shared primitive texture-state filler of the main executable. */
 void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x80155560 */
@@ -36,7 +36,7 @@ void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x8015556
  *           and (base + (unsigned halfword 0x30 +/- 0x40)) on the zero route,
  *           with base ((halfword - 0x7F) << 7) for corners 0 and 2 and
  *           ((halfword - 0x80) << 7) for corners 1 and 3. Each corner depth
- *           takes -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 plus
+ *           takes -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 plus
  *           0x40 for corners 0 and 1 and plus 0x180 for corners 2 and 3, the
  *           first pair using deck vector 0 and the second pair deck vector 1.
  *           RotTransPers4 projects the deck into the primitive vertex pairs.
@@ -124,21 +124,21 @@ void renderRecordTexturedQuad(
     SPAD_REF(s16, 0x1Eu) = SPAD_REF(s16, 0x2Eu) = value;
   }
 
-  cx = D_1F800014[0].vx;
-  cy = FIELD_REF(s16, D_1F800014, 2);
+  cx = scratchpadVectors[0].vx;
+  cy = FIELD_REF(s16, scratchpadVectors, 2);
   SPAD_REF(s16, 0x18u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x40;
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x40;
   SPAD_REF(s16, 0x28u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x180;
-  hx = D_1F800014[1].vx;
-  hy = FIELD_REF(s16, D_1F800014, 0x0A);
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x180;
+  hx = scratchpadVectors[1].vx;
+  hy = FIELD_REF(s16, scratchpadVectors, 0x0A);
   SPAD_REF(s16, 0x20u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x40;
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x40;
   SPAD_REF(s16, 0x30u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x180;
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x180;
 
-  RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2,
-                D_1F800014 + 3, (long*)&prim->x0, (long*)&prim->x1,
+  RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                scratchpadVectors + 3, (long*)&prim->x0, (long*)&prim->x1,
                 (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
   tailWork = *(u8**)SPAD_ADDR(u8, 0x44u);
   command = (tailWork[8] << 21) | 0x0150010Fu;

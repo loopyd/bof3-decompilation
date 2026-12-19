@@ -59,7 +59,7 @@ extern u16 D_80147A96;
  * one the family headers declare for the same address.
  * @source 0x8015477C
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Shared view helper of the main executable: it takes a halfword view value, as
  * the scenario stage setup at 0x801F9BE4 and the view publishers of the world
@@ -87,7 +87,7 @@ extern void func_80154698(void);
  *           view-origin mirror word D_80149308 and to the view-origin word
  *           D_80143F7C, adds 0x14, that is 20 cells, to the render-cell
  *           reference halfword D_80149320, and stores the s16 distance
- *           func_8015477C answers for the moved D_80149308/D_8014930C pair into
+ *           sampleMapHeight answers for the moved D_80149308/D_8014930C pair into
  *           the view halfword D_80143F86. It hands that same distance, widened,
  *           to the shared view helper func_80154FD8, runs func_80154698, and
  *           then moves the first shared work record by the same 0x140000 along
@@ -135,11 +135,11 @@ void stepViewReferenceDistances(
     *origin += 0x140000;
     D_80149320 = (u16)(D_80149320 + 0x14);
     *view += 0x140000;
-    distance = func_8015477C(D_80149308, D_8014930C);
+    distance = sampleMapHeight(D_80149308, D_8014930C);
     D_80143F86 = (u16)distance;
     func_80154FD8(distance);
     func_80154698();
     *record += 0x140000;
-    D_80147A96 = (u16)func_8015477C(*record, D_80147A90);
+    D_80147A96 = (u16)sampleMapHeight(*record, D_80147A90);
   }
 }

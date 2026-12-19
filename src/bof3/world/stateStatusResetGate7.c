@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 extern s8 D_801490C7;
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 extern u16 D_801490A8;
 
 /* @source 0x801F3764
  * @behavior Reads the shared gate byte D_801490C7 with a signed byte load and,
  *           when that byte is zero, writes 2 to the shared mode byte
- *           D_801448EC before storing 0xFFFF into the shared status halfword
+ *           fairyProgress before storing 0xFFFF into the shared status halfword
  *           D_801490A8. The 0xFFFF store sits on both arms, so the status
  *           halfword is written on every path and the gate byte only decides
  *           the mode write. Takes no arguments and returns nothing; the body is
@@ -29,7 +29,7 @@ extern u16 D_801490A8;
  */
 void stateStatusResetGate(void) {
   if (D_801490C7 == 0) {
-    D_801448EC = 2;
+    fairyProgress = 2;
     D_801490A8 = 0xFFFFu;
   } else {
     D_801490A8 = 0xFFFFu;

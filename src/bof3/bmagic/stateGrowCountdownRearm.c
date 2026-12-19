@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared readiness helper of the main executable. It is called here with no
  * arguments and its returned byte is not used; only the call itself is part of
  * this step. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EF1F4
  * @behavior Per-frame work-handler step of this overlay: entry 2 of the
@@ -17,7 +17,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  *           dispatcher copies and indexes with work object byte 2. No jal word
  *           of the payload targets this address, so it takes no arguments and
  *           returns nothing. It first invokes the shared readiness helper
- *           func_8014DAEC with no arguments and discards the answer, then reads
+ *           stepActiveWorkSequence with no arguments and discards the answer, then reads
  *           the scratchpad work-object pointer cell at 0x1F800044 once and adds
  *           0xC to work byte 0xB at byte width (lbu / addiu 0xC / sb). Through a
  *           second cell read it decrements work byte 9 at byte width and tests
@@ -43,7 +43,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
 void stateGrowCountdownRearm(void) {
   u8 *work;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   work = g_battle_work;
   work[0xB] += 0xC;
   if (--g_battle_work[9] == 0) {

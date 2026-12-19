@@ -21,7 +21,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * undefined_funcs_auto.txt. The AREA030 lifts declare this one-argument form
  * for the same address, and those call sites pass small selectors into it;
  * this body passes 2 and discards the result. */
-void func_8014D6B8(s32 arg0);
+void selectActiveWorkSequence(s32 arg0);
 
 /* @source 0x800C1A54
  * @behavior Step handler of this overlay work state machine: reads the active
@@ -52,7 +52,7 @@ void publishSavedRestorePrevious(
 
   previous = g_battle_work;
   g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
-  func_8014D6B8(2);
+  selectActiveWorkSequence(2);
   g_battle_work = previous;
   previous[1] = previous[1] + 1;
   *(u32 *)(previous + 0xC) = 8;

@@ -1,7 +1,7 @@
 #include "bof3/scenario/sce10eff_internal.h"
 
 /* @source 0x801492E8 @kind unknown */
-extern u8 D_801492E8[];
+extern u8 workRotationMatrix[];
 
 /* @behavior builds a temporary transform from scratchpad camera state and submits
  * it through the local scene object pipeline.
@@ -35,7 +35,7 @@ void setupSceneObjectTransform(void) {
 
   RotTrans((SVECTOR*)rotation, (VECTOR*)object_work.t, &flag);
   RotMatrix((SVECTOR*)translation, (MATRIX*)&object_work);
-  MulMatrix2((MATRIX*)D_801492E8, (MATRIX*)&object_work);
+  MulMatrix2((MATRIX*)workRotationMatrix, (MATRIX*)&object_work);
   SetRotMatrix((MATRIX*)&object_work);
   SetTransMatrix((MATRIX*)&object_work);
 }

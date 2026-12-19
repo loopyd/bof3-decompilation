@@ -3,7 +3,7 @@
 /* @source 0x801F3DCC
  * @behavior Copies the work record published at the scratchpad cursor
  *           0x1F800044 into the front-end record table at 0x80143FC8: stores
- *           the free-record index returned by func_8019601C into cursor byte
+ *           the free-record index returned by findFreeRecord into cursor byte
  *           0x0B and, when that byte is not 0xFF, marks the selected 0x74-byte
  *           record occupied (byte 0x00 set to 1), writes 0x50 into its byte
  *           0x05, copies cursor byte 0x08 into record byte 0x06, copies the
@@ -18,16 +18,16 @@ void spawnEntryHalfTurn(void) {
   u8 index;
   u8* cursor;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   scratchpadWorkPointer[0xB] = index;
   if (scratchpadWorkPointer[0xB] != 0xFF) {
-    D_80143FC8[scratchpadWorkPointer[0xB]].flags_00 = 1;
-    D_80143FC8[scratchpadWorkPointer[0xB]].unk_05 = 0x50;
-    D_80143FC8[scratchpadWorkPointer[0xB]].unk_06 = scratchpadWorkPointer[8];
+    recordTable[scratchpadWorkPointer[0xB]].flags_00 = 1;
+    recordTable[scratchpadWorkPointer[0xB]].unk_05 = 0x50;
+    recordTable[scratchpadWorkPointer[0xB]].unk_06 = scratchpadWorkPointer[8];
     cursor = scratchpadWorkPointer;
-    D_80143FC8[cursor[0xB]].unk_34 = *(s32*)(cursor + 0x34);
-    D_80143FC8[cursor[0xB]].unk_38 = *(s32*)(cursor + 0x38) + 0x8000;
-    D_80143FC8[cursor[0xB]].unk_3C = *(s32*)(cursor + 0x3C) + 0x1000000;
-    D_80143FC8[cursor[0xB]].unk_09 = 0x3C;
+    recordTable[cursor[0xB]].unk_34 = *(s32*)(cursor + 0x34);
+    recordTable[cursor[0xB]].unk_38 = *(s32*)(cursor + 0x38) + 0x8000;
+    recordTable[cursor[0xB]].unk_3C = *(s32*)(cursor + 0x3C) + 0x1000000;
+    recordTable[cursor[0xB]].unk_09 = 0x3C;
   }
 }

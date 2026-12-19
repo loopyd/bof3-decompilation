@@ -4,7 +4,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_8014638C; /* @source 0x8014638C @kind data */
 extern u8 D_801F0B04[]; /* @source 0x801F0B04 @kind data */
 extern void func_800AF764(void); /* @source 0x800AF764 */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801EFB8C
  * @behavior Decrements work byte 9 modulo 256. On zero, copies byte 8 and
@@ -73,7 +73,7 @@ void decrementCopyHeaderResource(void) {
       tail[0x2A] = 0;
     }
     clear = g_battle_work;
-    func_8014D6B8(clear[0xB]);
+    selectActiveWorkSequence(clear[0xB]);
     step = g_battle_work;
     step[2]++;
   }

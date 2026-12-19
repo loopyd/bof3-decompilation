@@ -11,7 +11,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
  * handlers (func_801EF078, func_801EF4EC, func_801EF294), so no target-map row
  * is needed; the sibling lift incrementWorkByte2WhenGlobalWorkByteBBelow3
  * BmagicMagic22003_801EF888 reads the same record. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. The original re-materializes the cell
  * with its own lui/lw pair at each of the five reads, so the cell is named
@@ -53,12 +53,12 @@ void copyFrameParityDelta(void) {
   u8 count;
 
   if (D_80143E6C & 1u) {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) - *(s32 *)(work + 0xC);
   } else {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) - *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(work + 0xC);

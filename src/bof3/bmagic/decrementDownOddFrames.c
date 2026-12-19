@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EFAB0
@@ -27,7 +27,7 @@ void decrementDownOddFrames(void) {
     if (D_80143E6C & 1) {
         work = g_battle_work;
         if (--work[9] == 0) {
-            D_801EB4E0[0xB]--;
+            record801EB4E0[0xB]--;
             clearQueuedSlotState();
         }
     }

@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  * address-derived symbol indexed by the byte offset.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Pointer cell of the shared main-executable record whose state byte 0x12B this
  * step clears. The sibling lifts of this overlay publish their work record
@@ -32,7 +32,7 @@ extern u8* D_80146250;
  * remaining asm rows of this payload reference it too.
  * @source 0x8014DAEC
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared work-sequence selector of the main executable, outside this payload:
  * it takes the unsigned route byte and answers a value this body discards. The
@@ -50,7 +50,7 @@ extern u32 func_8014D8D4(u8 arg0);
  *           jal in this payload names it, so the overlay loader that steps the
  *           run is what calls it, it takes no arguments and it returns nothing.
  *           When work byte 0x07 reads nonzero the body polls the shared
- *           readiness helper func_8014DAEC and, once that helper answers
+ *           readiness helper stepActiveWorkSequence and, once that helper answers
  *           nonzero, passes the work route byte 0x08 to the shared sequence
  *           selector func_8014D8D4 and then clears work byte 0x07, which ends
  *           that arm. When work byte 0x07 reads zero the body polls the same
@@ -77,13 +77,13 @@ void selectRouteSelectedUnseeded(
   u32 row;
 
   if (D_1F800044[7] != 0) {
-    if (func_8014DAEC()) {
+    if (stepActiveWorkSequence()) {
       func_8014D8D4(D_1F800044[8]);
       D_1F800044[7] = 0;
     }
-  } else if (func_8014DAEC()) {
+  } else if (stepActiveWorkSequence()) {
     row = (u32)D_1F800044[0xB] * 0x74;
-    if (D_80143FC8[row] == 0) {
+    if (recordTable[row] == 0) {
       D_1F800044[0x2B] = 0;
       D_80146250[0x12B] = 0;
     }

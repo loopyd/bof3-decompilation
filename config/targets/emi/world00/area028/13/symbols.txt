@@ -1,7 +1,7 @@
 scratchpadWorkPointer = 0x1F800044;
 workTable = 0x800E4800;
 frontModeGate = 0x80143C40;
-D_80143FC8 = 0x80143FC8;
+recordTable = 0x80143FC8;
 frontSelection = 0x80145029;
 paletteStageSerial = 0x80145988;
 battleDispatchStep = 0x801462E2;

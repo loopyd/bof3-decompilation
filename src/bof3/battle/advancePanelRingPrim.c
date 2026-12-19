@@ -7,7 +7,7 @@
  * state halfwords +0x04/+0x06 to drawBattlePanelStrip and forwards those
  * same halfwords offset by +4/+3 as signed halfwords, the constant 0, the
  * constant 0xFF, and the +0x04 word of the 0x08-stride UI ring entry selected
- * by the consumer index uiRingHead - 1 to func_8014F800.
+ * by the consumer index uiRingHead - 1 to drawEncodedTextAt.
  * @status exact
  * @match 100.00
  * @residual none
@@ -23,7 +23,7 @@ void advancePanelRingPrim(void) {
     *(s16*)&((u8*)battlePanelRoot)[6] = state - 8;
   }
   drawBattlePanelStrip(*(s16*)&((u8*)battlePanelRoot)[4], *(s16*)&((u8*)battlePanelRoot)[6]);
-  func_8014F800((s16)(*(u16*)&((u8*)battlePanelRoot)[4] + 4u),
+  drawEncodedTextAt((s16)(*(u16*)&((u8*)battlePanelRoot)[4] + 4u),
                 (s16)(*(u16*)&((u8*)battlePanelRoot)[6] + 3u), 0, 0xffu,
                 uiRingEntries[(uiRingHead - 1u) & 0xFu].unk_04);
 }

@@ -9,7 +9,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * addWorkWord20ToWord14AccumulatePreviousWord14IntoHalfword3EThenSetGlobal
  * WorkByte1To5ClearGlobalWorkByte2AndInvokeHelperWhenHalfword3EAboveDistance
  * Plus1000BossBoss02816_800C1F2C records for the same two offsets. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable lookup and resource helpers, bound by this target's
  * generated undefined_funcs_auto.txt rows. The exact sibling
@@ -17,7 +17,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * prototypes for both: 0x8014DD3C applies a main lookup record and 0x8014D6B8
  * requests a resource id. */
 extern void applyMainLookupRecord(s32 entry);   /* @source 0x8014DD3C */
-extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Shared two-argument distance helper of the main executable; it measures the
  * fixed-point position pair it takes as (x, z) and reports the distance the
@@ -25,7 +25,7 @@ extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  * seedWorkObjectFromDecrementedRecordPositionPairPublishDistanceRequest
  * Resource0AndAdvanceWorkByte2BmagicMagic05703_801EF900 declares the same s16
  * return and stores it at the same halfword offset. */
-extern s16 func_8015477C(s32 x, s32 z); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 x, s32 z); /* @source 0x8015477C */
 
 /* @source 0x800C2024
  * @behavior First step of this overlay's three-word step run based at
@@ -37,7 +37,7 @@ extern s16 func_8015477C(s32 x, s32 z); /* @source 0x8015477C */
  *           It clears the work record published through the scratchpad pointer
  *           cell 0x1F800044 at bytes 0x24, 0x2A and 0x48, sets the same
  *           record's byte 0x29 to 5, applies main lookup record 0x15C through
- *           applyMainLookupRecord and requests resource 6 through func_8014D6B8. Each
+ *           applyMainLookupRecord and requests resource 6 through selectActiveWorkSequence. Each
  *           clear and the byte 0x29 store re-reads the cell, since a store
  *           through the loaded pointer may alias it; the 5 constant is loaded
  *           into $v0 before the first call and that store fills the call's
@@ -45,7 +45,7 @@ extern s16 func_8015477C(s32 x, s32 z); /* @source 0x8015477C */
  *           slot.
  *           It then copies the shared battle record's position words 0x34 and
  *           0x38 into the work record at the same offsets, measures them with
- *           func_8015477C - the first argument read back from the work record
+ *           sampleMapHeight - the first argument read back from the work record
  *           at 0x34, the second the battle record's own word 0x38 - and stores
  *           the returned halfword at work halfword 0x3E, that copy of word 0x38
  *           filling the call's delay slot. Finally it re-reads the cell, stores
@@ -74,13 +74,13 @@ void stateApplyCopyDistance(
   boss028CurrentRecordState[0x48] = 0;
   boss028CurrentRecordState[0x29] = 5;
   applyMainLookupRecord(0x15C);
-  func_8014D6B8(6);
-  record = D_801EB4E0;
+  selectActiveWorkSequence(6);
+  record = record801EB4E0;
   work = boss028CurrentRecordState;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
   z = *(s32 *)(record + 0x38);
   *(s32 *)(work + 0x38) = z;
-  distance = func_8015477C(*(s32 *)(work + 0x34), z);
+  distance = sampleMapHeight(*(s32 *)(work + 0x34), z);
   step = boss028CurrentRecordState;
   *(u16 *)(step + 0x3E) = (u16)distance;
   step[2]++;

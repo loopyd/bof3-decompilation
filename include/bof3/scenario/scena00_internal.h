@@ -72,7 +72,7 @@ extern u16 * volatile D_1F800010;
 /* @source 0x1F800034 @kind unknown */
 extern u16 D_1F800034;
 /* @source 0x1F800036 @kind unknown */
-extern u16 D_1F800036;
+extern u16 workScreenY;
 /* @source 0x1F800000 @kind unknown */
 extern u8 D_1F800000;
 /* @source 0x1F800044 @kind unknown */
@@ -95,7 +95,7 @@ extern u16 D_80143F00;
 /* @source 0x80143F03 @kind unknown */
 extern u8 D_80143F03;
 /* @source 0x80145AA8 @kind unknown */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 /* @source 0x80145EB4 @kind unknown */
 extern u8 D_80145EB4;
 /* Front-side gate byte; the route-start states require a value other than 2. */
@@ -138,7 +138,7 @@ extern u8                  D_80146865;
 /* @source 0x80146866 @kind unknown */
 extern u8                  D_80146866;
 /* @source 0x80146888 @kind unknown */
-extern u8                  D_80146888;
+extern u8                  workRecordTable;
 /* @source 0x80146890 @kind unknown */
 extern u8                  D_80146890;
 /* Word pair the route-stage handler arms with 2 when the route word reads 25.
@@ -172,7 +172,7 @@ extern u8 D_80143F1D;
 /* @source 0x80143F1F @kind unknown */
 extern u8 D_80143F1F;
 /* @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -198,11 +198,11 @@ extern u8 D_80144034[];
 /* @source 0x80143FF1 @kind unknown */
 extern u8 D_80143FF1[];
 /* @source 0x80143FFC @kind unknown */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* @source 0x80144004 @kind unknown */
-extern u8 D_80144004[];
+extern u8 effectRowGridSamples[];
 /* @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 /* @source 0x80146867 @kind unknown */
@@ -265,7 +265,7 @@ extern u32 D_80143F84;
 /* @source 0x80149308 @kind unknown */
 extern u32 D_80149308;
 /* @source 0x8017F974 @kind unknown */
-extern void *D_8017F974[];
+extern void *selectedRecordPointerTable[];
 /* Four route bytes (0x0A, 0x32, 0x14, 0x32) keyed by the front-side byte
  * D_80143F03.
  */
@@ -374,7 +374,7 @@ void func_801A78F8(void);
 
 void func_8015B580(u32 arg0, s32 arg1);
 /* Fixed-point distance between the word pair passed as world coordinates. */
-s16  func_8015477C(s32 arg0, s32 arg1);
+s16  sampleMapHeight(s32 arg0, s32 arg1);
 void func_80164020(s32 arg0, s32 arg1);
 s32  func_8015B5D4(u32 arg0, s32 arg1);
 s32  func_8015BEA0(s32 arg0, s32 arg1);
@@ -393,7 +393,7 @@ void func_80161BBC(u32 slot_id);
  * before it seeds its selector bundle (declared with the same prototype by the
  * sibling scenario targets).
  */
-void func_801C1DF0(u32 arg0);
+void dispatchSceneHandler(u32 arg0);
 
 /* Route-state companion calls into the EXE-side front end. */
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -413,7 +413,7 @@ void game_queue_frontend_cue(u32 cue_id);
 void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8016C0C0(s32 arg0, s32 arg1);
 
-u8   func_8019601C(void);
+u8   findFreeRecord(void);
 void stateClearWorkHead(void);
 
 /* @source 0x801AFF04 - shared projector: projects the three-word point passed

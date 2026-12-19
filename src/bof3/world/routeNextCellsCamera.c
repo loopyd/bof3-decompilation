@@ -27,13 +27,13 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 /* Resident map base pointer of the main executable. It lies outside this
  * overlay's payload and is a D_<ADDRESS> name, so the generated undefined-syms
  * map binds it and no target-map row is needed. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* @source 0x8015477C @kind unknown
  * Resident distance helper of the main executable. It takes the two coordinate
  * words of a work record and returns their signed distance as a halfword.
  */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 /* Shared flag tester of the main executable, the same probe the neighbouring
  * handlers of this overlay call. */
@@ -129,7 +129,7 @@ void routeNextCellsCamera(
   FIELD_REF(u8, scratchpadWorkPointer, 0x08) = col == 0;
   FIELD_REF(s16, scratchpadWorkPointer, 0x3A) = D_801F515D[col * 2];
 
-  dist = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34), FIELD_REF(s32, scratchpadWorkPointer, 0x38));
+  dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34), FIELD_REF(s32, scratchpadWorkPointer, 0x38));
 
   FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - D_801F513C[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x32) = D_801F513C[col];
@@ -138,7 +138,7 @@ void routeNextCellsCamera(
 
   if (func_8015B5D4((u32)&D_80144ED0, FIELD_REF(u8, scratchpadWorkPointer, 0x0B)) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+    *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
            FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
 
     col = FIELD_REF(s16, scratchpadWorkPointer, 0x36) + FIELD_REF(u8, scratchpadWorkPointer, 0x08);
@@ -146,14 +146,14 @@ void routeNextCellsCamera(
     if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) == 0) {
       row = row + 1;
     }
-    *(u8*)(D_8014931C + row * stride[0] + col) = 0x52;
+    *(u8*)(stampMapBase + row * stride[0] + col) = 0x52;
 
     FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 5;
     goto draw;
   }
 
   stride = PSX_PTR(u8, 0x80104000u);
-  *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+  *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
          FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
 
   col = FIELD_REF(s16, scratchpadWorkPointer, 0x36) + FIELD_REF(u8, scratchpadWorkPointer, 0x08);
@@ -161,7 +161,7 @@ void routeNextCellsCamera(
   if (FIELD_REF(u8, scratchpadWorkPointer, 0x08) == 0) {
     row = row + 1;
   }
-  *(u8*)(D_8014931C + row * stride[0] + col) = 0xA1;
+  *(u8*)(stampMapBase + row * stride[0] + col) = 0xA1;
 
   ++FIELD_REF(u8, scratchpadWorkPointer, 0x02);
 

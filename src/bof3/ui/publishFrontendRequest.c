@@ -8,11 +8,11 @@
  * argument words D_80146264/D_80146268 are stored; while the record count
  * D_80146254 is nonzero it walks that many 0x140-byte-stride records at
  * D_80145FBB, copying the per-kind byte D_801C8380[kind] into each record's
- * leading byte and setting bit 1 of each record's second byte at D_80145FBC.
+ * leading byte and setting bit 1 of each record's second byte at partyStatModifiers.
  * @status exact
  * @match 100.00
  * @residual none
- * Matching shape: the D_80145FBC pointer local has to be published before the
+ * Matching shape: the partyStatModifiers pointer local has to be published before the
  * flag store, otherwise the record-count guard is allocated $v0 after the store
  * constant; the D_801C8380[kind] load stays inside the loop and the record
  * stores keep the explicit byte-offset local.
@@ -21,7 +21,7 @@ void publishFrontendRequest(u8 kind, u32 context_a, u32 context_b) {
   u8* flags;
   s32 i;
 
-  flags = D_80145FBC;
+  flags = partyStatModifiers;
   if (kind != 0) {
     D_8014625A |= 8;
   }

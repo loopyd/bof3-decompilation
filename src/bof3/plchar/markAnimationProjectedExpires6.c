@@ -54,7 +54,7 @@ extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on both paths and discards the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801CF7BC
  * @behavior Overlay step of the front-end work object read through the
@@ -65,7 +65,7 @@ u8 func_8014DAEC(void);
  *           forms that base, so the overlay loader that steps the run installs
  *           it. It decrements the countdown byte 0x0A of the work object and,
  *           while that byte stays nonzero, only runs the shared readiness helper
- *           func_8014DAEC. When the byte reaches zero the step projects the work
+ *           stepActiveWorkSequence. When the byte reaches zero the step projects the work
  *           position: it reads route byte 0x08, scales it by eight and adds the
  *           doubled movement offsets of 0x80181B94 and 0x80181B98 to work words
  *           0x34 and 0x38. It hands that pair with range 0 to the shared slot
@@ -83,7 +83,7 @@ u8 func_8014DAEC(void);
  *           last retry test reads that copy and the source binds it to a variable
  *           of its own. It then increments step byte 0x02 through the scratchpad
  *           cell itself, and the body closes by running the shared readiness
- *           helper func_8014DAEC on every path. It takes no arguments and
+ *           helper stepActiveWorkSequence on every path. It takes no arguments and
  *           returns nothing. The 0x30-byte frame keeps $ra at 0x28 and the six
  *           saved registers across the calls, the range constant is materialised
  *           in the delay slot of the branch that leaves the expiry path, and the
@@ -108,4 +108,4 @@ PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
     findProjectedWorkSlot,
     claimSizeItemMap,
-    func_8014DAEC)
+    stepActiveWorkSequence)

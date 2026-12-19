@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EB; /* @source 0x801448EB @kind data */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 uiMode; /* @source 0x801448EB @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 extern s8 D_801448ED; /* @source 0x801448ED @kind data */
 extern void func_8015C088(void); /* @source 0x8015C088 @kind function */
 
@@ -33,7 +33,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 @kind function */
  */
 void stateEntryTupleMode14(void) {
   func_8015C088();
-  D_801448EB = 0x2C;
-  D_801448EC = 0;
+  uiMode = 0x2C;
+  fairyProgress = 0;
   D_801448ED = 0xE;
 }

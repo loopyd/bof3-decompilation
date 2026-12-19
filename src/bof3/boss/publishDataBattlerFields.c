@@ -13,7 +13,7 @@ extern u8 D_800C318C; /* @source 0x800C318C @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back; 0x801E24F8 of BIN/BATTLE/BATTLE.EMI#03
  * reads it as one of the two cells that name the current work record. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Battle mode byte the main program publishes at 0x801462EA; this archive
  * family's other step handlers test it against the mode values they serve. */
@@ -78,7 +78,7 @@ void publishDataBattlerFields(
     void) {
   u8 *work;
 
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   FIELD_REF(void *, work, 0xECu) = &stateStepDataTable;
   FIELD_REF(Boss02513StepHandler, work, 0xE4u) =
       callIndexedHandler20;
@@ -87,9 +87,9 @@ void publishDataBattlerFields(
   advanceFrontWorkSequence();
   if (D_801462EA == 0x1Au) {
     setupClassPanelRecord(0, queryFindIdentityIndex(0x59u));
-    D_801EB4E8[0x7F] = 1;
-    D_801EB4E8[0xF0] = 0x1E;
-    work = D_801EB4E8;
+    battleCurrentEnemyWork[0x7F] = 1;
+    battleCurrentEnemyWork[0xF0] = 0x1E;
+    work = battleCurrentEnemyWork;
     FIELD_REF(u16, work, 0x94u) =
         sharedMaxHp;
     FIELD_REF(u16, work, 0xC0u) =

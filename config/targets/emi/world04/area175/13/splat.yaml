@@ -158,7 +158,7 @@ segments:
     - c
     - stateStatusGateBound
     - '@source: src/bof3/world/stateStatusGateBound.c'
-    - '@behavior: Reads the shared gate byte D_801490C7. When it is zero, stores 0x6F into the shared status halfword D_801490A8 and clears the shared byte D_801448ED. Otherwise it compares the shared word D_80144F50 with an unsigned bound of 0x1F4: below the bound it stores 0x7C into D_801490A8 and 0xFF into byte 0x7A of the pointer held at D_80148208, and at or above the bound it stores 0x7D into D_801490A8 and 1 into D_801448ED.'
+    - '@behavior: Reads the shared gate byte D_801490C7. When it is zero, stores 0x6F into the shared status halfword D_801490A8 and clears the shared byte D_801448ED. Otherwise it compares the shared word partyMoney with an unsigned bound of 0x1F4: below the bound it stores 0x7C into D_801490A8 and 0xFF into byte 0x7A of the pointer held at D_80148208, and at or above the bound it stores 0x7D into D_801490A8 and 1 into D_801448ED.'
   - - 3916
     - c
     - stateStatus7eGate
@@ -273,7 +273,7 @@ segments:
     - c
     - playScriptCueStep
     - '@source: src/bof3/world/playScriptCueStep.c'
-    - '@behavior: Overlay handler reached only from the code-pointer word at 0x801F5314 in this target payload handler run at 0x801F52F0; no jal in the payload names it. It indexes the shared world record table D_8017F974 with the shared route halfword D_80143F00, takes the record word at offset 0x10 as a table of per-state byte-script pointers, picks the entry with byte +0x03 of the front record published through the pointer cell at 0x80148210, adds that record halfword +0x0A as the byte offset and reads the command byte at offset +0x02. It passes the signed halfword at that byte index of the payload table D_801F5388 to the shared cue helper func_80150224, stores 2 into the shared phase byte D_80143BB0, clears bit 0x10 and sets bit 0x20 of the front record byte 0 through fresh pointer reads, and advances the front record halfword +0x0A by one.'
+    - '@behavior: Overlay handler reached only from the code-pointer word at 0x801F5314 in this target payload handler run at 0x801F52F0; no jal in the payload names it. It indexes the shared world record table selectedRecordPointerTable with the shared route halfword D_80143F00, takes the record word at offset 0x10 as a table of per-state byte-script pointers, picks the entry with byte +0x03 of the front record published through the pointer cell at 0x80148210, adds that record halfword +0x0A as the byte offset and reads the command byte at offset +0x02. It passes the signed halfword at that byte index of the payload table D_801F5388 to the shared cue helper func_80150224, stores 2 into the shared phase byte D_80143BB0, clears bit 0x10 and sets bit 0x20 of the front record byte 0 through fresh pointer reads, and advances the front record halfword +0x0A by one.'
   - - 6252
     - asm
     - setFlagsSelectSequence

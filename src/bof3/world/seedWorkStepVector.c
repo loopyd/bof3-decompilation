@@ -22,7 +22,7 @@ extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
 extern u8* D_80148210; /* @source 0x80148210 @kind unknown */
 
 /* Shared fixed-point distance helper of the resident executable. */
-s32 func_8015477C(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F3D3C
  * @behavior Route target step-vector seed. It reads the work record published
@@ -88,7 +88,7 @@ void seedWorkStepVector(void) {
   y = (posY & 0xFFFF) | (((posY >> 16) + ((s16)(D_80181B01[route * 2] << 8) >> 7)) << 16);
   dx = x - *(s32*)(workRecordSlot + 0x34);
   dy = y - *(s32*)(workRecordSlot + 0x38);
-  delta = func_8015477C(x, y);
+  delta = sampleMapHeight(x, y);
   delta -= *(u16*)(workRecordSlot + 0x3E);
   if (D_80148210[4] != 0) {
     count = 0x20;

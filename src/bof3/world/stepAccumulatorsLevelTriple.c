@@ -22,7 +22,7 @@ extern s8 D_801F43B0[];
  * every store, so both fields keep their address-derived symbols.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 
@@ -43,7 +43,7 @@ extern u8 D_80146865;
  * payload: it answers the index of the next free 0x74-byte row of the table at
  * 0x80143FC8, or 0xFF when every row is occupied. This body compares that answer
  * without storing it, so the overlay sees the byte-wide return type. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F3388
  * @behavior Per-frame step of the work record published through the scratchpad
@@ -133,9 +133,9 @@ void stepAccumulatorsLevelTriple(
 
   flag = &D_80146865;
   if (*flag != 0) {
-    slot = func_8019601C();
+    slot = findFreeRecord();
     if (slot != 0xFFu) {
-      D_80143FC8[(u32)slot * 0x74u] = 1;
+      recordTable[(u32)slot * 0x74u] = 1;
       D_80143FCD[(u32)slot * 0x74u] = 0xAC;
     }
     *flag = 0;

@@ -12,7 +12,7 @@ extern u8 D_80146374; /* @source 0x80146374 @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* @source 0x800C1C4C
  * @behavior Step handler of this overlay, named by the single data word at
@@ -38,11 +38,11 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
  */
 void raiseActingBattlerExpiry(void) {
   if (D_801462EA == 0x10u && D_80146374 == 8u) {
-    if (FIELD_REF(s16, D_801EB4E8, 0xF8u) == 0) {
-      FIELD_REF(s16, D_801EB4E8, 0xF8u) = 1;
+    if (FIELD_REF(s16, battleCurrentEnemyWork, 0xF8u) == 0) {
+      FIELD_REF(s16, battleCurrentEnemyWork, 0xF8u) = 1;
     }
   }
-  if (FIELD_REF(u16, D_801EB4E8, 0x94u) == 0) {
-    FIELD_REF(u16, D_801EB4E8, 0x94u) = 1;
+  if (FIELD_REF(u16, battleCurrentEnemyWork, 0x94u) == 0) {
+    FIELD_REF(u16, battleCurrentEnemyWork, 0x94u) = 1;
   }
 }

@@ -15,11 +15,11 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
 
 /* Shared main-program readiness helper; its result is dropped here. */
-extern void func_8014DAEC(void); /* @source 0x8014DAEC */
+extern void stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-program rectangle clear, carried by the main executable as
  * clearRenderRect(x, y, width, height). */
-extern void func_8014E564(s16 x, s16 y, s16 w, s16 h); /* @source 0x8014E564 */
+extern void clearRenderRect(s16 x, s16 y, s16 w, s16 h); /* @source 0x8014E564 */
 
 /* Main-executable helper at 0x8015D71C, invoked here with selector 0x601; its
  * role is not established and this declaration carries no return value. */
@@ -31,9 +31,9 @@ extern void renderRecordSprite(u16 arg0); /* @source 0x800C1C08 */
 /* @source 0x800C1978
  * @behavior Entry 1 of this payload's byte-3 handler run based at 0x800C1EBC:
  *   it raises bit 0x400 of the shared main-program halfword D_801462E8 through
- *   one register-held address, calls the shared readiness helper func_8014DAEC
+ *   one register-held address, calls the shared readiness helper stepActiveWorkSequence
  *   with its result dropped, clears the 0x80-by-0x100 rectangle at (0x340,
- *   0x100) through func_8014E564 and sends selector 0x601 to func_8015D71C. It
+ *   0x100) through clearRenderRect and sends selector 0x601 to func_8015D71C. It
  *   then seeds the scratchpad work record published through the pointer cell
  *   0x1F800044: it saves the staged anchor halfwords at 0x2E and 0x30 into the
  *   record words at 0x18 and 0x1C, writes 0x32 and 0x41 into those staged
@@ -75,8 +75,8 @@ void stateInitRecordSprite(void) {
 
   flags = (u16 *)&D_801462E8;
   *flags |= 0x400;
-  func_8014DAEC();
-  func_8014E564(0x340, 0x100, 0x80, 0x100);
+  stepActiveWorkSequence();
+  clearRenderRect(0x340, 0x100, 0x80, 0x100);
   func_8015D71C(0x601);
   work = D_1F800044;
   anchorX = *(s16 *)(work + 0x2E);

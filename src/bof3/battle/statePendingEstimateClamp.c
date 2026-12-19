@@ -4,7 +4,7 @@
  * @behavior Decides the pending-damage halfword at byte +0x04 of the battle
  *   selection record reached through D_8014639C.record from the acting
  *   battler's work-record byte: when the 0x140-stride local-work byte at
- *   D_80145F09[actingBattlerWorkIndex * 0x140] is 0x0A it runs the selection-input pass
+ *   workRecordField79Table[actingBattlerWorkIndex * 0x140] is 0x0A it runs the selection-input pass
  *   stateRefreshFlagStatus and stores 9999 there, otherwise it stores the
  *   func_800A4294 estimate for kind 3 minus the 0x118-stride enemy-work
  *   halfword at 0x801EB6D6 + (D_80146394 - 3) * 0x118. The stored halfword is
@@ -25,7 +25,7 @@ void statePendingEstimateClamp(void) {
   s16* record;
 
   battler = actingBattlerWorkIndex;
-  if (D_80145F09[battler * 0x140u] == 0x0A) {
+  if (workRecordField79Table[battler * 0x140u] == 0x0A) {
     stateRefreshFlagStatus();
     D_8014639C.record[2] = 0x270F;
   } else {

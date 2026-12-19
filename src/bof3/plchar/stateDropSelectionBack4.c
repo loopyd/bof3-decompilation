@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * against 1 are read here; the remaining row bytes are not touched.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
 extern u8 D_80143FC9[];
 /* Shared gate byte D_80149332: other overlays test it for zero before advancing
@@ -57,7 +57,7 @@ void stateDropSelectionBack(
 
   record = D_1F800044;
   index = (u32)record[6] * 0x74u;
-  if ((D_80143FC8[index] == 0 || D_80143FC9[index] == 1) && D_80149332 == 0) {
+  if ((recordTable[index] == 0 || D_80143FC9[index] == 1) && D_80149332 == 0) {
     record[6] = 0;
     work = D_1F800044;
     work[3] = work[3] - 2;

@@ -10,7 +10,7 @@ extern void func_801AFE18(void* arg0);
  * Shared helper over the projected word pair passed as (x, y); this overlay
  * publishes its result as a record word shifted left by 16.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801F46EC
  * This target's overlay quad emitter, still an asm boundary: it builds one
@@ -164,7 +164,7 @@ s32 stateStampedRampsIntegrate(
       record->size_04 += 8;
       y = record->position_0c + record->velocity_1c;
       record->position_0c = y;
-      record->scaled_10 = func_8015477C(record->position_08, y) << 16;
+      record->scaled_10 = sampleMapHeight(record->position_08, y) << 16;
       renderPointSpanQuad(record);
     }
     record++;

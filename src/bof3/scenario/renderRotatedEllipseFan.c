@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern void func_8014E5A0(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
 extern void func_801AFE18(void* arg0); /* @source 0x801AFE18 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
 extern void func_801AFFD8(const void* arg0, void* arg1, void* arg2); /* @source 0x801AFFD8 @kind function */
@@ -91,7 +91,7 @@ void renderRotatedEllipseFan(VECTOR* point, s16 width, s16 height,
     prim->r2 = shade1;
     prim->g2 = shade1;
     prim->b2 = parity ? shade1 : 0;
-    func_8014E5A0(1, 0x1C);
+    appendRenderPrim(1, 0x1C);
     i++;
   } while (i < 16);
 }

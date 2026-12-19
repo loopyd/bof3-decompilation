@@ -25,7 +25,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * through literal constants instead, the absolute `lui $at` plus `sh` form the
  * compiler emits for a direct fixed-address store, and they interleave with the
  * three x stores in the original's order only in this spelling. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Scratchpad word cell at 0x1F80000C, the colour word this body publishes and
  * then reads back six times. The address is formed once as `lui $a0` plus
@@ -118,7 +118,7 @@ void renderAlongZDepth(
   func_8017AAC8(prim);
   SetSemiTrans(prim, 1);
 
-  shape = (SVECTOR *)&D_1F800014;
+  shape = (SVECTOR *)&scratchpadVectors;
   mid = shape + 1;
   far = mid + 1;
   *(u16 *)0x1F800016 = 0;

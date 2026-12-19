@@ -21,10 +21,10 @@ u8 lookupParticipantCountdown(void) {
   index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3u) {
     offset = index * 0x140u;
-    if ((D_80145FB8[index].flags_00 & 2u) != 0u) {
+    if ((battlerFlagRecords[index].flags_00 & 2u) != 0u) {
       return participantLookupModeTable[dragonFormCode];
     }
-    return participantLookupPartyTable[D_80145F09[offset]];
+    return participantLookupPartyTable[workRecordField79Table[offset]];
   }
   index -= 3u;
   offset = D_801EB710[index * 0x118u];

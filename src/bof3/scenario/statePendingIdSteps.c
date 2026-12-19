@@ -88,7 +88,7 @@ extern u8 D_1F800000[];
  * 0x74-byte stride the sibling lifts of the same table use: the 0x76 arm seeds
  * the leading active byte of the record the slot query answered.
  * @source 0x80143FC8 @kind data */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Arm byte at +5 of that same record, which the 0x76 arm stores 0x96 and then
  * 0x95 into, referenced at its own address.
@@ -113,7 +113,7 @@ extern void func_801C601C(u32 arg0);
 
 /* Shared front-end work index allocator of the shared EXE image: it answers the
  * next free record index with 0xFF meaning none. */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* @source 0x801F7920
  * @behavior Per-frame pending-world-id handler of this overlay: it gates one
@@ -135,8 +135,8 @@ extern s32 func_8019601C(void);
  * 0x31 arm leaving phase 9 in place). The 0x25 arm is the only one that sets a
  * bit of the second bank D_80144EB8 (0x80144EB8), bit 0x3E, before it clears
  * bit 0x2F of D_8014686C through func_8015B580. The 0x76 arm is the only one
- * that seeds the shared field-record run D_80143FC8 (0x80143FC8): it publishes
- * the slot query answer of func_8019601C in the scratchpad byte D_1F800000
+ * that seeds the shared field-record run recordTable (0x80143FC8): it publishes
+ * the slot query answer of findFreeRecord in the scratchpad byte D_1F800000
  * (0x1F800000), seeds the record at the 0x74-byte stride unless the answer
  * reads 0xFF, stores the arm byte 0x96 in its +5 byte, and repeats once with
  * arm byte 0x95 while the shared signed word D_80145ECC (0x80145ECC) still
@@ -369,15 +369,15 @@ void statePendingIdSteps(void) {
       D_80146865 = 0;
       D_80146866 = 0;
       D_80146867 = 0;
-      D_1F800000[0] = func_8019601C();
+      D_1F800000[0] = findFreeRecord();
       if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-        D_80143FC8[(u32)D_1F800000[0] * 0x74] = 1;
+        recordTable[(u32)D_1F800000[0] * 0x74] = 1;
         D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x96;
       }
       if (D_80145ECC <= 0x2000000) {
-        D_1F800000[0] = func_8019601C();
+        D_1F800000[0] = findFreeRecord();
         if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-          D_80143FC8[(u32)D_1F800000[0] * 0x74] = 1;
+          recordTable[(u32)D_1F800000[0] * 0x74] = 1;
           D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x95;
         }
       }
@@ -385,15 +385,15 @@ void statePendingIdSteps(void) {
       s32 *timer = &D_80145ECC;
 
       if (*timer <= 0x2000000) {
-        D_1F800000[0] = func_8019601C();
+        D_1F800000[0] = findFreeRecord();
         if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-          D_80143FC8[(u32)D_1F800000[0] * 0x74] = 1;
+          recordTable[(u32)D_1F800000[0] * 0x74] = 1;
           D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x96;
         }
         if (*timer <= 0x2000000) {
-          D_1F800000[0] = func_8019601C();
+          D_1F800000[0] = findFreeRecord();
           if ((D_1F800000[0] & 0xFFu) != 0xFFu) {
-            D_80143FC8[(u32)D_1F800000[0] * 0x74] = 1;
+            recordTable[(u32)D_1F800000[0] * 0x74] = 1;
             D_80143FCD[(u32)D_1F800000[0] * 0x74] = 0x95;
           }
         }

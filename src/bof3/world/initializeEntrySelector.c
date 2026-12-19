@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 void func_8015C088(void);
 
@@ -62,8 +62,8 @@ void func_8015C088(void);
  */
 s32 initializeEntrySelector(u8 *arg0) {
   func_8015C088();
-  D_801448EB = 0x3E;
-  D_801448EC = 0;
+  uiMode = 0x3E;
+  fairyProgress = 0;
   *(u16 *)(arg0 + 0x7C) = 5;
   return 0;
 }

@@ -5,17 +5,17 @@
  * same halfword countdown, and this body narrows the byte through a signed
  * char before it indexes the table below, which is why the byte is declared
  * signed here while the surrounding payload stores it with plain byte stores. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared halfword countdown the mode steps below arm and consume. */
 extern u16 D_801448EE; /* @source 0x801448EE @kind data */
 
 /* Shared selector byte and step byte the reset step clears. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 D_801448ED; /* @source 0x801448ED @kind data */
 
 /* Shared flag block whose bit 0x28 the cue step sets through 0x8015B580. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared pair committed into the fade words below. */
 extern u32 D_80145EC4; /* @source 0x80145EC4 @kind data */
@@ -56,7 +56,7 @@ void func_801BE1B0(u32 arg0);
  *           readiness byte 0x80149332 reads clear, runs func_8015507C(0x11, 0xAD),
  *           the four cursor-rect calls func_801A4BC0(0x11/0x12, 0xAD/0xAE,
  *           0xA1/0xC0), the cue func_8015DF18(0x205) and the flag-bit call
- *           func_8015B580(&D_80144F28, 0x28), arms the countdown with 0x1E and
+ *           func_8015B580(&exeFlagBank, 0x28), arms the countdown with 0x1E and
  *           advances to 0x17. Mode 23 consumes the countdown and, at zero,
  *           commits the shared pair 0x80145EC4/0x80145EC8 into
  *           0x80149308/0x8014930C, clears 0x80149330, advances to 0x18 and
@@ -79,14 +79,14 @@ void func_801BE1B0(u32 arg0);
  * @residual none
  */
 void dispatchSharedMode(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 1:
   case 3:
   case 5:
   case 7:
     func_801BE1B0(0);
     D_801448EE = 10;
-    D_801448EC = 10;
+    fairyProgress = 10;
     break;
   case 10:
     {
@@ -97,15 +97,15 @@ void dispatchSharedMode(void) {
         break;
       }
     }
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     D_801448ED = 0;
     func_8015C058();
     break;
   case 20:
     func_8015507C(0x11, 0xB7);
     D_801448EE = 0x1E;
-    D_801448EC = 0x15;
+    fairyProgress = 0x15;
     break;
   case 21:
     {
@@ -119,7 +119,7 @@ void dispatchSharedMode(void) {
     D_80149308 = 0x118000;
     D_8014930C = 0xAF0000;
     D_80149330 = 0;
-    D_801448EC = 0x16;
+    fairyProgress = 0x16;
     D_8014932E = D_80181BD8 << 3;
     break;
   case 22:
@@ -132,9 +132,9 @@ void dispatchSharedMode(void) {
     func_801A4BC0(0x11, 0xAE, 0xC0);
     func_801A4BC0(0x12, 0xAE, 0xC0);
     func_8015DF18(0x205);
-    func_8015B580(&D_80144F28, 0x28);
+    func_8015B580(&exeFlagBank, 0x28);
     D_801448EE = 0x1E;
-    D_801448EC = 0x17;
+    fairyProgress = 0x17;
     break;
   case 23:
     {
@@ -146,7 +146,7 @@ void dispatchSharedMode(void) {
       }
     }
     D_80149330 = 0;
-    D_801448EC = 0x18;
+    fairyProgress = 0x18;
     D_80149308 = D_80145EC4;
     D_8014930C = D_80145EC8;
     D_8014932E = D_80181BD8 << 3;
@@ -156,7 +156,7 @@ void dispatchSharedMode(void) {
       break;
     }
     D_801448EE = 1;
-    D_801448EC = 10;
+    fairyProgress = 10;
     break;
   }
 }

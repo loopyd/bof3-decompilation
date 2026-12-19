@@ -36,7 +36,7 @@ void applyPanelHpOffsets(void) {
   panel = battlePanelRoot;
   index = panel[0xA];
   b0 = D_80145E98[index * 0x140];
-  b1 = D_80145F09[index * 0x140];
+  b1 = workRecordField79Table[index * 0x140];
   *(s16*)&panel[4] = *(s16*)&D_80145EBE[index * 0x140] +
                      *(s8*)&panelXOffsets[b1 * 8 + b0 * 2] +
                      (b0 == 0 || b0 == 3 ? panelEdgeBias : panelDefaultBias);
@@ -45,7 +45,7 @@ void applyPanelHpOffsets(void) {
       *(u16*)&D_80145EC0[((u8*)battlePanelRoot)[0xA] * 0x140] +
       (s8)panelYOffsets[b1 * 8 + b0 * 2] + 12;
 
-  if (D_801462EF != 0) {
+  if (battleSelectionGate != 0) {
     flags = *D_801EB4D8;
     if ((flags & 0xC0) == 0) {
       if (flags != ((u8*)battlePanelRoot)[0xA]) {

@@ -13,7 +13,7 @@ extern u8 D_800C2658; /* @source 0x800C2658 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back; 0x801E24F8 of BIN/BATTLE/BATTLE.EMI#03
  * reads it as one of the two cells that name the current work record. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's byte-indexed no-op run dispatcher at 0x800C1E60: it masks its
  * argument with 0xFF, scales it by four and calls the entry of the 0x800C2738
@@ -44,7 +44,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * @residual none
  */
 void publishNoopStepSetup(void) {
-  u8 *work = D_801EB4E8;
+  u8 *work = battleCurrentEnemyWork;
 
   FIELD_REF(void *, work, 0xECu) = &D_800C264C;
   FIELD_REF(Boss00816StepHandler, work, 0xE4u) =

@@ -2,7 +2,7 @@
 
 /* @behavior AREA030 entry-panel drawer for the selected step, painted at the requested
  * origin: it shades the 0xF2 by 0x9F panel at (x, y) through
- * drawFramedTexturedPanel with shade 0xF0 and the CLUT-bank byte D_80144952,
+ * drawFramedTexturedPanel with shade 0xF0 and the CLUT-bank byte clutBank,
  * then, while work byte 8 (the slide direction) is nonzero, drives the step
  * strip. When work byte 9 is clear it re-targets the strip by storing nine
  * frames per step (word 0x20 takes the selected step word 0x3C times 9 and the
@@ -27,7 +27,7 @@
  * 6), draws the status icon row through renderWidePanelFrame,
  * and formats the selected step word 0x3C plus one through the "%d/6" rodata
  * string D_801D0C08 into the shared 0x80145AD4 buffer, submitting it at (x +
- * 0xCA, y + 0x92) through func_80150098.
+ * 0xCA, y + 0x92) through drawGlyphString.
  * @source 0x801D72E4
  * @status exact
  * @match 100.00
@@ -70,7 +70,7 @@ void renderEntryStripEntry(s32 x,
   u16 sprite;
   u32 index;
 
-  drawFramedTexturedPanel((u16)x, (u16)y, 0xF2, 0x9F, 0xF0, D_80144952);
+  drawFramedTexturedPanel((u16)x, (u16)y, 0xF2, 0x9F, 0xF0, clutBank);
 
   work = scratchpadWorkPointer;
   if (work[8] != 0) {
@@ -102,7 +102,7 @@ void renderEntryStripEntry(s32 x,
         index = (u8)findFreeRecord();
         WORLD00_AREA030_ARM_PANEL_ENTRY(index);
         values = scratchpadWorkPointer;
-        D_80143FC8[index].unk_02 = FIELD_REF(u16, values, 0x3E);
+        recordTable[index].unk_02 = FIELD_REF(u16, values, 0x3E);
       } else {
         if ((s8)phase[8] > 0) {
           FIELD_REF(s32, phase, 0x14) = limit - 1;
@@ -160,7 +160,7 @@ void renderEntryStripEntry(s32 x,
     }
   }
 
-  clut = &D_80144952;
+  clut = &clutBank;
   drawFramedTexturedPanel((u16)x, (u16)(y + 6), 0xF2, 0xE, 0, *clut);
   drawFramedTexturedPanel((u16)x, (u16)(y + 0x94), 0xF2, 0xB, 0x30, *clut);
   drawEncodedTextAt((s16)(x + 0x3D), (s16)(y + 6), 0, 0xFF,
@@ -170,5 +170,5 @@ void renderEntryStripEntry(s32 x,
   renderWidePanelFrame(x, y);
   sprintf((char*)D_80145AD4, (const char*)D_801D0C08,
           FIELD_REF(u16, scratchpadWorkPointer, 0x3C) + 1);
-  func_80150098((s16)(x + 0xCA), (s16)(y + 0x92), 0, D_80145AD4);
+  drawGlyphString((s16)(x + 0xCA), (s16)(y + 0x92), 0, D_80145AD4);
 }

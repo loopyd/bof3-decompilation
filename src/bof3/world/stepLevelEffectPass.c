@@ -53,7 +53,7 @@ void stepLevelEffectPass(void) {
     index += 1u;
   } while (index < 0x20u);
   if (--scratchpadWorkPointer[9] == 0) {
-    func_8014ECAC(8);
+    setFrontLocalMode(8);
     scratchpadWorkPointer[1]++;
   }
 }

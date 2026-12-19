@@ -7,9 +7,9 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared screen matrix composed under the freshly built transform. This
- * target's generated undefined_syms_auto.txt row D_801492E8 owns the address,
+ * target's generated undefined_syms_auto.txt row workRotationMatrix owns the address,
  * so no target-map row is needed. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* Shared rotator sample at 0x801782FC; its unsigned sample shifted right by
  * three yields the rotation element value in the 0x1000-per-turn scale. */
@@ -68,7 +68,7 @@ void projectAxisSampleTransform(
   position[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)position, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)rotation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

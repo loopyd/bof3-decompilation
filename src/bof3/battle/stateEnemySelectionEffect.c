@@ -25,7 +25,7 @@ void stateEnemySelectionEffect(void) {
   record[4] = factor;
   record[3] = factor;
   D_80145BD6[offset] = factor;
-  if (D_801462EF != 0) {
+  if (battleSelectionGate != 0) {
     if (*D_801EB4D8 == battleWork[5] || (*D_801EB4D8 & 0x40) != 0) {
       return;
     }

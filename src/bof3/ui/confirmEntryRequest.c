@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shared pad-state word: the pressed buttons of the current frame. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind data */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Shared pressed-button masks paired with the pad-state word: 0x80145AC2 is the
  * confirm mask and 0x80145AC4 the cancel mask in this family's pad tests. */
@@ -85,7 +85,7 @@ extern void renderEntryListScreen(void);
 void confirmEntryRequest(void) {
   u16 pad;
 
-  pad = D_80145AA8;
+  pad = GAME_FRONT_PAD_STATE;
   if (pad & D_80145AC4) {
     D_801D4E0C = 0xFFFF;
     fairyProgress[0] += 1;

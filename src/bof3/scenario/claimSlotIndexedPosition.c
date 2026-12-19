@@ -27,7 +27,7 @@ extern u8 D_80145EC8[];
 s32 func_8015CA48(void);
 void func_801A4AA8(void);
 void applyMainLookupRecord(s32 entry);
-s32 func_8015477C(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y);
 void func_801A4990(const u8 *data);
 void func_801A4914(void);
 
@@ -44,7 +44,7 @@ void func_801A4914(void);
  * consumed: the 0x34 word, biased by 0x8000, becomes slot word 0x34 and the 0x38
  * word becomes slot word 0x38, both mirrored into the slot words 0x80 and 0x84
  * while 0x88 is cleared. Slot halfword 0x3E receives the distance the shared
- * helper func_8015477C computes from those two coordinates, slot byte 1 is set
+ * helper sampleMapHeight computes from those two coordinates, slot byte 1 is set
  * to state 4, bytes 2, 6 and 8 are cleared, slot halfword 0x8E is cleared, slot
  * bytes 0x77 and 0x78 are set to 2 and slot halfwords 0x7C and 0x8C are cleared.
  * It then hands a one-byte descriptor holding 0x88 to func_801A4990, raises flag
@@ -103,7 +103,7 @@ s32 claimSlotIndexedPosition(s32 arg0) {
   PSX_REF(s32, D_8014690C + offset) = coord_y;
   PSX_REF(s32, D_80146910 + offset) = 0;
 
-  distance = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  distance = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                            FIELD_REF(s32, scratchpadWorkPointer, 0x38));
 
   scratchpadWorkPointer[1] = 4;

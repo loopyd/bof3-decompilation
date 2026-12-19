@@ -15,7 +15,7 @@ void func_801C1630(void);
  * terminated by a null word at 0x801FE4E4; no in-image jal targets it and that
  * word is the only mention of the address in the payload.
  * dispatchCoordinateLookup indexes the list
- * with the answer of func_801A7AD8, whose four five-byte lookup records at
+ * with the answer of findPendingWorldRecord, whose four five-byte lookup records at
  * 0x801FE478 reach entries 0 through 3 only. The 48 bytes are the same
  * three-call shape as the adjacent in-image entry 21
  * callHelperArgs56Helper (arguments 5 and 6),

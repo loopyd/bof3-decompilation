@@ -11,12 +11,12 @@ extern u8* D_1F800044;
  * body declare the same prototype. The original keeps only the returned byte as
  * the ready test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling plchar lifts of
  * this body declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Seeded from the byte-identical lift of the same body at plp567 0x801CF130,
  * which measured exact before this seed was written. A cmp of this 0x60-byte
@@ -31,12 +31,12 @@ extern void func_8014D6B8(u32 flag);
  *           target's byte-3 dispatcher 0x801CE890 indexes with work byte 3
  *           scaled by four, and entry 11 of the twenty-eight-word handler run
  *           based at 0x801D03AC, so no jal in this payload names it. It calls
- *           the shared readiness helper func_8014DAEC and keeps only the byte
+ *           the shared readiness helper stepActiveWorkSequence and keeps only the byte
  *           that helper returns as a ready test, so while the helper reports
  *           not ready the body writes nothing. Once it reports ready the body
  *           passes the work record's unsigned byte 8, read through the
  *           scratchpad pointer cell 0x1F800044, to the shared resource request
- *           helper func_8014D6B8, then re-loads that cell and advances the
+ *           helper selectActiveWorkSequence, then re-loads that cell and advances the
  *           record's unsigned byte 3, the work-step index, by one, which hands
  *           the dispatch to the next entry of the same run. It takes no
  *           arguments, returns nothing, reads or writes no other state, and the
@@ -49,8 +49,8 @@ extern void func_8014D6B8(u32 flag);
  */
 void requestResourceHelperReady(
     void) {
-  if (func_8014DAEC()) {
-    func_8014D6B8(D_1F800044[8]);
+  if (stepActiveWorkSequence()) {
+    selectActiveWorkSequence(D_1F800044[8]);
     D_1F800044[3]++;
   }
 }

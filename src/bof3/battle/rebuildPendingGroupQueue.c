@@ -58,7 +58,7 @@ void rebuildPendingGroupQueue(void) {
   index = 0u;
   while (index < 3u) {
     if ((flaggedActorMode == 0u) ||
-        ((D_80145FB8[index].flags_00 & 0x8000u) != 0u)) {
+        ((battlerFlagRecords[index].flags_00 & 0x8000u) != 0u)) {
       u16 value;
 
       if (isStrictActorCandidate(index) != 0u) {

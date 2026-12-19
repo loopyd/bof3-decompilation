@@ -4,7 +4,7 @@
  * `lb`, so it is declared signed here while both arms store it with a plain
  * byte store; the body also reaches the shared main-RAM flag bank as 0x63C
  * bytes past the mode byte. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared counter byte the finish arm waits on. */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
@@ -43,7 +43,7 @@ void stepSharedStartSelector(
   s8* mode;
   u8 next;
 
-  mode = &D_801448EC;
+  mode = &fairyProgress;
   switch (*mode) {
   case 0:
     func_801BE1B0(0);

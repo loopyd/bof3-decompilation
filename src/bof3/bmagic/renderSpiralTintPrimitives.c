@@ -15,7 +15,7 @@ extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
 /* Scratchpad projection vector at 0x1F800014. The body keeps its address in a
  * saved register and a second pointer to its vy halfword for the origin
  * calculation, then re-materialises the base symbol for RotTransPers. */
-extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared sampler, linker and primitive preparer of the main executable. */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
@@ -77,7 +77,7 @@ void renderSpiralTintPrimitives(s32 mode) {
 
     i = 1;
     cells = &D_1F80000C;
-    shape = &D_1F800014;
+    shape = &scratchpadVectors;
     shapeY = &shape->vy;
     do {
         if (!(i < g_battle_work[9])) {
@@ -120,7 +120,7 @@ void renderSpiralTintPrimitives(s32 mode) {
         prim = g_PrimCursor;
         prepareCursorPrimitive(prim);
         SetSemiTrans(prim, 1);
-        RotTransPers(&D_1F800014, (long *)(prim + 8), &projected, &flags);
+        RotTransPers(&scratchpadVectors, (long *)(prim + 8), &projected, &flags);
         tint = &D_1F800004;
         prim[4] = *tint;
         prim[5] = *tint;

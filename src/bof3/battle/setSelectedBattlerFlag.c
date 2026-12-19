@@ -2,7 +2,7 @@
 
 /* @source 0x8009F320
  * @behavior Runs selection pass stateRefreshFlagStatus, then sets flag 0x200 in the
- * word indexed by D_80146394: the 0x140-stride local array at D_80145FB8
+ * word indexed by D_80146394: the 0x140-stride local array at battlerFlagRecords
  * when actingBattlerWorkIndex is below three, otherwise the 0x118-stride reserve array
  * at D_801EB734 using index minus three.
  * @status exact
@@ -15,7 +15,7 @@ void setSelectedBattlerFlag(void) {
     u32 local_index;
 
     local_index = *(u8 *)&D_80146394;
-    D_80145FB8[local_index].flags_00 |= 0x200;
+    battlerFlagRecords[local_index].flags_00 |= 0x200;
   } else {
     u32 reserve_index;
 

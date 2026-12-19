@@ -35,11 +35,11 @@ void applyPendingBattleDamage(void) {
     u32 pending_index;
     pending_index = *(u8*)&actingBattlerWorkIndex;
     if (pending_index < 3u) {
-      if ((D_80145FB8[pending_index].flags_00 & 0x80u) != 0u) {
+      if ((battlerFlagRecords[pending_index].flags_00 & 0x80u) != 0u) {
         counter = &D_801EC312;
         *counter = (u16)(*counter * (D_80145FC9[pending_index * 0x140] + 1));
         ((u8*)D_80145FB0)[pending_index * 0x140 + 0x19] = 0u;
-        D_80145FB8[actingBattlerWorkIndex].flags_00 &= 0xffffff7fu;
+        battlerFlagRecords[actingBattlerWorkIndex].flags_00 &= 0xffffff7fu;
       }
     } else {
       u32 eoff;
@@ -99,8 +99,8 @@ flags_cleared:
         } else {
           byte_limit = *(u8*)(D_80145F1C + *state * 0x140);
           if ((amount - (party_positive1 & 0xFFFF)) < byte_limit) {
-            if ((D_80145FB8[*state].flags_00 & 1u) == 0u) {
-              if ((D_80145FB8[*state].flags_00 & 2u) == 0u) {
+            if ((battlerFlagRecords[*state].flags_00 & 1u) == 0u) {
+              if ((battlerFlagRecords[*state].flags_00 & 2u) == 0u) {
                 D_80145FB0[*state].flags |= 4;
               }
             }

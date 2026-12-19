@@ -16,7 +16,7 @@ void runSelectionCellFlag(void)
   stateRefreshFlagStatus();
   index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3) {
-    D_80145FB8[index].flags_00 |= 0x100;
+    battlerFlagRecords[index].flags_00 |= 0x100;
   } else {
     D_801EB734[index - 3].word_00 |= 0x100;
   }

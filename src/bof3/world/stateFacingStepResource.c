@@ -12,7 +12,7 @@ extern u16 D_801F501C[][2];
 extern u8 D_801F502C[][2];
 
 extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
-extern void func_8014D6B8(u32 resource);
+extern void selectActiveWorkSequence(u32 resource);
 extern void func_8014D290(void);
 
 /* @source 0x801F422C
@@ -80,7 +80,7 @@ void stateFacingStepResource(
     FIELD_REF(u16, record, 0x3A) = half;
     next[0x01]++;
   }
-  func_8014D6B8(D_801F502C[D_1F800044[0x08]][0]);
+  selectActiveWorkSequence(D_801F502C[D_1F800044[0x08]][0]);
   D_1F800044[0x2A] = D_801F502C[D_1F800044[0x08]][1];
   func_8014D290();
 }

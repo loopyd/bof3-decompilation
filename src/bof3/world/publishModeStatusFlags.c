@@ -12,7 +12,7 @@ extern u16 D_801490A8; /* @source 0x801490A8 @kind data */
 
 /* Shared main-RAM flag bank of the resident executable; the arms drive bits
  * 0x93, 0x94 and 0x33 of it. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Overlay halfword status table kept in this payload's script/data blob at
  * 0x801F409C. The body scales the signed mode by two and reads one halfword
@@ -72,28 +72,28 @@ void publishModeStatusFlags(void) {
   switch (mode) {
   case 0:
   default:
-    func_8015B580(&D_80144F28, 0x93);
-    func_8015B5A8(&D_80144F28, 0x94);
-    func_8015B580(&D_80144F28, 0x33);
+    func_8015B580(&exeFlagBank, 0x93);
+    func_8015B5A8(&exeFlagBank, 0x94);
+    func_8015B580(&exeFlagBank, 0x33);
     break;
   case 1:
-    func_8015B5A8(&D_80144F28, 0x93);
-    func_8015B580(&D_80144F28, 0x94);
-    func_8015B580(&D_80144F28, 0x33);
+    func_8015B5A8(&exeFlagBank, 0x93);
+    func_8015B580(&exeFlagBank, 0x94);
+    func_8015B580(&exeFlagBank, 0x33);
     break;
   case 2:
-    func_8015B5A8(&D_80144F28, 0x93);
-    func_8015B5A8(&D_80144F28, 0x94);
-    func_8015B580(&D_80144F28, 0x33);
+    func_8015B5A8(&exeFlagBank, 0x93);
+    func_8015B5A8(&exeFlagBank, 0x94);
+    func_8015B580(&exeFlagBank, 0x33);
     break;
   case 3:
     if (func_80166140(6) != 0) {
-      func_8015B580(&D_80144F28, 0x93);
-      func_8015B580(&D_80144F28, 0x94);
-      func_8015B580(&D_80144F28, 0x33);
+      func_8015B580(&exeFlagBank, 0x93);
+      func_8015B580(&exeFlagBank, 0x94);
+      func_8015B580(&exeFlagBank, 0x33);
     } else {
       D_801490A8 = 9;
-      func_8015B5A8(&D_80144F28, 0x33);
+      func_8015B5A8(&exeFlagBank, 0x33);
     }
     break;
   case 4:

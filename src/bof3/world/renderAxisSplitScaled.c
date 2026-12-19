@@ -4,7 +4,7 @@
  * corner pair and returns the corner's distance as a signed halfword, which is
  * what the original truncates before the halving below. */
 /* @source 0x8015477C */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Texture-state filler and primitive-append helper of the main executable. */
 /* @source 0x80155560 */
@@ -15,7 +15,7 @@ extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind data
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* Scratchpad work-record pointer cell this overlay publishes and every record
  * handler of the target reads. */
 /* @source 0x1F800044 @kind bss */
@@ -46,7 +46,7 @@ extern u8 D_801F58B8[];
  *           and the corners 1 and 3 take width - 0x40 plus the ((axis - 0x80)
  *           << 7) cell start, so each packet is a 0x80-wide slanted cap plus
  *           the scaled width.
- *           Each corner's depth is -func_8015477C over the fixed-point pair
+ *           Each corner's depth is -sampleMapHeight over the fixed-point pair
  *           ((x + 0x4000) << 9, (y + 0x4000) << 9) halved, minus the record
  *           halfword 0x3E: corners 0 and 1 subtract a further 0x180 while
  *           corners 2 and 3 do not, which tilts the bar into the scene. The
@@ -119,7 +119,7 @@ void renderAxisSplitScaled(
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   appendRenderPrim(6, 0xC);
-  v = D_1F800014;
+  v = scratchpadVectors;
   vy = (s16*)v + 1;
   for (i = 0; i < 2; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
@@ -158,15 +158,15 @@ void renderAxisSplitScaled(
     }
     x = v[0].vx;
     y = v[0].vy;
-    v[0].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+    v[0].vz = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - 0x180;
-    v[2].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+    v[2].vz = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E);
     x = v[1].vx;
     y = v[1].vy;
-    v[1].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+    v[1].vz = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - 0x180;
-    v[3].vz = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+    v[3].vz = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E);
     RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);

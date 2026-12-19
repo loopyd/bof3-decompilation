@@ -2,7 +2,7 @@
 
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind unknown */
 extern u8 D_801F4640[];
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind unknown */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
@@ -73,7 +73,7 @@ void decrementSemiTransFlat(void) {
   func_8017A9A4(prim);
   SetSemiTrans(prim, 1);
   prim->r0 = prim->g0 = prim->b0 = D_1F800044[9] * 30;
-  RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, D_1F800014 + 3,
+  RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, scratchpadVectors + 3,
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &depth, &flag);
   linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34),

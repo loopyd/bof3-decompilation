@@ -7,11 +7,11 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Resident map cell base pointer word of the main executable, reloaded on
  * every inner iteration after the cell store. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* Shared overlay state byte of the main executable, written with the final
  * table byte. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* This overlay's own data blob at 0x801F2E90: the three packed flag cells sit
  * at its head, followed by the halfword table at 0x801F2E92 and the state code
@@ -60,9 +60,9 @@ void applyFlagTripleMap(void) {
     fill = ((s16)offset != -0x80) ? 0x10 : 0;
     for (row = 3; row < 7; row++) {
       for (col = 0x42; col < 0x45; col++) {
-        *(u8*)(D_8014931C + row * PSX_PTR(u8, 0x80104000u)[0] + col) = fill;
+        *(u8*)(stampMapBase + row * PSX_PTR(u8, 0x80104000u)[0] + col) = fill;
       }
     }
   }
-  D_8014933B = D_801F2E9F[D_1F800044[2]];
+  modeAt8014933 = D_801F2E9F[D_1F800044[2]];
 }

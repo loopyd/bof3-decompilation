@@ -16,7 +16,7 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void submitWorkRecordPair(void) {
-  func_80196718(&((World00Area032WorkRecord*)D_80146888)[scratchpadWorkPointer[3]]);
-  func_80196718(&((World00Area032WorkRecord*)D_80146888)[scratchpadWorkPointer[4]]);
+  func_80196718(&((World00Area032WorkRecord*)workRecordTable)[scratchpadWorkPointer[3]]);
+  func_80196718(&((World00Area032WorkRecord*)workRecordTable)[scratchpadWorkPointer[4]]);
   stateClearWorkHead();
 }

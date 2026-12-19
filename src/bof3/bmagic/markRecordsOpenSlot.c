@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in the main executable, outside this
  * overlay's image; the sibling lift stateIncrementStepIndex guards on the same
  * record's byte 0xB with the same unsigned bound. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Resolved battler form code in the main executable, outside this overlay's
  * image: it scales by eight bytes into the per-form pointer tables below. */
@@ -67,7 +67,7 @@ void markRecordsOpenSlot(void) {
       n = i * 0x140;
       D_80145E90[n] |= 0x40;
     }
-    if (D_801EB4E0[8] < 2u) {
+    if (record801EB4E0[8] < 2u) {
       slot = (u16 *)D_800B499C[D_801463C9 * 2];
     } else {
       slot = (u16 *)D_800B49A0[D_801463C9 * 2];

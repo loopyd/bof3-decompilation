@@ -9,7 +9,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @source 0x801F9178
  * @behavior Boots state 0 of the overlay's own state machine (the entry that
  * the code-span dispatcher dispatchStageState selects from the main-RAM state byte
- * D_80146872): it runs the front-end scene init func_801C1DF0(0), seeds the
+ * D_80146872): it runs the front-end scene init dispatchSceneHandler(0), seeds the
  * front selector/context bundle - selection seed 0x18, the channel pair
  * 0x630000/0xC0000 and kind 3, both published in the bundle words D_801448FC/
  * D_801448FF/D_80144900/D_80144904 and handed to resolveFrontSelection - clears the
@@ -30,7 +30,7 @@ void bootState(void) {
   u8 i;
   u8 j;
 
-  func_801C1DF0(0u);
+  dispatchSceneHandler(0u);
   resolveFrontSelection(0x18u, 0x630000u, 0xc0000u, 3u);
 
   /* The slot-scan counter starts before the bundle stores so the original's

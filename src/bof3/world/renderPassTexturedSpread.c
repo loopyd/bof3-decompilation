@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer;
  * the quad's four corner pairs.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared primitive cursor of the main executable, which the draw-mode packet
  * and the textured quad are both built at.
@@ -36,7 +36,7 @@ extern s32 GetGraphType(void);
  * corner pair and returns the corner's distance as a signed halfword, which is
  * what the body truncates before halving it into the two leading depths. */
 /* @source 0x8015477C */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Texture-state filler of the main executable: it writes the packed texture
  * page, texture window and colour lookup word into the packet at the cursor
@@ -77,7 +77,7 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           column flat; the second pass spreads the x column by plus or minus
  *           the second argument and leaves the y row flat, pulling the two
  *           leading corners down by the fourth argument instead. The two
- *           leading depths are -func_8015477C over the record position pair
+ *           leading depths are -sampleMapHeight over the record position pair
  *           halved and pulled up by twice the second argument plus 0xC0, the
  *           two trailing ones the same distance pulled up by 0xC0 alone.
  *           RotTransPers4 projects the four vectors into the packet's corner
@@ -135,7 +135,7 @@ void renderPassTexturedSpread(
   for (i = 0; i < 2; i++) {
     tex[i] += (arg0 << 16) | 0xBF009111;
   }
-  v = D_1F800014;
+  v = scratchpadVectors;
   vy2 = (s16*)v + 9;
   vy3 = (s16*)v + 0xD;
   work = scratchpadWorkPointer;
@@ -180,10 +180,10 @@ void renderPassTexturedSpread(
     if (i == 0) {
       vy3[0] = yInner;
     }
-    z = -func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+    z = -sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                        FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
     vy3[-11] = vy3[-7] = (u16)(z - (arg1 * 2 + 0xC0));
-    z = -func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+    z = -sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                        FIELD_REF(s32, scratchpadWorkPointer, 0x38)) / 2;
     vy3[-3] = vy3[1] = (u16)(z - 0xC0);
     RotTransPers4((SVECTOR*)(vy3 - 0xD), (SVECTOR*)(vy3 - 9),

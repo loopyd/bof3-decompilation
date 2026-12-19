@@ -14,10 +14,10 @@ extern u8 D_80144FC4[];
 
 extern void func_801A4AA8(void);
 extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
-extern s16  func_8015477C(s32 x, s32 y);
+extern s16  sampleMapHeight(s32 x, s32 y);
 extern void func_801A4990(const volatile u8* data);
 extern void func_801A4BC0(s16 x, s16 y, u32 size);
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 #define ENTITY_SLOT_COUNT 30
 #define ENTITY_SLOT_SIZE  0x98
@@ -85,7 +85,7 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
   {
     struct GameWorkArea* selected_work;
 
-    selected_work = (struct GameWorkArea*)((u8*)D_80146888 +
+    selected_work = (struct GameWorkArea*)((u8*)workRecordTable +
                                          (u32)slot * ENTITY_SLOT_SIZE);
     g_game_work = selected_work;
     GAME_WORK_AREA_PTR = selected_work;
@@ -123,7 +123,7 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
   ENTITY_SLOT_FIELD(s32, D_80146910) = 0;
 
   state = 6;
-  dist = func_8015477C(work->coord_x_34, work->coord_y_38);
+  dist = sampleMapHeight(work->coord_x_34, work->coord_y_38);
 
   {
     struct GameWorkArea* initialized_work;
@@ -187,7 +187,7 @@ void spawnEntityFromRecord(const volatile u8* spawn) {
     result = 0;
   }
 
-  func_8014D6B8(result);
+  selectActiveWorkSequence(result);
 
   ENTITY_COUNT_U16 = ENTITY_COUNT_U16 + 1;
 }

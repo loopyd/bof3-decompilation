@@ -14,7 +14,7 @@ extern u8 D_801FBFEC;
  * address the way the exact lifts of this same table spell it: each field the
  * body stores carries its own base, so every store re-forms its own address
  * from the scaled record index. The stride the index scales by is 0x74. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 /* Shared scenario flag word handed to the bit helper by value, the gate halfword
  * the two waiting arms poll, and the 16-bit countdown the timed arm walks. */
@@ -35,7 +35,7 @@ extern u8 D_80143F1F;
 
 void func_8015B580(u32 arg0, s32 bit);
 void func_8015C058(void);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -60,7 +60,7 @@ void func_801C16B8(void);
  * table data. Sub-state 0 requests front selector context seed 0xC2 with the
  * context words 0x130000 and 0x190000 and kind 1 through resolveFrontSelection and
  * advances to 1. Sub-states 1, 3 and 5 wait for the progress byte to read 3, 2
- * and 5, claim a front-end record through func_8019601C, publish the returned
+ * and 5, claim a front-end record through findFreeRecord, publish the returned
  * index in D_801FBFEC and, unless that index is 0xFF, seed the 0x74-byte row it
  * selects (+0 = 1, +5 = 0x75); sub-states 1 and 5 then queue the front-end cue
  * func_80161CD0(0x71, 0x64, 8) and advance to 2 and 6, while sub-state 3
@@ -71,7 +71,7 @@ void func_801C16B8(void);
  * 0x3C8000, 0xB0000 and kind 0x83, arm D_80143F1E and D_80143F1F, D_80143F1F
  * alone, or no cell at all, with 0xFF, and advance to 3, 5 and 7. Sub-state 7
  * waits for the progress byte to read 1, sets the front-end local mode 0 through
- * func_8014ECAC, clears the progress byte and advances to 8. Sub-state 8 waits
+ * setFrontLocalMode, clears the progress byte and advances to 8. Sub-state 8 waits
  * for the gate halfword D_80143C40 to clear, arms the countdown D_80146876 with
  * 0x78, clears the effect-bank byte D_8014832E and advances to 9. Sub-state 9
  * decrements that countdown and, when it reaches zero, runs dispatchSceneHandler(3),
@@ -106,7 +106,7 @@ void func_801C16B8(void);
  * seed keeps the index in a local for its first store and reads D_801FBFEC again
  * before the +5 store, which is the store order this span shows. The progress
  * byte of sub-state 7 reaches the guard and the clear through one local pointer
- * because the original keeps that address in $s0 across func_8014ECAC, where
+ * because the original keeps that address in $s0 across setFrontLocalMode, where
  * every other cell re-forms its own base with a fresh lui. The countdown of
  * sub-state 9 reaches its load and its store through one local pointer for the
  * same reason: the direct-symbol spelling of `if (--D_80146876 != 0u)` measured
@@ -136,11 +136,11 @@ void statePrimary2Substeps(void) {
       break;
     }
 
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
 
     if (index != 0xffu) {
-      D_80143FC8[(u32)index * 0x74u] = 1u;
+      recordTable[(u32)index * 0x74u] = 1u;
       D_80143FCD[(u32)D_801FBFEC * 0x74u] = 0x75u;
     }
 
@@ -165,11 +165,11 @@ void statePrimary2Substeps(void) {
       break;
     }
 
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
 
     if (index != 0xffu) {
-      D_80143FC8[(u32)index * 0x74u] = 1u;
+      recordTable[(u32)index * 0x74u] = 1u;
       D_80143FCD[(u32)D_801FBFEC * 0x74u] = 0x75u;
     }
 
@@ -191,11 +191,11 @@ void statePrimary2Substeps(void) {
       break;
     }
 
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
 
     if (index != 0xffu) {
-      D_80143FC8[(u32)index * 0x74u] = 1u;
+      recordTable[(u32)index * 0x74u] = 1u;
       D_80143FCD[(u32)D_801FBFEC * 0x74u] = 0x75u;
     }
 
@@ -221,7 +221,7 @@ void statePrimary2Substeps(void) {
       break;
     }
 
-    func_8014ECAC(0u);
+    setFrontLocalMode(0u);
     *progress = 0u;
     D_80146875 = 8u;
     break;
@@ -269,7 +269,7 @@ void statePrimary2Substeps(void) {
     }
 
     D_8014832E = 0x1fu;
-    func_8014ECAC(0xbu);
+    setFrontLocalMode(0xbu);
     D_80146258 = (u16)(D_80146258 & 0xfff7u);
     func_8015C058();
     D_80146874 = 0u;

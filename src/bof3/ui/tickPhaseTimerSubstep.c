@@ -9,7 +9,7 @@
  *           reaches zero, it polls the main-exe predicate func_80163EA0 and,
  *           only when that reports a nonzero low byte, advances the UI
  *           sub-step byte D_80148652 by one and switches the frontend-local
- *           mode through func_8014ECAC with the bare constant 1. A timer that
+ *           mode through setFrontLocalMode with the bare constant 1. A timer that
  *           is still running returns without either side effect.
  * @status exact
  * @match 100.00
@@ -34,6 +34,6 @@ void tickPhaseTimerSubstep(void) {
   }
   if ((u8)func_80163EA0() != 0) {
     D_80148652 += 1;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
   }
 }

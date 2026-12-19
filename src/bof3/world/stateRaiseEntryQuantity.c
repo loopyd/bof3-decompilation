@@ -16,8 +16,8 @@ void stateRaiseEntryQuantity(void) {
   u32 recordValue;
 
   if (selectionCount == 4) {
-    valueIndex = D_80146888[D_801E3208].unk_02[4];
-    recordValue = *(u16*)&D_80146888[D_801E3208].unk_90[0];
+    valueIndex = workRecordTable[D_801E3208].unk_02[4];
+    recordValue = *(u16*)&workRecordTable[D_801E3208].unk_90[0];
     if (D_80144FE4[valueIndex] < recordValue) {
       D_80144FE4[valueIndex] = recordValue;
       D_801E3214 = 1;

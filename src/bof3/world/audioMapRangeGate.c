@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x80145E98 @kind unknown */
 extern u8 D_80145E98;
 /* @source 0x80146867 @kind unknown */
@@ -17,7 +17,7 @@ u32 func_80166140(u32 arg0);
  *           high half is outside 0x30..0x32, a record-0 mode byte D_80145E98
  *           outside 0..2 and a nonzero shared selector func_80166140(5); on
  *           pass it stores 1 into the mode flag D_80146867, 0xD into the shared
- *           state entry D_801448EB and 0 into the progress byte D_801448EC, and
+ *           state entry uiMode and 0 into the progress byte fairyProgress, and
  *           returns 1. Every rejected path returns 0.
  * @status exact
  * @match 100.00
@@ -40,7 +40,7 @@ s32 audioMapRangeGate(s32 arg0, s32 arg1) {
     return 0;
   }
   D_80146867 = 1;
-  D_801448EB = 0xD;
-  D_801448EC = 0;
+  uiMode = 0xD;
+  fairyProgress = 0;
   return 1;
 }

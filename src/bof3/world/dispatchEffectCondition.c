@@ -18,7 +18,7 @@ extern u8* D_80146884; /* @source 0x80146884 @kind data */
 /* Shared selector bytes of the main executable: 0x80145F09 gates the whole
  * handler (it runs only when that byte reads 2) and the low three bits of
  * 0x80145E98 select the condition table entry. */
-extern u8 D_80145F09; /* @source 0x80145F09 @kind unknown */
+extern u8 workRecordField79Table; /* @source 0x80145F09 @kind unknown */
 extern u8 D_80145E98; /* @source 0x80145E98 @kind unknown */
 
 /* Shared halfword key pair at 0x80147B26 and 0x80147B2A, compared with the
@@ -53,10 +53,10 @@ extern u8 D_80146254;   /* @source 0x80146254 @kind unknown */
 /* Shared main-RAM flag bank the arms test through 0x8015B5D4, the shared
  * front-end state byte at 0x80147CC8 whose bit 0 the release tail sets, and
  * the shared front-end tuple 0x801448EB/0x801448EC/0x801448EE the tail arms. */
-extern u8 D_80144F28;  /* @source 0x80144F28 @kind unknown */
+extern u8 exeFlagBank;  /* @source 0x80144F28 @kind unknown */
 extern u8 D_80147CC8;  /* @source 0x80147CC8 @kind data */
-extern u8 D_801448EB;  /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EC;  /* @source 0x801448EC @kind unknown */
+extern u8 uiMode;  /* @source 0x801448EB @kind unknown */
+extern u8 fairyProgress;  /* @source 0x801448EC @kind unknown */
 extern u16 D_801448EE; /* @source 0x801448EE @kind unknown */
 
 /* This target's block-cell queue helper, the flushed lift of 0x801F55F0. */
@@ -128,7 +128,7 @@ void dispatchEffectCondition(void) {
   u8* flag;
 
   D_80146884[0x74] &= 0xFE;
-  gate = &D_80145F09;
+  gate = &workRecordField79Table;
   if (*gate != 2) {
     return;
   }
@@ -150,12 +150,12 @@ void dispatchEffectCondition(void) {
       }
     }
     func_801BE1B0(mask);
-    if (func_8015B5D4(&D_80144F28, 0x18) == 0) {
+    if (func_8015B5D4(&exeFlagBank, 0x18) == 0) {
       D_80146884[0x77] = 1;
-    } else if (func_8015B5D4(&D_80144F28, 0x19) == 0) {
+    } else if (func_8015B5D4(&exeFlagBank, 0x19) == 0) {
       queueBlockElementsSize(1);
       D_80146884[0x77] = 2;
-    } else if (func_8015B5D4(&D_80144F28, 0x1A) == 0) {
+    } else if (func_8015B5D4(&exeFlagBank, 0x1A) == 0) {
       D_80146884[0x77] = 3;
     } else {
       D_80146884[0x77] = 4;
@@ -207,7 +207,7 @@ void dispatchEffectCondition(void) {
       }
     }
     func_801BE1B0(mask);
-    if (func_8015B5D4(&D_80144F28, 0x1B) == 0) {
+    if (func_8015B5D4(&exeFlagBank, 0x1B) == 0) {
       D_80146884[0x77] = 8;
     } else {
       D_80146884[0x77] = 9;
@@ -221,7 +221,7 @@ void dispatchEffectCondition(void) {
   flag = &D_80147CC8;
   *flag |= 1;
   func_8015C088();
-  D_801448EB = 0x0C;
-  D_801448EC = 0;
+  uiMode = 0x0C;
+  fairyProgress = 0;
   D_801448EE = 0x0F;
 }

@@ -14,7 +14,7 @@
  * @residual none
  */
 void submitScratchPositionEffect(void) {
-  if (D_801462EF != 0) {
+  if (battleSelectionGate != 0) {
     if (*D_801EB4D8 == battleWork[5] || (*D_801EB4D8 & 0x80) != 0) {
       battleWork[7] = func_8019651C((void*)battleWork, 0, 0, 0, 0);
       battleWork[2] = 1;

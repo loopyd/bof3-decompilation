@@ -14,7 +14,7 @@ u8 selectNextMaskBit(void) {
   u8                 index;
   u8                 selector;
 
-  work = D_801EB4E0;
+  work = record801EB4E0;
   selector = work->unk_05;
   if (selector < 3u) {
     mask = D_80145E90[selector].unk_80;

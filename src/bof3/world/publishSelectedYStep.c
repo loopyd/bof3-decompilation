@@ -23,7 +23,7 @@ void publishSelectedYStep(void) {
     D_8014419E = 2;
     sharedCount = selectionCount;
     D_801440B1 = 0;
-    selectedY = &D_80146888[D_801E3208].y_38;
+    selectedY = &workRecordTable[D_801E3208].y_38;
     selectionCount = sharedCount + 1;
     D_8014930C = *selectedY;
     func_8015D4F8(0, 0, 100, 8);

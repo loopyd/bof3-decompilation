@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
-extern void func_8014E5A0(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
 extern void func_801AFE18(void* arg0); /* @source 0x801AFE18 @kind function */
 extern void renderRedCenteredHeight(u8* record); /* @source 0x801D2424 @kind function */
 
@@ -40,7 +40,7 @@ s32 stepRecordTableDecay(s32 entry_value) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
   record = PSX_PTR(u8, 0x800E60A0u);
   index = 0;
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
   func_801AFE18(scratch);
   do {
     if (FIELD_REF(u8, record, 0x0) != 0) {

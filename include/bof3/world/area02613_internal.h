@@ -30,7 +30,7 @@ typedef struct World00Area026Record {
 
 /* @source 0x80143FC8 @kind bss — front-end record table holding the area's
  * spawned effect/trail records. */
-extern World00Area026Record D_80143FC8[];
+extern World00Area026Record recordTable[];
 /* @source 0x8014686C @kind unknown */
 extern volatile u32 D_8014686C;
 /* @source 0x8014932A @kind bss — area counter; stepped by +/-0x14 via the
@@ -80,17 +80,17 @@ u8 func_8015CB18(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
  * pair selected by the first two bytes of the four-byte ability id.
  * @source 0x801650B4
  */
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 /* @source 0x8015DF18 @kind unknown — shared frontend cue dispatcher called by
  * the work-cursor service step with cue id 0x20D. */
 void func_8015DF18(u16 arg0);
 
 /* @source 0x8019601C — front-end record allocator: returns the index of the
  * next free 0x74-byte record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* @source 0x8015477C — shared distance helper over the word pair passed as
  * (x, z); the result is published as a 0x10000-scaled record word. */
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 void copyWorkareaFieldsMode(void); /* @source 0x801F2C48 */
 /* @source 0x801AFE18 — shared projection setup consuming a 0x20-byte stack

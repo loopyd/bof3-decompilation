@@ -1,4 +1,4 @@
-D_8014933B = 0x8014933B;
+modeAt8014933 = 0x8014933B;
 dispatchStateStep1 = 0x801F2C88;
 seedIndexedPosition = 0x801F2CCC;
 statePlayCameraInside = 0x801F2EA0;

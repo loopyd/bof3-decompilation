@@ -86,7 +86,7 @@ segments:
     - c
     - renderWorkVectorQuads
     - '@source: src/bof3/world/renderWorkVectorQuads2.c'
-    - '@behavior: overlay record drawer run by statePositionClearDraw: pushes the GTE matrix stack, selects the draw-mode texture page 0x225 for graph types 1 and 2 and 0x95 otherwise, queues the 0xC-byte draw-mode packet at ordering table slot 4, takes the work record position words 0x34, 0x38 and 0x3C at the scratchpad cell 0x1F800044 into a zeroed-rotation matrix through RotTrans, RotMatrix, MulMatrix2 with the shared matrix D_801492E8, SetRotMatrix and SetTransMatrix, then emits sixteen textured Gouraud quads at g_PrimCursor with UV lanes, CLUT 0x78CF and per-vertex colours stepped by the shared frame counter D_80143E6C, writes the four scratch vectors at 0x1F800014 with x lanes of 16*i and 16*(i+1), sine-sampled y lanes shifted right twelve and z lanes -0xC0 and 0, projects them through RotTransPers4, and queues each 0x34-byte packet at ordering table slot 4 before re-selecting the page with dtd 0, queueing the 0xC-byte packet and popping the matrix.'
+    - '@behavior: overlay record drawer run by statePositionClearDraw: pushes the GTE matrix stack, selects the draw-mode texture page 0x225 for graph types 1 and 2 and 0x95 otherwise, queues the 0xC-byte draw-mode packet at ordering table slot 4, takes the work record position words 0x34, 0x38 and 0x3C at the scratchpad cell 0x1F800044 into a zeroed-rotation matrix through RotTrans, RotMatrix, MulMatrix2 with the shared matrix workRotationMatrix, SetRotMatrix and SetTransMatrix, then emits sixteen textured Gouraud quads at g_PrimCursor with UV lanes, CLUT 0x78CF and per-vertex colours stepped by the shared frame counter D_80143E6C, writes the four scratch vectors at 0x1F800014 with x lanes of 16*i and 16*(i+1), sine-sampled y lanes shifted right twelve and z lanes -0xC0 and 0, projects them through RotTransPers4, and queues each 0x34-byte packet at ordering table slot 4 before re-selecting the page with dtd 0, queueing the 0xC-byte packet and popping the matrix.'
   - - 3316
     - c
     - stateChannelPairWorld
@@ -96,7 +96,7 @@ segments:
     - c
     - claimFrontendRecord3d
     - '@source: src/bof3/world/claimFrontendRecord3d.c'
-    - '@behavior: Asks the shared free-record selector func_8019601C for an index, masks the result to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and writes handler selector 0x3D into record byte +5. Takes no arguments and returns nothing; the only in-image reference is the second word of the code-pointer group at 0x801F3E5C, which holds 0x801F38F4, this address and 0x801F3A08.'
+    - '@behavior: Asks the shared free-record selector findFreeRecord for an index, masks the result to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and writes handler selector 0x3D into record byte +5. Takes no arguments and returns nothing; the only in-image reference is the second word of the code-pointer group at 0x801F3E5C, which holds 0x801F38F4, this address and 0x801F3A08.'
   - - 3528
     - textbin
     - workStepHandlers

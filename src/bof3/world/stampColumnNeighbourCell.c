@@ -18,7 +18,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
  * steps at 0x801F3FD0 and 0x801F4610 stamp through. It lies outside this
  * overlay's payload and is a D_<ADDRESS> name, so the generated undefined-syms
  * map binds it and no target-map row is needed. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* @source 0x801F3748
  * @behavior Byte-2 state handler that the first byte-2 dispatch table of this
@@ -63,7 +63,7 @@ void stampColumnNeighbourCell(
   if (func_8015B5D4((u32)&D_80144ED0, scratchpadWorkPointer[0xB]) != 0) {
     stride = PSX_PTR(u8, 0x80104000u);
     record = scratchpadWorkPointer;
-    *(u8*)(D_8014931C + FIELD_REF(s16, record, 0x3A) * stride[0] +
+    *(u8*)(stampMapBase + FIELD_REF(s16, record, 0x3A) * stride[0] +
            FIELD_REF(s16, record, 0x36)) = 0xA1;
 
     record = scratchpadWorkPointer;
@@ -72,7 +72,7 @@ void stampColumnNeighbourCell(
     if (FIELD_REF(u8, record, 0x08) == 0) {
       row = row + 1;
     }
-    *(s8*)(D_8014931C + row * stride[0] + col) = -95;
+    *(s8*)(stampMapBase + row * stride[0] + col) = -95;
 
     record = scratchpadWorkPointer;
     FIELD_REF(u8, record, 0x02) = 1;

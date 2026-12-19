@@ -7,7 +7,7 @@ extern u8 paletteRows801F6278[];
 /* @source 0x801F627D @kind data */
 extern u8 paletteRows801F627D[];
 /* @source 0x80144F28 @kind unknown */
-extern s32 D_80144F28;
+extern s32 exeFlagBank;
 
 void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
                                                u32 destinationRow, u32 destinationBlock);
@@ -33,7 +33,7 @@ void selectPaletteBlocksMatch(void) {
   s32 flags;
 
   work = workRecordCursor1F800044;
-  flags = D_80144F28 >> 4;
+  flags = exeFlagBank >> 4;
   condition = *(u16*)(work + 0x3A);
   if ((((condition >> 4) & 15) & flags) == (condition & 15)) {
     work[2] = 3;

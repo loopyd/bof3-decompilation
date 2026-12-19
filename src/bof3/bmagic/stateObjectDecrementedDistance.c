@@ -2,9 +2,9 @@
 
 /* Shared battle record pointer cell in main RAM, outside this overlay image.
  * Splat binds the address through this target generated undefined_syms_auto.txt
- * row D_801EB4E0 = 0x801EB4E0, so no target-map row is needed. This body reads
+ * row record801EB4E0 = 0x801EB4E0, so no target-map row is needed. This body reads
  * its words 0x34 and 0x38. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays;
  * this target map binds it at 0x1F800044 as g_battle_work. The original
@@ -14,17 +14,17 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Two-argument distance helper of the main executable, bound by this target
- * generated undefined_funcs_auto.txt row func_8015477C = 0x8015477C. The
+ * generated undefined_funcs_auto.txt row sampleMapHeight = 0x8015477C. The
  * scenario, world, battle, plchar and bmagic lifts in this tree declare the
  * same signed-halfword prototype; the plchar lifts name the pair it measures
  * position coordinates and the work halfword 0x3E the distance halfword. */
-extern s16 func_8015477C(s32 x, s32 y); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Resource request helper of the main executable, bound by this target
- * generated undefined_funcs_auto.txt row func_8014D6B8 = 0x8014D6B8. The
+ * generated undefined_funcs_auto.txt row selectActiveWorkSequence = 0x8014D6B8. The
  * sibling bmagic overlays declare the same one-argument prototype and pass a
  * resource id. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801EF900
  * @behavior Opening handler of this overlay second-phase dispatch, entry 0 of
@@ -39,7 +39,7 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
  *           through the loaded pointer into a local, and writes the record word
  *           0x38 minus one into work word 0x38, that store filling the jump
  *           delay slot of the call below.
- *           It then calls the shared distance helper func_8015477C with that
+ *           It then calls the shared distance helper sampleMapHeight with that
  *           one value as both of its arguments and stores the returned signed
  *           halfword at work halfword 0x3E. The first pointer re-read after the
  *           call serves the 0x25 and 0x3E stores; a second re-read serves the
@@ -48,8 +48,8 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
  *           0xA0, byte 0x28 = 0, byte 0x24 = 4, the signed tint triplet at 0x5D
  *           to 0x5F = -0x80, byte 0x5C = 0, byte 0x2A = 0, byte 0x29 = 4 and
  *           the halfword at 0x2C = 0, that last store filling the delay slot of
- *           the func_8014D6B8 call. It requests resource 0 through
- *           func_8014D6B8, then increments work byte 0x02 by one at byte width
+ *           the selectActiveWorkSequence call. It requests resource 0 through
+ *           selectActiveWorkSequence, then increments work byte 0x02 by one at byte width
  *           through a final reloaded work pointer, which hands the next frame
  *           of that sequence to entry 1 (0x801EFA38).
  *           Every store group re-reads the pointer cell through its own local
@@ -87,12 +87,12 @@ void stateObjectDecrementedDistance(void) {
   s32 coordinate;
   s16 distance;
 
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) - 1;
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) - 1;
   coordinate = *(s32 *)(work + 0x34);
-  distance = func_8015477C(coordinate, coordinate);
+  distance = sampleMapHeight(coordinate, coordinate);
   object = g_battle_work;
   object[0x25] = 0x1D;
   next = g_battle_work;
@@ -120,7 +120,7 @@ void stateObjectDecrementedDistance(void) {
   index[0x29] = 4;
   pair = g_battle_work;
   *(u16 *)(pair + 0x2C) = 0;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   step = g_battle_work;
   step[2]++;
 }

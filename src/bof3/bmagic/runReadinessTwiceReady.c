@@ -4,7 +4,7 @@
  * the eight-bit return type its own battle header gives it. This step polls it
  * twice through bare statement calls and tests only the second result, so the
  * first answer is discarded. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. The cell is re-materialised (lui / lw) inside the taken branch, so that
@@ -43,8 +43,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  */
 void runReadinessTwiceReady(
     void) {
-  func_8014DAEC();
-  if (func_8014DAEC()) {
+  stepActiveWorkSequence();
+  if (stepActiveWorkSequence()) {
     g_battle_work[2]++;
   }
 }

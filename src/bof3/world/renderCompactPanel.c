@@ -3,7 +3,7 @@
 /* @source 0x801E1758
  * @behavior draws the compact AREA030 panel at the requested origin: submits the 0x64 by
  * 0x38 inset panel rectangle through drawFramedTexturedPanel with the shared
- * CLUT-bank byte D_80144952 as the trailing argument, selects graphics mode
+ * CLUT-bank byte clutBank as the trailing argument, selects graphics mode
  * 9/1, draws the 0x25 sprite at x, eight 0x26 sprites spaced eight pixels from
  * x + 0x20, the 0x27 and 0x28 sprites at x + 0x48 and x + 0x60, the two
  * renderIndexedQuadHeight text rows of width 0x20 at
@@ -20,7 +20,7 @@
 void renderCompactPanel(s16 x, s16 y) {
   s32 i;
 
-  drawFramedTexturedPanel((u16)x, (u16)(y + 1), 0x64, 0x38, 0x80, D_80144952);
+  drawFramedTexturedPanel((u16)x, (u16)(y + 1), 0x64, 0x38, 0x80, clutBank);
   submitTpageDrawMode(9, 1);
   appendIndexedSprite(0x25, 1, x, y);
 

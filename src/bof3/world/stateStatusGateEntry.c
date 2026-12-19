@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern s8 D_801448EB;
-extern s8 D_801448EC;
+extern s8 uiMode;
+extern s8 fairyProgress;
 extern s8 D_801448ED;
 
 /* @source 0x801F4320
@@ -21,8 +21,8 @@ extern s8 D_801448ED;
 void stateStatusGateEntry(void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    D_801448EB = 0xA;
-    D_801448EC = 0;
+    uiMode = 0xA;
+    fairyProgress = 0;
     D_801448ED = 4;
   }
 }

@@ -12,7 +12,7 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
  * sibling plchar, bmagic and boss lifts declare the same prototype and pass a
  * resource id, and this target's generated undefined_funcs_auto row binds the
  * address-anchored name. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Scratchpad work-object pointer cell shared by this overlay's dispatchers and
  * handlers. The original re-materialises the cell address with its own lui
@@ -50,7 +50,7 @@ void stateMainLookupRequest(
     void) {
   D_1F800044[0x24] &= 0xFE;
   applyMainLookupRecord(0x184);
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   D_1F800044[0x2A] = 1;
   D_1F800044[0] |= 0x10;
 }

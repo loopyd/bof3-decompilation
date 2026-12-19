@@ -10,7 +10,7 @@ void func_801C1630(void);
  * (the word stored at 0x801FE520) of the 38-entry in-image code-pointer run at
  * 0x801FE4BC that the target map names
  * coordinateLookupHandlers, which func_801FD280 (0x801FD280)
- * indexes with the signed byte returned by func_801A7AD8(0x801FE474, 0x0E) and
+ * indexes with the signed byte returned by findPendingWorldRecord(0x801FE474, 0x0E) and
  * calls with jalr, so no in-image jal or j targets this address and that table
  * word is its only reference. It first re-arms the overlay effect group for the
  * ids 7, 4 and 8 through func_80166E88(7, 4, 8, 0) - a0=7, a1=4 and a2=8

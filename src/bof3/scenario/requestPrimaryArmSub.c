@@ -20,7 +20,7 @@ void func_8015C088(void);
  * targets this address: its only image word is 0x801FA074 at 0x801FA230, entry
  * 0 of the four-word code-pointer run 0x801FA074, 0x801FA0B4, 0x801FA12C,
  * 0x801FA178 that func_801FA010 (0x801FA010) indexes with the sign-extended
- * byte func_801A7AD8(&D_801FA228, 1, ...) returns, calling the selected word
+ * byte findPendingWorldRecord(&D_801FA228, 1, ...) returns, calling the selected word
  * and reporting 1, or reporting -1 when that byte is negative. Its 64 bytes
  * carry the shape of the exact sibling lift
  * clearProgressRequestPrimaryState7AndArmCountdownScenarioScena0800_801FE058

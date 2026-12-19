@@ -51,20 +51,20 @@ extern u8* g_PrimCursor;
 /* @source 0x80010000 @kind table */
 /* Offset table over the 0x80010000 main-RAM base: updateEntryActionPanel adds the entry
  * selected by its argument to that base to obtain the texture handle passed to
- * func_8014F800. */
+ * drawEncodedTextAt. */
 extern u16 D_80010000[];
 /* @source 0x80144952 @kind unknown */
 /* Byte read as the emitted panel strip's fifth argument. */
-extern u8 D_80144952;
+extern u8 clutBank;
 /* @source 0x80145AA8 @kind unknown */
 /* Shared pad-state word; updateEntryActionPanel reads it through the array form so its
  * address stays materialized in a register across the func_8014E640 call. */
-extern u16 D_80145AA8[];
+extern u16 GAME_FRONT_PAD_STATE[];
 /* @source 0x80145AC2 @kind unknown */
-/* Shared pressed-button mask matched against D_80145AA8 by updateEntryActionPanel. */
+/* Shared pressed-button mask matched against GAME_FRONT_PAD_STATE by updateEntryActionPanel. */
 extern u16 D_80145AC2;
 /* @source 0x80145AC4 @kind unknown */
-/* Shared pressed-button mask matched against D_80145AA8 by updateEntryActionPanel. */
+/* Shared pressed-button mask matched against GAME_FRONT_PAD_STATE by updateEntryActionPanel. */
 extern u16 D_80145AC4;
 /* @source 0x80145FCC @kind table */
 /* First byte of each D_80146254-entry, 0x140-byte-stride record drawn by
@@ -97,7 +97,7 @@ extern u8 D_80143BB0;
  * highlight colour group used by the selected-record border. */
 extern s32 D_80143E6C;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x80146867 @kind unknown */
 extern u8 D_80146867;
 /* @source 0x80146889 @kind unknown */
@@ -126,7 +126,7 @@ extern SisyouValueRecord D_801CB8DC[][99];
 extern u8 D_801CA70C[];
 /* @source 0x80145AD4 @kind unknown */
 /* Shared sprintf work buffer holding the formatted text row emitted by
- * func_80150098. */
+ * drawGlyphString. */
 extern u8 D_80145AD4[];
 
 /* EMI-local data. */
@@ -137,22 +137,22 @@ extern const char statDecimalFormat[];
 extern const char D_801D0C08[];
 extern const char D_801D0C10[];
 /* @source 0x801D3F58 @kind unknown */
-/* Byte stream submitted as the sprite record table of func_801AF390. */
+/* Byte stream submitted as the sprite record table of drawSpriteRecordTable. */
 extern const u8 masterRowPanelTable[];
 /* @source 0x801D3FE8 @kind unknown */
-/* Sprite record stream submitted to func_801AF390 by renderMasterSummaryPanel as the
+/* Sprite record stream submitted to drawSpriteRecordTable by renderMasterSummaryPanel as the
  * panel's filled row. */
 extern const u8 D_801D3FE8[];
 /* @source 0x801D4014 @kind unknown */
 /* Sixteen-cell sprite record stream drawn once per panel cell by
- * renderMasterSummaryPanel through func_801AF390. */
+ * renderMasterSummaryPanel through drawSpriteRecordTable. */
 extern const u8 D_801D4014[];
 /* @source 0x801D4020 @kind unknown */
-/* Panel background sprite record stream submitted to func_801AF390 by
+/* Panel background sprite record stream submitted to drawSpriteRecordTable by
  * renderMasterSummaryPanel. */
 extern const u8 D_801D4020[];
 /* @source 0x801D4038 @kind rodata */
-/* Row-label strings "Pwr", "Def", "Int" and "Agl" passed to func_8014F800
+/* Row-label strings "Pwr", "Def", "Int" and "Agl" passed to drawEncodedTextAt
  * as the row texture handle by renderMasterSummaryPanel. */
 extern const u8 powerLabel[];
 extern const u8 defenseLabel[]; /* @source 0x801D403C @kind rodata */
@@ -230,8 +230,8 @@ extern u8 D_801D428A;
 
 /* PsyQ SDK primitive setup helpers called by this target.
  * SetSprt8 / SetSemiTrans are declared by <libgpu.h> (via bof3/psyq.h);
- * func_8014E5A0 is a game primitive-append helper (lifted in exe/slus_004_22). */
-void func_8014E5A0(u32 ot_index, u32 primitive_size);
+ * appendRenderPrim is a game primitive-append helper (lifted in exe/slus_004_22). */
+void appendRenderPrim(u32 ot_index, u32 primitive_size);
 
 /* Main-exe functions called by this overlay. */
 /* @behavior draws the shaded panel rectangle of one master-list entry: a
@@ -241,7 +241,7 @@ void func_8014E5A0(u32 ot_index, u32 primitive_size);
  * Body not lifted in this target.
  * @source 0x801AE3F0
  */
-void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                    u32 arg5);
 /* @behavior queues the inner fill rectangle bounded by the two submitted
  * corner coordinates; renderPanelStrip passes the panel's inner top-left corner
@@ -261,12 +261,12 @@ void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3, const u8* arg4);
  * non-space glyph and starts a new line on a newline character.
  * @source 0x80150098
  */
-void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 /* @behavior submits the byte stream of its third argument; lifted as
  * drawSpriteRecordTable (0x801AF390) in emi/etc/game/00.
  * @source 0x801AF390
  */
-void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 /* @behavior EXE-side helper; updateEntryActionPanel passes the shared pad word masked
  * with 0xA000 and tests the low halfword of the result to decide whether to
  * toggle D_801D4284. Body not lifted in this target.
@@ -302,10 +302,10 @@ void func_8015B580(void* arg0, u8 bit_index);
  */
 u8 func_801651DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* @behavior runs the three-argument-id ability gate used by confirmSelectedEntry as
- * func_801650B4(3, 0x16, 1, 0) and reports its result as a byte.
+ * addGroupedEntryQuantity(3, 0x16, 1, 0) and reports its result as a byte.
  * @source 0x801650B4
  */
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 
 /* @behavior queues one frontend cue/event id through the EXE-side dispatcher.
  * @source 0x8015DF18

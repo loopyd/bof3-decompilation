@@ -26,7 +26,7 @@ extern u8 D_801EB659[]; /* @source 0x801EB659 @kind data */
 
 /* Shared battle work record at 0x801EB4E0 in main executable RAM. This body
  * decrements its claim count byte 0xB before calling the helper below. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable availability test, passed an unsigned byte and
  * consumed as an unsigned byte: nonzero means the selector is skipped. */
@@ -88,7 +88,7 @@ void stateReleaseBattlerRecords(void) {
         index++;
       } while (index < 3);
     }
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     func_801E5988();
   }
 }

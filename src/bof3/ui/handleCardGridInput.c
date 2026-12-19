@@ -7,7 +7,7 @@ extern s32 func_8014E640(u32 arg0); /* @source 0x8014E640 */
 extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 */
 
 /* Shared pressed-pad state halfword of the main executable. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind data */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* First byte of the overlay text table blob selects the 96-byte grid block. */
 extern u8 T_801DAAA8; /* @source 0x801DAAA8 @kind data */
@@ -64,7 +64,7 @@ s32 handleCardGridInput(void) {
   s32 count;
   s32 i;
 
-  dirs = func_8014E640(D_80145AA8 & 0xF00F);
+  dirs = func_8014E640(GAME_FRONT_PAD_STATE & 0xF00F);
   cell = D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4;
 
   if ((dirs & 0x1000) != 0) {
@@ -110,7 +110,7 @@ s32 handleCardGridInput(void) {
   }
 
   cell = D_801DAAAC + T_801DAAA8 * 96 + D_801DB0D8 * 12 + D_801DB0D4;
-  if ((D_80145AA8 & 0x40) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x40) != 0) {
     switch (*cell) {
     case 1:
       if (D_801DB0D0 < 4) {
@@ -132,7 +132,7 @@ s32 handleCardGridInput(void) {
       D_801F294E = D_801F294E + 1;
       return 0;
     case 4:
-      D_80145AA8 = D_80145AA8 | 0x800;
+      GAME_FRONT_PAD_STATE = GAME_FRONT_PAD_STATE | 0x800;
       break;
     default:
       func_8015DF18(0x103);
@@ -144,21 +144,21 @@ s32 handleCardGridInput(void) {
     }
   }
 
-  if ((D_80145AA8 & 0x20) != 0 || (dirs & 0xA) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x20) != 0 || (dirs & 0xA) != 0) {
     if (D_801DB0D0 < 4) {
       func_8015DF18(0x101);
       D_801DB0D0 = D_801DB0D0 + 1;
     }
     return 0;
   }
-  if ((D_80145AA8 & 0x80) != 0 || (dirs & 0x4) != 0 || (dirs & 0x1) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x80) != 0 || (dirs & 0x4) != 0 || (dirs & 0x1) != 0) {
     if (D_801DB0D0 != 0) {
       func_8015DF18(0x101);
       D_801DB0D0 = D_801DB0D0 - 1;
     }
     return 0;
   }
-  if ((D_80145AA8 & 0x10) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x10) != 0) {
     if (D_801DB0D0 != 0) {
       value = D_801DB080[D_801DB0D0];
       if (value == 0xFF || value == 0) {
@@ -169,7 +169,7 @@ s32 handleCardGridInput(void) {
     D_801DB080[D_801DB0D0] = 0xFF;
     return 0;
   }
-  if ((D_80145AA8 & 0x800) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x800) != 0) {
     func_8015DF18(0x104);
     count = 5;
     i = 4;

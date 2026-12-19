@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * binds the address through this target's generated undefined_syms_auto.txt, and
  * the byte touched here is byte-addressed, so the local declaration keeps the
  * byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F03BC
  * @behavior Last word (index 10) of the work-object byte-1 handler table based
@@ -47,7 +47,7 @@ void decrementGlobalRecordCall(void) {
   g_battle_work[0x09] -= 2;
 
   if (g_battle_work[0x09] == 0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

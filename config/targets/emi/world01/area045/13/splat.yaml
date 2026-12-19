@@ -29,7 +29,7 @@ segments:
     - c
     - stateStatusResetGate
     - '@source: src/bof3/world/stateStatusResetGate5.c'
-    - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte D_801448EC when the shared gate byte D_801490C7 is zero.'
+    - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte fairyProgress when the shared gate byte D_801490C7 is zero.'
   - - 56
     - c
     - selectPositionRequest
@@ -120,7 +120,7 @@ segments:
     - c
     - emitMarkerSpritePair
     - '@source: src/bof3/world/emitMarkerSpritePair2.c'
-    - '@behavior: Returns immediately unless the shared display-enable byte 0x8014832E has one of bits 0x1B set; otherwise emits local sprite layers 4 at (x, y) and 5 at (x + 0x80, y) through the overlay emitter 0x801F39D8, then submits texture handle 0x80010000 plus the shared halfword at 0x80010004 at (x + 4, y + 4) through func_8014F800 with colour 0 and flag 0xFF.'
+    - '@behavior: Returns immediately unless the shared display-enable byte 0x8014832E has one of bits 0x1B set; otherwise emits local sprite layers 4 at (x, y) and 5 at (x + 0x80, y) through the overlay emitter 0x801F39D8, then submits texture handle 0x80010000 plus the shared halfword at 0x80010004 at (x + 4, y + 4) through drawEncodedTextAt with colour 0 and flag 0xFF.'
   - - 5496
     - c
     - callWorkStepTable4

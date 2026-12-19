@@ -8,7 +8,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 /* Scratchpad deck of the four 8-byte vectors the quad corners are built in and
  * handed to RotTransPers4, based at 0x1F800014. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind unknown */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 
 /* Graphics-type query of the resident executable. */
 extern s32 GetGraphType(void);
@@ -75,13 +75,13 @@ void renderPartsTexturedQuad(void) {
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
   SetShadeTex(prim, 0);
-  D_1F800014[0].vx = D_1F800014[2].vx = *(u16*)(workRecordSlot + 0x30) - 0x37C0;
-  D_1F800014[1].vx = D_1F800014[3].vx = *(u16*)(workRecordSlot + 0x30) - 0x36C0;
+  scratchpadVectors[0].vx = scratchpadVectors[2].vx = *(u16*)(workRecordSlot + 0x30) - 0x37C0;
+  scratchpadVectors[1].vx = scratchpadVectors[3].vx = *(u16*)(workRecordSlot + 0x30) - 0x36C0;
   SPAD_REF(s16, 0x16u) = SPAD_REF(s16, 0x1Eu) = SPAD_REF(s16, 0x26u) =
       SPAD_REF(s16, 0x2Eu) = 0x16C0;
   SPAD_REF(s16, 0x18u) = SPAD_REF(s16, 0x20u) = 0x140;
   SPAD_REF(s16, 0x28u) = SPAD_REF(s16, 0x30u) = 0x280;
-  RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, D_1F800014 + 3,
+  RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, scratchpadVectors + 3,
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &depth, &flag);
   func_80155560(0x2378013D, (void*)prim, 1);

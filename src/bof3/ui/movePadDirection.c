@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shared pad-state word: the pressed buttons of the current frame. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind data */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 
 /* Commu request bytes of this overlay's handlers, which the row-cursor stepper
  * also carries its press state in: 0x801D4DF4 is the base row a press started
@@ -58,7 +58,7 @@ extern void dispatchSoundCue(u32 cue_id);
 void movePadDirection(u8 *rowPtr) {
   s32 direction;
 
-  direction = func_8014E640(D_80145AA8 & 0xF000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF000);
   if (direction & 0x1000) {
     switch (D_801D4DFC) {
     case 0:

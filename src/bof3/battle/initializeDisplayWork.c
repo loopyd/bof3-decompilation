@@ -10,7 +10,7 @@ extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 extern u8 D_801EB4A4[];
 /* @source 0x801EB4B0 @kind table */
 extern u8 D_801EB4B0[][2];
-void func_8014D6B8(u8 request); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u8 request); /* @source 0x8014D6B8 */
 
 /* @source 0x801E679C
  * @behavior Handler index 0 of the two-entry table selected by scratch work
@@ -53,7 +53,7 @@ void initializeDisplayWork(void)
     }
   }
   D_1F800044->unk_01++;
-  func_8014D6B8(D_801EB4B0[((u8*)D_1F800044)[0x07]]
+  selectActiveWorkSequence(D_801EB4B0[((u8*)D_1F800044)[0x07]]
                           [((u8*)D_1F800044)[0x08] >> 1]);
   queueUnprojectedActiveWork();
 }

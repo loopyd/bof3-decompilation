@@ -2,7 +2,7 @@
 
 void clearOwnerRecordFlag40(u8 id); /* @source 0x800AC844 */
 u8 *findOwnerRecord(u8 id);         /* @source 0x800AC754 */
-void func_8014D6B8(u32 resource);   /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource);   /* @source 0x8014D6B8 */
 
 /* Shared battle-record pointer the main program hands to the overlays; the
  * overlay setup path publishes the owner-0 record here so the battle step reads
@@ -17,7 +17,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
  * record 0 through clearOwnerRecordFlag40, looks that same record up through
  * findOwnerRecord and publishes the returned pointer twice: into the shared
  * battle-record cell 0x80146884 and into the scratchpad work-record cursor
- * 0x1F800044. It then requests resource 0 through the shared func_8014D6B8
+ * 0x1F800044. It then requests resource 0 through the shared selectActiveWorkSequence
  * helper and returns without touching the published record again. The installer
  * at 0x800C19C8 materializes this address as `lui`/`addiu` and stores it into
  * the shared hook slot 0x801463A8, so the main program calls it through that
@@ -46,5 +46,5 @@ void publishOwnerRecordResource(void) {
   record = findOwnerRecord(0);
   D_80146884 = record;
   scratchpadWorkPointer = record;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
 }

@@ -4,11 +4,11 @@
  * D_801C84BC handler table with this byte, and the world overlays publish
  * their next state entry here. The original stores it with one `sb`.
  * @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, stored
  * with one `sb`.
  * @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* Shared area status byte, stored with one `sb`.
  * @source 0x80146865 @kind unknown */
 extern u8 D_80146865;
@@ -16,7 +16,7 @@ extern u8 D_80146865;
  * declares as scenarioState. The original takes it with `lb` and tests it
  * against 8, so the cell keeps that signed byte width.
  * @source 0x80146870 @kind bss */
-extern s8 D_80146870;
+extern s8 scenarioState;
 
 u32 func_80166140(u32 arg0);
 void func_8015C088(void);
@@ -27,8 +27,8 @@ void func_8015C088(void);
  *   outside 0xE..0x10 and a nonzero shared selector func_80166140(4); on pass it
  *   runs the shared front-end startup helper func_8015C088, stores 1 into the
  *   shared area status byte D_80146865 and 0xB into the shared state-entry
- *   selector D_801448EB, then stores 0 into the progress byte D_801448EC while
- *   the signed scenario byte D_80146870 is below 8 and 0xA once it reaches 8,
+ *   selector uiMode, then stores 0 into the progress byte fairyProgress while
+ *   the signed scenario byte scenarioState is below 8 and 0xA once it reaches 8,
  *   returning 1 from either arm. Every rejected path returns 0. The 0x18-byte
  *   frame only keeps $ra across the two calls, and every byte store
  *   materialises the 0x8014 page in $at on its own.
@@ -72,12 +72,12 @@ s32 startStateEntryGate(
       func_80166140(4) == 0) {
     func_8015C088();
     D_80146865 = 1;
-    D_801448EB = 0xB;
-    if (D_80146870 < 8) {
-      D_801448EC = 0;
+    uiMode = 0xB;
+    if (scenarioState < 8) {
+      fairyProgress = 0;
       return 1;
     }
-    D_801448EC = 0xA;
+    fairyProgress = 0xA;
     return 1;
   }
   return 0;

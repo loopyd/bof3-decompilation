@@ -61,7 +61,7 @@ segments:
     - c
     - dispatchIndexedHandler5
     - '@source: src/bof3/boss/dispatchIndexedHandler5.c'
-    - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1B9C handler table, whose three entries are the overlay''s closing inert handlers 0x800C19DC, 0x800C19E4 and 0x800C19EC, so the selected handler''s result stays in the return register. The installer at 0x800C1940 stores this function''s address into offset 0xE4 of the record it reaches through D_801EB4E8, the slot the earlier installer at 0x800C1848 filled with the 0x800C18AC dispatcher'
+    - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1B9C handler table, whose three entries are the overlay''s closing inert handlers 0x800C19DC, 0x800C19E4 and 0x800C19EC, so the selected handler''s result stays in the return register. The installer at 0x800C1940 stores this function''s address into offset 0xE4 of the record it reaches through battleCurrentEnemyWork, the slot the earlier installer at 0x800C1848 filled with the 0x800C18AC dispatcher'
   - - 476
     - c
     - noopHandler4
@@ -83,7 +83,7 @@ segments:
     - c
     - stateFlagModeSwitch
     - '@source: src/bof3/boss/stateFlagModeSwitch.c'
-    - '@behavior: Overlay mode-transition handler and first slot of the trio this overlay publishes into the shared battle hook slots. It reads the shared battle flag byte D_80146328 and, when that byte bit 0x2 is set, stores 5 into the shared mode byte D_80146875 and runs initModeTuple510; when the bit is clear it runs initModeTuple520 instead. The earlier installer at 0x800C19F4 stores this function address into the shared battle hook slot 0x801463A4, so the main program calls it through that slot'
+    - '@behavior: Overlay mode-transition handler and first slot of the trio this overlay publishes into the shared battle hook slots. It reads the shared battle flag byte battleStateFlags and, when that byte bit 0x2 is set, stores 5 into the shared mode byte D_80146875 and runs initModeTuple510; when the bit is clear it runs initModeTuple520 instead. The earlier installer at 0x800C19F4 stores this function address into the shared battle hook slot 0x801463A4, so the main program calls it through that slot'
   - - 640
     - c
     - noopHandler7
@@ -91,7 +91,7 @@ segments:
     - c
     - publishLateHooks
     - '@source: src/bof3/boss/publishLateHooks.c'
-    - '@behavior: Publishes this overlay late-phase handler trio into the shared battle hook slots: initModeFlagBit (mode-transition handler: tests the 0x2 bit of D_80146328 and, while it is set, stores 0x26 into D_80146875 and calls func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert handler noopHandler8 into 0x801463A8 and the zero-result accessor noopStub2 into 0x801463AC'
+    - '@behavior: Publishes this overlay late-phase handler trio into the shared battle hook slots: initModeFlagBit (mode-transition handler: tests the 0x2 bit of battleStateFlags and, while it is set, stores 0x26 into D_80146875 and calls func_801DDED8, and otherwise calls func_801DDF00) into 0x801463A4, the inert handler noopHandler8 into 0x801463A8 and the zero-result accessor noopStub2 into 0x801463AC'
   - - 704
     - c
     - noopStub2

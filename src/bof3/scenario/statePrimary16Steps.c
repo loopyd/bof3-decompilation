@@ -39,7 +39,7 @@ extern u8 D_8014832E;
 /* @source 0x801490A4 @kind data */
 extern u16 D_801490A4;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 s32 func_8015B5D4(u32 arg0, s32 arg1);
@@ -49,7 +49,7 @@ void func_8015DF18(u16 arg0);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
-void func_801C1DF0(u32 arg0);
+void dispatchSceneHandler(u32 arg0);
 void func_801C1E3C(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801C7A54(s32 arg0);
@@ -68,9 +68,9 @@ void statePartySelectionMode(void);
  * gate on the shared progress byte g_ScenarioProgress, the flag word
  * D_8014686C through func_8015B5D4, the decision halfword D_801490A4, the
  * gate halfword D_80143C40 and the shared mode and state bytes, and call
- * func_8014ECAC, func_80150224, func_8015B580, func_8015C058,
+ * setFrontLocalMode, func_80150224, func_8015B580, func_8015C058,
  * func_8015D404, func_8015DF18, func_8019FA28, func_801BE1B0,
- * func_801BFE34, func_801C1DF0, func_801C1E3C, func_801C601C,
+ * func_801BFE34, dispatchSceneHandler, func_801C1E3C, func_801C601C,
  * func_801C7A54 and statePartySelectionMode as the sub-state requires.
  * Several active sub-states contain nested switches on the shared state byte
  * D_80146867 (sixteen-value tables) or the selection slot byte D_80144F5A
@@ -497,7 +497,7 @@ void statePrimary16Steps(void) {
   }
   case 28:
   {
-    func_8014ECAC(4U);
+    setFrontLocalMode(4U);
     D_80146875 = 0x46;
     return;
   }
@@ -516,63 +516,63 @@ void statePrimary16Steps(void) {
     D_80146258 |= 8;
     switch (D_80146867) {
     case 1:
-    func_801C1DF0(1U);
-    func_801C1DF0(2U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(2U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x9AU);
     return;
     case 2:
-    func_801C1DF0(1U);
-    func_801C1DF0(2U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(2U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x9BU);
     return;
     case 3:
-    func_801C1DF0(2U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(2U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x9CU);
     return;
     case 4:
-    func_801C1DF0(2U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(2U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x9DU);
     return;
     case 5:
-    func_801C1DF0(1U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x9EU);
     return;
     case 6:
-    func_801C1DF0(1U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x9FU);
     return;
     case 11:
-    func_801C1DF0(1U);
-    func_801C1DF0(3U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(3U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x94U);
     return;
     case 12:
-    func_801C1DF0(1U);
-    func_801C1DF0(3U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(3U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x95U);
     return;
     case 13:
-    func_801C1DF0(3U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(3U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x96U);
     return;
     case 14:
-    func_801C1DF0(3U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(3U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x97U);
     return;
     case 15:
-    func_801C1DF0(1U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x98U);
     return;
     case 16:
-    func_801C1DF0(1U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x99U);
     /* fallthrough */
     default:
@@ -808,27 +808,27 @@ void statePrimary16Steps(void) {
     switch (D_80146867) {
     case 1:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(4U);
     func_801C1E3C(2U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
     return;
     case 2:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(4U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8CU);
     return;
     case 3:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(1U);
     func_801C1E3C(2U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8AU);
     break;
     case 4:
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     D_8014832E = 0;
     func_801C1E3C(1U);
     func_801C1E3C(4U);
@@ -836,27 +836,27 @@ void statePrimary16Steps(void) {
     return;
     case 5:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(2U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8AU);
     break;
     case 6:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(2U);
     func_801C1E3C(4U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
     return;
     case 11:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(4U);
     func_801C1E3C(3U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
     return;
     case 12:
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     D_8014832E = 0;
     func_801C1E3C(4U);
     func_801C1E3C(1U);
@@ -864,13 +864,13 @@ void statePrimary16Steps(void) {
     return;
     case 13:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(1U);
     func_801C1E3C(3U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8AU);
     break;
     case 14:
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     D_8014832E = 0;
     func_801C1E3C(1U);
     func_801C1E3C(4U);
@@ -878,14 +878,14 @@ void statePrimary16Steps(void) {
     return;
     case 15:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(3U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8AU);
     break;
     case 16:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(3U);
     func_801C1E3C(4U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
@@ -965,7 +965,7 @@ void statePrimary16Steps(void) {
   }
   case 58:
   {
-    func_8014ECAC(4U);
+    setFrontLocalMode(4U);
     D_80146875 = 0x64;
     return;
   }
@@ -984,63 +984,63 @@ void statePrimary16Steps(void) {
     D_80146258 |= 8;
     switch (D_80146867) {
     case 1:
-    func_801C1DF0(4U);
-    func_801C1DF0(2U);
+    dispatchSceneHandler(4U);
+    dispatchSceneHandler(2U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA6U);
     return;
     case 2:
-    func_801C1DF0(4U);
-    func_801C1DF0(1U);
+    dispatchSceneHandler(4U);
+    dispatchSceneHandler(1U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA7U);
     return;
     case 3:
-    func_801C1DF0(1U);
-    func_801C1DF0(2U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(2U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA8U);
     return;
     case 4:
-    func_801C1DF0(1U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA9U);
     return;
     case 5:
-    func_801C1DF0(2U);
-    func_801C1DF0(1U);
+    dispatchSceneHandler(2U);
+    dispatchSceneHandler(1U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xAAU);
     return;
     case 6:
-    func_801C1DF0(2U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(2U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xABU);
     return;
     case 11:
-    func_801C1DF0(4U);
-    func_801C1DF0(3U);
+    dispatchSceneHandler(4U);
+    dispatchSceneHandler(3U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA0U);
     return;
     case 12:
-    func_801C1DF0(4U);
-    func_801C1DF0(1U);
+    dispatchSceneHandler(4U);
+    dispatchSceneHandler(1U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA1U);
     return;
     case 13:
-    func_801C1DF0(1U);
-    func_801C1DF0(3U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(3U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA2U);
     return;
     case 14:
-    func_801C1DF0(1U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA3U);
     return;
     case 15:
-    func_801C1DF0(1U);
-    func_801C1DF0(3U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(3U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA4U);
     return;
     case 16:
-    func_801C1DF0(3U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(3U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0xA5U);
     /* fallthrough */
     default:
@@ -1123,27 +1123,27 @@ void statePrimary16Steps(void) {
     switch (D_80146867) {
     case 1:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(4U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8CU);
     return;
     case 2:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(4U);
     func_801C1E3C(2U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
     return;
     case 3:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(1U);
     func_801C1E3C(4U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8CU);
     return;
     case 4:
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     D_8014832E = 0;
     func_801C1E3C(1U);
     func_801C1E3C(2U);
@@ -1151,27 +1151,27 @@ void statePrimary16Steps(void) {
     break;
     case 5:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(2U);
     func_801C1E3C(4U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
     return;
     case 6:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(2U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8AU);
     break;
     case 11:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(4U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8DU);
     return;
     case 12:
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     D_8014832E = 0;
     func_801C1E3C(4U);
     func_801C1E3C(3U);
@@ -1179,13 +1179,13 @@ void statePrimary16Steps(void) {
     return;
     case 13:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(1U);
     func_801C1E3C(4U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8DU);
     return;
     case 14:
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     D_8014832E = 0;
     func_801C1E3C(1U);
     func_801C1E3C(3U);
@@ -1193,14 +1193,14 @@ void statePrimary16Steps(void) {
     break;
     case 15:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(3U);
     func_801C1E3C(4U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8BU);
     return;
     case 16:
     D_8014832E = 0;
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     func_801C1E3C(3U);
     func_801C1E3C(1U);
     func_8019FA28(0x4FU, 0xC30000U, 0xE0000U, 0x8AU);
@@ -1297,7 +1297,7 @@ void statePrimary16Steps(void) {
   {
     D_80146875 = 0x5C;
     func_8015B580(D_8014686C, 0x21);
-    func_8014ECAC(0xDU);
+    setFrontLocalMode(0xDU);
     return;
   }
   case 92:
@@ -1316,17 +1316,17 @@ void statePrimary16Steps(void) {
     D_80146254 = 0;
     if (a801FB4E8_state != 0) {
     if (a801FB4E8_state < 7) {
-    func_801C1DF0(1U);
-    func_801C1DF0(2U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(2U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x90U);
     return;
     }
     if (a801FB4E8_state < 0x11) {
     if (a801FB4E8_state >= 0xB) {
-    func_801C1DF0(1U);
-    func_801C1DF0(3U);
-    func_801C1DF0(4U);
+    dispatchSceneHandler(1U);
+    dispatchSceneHandler(3U);
+    dispatchSceneHandler(4U);
     func_8019FA28(0x4FU, 0x480000U, 0x80000U, 0x8FU);
     }
     }

@@ -2,7 +2,7 @@
 
 extern u8 D_80146865;
 extern u8 D_80146867;
-extern u16 D_80149328;
+extern u16 counter1;
 /* Both writes to this shared counter are observable in the original. */
 extern volatile u16 D_8014932A;
 extern u8 D_80149333;
@@ -28,7 +28,7 @@ void alternateTickCounterPhases(u8 step) {
     case 0:
         tick = D_80146867;
         next2 = D_8014932A;
-        next1 = D_80149328;
+        next1 = counter1;
         D_80149333 = 2;
         tick++;
         next2 += step;
@@ -38,7 +38,7 @@ void alternateTickCounterPhases(u8 step) {
         D_8014932A = next1;
         if (tick == 2) {
             D_8014932A = 0;
-            D_80149328 = 0;
+            counter1 = 0;
             D_80149333 = 2;
             D_80146865 = 1;
             D_80146867 = 0;
@@ -47,7 +47,7 @@ void alternateTickCounterPhases(u8 step) {
     case 1:
         tick = D_80146867;
         next2 = D_8014932A;
-        next1 = D_80149328;
+        next1 = counter1;
         D_80149333 = 2;
         tick++;
         next2 -= step;
@@ -57,7 +57,7 @@ void alternateTickCounterPhases(u8 step) {
         D_8014932A = next1;
         if (tick == 2) {
             D_8014932A = 0;
-            D_80149328 = 0;
+            counter1 = 0;
             D_80149333 = 2;
             D_80146867 = 0;
             D_80146865 = 0;

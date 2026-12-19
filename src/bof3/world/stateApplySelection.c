@@ -3,7 +3,7 @@
 /* Shared active-work resource selector of the resident executable. It takes the
  * resource id formed from the masked work level and bit 0x08 and returns
  * nothing. */
-extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Shared work-record arming helper of the resident executable. It takes the
  * record published through 0x80148210 and the selected work level byte and
@@ -24,7 +24,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  *           reselects the scratchpad work level. It stores 1 into shared record
  *           byte +4, masks work byte +8 to three bits as the level, raises bit
  *           0x40 of shared record byte +0, raises bit 0x08 of work byte +7 and
- *           requests level | 8 through func_8014D6B8. It then stores 2 into
+ *           requests level | 8 through selectActiveWorkSequence. It then stores 2 into
  *           shared record byte +7, selects 3 when the saved work level equals
  *           7 and 7 otherwise, arms the shared record through func_801ABBA8
  *           with that selection in each selection arm, and writes the
@@ -54,7 +54,7 @@ void stateApplySelection(void) {
   level = D_1F800044[8] & 7;
   D_80148210[0] |= 0x40;
   D_1F800044[7] |= 8;
-  func_8014D6B8(level | 8);
+  selectActiveWorkSequence(level | 8);
   D_80148210[7] = 2;
   if (level == 7) {
     level = 3;

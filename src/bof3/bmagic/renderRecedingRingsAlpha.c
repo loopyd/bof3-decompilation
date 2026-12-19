@@ -21,7 +21,7 @@ extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
  * and projects from. The third vertex at 0x1F800024 is that array plus two
  * vectors, and the inner loop addresses all four through that third-vertex
  * pointer, so the body binds the array once and walks forward. */
-extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Per-step radius and depth jitter table: one row of eight signed bytes per
  * ring, rows 0..5 for the inner edge and rows 1..6 for the outer edge. The
@@ -127,7 +127,7 @@ void renderRecedingRingsAlpha(
   s32 one;
 
   base = &D_1F800004;
-  shape = &D_1F800014;
+  shape = &scratchpadVectors;
   next = shape + 2;
   one = 1;
 

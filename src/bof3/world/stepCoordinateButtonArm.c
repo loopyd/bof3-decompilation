@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind unknown */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 extern u8 D_80145E90[]; /* @source 0x80145E90 @kind unknown */
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind unknown */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind unknown */
@@ -16,7 +16,7 @@ void func_8015DF18(u16 arg0);
  *           0x801F4004 and entry 15 of the table based at 0x801F3FF4, so it
  *           runs while the state byte at +1 of the work record published at
  *           the scratchpad pointer cell 0x1F800044 reads 11 or 15.
- *           It returns untouched unless the shared pad halfword D_80145AA8
+ *           It returns untouched unless the shared pad halfword GAME_FRONT_PAD_STATE
  *           carries exactly one face button (0x1000 Triangle, 0x2000 Circle,
  *           0x4000 Cross, 0x8000 Square) or one diagonal pair of two of them
  *           (0x3000, 0x6000, 0x9000, 0xC000). Otherwise it caches the pad in
@@ -60,10 +60,10 @@ void stepCoordinateButtonArm(void) {
   u16* pad;
   u8* previous;
 
-  if (D_80145AA8 == 0x1000 || D_80145AA8 == 0x4000 || D_80145AA8 == 0x2000 ||
-      D_80145AA8 == 0x8000 || D_80145AA8 == 0x3000 || D_80145AA8 == 0x6000 ||
-      D_80145AA8 == 0x9000 || D_80145AA8 == 0xC000) {
-    pad = &D_80145AA8;
+  if (GAME_FRONT_PAD_STATE == 0x1000 || GAME_FRONT_PAD_STATE == 0x4000 || GAME_FRONT_PAD_STATE == 0x2000 ||
+      GAME_FRONT_PAD_STATE == 0x8000 || GAME_FRONT_PAD_STATE == 0x3000 || GAME_FRONT_PAD_STATE == 0x6000 ||
+      GAME_FRONT_PAD_STATE == 0x9000 || GAME_FRONT_PAD_STATE == 0xC000) {
+    pad = &GAME_FRONT_PAD_STATE;
     D_801F4E14 = *pad;
     func_8015DF18(0x202);
     switch (*pad) {

@@ -29,7 +29,7 @@ extern u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80
 
 /* Main-exe gate called with the same helper group and the shared slot byte the
  * store has not replaced yet. Its result is discarded here. */
-extern u8 func_801650B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801650B4 */
+extern u8 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801650B4 */
 
 /* Main-exe field-record rebuild helper, called with the address of the record
  * whose slot bytes this body just updated. */
@@ -45,7 +45,7 @@ extern void func_80164A44(void *record); /* @source 0x80164A44 */
  *           slot costs no call. A differing slot first calls the main-exe slot
  *           setter func_801665A0 with the slot's helper group from the six-byte
  *           table 0x801D875C, the snapshot byte, 1 and 0; it then calls the
- *           main-exe gate func_801650B4 with the same group and the shared byte
+ *           main-exe gate addGroupedEntryQuantity with the same group and the shared byte
  *           the store has not replaced yet, and only then stores the snapshot
  *           byte into the shared slot byte. Both helper answers are discarded.
  *           After the walk it rebuilds the field record 0x80144DE4 through
@@ -75,7 +75,7 @@ void commitBateSnapshotField(void) {
       continue;
     }
     func_801665A0(D_801D875C[i], D_801D8EE0[i], 1, 0);
-    func_801650B4(D_801D875C[i], *slotFields[i], 1, 0);
+    addGroupedEntryQuantity(D_801D875C[i], *slotFields[i], 1, 0);
     *slotFields[i] = D_801D8EE0[i];
   }
   func_80164A44(D_80144DE4);

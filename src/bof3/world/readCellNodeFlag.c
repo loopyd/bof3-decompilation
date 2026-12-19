@@ -16,7 +16,7 @@ extern u16 D_80104024; /* @source 0x80104024 @kind data */
  *           the first tagged node state word, or zero when no matching node
  *           exists. The row is (dx + dy + 1 + D_80149326) wrapped at 0x38, the
  *           column is ((dx - dy) / 2 + 1 + D_80149324) wrapped at 0x1C, the
- *           chain starts at D_80104000 + (code + D_80104024) * 4 and advances
+ *           chain starts at stampRowStride + (code + D_80104024) * 4 and advances
  *           by the byte at node + 2 times four; only entries with high byte
  *           0x23, 0x24 or 0x25 are inspected, and a state word whose mask
  *           0xF000 equals 0x8000 returns its low bit.

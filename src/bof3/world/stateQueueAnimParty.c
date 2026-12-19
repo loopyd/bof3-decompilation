@@ -2,7 +2,7 @@
 
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 extern void* D_80146884; /* @source 0x80146884 @kind data */
 /* @source 0x80146874 @kind unknown */
 extern s8 D_80146874;
@@ -11,8 +11,8 @@ extern u8 D_80146875;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 /* @source 0x80143FC8 */
-extern u8 D_80143FC8[];
-s32 func_8019601C(void);
+extern u8 recordTable[];
+s32 findFreeRecord(void);
 
 void func_8015DF18(u32 cue);
 void func_801A4BC0(s16 x, s16 y, u32 size);
@@ -21,7 +21,7 @@ void func_801A4BC0(s16 x, s16 y, u32 size);
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record
  *           published at 0x80146884. When the party byte of local work record 0
  *           (0x80145F09, byte +0x79) holds 5, it first claims a front-end record
- *           slot with func_8019601C, masks the returned index to a byte and,
+ *           slot with findFreeRecord, masks the returned index to a byte and,
  *           unless that index is 0xFF, marks the selected record of the
  *           0x74-byte stride front-end table at 0x80143FC8 with 1 at +0 and kind
  *           0x6C at +5, then queues front-end cue 0x209 through func_8015DF18,
@@ -46,10 +46,10 @@ void stateQueueAnimParty(
   u8* frontEndRecord;
   s32 index;
 
-  if (D_80145F09 == 5) {
-    index = func_8019601C() & 0xFF;
+  if (workRecordField79Table == 5) {
+    index = findFreeRecord() & 0xFF;
     if (index != 0xFF) {
-      frontEndRecord = D_80143FC8 + index * 0x74;
+      frontEndRecord = recordTable + index * 0x74;
       frontEndRecord[0] = 1;
       frontEndRecord[5] = 0x6C;
     }

@@ -4,7 +4,7 @@
  * binds the address through this target's generated undefined_syms_auto.txt, and
  * the bytes read here are byte-addressed, so the local declaration keeps the
  * byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * The original re-materializes the cell address before each of the two accesses
@@ -29,7 +29,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * @residual none
  */
 void stateGateCountdownAdvance(void) {
-  if (D_801EB4E0[0xB] == 1) {
+  if (record801EB4E0[0xB] == 1) {
     g_battle_work[9] = 0;
     g_battle_work[2]++;
   }

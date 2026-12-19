@@ -5,13 +5,13 @@
  * loaded pointer, so the source keeps the pointer form rather than a direct
  * byte access at the constant address.
  */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Readiness poll helper of the main executable; the sibling bmagic lifts
  * declare the same prototype and keep only the returned byte as the ready
  * test.
  */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 
 /* Shared main-executable helper the sibling bmagic lifts invoke with no
  * arguments and no return value.
@@ -25,7 +25,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
  *           callDispatchIndexService selects by
  *           scaling the work record's unsigned byte 2 by four; no jal in this
  *           payload names it, so that run alone reaches it. It calls the
- *           shared readiness helper func_8014DAEC and keeps only that helper's
+ *           shared readiness helper stepActiveWorkSequence and keeps only that helper's
  *           returned byte as a ready test, so while the helper reports not
  *           ready the handler writes nothing. Once it reports ready the
  *           handler loads the shared battle work pointer cell 0x801EB4E0 of
@@ -43,8 +43,8 @@ void incrementGlobalHelperReady(
     void) {
   u8 *globalWork;
 
-  if (func_8014DAEC()) {
-    globalWork = D_801EB4E0;
+  if (stepActiveWorkSequence()) {
+    globalWork = record801EB4E0;
     globalWork[0xB]++;
     clearQueuedSlotState();
   }

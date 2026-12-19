@@ -7,6 +7,6 @@
  * @residual none
  */
 void stateRecordAdvance(void) {
-  D_801EB4E0->unk_48 = 2;
+  record801EB4E0->unk_48 = 2;
   SPAD_PTR_SLOT(u8, 0x44u)[1]++;
 }

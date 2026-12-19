@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u16 D_80146258; /* @source 0x80146258 @kind data */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
@@ -36,7 +36,7 @@ extern void renderPulsingQuadsBlock(void);
  *           path. Every other progress value does nothing. The common tail
  *           returns without clearing only when D_80143F00 reads 0x28,
  *           progress is not 0xA and D_80143F03 reads 6; otherwise it clears
- *           D_801448EB and 0x801448EC and masks D_80146258 with 0xEFF9. Takes
+ *           uiMode and 0x801448EC and masks D_80146258 with 0xEFF9. Takes
  *           no arguments and returns nothing, keeping a 0x18-byte frame
  *           around ra and s0.
  * @status exact
@@ -49,7 +49,7 @@ void stepFrontendProgress(void) {
   u16 value2;
   u16* cell;
 
-  progress = &D_801448EC;
+  progress = &fairyProgress;
   switch (*progress) {
     case 0:
       func_8015C058();
@@ -82,10 +82,10 @@ void stepFrontendProgress(void) {
     default:
       break;
   }
-  if (D_80143F00 == 0x28 && D_801448EC != 0xA && D_80143F03 == 6) {
+  if (D_80143F00 == 0x28 && fairyProgress != 0xA && D_80143F03 == 6) {
     return;
   }
-  D_801448EB = 0;
-  D_801448EC = 0;
+  uiMode = 0;
+  fairyProgress = 0;
   D_80146258 &= 0xEFF9;
 }

@@ -17,10 +17,10 @@ extern u8 g_ScenarioProgress;
 
 /* Front-end record table of the shared main executable, rows of 0x74 bytes.
  * The exact lift at 0x801FCD14 documents the same table through the field
- * bases of its rows, and func_8019601C answers the row index.
+ * bases of its rows, and findFreeRecord answers the row index.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Selector byte of this payload that picks the pattern-grid entry whose base
  * pair becomes the record origin. The body writes 1 into it and then reads it
@@ -55,21 +55,21 @@ typedef struct FrontEndRecordBlock {
  * the exact lift at 0x801FCD14 documents for the same callee.
  * @source 0x8019601C
  */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Shared main-executable seed helper. The body passes the fixed
  * 0x340/0x100/0x80/0x100 tuple and ignores the answer; the boss lift at
  * 0x800C1A78 declares the same four argument roles for the same callee.
  * @source 0x8014E564
  */
-extern void func_8014E564(s16 x, s16 y, s16 w, s16 h);
+extern void clearRenderRect(s16 x, s16 y, s16 w, s16 h);
 
 /* Shared resource-request helper of the main executable. The body asks for
  * resource 7 and reads no answer, the same call form the plchar lift at
  * 0x801D0208 documents for the same callee.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 id);
+extern void selectActiveWorkSequence(u32 id);
 
 /* Shared no-argument service of the main executable. The body calls it once
  * between the resource request and the reset helper and reads no result; the
@@ -90,10 +90,10 @@ extern void stateClearWorkHead(void);
  * @behavior Step handler 5 of the eleven-word code-pointer run at 0x801D397C
  *           that the dispatcher 0x801D2DEC indexes with work byte 1, so it is
  *           reached through that run alone and takes no arguments. While the
- *           shared progress byte reads 0x29 it asks func_8019601C for a free
+ *           shared progress byte reads 0x29 it asks findFreeRecord for a free
  *           front-end record index and, unless that index reads 0xFF, writes 1
  *           into the payload selector byte 0x801D40AC, forms the 0x74-byte
- *           record at 0x80143FC8 + index * 0x74, calls func_8014E564 with
+ *           record at 0x80143FC8 + index * 0x74, calls clearRenderRect with
  *           0x340/0x100/0x80/0x100, copies the 0x74-byte block that the work
  *           object's word 0x4C points at into that record, and then seeds the
  *           record: byte 0x00 = 1, byte 0x01 = 2, byte 0x02 = 0, byte 0x05 =
@@ -142,11 +142,11 @@ void claimPatternOriginPage(
   u8  index;
 
   if (g_ScenarioProgress == 0x29) {
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFFu) {
       D_801D40AC = 1;
-      record = D_80143FC8 + (u32)index * 0x74u;
-      func_8014E564(0x340, 0x100, 0x80, 0x100);
+      record = recordTable + (u32)index * 0x74u;
+      clearRenderRect(0x340, 0x100, 0x80, 0x100);
 
       source = *(u8**)(D_1F800044 + 0x4C);
       *(FrontEndRecordBlock*)record = *(FrontEndRecordBlock*)source;
@@ -163,7 +163,7 @@ void claimPatternOriginPage(
 
       previous = D_1F800044;
       D_1F800044 = record;
-      func_8014D6B8(7);
+      selectActiveWorkSequence(7);
       func_8014D290();
       stateClearWorkHead();
       D_1F800044 = previous;

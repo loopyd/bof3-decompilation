@@ -1,6 +1,6 @@
 #include "base/types.h"
 
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
 /* @source 0x801EF6CC
@@ -13,7 +13,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
  * @residual none
  */
 void stateDecrementCountdownCall(void) {
-    u8 *work = D_801EB4E0;
+    u8 *work = record801EB4E0;
 
     if (work[0xB] < 2) {
         work[0xB]--;

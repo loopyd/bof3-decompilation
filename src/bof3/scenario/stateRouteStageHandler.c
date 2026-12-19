@@ -4,7 +4,7 @@
  * @behavior Runs the SCENA00 route-stage handler for the route word
  * D_80143F00. When that word reads 1 it runs func_801BE1B0(0) and then, for
  * the shared mode byte D_80146866 reading 0, stores the object byte
- * func_8019601C() in scratchpad 0x1F800000, seeds that object's 0x74-byte row
+ * findFreeRecord() in scratchpad 0x1F800000, seeds that object's 0x74-byte row
  * at 0x80143FC8 (+0 = 1, +5 = 0x10, word 2 at +0x18 and +0x1C, word 3 at
  * +0x0C and the route word 1 at +0x10) unless that byte is 0xFF and then
  * subtracts 0x155 from the shared fixed-point channel D_801492DC, while a mode
@@ -57,12 +57,12 @@ void stateRouteStageHandler(void) {
     if (D_80146866 == 0u) {
       u16* chan;
 
-      index = func_8019601C();
+      index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = index;
 
       if (index != 0xffu) {
-        D_80143FC8[(u32)index * 0x74u] = 1u;
+        recordTable[(u32)index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x10u;
         *(s32*)(D_80143FE0 + (u32)*scratch * 0x74u) = 2;
         *(s32*)(D_80143FE4 + (u32)*scratch * 0x74u) = 2;

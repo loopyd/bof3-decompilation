@@ -17,11 +17,11 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Resource request helper of the shared main executable; both setup halves
  * below request resource 1 after publishing the work record. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Shared battle flag byte whose 0x1 bit selects between the clear path and the
  * bare record-flag clear this hook takes while the bit is set. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Scratchpad work-record cursor: the record func_800AC754 returns is published
  * here so the later steps read it without a second lookup. */
@@ -46,7 +46,7 @@ extern u16 D_801EB7A2; /* @source 0x801EB7A2 @kind unknown */
  * handler trio the exact installer publishBattleHooks2 publishes into the
  * shared battle hook slot 0x801463A8; no jal in this payload reaches it and
  * the installer's store is the only word naming it. It loads the shared battle
- * flag byte D_80146328 and tests its 0x1 bit. While the bit is set it only
+ * flag byte battleStateFlags and tests its 0x1 bit. While the bit is set it only
  * settles owner records 2 and 3 by calling func_800AC844 with each id. While
  * the bit is clear it runs the record setup of those two owners in turn: for
  * owner 2 it clears the owner flag with func_800AC844(2), starts the band
@@ -70,7 +70,7 @@ extern u16 D_801EB7A2; /* @source 0x801EB7A2 @kind unknown */
 void setupOwner2PairRecord(void) {
   u8* record;
 
-  if (D_80146328 & 0x1) {
+  if (battleStateFlags & 0x1) {
     func_800AC844(2);
     func_800AC844(3);
   } else {
@@ -80,7 +80,7 @@ void setupOwner2PairRecord(void) {
     applyMainLookupRecord(0x5F);
     D_1F800044[0x48] = 0;
     D_1F800044[0x2A] = 0;
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
     record = D_1F800044;
     *(u16*)(record + 0x58) = D_801EB688;
     *(u16*)(record + 0x5A) = D_801EB68A;
@@ -90,7 +90,7 @@ void setupOwner2PairRecord(void) {
     applyMainLookupRecord(0x5F);
     D_1F800044[0x48] = 0;
     D_1F800044[0x2A] = 0;
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
     record = D_1F800044;
     *(u16*)(record + 0x58) = D_801EB7A0;
     *(u16*)(record + 0x5A) = D_801EB7A2;

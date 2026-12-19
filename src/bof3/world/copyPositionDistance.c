@@ -18,7 +18,7 @@ extern u8* D_80146884;
  * step stores as a halfword.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 coord_x, s32 coord_y);
+extern s32 sampleMapHeight(s32 coord_x, s32 coord_y);
 
 /* @source 0x801F2C7C
  * @behavior Copies the position pair of the work-area record that sits 0x5F0
@@ -28,7 +28,7 @@ extern s32 func_8015477C(s32 coord_x, s32 coord_y);
  *           record word 0x34 and the source word 0x38 to the work record word
  *           0x38. It then re-reads work record word 0x34 and hands that word
  *           together with the copied second word to the shared distance helper
- *           func_8015477C, re-reads the scratchpad cell because the helper may
+ *           sampleMapHeight, re-reads the scratchpad cell because the helper may
  *           republish it, and stores the returned distance minus 0x40 in the
  *           work record halfword 0x3E. The 0x18-byte frame only keeps $ra
  *           across the call. Takes no arguments and returns nothing; no jal
@@ -67,7 +67,7 @@ void copyPositionDistance(
   *(s32*)(work + 0x34) = *(s32*)(source + 0x34);
   y = *(s32*)(source + 0x38);
   *(s32*)(work + 0x38) = y;
-  distance = func_8015477C(*(s32*)(work + 0x34), y) - 0x40;
+  distance = sampleMapHeight(*(s32*)(work + 0x34), y) - 0x40;
   target = workCursorPointer;
   *(s16*)(target + 0x3E) = distance;
 }

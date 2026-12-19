@@ -2,7 +2,7 @@
 
 extern u8 D_80145029; /* @source 0x80145029 @kind unknown */
 extern u8 battleModeState; /* @source 0x80146255 @kind unknown */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8 D_80146874; /* @source 0x80146874 @kind unknown */
 extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
@@ -47,7 +47,7 @@ void setupBitEffectBank(
   u8* step;
   u8 value;
 
-  flags = &D_80146328;
+  flags = &battleStateFlags;
   value = *flags;
   if (value & 0x1) {
     battleModeState = 6;

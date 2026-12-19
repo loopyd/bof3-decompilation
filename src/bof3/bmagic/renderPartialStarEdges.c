@@ -6,7 +6,7 @@ extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
 extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s8 D_801F0BB8[]; /* @source 0x801F0BB8 @kind data */
 extern s8 D_801F0BB9[]; /* @source 0x801F0BB9 @kind data */
@@ -56,7 +56,7 @@ void renderPartialStarEdges(void) {
             if (g_battle_work[2] == 2) {
                 SetSemiTrans(primitive, 1);
             }
-            start = (SVECTOR *)&D_1F800014;
+            start = (SVECTOR *)&scratchpadVectors;
             end = (SVECTOR *)((u8 *)start + 8);
             start->vx = (mathSineFixed(D_801F0BB8[i] * 0x111) * 0x120) >> 12;
             start->vy = (mathCosineFixed(D_801F0BB8[i] * 0x111) * 0x120) >> 12;

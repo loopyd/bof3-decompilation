@@ -11,7 +11,7 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
  * used only as the base argument of the shared flag tester. Copied into a
  * local pointer so the payload materialises it once in $s0 and passes it to
  * both tests. */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 
 /* Shared 16-bit channel of the main executable, outside this overlay's
  * payload. The world lifts advanceHalfword932cTo1500World03Area12114_801F2CBC
@@ -23,11 +23,11 @@ extern u16 D_8014932C; /* @source 0x8014932C @kind data */
 /* State entry byte of the shared front-end tuple in the main executable,
  * outside this overlay's payload. The setStatusFFFFAndStateEntry handlers of
  * the world family request their entry through it. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Progress byte of the same shared front-end tuple, written beside the entry
  * byte by every handler of that family. */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared flag tester of the main executable, outside this overlay's payload:
  * returns nonzero when the bit its second argument selects is set in the bank
@@ -37,11 +37,11 @@ extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F49F0
  * @behavior Requires the shared front-side byte D_80143F03 to read zero and
- *           the main-RAM flag bank D_80144F28 to hold bit 0x8F while bit 0x90
+ *           the main-RAM flag bank exeFlagBank to hold bit 0x8F while bit 0x90
  *           stays clear, both read through the shared flag tester
  *           func_8015B5D4. Only on that path it stores 0x980 into the shared
  *           halfword D_8014932C, then requests shared state entry 0x20 through
- *           D_801448EB with progress 0x1E in D_801448EC; a nonzero front-side
+ *           uiMode with progress 0x1E in fairyProgress; a nonzero front-side
  *           byte, a clear 0x8F bit or a set 0x90 bit reaches the shared
  *           epilogue having touched nothing. Takes no arguments and returns
  *           nothing. The front-side load is hoisted above the frame setup and
@@ -62,7 +62,7 @@ void setFSet90Clear(
   if (D_80143F03 != 0) {
     return;
   }
-  bank = D_80144F28;
+  bank = exeFlagBank;
   if (func_8015B5D4((u32)bank, 0x8F) == 0) {
     return;
   }
@@ -70,6 +70,6 @@ void setFSet90Clear(
     return;
   }
   D_8014932C = 0x980;
-  D_801448EB = 0x20;
-  D_801448EC = 0x1E;
+  uiMode = 0x20;
+  fairyProgress = 0x1E;
 }

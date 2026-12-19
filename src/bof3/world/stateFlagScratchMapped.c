@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8* D_80146884; /* @source 0x80146884 @kind data */
-extern u8 D_80145F09; /* @source 0x80145F09 @kind data */
+extern u8 workRecordField79Table; /* @source 0x80145F09 @kind data */
 extern u8 D_80181B10[]; /* @source 0x80181B10 @kind table */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 extern void func_8015B580(void* bitmap, s32 bit_index);
@@ -25,8 +25,8 @@ void stateFlagScratchMapped(void) {
 
   record = D_80146884;
   record[0x74] &= ~1u;
-  if (D_80181B10[D_80145F09] == 5) {
-    func_8015B580(D_80144F28, 0x30);
+  if (D_80181B10[workRecordField79Table] == 5) {
+    func_8015B580(exeFlagBank, 0x30);
     func_8015507C(1, 0x0B);
     workRecordSlot[0] = 0;
   }

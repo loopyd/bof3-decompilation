@@ -26,7 +26,7 @@ extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
  * `sh` form the quad needs, with the single priming store made through a
  * register holding 0x1F80001C and the loop base then derived from it with one
  * `addiu -8`. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* The remaining primed halfwords of that quad. The original materialises each
  * of these addresses on its own before the store instead of reusing the quad
@@ -127,7 +127,7 @@ void renderSteppingSixtyFading(
   steps = (g_battle_work[0xA] >> 1) + 1;
 
   D_1F800008 = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;
-  shape = &D_1F800014;
+  shape = &scratchpadVectors;
   shape[4] = 0;
   D_1F80001E = (mathCosineFixed(D_1F800008) * D_1F800000) >> 12;
   D_1F800020 = (mathSineFixed(D_1F800008) * D_1F800000) >> 12;

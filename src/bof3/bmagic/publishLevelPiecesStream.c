@@ -25,7 +25,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * stateInvokeHelperNo
  * declare it the same way. The original reads the record's halfword at 0x2C
  * and its byte at 0x8, once each per branch block. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Sprite-piece drawer at 0x801F0EEC, still an asm row of this target: it builds
  * a sprite primitive from the work object's halfwords 0x2E and 0x30 and writes
@@ -87,7 +87,7 @@ void publishLevelPiecesStream(
   renderSpritePiece(0, 1, 0x80 - saved[9]);
   renderSpritePiece(3, 2, saved[9]);
   renderSpritePiece(2, 1, saved[9]);
-  record = D_801EB4E0;
+  record = record801EB4E0;
   state = *(u16 *)(record + 0x2C);
   g_battle_work = saved;
   if (state == 0) {

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s8 D_801490C7;
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 extern u16 D_801490A8;
 
 /* @source 0x801F2C04
@@ -32,7 +32,7 @@ extern u16 D_801490A8;
  */
 void stateStatusResetGate(void) {
   if (D_801490C7 == 0) {
-    D_801448EC = 2;
+    fairyProgress = 2;
     D_801490A8 = 0xFFFFu;
   } else {
     D_801490A8 = 0xFFFFu;

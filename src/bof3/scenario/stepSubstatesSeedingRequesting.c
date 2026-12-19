@@ -117,13 +117,13 @@ typedef struct {
 /* Base of the shared 0x74-byte field-record run of the main executable, indexed
  * by the slot byte the arms publish at 0x1F800000.
  * @source 0x80143FC8 @kind data */
-extern FieldRecord D_80143FC8[];
+extern FieldRecord recordTable[];
 
 /* Shared slot query at 0x8019601C of the main executable: it answers the next
  * free 0..0xFE record index, with 0xFF meaning none, and the filling arms
  * publish the answer in the scratchpad byte before they index with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared mode-and-effect selector at 0x801BE1B0: sub-states 0, 0x0C, 0x12, 0x14
  * and 0x1E run it with one selector each.
@@ -174,7 +174,7 @@ extern void func_801C7A54(s32 arg0);
 /* Shared front-end mode setter at 0x8014ECAC: sub-state 0x2B sets mode 0xD
  * through it.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared world teardown at 0x801A78F8: sub-state 0x2F runs it with no
  * arguments before it requests the last front-end context.
@@ -209,7 +209,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * func_8015B580, toggles bit 0x08 of the shared mode halfword D_80146258,
  * releases the front end and runs the same clearing tail. Sub-states 0x0B, 0x0C,
  * 0x22 and 0x2C wait for the progress values 2, 6, 1 and 3, take a slot index
- * from the shared query func_8019601C (0x8019601C), publish it in the scratchpad
+ * from the shared query findFreeRecord (0x8019601C), publish it in the scratchpad
  * byte 0x1F800000 and fill that entry of the shared 0x74-byte record run at
  * 0x80143FC8 with the active byte 1, the arm byte 0x13 and their own image,
  * height and sub-state words; sub-state 0x0C also publishes the index in
@@ -230,7 +230,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * Sub-states 0x14, 0x1E, 0x2B and 0x2D gate on D_80149332, progress 2, the
  * shared gate halfword D_80143C40 and the byte D_80143BB0, and run
  * func_801BE1B0 with 4 and 3, func_801C601C with selectors 4 and 2, set
- * front-end mode 0xD through func_8014ECAC (0x8014ECAC), set scenario bit 0x2D
+ * front-end mode 0xD through setFrontLocalMode (0x8014ECAC), set scenario bit 0x2D
  * through func_8015B580 and clear the shared effect-bank byte D_8014832E.
  * Sub-states 0x15 and 0x16 wait for progress 0x18 and 0x19 and request a
  * context pair through func_801BFE34 (0x801BFE34) with the words 0x348000 and
@@ -300,16 +300,16 @@ void stepSubstatesSeedingRequesting(void) {
     if (g_ScenarioProgress != 2) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) == 0xFF) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x32E;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x8A;
-    D_80143FC8[D_1F800000[0]].unk_09 = 0x28;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x32E;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x8A;
+    recordTable[D_1F800000[0]].unk_09 = 0x28;
     D_80146875 = 0xC;
     break;
   case 12:
@@ -317,21 +317,21 @@ void stepSubstatesSeedingRequesting(void) {
       break;
     }
     func_801BE1B0(2);
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) == 0xFF) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x2AA;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x200;
-    D_80143FC8[D_1F800000[0]].unk_09 = 0x28;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x2AA;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x200;
+    recordTable[D_1F800000[0]].unk_09 = 0x28;
     D_80146875 = 0xD;
     D_80146867 = D_1F800000[0];
     break;
   case 13:
-    if (D_80143FC8[D_80146867].unk_00 != 0) {
+    if (recordTable[D_80146867].unk_00 != 0) {
       break;
     }
     if (D_80149332 != 0) {
@@ -387,20 +387,20 @@ void stepSubstatesSeedingRequesting(void) {
     if (D_80149332 != 0) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) != 0xFF) {
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x82;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x82;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) != 0xFF) {
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x83;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x83;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) != 0xFF) {
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x84;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x84;
     }
     D_80146875 = 0x12;
     break;
@@ -486,39 +486,39 @@ void stepSubstatesSeedingRequesting(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) == 0xFF) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x35A;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x200;
-    D_80143FC8[D_1F800000[0]].unk_09 = 0x14;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x35A;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x200;
+    recordTable[D_1F800000[0]].unk_09 = 0x14;
     D_80146875 = 0x2B;
     break;
   case 43:
     if (g_ScenarioProgress != 2) {
       break;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 0x2C;
     break;
   case 44:
     if (g_ScenarioProgress != 3) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) == 0xFF) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = D_801492D8;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x2B0;
-    D_80143FC8[D_1F800000[0]].unk_09 = 0x14;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = D_801492D8;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x2B0;
+    recordTable[D_1F800000[0]].unk_09 = 0x14;
     D_80146875 = 0x2D;
     break;
   case 45:

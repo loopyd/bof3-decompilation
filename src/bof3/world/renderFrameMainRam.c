@@ -21,7 +21,7 @@ extern u16 D_80010004;
  *           table entry 4 at (x, y) and entry 5 at (x + 0x80, y), then submits
  *           the texture whose handle is the 0x80010000 main-RAM base plus the
  *           halfword D_80010004, the third entry of that halfword table, at
- *           (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800.
+ *           (x + 4, y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt.
  *           Both arguments are narrowed with `sll`/`sra 16` in this body. The
  *           three state handlers that reach it pass x 0x5C and the animated
  *           work halfword 0x30 as y. Returns nothing. The 0xB4 bytes are
@@ -46,7 +46,7 @@ void renderFrameMainRam(s16 arg0,
         arg0, y, 4u);
     renderIndexedSprite(
         (s16)(arg0 + 0x80), y, 5u);
-    func_8014F800((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
+    drawEncodedTextAt((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
                   0x80010000u + (u32)D_80010004);
   }
 }

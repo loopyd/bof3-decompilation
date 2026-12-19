@@ -2,7 +2,7 @@
 
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 extern u8 g_ScenarioProgress;
 extern u8 D_80146865;
 extern u8 D_80146866;
@@ -16,7 +16,7 @@ void func_8015C088(void);
  * @behavior Overlay handler reached only indirectly: the three words at
  * 0x801FD23C, entries 0, 1 and 2 of the nineteen-word code-pointer run that the
  * coordinate selector callCoordinateRecordSelect
- * (0x801FCC54) indexes with the signed byte func_801A7AD8 returns and calls
+ * (0x801FCC54) indexes with the signed byte findPendingWorldRecord returns and calls
  * with jalr, so three of the four selectable lookup records run this body and
  * that selector answers its signed low byte. No in-image jal and no other image
  * word names this address. It runs the shared front-end startup helper
@@ -24,7 +24,7 @@ void func_8015C088(void);
  * (0x80146864) and the shared state bytes 0x80146865, 0x80146866 and 0x80146867,
  * then requests primary scene state 5 in the shared state byte D_80146874 and
  * selects the secondary sub-state from the party byte of local work record 0
- * (D_80145F09, 0x80145F09, read with lui/lbu): sub-state 0 in D_80146875 when
+ * (workRecordField79Table, 0x80145F09, read with lui/lbu): sub-state 0 in D_80146875 when
  * that byte holds anything other than 5, sub-state 5 when it holds 5. It
  * answers 1 on both paths. It takes no arguments, ignores the record pointer and
  * second argument its dispatcher passes, reads no state beyond that one party
@@ -53,7 +53,7 @@ void func_8015C088(void);
  * @residual none
  */
 /* Matching note: the original branches with bne to the sub-state-0 arm, so the
- * party test is written as the leading `if (D_80145F09 != 5)` guard that the
+ * party test is written as the leading `if (workRecordField79Table != 5)` guard that the
  * branch reaches, with the sub-state-5 arm as the trailing block that falls
  * through into the shared `D_80146874 = 5` store. Seeding the same stores with a
  * single `return 1` after an if/else party test measured 23/31 instructions
@@ -71,7 +71,7 @@ s32 stateClearPartySelect(
   D_80146865 = 0;
   D_80146866 = 0;
   D_80146867 = 0;
-  if (D_80145F09 != 5) {
+  if (workRecordField79Table != 5) {
     D_80146875 = 0;
     D_80146874 = 5;
     return 1;

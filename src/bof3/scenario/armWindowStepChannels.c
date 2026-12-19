@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 void mathPaletteChannels(u32 intensity);
 void copyPaletteSerial(void);
 
@@ -21,7 +21,7 @@ extern u16 D_1F800000[]; /* @source 0x1F800000 @kind data */
  * stores that total minus the shared countdown halfword 0x80146876 in the
  * scratchpad halfword 0x1F800000. While the stored difference compares below
  * the total in an unsigned halfword compare (that is, while the countdown lies
- * between one and the total) it first submits one 0x50 by 0x3C func_8014F800
+ * between one and the total) it first submits one 0x50 by 0x3C drawEncodedTextAt
  * window whose texture handle is the main-RAM halfword offset table 0x80010000
  * indexed by the first argument added to 0x80010002, and then steps the palette
  * window: a
@@ -43,7 +43,7 @@ extern u16 D_1F800000[]; /* @source 0x1F800000 @kind data */
  * copyPaletteSerial (0x801FB164),
  * whose recorded measurements name these two `jal` sites in this range, and the
  * 0x80010000 offset table is the table the sisyou00 header records as an
- * offset base for the func_8014F800 texture handle. A bounded search of the
+ * offset base for the drawEncodedTextAt texture handle. A bounded search of the
  * sibling scenario overlays found no byte-identical copy of this body; the
  * scena16 controller walks the same countdown and palette pair with different
  * counts and no such setup block, so it supplies shape only.
@@ -79,7 +79,7 @@ void armWindowStepChannels(
   D_1F800000[0] = (u16)(total - D_80146876);
 
   if (D_1F800000[0] < limit) {
-    func_8014F800(0x50, 0x3C, 0, 0xFFu,
+    drawEncodedTextAt(0x50, 0x3C, 0, 0xFFu,
                   0x80010002u + (u32)PSX_PTR(u16, 0x80010000u)[(u16)id]);
     remain = D_1F800000[0];
     if (remain < 0x20u) {

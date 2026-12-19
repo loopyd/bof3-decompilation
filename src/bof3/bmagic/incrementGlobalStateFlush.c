@@ -4,9 +4,9 @@ void clearQueuedSlotState(void);
 
 /* Shared battle record pointer cell in main RAM, outside this overlay image.
  * Splat binds the address through this target generated undefined_syms_auto.txt
- * row D_801EB4E0 = 0x801EB4E0, so no target-map row is needed. This body reads
+ * row record801EB4E0 = 0x801EB4E0, so no target-map row is needed. This body reads
  * only its byte 0x0A and leaves that offset anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF528
  * @behavior Advances the shared battle record by one frame and then runs the
@@ -32,6 +32,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void incrementGlobalStateFlush(void) {
-  D_801EB4E0[0xA]++;
+  record801EB4E0[0xA]++;
   clearQueuedSlotState();
 }

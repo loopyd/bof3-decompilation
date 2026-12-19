@@ -25,7 +25,7 @@ void stateApplyInputRefresh(void)
   /* Non-volatile view: widening the volatile cell costs an extra `andi` on
    * the load the original does not have. */
   index = *(u8 *)&D_80146394;
-  if ((D_80145FB8[index].flags_00 & 3) == 0) {
+  if ((battlerFlagRecords[index].flags_00 & 3) == 0) {
     if (index < 3) {
       partyInputCounter[index * 0x140] = 0;
     }

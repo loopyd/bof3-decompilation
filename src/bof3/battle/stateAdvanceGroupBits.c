@@ -19,7 +19,7 @@ void stateAdvanceGroupBits(void) {
 
   gate = BATTLE_GLOBAL_HALF_62E8;
   if ((gate & 0x400u) != 0u) {
-    if (D_801EB4E0->unk_05 == actingBattlerIndex) {
+    if (record801EB4E0->unk_05 == actingBattlerIndex) {
       return;
     }
   }
@@ -27,17 +27,17 @@ void stateAdvanceGroupBits(void) {
   /* The original loads byte +5 once and reuses it for the range test and both
    * checkBattlerInactiveFlag4000 arguments; the volatile record view emits an extra `andi 0xff`
    * argument conversion, so the record is read through a non-volatile view. */
-  work = (Battle03LocalWork*)(void*)D_801EB4E0;
+  work = (Battle03LocalWork*)(void*)record801EB4E0;
   if (work->unk_05 < 3u) {
     if (checkBattlerInactiveFlag4000(work->unk_05) != 0u) {
       return;
     }
-    status = D_80145E90[D_801EB4E0->unk_05].unk_80 & 0x58u;
+    status = D_80145E90[record801EB4E0->unk_05].unk_80 & 0x58u;
   } else {
     if (checkBattlerInactiveFlag4000(work->unk_05) != 0u) {
       return;
     }
-    status = D_801EB630[D_801EB4E0->unk_05 - 3u].unk_82 & 0x58u;
+    status = D_801EB630[record801EB4E0->unk_05 - 3u].unk_82 & 0x58u;
   }
 
   if (status != 0u) {

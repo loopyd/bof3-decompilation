@@ -11,7 +11,7 @@ void renderProjectedTileQuads(s16 position, s32 texturePage, s32 index);
  * while it is nonzero.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* @source 0x801F37F4
  * @behavior Overlay step handler, entry 0 of the five-handler work-byte-+0x02
@@ -35,7 +35,7 @@ void renderTexturedTileBatches(
 
   renderProjectedTileQuads(0, 0x858000, 0);
   renderProjectedTileQuads(0x800, 0x878000, 1);
-  if (D_8014933B != 0) {
+  if (modeAt8014933 != 0) {
     slots = SPAD_PTR_TABLE(u8);
     slots[0x11][2]++;
     slots[0x11][9] = 0;

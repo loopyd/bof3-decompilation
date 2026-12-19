@@ -8,7 +8,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Distance helper of the shared main executable: it answers the distance of the
  * signed 16.16 coordinate pair it is handed as a halfword. */
-extern s16 func_8015477C(s32 x, s32 z); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 x, s32 z); /* @source 0x8015477C */
 
 /* @source 0x801F30B4
  * @behavior Step handler: entry 0 of the handler table based at 0x801F4084 that
@@ -42,7 +42,7 @@ void stateScaledOffsetVelocity(
 
   work = D_1F800044;
   distance =
-      func_8015477C(FIELD_REF(s32, work, 0x34), FIELD_REF(s32, work, 0x38));
+      sampleMapHeight(FIELD_REF(s32, work, 0x34), FIELD_REF(s32, work, 0x38));
   tail = D_1F800044;
   FIELD_REF(s32, tail, 0x3C) = distance << 16;
   FIELD_REF(s32, tail, 0x14) = 0;

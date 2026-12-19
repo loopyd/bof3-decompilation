@@ -18,7 +18,7 @@ extern Boss01816Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C26DC
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * selectMode41Branch (progress switch: reads the D_80146328 bit 0x2, selects
+ * selectMode41Branch (progress switch: reads the battleStateFlags bit 0x2, selects
  * progress 0x1A/0x29 from the D_801462ED bit 0x2 or 0x1C/0x3A from
  * func_8015B5D4 probes, stores it to D_80146875, then copies four halfwords
  * into D_801FD6FC..D_801FD702) into 0x801463A4, setupOwner2Bands (setup: starts

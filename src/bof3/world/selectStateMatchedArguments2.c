@@ -6,11 +6,11 @@ extern u8 D_80145E98;
 /* Signed leading byte of the shared scenario-state record, taken with `lb` and
  * tested against 8.
  * @source 0x80146870 @kind unknown */
-extern s8 D_80146870;
+extern s8 scenarioState;
 /* Shared state-entry selector that the front-end dispatcher indexes its handler
  * table with and that the world overlays publish their next entry into.
  * @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* @source 0x801F3378
  * @behavior Overlay request gate that selects the shared area state byte
@@ -64,10 +64,10 @@ s32 selectStateMatchedArguments(u16 arg0,
     return 0;
   }
   if (D_80145E98 == 1) {
-    if (D_80146870 >= 8) {
-      D_801448EB = 0x1A;
+    if (scenarioState >= 8) {
+      uiMode = 0x1A;
     } else {
-      D_801448EB = 6;
+      uiMode = 6;
     }
     return 1;
   }

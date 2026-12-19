@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record of the main executable at 0x801EB4E0. Only byte 8
  * is read here, as the mirror selector; the generated undefined_syms_auto.txt
  * row already binds the address, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad word cell at 0x1F800008. The body takes this cell's address once,
  * which is why the original keeps the full address in a register (lui /
@@ -97,7 +97,7 @@ void renderFullscreenVerticesMirrored(
   prim = (POLY_G4 *)g_PrimCursor;
   SetPolyG4(prim);
   SetSemiTrans(prim, 1);
-  if (D_801EB4E0[8] & 1) {
+  if (record801EB4E0[8] & 1) {
     prim->x0 = 0;
     prim->y0 = 0;
     prim->x1 = 0x13F;

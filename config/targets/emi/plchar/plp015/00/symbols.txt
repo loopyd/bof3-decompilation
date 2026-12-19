@@ -1,5 +1,5 @@
 advanceFrontWorkSequence = 0x8014D978;
-func_8015477C = 0x8015477C;
+sampleMapHeight = 0x8015477C;
 readMapCellCode = 0x80166CB0;
 findProjectedWorkSlot = 0x801BDE14;
 callWorkTablefb84 = 0x801CE404;

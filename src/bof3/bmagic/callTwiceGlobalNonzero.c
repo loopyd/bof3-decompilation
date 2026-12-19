@@ -1,7 +1,7 @@
 #include "base/types.h"
 
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern void stateClearWorkHead(void); /* @source 0x801F0A28 @kind function */
 
 /* @source 0x801EFCF8
@@ -15,9 +15,9 @@ extern void stateClearWorkHead(void); /* @source 0x801F0A28 @kind function */
  * @residual none
  */
 void callTwiceGlobalNonzero(void) {
-    func_8014DAEC();
-    if (func_8014DAEC() != 0) {
-        u8 *work = D_801EB4E0;
+    stepActiveWorkSequence();
+    if (stepActiveWorkSequence() != 0) {
+        u8 *work = record801EB4E0;
 
         work[0xB]--;
         stateClearWorkHead();

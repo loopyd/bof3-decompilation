@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * one. The generated undefined_funcs_auto.txt already binds the address, because
  * the remaining assembly span func_801EF130 reaches the same helper, so the
  * address-anchored prototype adds no target-map row. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EF690
  * @behavior Per-frame work-handler step of this overlay, entry index 4 of the
@@ -26,7 +26,7 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
  *           1, byte 0x27 = 0xA0, byte 0x28 = 0, byte 0x24 = 4, the tint bytes
  *           0x5D, 0x5E and 0x5F = 0, mode byte 0x5C = 0, byte 0x2A = 0, byte
  *           0x29 = 4, the halfword at 0x2C = 0 and byte 0x2B = 0. It then
- *           requests resource 1 through func_8014D6B8, the store to byte 0x2B
+ *           requests resource 1 through selectActiveWorkSequence, the store to byte 0x2B
  *           filling the call delay slot, and advances work byte 2 with a
  *           byte-width read, add and store. The 0x18-byte frame keeps $ra at
  *           0x10; nothing is returned and no other state is read or written.
@@ -96,7 +96,7 @@ void stateHeaderUnitMotion(
   pair = g_battle_work;
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 0;
-  func_8014D6B8(1);
+  selectActiveWorkSequence(1);
   step = g_battle_work;
   step[2]++;
 }

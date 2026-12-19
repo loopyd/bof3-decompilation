@@ -9,11 +9,11 @@ extern u8 D_80143F03;
  * D_801C84BC handler table with this byte, and the world overlays publish
  * their next state entry here. The original stores it with one `sb`.
  * @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, stored
  * with one `sb`.
  * @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* Leading byte of the main-RAM game-mode record table 0x80145E98[], read here
  * with `lbu`. etc/game/00 declares the same table as GameModeRecord[] and
  * func_801C090C publishes this leading mode byte.
@@ -29,7 +29,7 @@ void func_8015C088(void);
  *   outside 0x35..0x37, or while the game-mode byte D_80145E98 reads neither 6
  *   nor 7 nor 0. On a match it runs the shared front-end startup helper
  *   func_8015C088, stores 0x23 into the shared state-entry selector
- *   D_801448EB, clears the progress byte D_801448EC and returns 1. The 0x18-byte
+ *   uiMode, clears the progress byte fairyProgress and returns 1. The 0x18-byte
  *   frame only keeps $ra across the call, and each of the two byte stores
  *   materialises the 0x8014 page in $at on its own.
  *
@@ -72,8 +72,8 @@ s32 audioPackedCommandMode(
   mode = D_80145E98;
   if ((u32)(mode - 6) < 2u || mode == 0) {
     func_8015C088();
-    D_801448EB = 0x23;
-    D_801448EC = 0;
+    uiMode = 0x23;
+    fairyProgress = 0;
     return 1;
   }
   return 0;

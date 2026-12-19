@@ -9,9 +9,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared pressed-pad-state halfword in main RAM at 0x80145AA8, outside this
  * payload and the same cell the exact bmagic lift
  * drawPartyOrEnemyTargetResultPanelThenSetWorkByteBTo83AndAdvanceWorkByte1WhenPadStateSetBmagicMagic06000_801EEE84
- * tests as `D_80145AA8 != 0` after a frame. Splat already binds the address
+ * tests as `GAME_FRONT_PAD_STATE != 0` after a frame. Splat already binds the address
  * through this target's generated undefined_syms_auto.txt. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind unknown */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 
 /* Drawing helper of this overlay at 0x801EF55C, still an asm row of this
  * target: it reads GetGraphType, sets a draw mode, walks the work record's flag
@@ -51,7 +51,7 @@ extern void renderTilePrimitives(void); /* @source 0x801EF55C @kind function */
  */
 void renderTilePrimitivesPad(void) {
   renderTilePrimitives();
-  if (D_80145AA8 != 0) {
+  if (GAME_FRONT_PAD_STATE != 0) {
     g_battle_work[1] = 4;
   }
 }

@@ -8,7 +8,7 @@ void func_801C1630(void);
 /* @source 0x801FCE2C
  * @behavior Overlay callback selected by the selector func_801FCC54
  * (0x801FCC54): that selector passes the four-byte overlay record at
- * 0x801FD228 to func_801A7AD8 together with the length 4, indexes the
+ * 0x801FD228 to findPendingWorldRecord together with the length 4, indexes the
  * code-pointer run at 0x801FD23C with the signed byte the helper returns and
  * calls the selected word with jalr, returning its sign-extended byte; the word
  * at 0x801FD250, index 5 of that run, is this address, its only in-image

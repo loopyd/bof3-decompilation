@@ -17,7 +17,7 @@ extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F4D60
  * @behavior Stores the front-end record index returned by the shared allocator
@@ -38,7 +38,7 @@ u8 func_8019601C(void);
 void publishEndIndexFull(void) {
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   workRecordSlot[0xb] = index;
   if (workRecordSlot[0xb] == 0xff) {
     D_80148210[5] -= 2;

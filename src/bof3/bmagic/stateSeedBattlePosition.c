@@ -2,7 +2,7 @@
 
 /* Battle record pointer published by the main executable at 0x801EB4E0, outside
  * this overlay image and already bound by this target's generated
- * undefined_syms_auto.txt as D_801EB4E0, so no target-map row is needed. The
+ * undefined_syms_auto.txt as record801EB4E0, so no target-map row is needed. The
  * word it holds is read twice in this body - once for the byte 0x08 copy and
  * once for the word triplet at 0x34/0x38/0x3C - and the original re-reads the
  * cell for the second group because the byte store made through the work
@@ -13,7 +13,7 @@
  * its two address loads land in the first two temporaries, which is where this
  * span keeps them; spelling the head with its own source and work locals moved
  * both loads one register up and measured 15/30 instructions. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's own
  * map and read by its other exact lifts stateClearWorkHead
@@ -47,8 +47,8 @@ void stateSeedBattlePosition(void) {
   u8 *next;
   u32 value;
 
-  g_battle_work[0x08] = D_801EB4E0[0x08];
-  source = D_801EB4E0;
+  g_battle_work[0x08] = record801EB4E0[0x08];
+  source = record801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

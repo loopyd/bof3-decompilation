@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, so the name needs no map row, and
  * every access here is byte-addressed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF4C0
  * @behavior Work-byte-1 state 9 handler of this overlay: the last of the ten
@@ -55,7 +55,7 @@ void stateCountdownAccumulateCall(
   ((u32 *)work)[3] = countdown;
   ((u16 *)work)[0x17] = step + countdown;
   if (((u32 *)work)[3] == 0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

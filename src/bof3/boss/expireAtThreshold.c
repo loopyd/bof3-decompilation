@@ -2,7 +2,7 @@
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared battle flag byte the boss overlays raise one bit of each. */
 extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
@@ -35,7 +35,7 @@ void expireAtThreshold(
   u8 *flags;
   s32 remainder;
 
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   remainder = FIELD_REF(u16, work, 0x94u) - FIELD_REF(s16, work, 0xF8u);
   if ((FIELD_REF(u16, work, 0xA0u) >> 2) < remainder) {
     return;

@@ -9,7 +9,7 @@
  * Magic01500_801EFD7C and decrementWorkCountdownThenSeedMotionFieldsAnd
  * SetTintWhenGlobalWorkByteBIsSetBmagicMagic01500_801F045C guard on its byte
  * 0xB. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler byte in main RAM, outside this overlay's image. The battle
  * targets own the address; this lift only reads it to separate a party battler
@@ -78,7 +78,7 @@ void decrementCountdownTintRefresh(void) {
     ((s8 *)D_1F800044)[0x5E] = -((((u8 *)D_1F800044)[0xB] + 1) * 20);
     ((s8 *)D_1F800044)[0x5F] = -((((u8 *)D_1F800044)[0xB] + 1) * 20);
     ((u8 *)D_1F800044)[0x2B] = 0;
-    source = D_801EB4E0;
+    source = record801EB4E0;
     copyByte = D_1F800044;
     copyByte[0x27] = source[0x27];
     if (D_80146374 < 3u) {
@@ -89,7 +89,7 @@ void decrementCountdownTintRefresh(void) {
       next = step[2] + 2;
     }
     step[2] = next;
-    record = D_801EB4E0;
+    record = record801EB4E0;
     copy = D_1F800044;
     *(u32 *)(copy + 0x34) = *(u32 *)(record + 0x34);
     *(u32 *)(copy + 0x38) = *(u32 *)(record + 0x38);

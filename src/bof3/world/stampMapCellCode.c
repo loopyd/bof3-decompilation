@@ -15,7 +15,7 @@ extern void stateClearWorkHead(void);
  * map byte at the column and row held by the four-byte record at `0x801F4DA0`
  * selected by the scratch byte at offset `0x0B` (`0x8014931C + row *
  * 0x80104000 + column`, the map base and width used by `readMapCellCode`), calls
- * the shared `func_8014D6B8` helper with `0` and finally sets the mode byte at
+ * the shared `selectActiveWorkSequence` helper with `0` and finally sets the mode byte at
  * offset `0x01` to `1`.
  * @status exact
  * @match 100.00
@@ -24,7 +24,7 @@ extern void stateClearWorkHead(void);
 void stampMapCellCode(void) {
   u8 index;
 
-  if (D_8014496D == 9 || (D_80146871 & 1) != 0) {
+  if (stampGateRecordId == 9 || (D_80146871 & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -39,9 +39,9 @@ void stampMapCellCode(void) {
   FIELD_REF(u8, scratchpadWorkPointer, 0x5Fu) = 0;
 
   index = scratchpadWorkPointer->unk_0b;
-  *(u8*)(D_8014931C + D_801F4DA0[index][1] * D_80104000 +
+  *(u8*)(stampMapBase + D_801F4DA0[index][1] * stampRowStride +
          D_801F4DA0[index][0]) = 0xA0;
 
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   FIELD_REF(u8, scratchpadWorkPointer, 0x01u) = 1;
 }

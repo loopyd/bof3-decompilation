@@ -23,7 +23,7 @@
  *           cursor at the row position of that last column and sets the origin
  *           to 0x77, and otherwise it steps both cells forward by nine. It then
  *           plays cue 0x100 when the cursor changed, and returns while the
- *           scroll byte is nonzero. Otherwise, when the pad state D_80145AA8
+ *           scroll byte is nonzero. Otherwise, when the pad state GAME_FRONT_PAD_STATE
  *           shares the confirm mask D_80145AC2, it records the note-bank slot
  *           under the cursor in the pending-slot byte D_801483CC and plays cue
  *           0x103 while that bank byte is nonzero, plays cue 0x107 and records
@@ -72,7 +72,7 @@ void stepNoteListCursor(void) {
   D_80148340 = skillValue;
   D_8014862A = D_801483C6 + ((D_801483CB - D_801483CA) * 13 + 0x1A);
 
-  direction = func_8014E640(D_80145AA8 & 0x500C);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x500C);
   start = D_801483CB;
 
   if (direction & 0x1000) {
@@ -122,7 +122,7 @@ void stepNoteListCursor(void) {
     return;
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     if (D_801483CC == 0xFF) {
       value = D_8014546C[*cursor];
       if (value != 0) {
@@ -139,7 +139,7 @@ void stepNoteListCursor(void) {
       D_8014546C[*cursor] = pending;
       D_801483CC = 0xFF;
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     if (D_801483CC == 0xFF) {
       D_801483EF = 0xFF;

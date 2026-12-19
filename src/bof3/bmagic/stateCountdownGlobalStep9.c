@@ -2,7 +2,7 @@
 
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* @source 0x801EF0BC
  * @behavior Decrements scratchpad work-object byte 9 modulo 256. When the
@@ -17,7 +17,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
  */
 void stateCountdownGlobalStep(void) {
     if (--D_1F800044[0x09] == 0) {
-        D_801EB4E0[0x0B]--;
+        record801EB4E0[0x0B]--;
         clearQueuedSlotState();
     }
 }

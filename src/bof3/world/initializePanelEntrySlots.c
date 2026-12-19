@@ -28,12 +28,12 @@ void initializePanelEntrySlots(void) {
   index = (u8)findFreeRecord();
   if (index != 0xFF) {
     WORLD00_AREA030_ARM_PANEL_ENTRY(index);
-    D_80143FC8[index].unk_03 = 2;
+    recordTable[index].unk_03 = 2;
   }
   index = (u8)findFreeRecord();
   if (index != 0xFF) {
     WORLD00_AREA030_ARM_PANEL_ENTRY(index);
-    D_80143FC8[index].unk_03 = 4;
+    recordTable[index].unk_03 = 4;
   }
   applyMainLookupRecord(0x47);
   scratchpadWorkPointer[0x24] = 0x80;

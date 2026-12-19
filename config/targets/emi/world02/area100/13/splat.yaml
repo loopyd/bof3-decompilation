@@ -43,7 +43,7 @@ segments:
     - c
     - stateSeedCursorTriple
     - '@source: src/bof3/world/stateSeedCursorTriple.c'
-    - '@behavior: overlay step handler, entry 0 of the work-byte-1 dispatch table D_801F407C at 0x801F407C. It seeds the work record published at the scratchpad cell 0x1F800044 by storing the fixed-point constant 0xA0000 at +0x34 and 0x630000 at +0x38, then stores the shared distance helper func_8015477C evaluated at that same pair and shifted left 16 at +0x3C, and advances the record state byte at +1 from 0 to 1 so the next dispatch lands on the cursor-quad renderer at 0x801F2D18. Returns nothing.'
+    - '@behavior: overlay step handler, entry 0 of the work-byte-1 dispatch table D_801F407C at 0x801F407C. It seeds the work record published at the scratchpad cell 0x1F800044 by storing the fixed-point constant 0xA0000 at +0x34 and 0x630000 at +0x38, then stores the shared distance helper sampleMapHeight evaluated at that same pair and shifted left 16 at +0x3C, and advances the record state byte at +1 from 0 to 1 so the next dispatch lands on the cursor-quad renderer at 0x801F2D18. Returns nothing.'
   - - 280
     - c
     - renderCursorQuadLocal
@@ -103,7 +103,7 @@ segments:
     - c
     - stateSeedFixedPosition
     - '@source: src/bof3/world/stateSeedFixedPosition.c'
-    - '@behavior: raises the shared overlay state byte 0x8014933B to 1, passes the pair 0x4A and 0x2F to the shared request helper func_8015507C, then seeds the row the front-end allocator func_8019601C returns with handler selector 0xB7, occupancy flag 1 and the fixed position words 0x460000 and 0x340000.'
+    - '@behavior: raises the shared overlay state byte 0x8014933B to 1, passes the pair 0x4A and 0x2F to the shared request helper func_8015507C, then seeds the row the front-end allocator findFreeRecord returns with handler selector 0xB7, occupancy flag 1 and the fixed position words 0x460000 and 0x340000.'
   - - 2988
     - c
     - publishModeStatusFlags

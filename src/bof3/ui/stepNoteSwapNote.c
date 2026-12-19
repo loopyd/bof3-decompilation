@@ -59,7 +59,7 @@ void stepNoteSwapNote(void) {
   D_80148340 = skillValue;
   D_8014862A = D_801483C6 + ((D_801483CB - D_801483CA) * 13 + 0x1A);
 
-  direction = func_8014E640(D_80145AA8 & 0x500C);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x500C);
   start = D_801483CB;
 
   if (direction & 0x1000) {
@@ -108,7 +108,7 @@ void stepNoteSwapNote(void) {
     return;
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     slot = &D_801449E2[D_801483A6 * 164 + D_801483A7];
     value = D_8014546C[*cursor];
     if (value != 0 || *slot != 0) {
@@ -120,7 +120,7 @@ void stepNoteSwapNote(void) {
       func_8015DF18(0x107);
       return;
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
   } else {
     return;

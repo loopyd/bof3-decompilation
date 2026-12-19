@@ -24,7 +24,7 @@ extern u8 D_80143FD2[];
  * The original keeps only the low byte of its answer as the ready test, which is
  * the truncation this declaration's width produces.
  */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * original hands it the work record's unsigned byte 8 and keeps no result.
@@ -43,7 +43,7 @@ void func_8015DF18(u32 arg0);
  *           thirty-word handler run based at 0x801D058C that the work-byte-3
  *           dispatcher 0x801CEF20 indexes by work byte 3 scaled by four, so
  *           byte-3 value 1 selects it; no jal in this payload names it. It
- *           first runs the shared readiness helper func_8014DAEC and keeps only
+ *           first runs the shared readiness helper stepActiveWorkSequence and keeps only
  *           the low byte of that answer as a ready test. While the helper
  *           reports ready the step passes the work record's unsigned byte 8 to
  *           the shared work-sequence selector func_8014D8D4 and writes 2 into
@@ -83,7 +83,7 @@ void func_8015DF18(u32 arg0);
  */
 void selectSequenceReadyRow6(
     void) {
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     func_8014D8D4(D_1F800044[8]);
     D_1F800044[3] = 2;
   } else if (D_1F800044[0x0A] != 0) {

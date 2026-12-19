@@ -3,7 +3,7 @@
 typedef void (*Boss02116Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the mode-transition
- * handler: it tests the 0x2 bit of D_80146328, and while it is set stores 0xA
+ * handler: it tests the 0x2 bit of battleStateFlags, and while it is set stores 0xA
  * into the scenario progress byte and runs the main-program service
  * func_801DDED8, otherwise runs func_801DDF00. The second is the owner-zero
  * battle entry: it publishes the owner-0 work record to the scratchpad work
@@ -28,7 +28,7 @@ extern Boss02116Handler D_801463AC; /* @source 0x801463AC @kind unknown */
  * @behavior Publishes this overlay handler trio into the shared hook slots: the
  * mode-transition handler
  * setupTupleFlagProgress (tests
- * the 0x2 bit of D_80146328, and while it is set stores 0xA into the scenario
+ * the 0x2 bit of battleStateFlags, and while it is set stores 0xA into the scenario
  * progress byte and calls func_801DDED8, otherwise calls func_801DDF00) into
  * 0x801463A4, the owner-zero battle entry
  * publishOwnerRequestOwner

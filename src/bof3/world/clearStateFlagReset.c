@@ -6,7 +6,7 @@
  */
 extern void stateClearWorkHead(void);
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F31D0
  * @behavior installs the local area state as both the current state and the
@@ -24,7 +24,7 @@ void clearStateFlagReset(void) {
   previous = g_areaWork;
   currentState = &areaState;
   g_areaWork = &areaState;
-  func_8014D6B8(1);
+  selectActiveWorkSequence(1);
   currentState->unk_118 &= 0xBFu;
   g_areaWork = previous;
   stateClearWorkHead();

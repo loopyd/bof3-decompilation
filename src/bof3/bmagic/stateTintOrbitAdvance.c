@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * func_801EF888 load it, so the name needs no map row. Words 0x34 and 0x38 read
  * here are the position pair and the cell is shared state, so the pointer stays
  * address-anchored at record width. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad word at 0x1F800000 that carries the 12-bit phase this body
  * publishes and then re-reads for the second sampler. The original builds the
@@ -109,12 +109,12 @@ void stateTintOrbitAdvance(
   angle = (phase & 0x3F) << 6;
   *cell = angle;
   sample34 = mathSineFixed(angle);
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) =
       *(s32 *)(record + 0x34) + ((sample34 * 0xC000) >> 12);
   sample38 = mathCosineFixed(*cell);
-  record2 = D_801EB4E0;
+  record2 = record801EB4E0;
   work2 = g_battle_work;
   word38 = *(s32 *)(record2 + 0x38);
   ((s8 *)work2)[0x5D] = -0x80;

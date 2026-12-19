@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared main-executable readiness poll helper, outside this payload. The
  * sibling bmagic and plchar lifts declare the same byte-returning prototype
  * and test only that byte. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 
 /* @source 0x801EEE1C
  * @behavior Publishes the selected local work record as the scratchpad work
@@ -32,7 +32,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
  *           register, and stores the address of the 0x140-byte-stride record at
  *           that index of the D_80145E90 table into the cell. While that record
  *           is the published work object it calls the shared readiness helper
- *           func_8014DAEC and keeps only the helper's returned byte: a non-zero
+ *           stepActiveWorkSequence and keeps only the helper's returned byte: a non-zero
  *           result restores the previous work object and advances that object's
  *           unsigned byte 2 by one, the step index the byte-2 dispatcher reads
  *           next, while a zero result restores the previous work object and
@@ -67,7 +67,7 @@ void publishSelectedHelperReady(
   saved = g_battle_work;
   record = &D_80145E90[index * 0x140];
   g_battle_work = record;
-  if (!func_8014DAEC()) {
+  if (!stepActiveWorkSequence()) {
     g_battle_work = saved;
     saved[9] = 0x10;
   } else {

@@ -17,7 +17,7 @@ extern u8 D_80143F1F;
  * depending on whether this byte reads 4.
  * @source 0x80145F09 @kind data
  */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 /* Shared front-end mode halfword of the main executable: arms 0x1E, 0x80 and
  * 0x08 are set, cleared or toggled by the middle and closing arms.
@@ -97,7 +97,7 @@ extern void func_8015B580(u32 arg0, s32 arg1);
  * closing arm; its answer is ignored here.
  * @source 0x801650B4 @kind function
  */
-extern u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 
 /* Shared front selector/context setter of the shared executable, outside this
  * payload: it seeds a context with a selection seed, two context words and a
@@ -126,7 +126,7 @@ extern void func_801C601C(u32 arg0);
  * 0x10C) selects the arm; sub-states 3 through 9 and any out-of-range value
  * return untouched.
  *
- * Sub-state 0 reads the work-record party byte D_80145F09 (0x80145F09): when it
+ * Sub-state 0 reads the work-record party byte workRecordField79Table (0x80145F09): when it
  * reads 4 it opens window 0 through func_801BE1B0 (0x801BE1B0), starts
  * front-end action 8 through func_80150224 (0x80150224), latches the shared
  * phase byte D_80143BB0 (0x80143BB0) to 2 and advances the sub-state byte to
@@ -154,7 +154,7 @@ extern void func_801C601C(u32 arg0);
  * flag helper func_8015B580 (0x8015B580) with the shared flag word D_8014686C
  * (0x8014686C) and bit 4, stores 1 in D_80146865, clears the sub-state byte
  * and D_80146874, stores 2 in D_80146866, runs func_8015C058, toggles mode bit
- * 0x08 and raises mode bit 0x80 of D_80146258, and calls func_801650B4
+ * 0x08 and raises mode bit 0x80 of D_80146258, and calls addGroupedEntryQuantity
  * (0x801650B4) with (0, 0x22, 1, 0).
  *
  * The function takes no arguments and returns nothing; its 0x18-byte frame
@@ -174,7 +174,7 @@ extern void func_801C601C(u32 arg0);
 void runCue103SelectorContext(void) {
   switch (D_80146875) {
   case 0:
-    if (D_80145F09 != 4) {
+    if (workRecordField79Table != 4) {
       func_80150224(7);
       D_80143BB0 = 2;
       D_80146875 = 1;
@@ -227,7 +227,7 @@ void runCue103SelectorContext(void) {
     D_80146866 = 2;
     func_8015C058();
     D_80146258 = (D_80146258 ^ 8) | 0x80;
-    func_801650B4(0, 0x22, 1, 0);
+    addGroupedEntryQuantity(0, 0x22, 1, 0);
     break;
   }
 }

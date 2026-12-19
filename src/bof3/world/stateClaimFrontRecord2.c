@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80143FC8[];
-s32 func_8019601C(void);
+extern u8 recordTable[];
+s32 findFreeRecord(void);
 
 /* @source 0x801F3D50
- * @behavior Asks the shared free-record selector func_8019601C for an index,
+ * @behavior Asks the shared free-record selector findFreeRecord for an index,
  * masks the result to a byte and, unless that byte is 0xFF, marks the selected
  * 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and writes
  * handler selector 0x44 into record byte +5. Takes no arguments and returns
@@ -19,9 +19,9 @@ void stateClaimFrontRecord(void) {
   u8* record;
   s32 index;
 
-  index = func_8019601C() & 0xFF;
+  index = findFreeRecord() & 0xFF;
   if (index != 0xFF) {
-    record = (u8*)(D_80143FC8 + index * 0x74);
+    record = (u8*)(recordTable + index * 0x74);
     record[0] = 1;
     record[5] = 0x44;
   }

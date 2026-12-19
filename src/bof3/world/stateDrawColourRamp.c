@@ -6,7 +6,7 @@ extern u8 D_801F59EC;
 extern u8 tableColourRamp[]; /* @source 0x801F511C @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
-void func_8014E5A0(u32 ot_index, u32 primitive_size);
+void appendRenderPrim(u32 ot_index, u32 primitive_size);
 
 /* @source 0x801F2EA0
  * @behavior Entry 1 of the second byte-1 dispatch table of this overlay
@@ -55,7 +55,7 @@ void stateDrawColourRamp(void) {
     }
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(2, 2, 0x140, 0x140), 0);
-  func_8014E5A0(6, 0xC);
+  appendRenderPrim(6, 0xC);
   quad = (POLY_G4*)g_PrimCursor;
   SetPolyG4(quad);
   quad->r0 = quad->r1 = D_801F59EC;
@@ -73,5 +73,5 @@ void stateDrawColourRamp(void) {
   quad->x3 = 0x140;
   quad->y3 = 0x140;
   SetSemiTrans((POLY_G4*)g_PrimCursor, 1);
-  func_8014E5A0(2, 0x24);
+  appendRenderPrim(2, 0x24);
 }

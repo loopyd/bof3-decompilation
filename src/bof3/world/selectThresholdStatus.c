@@ -2,7 +2,7 @@
 
 extern void func_8016663C(s32 arg0, s32 arg1);
 extern s8 D_801490C7;  /* @source 0x801490C7 @kind data */
-extern u32 D_80144F50; /* @source 0x80144F50 @kind data */
+extern u32 partyMoney; /* @source 0x80144F50 @kind data */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind data */
 
 /* @source 0x801F2C10
@@ -22,7 +22,7 @@ void selectThresholdStatus(void) {
   s32 value;
 
   if (D_801490C7 == 0) {
-    if (D_80144F50 < 0x14u) {
+    if (partyMoney < 0x14u) {
       value = 0x17;
     } else {
       func_8016663C(0x14, 0);

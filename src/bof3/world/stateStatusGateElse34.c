@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* @source 0x801F4A4C
  * @behavior Loads the shared gate byte D_801490C7 with a signed byte read
@@ -32,5 +32,5 @@ void stateStatusGateElse34(void) {
 
   gate = D_801490C7;
   D_801490A8 = 0xFFFFu;
-  D_801448EC = (gate != 0) ? 0x37 : 0x34;
+  fairyProgress = (gate != 0) ? 0x37 : 0x34;
 }

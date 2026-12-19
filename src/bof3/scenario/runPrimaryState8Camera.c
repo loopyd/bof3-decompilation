@@ -41,7 +41,7 @@ extern s16 D_801492DA;
  * @source 0x80145548 @kind data */
 extern u32 D_80145548;
 /* Shared front-end allocator answer byte: the claim arms publish the index
- * func_8019601C answers there and re-read it for every record store, because a
+ * findFreeRecord answers there and re-read it for every record store, because a
  * store through the record table may alias the slot itself. */
 extern u8 D_1F800000[];
 
@@ -51,7 +51,7 @@ extern u8 D_1F800000[];
  * row offset for each access.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector seeded with 0x13 by the two 0x10 and
  * 0x15 seeding arms, with 0x23 by sub-state 10 and with 0x25 by sub-state 19.
  * @source 0x80143FCD @kind unknown
@@ -79,13 +79,13 @@ extern u8 D_80144034[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared transition helper the 3 arm runs with its four arguments. */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared local-mode helper the countdown arm runs with mode 1. */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 /* Shared two-word effect chain helper. */
 void func_80153DE8(void);
 /* Shared sound-cue helper. */
@@ -127,7 +127,7 @@ void stateAdvanceCameraToggle(void);
  * Sub-state 2 ticks the countdown D_80146876 while it reads non-zero and
  * advances to 3 once it reads zero. Sub-state 3 runs func_8015D4F8(0, 0, 0x64,
  * 0x20) and func_801BE1B0(0) and advances to 4. Sub-state 4, once progress
- * reads 0x10, asks the shared allocator func_8019601C for a front-end record
+ * reads 0x10, asks the shared allocator findFreeRecord for a front-end record
  * index, publishes that index in scratchpad byte 0 and, unless the byte reads
  * 0xFF, seeds the 0x74-byte record it selects: byte 0 = 1, byte 5 = 0x13, word
  * 0x64 = -0x344, word 0x68 = the shared coordinate halfword D_801492DA, word
@@ -169,7 +169,7 @@ void stateAdvanceCameraToggle(void);
  * 0x240000 and 0x4A0000 in D_80149308 and D_8014930C, runs func_80153DE8,
  * arms the countdown with 0xA and advances to 0x12. Sub-state 18 ticks the
  * countdown and, once it reads zero, arms the effect bank byte with 0x1F, runs
- * func_8014ECAC(1), adds one to the progress byte, runs func_80161C20(0x49,
+ * setFrontLocalMode(1), adds one to the progress byte, runs func_80161C20(0x49,
  * 0x64, 8) and advances to 0x13. Sub-state 19, once progress reads 0x1C, asks
  * the allocator for a front-end record index, publishes it in scratchpad byte
  * 0 and, unless it reads 0xFF, seeds byte 0 = 1 and byte 5 = 0x25 of the
@@ -246,11 +246,11 @@ void runPrimaryState8Camera(void) {
     if (g_ScenarioProgress != 0x10u) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
       *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x344;
       *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
@@ -345,11 +345,11 @@ void runPrimaryState8Camera(void) {
     if (value == 0x90u) {
       func_8015DF18(0x204);
       D_80146875 = 0xB;
-      index = func_8019601C();
+      index = findFreeRecord();
       slot = D_1F800000;
       slot[0] = index;
       if (index != 0xFFu) {
-        D_80143FC8[(u32)index * 0x74u] = 1;
+        recordTable[(u32)index * 0x74u] = 1;
         D_80143FCD[(u32)slot[0] * 0x74u] = 0x23;
       }
       break;
@@ -417,11 +417,11 @@ void runPrimaryState8Camera(void) {
   case 14:
   case 15:
     if (g_ScenarioProgress == 0x15u) {
-      index = func_8019601C();
+      index = findFreeRecord();
       slot = D_1F800000;
       slot[0] = index;
       if (index != 0xFFu) {
-        D_80143FC8[(u32)index * 0x74u] = 1;
+        recordTable[(u32)index * 0x74u] = 1;
         D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
         *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x2AA;
         *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
@@ -460,7 +460,7 @@ void runPrimaryState8Camera(void) {
       break;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     progress = &g_ScenarioProgress;
     *progress = *progress + 1;
     func_80161C20(0x49, 0x64, 8);
@@ -471,11 +471,11 @@ void runPrimaryState8Camera(void) {
     if (g_ScenarioProgress != 0x1Cu) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x25;
     }
     D_80146875 = 0x14;

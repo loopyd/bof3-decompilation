@@ -11,12 +11,12 @@ extern u8* D_1F800044;
  * and bmagic lifts declare the same prototype. The original keeps only the
  * returned byte as the ready test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling plchar, world,
  * boss and bmagic lifts declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801CF32C
  * @behavior Work-step handler for work byte 3 == 3 of the scratch work object
@@ -25,10 +25,10 @@ extern void func_8014D6B8(u32 flag);
  * code-pointer run based at 0x801D09B0, which the byte-3 dispatcher
  * func_801CEE6C indexes with that record byte scaled by four; no jal in this
  * payload names it, so it is reached through the run alone. It calls the shared
- * readiness helper func_8014DAEC and keeps only the byte that helper returns as
+ * readiness helper stepActiveWorkSequence and keeps only the byte that helper returns as
  * a ready test: while the helper reports not ready the handler writes nothing.
  * Once it reports ready the handler passes the record unsigned byte 8 to the
- * shared resource request helper func_8014D6B8, then re-loads the pointer cell
+ * shared resource request helper selectActiveWorkSequence, then re-loads the pointer cell
  * and advances the record unsigned byte 3, the work-step index, by one, so the
  * next dispatch reaches the word 0x801CF38C at 0x801D09C0. Takes no arguments
  * and returns nothing; reads or writes no other state, and the 0x18-byte frame
@@ -41,8 +41,8 @@ extern void func_8014D6B8(u32 flag);
  */
 void requestResourceHelperReady(
     void) {
-  if (func_8014DAEC()) {
-    func_8014D6B8(D_1F800044[8]);
+  if (stepActiveWorkSequence()) {
+    selectActiveWorkSequence(D_1F800044[8]);
     D_1F800044[3]++;
   }
 }

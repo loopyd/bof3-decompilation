@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 u32 func_80166140(u32 arg0);
 
@@ -53,7 +53,7 @@ void stateStatusSharedOverlay(
   if (D_801490C7 == 0) {
     if (func_80166140(0xC) != 0) {
       D_801490A8 = 6;
-      D_8014933B |= 1;
+      modeAt8014933 |= 1;
     } else {
       D_801490A8 = 7;
     }

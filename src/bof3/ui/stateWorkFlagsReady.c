@@ -14,7 +14,7 @@ void func_8014D290(void);
 
 /*
  * @source 0x8019C910
- * @behavior Runs the shared readiness helper func_8014DAEC and, when it reports
+ * @behavior Runs the shared readiness helper stepActiveWorkSequence and, when it reports
  * ready (non-zero byte), clears the scratchpad work-area flags through
  * stateClearWorkHead; while the helper is not ready the shared main-executable
  * service func_8014D290 runs instead.
@@ -24,7 +24,7 @@ void func_8014D290(void);
  */
 void stateWorkFlagsReady(void)
 {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     stateClearWorkHead();
   } else {
     func_8014D290();

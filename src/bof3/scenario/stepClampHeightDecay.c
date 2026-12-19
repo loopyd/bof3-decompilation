@@ -12,7 +12,7 @@ extern void func_801AFE18(void* arg0);
  * Shared fixed-point distance helper over the word pair passed as (x, z);
  * callers publish its result scaled by 0x10000 and it answers a halfword.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x80178818 @kind unknown
  * Shared in-place direction helper: it takes one three-word direction triple
@@ -78,7 +78,7 @@ void stepClampHeightDecay(
       *(s32*)(base + 0x00) += *(s32*)(base + 0x10);
       *(s32*)(base + 0x04) += *(s32*)(base + 0x14);
       *(s32*)(base + 0x08) += *(s32*)(base + 0x18);
-      dist = func_8015477C(*(s32*)(base + 0x00), *(s32*)(base + 0x04));
+      dist = sampleMapHeight(*(s32*)(base + 0x00), *(s32*)(base + 0x04));
       if (*(s32*)(base + 0x08) < dist) {
         *(s32*)(base + 0x08) = dist;
         *(s32*)(base + 0x18) = 0;

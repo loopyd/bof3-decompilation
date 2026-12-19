@@ -7,7 +7,7 @@
  * guards on its byte 0xB and
  * stateSeedWorkRecord
  * copies its byte 0x27. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -52,7 +52,7 @@ void stepMotionAdjustPair(void) {
   *(s32*)(work + 0x40) = word40;
   *(s32*)(work + 0x44) = word44;
   if (counter == 0) {
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     D_1F800044[2]++;
   }
 }

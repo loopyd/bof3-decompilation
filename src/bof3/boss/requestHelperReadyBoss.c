@@ -10,21 +10,21 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
  * before testing it, so the declared return type is the byte it reports. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling boss and bmagic
  * lifts declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x800C1F38
  * @behavior Work-step handler at index 1 of this overlay's code-pointer run
  *           based at 0x800C27B4, the base word the step dispatcher
  *           func_800C1E70 indexes with work byte 2 scaled by four; run word 1 at
  *           0x800C27B8 holds this address, and no jal in this payload names it.
- *           It calls the readiness helper func_8014DAEC and keeps only that
+ *           It calls the readiness helper stepActiveWorkSequence and keeps only that
  *           helper's returned byte as a ready test. While the helper reports not
  *           ready the handler writes nothing at all. Once it reports ready the
- *           handler requests resource 3 through func_8014D6B8, then loads the
+ *           handler requests resource 3 through selectActiveWorkSequence, then loads the
  *           scratch work object published at the pointer cell
  *           0x1F800044 and advances that object's unsigned byte 2, the step
  *           index, by one, so the next dispatch selects the handler at index 2
@@ -39,8 +39,8 @@ extern void func_8014D6B8(u32 flag);
  */
 void requestHelperReadyBoss(
     void) {
-  if (func_8014DAEC()) {
-    func_8014D6B8(3);
+  if (stepActiveWorkSequence()) {
+    selectActiveWorkSequence(3);
     scratchpadWorkPointer[2]++;
   }
 }

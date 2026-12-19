@@ -4,7 +4,7 @@
  * @behavior draws the two stacked AREA030 status boxes at the requested origin: submits
  * the inset panel rectangles 0x8A by 0x3A at y + 2 and 0x8A by 0x5C at y +
  * 0x42 through drawFramedTexturedPanel with the shared CLUT-bank byte
- * D_80144952 as the trailing argument, selects graphics mode 9/1, and then
+ * clutBank as the trailing argument, selects graphics mode 9/1, and then
  * repeats one box body at the rows y and y + 0x40. Each box body draws the
  * 0x25 sprite at x, ten 0x26 sprites spaced eight pixels from x + 0x20, the
  * 0x27 and 0x28 sprites at x + 0x70 and x + 0x88 on the box row, the two
@@ -26,7 +26,7 @@ void drawStatusBoxPair(s16 x, s16 y) {
   u8* clutBank;
   s32 i;
 
-  clutBank = &D_80144952;
+  clutBank = &clutBank;
   drawFramedTexturedPanel((u16)x, (u16)(y + 2), 0x8A, 0x3A, 0x80, *clutBank);
   drawFramedTexturedPanel((u16)x, (u16)(y + 0x42), 0x8A, 0x5C, 0x80, *clutBank);
   submitTpageDrawMode(9, 1);

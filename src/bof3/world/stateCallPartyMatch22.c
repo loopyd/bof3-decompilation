@@ -5,7 +5,7 @@
 extern u8 D_80146254;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80143BB0 @kind unknown — shared front-end phase byte. */
 extern u8 D_80143BB0;
 
@@ -28,7 +28,7 @@ void func_80150224(s32 arg0);
  *           it walks the four candidate party bytes of the local table at
  *           0x801F4A74 in order and, for each candidate, scans the D_80146254
  *           live 0x140-byte-stride local work records for one whose party byte
- *           (+0x79, at D_80145F09) equals it. On the first match it starts that
+ *           (+0x79, at workRecordField79Table) equals it. On the first match it starts that
  *           candidate's front-end action - the paired halfword entry of the
  *           local table at 0x801F4A78 through func_80150224 - publishes phase 2
  *           in the shared front-end phase byte D_80143BB0 and returns, so the
@@ -36,7 +36,7 @@ void func_80150224(s32 arg0);
  *           at all while the record count is zero. The record count is read once
  *           for the shared inner entry test and re-read for each candidate pass
  *           because the body calls out. The inner loop keeps the record offset
- *           in its own local so the D_80145F09 access stays the folded
+ *           in its own local so the workRecordField79Table access stays the folded
  *           lui/addu/lbu form rather than a hoisted table base, while the paired
  *           action entry stays a loop-invariant pointer in a saved register.
  *           The four candidate bytes and the four action ids come from this
@@ -67,7 +67,7 @@ void stateCallPartyMatch2(
   for (i = 0; i < 4; i++) {
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
-      if (D_80145F09[offset] == D_801F4A74[i]) {
+      if (workRecordField79Table[offset] == D_801F4A74[i]) {
         func_80150224(D_801F4A78[i]);
         D_80143BB0 = 2;
         return;

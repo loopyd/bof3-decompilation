@@ -6,7 +6,7 @@
 
 /* ---- callback scheduler ---- */
 void func_8014B73C(void);
-void func_8014B854(s32 slot_index, void (*callback)(void));
+void installCallbackSlot(s32 slot_index, void (*callback)(void));
 void func_8014B87C(u16 countdown);
 void func_8014B8B0(void);
 
@@ -20,7 +20,7 @@ s32  func_80162D00(void);
 
 
 /* ---- game front ---- */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_80158DB8(u8 menu_id, u8 mode);
 void func_80161808(u32 layout_bank);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);

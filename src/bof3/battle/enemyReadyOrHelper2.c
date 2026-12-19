@@ -18,5 +18,5 @@ u8 enemyReadyOrHelper2(void) {
       ((BATTLE_ENEMY_WORD_104(enemy) & 0x10u) == 0u)) {
     return 1u;
   }
-  return func_8014DAEC();
+  return stepActiveWorkSequence();
 }

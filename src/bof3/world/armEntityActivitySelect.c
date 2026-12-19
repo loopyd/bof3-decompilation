@@ -1,6 +1,6 @@
 #include "bof3/world/area00813_internal.h"
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F357C
  * @behavior selects area mode 14 when the shared high-bit flag is set;
@@ -26,15 +26,15 @@ void armEntityActivitySelect(void) {
   } else {
     state = g_areaWork;
     entityIndex = state->entityIndex;
-    previous = (World00Area008State*)&D_80146888[entityIndex];
+    previous = (World00Area008State*)&workRecordTable[entityIndex];
     /* The selected work-area entity is the record the mode handlers install
      * as the scratch state, so its activity flag is byte 0 of that record. */
     ((World00Area008Entity*)previous)->flags |= 0x40;
     previous = g_areaWork;
-    work = (World00Area008State*)&D_80146888[previous->entityIndex];
+    work = (World00Area008State*)&workRecordTable[previous->entityIndex];
     D_80146866 = 3;
     g_areaWork = work;
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
     previous->mode = 1;
     g_areaWork = previous;
   }

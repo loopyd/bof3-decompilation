@@ -82,7 +82,7 @@ extern u8 D_1F800000[];
  * record index. The record stride the index scales by is 0x74.
  * @source 0x80143FC8 @kind data
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* @source 0x80143FCD @kind data
  */
@@ -119,7 +119,7 @@ extern s16 D_801492DA;
 /* Shared front-end mode helper of the main executable.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared front-end action helper of the main executable.
  * @source 0x80150224 @kind function
@@ -151,7 +151,7 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  * claimed record index, 0xFF when the table is full.
  * @source 0x8019601C @kind function
  */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared front selector/context setter of the shared executable, outside this
  * payload.
@@ -185,7 +185,7 @@ extern void func_801C601C(u32 arg0);
  * (0x801C601C) with 0 and advances the sub-state byte to 2.
  *
  * Sub-state 2 returns unless g_ScenarioProgress reads 2; otherwise it sets
- * front-end mode 0xE through func_8014ECAC (0x8014ECAC), arms the shared effect
+ * front-end mode 0xE through setFrontLocalMode (0x8014ECAC), arms the shared effect
  * bank byte D_8014832E (0x8014832E) to 0x1F and advances the sub-state byte to
  * 3. Sub-state 3 returns while the shared header gate halfword D_80143C40
  * (0x80143C40) reads nonzero; otherwise it queues front-end cue func_80161C20
@@ -193,10 +193,10 @@ extern void func_801C601C(u32 arg0);
  * sub-state byte to 4.
  *
  * Sub-state 4 returns unless g_ScenarioProgress reads 5. Otherwise it claims a
- * front-end record by storing the answer of func_8019601C (0x8019601C) in the
+ * front-end record by storing the answer of findFreeRecord (0x8019601C) in the
  * scratchpad byte at 0x1F800000 and, when that byte is not 0xFF, seeds the
  * record at the 0x74-byte stride scaled by that byte: the record flag byte
- * D_80143FC8 (0x80143FC8) takes 1, the byte D_80143FCD (0x80143FCD) takes
+ * recordTable (0x80143FC8) takes 1, the byte D_80143FCD (0x80143FCD) takes
  * 0x13, the word at D_8014402C (0x8014402C) takes the signed halfword
  * D_801492D8 (0x801492D8), the word at D_80144030 (0x80144030) takes the
  * signed halfword D_801492DA (0x801492DA), the word at D_80144034 (0x80144034)
@@ -206,7 +206,7 @@ extern void func_801C601C(u32 arg0);
  * Sub-state 5 returns unless g_ScenarioProgress reads 6, calls func_8015BBA4
  * (0x8015BBA4) with (-0x50, -2) and advances the sub-state byte to 6 only when
  * its answer is 0. Sub-state 6 returns unless g_ScenarioProgress reads 8, sets
- * front-end mode 0xD through func_8014ECAC and advances the sub-state byte to
+ * front-end mode 0xD through setFrontLocalMode and advances the sub-state byte to
  * 7. Sub-state 7 returns while D_80143C40 reads nonzero; otherwise it clears
  * D_8014832E, stores 9 in g_ScenarioProgress, starts front-end action 4 through
  * func_80150224 (0x80150224), latches the shared phase byte D_80143BB0
@@ -259,7 +259,7 @@ void runRecordSeedSelectorSequence(void) {
     if (g_ScenarioProgress != 2) {
       break;
     }
-    func_8014ECAC(0xE);
+    setFrontLocalMode(0xE);
     D_8014832E = 0x1F;
     D_80146875 = 3;
     break;
@@ -274,9 +274,9 @@ void runRecordSeedSelectorSequence(void) {
     if (g_ScenarioProgress != 5) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x13;
       *(s32 *)(D_8014402C + D_1F800000[0] * 116) = D_801492D8;
       *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
@@ -298,7 +298,7 @@ void runRecordSeedSelectorSequence(void) {
     if (g_ScenarioProgress != 8) {
       break;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 7;
     break;
   case 7:

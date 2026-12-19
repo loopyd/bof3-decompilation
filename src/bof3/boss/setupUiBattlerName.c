@@ -37,7 +37,7 @@ extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-record pointer cell. The original re-reads the cell before
  * each access because the stores through the loaded record may alias the cell,
@@ -61,7 +61,7 @@ void func_801501E4(void *destination, void *source, u32 count); /* @source 0x801
 u32 func_801502D0(u32 texture_id); /* @source 0x801502D0 */
 void setupEventDispatchSlot(u8 kind, u8 arg1, u8 arg2, u8 row, u32 texture); /* @source 0x801DE560 */
 void func_801C1254(u32 arg0, u32 arg1); /* @source 0x801C1254 */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1F24
  * @behavior Entry 1 of this payload's handler run at 0x800C26D4, the run
@@ -100,9 +100,9 @@ void setupUiBattlerName(
   D_800C26E0 = 0;
   func_801C1254(1u, 1u);
   D_1F800044[0x29] = 4;
-  work = (Boss01316WorkTail *)D_801EB4E8;
+  work = (Boss01316WorkTail *)battleCurrentEnemyWork;
   work->data_row = &D_800C25FC;
-  func_8014D6B8((u8)(D_1F800044[8] + 4));
+  selectActiveWorkSequence((u8)(D_1F800044[8] + 4));
   {
     u8 *flags = &D_801462ED;
     *flags |= 0x40;

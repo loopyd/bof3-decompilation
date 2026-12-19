@@ -3,11 +3,11 @@
 /* Shared front-end state-entry progress byte of the main executable. The
  * dispatch reads it with lb, so it is declared signed here; the state stores
  * go through the one address taken into a local pointer. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared state-entry selector byte cleared together with the progress byte by
  * the two release arms. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared halfword countdown the four arms tick; at zero the guard arms reload
  * 0x0F. */
@@ -38,7 +38,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
 
 /* @source 0x801F2C04
  * @behavior Four-state overlay front-end sequence keyed by the shared
- *           state-entry progress byte D_801448EC, read once as a signed byte
+ *           state-entry progress byte fairyProgress, read once as a signed byte
  *           through an address local kept in $s0 for the state store. State 0,
  *           when the shared word D_80149314 reads 0x4400, stores 0x6200 into
  *           it, subtracts 0x1E from the halfword D_80149322 and rebases the
@@ -49,7 +49,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           the progress byte to 1. State 1 counts D_801448EE down and, at
  *           zero, requests front selector context 0xAD with 0x120000,
  *           0x460000 and kind 0x81 through func_8019FA28 before clearing
- *           D_801448EB and the progress byte. State 10 repeats the state 0
+ *           uiMode and the progress byte. State 10 repeats the state 0
  *           shape on the pair 0x6C00/0x4E00 with +0x1E and +0x1E0000 and
  *           advances to 11; state 11 repeats the state 1 shape with context
  *           words 0x310000, 0x600000 and kind 0x82. Any other progress value
@@ -64,7 +64,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
 void stateFrontendOffsetSequence(void) {
   s8* state;
 
-  state = &D_801448EC;
+  state = &fairyProgress;
   switch (*state) {
   case 0:
     if (D_80149314 == 0x4400u) {
@@ -94,7 +94,7 @@ void stateFrontendOffsetSequence(void) {
       break;
     }
     func_8019FA28(0xAD, 0x120000, 0x460000, 0x81);
-    D_801448EB = 0;
+    uiMode = 0;
     *state = 0;
     break;
   case 10:
@@ -125,7 +125,7 @@ void stateFrontendOffsetSequence(void) {
       break;
     }
     func_8019FA28(0xAD, 0x310000, 0x600000, 0x82);
-    D_801448EB = 0;
+    uiMode = 0;
     *state = 0;
     break;
   }

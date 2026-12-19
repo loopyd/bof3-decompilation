@@ -24,7 +24,7 @@ extern s16 D_1F800008; /* @source 0x1F800008 @kind data */
 /* The one projected vertex both projections of a pass share: x is cleared per
  * vertex, y is the sampled radial offset the pass's scale produces and z is the
  * negated index shifted left six. */
-extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Resident helpers, all in the shared main executable rather than this
  * overlay: the graphic-type query the draw-mode tpage follows, the radial
@@ -115,7 +115,7 @@ void renderScaledLineCounted(
   D_1F800008 = ((u8 *)g_battle_work)[0x0A];
   i = 1;
   D_1F800004 = rand() & 0x3F;
-  vertex = &D_1F800014;
+  vertex = &scratchpadVectors;
   vertex->vx = 0;
   sample = mathSineFixed(D_1F800002);
   SPAD_REF(s16, 0x18u) = 0;
@@ -126,7 +126,7 @@ void renderScaledLineCounted(
     prim = (LINE_G2 *)g_PrimCursor;
     func_8017AA94(prim);
     SetSemiTrans(prim, 1);
-    RotTransPers(&D_1F800014, (long *)&prim->x0, &projected, &depth);
+    RotTransPers(&scratchpadVectors, (long *)&prim->x0, &projected, &depth);
 
     if (rand() & 1) {
       D_1F800000 = (rand() & 0x1F) + 0xA0;

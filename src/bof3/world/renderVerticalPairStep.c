@@ -8,10 +8,10 @@ extern u8* D_1F800044;
 
 /* Shared distance query of the main executable: it answers the 16.16 distance
  * between the two point words this overlay hands it. */
-extern s32 func_8015477C(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Shared main-RAM flag bank, outside this overlay's payload. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared flag tester and sound-cue dispatcher of the main executable, both
  * outside this overlay's payload; Splat binds them by their raw names. */
@@ -84,7 +84,7 @@ void renderVerticalPairStep(void) {
   FIELD_REF(s32, D_1F800044, 0xCu) = 0x5C0000;
   FIELD_REF(s32, D_1F800044, 0x18u) = 0x5C0000;
   FIELD_REF(s32, D_1F800044, 0x10u) = 0x98000;
-  FIELD_REF(s16, D_1F800044, 0x3Eu) = func_8015477C(
+  FIELD_REF(s16, D_1F800044, 0x3Eu) = sampleMapHeight(
       FIELD_REF(s32, D_1F800044, 0xCu),
       (FIELD_REF(s32, D_1F800044, 0x1Cu) + 0x98000) / 2);
   probeAxisFoundOctant(0);
@@ -120,7 +120,7 @@ void renderVerticalPairStep(void) {
     i++;
   } while (i < 2);
 
-  if (func_8015B5D4((u32)&D_80144F28, 0x5C) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x5C) != 0) {
     func_8015DF18(0x206);
     D_1F800044[1] = 3;
   }

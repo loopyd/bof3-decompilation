@@ -2,7 +2,7 @@
 
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* @source 0x80143FC8 @kind table */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* @source 0x801F7E6C
  * @behavior Entry 1 of the overlay's three-word work-object handler table
@@ -11,7 +11,7 @@ extern u8 D_80143FC8[];
  * the work object published at scratchpad pointer slot 0x1F800044 and calls
  * with no arguments: it claims five front-end records into that work object's
  * five record-pointer slots at offset 0x0C, taking one record index per
- * iteration from func_8019601C and keeping the slot untouched when that index
+ * iteration from findFreeRecord and keeping the slot untouched when that index
  * reads 0xFF. The claimed record is row (index * 0x74) of the front-end record
  * table at 0x80143FC8: byte 0x00 is set to 1, byte 0x06 to 0, byte 0x05 to
  * 0x21, the words at 0x0C, 0x10 and 0x14 are copied from the work object's
@@ -50,9 +50,9 @@ void claimWorkRecordSlots(
   work = scratchpadWorkPointer;
   records = (u8 **)(work + 0x0C);
   for (i = 0; i < 5; i++) {
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFFu) {
-      record = &D_80143FC8[index * 0x74];
+      record = &recordTable[index * 0x74];
       records[i] = record;
       record[0] = 1;
       record[6] = 0;

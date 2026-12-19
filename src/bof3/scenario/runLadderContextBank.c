@@ -44,7 +44,7 @@ void func_801BE1B0(u32 arg0);
  *   runs the shared mode helper func_801BE1B0 with mode 6 and advances to
  *   sub-state 1. Sub-state 1 waits for the shared progress byte
  *   g_ScenarioProgress (0x80146864, read with lbu) to read 0x21, then asks the
- *   shared front-end mode setter func_8014ECAC for mode 0xD and advances to
+ *   shared front-end mode setter setFrontLocalMode for mode 0xD and advances to
  *   sub-state 2. Sub-state 2 waits for the shared gate halfword D_80143C40
  *   (0x80143C40, read with lhu) to read zero, clears the shared phase byte
  *   D_8014832E (0x8014832E), dispatches action 0x16 through the shared action
@@ -109,7 +109,7 @@ void runLadderContextBank(void) {
     if (g_ScenarioProgress != 0x21) {
       break;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 2;
     break;
   case 2:

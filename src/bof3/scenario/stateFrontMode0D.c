@@ -15,7 +15,7 @@ extern u8 D_80146875;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015B5A8(u32 arg0, s32 arg1);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -38,7 +38,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * switch without it emits a seven-word table and a bound of 7.
  * Sub-state 0 advances the sub-state to 1, sets bit 0x0B of the shared flag
  * word D_8014686C, sets bit 3 of the shared mode halfword D_80146258 and sets
- * front-end mode 0xD through func_8014ECAC. Sub-state 1, once the shared gate
+ * front-end mode 0xD through setFrontLocalMode. Sub-state 1, once the shared gate
  * halfword D_80143C40 reads zero, clears the shared effect-bank byte
  * D_8014832E, runs the shared field-record reinitializer func_801C16B8,
  * advances to 2 and runs func_8015D554(0, 0, 4, 0x1E). Sub-state 2 runs
@@ -61,7 +61,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * (0x801FB204) and stateRequestContext4E (0x801F9148), with this span's own
  * case set, flag indices, settings and context bundles read from its bytes. The
  * name records the evidenced front-end mode 0xD that sub-state 0 sets through
- * func_8014ECAC and that opens the eight-sub-state sequence.
+ * setFrontLocalMode and that opens the eight-sub-state sequence.
  * @status exact
  * @match 100.00
  * @residual none
@@ -72,7 +72,7 @@ void stateFrontMode0D(void) {
     D_80146875 = 1;
     func_8015B580(D_8014686C, 0xB);
     D_80146258 |= 8;
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     break;
   case 1:
     if (D_80143C40 != 0) {

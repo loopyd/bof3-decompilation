@@ -7,7 +7,7 @@ typedef struct Magic114Endpoint {
 } Magic114Endpoint;
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern Magic114Endpoint edgeEndpoints[]; /* @source 0x801F11F4 @kind data */
 extern void setupWorkViewMatrix(void); /* @source 0x801EF6A8 */
 extern void func_801DD350(s32 work); /* @source 0x801DD350 */
@@ -57,7 +57,7 @@ void renderEdgeTriangleRing(void) {
     renderUvTrianglePacket(keys);
     index++;
   } while (index < 8);
-  renderLinkCellPackets(FIELD_REF(u32, D_801EB4E0, 0x34u),
-                FIELD_REF(u32, D_801EB4E0, 0x38u), keys, packets, 8, 0x1C, 2);
+  renderLinkCellPackets(FIELD_REF(u32, record801EB4E0, 0x34u),
+                FIELD_REF(u32, record801EB4E0, 0x38u), keys, packets, 8, 0x1C, 2);
   PopMatrix();
 }

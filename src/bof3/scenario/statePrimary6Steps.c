@@ -69,19 +69,19 @@ extern u8 D_80146254;
  * 0x80145E90.
  * @source 0x80145F09 @kind unknown
  */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 
 /* Shared position halfword the move-helper arms pass as the second coordinate.
  * @source 0x801492DA @kind data
  */
 extern s16 D_801492DA;
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte, byte 1 and byte 5 the seeding arms
  * write.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FC9 @kind table
  */
 extern u8 D_80143FC9[];
@@ -114,7 +114,7 @@ extern u8 D_80145E90;
 /* Shared 0x2E8-byte effect row the first arm hands to the flag helper.
  * @source 0x80144F28 @kind unknown
  */
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 
 /* Shared object-index cell: the seeding arms read the byte helper's answer back
  * from it for every row cell after the first.
@@ -155,7 +155,7 @@ extern u8 D_1F800000[];
 u16 audioActionPresentCandidate(
     u8* candidates, s16* actions);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_8015C088(void);
 void func_801BE1B0(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -164,7 +164,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(s32 action_id);
 void func_8015C058(void);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
@@ -193,7 +193,7 @@ void averagePaletteChannels(void);
  *           on the front-end phase byte. Sub-state 0x0B walks the
  *           0x140-byte-stride work records through the scratchpad index byte
  *           until one carries party byte 4. Sub-states 0x0C, 0x0D and 0x40 to
- *           0x42 claim the object row the byte helper func_8019601C answers from
+ *           0x42 claim the object row the byte helper findFreeRecord answers from
  *           the shared object-index cell and raise the row colour bytes, while
  *           0x0E to 0x11, 0x15 and 0x43 to 0x45 stage the effect rows of the
  *           three effect helpers and 0x12, 0x13 and 0x46 to 0x48 seed the
@@ -228,7 +228,7 @@ void statePrimary6Steps(void) {
     if (D_80146867 != 0x14) {
       return;
     }
-    func_8015B580((u32)D_80144F28, 0x4E);
+    func_8015B580((u32)exeFlagBank, 0x4E);
     resolveFrontSelection(0xAC, 0x260000, 0x360000, 0x84);
     D_80146875 = 2;
     return;
@@ -236,7 +236,7 @@ void statePrimary6Steps(void) {
     if (D_80143C40 != 0) {
       return;
     }
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
       return;
     }
     audioActionPresentCandidate(
@@ -262,7 +262,7 @@ void statePrimary6Steps(void) {
   case 5: {
     u8* progress;
 
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
       return;
     }
     progress = &g_ScenarioProgress;
@@ -312,7 +312,7 @@ void statePrimary6Steps(void) {
       do {
         u8* index = D_1F800000;
         offset = (u32)*index * 0x140;
-        if (D_80145F09[offset] == 4) {
+        if (workRecordField79Table[offset] == 4) {
           func_801BE1B0(6);
           return;
         }
@@ -328,10 +328,10 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0x23) {
       return;
     }
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     D_801FC4C0 = object_index;
     if (object_index != 0xFF) {
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FC4C0 * 0x74u] = 0x94;
     }
     D_80146876 = 0x5A;
@@ -365,7 +365,7 @@ void statePrimary6Steps(void) {
       return;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0x10;
     return;
   case 0x10: {
@@ -388,7 +388,7 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     func_8015D4F8(D_80181EBA[(u32)D_80145029 * 4],
                   D_80181EBB[(u32)D_80145029 * 4], 0x64, 0x20);
     D_80146875 = 0x13;
@@ -430,7 +430,7 @@ void statePrimary6Steps(void) {
     }
     D_8014832E = 0x1F;
     averagePaletteChannels();
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     state = &D_80146875;
     *state = *state + 1;
     return;
@@ -458,7 +458,7 @@ void statePrimary6Steps(void) {
     if (--*count != 0) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = D_80146875 + 1;
     return;
   }
@@ -617,10 +617,10 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0x14) {
       return;
     }
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     D_801FC4C0 = object_index;
     if (object_index != 0xFF) {
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FC4C0 * 0x74u] = 0x94;
       D_80143FC9[(u32)D_801FC4C0 * 0x74u] = 3;
     }
@@ -637,10 +637,10 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0x15) {
       return;
     }
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     D_801FC4C0 = object_index;
     if (object_index != 0xFF) {
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FC4C0 * 0x74u] = 0x94;
       D_80143FC9[(u32)D_801FC4C0 * 0x74u] = 3;
     }
@@ -655,10 +655,10 @@ void statePrimary6Steps(void) {
     if (g_ScenarioProgress != 0x16) {
       return;
     }
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     D_801FC4C0 = object_index;
     if (object_index != 0xFF) {
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FC4C0 * 0x74u] = 0x94;
       D_80143FC9[(u32)D_801FC4C0 * 0x74u] = 3;
     }
@@ -683,7 +683,7 @@ void statePrimary6Steps(void) {
     if (D_80143C40 != 0) {
       return;
     }
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
       return;
     }
     func_80161BBC(0x50);
@@ -702,7 +702,7 @@ void statePrimary6Steps(void) {
     D_80146875 = 0x46;
     return;
   case 0x46:
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
       return;
     }
     func_8015B580(D_8014686C, 0x14);
@@ -728,7 +728,7 @@ void statePrimary6Steps(void) {
   case 0x48: {
     u8* progress;
 
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1u) != 0) {
       return;
     }
     D_80146875 = 0x49;

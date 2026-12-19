@@ -42,7 +42,7 @@ void buildRankingList(void) {
     count = 0u;
     while (count < 3u) {
       if ((flaggedActorMode == 0u) ||
-          ((D_80145FB8[count].flags_00 & 0x8000u) != 0u)) {
+          ((battlerFlagRecords[count].flags_00 & 0x8000u) != 0u)) {
         if (isBattlerActorEligible(count) != 0u) {
           u16 value;
 
@@ -63,7 +63,7 @@ void buildRankingList(void) {
     phase_value = 0u;
     while ((u8)phase_value < 3u) {
       if ((flaggedActorMode == 0u) ||
-          ((D_80145FB8[(u8)phase_value].flags_00 & 0x8000u) != 0u)) {
+          ((battlerFlagRecords[(u8)phase_value].flags_00 & 0x8000u) != 0u)) {
         if (isBattlerActorEligible((u8)phase_value) != 0u) {
           u32 local_row_offset;
           u32 rank;

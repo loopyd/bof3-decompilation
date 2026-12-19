@@ -16,7 +16,7 @@ extern u8 *D_8014637C; /* @source 0x8014637C @kind unknown */
 /* Shared battle work-record pointer in main RAM, outside this overlay image and
  * bound by the target's generated undefined_syms_auto.txt. This body reads its
  * words 0x34, 0x38 and 0x3C as the origin the scaled offsets are added to. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad word 0x1F800004, the scratchpad phase cell the sampler pair
  * reads back after this body publishes it, kept address-anchored as a named
@@ -40,7 +40,7 @@ extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern void func_801DD350(u8 *arg0); /* @source 0x801DD350 */
 extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
-extern void func_8014D6B8(s32 arg0); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(s32 arg0); /* @source 0x8014D6B8 */
 extern s32 func_8017A138(s32 arg0, s32 arg1); /* @source 0x8017A138 */
 
 /* @source 0x801EF118
@@ -65,7 +65,7 @@ extern s32 func_8017A138(s32 arg0, s32 arg1); /* @source 0x8017A138 */
  *           and 0x44, zero at work byte 0x48, 2 at work byte 0x27, 1 at work
  *           byte 0x28, zero at work bytes 0x24, 0x5C, 0x5D, 0x5E, 0x5F, 0x2A,
  *           0x29-offset word 0x2C and byte 0x2B, with 4 at work byte 0x29, and
- *           calls func_8014D6B8 with selector 0. It then reads work words 0xC,
+ *           calls selectActiveWorkSequence with selector 0. It then reads work words 0xC,
  *           0x34, 0x10 and 0x38, calls func_8017A138 with the two differences,
  *           stores 3 at work byte 9 and the answer at work word 0x18, stores 4
  *           at work byte 0xA and increments work byte 2. Takes no arguments and
@@ -115,11 +115,11 @@ void stateInitProjectRecord(void) {
     D_1F800004 = kind;
     value = mathSineFixed(kind) * *scale;
     workC = g_battle_work;
-    *(u32 *)(workC + 0xC) = *(u32 *)(D_801EB4E0 + 0x34) + value;
+    *(u32 *)(workC + 0xC) = *(u32 *)(record801EB4E0 + 0x34) + value;
     value = mathCosineFixed(D_1F800004) * *scale;
     workD = g_battle_work;
-    *(u32 *)(workD + 0x10) = *(u32 *)(D_801EB4E0 + 0x38) + value;
-    *(u32 *)(workD + 0x14) = *(u32 *)(D_801EB4E0 + 0x3C);
+    *(u32 *)(workD + 0x10) = *(u32 *)(record801EB4E0 + 0x38) + value;
+    *(u32 *)(workD + 0x14) = *(u32 *)(record801EB4E0 + 0x3C);
     workD[0x25] = 0x1D;
     g_battle_work[0x26] = 0xC0;
     scaleWork = g_battle_work;
@@ -138,7 +138,7 @@ void stateInitProjectRecord(void) {
     clearWork = g_battle_work;
     *(u16 *)(clearWork + 0x2C) = 0;
     clearWork[0x2B] = 0;
-    func_8014D6B8(0);
+    selectActiveWorkSequence(0);
     readWork = g_battle_work;
     heading =
         func_8017A138(*(s32 *)(readWork + 0xC) - *(s32 *)(readWork + 0x34),

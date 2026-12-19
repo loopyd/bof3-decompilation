@@ -16,7 +16,7 @@ void stateIndexedScaledFrame(
     void);
 void stateIndexedFlagDraw(
     void);
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 
 /* @source 0x801F4150
@@ -29,7 +29,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  *           byte two cursor steps into table 0x801F51B0 shifted left 16 and
  *           the record word at 0x38 the same way from table 0x801F51B1, so the
  *           pair is the cell coordinate of the indexed slot. Calls the shared
- *           distance helper func_8015477C with that coordinate pair and stores
+ *           distance helper sampleMapHeight with that coordinate pair and stores
  *           minus half of the returned signed distance less the
  *           cursor-indexed halfword of table 0x801F51B4 into the record
  *           halfword at 0x3E, then advances the cursor byte at 0x0B. Probes
@@ -62,7 +62,7 @@ void stateCoordinateTablesHalf(
   *(u32*)(cell + 0x34) = (u32)D_801F51B0[cell[0xB] * 2] << 16;
   y = (s32)((u32)D_801F51B1[cell[0xB] * 2] << 16);
   *(u32*)(cell + 0x38) = y;
-  distance = func_8015477C(*(s32*)(cell + 0x34), y);
+  distance = sampleMapHeight(*(s32*)(cell + 0x34), y);
 
   target = scratchpadWorkPointer;
   ((WorkRecord801F4150*)target)->unk_3E = (u16)(-distance / 2 - D_801F51B4[target[0xB]]);

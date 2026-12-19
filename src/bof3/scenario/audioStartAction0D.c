@@ -25,7 +25,7 @@ extern u8 D_80146875;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -38,7 +38,7 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 void func_801BE1B0(u32 arg0);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_801C601C(u32 arg0);
 
 /* @source 0x801F87C4
@@ -65,13 +65,13 @@ void func_801C601C(u32 arg0);
  * g_ScenarioProgress and calls func_8015D404(0, 2). Sub-state 0x1D, once
  * g_ScenarioProgress reads 0x32, runs func_80161C20(0x39, 0x64, 8) and advances
  * to 0x1F. Sub-state 0x1F, once g_ScenarioProgress reads 0x50, calls
- * func_8015D404(0, 1), sets front-end mode 0xD through func_8014ECAC and
+ * func_8015D404(0, 1), sets front-end mode 0xD through setFrontLocalMode and
  * advances to 0x20. Sub-state 0x20, once the shared gate halfword D_80143C40
  * reads zero, clears the shared effect-bank byte D_8014832E, runs
  * func_8015D300(0, 3, 0x64, 0x64), starts audio action 0x13, latches D_80143BB0
  * to 2 and advances to 0x21. Sub-state 0x21, once D_80143BB0 reads anything
  * other than 2, sets bit 8 of the shared flag word D_8014686C, calls
- * func_801C1DF0(0), advances to 0x22 and stores 0x51 into g_ScenarioProgress.
+ * dispatchSceneHandler(0), advances to 0x22 and stores 0x51 into g_ScenarioProgress.
  * Sub-state 0x22, once D_80143BB0 reads zero, stores 5 into D_80146866,
  * advances to 0x23, requests the shared selector context bundle
  * resolveFrontSelection(0x34, 0x850000, 0x150000, 0x89) and stores 0x38 in D_80143F1F.
@@ -167,7 +167,7 @@ void audioStartAction0D(void) {
   case 0x1F:
     if (g_ScenarioProgress == 0x50) {
       func_8015D404(0, 1);
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x20;
     }
     break;
@@ -183,7 +183,7 @@ void audioStartAction0D(void) {
   case 0x21:
     if (D_80143BB0 != 2) {
       func_8015B580(D_8014686C, 8);
-      func_801C1DF0(0);
+      dispatchSceneHandler(0);
       D_80146875 = 0x22;
       g_ScenarioProgress = 0x51;
     }

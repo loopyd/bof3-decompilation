@@ -10,7 +10,7 @@ void func_801C1630(void);
 
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at D_80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80144908 @kind unknown — six-byte party-id mirror of the live local
  * work records, whose upper three slots are the parallel list at D_8014490B;
  * this callback writes only its first slot. */
@@ -31,7 +31,7 @@ extern u8 D_80146254;
  * first slot of the D_80144908 party mirror, so that slot ends up holding the
  * last qualifying party id the walk visited. In the first loop the counter is a
  * zero-extended u8 bounded by an unsigned compare against 3, the record is
- * addressed as D_80145F09 + counter * 0x140, the two comparison constants stay
+ * addressed as workRecordField79Table + counter * 0x140, the two comparison constants stay
  * in $a3 and $a2 and the mirror base in $a1 across the whole loop, and the
  * guard's store keeps the byte it tested while the snapshot reloads the record
  * byte after it. The second loop re-invokes the party helper func_801C1ABC with
@@ -65,7 +65,7 @@ extern u8 D_80146254;
  * bytes; giving the snapshot its own `step` local, so that each block computes
  * the stride from `i` and both subscript addresses fold into $at, measured 66 of
  * 66 at 264 bytes with no first difference. Spelling the stride inline in the
- * subscript instead makes the compiler hoist the D_80145F09 address into a
+ * subscript instead makes the compiler hoist the workRecordField79Table address into a
  * register, which measured 48 of 66 at the same 264 bytes.
  */
 void snapshotPartyPartyMirror(void) {
@@ -76,11 +76,11 @@ void snapshotPartyPartyMirror(void) {
 
   for (i = 0; i < 3; i++) {
     offset = i * 0x140;
-    if (D_80145F09[offset] != 7 && D_80145F09[offset] != 4) {
-      D_80144908[0] = D_80145F09[offset];
+    if (workRecordField79Table[offset] != 7 && workRecordField79Table[offset] != 4) {
+      D_80144908[0] = workRecordField79Table[offset];
     }
     step = i * 0x140;
-    slots[i] = D_80145F09[step];
+    slots[i] = workRecordField79Table[step];
   }
   for (i = 0; i < 3; i++) {
     func_801C1ABC(slots[i]);

@@ -12,9 +12,9 @@ void claimRecordSlot(void) {
   World00Area027Record* record;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFF) {
-    record = &D_80143FC8[index];
+    record = &recordTable[index];
     record->flags_00 = 1;
     record->unk_05 = 0x2F;
   }

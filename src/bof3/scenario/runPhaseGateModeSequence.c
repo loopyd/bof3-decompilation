@@ -51,7 +51,7 @@ extern u8 D_8014832E;
  * record mode named by its argument.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared front-end action helper of the main executable: it starts the action
  * its argument ids.
@@ -101,7 +101,7 @@ extern void func_801C16B8(void);
  * Sub-state 0 returns while the shared phase byte D_80143BB0 (0x80143BB0)
  * reads 2. Otherwise it reads the shared scenario progress byte
  * g_ScenarioProgress (0x80146864): at 0x64 it clears that byte, advances the
- * sub-state to 1, sets front-end mode 0xD through func_8014ECAC (0x8014ECAC),
+ * sub-state to 1, sets front-end mode 0xD through setFrontLocalMode (0x8014ECAC),
  * runs func_801C16B8 (0x801C16B8) and requests func_8015D554 (0x8015D554)
  * with (0, 0, 4, 0x1E); at 0x65 it runs the front-end release helper
  * func_8015C058 (0x8015C058), clears the progress byte and the shared main-RAM
@@ -114,7 +114,7 @@ extern void func_801C16B8(void);
  * D_80143C40 (0x80143C40) reads nonzero, clears the shared effect bank byte
  * D_8014832E (0x8014832E), runs func_80163EA0 (0x80163EA0) and advances the
  * sub-state to 3 only when its low byte is nonzero. Sub-state 3 sets front-end
- * mode 0xE through func_8014ECAC, arms D_8014832E to 0x1F and advances the
+ * mode 0xE through setFrontLocalMode, arms D_8014832E to 0x1F and advances the
  * sub-state to 4. Sub-state 4 returns while D_80143C40 reads nonzero, queues
  * front-end cue func_80161C20 (0x80161C20) with selection id 0x1B, level 0x64
  * and shape 8, starts front-end action 0xA through func_80150224 (0x80150224),
@@ -150,7 +150,7 @@ void runPhaseGateModeSequence(void) {
       if (*progress == 0x64) {
         *progress = 0;
         D_80146875 = 1;
-        func_8014ECAC(0xD);
+        setFrontLocalMode(0xD);
         func_801C16B8();
         func_8015D554(0, 0, 4, 0x1E);
       } else if (*progress == 0x65) {
@@ -178,7 +178,7 @@ void runPhaseGateModeSequence(void) {
     D_80146875 = 3;
     break;
   case 3:
-    func_8014ECAC(0xE);
+    setFrontLocalMode(0xE);
     D_8014832E = 0x1F;
     D_80146875 = 4;
     break;

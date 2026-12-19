@@ -90,7 +90,7 @@ segments:
       arms secondary state 4, seeds the countdown halfword D_80146876 with
       0xB4, clears D_8014832E and runs func_8019FA28 with 0x27, 0x598000,
       0x100000 and 0x82; state 4 decrements that countdown on every call and,
-      once the value it read was 0, runs func_8014ECAC mode 5, writes 0x1F into
+      once the value it read was 0, runs setFrontLocalMode mode 5, writes 0x1F into
       D_8014832E and arms secondary state 7; state 7, while D_80143C40 reads 0,
       arms progress 1 and secondary state 0x0A; state 0x0A, at progress 2 with
       D_80149332 clear, hands the flag word to func_8015B5A8 mode 0x3E, releases
@@ -116,7 +116,7 @@ segments:
       before advancing to state 0x0B; state 11 releases the overlay with mode 5
       at progress 0x14; state 15 arms progress 0x19, runs func_801BE1B0 mode 8
       and advances to state 0x10; state 0x10 seeds the 0x74-byte front-end
-      record selected by the scratchpad object byte func_8019601C, carries that
+      record selected by the scratchpad object byte findFreeRecord, carries that
       byte into D_80146865 and advances to state 0x11; state 0x11 waits for the
       selected record and advances to state 0x12; state 0x12 seeds the same
       record with a 0x200 duration and advances to state 0x13; state 0x13
@@ -136,9 +136,9 @@ segments:
       runs func_8019FA28 with 0x2F, 0x718000, 0x90000 and 0x80 and stores 0xFF in
       D_80143F1F. State 1, while the shared halfword D_80143C40 reads zero,
       raises the progress byte to 1, runs func_801C601C with mode 0 and advances
-      to state 3. States 3, 5, 9, 11 and 12 store the object byte func_8019601C
+      to state 3. States 3, 5, 9, 11 and 12 store the object byte findFreeRecord
       in the scratchpad byte 0x1F800000 and, unless that byte is 0xFF, seed the
-      selected 0x74-byte front-end record at D_80143FC8 with flag 1 and byte
+      selected 0x74-byte front-end record at recordTable with flag 1 and byte
       0x13 at +5, word +0x64, word +0x68, word +0x6C and byte +9, differing only
       in those literals and in the state they arm: state 3, at progress 3,
       writes 0x31, the signed halfwords D_801492D8 and D_801492DA, 0x124, 0x700
@@ -181,7 +181,7 @@ segments:
       func_801BE1B0 mode 0 and arms state 2; state 2 at progress 1 stores
       0x350000 in D_80149308, 0x20 in D_8014932E, arms state 3 and copies
       D_80145EC8 into D_8014930C; state 3 arms progress 2 and state 4 while
-      D_80149332 reads zero; state 4 at progress 0x0A runs func_8014ECAC mode
+      D_80149332 reads zero; state 4 at progress 0x0A runs setFrontLocalMode mode
       0x0D and arms state 5; state 5 while D_80143C40 reads zero clears
       D_8014832E, queues action 0x1A, latches D_80143BB0 to 2 and arms state
       6; state 6 unless that byte reads 2 raises D_80146866 to 1, arms state
@@ -207,7 +207,7 @@ segments:
       indexes with the shared primary scene state byte D_80146874. It steps the
       shared secondary scene state byte D_80146875 through six states of a
       six-word case table at 0x801F6D7C: state 0 requests front-end mode 0x0D
-      through func_8014ECAC and advances to state 1; state 1, while the shared
+      through setFrontLocalMode and advances to state 1; state 1, while the shared
       halfword D_80143C40 reads zero, clears D_8014832E, advances to state 2 and
       seeds the front-selector context (0x35, 0x120000, 0x180000, 0x81) through
       func_8019FA28; state 2, at progress 0x0C, requests the same mode, runs
@@ -236,18 +236,18 @@ segments:
       D_8014686C and mode 0x12 to func_8015B580 and runs func_8019FA28 with
       0x5E, 0x2E0000, 0x2E0000 and 0x84; state 2 queues front-end action 0x38
       through func_80150224, latches D_80143BB0 to 2 and advances to state 3;
-      state 3, unless D_80143BB0 reads 2, runs func_8014ECAC mode 5, stores 0x1F
+      state 3, unless D_80143BB0 reads 2, runs setFrontLocalMode mode 5, stores 0x1F
       in D_8014832E and advances to state 4; state 4, while the gate halfword
       D_80143C40 reads zero, raises progress to 1 and advances to state 5; state
-      5, at progress 2, claims a front-end record through func_8019601C,
+      5, at progress 2, claims a front-end record through findFreeRecord,
       publishes the index in the scratchpad byte D_1F800000 and, unless it is
-      0xFF, seeds the 0x74-byte record table at D_80143FC8 with flag 1, byte
+      0xFF, seeds the 0x74-byte record table at recordTable with flag 1, byte
       0x13, word -0x210, the D_801492DA halfword, word 0x2F2 and byte 0x14,
       then raises progress to 3 and advances to state 6; state 6 reseeds
       D_80149333 with 2, decrements D_8014932C by 0x40 and counts D_80146867 up,
       clearing D_8014932C and the count and advancing to state 7 once that count
       reaches 0x12; state 7, at progress 0x13, runs func_801C601C mode 0, claims
-      a record through func_8019601C, publishes it in D_1F800000 and, unless it
+      a record through findFreeRecord, publishes it in D_1F800000 and, unless it
       is 0xFF, seeds it with flag 1, byte 0x13, word -0x2AA, the D_801492DA
       halfword, word 0x200 and byte 0x1E, then advances to state 8 carrying the
       index into D_80146867; state 8, once that record flag byte reads zero,
@@ -348,7 +348,7 @@ segments:
       or above 0x2A falls to the epilogue, as do the unclaimed states 3, 6 to
       9, 19, 23 to 29 and 33 to 39 and 41. State 0 runs func_801C16B8 and
       func_801C601C mode 1, sorts the first three 0x140-byte local work
-      records by their party byte at D_80145F09, copies D_80146254 entries of
+      records by their party byte at workRecordField79Table, copies D_80146254 entries of
       D_80144F5D into D_801FE4EC, clears D_80144F5D, writes 0xFF to
       D_80144F5E and D_80144F5F, sets D_80146254 to 1 and arms state 1 while
       publishing the previous count in D_801FE4E4. State 1 runs func_801BFE34
@@ -402,12 +402,12 @@ segments:
       func_801C16B8, raises D_80146866 to 2, arms secondary state 6, toggles bit
       0 of D_80146871 and runs func_8019FA28 with 0x57, 0x310000, 0x2D0000 and
       4; state 15 runs func_801BE1B0 mode 0x0B and arms secondary state 0x10;
-      state 16, at progress 0x14, runs func_8014ECAC mode 0x0D, sets flag bit
+      state 16, at progress 0x14, runs setFrontLocalMode mode 0x0D, sets flag bit
       0x20 of D_8014686C through func_8015B580 and arms secondary state 0x11;
       state 17, while the gate halfword D_80143C40 reads zero, clears the effect
       bank byte D_8014832E, queues front-end action 0x2B, latches D_80143BB0 to
       2 and arms secondary state 0x12; state 20 runs func_801BE1B0 mode 0x0D and
-      arms secondary state 0x15; state 21, at progress 2, runs func_8014ECAC
+      arms secondary state 0x15; state 21, at progress 2, runs setFrontLocalMode
       mode 0x0D, sets flag bit 0x20 of D_8014686C through func_8015B580 and arms
       secondary state 0x16; state 22, while D_80143C40 reads zero, clears
       D_8014832E, queues action 0x29, latches D_80143BB0 to 2 and arms secondary
@@ -502,7 +502,7 @@ segments:
       0 requests func_80150224 mode 0xC, latches the shared front-end phase
       byte D_80143BB0 to 2 and arms secondary state 1; state 1 runs only while
       that phase byte still reads 2, arms func_801A4BC0(0x5D, 0x2E, 0), claims
-      one front-end record through func_8019601C and, unless the claim reads
+      one front-end record through findFreeRecord and, unless the claim reads
       0xFF, writes 1 to byte 0 and 0x45 to byte +5 of the 0x74-byte row the
       claimed index selects in the table at 0x80143FC8, then publishes the
       shared flag word D_8014686C to func_8015B5A8 mode 0x26 and func_8015B580
@@ -541,7 +541,7 @@ segments:
       phase byte reads 2, publishes each of the three shared work records
       D_80145E90, D_80145FD0 and D_80146110 as the scratchpad cursor for a
       selection slot still reading zero, claims one front-end record per record
-      through func_8019601C and seeds the 0x74-byte row it selects at
+      through findFreeRecord and seeds the 0x74-byte row it selects at
       0x80143FC8 with the occupancy byte, the handler selector 6, byte +6 = 3,
       word +0x0C = 0, word +0x10 from the table byte partyRecordMotionTable and the work
       halfwords at +0x2E and +0x30 before arming 5 in both scene state bytes;
@@ -580,14 +580,14 @@ segments:
       clears the progress byte and joins the reset tail; state 5 queues action
       0x1B, latches the phase byte to 2 and arms secondary state 6; state 6,
       unless the phase byte reads 2, claims one front-end record through
-      func_8019601C and, unless the claim reads 0xFF, writes 1 to byte 0 and
+      findFreeRecord and, unless the claim reads 0xFF, writes 1 to byte 0 and
       0x4B to byte +5 of the 0x74-byte row the claim selects, then runs
-      func_801BE1B0 mode 6, arms the effect cue byte D_8014933B to 1, publishes
+      func_801BE1B0 mode 6, arms the effect cue byte modeAt8014933 to 1, publishes
       the shared flag bank 0x80144F28 through func_8015B580 mode 7, queues cues
       0x207 and 0x201 and arms secondary state 9; state 9, at progress 0x29,
-      runs func_8014ECAC mode 0x0F and arms secondary state 0x0A; states 0x0A
+      runs setFrontLocalMode mode 0x0F and arms secondary state 0x0A; states 0x0A
       and 0x0B wait on the gate halfword D_80143C40, where 0x0A runs
-      func_8014ECAC mode 0x10, func_801BE1B0 mode 7 and func_801C601C mode 2
+      setFrontLocalMode mode 0x10, func_801BE1B0 mode 7 and func_801C601C mode 2
       before arming 0x0B, and 0x0B latches progress 0x2A and arms 0x0C; state
       0x0C, at progress 0x2D, stores its claim in the scratchpad cell 0x1F800000
       and, unless that claim reads 0xFF, seeds the selected row (+0 = 1, +5 =
@@ -607,7 +607,7 @@ segments:
       each slot holding 1, then latches the phase byte to 2 and arms 0x15; state
       21, unless the phase byte reads 2, latches progress 0x48 and arms 0x16;
       state 22 at progress 0x49 publishes D_8014686C through func_8015B580 mode
-      0x2C, runs func_801650B4(0, 0x57, 1, 0) and joins the reset tail; state 30
+      0x2C, runs addGroupedEntryQuantity(0, 0x57, 1, 0) and joins the reset tail; state 30
       queues action 0x26, latches the phase byte to 2 and arms secondary state
       1. States 1 and 22 join one reset tail that clears D_80146865 to
       D_80146867, runs the shared overlay release helper func_8015C058 and
@@ -628,10 +628,10 @@ segments:
       arms progress 0x1E and secondary state 1 unless the shared phase byte
       D_80143BB0 already reads 2. State 1, at progress 0x1F, advances the
       shared selection counter 0x80144DF2 and gates the next entry through
-      func_801650B4 mode 1: a zero answer raises the progress byte to 0x20 and
+      addGroupedEntryQuantity mode 1: a zero answer raises the progress byte to 0x20 and
       joins the reset tail, while a nonzero answer copies the twelve-byte name
-      func_80165D48 answers for mode 1 and that entry into the shared name
-      buffer D_801490D8, clears its terminator D_801490E4, queues front-end
+      getEquipRecordBase answers for mode 1 and that entry into the shared name
+      buffer D_801490D8, clears its terminator itemNameTerminator, queues front-end
       action 0x94 through func_80150224, latches the phase byte to 2, sets flag
       bit 0x22 of the scenario flag word D_8014686C, queues cue 0x106 and arms
       secondary state 0x15. State 10 latches progress 0x23 and secondary state
@@ -778,7 +778,7 @@ segments:
       0x34 by word 0x0C and work word 0x38 by word 0x10, decrements work byte
       0xA, folds work word 0x14 shifted right eight into depth halfword 0x3E
       and adds the signed halfword argument 4 to work word 0x14, then calls
-      func_8015477C on the updated coordinate pair and resnaps the depth
+      sampleMapHeight on the updated coordinate pair and resnaps the depth
       halfword to the answer plus 0x240 when work word 0x14 is negative and
       that answer exceeds it. When work word 0x14 is non-positive, the old
       value it replaced was non-negative and the unsigned byte of argument 5
@@ -816,7 +816,7 @@ segments:
     - '@behavior: Entry 0 (the word at 0x801FE48C) of the 22-word in-image
       code-pointer run 0x801FE48C..0x801FE4E4 that
       dispatchCoordinateLookup indexes with the
-      answer of func_801A7AD8 and calls with jalr, so it takes no arguments and
+      answer of findPendingWorldRecord and calls with jalr, so it takes no arguments and
       answers 1. It asks the shared command-code mapper func_8016628C for the
       mapped code of table 1 at code 0x47 and tests the whole answer against
       zero. A non-zero answer runs the shared front-end startup helper
@@ -840,7 +840,7 @@ segments:
     - '@behavior: Word 3 (0-based) of the 22-word code-pointer run at 0x801FE48C,
       whose word is the only image mention of the address.
       dispatchCoordinateLookup indexes the run
-      with the answer of func_801A7AD8 and calls the entry with jalr, so the
+      with the answer of findPendingWorldRecord and calls the entry with jalr, so the
       handler takes no arguments and answers 1. It probes shared flag 0x27 in
       the scenario flag word D_8014686C; a zero answer runs the shared front-end
       startup helper func_8015C088, clears the progress byte and the three
@@ -922,7 +922,7 @@ segments:
       with no arguments; it takes no arguments, returns nothing and stores
       nothing, and its 0x18-byte frame only keeps $ra across the three calls.
       dispatchCoordinateLookup indexes that run
-      with the answer of func_801A7AD8, whose four five-byte lookup records at
+      with the answer of findPendingWorldRecord, whose four five-byte lookup records at
       0x801FE478 reach entries 0 through 3 only.'
   - - 30564
     - c

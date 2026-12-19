@@ -1,6 +1,6 @@
 #include "bof3/world/area00813_internal.h"
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F3344
  * @behavior installs the entity selected by the scratch state entity index as
@@ -19,15 +19,15 @@ void stateSecondaryResourceSelect(void) {
   World00Area008Entity* entity;
 
   state = g_areaWork;
-  entity = &D_80146888[state->entityIndex];
+  entity = &workRecordTable[state->entityIndex];
   g_areaWork = (World00Area008State*)entity;
   if (D_80146867 & 0x80) {
     state->mode = 14;
   } else if (D_80146866 == 2) {
-    func_8014D6B8(3);
+    selectActiveWorkSequence(3);
     state->mode = 3;
   } else if (D_80146866 == 5) {
-    func_8014D6B8(3);
+    selectActiveWorkSequence(3);
     state->mode = 10;
   }
   g_areaWork = state;

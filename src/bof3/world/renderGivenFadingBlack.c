@@ -25,7 +25,7 @@ extern void func_8017A97C(void* prim); /* @source 0x8017A97C @kind function */
  *           circle. The first vertex carries the tint byte in all three
  *           channels and both arc vertices carry black, so the fan fades from
  *           the tint at the centre to the rim. The packet is then appended
- *           through func_8014E5A0 with allocation class 1 and size class 0x1C,
+ *           through appendRenderPrim with allocation class 1 and size class 0x1C,
  *           the POLY_G3 length. It takes the centre pointer, a signed scale, a
  *           signed phase that it advances in place and an unsigned tint byte,
  *           returns nothing, and keeps a 0x30-byte frame for $ra and $s0-$s6

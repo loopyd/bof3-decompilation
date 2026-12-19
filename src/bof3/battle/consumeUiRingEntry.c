@@ -24,7 +24,7 @@ void consumeUiRingEntry(void) {
   drawPanelRingPrim();
   head = uiRingHead;
   if ((uiRingEntries[head].unk_00 & 1) != 0) {
-    if (D_80145AA8 != 0) {
+    if (GAME_FRONT_PAD_STATE != 0) {
       if ((advanceUiRingCheck() & 0xff) != 0) {
         ((u8*)battlePanelRoot)[3] = 3;
       }

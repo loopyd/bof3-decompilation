@@ -10,12 +10,12 @@ extern u8 D_80143F03;
  * argument of the shared flag tester. Splat binds the address through this
  * target's generated undefined-syms map, so no target-map row is needed.
  * @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, which
  * the sibling world handlers of this family write with one `sb` per arm.
  * @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Shared flag tester of the main executable, outside this payload: it answers
  * whether the flag bit selected by its second argument is set in the supplied
@@ -38,16 +38,16 @@ extern void func_8015C088(void);
  *           in 0xA..0xB (the `sra 16`, `addiu -0xA`, `sltiu 2` triple), and
  *           returns 0 when either test fails. On a full match it runs the
  *           shared front-end startup helper func_8015C088 and stores progress
- *           5 into D_801448EC; every path returns 0. The 0x20-byte frame keeps
+ *           5 into fairyProgress; every path returns 0. The 0x20-byte frame keeps
  *           $s0 and $s1 across the call, the whole-word copy of each argument
  *           into its saved register precedes the `$ra` store, and the 0x558000
  *           constant materialises in the delay slot of the flag test's result
  *           branch.
  *
  * Name evidence: D_80143F03 is the front-side byte the sibling overlay
- * requests return on, D_80144F28 the main-RAM flag bank and func_8015B5D4 its
+ * requests return on, exeFlagBank the main-RAM flag bank and func_8015B5D4 its
  * tester, func_8015C088 the shared front-end startup helper of the world
- * family, and D_801448EC the progress byte of the shared state-entry tuple, so
+ * family, and fairyProgress the progress byte of the shared state-entry tuple, so
  * the body is one of that family's progress requests. The two incoming words
  * carry no evidenced role beyond the fixed edge constant and the two-value
  * high-half window, and no image word of this target holds 0x801F42F4, so the
@@ -61,7 +61,7 @@ s32 statePackedWindowMatch(s32 arg0, s32 arg1) {
   if (D_80143F03 != 0) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x66) == 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x66) == 0) {
     return 0;
   }
   if (arg0 != 0x558000) {
@@ -71,6 +71,6 @@ s32 statePackedWindowMatch(s32 arg0, s32 arg1) {
     return 0;
   }
   func_8015C088();
-  D_801448EC = 5;
+  fairyProgress = 5;
   return 0;
 }

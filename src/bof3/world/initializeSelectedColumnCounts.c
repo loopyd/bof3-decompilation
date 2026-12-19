@@ -51,7 +51,7 @@ void initializeSelectedColumnCounts(void) {
     remaining = *(u8*)amountLimit;
     if (remaining > 0) {
       do {
-        record = (u8*)&D_80146888[recordIndex];
+        record = (u8*)&workRecordTable[recordIndex];
         scratchpadWorkPointer = record;
         D_80146884 = (Area030WorkRecord*)record;
         record[0] = 0x21;

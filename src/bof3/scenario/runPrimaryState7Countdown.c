@@ -14,7 +14,7 @@ extern u32 D_8014686C;
  * 0x80 bit. */
 extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the two claim arms publish the index
- * func_8019601C answers there and re-read it for every record store, because a
+ * findFreeRecord answers there and re-read it for every record store, because a
  * store through the record table may alias the slot itself. */
 extern u8 D_1F800000[];
 /* Signed shared byte cell the second claim arm publishes the allocator answer
@@ -40,7 +40,7 @@ extern s16 D_801492DC;
  * row offset for each access.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector seeded with 0x13 by the two scratchpad
  * claim arms and with 0x22 by the signed-byte claim arm.
  * @source 0x80143FCD @kind unknown
@@ -54,15 +54,15 @@ extern u8 D_80143FD1[];
 /* Row word 0x34, the first coordinate of the seeded position pair.
  * @source 0x80143FFC @kind unknown
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* Row word 0x38, the second coordinate of the seeded position pair.
  * @source 0x80144000 @kind unknown
  */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* Row word 0x3C, the third coordinate of the seeded position pair.
  * @source 0x80144004 @kind unknown
  */
-extern u8 D_80144004[];
+extern u8 effectRowGridSamples[];
 /* Row word 0x64, the fourth word of the seeded row, which the scratchpad claim
  * arms fill with a negative constant.
  * @source 0x8014402C @kind unknown
@@ -81,7 +81,7 @@ extern u8 D_80144034[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared front selector request setter at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -121,7 +121,7 @@ void func_8015C058(void);
  * waits for progress 7 and then requests seed 0x63 with the context words
  * 0x230000 and 0x510000 and kind 0x85 through resolveFrontSelection, advancing to 5.
  * Sub-state 5, once progress reads 0x12, asks the shared allocator
- * func_8019601C for a front-end record index, publishes that index in
+ * findFreeRecord for a front-end record index, publishes that index in
  * scratchpad byte 0 and, unless the byte reads 0xFF, seeds the 0x74-byte record
  * it selects: byte 0 = 1, byte 5 = 0x13, word 0x64 = -0x32E, word 0x68 and word
  * 0x6C = the shared coordinate halfwords D_801492DA and D_801492DC, and byte 9
@@ -225,11 +225,11 @@ void runPrimaryState7Countdown(void) {
     if (g_ScenarioProgress != 0x12u) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
       *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x32E;
       *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
@@ -242,15 +242,15 @@ void runPrimaryState7Countdown(void) {
     if (g_ScenarioProgress != 0x16u) {
       break;
     }
-    signedIndex = func_8019601C();
+    signedIndex = findFreeRecord();
     signedSlot = D_80146873;
     signedSlot[0] = signedIndex;
     if (signedIndex != -1) {
-      D_80143FC8[(u32)signedIndex * 0x74u] = 1;
+      recordTable[(u32)signedIndex * 0x74u] = 1;
       D_80143FCD[(u32)signedSlot[0] * 0x74u] = 0x22;
-      *(u32 *)(D_80143FFC + (u32)signedSlot[0] * 0x74u) = 0x230000;
-      *(u32 *)(D_80144000 + (u32)signedSlot[0] * 0x74u) = 0x4F0000;
-      *(u32 *)(D_80144004 + (u32)signedSlot[0] * 0x74u) = 0x4800000;
+      *(u32 *)(effectGridXCoordinates + (u32)signedSlot[0] * 0x74u) = 0x230000;
+      *(u32 *)(effectGridYCoordinates + (u32)signedSlot[0] * 0x74u) = 0x4F0000;
+      *(u32 *)(effectRowGridSamples + (u32)signedSlot[0] * 0x74u) = 0x4800000;
     }
     D_80146875 = 7;
     break;
@@ -258,11 +258,11 @@ void runPrimaryState7Countdown(void) {
     if (g_ScenarioProgress != 0x18u) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
       *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x2AA;
       *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;

@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 void func_8015C088(void);
-extern s8 D_801448EB;
-extern s8 D_801448EC;
+extern s8 uiMode;
+extern s8 fairyProgress;
 extern s8 D_801448ED;
 
 /* @source 0x801F2C04
@@ -15,7 +15,7 @@ extern s8 D_801448ED;
  */
 void setupTextWindowState(void) {
   func_8015C088();
-  D_801448EB = 0x2C;
-  D_801448EC = 0;
+  uiMode = 0x2C;
+  fairyProgress = 0;
   D_801448ED = 0xB;
 }

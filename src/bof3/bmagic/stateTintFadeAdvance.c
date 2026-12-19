@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * this body discards that byte, because the constant load after the call
  * overwrites $v0. This target's generated undefined_funcs_auto.txt already binds
  * the address, so no target-map row is needed. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EF7F4
  * @behavior Per-frame work-handler step of this overlay, the ninth handler of the
@@ -29,7 +29,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  *           fade and clear, so the triplet steps down towards its minimum. Each
  *           of the three stores re-materialises the cell first, because a store
  *           through the loaded pointer may alias it. It then runs the shared
- *           main-executable helper func_8014DAEC, whose returned byte it discards
+ *           main-executable helper stepActiveWorkSequence, whose returned byte it discards
  *           (the call's delay slot carries the byte-0x5F store, and the constant
  *           load after it overwrites $v0), re-reads the cell and writes -0x80
  *           into tint channel 0x5D through the signed byte view, because the
@@ -53,7 +53,7 @@ void stateTintFadeAdvance(void) {
   g_battle_work[0x5D] -= 4;
   g_battle_work[0x5E] -= 4;
   g_battle_work[0x5F] -= 4;
-  func_8014DAEC();
+  stepActiveWorkSequence();
   ((s8 *)g_battle_work)[0x5D] = -0x80;
   g_battle_work[2]++;
 }

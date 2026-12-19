@@ -18,7 +18,7 @@ extern u16* D_80148210;
  * object. Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 0x05, the handler selector of this record family; this body seeds
  * 0xA3.
  * @source 0x80143FCD @kind unknown
@@ -49,11 +49,11 @@ extern u8 D_80144014[];
 /* Front-end record allocator of the shared main executable: answers the index of
  * the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every row
  * is occupied. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F4D90
  * @behavior Claims one free front-end record through the shared allocator
- *           func_8019601C, publishes that answer as work byte 0x0B of the work
+ *           findFreeRecord, publishes that answer as work byte 0x0B of the work
  *           object the scratchpad cell 0x1F800044 points at, and then re-reads
  *           that byte. Any value other than 0xFF seeds the 0x74-byte row the
  *           work byte selects at 0x80143FC8, in this store order: occupancy 1 at
@@ -94,10 +94,10 @@ u8 func_8019601C(void);
  */
 void claimSlotPointerConsume(
     void) {
-  scratchpadWorkPointer[0xb] = func_8019601C();
+  scratchpadWorkPointer[0xb] = findFreeRecord();
 
   if (scratchpadWorkPointer[0xb] != 0xffu) {
-    D_80143FC8[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
+    recordTable[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
     D_80143FCD[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0xa3u;
     D_80143FCE[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 1u;
     D_80143FCF[(u32)scratchpadWorkPointer[0xb] * 0x74u] = 0u;

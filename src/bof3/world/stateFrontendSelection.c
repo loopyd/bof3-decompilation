@@ -3,7 +3,7 @@
 /* Shared front-end state-entry progress byte the dispatch switches on. The
  * original reads it with a signed `lb`, so it is declared signed here while
  * every store the body makes is a plain byte store. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared front-end phase byte the sequence latches to 2 and then waits on to
  * leave 2. */
@@ -80,7 +80,7 @@ void clearUiSelectionState(void);
 void stateFrontendSelection(void) {
   s8* state;
 
-  state = &D_801448EC;
+  state = &fairyProgress;
   switch (*state) {
   case 0:
     func_8015C088();

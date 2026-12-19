@@ -14,11 +14,11 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 /* Readiness poll helper of the main executable. The battle, boss, plchar and
  * bmagic lifts declare the same prototype, and the original keeps only the
  * returned byte as the ready test (jal then andi $v0,0xFF then beqz). */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801F0024
  * @behavior Fade-out step of the overlay work object. It calls the shared
- *           readiness helper func_8014DAEC and keeps only that helper's returned
+ *           readiness helper stepActiveWorkSequence and keeps only that helper's returned
  *           byte as a ready test: while the helper reports not ready the step
  *           writes nothing and returns. Once it reports ready the step reads the
  *           scratchpad work-object pointer cell at 0x1F800044 and raises bit 0x20
@@ -57,7 +57,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  * @residual none
  */
 void stateStartTintFade(void) {
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     g_battle_work[0] |= 0x20;
     g_battle_work[0x5C] = 1;
     g_battle_work[0x5D] = 0;

@@ -15,7 +15,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * words 0x34 and 0x38 anchor the cursor pair and its byte 0xB counts the records
  * published into the pool; the word published into a claimed slot is this
  * pointer itself. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Work-slot pool based at 0x801F0710 inside this overlay image: 64 records of
  * 0x78-byte stride that resourceReserveFreeRecord at 0x801F0628 reserves and
@@ -29,7 +29,7 @@ extern u8 D_801F0784[]; /* @source 0x801F0784 @kind data */
 /* Shared main-RAM halfword at 0x80149328, published as 0x10 on every odd
  * countdown tick and as 0 otherwise. Its role beyond that publish is not
  * established, so the name stays address-anchored. */
-extern u16 D_80149328; /* @source 0x80149328 @kind data */
+extern u16 counter1; /* @source 0x80149328 @kind data */
 
 /* Pool reservation routine of this same overlay at 0x801F0628. It returns the
  * index of the first record whose flags byte has bit 0 clear, or 0xFF when every
@@ -97,12 +97,12 @@ void projectFrameParitySlots(void) {
   u32 offset;
 
   if (D_80143E6C & 1u) {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) - *(s32 *)(work + 0xC);
   } else {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) - *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(work + 0xC);
@@ -116,19 +116,19 @@ void projectFrameParitySlots(void) {
         continue;
       }
       offset = index * 0x78;
-      published = D_801EB4E0;
+      published = record801EB4E0;
       D_801F0711[offset] = 0;
       D_801F071B[offset] = i;
-      counter = D_801EB4E0;
+      counter = record801EB4E0;
       *(u32 *)&D_801F0784[offset] = (u32)published;
       counter[0xB]++;
     }
   }
 
   if (g_battle_work[9] & 1) {
-    D_80149328 = 0x10;
+    counter1 = 0x10;
   } else {
-    D_80149328 = 0;
+    counter1 = 0;
   }
 
   if (--g_battle_work[9] == 0) {

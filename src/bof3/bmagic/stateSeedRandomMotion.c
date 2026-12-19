@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle record pointer cell at 0x801EB4E0, outside this overlay image
  * and bound by this target's generated undefined-syms map. Words 0x34, 0x38
  * and 0x3C feed the work motion triple. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad angle halfword at 0x1F800004: the published angle from work byte
  * 0xB and the signed sample input for the second rotator. */
@@ -76,11 +76,11 @@ void stateSeedRandomMotion(void) {
     *angle = (u8)direction << 8;
     sample = mathSineFixed(direction << 8);
     work3 = g_battle_work;
-    *(s32 *)(work3 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work3 + 0x0C);
+    *(s32 *)(work3 + 0x34) = *(s32 *)(record801EB4E0 + 0x34) + sample * *(s32 *)(work3 + 0x0C);
     sample = mathCosineFixed(*angle);
     work4 = g_battle_work;
-    *(s32 *)(work4 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + sample * *(s32 *)(work4 + 0x0C);
-    *(s32 *)(work4 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C) + 0x800000;
+    *(s32 *)(work4 + 0x38) = *(s32 *)(record801EB4E0 + 0x38) + sample * *(s32 *)(work4 + 0x0C);
+    *(s32 *)(work4 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C) + 0x800000;
     speed = (rand() & 3) << 20;
     speed += 0x200000;
     *(s32 *)(g_battle_work + 0x14) = speed;

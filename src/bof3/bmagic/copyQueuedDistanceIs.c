@@ -10,7 +10,7 @@ extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * bmagic lifts declare the same two-argument signed-halfword prototype and use
  * it for the work word pair at 0x34 and 0x38: stateSideClaimSlots of this family
  * publishes its result in work halfword 0x3E exactly as this entry does. */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Scratchpad work-object pointer cell. Declared as the named cell the exact
  * sibling seedWorkObjectFromBattleRecordAndAdvanceWorkByte2BmagicMagic04500
@@ -42,7 +42,7 @@ extern u8 D_801EC36E[]; /* @source 0x801EC36E @kind data */
  *           offset 0xB, copies that record word +0x34 into work word +0x34 and
  *           record word +0x38 into work word +0x38 through one value local,
  *           passes the pair (work word +0x34 re-read through the pointer, that
- *           value local) to the distance helper func_8015477C and stores the
+ *           value local) to the distance helper sampleMapHeight and stores the
  *           returned signed halfword at work +0x3E. When the record signed
  *           halfword +0x3E is smaller than that distance it copies record word
  *           +0x3C into work word +0x3C. At the end, when record byte +0x02
@@ -73,7 +73,7 @@ void copyQueuedDistanceIs(
   *(u32 *)(work + 0x34) = *(u32 *)(D_801EC364 + work[0xB] * 0x78);
   target = (s32) * (u32 *)(D_801EC368 + work[0xB] * 0x78);
   *(u32 *)(work + 0x38) = target;
-  distance = func_8015477C((s32) * (u32 *)(work + 0x34), target);
+  distance = sampleMapHeight((s32) * (u32 *)(work + 0x34), target);
   next = D_1F800044;
   *(u16 *)(next + 0x3E) = (u16)distance;
   if (*(s16 *)(D_801EC36E + next[0xB] * 0x78) < distance)

@@ -22,7 +22,7 @@ extern CellRecord cellRectTable[];
  * through that one pointer.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared graph-type probe of the main executable. */
 /* @source 0x8017B2B4 */
@@ -95,7 +95,7 @@ void renderTexturedQuadsShifted(
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, graph, tw);
   GpuAppendPrim(5, 0xC);
 
-  v = D_1F800014;
+  v = scratchpadVectors;
   for (i = 0; i < 3; i++) {
     prim = (POLY_FT4 *)g_PrimCursor;
     SetPolyFT4(prim);

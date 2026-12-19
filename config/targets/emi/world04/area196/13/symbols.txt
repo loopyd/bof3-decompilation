@@ -1,4 +1,4 @@
-D_8014933B = 0x8014933B;
+modeAt8014933 = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
 stateClearWorkHead = 0x80196070;
 dispatchStateStep = 0x801F2C04;

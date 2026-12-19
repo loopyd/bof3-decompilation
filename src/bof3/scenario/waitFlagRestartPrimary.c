@@ -25,7 +25,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * (coordinateHandlerTable). The run is dispatched by
  * dispatchCoordinateLookup (0x801FDD14), which
  * forwards two unsigned halfword coordinates and the four five-byte lookup
- * records at 0x801FE478 to func_801A7AD8 and calls entry index of the answer,
+ * records at 0x801FE478 to findPendingWorldRecord and calls entry index of the answer,
  * so only entries 0 through 3 are reachable and this body takes no arguments
  * and answers as a signed byte. It first takes the two-stage wait
  * func_8015B5D4 (0x8015B5D4) on the shared scenario flag word D_8014686C
@@ -40,7 +40,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * only keeps $ra across the two calls, and each byte store materialises the
  * 0x8014 page in $at on its own. The following table word func_801FDEA4
  * (0x801FDEA4) keeps the same flag-0x27 probe and clear run but arms sub-state
- * 0x0F and adds the D_80144F28 flag-0x05/0x06 legs, and the per-record callback
+ * 0x0F and adds the exeFlagBank flag-0x05/0x06 legs, and the per-record callback
  * word waitFlagArmSubstate
  * (0x801FCEC0) keeps the same wait-then-clear-then-request shape for flag 0x05
  * and primary state 0x02, so those neighbours are shape evidence and not clone

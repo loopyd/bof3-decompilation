@@ -66,7 +66,7 @@ extern u8 D_8014832E;
 /* Shared six-byte bank whose bit 0x46 the 0x0E arm raises.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared bytes 0x1D, 0x1E and 0x1F of the front-end selector words the two
  * selector-context arms publish 0xFF and 0x27 in.
@@ -80,12 +80,12 @@ extern u8 D_80143F1E;
  */
 extern u8 D_80143F1F;
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and bytes 1 and 5 the 0x0F and 0x10 arms
  * seed.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* The byte-5 column of the same 0x74-byte field-record table, which the 0x0F arm
  * seeds through its own table base.
@@ -94,7 +94,7 @@ extern u8 D_80143FC8[];
 extern u8 D_80143FCD[];
 
 /* Overlay-local object byte of this payload's trailing data word: the 0x0F arm
- * stores the object func_8019601C answers in it and the 0x10 arm indexes the
+ * stores the object findFreeRecord answers in it and the 0x10 arm indexes the
  * field-record table with it. */
 extern u8 D_801FC4C0;
 
@@ -106,9 +106,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                    u8 context_kind);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 void func_801BE1B0(u32 arg0);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(s32 action_id);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_80161BBC(u32 selection_id);
 s32 func_80162D00(void);
 void stepViewReferenceDistances(
@@ -135,23 +135,23 @@ void stepViewReferenceDistances(
  *           at progress 2 and clears the state tuple instead when it reports
  *           one. Sub-state 0x0A hands 3 to func_801BE1B0 and advances to 0x0B,
  *           which waits for the scene progress byte D_80146867 to read 0x18,
- *           sets front-end mode 0 through func_8014ECAC and advances to 0x0C.
+ *           sets front-end mode 0 through setFrontLocalMode and advances to 0x0C.
  *           The 0x0C arm waits for the gate halfword D_80143C40 to clear,
  *           publishes 0 in D_8014832E, starts action 0x14 through
  *           func_80150224, publishes phase 2 in D_80143BB0 and advances to 0x0D,
  *           which advances to 0x0E once the phase leaves 2. The 0x0E arm raises
- *           bit 0x46 of D_80144F28 through func_8015B580, seeds the selector
+ *           bit 0x46 of exeFlagBank through func_8015B580, seeds the selector
  *           context resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80), publishes 0xFF
  *           in D_80143F1E and D_80143F1D and 0x27 in D_80143F1F, and advances to
- *           0x0F, which waits on the gate, stores the object byte func_8019601C
+ *           0x0F, which waits on the gate, stores the object byte findFreeRecord
  *           answers in D_801FC4C0 and, unless that byte is 0xFF, marks its
- *           0x74-byte row at D_80143FC8 (+0 = 1, +5 = 0x8D). Sub-state 0x0F then
+ *           0x74-byte row at recordTable (+0 = 1, +5 = 0x8D). Sub-state 0x0F then
  *           runs the overlay view step
  *           stepViewReferenceDistances,
  *           publishes 0x1F in D_8014832E, sets front-end mode 1 and advances to
  *           0x10; the 0x10 arm waits on the same gate, runs the view step, starts
  *           action 1, publishes phase 2 in D_80143BB0 and sets byte 1 of the
- *           D_801FC4C0 row in D_80143FC8 to 2. The 0x11, 0x12 and 0x13 arms share
+ *           D_801FC4C0 row in recordTable to 2. The 0x11, 0x12 and 0x13 arms share
  *           one tail that runs the view step: 0x11 reaches it directly, 0x12
  *           reaches it directly while the phase reads 2 and otherwise after
  *           handing action 0x13, x -0x4BA, step 0x360 and 0x78 to the move
@@ -201,9 +201,9 @@ void stepViewReferenceDistances(
  * Shape: the statement order, operand forms and declaration style follow the
  * two exact in-target switch bodies, statePrimary5Steps
  * for the switch, the per-arm return tails, the pointer-locals that keep a
- * counter address in one register and the D_80143FC8 row writes, and
+ * counter address in one register and the recordTable row writes, and
  * statePrimary1Steps for the
- * selector-context arms and the D_80144F28 bank. Every literal, call constant
+ * selector-context arms and the exeFlagBank bank. Every literal, call constant
  * and bound here is this span's own bytes.
  *
  * Representation: the 0x0F arm seeds the fifth byte of the selected record
@@ -254,7 +254,7 @@ void statePrimary4Steps(void) {
     if (D_80146867 != 0x18) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x0C;
     return;
   case 0x0C:
@@ -273,7 +273,7 @@ void statePrimary4Steps(void) {
     D_80146875 = 0x0E;
     return;
   case 0x0E:
-    func_8015B580((u32)&D_80144F28, 0x46);
+    func_8015B580((u32)&exeFlagBank, 0x46);
     resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
     D_80143F1E = 0xFF;
     D_80143F1D = 0xFF;
@@ -284,14 +284,14 @@ void statePrimary4Steps(void) {
     if (D_80143C40 != 0) {
       return;
     }
-    D_801FC4C0 = func_8019601C();
+    D_801FC4C0 = findFreeRecord();
     if (D_801FC4C0 != 0xFF) {
-      D_80143FC8[(u32)D_801FC4C0 * 0x74U] = 1;
+      recordTable[(u32)D_801FC4C0 * 0x74U] = 1;
       D_80143FCD[(u32)D_801FC4C0 * 0x74U] = 0x8D;
     }
     stepViewReferenceDistances();
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0x10;
     return;
   case 0x10:
@@ -301,7 +301,7 @@ void statePrimary4Steps(void) {
     stepViewReferenceDistances();
     func_80150224(1);
     D_80143BB0 = 2;
-    D_80143FC8[(u32)D_801FC4C0 * 0x74U + 1] = 2;
+    recordTable[(u32)D_801FC4C0 * 0x74U + 1] = 2;
     D_80146875 = 0x11;
     return;
   case 0x11:
@@ -321,7 +321,7 @@ void statePrimary4Steps(void) {
     u16* counter = &D_80146876;
 
     if (--*counter == 0) {
-      func_8014ECAC(0);
+      setFrontLocalMode(0);
       D_80146875 = 0x14;
     }
     stepViewReferenceDistances();
@@ -354,7 +354,7 @@ void statePrimary4Steps(void) {
     if (D_80143C40 != 0) {
       return;
     }
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     func_80161BBC(0x8C);
     D_80146875 = 0x18;

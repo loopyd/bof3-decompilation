@@ -24,7 +24,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * therefore vertex 2 halves of this shape and are written through the shape
  * inside the loop, but the pre-loop seed writes them through fixed absolute
  * addresses, the form the compiler emits for a direct constant-address store. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared primitive seed helper, called on the fresh cursor primitive of every
  * step before this body writes its fields, the position the exact bmagic
@@ -120,7 +120,7 @@ void renderOriginTimesCapped(
   *(u16 *)0x1F80000E = shade;
 
   i = 1;
-  shape = (SVECTOR *)&D_1F800014;
+  shape = (SVECTOR *)&scratchpadVectors;
   tint = &D_1F800000;
   do {
     primitive = (POLY_G3 *)g_PrimCursor;

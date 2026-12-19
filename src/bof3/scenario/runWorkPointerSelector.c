@@ -92,7 +92,7 @@ extern u8 D_80145EDA;
  * reads 0x10.
  * @source 0x80145AA8 @kind data
  */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 
 /* Shared front-end mode halfword of the main executable: arm 26 toggles mode
  * bit 0x10 of it.
@@ -164,7 +164,7 @@ extern u8 D_1F800000[];
  * word field address. The record stride the index scales by is 0x74.
  * @source 0x80143FC8 @kind data
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* @source 0x80143FCD @kind data
  */
@@ -189,7 +189,7 @@ extern void func_8015C088(void);
 /* Shared front-end mode setter of the main executable.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared resident sound-cue dispatcher of the main executable.
  * @source 0x8015DF18 @kind function
@@ -199,7 +199,7 @@ extern void func_8015DF18(u16 cue);
 /* Shared resource helper of the main executable.
  * @source 0x8014D6B8 @kind function
  */
-extern void func_8014D6B8(u32 arg0);
+extern void selectActiveWorkSequence(u32 arg0);
 
 /* Shared front-end record release helper of the main executable.
  * @source 0x8015D404 @kind function
@@ -242,7 +242,7 @@ extern void func_801C1E3C(s32 arg0);
  * 0xFF.
  * @source 0x8019601C @kind function
  */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared front selector/context setter of the shared executable, outside this
  * payload.
@@ -282,7 +282,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * and advances to 0xB. Sub-state 11 returns unless g_ScenarioProgress reads 3,
  * then arms D_8014832E to 0x1F and advances to 0xC. Sub-state 12 returns unless
  * g_ScenarioProgress reads 0x1A, then advances to 0xF and sets the front-end
- * mode to 4 through func_8014ECAC (0x8014ECAC).
+ * mode to 4 through setFrontLocalMode (0x8014ECAC).
  *
  * Sub-state 15 returns while the front-end gate halfword D_80143C40
  * (0x80143C40) is nonzero; otherwise it advances to 0x10, stores 4 in
@@ -296,10 +296,10 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * reads 2 and unless g_ScenarioProgress reads 1; it then stores 2 in
  * g_ScenarioProgress and advances to 0x11. Sub-state 17 returns unless
  * g_ScenarioProgress reads 5; it then queues the cue func_80161C20 with
- * (9, 0x64, 8), claims two front-end records through func_8019601C (0x8019601C),
+ * (9, 0x64, 8), claims two front-end records through findFreeRecord (0x8019601C),
  * storing each answer in the scratchpad byte D_1F800000 (0x1F800000) and, when
  * it does not read 0xFF, seeding the record at the 0x74-byte stride scaled by
- * that byte: flag byte 1 at D_80143FC8 (0x80143FC8) and byte 0x15 or 0x55 at
+ * that byte: flag byte 1 at recordTable (0x80143FC8) and byte 0x15 or 0x55 at
  * D_80143FCD (0x80143FCD), then advances to 0x12.
  *
  * Sub-state 18 tests bit 0x80 of D_80146867: when it is set it publishes the
@@ -307,12 +307,12 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * D_80146250 (0x80146250) and the scratchpad work pointer at 0x1F800044, clears
  * bit 0x40 of the record flag byte D_80145FA8 (0x80145FA8) and advances to 0x14.
  * Otherwise it returns while D_80146865 reads 2 or the pad-state halfword
- * D_80145AA8 (0x80145AA8) does not read 0x10; then it publishes the same work
+ * GAME_FRONT_PAD_STATE (0x80145AA8) does not read 0x10; then it publishes the same work
  * record pointer, raises bit 0x40 of D_80145FA8, dispatches sound cue 0x20F
- * through func_8015DF18 (0x8015DF18), runs func_8014D6B8 (0x8014D6B8) with 0x44,
+ * through func_8015DF18 (0x8015DF18), runs selectActiveWorkSequence (0x8014D6B8) with 0x44,
  * stores 1 in D_80146865 and advances to 0x13. Sub-state 19 publishes the same
  * work record pointer, then returns unless D_80145EE8 (0x80145EE8) reads 0xC and
- * D_80145EDA (0x80145EDA) reads 1; otherwise it runs func_8014D6B8 with 5 and
+ * D_80145EDA (0x80145EDA) reads 1; otherwise it runs selectActiveWorkSequence with 5 and
  * advances to 0x12. Sub-state 20 tests bit 0x80 of D_80146866: when it is set it
  * stores 6 in g_ScenarioProgress and advances to 0x19, otherwise it stores 7 in
  * g_ScenarioProgress and advances to 0x15.
@@ -406,7 +406,7 @@ void runWorkPointerSelector(void) {
       break;
     }
     D_80146875 = 0xF;
-    func_8014ECAC(4);
+    setFrontLocalMode(4);
     break;
   case 15: {
     u32 offset;
@@ -443,14 +443,14 @@ void runWorkPointerSelector(void) {
       break;
     }
     func_80161C20(9, 0x64, 8);
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x15;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x55;
     }
     D_80146875 = 0x12;
@@ -466,14 +466,14 @@ void runWorkPointerSelector(void) {
     if (D_80146865 == 2) {
       break;
     }
-    if (D_80145AA8 != 0x10) {
+    if (GAME_FRONT_PAD_STATE != 0x10) {
       break;
     }
     D_80146250 = D_80145E90;
     workObjectPointer = D_80145E90;
     D_80145FA8 |= 0x40;
     func_8015DF18(0x20F);
-    func_8014D6B8(0x44);
+    selectActiveWorkSequence(0x44);
     D_80146865 = 1;
     D_80146875 = 0x13;
     break;
@@ -486,7 +486,7 @@ void runWorkPointerSelector(void) {
     if (D_80145EDA != 1) {
       break;
     }
-    func_8014D6B8(5);
+    selectActiveWorkSequence(5);
     D_80146875 = 0x12;
     break;
   case 20:
@@ -510,14 +510,14 @@ void runWorkPointerSelector(void) {
     D_80146867 = 0;
     D_80146876 = 0;
     func_80161C20(9, 0x64, 8);
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x15;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x55;
     }
     D_80146250 = D_80145E90;

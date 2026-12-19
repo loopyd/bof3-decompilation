@@ -35,7 +35,7 @@ extern s32 D_80145EC8;
 /* Resident distance helper of the main executable: takes the two coordinate
  * words of a work record and returns their signed distance as a halfword. */
 /* @source 0x8015477C @kind unknown */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 /* Overlay draw routine at 0x801F3070, lifted in this target. */
 void renderRouteQuads(s32 arg0);
@@ -49,7 +49,7 @@ void renderRouteQuads(s32 arg0);
  *           tables: the byte at 0x801F3F7C indexed by twice the signed halfword
  *           at offset 0x36 replaces that halfword, the byte at 0x801F3F7D at
  *           that index replaces the halfword at offset 0x3A, half the negation
- *           of the signed distance func_8015477C returns for the record words at
+ *           of the signed distance sampleMapHeight returns for the record words at
  *           0x34 and 0x38 less the halfword at 0x801F3F70 indexed by the original
  *           0x36 halfword lands at 0x3E, and that table halfword also lands at
  *           0x32. Clears the halfword at 0x30, increments the state byte at
@@ -77,7 +77,7 @@ void stateSeedPoseDraw(void) {
   index = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
   FIELD_REF(u16, scratchpadWorkPointer, 0x36) = D_801F3F7C[index * 2];
   FIELD_REF(u16, scratchpadWorkPointer, 0x3A) = D_801F3F7D[index * 2];
-  dist = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                        FIELD_REF(s32, scratchpadWorkPointer, 0x38));
   work = scratchpadWorkPointer;
   FIELD_REF(s16, work, 0x3E) = -dist / 2 - D_801F3F70[index];

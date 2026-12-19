@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Scratchpad work-object pointer cell. Bound as a symbol in this target's map
  * at 0x1F800044 so each read re-materializes the base: the original loads the
@@ -23,7 +23,7 @@ void renderPartsTexturedQuad(void);
  *           scratchpad pointer cell 0x1F800044. It clears the record's
  *           unsigned halfword at offset 0x30 (the step counter the third
  *           handler advances by 4) and then probes flag 0x28 of the main-RAM
- *           bank D_80144F28 through the shared flag tester at 0x8015B5D4.
+ *           bank exeFlagBank through the shared flag tester at 0x8015B5D4.
  *           When that flag reads set it resets the shared work area through
  *           the exe-resident helper at 0x80196070, so the record stays on
  *           this handler; when the flag reads clear it advances the record's
@@ -34,7 +34,7 @@ void renderPartsTexturedQuad(void);
  *           fills the delay slot of the flag probe.
  *
  * Name evidence: the cleared offset is the `sh $zero, 0x30($v0)` the original
- * issues in that delay slot; the flag is the `lui/addiu $a0, %hi(D_80144F28)`
+ * issues in that delay slot; the flag is the `lui/addiu $a0, %hi(exeFlagBank)`
  * plus `addiu $a1, $zero, 0x28` argument pair; the reset helper at 0x80196070
  * is the already-lifted clearWorkFlags body; the increment and draw pair is
  * the shape of the handler 1 at 0x801F319C, which tests the same
@@ -57,7 +57,7 @@ void renderPartsTexturedQuad(void);
 void stateClearStepGate(
     void) {
   *(u16*)(workRecordSlot + 0x30) = 0;
-  if (func_8015B5D4((u32)&D_80144F28, 0x28) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x28) != 0) {
     stateClearWorkHead();
   } else {
     workRecordSlot[2] = workRecordSlot[2] + 1;

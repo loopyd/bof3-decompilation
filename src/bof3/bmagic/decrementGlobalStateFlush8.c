@@ -6,7 +6,7 @@ void stateClearWorkHead(void);
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, and the name is its own
  * D_<address> form, so the binding needs no map row. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF550
  * @behavior Reads the shared battle work record pointer at 0x801EB4E0 once,
@@ -22,6 +22,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void decrementGlobalStateFlush(void) {
-  D_801EB4E0[0xB]--;
+  record801EB4E0[0xB]--;
   stateClearWorkHead();
 }

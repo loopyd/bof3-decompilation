@@ -12,7 +12,7 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
  *           ten-entry handler run at 0x801DAD68, reached as entry zero of the
  *           byte-1 view that dispatchSubstepHandler indexes at 0x801DAD74.
  *           It requests frontend-local mode 0 through the main-exe setter
- *           func_8014ECAC and then advances the byte-1 step index at 0x801F294D
+ *           setFrontLocalMode and then advances the byte-1 step index at 0x801F294D
  *           by one. The call is made before the increment, nothing is returned,
  *           and no other cell is read or written.
  * @status exact
@@ -20,6 +20,6 @@ extern u8 D_801F294D; /* @source 0x801F294D @kind data */
  * @residual none
  */
 void stateFrontLocalStep(void) {
-  func_8014ECAC(0);
+  setFrontLocalMode(0);
   D_801F294D += 1;
 }

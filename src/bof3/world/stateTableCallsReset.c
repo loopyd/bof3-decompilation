@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u8 tableStepRamp[]; /* @source 0x801F3E90 @kind data */
 extern u8 D_801F3EBC[]; /* @source 0x801F3EBC @kind data */
 extern u8 D_801F3ED8[]; /* @source 0x801F3ED8 @kind data */
@@ -41,11 +41,11 @@ void stateTableCallsReset(void) {
     scratchpadWorkPointer[9]++;
   }
   if (scratchpadWorkPointer[9] == 23) {
-    func_8015B580(&D_80144F28, 0x50);
+    func_8015B580(&exeFlagBank, 0x50);
     func_8015507C(0x13, 0x25);
     scratchpadWorkPointer[9] = 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x4F) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x4F) != 0) {
     index = scratchpadWorkPointer[10];
     if (index < 25) {
       renderTexturedQuadPrim(D_801F3EBC[index] << 2, D_801F3ED8[index >> 1]);

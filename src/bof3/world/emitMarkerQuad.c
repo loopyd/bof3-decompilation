@@ -33,7 +33,7 @@ POLY_FT4* emitMarkerQuad(const void* arg0, s32 arg1, u32 arg2) {
   SetPolyFT4(primitive);
   SetShadeTex(primitive, 0);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   vertices[0].vx = vertices[1].vx = vertices[2].vx = vertices[3].vx = 0;
   vertices[2].vy = 0x80;
   vertices[0].vy = 0x80;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Work-area record pointer cell of the shared main executable, immediately
- * before the D_80146888 work-area array. It is outside this overlay's image, so
+ * before the workRecordTable work-area array. It is outside this overlay's image, so
  * this overlay family's neighbouring lifts read the same cell.
  * @source 0x80146884 @kind data
  */
@@ -13,7 +13,7 @@ extern u8* D_80146884;
  * table below, so it stays a byte.
  * @source 0x80145F09 @kind data
  */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 /* Party-id to field-record index table of the shared main executable. The
  * World04 area191/area192 lifts index the 0xA4-byte field record array
@@ -28,7 +28,7 @@ extern u8 D_80181B10[];
  * address names.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared bit setter of the main executable: writes the bit its second argument
  * selects in the flag bank its first argument addresses.
@@ -76,7 +76,7 @@ void stateBankBitMapped(
 
   record = D_80146884;
   record[0x74] &= ~1u;
-  if (D_80181B10[D_80145F09] == 1) {
-    func_8015B5F4(&D_80144F28, 0xD);
+  if (D_80181B10[workRecordField79Table] == 1) {
+    func_8015B5F4(&exeFlagBank, 0xD);
   }
 }

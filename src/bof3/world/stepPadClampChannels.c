@@ -5,15 +5,15 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * 0x801E2258 table dispatched through work-record byte 3. It first retires the
  * scratch record byte 6 through
  * stateRequestedSelectedModes(1) once the
- * shared selection gate D_80144199 holds 3; while the pad state D_80145AA8
+ * shared selection gate D_80144199 holds 3; while the pad state GAME_FRONT_PAD_STATE
  * carries Up and that gate is 0 it queues cue 0x203, advances scratch record
  * byte 3, clears D_801440B1 and D_80143FC9 and stores 7 in selectionMode; while the
- * shared word D_80144000 exceeds 0x3E7FFF it queues the same cue, clears those
+ * shared word effectGridYCoordinates exceeds 0x3E7FFF it queues the same cue, clears those
  * two bytes, stores 1 in scratch record byte 2 and clears byte 3. Otherwise,
- * once the map height sampled at the shared coordinates D_80143FFC/D_80144000
+ * once the map height sampled at the shared coordinates effectGridXCoordinates/effectGridYCoordinates
  * reaches the signed halfword D_80144006 and both the selected entry byte 0x11
  * and the frame-counter nibble of D_80143E6C pass their random gate, it clears
- * the entry record words 0x0C/0x10/0x14, lifts D_8014930C to D_80144000 when
+ * the entry record words 0x0C/0x10/0x14, lifts D_8014930C to effectGridYCoordinates when
  * that word trails it, stores 0x10 in D_8014932E, sets scratch record byte 2
  * to 5 and clears byte 3; a failed random gate instead republishes the map
  * height sampled at the record coordinates into record halfword 0x3E. It then
@@ -54,7 +54,7 @@ void stepPadClampChannels(void) {
       stateRequestedSelectedModes(1);
     }
   }
-  if ((D_80145AA8 & 0x10) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x10) != 0) {
     if (selectionCount == 0) {
       func_8015DF18(0x203);
       SPAD_PTR_SLOT(u8, 0x44u)[3] = SPAD_PTR_SLOT(u8, 0x44u)[3] + 1;
@@ -64,8 +64,8 @@ void stepPadClampChannels(void) {
       return;
     }
   }
-  row = (u8*)D_80143FC8;
-  if (D_80144000 > 0x3E7FFF) {
+  row = (u8*)recordTable;
+  if (effectGridYCoordinates > 0x3E7FFF) {
     func_8015DF18(0x203);
     D_801440B1 = 0;
     D_80143FC9 = 0;
@@ -73,7 +73,7 @@ void stepPadClampChannels(void) {
     scratchpadWorkPointer[3] = 0;
     return;
   }
-  dist = sampleMapHeight(D_80143FFC, D_80144000);
+  dist = sampleMapHeight(effectGridXCoordinates, effectGridYCoordinates);
   if (dist >= D_80144006) {
     pick = *(s8*)(D_801E3210 + 0x11);
     if ((rand() & 0xF) < pick) {
@@ -82,8 +82,8 @@ void stepPadClampChannels(void) {
         D_80143FD8 = 0;
         D_80143FDC = 0;
         motionChannel = &D_8014930C;
-        if ((s32)*motionChannel < D_80144000) {
-          *motionChannel = D_80144000;
+        if ((s32)*motionChannel < effectGridYCoordinates) {
+          *motionChannel = effectGridYCoordinates;
         }
         D_8014932E = 0x10;
         scratchpadWorkPointer[2] = 5;

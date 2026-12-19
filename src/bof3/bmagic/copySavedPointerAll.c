@@ -23,7 +23,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * request helper and keep no result, so its role stays address-anchored here.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is added. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Returns the whole 0x801EF2A8 record pool of this overlay to the free state.
  * Already lifted exact in this target as
@@ -72,7 +72,7 @@ void copySavedPointerAll(void) {
     next = D_801EC2E0;
     saved = g_battle_work;
     g_battle_work = *(u8 **)(next + 0x74);
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
     g_battle_work = saved;
     saved[1] = saved[1] + 1;
 }

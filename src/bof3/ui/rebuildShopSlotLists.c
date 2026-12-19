@@ -16,7 +16,7 @@
  *           pair D_80148658/D_80148659 with kind 0 slot 0, re-arms the pair byte
  *           D_801E6254 with 0xFF, arms the frame timer phaseTimer with 3,
  *           advances the UI sub-step byte and switches the frontend-local mode
- *           through func_8014ECAC with the bare constant 2.
+ *           through setFrontLocalMode with the bare constant 2.
  * @status partial
  * @match 89.57
  * @residual 103/115 insns match, 460 bytes versus the original 456; the first
@@ -75,5 +75,5 @@ void rebuildShopSlotLists(void) {
   D_80148659 = 0;
   phaseTimer = 3;
   D_80148652++;
-  func_8014ECAC(2);
+  setFrontLocalMode(2);
 }

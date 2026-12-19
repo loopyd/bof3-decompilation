@@ -3,7 +3,7 @@
 
 /* The scratchpad vector the loop fills before each projection. The body keeps
  * its base in a saved register and writes the three halfword lanes through it. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* The scratchpad screen pair RotTransPers fills: the projected x at
  * 0x1F800034 and the projected y at 0x1F800036. The body takes the address of
@@ -13,7 +13,7 @@ extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
  * halfword live and fold the second read into a register, which is the one
  * spelling this body does not have. */
 extern u16 D_1F800034; /* @source 0x1F800034 @kind data */
-extern volatile u16 D_1F800036; /* @source 0x1F800036 @kind data */
+extern volatile u16 workScreenY; /* @source 0x1F800036 @kind data */
 
 /* Scratchpad work-record pointer cell. Every store through the record re-reads
  * this cell, because a byte store through the record may alias it. */
@@ -104,7 +104,7 @@ void renderTickQuadSpread(
   } else {
     renderGridColumnsCommand();
   }
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   sxy = (long*)&D_1F800034;
   for (i = 0; i < 0xE; i += 2) {
     prim = (POLY_FT4*)g_PrimCursor;
@@ -119,9 +119,9 @@ void renderTickQuadSpread(
     RotTransPers(vec, sxy, &p, &flag);
     step = D_1F800044;
     prim->x0 = prim->x2 = *(u16*)sxy - step[9];
-    prim->y0 = prim->y1 = D_1F800036 - step[9];
+    prim->y0 = prim->y1 = workScreenY - step[9];
     prim->x1 = prim->x3 = *(u16*)sxy + step[9];
-    prim->y2 = prim->y3 = D_1F800036 + step[9];
+    prim->y2 = prim->y3 = workScreenY + step[9];
     func_80155560(0xBA009124 + ((0xD - step[9]) << 19), (void*)prim, 1);
     queue = D_1F800044;
     linkGridPrimitive((*(s32*)(queue + 0x34) + 0x4000) << 9,

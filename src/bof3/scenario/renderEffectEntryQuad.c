@@ -3,7 +3,7 @@
 
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F9A80
  * @behavior Draws one flat semi-transparent quad for the effect record in $a0:

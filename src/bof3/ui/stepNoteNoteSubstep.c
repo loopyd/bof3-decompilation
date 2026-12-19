@@ -18,12 +18,12 @@ extern u8 D_801483C2; /* @source 0x801483C2 @kind data */
  *           record selected by the rebuilt list entry
  *           D_801E6264[D_801E625C] through the main-exe icon-record helper
  *           func_8016620C with the constants 0 and 5, publishes the halfword
- *           D_80148340 = 0x75, and, while the panel-state byte D_8014839F is
+ *           D_80148340 = 0x75, and, while the panel-state byte bateUiState is
  *           zero, sets the visibility byte D_80148624 = 1 and publishes the
  *           cursor cells D_80148628 = D_801483A0 + 0x2A and
  *           D_8014862A = D_801483A2 + 7; it clears that visibility byte when
  *           the panel-state byte is nonzero.
- *           It then decodes the pad state D_80145AA8 over the direction mask
+ *           It then decodes the pad state GAME_FRONT_PAD_STATE over the direction mask
  *           0xF000 through func_8014E640. Bit 0x8000 plays cue 0x101, arms
  *           D_801483A9 with 0x32 and steps the list cursor D_801E625C down by
  *           one, wrapping it to D_801E6258 - 1 once the byte turns negative;
@@ -33,13 +33,13 @@ extern u8 D_801483C2; /* @source 0x801483C2 @kind data */
  *           D_801E6264[D_801E625C] into both D_80148382 and the selected-record
  *           byte D_801483A6 and then, when the pad state shares the confirm
  *           mask D_80145AC2, plays cues 0x103 and 0x102, initializes the
- *           note-cursor block (D_8014839F = 3, D_801483C1 = 7, D_801483C2 =
+ *           note-cursor block (bateUiState = 3, D_801483C1 = 7, D_801483C2 =
  *           0xB, D_801483C3 = 2, D_801483A8 = 0xFF, D_801483CC = 0xFF,
  *           D_8014837B = 1, D_801483C0 = 1, D_801483CA = 0, D_801483CB = 0,
  *           D_801483C4 = 0x140, D_801483C6 = 0x3E, D_801483CD = 0) and
  *           advances the UI sub-step byte D_80148652 by one. When the pad state
  *           shares the cancel mask D_80145AC4 instead it plays cue 0x106, stores
- *           1 into both D_8014837B and D_8014839F and steps the UI phase byte
+ *           1 into both D_8014837B and bateUiState and steps the UI phase byte
  *           D_80148651 down by one.
  * @status partial
  * @match 95.45
@@ -59,7 +59,7 @@ void stepNoteNoteSubstep(void) {
 
   func_8016620C(0, 5, (u32)(D_80144968 + 164 * D_801E6264[D_801E625C]));
   D_80148340 = 0x75;
-  if (D_8014839F == 0) {
+  if (bateUiState == 0) {
     D_80148624 = 1;
     D_80148628 = D_801483A0 + 0x2A;
     D_8014862A = D_801483A2 + 7;
@@ -67,7 +67,7 @@ void stepNoteNoteSubstep(void) {
     D_80148624 = 0;
   }
 
-  direction = func_8014E640(D_80145AA8 & 0xF000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF000);
   if (direction & 0x8000) {
     func_8015DF18(0x101);
     D_801483A9 = 0x32;
@@ -88,10 +88,10 @@ void stepNoteNoteSubstep(void) {
   D_80148382 = D_801E6264[D_801E625C];
   D_801483A6 = D_801E6264[D_801E625C];
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     func_8015DF18(0x103);
     func_8015DF18(0x102);
-    D_8014839F = 3;
+    bateUiState = 3;
     D_801483C1 = 7;
     D_801483C2 = 0xB;
     D_801483C3 = 2;
@@ -106,11 +106,11 @@ void stepNoteNoteSubstep(void) {
     D_801483C6 = 0x3E;
     D_801483CD = 0;
     *step = *step + 1;
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     phase = &D_80148651;
     D_8014837B = 1;
-    D_8014839F = 1;
+    bateUiState = 1;
     *phase = *phase - 1;
   }
 }

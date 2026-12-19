@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
-extern void func_8014E5A0(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
 extern void func_801AFF04(const void* arg0, void* arg1); /* @source 0x801AFF04 @kind function */
 extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC @kind function */
 extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 @kind function */
@@ -43,7 +43,7 @@ void renderOrbitQuadRibbon(VECTOR* first, VECTOR* second, u8 shade0,
 
   tpage = GetTPage(0, 1, 0x380, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
 
   point1.vx = first->vx + ((mathCosineFixed(0xFE00) * 0x140) >> 4);
   point1.vy = first->vy + ((mathSineFixed(0xFE00) * 0x140) >> 4);
@@ -90,7 +90,7 @@ void renderOrbitQuadRibbon(VECTOR* first, VECTOR* second, u8 shade0,
     prim->r3 = shade1;
     prim->g3 = shade1;
     prim->b3 = shade1;
-    func_8014E5A0(1, 0x24);
+    appendRenderPrim(1, 0x24);
     i++;
   } while (i < 16);
 }

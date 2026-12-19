@@ -138,7 +138,7 @@ extern void func_8015C088(void);
 /* Shared front-end mode setter of the main executable.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared resident sound-cue dispatcher of the main executable.
  * @source 0x8015DF18 @kind function
@@ -251,7 +251,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * phase byte D_80143BB0 (0x80143BB0) to 2 and advances to 0x11.
  *
  * Sub-state 17 returns while D_80143BB0 reads 2; otherwise it sets the
- * front-end mode to 0xE through func_8014ECAC (0x8014ECAC), arms the shared
+ * front-end mode to 0xE through setFrontLocalMode (0x8014ECAC), arms the shared
  * arming byte D_8014832E (0x8014832E) to 0x1F and advances to 0x12. Sub-state 18
  * returns while the front-end gate halfword D_80143C40 (0x80143C40) is nonzero;
  * otherwise it stores 6 in g_ScenarioProgress, advances to 0x13, runs
@@ -413,7 +413,7 @@ void runStageTimerSelector(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8014ECAC(0xE);
+    setFrontLocalMode(0xE);
     D_8014832E = 0x1F;
     D_80146875 = 0x12;
     break;

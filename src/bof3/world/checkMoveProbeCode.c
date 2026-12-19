@@ -3,7 +3,7 @@
 struct GameWorkArea;
 
 /* Work-area record pointer cell of the shared main executable, immediately
- * before the D_80146888 work-area array. It is outside this overlay's image, so
+ * before the workRecordTable work-area array. It is outside this overlay's image, so
  * the neighbouring lifts of this overlay family read the same cell, and the
  * only access here is the pointer the movement probe below consumes.
  * @source 0x80146884 @kind data

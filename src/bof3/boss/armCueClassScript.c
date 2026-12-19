@@ -7,7 +7,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * target's generated undefined_syms_auto.txt already binds the address and
  * every access here is byte-addressed, so the declaration keeps the byte view
  * only and the record's other bytes stay offset-anchored. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 
 /* Shared main-executable enemy script byte helper: it selects the script byte
@@ -60,7 +60,7 @@ void armCueClassScript(
   u8 *work;
   u32 classIndex;
 
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   classIndex = work[0xE0];
   boss028CurrentRecordState[0x9] = PSX_REF(u8, 0x800E40CEu + classIndex * 0x88u);
   stateDeriveScriptFlag(2);

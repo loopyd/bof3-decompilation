@@ -23,7 +23,7 @@ extern Boss04016Handler D_800C1B9C[]; /* @source 0x800C1B9C @kind data */
  * 0x800C19A4 of BIN/BOSS/BOSS049.EMI#16, whose row was still an asm row, so that
  * payload supplied no source and only confirmed the span. The installer at
  * 0x800C1940 stores this function's address into offset 0xE4 of the record it
- * reaches through D_801EB4E8, the slot the earlier installer at 0x800C1848
+ * reaches through battleCurrentEnemyWork, the slot the earlier installer at 0x800C1848
  * filled with the 0x800C18AC dispatcher.
  * @status exact
  * @match 100.00

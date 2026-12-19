@@ -192,7 +192,7 @@ segments:
     - c
     - stateFactorRampLevel
     - '@source: src/bof3/world/stateFactorRampLevel.c'
-    - '@behavior: advances the scratch work record published through the pointer cell 0x1F800044 by its 0x20 step word over its 0x14 motion word and runs the shared mover func_801B0DFC, then compares the record signed halfword 0x3E against the signed halfword narrowed from func_80154F28(coord_x_34, coord_y_38); when 0x3E is below it the record is released - flag bit 0x20 of byte 0 cleared, the 0x5C marker and level bytes 0x5D/0x5E/0x5F zeroed through a fresh cell load each, then one load stores the raw result into 0x3E, zeroes 0x14 and 0x20, writes 2 into the handler byte 0x04, requests resource 0x39 through func_8014D6B8 and writes 4 into byte 0x01 of the record at 0x80148210 - and otherwise consumes two units of that record halfword 0x0A. Both arms then subtract 2 from the +0x0/+0x1/+0x2 factor bytes of the 12-byte record selected by byte 0x13D of 0x80146250 through a fresh read of that cell each, and unless signed level byte 0x5D is already 0x40 add 4 to 0x5D and to unsigned level bytes 0x5E and 0x5F, and finally publish the record 0x3C word into 0x80143F84 and hand the record signed halfword 0x3E to func_80154FD8. Takes no arguments and returns nothing.'
+    - '@behavior: advances the scratch work record published through the pointer cell 0x1F800044 by its 0x20 step word over its 0x14 motion word and runs the shared mover func_801B0DFC, then compares the record signed halfword 0x3E against the signed halfword narrowed from func_80154F28(coord_x_34, coord_y_38); when 0x3E is below it the record is released - flag bit 0x20 of byte 0 cleared, the 0x5C marker and level bytes 0x5D/0x5E/0x5F zeroed through a fresh cell load each, then one load stores the raw result into 0x3E, zeroes 0x14 and 0x20, writes 2 into the handler byte 0x04, requests resource 0x39 through selectActiveWorkSequence and writes 4 into byte 0x01 of the record at 0x80148210 - and otherwise consumes two units of that record halfword 0x0A. Both arms then subtract 2 from the +0x0/+0x1/+0x2 factor bytes of the 12-byte record selected by byte 0x13D of 0x80146250 through a fresh read of that cell each, and unless signed level byte 0x5D is already 0x40 add 4 to 0x5D and to unsigned level bytes 0x5E and 0x5F, and finally publish the record 0x3C word into 0x80143F84 and hand the record signed halfword 0x3E to func_80154FD8. Takes no arguments and returns nothing.'
   - - 6940
     - c
     - callWorkTable2
@@ -217,7 +217,7 @@ segments:
     - c
     - claimStoreOwnerIndex
     - '@source: src/bof3/world/claimStoreOwnerIndex.c'
-    - '@behavior: Asks the shared free-record selector func_8019601C for an index, masks the result to a byte and, unless that byte is 0xFF, claims the selected 0x74-byte front-end record at 0x80143FC8: marks it occupied (byte 0x00 = 1), writes handler selector 0x92 into byte 0x05, writes 4 into byte 0x29, clears the halfwords at 0x2E and 0x30, and stores the index of the current work record (the 0x80146884 minus 0x80146888 pointer difference over the 0x98-byte work-record stride) into byte 0x0B. Takes no arguments and returns nothing; its only in-image reference is word 6 of the pointer run based at 0x801F6708.'
+    - '@behavior: Asks the shared free-record selector findFreeRecord for an index, masks the result to a byte and, unless that byte is 0xFF, claims the selected 0x74-byte front-end record at 0x80143FC8: marks it occupied (byte 0x00 = 1), writes handler selector 0x92 into byte 0x05, writes 4 into byte 0x29, clears the halfwords at 0x2E and 0x30, and stores the index of the current work record (the 0x80146884 minus 0x80146888 pointer difference over the 0x98-byte work-record stride) into byte 0x0B. Takes no arguments and returns nothing; its only in-image reference is word 6 of the pointer run based at 0x801F6708.'
   - - 7852
     - c
     - armScratchWorkLevel
@@ -265,7 +265,7 @@ segments:
     - c
     - renderTintedTextureQuad
     - '@source: src/bof3/world/renderTintedTextureQuad.c'
-    - '@behavior: Fills the POLY_FT4 at the shared primitive cursor g_PrimCursor with the 0x40 by 0x20 quad whose top-left corner is (arg0, arg1), sampling the same 0x40 by 0x20 texel window from the top-left of its texture page; the CLUT comes from GetClut(0, 0x1EB) and the 16-bit semi-transparent texture page from GetTPage(1, 1, 0x300, 0x100), the primitive is tinted 0x80 grey and then queued at ordering-table index 1 with primitive size 0x28 through func_8014E5A0.'
+    - '@behavior: Fills the POLY_FT4 at the shared primitive cursor g_PrimCursor with the 0x40 by 0x20 quad whose top-left corner is (arg0, arg1), sampling the same 0x40 by 0x20 texel window from the top-left of its texture page; the CLUT comes from GetClut(0, 0x1EB) and the 16-bit semi-transparent texture page from GetTPage(1, 1, 0x300, 0x100), the primitive is tinted 0x80 grey and then queued at ordering-table index 1 with primitive size 0x28 through appendRenderPrim.'
   - - 9072
     - c
     - renderSlantedSubtractiveBand

@@ -44,7 +44,7 @@ extern void func_8015C088(void);
  * ({0x801FCE18, 0x801FCE6C, 0x801FCEDC, 0x801FCEFC}), which
  * dispatchRoute63Lookup (0x801FCDB4)
  * indexes with the signed-byte answer of the resident route lookup
- * func_801A7AD8 and calls after its gate, discarding the handler's answer. That
+ * findPendingWorldRecord and calls after its gate, discarding the handler's answer. That
  * pointer word is this span's only in-image reference: no `jal` or `j` word of
  * the payload targets 0x801FCE18, so it takes no arguments.
  *

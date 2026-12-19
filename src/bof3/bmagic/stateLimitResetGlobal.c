@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * splat binds 0x801EB4E0 through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 void clearQueuedSlotState(void);
 
@@ -54,7 +54,7 @@ void stateLimitResetGlobal(void)
   countdown = (u8)(g_battle_work[0xA] + 1);
   g_battle_work[0xA] = countdown;
   if (countdown == 0x80) {
-    D_801EB4E0[0x0B] = 0xFF;
+    record801EB4E0[0x0B] = 0xFF;
     clearQueuedSlotState();
   }
 }

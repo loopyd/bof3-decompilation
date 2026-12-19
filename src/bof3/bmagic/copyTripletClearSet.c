@@ -10,7 +10,7 @@
  * same way. Words 0x34, 0x38 and 0x3C read here are the position triplet that
  * exact sibling rewrites out of the same record: the record layout is shared
  * and the address is not this target's own. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map as g_battle_work, the name the exact lifts
@@ -61,7 +61,7 @@ void copyTripletClearSet(
   s32 *src;
   s32 *dst;
 
-  src = (s32 *)D_801EB4E0;
+  src = (s32 *)record801EB4E0;
   dst = (s32 *)g_battle_work;
   dst[13] = src[13];
   dst[14] = src[14];

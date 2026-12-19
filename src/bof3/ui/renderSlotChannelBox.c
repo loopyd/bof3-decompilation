@@ -2,12 +2,12 @@
 
 /* Shaded-box filler of the resident executable: paints the rectangle at (x, y)
  * with the given size, shade byte and clut byte. */
-extern void func_801AE3F0(u16 x, u16 y, u32 width, u32 height, u32 shade,
+extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Text emitter of the resident executable: draws the cells of the 5-byte-stride
  * image row it is handed at (x, y). */
-extern void func_8014F800(s16 x, s16 y, s32 arg2, s32 arg3,
+extern void drawEncodedTextAt(s16 x, s16 y, s32 arg2, s32 arg3,
                           u32 image); /* @source 0x8014F800 */
 
 /* Primitive append helper: appends the primitive the shared cursor holds to the
@@ -19,7 +19,7 @@ extern void appendRenderPrim(u32 ot_index,
 extern u8 *g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 /* Shared clut byte of the panel the resident executable paints. */
-extern u8 D_80144952; /* @source 0x80144952 @kind data */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Request row byte of the current commu request: zero while no row is pending,
  * otherwise the record kind less 4. This body reads it as a signed byte. */
@@ -89,13 +89,13 @@ void renderSlotChannelBox(s16 x, s16 y, u8 slot, s32 selected) {
 
     /* The shared panel block: the clut byte leads it and the 5-byte name rows of
      * 0x801457E8 sit 0xE96 bytes above it. */
-    block = &D_80144952;
-    func_801AE3F0((u16)(x + 4), (u16)(y + 4), 0x48, 0x28, 0x81, block[0]);
-    func_801AE3F0((u16)x, (u16)y, 0x48, 0x26, 0x80, block[0]);
+    block = &clutBank;
+    drawFramedTexturedPanel((u16)(x + 4), (u16)(y + 4), 0x48, 0x28, 0x81, block[0]);
+    drawFramedTexturedPanel((u16)x, (u16)y, 0x48, 0x26, 0x80, block[0]);
     renderSmallWindowFrame(x, y);
     offset = slot * 5;
     names = block + 0xE96;
-    func_8014F800((s16)(x + 6), (s16)(y + 4), 0, 5, (u32)&names[offset]);
+    drawEncodedTextAt((s16)(x + 6), (s16)(y + 4), 0, 5, (u32)&names[offset]);
     prim = (TILE *)g_PrimCursor;
     SetTile(prim);
     prim->x0 = x + 6;

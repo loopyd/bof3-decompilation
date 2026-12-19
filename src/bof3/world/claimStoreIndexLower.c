@@ -30,10 +30,10 @@ typedef struct World03Area14413WorkRecord {
   u8 bytes[0x98];
 } World03Area14413WorkRecord;
 
-extern World03Area14413FrontEndRecord D_80143FC8[];
+extern World03Area14413FrontEndRecord recordTable[];
 /* @source 0x80146884 @kind unknown */
 extern World03Area14413WorkRecord* D_80146884;
-extern World03Area14413WorkRecord D_80146888[];
+extern World03Area14413WorkRecord workRecordTable[];
 /* Record published through the global pointer cell at 0x80148210. The original
  * reads and writes its halfword 0x0A through one loaded address, so the cell is
  * declared at halfword width here. */
@@ -45,14 +45,14 @@ extern u16* D_80148210;
  * every row is occupied. The original masks the answer to a byte before the
  * 0xFF test and before the row chain.
  */
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 
 /* @source 0x801F3BAC
  * @behavior Overlay handler reached from the handler table word at 0x801F490C,
  *           entry 6 of the word run based at 0x801F48F4 that also holds
  *           0x801F3818, 0x801F3A20, 0x801F3AB4, 0x801F3AEC, 0x801F3B24,
  *           0x801F3C78, 0x801F3CE4 and 0x801F3D14. It asks the shared
- *           free-record selector func_8019601C for an index and masks the
+ *           free-record selector findFreeRecord for an index and masks the
  *           answer to a byte. Unless that byte reads 0xFF it claims the
  *           selected 0x74-byte front-end record of the shared table at
  *           0x80143FC8: marks it occupied (record byte 0x00 = 1), writes
@@ -71,11 +71,11 @@ void claimStoreIndexLower(
     void) {
   s32 index;
 
-  index = func_8019601C() & 0xFF;
+  index = findFreeRecord() & 0xFF;
   if (index != 0xFF) {
-    D_80143FC8[index].flags_00 = 1;
-    D_80143FC8[index].handler_05 = 0x85;
-    D_80143FC8[index].unk_06 = (u8)(D_80146884 - D_80146888);
+    recordTable[index].flags_00 = 1;
+    recordTable[index].handler_05 = 0x85;
+    recordTable[index].unk_06 = (u8)(D_80146884 - workRecordTable);
   } else {
     D_80148210[5] -= 2;
   }

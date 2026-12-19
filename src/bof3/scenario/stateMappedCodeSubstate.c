@@ -7,7 +7,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  * @behavior Entry 0 (the word at 0x801FE48C) of the 22-word in-image
  * code-pointer run 0x801FE48C..0x801FE4E4 that
  * dispatchCoordinateLookup (0x801FDD14) calls
- * with jalr after func_801A7AD8 answers the index of a matched lookup record,
+ * with jalr after findPendingWorldRecord answers the index of a matched lookup record,
  * so it takes no arguments. It first asks the shared command-code mapper
  * func_8016628C (0x8016628C) for the mapped code of table 1 at code 0x47 and
  * tests the whole answer against zero. A non-zero answer runs the shared

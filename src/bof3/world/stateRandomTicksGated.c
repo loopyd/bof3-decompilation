@@ -9,7 +9,7 @@ extern u32 D_80143E6C;
  * reaches each field through its own byte base because the original
  * re-materialises `lui $at,0x8014` for every row store.
  * @source 0x80143FC8 @kind bss */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FC9 @kind unknown */
@@ -32,11 +32,11 @@ extern void stateClearWorkHead(void);
 /* Front-end record allocator: answers the index of the next free 0x74-byte row
  * at 0x80143FC8, or 0xFF when the table is full.
  * @source 0x8019601C */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 /* Distance helper of the main executable: takes a 16.16 coordinate pair and
  * answers their distance, which this body biases by 0x400.
  * @source 0x8015477C */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F4D1C
  * @behavior Entry 0 of the three-entry state-1 handler table 0x801F624C that
@@ -103,17 +103,17 @@ void stateRandomTicksGated(
   source = D_80145EC4;
 
   for (i = 0; i < count; i++) {
-    slot = func_8019601C();
+    slot = findFreeRecord();
     if (slot == 0xFF) {
       return;
     }
     offset = slot * 0x74;
-    D_80143FC8[offset] = 1;
+    recordTable[offset] = 1;
     D_80143FCD[offset] = 0x16;
     D_80143FC9[offset] = 1;
     D_80143FCE[offset] = i;
     D_80143FD0[offset] = nibble;
     *(u16 *)(D_80144006 + offset) =
-        (u16)(func_8015477C(source[0], source[1]) + 0x400);
+        (u16)(sampleMapHeight(source[0], source[1]) + 0x400);
   }
 }

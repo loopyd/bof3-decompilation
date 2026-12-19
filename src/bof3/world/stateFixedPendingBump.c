@@ -7,7 +7,7 @@
  * shared offset. Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 0x05, the handler selector of this record family; the shared
  * RecordSlot view of this table in include/bof3/ui/game00_internal.h documents
  * the same byte and src/bof3/ui/func_8019A0E4.c dispatches through it. This
@@ -41,15 +41,15 @@ extern u8 D_80143FF4[];
  * world01 area043 reads.
  * @source 0x80143FFC @kind unknown
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* Row word 0x38, the second word of the same fixed position triple.
  * @source 0x80144000 @kind unknown
  */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* Row word 0x3C, the third word of the same fixed position triple.
  * @source 0x80144004 @kind unknown
  */
-extern u8 D_80144004[];
+extern u8 effectRowGridSamples[];
 
 /* Halfword of the shared main executable holding the pending world id that the
  * overlay trampolines select on; this body compares it with 0x60.
@@ -60,7 +60,7 @@ extern u16 D_80143F00;
  * against 7.
  * @source 0x80146870 @kind data
  */
-extern s8 D_80146870;
+extern s8 scenarioState;
 /* Work-record pointer cell of the shared main executable. The records published
  * through it are 0x140 bytes long and their halfword at +0x7E is the countdown
  * the neighbouring world lifts read at that offset.
@@ -71,14 +71,14 @@ extern u8* D_80146884;
  * bits 0x20, 0x21 or 0x22.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 
 /* Front-end record allocator of the shared main executable: answers the index
  * of the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every
  * row is occupied. Its byte answer is why the original narrows the result with
  * one `andi 0xFF`.
  */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Sound-cue dispatcher of the shared main executable; it takes a cue id and
  * discards any result. */
@@ -90,7 +90,7 @@ extern void func_8015B580(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F3188
  * @behavior Handler of this overlay's step table: it claims one front-end
- *           record through the shared allocator func_8019601C and keeps the
+ *           record through the shared allocator findFreeRecord and keeps the
  *           returned index in a byte local. A free index seeds the claimed
  *           0x74-byte row of the table at 0x80143FC8 through one shared
  *           offset - the occupancy 1 at +0x00, the handler selector 0x37 at
@@ -126,14 +126,14 @@ void stateFixedPendingBump(
   u32 offset;
   u8* record;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xffu) {
     offset = (u32)index * 0x74u;
-    D_80143FC8[offset] = 1u;
+    recordTable[offset] = 1u;
     D_80143FCD[offset] = 0x37u;
-    *(u32*)(D_80143FFC + offset) = 0x410000;
-    *(u32*)(D_80144000 + offset) = 0x3C8000;
-    *(u32*)(D_80144004 + offset) = 0x2000000;
+    *(u32*)(effectGridXCoordinates + offset) = 0x410000;
+    *(u32*)(effectGridYCoordinates + offset) = 0x3C8000;
+    *(u32*)(effectRowGridSamples + offset) = 0x2000000;
     *(u16*)(D_80143FF4 + offset) = 0x58u;
     D_80143FCF[offset] = 0x12u;
     D_80143FD1[offset] = 1u;
@@ -143,11 +143,11 @@ void stateFixedPendingBump(
     func_8015DF18(0x202u);
 
     if (D_80143F00 == 0x60) {
-      func_8015B580(D_80144F28, 0x20);
-    } else if (D_80146870 < 7) {
-      func_8015B580(D_80144F28, 0x21);
+      func_8015B580(exeFlagBank, 0x20);
+    } else if (scenarioState < 7) {
+      func_8015B580(exeFlagBank, 0x21);
     } else {
-      func_8015B580(D_80144F28, 0x22);
+      func_8015B580(exeFlagBank, 0x22);
     }
   } else {
     record = D_80146884;

@@ -20,7 +20,7 @@ extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
  * own D_<address> row, so no target-map row is needed. The only access is a
  * matrix base handed to MulMatrix2, so the local declaration keeps the object
  * view. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EF5C8
  * @behavior Pushes the GTE matrix stack and reads the scratchpad work-record
@@ -87,7 +87,7 @@ void projectInstallTransformHeading(
   rotation[2] = (s16)(-*(s16 *)(position + 0x3E) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

@@ -36,7 +36,7 @@ extern u32 D_8014686C;
 /* Shared effect-cue byte at 0x8014933B: the arms before a flag-set and cue
  * arm it to 1 through 4.
  * @source 0x8014933B @kind unknown */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared effect-bank byte at 0x8014832E: the gate arms clear it, the cue arms
  * arm it to 0x1F.
@@ -53,7 +53,7 @@ extern u16 D_80143C40;
  * so each field is addressed as its own absolute symbol rather than through one
  * struct base.
  * @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -104,7 +104,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared record allocator at 0x8019601C: both claim arms store its answer in
  * scratchpad byte 0 before indexing the 0x74-byte record run with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared helper at 0x801C16B8: the progress 0x64 branch of sub-state 0x65 runs
  * it between the mode setter and the scripted-motion start.
@@ -153,34 +153,34 @@ extern u32 func_80163EA0(void);
  * advances, 0x15, 0x16 and 0x17 wait for progress 1, 2 and 0x0F before seeding
  * the contexts (0x75, 0x38000, 0x158000, 0x84), (0x75, 0x560000, 0x2E0000,
  * 0x85), (0x75, 0x38000, 0x150000, 0x86) and advancing to 0x16, 0x17 and
- * 0x18, 0x18 clears the progress byte, arms the effect-cue byte D_8014933B
+ * 0x18, 0x18 clears the progress byte, arms the effect-cue byte modeAt8014933
  * (0x8014933B) to 1 and sets flag bit 0x0C, 0x19 waits for progress 1 and then
  * clears the progress byte and seeds (0x75, 0x560000, 0x2E0000, 0x87), and
  * 0x1A releases the overlay and clears the three character bytes once progress
  * reads 4. The 0x1E to 0x25 band claims front-end records: 0x1E runs
- * func_801BE1B0(8), 0x1F waits for progress 1 then runs func_8014ECAC(0) and
+ * func_801BE1B0(8), 0x1F waits for progress 1 then runs setFrontLocalMode(0) and
  * advances to 0x20, 0x20 waits for the gate halfword D_80143C40 (0x80143C40,
  * read with lhu) to read zero, clears the effect-bank byte D_8014832E and seeds
  * (0x76, 0x70000, 0x118000, 0x83), 0x21 stores the index the shared allocator
- * func_8019601C answers in scratchpad byte 0 of D_1F800000 (0x1F800000) and,
+ * findFreeRecord answers in scratchpad byte 0 of D_1F800000 (0x1F800000) and,
  * unless it reads 0xFF, seeds that index's 0x74-byte record row at 0x80143FC8
  * (+0 = 1, +5 = 0x13, +0x64 = -0x3B2, +0x68 = the s16 halfword D_801492DA
  * (0x801492DA), +0x6C = 0x38C, +9 = 4), then advances to 0x22 with the index
  * published in D_80146867; 0x22 clears that index and the progress byte and,
  * once the row's leading byte reads zero, sets progress 1, runs
- * func_8014ECAC(5), arms the effect bank to 0x1F and advances to 0x23; 0x23
+ * setFrontLocalMode(5), arms the effect bank to 0x1F and advances to 0x23; 0x23
  * waits on the gate halfword, arms the effect cue to 2 and sets flag bit 0x0D;
  * 0x24 waits for progress 2, clears it and seeds (0x75, 0x560000, 0x2B0000,
  * 0x89) after arming the effect bank; 0x25 releases the overlay and clears the
  * character bytes once progress reads 9.
  * The 0x28 to 0x2F band repeats that shape: 0x28 runs func_801BE1B0(0x0A),
- * 0x29 waits for progress 1 then runs func_8014ECAC(4), 0x2A waits on the gate
+ * 0x29 waits for progress 1 then runs setFrontLocalMode(4), 0x2A waits on the gate
  * halfword, clears the effect bank and seeds (0x76, 0x88000, 0x78000, 0x83),
  * 0x2B claims a second record row through the same allocator, publishing
  * +0x64 = -0x2AA, +0x68 = the s16 halfword D_801492DA, +0x6C = 0x31E, +0 = 1,
  * +5 = 0x13 and +9 = 4 in the row it indexes from scratchpad byte 0 before
  * advancing to 0x2C, 0x2C clears that index and, once the row's leading byte
- * reads zero, sets progress 1, runs func_8014ECAC(5), arms the effect bank and
+ * reads zero, sets progress 1, runs setFrontLocalMode(5), arms the effect bank and
  * advances to 0x2D, 0x2D waits on the gate halfword, arms the effect cue to 3
  * and sets flag bit 0x0F, 0x2E waits for progress 2, clears it and seeds
  * (0x75, 0x530000, 0x300000, 0x8B), and 0x2F releases the overlay once progress
@@ -189,9 +189,9 @@ extern u32 func_80163EA0(void);
  * action 0x2B, arms the phase byte and advances to 0x33; 0x33 waits on the
  * phase byte and then, on progress 0x0A, runs func_801BE1B0(0x0C) and advances
  * to 0x34, or on progress 0x14 advances to 0x35; 0x34 releases the overlay once
- * progress reads 1; 0x35 runs func_8014ECAC(0) and advances to 0x36; 0x36 waits
+ * progress reads 1; 0x35 runs setFrontLocalMode(0) and advances to 0x36; 0x36 waits
  * on the gate halfword, stores progress 1, clears the effect bank and seeds
- * (0x76, 0x78000, 0x38000, 0x83); 0x37 runs func_8014ECAC(5), arms the effect
+ * (0x76, 0x78000, 0x38000, 0x83); 0x37 runs setFrontLocalMode(5), arms the effect
  * bank to 0x1F and advances to 0x38; 0x38 waits on the gate halfword, arms the
  * effect cue to 4 and sets flag bits 0x11 and 0x1D; 0x39 waits for progress 2,
  * clears it and seeds (0x75, 0x530000, 0x290000, 0x8D); 0x3A releases the
@@ -199,11 +199,11 @@ extern u32 func_80163EA0(void);
  * The 0x64 to 0x69 band ends the whole primary state: 0x64 waits on the phase
  * byte, requests action 0x1B, arms the phase byte to 2 and advances to 0x65;
  * 0x65, once progress reads 0x64, clears it, advances to 0x66, runs
- * func_8014ECAC(0x0D), func_801C16B8 and func_8015D554(0, 0, 4, 0x1E), or once
+ * setFrontLocalMode(0x0D), func_801C16B8 and func_8015D554(0, 0, 4, 0x1E), or once
  * progress reads 0x65 clears it and releases the overlay; 0x66 runs
  * func_801636A0(0, 1) and advances to 0x67; 0x67 waits on the gate halfword,
  * clears the effect bank and advances to 0x68 while the low byte
- * func_80163EA0 answers is non-zero; 0x68 runs func_8014ECAC(0x0E), arms the
+ * func_80163EA0 answers is non-zero; 0x68 runs setFrontLocalMode(0x0E), arms the
  * effect bank to 0x1F and advances to 0x69; 0x69 waits on the gate halfword,
  * runs func_80161C20(0x61, 0x64, 8) and then the release helper before the
  * clearing tail ends the state. Every other sub-state value up to 0x69 returns
@@ -331,7 +331,7 @@ void runPrimaryState6Sequence(void) {
     break;
 
   case 0x18:
-    D_8014933B = 1u;
+    modeAt8014933 = 1u;
     func_8015B580(D_8014686C, 0x0C);
     D_80146875 = 0x19u;
     break;
@@ -370,7 +370,7 @@ void runPrimaryState6Sequence(void) {
     if (g_ScenarioProgress != 1u) {
       break;
     }
-    func_8014ECAC(0u);
+    setFrontLocalMode(0u);
     D_80146875 = 0x20u;
     break;
 
@@ -387,13 +387,13 @@ void runPrimaryState6Sequence(void) {
     u8 *scratch;
     u8 index;
 
-    index = func_8019601C();
+    index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = index;
     if (index == 0xFFu) {
       break;
     }
-    D_80143FC8[(u32)*scratch * 0x74u] = 1u;
+    recordTable[(u32)*scratch * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
     *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x3B2;
     *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -408,12 +408,12 @@ void runPrimaryState6Sequence(void) {
     u8 *index;
 
     index = &D_80146867;
-    if (D_80143FC8[(u32)*index * 0x74u] != 0u) {
+    if (recordTable[(u32)*index * 0x74u] != 0u) {
       break;
     }
     *index = 0u;
     g_ScenarioProgress = 1u;
-    func_8014ECAC(5u);
+    setFrontLocalMode(5u);
     D_8014832E = 0x1Fu;
     D_80146875 = 0x23u;
     break;
@@ -423,7 +423,7 @@ void runPrimaryState6Sequence(void) {
     if (D_80143C40 != 0u) {
       break;
     }
-    D_8014933B = 2u;
+    modeAt8014933 = 2u;
     func_8015B580(D_8014686C, 0x0D);
     D_80146875 = 0x24u;
     break;
@@ -463,7 +463,7 @@ void runPrimaryState6Sequence(void) {
     if (g_ScenarioProgress != 1u) {
       break;
     }
-    func_8014ECAC(4u);
+    setFrontLocalMode(4u);
     D_80146875 = 0x2Au;
     break;
 
@@ -480,13 +480,13 @@ void runPrimaryState6Sequence(void) {
     u8 *scratch;
     u8 index;
 
-    index = func_8019601C();
+    index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = index;
     if (index == 0xFFu) {
       break;
     }
-    D_80143FC8[(u32)*scratch * 0x74u] = 1u;
+    recordTable[(u32)*scratch * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
     *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
     *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -501,12 +501,12 @@ void runPrimaryState6Sequence(void) {
     u8 *index;
 
     index = &D_80146867;
-    if (D_80143FC8[(u32)*index * 0x74u] != 0u) {
+    if (recordTable[(u32)*index * 0x74u] != 0u) {
       break;
     }
     *index = 0u;
     g_ScenarioProgress = 1u;
-    func_8014ECAC(5u);
+    setFrontLocalMode(5u);
     D_8014832E = 0x1Fu;
     D_80146875 = 0x2Du;
     break;
@@ -516,7 +516,7 @@ void runPrimaryState6Sequence(void) {
     if (D_80143C40 != 0u) {
       break;
     }
-    D_8014933B = 3u;
+    modeAt8014933 = 3u;
     func_8015B580(D_8014686C, 0x0F);
     D_80146875 = 0x2Eu;
     break;
@@ -576,7 +576,7 @@ void runPrimaryState6Sequence(void) {
     break;
 
   case 0x35:
-    func_8014ECAC(0u);
+    setFrontLocalMode(0u);
     D_80146875 = 0x36u;
     break;
 
@@ -591,7 +591,7 @@ void runPrimaryState6Sequence(void) {
     break;
 
   case 0x37:
-    func_8014ECAC(5u);
+    setFrontLocalMode(5u);
     D_8014832E = 0x1Fu;
     D_80146875 = 0x38u;
     break;
@@ -600,7 +600,7 @@ void runPrimaryState6Sequence(void) {
     if (D_80143C40 != 0u) {
       break;
     }
-    D_8014933B = 4u;
+    modeAt8014933 = 4u;
     func_8015B580(D_8014686C, 0x11);
     func_8015B580(D_8014686C, 0x1D);
     D_80146875 = 0x39u;
@@ -651,7 +651,7 @@ void runPrimaryState6Sequence(void) {
     if (*progress == 0x64u) {
       *progress = 0u;
       D_80146875 = 0x66u;
-      func_8014ECAC(0x0Du);
+      setFrontLocalMode(0x0Du);
       func_801C16B8();
       func_8015D554(0u, 0u, 4u, 0x1E);
       break;
@@ -681,7 +681,7 @@ void runPrimaryState6Sequence(void) {
     break;
 
   case 0x68:
-    func_8014ECAC(0x0Eu);
+    setFrontLocalMode(0x0Eu);
     D_8014832E = 0x1Fu;
     D_80146875 = 0x69u;
     break;

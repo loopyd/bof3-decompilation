@@ -15,7 +15,7 @@ extern u8 D_801F395C[];
  * pair as its two coordinates and answers their distance as a halfword. This
  * overlay uses the answer both as a stored halfword and as a signed value the
  * comparison sign-extends, so the full returned word is kept. */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F32A8
  * @behavior Entry 0 of the state-byte-+0x02 dispatch table at 0x801F3948 that
@@ -26,7 +26,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           four-entry table 0x801F395C into record byte +0x0A and then into
  *           record byte +0x09, the saved-byte and countdown pair this overlay's
  *           neighbours use. It then hands record words +0x34 and +0x38, the
- *           16.16 position pair, to the shared distance helper func_8015477C
+ *           16.16 position pair, to the shared distance helper sampleMapHeight
  *           twice: the first answer is stored as the halfword +0x3E, and the
  *           second call takes the same pair with its first word advanced and
  *           its second word reduced by 0x8000, that is half a unit in opposing
@@ -60,10 +60,10 @@ void selectLsbsOffsetCompare(
   level[0xA] = countdown;
   level[9] = countdown;
   from = D_1F800044;
-  distance = func_8015477C(*(s32*)(from + 0x34), *(s32*)(from + 0x38));
+  distance = sampleMapHeight(*(s32*)(from + 0x34), *(s32*)(from + 0x38));
   position = D_1F800044;
   *(s16*)(position + 0x3E) = distance;
-  offsetDistance = func_8015477C(*(s32*)(position + 0x34) + 0x8000,
+  offsetDistance = sampleMapHeight(*(s32*)(position + 0x34) + 0x8000,
                                  *(s32*)(position + 0x38) - 0x8000);
   gate = D_1F800044;
   if (*(s16*)(gate + 0x3E) < offsetDistance) {

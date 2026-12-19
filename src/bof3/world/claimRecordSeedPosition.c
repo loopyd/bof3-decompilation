@@ -23,7 +23,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * record in workRecordCursor and then overwrite the word at 0x1C with their own
  * value, so that clear is only the record's default. The renderer renderTintedRecordQuad
  * tests the byte at 0x26 bitwise and substitutes the record's byte at 3 as one
- * of the three color components it passes to func_8014E5A0, so the 2 and the
+ * of the three color components it passes to appendRenderPrim, so the 2 and the
  * 0xC0 written here select that channel. The roles of the bytes at 2 and the
  * halfword at 0x24 are not localised by this payload, so they stay described by
  * offset. Takes the record pointer in $a0, makes no call and returns nothing;

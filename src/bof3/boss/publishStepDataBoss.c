@@ -15,7 +15,7 @@ extern u8 D_800C2750; /* @source 0x800C2750 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and the battle overlays read back; this publisher writes its three handler
  * words. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-object pointer cell: the battle code publishes the scratch
  * work record here, and its byte at +1 is the dispatch state the overlay entry
@@ -58,7 +58,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * @residual none
  */
 void publishStepDataBoss(void) {
-  u8 *work = D_801EB4E8;
+  u8 *work = battleCurrentEnemyWork;
 
   FIELD_REF(void *, work, 0xECu) = &resourceStepData;
   FIELD_REF(Boss03316StepHandler, work, 0xE4u) =

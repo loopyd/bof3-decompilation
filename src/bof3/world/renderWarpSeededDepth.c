@@ -30,7 +30,7 @@ extern s8 D_801F47F4[]; /* @source 0x801F47F4 @kind data */
 /* Scratchpad projection vector at 0x1F800014, the three halfwords RotTransPers
  * reads here. The original materialises its address as a value (lui plus
  * addiu %lo) and keeps it live across the grid walk, so it is taken by name. */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class. This body links kind-1, 0xC-class cells. */
@@ -39,11 +39,11 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared primitive helpers: prepareCursorPrimitive prepares the primitive just taken
  * from g_PrimCursor, mathSineFixed/mathCosineFixed return the sine and cosine of
  * a 12-bit phase in the same fixed-point scale the >> 6 products below reduce,
- * and func_8015477C answers the seeded depth word from the record cursor pair. */
+ * and sampleMapHeight answers the seeded depth word from the record cursor pair. */
 void prepareCursorPrimitive(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-s32 func_8015477C(s32 arg0, s32 arg1);
+s32 sampleMapHeight(s32 arg0, s32 arg1);
 
 s32 GetGraphType(void);
 
@@ -104,7 +104,7 @@ void renderWarpSeededDepth(
 
   if (D_1F800044[2] == 0) {
     FIELD_REF(s32, D_1F800044, 0x3c) =
-        (s16)func_8015477C(FIELD_REF(s32, D_1F800044, 0x34),
+        (s16)sampleMapHeight(FIELD_REF(s32, D_1F800044, 0x34),
                            FIELD_REF(s32, D_1F800044, 0x38));
     D_1F800044[2]++;
   }
@@ -127,7 +127,7 @@ void renderWarpSeededDepth(
   D_1F800044[9] += 2;
 
   row = 0;
-  vtx = (SVECTOR*)&D_1F800014;
+  vtx = (SVECTOR*)&scratchpadVectors;
   row_bias = 0;
   do {
     column = 0;

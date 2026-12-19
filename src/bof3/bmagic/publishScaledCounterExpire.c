@@ -19,7 +19,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * because other remaining assembly spans load it, so the name needs no map row,
  * and every access here is byte-addressed, so the local declaration keeps the
  * byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF37C
  * @behavior Word 6 of the in-image code pointer run based at 0x801F0744
@@ -54,7 +54,7 @@ void publishScaledCounterExpire(void) {
   D_1F800000 = (work[0x09] << 2) + 0x120;
   work[0x0A] += 1;
   if (++g_battle_work[0x09] == 0x28) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

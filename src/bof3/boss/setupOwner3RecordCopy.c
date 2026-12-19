@@ -18,7 +18,7 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto row; the sibling lifts of this target declare
  * the same prototype and pass a resource id. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Halfword pair of the battle-side record block that this overlay copies into
  * the published work record at +0x58 and +0x5A. The two cells are adjacent, so
@@ -41,7 +41,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * of owner record 3 through func_800AC844, looks the same record up through
  * func_800AC754 and publishes it into the scratchpad work-record cursor
  * 0x1F800044, applies main lookup record 0x83 through applyMainLookupRecord, requests
- * resource 0 through func_8014D6B8, and then copies the adjacent halfword pair
+ * resource 0 through selectActiveWorkSequence, and then copies the adjacent halfword pair
  * D_801EB688/D_801EB68A into that published record at +0x58 and +0x5A. Takes no
  * arguments and returns nothing; the 0x18-byte frame keeps $ra at 0x10 across
  * the four calls.
@@ -64,7 +64,7 @@ void setupOwner3RecordCopy(
   func_800AC844(3);
   D_1F800044 = func_800AC754(3);
   applyMainLookupRecord(0x83);
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   record = D_1F800044;
   FIELD_REF(u16, record, 0x58u) = D_801EB688;
   FIELD_REF(u16, record, 0x5Au) = D_801EB68A;

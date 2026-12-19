@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind data */
 extern u16 *scratchpadWorkRecord;
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* @source 0x8015B5A8 */
 extern void func_8015B5A8(void *flag_bank, u8 bit_index);
 /* @source 0x8015507C */
@@ -59,7 +59,7 @@ void stateFlagBitSubmit(
   u16 *work;
 
   work = scratchpadWorkRecord;
-  func_8015B5A8(&D_80144F28, ((u8 *)work)[0xB]);
+  func_8015B5A8(&exeFlagBank, ((u8 *)work)[0xB]);
   work = scratchpadWorkRecord;
   func_8015507C((s16)work[0x1B], (s16)work[0x1D]);
   stateClearWorkHead();

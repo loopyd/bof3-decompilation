@@ -2,7 +2,7 @@
 
 /* Shared published work-pointer cell: retain each original handoff and reload. */
 extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 extern s32 D_801468BC;
 extern s32 D_80145EC4;
 extern u8 D_80145E90[];
@@ -45,7 +45,7 @@ void stateCoordinateGapSelect(void) {
 
   saved = D_1F800044;
   current = D_801468BC;
-  D_1F800044 = D_80146888;
+  D_1F800044 = workRecordTable;
   do {
     D_80146250 = D_80145E90;
     FIELD_REF(s32, saved, 0x34) = D_80145EC4 - current;

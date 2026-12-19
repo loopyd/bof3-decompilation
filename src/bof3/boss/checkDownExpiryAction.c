@@ -9,7 +9,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * BIN/BOSS/BOSS025.EMI#13 submits the same word-0xE8 halfword, so the
  * declaration keeps the byte view only and the record's other fields stay
  * offset-anchored. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Action-slot pool of the battle image at 0x801EC330 in main RAM, outside this
  * overlay: 0x78-byte stride, with each field reached through its own flat
@@ -102,7 +102,7 @@ void checkDownExpiryAction(
   countdown = work[9] - 1;
   work[9] = countdown;
   if (countdown == 0) {
-    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u));
+    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, battleCurrentEnemyWork, 0xE8u), 0u));
   }
   if (func_801E30F8() != 0) {
     slot = (u8)claimFreeActionSlot(3, 2) * 0x78;

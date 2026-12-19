@@ -35,7 +35,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * file, so no map row is needed. The sibling lifts of this target declare the
  * same prototype and read the byte it returns; this body calls it for its side
  * effect and discards that byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable helper, outside every payload. Its role is not
  * established, so the raw address name stays and no map row is needed. This
@@ -99,7 +99,7 @@ void callSignNegativeBelow(void) {
   s32 *source;
   s32 *target;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   func_800AF4A0(D_8014637C, 0x2000, 0);
 
   work = D_1F800044;

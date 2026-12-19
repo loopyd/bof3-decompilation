@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  * addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FCE @kind unknown */
@@ -45,12 +45,12 @@ extern u8 D_801F3A90[];
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F38B4
  * @behavior Publishes the shared work base D_80146110 as the scratchpad work
  *           cursor at 0x1F800044, stores the front-end record index returned by
- *           func_8019601C into that base's byte 0x0B and, unless that byte reads
+ *           findFreeRecord into that base's byte 0x0B and, unless that byte reads
  *           0xFF, seeds the 0x74-byte record it selects at 0x80143FC8: record
  *           byte 0x00 = 1, byte 0x05 = the handler selector 6, byte 0x06 = the
  *           record kind 1, word 0x0C = 0, word 0x10 = the byte
@@ -87,10 +87,10 @@ void seedSelectedRecord(
   u8* work;
 
   D_1F800044 = D_80146110;
-  D_1F800044[0x0B] = func_8019601C();
+  D_1F800044[0x0B] = findFreeRecord();
 
   if (D_1F800044[0x0B] != 0xFFu) {
-    D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+    recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
     D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
     D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
 

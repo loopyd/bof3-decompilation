@@ -37,7 +37,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * in the main executable outside this overlay's image. The original reaches
  * it with its own displacement (lui $at,%hi / addu $at,$at,index*0x140 / lbu
  * %lo), so it keeps a flat symbol instead of a record pointer. */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind data */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
 
 /* Shared main-executable services, each outside this payload and each bound by
  * a declaration Splat already resolves: 0x800A68A4 resets the acting battler's
@@ -87,7 +87,7 @@ void setupEffectQueueEvent(void) {
   if (*form == 3 || *form == 0xB || *form == 0xD) {
     g_battle_work[2]++;
   }
-  if (D_80145F09[D_80146384 * 0x140] == 0) {
+  if (workRecordField79Table[D_80146384 * 0x140] == 0) {
     g_battle_work[9] = 3;
   } else {
     g_battle_work[9] = 0x1E;

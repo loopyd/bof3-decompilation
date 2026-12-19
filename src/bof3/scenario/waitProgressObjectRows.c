@@ -3,8 +3,8 @@
 extern u8 D_1F800000;
 extern u16 D_80143C40;
 extern u8 D_80143F1F;
-extern u8 D_80143FC8[];
-extern u8 D_8014496D[];
+extern u8 recordTable[];
+extern u8 stampGateRecordId[];
 extern u8 D_801449BC[];
 extern u8 D_801449BF[];
 extern u8 D_801449C0[];
@@ -25,12 +25,12 @@ void func_80161B24(u32 arg0, u32 arg1, u32 arg2);
 void func_80161D20(u32 arg0);
 void func_80161D74(u32 arg0);
 void func_80161FDC(u32 arg0);
-s32 func_8019601C(void);
-s16 func_8015477C(s32 arg0, s32 arg1);
-void func_8014ECAC(u16 local_mode);
+s32 findFreeRecord(void);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
+void setFrontLocalMode(u16 local_mode);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u8 arg0, u8 arg1);
-void func_801C1DF0(u32 arg0);
+void dispatchSceneHandler(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
@@ -46,25 +46,25 @@ extern void dispatchSoundCue(u32 cue_id);
  * re-arms the countdown with 0x3C and advances to 1 (falling through into the
  * sub-state 1 decrement); sub-state 1 decrements to zero and moves to 2 while
  * arming style byte D_8014832E to 0x1F and progress byte g_ScenarioProgress to
- * 1. Sub-state 2, at progress 4, claims object index func_8019601C(), publishes
+ * 1. Sub-state 2, at progress 4, claims object index findFreeRecord(), publishes
  * it at scratchpad 0x1F800000 and seeds that row of the 0x74-byte table at
- * D_80143FC8 (+0 = 1, +5 = 0x52, +1 = 0, word 0x8E0000 at +0x34, word 0x550000
- * at +0x38 and the shifted func_8015477C answer at +0x3C), then re-arms the
+ * recordTable (+0 = 1, +5 = 0x52, +1 = 0, word 0x8E0000 at +0x34, word 0x550000
+ * at +0x38 and the shifted sampleMapHeight answer at +0x3C), then re-arms the
  * countdown to 0x3C and advances to 3; sub-state 3, at progress 7, seeds a row
  * with +0 = 1, +5 = 0x52 and +1 = 1 and advances to 4; sub-state 4, at progress
- * 0x10, runs func_8014ECAC(4) and advances to 5; sub-state 5, at zero gate
+ * 0x10, runs setFrontLocalMode(4) and advances to 5; sub-state 5, at zero gate
  * D_80143C40, clears D_8014832E, arms the countdown to 0x40, starts the front
  * selection effect func_8015D4F8 through D_80181EBA/D_80181EBB with 0x64 and
  * 0x40 and advances to 6; sub-state 6 decrements the countdown, and at zero
  * calls func_8015D404 with the same selection pair, seeds the 0xA4-byte field
  * record rows of D_80181B17/D_80181B18 (+6D = 7/8, +4F = 0x37/0xC, +52 = 8,
- * +53 = 0x64), runs func_801C1DF0(0), seeds resolveFrontSelection(0x20,
+ * +53 = 0x64), runs dispatchSceneHandler(0), seeds resolveFrontSelection(0x20,
  * 0x650000, 0x80000, 1), clears selector error byte D_80143F1F and advances to
  * 7. Sub-state 7, at progress 0x16, runs resolveFrontSelection(0x20, 0x640000,
  * 0x120000, 1), sets D_80143F1F to 0xFF, sets flag 0 and advances to 8;
  * sub-state 8 waits at zero gate D_80143C40, arms the countdown to 0x1E and
  * advances to 9; sub-state 9 decrements the countdown and at zero dispatches
- * sound cue 0x204, sets D_8014832E to 0x1F, runs func_8014ECAC(1) and advances
+ * sound cue 0x204, sets D_8014832E to 0x1F, runs setFrontLocalMode(1) and advances
  * to 0xA; sub-state 0xA, at zero gate, sets progress 0x17 and advances to 0xB;
  * sub-state 0xB, at progress 0x1D, runs resolveFrontSelection(0x20, 0x640000,
  * 0x140000, 5), sets flag 1, advances to 0xC and raises bit 5 of D_80146258;
@@ -123,17 +123,17 @@ void waitProgressObjectRows(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_1F800000 = object_index;
       if (object_index != 0xffu) {
-        row = &D_80143FC8[(u32)object_index * 0x74u];
+        row = &recordTable[(u32)object_index * 0x74u];
         *(s32*)(row + 0x34) = 0x8e0000;
         row[0] = 1;
         row[5] = 0x52;
         row[1] = 0;
         *(s32*)(row + 0x38) = 0x550000;
         *(s32*)(row + 0x3c) =
-            (func_8015477C(*(s32*)(row + 0x34), 0x550000) << 16);
+            (sampleMapHeight(*(s32*)(row + 0x34), 0x550000) << 16);
       }
 
       D_80146876 = 0x3c;
@@ -149,10 +149,10 @@ void waitProgressObjectRows(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_1F800000 = object_index;
       if (object_index != 0xffu) {
-        row = &D_80143FC8[(u32)object_index * 0x74u];
+        row = &recordTable[(u32)object_index * 0x74u];
         row[0] = 1;
         row[5] = 0x52;
         row[1] = 1;
@@ -167,7 +167,7 @@ void waitProgressObjectRows(void) {
         break;
       }
 
-      func_8014ECAC(4);
+      setFrontLocalMode(4);
       D_80146875 = 5;
       break;
 
@@ -198,7 +198,7 @@ void waitProgressObjectRows(void) {
       func_8015D404(D_80181EBA[(u32)D_80145029 * 4u],
                     D_80181EBB[(u32)D_80145029 * 4u]);
       offset = (u32)D_80181B17[0] * 0xa4u;
-      D_8014496D[offset] = 7;
+      stampGateRecordId[offset] = 7;
       offset = (u32)D_80181B17[0] * 0xa4u;
       D_801449BC[offset] = 0x37;
       offset = (u32)D_80181B17[0] * 0xa4u;
@@ -206,10 +206,10 @@ void waitProgressObjectRows(void) {
       offset = (u32)D_80181B17[0] * 0xa4u;
       D_801449C0[offset] = 0x64;
       offset = (u32)D_80181B18 * 0xa4u;
-      D_8014496D[offset] = 8;
+      stampGateRecordId[offset] = 8;
       offset = (u32)D_80181B18 * 0xa4u;
       D_801449BF[offset] = 0xc;
-      func_801C1DF0(0);
+      dispatchSceneHandler(0);
       resolveFrontSelection(0x20, 0x650000, 0x80000, 1);
       D_80143F1F = 0xff;
       D_80146875 = 7;
@@ -249,7 +249,7 @@ void waitProgressObjectRows(void) {
 
       dispatchSoundCue(0x204);
       D_8014832E = 0x1f;
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_80146875 = 0xa;
       break;
     }

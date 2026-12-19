@@ -189,7 +189,7 @@ segments:
     - c
     - renderSpriteMainRam
     - '@source: src/bof3/world/renderSpriteMainRam5.c'
-    - '@behavior: returns immediately unless the shared display-enable byte 0x8014832E holds any of bits 0x1B, then draws the two-entry sprite frame: entries 4 and 5 of the local semi-transparent sprite emitter 0x801F453C at the two signed arguments and at x + 0x80 with the same y, then the texture at the 0x80010000 main-RAM base plus offset-table entry 0 at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three state-byte-3 handlers pass 0x5C and the signed work halfword 0x30 and the function returns nothing.'
+    - '@behavior: returns immediately unless the shared display-enable byte 0x8014832E holds any of bits 0x1B, then draws the two-entry sprite frame: entries 4 and 5 of the local semi-transparent sprite emitter 0x801F453C at the two signed arguments and at x + 0x80 with the same y, then the texture at the 0x80010000 main-RAM base plus offset-table entry 0 at (x + 4, y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt. The three state-byte-3 handlers pass 0x5C and the signed work halfword 0x30 and the function returns nothing.'
   - - 8408
     - c
     - callStateTable624World

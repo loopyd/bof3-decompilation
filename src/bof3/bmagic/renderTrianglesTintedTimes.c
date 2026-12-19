@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x1F800014 as symbol base addresses (`lui` plus `addiu`) and keeps the first
  * live across the whole loop, so both bind by name. */
 extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. No in-image
@@ -105,7 +105,7 @@ void renderTrianglesTintedTimes(
     cells = &D_1F800000;
     *cells = g_battle_work[0xA];
 
-    point = &D_1F800014;
+    point = &scratchpadVectors;
     *point =
         *(u16 *)(g_battle_work + 0x2E) +
         ((mathSineFixed(0) * *(s16 *)cells) >> 12);

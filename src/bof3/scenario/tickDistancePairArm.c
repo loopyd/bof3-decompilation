@@ -9,7 +9,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * Shared distance helper over the word pair passed as (x, z); callers publish
  * its result scaled by 0x10000.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801F7C08
  * @behavior Overlay per-frame work-state handler, entry 2 of the work-byte-2
@@ -17,7 +17,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
  * at offset 0x09 modulo 256 and returns as soon as that countdown is non-zero.
  * On countdown expiry it re-reads the work pointer from scratchpad slot 0x44,
  * stores the position pair 0x640000/0x760000 in its words at offsets 0x34 and
- * 0x38, and publishes the func_8015477C distance of that pair, scaled by
+ * 0x38, and publishes the sampleMapHeight distance of that pair, scaled by
  * 0x10000, in its word at offset 0x3C. It then reloads the work pointer after
  * the call, re-arms the countdown byte at offset 0x09 with 0x20, reads the
  * pointer cell a third time for the work-byte-2 dispatch state, increments that
@@ -58,7 +58,7 @@ void tickDistancePairArm(void) {
     work = workObjectPointer;
     *(u32*)(work + 0x34) = 0x640000;
     *(u32*)(work + 0x38) = 0x760000;
-    distance = func_8015477C(*(s32*)(work + 0x34), 0x760000);
+    distance = sampleMapHeight(*(s32*)(work + 0x34), 0x760000);
     next = workObjectPointer;
     next[9] = 0x20;
     state = workObjectPointer;

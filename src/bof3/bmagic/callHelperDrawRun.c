@@ -16,7 +16,7 @@ void renderGradedDarkType(
     void);
 
 /* Shared readiness helper of the main executable at 0x8014DAEC. */
-void func_8014DAEC(void);
+void stepActiveWorkSequence(void);
 
 /* @source 0x801EF0E8
  * @behavior Work-byte-9 handler of this overlay's step sequence: reads the
@@ -47,5 +47,5 @@ void callHelperDrawRun(void) {
     work[9] = byte9 + 4;
   }
   renderGradedDarkType();
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

@@ -6,7 +6,7 @@
  *           0xFF, then for every record index i of 0..2 the 0x18-byte-stride
  *           main-RAM table D_8018E990 is scanned in order and the first entry
  *           whose byte at +0x11 minus 0x30 equals i is passed to
- *           func_801EEC30 together with the constants 1, 1, 0x1C and 0xEA0,
+ *           runEachOccupiedStep together with the constants 1, 1, 0x1C and 0xEA0,
  *           after which the seven 32-bit words held at the fixed main-RAM
  *           address 0x800C26A0 are copied into that record and the matching
  *           entry index is stored into the record's +0x15 slot byte.
@@ -37,7 +37,7 @@ void rebuildPanelRecordTable(void) {
      * loop test of every record. */
     for (j = 0; j < D_801E6078; j++) {
       if (D_8018E990[j].unk_11 - 0x30 == i) {
-        func_801EEC30(1, &D_8018E990[j], 1, 0x1C, 0xEA0);
+        runEachOccupiedStep(1, &D_8018E990[j], 1, 0x1C, 0xEA0);
         /* One 0x1C-byte aggregate copy: the original batches three loads then
          * three stores, which a per-word copy (seven assignments) does not
          * reproduce because it re-materialises the constant source base for

@@ -23,13 +23,13 @@ void func_8017A97C(void* arg0); /* @source 0x8017A97C */
  * colour triplet at +0x04 takes 0x40 grey and the one at +0x14 takes 0x80
  * grey while the middle triplet at +0x0C stays black, so the triangle shades
  * from the 0x40 first vertex across the dark second vertex to the 0x80 third.
- * func_8014E5A0(1, 0x1C) links the finished packet under allocation class 1.
+ * appendRenderPrim(1, 0x1C) links the finished packet under allocation class 1.
  * Takes the work pointer plus three record indices and returns no value.
  *
  * Evidence: the packet identity is this body's own store schedule - colour
  * triples at cursor +0x04/+0x05/+0x06, +0x0C/+0x0D/+0x0E and
  * +0x14/+0x15/+0x16 around the projected pairs at +0x08, +0x10 and +0x18,
- * func_8017A97C stamping the primitive and func_8014E5A0(1, 0x1C) linking it -
+ * func_8017A97C stamping the primitive and appendRenderPrim(1, 0x1C) linking it -
  * which is the POLY_G3 layout its only in-payload caller, the exact
  * renderTranslucentGouraudQuad,
  * describes from the same offsets. That caller passes its own `work` argument

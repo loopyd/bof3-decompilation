@@ -2,7 +2,7 @@
 
 void clearOwnerRecordFlag40(u8 id); /* @source 0x800AC844 */
 u8 *findOwnerRecord(u8 id);         /* @source 0x800AC754 */
-void func_8014D6B8(u32 resource);   /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource);   /* @source 0x8014D6B8 */
 
 /* Shared battle-record pointer the main program hands to the overlays; the two
  * byte offsets other lifts read through it (0x93, 0x94) prove it points at the
@@ -16,7 +16,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
  * id 0 from the shared work table, strips its 0x40 flag through
  * clearOwnerRecordFlag40, and then publishes the same record pointer twice: into
  * the shared battle-record cell 0x80146884 and into the scratchpad work-record
- * cursor 0x1F800044. It requests resource 1 through func_8014D6B8 and, after
+ * cursor 0x1F800044. It requests resource 1 through selectActiveWorkSequence and, after
  * that call, marks the freshly published work record by storing 1 into its byte
  * at offset 0x2A. Takes no arguments and returns nothing.
  * @status exact
@@ -43,6 +43,6 @@ void publishOwnerRequestResource(void) {
   record = findOwnerRecord(0);
   D_80146884 = record;
   scratchpadWorkPointer = record;
-  func_8014D6B8(1);
+  selectActiveWorkSequence(1);
   scratchpadWorkPointer[0x2A] = 1;
 }

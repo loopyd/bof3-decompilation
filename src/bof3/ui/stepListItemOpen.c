@@ -30,7 +30,7 @@ extern void initShopPanelRecords(void); /* @source 0x801E2724 */
  *           panel y origin D_8014835A plus 13 times the row offset
  *           D_8014835F - D_8014835E plus 0x1A. It then
  *           reads the pad direction func_8014E640 returns for the mask 0xF00C
- *           of the pad state D_80145AA8: bit 0x1000 decrements the cursor row
+ *           of the pad state GAME_FRONT_PAD_STATE: bit 0x1000 decrements the cursor row
  *           unless it is already zero and arms the scroll byte D_8014835C with
  *           0xF0 when the row ends up above the column origin D_8014835E; bit
  *           0x4000 increments the row while it stays below 16 and arms the
@@ -67,7 +67,7 @@ void stepListItemOpen(void) {
   D_80148628 = D_80148358 + 4;
   D_8014862A = D_8014835A + (D_8014835F - D_8014835E) * 13 + 0x1A;
 
-  direction = func_8014E640(D_80145AA8 & 0xF00C);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF00C);
   start = D_8014835F;
 
   if (direction & 0x1000) {
@@ -116,7 +116,7 @@ void stepListItemOpen(void) {
     return;
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     if (D_80148361 != 0xFF) {
       func_8015DF18(0x103);
       func_8015DF18(0x102);
@@ -128,7 +128,7 @@ void stepListItemOpen(void) {
     } else {
       func_8015DF18(0x107);
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     func_8015DF18(0x102);
     D_80148333 = 1;

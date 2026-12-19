@@ -43,7 +43,7 @@ typedef struct {
   u8 unk_04[0x13C];
 } Bmagic151ActingBattlerFlagRow;
 
-extern Bmagic151ActingBattlerFlagRow D_80145FB8[]; /* @source 0x80145FB8 @kind table */
+extern Bmagic151ActingBattlerFlagRow battlerFlagRecords[]; /* @source 0x80145FB8 @kind table */
 
 /* @source 0x801EF938
  * @behavior Work-byte-0xB step handler of the overlay work object. The
@@ -70,8 +70,8 @@ void raiseActingBattlerHelper(
   if (work[0xB] == 2) {
     flags = (u16 *)&D_801462E8;
     *flags |= 4;
-    D_80145FB8[D_80146374].flags |= 0x20;
-    D_80145FB8[D_80146374].flags &= ~4;
+    battlerFlagRecords[D_80146374].flags |= 0x20;
+    battlerFlagRecords[D_80146374].flags &= ~4;
     clearQueuedSlotState();
   }
 }

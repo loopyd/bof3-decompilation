@@ -8,7 +8,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * word, so the return type is the full `s32` at this site. This target's
  * generated undefined_funcs_auto.txt already binds the address, so the callee
  * needs no map row. */
-extern s32 func_8015477C(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x800C1E80
  * @behavior Per-frame field integrator and arrival reset of this payload's work
@@ -20,7 +20,7 @@ extern s32 func_8015477C(s32 arg0, s32 arg1);
  *           load of that address rather than a copy of the value the update
  *           stores, because the halfword statement precedes the update in the
  *           body and its store to 0x3E may alias the word. It re-reads halfword
- *           0x3E as a signed value, takes the func_8015477C distance of the
+ *           0x3E as a signed value, takes the sampleMapHeight distance of the
  *           record's position word pair at 0x34 and 0x38, and when the
  *           accumulated halfword is still above that distance plus 0x400 it
  *           runs the arrival block through the named pointer cell: it stores
@@ -75,9 +75,9 @@ void workPreviousAboveRemeasured(
   *(u16 *)(work + 0x3E) += *(u32 *)(work + 0x14);
   *(u32 *)(work + 0x14) += *(u32 *)(work + 0x20);
   if (*(s16 *)(work + 0x3E) >
-      func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x400) {
+      sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x400) {
     *(u16 *)(boss028CurrentRecordState + 0x3E) =
-        func_8015477C(*(s32 *)(boss028CurrentRecordState + 0x34), *(s32 *)(boss028CurrentRecordState + 0x38)) +
+        sampleMapHeight(*(s32 *)(boss028CurrentRecordState + 0x34), *(s32 *)(boss028CurrentRecordState + 0x38)) +
         0x400;
     *(u32 *)(boss028CurrentRecordState + 0x14) = 0;
     *(u32 *)(boss028CurrentRecordState + 0x20) = -0x40;

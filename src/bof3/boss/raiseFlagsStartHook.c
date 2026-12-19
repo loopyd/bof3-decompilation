@@ -10,7 +10,7 @@
  * the enemy work segment, and 0x801EB748 is the battle work record this
  * dispatcher publishes through the shared scratchpad pointer cell. */
 extern u8 D_801462ED;     /* @source 0x801462ED @kind unknown */
-extern u8 D_80146328;     /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags;     /* @source 0x80146328 @kind unknown */
 extern u8 D_80146322;     /* @source 0x80146322 @kind unknown */
 extern u8 D_8014630B[];   /* @source 0x8014630B @kind table */
 extern u8 D_80145FB4[];   /* @source 0x80145FB4 @kind table */
@@ -69,7 +69,7 @@ u32 raiseFlagsStartHook(u8 mode) {
   case 0:
     if ((D_801EB6B2 & 0x4000) != 0) {
       {
-        u8* battle_flags = &D_80146328;
+        u8* battle_flags = &battleStateFlags;
         u8 flags_value;
         u8 phase_value;
 
@@ -80,7 +80,7 @@ u32 raiseFlagsStartHook(u8 mode) {
       }
     } else if ((D_801EB7CA & 0x4000) != 0) {
       {
-        u8* battle_flags = &D_80146328;
+        u8* battle_flags = &battleStateFlags;
         u8 flags_value;
         u8 phase_value;
 
@@ -90,7 +90,7 @@ u32 raiseFlagsStartHook(u8 mode) {
         D_801462ED = phase_value;
       }
     } else {
-      battle_flags = &D_80146328;
+      battle_flags = &battleStateFlags;
       if (*battle_flags == 0 && (D_801462ED & 0x8) == 0) {
         kind = D_8014630B[D_80146322];
         if (kind < 3) {
@@ -112,7 +112,7 @@ u32 raiseFlagsStartHook(u8 mode) {
   case 1:
     break;
   case 2:
-    if ((D_80146328 & 0x4) == 0 && (D_801462ED & 0x10) != 0) {
+    if ((battleStateFlags & 0x4) == 0 && (D_801462ED & 0x10) != 0) {
       D_801462ED &= 0xEF;
       g_battle_work = D_801EB748;
       func_8014D8D4(0xC);

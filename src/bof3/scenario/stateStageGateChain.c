@@ -38,7 +38,7 @@ extern u16 D_8014932C;
 extern u8 D_80149333; /* @source 0x80149333 @kind data */
 /* @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared position halfwords the move arm hands to claimSignedVectorRecord.
  * @source 0x801492D8 @kind data
@@ -67,24 +67,24 @@ extern u8 D_801FE750; /* @source 0x801FE750 @kind data */
 /* Shared front-end phase byte the body publishes 2 in at the end. */
 extern u8 D_80146872; /* @source 0x80146872 @kind data */
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and byte 5 colour the 0xAD and 0xC6
  * blocks seed.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind data
  */
 extern u8 D_80143FCD[];
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015B580(u32 arg0, s32 arg1);
 void selectStageRecordAndInitState(s32 arg0);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u32 arg5);
 void func_80161BBC(s32 arg0);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void seedRaisedDistanceRecord(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F9CFC
@@ -119,7 +119,7 @@ void stateStageGateChain(void) {
   if (D_80143F00 == 0x95) {
     if (func_8015B5D4(D_8014686C, 0x16) != 0) {
       D_80147ACF = 2;
-      D_8014933B = 2;
+      modeAt8014933 = 2;
       D_8014932C = 0xD00;
       D_80147A8C += 0xC0000;
       D_80147AD6 = 0;
@@ -214,13 +214,13 @@ void stateStageGateChain(void) {
       }
       if (func_8015B5D4(D_8014686C, 0x15) != 0 &&
           func_8015B5D4(D_8014686C, 0x16) == 0) {
-        index = func_8019601C();
+        index = findFreeRecord();
         if (index != 0xFF) {
-          D_80143FC8[(u32)index * 0x74U] = 1;
+          recordTable[(u32)index * 0x74U] = 1;
           D_80143FCD[(u32)index * 0x74U] = 0xAF;
         }
         seedRaisedDistanceRecord(0x2E8000, 0x6D0000, 2, 3, 3);
-        func_801C1DF0(3);
+        dispatchSceneHandler(3);
         func_801BE1B0(0xA);
         D_8014832E = 0x1F;
       }
@@ -239,7 +239,7 @@ void stateStageGateChain(void) {
     if (func_8015B5D4(D_8014686C, 0x13) != 0) {
       if (func_8015B5D4(D_8014686C, 0x14) == 0) {
         D_8014832E = 0x1F;
-        func_801C1DF0(2);
+        dispatchSceneHandler(2);
         func_801BE1B0(0x13);
       } else if (func_8015B5D4(D_8014686C, 0x15) == 0) {
         D_8014832E = 0x1F;
@@ -248,19 +248,19 @@ void stateStageGateChain(void) {
   }
   if (D_80143F00 == 0xBD) {
     if (func_8015B5D4((u32)&D_80144EF8, 1) != 0) {
-      D_80143FC8[0] |= 0x40;
+      recordTable[0] |= 0x40;
     }
   }
   if (D_80143F00 == 0xC6) {
     if (func_8015B5D4(D_8014686C, 0x13) != 0) {
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index != 0xFF) {
-        D_80143FC8[(u32)index * 0x74U] = 1;
+        recordTable[(u32)index * 0x74U] = 1;
         D_80143FCD[(u32)index * 0x74U] = 0xAB;
       }
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index != 0xFF) {
-        D_80143FC8[(u32)index * 0x74U] = 1;
+        recordTable[(u32)index * 0x74U] = 1;
         D_80143FCD[(u32)index * 0x74U] = 0xB0;
       }
       D_801FE754 = 4;

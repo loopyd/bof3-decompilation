@@ -13,10 +13,10 @@ void stateResetEntryTable(void) {
   s32 recordIndex;
 
   for (recordIndex = 0; recordIndex < 7; recordIndex++) {
-    D_80143FC8[recordIndex].unk_01 = 0;
-    D_80143FC8[recordIndex].unk_02 = 0;
-    D_80143FC8[recordIndex].unk_03 = 0;
-    D_80143FC8[recordIndex].unk_04 = 0;
+    recordTable[recordIndex].unk_01 = 0;
+    recordTable[recordIndex].unk_02 = 0;
+    recordTable[recordIndex].unk_03 = 0;
+    recordTable[recordIndex].unk_04 = 0;
   }
   for (recordIndex = 7; recordIndex < 20; recordIndex++) {
     clearRecord(recordIndex);

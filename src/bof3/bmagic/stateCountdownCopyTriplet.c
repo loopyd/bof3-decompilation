@@ -10,7 +10,7 @@
  * and copyWorkWordTripletClearBytes9AThenAdvanceWorkByte2BmagicMagic10303_801F0344
  * copy from the record they read through 0x801EB4E0; the record layout is
  * shared, the address is this target's own. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's map
  * and shared by this overlay's dispatchers and handlers. Declared as a named
@@ -45,7 +45,7 @@ void stateCountdownCopyTriplet(void) {
     u32 value;
 
     if (--g_battle_work[9] == 0) {
-        source = (u32 *)D_801EB4E0;
+        source = (u32 *)record801EB4E0;
         work = (u32 *)g_battle_work;
         work[13] = source[13];
         work[14] = source[14];

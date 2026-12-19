@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern void func_8017A97C(void *primitive); /* @source 0x8017A97C */
@@ -35,7 +35,7 @@ void renderFanTrianglesTinted(void) {
     u8 i;
 
     sample = mathSineFixed(0);
-    seed = &D_1F800014;
+    seed = &scratchpadVectors;
     *seed = FIELD_REF(u16, g_battle_work, 0x2E) + ((sample << 5) >> 12);
     sample = mathCosineFixed(0);
     work = g_battle_work;

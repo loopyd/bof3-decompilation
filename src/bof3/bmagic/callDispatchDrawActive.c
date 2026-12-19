@@ -17,7 +17,7 @@ extern void (*D_801F0BBC[])(void); /* @source 0x801F0BBC @kind data */
 
 /* Overlay drawing routine this dispatcher invokes once the work object is
  * active: it calls GetGraphType, then SetDrawMode and SetTile through
- * g_PrimCursor plus the graph helper func_8014E5A0. It was still unlifted when
+ * g_PrimCursor plus the graph helper appendRenderPrim. It was still unlifted when
  * this body was seeded and keeps its raw name. */
 extern void renderScreenTintFill(void);
 

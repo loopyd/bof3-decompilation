@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern s8 D_801448EB;
+extern s8 uiMode;
 extern u8 D_801448ED;
 
 void func_8015B580(void *bitmap, s32 bit_index);
@@ -54,5 +54,5 @@ void stateStatusFlagFrontend(
   default:
     return;
   }
-  D_801448EB = 5;
+  uiMode = 5;
 }

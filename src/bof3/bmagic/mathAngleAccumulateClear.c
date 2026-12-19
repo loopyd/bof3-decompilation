@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s32 mathSineFixed(s32 angle);
 extern s32 mathCosineFixed(s32 angle);
 
@@ -45,7 +45,7 @@ void mathAngleAccumulateClear(void) {
   work2[0xA] = count;
   *(s32 *)(work2 + 0x38) = value;
   if (count == 0) {
-    D_801EB4E0[0xB] -= 1;
+    record801EB4E0[0xB] -= 1;
     stateClearWorkHead();
   }
 }

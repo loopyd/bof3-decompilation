@@ -4,7 +4,7 @@
 extern u32 D_8014686C;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 
@@ -12,11 +12,11 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @behavior Overlay handler reached only indirectly: the address is word 0
  * (the word stored at 0x801FE4BC) of the 38-entry in-image code-pointer table
  * at 0x801FE4BC that callCoordinateLookup2
- * (0x801FD280) indexes with the signed byte returned by func_801A7AD8
+ * (0x801FD280) indexes with the signed byte returned by findPendingWorldRecord
  * (0x801FE474, 0x0E) and calls with jalr, and that dispatcher returns this
  * handler's signed low byte, so no in-image jal or image data word of this
  * payload addresses 0x801FD2E8. It branches on the party byte of local work
- * record 0 (D_80145F09, 0x80145F09, read with lui/lbu): when that byte holds 5
+ * record 0 (workRecordField79Table, 0x80145F09, read with lui/lbu): when that byte holds 5
  * it takes the two-stage wait func_8015B5D4 on the shared flag word D_8014686C
  * (0x8014686C, read with lui/lw into $a0) for wait id 0x0C. A zero return means
  * the wait is done, so it runs the shared front-end startup helper
@@ -46,7 +46,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * party test is the positive `== 5` guard whose then-block falls through into
  * the wait and whose trailing block is the "anything other than 5" arm, and the
  * wait word is stored once at the shared tail. Writing the party arm as the
- * leading `if (D_80145F09 != 5) { ...; return 1; }` guard instead inverted the
+ * leading `if (workRecordField79Table != 5) { ...; return 1; }` guard instead inverted the
  * test (beq to that arm) and put the wait first (measured 23/40 instructions,
  * 148 bytes, first difference +0x10). The same inverted party guard with the
  * wait arm written as a `!= 0` early return measured 37/40 instructions at the
@@ -54,7 +54,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * trailing-block form then matched all 40 instructions and all 160 bytes.
  */
 s32 waitRequestPrimary(void) {
-  if (D_80145F09 == 5) {
+  if (workRecordField79Table == 5) {
     if (func_8015B5D4(D_8014686C, 0x0C) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(0x14);
       return 1;

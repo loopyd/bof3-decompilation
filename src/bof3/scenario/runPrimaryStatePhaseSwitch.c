@@ -4,7 +4,7 @@ extern u8 D_1F800000;
 extern u8 D_80143BB0;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -31,7 +31,7 @@ void func_8015C058(void);
 void func_80150224(s32 action_id);
 void func_801C1E3C(s32 arg0);
 void func_801BE1B0(s32 arg0);
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
@@ -205,7 +205,7 @@ void runPrimaryStatePhaseSwitch(void) {
       *(s32*)(row + 0x34) = 0x390000;
       *(s32*)(row + 0x38) = 0x410000;
       *(s32*)(row + 0x10) = 0x410000;
-      *(s32*)(row + 0x3C) = func_8015477C(*(s32*)(row + 0x0C), 0x410000) << 16;
+      *(s32*)(row + 0x3C) = sampleMapHeight(*(s32*)(row + 0x0C), 0x410000) << 16;
       *countdown = 8;
       D_80146875 = 0x10;
       break;
@@ -257,12 +257,12 @@ void runPrimaryStatePhaseSwitch(void) {
 
     case 21:
       if (g_ScenarioProgress == 0x14) {
-        index = func_8019601C();
+        index = findFreeRecord();
         {
           u8* slot = &D_1F800000;
           *slot = index;
           if (index != 0xFF) {
-            D_80143FC8[(u32)index * 0x74u] = 1;
+            recordTable[(u32)index * 0x74u] = 1;
             D_80143FCD[(u32)*slot * 0x74u] = 0x46;
             D_80146875 = 0x16;
           }
@@ -476,12 +476,12 @@ void runPrimaryStatePhaseSwitch(void) {
 
     case 36: {
       if (g_ScenarioProgress == 0x25) {
-        index = func_8019601C();
+        index = findFreeRecord();
         {
           u8* slot = &D_1F800000;
           *slot = index;
           if (index != 0xFF) {
-            D_80143FC8[(u32)index * 0x74u] = 1;
+            recordTable[(u32)index * 0x74u] = 1;
             D_80143FCD[(u32)*slot * 0x74u] = 0x13;
             *(s32*)(D_8014402C + (u32)*slot * 0x74u) = -0x370;
             *(s32*)(D_80144030 + (u32)*slot * 0x74u) = D_801492DA;
@@ -496,12 +496,12 @@ void runPrimaryStatePhaseSwitch(void) {
 
     case 37: {
       if (g_ScenarioProgress == 0x26) {
-        index = func_8019601C();
+        index = findFreeRecord();
         {
           u8* slot = &D_1F800000;
           *slot = index;
           if (index != 0xFF) {
-            D_80143FC8[(u32)index * 0x74u] = 1;
+            recordTable[(u32)index * 0x74u] = 1;
             D_80143FCD[(u32)*slot * 0x74u] = 0x13;
             *(s32*)(D_8014402C + (u32)*slot * 0x74u) = -0x2AA;
             *(s32*)(D_80144030 + (u32)*slot * 0x74u) = D_801492DA;

@@ -36,7 +36,7 @@ void renderWorkObjectMatrix(
 /* This overlay's own triangle draw pass: it takes a draw mode from GetGraphType,
  * installs it with SetDrawMode, publishes the scratchpad radius 0x88 and the
  * tint from work byte 9, and emits sixteen RotTransPers3-projected Gouraud
- * triangles with SetSemiTrans, func_8017A97C and func_8014E5A0 under a second
+ * triangles with SetSemiTrans, func_8017A97C and appendRenderPrim under a second
  * draw mode. It draws under the matrix installed by
  * projectWorkRecordPositionAndInstallTransformWithZeroRotation and does not pop
  * it. */

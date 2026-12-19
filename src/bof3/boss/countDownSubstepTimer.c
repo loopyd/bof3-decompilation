@@ -8,8 +8,8 @@
  * result, and 0x8014D978 is the no-argument front-work update this target's
  * map already names. */
 void applyMainLookupRecord(s32 entry);   /* @source 0x8014DD3C */
-void func_8014D6B8(u32 resource);        /* @source 0x8014D6B8 */
-s32 func_8015477C(s32 x, s32 y);         /* @source 0x8015477C */
+void selectActiveWorkSequence(u32 resource);        /* @source 0x8014D6B8 */
+s32 sampleMapHeight(s32 x, s32 y);         /* @source 0x8015477C */
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Scratchpad work-record cursor of the shared main executable: the record
@@ -22,13 +22,13 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * and 0x801462ED is the flag byte whose bit (1 shifted by work byte 5) it
  * raises. */
 extern u8 D_801462EA; /* @source 0x801462EA @kind data */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8 D_801462ED; /* @source 0x801462ED @kind unknown */
 
 /* Record read through the shared pointer cell 0x801EB4E8: this handler stores
  * the address of interior word 0x800C272C into its word 0xEC, the slot the
  * installer at 0x800C18A4 fills with the 0x800C2720 run base. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Interior word of the reviewed 0x800C2720 data row; this handler stores its
  * address, not its contents, so the row stays whole. */
@@ -68,16 +68,16 @@ void countDownSubstepTimer(void) {
     {
       u16 answer;
 
-      answer = (u16)func_8015477C(*(s32 *)(void *)(D_1F800044 + 0x34),
+      answer = (u16)sampleMapHeight(*(s32 *)(void *)(D_1F800044 + 0x34),
                                   *(s32 *)(void *)(D_1F800044 + 0x38));
       *(u16 *)(void *)(D_1F800044 + 0x3E) = answer;
     }
-    *(u32 *)(void *)(D_801EB4E8 + 0xEC) = (u32)&D_800C272C;
-    func_8014D6B8(1);
+    *(u32 *)(void *)(battleCurrentEnemyWork + 0xEC) = (u32)&D_800C272C;
+    selectActiveWorkSequence(1);
     {
       u8 *ptr;
 
-      ptr = &D_80146328;
+      ptr = &battleStateFlags;
       *ptr |= 4;
     }
     D_801462ED = (u8)(D_801462ED | (1 << D_1F800044[5]));

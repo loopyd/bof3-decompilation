@@ -10,7 +10,7 @@ extern u16 D_80033A08[];
  * @behavior draws the semi-transparent border of the requested rectangle in a
  *           palette colour: it reads the 15-bit colour entry zero of the
  *           sub-palette row 1 of the CLUT bank selected by the shared
- *           CLUT-bank byte D_80144952, expands it into the red, green and blue
+ *           CLUT-bank byte clutBank, expands it into the red, green and blue
  *           channel bytes, then emits two semi-transparent flat three-point
  *           lines from the shared primitive cursor, the first through
  *           (x, y + h), (x + w, y + h) and (x + w, y) and the second through
@@ -31,7 +31,7 @@ void renderTransRectangleBorder(u16 x, u16 y, u16 w, u16 h, u8 mode) {
   u32 g;
   u32 b;
 
-  paletteOffset = (*(s8*)&D_80144952 << 6) | 0x20;
+  paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
   color = *(u16*)(PSX_PTR(u8, 0x80033A08u) + paletteOffset);
   r = (color & 0x1F) << 3;
   g = (color >> 2) & 0xF8;

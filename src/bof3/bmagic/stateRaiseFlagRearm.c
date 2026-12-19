@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the exact sibling
  * decrementWorkCountdownThenSeedHalfwordsFromRecordSetWordCTo11AndByteATo20AdvanceWorkByte2BmagicMagic06903_801EF034
  * copies into the work object. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle target byte at 0x80146384: the target selector whose 0x80/0x40
  * bits pick the party or enemy group. It lives outside this overlay and the
@@ -63,7 +63,7 @@ void stateRaiseFlagRearm(void) {
     u16 *source;
     u16 *halves;
 
-    record = D_801EB4E0;
+    record = record801EB4E0;
     source = (u16 *)record;
     work = g_battle_work;
     halves = (u16 *)work;

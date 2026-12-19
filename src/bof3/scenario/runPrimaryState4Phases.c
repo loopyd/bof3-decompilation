@@ -31,7 +31,7 @@ extern u8 D_80149332;
 /* @source 0x80145EC8 @kind unknown */
 extern u32 D_80145EC8;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -56,7 +56,7 @@ void func_801BE1B0(u32 arg0);
  *           D_80149308, 0x20 in D_8014932E, arms state 3 and copies
  *           D_80145EC8 into D_8014930C. State 3 arms progress 2 and state 4
  *           while D_80149332 reads zero. State 4, at progress 0x0A, runs
- *           func_8014ECAC mode 0x0D and arms state 5. State 5, while
+ *           setFrontLocalMode mode 0x0D and arms state 5. State 5, while
  *           D_80143C40 reads zero, clears D_8014832E, queues action 0x1A,
  *           latches D_80143BB0 to 2 and arms state 6. State 6, unless
  *           D_80143BB0 already reads 2, raises D_80146866 to 1, arms state
@@ -121,7 +121,7 @@ void runPrimaryState4Phases(void) {
         return;
       }
 
-      func_8014ECAC(0xDu);
+      setFrontLocalMode(0xDu);
       D_80146875 = 5u;
       return;
 

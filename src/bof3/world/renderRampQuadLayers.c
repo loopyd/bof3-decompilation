@@ -8,9 +8,9 @@
  * written through this symbol base while the vy and vz lanes are stored
  * through the fixed scratchpad addresses below, so both access forms appear
  * in the original. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
-extern volatile u16 D_1F800036; /* @source 0x1F800036 @kind data */
+extern volatile u16 workScreenY; /* @source 0x1F800036 @kind data */
 
 /* Scratchpad screen pair at 0x1F800034 written by the per-layer RotTransPers.
  * The x halfword is read through this array while the y halfword at 0x36 is
@@ -116,7 +116,7 @@ void renderRampQuadLayers(s32 arg0) {
 
   c = -0x1F40;
   layer = 0;
-  v = D_1F800014;
+  v = scratchpadVectors;
   base = -0x2120;
   for (; layer < 3; layer++) {
     fc = D_80143E6C;
@@ -187,13 +187,13 @@ void renderRampQuadLayers(s32 arg0) {
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
     prim->x0 = sxy[0] - size;
-    prim->y0 = D_1F800036 - size;
+    prim->y0 = workScreenY - size;
     prim->x1 = sxy[0] + size;
-    prim->y1 = D_1F800036 - size;
+    prim->y1 = workScreenY - size;
     prim->x2 = sxy[0] - size;
-    prim->y2 = D_1F800036 + size;
+    prim->y2 = workScreenY + size;
     prim->x3 = sxy[0] + size;
-    prim->y3 = D_1F800036 + size;
+    prim->y3 = workScreenY + size;
     SetSemiTrans(prim, 1);
     prim->u0 = 0xE0;
     prim->v0 = 0x30;

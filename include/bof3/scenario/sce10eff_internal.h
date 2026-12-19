@@ -47,7 +47,7 @@ extern volatile s32 D_1F800008;
 extern volatile s32 D_1F80000C;
 
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR D_1F800014;
+extern SVECTOR scratchpadVectors;
 
 /* Halfwords of the scratch quad-band records at 0x1F800014 that the band
  * builder loads and rewrites between projections. */
@@ -68,7 +68,7 @@ extern u16 D_1F80002E;
 extern ScenarioSce10effScratch* scratchpadWorkPointer;
 
 /* @source 0x80143FC8 @kind unknown */
-extern ScenarioSce10effRecord D_80143FC8[];
+extern ScenarioSce10effRecord recordTable[];
 
 /* @source 0x801D2708 @kind table */
 extern void (*D_801D2708[])(void);
@@ -85,7 +85,7 @@ extern void (*D_801D2734[])(void);
 /* @source 0x801D2744 @kind unknown */
 extern u8* D_801D2744;
 
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void stateEndRecordsQueue(void);
 void stateWorkFlagsWork(void);
 void callRenderModeHandlers(void);
@@ -95,7 +95,7 @@ void func_8017A97C(void* arg0);
 void func_8017AA94(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void stateClearWorkHead(void);
 void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2);
 void renderRandomRadialBands(void);

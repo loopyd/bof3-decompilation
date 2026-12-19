@@ -4,11 +4,11 @@
  * flag bank 0x80144F28 as this byte's address plus 0x63D.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Shared signed progress byte at 0x801448EC that the switch dispatches on. */
 /* @source 0x801448EC @kind data */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 
 /* Shared effect-bank stepper of the main executable. */
 /* @source 0x801BE1B0 */
@@ -29,10 +29,10 @@ extern void func_8015B5A8(void* arg0, u8 bit_index);
 /* @source 0x801F3B4C
  * @behavior Overlay progress cleanup handler, referenced as a handler word by
  *           the shared game overlay tables. It switches on the signed progress
- *           byte D_801448EC and handles only the six even progress values.
+ *           byte fairyProgress and handles only the six even progress values.
  *           Progress 0, 2, 0xA, 0xC, 0xE and 0x10 step the shared effect bank
  *           through func_801BE1B0 with ids 0 through 5 respectively, clear the
- *           shared state-entry byte D_801448EB and progress byte D_801448EC,
+ *           shared state-entry byte uiMode and progress byte fairyProgress,
  *           and then set or clear the main-RAM flag bank 0x80144F28 word pair
  *           0x51/0x52/0x53: progress 0 sets 0x51; progress 2 clears 0x51;
  *           progress 0xA sets 0x52 then clears 0x53; progress 0xC clears
@@ -46,7 +46,7 @@ extern void func_8015B5A8(void* arg0, u8 bit_index);
  * it is neither data nor a fragment. Its 17-word jump table at 0x801F2C04 maps
  * only slots 0, 2, 10, 12, 14 and 16 to arms and the rest to the shared
  * epilogue. The sibling releaseFrontendSetProgress switches on the same
- * D_801448EC progress byte and passes progress + 0x63C to the same flag set
+ * fairyProgress progress byte and passes progress + 0x63C to the same flag set
  * helper; stepSeedingRequestingOff and runModeBitSelector name func_8015B580
  * the shared scenario flag set helper and func_8015B5A8 the clear helper;
  * stateTableCallsReset identifies the shared work cells and flag helpers.
@@ -57,50 +57,50 @@ extern void func_8015B5A8(void* arg0, u8 bit_index);
 void stateResetEffectFlags(void) {
   u8* state;
 
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     func_801BE1B0(0);
-    state = &D_801448EB;
+    state = &uiMode;
     *state = 0;
-    D_801448EC = 0;
+    fairyProgress = 0;
     func_8015B580(state + 0x63D, 0x51);
     break;
   case 2:
     func_801BE1B0(1);
-    state = &D_801448EB;
+    state = &uiMode;
     *state = 0;
-    D_801448EC = 0;
+    fairyProgress = 0;
     func_8015B5A8(state + 0x63D, 0x51);
     break;
   case 0xA:
     func_801BE1B0(2);
-    state = &D_801448EB;
+    state = &uiMode;
     *state = 0;
-    D_801448EC = 0;
+    fairyProgress = 0;
     func_8015B580(state + 0x63D, 0x52);
     func_8015B5A8(state + 0x63D, 0x53);
     break;
   case 0xC:
     func_801BE1B0(3);
-    state = &D_801448EB;
+    state = &uiMode;
     *state = 0;
-    D_801448EC = 0;
+    fairyProgress = 0;
     func_8015B5A8(state + 0x63D, 0x52);
     func_8015B580(state + 0x63D, 0x53);
     break;
   case 0xE:
     func_801BE1B0(4);
-    state = &D_801448EB;
+    state = &uiMode;
     *state = 0;
-    D_801448EC = 0;
+    fairyProgress = 0;
     func_8015B580(state + 0x63D, 0x52);
     func_8015B580(state + 0x63D, 0x53);
     break;
   case 0x10:
     func_801BE1B0(5);
-    state = &D_801448EB;
+    state = &uiMode;
     *state = 0;
-    D_801448EC = 0;
+    fairyProgress = 0;
     func_8015B5A8(state + 0x63D, 0x52);
     func_8015B5A8(state + 0x63D, 0x53);
     break;

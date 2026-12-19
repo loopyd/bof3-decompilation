@@ -4,7 +4,7 @@
  * as the CLUT-bank argument of the inset painter and forms the selected record
  * 0x16 bytes past that byte, so the leading byte is the cell named here.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared sprintf work buffer of the main executable, outside this EMI payload:
  * each formatted value row is written here and then handed to the line-text
@@ -45,26 +45,26 @@ extern const u8 D_801D986C[];
  * width, the height, the shade and the CLUT-bank byte. Both coordinates arrive
  * zero-extended here, so those are the call-site widths.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Text submitter of the main executable: the pen origin, the alignment, the
  * cell count and the glyph-code row it queues.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * palette shade and the string it draws.
  * @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Main-exe text handle query: returns the handle that the byte index selects,
- * which this body hands on as the text argument of func_8014F800.
+ * which this body hands on as the text argument of drawEncodedTextAt.
  * @source 0x801502D0 */
 extern u32 func_801502D0(u32 arg0);
 
@@ -93,14 +93,14 @@ typedef struct ShisuParameterPanelRecord {
 
 /* @source 0x801D3BD4
  * @behavior Parameter panel of the SHISU overlay: it fills the 0x94 by 0x2D
- *   inset rectangle at (x+5, y+3) through func_801AE3F0 with the shade 0 and
- *   the CLUT-bank byte D_80144952[0], then selects the 164-byte party record
+ *   inset rectangle at (x+5, y+3) through drawFramedTexturedPanel with the shade 0 and
+ *   the CLUT-bank byte clutBank[0], then selects the 164-byte party record
  *   0x16 bytes past that byte and fills a two-by-two attribute grid of it. The
  *   captions "Pwr", "Def", "Int" and "Agl" of D_801D9B4C, D_801D9B50,
- *   D_801D9B54 and D_801D9B58 are submitted through func_8014F800 at (x+0xB,
+ *   D_801D9B54 and D_801D9B58 are submitted through drawEncodedTextAt at (x+0xB,
  *   y+8), (x+0xB, y+0x15), (x+0x53, y+8) and (x+0x53, y+0x15) with the mask
  *   0xFF, and the halfword each labels is formatted with "%3d" into the shared
- *   buffer D_80145AD4 and drawn through func_80150098 at (x+0x30, y+0xA),
+ *   buffer D_80145AD4 and drawn through drawGlyphString at (x+0x30, y+0xA),
  *   (x+0x30, y+0x17), (x+0x78, y+0xA) and (x+0x78, y+0x17) with the shade 0.
  *   When the record badge byte 0x1B does not read 0xFF it hands the handle
  *   func_801502D0 returns for that byte plus 0x111 to func_8016620C with the
@@ -108,7 +108,7 @@ typedef struct ShisuParameterPanelRecord {
  *   (x+0xB, y+0x22) with the mask 0xFF. It closes with the sprite stream
  *   D_801D9834 at the panel origin, the stream D_801D9860 once per each of the
  *   sixteen cells at x + cell*8, and the stream D_801D986C at the panel origin,
- *   all through func_801AF390 with the flag byte 0. Nothing is returned and the
+ *   all through drawSpriteRecordTable with the flag byte 0. Nothing is returned and the
  *   0x48-byte frame keeps $s0 through $s7 and $fp beside $ra across the calls.
  *   No jal and no word of this payload names the span, so its three arguments
  *   have the roles their uses give them: a caller outside the payload invokes
@@ -146,38 +146,38 @@ void renderPartyMemberParameter(u16 x, u16 y, u8 index) {
   ShisuParameterPanelRecord* record;
   u8 i;
 
-  base = &D_80144952;
-  func_801AE3F0((u16)(x + 5), (u16)(y + 3), 0x94, 0x2D, 0, base[0]);
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(x + 5), (u16)(y + 3), 0x94, 0x2D, 0, base[0]);
 
   record = (ShisuParameterPanelRecord*)(base + 0x16) + index;
 
-  func_8014F800((s16)(x + 0xB), (s16)(y + 8), 0, 0xFF, (u32)D_801D9B4C);
+  drawEncodedTextAt((s16)(x + 0xB), (s16)(y + 8), 0, 0xFF, (u32)D_801D9B4C);
   sprintf((char*)D_80145AD4, textUiStrings, record->power);
-  func_80150098((s16)(x + 0x30), (s16)(y + 0xA), 0, D_80145AD4);
+  drawGlyphString((s16)(x + 0x30), (s16)(y + 0xA), 0, D_80145AD4);
 
-  func_8014F800((s16)(x + 0xB), (s16)(y + 0x15), 0, 0xFF, (u32)D_801D9B50);
+  drawEncodedTextAt((s16)(x + 0xB), (s16)(y + 0x15), 0, 0xFF, (u32)D_801D9B50);
   sprintf((char*)D_80145AD4, textUiStrings, record->defense);
-  func_80150098((s16)(x + 0x30), (s16)(y + 0x17), 0, D_80145AD4);
+  drawGlyphString((s16)(x + 0x30), (s16)(y + 0x17), 0, D_80145AD4);
 
-  func_8014F800((s16)(x + 0x53), (s16)(y + 8), 0, 0xFF, (u32)D_801D9B54);
+  drawEncodedTextAt((s16)(x + 0x53), (s16)(y + 8), 0, 0xFF, (u32)D_801D9B54);
   sprintf((char*)D_80145AD4, textUiStrings, record->intelligence);
-  func_80150098((s16)(x + 0x78), (s16)(y + 0xA), 0, D_80145AD4);
+  drawGlyphString((s16)(x + 0x78), (s16)(y + 0xA), 0, D_80145AD4);
 
-  func_8014F800((s16)(x + 0x53), (s16)(y + 0x15), 0, 0xFF, (u32)D_801D9B58);
+  drawEncodedTextAt((s16)(x + 0x53), (s16)(y + 0x15), 0, 0xFF, (u32)D_801D9B58);
   sprintf((char*)D_80145AD4, textUiStrings, record->agility);
-  func_80150098((s16)(x + 0x78), (s16)(y + 0x17), 0, D_80145AD4);
+  drawGlyphString((s16)(x + 0x78), (s16)(y + 0x17), 0, D_80145AD4);
 
   if ((record->badge & 0xFF) != 0xFF) {
     func_8016620C(0, 8, func_801502D0(record->badge + 0x111));
-    func_8014F800((s16)(x + 0xB), (s16)(y + 0x22), 0, 0xFF,
+    drawEncodedTextAt((s16)(x + 0xB), (s16)(y + 0x22), 0, 0xFF,
                   func_801502D0(0x34));
   }
 
-  func_801AF390((s16)x, (s16)y, D_801D9834, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, D_801D9834, 0);
 
   for (i = 0; i < 16; i++) {
-    func_801AF390((s16)(x + i * 8), (s16)y, D_801D9860, 0);
+    drawSpriteRecordTable((s16)(x + i * 8), (s16)y, D_801D9860, 0);
   }
 
-  func_801AF390((s16)x, (s16)y, D_801D986C, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, D_801D986C, 0);
 }

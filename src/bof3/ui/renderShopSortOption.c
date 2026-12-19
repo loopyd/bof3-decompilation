@@ -36,22 +36,22 @@ extern const u8 D_801E5F0D[];
 /* Main-exe record-table renderer (executable space) called with a panel origin,
  * one of this EMI's tile-record streams and a flag. */
 /* @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* @source 0x801E3F5C
  * @behavior shop sort option panel of the panel task, reached through the
  *           wrapper forwardSortOptionTask, which forwards the global panel task root:
- *           paints the shaded panel rectangle through func_801AE3F0 at (task x
+ *           paints the shaded panel rectangle through drawFramedTexturedPanel at (task x
  *           + 3, task y + 3) with the width 0x65, the height 0x19 plus 0x10
  *           times the option count byte D_801E5F0C[0], the constant 0 and the
- *           main-RAM CLUT-bank byte D_80144952 as the two trailing stack
+ *           main-RAM CLUT-bank byte clutBank as the two trailing stack
  *           arguments; submits the caption D_801E5EFC[0] (the bytes SORT) at
  *           (x + 0x27, y + 7) through the main-exe caption emitter
- *           func_8014F800 with the texture-row constant 0 and 0xFF; submits the
+ *           drawEncodedTextAt with the texture-row constant 0 and 0xFF; submits the
  *           tile-record stream D_801E5E7C once at (x, y) through the main-exe
- *           record-table renderer func_801AF390 with the flag 1; then walks the
+ *           record-table renderer drawSpriteRecordTable with the flag 1; then walks the
  *           D_801E5F0C[0] option rows, taking row i's caption from
- *           D_801E5EFC[D_801E5F0D[i]] and submitting it through func_8014F800
+ *           D_801E5EFC[D_801E5F0D[i]] and submitting it through drawEncodedTextAt
  *           at (x + 7, y + i * 0x10 + 0x1A) with the texture-row constant 7
  *           when i is the task byte 0xA or byte 0xB row and 0 otherwise, plus
  *           one more submission at (x + 7, y + i * 0x10 + 0x18) with 2 for the
@@ -78,35 +78,35 @@ void renderShopSortOption(PanelTask* task) {
   u16 yRow;
   u8 i;
 
-  func_801AE3F0(task->x + 3, task->field_06 + 3, 0x65,
-                D_801E5F0C[0] * 0x10 + 0x19, 0, D_80144952);
-  func_8014F800((s16)(task->x + 0x27), (s16)(task->field_06 + 7), 0, 0xFF,
+  drawFramedTexturedPanel(task->x + 3, task->field_06 + 3, 0x65,
+                D_801E5F0C[0] * 0x10 + 0x19, 0, clutBank);
+  drawEncodedTextAt((s16)(task->x + 0x27), (s16)(task->field_06 + 7), 0, 0xFF,
                 (u32)D_801E5EFC[0]);
-  func_801AF390(task->x, task->field_06, D_801E5E7C, 1);
+  drawSpriteRecordTable(task->x, task->field_06, D_801E5E7C, 1);
   for (i = 0; i < D_801E5F0C[0]; i++) {
     caption = D_801E5EFC[D_801E5F0D[i]];
     if (i == *((u8*)task + 0xB)) {
       yRow = i * 0x10 + 0x1A;
-      func_8014F800((s16)(task->x + 7), (s16)(task->field_06 + yRow), 7, 0xFF,
+      drawEncodedTextAt((s16)(task->x + 7), (s16)(task->field_06 + yRow), 7, 0xFF,
                     (u32)caption);
-      func_8014F800((s16)(task->x + 7), (s16)(task->field_06 + yRow - 2), 2, 0xFF,
+      drawEncodedTextAt((s16)(task->x + 7), (s16)(task->field_06 + yRow - 2), 2, 0xFF,
                     (u32)caption);
     } else if (i == *((u8*)task + 0xA)) {
       yRow = i * 0x10 + 0x1A;
-      func_8014F800((s16)(task->x + 7), (s16)(task->field_06 + yRow), 7, 0xFF,
+      drawEncodedTextAt((s16)(task->x + 7), (s16)(task->field_06 + yRow), 7, 0xFF,
                     (u32)caption);
-      func_8014F800((s16)(task->x + 7), (s16)(task->field_06 + yRow - 2), 0, 0xFF,
+      drawEncodedTextAt((s16)(task->x + 7), (s16)(task->field_06 + yRow - 2), 0, 0xFF,
                     (u32)caption);
     } else {
       yRow = i * 0x10 + 0x1A;
-      func_8014F800((s16)(task->x + 7), (s16)(task->field_06 + yRow), 0, 0xFF,
+      drawEncodedTextAt((s16)(task->x + 7), (s16)(task->field_06 + yRow), 0, 0xFF,
                     (u32)caption);
     }
-    func_801AF390((s16)task->x, (s16)(task->field_06 + (i * 2 + 3) * 8),
+    drawSpriteRecordTable((s16)task->x, (s16)(task->field_06 + (i * 2 + 3) * 8),
                   D_801E5EA0, 1);
-    func_801AF390((s16)task->x, (s16)(task->field_06 + (i * 2 + 4) * 8),
+    drawSpriteRecordTable((s16)task->x, (s16)(task->field_06 + (i * 2 + 4) * 8),
                   D_801E5EA0, 1);
   }
-  func_801AF390((s16)task->x, (s16)(task->field_06 + (i * 2 + 3) * 8),
+  drawSpriteRecordTable((s16)task->x, (s16)(task->field_06 + (i * 2 + 3) * 8),
                 D_801E5EAC, 1);
 }

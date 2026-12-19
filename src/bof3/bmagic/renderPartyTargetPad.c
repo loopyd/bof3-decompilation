@@ -17,10 +17,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* Shared pressed-pad-state halfword in main RAM at 0x80145AA8, the cell the
- * exact shop00/ui lifts test as `D_80145AA8 != 0` after a frame. This overlay
+ * exact shop00/ui lifts test as `GAME_FRONT_PAD_STATE != 0` after a frame. This overlay
  * is the only user in its own payload, so the target map row binds the address
  * once the span moves to C. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind unknown */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 
 /* Result panel of a party battle target: draws the four-character name and the
  * ten static panel labels of this overlay, lifted exact in this same target. */
@@ -45,7 +45,7 @@ void renderTargetNumbersRows(
  *           renderTargetNumbersRows
  *           instead. The two arms are exclusive, and the value 0x83 is
  *           materialized in the compare's branch delay slot only to feed the
- *           next block. When the shared pressed-pad-state halfword D_80145AA8
+ *           next block. When the shared pressed-pad-state halfword GAME_FRONT_PAD_STATE
  *           is nonzero it then marks the scratchpad work-object byte at offset
  *           0xB with 0x83 and advances that object's byte at offset 0x1 by one
  *           (lbu, addiu, sb). Both writes come from two separate reads of the
@@ -64,7 +64,7 @@ void renderPartyTargetPad(
   } else {
     renderTargetNumbersRows();
   }
-  if (D_80145AA8 != 0) {
+  if (GAME_FRONT_PAD_STATE != 0) {
     g_battle_work[0xB] = 0x83;
     g_battle_work[1]++;
   }

@@ -23,7 +23,7 @@ typedef struct ShisuAbilityListPanelTask {
 /* Shared CLUT-bank byte of the main executable that every SHISU panel passes as
  * the trailing argument of its inset painter.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared work byte of the main executable read once per row: this body passes
  * it zero-extended to the selectable-entry test and sign-extended as the index
@@ -68,7 +68,7 @@ extern const u8 D_801D999C[];
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Entry-list lookup of the main executable: the two selector bytes of the panel
@@ -104,12 +104,12 @@ extern void func_801AF930(s16 arg0, s16 arg1, s32 arg2, u8 arg3,
 /* Text submitter of the main executable: the pen origin, the alignment, the
  * cell count and the glyph-code run it queues.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1.
@@ -121,8 +121,8 @@ extern int strlen(const char *arg0);
 
 /* @source 0x801D835C
  * @behavior Ability list panel of the SHISU overlay: it fills the 0x9A by 0xA0
- *   inset rectangle at (x+3, y+3) through func_801AE3F0 with the shade 0 and
- *   the shared CLUT-bank byte D_80144952, takes the byte run that
+ *   inset rectangle at (x+3, y+3) through drawFramedTexturedPanel with the shade 0 and
+ *   the shared CLUT-bank byte clutBank, takes the byte run that
  *   func_80166AE4 returns for the task bytes at +0x0A and +0x0B, and walks its
  *   first ten entries. A zero entry emits nothing; every other entry is one
  *   ability kind, and its row is emitted at x+7 and 13 pixels below the panel
@@ -189,8 +189,8 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
   u8 shade;
   u32 rowY;
 
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 3), 0x9A, 0xA0, 0,
-                D_80144952);
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x9A, 0xA0, 0,
+                clutBank);
   p = func_80166AE4(task->unk_0A, task->unk_0B, 0);
   rowY = task->y;
   i = 0;
@@ -221,12 +221,12 @@ void renderAbilityListPanel(ShisuAbilityListPanelTask *task) {
     rowY += 0xD;
   } while (i < 0xA);
 
-  func_8014F800(
+  drawEncodedTextAt(
       (s16)(task->x + 0x4E - strlen((const char *)D_801D9EA4[task->unk_0B]) * 4),
       (s16)(task->y + 7), 0, 0x10, (u32)D_801D9EA4[task->unk_0B]);
-  func_801AF390((s16)task->x, (s16)task->y,
+  drawSpriteRecordTable((s16)task->x, (s16)task->y,
                 (task->unk_09 & 2) ? D_801D9978 : D_801D9960, 1);
-  func_801AF390((s16)task->x, (s16)task->y,
+  drawSpriteRecordTable((s16)task->x, (s16)task->y,
                 (task->unk_09 & 1) ? D_801D999C : D_801D9990, 1);
   if (task->unk_09 & 0xF0) {
     task->unk_09 -= 0x10;

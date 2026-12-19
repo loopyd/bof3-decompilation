@@ -70,10 +70,10 @@ void stateEntryCountValue(
       slot = (u8)findFreeRecord();
       if (slot != 0xFF) {
         WORLD00_AREA030_ARM_PANEL_ENTRY(slot);
-        D_80143FC8[slot].unk_02 = 2u;
-        D_80143FC8[slot].unk_03 = 2u;
-        D_80143FC8[slot].halfword_2E = 0xF2u;
-        D_80143FC8[slot].halfword_30 = 0x9Eu;
+        recordTable[slot].unk_02 = 2u;
+        recordTable[slot].unk_03 = 2u;
+        recordTable[slot].halfword_2E = 0xF2u;
+        recordTable[slot].halfword_30 = 0x9Eu;
       }
     }
     refresh = scratchpadWorkPointer;

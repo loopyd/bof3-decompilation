@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address
  * because the remaining assembly spans load it, so no target-map row is needed;
  * only its word 0x3C is read here. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared halfword channel at 0x801492D8 in the main executable, outside this
  * overlay's payload. The original materialises the address with lui / addiu and
@@ -46,7 +46,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
 /* Main-executable helper at 0x8014D6B8, outside this overlay's image and bound
  * by this target's generated undefined_funcs_auto.txt. The original passes the
  * constant 1 in the jal delay slot. */
-extern void func_8014D6B8(s32 arg0); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(s32 arg0); /* @source 0x8014D6B8 */
 
 /* @source 0x801EF420
  * @behavior Handler at entry index 2 of the ten-pointer code run
@@ -91,7 +91,7 @@ extern void func_8014D6B8(s32 arg0); /* @source 0x8014D6B8 */
  *   issued before that store, advances work byte 0x04, counting the records this
  *   tick published; the two reads stay two lui/lw pairs because a store between
  *   them may republish the cell.
- *   After the loop it calls func_8014D6B8 with the constant 1, materialises the
+ *   After the loop it calls selectActiveWorkSequence with the constant 1, materialises the
  *   address of the shared halfword 0x801492D8 and adds 0x14 to it at halfword
  *   width, re-reads the cell to seed work byte 0x09 with 4, and re-reads the
  *   cell once more to advance work byte 0x02, which moves the dispatcher to the
@@ -132,7 +132,7 @@ void stateSpawnPoolRecords(void) {
   words[0x0E] += words[0x04];
   vz = words[0x05] - words[0x08];
   words[0x05] = vz;
-  words[0x0F] = *(s32 *)(D_801EB4E0 + 0x3C) + vz;
+  words[0x0F] = *(s32 *)(record801EB4E0 + 0x3C) + vz;
   ((u8 *)words)[0x0B] += 8;
   if (--g_battle_work[0x09] == 0) {
     func_8015D71C((g_battle_work[0x04] & 1) ? 0x101 : 0x100);
@@ -150,7 +150,7 @@ void stateSpawnPoolRecords(void) {
       *(u32 *)&D_801F05EC[offset] = (u32)spawn;
       counter[0x04]++;
     }
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
     ramp = &D_801492D8;
     *ramp += 0x14;
     g_battle_work[0x09] = 4;

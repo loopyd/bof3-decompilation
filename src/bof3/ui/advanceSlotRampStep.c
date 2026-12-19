@@ -8,7 +8,7 @@ extern u8 D_80144953; /* @source 0x80144953 @kind unknown */
 /* Shared pad-state cell of the main executable, of which only the low byte is
  * read here (`lbu`): a set low byte skips the rest of the current ramp slot and
  * ends the whole ramp sequence once every slot is done. */
-extern u8 D_80145AA8; /* @source 0x80145AA8 @kind unknown */
+extern u8 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 
 /* Shared UI phase byte of the main executable, the index of this overlay's
  * three-entry phase handler table and the byte advanced here once every ramp
@@ -57,12 +57,12 @@ extern void renderMasterListPanel(s32 x, s32 y); /* @source 0x801D2304 @kind unk
  *           byte D_80148658 is the slot index, and while it is below six the
  *           slot's own step byte D_801D8778 raises its value D_801D8F00 by one
  *           of 1 or 3. A slot whose raised value has not yet reached its limit
- *           D_801D8EE8 returns unchanged while the pad low byte D_80145AA8 is
+ *           D_801D8EE8 returns unchanged while the pad low byte GAME_FRONT_PAD_STATE is
  *           clear; otherwise the value snaps to that limit and the slot index
  *           advances by one, which covers both a finished slot and a pad press
  *           that skips the rest of it. Once the slot index has reached six the
  *           handler only ends the sequence: a set pad low byte requests
- *           frontend-local mode 2 through func_8014ECAC and advances the shared
+ *           frontend-local mode 2 through setFrontLocalMode and advances the shared
  *           UI phase byte D_80148651 by one, which hands the next dispatch to
  *           the third phase handler, and a clear one returns unchanged. The
  *           panel is not redrawn between slots and nothing is returned; the
@@ -91,12 +91,12 @@ void advanceSlotRampStep(void) {
   kindp = (s8 *)&D_80148658;
   if (*kindp < 6) {
     D_801D8F00[*kindp] = D_801D8F00[*kindp] + D_801D8778[*kindp];
-    if (D_801D8F00[*kindp] >= D_801D8EE8[*kindp] || D_80145AA8 != 0) {
+    if (D_801D8F00[*kindp] >= D_801D8EE8[*kindp] || GAME_FRONT_PAD_STATE != 0) {
       D_801D8F00[*kindp] = D_801D8EE8[*kindp];
       D_80148658 = D_80148658 + 1;
     }
-  } else if (D_80145AA8 != 0) {
-    func_8014ECAC(2);
+  } else if (GAME_FRONT_PAD_STATE != 0) {
+    setFrontLocalMode(2);
     D_80148651 = D_80148651 + 1;
   }
 }

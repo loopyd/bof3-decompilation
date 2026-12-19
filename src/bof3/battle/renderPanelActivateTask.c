@@ -13,7 +13,7 @@ void renderPanelActivateTask(void) {
   drawBattlerStatusPanel(*(s16 *)&((u8*)battlePanelRoot)[4], *(s16 *)&((u8*)battlePanelRoot)[6],
                          ((u8*)battlePanelRoot)[0xA]);
 
-  if (D_801462EF != 0) {
+  if (battleSelectionGate != 0) {
     if (*D_801EB4D8 == ((u8*)battlePanelRoot)[0xA]) {
       activatePanelTask();
     }

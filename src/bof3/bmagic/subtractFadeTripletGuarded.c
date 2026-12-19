@@ -7,7 +7,7 @@
  * stateMotionFieldsGlobal guards on
  * its byte 0xB and decrementGlobalWorkByteBAndInvokeHelperBmagicMagic01500
  * _801F0300 decrements it. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -20,7 +20,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * row is needed. It reports a readiness byte, which the exact sibling
  * advanceWorkByte2WhenHelperReadyBmagicMagic00800_801F117C tests as a non-zero
  * flag after the same andi 0xFF zero-extension. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801F0A94
  * @behavior Per-frame step of the overlay work object, the word the tabledata
@@ -71,9 +71,9 @@ void subtractFadeTripletGuarded(void) {
     D_1F800044[0x5F] -= 0x10;
   }
 
-  if (D_801EB4E0[0xB] == 1 && ((s8 *)D_1F800044)[0x5D] == -0x80 &&
-      func_8014DAEC() != 0u) {
-    source = (s32 *)D_801EB4E0;
+  if (record801EB4E0[0xB] == 1 && ((s8 *)D_1F800044)[0x5D] == -0x80 &&
+      stepActiveWorkSequence() != 0u) {
+    source = (s32 *)record801EB4E0;
     target = (s32 *)D_1F800044;
     target[13] = source[13];
     target[14] = source[14];

@@ -38,7 +38,7 @@ extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Portrait emitter of this overlay, still an asm row of this target: the two
  * zero-extended coordinates, the record index, the record level byte and the
@@ -78,14 +78,14 @@ typedef struct ShopPartyStatusRecord {
 
 /* @source 0x801D826C
  * @behavior Party-member status box of the shop overlay: it fills the 0x7D by
- *           0x30 inset rectangle at (x+3, y+3) through func_801AE3F0 with the
- *           panel flag as its shade and the CLUT-bank byte D_80144952, then
+ *           0x30 inset rectangle at (x+3, y+3) through drawFramedTexturedPanel with the
+ *           panel flag as its shade and the CLUT-bank byte clutBank, then
  *           selects the 164-byte party record D_80144968[index], the byte 0x16
  *           past that CLUT cell, and draws that member: the record icon kind
  *           through mapShopIconKind, whose mode is 1 for a flagged box and
  *           otherwise bit 1 of the status halfword at +0x0C shifted down by
  *           six; the five name glyph codes of the record head through
- *           func_8014F800 at (x+0x14, y+3) aligned to the row shade; the level
+ *           drawEncodedTextAt at (x+0x14, y+3) aligned to the row shade; the level
  *           byte through sprintf with "%3d" at (x+0x16, y+0x17); the status
  *           marker through func_8014FC90 at (x+0x2E, y+0x17), which is the
  *           "Pois" run D_801E5814 when both status bits 0x80 and 0x20 are set
@@ -118,14 +118,14 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag, u8 arg4) {
   s16 textY;
 
   align = flag ? 7 : 0;
-  base = &D_80144952;
-  func_801AE3F0((u16)(x + 3), (u16)(y + 3), 0x7D, 0x30, flag, base[0]);
-  record = (ShopPartyStatusRecord*)(&D_80144952 + 0x16) + index;
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x7D, 0x30, flag, base[0]);
+  record = (ShopPartyStatusRecord*)(&clutBank + 0x16) + index;
   mapShopIconKind((u16)(x + 0x56), (u16)(y + 2), record->icon,
                   flag ? 1 : (u8)((record->status.half >> 6) & 2));
-  func_8014F800((s16)(x + 0x14), (s16)(y + 3), align, 5, (u32)record);
+  drawEncodedTextAt((s16)(x + 0x14), (s16)(y + 3), align, 5, (u32)record);
   sprintf((char*)D_80145AD4, D_801D0CE4, record->level);
-  func_80150098((s16)(x + 0x16), (s16)(y + 0x17), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x16), (s16)(y + 0x17), align, D_80145AD4);
 
   if ((record->status.word & 0xA0) == 0xA0) {
     if (D_80143E6C & 0x20) {
@@ -160,7 +160,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag, u8 arg4) {
     align = 7;
   }
   sprintf((char*)D_80145AD4, D_801D0CE8, record->hp);
-  func_80150098((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
 
   if (!flag) {
     align = record->marker ? 4 : 0;
@@ -168,7 +168,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag, u8 arg4) {
     align = 7;
   }
   sprintf((char*)D_80145AD4, D_801D0CF0, record->hpLimit);
-  func_80150098((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
 
   align = flag ? 7 : 0;
   if (!flag) {
@@ -184,13 +184,13 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag, u8 arg4) {
   sprintf((char*)D_80145AD4, D_801D0CE8, record->mp);
   textX = (s16)(x + 0x16);
   textY = (s16)(y + 0x27);
-  func_80150098(textX, textY, align, D_80145AD4);
+  drawGlyphString(textX, textY, align, D_80145AD4);
 
   align = flag ? 7 : 0;
   sprintf((char*)D_80145AD4, D_801D0CF0, record->mpLimit);
-  func_80150098(textX, textY, align, D_80145AD4);
+  drawGlyphString(textX, textY, align, D_80145AD4);
 
-  func_801AF390((s16)x, (s16)y, D_801E547C, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, D_801E547C, 0);
   func_801DA1D8((u16)(x + 0x14), (u16)(y + 0x12), index, record->level,
                 record->unk_08);
 }

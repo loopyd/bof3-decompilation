@@ -3,7 +3,7 @@
 /* @behavior Drives the local select state: dispatches scratch byte +0x02 through the
  * localSelectionHandlers handler table, clears the scratch triple +0x5D..+0x5F, then reseeds that
  * triple with 120 or -30 when global bytes +0xE0/+0xE1 select the select phase and the
- * current work byte +0x79 differs from the per-record byte D_80145F09[index*0x140];
+ * current work byte +0x79 differs from the per-record byte workRecordField79Table[index*0x140];
  * while global byte +0xE0 is 5 it republishes the work position pair +0x34/+0x38 from
  * D_80143F24/D_80143F28 when flag 0x8000 of D_801462E8 and work word +0x128 bit 1 are
  * both set, otherwise from the D_801EC330 slot-store entry selected by scratch byte
@@ -37,7 +37,7 @@ void driveLocalSelectState(void) {
   if (D_801462E0 == 1u) {
     if (D_801462E1[0] >= 2u) {
       if (BATTLE_LOCAL_BYTE_79(BATTLE_LOCAL_WORK_PTR) !=
-          D_80145F09[(u32)D_801462EE * 0x140u]) {
+          workRecordField79Table[(u32)D_801462EE * 0x140u]) {
         step = -30;
         seed_work = (Battle03LocalWork*)battleWork;
         seed_work->unk_5f = step;

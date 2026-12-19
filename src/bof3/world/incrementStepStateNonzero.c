@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 void renderTexturedLinkedGrid(void);
 
@@ -16,7 +16,7 @@ void renderTexturedLinkedGrid(void);
 void incrementStepStateNonzero(void) {
   u8* work;
 
-  if (D_8014933B != 0) {
+  if (modeAt8014933 != 0) {
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[2]++;
   }

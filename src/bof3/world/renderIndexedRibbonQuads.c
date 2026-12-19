@@ -23,16 +23,16 @@ extern World03Area128RibbonPoint renderRibbonPointTable[]; /* @source 0x801F32E0
 extern World03Area128RibbonEdge D_801F3328[]; /* @source 0x801F3328 @kind table */
 extern u8 D_801F334C[]; /* @source 0x801F334C @kind table */
 extern u8 D_801F3352[]; /* @source 0x801F3352 @kind data */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern s16 D_801492DC; /* @source 0x801492DC @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 extern s32 GetGraphType(void);
 extern s32 mathSineFixed(s32 arg0);
 extern s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F2C04
- * @behavior Arms the shared overlay state byte D_8014933B to 1, brackets the
+ * @behavior Arms the shared overlay state byte modeAt8014933 to 1, brackets the
  *           draw with two draw-mode packets chosen by double GetGraphType
  *           probes, and between them emits six semi-transparent Gouraud quads
  *           from the overlay's two ribbon tables. The opening mode is 0x2A5 for
@@ -69,7 +69,7 @@ void renderIndexedRibbonQuads(void) {
   long depth;
   long flag;
 
-  D_8014933B = 1;
+  modeAt8014933 = 1;
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     graph = 0x2A5;
   } else {
@@ -78,29 +78,29 @@ void renderIndexedRibbonQuads(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph, 0);
   GpuAppendPrim(4, 0xC);
   angle = &D_801492DC;
-  v = D_1F800014;
+  v = scratchpadVectors;
   p = D_801F334C;
   do {
     prim = (POLY_G4*)g_PrimCursor;
     SetPolyG4(prim);
     SetSemiTrans(prim, 1);
     for (i = 0; i < 2; i++) {
-      D_1F800014[i].vx = renderRibbonPointTable[*p + i].x;
-      D_1F800014[i].vy = renderRibbonPointTable[*p + i].y;
-      D_1F800014[i].vz = renderRibbonPointTable[*p + i].z;
+      scratchpadVectors[i].vx = renderRibbonPointTable[*p + i].x;
+      scratchpadVectors[i].vy = renderRibbonPointTable[*p + i].y;
+      scratchpadVectors[i].vz = renderRibbonPointTable[*p + i].z;
     }
     for (i = 0; i < 2; i++) {
-      D_1F800014[i + 2].vx =
+      scratchpadVectors[i + 2].vx =
           renderRibbonPointTable[*p + i].x +
           (D_801F3328[*p + i].radius *
                mathSineFixed(*angle + 0x200)) /
               4096;
-      D_1F800014[i + 2].vy =
+      scratchpadVectors[i + 2].vy =
           renderRibbonPointTable[*p + i].y +
           (D_801F3328[*p + i].radius *
                mathCosineFixed(*angle + 0x200)) /
               4096;
-      D_1F800014[i + 2].vz = D_801F3328[*p + i].height;
+      scratchpadVectors[i + 2].vz = D_801F3328[*p + i].height;
     }
     RotTransPers4(v, v + 1, v + 2, v + 3,
                   (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,

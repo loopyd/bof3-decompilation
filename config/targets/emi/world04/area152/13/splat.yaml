@@ -29,7 +29,7 @@ segments:
     - c
     - stateStatusResetGate
     - '@source: src/bof3/world/stateStatusResetGate9.c'
-    - '@behavior: Reads the shared gate byte D_801490C7 and, when that byte is zero, writes 2 to the shared mode byte D_801448EC before storing 0xFFFF into the shared status halfword D_801490A8, which every path writes.'
+    - '@behavior: Reads the shared gate byte D_801490C7 and, when that byte is zero, writes 2 to the shared mode byte fairyProgress before storing 0xFFFF into the shared status halfword D_801490A8, which every path writes.'
   - - 56
     - asm
     - clearProgressBits
@@ -134,7 +134,7 @@ segments:
     - c
     - renderSpriteMainRam
     - '@source: src/bof3/world/renderSpriteMainRam3.c'
-    - '@behavior: Draws the gated sprite frame of this overlay unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: entry 4 of the local semi-transparent sprite emitter 0x801F389C at the two signed coordinates and entry 5 at x + 0x80 with the same y, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three work-byte-3 state handlers pass mode 0x5C and the signed work halfword 0x30 as the two arguments.'
+    - '@behavior: Draws the gated sprite frame of this overlay unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: entry 4 of the local semi-transparent sprite emitter 0x801F389C at the two signed coordinates and entry 5 at x + 0x80 with the same y, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt. The three work-byte-3 state handlers pass mode 0x5C and the signed work halfword 0x30 as the two arguments.'
   - - 5176
     - c
     - dispatchStepRun

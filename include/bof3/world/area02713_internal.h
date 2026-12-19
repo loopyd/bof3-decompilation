@@ -46,15 +46,15 @@ typedef struct World00Area027Work {
 ASSERT_SIZE(World00Area027Work, 0x98);
 
 /* @source 0x80143FC8 @kind bss */
-extern World00Area027Record D_80143FC8[];
+extern World00Area027Record recordTable[];
 /* @source 0x80144E98 @kind unknown */
 extern u8 D_80144E98[];
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkPointer;
 /* @source 0x801492E8 @kind unknown */
-extern MATRIX D_801492E8;
+extern MATRIX workRotationMatrix;
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* @source 0x80146864 @kind unknown */
 extern volatile u8 g_ScenarioProgress;
 /* @source 0x801490A8 @kind unknown */
@@ -63,12 +63,12 @@ extern u16 areaStatusCode;
 extern s8 areaMode;
 /* @source 0x801448EB @kind unknown — shared front-end flag cleared by this
  * area's startup state machine. */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind unknown — shared front-end mode byte driven by this
  * area's startup state machine through the values 1..4; the original reads it
  * through a signed byte load and dispatches it through a five-entry jump
  * table, so the target-local view is signed. */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 /* @source 0x801448EE @kind unknown — shared halfword seeded with 0x10 and then
  * counted down by this area's startup state machine. */
 extern u16 D_801448EE;
@@ -78,14 +78,14 @@ extern u8 D_80143BB0;
  * before incrementing it. */
 extern u8 D_80146867;
 /* @source 0x80144F28 @kind unknown — shared block released by this area. */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* @source 0x801F3AB4 @kind table */
 extern void (*handlerTable[])(void);
 /* @source 0x801F3ABC @kind table */
 extern void (*handlerTable2[])(void);
 
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8   func_8019601C(void);
+u8   findFreeRecord(void);
 s32  func_80155560(u32 arg0, void* arg1, s32 arg2);
 s32  func_8015B5D4(u32 arg0, s32 arg1);
 void func_8017AA94(void* arg0);
@@ -151,7 +151,7 @@ void runFlag1Startup(void);
 #define WORLD00_AREA027_WORK_BASE     PSX_PTR(World00Area027Work, 0x800e4800u)
 #define WORLD00_AREA027_PRIMITIVE_PTR PSX_REF(volatile u8*, 0x8014598cu)
 #define WORLD00_AREA027_SCRATCH_PTR   scratchpadWorkPointer
-#define WORLD00_AREA027_MATRIX_92E8   (&D_801492E8)
+#define WORLD00_AREA027_MATRIX_92E8   (&workRotationMatrix)
 #define WORLD00_AREA027_FLAG_48EB     PSX_REF(u8, 0x801448ebu)
 #define WORLD00_AREA027_FLAG_48EC     PSX_REF(u8, 0x801448ecu)
 #define WORLD00_AREA027_STATE_90A8    PSX_REF(u16, 0x801490a8u)

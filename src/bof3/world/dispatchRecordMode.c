@@ -4,9 +4,9 @@
  * the sibling world handlers of this family write with one `sb` per arm.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Five-byte marker-run records of this payload at 0x801F4D94. The mode-code
  * arm hands the first record and its next record 0x05 bytes later to the run
@@ -30,9 +30,9 @@ void queueMarkerRun(u8* record, u8 mode);
  *           at 0x801F4D94 and 0x801F4D94 + 5 with mode 0 through the local run
  *           emitter. Value 0xC001 runs the shared front-end startup helper
  *           0x8015C088 and the shared reinitializer 0x801C16B8, stores 0x34
- *           into the shared progress byte D_801448EB and zeroes the shared
- *           state byte D_801448EC. Value 0xC002 runs the same startup helper,
- *           stores 0x34 into D_801448EB and 0x0A into D_801448EC. Every other
+ *           into the shared progress byte uiMode and zeroes the shared
+ *           state byte fairyProgress. Value 0xC002 runs the same startup helper,
+ *           stores 0x34 into uiMode and 0x0A into fairyProgress. Every other
  *           value returns untouched. No image word of this target holds this
  *           address and no jal in the payload targets it, so the body is
  *           reached by the overlay loader; the argument role stays structural.
@@ -65,13 +65,13 @@ void dispatchRecordMode(
   case 0xC001:
     func_8015C088();
     func_801C16B8();
-    D_801448EB = 0x34;
-    D_801448EC = 0;
+    uiMode = 0x34;
+    fairyProgress = 0;
     break;
   case 0xC002:
     func_8015C088();
-    D_801448EB = 0x34;
-    D_801448EC = 0xA;
+    uiMode = 0x34;
+    fairyProgress = 0xA;
     break;
   }
 }

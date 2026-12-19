@@ -50,7 +50,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * 0x1C and masked to eight bits, which is why the declaration narrows its
  * argument to byte width. Splat binds the address through this target's
  * generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern void func_8014D6B8(u8 resource);
+extern void selectActiveWorkSequence(u8 resource);
 
 /* Shared battle helper of the main executable: it publishes the 0x118-byte enemy
  * work record at 0x801EB2E8 indexed by its first argument as the current enemy
@@ -76,9 +76,9 @@ extern void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257
  *           unsigned compare against 3: for a party slot it forms the record at
  *           0x80145E90 indexed by that byte at the 0x140-byte stride, publishes
  *           that record as the scratchpad work object, calls the shared resource
- *           request func_8014D6B8 with the record byte 8 plus 0x1C masked to
+ *           request selectActiveWorkSequence with the record byte 8 plus 0x1C masked to
  *           eight bits, restores the previously saved work object into the cell
- *           and calls func_8014D6B8 again with that object's byte 8 plus 0x1C.
+ *           and calls selectActiveWorkSequence again with that object's byte 8 plus 0x1C.
  *           For an enemy slot it instead calls the shared battle helper
  *           statePublishEnemyWork with the acting battler byte as enemy work index and 4
  *           as the script byte. Both arms then re-read the cell and increment
@@ -122,9 +122,9 @@ void runColorScriptChannel(void) {
     if (index < 3u) {
       record = &D_80145E90[index * 0x140];
       g_battle_work = record;
-      func_8014D6B8(record[8] + 0x1C);
+      selectActiveWorkSequence(record[8] + 0x1C);
       g_battle_work = work;
-      func_8014D6B8(work[8] + 0x1C);
+      selectActiveWorkSequence(work[8] + 0x1C);
     } else {
       statePublishEnemyWork(index, 4);
     }

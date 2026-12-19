@@ -25,7 +25,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * which is the byte the exact sibling
  * copyWorkTripletSeedOffsetPairAndAdvanceWorkByte2BmagicMagic10503_801EF06C
  * reads for its own seeded fields. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared fixed-point pair in main RAM, outside this overlay's image, and the
  * point this body projects the work pose onto. The exact siblings
@@ -147,7 +147,7 @@ void statePoseDirectionSetting(
         D_801F00A2[offset] = 0;
     }
     func_800AFD9C();
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     work[8] = record[8];
     next = g_battle_work;

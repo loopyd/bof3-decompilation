@@ -12,9 +12,9 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * overlays read back: the bmagic lifts read this cell as the shared battle work
  * record pointer and this overlay publishes it into the scratchpad cell before
  * the update it performs. Splat binds the address through this target's
- * generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0, so no
+ * generated undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no
  * target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Class byte of the 0x118-stride local panel record run: the leading record's
  * byte selects the 0x88-byte class row read below. Same declaration and same
@@ -25,7 +25,7 @@ extern u8 D_801EB710[]; /* @source 0x801EB710 @kind unknown */
 
 /* Shared main-executable resource request helper: the sibling boss lifts of
  * this family declare the same prototype and pass a resource id. */
-void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1B14
  * @behavior Entry 0 of this overlay's step table at 0x800C1804, the four-word
@@ -41,11 +41,11 @@ void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
  *           and clears it, so this store selects the follow-up work. It then
  *           stores 0x2D into work byte 0x0A, the countdown the next entry
  *           decrements before it advances again, saves the cell pointer it
- *           loaded, publishes the shared battle work pointer D_801EB4E0 in the
+ *           loaded, publishes the shared battle work pointer record801EB4E0 in the
  *           cell instead, raises bit 0x80 of that record's byte 0x24, stores 2
  *           into its byte 0x29, offsets its position halfwords 0x2E and 0x30 by
  *           +0x30 and -0x10, requests resource 2 through the shared helper
- *           func_8014D6B8 and restores the saved cell pointer afterwards. The
+ *           selectActiveWorkSequence and restores the saved cell pointer afterwards. The
  *           pointer cell read precedes frame creation, the 0x18-byte frame only
  *           keeps $ra at 0x14 and $s0 at 0x10 across that call, and the cell is
  *           re-read before each store group because a store through the loaded
@@ -73,7 +73,7 @@ void stateClassRowOffset(
   slot[9] = PSX_REF(u8, 0x800E40CEu + D_801EB710[0] * 0x88u);
   countdown = scratchpadWorkPointer;
   countdown[0xA] = 0x2D;
-  shared = D_801EB4E0;
+  shared = record801EB4E0;
   previous = scratchpadWorkPointer;
   scratchpadWorkPointer = shared;
   shared[0x24] |= 0x80;
@@ -83,6 +83,6 @@ void stateClassRowOffset(
   y = *(u16 *)(record + 0x30);
   *(u16 *)(record + 0x2E) = x + 0x30;
   *(u16 *)(record + 0x30) = y - 0x10;
-  func_8014D6B8(2);
+  selectActiveWorkSequence(2);
   scratchpadWorkPointer = previous;
 }

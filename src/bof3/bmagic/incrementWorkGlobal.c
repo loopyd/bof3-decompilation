@@ -7,7 +7,7 @@
  * assigns it). Splat already binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row or WEAK_SYMBOL_AT binding is
  * needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFD80
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 once and, only
@@ -26,7 +26,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void incrementWorkGlobal(void) {
-  if (D_801EB4E0[1] == 2) {
+  if (record801EB4E0[1] == 2) {
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

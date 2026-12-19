@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 
 void func_8015C088(void);
 
@@ -52,7 +52,7 @@ void setFGateClear(
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
     func_8015C088();
-    D_801448EB = 0x25;
-    D_801448EC = 0xF;
+    uiMode = 0x25;
+    fairyProgress = 0xF;
   }
 }

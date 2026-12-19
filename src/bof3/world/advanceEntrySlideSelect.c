@@ -5,7 +5,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * @behavior AREA030 panel step: increments slide byte 9 of the work record
  * published at the scratchpad cursor 0x1F800044, submits the panel pair at
  * (-80 * slide, 78), configures the sprite at 128 + 48 * slide at y 91 with the packed selector from
- * byte 6 of the active 0x98-byte work record D_80146888[D_801E3208],
+ * byte 6 of the active 0x98-byte work record workRecordTable[D_801E3208],
  * draws that record byte together with the record byte at +0x90 through
  * renderSlidingAmountSummary, draws the icon row at (176, 156 + 30 * slide) and, while the
  * dispatch byte 0xB reads 1 or 2, sprite 0x0C at (8, 148 + 30 * slide) with indexed run 68
@@ -28,9 +28,9 @@ void advanceEntrySlideSelect(void) {
   scratchpadWorkPointer[9]++;
   submitPanelPair((s16)(scratchpadWorkPointer[9] * -80), 78);
   configureSpriteClut((s16)(128 + scratchpadWorkPointer[9] * 48), 91,
-                      D_80146888[D_801E3208].unk_02[4]);
-  renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4],
-                D_80146888[D_801E3208].unk_90[0], scratchpadWorkPointer[9]);
+                      workRecordTable[D_801E3208].unk_02[4]);
+  renderSlidingAmountSummary(workRecordTable[D_801E3208].unk_02[4],
+                workRecordTable[D_801E3208].unk_90[0], scratchpadWorkPointer[9]);
   renderSummaryThresholdIcons(176, (s16)(scratchpadWorkPointer[9] * 30 + 156));
   work = scratchpadWorkPointer;
   if (work[0xB] == 1) {

@@ -9,7 +9,7 @@ void clearQueuedSlotState(void);
  * assigns it). Splat already binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row or WEAK_SYMBOL_AT binding is
  * needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFDC0
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once
@@ -32,7 +32,7 @@ void stateSeedBattleWork(
   u8 *work = SPAD_PTR_SLOT(u8, 0x44u);
 
   if (work[0xB] == 0) {
-    D_801EB4E0[0xB] = 2;
+    record801EB4E0[0xB] = 2;
     clearQueuedSlotState();
   }
 }

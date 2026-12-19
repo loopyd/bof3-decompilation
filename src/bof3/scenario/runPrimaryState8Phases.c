@@ -31,7 +31,7 @@ extern u8 D_80144F5F;
 /* @source 0x80145E90 @kind unknown */
 extern u8 D_80145E90[];
 /* @source 0x80145F09 @kind unknown */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x801FE4E4 @kind unknown */
 extern u8 D_801FE4E4;
 /* @source 0x801FE4EC @kind unknown */
@@ -64,7 +64,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           epilogue, as do the unclaimed states 3, 6 to 9, 19, 23 to 29 and
  *           33 to 39 and 41. State 0 runs func_801C16B8 and func_801C601C
  *           mode 1, sorts the first three 0x140-byte local work records by
- *           their party byte at D_80145F09, copies D_80146254 entries of the
+ *           their party byte at workRecordField79Table, copies D_80146254 entries of the
  *           selection bytes at D_80144F5D into D_801FE4EC, invalidates
  *           D_80144F5D to zero with 0xFF in D_80144F5E and D_80144F5F, sets
  *           D_80146254 to 1 and arms state 1 while publishing the previous
@@ -119,7 +119,7 @@ void runPrimaryState8Phases(void) {
         for (j = i + 1; j < 3u; j++) {
           offsetI = i * 0x140;
           offsetJ = j * 0x140;
-          if (D_80145F09[offsetI] > D_80145F09[offsetJ]) {
+          if (workRecordField79Table[offsetI] > workRecordField79Table[offsetJ]) {
             temp = *(ScenarioWorkRecord140 *)&D_80145E90[i * 0x140];
             *(ScenarioWorkRecord140 *)&D_80145E90[i * 0x140] =
                 *(ScenarioWorkRecord140 *)&D_80145E90[j * 0x140];

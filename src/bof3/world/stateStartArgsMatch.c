@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 void func_8015C088(void);
 
@@ -9,8 +9,8 @@ void func_8015C088(void);
  * @behavior Overlay entry that starts shared state entry 0x39 at progress 0x0A
  *           when either packed argument matches. It returns 1, and on the way
  *           runs the shared front-end startup helper func_8015C088 and stores
- *           0x39 into the state selector D_801448EB and 0x0A into the progress
- *           byte D_801448EC, whenever the first argument or the second argument
+ *           0x39 into the state selector uiMode and 0x0A into the progress
+ *           byte fairyProgress, whenever the first argument or the second argument
  *           equals 0x18000 or 0x338000; otherwise it returns 0 with no call and
  *           no store. Both literals are the exact packed words the exact
  *           sibling startStateEntry3AProgress0AWhenPackedArgRangesWorld03Area15013_801F2F58
@@ -49,8 +49,8 @@ s32 stateStartArgsMatch(
   if (arg0 == 0x18000 || arg1 == 0x18000 || arg0 == 0x338000 ||
       arg1 == 0x338000) {
     func_8015C088();
-    D_801448EB = 0x39;
-    D_801448EC = 0x0A;
+    uiMode = 0x39;
+    fairyProgress = 0x0A;
     return 1;
   }
   return 0;

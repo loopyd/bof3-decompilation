@@ -9,7 +9,7 @@
  */
 void stateLoaderGated(void)
 {
-    if (func_80162D00() != 0 && D_80145AA8 != 0) {
+    if (func_80162D00() != 0 && GAME_FRONT_PAD_STATE != 0) {
         volatile u8* state = &battleDispatchStep;
 
         *state += 1;

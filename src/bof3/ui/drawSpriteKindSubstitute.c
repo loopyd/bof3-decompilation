@@ -5,7 +5,7 @@
  * original signed byte width.
  * @source 0x80146870 @kind data
  */
-extern s8 D_80146870;
+extern s8 scenarioState;
 
 /* Icon sprite emitter of this EMI, lifted exact in this target: it stores the
  * two coordinates as the sprite halfwords at 0x8 and 0xA of the primitive at
@@ -40,7 +40,7 @@ extern void emitIconKindTile(s32 x, s32 y, s32 kind,
  */
 void drawSpriteKindSubstitute(u16 x, u16 y, u8 kind, u8 mode)
 {
-    if (kind == 4 && D_80146870 >= 8)
+    if (kind == 4 && scenarioState >= 8)
     {
         kind = 0xB;
     }

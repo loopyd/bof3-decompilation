@@ -68,13 +68,13 @@ typedef struct {
 
 /* Base of the shared 0x74-byte field-record run at 0x80143FC8.
  * @source 0x80143FC8 @kind data */
-extern FieldRecord D_80143FC8[];
+extern FieldRecord recordTable[];
 
 /* Shared slot query at 0x8019601C: it answers the next free record index with
  * 0xFF meaning none, and the record arm publishes the answer in the scratchpad
  * byte before indexing with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared GAME.EMI helper at 0x801BE1B0: every arm that opens a window runs it
  * with the selector the original encodes as 5, 6, 8 or 9.
@@ -88,7 +88,7 @@ extern void func_801C601C(u32 arg0);
 
 /* Shared front-end mode setter at 0x8014ECAC: two arms set mode 4 and 5.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared scenario flag-word bit-set helper at 0x8015B580: the arms pass it the
  * shared flag word and bit 0x1E or 0x2C.
@@ -143,14 +143,14 @@ extern void func_801C7A54(s32 arg0);
  * sub-state byte to 1. Sub-state 1, once the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) reads 2, runs func_801BE1B0(6) and advances
  * to 2. Sub-state 2, once the progress byte reads 0x25, asks the shared slot
- * query func_8019601C for a record index, publishes it in the scratchpad byte
+ * query findFreeRecord for a record index, publishes it in the scratchpad byte
  * D_1F800000 (0x1F800000), and
  * unless that byte reads 0xFF stores the active byte 1 and the arm byte 0x9A
  * into its 0x74-byte record of the shared run at 0x80143FC8, then advances to
  * 3. Sub-state 3, once the progress byte reads 0x28, runs
  * func_801BFE34(0xE8000, 0xE8000, 0x36) and func_801C7A54(0x36) and advances
  * to 4. Sub-state 4, once the progress byte reads 0x32, clears it, runs
- * func_801BE1B0(9) and the shared front-end mode setter func_8014ECAC(4) and
+ * func_801BE1B0(9) and the shared front-end mode setter setFrontLocalMode(4) and
  * advances to 5. Sub-state 5, while the shared gate halfword D_80143C40
  * (0x80143C40, read with lhu) reads 0, clears the effect bank byte
  * D_8014832E (0x8014832E), advances to 6, sets scenario flag bit 0x1E of the
@@ -158,7 +158,7 @@ extern void func_801C7A54(s32 arg0);
  * requests front selector context seed 0x77 with the context words 0xA8000 and
  * 0xB0000 and kind 0x87 through resolveFrontSelection, and stores 0x61 into the
  * shared cue byte D_80143F1F (0x80143F1F). Sub-state 6, once the progress byte
- * reads 1, runs func_8014ECAC(5), arms the effect bank byte to 0x1F, queues
+ * reads 1, runs setFrontLocalMode(5), arms the effect bank byte to 0x1F, queues
  * cue 0x20C through func_8015DF18 and advances to 7. Sub-state 7, while that
  * same gate halfword reads 0, stores 2 into the progress byte and advances to
  * 8. Sub-state 8, once the progress byte reads 0xE, toggles bit 0x08 of the
@@ -217,10 +217,10 @@ void runPrimaryState9Sequence(void) {
     if (g_ScenarioProgress != 0x25u) {
       return;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) != 0xFF) {
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x9A;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x9A;
     }
     D_80146875 = 3u;
     return;
@@ -240,7 +240,7 @@ void runPrimaryState9Sequence(void) {
     }
     *progress = 0u;
     func_801BE1B0(9u);
-    func_8014ECAC(4u);
+    setFrontLocalMode(4u);
     D_80146875 = 5u;
     return;
   }
@@ -258,7 +258,7 @@ void runPrimaryState9Sequence(void) {
     if (g_ScenarioProgress != 1u) {
       return;
     }
-    func_8014ECAC(5u);
+    setFrontLocalMode(5u);
     D_8014832E = 0x1Fu;
     func_8015DF18(0x20C);
     D_80146875 = 7u;

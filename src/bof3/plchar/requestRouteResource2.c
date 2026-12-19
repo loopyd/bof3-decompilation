@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * lifts of this target declare the same prototype and hand it the resource id
  * the record wants next.
  */
-extern void func_8014D6B8(s32 arg0);
+extern void selectActiveWorkSequence(s32 arg0);
 
 /* Shared main-executable resource request helper with a resource id and a
  * count. The shipped body masks its first argument with 0x80 and the AREA030
@@ -41,7 +41,7 @@ extern u32 func_8014D8D4(u8 arg0);
  *           index already equals the chosen index the walk has arrived: the body
  *           requests the record resource again, as the pair (0x50, 2) through
  *           func_8014D6DC when the id itself reads 0x50 and as the bare id
- *           through func_8014D6B8 for every other id, and then increments the
+ *           through selectActiveWorkSequence for every other id, and then increments the
  *           step counter byte 0x02. Otherwise it stores the countdown byte 0x09
  *           one lower and, when that reaches zero, puts it back to 2, adds the
  *           step sign byte 0x0B into the route index byte 0x08, masks the index
@@ -75,7 +75,7 @@ void requestRouteResource(
     if (D_1F800044[4] == 0x50) {
       func_8014D6DC(0x50, 2);
     } else {
-      func_8014D6B8(D_1F800044[4]);
+      selectActiveWorkSequence(D_1F800044[4]);
     }
     D_1F800044[2] = D_1F800044[2] + 1;
   } else {

@@ -39,9 +39,9 @@ typedef struct Area12013PatternRecord {
 
 /* Shared primitive helpers of the main executable: prepareCursorPrimitive stamps the
  * fixed 0x0C-byte one-pixel tile packet at the passed cursor and
- * func_8014E5A0 links the packet at the cursor with the given kind and size. */
+ * appendRenderPrim links the packet at the cursor with the given kind and size. */
 extern void prepareCursorPrimitive(TILE_1* arg0);
-extern void func_8014E5A0(u32 kind, u32 size);
+extern void appendRenderPrim(u32 kind, u32 size);
 
 /* Resident reset helper of the main executable, called with no arguments and
  * no result read. This target's map binds the name at 0x80196070. */
@@ -62,7 +62,7 @@ extern void stateClearWorkHead(void);
  *           stamped as a one-pixel tile at the primitive cursor with its
  *           ordinates taken as the signed record halfwords shifted right four
  *           and its red/green/blue bytes unpacked from the 15-bit colour word
- *           at 8/8/8, and the tile is linked through func_8014E5A0(2, 0xC).
+ *           at 8/8/8, and the tile is linked through appendRenderPrim(2, 0xC).
  *           When no live record was drawn it runs the reset helper
  *           stateClearWorkHead. Returns nothing; its 0x28-byte frame keeps
  *           $ra and the five saved registers. Name evidence: the only
@@ -112,7 +112,7 @@ void stepRenderPatternRecords(
         tile->r0 = (record->color_02 & 0x1F) << 3;
         tile->g0 = (record->color_02 & 0x3E0) >> 2;
         tile->b0 = (record->color_02 & 0x7C00) >> 7;
-        func_8014E5A0(2, 0xC);
+        appendRenderPrim(2, 0xC);
         drawn = 0;
       }
       record++;

@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer;
 
 /* Reset routine of this target at 0x801F35B8, still on its asm row. It stores
  * 0x250000 into work record word +0x34, 0x748000 into word +0x38 and the
- * left-shifted return of func_8015477C into word +0x3C, then clears the lead
+ * left-shifted return of sampleMapHeight into word +0x3C, then clears the lead
  * byte of all 256 entries of the 0x1C-byte-stride effect table at 0x800E4800.
  * It takes no arguments and returns nothing, so this handler reads no result. */
 extern void stateClearRecordSlots(void); /* @source 0x801F35B8 */

@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u8 D_801448ED;
 
 void func_8015C088(void);
@@ -59,8 +59,8 @@ void setSubstate1GateClear(
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
     func_8015C088();
-    D_801448EB = 0x13;
-    D_801448EC = 0;
+    uiMode = 0x13;
+    fairyProgress = 0;
     D_801448ED = 1;
   }
 }

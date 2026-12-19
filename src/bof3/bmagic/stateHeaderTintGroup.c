@@ -13,12 +13,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * needs no target-map row. Words 0x34 and 0x38 read here are the position pair
  * and halfword 0x3E the record height, so the pointer stays address-anchored at
  * record width. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable resource request helper. The generated
  * undefined_funcs_auto.txt already binds the address, so the address-anchored
  * prototype adds no target-map row. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EF130
  * @behavior Per-frame work-handler step of this overlay, entry index 0 of the
@@ -37,7 +37,7 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
  *           0x10000 with byte 0x48 = 1, byte 0x27 = 0xA0, byte 0x28 = 0, byte
  *           0x24 = 4, the tint bytes 0x5D, 0x5E and 0x5F = 0, mode byte 0x5C =
  *           0, byte 0x2A = 0, byte 0x29 = 4, the halfword at 0x2C = 0 and byte
- *           0x2B = 0. It requests resource 0 through func_8014D6B8, the store to
+ *           0x2B = 0. It requests resource 0 through selectActiveWorkSequence, the store to
  *           byte 0x2B filling the call delay slot, sets work byte 9 to 0xFF and
  *           advances work byte 2 with a byte-width read, add and store. The
  *           0x18-byte frame keeps $ra at 0x10; nothing is returned. Each store
@@ -79,7 +79,7 @@ void stateHeaderTintGroup(
   u8 *marker;
   u8 *step;
 
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
@@ -113,7 +113,7 @@ void stateHeaderTintGroup(
   pair = g_battle_work;
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 0;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   marker = g_battle_work;
   marker[9] = 0xFF;
   step = g_battle_work;

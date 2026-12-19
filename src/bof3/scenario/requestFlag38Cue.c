@@ -11,7 +11,7 @@ extern u8 D_80146875;
 /* @source 0x80146876 @kind data */
 extern u16 D_80146876;
 /* Shared main-RAM front-end flag bank, passed by address to the bit helpers. */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -24,7 +24,7 @@ void func_8015DF18(u16 arg0);
  * func_8015B5D4 and answers -1 when that bit reads clear; it then tests bit 9 of
  * the same word and answers -1 when that bit reads set. Only when bit 6 is set
  * and bit 9 is clear does it continue: it sets bit 0x26 of the shared main-RAM
- * flag bank D_80144F28 through func_8015B580, runs the shared front-end startup
+ * flag bank exeFlagBank through func_8015B580, runs the shared front-end startup
  * helper func_8015C088, clears the shared main-RAM bytes D_80146866 and
  * D_80146867, sounds the shared cue helper func_8015DF18 with 0x202, advances
  * the shared sub-state byte D_80146875 to 1 and clears the shared halfword
@@ -52,7 +52,7 @@ s32 requestFlag38Cue(void) {
       func_8015B5D4(D_8014686C, 9) != 0) {
     return -1;
   }
-  func_8015B580((u32)&D_80144F28, 0x26);
+  func_8015B580((u32)&exeFlagBank, 0x26);
   func_8015C088();
   D_80146866 = 0;
   D_80146867 = 0;

@@ -34,7 +34,7 @@ segments:
     - c
     - stateStatusResetGate
     - '@source: src/bof3/world/stateStatusResetGate10.c'
-    - '@behavior: Entry 1 of this payload pointer run at 0x801F35D8: reads the shared gate byte D_801490C7 and, when it is zero, writes 2 to the shared mode byte D_801448EC; stores 0xFFFF into the shared status halfword D_801490A8 on both arms. Leaf, no frame, no arguments, no return.'
+    - '@behavior: Entry 1 of this payload pointer run at 0x801F35D8: reads the shared gate byte D_801490C7 and, when it is zero, writes 2 to the shared mode byte fairyProgress; stores 0xFFFF into the shared status halfword D_801490A8 on both arms. Leaf, no frame, no arguments, no return.'
   - - 144
     - c
     - stateSetGlobalValue

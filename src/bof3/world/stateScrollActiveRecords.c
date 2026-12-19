@@ -13,8 +13,8 @@ void stateScrollActiveRecords(void) {
     s32 recordIndex;
 
     for (recordIndex = 0; recordIndex < 0x1E; recordIndex++) {
-        if (D_80146888[recordIndex].flags_00 != 0) {
-            record = &D_80146888[recordIndex];
+        if (workRecordTable[recordIndex].flags_00 != 0) {
+            record = &workRecordTable[recordIndex];
             scratchpadWorkPointer = (u8 *)record;
             stateComputeScrollStep();
         }

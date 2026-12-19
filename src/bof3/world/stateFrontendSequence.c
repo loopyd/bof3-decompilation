@@ -28,7 +28,7 @@ void func_8015B580(void* flag_bank, u8 bit_index);
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_80150224(s32 action_id);
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_8015C058(void);
 
 /* @source 0x801F38DC
@@ -78,7 +78,7 @@ void stateFrontendSequence(
     break;
   case 2:
     if (D_80143BB0 != 2) {
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_8014832E = 0x1F;
       *state = *state + 1;
     }

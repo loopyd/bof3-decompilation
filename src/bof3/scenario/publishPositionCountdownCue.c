@@ -8,7 +8,7 @@ void func_8015DF18(u32 cue);
 /* Shared distance helper of the main executable, outside this payload.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F78B0
  * @behavior Entry 0 of the two-word overlay handler run based at 0x801FDD98.
@@ -39,7 +39,7 @@ void publishPositionCountdownCue(void) {
   u32 pad[4];
 
   work = workPointerCell;
-  distance = func_8015477C(*(s32*)(work + 0x34), *(s32*)(work + 0x38));
+  distance = sampleMapHeight(*(s32*)(work + 0x34), *(s32*)(work + 0x38));
   saved = workPointerCell;
   block = PSX_PTR(u8, 0x800E4C24u);
   *(s32*)(saved + 0x3C) = distance << 16;

@@ -35,7 +35,7 @@ extern u8 D_80146875;
 extern u16 D_80146876;
 
 /* Signed allocator answer byte: substate 3 publishes the object index that
- * func_8019601C returns into it, and substates 3 and 4 index the shared record
+ * findFreeRecord returns into it, and substates 3 and 4 index the shared record
  * table with it through a signed load.
  * @source 0x80146873 @kind unknown
  */
@@ -99,7 +99,7 @@ extern u8 D_80149333;
  * flag substate 3 sets to 1 and substate 4 tests bit 0 of.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector that substate 3 seeds with 0x29.
  * @source 0x80143FCD @kind unknown
  */
@@ -150,7 +150,7 @@ void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015DF18(u16 arg0);
 void func_801636A0(s32 arg0, s32 arg1);
 u32  func_80163EA0(void);
-s32  func_8019601C(void);
+s32  findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -196,13 +196,13 @@ void func_801C16B8(void);
  *           the progress byte: substate 2 waits for 1 and requests
  *           func_8015507C(0x57, 0x12) and func_8015DF18(0x103); substate 3 waits
  *           for 2, claims one 0x74-byte row of the shared record table at
- *           0x80143FC8 from the allocator func_8019601C, publishes that answer in
+ *           0x80143FC8 from the allocator findFreeRecord, publishes that answer in
  *           D_80146873 and, unless the signed answer is -1, sets the row's
  *           occupancy byte to 1 and its entry selector (row byte 5) to 0x29;
  *           substate 4 waits until that occupancy byte carries bit 0 and then
  *           arms the countdown to 0x1E; substate 7 waits for 0x14 and requests
  *           func_8015D4F8(0, 1, 0x64, 0x40) and func_801636A0(4, 1); substate 14
- *           waits for 0x23 and calls func_8014ECAC(0); substate 17 waits for
+ *           waits for 0x23 and calls setFrontLocalMode(0); substate 17 waits for
  *           0x2B, arms the countdown to 0xA and clears D_8014832E; substate 19
  *           waits for 1, arms the countdown to 0xA, clears D_8014832E and raises
  *           bit 7 of D_80146258; substates 21, 22 and 23 walk the progress byte
@@ -214,7 +214,7 @@ void func_801C16B8(void);
  *           area-mode byte D_80143BB0 stops reading 2; substate 13 also
  *           increments the progress byte, requests func_80161C20(0x3F, 0x64, 8),
  *           arms D_8014832E to 0x1F, clears D_8014932C, sets D_80149333 to 2 and
- *           calls func_8014ECAC(1). Substate 11 waits for zero at D_80143C40,
+ *           calls setFrontLocalMode(1). Substate 11 waits for zero at D_80143C40,
  *           arms the countdown to 0x3C and clears D_8014832E, while substate 15
  *           waits on the same halfword and then runs func_801C16B8,
  *           func_8015D4F8(0, 1, 0x64, 0x10) and func_801636A0(0, 1), writes the
@@ -312,12 +312,12 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_80146873;
       *scratch = object_index;
 
       if (object_index != -1) {
-        D_80143FC8[(s32)object_index * 0x74] = 1u;
+        recordTable[(s32)object_index * 0x74] = 1u;
         D_80143FCD[(s32)*scratch * 0x74] = 0x29u;
       }
 
@@ -326,7 +326,7 @@ void runPrimarySubstateSequence(void) {
     }
 
     case 4:
-      if ((D_80143FC8[(s32)D_80146873 * 0x74] & 1u) != 0) {
+      if ((recordTable[(s32)D_80146873 * 0x74] & 1u) != 0) {
         break;
       }
 
@@ -465,7 +465,7 @@ void runPrimarySubstateSequence(void) {
       D_8014832E = 0x1fu;
       D_8014932C = 0u;
       D_80149333 = 2u;
-      func_8014ECAC(1u);
+      setFrontLocalMode(1u);
       D_80146875 = 0xeu;
       break;
     }
@@ -475,7 +475,7 @@ void runPrimarySubstateSequence(void) {
         break;
       }
 
-      func_8014ECAC(0u);
+      setFrontLocalMode(0u);
       D_80146875 = 0xfu;
       break;
 
@@ -506,7 +506,7 @@ void runPrimarySubstateSequence(void) {
       D_8014832E = 0x1fu;
       progress = &g_ScenarioProgress;
       *progress = *progress + 1;
-      func_8014ECAC(1u);
+      setFrontLocalMode(1u);
       D_80146875 = 0x11u;
       break;
     }

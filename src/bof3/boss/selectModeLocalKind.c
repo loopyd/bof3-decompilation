@@ -2,7 +2,7 @@
 
 /* The kind byte +0x79 of the first 0x140-stride local work record of the run at
  * 0x80145E90, and the mode byte the battle hooks of this overlay publish. */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 extern u8 battleModeState;   /* @source 0x80146255 @kind unknown */
 
 /* @source 0x800C2A40
@@ -23,7 +23,7 @@ extern u8 battleModeState;   /* @source 0x80146255 @kind unknown */
  * @residual none
  */
 void selectModeLocalKind(void) {
-  switch (D_80145F09[0]) {
+  switch (workRecordField79Table[0]) {
   case 0:
     battleModeState = 0x2C;
     break;

@@ -10,7 +10,7 @@ void func_801C1630(void);
 
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80146254 @kind unknown — shared live count of the 0x140-byte-stride
  * local work records, which this callback clears after re-arming the effect
  * group. */
@@ -23,7 +23,7 @@ extern u8 D_80146254;
  *           effect group and resets one effect slot. It walks the records based
  *           at D_80145E90 with a zero-extended u8 counter bounded by an
  *           unsigned compare against 3, copies each record's party byte
- *           (+0x79, at D_80145F09) into an eight-byte stack array, and then
+ *           (+0x79, at workRecordField79Table) into an eight-byte stack array, and then
  *           calls func_801C1ABC with the three snapshot bytes in order. It then
  *           re-arms the overlay effect group for the ids 7, 4 and 2 through
  *           func_80166E88(7, 4, 2, 0), clears the shared live work-record count
@@ -52,7 +52,7 @@ extern u8 D_80146254;
  */
 /* Matching note: the scaled stride sits in a separate `offset` local, the form
  * the exact sibling copyRecordPartyBytesThenInvokeHelperScenarioScena0900_801FE234
- * records for the same D_80145F09 stride: with the product inline in that
+ * records for the same workRecordField79Table stride: with the product inline in that
  * subscript gcc hoists the symbol address into a saved register.
  */
 void callPartyPartyGroup(
@@ -63,7 +63,7 @@ void callPartyPartyGroup(
 
   for (i = 0; i < 3; i++) {
     offset = i * 0x140;
-    slots[i] = D_80145F09[offset];
+    slots[i] = workRecordField79Table[offset];
   }
   for (i = 0; i < 3; i++) {
     func_801C1ABC(slots[i]);

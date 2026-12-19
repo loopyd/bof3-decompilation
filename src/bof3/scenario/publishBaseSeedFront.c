@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FCE @kind unknown */
@@ -36,11 +36,11 @@ extern u8 D_80144F5A;
  */
 extern u8 chainHandlerTable[];
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801FCD14
  * @behavior Publishes the shared work base D_80145E90 as the scratchpad cursor
- * at 0x1F800044, stores the front-end record index returned by func_8019601C
+ * at 0x1F800044, stores the front-end record index returned by findFreeRecord
  * into that base's byte 0x0B and, unless that byte reads 0xFF, seeds the
  * 0x74-byte front-end record it selects at 0x80143FC8: record byte 0x00 = 1,
  * byte 0x05 = 6, byte 0x06 = the caller's value plus 0x70 truncated to a byte,
@@ -59,7 +59,7 @@ u8 func_8019601C(void);
  * scratchpad cursor cell directly. The last four seed statements share one
  * cursor load in $a1, which the source keeps as a single local pointer, and
  * only the byte 0x0B is re-read through it. The parameter is copied to $s0 in
- * the func_8019601C delay slot because it is not used until the third store.
+ * the findFreeRecord delay slot because it is not used until the third store.
  * The cursor cell needs its named symbol: the SPAD_PTR_SLOT constant address
  * is CSE'd into one saved register (frame 32 instead of 24, measured 91/110),
  * while the symbol form re-materialises `lui 0x1f80` per access as the
@@ -70,10 +70,10 @@ void publishBaseSeedFront(u8 step) {
   u8* work;
 
   D_1F800044 = D_80145E90;
-  D_1F800044[0x0B] = func_8019601C();
+  D_1F800044[0x0B] = findFreeRecord();
 
   if (D_1F800044[0x0B] != 0xFFu) {
-    D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+    recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
     D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
     D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = (u8)(step + 0x70u);
 

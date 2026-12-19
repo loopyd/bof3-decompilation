@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB;
-extern s8 D_801448EC;
-extern u8 D_80144F28[];
+extern u8 uiMode;
+extern s8 fairyProgress;
+extern u8 exeFlagBank[];
 extern u8 D_80146867;
 extern u8 D_80147A61;
 extern u8 D_80147AF9;
@@ -14,9 +14,9 @@ void queueTaskFacingMarkers(void);
 void armTaskRecordVariant(u8 index, u8 level);
 
 /* @source 0x801F3740
- * @behavior Steps the shared area task whose state byte is D_801448EC, reading
+ * @behavior Steps the shared area task whose state byte is fairyProgress, reading
  *           the mode byte D_80146867 once at entry into its low two bits and its
- *           bits 4-5. State 0 waits on event flag 0x17 of the D_80144F28 flag
+ *           bits 4-5. State 0 waits on event flag 0x17 of the exeFlagBank flag
  *           bank: level 0 arms record slot variant 7 and sets the mode byte's
  *           bit 0x20 over the kept low nibble, level 2 arms variant 3 and keeps
  *           the low nibble alone, and either success queues frontend cue 0x201
@@ -31,7 +31,7 @@ void armTaskRecordVariant(u8 index, u8 level);
  *           advances a state outside 0xB to 0x14, queueing cue 0x202 first when
  *           the state byte reads 1. State 11 returns while D_80147A61 is set and
  *           otherwise ticks the records, queues cue 0x202 and latches 0x14.
- *           State 20 clears D_801448EB and the state byte and runs the shared
+ *           State 20 clears uiMode and the state byte and runs the shared
  *           release helper func_8015C058. State 19 and every other state that
  *           the table does not dispatch returns immediately.
  * @status exact
@@ -48,11 +48,11 @@ void stepTaskCues(void) {
   choice = mode & 3;
   level = (u8)((mode & 0x30) >> 4);
 
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     if (level == 0) {
-      if (func_8015B5D4((u32)D_80144F28, 0x17) == 0) {
-        D_801448EC = 10;
+      if (func_8015B5D4((u32)exeFlagBank, 0x17) == 0) {
+        fairyProgress = 10;
         break;
       }
       armTaskRecordVariant(7, 1);
@@ -63,14 +63,14 @@ void stepTaskCues(void) {
 
         gate = &D_80146867;
         byte = *gate;
-        D_801448EC = 1;
+        fairyProgress = 1;
         *gate = (byte & 0xF) | 0x20;
       }
       break;
     }
     if (level == 2) {
-      if (func_8015B5D4((u32)D_80144F28, 0x17) != 0) {
-        D_801448EC = 10;
+      if (func_8015B5D4((u32)exeFlagBank, 0x17) != 0) {
+        fairyProgress = 10;
         break;
       }
       armTaskRecordVariant(3, 1);
@@ -81,12 +81,12 @@ void stepTaskCues(void) {
 
         gate = &D_80146867;
         byte = *gate;
-        D_801448EC = 1;
+        fairyProgress = 1;
         *gate = byte & 0xF;
       }
       break;
     }
-    D_801448EC = 10;
+    fairyProgress = 10;
     break;
   case 1:
     if (D_80147AF9 != 0) {
@@ -96,7 +96,7 @@ void stepTaskCues(void) {
     /* fall through */
   case 10:
     if (choice == 0) {
-      if (func_8015B5D4((u32)D_80144F28, 0x17) != 0) {
+      if (func_8015B5D4((u32)exeFlagBank, 0x17) != 0) {
         armTaskRecordVariant(5, 0);
         {
           u8 *gate;
@@ -106,15 +106,15 @@ void stepTaskCues(void) {
           byte = *gate;
           *gate = (byte & 0xF0) | 2;
         }
-        if (D_801448EC == 1) {
+        if (fairyProgress == 1) {
           func_8015DF18(0x20E);
         } else {
           func_8015DF18(0x201);
         }
-        D_801448EC = 0xB;
+        fairyProgress = 0xB;
       }
     } else if (choice == 2) {
-      if (func_8015B5D4((u32)D_80144F28, 0x17) == 0) {
+      if (func_8015B5D4((u32)exeFlagBank, 0x17) == 0) {
         armTaskRecordVariant(1, 0);
         {
           u8 *gate;
@@ -124,15 +124,15 @@ void stepTaskCues(void) {
           byte = *gate;
           *gate = byte & 0xF0;
         }
-        if (D_801448EC == 1) {
+        if (fairyProgress == 1) {
           func_8015DF18(0x20E);
         } else {
           func_8015DF18(0x201);
         }
-        D_801448EC = 0xB;
+        fairyProgress = 0xB;
       }
     }
-    state = &D_801448EC;
+    state = &fairyProgress;
     if (*state != 0xB) {
       if (*state == 1) {
         func_8015DF18(0x202);
@@ -146,13 +146,13 @@ void stepTaskCues(void) {
     }
     queueTaskFacingMarkers();
     func_8015DF18(0x202);
-    D_801448EC = 0x14;
+    fairyProgress = 0x14;
     break;
   case 19:
     break;
   case 20:
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     func_8015C058();
     break;
   }

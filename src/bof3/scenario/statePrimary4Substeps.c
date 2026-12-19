@@ -14,10 +14,10 @@ extern u8 D_80143F1E;
 extern u8 D_80143F1F;
 
 /* Front-end record table of the shared EXE image, declared as the address of
- * the byte the body reads: the flag byte D_80143FC8 carries bit 0 once the
+ * the byte the body reads: the flag byte recordTable carries bit 0 once the
  * overlay has filled the record it names. The record stride the index scales by
  * is 0x74. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared gate halfword every waiting arm tests against zero. */
 extern u16 D_80143C40;
@@ -39,10 +39,10 @@ extern u8 D_8014832E;
 extern u16 D_80149338;
 
 /* Shared front-end selection source bytes the cue arm reads: the selected
- * record byte D_80145F09 indexes the byte table D_80181B28, and the three
+ * record byte workRecordField79Table indexes the byte table D_80181B28, and the three
  * consecutive words D_80145EC4, D_80145EC8 and D_80145ECC are the context the
  * same call forwards. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 extern u32 D_80145EC4;
 extern u32 D_80145EC8;
 extern u32 D_80145ECC;
@@ -73,7 +73,7 @@ u8 func_8015CC00(u32 arg0, s32 arg1, u8 arg2, u32 arg3, u32 arg4, u32 arg5);
 /* Shared front-end cue helper at 0x8015507C. */
 void func_8015507C(s32 arg0, s32 arg1);
 /* Shared front-end record release helper at 0x8014ECAC. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared front-end cue helper at 0x8015D4F8. */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 /* Shared front-end record release helper at 0x8015D404. */
@@ -99,9 +99,9 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * D_80143BB0 and advances to 1. Sub-state 1 waits for the mode byte to leave 2,
  * then releases the overlay through func_8015C058 and clears both state bytes.
  * Sub-state 0x0A, once the progress byte reads 0x10, calls
- * func_8015CC00(4, 5, D_80181B28[D_80145F09], D_80145EC4, D_80145EC8,
+ * func_8015CC00(4, 5, D_80181B28[workRecordField79Table], D_80145EC4, D_80145EC8,
  * D_80145ECC), publishes the answered selector in D_801FBFEC and advances to
- * 0x0B. Sub-state 0x0B waits while the flag byte D_80143FC8 of the record that
+ * 0x0B. Sub-state 0x0B waits while the flag byte recordTable of the record that
  * selector scales by 0x74 still carries bit 0, then releases the overlay, sets
  * bit 0x0D of D_8014686C and clears both state bytes.
  *
@@ -120,7 +120,7 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * D_80143F1F, 0 in D_80143F1E and advances to 0x1A.
  *
  * Sub-state 0x1A, once the progress byte reads 0x18, releases a front-end
- * record with func_8014ECAC(0), cues func_8015D4F8(0, 1, 0x64, 0x20) and
+ * record with setFrontLocalMode(0), cues func_8015D4F8(0, 1, 0x64, 0x20) and
  * advances to 0x1B. Sub-state 0x1B, while D_80143C40 reads zero, clears the
  * effect bank D_8014832E, queues action 0x14, stores 2 in the mode byte,
  * releases through func_8015D404(0, 1) and advances to 0x1C. Sub-state 0x1C
@@ -129,7 +129,7 @@ void yieldCallbackSlotScheduler(u16 arg0); /* @source 0x8014B87C @kind function 
  * still nonzero, clears the progress byte, sets bit 0x0F of D_8014686C, seeds
  * resolveFrontSelection(0x56, 0x100000, 0x98000, 3), stores 0xFF in both D_80143F1D and
  * D_80143F1E and advances to 0x1E. Sub-state 0x1E, while the mode byte is still
- * nonzero, arms the effect bank with 0x1F, releases through func_8014ECAC(1)
+ * nonzero, arms the effect bank with 0x1F, releases through setFrontLocalMode(1)
  * and advances to 0x1F. Sub-state 0x1F, while D_80143C40 reads zero, releases
  * the overlay through func_8015C058, clears both state bytes and clears bit
  * 0x8 of the shared halfword D_80146258.
@@ -163,12 +163,12 @@ void statePrimary4Substeps(void) {
     if (g_ScenarioProgress != 0x10) {
       break;
     }
-    D_801FBFEC = func_8015CC00(4, 5, D_80181B28[D_80145F09], D_80145EC4,
+    D_801FBFEC = func_8015CC00(4, 5, D_80181B28[workRecordField79Table], D_80145EC4,
                                D_80145EC8, D_80145ECC);
     D_80146875 = 0xB;
     break;
   case 11:
-    if ((D_80143FC8[D_801FBFEC * 116] & 1) != 0) {
+    if ((recordTable[D_801FBFEC * 116] & 1) != 0) {
       break;
     }
     func_8015C058();
@@ -237,7 +237,7 @@ void statePrimary4Substeps(void) {
     if (g_ScenarioProgress != 0x18) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     func_8015D4F8(0, 1, 0x64, 0x20);
     D_80146875 = 0x1B;
     break;
@@ -280,7 +280,7 @@ void statePrimary4Substeps(void) {
       break;
     }
     D_8014832E = next;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = next;
     break;
   }

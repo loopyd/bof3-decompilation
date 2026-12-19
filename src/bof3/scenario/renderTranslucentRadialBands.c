@@ -16,7 +16,7 @@
  * four-vertex Gouraud quad with SetPolyG4/SetSemiTrans whose colours are the
  * thick-rim shade, the random colour cell and white. After projecting it with
  * RotTransPers4, while its second vertex keeps a positive screen y it emits
- * three more 0x24-byte quads through func_8014E5A0(2, 0x24) from the same
+ * three more 0x24-byte quads through appendRenderPrim(2, 0x24) from the same
  * scratchpad rotation frame, shifting the band halfwords by the caller's
  * thickness between them (down, up by twice, up) and finishing with a
  * two-thickness shift of the first sampled vertex; on the first band the two
@@ -87,8 +87,8 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
   D_1F800004 = phase;
   D_1F800008 = scratch[0x0a] * 7;
   shade = scratch[0x0a] * 13;
-  D_1F800014.vz = 0;
-  D_1F800014.vy = (mathSineFixed(phase) * *size) >> 12;
+  scratchpadVectors.vz = 0;
+  scratchpadVectors.vy = (mathSineFixed(phase) * *size) >> 12;
 
   if (GetGraphType() == 1) {
     graph_value = 0xa5;
@@ -98,12 +98,12 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
     graph_value = 0x35;
   }
 
-  band = (u16*)&D_1F800014 + 8;
+  band = (u16*)&scratchpadVectors + 8;
   vertices = (SVECTOR*)(band - 8);
   stage = (s32*)&D_1F800004;
   i = 1;
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, graph_value, 0);
-  func_8014E5A0(2, 12);
+  appendRenderPrim(2, 12);
   color = stage + 1;
 
   for (i = 1; i < 0x12; i++) {
@@ -162,7 +162,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
                   (long*)&prim->x3, &depth, &flag);
 
     if (prim->y2 > 0) {
-      func_8014E5A0(2, 0x24);
+      appendRenderPrim(2, 0x24);
 
       prim = (POLY_G4*)g_PrimCursor;
       D_1F800016 =
@@ -200,7 +200,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
       RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                     (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                     (long*)&prim->x3, &depth, &flag);
-      func_8014E5A0(2, 0x24);
+      appendRenderPrim(2, 0x24);
 
       prim = (POLY_G4*)g_PrimCursor;
       D_1F800016 =
@@ -238,7 +238,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
       RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                     (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                     (long*)&prim->x3, &depth, &flag);
-      func_8014E5A0(2, 0x24);
+      appendRenderPrim(2, 0x24);
 
       prim = (POLY_G4*)g_PrimCursor;
       D_1F800016 =
@@ -276,7 +276,7 @@ void renderTranslucentRadialBands(s32 arg0, s16 arg1, s16 arg2) {
       RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                     (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                     (long*)&prim->x3, &depth, &flag);
-      func_8014E5A0(2, 0x24);
+      appendRenderPrim(2, 0x24);
 
       D_1F800016 =
           D_1F800016 - (s16)arg0 * 2;

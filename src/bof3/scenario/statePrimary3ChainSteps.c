@@ -39,7 +39,7 @@ extern u32 D_8014686C;
 /* Shared flag-bank word the 4 arm tests bit 0x81 of.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared gate halfword the two action arms wait to clear.
  * @source 0x80143C40 @kind data
@@ -83,13 +83,13 @@ extern u16 D_8014932C;
 extern u8 D_80149333;
 /* @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and byte 5 the 2 arm seeds.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind data
  */
 extern u8 D_80143FCD[];
@@ -98,14 +98,14 @@ extern u8 D_80143FCD[];
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_80161FDC(u32 slot_id);
 u8 func_801BE1B0(u32 arg0);
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_80150224(s32 action_id);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 s32 func_80162D00(void);
 void seedRaisedDistanceRecord(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -116,7 +116,7 @@ void seedRaisedDistanceRecord(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
  * shared primary state byte D_80146874, and the switch over the shared
  * secondary sub-state byte D_80146875 through this payload's 53-slot jump
  * table at 0x801F6C84 with an unsigned bound of 0x35. It steps the overlay's
- * stage chain through the object-byte record seeds of D_80143FC8, the
+ * stage chain through the object-byte record seeds of recordTable, the
  * claimSignedVectorRecord, seedRaisedDistanceRecord and func_8019FA28 arms
  * and the four shared reset tails that clear D_80146874 and D_80146875.
  * @status exact
@@ -146,11 +146,11 @@ void statePrimary3ChainSteps(void) {
     if (g_ScenarioProgress != 0xC) {
       return;
     }
-    D_801FE748 = func_8019601C();
+    D_801FE748 = findFreeRecord();
     if (D_801FE748 == 0xFF) {
       return;
     }
-    D_80143FC8[(u32)D_801FE748 * 0x74U] = 1;
+    recordTable[(u32)D_801FE748 * 0x74U] = 1;
     D_80143FCD[(u32)D_801FE748 * 0x74U] = 0x9C;
     D_80146876 = 0xF0;
     D_80146875 = 3;
@@ -161,12 +161,12 @@ void statePrimary3ChainSteps(void) {
     if (--*counter != 0) {
       return;
     }
-    D_8014933B = 2;
+    modeAt8014933 = 2;
     D_80146875 = 4;
     return;
   }
   case 4:
-    if (func_8015B5D4((u32)&D_80144F28, 0x81) == 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x81) == 0) {
       return;
     }
     if (claimSignedVectorRecord(0x13, -0x2AA, D_801492DA, 0x200, 0x3C, 0) == 0) {
@@ -178,7 +178,7 @@ void statePrimary3ChainSteps(void) {
     u8 i;
     u8 r;
 
-    if ((D_80143FC8[(u32)D_801FE748 * 0x74U] & 1) != 0) {
+    if ((recordTable[(u32)D_801FE748 * 0x74U] & 1) != 0) {
       return;
     }
     i = 5;
@@ -231,7 +231,7 @@ void statePrimary3ChainSteps(void) {
   }
   case 0xF:
     func_8015C058();
-    D_8014933B = 2;
+    modeAt8014933 = 2;
     func_8015B580(D_8014686C, 1);
     func_801BE1B0(9);
     D_80146874 = 0;
@@ -247,7 +247,7 @@ void statePrimary3ChainSteps(void) {
     if (g_ScenarioProgress != 3) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x16;
     return;
   case 0x16:
@@ -278,7 +278,7 @@ void statePrimary3ChainSteps(void) {
       return;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014932C = 0x5DC;
     D_80149333 = 2;
     D_80146875 = 0x1A;
@@ -362,7 +362,7 @@ void statePrimary3ChainSteps(void) {
       return;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0x34;
     return;
   case 0x34:

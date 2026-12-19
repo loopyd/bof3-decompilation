@@ -5,7 +5,7 @@
 s32 GetGraphType(void);
 
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -26,13 +26,13 @@ extern void stateClearWorkHead(void);
  *           primitive cursor cell g_PrimCursor (0x8014598C) as the DR_MODE
  *           pointer, dfe 0, dtd 1, that texture page and a null fifth argument
  *           passed at $sp+0x10, then appends the 0x0C-byte draw-mode packet to
- *           ordering table slot 7 through func_8014E5A0. The 0x24-byte POLY_G4
+ *           ordering table slot 7 through appendRenderPrim. The 0x24-byte POLY_G4
  *           reloaded from the same cursor is stamped by SetPolyG4 and has its
  *           semi-transparency bit cleared through SetSemiTrans with zero, then
  *           the quad spans x 0 on the left vertices and 0x140 on the right ones
  *           with y 0 on the top pair and y 0xC8 on the bottom pair; the top pair
  *           is coloured r 0, g 0xC8, b 0xFF and the bottom pair r 0, g 0,
- *           b 0x20. func_8014E5A0 then appends the finished quad to ordering
+ *           b 0x20. appendRenderPrim then appends the finished quad to ordering
  *           table slot 7 as a 0x24-byte packet. It takes no arguments, returns
  *           nothing and its 0x20-byte frame keeps $ra at 0x1C and $s0 at 0x18
  *           across the four calls.
@@ -61,7 +61,7 @@ void renderBlueGradientQuad(void) {
   POLY_G4* prim;
   s32 tpage;
 
-  if (D_8014933B == 0u) {
+  if (modeAt8014933 == 0u) {
     stateClearWorkHead();
   }
   if ((D_8014832E & 4u) == 0u) {

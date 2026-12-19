@@ -26,7 +26,7 @@ extern void func_801AFF04(const void* arg0, void* arg1);
 extern void func_8015DF18(u16 cue_id);
 
 /* @source 0x8014D6B8 @kind function */
-extern void func_8014D6B8(u32 resource);
+extern void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F3124 @kind function */
 extern void renderWorkRecordFan(u8* record);
@@ -46,7 +46,7 @@ extern void renderWorkRecordFan(u8* record);
  *           advances D_801F4960 modulo 3, sets byte 0x19 to 0xF and advances
  *           state to 1; state 1 lowers record bytes 0x16 and 0x14 by 0x10,
  *           swaps the scratchpad pointer cell to the local work table
- *           0x80145E90 around func_8014D6B8(record[0x1A]) when byte 0x19 is
+ *           0x80145E90 around selectActiveWorkSequence(record[0x1A]) when byte 0x19 is
  *           0xA, counts byte 0x19 down and at zero sets it to 0xF and advances
  *           state to 2, then calls renderWorkRecordFan; state 2 lowers byte
  *           0x15 by 0x10 and counts byte 0x19 down while state 3 lowers byte
@@ -109,7 +109,7 @@ s32 stepWorkRecordHandlers(void) {
         if (record[0x19] == 0xA) {
           saved = D_1F800044;
           D_1F800044 = D_80145E90;
-          func_8014D6B8(record[0x1A]);
+          selectActiveWorkSequence(record[0x1A]);
           D_1F800044 = saved;
         }
         record[0x19] = record[0x19] - 1;

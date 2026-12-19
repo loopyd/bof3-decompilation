@@ -51,7 +51,7 @@ segments:
     - c
     - stateInitRecordSprite
     - '@source: src/bof3/boss/stateInitRecordSprite.c'
-    - '@behavior: Entry 1 of the byte-3 handler run based at 0x800C1EBC: raises bit 0x400 of the shared main-program halfword D_801462E8, calls the shared readiness helper func_8014DAEC, clears the 0x80-by-0x100 rectangle at (0x340, 0x100) through func_8014E564 and sends selector 0x601 to func_8015D71C. It then seeds the scratchpad work record published at 0x1F800044: saves the staged anchor halfwords at 0x2E and 0x30 into the record words at 0x18 and 0x1C, writes 0x32 and 0x41 into those staged anchors, clears record word 0x20, raises bits 0x8 and 0x80 of record byte 0x24, passes the record unsigned halfword at 0x20 to the sprite render helper at 0x800C1C08 and finally writes 2 into record byte 3 so the byte-3 dispatcher reaches entry 2 at 0x800C1A24.'
+    - '@behavior: Entry 1 of the byte-3 handler run based at 0x800C1EBC: raises bit 0x400 of the shared main-program halfword D_801462E8, calls the shared readiness helper stepActiveWorkSequence, clears the 0x80-by-0x100 rectangle at (0x340, 0x100) through clearRenderRect and sends selector 0x601 to func_8015D71C. It then seeds the scratchpad work record published at 0x1F800044: saves the staged anchor halfwords at 0x2E and 0x30 into the record words at 0x18 and 0x1C, writes 0x32 and 0x41 into those staged anchors, clears record word 0x20, raises bits 0x8 and 0x80 of record byte 0x24, passes the record unsigned halfword at 0x20 to the sprite render helper at 0x800C1C08 and finally writes 2 into record byte 3 so the byte-3 dispatcher reaches entry 2 at 0x800C1A24.'
   - - 548
     - c
     - renderCounterPairStep
@@ -90,12 +90,12 @@ segments:
     - c
     - renderRecordSprite
     - '@source: src/bof3/boss/renderRecordSprite.c'
-    - '@behavior: Overlay sprite draw helper: arms SetDrawMode on the shared primitive cursor g_PrimCursor with GetTPage(2, 0, 0x340, 0x100), dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode packet on output list 1 through func_8014E5A0, then fills a SPRT with the constant grey 0x80 colours, x0 from the work record word at 0x18 minus 0x28, y0 from the record words at 0x1C and 0x20 minus 0x3C, u0 zero, v0 from the halfword argument, w 0x68 and h 0x56, runs SetSprt and queues the 0x14-byte sprite on output list 1.'
+    - '@behavior: Overlay sprite draw helper: arms SetDrawMode on the shared primitive cursor g_PrimCursor with GetTPage(2, 0, 0x340, 0x100), dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode packet on output list 1 through appendRenderPrim, then fills a SPRT with the constant grey 0x80 colours, x0 from the work record word at 0x18 minus 0x28, y0 from the record words at 0x1C and 0x20 minus 0x3C, u0 zero, v0 from the halfword argument, w 0x68 and h 0x56, runs SetSprt and queues the 0x14-byte sprite on output list 1.'
   - - 1240
     - c
     - renderRecordQuad
     - '@source: src/bof3/boss/renderRecordQuad.c'
-    - '@behavior: Overlay textured quad draw helper: arms SetDrawMode on the shared primitive cursor g_PrimCursor with GetTPage(2, 0, 0x340, 0x100), dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode packet on output list 1 through func_8014E5A0, then fills a POLY_FT4 with the constant grey 0x80 colours, tpage from GetTPage(2, 0, 0x340, 0x100), x0 and x2 from the work record word at 0x18 minus 0x28, x1 and x3 from that word plus 0x40, y0 and y1 zero, y2 and y3 from the record words at 0x1C and 0x20 minus 0x3C, u0 and u2 zero, u1 and u3 0x68, all four v coordinates from the halfword argument, runs SetPolyFT4 and queues the 0x28-byte quad on output list 1.'
+    - '@behavior: Overlay textured quad draw helper: arms SetDrawMode on the shared primitive cursor g_PrimCursor with GetTPage(2, 0, 0x340, 0x100), dfe 0, dtd 0 and no texture window, queues the 0xC-byte draw-mode packet on output list 1 through appendRenderPrim, then fills a POLY_FT4 with the constant grey 0x80 colours, tpage from GetTPage(2, 0, 0x340, 0x100), x0 and x2 from the work record word at 0x18 minus 0x28, x1 and x3 from that word plus 0x40, y0 and y1 zero, y2 and y3 from the record words at 0x1C and 0x20 minus 0x3C, u0 and u2 zero, u1 and u3 0x68, all four v coordinates from the halfword argument, runs SetPolyFT4 and queues the 0x28-byte quad on output list 1.'
   - - 1556
     - textbin
     - stepSequenceTable

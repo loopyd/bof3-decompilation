@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Work-area record pointer cell of the shared main executable, immediately
- * before the D_80146888 work-area array. It is outside this overlay's image, so
+ * before the workRecordTable work-area array. It is outside this overlay's image, so
  * the neighbouring lifts of this overlay family read the same cell.
  * @source 0x80146884 @kind data
  */
@@ -12,14 +12,14 @@ extern u8* D_80146884;
  * battle overlay names the same byte as that record's kind byte.
  * @source 0x80145F09 @kind data
  */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 /* Flag bank of the shared main executable that the shared bit helper below
  * writes. It is outside this overlay's image, so the exact lift of the
  * neighbouring overlay family that reaches the same helper keeps the same cell.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 
 /* Scratchpad work-record pointer cell. This target's other exact lifts of the
  * same overlay read the same cell under this name.
@@ -53,7 +53,7 @@ extern void func_8015507C(s32 arg0, s32 arg1);
  * source supplied the statement order, the pointer-local spelling and the tail,
  * while every literal here is written from this span's own bytes: flag bit 0x54
  * rather than 0x30, request arguments 2 and 7 rather than 1 and 0x0B, and its
- * `D_80181B10[D_80145F09] == 5` table test replaced by this span's own three
+ * `D_80181B10[workRecordField79Table] == 5` table test replaced by this span's own three
  * equality tests of the kind byte.
  *
  * The gate reads the kind byte three times in source, but the original holds
@@ -94,8 +94,8 @@ void stateFlagBankScratch(void) {
 
     record = D_80146884;
     record[0x74] &= ~1u;
-    if (D_80145F09 == 5 || D_80145F09 == 6 || D_80145F09 == 7) {
-        func_8015B580(D_80144F28, 0x54);
+    if (workRecordField79Table == 5 || workRecordField79Table == 6 || workRecordField79Table == 7) {
+        func_8015B580(exeFlagBank, 0x54);
         func_8015507C(2, 7);
         ((u8*)scratchpadWorkRecord)[0] = 0;
     }

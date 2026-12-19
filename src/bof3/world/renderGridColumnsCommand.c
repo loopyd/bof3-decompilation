@@ -4,7 +4,7 @@
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * body keeps their base in a saved register and writes the halfword lanes
  * through it. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* The six-cell coordinate table of the grid: one byte pair per cell, the first
  * column byte at 0x801F4364 and the second at 0x801F4365, both walked with a
@@ -54,7 +54,7 @@ void renderGridColumnsCommand(
   long flag;
 
   i = 0;
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   depth = -0x88;
   py = gridCellColumnTable;
   px = py - 1;

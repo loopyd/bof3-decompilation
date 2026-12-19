@@ -50,7 +50,7 @@ extern u8 D_801EB631[]; /* @source 0x801EB631 @kind table */
  * ElseWaitWhenRecordByte1IsSixElseClearQueuedSlotOrRunEnemyScriptThenSeedWork
  * Byte9AndAdvanceWorkByte2BmagicMagic00800_801F1474 write through the same
  * declaration. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Byte counter of the shared queued-slot store in main RAM, outside this
  * overlay's image: decremented in place and then used as the index of the three
@@ -87,7 +87,7 @@ u8 checkBattlerInactiveFlag4000(u8 arg0);
 /* Resource request helper of the main executable at 0x8014D6B8, outside this
  * overlay's image. The original completes its single argument with andi 0xFF,
  * so the parameter is byte wide here. */
-void func_8014D6B8(u8 arg0);
+void selectActiveWorkSequence(u8 arg0);
 
 /* Enemy script helper of the main executable at 0x801E257C, outside this
  * overlay's image: it publishes the enemy work record indexed by its first
@@ -131,7 +131,7 @@ extern int rand(void);
  *           with no state written.
  *           In every other case it branches on the acting battler byte
  *           0x80146374: below 3 (a party slot) it requests the resource for
- *           work byte 8 plus 0xC through func_8014D6B8, decrements the byte
+ *           work byte 8 plus 0xC through selectActiveWorkSequence, decrements the byte
  *           counter 0x80145A00 in place and zeroes the entry at the new count
  *           in the word array 0x80145A04 and in the two halfword arrays
  *           0x80145A54 and 0x80145A7C; for 3 and above (an enemy panel slot) it
@@ -195,7 +195,7 @@ void callNonQueuedRepark(void) {
         goto tail;
       }
       if (D_80146374 < 3) {
-        func_8014D6B8(g_battle_work[8] + 0xC);
+        selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
         *(u16 *)&D_80145A54[slot * 2] = 0;
@@ -213,7 +213,7 @@ void callNonQueuedRepark(void) {
         goto tail;
       }
       if (D_80146374 < 3) {
-        func_8014D6B8(g_battle_work[8] + 0xC);
+        selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
         *(u16 *)&D_80145A54[slot * 2] = 0;
@@ -228,7 +228,7 @@ void callNonQueuedRepark(void) {
       next++;
     }
   } else {
-    D_801EB4E0[0xB] = 0xFF;
+    record801EB4E0[0xB] = 0xFF;
     work = g_battle_work;
     next = 9;
   }
@@ -243,6 +243,6 @@ tail:
   if ((rand() & 7) != 0) {
     return;
   }
-  D_801EB4E0[0xB] = 0xFF;
+  record801EB4E0[0xB] = 0xFF;
   g_battle_work[2] = 9;
 }

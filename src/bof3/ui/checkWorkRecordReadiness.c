@@ -25,7 +25,7 @@ u8 checkWorkRecordReadiness(void) {
       }
     }
     if (g_game_work->field_0B == 0) {
-      if (func_8014DAEC() != 0) {
+      if (stepActiveWorkSequence() != 0) {
         g_game_work->field_0B = 1;
       }
     }

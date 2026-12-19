@@ -29,7 +29,7 @@ void countdownCopyPositionStage(void)
     counter = entry[9] - 1;
     entry[9] = counter;
     if (counter == 0) {
-        source = (u32 *)D_801EB4E0;
+        source = (u32 *)record801EB4E0;
         destination = (u32 *)g_battle_work;
         destination[13] = source[13];
         destination[14] = source[14];

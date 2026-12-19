@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * func_801EF298, func_801F0290 and stateCountdownGlobalStep2 load it, so the name needs no
  * map row, and every access here is byte-addressed, so the local declaration
  * keeps the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0290
  * @behavior Per-frame handler selected by the scratchpad work object's
@@ -63,7 +63,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void addCountdownDecrementCall(void) {
   g_battle_work[0x09] += 8;
   if (--g_battle_work[0x0A] == 0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

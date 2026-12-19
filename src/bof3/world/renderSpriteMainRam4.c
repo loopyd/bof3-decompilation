@@ -5,7 +5,7 @@ extern u8 D_8014832E;
 
 /* Target-local semi-transparent sprite emitter at 0x801F39DC. */
 void emitSemiTransSprite(s16 arg0, s16 arg1, u8 arg2);
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F40C8
  * @behavior Draws the two-entry sprite frame unless the shared display-enable
@@ -14,7 +14,7 @@ void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *           coordinates and entry 5 at x + 0x80 with the same y, then the
  *           texture whose handle is the 0x80010000 main-RAM base plus
  *           offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag
- *           0xFF through func_8014F800. The three work-byte-3 handlers
+ *           0xFF through drawEncodedTextAt. The three work-byte-3 handlers
  *           0x801F3754, 0x801F382C and 0x801F392C pass mode 0x5C and the
  *           signed work halfword 0x30 as the two arguments. Takes x and y and
  *           returns nothing.
@@ -41,7 +41,7 @@ void renderSpriteMainRam(
         arg0, y, 4u);
     emitSemiTransSprite(
         (s16)(arg0 + 0x80), y, 5u);
-    func_8014F800((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
+    drawEncodedTextAt((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
                   0x80010000u + PSX_PTR(u16, 0x80010000u)[0]);
   }
 }

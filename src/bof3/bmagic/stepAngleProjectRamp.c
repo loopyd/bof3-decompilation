@@ -14,7 +14,7 @@ extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
  * binds the address through this target's generated undefined_syms_auto.txt
  * row, so no map row is needed. Both accesses read a word field, so the local
  * declaration keeps the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, the pair the neighbouring
  * step handler at 0x801F0220 also hands a record angle to. Both addresses keep
@@ -67,11 +67,11 @@ void stepAngleProjectRamp(void) {
   step = mathSineFixed(angle);
   record2 = D_801F1054;
   FIELD_REF(u32, record2, 0x10) =
-      FIELD_REF(u32, D_801EB4E0, 0x34) +
+      FIELD_REF(u32, record801EB4E0, 0x34) +
       step * (s32)FIELD_REF(s16, record2, 0x0C);
   step = mathCosineFixed((s32)FIELD_REF(s16, record2, 0x0E));
   record3 = D_801F1054;
-  position = FIELD_REF(u32, D_801EB4E0, 0x38);
+  position = FIELD_REF(u32, record801EB4E0, 0x38);
   FIELD_REF(u8, record3, 0x0B)++;
   record4 = D_801F1054;
   FIELD_REF(u32, record3, 0x14) =

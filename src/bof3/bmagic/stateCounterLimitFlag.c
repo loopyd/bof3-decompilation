@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF7D4
  * @behavior Increments scratchpad work-object byte 0xA, reloads the pointer
@@ -25,7 +25,7 @@ void stateCounterLimitFlag(void) {
     value = work9[9] + 1;
     work9[9] = value;
     if (value == 0x18) {
-        D_801EB4E0[0xB] = 1;
+        record801EB4E0[0xB] = 1;
         g_battle_work[2]++;
     }
 }

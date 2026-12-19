@@ -6,7 +6,7 @@
  * the only reference this span makes outside its own bytes and the scratchpad
  * work object, and it is still named by the remaining asm of this target, so
  * the generated undefined_funcs_auto.txt binds it. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is the form this span encodes before
@@ -28,7 +28,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  *           0x2A = 0 and byte 0x29 = 3 follow, then one load feeds both the
  *           halfword at 0x2C = 0 and byte 0x2B = 1, the second of which the
  *           original keeps in the jal delay slot. The function requests resource
- *           0 through the resident wrapper func_8014D6B8, clears work byte 9 and
+ *           0 through the resident wrapper selectActiveWorkSequence, clears work byte 9 and
  *           advances work byte 2 with a byte-width read, increment and store. The
  *           frame is 0x18 bytes with the return address at 0x10 and no saved
  *           registers, and no value is returned.
@@ -88,7 +88,7 @@ void stateHeaderTintResource(
   pair = D_1F800044;
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 1;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   clear = D_1F800044;
   clear[9] = 0;
   step = D_1F800044;

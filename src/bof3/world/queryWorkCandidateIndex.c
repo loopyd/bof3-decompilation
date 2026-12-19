@@ -5,7 +5,7 @@
 extern u8 D_80146254;
 /* @source 0x80145F09 @kind unknown — +0x79 byte of the 0x140-byte-stride local
  * work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 
 /* Three candidate values compared against the +0x79 record byte.
  * @source 0x801F5D64 @kind table
@@ -33,7 +33,7 @@ u8 queryWorkCandidateIndex(void) {
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
       if (workPartyCandidates[i] ==
-          D_80145F09[offset]) {
+          workRecordField79Table[offset]) {
         return i;
       }
     }

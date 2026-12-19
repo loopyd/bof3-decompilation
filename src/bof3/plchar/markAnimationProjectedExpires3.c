@@ -53,7 +53,7 @@ u8 claimSizeItemRecord(s16 x, s16 y);
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on both paths and discards the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801CEBE4
  * @behavior Overlay step of the front-end work object read through the
@@ -66,7 +66,7 @@ u8 func_8014DAEC(void);
  *           to 1 installs this body; it has no `jal` caller in the image. It
  *           decrements the countdown byte 0x0A of the work object and, while
  *           that byte stays nonzero, only runs the shared readiness helper
- *           func_8014DAEC. When the byte reaches zero the step projects the work
+ *           stepActiveWorkSequence. When the byte reaches zero the step projects the work
  *           position: it reads route byte 0x08, scales it by eight and adds the
  *           doubled movement offsets of 0x80181B94 and 0x80181B98 to work words
  *           0x34 and 0x38. It hands that pair with range 0 to the shared slot
@@ -84,7 +84,7 @@ u8 func_8014DAEC(void);
  *           last retry test reads that copy and the source binds it to a variable
  *           of its own. It then increments step byte 0x02 through the scratchpad
  *           cell itself, and the body closes by running the shared readiness
- *           helper func_8014DAEC on every path. It takes no arguments and
+ *           helper stepActiveWorkSequence on every path. It takes no arguments and
  *           returns nothing; the two argument registers the analyzer reports
  *           stay unwritten by any caller and are overwritten by the body before
  *           their first use. The 0x30-byte frame keeps $ra at 0x28 and the six
@@ -110,4 +110,4 @@ PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
     findProjectedWorkSlot,
     claimSizeItemRecord,
-    func_8014DAEC)
+    stepActiveWorkSequence)

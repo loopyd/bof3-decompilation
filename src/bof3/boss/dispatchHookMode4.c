@@ -27,7 +27,7 @@ extern u16 D_80145FAA; /* @source 0x80145FAA @kind unknown */
 
 /* Shared battle setup word whose bits 0x1 and 0x2 this dispatcher raises and
  * clears. */
-extern u32 D_80145FB8; /* @source 0x80145FB8 @kind unknown */
+extern u32 battlerFlagRecords; /* @source 0x80145FB8 @kind unknown */
 
 /* The two 0x118-byte-strided enemy work record halfwords the mode-1 arm sets:
  * 0x801EB6C4 and 0x801EB7DC start the two records and 0x801EB6D0 and
@@ -70,7 +70,7 @@ s32 dispatchHookMode(u8 mode) {
         *(u16*)(D_80146380 + 2) == 0x78) {
       u32* flag;
 
-      flag = &D_80145FB8;
+      flag = &battlerFlagRecords;
       D_801EB6C4 = 1;
       D_801EB6D0 = 1;
       D_801EB7DC = 1;
@@ -95,7 +95,7 @@ s32 dispatchHookMode(u8 mode) {
   case 6: {
     u32* flag2;
 
-    flag2 = &D_80145FB8;
+    flag2 = &battlerFlagRecords;
     *flag2 |= 0x2;
     break;
   }

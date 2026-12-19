@@ -34,7 +34,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  * stack, and the shared helper 0x801E5988. */
 extern void func_801D8270(s16 arg0, s16 arg1);
 extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x800C3088
@@ -74,7 +74,7 @@ void renderTurnsLeftBack(void) {
   buffer = (char*)D_801490F8;
   sprintf(buffer, (const char*)D_800C184C, 0x15 - D_801463D0);
   func_8014FF0C(0x70, 0x12, 4, buffer);
-  func_8014F800(0x80, 0x12, 0, 0xa, (u32)D_800C32A8);
+  drawEncodedTextAt(0x80, 0x12, 0, 0xa, (u32)D_800C32A8);
   if (D_80148603 != 0 || (D_80146329 & 0x02) != 0) {
     g_battle_work[1]--;
   }

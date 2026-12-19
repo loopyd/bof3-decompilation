@@ -4,8 +4,8 @@
  * the composed shared map, so each binding keeps the raw address placeholder
  * and carries its own origin tag. */
 extern u8 D_80143F03;  /* @source 0x80143F03 @kind data */
-extern u8 D_801448EB;  /* @source 0x801448EB @kind data */
-extern u8 D_801448EC;  /* @source 0x801448EC @kind data */
+extern u8 uiMode;  /* @source 0x801448EB @kind data */
+extern u8 fairyProgress;  /* @source 0x801448EC @kind data */
 extern u8 D_80146874;  /* @source 0x80146874 @kind data */
 extern u8 D_80146875;  /* @source 0x80146875 @kind data */
 
@@ -79,8 +79,8 @@ s32 stateSelectRegionMode(
         (arg0 == 0x58000 && ((u32)(arg1 >> 16) - 0x71u) < 3u)) {
       if (func_80166140(0xD) != 0) {
         func_8015C088();
-        D_801448EB = 0x33;
-        D_801448EC = 0;
+        uiMode = 0x33;
+        fairyProgress = 0;
         return 1;
       }
     } else if (arg0 == 0xD8000 && ((u32)(arg1 >> 16) - 0x71u) < 2u) {

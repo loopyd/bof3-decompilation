@@ -14,7 +14,7 @@
  * undefined_syms_auto.txt, so no target-map row is needed. Byte 0xB of that
  * record is the work step the exact siblings of the battle overlays read and
  * rewrite. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle helper in main RAM. The generated undefined_funcs_auto.txt row
  * covers the address, and the still-asm row func_801EED40 of this target calls
@@ -61,7 +61,7 @@ void incrementPairResetGlobal(void)
   slots[0x11][0x09] += 1;
   slots[0x11][0x0A] -= 1;
   if (slots[0x11][0x0A] == 0) {
-    D_801EB4E0[0x0B] = 0xFF;
+    record801EB4E0[0x0B] = 0xFF;
     clearQueuedSlotState();
   }
 }

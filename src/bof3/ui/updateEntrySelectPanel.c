@@ -19,7 +19,7 @@
  *           rectangle through renderSelectedEntryBorder and the shared panel strip through
  *           renderPanelStrip, and draws the texture whose handle is the main-RAM
  *           base 0x80010000 plus the D_80010000 offset-table entry selected by
- *           the argument through func_8014F800.
+ *           the argument through drawEncodedTextAt.
  * @status exact
  * @match 100.00
  * @residual none
@@ -31,9 +31,9 @@ void updateEntrySelectPanel(u16 action, s32 flag) {
   u8 value;
 
   value = flag;
-  direction = func_8014E640(D_80145AA8[0] & 0x5000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE[0] & 0x5000);
 
-  if (D_80145AA8[0] & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE[0] & D_80145AC2) {
     offset = D_80145FCC[D_801D428A * 0x140] * 164;
     /* The two ownership comparisons below are the two ways into the shared
      * cue-0x107 path (owner matches with the flag clear, owner differs with the
@@ -48,7 +48,7 @@ void updateEntrySelectPanel(u16 action, s32 flag) {
       D_801D4284 = 0;
       D_801D4286 = D_801D4286 + 1;
     }
-  } else if (D_80145AA8[0] & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE[0] & D_80145AC4) {
     D_801D4284 = 1;
     game_queue_frontend_cue(0x102);
     game_queue_frontend_cue(0x106);
@@ -75,7 +75,7 @@ void updateEntrySelectPanel(u16 action, s32 flag) {
   }
 
   renderSelectedEntryBorder(0x11, (D_801D428A * 0x36 + 0x3E) & 0xFFFE, 0x110, 0x34, 1, 6);
-  renderPanelStrip(0x14, 0x10, 0x118, 0x13, D_80144952);
-  func_8014F800(0x1B, 0x13, 0, 0xFF,
+  renderPanelStrip(0x14, 0x10, 0x118, 0x13, clutBank);
+  drawEncodedTextAt(0x1B, 0x13, 0, 0xFF,
                 0x80010000u + ((u16*)0x80010000)[action & 0xFFFF]);
 }

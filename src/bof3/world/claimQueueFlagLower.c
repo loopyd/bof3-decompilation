@@ -29,14 +29,14 @@ typedef struct World02Area09513FrontEndRecord {
   u8  pad_40[0x34]; /* 0x40 - 0x73 */
 } World02Area09513FrontEndRecord;
 
-extern World02Area09513FrontEndRecord D_80143FC8[];
+extern World02Area09513FrontEndRecord recordTable[];
 
 /* Shared flag bank of the main executable. The flag helper 0x8015B580 takes the
  * bank address as its first argument and the bit index as its second, as the
  * exact world02 area108 record of the same helper states.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 
 /* Shared route halfword of the main executable, bound by the shared target map
  * row and read here with `lhu` before the equality test against 0x60.
@@ -48,7 +48,7 @@ extern u16 D_80143F00;
  * siblings declare at this address.
  * @source 0x80146870 @kind data
  */
-extern s8 D_80146870;
+extern s8 scenarioState;
 
 /* Work-record pointer cell of the main executable; this step lowers the
  * unsigned halfword 0x7E of the record it publishes.
@@ -62,7 +62,7 @@ extern u8* D_80146884;
  * the 0xFF test and before the row chain, so the declared return stays wide and
  * the caller narrows it.
  */
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 
 /* Shared frontend cue dispatcher of the main executable; the cue id arrives
  * zero-extended in the first argument register.
@@ -74,7 +74,7 @@ void func_8015B580(void* bitmap, s32 bit_index);
 
 /* @source 0x801F31F8
  * @behavior Overlay step handler. It asks the shared record selector
- *   func_8019601C for an index and masks the answer to a byte. Unless that byte
+ *   findFreeRecord for an index and masks the answer to a byte. Unless that byte
  *   reads 0xFF it claims the selected 0x74-byte front-end record of the shared
  *   table at 0x80143FC8, writing in this store order: handler selector 0x37
  *   into record byte 0x05, the word 0x410000 at 0x34, the word 0x2000000 at
@@ -132,26 +132,26 @@ void claimQueueFlagLower(
   s32 index;
   u8  one;
 
-  index = func_8019601C() & 0xFF;
+  index = findFreeRecord() & 0xFF;
   one = 1;
   if (index != 0xFF) {
-    D_80143FC8[index].handler_05 = 0x37;
-    D_80143FC8[index].unk_34 = 0x410000;
-    D_80143FC8[index].unk_3C = 0x2000000;
-    D_80143FC8[index].unk_2C = 0x58;
-    D_80143FC8[index].unk_07 = 0x12;
-    D_80143FC8[index].flags_00 = one;
-    D_80143FC8[index].unk_38 = 0x3C8000;
-    D_80143FC8[index].unk_09 = one;
-    D_80143FC8[index].unk_06 = 0;
-    D_80143FC8[index].unk_29 = 6;
+    recordTable[index].handler_05 = 0x37;
+    recordTable[index].unk_34 = 0x410000;
+    recordTable[index].unk_3C = 0x2000000;
+    recordTable[index].unk_2C = 0x58;
+    recordTable[index].unk_07 = 0x12;
+    recordTable[index].flags_00 = one;
+    recordTable[index].unk_38 = 0x3C8000;
+    recordTable[index].unk_09 = one;
+    recordTable[index].unk_06 = 0;
+    recordTable[index].unk_29 = 6;
     func_8015DF18(0x202);
     if (D_80143F00 == 0x60) {
-      func_8015B580(D_80144F28, 0x20);
-    } else if (D_80146870 < 7) {
-      func_8015B580(D_80144F28, 0x21);
+      func_8015B580(exeFlagBank, 0x20);
+    } else if (scenarioState < 7) {
+      func_8015B580(exeFlagBank, 0x21);
     } else {
-      func_8015B580(D_80144F28, 0x22);
+      func_8015B580(exeFlagBank, 0x22);
     }
   } else {
     *(u16*)(D_80146884 + 0x7E) -= 2;

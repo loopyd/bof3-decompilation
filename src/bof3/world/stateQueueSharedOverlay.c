@@ -4,7 +4,7 @@
  * payload. The sibling world targets call it the overlay state byte and raise
  * it to small values, and this target's map already binds the address. The
  * handler run below selects its work on the value 0x10. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's
  * payload. The cue below only fires while the front end holds phase 0. */
@@ -20,7 +20,7 @@ extern void renderSignedScaleQuads(void);
 /* @source 0x801F36FC
  * @behavior Entry 1 of the state-byte-2 handler run based at 0x801F4AA0 of this
  *           payload, whose dispatcher is 0x801F35E0 and whose entry 0 is
- *           0x801F3624. When the shared overlay state byte D_8014933B holds
+ *           0x801F3624. When the shared overlay state byte modeAt8014933 holds
  *           0x10 it queues sound cue 0x200 through the main executable
  *           dispatcher 0x8015DF18, but only while the front-end phase byte
  *           D_80143BB0 holds zero, and then increments record byte +0x02
@@ -62,7 +62,7 @@ extern void renderSignedScaleQuads(void);
  */
 void stateQueueSharedOverlay(
     void) {
-  if (D_8014933B == 0x10) {
+  if (modeAt8014933 == 0x10) {
     u8* work;
 
     if (D_80143BB0 == 0) {

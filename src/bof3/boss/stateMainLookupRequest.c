@@ -10,7 +10,7 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto row; the sibling boss and bmagic lifts declare
  * the same prototype and pass a resource id. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Scratchpad work-record pointer cell: the battle code publishes the scratch
  * work record here and every access reaches it through this cell. The original
@@ -45,6 +45,6 @@ void stateMainLookupRequest(
     void) {
   applyMainLookupRecord(0xF9);
   D_1F800044[0x24] &= 0xFE;
-  func_8014D6B8(2);
+  selectActiveWorkSequence(2);
   D_1F800044[2]++;
 }

@@ -4,8 +4,8 @@
  * bytes, the stride the original scales this function's argument by. The
  * generated undefined_syms_auto.txt row binds the name, and the sibling plchar
  * lifts of the same table spell it the same way
- * (`D_80143FC8[(u32)work[0x0B] * 0x74u]`). */
-extern u8 D_80143FC8[];
+ * (`recordTable[(u32)work[0x0B] * 0x74u]`). */
+extern u8 recordTable[];
 
 /* Scratchpad work-record pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is the form this span encodes before
@@ -24,12 +24,12 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto.txt row; the sibling boss and bmagic lifts
  * declare the same prototype and pass a resource id. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F82D8
  * @behavior Claims a front-end record and makes it the active work record:
  *           masks the byte argument, scales it by the 0x74-byte record stride
- *           over the shared table D_80143FC8 (0x80143FC8), and publishes
+ *           over the shared table recordTable (0x80143FC8), and publishes
  *           that record pointer into the scratchpad pointer cell 0x1F800044,
  *           which this overlay's dispatchers read as the work record. It then
  *           runs the shared lookup helper applyMainLookupRecord with record id 0x18 and
@@ -43,7 +43,7 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  *           ahead of the two word stores in the emitted order while its store
  *           follows them, and the byte 0x5F clear directly before the call is
  *           the store the original keeps in the jal delay slot. The function
- *           requests resource 0x0E through func_8014D6B8 and finishes by
+ *           requests resource 0x0E through selectActiveWorkSequence and finishes by
  *           storing 3 in the record's byte 1 and 1 in its byte 2. The 0x18-byte
  *           frame only keeps $ra at 0x10, nothing is returned, and every cell
  *           load stays in a call-clobbered register.
@@ -86,7 +86,7 @@ void claimEndPointerReset(
   u8* work;
   u8* next;
 
-  D_1F800044 = D_80143FC8 + index * 0x74u;
+  D_1F800044 = recordTable + index * 0x74u;
   applyMainLookupRecord(0x18);
   D_1F800044[0x24] = 0;
   D_1F800044[0x2A] = 0;
@@ -99,7 +99,7 @@ void claimEndPointerReset(
   *(s32 *)(work + 0x20) = -8;
   next[0x5E] = 0;
   D_1F800044[0x5F] = 0;
-  func_8014D6B8(0x0E);
+  selectActiveWorkSequence(0x0E);
   D_1F800044[0x1] = 3;
   D_1F800044[0x2] = 1;
 }

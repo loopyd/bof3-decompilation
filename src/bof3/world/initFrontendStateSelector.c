@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EB;
+extern s8 uiMode;
 extern s8 D_801448ED;
 
 s32 func_8015C088(void);
@@ -29,7 +29,7 @@ s32 func_8015C088(void);
  */
 s32 initFrontendStateSelector(void) {
   func_8015C088();
-  D_801448EB = 4;
+  uiMode = 4;
   D_801448ED = 0;
   return 0;
 }

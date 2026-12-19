@@ -21,7 +21,7 @@ extern u8 D_801F58AD[]; /* @source 0x801F58AD @kind data */
 /* Fixed-point vector-length helper of the main executable: returns a signed
  * halfword distance for the packed coordinate pair. */
 /* @source 0x8015477C */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Overlay draw routine of this target at 0x801F40F0. */
 void renderAxisSplitScaled(void);
@@ -35,7 +35,7 @@ void renderAxisSplitScaled(void);
  *           the record route byte at 0x08 the test (old 0x3A == 0) and doubling
  *           the index. It then reloads the record, writes the two bytes at
  *           D_801F58AC[index] and D_801F58AD[index] into the record halfwords
- *           0x36 and 0x3A, and calls func_8015477C over the record words at
+ *           0x36 and 0x3A, and calls sampleMapHeight over the record words at
  *           0x34 and 0x38. From the sign-extended halfword answer it reloads
  *           the record, stores zero into the halfword at 0x30, increments byte
  *           2, and stores (-answer) / 2 minus the unsigned halfword
@@ -84,7 +84,7 @@ void stateRouteCellAdvance(void) {
     rec = scratchpadWorkPointer;
     *(u16*)(rec + 0x36) = D_801F58AC[offset];
     *(u16*)(rec + 0x3A) = D_801F58AD[offset];
-    answer = func_8015477C(*(u32*)(rec + 0x34), *(u32*)(rec + 0x38));
+    answer = sampleMapHeight(*(u32*)(rec + 0x34), *(u32*)(rec + 0x38));
   }
 
   {

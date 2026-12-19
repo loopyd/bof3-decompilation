@@ -4,7 +4,7 @@
  * this overlay's payload: the state dispatcher indexes its handler table with
  * it. Read here with `lb`, so the declaration keeps the s8 width that
  * src/bof3/world/initArea10513State.c gives it. */
-extern s8 D_801448EB; /* @source 0x801448EB @kind data */
+extern s8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Staged and live copies of the front-side reading: 0x80143F06 is the copy of
  * 0x80143F03 that the front-entry staging routine at 0x8019FAA0 publishes at
@@ -28,7 +28,7 @@ void func_8015DF18(u16 arg0);
 
 /* @source 0x801F4ABC
  * @behavior Overlay step handler in two parts. It first remaps the shared
- *           front-end state-entry request byte D_801448EB: while that byte
+ *           front-end state-entry request byte uiMode: while that byte
  *           holds 0x33 it is replaced by 0x25, the same state entry the
  *           sibling setters of this overlay request, and any other value is
  *           left alone. It then runs the overlay banner routine at 0x801F3994
@@ -62,7 +62,7 @@ void func_8015DF18(u16 arg0);
  * Neither sibling is byte-identical: a payload comparison of this 0x9C-byte
  * range against all 396 shipped payloads, masking the three `jal` immediates,
  * finds only this span, so the clone lever is ineligible and the body is
- * written from this target's own bytes. The first seed addressed D_801448EB
+ * written from this target's own bytes. The first seed addressed uiMode
  * directly and measured 34/39 with `lui v1` plus a `lui at` store base at
  * +0x0004; a sweep of the state-access shapes selected the pointer local,
  * which reproduces the single base register of the original at 39/39.
@@ -74,11 +74,11 @@ void replaceBannerCrossedSide(
     void) {
   s8* state;
 
-  /* The original materialises the whole address of D_801448EB into one
+  /* The original materialises the whole address of uiMode into one
    * register and reaches both the `lb` and the `sb` through that base, so the
    * state byte is taken through a pointer local instead of two separate
    * `lui`/`%lo` pairs. */
-  state = &D_801448EB;
+  state = &uiMode;
   if (*state == 0x33) {
     *state = 0x25;
   }

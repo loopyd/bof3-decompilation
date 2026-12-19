@@ -7,7 +7,7 @@ extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back, for example 0x801E24F8 and 0x801E2284 of
  * BIN/BATTLE/BATTLE.EMI#03. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /*
  * This overlay's handler run at 0x800C35D4: sixteen code pointers, entry 0 =
@@ -39,6 +39,6 @@ extern void (*D_800C35F8[])(void); /* @source 0x800C35F8 @kind data */
  * @residual none
  */
 void publishEnemyBaseBoss(void) {
-  D_801EB4E8 = D_801EB630;
+  battleCurrentEnemyWork = D_801EB630;
   D_800C35F8[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

@@ -5,15 +5,15 @@
  * addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FFC @kind unknown */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* @source 0x80144004 @kind unknown */
-extern u8 D_80144004[];
+extern u8 effectRowGridSamples[];
 /* Scratchpad work-object pointer cell; the original re-materialises its
  * address for every access, so it keeps the symbol form.
  * @source 0x1F800044 @kind data
@@ -27,7 +27,7 @@ extern u16* D_80148210;
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F3854
  * @behavior Publishes the front-end record index returned by the shared
@@ -80,16 +80,16 @@ u8 func_8019601C(void);
 void publishIndexSeedPosition(void) {
   u8* work;
 
-  scratchpadWorkPointer[0x0B] = func_8019601C();
+  scratchpadWorkPointer[0x0B] = findFreeRecord();
 
   if (scratchpadWorkPointer[0x0B] != 0xFFu) {
-    D_80143FC8[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 1u;
+    recordTable[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 1u;
     D_80143FCD[(u32)scratchpadWorkPointer[0x0B] * 0x74u] = 0xA7u;
 
     work = scratchpadWorkPointer;
-    *(u32*)(D_80143FFC + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x34);
-    *(u32*)(D_80144000 + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x38);
-    *(u32*)(D_80144004 + (u32)work[0x0B] * 0x74u) =
+    *(u32*)(effectGridXCoordinates + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x34);
+    *(u32*)(effectGridYCoordinates + (u32)work[0x0B] * 0x74u) = *(u32*)(work + 0x38);
+    *(u32*)(effectRowGridSamples + (u32)work[0x0B] * 0x74u) =
         *(u32*)(work + 0x3C) + 0x1000000u;
   } else {
     D_80148210[5] -= 2;

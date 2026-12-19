@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 
 /* Resident map base pointer word of the main executable: the first grid is
  * addressed as this word plus row times the resident stride byte plus column. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* Halfword of the main executable that offsets the second grid in whole words:
  * that grid starts four times this halfword bytes into the resident map block
@@ -31,7 +31,7 @@ extern BandCells bandCellTable[]; /* @source 0x801F364C @kind data */
 /* Resident distance helper of the main executable. It takes a signed 16.16
  * word pair as its two coordinates and answers their signed distance as a
  * halfword, which this overlay reads back as a signed halfword. */
-extern s32 func_8015477C(s32 x, s32 y); /* @source 0x8015477C @kind function */
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function */
 
 /* @source 0x801F2DE8
  * @behavior Repaints both map grids for one band of the work record published
@@ -98,14 +98,14 @@ void stampBandCellGrids(void) {
        col < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
     for (row = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstRow;
          row < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
-      *(u8*)(D_8014931C + row * PSX_PTR(u8, 0x80104000u)[0] + col) = mask;
+      *(u8*)(stampMapBase + row * PSX_PTR(u8, 0x80104000u)[0] + col) = mask;
     }
   }
   for (col = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstCol;
        col < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastCol; col++) {
     for (row = bandCellTable[*(s16*)(D_1F800044 + 0x36)].firstRow;
          row < bandCellTable[*(s16*)(D_1F800044 + 0x36)].lastRow; row++) {
-      dist = func_8015477C(col << 16, row << 16);
+      dist = sampleMapHeight(col << 16, row << 16);
       d = -(*(s16*)(D_1F800044 + 0x3E) << 1) - (s16)dist;
       q = d / 32;
       PSX_PTR(u8, 0x80104000u)[(D_8010402A << 2) + col +

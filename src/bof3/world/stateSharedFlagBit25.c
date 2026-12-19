@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 void func_8015B5A8(void* flag_bank, u8 bit_index);
 
@@ -15,5 +15,5 @@ void func_8015B5A8(void* flag_bank, u8 bit_index);
  * @residual none
  */
 void stateSharedFlagBit25(void) {
-  func_8015B5A8(&D_80144F28, 0x25);
+  func_8015B5A8(&exeFlagBank, 0x25);
 }

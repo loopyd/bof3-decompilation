@@ -16,7 +16,7 @@ extern s16 D_8014932C; /* @source 0x8014932C @kind data */
 extern u8 D_80149333; /* @source 0x80149333 @kind data */
 
 /* Shared work-record coordinate pair 0x80147A8C/0x80147A90 and the distance
- * halfword 0x80147A96 this step refreshes through func_8015477C. */
+ * halfword 0x80147A96 this step refreshes through sampleMapHeight. */
 extern s32 D_80147A8C; /* @source 0x80147A8C @kind data */
 extern s32 D_80147A90; /* @source 0x80147A90 @kind data */
 extern u16 D_80147A96; /* @source 0x80147A96 @kind data */
@@ -28,7 +28,7 @@ extern s32 D_80147A6C; /* @source 0x80147A6C @kind data */
 extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared fixed-point distance helper of the main executable. */
-extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* @source 0x801F2C04
  * @behavior Overlay grid-wave step over the shared map cell array. It sets
@@ -45,7 +45,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
  *           and +2 and the next column difference to byte lanes +1 and +3 of
  *           the 4-byte cell at 0x80104030 indexed by row times width plus
  *           column. After the grid walk it stores the shared distance helper
- *           func_8015477C answer for the work-record coordinate pair
+ *           sampleMapHeight answer for the work-record coordinate pair
  *           0x80147A8C/0x80147A90 into the halfword 0x80147A96, clears the
  *           task-record word 0x80147A6C and publishes 2 at the shared byte
  *           0x80149333. Takes no arguments and returns nothing; its 0x38-byte
@@ -104,7 +104,7 @@ void applyFocusCellWave(void) {
       }
     }
   }
-  D_80147A96 = func_8015477C(D_80147A8C, D_80147A90);
+  D_80147A96 = sampleMapHeight(D_80147A8C, D_80147A90);
   D_80147A6C = 0;
   D_80149333 = 2;
 }

@@ -10,7 +10,7 @@ void drawProjectedQuad(s32 *point); /* @source 0x801F3EEC @kind function */
 /* @source 0x801F3EA4
  * @behavior Overlay per-frame step handler for the trail quad, reached as entry
  *           1 of the state-byte-1 handler table based at 0x801F493C: entry 0,
- *           func_801F3E58, projects the cursor pair through func_8015477C,
+ *           func_801F3E58, projects the cursor pair through sampleMapHeight,
  *           stores the result into the work object's +0x3C word and advances
  *           byte +1, which is this handler. It loads the work-object pointer
  *           published at the scratchpad cell 0x1F800044 and copies that

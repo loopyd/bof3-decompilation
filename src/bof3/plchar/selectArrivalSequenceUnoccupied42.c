@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  * row offset for that access, so the base keeps an address-derived symbol.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Front-end record pointer cell of the shared main executable. The body clears
  * this record's state byte 0x12B through the published pointer, and no other
@@ -35,7 +35,7 @@ extern u8* D_80146250;
  * undefined_funcs_auto.txt binds the address, and the remaining asm rows of
  * this payload reference it too.
  */
-u32 func_8014DAEC(void);
+u32 stepActiveWorkSequence(void);
 
 /* Shared arrival-sequence selector of the shared main-executable image, outside
  * this payload: it takes the route index in one byte and selects that route's
@@ -57,7 +57,7 @@ u32 func_8014D8D4(u8 route);
  *           pending-request flag of the work object, the byte the sibling step
  *           0x801CE820 of this payload also clears after it queues cue 0x100
  *           plus work halfword 0x2C through func_8015DF18. While that byte is
- *           nonzero the body runs the shared readiness helper func_8014DAEC and
+ *           nonzero the body runs the shared readiness helper stepActiveWorkSequence and
  *           returns while the helper reports not-ready; once it reports ready
  *           the body hands the work route byte 0x08 to the shared
  *           arrival-sequence selector func_8014D8D4 and clears the flag. While
@@ -90,13 +90,13 @@ u32 func_8014D8D4(u8 route);
 void selectArrivalSequenceUnoccupied4(
     void) {
   if (D_1F800044[0x07] != 0) {
-    if ((func_8014DAEC() & 0xFF) == 0) {
+    if ((stepActiveWorkSequence() & 0xFF) == 0) {
       return;
     }
     func_8014D8D4(D_1F800044[0x08]);
     D_1F800044[0x07] = 0;
-  } else if ((func_8014DAEC() & 0xFF) != 0) {
-    if (D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
+  } else if ((stepActiveWorkSequence() & 0xFF) != 0) {
+    if (recordTable[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
       D_1F800044[0x2B] = 0;
       D_80146250[0x12B] = 0;
     }

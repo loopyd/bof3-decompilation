@@ -14,13 +14,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * D_<address> form, so the binding needs no map row. The halfword 0x3E it
  * supplies here is the record field the exact bmagic siblings copy into the work
  * record before projecting it. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared screen matrix composed under the freshly built work record transform.
  * The target's generated undefined-syms map owns the address through the same
  * D_<address> row, so no map row is needed. Every access is a matrix base handed
  * to MulMatrix2, so the local declaration keeps the object view. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EFB90
  * @behavior Pushes the GTE matrix stack and reads the work record published at
@@ -67,11 +67,11 @@ void projectInstallTransform(
   translation[0] = 0;
   rotation[0] = (s16)(*(s32 *)(work + 0x34) >> 9) - 0x4000;
   rotation[1] = (s16)(*(s32 *)(work + 0x38) >> 9) - 0x4000;
-  record = D_801EB4E0;
+  record = record801EB4E0;
   rotation[2] = (s16)(-*(s16 *)(record + 0x3E) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

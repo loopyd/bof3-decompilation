@@ -16,7 +16,7 @@ typedef struct Area03313PanelWork {
 /* @source 0x1F800044 @kind data */
 extern Area03313PanelWork* D_1F800044;
 /* @source 0x1F800014 @kind data */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* @source 0x80143E6C @kind data */
 extern s32 D_80143E6C;
 /* @source 0x8014832E @kind data */
@@ -104,7 +104,7 @@ void renderScrollingNearFocus(void) {
   SetPolyFT4((POLY_FT4*)primitive);
   SetShadeTex((POLY_FT4*)primitive, 0);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   SPAD_REF(s16, 0x18u) = -0x300;
   SPAD_REF(s16, 0x20u) = -0x300;
   SPAD_REF(s16, 0x28u) = -0x300;

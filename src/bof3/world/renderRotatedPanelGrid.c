@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Scratchpad vector deck at 0x1F800014 that the first loop fills with the four
  * corners of each textured panel before RotTransPers4 projects them. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Scratchpad screen pair at 0x1F800034: the center x in entry 0, the center y
  * in entry 1, and the projected screen pair of the second loop in entries 6
@@ -147,7 +147,7 @@ void renderRotatedPanelGrid(s32 mode) {
   s32 pad1[2];
   s32 pad2[2];
 
-  v = D_1F800014;
+  v = scratchpadVectors;
   D_1F800034[0] = (u16)((FIELD_REF(s32, D_1F800044, 0x34) >> 9) - 0x4000);
   D_1F800034[1] = (u16)((FIELD_REF(s32, D_1F800044, 0x38) >> 9) - 0x4000);
   angle1 = 0;

@@ -10,7 +10,7 @@ extern u8* D_1F800044;
 
 /* Resident map base pointer word of the main executable: the byte grid is
  * addressed as this word plus row times the resident row stride plus column. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* Halfword of the main executable that offsets the distance grid in whole
  * words: that grid starts four times this halfword bytes into the resident
@@ -32,11 +32,11 @@ extern u8 D_801F421B[]; /* @source 0x801F421B @kind data */
 extern u8 D_801F4228[]; /* @source 0x801F4228 @kind data */
 
 /* Shared main-RAM flag bank whose bit the work record halfword 0x34 names. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared flag tester and resident distance helper of the main executable. */
 extern s32 func_8015B5D4(u32 flag_base, s32 bit_index); /* @source 0x8015B5D4 */
-extern s32 func_8015477C(s32 x, s32 y); /* @source 0x8015477C @kind function */
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function */
 
 /* @source 0x801F2EA8
  * @behavior Stamps the map cell grids for the work run that the scratchpad
@@ -107,13 +107,13 @@ void stampRunCellGrids(void) {
   u8* fillSrc;
 
   cell = 0;
-  flag = func_8015B5D4((u32)&D_80144F28, *(u16*)(D_1F800044 + 0x34));
+  flag = func_8015B5D4((u32)&exeFlagBank, *(u16*)(D_1F800044 + 0x34));
   if (*(s16*)(D_1F800044 + 0x36) == 0) {
     for (col = D_801F4218[(*(s16*)(D_1F800044 + 0x36)) << 2];
          col < D_801F421A[(*(s16*)(D_1F800044 + 0x36)) << 2]; col++) {
       for (row = D_801F4219[(*(s16*)(D_1F800044 + 0x36)) << 2];
            row < D_801F421B[(*(s16*)(D_1F800044 + 0x36)) << 2]; row++) {
-        *(u8*)(D_8014931C + row * PSX_PTR(u8, 0x80104000u)[0] + col) =
+        *(u8*)(stampMapBase + row * PSX_PTR(u8, 0x80104000u)[0] + col) =
             (D_1F800044[2] != 2) ? 0x11 : 0;
       }
     }
@@ -135,7 +135,7 @@ void stampRunCellGrids(void) {
        col < D_801F421A[(*(s16*)(D_1F800044 + 0x36)) << 2]; col++) {
     for (row = D_801F4219[(*(s16*)(D_1F800044 + 0x36)) << 2];
          row < D_801F421B[(*(s16*)(D_1F800044 + 0x36)) << 2]; row++) {
-      dist = func_8015477C(col << 16, row << 16);
+      dist = sampleMapHeight(col << 16, row << 16);
       d = -(*(s16*)(D_1F800044 + 0x3E) << 1) - (s16)dist;
       q = d / 32;
       PSX_PTR(u8, 0x80104000u)[(D_8010402A << 2) + col +

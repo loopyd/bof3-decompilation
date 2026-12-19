@@ -1,7 +1,7 @@
 #include "bof3/core/slus_internal.h"
 
 extern u32*             D_80146848;
-extern u8               D_80146854;
+extern u8               emiLoaderState;
 extern EmiTransferSlot* D_80146844;
 extern u32              D_80146678[];
 /* @source 0x80146450 @kind bss */
@@ -22,7 +22,7 @@ extern u32              D_8014646C;
 s32 stageEmiTransferSlot(u8 slot) {
   volatile EmiTransferSlot* slot_table;
   if ((*D_80146848 < slot) ||
-      (((D_80146854 & 0x20u) != 0) && (D_80146844[slot].state < 6u))) {
+      (((emiLoaderState & 0x20u) != 0) && (D_80146844[slot].state < 6u))) {
     return 0;
   }
 

@@ -5,9 +5,9 @@
 
 /* Map query state referenced by readMapCellCode. */
 /* @source 0x80104000 @kind unknown */
-extern u8  D_80104000;
+extern u8  stampRowStride;
 /* @source 0x8014931C @kind unknown */
-extern u32 D_8014931C;
+extern u32 stampMapBase;
 
 /* Core runtime state near the SLUS callback scheduler. */
 /* @source 0x80143D44 @kind unknown */

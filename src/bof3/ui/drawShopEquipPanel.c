@@ -8,7 +8,7 @@
  *           draws the panel backing through renderPanelBacking with the size pair
  *           9/10, the 16x16 icon through func_801644D8 at (x+7, y+5) with the
  *           constants 16, 16 and 0x80, and the EQUIP caption through
- *           func_8014F800 at (x+0x2E, y+7) with the mask 0xFF and the caption
+ *           drawEncodedTextAt at (x+0x2E, y+7) with the mask 0xFF and the caption
  *           string D_801E583C. It then selects the six equipped-item records of
  *           the 164-byte field record the index byte chooses - the weapon record
  *           of WEAPON_OBJECTS for record byte 0x0E, the armor records of
@@ -16,7 +16,7 @@
  *           ACCESSORY_OBJECTS for bytes 0x12..0x13 - and for each of the six
  *           slots arms the cell at (x+5, y+13*slot+0x1C) through func_801AEA80
  *           with the per-slot id byte of D_801E5834 and 0, then submits the
- *           record again through func_8014F800 at (x+0x11, y+13*slot+0x1A) with
+ *           record again through drawEncodedTextAt at (x+0x11, y+13*slot+0x1A) with
  *           the low byte of the mask func_801AF20C reports for it.
  * @status exact
  * @match 100.00
@@ -40,7 +40,7 @@ void drawShopEquipPanel(s16 x, s16 y, u8 index) {
 
   renderPanelBacking(x, y, 9, 10);
   record = &D_80144968[index * 164];
-  func_8014F800((s16)(x + 0x2E), (s16)(y + 7), 0, 0xFF, (u32)D_801E583C);
+  drawEncodedTextAt((s16)(x + 0x2E), (s16)(y + 7), 0, 0xFF, (u32)D_801E583C);
   func_801644D8(0, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
   cells[0] = &WEAPON_OBJECTS[record[0x0E]];
   cells[1] = &ARMOR_OBJECTS[record[0x0F]];
@@ -52,6 +52,6 @@ void drawShopEquipPanel(s16 x, s16 y, u8 index) {
     row = slot * 13 + 0x1A + y;
     func_801AEA80((u16)(x + 5), (u16)(row + 2), D_801E5834[slot], 0);
     mask = func_801AF20C(cells[slot]);
-    func_8014F800((s16)(x + 0x11), (s16)row, 0, mask & 0xFF, (u32)cells[slot]);
+    drawEncodedTextAt((s16)(x + 0x11), (s16)row, 0, mask & 0xFF, (u32)cells[slot]);
   }
 }

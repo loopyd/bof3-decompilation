@@ -6,13 +6,13 @@
  *           renderRowSelectorPanel at x = 0x6E - phaseTimer * 48 with the y
  *           constant 0x4C, emits the shop panel strip through renderPanelStrip
  *           with the fixed panel arguments (0x14, 0x12, 0x118, 0x13) and the
- *           main-RAM CLUT-bank byte D_80144952 as the fifth argument. When the
+ *           main-RAM CLUT-bank byte clutBank as the fifth argument. When the
  *           saved-state byte D_8014865C is not the -1 sentinel it submits the
- *           texture row 0x1C at row 0x16 through func_8014F800 with the
+ *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the
  *           constant 0xFF as the fourth argument and the value returned by
  *           func_801502D0(0xA1) as the fifth, then draws the money panel
  *           through drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and
- *           the main-RAM value D_80144F50. Finally it decrements the frame
+ *           the main-RAM value partyMoney. Finally it decrements the frame
  *           timer phaseTimer through its address and, when the decremented
  *           byte reaches zero, advances the UI sub-step byte D_80148652 by one.
  * @status exact
@@ -30,14 +30,14 @@ void retreatShopUiSubstep(void) {
    * retreatPanelStripStep and selectorPanelPhaseStep. */
   timer = &phaseTimer;
   renderRowSelectorPanel(0x6E - *timer * 48, 0x4C);
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (D_8014865C != -1) {
     /* The texture id is passed in place as the fifth argument of
-     * func_8014F800 instead of through a local: the original keeps it in $v0
+     * drawEncodedTextAt instead of through a local: the original keeps it in $v0
      * and stores it into the outgoing argument slot in the delay slot
      * (sibling shape: drawShopPanelsThenDecrementUiSubstep). */
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA1));
-    drawShopMoneyPanel(0x62, 0x28, 0, D_80144F50);
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA1));
+    drawShopMoneyPanel(0x62, 0x28, 0, partyMoney);
   }
   value = *timer - 1;
   *timer = value;

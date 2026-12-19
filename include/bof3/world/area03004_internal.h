@@ -70,10 +70,10 @@ typedef struct Area030EntryRecord {
   u8 pad_4B[0x29];
 } Area030EntryRecord;
 ASSERT_SIZE(Area030EntryRecord, 0x74);
-extern Area030EntryRecord D_80143FC8[]; /* @source 0x80143FC8 @kind bss */
+extern Area030EntryRecord recordTable[]; /* @source 0x80143FC8 @kind bss */
 /* Shared CLUT-bank byte read as the trailing argument of the GAME00
  * shaded-panel helper drawFramedTexturedPanel by the AREA030 cell drawers. */
-extern u8  D_80144952;    /* @source 0x80144952 @kind unknown */
+extern u8  clutBank;    /* @source 0x80144952 @kind unknown */
 /* Local AREA030 scratch-mode handler table indexed by scratch cursor byte 1. */
 extern void (*D_801E1D80[])(void);
 extern void (*D_801E1D10[])(void);
@@ -122,7 +122,7 @@ void drawEncodedTextAt(s32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* SLUS 8x8 glyph-string drawer at 0x80150098: signed screen coordinates,
  * the low six CLUT bits and a read-only string. Handles newline and space
  * bytes; callers perform formatting. */
-void func_80150098(s16 x, s16 y, u16 clut, const u8* input);
+void drawGlyphString(s16 x, s16 y, u16 clut, const u8* input);
 /* Per-index byte and word pair consumed by the encoded-text draw at 0x8014F800.
  * byte_00 is the message-run token limit, word_04 the run cursor the AREA030 panel
  * message step 0x801D3A54 repoints to, byte_08 the attribute compared against the
@@ -157,8 +157,8 @@ extern s32 D_80143FD4;    /* @source 0x80143FD4 @kind unknown */
  * the AREA030 name step offsets them by (+0x0A, -0x18) for its icon strip. */
 extern u16 D_80143FF6;    /* @source 0x80143FF6 @kind unknown */
 extern u16 D_80143FF8;    /* @source 0x80143FF8 @kind unknown */
-extern s32 D_80143FFC;    /* @source 0x80143FFC @kind unknown */
-extern s32 D_80144000;    /* @source 0x80144000 @kind unknown */
+extern s32 effectGridXCoordinates;    /* @source 0x80143FFC @kind unknown */
+extern s32 effectGridYCoordinates;    /* @source 0x80144000 @kind unknown */
 extern s16 D_80144006;    /* @source 0x80144006 @kind unknown */
 extern u8  D_8014403D;    /* @source 0x8014403D @kind unknown */
 /* AREA030 step counter byte beside D_8014403D. Original body 0x801DA92C
@@ -186,7 +186,7 @@ extern u8  D_80144287;    /* @source 0x80144287 @kind unknown */
  * storage kind remain unverified; no other current target body reads it. */
 extern u8  padPressedTransitionCleared; /* @source 0x8014428B @kind unknown */
 /* Shared AREA030 pad gate/latch byte directly after D_80144287: 0x801DD7CC
- * republishes 0xFF while the pad Cross bit D_80145AA8/0x4000 is set and 1
+ * republishes 0xFF while the pad Cross bit GAME_FRONT_PAD_STATE/0x4000 is set and 1
  * while the Triangle bit 0x1000 is set, and both 0x801DD7CC and 0x801D56F4
  * bail out while it reads nonzero. */
 extern u8  padIndexGate; /* @source 0x80144288 @kind unknown */
@@ -312,7 +312,7 @@ typedef struct ThresholdData {
 extern IconData D_801D0C3C; /* @source 0x801D0C3C @kind rodata */
 extern ThresholdData D_801D0C70; /* @source 0x801D0C70 @kind rodata */
 extern u8 summaryTotalFormat[]; /* @source 0x801D0C8C @kind rodata */
-extern u8  D_801C8964[];  /* @source 0x801C8964 @kind unknown */
+extern u8  ITEM_OBJECTS[];  /* @source 0x801C8964 @kind unknown */
 /* Three-entry AREA030 work-record stage-handler table at 0x801E1D00, indexed
  * by the record stage byte at scratch offset 3 by
  * callWorkStepTable2. The three
@@ -405,7 +405,7 @@ extern u8  selectionProgress; /* @source 0x80144216 @kind unknown */
 /* Shared AREA030 selection-step byte at the head of the 0x8014421C region: the
  * dispatch step advanceSelectionSequence advances it once per pass through its gate. */
 extern u8  D_8014420D;     /* @source 0x8014420D @kind unknown */
-extern u16 D_80145AA8;     /* @source 0x80145AA8 @kind unknown */
+extern u16 GAME_FRONT_PAD_STATE;     /* @source 0x80145AA8 @kind unknown */
 extern u16 D_80145AC2;     /* @source 0x80145AC2 @kind unknown */
 extern u16 D_80145AC4;     /* @source 0x80145AC4 @kind unknown */
 extern u16 D_80145AA4;     /* @source 0x80145AA4 @kind unknown */
@@ -486,7 +486,7 @@ ASSERT_SIZE(Area030WorkRecord, 0x98);
 
 extern Area030WorkRecord* D_80146884; /* @source 0x80146884 @kind unknown */
 
-extern Area030WorkRecord D_80146888[]; /* @source 0x80146888 @kind unknown */
+extern Area030WorkRecord workRecordTable[]; /* @source 0x80146888 @kind unknown */
 extern void (*D_801E2314[])(void); /* @source 0x801E2314 @kind table */
 /* Eight two-byte AREA030 step-mode rows at 0x801E2330, selected by the route
  * index byte 0x08 of the scratch work record: the leading byte is the id the
@@ -551,7 +551,7 @@ s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * Preserve this scoped four-argument byte-result view; live group ownership
  * and initialization are not established. */
 u8   func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-/* Target-local pad-mask gate at 0x801DDF7C: its `and` of D_80145AA8 with the
+/* Target-local pad-mask gate at 0x801DDF7C: its `and` of GAME_FRONT_PAD_STATE with the
  * caller's argument selects the gate path and it returns nonzero on the taken
  * path (a local-mode-2 request plus scratch bytes 2/3). Only the argument matters to
  * the AREA030 call site, which discards the gate result. */
@@ -654,7 +654,7 @@ void func_8015D404(u32 arg0, s32 arg1);
  * AREA030 panel step calls it with the fixed cue 0x102. */
 void func_8015DF18(u16 arg0);
 /* Main-exe pad direction decoder (executable space): the AREA030 work-byte-4
- * step at 0x801DCDB8 submits the shared pad state D_80145AA8 masked by 0x5000
+ * step at 0x801DCDB8 submits the shared pad state GAME_FRONT_PAD_STATE masked by 0x5000
  * and tests the returned bits 0x5000, the same call shape the shop00 and
  * sisyou00 call sites declare as s32 func_8014E640(u32). Body not lifted in
  * this target. */
@@ -662,7 +662,7 @@ s32 func_8014E640(u32 arg0);
 /* GAME00 shaded-panel rectangle helper at 0x801AE3F0:
  * the AREA030 cell drawer submits its 0x28 by 0x10 panel rectangle at the
  * two-pixel inset corner of the requested origin, with the shared CLUT-bank
- * byte D_80144952 as the trailing argument. Body not lifted in this target. */
+ * byte clutBank as the trailing argument. Body not lifted in this target. */
 void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                    u32 arg5);
 /* Target-local prototype for the co-resident front-end entry probe at
@@ -820,9 +820,9 @@ void appendDimTile(void);
  * call. */
 #define WORLD00_AREA030_DRAW_PANEL_ROW(icon_row_y)                           \
   (submitPanelPair(0, 78),                                                   \
-   configureSpriteClut(0x80, 91, D_80146888[D_801E3208].unk_02[4]),          \
-   renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4],                           \
-                 D_80146888[D_801E3208].unk_90[0], 0),                       \
+   configureSpriteClut(0x80, 91, workRecordTable[D_801E3208].unk_02[4]),          \
+   renderSlidingAmountSummary(workRecordTable[D_801E3208].unk_02[4],                           \
+                 workRecordTable[D_801E3208].unk_90[0], 0),                       \
    renderSummaryThresholdIcons(176, (icon_row_y)))
 
 /* work_cell is read five times. Pass a volatile pointer-cell lvalue and distinct
@@ -848,9 +848,9 @@ void appendDimTile(void);
 
 /* Arm an entry-panel record. Pass a stable unsigned slot local, read three times. */
 #define WORLD00_AREA030_ARM_PANEL_ENTRY(slot) \
-  (D_80143FC8[(slot)].flags_00 = 1, \
-   D_80143FC8[(slot)].byte_05 = 0x1A, \
-   D_80143FC8[(slot)].unk_01 = 0x10)
+  (recordTable[(slot)].flags_00 = 1, \
+   recordTable[(slot)].byte_05 = 0x1A, \
+   recordTable[(slot)].unk_01 = 0x10)
 
 #define WORLD00_AREA030_SCRATCH_PTR PSX_REF(volatile u8*, 0x1f800044u)
 

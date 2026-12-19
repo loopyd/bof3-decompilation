@@ -4,7 +4,7 @@
  * corner pair and returns the corner's distance as a signed halfword, which is
  * what the original truncates before the halving below. */
 /* @source 0x8015477C */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Texture-state filler and primitive-append helper of the main executable. */
 /* @source 0x80155560 */
@@ -19,7 +19,7 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* Scratchpad work-record pointer cell this overlay publishes and every record
  * handler of the target reads. */
 /* @source 0x1F800044 @kind bss */
@@ -47,7 +47,7 @@ extern u32 D_801F58C8[];
  *           Per pass, corners 0 and 1 take the y -0x3880 - (pass << 4) and
  *           corners 2 and 3 take the fixed y -0x3880.
  *           When the flag is non-zero each column's two depths are
- *           -func_8015477C over the fixed-point pair ((x + 0x4000) << 9,
+ *           -sampleMapHeight over the fixed-point pair ((x + 0x4000) << 9,
  *           (y + 0x4000) << 9) halved, the second corner of the column adding a
  *           further 0x180 on the first pass only; the two corners of a column
  *           repeat the same distance call, so the deck halfwords are reloaded
@@ -108,7 +108,7 @@ void renderPassTexturedDepth(
 
   /* The deck's first x is read through the +2 corner pointer, which is what
    * keeps that load at -2 from the pointer the corner stores already use. */
-  v = D_1F800014;
+  v = scratchpadVectors;
   vy = (s16*)v + 1;
   vq = (s16*)v + 4;
   vz3 = (s16*)v + 0x0E;
@@ -136,8 +136,8 @@ void renderPassTexturedDepth(
     if (arg0 != 0) {
       sx = (vy[-1] + 0x4000) << 9;
       sy = (y + 0x4000) << 9;
-      vy[1] = -func_8015477C(sx, sy) / 2;
-      z = -func_8015477C(sx, sy) / 2;
+      vy[1] = -sampleMapHeight(sx, sy) / 2;
+      z = -sampleMapHeight(sx, sy) / 2;
       if (i == 0) {
         z += 0x180;
       }
@@ -146,8 +146,8 @@ void renderPassTexturedDepth(
       hy = vq[1];
       sx = (hx + 0x4000) << 9;
       sy = (hy + 0x4000) << 9;
-      vy[5] = -func_8015477C(sx, sy) / 2;
-      z = -func_8015477C(sx, sy) / 2;
+      vy[5] = -sampleMapHeight(sx, sy) / 2;
+      z = -sampleMapHeight(sx, sy) / 2;
       if (i == 0) {
         z += 0x180;
       }

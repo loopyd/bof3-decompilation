@@ -11,7 +11,7 @@ extern u16 D_80143F00;
  * per-state byte-script pointers this handler walks.
  * @source 0x8017F974 @kind table
  */
-extern void* D_8017F974[];
+extern void* selectedRecordPointerTable[];
 
 /* Pointer cell of the shared front record in the main executable. This handler
  * reads its byte +3 as the index of the per-state script pointer and its
@@ -38,7 +38,7 @@ extern u8* D_801F6748[];
 
 /* Resident overlay helper of this payload: indexes the record table it is given
  * by twice its second argument, requests the first byte of that record through
- * func_8014D6B8 and copies the second byte into work byte 0x2A, storing the
+ * selectActiveWorkSequence and copies the second byte into work byte 0x2A, storing the
  * argument back into work byte 0x08.
  * @source 0x801F4A5C
  */
@@ -67,7 +67,7 @@ extern void audioPlayPairRecord(
  *           pair table named by the command second byte at offset 0x03: the
  *           selector byte indexes the three-entry pointer table 0x801F6748, and
  *           the resident helper 0x801F4A5C stores the step back into work byte
- *           0x08, requests the record first byte through func_8014D6B8 and
+ *           0x08, requests the record first byte through selectActiveWorkSequence and
  *           copies the record second byte into work byte 0x2A. That arm then
  *           steps the record halfword 0x0A back by two. When the step byte
  *           already equals the command byte the handler instead steps halfword
@@ -94,7 +94,7 @@ void cycleWorkStepDown(
 
   work = D_80148210;
   scratch = scratchpadWorkPointer;
-  states = *(u32**)((u8*)D_8017F974[D_80143F00] + 0x10);
+  states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   entry = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   if (scratch[8] != entry[offset + 2]) {

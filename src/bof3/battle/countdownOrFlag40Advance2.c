@@ -9,7 +9,7 @@
 void countdownOrFlag40Advance2(void) {
     Battle03LocalWork* work;
 
-    work = D_801EB4E0;
+    work = record801EB4E0;
     if (work->unk_40 != 0) {
         work->unk_40 -= 0x2000;
     } else {

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 
 void func_8015C088(void);
 
@@ -13,7 +13,7 @@ void func_8015C088(void);
  *   second argument against 0x33..0x38 (`sra $v0,$a1,16`, `addiu -0x33`,
  *   `sltiu 6`) and returns 0 when that also fails. On a match it runs the shared
  *   front-end startup helper func_8015C088() and then stores 0x3A into the state
- *   selector D_801448EB and 0x0A into the progress byte D_801448EC, returning 1.
+ *   selector uiMode and 0x0A into the progress byte fairyProgress, returning 1.
  *   The 0x18-byte frame only keeps $ra across the call: the $ra store fills the
  *   first range test's branch delay slot, each byte store materialises the
  *   0x8014 page in $at on its own, and the successful path reaches the shared
@@ -48,7 +48,7 @@ s32 audioPackedArgRanges(
     return 0;
   }
   func_8015C088();
-  D_801448EB = 0x3A;
-  D_801448EC = 0xA;
+  uiMode = 0x3A;
+  fairyProgress = 0xA;
   return 1;
 }

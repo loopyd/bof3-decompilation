@@ -9,7 +9,7 @@ extern u8 D_80146254;
  * keeps its own absolute symbol instead of a record view.
  * @source 0x80145F09 @kind unknown
  */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* Shared front-end phase byte.
  * @source 0x80143BB0 @kind unknown
  */
@@ -46,7 +46,7 @@ void startPriorityPartyAction(void) {
   for (i = 0; i < 4; i++) {
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
-      if (D_80145F09[offset] ==
+      if (workRecordField79Table[offset] ==
           actionPartyCandidates[i]) {
         func_80150224(partyCandidateActionTable[i]);
         D_80143BB0 = 2;

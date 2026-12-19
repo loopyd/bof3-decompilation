@@ -7,11 +7,11 @@
  *           ability halfword D_80148340 = the +0x12 field of the 0x14-byte
  *           ability record selected by the byte at D_801449E2 + 164 *
  *           D_801483A6 + D_801483A7, then, only while the panel-state byte
- *           D_8014839F is zero, publishes the cursor cells (D_80148624 = 1, the
+ *           bateUiState is zero, publishes the cursor cells (D_80148624 = 1, the
  *           x halfword D_80148628 = D_801483A0 + 7 and the y halfword
  *           D_8014862A = D_801483A2 + 13 * D_801483A7 + 0x1A) and otherwise
  *           clears the visibility byte D_80148624. It then dispatches the
- *           direction func_8014E640 decodes from the pad state D_80145AA8 over
+ *           direction func_8014E640 decodes from the pad state GAME_FRONT_PAD_STATE over
  *           the mask 0xF000: bit 0x1000 steps the ten-slot skill index
  *           D_801483A7 down and clamps it to zero, bit 0x4000 steps it up and
  *           clamps it to 9, and cue 0x100 plays when the index changed. When the
@@ -21,7 +21,7 @@
  *           ability id to func_801651DC with character 0 and flag 1, clears the
  *           slot and plays cue 0x103, or plays cue 0x107 while the slot is
  *           empty. The cancel mask D_80145AC4 instead plays cues 0x102 and
- *           0x106, stores 2 into D_8014837B, 4 into D_8014839F and 1 into
+ *           0x106, stores 2 into D_8014837B, 4 into bateUiState and 1 into
  *           D_801483C3, sets D_801483A8 back to 0xFF and steps the sub-step byte
  *           down by one.
  * @status exact
@@ -48,7 +48,7 @@ void stepSkillHighlightedSkill(void) {
   record = D_801449E2 + D_801483A6 * 164;
   D_80148340 = *(u16*)abilityObjects[record[D_801483A7]].control_12;
 
-  if (D_8014839F == 0) {
+  if (bateUiState == 0) {
     D_80148624 = 1;
     D_80148628 = D_801483A0 + 7;
     D_8014862A = D_801483A2 + (D_801483A7 * 13 + 0x1A);
@@ -56,7 +56,7 @@ void stepSkillHighlightedSkill(void) {
     D_80148624 = 0;
   }
 
-  direction = func_8014E640(D_80145AA8 & 0xF000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0xF000);
   cursor = &D_801483A7;
   start = *cursor;
 
@@ -81,13 +81,13 @@ void stepSkillHighlightedSkill(void) {
   slotBase = D_801449E2 + D_801483A6 * 164;
   slot = &slotBase[*selection];
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     u8* step;
     func_8015DF18(0x103);
     D_801483A8 = *selection;
     step = &D_80148652;
     (*step)++;
-  } else if (D_80145AA8 & 0x80) {
+  } else if (GAME_FRONT_PAD_STATE & 0x80) {
     if (*slot != 0) {
       func_8015DF18(0x103);
       func_801651DC(*slot, 0, 1, 0);
@@ -95,12 +95,12 @@ void stepSkillHighlightedSkill(void) {
     } else {
       func_8015DF18(0x107);
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     u8* step;
     func_8015DF18(0x102);
     func_8015DF18(0x106);
     D_8014837B = 2;
-    D_8014839F = 4;
+    bateUiState = 4;
     D_801483A8 = 0xFF;
     D_801483C3 = 1;
     step = &D_80148652;

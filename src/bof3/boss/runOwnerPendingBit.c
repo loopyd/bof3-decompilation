@@ -18,15 +18,15 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared battle flag byte: the original reads it as a byte and writes it back
  * with bit 0x2 raised. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared main-program readiness helper; its result is dropped here. */
-void func_8014DAEC(void); /* @source 0x8014DAEC */
+void stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-program battle record scan: returns the index of the first
  * 0x98-byte record whose leading byte is 7 and whose byte +0x8C matches the
  * given owner id, or 0xFF when no record matches. */
-u8 func_800AC7D0(u8 id); /* @source 0x800AC7D0 */
+u8 findPendingOwnerRecord(u8 id); /* @source 0x800AC7D0 */
 
 /* Shared main-program record routine at 0x8015C264. Its role is not
  * established here: it takes a record address plus six word-sized values and
@@ -44,7 +44,7 @@ void clearPendingBit(u32 bit); /* @source 0x801DE1B0 */
 
 /* Shared main-program battle work reset: clears bytes 0x00 through 0x04 of the
  * scratch work area. */
-void func_800ACFF4(void); /* @source 0x800ACFF4 */
+void stateClearWorkHead(void); /* @source 0x800ACFF4 */
 
 /* @source 0x800C191C
  * @behavior Handler word of this overlay battle work state machine, referenced
@@ -57,7 +57,7 @@ void func_800ACFF4(void); /* @source 0x800ACFF4 */
  * together with 0, -0xE, 0x40, -0x400, 0xFF and 0. Only when that routine
  * returns zero does the tail run: it clears the pending bit of byte +5 of the
  * work object held by the scratchpad pointer cell 0x1F800044, raises bit 0x2
- * of the shared battle flag byte D_80146328 and calls the shared battle work
+ * of the shared battle flag byte battleStateFlags and calls the shared battle work
  * reset at 0x800ACFF4. That tail is the same triple the exact main-program
  * lift at 0x801E51DC runs when it finishes a battler, so it is read here as the
  * shared battle finish path; roles of the six values handed to 0x8015C264 are
@@ -74,13 +74,13 @@ void runOwnerPendingBit(
     void) {
   u8 *flags;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
 
-  if (func_8015C264(&D_801468FC[func_800AC7D0(0)], 0, -0xE, 0x40, -0x400,
+  if (func_8015C264(&D_801468FC[findPendingOwnerRecord(0)], 0, -0xE, 0x40, -0x400,
                     0xFF, 0) == 0) {
     clearPendingBit(scratchpadWorkPointer[5]);
-    flags = &D_80146328;
+    flags = &battleStateFlags;
     *flags |= 0x2;
-    func_800ACFF4();
+    stateClearWorkHead();
   }
 }

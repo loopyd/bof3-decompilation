@@ -52,7 +52,7 @@ extern void func_8015DF18(u32 cue);
 /* Readiness poll helper of the main executable; this target's steps declare the
  * same prototype. This body calls it last on every path and discards the answer.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* No-argument slot search of the shared EXE image, outside this payload: it walks
  * the 0x74-byte front-end rows at 0x80143FC8 and answers the signed slot of the
@@ -113,7 +113,7 @@ u8 claimCodesItemName4(
  *           second word has a nonzero low half it retries one unit further on the
  *           second axis, discarding that last answer. Every path then increments
  *           work byte 3 once more and the body closes by running the shared
- *           readiness helper func_8014DAEC. It takes no arguments and returns
+ *           readiness helper stepActiveWorkSequence. It takes no arguments and returns
  *           nothing. The 0x30-byte frame keeps $ra at 0x28 and the six saved
  *           registers $s5 to $s0 at 0x24 to 0x10 across the calls, the pointer
  *           cell is read before the frame is created, and the range constant 0 is
@@ -183,5 +183,5 @@ void queueFoundSearchCell(
       D_1F800044[0x03] += 1;
     }
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

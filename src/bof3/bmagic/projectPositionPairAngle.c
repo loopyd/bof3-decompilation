@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s16 D_1F80000A; /* @source 0x1F80000A @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 
@@ -42,10 +42,10 @@ void projectPositionPairAngle(void) {
   D_1F80000A = (angle & 7) << 9;
   sample = mathSineFixed((angle << 9) & 0xE00);
   *(s32 *)(g_battle_work + 0x34) =
-      *(s32 *)(D_801EB4E0 + 0x34) + ((sample * *radius) >> 3);
+      *(s32 *)(record801EB4E0 + 0x34) + ((sample * *radius) >> 3);
   sample = mathCosineFixed(D_1F80000A);
   work = g_battle_work;
-  record = D_801EB4E0;
+  record = record801EB4E0;
   position = *(s32 *)(record + 0x38) + ((sample * *radius) >> 3);
   count = ++work[9];
   *(s32 *)(work + 0x38) = position;

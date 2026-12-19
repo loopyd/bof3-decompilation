@@ -59,7 +59,7 @@ extern u8 D_80146875;
 /* Shared main-RAM byte of the main executable, set to 1 by the first field-slot
  * arm before it queries the slot source.
  * @source 0x8014933B @kind unknown */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared halfword of the main executable copied into the slot record's word at
  * offset 0x68 by the first field-slot arm.
@@ -92,13 +92,13 @@ typedef struct {
 /* Base of the shared 0x74-byte field-record run of the main executable, indexed
  * by the slot byte the arms publish at 0x1F800000.
  * @source 0x80143FC8 @kind data */
-extern FieldRecord D_80143FC8[];
+extern FieldRecord recordTable[];
 
 /* Shared word-at-a-time slot query at 0x8019601C of the main executable: it
  * answers the next free 0..0xFE record index, with 0xFF meaning none, and this
  * walker publishes the answer in the scratchpad byte before indexing with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared overlay reset helper at 0x801C601C of the main executable: each
  * sub-state that steps from one window to the next runs it with the window
@@ -130,7 +130,7 @@ extern void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared front-end mode setter at 0x8014ECAC: the arm at sub-state 0x13 sets
  * mode 0xD through it.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared front-end release helper at 0x8015C058: the closing arm runs it before
  * clearing the sub-state and state bytes.
@@ -158,12 +158,12 @@ extern void func_8015C058(void);
  * 2 passing the bare kind 6. Sub-states 1, 7, 9 and 0x0D run the
  * shared overlay reset helper func_801C601C with selectors 0 through 3 and
  * advance one sub-state. Sub-states 3 and 0x12 take a slot index from the
- * shared query func_8019601C (0x8019601C), publish it in the scratchpad byte
+ * shared query findFreeRecord (0x8019601C), publish it in the scratchpad byte
  * 0x1F800000 and fill that entry of the shared 0x74-byte record run at
  * 0x80143FC8; the first one publishes the index in D_80146867, which the gate at
  * sub-state 4 reads before it clears it. Sub-state 0x0C queues cue 0x20C through
  * func_8015DF18 and sub-state 0x13 runs func_8015D554(0, 1, 4, 0x1E) and sets
- * front-end mode 0xD through func_8014ECAC. Sub-state 0x14 waits for the shared
+ * front-end mode 0xD through setFrontLocalMode. Sub-state 0x14 waits for the shared
  * gate halfword D_80143C40 to read 0, and sub-state 0x16 runs the shared
  * front-end release helper func_8015C058 (0x8015C058) and clears both the
  * sub-state and the state byte. Its 0x8D0 bytes have no copy in the tree: a
@@ -212,23 +212,23 @@ void stepSubstatesThroughContexts(void) {
     break;
   }
   case 3:
-    D_8014933B = 1;
-    D_1F800000[0] = func_8019601C();
+    modeAt8014933 = 1;
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) == 0xFF) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x370;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x200;
-    D_80143FC8[D_1F800000[0]].unk_09 = 4;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x370;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x200;
+    recordTable[D_1F800000[0]].unk_09 = 4;
     D_80146875 = 4;
     D_80146867 = D_1F800000[0];
     break;
   case 4: {
     u8 *record_index = &D_80146867;
-    if (D_80143FC8[*record_index].unk_00 != 0) {
+    if (recordTable[*record_index].unk_00 != 0) {
       break;
     }
     *record_index = 0;
@@ -397,12 +397,12 @@ void stepSubstatesThroughContexts(void) {
     if (*progress != 3) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFF) == 0xFF) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x7A;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x7A;
     *progress = 4;
     D_80146875 = 0x13;
     break;
@@ -412,7 +412,7 @@ void stepSubstatesThroughContexts(void) {
       break;
     }
     func_8015D554(0, 1, 4, 0x1E);
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 0x14;
     break;
   case 20:

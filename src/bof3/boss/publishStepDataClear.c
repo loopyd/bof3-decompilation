@@ -14,7 +14,7 @@ extern u8 D_800C1D98; /* @source 0x800C1D98 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back; 0x801E24F8 of BIN/BATTLE/BATTLE.EMI#03
  * reads it as one of the two cells that name the current work record. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-object pointer cell. The original re-materialises this cell
  * before each of its two accesses, `lui` 0x1F80 plus `lw 0x44` at 0x15C/0x160
@@ -66,7 +66,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 void publishStepDataClear(
     void) {
-  u8 *work = D_801EB4E8;
+  u8 *work = battleCurrentEnemyWork;
   u8 *record;
 
   record = D_1F800044;

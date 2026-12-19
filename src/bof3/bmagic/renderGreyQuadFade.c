@@ -9,7 +9,7 @@ typedef struct {
 } QuadParams;
 
 extern QuadParams D_1F800000; /* @source 0x1F800000 @kind data */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 D_801F0D0C[]; /* @source 0x801F0D0C @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
@@ -34,7 +34,7 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 void renderGreyQuadFade(void) {
   s32 i = 0;
   QuadParams *params = &D_1F800000;
-  SVECTOR *vec = D_1F800014;
+  SVECTOR *vec = scratchpadVectors;
   u8 *counter = D_801F0D0C;
   s32 k = 0;
   s32 depth;

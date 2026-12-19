@@ -7,7 +7,7 @@
  * which this target's generated undefined_syms_auto.txt already binds.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared no-argument update helper of the main executable, outside this
  * payload. Splat binds its address through this target's generated
@@ -50,7 +50,7 @@ void clearFreeRowState(
   u8* work;
 
   work = *(u8**)0x1F800044;
-  if (D_80143FC8[(u32)work[0x0B] * 0x74u] == 0) {
+  if (recordTable[(u32)work[0x0B] * 0x74u] == 0) {
     ((u8*)*(u32*)0x80146250)[0x12B] = 0;
   }
   advanceFrontWorkSequence();

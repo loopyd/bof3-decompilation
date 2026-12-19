@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * publishSavedWorkPointerInvokeReadinessHelperThenForwardBattleByteRaiseFlag4AndInvokeHelperWhenWorkByteBZeroBmagicMagic08103_801EEF88
  * takes it back out through this same kind of cell. This body swaps the cell to
  * each record's word 0x74 around its handler call. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* The action-slot pool at 0x801F0F1C, stride 0x78, and the word 0x74 view of the
  * same records at 0x801F0F90. The sibling
@@ -73,12 +73,12 @@ void callLocalEachReserved(
     if (flags & 1) {
       record = &D_801F0F1C[offset];
       saved_work = g_battle_work;
-      saved_record = D_801EB4E0;
+      saved_record = record801EB4E0;
       saved_word = *(u8 **)(D_801F0F90 + offset);
       g_battle_work = record;
-      D_801EB4E0 = saved_word;
+      record801EB4E0 = saved_word;
       callStateTableDispatch();
-      D_801EB4E0 = saved_record;
+      record801EB4E0 = saved_record;
       g_battle_work = saved_work;
     }
   }

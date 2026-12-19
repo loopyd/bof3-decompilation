@@ -21,7 +21,7 @@ extern u8 D_800C2618; /* @source 0x800C2618 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back; 0x801E24F8 of BIN/BATTLE/BATTLE.EMI#03
  * reads it as one of the two cells that name the current work record. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-record pointer cell. The original re-loads it before each of
  * the two byte stores, so the source keeps the named symbol form and evaluates
@@ -49,7 +49,7 @@ void callIndexedHandler7(u8 index);
  * so no jal reaches it: storing 2 moves the step to that same run's entry 2,
  * the main-executable handler 0x801E35D8, instead of re-entering this setup.
  * The byte at +8 is the value the step handler at 0x800C1F24 reads from the same
- * record and passes on as (byte + 4) & 0xFF to func_8014D6B8, so storing 1 seeds
+ * record and passes on as (byte + 4) & 0xFF to selectActiveWorkSequence, so storing 1 seeds
  * that step's argument. Both prologue and return path place the boundary.
  * @status exact
  * @match 100.00
@@ -57,7 +57,7 @@ void callIndexedHandler7(u8 index);
  */
 void publishWorkStepResource(
     void) {
-  Boss01316PublishWork *work = (Boss01316PublishWork *)D_801EB4E8;
+  Boss01316PublishWork *work = (Boss01316PublishWork *)battleCurrentEnemyWork;
 
   work->data_row = &D_800C25F0;
   work->step_handler = callIndexedHandler7;

@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * record's byte 0x0B is the counter this body raises once per claimed slot; the
  * cell is re-read for every such access, so each site keeps its own local and
  * the byte view below is the only view used. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale
  * by. The original reaches each field as `lui $at,%hi(ADDR)` + `addu
@@ -92,26 +92,26 @@ void stateQueueActionSlots(void) {
     i = 0;
     do {
       offset = (u8)claimFreeActionSlot(1u, 0x53u) * 0x78;
-      record = D_801EB4E0;
+      record = record801EB4E0;
       D_801EC331[offset] = 1;
       D_801EC33B[offset] = i;
       *(u32 *)&D_801EC3A4[offset] = (u32)record;
       i++;
       D_801EC339[offset] = (rand() & 0xF) + 1;
-      recordCount = D_801EB4E0;
+      recordCount = record801EB4E0;
       recordCount[0x0B]++;
     } while (i < 8);
     offset2 = (u8)claimFreeActionSlot(1u, 0x53u) * 0x78;
-    record2 = D_801EB4E0;
+    record2 = record801EB4E0;
     D_801EC331[offset2] = 2;
-    recordCount2 = D_801EB4E0;
+    recordCount2 = record801EB4E0;
     *(u32 *)&D_801EC3A4[offset2] = (u32)record2;
     recordCount2[0x0B]++;
     func_8015D71C(0x102);
     g_battle_work[9] = 0x10;
     g_battle_work[2]++;
   } else {
-    D_801EB4E0[0x0B]--;
+    record801EB4E0[0x0B]--;
     clearQueuedSlotState();
   }
 }

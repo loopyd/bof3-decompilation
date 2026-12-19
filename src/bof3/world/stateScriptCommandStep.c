@@ -11,7 +11,7 @@ extern u16 D_80143F00;
  * per-state byte-script pointers this handler reads.
  * @source 0x8017F974 @kind table
  */
-extern void* D_8017F974[];
+extern void* selectedRecordPointerTable[];
 
 /* Pointer cell of the shared front record in the main executable. This handler
  * reads its byte +3 as the index of the per-state script pointer and its
@@ -72,7 +72,7 @@ void stateScriptCommandStep(
   u8 next;
 
   work = D_80148210;
-  states = *(u32**)((u8*)D_8017F974[D_80143F00] + 0x10);
+  states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   script = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   cursor = script + offset;

@@ -19,7 +19,7 @@ void countdownGroupState(void) {
     return;
   }
 
-  work = D_801EB4E0;
+  work = record801EB4E0;
   selector = work->unk_05;
 
   if (selector < 3u) {

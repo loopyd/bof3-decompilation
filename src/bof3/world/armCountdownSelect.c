@@ -2,7 +2,7 @@
 
 #include <rand.h>
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F30B8
  * @behavior selects area mode 9 when the shared high-bit flag is set;
@@ -30,7 +30,7 @@ void armCountdownSelect(void) {
 
   if (D_80146028 == 8) {
     if (D_8014601A == 1) {
-      func_8014D6B8(1);
+      selectActiveWorkSequence(1);
       countdown = resourceCountdownTable[rand() & 3];
       g_areaWork = previous;
       previous->mode = 8;

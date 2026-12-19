@@ -72,14 +72,14 @@ extern u16 D_8014932C;
  */
 extern u8 D_80149333;
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and byte 5 the 0x0C arm seeds.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_801C601C(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -122,9 +122,9 @@ void signedTableStepScaled(
  *           0x10 and advances to 0x0C. Sub-states 0x0C and 0x0E tick the
  *           halfword down; while it still reads nonzero they publish mode 2 in
  *           D_80149333 and step the scroll halfword D_8014932C by 0x58 in the
- *           direction of the move, and at zero the 0x0C arm asks func_8019601C
+ *           direction of the move, and at zero the 0x0C arm asks findFreeRecord
  *           for an object byte, seeds that object's 0x74-byte row at
- *           D_80143FC8 (+0 = 1, +5 = 0x8E) unless the byte is 0xFF, reseeds the
+ *           recordTable (+0 = 1, +5 = 0x8E) unless the byte is 0xFF, reseeds the
  *           tick halfword with 0x64 and advances to 0x0D, while the 0x0E arm
  *           hands 0x32 to func_801C7A54 and advances to 0x0F. Sub-states 0x0C,
  *           0x0D and 0x0F then run the overlay step handler
@@ -168,7 +168,7 @@ void signedTableStepScaled(
  * statePrimary1Steps for the switch, the
  * per-arm return tails and the declarations of D_80146875, D_80143BB0 and the
  * shared helpers, and claimFrontEndRecordHandler34FromPositionPairStoreStateDistancePlus200AndSetRowByteBPlcharPlp46700_801CF050
- * for the func_8019601C object-byte block whose 0x74 multiply chain, 0xFF test
+ * for the findFreeRecord object-byte block whose 0x74 multiply chain, 0xFF test
  * and `row`/`index` locals this arm mirrors. Every literal, call constant and
  * bound here is this span's own.
  *
@@ -274,9 +274,9 @@ void statePrimary5Steps(void) {
       D_80149333 = 2;
       D_8014932C += 0x58;
     } else {
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index != 0xFF) {
-        rec = &D_80143FC8[(u32)index * 0x74u];
+        rec = &recordTable[(u32)index * 0x74u];
         rec[0] = 1;
         rec[5] = 0x8E;
       }

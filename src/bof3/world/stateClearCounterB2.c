@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80149328;
+extern u16 counter1;
 extern u8 D_80149333;
 
 /* @source 0x801F51E4
@@ -10,6 +10,6 @@ extern u8 D_80149333;
  * @residual none
  */
 void stateClearCounterB(void) {
-  D_80149328 = 0;
+  counter1 = 0;
   D_80149333 = 0x02;
 }

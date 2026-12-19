@@ -3,7 +3,7 @@
 extern u16 D_80143F00;
 extern u8 D_80143F03;
 extern u16 D_80143F86;
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 extern u8 D_80145029;
 extern u16 D_80146258;
 extern u8 D_80146872;
@@ -25,13 +25,13 @@ void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
 void func_80154FD8(u32 arg0);
 void func_80153DE8(void);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_801BE1B0(s32 arg0);
 
 /* @source 0x801FA6B4
  * @behavior Overlay primary-state handler entry 1 of the nine-entry run at
  * 0x801FDE1C. It processes the shared event halfword D_80143F00: event 0x35,
- * when mode 7 is clear, calls func_801C1DF0(1), func_801BE1B0(2), writes 0xD80
+ * when mode 7 is clear, calls dispatchSceneHandler(1), func_801BE1B0(2), writes 0xD80
  * to D_80143F86 and calls func_80154FD8(0xD80). Event 0x4A, with D_80143F03
  * equal to 1 and mode 4 clear, clears mode 4, stores 0x5B8000 and 0x98000 into
  * D_80149308 and D_8014930C, calls func_80153DE8, func_801BE1B0(0), queues
@@ -44,9 +44,9 @@ void func_801BE1B0(s32 arg0);
  * func_801A4BC0(0x25, 0x3D, 0x51) and (0x26, 0x3D, 0x51), otherwise it calls
  * func_80161FDC(0x254), loops func_80162D00 until non-zero while calling
  * func_8014B87C(1), and queues the same two calls with 0x50. Event 0x69 clears
- * mode 0x4F on D_80144F28 through func_8015B580. Event 0xAF, with D_80143F03
+ * mode 0x4F on exeFlagBank through func_8015B580. Event 0xAF, with D_80143F03
  * equal to 1, branches on modes 0, 2 and 1: when mode 0 is clear it runs
- * func_8015C088, clears g_ScenarioProgress, calls func_801C1DF0(0) and
+ * func_8015C088, clears g_ScenarioProgress, calls dispatchSceneHandler(0) and
  * func_801BE1B0(0), clears D_8014832E and arms D_80146874 to 1 with D_80146875
  * cleared; when mode 0 is set but mode 2 is clear and mode 1 is set it runs
  * func_8015C088, stores 0x2D8000 and 0x5D0000 into D_80149308/D_8014930C,
@@ -63,7 +63,7 @@ void advanceScenarioEvents(void) {
 
   if (D_80143F00 == 0x35) {
     if (func_8015B5D4(D_8014686C, 7) == 0) {
-      func_801C1DF0(1);
+      dispatchSceneHandler(1);
       func_801BE1B0(2);
       D_80143F86 = 0xD80;
       func_80154FD8(0xD80);
@@ -114,7 +114,7 @@ void advanceScenarioEvents(void) {
   }
 
   if (D_80143F00 == 0x69) {
-    func_8015B580((u32)D_80144F28, 0x4F);
+    func_8015B580((u32)exeFlagBank, 0x4F);
   }
 
   if (D_80143F00 == 0xAF) {
@@ -122,7 +122,7 @@ void advanceScenarioEvents(void) {
       if (func_8015B5D4(D_8014686C, 0) == 0) {
         func_8015C088();
         g_ScenarioProgress = 0;
-        func_801C1DF0(0);
+        dispatchSceneHandler(0);
         func_801BE1B0(0);
         D_8014832E = 0;
         D_80146874 = 1;

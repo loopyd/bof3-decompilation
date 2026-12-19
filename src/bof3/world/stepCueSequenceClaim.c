@@ -18,7 +18,7 @@ extern u8* D_80146250;
  * declared, each at its own byte base because the original re-materialises
  * `lui $at,0x8014` for both row stores.
  * @source 0x80143FC8 @kind bss */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 
@@ -34,7 +34,7 @@ u32 func_8014D8D4(u8 arg0);
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F2C40
  * @behavior Per-frame step of the AREA099 slot-13 work record published at the
@@ -45,7 +45,7 @@ u8 func_8019601C(void);
  * ((byte 0x08 - 1) / 2 + 0x42) truncated to a byte, and sets bit 0x40 of byte
  * +0x118 of the local work record published through the global pointer cell
  * 0x80146250. Finally it claims one front-end record through the shared
- * allocator func_8019601C, publishes the returned index in the record byte at
+ * allocator findFreeRecord, publishes the returned index in the record byte at
  * +0x0B and, unless that byte reads 0xFF (the allocator's table-full result),
  * seeds the claimed 0x74-byte row at 0x80143FC8 with the occupancy byte +0 = 1
  * and the handler selector 0x1B at +0x05. The row's two stores re-read the
@@ -89,10 +89,10 @@ void stepCueSequenceClaim(
   func_8014D8D4((u8)((D_1F800044[0x8] - 1) / 2 + 0x42));
 
   D_80146250[0x118] |= 0x40u;
-  D_1F800044[0xb] = func_8019601C();
+  D_1F800044[0xb] = findFreeRecord();
 
   if (D_1F800044[0xb] != 0xffu) {
-    D_80143FC8[(u32)D_1F800044[0xb] * 0x74u] = 1u;
+    recordTable[(u32)D_1F800044[0xb] * 0x74u] = 1u;
     D_80143FCD[(u32)D_1F800044[0xb] * 0x74u] = 0x1bu;
   }
 }

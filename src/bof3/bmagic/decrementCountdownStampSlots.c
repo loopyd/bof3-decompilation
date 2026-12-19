@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * word published into a claimed pool slot and the byte 0xB this body counts up
  * once per claimed slot. Its role is not proven, so the name stays
  * address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Work-slot pool based at 0x801F0710 inside this overlay image: 64 records of
  * 0x78-byte stride that resourceReserveFreeRecord at 0x801F0628 reserves and
@@ -107,10 +107,10 @@ void decrementCountdownStampSlots(void) {
           continue;
         }
         offset = index * 0x78;
-        published = D_801EB4E0;
+        published = record801EB4E0;
         D_801F0711[offset] = 0;
         D_801F071B[offset] = i;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         *(u32 *)&D_801F0784[offset] = (u32)published;
         record[0xB]++;
       }

@@ -4,7 +4,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* @behavior AREA030 front-end state step: when the shared mode byte
  * D_80143FC9 holds 3 it stores 3 in byte 2 of the scratch inputWork record published
  * at the cursor 0x1F800044 and clears that record's byte 3; otherwise, while
- * the shared word D_80143FDC is clear, the shared pad state D_80145AA8 carries
+ * the shared word D_80143FDC is clear, the shared pad state GAME_FRONT_PAD_STATE carries
  * 0x40 and the shared position D_80143FD8 sits above 0x110000, it steps that
  * position back by 0x4000. It then, while scratch record byte 0x0B is clear,
  * either latches the shared pad latchedMask D_80145AA4/0xA000 into the record word at
@@ -19,14 +19,14 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * @residual none
  */
 void latchPadMaskControl(void) {
-  u32* sharedWords = (u32*)D_80143FC8;
+  u32* sharedWords = (u32*)recordTable;
   u8* inputWork;
 
   if (D_80143FC9 == 3) {
     scratchpadWorkPointer[2] = 3;
     scratchpadWorkPointer[3] = 0;
   } else {
-    if (D_80143FDC == 0 && (D_80145AA8 & 0x40) != 0 && D_80143FD8 > 0x110000) {
+    if (D_80143FDC == 0 && (GAME_FRONT_PAD_STATE & 0x40) != 0 && D_80143FD8 > 0x110000) {
       D_80143FD8 -= 0x4000;
     }
     inputWork = scratchpadWorkPointer;

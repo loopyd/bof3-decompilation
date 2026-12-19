@@ -6,7 +6,7 @@
  * cursor (x, y and scale word), starts the interpolated cursor at the object's
  * x with its y advanced by 0x8000, and keeps looping while the target cell's y
  * is not yet within that step, replacing the interpolated cursor's scale-word
- * high halfword with the func_8015477C distance of (x, y + 0x8000) each time;
+ * high halfword with the sampleMapHeight distance of (x, y + 0x8000) each time;
  * once the target cell's y is reached it snaps that cursor's y and scale word
  * to the cell's own cursor and stops after one more stamp. Every iteration
  * emits one tinted sprite through renderCursorPairQuad(interpolated cursor, object
@@ -34,7 +34,7 @@ void renderObjectTrailCell(void) {
 
   obj = (Scena00WorkCell*)scratchpadWorkPointer;
   color = *(Scena00Tint*)g_WorkObjectTint;
-  rec = &D_80146888 + (u32)obj->index_06 * sizeof(Scena00WorkCell);
+  rec = &workRecordTable + (u32)obj->index_06 * sizeof(Scena00WorkCell);
   cur.coord_x_00 = obj->cursor_34.coord_x_00;
   interp.coord_x_00 = cur.coord_x_00;
   cur.coord_y_04 = obj->cursor_34.coord_y_04;
@@ -54,7 +54,7 @@ void renderObjectTrailCell(void) {
       more = 0;
     } else {
       interp.scale_08.parts.depth_02 =
-          func_8015477C(cur.coord_x_00, interp.coord_y_04);
+          sampleMapHeight(cur.coord_x_00, interp.coord_y_04);
     }
     renderCursorPairQuad(interp, cur, color);
     cur = interp;

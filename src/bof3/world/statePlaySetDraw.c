@@ -4,7 +4,7 @@
  * payload. Only its address is used, as the base argument of the shared flag
  * tester func_8015B5D4. Splat binds the address through this target's
  * generated undefined-syms map, so no target-map row is needed. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Front-end phase byte of the main executable, outside this overlay's
  * payload. The cue below only fires while the front end holds phase 0. */
@@ -26,7 +26,7 @@ void renderPassTexturedDepth(s32 variant);
 /* @source 0x801F4574
  * @behavior Byte-2 state handler gated on flag 0x67. Asks the shared flag
  *           tester func_8015B5D4 whether flag 0x67 is set in the main-RAM flag
- *           bank D_80144F28. When the flag is clear the handler only draws.
+ *           bank exeFlagBank. When the flag is clear the handler only draws.
  *           When it is set, the front-end phase byte D_80143BB0 gates sound
  *           cue 0x200 through func_8015DF18 and the record's step byte at
  *           offset 0x02 of the work record published at the scratchpad pointer
@@ -59,7 +59,7 @@ void renderPassTexturedDepth(s32 variant);
  */
 void statePlaySetDraw(
     void) {
-  if (func_8015B5D4((u32)&D_80144F28, 0x67) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x67) != 0) {
     u8* cursor;
 
     if (D_80143BB0 == 0) {

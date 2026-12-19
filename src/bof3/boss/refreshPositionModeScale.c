@@ -3,7 +3,7 @@
 /* Enemy work record pointer cell the main program publishes; the overlay work
  * record below is refreshed from it here, as the neighbouring battle overlay
  * steps do. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad pointer cell holding this overlay work record. Declared as the
  * absolute-address symbol so every use reloads the cell with the lui plus
@@ -36,28 +36,28 @@ extern s32 fixedPointUnitsBoss(s32 value, s32 arg1); /* @source 0x800C3254 */
  * @residual none
  */
 void refreshPositionModeScale(void) {
-  ((u8 *)g_battle_work)[0x00] = ((u8 *)D_801EB4E0)[0x00];
+  ((u8 *)g_battle_work)[0x00] = ((u8 *)record801EB4E0)[0x00];
 
-  ((u8 *)g_battle_work)[0x48] = ((u8 *)D_801EB4E0)[0x48];
+  ((u8 *)g_battle_work)[0x48] = ((u8 *)record801EB4E0)[0x48];
 
-  FIELD_REF(u32, g_battle_work, 0x40) = FIELD_REF(u32, ((u8 *)D_801EB4E0), 0x40);
-  FIELD_REF(u32, g_battle_work, 0x44) = FIELD_REF(u32, ((u8 *)D_801EB4E0), 0x44);
-  ((u8 *)g_battle_work)[0x27] = ((u8 *)D_801EB4E0)[0x27];
+  FIELD_REF(u32, g_battle_work, 0x40) = FIELD_REF(u32, ((u8 *)record801EB4E0), 0x40);
+  FIELD_REF(u32, g_battle_work, 0x44) = FIELD_REF(u32, ((u8 *)record801EB4E0), 0x44);
+  ((u8 *)g_battle_work)[0x27] = ((u8 *)record801EB4E0)[0x27];
 
-  ((u8 *)g_battle_work)[0x28] = ((u8 *)D_801EB4E0)[0x28];
+  ((u8 *)g_battle_work)[0x28] = ((u8 *)record801EB4E0)[0x28];
 
-  ((u8 *)g_battle_work)[0x2A] = ((u8 *)D_801EB4E0)[0x2A];
+  ((u8 *)g_battle_work)[0x2A] = ((u8 *)record801EB4E0)[0x2A];
 
-  FIELD_REF(u16, g_battle_work, 0x2E) = FIELD_REF(u16, ((u8 *)D_801EB4E0), 0x2E);
-  FIELD_REF(u16, g_battle_work, 0x30) = FIELD_REF(u16, ((u8 *)D_801EB4E0), 0x30);
-  FIELD_REF(u16, g_battle_work, 0x32) = FIELD_REF(u16, ((u8 *)D_801EB4E0), 0x32);
-  ((u8 *)g_battle_work)[0x5C] = ((u8 *)D_801EB4E0)[0x5C];
+  FIELD_REF(u16, g_battle_work, 0x2E) = FIELD_REF(u16, ((u8 *)record801EB4E0), 0x2E);
+  FIELD_REF(u16, g_battle_work, 0x30) = FIELD_REF(u16, ((u8 *)record801EB4E0), 0x30);
+  FIELD_REF(u16, g_battle_work, 0x32) = FIELD_REF(u16, ((u8 *)record801EB4E0), 0x32);
+  ((u8 *)g_battle_work)[0x5C] = ((u8 *)record801EB4E0)[0x5C];
 
-  ((u8 *)g_battle_work)[0x5D] = ((u8 *)D_801EB4E0)[0x5D];
+  ((u8 *)g_battle_work)[0x5D] = ((u8 *)record801EB4E0)[0x5D];
 
-  ((u8 *)g_battle_work)[0x5E] = ((u8 *)D_801EB4E0)[0x5E];
+  ((u8 *)g_battle_work)[0x5E] = ((u8 *)record801EB4E0)[0x5E];
 
-  ((u8 *)g_battle_work)[0x5F] = ((u8 *)D_801EB4E0)[0x5F];
+  ((u8 *)g_battle_work)[0x5F] = ((u8 *)record801EB4E0)[0x5F];
 
   if (((u8 *)g_battle_work)[0x48] != 0) {
     FIELD_REF(u16, g_battle_work, 0x2E) += fixedPointUnitsBoss(

@@ -10,7 +10,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and this target's siblings read back. Its word at offset 0xE8 is the effect
  * table this overlay publishes there from its own word 0x800C2750. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared main-executable effect submitter carried at 0x801E52F0 as
  * submitEffectUnlessNeg1(u16 effect_id): it forwards the id to the shared cue
@@ -57,8 +57,8 @@ void checkDownSubmitEnemy(
     /* The original materialises the record word at 0xE8 into the temporary
      * register and loads the halfword from it, so both effect ids are read from
      * a freshly published table rather than from one kept across the call. */
-    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u));
-    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u) + 4);
+    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, battleCurrentEnemyWork, 0xE8u), 0u));
+    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, battleCurrentEnemyWork, 0xE8u), 0u) + 4);
     work = scratchpadWorkPointer;
     work[2] = work[2] + 1;
   }

@@ -1,6 +1,6 @@
 #include "bof3/battle/battle03_internal.h"
 
-void func_8014D6B8(u8 request); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u8 request); /* @source 0x8014D6B8 */
 
 /* @source 0x801E0F0C
  * @behavior Counts down the scratch work byte +0x09 and returns while it is
@@ -9,7 +9,7 @@ void func_8014D6B8(u8 request); /* @source 0x8014D6B8 */
  * +0x124 is cleared, halfword +0x88 becomes 1 and byte +0x8C is halved -- then
  * allocates a queued slot store through claimFreeActionSlot(0, 1) and marks that
  * entry with byte +0x07 = 1, byte +0x27 = 6 and the scratch work pointer in
- * +0x74. It requests resource scratch byte +0x08 plus 4 through func_8014D6B8
+ * +0x74. It requests resource scratch byte +0x08 plus 4 through selectActiveWorkSequence
  * and func_8015D71C(0x206), and while the dispatched-handler gate byte
  * D_80146329 is clear it initializes the UI bundle slot, substitutes the name
  * of the local work record selected by scratch byte +0x05 and queues the
@@ -42,7 +42,7 @@ void countdownSlotEmitEvent(void) {
   FIELD_REF(u8, &D_801EC330[slot], 0x27) = 6;
   D_801EC330[slot].ptr_74 = (u32)queued_work;
 
-  func_8014D6B8(D_1F800044->unk_08 + 4u);
+  selectActiveWorkSequence(D_1F800044->unk_08 + 4u);
   func_8015D71C(0x206u);
 
   if (D_80146329 == 0u) {

@@ -5,7 +5,7 @@
  * World03/Area139 lifts of the same body family set their own record bit in the
  * same bank 0x80144F28, and this target's own setHalfword932c980StateEntry20
  * Progress1E lift probes it through the sibling tester 0x8015B5D4. */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table, the third field a
  * trigger record is matched against. */
@@ -27,8 +27,8 @@ extern u8 D_801F68B7[]; /* @source 0x801F68B7 @kind data */
  * target writes them as a pair; the exact sibling
  * setStatusFFFFAndModeByte1Or2ByGateThenSeedCounter40AndStateEntry20Progress15
  * World04Area16713_801F3CE0 names the same two bytes. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared flag setter of the main executable, outside this overlay's payload:
  * sets the bit its second argument selects in the bank its first argument
@@ -53,10 +53,10 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  *           original masks with 0xF. The search walks the table by a byte
  *           offset advanced 0x04 per record and stops at the accepted record.
  *           The accepted record then sets its own fourth byte, 0x47, as a bit
- *           of the shared main-RAM flag bank D_80144F28 through the shared
+ *           of the shared main-RAM flag bank exeFlagBank through the shared
  *           setter func_8015B5F4, runs the shared front-end startup helper
  *           func_8015C088, requests shared state entry 0x20 through
- *           D_801448EB with progress 5 in D_801448EC and returns 1. A run that
+ *           uiMode with progress 5 in fairyProgress and returns 1. A run that
  *           reaches the end of the table without acceptance returns 0 and
  *           calls nothing. The fourth argument byte is spent on the setter
  *           call alone, so this body's flag bit enters no test.
@@ -71,7 +71,7 @@ extern void func_8015C088(void); /* @source 0x8015C088 */
  *           the ones the exact World03/Area118 lift 0x801F502C and the exact
  *           World03/Area139 lift 0x801F4364 measured for this body family, and
  *           both name the accepted record a trigger record. func_8015C088 and
- *           the D_801448EB/D_801448EC pair carry the names this target's own
+ *           the uiMode/fairyProgress pair carry the names this target's own
  *           exact siblings give the front-end startup helper and the state
  *           entry and progress bytes.
  *
@@ -114,9 +114,9 @@ s32 setTriggerRecordFlag(
   if (i == 1) {
     return 0;
   }
-  func_8015B5F4((u32)&D_80144F28, D_801F68B7[i * 4]);
+  func_8015B5F4((u32)&exeFlagBank, D_801F68B7[i * 4]);
   func_8015C088();
-  D_801448EB = 0x20;
-  D_801448EC = 5;
+  uiMode = 0x20;
+  fairyProgress = 5;
   return 1;
 }

@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void func_80196718(void *work); /* @source 0x80196718 @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 
@@ -24,14 +24,14 @@ void integrateHeadingSubmit(void) {
 
   *(u32 *)(work + 0x34) += *(u32 *)(work + 0xC);
   *(u32 *)(work + 0x38) += *(u32 *)(work + 0x10);
-  func_8014DAEC();
+  stepActiveWorkSequence();
   updatedWork = g_battle_work;
   if (*(u32 *)(updatedWork + 0x34) == *(u32 *)(updatedWork + 0x18) &&
       *(u32 *)(updatedWork + 0x38) == *(u32 *)(updatedWork + 0x1C)) {
     u8 *globalWork;
 
     func_80196718(updatedWork);
-    globalWork = D_801EB4E0;
+    globalWork = record801EB4E0;
     globalWork[0xB]--;
     clearQueuedSlotState();
   }

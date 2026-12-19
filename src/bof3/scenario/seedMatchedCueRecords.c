@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD3[];
 extern u8 D_80143FFE[];
@@ -14,14 +14,14 @@ typedef struct {
 extern SeedEntry D_801FDE40[];
 extern u16 D_80146876;
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_8015DF18(u32 cue);
 
 /* @source 0x801FC094
  * @behavior Seeds the cue records matching the current countdown halfword. It
  * walks twelve 6-byte entries at 0x801FDE40 with an unsigned byte counter and,
  * when the entry's signed halfword at +4 equals the shared countdown halfword
- * D_80146876, asks func_8019601C for a free record index; when that index reads
+ * D_80146876, asks findFreeRecord for a free record index; when that index reads
  * 0xFF it returns at once. Otherwise it seeds the 0x74-byte record at
  * 0x80143FC8 plus index * 0x74 with byte 0 = 1, byte 5 = 0x18, byte 0x0B =
  * 0x18, the entry's two unsigned halfwords at +0 and +2 into the record
@@ -40,16 +40,16 @@ void seedMatchedCueRecords(void) {
   i = 0;
   do {
     if (D_801FDE40[i].w2 == D_80146876) {
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index == 0xFF) {
         return;
       }
       offset = (u32)index * 0x74u;
-      D_80143FC8[offset + 5] = 0x18;
-      D_80143FC8[offset + 0x0B] = 0x18;
-      D_80143FC8[offset] = 1;
-      *(u16*)(D_80143FC8 + offset + 0x36) = D_801FDE40[i].w0;
-      *(u16*)(D_80143FC8 + offset + 0x3A) = D_801FDE40[i].w1;
+      recordTable[offset + 5] = 0x18;
+      recordTable[offset + 0x0B] = 0x18;
+      recordTable[offset] = 1;
+      *(u16*)(recordTable + offset + 0x36) = D_801FDE40[i].w0;
+      *(u16*)(recordTable + offset + 0x3A) = D_801FDE40[i].w1;
       func_8015DF18(0x202 + ((u32)i % 3));
     }
     i++;

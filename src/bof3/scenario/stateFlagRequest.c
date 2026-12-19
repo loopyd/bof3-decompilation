@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u32 D_8014686C;
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u8 D_801448ED;
 
 void func_8015B580(u32 arg0, s32 arg1);
@@ -27,7 +27,7 @@ void func_8015C088(void);
  *
  * Name evidence: 0x801448EB is the state-entry selector of the shared tuple,
  * the byte the shared dispatcher indexes its handler table with
- * (dispatchIndexedStateHandler reads it as `D_801C84BC[(s32)D_801448EB]()`),
+ * (dispatchIndexedStateHandler reads it as `D_801C84BC[(s32)uiMode]()`),
  * with 0x801448EC as the progress byte and 0x801448ED as its companion
  * sub-state byte in the setStatusFFFFAndStateEntry* family vocabulary;
  * 0x8014686C is the shared scenario flag word the family's flag helpers pass
@@ -69,7 +69,7 @@ void stateFlagRequest(
     void) {
   func_8015B580(D_8014686C, 0x1C);
   func_8015C088();
-  D_801448EB = 0x2C;
-  D_801448EC = 0;
+  uiMode = 0x2C;
+  fairyProgress = 0;
   D_801448ED = 0x11;
 }

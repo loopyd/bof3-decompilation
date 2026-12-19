@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u8 D_80146254; /* @source 0x80146254 @kind data */
 extern u8 D_80145EC6[]; /* @source 0x80145EC6 @kind data */
 extern u8 D_80145ECA[]; /* @source 0x80145ECA @kind data */
@@ -28,7 +28,7 @@ u8 anyPositionModeBounds(void) {
   s32 offset;
 
   i = 0;
-  mode = D_801448EC != 0;
+  mode = fairyProgress != 0;
   if (D_80146254 != 0) {
     mode *= 4;
     do {

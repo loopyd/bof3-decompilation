@@ -16,7 +16,7 @@ extern QuadParams D_1F800000; /* @source 0x1F800000 @kind data */
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * original keeps their base in a saved register for the four vector arguments
  * and writes the halfword lanes through that base. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Scratchpad work-object pointer cell bound at 0x1F800044 by this target's map.
  * The loop re-reads the cell for every step, so byte 0x9 is a fresh load. */
@@ -71,7 +71,7 @@ void renderUpGreyPer(
     void) {
   s32 i = 0;
   QuadParams *params = &D_1F800000;
-  SVECTOR *vec = D_1F800014;
+  SVECTOR *vec = scratchpadVectors;
   u8 *counter = D_801F00B0;
   s32 k = 0;
   s32 v;

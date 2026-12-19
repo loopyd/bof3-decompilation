@@ -30,7 +30,7 @@ void deriveQueuedDrawPosition(void) {
   u16*               scratch;
   s32                enemy;
 
-  work = (Battle03LocalWork*)(void*)D_801EB4E0;
+  work = (Battle03LocalWork*)(void*)record801EB4E0;
   if (work->unk_05 < 3u) {
     dx = *(s8*)&panelXOffsets[D_80145E90[work->unk_05].unk_79 * 8 +
                            work->unk_08 * 2];
@@ -42,7 +42,7 @@ void deriveQueuedDrawPosition(void) {
       dy = D_801EB109[D_80145E90[work->unk_05].unk_79 * 2];
     }
     *(u16*)((u8*)scratch + 0x30) = *(u16*)((u8*)work + 0x30) - dy - 8u;
-    *(u16*)((u8*)D_1F800044 + 0x32) = *(u16*)((u8*)D_801EB4E0 + 0x32);
+    *(u16*)((u8*)D_1F800044 + 0x32) = *(u16*)((u8*)record801EB4E0 + 0x32);
 
   } else {
     enemy = (s32)work->unk_05 - 3;

@@ -11,12 +11,12 @@ extern u8 D_80143F03;
  * as 0x63D bytes past this byte, as the sibling overlay step does from its mode
  * byte.
  * @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, the
  * step index this overlay's own step handler switches on.
  * @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Leading mode byte of the main-RAM game-mode record table 0x80145E98[], read
  * here with `lbu` and compared against 7 and 3.
@@ -28,7 +28,7 @@ extern u8 D_80145E98;
  * through this target's generated undefined-syms map, so no target-map row is
  * needed.
  * @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared world-flags halfword, bound at 0x80146258 by the shared map. The two
  * bits cleared through the 0xEFEF mask here are the ones the sibling routines
@@ -51,8 +51,8 @@ s32 func_8015B5D4(u32 bank, s32 flag);
  *   0x8F..0x91: first the one bounded by the x edges 0x88000/0xB80000 with the
  *   first argument's high half in 9..11, then the one bounded by 0xF8000 and
  *   0x128000 with that half in 0x10..0x12. Every match runs the shared
- *   front-end startup helper func_8015C088, stores 0x25 into D_801448EB and
- *   stores the arm's progress step into D_801448EC: 0 for the side-4 window,
+ *   front-end startup helper func_8015C088, stores 0x25 into uiMode and
+ *   stores the arm's progress step into fairyProgress: 0 for the side-4 window,
  *   0xA and 0x14 for the two side-5 windows. The 0x14 arm also sets flag 0x7E
  *   of the main-RAM flag bank through func_8015B580, which it reaches as 0x63D
  *   bytes past the state byte, and clears bits 0x10 and 0x1000 of D_80146258;
@@ -69,7 +69,7 @@ s32 func_8015B5D4(u32 bank, s32 flag);
  *   page in $at except the 0x25 store of the 0x14 arm, which goes through the
  *   state-byte pointer the body then offsets to the flag bank.
  *
- * Name evidence: D_801448EB is the shared state selector and D_801448EC the
+ * Name evidence: uiMode is the shared state selector and fairyProgress the
  * progress byte of the same tuple, D_80143F03 the front-side byte the sibling
  * overlay requests return on, and func_8015C088 the shared front-end startup
  * helper of that family, so the body is one of the family's
@@ -106,8 +106,8 @@ s32 audioSidePackedRanges(
         (arg0 == 0x28000 && (u32)((arg1 >> 16) - 0x71) < 3u) ||
         (arg0 == 0x58000 && (u32)((arg1 >> 16) - 0x71) < 3u)) {
       func_8015C088();
-      D_801448EB = 0x25;
-      D_801448EC = 0;
+      uiMode = 0x25;
+      fairyProgress = 0;
       return 1;
     }
   }
@@ -117,8 +117,8 @@ s32 audioSidePackedRanges(
         (arg0 == 0x88000 && (u32)((arg1 >> 16) - 0x8F) < 3u) ||
         (arg0 == 0xB8000 && (u32)((arg1 >> 16) - 0x8F) < 3u)) {
       func_8015C088();
-      D_801448EB = 0x25;
-      D_801448EC = 0x0A;
+      uiMode = 0x25;
+      fairyProgress = 0x0A;
       return 1;
     }
     if (((arg1 == 0x8E8000 || arg1 == 0x918000) &&
@@ -126,25 +126,25 @@ s32 audioSidePackedRanges(
         (arg0 == 0xF8000 && (u32)((arg1 >> 16) - 0x8F) < 3u) ||
         (arg0 == 0x128000 && (u32)((arg1 >> 16) - 0x8F) < 3u)) {
       func_8015C088();
-      state = &D_801448EB;
+      state = &uiMode;
       *state = 0x25;
-      D_801448EC = 0x14;
+      fairyProgress = 0x14;
       func_8015B580(state + 0x63D, 0x7E);
       D_80146258 &= 0xEFEF;
       return 1;
     }
-    if (func_8015B5D4((u32)&D_80144F28, 0x7E) != 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x7E) != 0) {
       return 0;
     }
     if (arg0 == 0x208000 && arg1 == 0x900000 && D_80145E98 == 7) {
       func_8015C088();
-      D_801448EB = 0x25;
-      D_801448EC = 0x32;
+      uiMode = 0x25;
+      fairyProgress = 0x32;
       return 1;
     }
     if (arg0 == 0x218000 && arg1 == 0x900000 && D_80145E98 == 3) {
-      D_801448EB = 0x25;
-      D_801448EC = 0x3C;
+      uiMode = 0x25;
+      fairyProgress = 0x3C;
     }
   }
   return 0;

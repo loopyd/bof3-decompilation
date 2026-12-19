@@ -19,7 +19,7 @@ extern Boss02416Handler D_800C1BC4[]; /* @source 0x800C1BC4 @kind data */
  * handler table, so the selected handler's result stays in the return
  * register. The overlay entry point at 0x800C1934 publishes this function's
  * address into the slot at offset 0xE4 of the record it reaches through
- * D_801EB4E8. Same C shape as the exact indexed dispatcher at 0x800C18A0 of
+ * battleCurrentEnemyWork. Same C shape as the exact indexed dispatcher at 0x800C18A0 of
  * this overlay and at 0x800C1998 of BIN/BOSS/BOSS014.EMI#16; only the table
  * address in the load word differs.
  * @status exact

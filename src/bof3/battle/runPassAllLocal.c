@@ -35,10 +35,10 @@ void runPassAllLocal(void)
     if (localBattlerCount != 0) {
       count = (volatile u8 *)selected - 0xA4;
       do {
-        D_80145FB8[(u8)index].flags_00 |= 0x400;
+        battlerFlagRecords[(u8)index].flags_00 |= 0x400;
         index += 1;
       } while ((u8)index < *count);
     }
-    D_80145FB8[*(u8 *)&D_80146394].flags_00 &= ~0x400;
+    battlerFlagRecords[*(u8 *)&D_80146394].flags_00 &= ~0x400;
   }
 }

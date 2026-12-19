@@ -92,7 +92,7 @@ extern u8 D_80148699;
 /* Shared front-end mode helper of the main executable.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared front-end release helper of the main executable.
  * @source 0x8015C058 @kind function
@@ -144,7 +144,7 @@ extern void func_801C16B8(void);
  * Sub-state 0 reads the shared scenario progress byte g_ScenarioProgress
  * (0x80146864) once through a local pointer: at 0x64 it clears that byte,
  * stores 5 in D_80146866 (0x80146866), sets front-end mode 0xD through
- * func_8014ECAC (0x8014ECAC) and advances the sub-state byte to 0x14; then a
+ * setFrontLocalMode (0x8014ECAC) and advances the sub-state byte to 0x14; then a
  * second check of the same progress byte at 0x65 clears it together with
  * D_80146865 (0x80146865) and D_80146866, runs the front-end release helper
  * func_8015C058 (0x8015C058), clears the sub-state byte and requests primary
@@ -215,7 +215,7 @@ void runCompletionModeSeeding(void) {
     if (*progress == 0x64) {
       *progress = 0;
       D_80146866 = 5;
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x14;
     }
     if (*progress == 0x65) {

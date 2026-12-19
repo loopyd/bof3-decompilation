@@ -6,7 +6,7 @@ extern u8 D_80146874; /* @source 0x80146874 @kind data */
 extern u8 D_80146875; /* @source 0x80146875 @kind data */
 extern u8 D_80146871; /* @source 0x80146871 @kind data */
 extern u8 D_80144EF8; /* @source 0x80144EF8 @kind data */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u16 D_80143C40; /* @source 0x80143C40 @kind data */
 extern s16 D_801492D8; /* @source 0x801492D8 @kind data */
 extern s16 D_801492DA; /* @source 0x801492DA @kind data */
@@ -16,7 +16,7 @@ extern u16 D_80144F54; /* @source 0x80144F54 @kind data */
 extern u8 D_80143F1F; /* @source 0x80143F1F @kind data */
 extern u8 D_80143F1E; /* @source 0x80143F1E @kind data */
 extern u8 D_80143F1D; /* @source 0x80143F1D @kind data */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind table */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind table */
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 extern u8 D_8014504A; /* @source 0x8014504A @kind data */
 
@@ -47,14 +47,14 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  * the overlay move helper claimSignedVectorRecord, or hand 0x98 and 0x28 or
  * 0x38 to func_801647C4 while the phase byte reads 2; sub-states 4 and 6 start
  * action 0x13 and 0x14 unless the record the payload byte D_801FE748 selects in
- * the 0x74-byte-stride table D_80143FC8 has bit 0 set; sub-state 7 runs
+ * the 0x74-byte-stride table recordTable has bit 0 set; sub-state 7 runs
  * func_8015C058, sets flag bit 1 of the shared bank at D_80144EF8 through
  * func_8015B5A8, requests selector context 0x82 and clears the state tuple and
  * bit 0 of D_80146871; sub-states 20 and 25 share one arm that either runs
- * func_8015B5A8 with flag 0x77 of D_80144F28 and requests selector context
+ * func_8015B5A8 with flag 0x77 of exeFlagBank and requests selector context
  * 0x83 or sets flags 2 and 3 of the shared bank at D_80144EF8, requests selector
  * context 0x84 and publishes 0xFF in D_80143F1E, and both finish by setting flag
- * 0x8A of D_80144F28, publishing 0xFF in D_80143F1D and D_80143F1F, clearing
+ * 0x8A of exeFlagBank, publishing 0xFF in D_80143F1D and D_80143F1F, clearing
  * D_80146874 and D_80146875 and clearing bit 0 of D_80146871. The body takes no
  * arguments, returns nothing and its 0x20-byte frame keeps $ra at the top and
  * $s0 for the shared bank address across the paired flag calls. The jump table
@@ -112,7 +112,7 @@ void statePrimary1ChainSteps(void) {
     func_801647C4(0x98, 0x28, 0);
     return;
   case 4:
-    if ((D_80143FC8[(u32)D_801FE748 * 0x74u] & 1) != 0) {
+    if ((recordTable[(u32)D_801FE748 * 0x74u] & 1) != 0) {
       return;
     }
     func_80150224(0x13);
@@ -128,7 +128,7 @@ void statePrimary1ChainSteps(void) {
     func_801647C4(0x98, 0x38, 0);
     return;
   case 6:
-    if ((D_80143FC8[(u32)D_801FE748 * 0x74u] & 1) != 0) {
+    if ((recordTable[(u32)D_801FE748 * 0x74u] & 1) != 0) {
       return;
     }
     func_80150224(0x14);
@@ -155,7 +155,7 @@ void statePrimary1ChainSteps(void) {
       return;
     }
     if (D_80146875 == 20) {
-      func_8015B5A8((u32)&D_80144F28, 0x77);
+      func_8015B5A8((u32)&exeFlagBank, 0x77);
       D_8014504A = 0;
       func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x83);
     } else {
@@ -164,7 +164,7 @@ void statePrimary1ChainSteps(void) {
       func_8019FA28(0xC1, 0x1A8000, 0x1C0000, 0x84);
       D_80143F1E = 0xFF;
     }
-    func_8015B580((u32)&D_80144F28, 0x8A);
+    func_8015B580((u32)&exeFlagBank, 0x8A);
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
     D_80146874 = 0;

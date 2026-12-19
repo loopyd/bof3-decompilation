@@ -7,5 +7,5 @@
  * @residual none
  */
 u16 queryStrideTableEntry(s32 arg0) {
-  return *(u16*)&D_801459F4[(u16)arg0 * 8];
+  return *(u16*)&tableMainLookupRecords[(u16)arg0 * 8];
 }

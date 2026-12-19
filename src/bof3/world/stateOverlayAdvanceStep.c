@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* @source 0x801F2C8C
  * @behavior Overlay step handler, entry 0 of the state dispatch table at
@@ -19,6 +19,6 @@ void stateOverlayAdvanceStep(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);
-  D_8014933B = 0x02;
+  modeAt8014933 = 0x02;
   work[2]++;
 }

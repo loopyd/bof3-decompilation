@@ -8,7 +8,7 @@ extern s8 D_801490C7; /* @source 0x801490C7 @kind data */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind data */
 
 /* Shared main-RAM flag bank whose bits 0x33, 0x34 and 0x35 this step drives. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared flag record whose bit 0x10 gates the release step and whose flag bank
  * sits 0x38 bytes into it. */
@@ -55,24 +55,24 @@ void publishLatchFlagPair(
   u8 *record;
 
   D_801490A8 = D_801490C7 + 3;
-  func_8015B580(&D_80144F28, 0x33);
+  func_8015B580(&exeFlagBank, 0x33);
   switch (D_801490C7) {
   case 0:
   default:
-    func_8015B5A8(&D_80144F28, 0x34);
-    func_8015B5A8(&D_80144F28, 0x35);
+    func_8015B5A8(&exeFlagBank, 0x34);
+    func_8015B5A8(&exeFlagBank, 0x35);
     break;
   case 1:
-    func_8015B5A8(&D_80144F28, 0x34);
-    func_8015B580(&D_80144F28, 0x35);
+    func_8015B5A8(&exeFlagBank, 0x34);
+    func_8015B580(&exeFlagBank, 0x35);
     break;
   case 2:
-    func_8015B580(&D_80144F28, 0x34);
-    func_8015B5A8(&D_80144F28, 0x35);
+    func_8015B580(&exeFlagBank, 0x34);
+    func_8015B5A8(&exeFlagBank, 0x35);
     break;
   case 3:
-    func_8015B580(&D_80144F28, 0x34);
-    func_8015B580(&D_80144F28, 0x35);
+    func_8015B580(&exeFlagBank, 0x34);
+    func_8015B580(&exeFlagBank, 0x35);
     break;
   case 4:
     D_801490A8 = 0xFFFF;

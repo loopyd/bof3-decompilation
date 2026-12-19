@@ -14,7 +14,7 @@
  * @residual none
  */
 void activatePanelTaskUnless(void) {
-  if (D_801462EF == 0) {
+  if (battleSelectionGate == 0) {
     return;
   }
   if (checkBattlerInactiveFlag4000(((u8*)battlePanelRoot)[0xA]) != 0 &&

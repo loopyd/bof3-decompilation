@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EB; /* @source 0x801448EB @kind data */
+extern s8 uiMode; /* @source 0x801448EB @kind data */
 extern s8 D_801448ED; /* @source 0x801448ED @kind data */
 
 /* Shared front-end startup helper of the main executable, also reached from the
@@ -48,7 +48,7 @@ s32 func_8015C088(void);
  */
 s32 stateFrontendStartupSelect(void) {
   func_8015C088();
-  D_801448EB = 4;
+  uiMode = 4;
   D_801448ED = 8;
   return 0;
 }

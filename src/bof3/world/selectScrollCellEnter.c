@@ -15,8 +15,8 @@ extern s16 D_80145ECA; /* @source 0x80145ECA @kind data */
 
 /* The three shared mode bytes the overlay's entry states seed: 0x801448EB is
  * the state selector, 0x801448EC and 0x801448ED are its two companion bytes. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u8 D_801448ED; /* @source 0x801448ED @kind data */
 
 /* Packed cell-code map inside this overlay's trailing data blob: two nibbles
@@ -108,8 +108,8 @@ void selectScrollCellEnter(
   }
   slot = code - 1;
   D_801448ED = slot;
-  D_801448EB = 0x11;
-  D_801448EC = value;
+  uiMode = 0x11;
+  fairyProgress = value;
   D_80147A58[slot].bytes[8] = value;
   func_8015C088();
 }

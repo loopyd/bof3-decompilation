@@ -12,7 +12,7 @@ extern void renderGlyphStringQuads(s32 x, s32 y, u32 palette,
 extern s32 SpuGetKeyStatus(u32 key);
 
 /* @source 0x801AE3F0 */
-extern void func_801AE3F0(int arg0, int arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(int arg0, int arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 
 /* @source 0x801AED54 */
@@ -30,7 +30,7 @@ extern u16 D_800104E2[];
 /* @source 0x80144951 @kind unknown */
 extern u8 D_80144951;
 /* @source 0x80144952 @kind unknown */
-extern s8 D_80144952;
+extern s8 clutBank;
 /* @source 0x80145029 @kind unknown */
 extern u8 D_80145029;
 /* @source 0x801D18F4 @kind unknown */
@@ -52,11 +52,11 @@ extern s16 D_801D1940;
 
 /* @source 0x801D1250
  * @behavior draws the sound-test panel at (x, y): the shaded backdrop through
- *           func_801AE3F0 and three inset rectangles through func_801AED54, the
+ *           drawFramedTexturedPanel and three inset rectangles through func_801AED54, the
  *           pre-rendered title texture selected by the D_801D1940 entry index
- *           through func_8014F800 with justification 2 when the D_80145029 byte
+ *           through drawEncodedTextAt with justification 2 when the D_80145029 byte
  *           matches that index's D_801D1918 entry and 0 otherwise, a second
- *           func_801AE3F0/func_801AED54 rectangle pair for the option row, the
+ *           drawFramedTexturedPanel/func_801AED54 rectangle pair for the option row, the
  *           "STEREO" string of D_801D1908 when D_80144951 is set and the
  *           "TITLE" string of D_801D1904 when it is clear, the "MONO" string of
  *           D_801D190C, the ">>>" marker D_801D18F4 at two option columns with
@@ -73,7 +73,7 @@ extern s16 D_801D1940;
  * @match 89.84
  * @residual allocation, clamp control flow and bar-store scheduling:
  *           size and instruction count agree at 1220 bytes and 305 instructions,
- *           but the two func_8014F800 arms read saved px/py (s4/s5) where the
+ *           but the two drawEncodedTextAt arms read saved px/py (s4/s5) where the
  *           original reads the formals (s2/s3). The accumulator clamps use
  *           in-place results, inverted second tests and empty delay slots.
  *           The left-edge local shares px's register rather than taking its
@@ -81,7 +81,7 @@ extern s16 D_801D1940;
  *           differently. The table address also reverses the addu operands.
  *           The saved x/y copies are the original's own: 0x801D12FC copies x
  *           into a second register and 0x801D1324 copies y in the bne delay
- *           slot, and the tail reads that pair while the two func_8014F800
+ *           slot, and the tail reads that pair while the two drawEncodedTextAt
  *           arms read the formals.
  */
 void renderSoundStereoMeter(s32 x, s32 y) {
@@ -99,7 +99,7 @@ void renderSoundStereoMeter(s32 x, s32 y) {
 
   sx = (s16)x;
   sy = (s16)y;
-  func_801AE3F0(sx, sy, 0xDC, 0x6E, 0xF0, D_80144952);
+  drawFramedTexturedPanel(sx, sy, 0xDC, 0x6E, 0xF0, clutBank);
   func_801AED54(sx + 4, sy + 4, 0xD2, 0x66, 0);
   func_801AED54(sx + 8, sy + 8, 0xCA, 0x5E, 0);
   func_801AED54(sx + 0x10, sy + 0x12, 0xBC, 0x22, 1);
@@ -108,14 +108,14 @@ void renderSoundStereoMeter(s32 x, s32 y) {
   py = y;
 
   if (D_80145029 == D_801D1918[D_801D1940]) {
-    func_8014F800((s16)(x + 0x14), (s16)(y + 0x17), 2, 0xFFu,
+    drawEncodedTextAt((s16)(x + 0x14), (s16)(y + 0x17), 2, 0xFFu,
                   0x80010000u + (u32)D_800104E2[D_801D1940]);
   } else {
-    func_8014F800((s16)(x + 0x14), (s16)(y + 0x17), 0, 0xFFu,
+    drawEncodedTextAt((s16)(x + 0x14), (s16)(y + 0x17), 0, 0xFFu,
                   0x80010000u + (u32)D_800104E2[D_801D1940]);
   }
 
-  func_801AE3F0((s16)px + 0x48, (s16)py + 0x3C, 0x7C, 0x0E, 1, D_80144952);
+  drawFramedTexturedPanel((s16)px + 0x48, (s16)py + 0x3C, 0x7C, 0x0E, 1, clutBank);
   func_801AED54((s16)px + 0x48, (s16)py + 0x3C, 0x7C, 0x0E, 1);
 
   if (D_80144951 == 0) {

@@ -9,7 +9,7 @@ void clearQueuedSlotState(void);
  * InvokeHelperWhenZeroBmagicMagic09803_801EF498 and
  * seedWorkMotionFieldsWhenGlobalWorkByteBIs1BmagicMagic01500_801EFD7C store
  * through and read the same record. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF488
  * @behavior Handler of the work object published at the scratchpad pointer cell
@@ -65,7 +65,7 @@ void stateRampCountdownGlobal(void) {
   if (slots[0x11][0x0A] == 0) {
     u8 *record;
 
-    record = D_801EB4E0;
+    record = record801EB4E0;
     record[0x0B] -= 1;
     clearQueuedSlotState();
   }

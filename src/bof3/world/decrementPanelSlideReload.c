@@ -19,7 +19,7 @@ void decrementPanelSlideReload(void) {
   slideWork[9] = slideWork[9] - 1;
   submitPanelPair((s16)(-40 * scratchpadWorkPointer[9]), 78);
   if (scratchpadWorkPointer[9] == 0) {
-    recordIndex = D_80146888[D_801E3208].unk_02[4];
+    recordIndex = workRecordTable[D_801E3208].unk_02[4];
     if (D_801E2AB8[recordIndex].unk_1C[1] > 1) {
       cue = 0x20C;
     } else {

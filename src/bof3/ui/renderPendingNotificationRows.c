@@ -16,7 +16,7 @@ extern volatile u8 D_80145E5D; /* @source 0x80145E5D @kind unknown */
 extern volatile Commu0507Notification D_80145E60[];
 
 /* Five-byte-stride label table in main RAM. The sibling row drawer at
- * 0x801D1048 hands the address of one entry to func_8014F800 as a row's label
+ * 0x801D1048 hands the address of one entry to drawEncodedTextAt as a row's label
  * pointer, so an entry is a five-character label. */
 extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind table */
 
@@ -25,7 +25,7 @@ extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind table */
 extern u8 D_801490D8[]; /* @source 0x801490D8 @kind unknown */
 
 /* Fixed halfword of the image offset table that sits on the 0x80010000 main-RAM
- * base: added to that base it is the handle func_8014F800 takes as its fifth
+ * base: added to that base it is the handle drawEncodedTextAt takes as its fifth
  * argument, the same way a row handle is formed. */
 extern u16 D_800101D8; /* @source 0x800101D8 @kind data */
 
@@ -42,12 +42,12 @@ typedef struct Commu0507RowEntry {
 extern Commu0507RowEntry D_801D197C[];
 
 /* @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801D14C8
  * @behavior Submits the panel and the eight pending-notification rows of this
  *           overlay's fairy list. It first submits the panel image through
- *           func_8014F800 at (arg0 + 0x52, arg1) with colour 0 and flag 0xFF,
+ *           drawEncodedTextAt at (arg0 + 0x52, arg1) with colour 0 and flag 0xFF,
  *           the handle being the 0x80010000 main-RAM base plus the fixed table
  *           halfword at 0x800101D8. It then walks up to eight queue entries
  *           and stops at the first row whose position, arg2 * 8 + i, the
@@ -80,7 +80,7 @@ void renderPendingNotificationRows(s16 arg0, s16 arg1, u8 arg2) {
     s32 i;
     s32 j;
 
-    func_8014F800(arg0 + 0x52, arg1, 0, 0xFF, 0x80010000u + D_800101D8);
+    drawEncodedTextAt(arg0 + 0x52, arg1, 0, 0xFF, 0x80010000u + D_800101D8);
 
     for (i = 0; i < 8; i++) {
         index = arg2 * 8 + i;
@@ -93,7 +93,7 @@ void renderPendingNotificationRows(s16 arg0, s16 arg1, u8 arg2) {
             }
             D_801490D8[5] = 0;
         }
-        func_8014F800(arg0 + 0x14, (i * 0x10 + 0x1C) + arg1, 0, 0xFF,
+        drawEncodedTextAt(arg0 + 0x14, (i * 0x10 + 0x1C) + arg1, 0, 0xFF,
                       0x80010000u + ((u16*)0x80010000)[D_801D197C[D_80145E60[arg2 * 8 + i].kind].textId]);
     }
 }

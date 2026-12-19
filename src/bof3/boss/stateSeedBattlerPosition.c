@@ -52,7 +52,7 @@ extern void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 /* Shared main-executable resource request helper at 0x8014D6B8, outside this
  * overlay image: this handler passes 3 and drops the result, the same
  * one-argument form this overlay's publishSavedRestorePrevious calls with 2. */
-extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1E0C
  * @behavior Step handler held as entry 10 of the thirteen-word handler run at
@@ -110,6 +110,6 @@ void stateSeedBattlerPosition(void) {
   g_battle_work[0x48] = 0;
   g_battle_work[0x2A] = 0;
   g_battle_work[0x29] = 2;
-  func_8014D6B8(3);
+  selectActiveWorkSequence(3);
   g_battle_work[2]++;
 }

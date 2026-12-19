@@ -10,7 +10,7 @@ void func_8015DF18(u16 arg0);
  * two and calls `jalr` on the selected table word) and calls with no
  * arguments: it queues the front-end cue 0x209 through func_8015DF18 and then
  * advances that work byte by one, so the next frame dispatches entry 1
- * (0x801F7E6C, which claims five records from func_8019601C into the table at
+ * (0x801F7E6C, which claims five records from findFreeRecord into the table at
  * 0x80143FC8 and resolves its own tail by advancing the same byte again). It
  * reads no state other than the pointer cell and writes only that work byte;
  * it takes no arguments, returns nothing of its own and the 0x18-byte frame

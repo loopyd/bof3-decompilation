@@ -12,7 +12,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void renderPanelPadGate(void) {
   WORLD00_AREA030_DRAW_PANEL_ROW(156);
   renderSpriteOptionalIndexed(8, 148, 66);
-  if ((D_80145AA8 & 0x50) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0x50) != 0) {
     /* The fixed-address scratch cursor view, not the named scratchpadWorkPointer symbol:
      * only this representation reproduces the original's constant-in-delay-slot
      * store schedule (li v0,14 before the cursor load). */

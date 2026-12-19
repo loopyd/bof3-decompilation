@@ -15,7 +15,7 @@ s32 sumValueRowPrefix(u8 row, u8 count);
  *           stretches the line's second corner along x by
  *           (arg4 - first) * 57 / (second - first); when they are equal both
  *           corners keep arg0. The colour bytes are 0x80/0/0 and the
- *           primitive is queued through func_8014E5A0(1, 0x10).
+ *           primitive is queued through appendRenderPrim(1, 0x10).
  * @status exact
  * @match 100.00
  * @residual none
@@ -41,5 +41,5 @@ void renderEntryValueLine(u16 arg0, u16 arg1, u8 arg2, u8 arg3, u32 arg4) {
   *(u8*)(primitive + 4) = 0x80;
   *(u8*)(primitive + 5) = 0;
   *(u8*)(primitive + 6) = 0;
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

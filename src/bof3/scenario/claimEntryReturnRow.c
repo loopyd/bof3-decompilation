@@ -8,7 +8,7 @@
  * instead of the per-field absolute symbols the other claim bodies use.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Front-end record allocator of the shared main executable: it answers the
  * index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when every row is
@@ -16,12 +16,12 @@ extern u8 D_80143FC8[];
  * undefined_funcs_auto.txt.
  * @source 0x8019601C
  */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* @source 0x801FD610
  * @behavior Claims one free front-end record for handler selector 0x49 and
  *           hands back its row pointer. The body asks the shared main-executable
- *           allocator func_8019601C for a row index, zero-extends that answer to
+ *           allocator findFreeRecord for a row index, zero-extends that answer to
  *           a byte and forms the row address at 0x80143FC8 plus the index
  *           scaled by the 0x74-byte row stride before it tests anything; unless
  *           the index is 0xFF it then writes row byte 0 with 1, the occupancy
@@ -62,8 +62,8 @@ u8 *claimEntryReturnRow(
   u8 index;
   u8 *row;
 
-  index = func_8019601C();
-  row = &D_80143FC8[(u32)index * 0x74u];
+  index = findFreeRecord();
+  row = &recordTable[(u32)index * 0x74u];
   if (index != 0xFFu) {
     row[0] = 1;
     row[5] = 0x49;

@@ -7,14 +7,14 @@
  *           through renderRowSelectorPanel at the fixed origin (0x6E, 0x4C),
  *           emits the shop panel strip through renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
- *           CLUT-bank byte D_80144952 as the fifth argument and, when the
+ *           CLUT-bank byte clutBank as the fifth argument and, when the
  *           saved-state byte D_8014865C is not the -1 sentinel, submits the
- *           texture row 0x1C at row 0x16 through func_8014F800 with the
+ *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the
  *           constant 0xFF as the fourth argument and the value returned by
  *           func_801502D0(0xA1) as the fifth, then draws the money panel
  *           through drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and
- *           the main-RAM value D_80144F50. It then walks the overlay row index
- *           D_801E60F0 with the pad state D_80145AA8: bit 0x1000 steps the row
+ *           the main-RAM value partyMoney. It then walks the overlay row index
+ *           D_801E60F0 with the pad state GAME_FRONT_PAD_STATE: bit 0x1000 steps the row
  *           down and wraps the byte back to 2 when the decremented value turns
  *           negative, bit 0x4000 steps it up and wraps it back to 0 once it
  *           exceeds 2, and a row that changed plays cue 0x101 through
@@ -22,9 +22,9 @@
  *           clears the frame timer phaseTimer and the overlay flag D_801E60F4
  *           and then either plays cue 0x104 and advances the sub-step byte by
  *           two when the row is not 0, or charges the amount ten times the
- *           byte D_80148699: when the main-RAM value D_80144F50 is below that
+ *           byte D_80148699: when the main-RAM value partyMoney is below that
  *           product it plays cue 0x107 and advances the sub-step by one,
- *           otherwise it plays cue 0x104, subtracts the product from D_80144F50
+ *           otherwise it plays cue 0x104, subtracts the product from partyMoney
  *           and advances by two. On the cancel mask D_80145AC4 it plays cue
  *           0x106, resets phaseTimer, sets D_801E60F4 to 1 and advances the
  *           sub-step by two.
@@ -37,18 +37,18 @@ void stepChargePriceSubstep(void) {
   u8 row;
 
   renderRowSelectorPanel(0x6E, 0x4C);
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (D_8014865C != -1) {
     /* The texture handle is passed in place as the fifth argument of
-     * func_8014F800 instead of through a local: the original keeps it in $v0
+     * drawEncodedTextAt instead of through a local: the original keeps it in $v0
      * and stores it into the outgoing argument slot in the call's delay slot
      * (sibling shape: retreatShopUiSubstep). */
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA1));
-    drawShopMoneyPanel(0x62, 0x28, 0, D_80144F50);
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA1));
+    drawShopMoneyPanel(0x62, 0x28, 0, partyMoney);
   }
   /* The pad state and the current row are read once before the two cursor
    * arms; the original keeps both in registers across them. */
-  pad = D_80145AA8;
+  pad = GAME_FRONT_PAD_STATE;
   row = D_801E60F0;
   if (pad & 0x1000) {
     /* The decrement test is the signed byte test (sll 24 / bgez), so the
@@ -71,7 +71,7 @@ void stepChargePriceSubstep(void) {
    * above: the original reloads it (lhu) before masking it with the two
    * pressed-button masks, and the fresh read is what keeps the second test
    * independent of the cursor arms. */
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     u8 cursor;
 
     cursor = D_801E60F0;
@@ -90,7 +90,7 @@ void stepChargePriceSubstep(void) {
       u32* amount;
 
       units = &D_80148699;
-      amount = (u32*)&D_80144F50;
+      amount = (u32*)&partyMoney;
       if (*amount >= (u32)*units * 10u) {
         func_8015DF18(0x104);
         *amount = *amount - (u32)*units * 10u;
@@ -103,7 +103,7 @@ void stepChargePriceSubstep(void) {
       func_8015DF18(0x104);
       D_80148652 = D_80148652 + 2;
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     phaseTimer = 0;
     D_801E60F4 = 1;

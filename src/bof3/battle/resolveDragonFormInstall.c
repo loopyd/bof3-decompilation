@@ -68,23 +68,23 @@ void resolveDragonFormInstall(void)
   clearMask = 0xFFFE7FFF;
   D_80145FB4[sel[0]].unk_00 &= clearMask;
   clearMask = 0xFFFB84FF;
-  D_80145FB8[sel[0]].flags_00 &= clearMask;
+  battlerFlagRecords[sel[0]].flags_00 &= clearMask;
   func_800A9BD8(sel[0]);
   D_800B6F58 = 0;
   D_800B6F5C = 0;
-  D_80145FB8[sel[0]].flags_00 |= 0x2;
+  battlerFlagRecords[sel[0]].flags_00 |= 0x2;
   form = resolveDragonFormGenes();
   if (form != 0xFF) {
     func_800A7C14(form);
     D_800B6F58 = form + 4;
     if (D_800B6F58 == 8) {
-      D_80145FB8[sel[0]].flags_00 |= 0x10000;
+      battlerFlagRecords[sel[0]].flags_00 |= 0x10000;
     }
     if (D_800B6F58 == 7) {
-      D_80145FB8[sel[0]].flags_00 |= 0x20000;
+      battlerFlagRecords[sel[0]].flags_00 |= 0x20000;
     }
     if (D_800B6F58 == 4) {
-      D_80145FB8[sel[0]].flags_00 |= 0x20000;
+      battlerFlagRecords[sel[0]].flags_00 |= 0x20000;
     }
   } else {
     func_800A6E14(0xFF);

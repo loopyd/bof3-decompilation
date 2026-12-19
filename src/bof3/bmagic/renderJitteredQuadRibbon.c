@@ -30,7 +30,7 @@ extern u16 D_1F80002E; /* @source 0x1F80002E @kind data */
  * four SVECTOR inputs of RotTransPers4. Each address is materialised from its
  * own %hi/%lo pair at every projection, except 0x1F800024, which is the band
  * base the original keeps live in a register. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
 extern u16 D_1F80002C; /* @source 0x1F80002C @kind data */
@@ -181,7 +181,7 @@ void renderJitteredQuadRibbon(
 
     depth_out = &depth;
     flag_out = &flag;
-    RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F80001C,
+    RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
@@ -219,7 +219,7 @@ void renderJitteredQuadRibbon(
 
     depth_out = &depth;
     flag_out = &flag;
-    RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F80001C,
+    RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
@@ -257,7 +257,7 @@ void renderJitteredQuadRibbon(
 
     depth_out = &depth;
     flag_out = &flag;
-    RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F80001C,
+    RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);
@@ -295,7 +295,7 @@ void renderJitteredQuadRibbon(
 
     depth_out = &depth;
     flag_out = &flag;
-    RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F80001C,
+    RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&D_1F80001C,
                   (SVECTOR *)band, (SVECTOR *)&D_1F80002C,
                   (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                   (long *)&prim->x3, depth_out, flag_out);

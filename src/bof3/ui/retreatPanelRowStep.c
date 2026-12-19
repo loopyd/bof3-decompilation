@@ -6,7 +6,7 @@
  *           dispatcher func_8015DF18, emits the shop panel strip through this
  *           EMI's panel strip emitter renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
- *           D_80144952 as the fifth argument, draws the panel row derived from
+ *           clutBank as the fifth argument, draws the panel row derived from
  *           phaseTimer through the row emitter func_801D67B0 at
  *           X = 0x20 - phaseTimer * 80 with the constants 0x30 and 1, then
  *           decrements the frame timer phaseTimer through its address and
@@ -33,7 +33,7 @@ void retreatPanelRowStep(void) {
   if (*timer == 4) {
     func_8015DF18(0x102);
   }
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   func_801D67B0(0x20 - *timer * 80, 0x30, 1);
   next = *timer - 1;
   *timer = next;

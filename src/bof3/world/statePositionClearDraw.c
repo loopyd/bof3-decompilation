@@ -12,7 +12,7 @@ extern u8* scratchWorkCursor;
 /* Overlay draw step of the same work record at 0x801F34A0, lifted as
  * renderWorkVectorQuads. It projects the record words 0x34, 0x38 and 0x3C
  * through RotTrans into the GTE matrix translation, composes the shared
- * rotation matrix D_801492E8 and emits sixteen textured Gouraud quads, so it
+ * rotation matrix workRotationMatrix and emits sixteen textured Gouraud quads, so it
  * takes no arguments and returns nothing. */
 void renderWorkVectorQuads(void);
 

@@ -13,7 +13,7 @@ void stateArmCursorPalette(void) {
   u8* record;
   u8* work;
 
-  func_801C2438();
+  markPaletteRowEntries();
   scratchpadWorkPointer[0x5c] = 1;
   record = scratchpadWorkPointer;
   record[4] = 1;

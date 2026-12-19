@@ -1,7 +1,7 @@
 D_1F800000 = 0x1F800000;
 g_areaWork = 0x1F800044;
 frontModeGate = 0x80143C40;
-D_80143FC8 = 0x80143FC8;
+recordTable = 0x80143FC8;
 frontSelection = 0x80145029;
 paletteStageSerial = 0x80145988;
 areaState = 0x80145FD0;
@@ -12,7 +12,7 @@ currentState = 0x80146250;
 battleDispatchStep = 0x801462E2;
 D_80146865 = 0x80146865;
 D_80146884 = 0x80146884;
-D_80146888 = 0x80146888;
+workRecordTable = 0x80146888;
 counter3 = 0x80146C4C;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;

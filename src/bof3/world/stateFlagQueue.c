@@ -7,7 +7,7 @@
  * @residual none
  */
 void stateFlagQueue(void) {
-  func_801650B4(4, 3, 1, 0);
+  addGroupedEntryQuantity(4, 3, 1, 0);
   func_8015DF18(0x106u);
   func_8015B580((void*)D_8014686C, 0x33u);
 }

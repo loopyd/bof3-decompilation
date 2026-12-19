@@ -9,7 +9,7 @@
  *           frontModeGate reads zero, and every run starts by appending the
  *           fullscreen dim tile through appendFullscreenDimTile. It then divides
  *           on the world/selection id D_80143F00: for the ids 0xBB and 0xC1, and
- *           for 0xBF while the shared scenario-state byte D_80146870 reads 0xE
+ *           for 0xBF while the shared scenario-state byte scenarioState reads 0xE
  *           and flag 5 of the work-context word D_8014686C passes the shared flag
  *           tester func_8015B5D4, it walks the four overlay halfwords D_801E6100
  *           with an unsigned byte counter and calls the main-exe per-entry helper
@@ -18,7 +18,7 @@
  *           main-RAM record index byte frontSelection (the same none-selected value
  *           the battle overlays store there) and picks the group of the
  *           sixteen-byte table D_801E537C - 1 after clearing save flag 0x77 of
- *           the flag bank D_80144F28 through func_8015B5A8 when the id is 0x85,
+ *           the flag bank exeFlagBank through func_8015B5A8 when the id is 0x85,
  *           2 when the id is 0xBF, and 0 otherwise. It then clears the low three
  *           bits of the shared world-flag halfword D_8014625A, stores the mode
  *           slot count func_801BDB7C(0) into the record-count byte D_80146254
@@ -26,16 +26,16 @@
  *           constant 0. While that count is nonzero it walks the 0x140-byte work
  *           records at D_80145E90 in index order: it publishes the record
  *           pointer into the scratchpad work cell 0x1F800044, hands the record's
- *           byte at +0x79 (carried by its own base D_80145F09) and the record
+ *           byte at +0x79 (carried by its own base workRecordField79Table) and the record
  *           index to the shared icon-record helper func_801C1254, requests the
- *           resource named by the record's byte at +0x08 through func_8014D6B8,
+ *           resource named by the record's byte at +0x08 through selectActiveWorkSequence,
  *           copies the three words of the group/slot record
  *           D_801E537C[group * 3 + slot] into the work record's +0x34, +0x38 and
  *           +0x3C words and clears its bytes at +0x01 through +0x04. It finishes
  *           by copying the main-RAM player position words D_80145EC4 and
  *           D_80145EC8 into the shared position pair D_80149308 and D_8014930C,
  *           resetting the shared overlay through func_80153DE8, and submitting
- *           the first word of the record that the pointer table D_8017F974
+ *           the first word of the record that the pointer table selectedRecordPointerTable
  *           selects with D_80143F00 through func_801A3E50. Both arms end by
  *           advancing the UI phase byte D_80148651 by one, which hands the next
  *           frame to entry 2 dimTilePhaseStep2, while a set gate halfword leaves that
@@ -53,7 +53,7 @@
  *           D_80143F00, entering that block once at its head, while this build
  *           hoists the reload above the store, folds the store address into
  *           $at instead of the register the original reuses to derive
- *           D_80144F28, and threads the 0xBF branch past the reload, which
+ *           exeFlagBank, and threads the 0xBF branch past the reload, which
  *           shifts every later label by three instructions. Second, the
  *           four-halfword walk: this build masks the row once and shares that
  *           value between the D_801E6100 index and the func_8016BB6C argument,
@@ -77,7 +77,7 @@ void stateUpRowsTriples(void) {
   }
   appendFullscreenDimTile();
   if (D_80143F00 == 0xBB || D_80143F00 == 0xC1 ||
-      (D_80143F00 == 0xBF && D_80146870 == 0xE &&
+      (D_80143F00 == 0xBF && scenarioState == 0xE &&
        func_8015B5D4(D_8014686C, 5) != 0)) {
     for (row = 0; row < 4; row++) {
       if (D_801E6100[row] != 0) {
@@ -88,7 +88,7 @@ void stateUpRowsTriples(void) {
     group = 0;
     frontSelection = 0xFF;
     if (D_80143F00 == 0x85) {
-      func_8015B5A8(&D_80144F28, 0x77);
+      func_8015B5A8(&exeFlagBank, 0x77);
       group = 1;
     }
     if (D_80143F00 == 0xBF) {
@@ -100,7 +100,7 @@ void stateUpRowsTriples(void) {
     for (i = 0; i < D_80146254; i++) {
       scratchpadWorkRecordState = &workRecordTable[i * 0x140];
       func_801C1254(workRecordField79Table[i * 0x140], i);
-      func_8014D6B8(scratchpadWorkRecordState[8]);
+      selectActiveWorkSequence(scratchpadWorkRecordState[8]);
       *(u32*)(scratchpadWorkRecordState + 0x34) = D_801E537C[group][i][0];
       *(u32*)(scratchpadWorkRecordState + 0x38) = D_801E537C[group][i][1];
       /* The third word keeps its own name because the original loads it before

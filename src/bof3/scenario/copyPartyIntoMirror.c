@@ -10,7 +10,7 @@ void func_801C1630(void);
 
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at D_80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80144908 @kind unknown — six-byte party-id mirror of the live local
  * work records, whose upper three slots are the parallel list at D_8014490B;
  * this callback fills its first three slots. */
@@ -27,7 +27,7 @@ extern u8 D_80146254;
  *           re-arms the overlay effect group and resets one effect slot. The
  *           first loop walks the records based at D_80145E90 with a
  *           zero-extended u8 counter bounded by an unsigned compare against 3
- *           and stores each record's party byte (+0x79, at D_80145F09) into
+ *           and stores each record's party byte (+0x79, at workRecordField79Table) into
  *           D_80144908 at the same index, so the mirror receives the three ids
  *           with no stack snapshot of its own. The second loop over the same
  *           bound then calls func_801C1ABC with the mirror's first three bytes
@@ -67,7 +67,7 @@ extern u8 D_80146254;
 /* Matching note: two things set this body's frame. The scaled stride sits in a
  * separate `offset` local, the form the exact sibling
  * copyRecordPartyBytesThenInvokeHelperScenarioScena0900_801FE234 records for the
- * same D_80145F09 stride: with the product inline in that subscript gcc hoists
+ * same workRecordField79Table stride: with the product inline in that subscript gcc hoists
  * the symbol address into a saved register instead of folding it into $at per
  * iteration. The unused `slots` declaration is an orphan stack slot: the
  * original's 0x20-byte frame reserves eight bytes at $sp+0x10 that no emitted
@@ -89,7 +89,7 @@ void copyPartyIntoMirror(
 
   for (i = 0; i < 3; i++) {
     offset = i * 0x140;
-    D_80144908[i] = D_80145F09[offset];
+    D_80144908[i] = workRecordField79Table[offset];
   }
   for (i = 0; i < 3; i++) {
     func_801C1ABC(D_80144908[i]);

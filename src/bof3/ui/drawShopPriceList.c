@@ -34,9 +34,9 @@ typedef struct ShopPriceListTask {
 
 /* @source 0x801E2F04
  * @behavior shop price list panel of the sliding shop panel: draws the 0xAD by
- *           0x9F shaded rectangle at (x + 3, y + 3) through func_801AE3F0 with
+ *           0x9F shaded rectangle at (x + 3, y + 3) through drawFramedTexturedPanel with
  *           task byte 0xA as the shade and the main-RAM CLUT-bank byte
- *           D_80144952 as the trailing argument, then one row per entry of the
+ *           clutBank as the trailing argument, then one row per entry of the
  *           count-prefixed list the task holds at +0x20. Every entry is a
  *           (kind, index) pair: the row value is lookupShopValueRecord(kind, index)
  *           scaled by task byte 0xB through scaleByPercentFloor and formatted
@@ -44,11 +44,11 @@ typedef struct ShopPriceListTask {
  *           D_801D0E88. The row draws the icon cell
  *           D_801E5E0C[func_80165E04(kind, index) & 0xFF] through func_801AEA80
  *           at (x + 4, y + 3) with the mode byte, the record
- *           func_80165D48(kind, index), masked through func_801AF20C, as the
- *           handle of func_8014F800 at (x + 0xE, y), and the buffer text
- *           through func_80150098 at (x + 0x71, y + 3); both text emitters take
+ *           getEquipRecordBase(kind, index), masked through func_801AF20C, as the
+ *           handle of drawEncodedTextAt at (x + 0xE, y), and the buffer text
+ *           through drawGlyphString at (x + 0x71, y + 3); both text emitters take
  *           the same shade argument. The shade is 7 and the mode byte 1 when
- *           task byte 0xA is nonzero or the main-RAM money word D_80144F50 is
+ *           task byte 0xA is nonzero or the main-RAM money word partyMoney is
  *           below the row value, and 0 and 0 otherwise. Rows step 0xD pixels
  *           down. The highlighted row (index == task byte 0xC) draws twice:
  *           while its shade is 0 it first draws the icon with the mode 1, the
@@ -76,8 +76,8 @@ void drawShopPriceList(PanelTask* task) {
   u8 index;
 
   view = (ShopPriceListTask*)task;
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->field_06 + 3), 0xAD, 0x9F,
-                view->unk_0A, D_80144952);
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->field_06 + 3), 0xAD, 0x9F,
+                view->unk_0A, clutBank);
   list = view->rows;
   y = view->field_06 + 8;
   for (i = 0; i < list->count; i++) {
@@ -86,8 +86,8 @@ void drawShopPriceList(PanelTask* task) {
     base = lookupShopValueRecord(kind, index);
     value = scaleByPercentFloor(base, view->unk_0B);
     icon = func_80165E04(kind, index);
-    record = func_80165D48(kind, index);
-    if (view->unk_0A != 0 || (u32)D_80144F50 < value) {
+    record = getEquipRecordBase(kind, index);
+    if (view->unk_0A != 0 || (u32)partyMoney < value) {
       shade = 7;
       highlight = 1;
     } else {
@@ -99,17 +99,17 @@ void drawShopPriceList(PanelTask* task) {
       if (shade == 0) {
         func_801AEA80((u16)(view->x + 4), (u16)(y + 3),
                       D_801E5E0C[icon & 0xFF], 1);
-        func_8014F800((s16)(view->x + 0xE), (s16)y, 7,
+        drawEncodedTextAt((s16)(view->x + 0xE), (s16)y, 7,
                       (u8)func_801AF20C(record), (u32)record);
-        func_80150098((s16)(view->x + 0x71), (s16)(y + 3), 7, D_80145AD4);
+        drawGlyphString((s16)(view->x + 0x71), (s16)(y + 3), 7, D_80145AD4);
       }
       y -= 2;
     }
     func_801AEA80((u16)(view->x + 4), (u16)(y + 3), D_801E5E0C[icon & 0xFF],
                   highlight);
-    func_8014F800((s16)(view->x + 0xE), (s16)y, shade, (u8)func_801AF20C(record),
+    drawEncodedTextAt((s16)(view->x + 0xE), (s16)y, shade, (u8)func_801AF20C(record),
                   (u32)record);
-    func_80150098((s16)(view->x + 0x71), (s16)(y + 3), shade, D_80145AD4);
+    drawGlyphString((s16)(view->x + 0x71), (s16)(y + 3), shade, D_80145AD4);
     if (i == view->unk_0C) {
       y += 2;
     }

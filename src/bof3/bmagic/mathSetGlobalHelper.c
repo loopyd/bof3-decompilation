@@ -19,8 +19,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
  * The remaining asm spans renderPhasedRecordStage and func_801EF1CC still reference the
  * address, so Splat's generated undefined_syms_auto.txt binds it as
- * D_801EB4E0 and the byte-addressed store below needs the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+ * record801EB4E0 and the byte-addressed store below needs the byte view only. */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF2CC
  * @behavior Entry 9 (index 8, the last word) of this overlay's nine-word
@@ -62,7 +62,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void mathSetGlobalHelper(void) {
   if (--g_battle_work[9] == 0) {
-    D_801EB4E0[0xB] = 0xFF;
+    record801EB4E0[0xB] = 0xFF;
     clearQueuedSlotState();
   }
 }

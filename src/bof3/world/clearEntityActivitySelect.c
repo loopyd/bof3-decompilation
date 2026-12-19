@@ -18,7 +18,7 @@ void clearEntityActivitySelect(void) {
 
   if (D_80146866 == 1) {
     state = g_areaWork;
-    entity = &D_80146888[state->entityIndex];
+    entity = &workRecordTable[state->entityIndex];
     entity->flags &= 0xbf;
     g_areaWork->mode = 2;
   }

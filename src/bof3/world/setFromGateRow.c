@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
-extern u8 D_801448EB; /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EC; /* @source 0x801448EC @kind unknown */
+extern u8 uiMode; /* @source 0x801448EB @kind unknown */
+extern u8 fairyProgress; /* @source 0x801448EC @kind unknown */
 extern u8 D_801448ED; /* @source 0x801448ED @kind unknown */
 extern u8 *D_80148208; /* @source 0x80148208 @kind unknown */
 extern u8 D_801F3940[]; /* @source 0x801F3940 @kind table */
@@ -67,8 +67,8 @@ void setFromGateRow(
   D_801490A8 = 0xFFFF;
   if (D_801490C7 == 3) {
     func_8015C088();
-    D_801448EB = 0xA;
-    D_801448EC = 0x5;
+    uiMode = 0xA;
+    fairyProgress = 0x5;
     D_801448ED = 0xFF;
   }
   record = D_80148208;

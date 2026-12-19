@@ -18,7 +18,7 @@ extern void (*D_801F0D98[])(void); /* @source 0x801F0D98 @kind data */
  * symbol. It reads the work object's bytes 0x09, 0x0B and the screen halfword
  * pair 0x2E/0x30, emits thirty-two passes of four semi-transparent Gouraud
  * quads from g_PrimCursor through SetPolyG4, SetSemiTrans, mathSineFixed and
- * func_8014E5A0, and takes no arguments. */
+ * appendRenderPrim, and takes no arguments. */
 void renderMirroredRibbonInner(void);
 
 /* @source 0x801F0504

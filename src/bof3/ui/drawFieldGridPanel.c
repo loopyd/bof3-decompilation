@@ -1,16 +1,16 @@
 #include "bof3/ui/shop00_internal.h"
 
-/* The record walk advances the table byte D_80144952 by the 0xA4 record size
+/* The record walk advances the table byte clutBank by the 0xA4 record size
  * and reads the three record bytes as fixed displacements from it, so the walk
  * carries a single induction register and the stride add lands in the
  * loop-back delay slot. */
 /* @source 0x801E4E9C
  * @behavior shop panel emitter reached from the panel state dispatcher
  *           dispatchFieldIconState, which forwards the global panel task root: emits the
- *           panel backing through func_801AE3F0 with the task's x/field-6
+ *           panel backing through drawFramedTexturedPanel with the task's x/field-6
  *           halfwords offset by 3, the constants 0x72 and 0x58, the constant 0
- *           and the main-RAM CLUT-bank byte D_80144952. It then walks the eight
- *           0xA4-byte-stride field records at D_80144952 + 0x1B, and for every
+ *           and the main-RAM CLUT-bank byte clutBank. It then walks the eight
+ *           0xA4-byte-stride field records at clutBank + 0x1B, and for every
  *           record whose byte at +2 has bit 0 set and whose byte at +0x16
  *           matches the main-RAM byte D_80148361 it emits the record through
  *           emitShopFieldIcon at the task's x/field-6 coordinates
@@ -32,8 +32,8 @@ void drawFieldGridPanel(PanelTask* task) {
   s32 y;
   u8 i;
 
-  bank = &D_80144952;
-  func_801AE3F0(task->x + 3, task->field_06 + 3, 0x72, 0x58, 0, *bank);
+  bank = &clutBank;
+  drawFramedTexturedPanel(task->x + 3, task->field_06 + 3, 0x72, 0x58, 0, *bank);
   x = 0;
   y = 0;
   for (i = 0; i < 8; i++) {

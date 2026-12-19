@@ -21,7 +21,7 @@ typedef struct ShisuCommandPanelTask {
 /* Shared CLUT-bank byte of the main executable that every SHISU panel passes as
  * the trailing argument of its inset painter.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* The four command codes of this payload's initialized blob, one per command
  * row, read at the row index. The overlay entry at 0x801D1CA4 maps the same
@@ -44,7 +44,7 @@ extern const u8 D_801D978C[]; /* @source 0x801D978C @kind data */
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Command-row emitter of the main executable: the two signed coordinates, the
@@ -59,7 +59,7 @@ extern void func_801AF800(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4,
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1. This
@@ -70,7 +70,7 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
 /* Text drawer of the main executable: the row position, the shade, the glyph
  * width and the glyph-code run. This payload only calls it.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* PsyQ libc string length, called only for its answer here. */
 extern int strlen(const char *arg0);
@@ -109,8 +109,8 @@ extern int strlen(const char *arg0);
 void renderMastersCommandPanel(ShisuCommandPanelTask *task) {
     u8 i;
 
-    func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 3), 0x95, 0xA0, 0,
-                  D_80144952);
+    drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x95, 0xA0, 0,
+                  clutBank);
     i = 0;
     do {
         u8 shade;
@@ -139,10 +139,10 @@ void renderMastersCommandPanel(ShisuCommandPanelTask *task) {
         i++;
     } while (i < 4);
 
-    func_8014F800((s16)(task->x + 0x4E - strlen(D_801D979C) * 4),
+    drawEncodedTextAt((s16)(task->x + 0x4E - strlen(D_801D979C) * 4),
                   (s16)(task->y + 7), 0, 0x10, (u32)D_801D979C);
-    func_801AF390((s16)task->x, (s16)task->y, D_801D9780, 1);
-    func_801AF390((s16)task->x, (s16)task->y, D_801D978C, 1);
+    drawSpriteRecordTable((s16)task->x, (s16)task->y, D_801D9780, 1);
+    drawSpriteRecordTable((s16)task->x, (s16)task->y, D_801D978C, 1);
 
     i = 0;
     do {

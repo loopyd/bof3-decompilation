@@ -18,7 +18,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * invokeHelperAt100AndAdvanceWorkByte2WhenWorkByte9Is10ElseAdd4ToWorkByte9Then
  * DrawAndRunHelperBmagicMagic16103_801EF0E8 declares the same prototype; this
  * call site issues the jal and never tests $v0, so the answer is discarded. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 4) and its result discarded,
@@ -64,7 +64,7 @@ void func_800A9820(u8 arg0);
  * @residual none
  */
 void stateReadinessCountdownAdvance(void) {
-  func_8014DAEC();
+  stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
     func_800AFC98(2, 4);
     func_800A9820(D_80146384);

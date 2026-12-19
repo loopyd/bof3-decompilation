@@ -11,14 +11,14 @@ extern u16 D_801448EE;
 /* Shared progress byte of the same state-entry tuple.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Shared state byte the whole front-end script family switches on; the original
  * reads it with a signed `lb` and dispatches through the leading table data of
  * this payload at 0x801F2C18.
  * @source 0x801448EC @kind data
  */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 
 /* Shared phase byte of the 0x80143BB0 pair the family arms transitions on.
  * @source 0x80143BB0 @kind data
@@ -35,7 +35,7 @@ extern u16 D_80146258;
  * argument of the shared flag helpers below.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared status halfword whose bit 0x80 the 0x10 arm raises.
  * @source 0x801490A4 @kind data
@@ -62,12 +62,12 @@ extern u8 D_80149332;
 /* Shared state byte the 0x32 arm sets to 1.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared pad halfword the 0x0C arm tests after its countdown is below 0x1C2.
  * @source 0x80145AA8 @kind data
  */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 
 /* Shared scenario progress byte the 0x0E and 0x32 arms gate on and the 0x33
  * arm increments. The composed shared symbol map of this target already binds
@@ -100,31 +100,31 @@ void queueMarkerRun(u8* record, u8 mode);
 
 /* @source 0x801F3D28
  * @behavior Front-end progress script of this overlay: it switches on the signed
- *           shared state byte D_801448EC, guarded by an unsigned `sltiu` bound
+ *           shared state byte fairyProgress, guarded by an unsigned `sltiu` bound
  *           of 0x34 so negative values return untouched, and its jump table is
  *           the leading table data of the payload at 0x801F2C18. State 0 runs
  *           the front-end release helper 0x8015C058 and the shared request
  *           0x801BE1B0 with 5 whenever the phase byte D_80143BB0 does not read
- *           2, then clears D_801448EB and D_801448EC. State 0x0A requests 3
+ *           2, then clears uiMode and fairyProgress. State 0x0A requests 3
  *           through 0x80150224, stores 2 into D_80143BB0, clears the countdown
- *           halfword D_801448EE, stores 0x0B into D_801448EC and raises bits 0
+ *           halfword D_801448EE, stores 0x0B into fairyProgress and raises bits 0
  *           to 2 of the mode halfword D_80146258. State 0x0B stores 0x0C into
- *           D_801448EC while D_80143BB0 does not read 2. State 0x0C increments
+ *           fairyProgress while D_80143BB0 does not read 2. State 0x0C increments
  *           the countdown halfword and, while that halfword stays below 0x1C2,
- *           stores 0x14 into D_801448EC when the pad halfword D_80145AA8 reads
+ *           stores 0x14 into fairyProgress when the pad halfword GAME_FRONT_PAD_STATE reads
  *           nonzero; once it reaches 0x1C2 it stores 0x0D instead. State 0x0D
  *           requests 4 through 0x80150224, stores 2 into D_80143BB0, runs
  *           0x801C601C with 2 and stores 0x0E, all while D_80143BB0 does not
  *           read 2. State 0x0E, while g_ScenarioProgress reads 1, clears flag
  *           0x7A through 0x8015B580, queues the marker runs at 0x801F4D9E and
  *           0x801F4D9E + 5 with mode 0, stores 0x3C into the countdown and
- *           0x0F into D_801448EC. State 0x0F decrements the countdown and, at
- *           zero, stores 0x10 into D_801448EC and copies the shared words
+ *           0x0F into fairyProgress. State 0x0F decrements the countdown and, at
+ *           zero, stores 0x10 into fairyProgress and copies the shared words
  *           0x80145EC4 and 0x80145EC8 into 0x80149308 and 0x8014930C. State 0x10,
  *           while the gate byte D_80149332 reads zero, stores 0x14 into
- *           D_801448EC and raises bit 0x80 of the status halfword 0x801490A4.
- *           State 0x14 runs the release helper 0x8015C058, clears D_801448EB and
- *           D_801448EC and clears bits 0 to 2 of the mode halfword. State 0x1E
+ *           fairyProgress and raises bit 0x80 of the status halfword 0x801490A4.
+ *           State 0x14 runs the release helper 0x8015C058, clears uiMode and
+ *           fairyProgress and clears bits 0 to 2 of the mode halfword. State 0x1E
  *           tests flag 0x7B through 0x8015B5D4: when the flag is clear it asks
  *           0x8015B580 for the same flag, queues the runs at 0x801F4DA8 and
  *           0x801F4DA8 + 5 with mode 0, stores 0x3C into the countdown and
@@ -133,9 +133,9 @@ void queueMarkerRun(u8* record, u8 mode);
  *           zero. State 0x28 mirrors state 0x1E against flag 0x7C with the runs
  *           at 0x801F4DB2, the same 0x3C countdown and state 0x29, and the same
  *           0x14 fallback. State 0x32, while g_ScenarioProgress reads 1, stores
- *           1 into D_8014933B, 0x3C into the countdown and 0x33 into the state
+ *           1 into modeAt8014933, 0x3C into the countdown and 0x33 into the state
  *           byte. State 0x33 decrements the countdown and, at zero, clears
- *           D_801448EB and D_801448EC and increments g_ScenarioProgress. Every
+ *           uiMode and fairyProgress and increments g_ScenarioProgress. Every
  *           other value returns untouched. No image word of this target holds
  *           this address and no jal in the payload targets it, so the body is
  *           reached by the overlay loader and takes no arguments; its
@@ -178,25 +178,25 @@ void queueMarkerRun(u8* record, u8 mode);
  */
 void stateProgressScript(
     void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     if (D_80143BB0 != 2) {
       func_8015C058();
       func_801BE1B0(5);
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   case 10:
     func_80150224(3);
     D_80143BB0 = 2;
     D_801448EE = 0;
-    D_801448EC = 0xB;
+    fairyProgress = 0xB;
     D_80146258 |= 7;
     break;
   case 11:
     if (D_80143BB0 != 2) {
-      D_801448EC = 0xC;
+      fairyProgress = 0xC;
     }
     break;
   case 12:
@@ -205,11 +205,11 @@ void stateProgressScript(
 
       *countdown = *countdown + 1;
       if (*countdown < 0x1C2) {
-        if (D_80145AA8 != 0) {
-          D_801448EC = 0x14;
+        if (GAME_FRONT_PAD_STATE != 0) {
+          fairyProgress = 0x14;
         }
       } else {
-        D_801448EC = 0xD;
+        fairyProgress = 0xD;
       }
     }
     break;
@@ -221,17 +221,17 @@ void stateProgressScript(
         func_80150224(4);
         *phase = 2;
         func_801C601C(2);
-        D_801448EC = 0xE;
+        fairyProgress = 0xE;
       }
     }
     break;
   case 14:
     if (g_ScenarioProgress == 1) {
-      func_8015B580((u32)&D_80144F28, 0x7A);
+      func_8015B580((u32)&exeFlagBank, 0x7A);
       queueMarkerRun(D_801F4D9E, 0);
       queueMarkerRun(D_801F4D9E + 5, 0);
       D_801448EE = 0x3C;
-      D_801448EC = 0xF;
+      fairyProgress = 0xF;
     }
     break;
   case 15:
@@ -240,7 +240,7 @@ void stateProgressScript(
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
-        D_801448EC = 0x10;
+        fairyProgress = 0x10;
         D_80149308 = D_80145EC4;
         D_8014930C = D_80145EC8;
       }
@@ -250,25 +250,25 @@ void stateProgressScript(
     if (D_80149332 == 0) {
       u16* status = &D_801490A4;
 
-      D_801448EC = 0x14;
+      fairyProgress = 0x14;
       *status |= 0x80;
     }
     break;
   case 20:
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     D_80146258 &= 0xFFF8;
     break;
   case 30:
-    if (func_8015B5D4((u32)&D_80144F28, 0x7B) == 0) {
-      func_8015B580((u32)&D_80144F28, 0x7B);
+    if (func_8015B5D4((u32)&exeFlagBank, 0x7B) == 0) {
+      func_8015B580((u32)&exeFlagBank, 0x7B);
       queueMarkerRun(D_801F4DA8, 0);
       queueMarkerRun(D_801F4DA8 + 5, 0);
       D_801448EE = 0x3C;
-      D_801448EC = 0x1F;
+      fairyProgress = 0x1F;
     } else {
-      D_801448EC = 0x14;
+      fairyProgress = 0x14;
     }
     break;
   case 31:
@@ -277,19 +277,19 @@ void stateProgressScript(
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
-        D_801448EC = 0x14;
+        fairyProgress = 0x14;
       }
     }
     break;
   case 40:
-    if (func_8015B5D4((u32)&D_80144F28, 0x7C) == 0) {
-      func_8015B580((u32)&D_80144F28, 0x7C);
+    if (func_8015B5D4((u32)&exeFlagBank, 0x7C) == 0) {
+      func_8015B580((u32)&exeFlagBank, 0x7C);
       queueMarkerRun(D_801F4DB2, 0);
       queueMarkerRun(D_801F4DB2 + 5, 0);
       D_801448EE = 0x3C;
-      D_801448EC = 0x29;
+      fairyProgress = 0x29;
     } else {
-      D_801448EC = 0x14;
+      fairyProgress = 0x14;
     }
     break;
   case 41:
@@ -298,15 +298,15 @@ void stateProgressScript(
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
-        D_801448EC = 0x14;
+        fairyProgress = 0x14;
       }
     }
     break;
   case 50:
     if (g_ScenarioProgress == 1) {
-      D_8014933B = 1;
+      modeAt8014933 = 1;
       D_801448EE = 0x3C;
-      D_801448EC = 0x33;
+      fairyProgress = 0x33;
     }
     break;
   case 51:
@@ -317,8 +317,8 @@ void stateProgressScript(
       if (*countdown == 0) {
         u8* progress = &g_ScenarioProgress;
 
-        D_801448EB = 0;
-        D_801448EC = 0;
+        uiMode = 0;
+        fairyProgress = 0;
         *progress = *progress + 1;
       }
     }

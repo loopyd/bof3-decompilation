@@ -17,14 +17,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_80146876; state 4 counts that countdown down, and while it still runs
  * publishes the ramp ((0x130 - remaining) * 0x57943) >> 16 in D_8014932C
  * before advancing to state 5 when it reaches zero; state 5, on progress byte
- * 5, stores the object byte func_8019601C() in scratchpad 0x1F800000 and seeds
+ * 5, stores the object byte findFreeRecord() in scratchpad 0x1F800000 and seeds
  * that object's 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x60, the
  * word -0x34A at +0x64 and the s16 words D_801492DA/D_801492DC at +0x68/+0x6C)
  * unless that byte is 0xFF, then advances to state 6; state 6 repeats that
  * seeding on progress byte 8 (+9 = 0x20, -0x2AC at +0x64), arms the 0x200-frame
  * countdown and advances to state 7; state 7 counts that countdown down,
  * publishing (remaining * 0xD) >> 2 in D_8014932C while it runs, and advances
- * to state 8 at zero; state 8, on progress byte 0xB, runs func_8014ECAC(0) and
+ * to state 8 at zero; state 8, on progress byte 0xB, runs setFrontLocalMode(0) and
  * advances to state 9; state 9, while frontModeGate is clear, clears the effect
  * bank D_8014832E, queues func_80150224(4), arms D_80143BB0 = 2 and queues the
  * front-end cue func_80161CD0(2, 0x64, 0x20) before advancing to state 10;
@@ -96,12 +96,12 @@ void stateProgressCueChain(void) {
             break;
         }
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
-            D_80143FC8[(u32)object_index * 0x74u] = 1u;
+            recordTable[(u32)object_index * 0x74u] = 1u;
             D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
             *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x34a;
             *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -121,12 +121,12 @@ void stateProgressCueChain(void) {
             break;
         }
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
-            D_80143FC8[(u32)object_index * 0x74u] = 1u;
+            recordTable[(u32)object_index * 0x74u] = 1u;
             D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
             *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ac;
             *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -159,7 +159,7 @@ void stateProgressCueChain(void) {
         if (*(u8 *)&g_ScenarioProgress != 0xbu) {
             break;
         }
-        func_8014ECAC(0u);
+        setFrontLocalMode(0u);
         D_80146875 = 9u;
         break;
 

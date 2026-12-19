@@ -1,5 +1,5 @@
 g_battle_work = 0x1F800044;
-D_80145FB8 = 0x80145FB8;
+battlerFlagRecords = 0x80145FB8;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC50;

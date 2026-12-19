@@ -12,7 +12,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * bmagic siblings read the same record through this pointer; this entry copies
  * its 0x27 byte. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFFE8
  * @behavior Overlay step handler: copies byte 0x27 (the elevation byte the
@@ -30,7 +30,7 @@ void stateCopyRecordAdvance(void) {
   u8 *work;
 
   work = g_battle_work;
-  work[0x27] = D_801EB4E0[0x27];
+  work[0x27] = record801EB4E0[0x27];
   work = g_battle_work;
   work[2]++;
 }

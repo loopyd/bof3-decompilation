@@ -9,7 +9,7 @@
  * sprite prims, drawing the top and left edges from texture page 1 and the
  * right and bottom edges from texture page 0 with the red/green/blue channels
  * of palette entry 1 of the CLUT bank byte clutBank, and finally prints the
- * 8-character command label at (x + 8, y + 3) through func_8014F800. The anchor
+ * 8-character command label at (x + 8, y + 3) through drawEncodedTextAt. The anchor
  * comes from the signed halfword at 0x801EAEE8 and the unsigned halfword at
  * 0x801EAEEA selected by that byte, and the label is the 8-byte row of
  * 0x801EAEB0 selected by it (Atk/Abl/Use/Exa/Def/Chg/Esc). Its only in-image
@@ -24,7 +24,7 @@
  * 0x801EAEB0 label address, and each table keeps its own symbol-relative base.
  * The seed copied the statement order, operand forms and cast spelling of the
  * exact twins drawBattlePanelStrip, renderBattlePanelMessage and
- * drawNarrowPanelStrip and added the trailing func_8014F800 label call.
+ * drawNarrowPanelStrip and added the trailing drawEncodedTextAt label call.
  */
 void drawBattleCommandStrip(u32 arg0) {
   s32 offset;
@@ -57,6 +57,6 @@ void drawBattleCommandStrip(u32 arg0) {
                        (s16)(y + 0x10), red, green, blue);
   drawSpriteAbrHalf((s16)(x + 2), (s16)(y + 0x10), (s16)(x + 0x25),
                        (s16)(y + 0x10), red, green, blue);
-  func_8014F800((s16)(x + 8), (s16)(y + 3), 0, 8,
+  drawEncodedTextAt((s16)(x + 8), (s16)(y + 3), 0, 8,
                 (u32)(D_801EAEB0 + offset));
 }

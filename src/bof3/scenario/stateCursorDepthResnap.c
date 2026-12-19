@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * and shows no widening or masking, so this overlay sees a word return.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801FD748
  * @behavior Handler 2 of the three-word handler table at 0x801FE46C, which
@@ -27,7 +27,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           payload holds 0x801FD748, so only that table reaches it. The body
  *           passes the work cursor coordinate pair, words 0x34 and 0x38 already
  *           in signed 16.16 form, to the shared coordinate-pair to depth helper
- *           func_8015477C and sign-extends the answer to a halfword. When that
+ *           sampleMapHeight and sign-extends the answer to a halfword. When that
  *           answer is below the cursor depth halfword 0x3E less 0x240, it
  *           advances the depth halfword by work word 0x14 shifted right eight
  *           bits, adds the caller's sign-extended halfword to work word 0x14
@@ -60,7 +60,7 @@ s32 stateCursorDepthResnap(
     s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 delta) {
   s32 depth;
 
-  depth = (s16)func_8015477C(*(s32*)(D_1F800044 + 0x34),
+  depth = (s16)sampleMapHeight(*(s32*)(D_1F800044 + 0x34),
                              *(s32*)(D_1F800044 + 0x38));
 
   if (depth < *(s16*)(D_1F800044 + 0x3E) - 0x240) {
@@ -70,7 +70,7 @@ s32 stateCursorDepthResnap(
     return 1;
   } else {
     *(s16*)(D_1F800044 + 0x3E) =
-        func_8015477C(*(s32*)(D_1F800044 + 0x34),
+        sampleMapHeight(*(s32*)(D_1F800044 + 0x34),
                       *(s32*)(D_1F800044 + 0x38)) +
         0x240;
     D_1F800044[4] = 0;

@@ -39,7 +39,7 @@ segments:
     - c
     - callIndexedHandler16
     - '@source: src/bof3/boss/callIndexedHandler16.c'
-    - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1AA0 table, which holds this overlay''s three inert handlers. The installer at 0x800C1848 publishes its address into the slot at offset 0xE4 of the record it reaches through D_801EB4E8.'
+    - '@behavior: Byte-indexed overlay dispatcher: masks the index argument with 0xFF, scales it by four and calls the handler selected from the 0x800C1AA0 table, which holds this overlay''s three inert handlers. The installer at 0x800C1848 publishes its address into the slot at offset 0xE4 of the record it reaches through battleCurrentEnemyWork.'
   - - 364
     - c
     - noopHandler

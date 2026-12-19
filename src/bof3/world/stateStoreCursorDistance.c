@@ -9,14 +9,14 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * consumes the returned word before shifting its bits left by 16.
  * @source 0x8015477C @kind function
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F2D5C
  * @behavior Overlay step handler for the projected cursors, reached as entry 0
  *           of the two-entry state-byte-1 handler table based at 0x801F3304: it
  *           loads the work-object pointer published at the scratchpad cell
  *           0x1F800044, passes that object's two cursor words at +0x34 and +0x38
- *           to the shared distance helper func_8015477C, stores the answer
+ *           to the shared distance helper sampleMapHeight, stores the answer
  *           shifted left 16 into the object's third cursor word at +0x3C, and
  *           advances the object's state byte at +1 by one, which hands the step
  *           over to entry 1 of the same table,
@@ -48,7 +48,7 @@ void stateStoreCursorDistance(
   s32 distance;
 
   work = D_1F800044;
-  distance = func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
+  distance = sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
   next = D_1F800044;
   state = next[1];
   *(u32 *)(next + 0x3C) = (u32)distance << 16;

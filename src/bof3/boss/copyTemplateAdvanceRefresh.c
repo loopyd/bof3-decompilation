@@ -26,7 +26,7 @@ extern Boss05516StepTemplate D_800C1858; /* @source 0x800C1858 @kind table */
  * +1 GlobalWorkByte1, and the exact battle lifts of the other overlays spell
  * byte +0xB of the same record GlobalWorkByteB, so this lift uses that
  * vocabulary for the guard byte. */
-extern u8* D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Battle halfword this overlay's step helpers use as the index into a step
  * template: the exact sibling lifts raise it, or store 8 into it to end a step
@@ -42,7 +42,7 @@ extern u8* g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable resource request helper; the sibling battle, world and
  * plchar lifts declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Shared main-executable readiness helper, called here without arguments and
  * with its result discarded. */
@@ -93,10 +93,10 @@ void copyTemplateAdvanceRefresh(
   u8* globalWork;
   Boss05516StepTemplate stepTemplate;
 
-  globalWork = D_801EB4E0;
+  globalWork = record801EB4E0;
   stepTemplate = D_800C1858;
   if (globalWork[0xB] != 0) {
-    func_8014D6B8(stepTemplate.bytes[D_801463BE]);
+    selectActiveWorkSequence(stepTemplate.bytes[D_801463BE]);
     g_battle_work[2]++;
   }
   func_801E30F8();

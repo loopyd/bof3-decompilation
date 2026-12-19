@@ -70,7 +70,7 @@ extern s32          D_80147A90;
 extern u8  D_80143F1D;
 /* @source 0x80143FC8 @kind table — base of the 0x74-byte object rows seeded by
  * the 0x801F7230 secondary controller. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind table — +5 byte field of the same object rows. */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind table — +9 byte field of the same object rows. */
@@ -116,7 +116,7 @@ void game_queue_frontend_cue(u32 cue_id);
 void func_80150224(u32 arg0);
 void func_80154FD8(u32 arg0);
 void func_80154698(void);
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 void func_8015B580(u32 arg0, s32 arg1);
 s32  func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015C088(void);
@@ -124,7 +124,7 @@ void func_8015C100(void);
 void func_80166E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8016C0C0(s32 arg0, s32 arg1);
 void func_80161BBC(u32 slot_id);
-u8   func_8019601C(void);
+u8   findFreeRecord(void);
 void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
@@ -159,6 +159,6 @@ void noopHandler2(void);
 
 /* offset is read once; this preserves its existing volatile or plain view. */
 #define SCENA16_DRAW_TEXT_OFFSET(x, y, offset) \
-  (func_8014F800((x), (y), 0, 0xffu, SCENA16_VRAM_BASE + (u32)(offset)))
+  (drawEncodedTextAt((x), (y), 0, 0xffu, SCENA16_VRAM_BASE + (u32)(offset)))
 
 #endif

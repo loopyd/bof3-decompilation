@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * prototype. The original keeps only the returned byte as the ready test, so
  * the declared return type is that byte. Splat binds the address through this
  * target's generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EF694
  * @behavior Step handler of this overlay's handler run: the word at
@@ -24,7 +24,7 @@ extern u8 func_8014DAEC(void);
  *           callWorkStepTable selects, and no
  *           jal in this payload names this function, so the table word is its
  *           only incoming path. Per call it runs the shared readiness helper
- *           func_8014DAEC and tests the returned byte zero-extended (andi 0xff,
+ *           stepActiveWorkSequence and tests the returned byte zero-extended (andi 0xff,
  *           beqz); the body writes nothing while the helper reports not ready.
  *           Once it reports ready the handler re-materializes the work-object
  *           pointer cell at 0x1F800044 and stores 8 into the work object's byte
@@ -47,7 +47,7 @@ extern u8 func_8014DAEC(void);
  * @residual none
  */
 void seedCountdownWhenReady(void) {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     D_1F800044[9] = 8;
     D_1F800044[2]++;
   }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
-extern void func_8014E5A0(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
+extern void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 @kind function */
 extern void renderRotatedEllipseFan(VECTOR* point, s16 width, s16 height, u16 angle, u8 shade0, u8 shade1); /* @source 0x801D1FF8 @kind function */
 
 /* @source 0x801D230C
@@ -26,7 +26,7 @@ void renderWorkEllipseFan(void) {
 
   tpage = GetTPage(0, 1, 0x380, 0x100);
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, tpage, 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
   work = SPAD_PTR_SLOT(u8, 0x44u);
   point.vx = *(s32*)(work + 0x34);
   point.vy = *(s32*)(work + 0x38);

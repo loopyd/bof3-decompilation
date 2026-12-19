@@ -18,7 +18,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * BmagicMagic00800_801F1400 declare the same prototype. This body calls it on
  * both arms and tests the returned byte truncated to eight bits on the second
  * one. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 4) on both arms and its result
@@ -40,10 +40,10 @@ void func_8014D290(void);
  *           decrements that object's unsigned byte 9 in place (lbu / addiu -1
  *           / sb), testing the stored byte truncated to eight bits (andi 0xFF /
  *           bnez). When that countdown reaches zero it invokes the shared
- *           readiness helper func_8014DAEC, discards the returned byte, and
+ *           readiness helper stepActiveWorkSequence, discards the returned byte, and
  *           then invokes the shared helper func_800AFC98 with the constant pair
  *           (2, 4). While the countdown is still non-zero it invokes
- *           func_8014DAEC again and tests the returned byte truncated to eight
+ *           stepActiveWorkSequence again and tests the returned byte truncated to eight
  *           bits: a zero answer leaves the rest of the body, so only the
  *           service call at the tail runs, while a non-zero answer invokes
  *           func_800AFC98(2, 4), re-reads the pointer cell and stores 0 into
@@ -68,9 +68,9 @@ void func_8014D290(void);
 void decrementPairReadinessReady(
     void) {
   if (--g_battle_work[9] == 0) {
-    func_8014DAEC();
+    stepActiveWorkSequence();
     func_800AFC98(2, 4);
-  } else if (func_8014DAEC() != 0) {
+  } else if (stepActiveWorkSequence() != 0) {
     func_800AFC98(2, 4);
     g_battle_work[9] = 0;
   } else {

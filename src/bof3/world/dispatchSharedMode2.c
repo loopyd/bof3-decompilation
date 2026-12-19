@@ -7,17 +7,17 @@
  * 0x801448EC its progress byte; the family name below keeps the mode wording
  * its four reviewed siblings in world02/area111, world03/area148,
  * world04/area188 and world04/area191 use for the same byte and table base. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared phase byte the first arm waits on. 0x8019FA28 latches it to 5 and
  * the sibling arms of this family latch it to 2. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared state-entry byte the reset tail clears beside the mode byte. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared main-RAM flag bank the mode-11 arm sets bit 0x91 of. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared scenario progress byte the mode-11 and mode-12 arms gate on. */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
@@ -77,27 +77,27 @@ void func_8015C058(void);
  * @residual none
  */
 void dispatchSharedMode(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     if (D_80143BB0 == 2) {
       return;
     }
-    D_801448EC = 1;
+    fairyProgress = 1;
     return;
   case 1:
     resolveFrontSelection(0xA7, 0xB0000, 0x698000, 0x89);
     goto reset;
   case 10:
     func_801C601C(0);
-    D_801448EC = 11;
+    fairyProgress = 11;
     return;
   case 11:
     if (g_ScenarioProgress != 1) {
       return;
     }
     func_8015DF18(0x204);
-    func_8015B580(&D_80144F28, 0x91);
-    D_801448EC = 12;
+    func_8015B580(&exeFlagBank, 0x91);
+    fairyProgress = 12;
     return;
   case 12:
     {
@@ -111,7 +111,7 @@ void dispatchSharedMode(void) {
       *progress = 0;
     }
   reset:
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
   }
 }

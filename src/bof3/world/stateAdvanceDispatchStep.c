@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F3230
  * @behavior Handler entry 0 of the three-entry work-byte-2 dispatch table at
@@ -23,7 +23,7 @@ void stateAdvanceDispatchStep(void) {
   u8* work;
   u8 state;
 
-  if (D_8014933B == 1) {
+  if (modeAt8014933 == 1) {
     scratchpadWorkRecord[0xB] = 0;
     work = scratchpadWorkRecord;
     state = work[2];

@@ -6,7 +6,7 @@ extern volatile u8 D_80145E98; /* @source 0x80145E98 @kind unknown */
 
 /* Shared main-RAM flag bank the claim tests and arms through the three flag
  * helpers below. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind unknown */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind unknown */
 
 typedef struct ClaimCueRecordRowEntry {
   u8 field_00;
@@ -20,7 +20,7 @@ typedef struct ClaimCueRecordRowEntry {
 extern ClaimCueRecordRowEntry D_801F63CC[]; /* @source 0x801F63CC @kind data */
 
 /* Shared 0x74-byte-stride front-end record table this claim seeds. */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind unknown */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind unknown */
 
 /* Shared main-executable flag helpers: 0x8015B5D4 tests a bank bit,
  * 0x8015B5F4 sets it, 0x8015B580 clears it, 0x8015DF18 queues a cue and
@@ -30,7 +30,7 @@ u32  func_8015B5D4(void* flag_bank, u8 bit_index);
 void func_8015B5F4(void* flag_bank, u8 bit_index);
 void func_8015B580(void* flag_bank, u8 bit_index);
 void func_8015DF18(u16 cue);
-s32  func_8019601C(void);
+s32  findFreeRecord(void);
 
 /* @source 0x801F4F60
  * @behavior Overlay cue-table claim callback referenced from the main
@@ -40,9 +40,9 @@ s32  func_8019601C(void);
  *           whose byte 2 masked with 0x0F equals the shared key byte
  *           0x80145E98; if none matches it returns 0. On a match it returns 0
  *           when the shared flag tester func_8015B5D4 reports bank
- *           &D_80144F28 bit 0x1C set, otherwise it arms the matching entry's
+ *           &exeFlagBank bit 0x1C set, otherwise it arms the matching entry's
  *           own flag bit through func_8015B5F4, queues cue 0x206 through
- *           func_8015DF18, and asks the allocator func_8019601C for a
+ *           func_8015DF18, and asks the allocator findFreeRecord for a
  *           front-end record index. When that answer is not 0xFF it clears
  *           bank bit 0x1C through func_8015B580 and seeds the 0x74-byte-stride
  *           record row at 0x80143FC8: byte 0 to 1, byte 1 to 0, byte 5 to
@@ -75,21 +75,21 @@ s32 claimCueRecordRow(s32 arg0, s32 arg1) {
   if (i == 4) {
     return 0;
   }
-  if (func_8015B5D4(&D_80144F28, 0x1C) != 0) {
+  if (func_8015B5D4(&exeFlagBank, 0x1C) != 0) {
     return 0;
   }
-  func_8015B5F4(&D_80144F28, D_801F63CC[i].field_03);
+  func_8015B5F4(&exeFlagBank, D_801F63CC[i].field_03);
   func_8015DF18(0x206);
-  slot = (u8)func_8019601C();
+  slot = (u8)findFreeRecord();
   if (slot != 0xFF) {
-    func_8015B580(&D_80144F28, 0x1C);
+    func_8015B580(&exeFlagBank, 0x1C);
     row = (u32)slot * 0x74;
-    D_80143FC8[row + 5] = 0x18;
-    D_80143FC8[row + 0x0B] = 0x1B;
-    D_80143FC8[row + 1] = 0;
-    D_80143FC8[row] = 1;
-    *(u16*)(D_80143FC8 + row + 0x36) = D_801F63CC[i].field_00;
-    *(u16*)(D_80143FC8 + row + 0x3A) = D_801F63CC[i].field_01;
+    recordTable[row + 5] = 0x18;
+    recordTable[row + 0x0B] = 0x1B;
+    recordTable[row + 1] = 0;
+    recordTable[row] = 1;
+    *(u16*)(recordTable + row + 0x36) = D_801F63CC[i].field_00;
+    *(u16*)(recordTable + row + 0x3A) = D_801F63CC[i].field_01;
   }
   return 1;
 }

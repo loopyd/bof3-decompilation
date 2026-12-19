@@ -7,8 +7,8 @@
 extern u8 D_801448ED; /* @source 0x801448ED @kind unknown */
 
 /* Shared state-entry bytes the reset step of the same selectors clears. */
-extern u8 D_801448EC; /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EB; /* @source 0x801448EB @kind unknown */
+extern u8 fairyProgress; /* @source 0x801448EC @kind unknown */
+extern u8 uiMode; /* @source 0x801448EB @kind unknown */
 
 /* Shared small mode byte: this overlay's handlers read it as an index scaled by
  * four into the pointer table 0x80148210, as a bound-tested value below 8, and
@@ -83,7 +83,7 @@ void queueSelectorReleaseSelectors(void) {
     }
   }
   func_8015C058();
-  D_801448EB = 0;
-  D_801448EC = 0;
+  uiMode = 0;
+  fairyProgress = 0;
   D_801448ED = 0;
 }

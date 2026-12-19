@@ -39,7 +39,7 @@ extern u8 D_801F4A81[];
  * sign-extends with the `sll`/`sra` pair before negating it.
  * @source 0x8015477C
  */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 /* Render helper of this payload, still an `asm` span at 0x801F31BC at the time
  * of this lift: the handlers of the state-byte-2 runs of this payload end in
@@ -57,7 +57,7 @@ extern void renderSignedScaleQuads(void);
  *           Republishes record halfwords +0x36 and +0x3A from the stride-2 byte
  *           pair table at 0x801F4A80 and 0x801F4A81, both at two times the row
  *           index. Hands the record position pair at +0x34 and +0x38 to the
- *           shared distance helper func_8015477C, halves the returned signed
+ *           shared distance helper sampleMapHeight, halves the returned signed
  *           distance with the sign-fixup sequence, subtracts the unsigned row
  *           term distanceTermTable[index] and stores that into record halfword +0x3E.
  *           Stores the word row term D_801F4A70[index] into record word +0x20,
@@ -109,7 +109,7 @@ void stateStoreDistanceTerm(
   D_1F800044[8] = (y == 0);
   FIELD_REF(u16, D_1F800044, 0x36) = D_801F4A80[x * 2];
   FIELD_REF(u16, D_1F800044, 0x3A) = D_801F4A81[x * 2];
-  distance = func_8015477C(FIELD_REF(u32, D_1F800044, 0x34),
+  distance = sampleMapHeight(FIELD_REF(u32, D_1F800044, 0x34),
                            FIELD_REF(u32, D_1F800044, 0x38));
   FIELD_REF(u16, D_1F800044, 0x3E) = -distance / 2 - distanceTermTable[x];
   FIELD_REF(u32, D_1F800044, 0x20) = D_801F4A70[x];

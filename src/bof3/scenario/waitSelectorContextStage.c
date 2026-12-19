@@ -10,7 +10,7 @@ extern s8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_80161D20(s32 arg0);
@@ -41,7 +41,7 @@ void func_801C16B8(void);
  * byte. Sub-state 0xA requests front selector context seed 0 with the two
  * 16.16 context words 0x5C0000 and 0x498000 and kind 0x86 through
  * resolveFrontSelection and advances to 0xB. Sub-state 0xB, at progress byte 0xC, runs
- * the shared front-end mode setter func_8014ECAC(0) and advances to 0xC.
+ * the shared front-end mode setter setFrontLocalMode(0) and advances to 0xC.
  * Sub-state 0xC, while the shared gate halfword D_80143C40 reads 0, clears the
  * effect bank byte D_8014832E, runs the shared field-record reinitializer
  * func_801C16B8, stops the shared front-end cue through func_80161D20 with the
@@ -49,7 +49,7 @@ void func_801C16B8(void);
  * through func_801636A0 and advances to 0xD. Sub-state 0xD, unless the
  * frontend-transition predicate func_80163EA0 reports a nonzero low byte,
  * finishes that cue through func_80161D74 with D_80145029, arms the effect bank
- * byte D_8014832E to 0x1F, runs func_8014ECAC(1) and advances to 0xE.
+ * byte D_8014832E to 0x1F, runs setFrontLocalMode(1) and advances to 0xE.
  * Sub-state 0xE, while D_80143C40 reads 0, sets scenario flag bit 0xB through
  * func_8015B580 on D_8014686C, advances to 0xF and raises g_ScenarioProgress.
  * Sub-state 0xF, at progress byte 0, publishes the record reached through the
@@ -124,7 +124,7 @@ void waitSelectorContextStage(
     if (g_ScenarioProgress != 0xCu) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0xCu;
     break;
   case 0xC:
@@ -143,7 +143,7 @@ void waitSelectorContextStage(
     }
     func_80161D74(D_80145029);
     D_8014832E = 0x1Fu;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0xEu;
     break;
   case 0xE: {

@@ -13,7 +13,7 @@ extern u8* workRecordCursor1F800044;
  * address names.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared flag tester of the main executable: reads the bit its second argument
  * selects in the flag bank its first argument addresses and reports it as a
@@ -26,7 +26,7 @@ extern s32 func_8015B5D4(u32 flag_bank, s32 bit_index);
  * handlers. Its own bytes take a grid row index and an 8-pixel column index,
  * build the 0x8 by 0x78 rect x = 0x240 + row * 0x40 + (column + 1) * 8,
  * y = 0x160 at +0x10 of its frame, hand that rect to SetDrawMove with the
- * primitive published in g_PrimCursor and then call func_8014E5A0(6, 0x18);
+ * primitive published in g_PrimCursor and then call appendRenderPrim(6, 0x18);
  * both argument roles stay described by that arithmetic because the emitter is
  * unlifted.
  * @source 0x801F41F0
@@ -103,7 +103,7 @@ void stateMoveBlockFlag(
   clearWork[0x09] = 0;
   gateWork = workRecordCursor1F800044;
   if (FIELD_REF(s16, gateWork, 0x36) == 0 &&
-      func_8015B5D4((u32)&D_80144F28, 0xD) != 0) {
+      func_8015B5D4((u32)&exeFlagBank, 0xD) != 0) {
     renderSetDrawOrigin(0, 3);
     stateWork = workRecordCursor1F800044;
     stateWork[0x02] = 3;

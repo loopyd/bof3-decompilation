@@ -2,7 +2,7 @@
 
 /* Shared battle flag byte whose 0x2 bit selects the record setup of this
  * hook, like the sibling state switches of this overlay. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared battle flag byte four above the battle flag halfword 0x801462E8; this
  * hook tests bit 0x1 to skip the owner-2 record setup and bit 0x40 to choose
@@ -47,12 +47,12 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Shared main-executable resource request helpers: 0x8014D6B8 requests one
  * resource by id, and 0x8014D6DC is the two-argument resource/count form. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 void func_8014D6DC(s32 resource, s32 count); /* @source 0x8014D6DC */
 
 /* Shared main-executable scene transition helper at 0x801C1DF0, run with
  * argument 1 on every path of this hook. */
-void func_801C1DF0(s32 arg0); /* @source 0x801C1DF0 */
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 
 /* @source 0x800C243C
  * @behavior Second member of this overlay's battle hook trio, published into
@@ -65,19 +65,19 @@ void func_801C1DF0(s32 arg0); /* @source 0x801C1DF0 */
  * clearOwnerRecordFlag40(2), publishes the record func_800AC754(2) returns into
  * the scratchpad pointer cell 0x1F800044, applies main lookup record 0xF9,
  * clears bit 0 of that record's byte +0x24, tests bit 0x40 of 0x801462ED and
- * requests resource 1 through func_8014D6B8 when that bit is set or runs
+ * requests resource 1 through selectActiveWorkSequence when that bit is set or runs
  * func_8014D6DC(5, 4) when it is clear, then stores 1 into the record's byte
  * +0x2A. On every clear-flag path it then clears owner record 1 through
  * clearOwnerRecordFlag40(1), publishes the record func_800AC754(1) returns into
  * 0x1F800044, applies main lookup record 0xEF, requests resource 0 through
- * func_8014D6B8 and copies the halfword pair 0x801EB7A0 / 0x801EB7A2 into that
+ * selectActiveWorkSequence and copies the halfword pair 0x801EB7A0 / 0x801EB7A2 into that
  * record's +0x58 and +0x5A; then it clears owner record 0 through
  * clearOwnerRecordFlag40(0), publishes func_800AC754(0), applies main lookup
  * record 0xEE, requests resource 0 and copies the halfword pair 0x801EB688 /
  * 0x801EB68A into that record's +0x58 and +0x5A. Every store through the
  * cursor re-reads the cell, and the two halfword stores of one pair share one
  * loaded base. Every path then runs the shared tail: it calls
- * func_801C1DF0(1), raises bit 0x40 of 0x80145FD0 and stores 6 into
+ * dispatchSceneHandler(1), raises bit 0x40 of 0x80145FD0 and stores 6 into
  * battleModeState 0x80146255 when g_ScenarioProgress reads 0x14 and 7
  * otherwise. The 0x18-byte frame keeps $ra at 0x10; it takes no arguments and
  * returns nothing.
@@ -88,14 +88,14 @@ void func_801C1DF0(s32 arg0); /* @source 0x801C1DF0 */
 void setupBattleOwnerRecords(void) {
   u8 *record;
 
-  if ((D_80146328 & 0x2u) == 0) {
+  if ((battleStateFlags & 0x2u) == 0) {
     if ((D_801462ED & 0x1u) == 0) {
       clearOwnerRecordFlag40(2);
       D_1F800044 = func_800AC754(2);
       applyMainLookupRecord(0xF9);
       D_1F800044[0x24] &= 0xFE;
       if ((D_801462ED & 0x40u) != 0) {
-        func_8014D6B8(1);
+        selectActiveWorkSequence(1);
       } else {
         func_8014D6DC(5, 4);
       }
@@ -104,19 +104,19 @@ void setupBattleOwnerRecords(void) {
     clearOwnerRecordFlag40(1);
     D_1F800044 = func_800AC754(1);
     applyMainLookupRecord(0xEF);
-    func_8014D6B8(0);
+    selectActiveWorkSequence(0);
     record = D_1F800044;
     *(u16 *)(record + 0x58) = D_801EB7A0;
     *(u16 *)(record + 0x5A) = D_801EB7A2;
     clearOwnerRecordFlag40(0);
     D_1F800044 = func_800AC754(0);
     applyMainLookupRecord(0xEE);
-    func_8014D6B8(0);
+    selectActiveWorkSequence(0);
     record = D_1F800044;
     *(u16 *)(record + 0x58) = D_801EB688;
     *(u16 *)(record + 0x5A) = D_801EB68A;
   }
-  func_801C1DF0(1);
+  dispatchSceneHandler(1);
   {
     u8 *flags = &D_80145FD0;
 

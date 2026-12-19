@@ -1,6 +1,6 @@
 #include "bof3/world/area00813_internal.h"
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 extern void func_8015DF18(u16 cue);
 
 /* @source 0x801F3010
@@ -28,7 +28,7 @@ void stateCueSelect(void) {
   g_areaWork = &areaState;
   D_801460E8 |= 0x40;
   func_8015DF18(0x20E);
-  func_8014D6B8(0x57);
+  selectActiveWorkSequence(0x57);
   g_areaWork = previous;
   previous->mode = 7;
 }

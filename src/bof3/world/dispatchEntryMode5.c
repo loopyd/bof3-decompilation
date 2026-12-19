@@ -3,13 +3,13 @@
 /* Shared front-end mode byte this overlay steps. The dispatch reads it with
  * lb, so the array base is read through a signed byte pointer while the
  * advance arm reloads it unsigned before incrementing. */
-extern u8 D_801448EC[]; /* @source 0x801448EC @kind data */
+extern u8 fairyProgress[]; /* @source 0x801448EC @kind data */
 
 /* Shared phase byte the advance arm latches to 2 and the release arm tests. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared state-entry tuple bytes the release arm clears. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 D_801448ED; /* @source 0x801448ED @kind data */
 
 /* Shared context seed compared with the local action table. */
@@ -41,7 +41,7 @@ void func_8015C088(void);
 void dispatchEntryMode(void) {
   s32 index;
 
-  switch (*(s8*)D_801448EC) {
+  switch (*(s8*)fairyProgress) {
   case 0:
     func_8015C088();
     for (index = 0; index < 4; index++) {
@@ -51,15 +51,15 @@ void dispatchEntryMode(void) {
     }
     func_80150224((s16)(index + 1));
     D_80143BB0 = 2;
-    D_801448EC[0] = D_801448EC[0] + 1;
+    fairyProgress[0] = fairyProgress[0] + 1;
     break;
   case 1:
     if (D_80143BB0 == 2) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC[0] = 0;
+    uiMode = 0;
+    fairyProgress[0] = 0;
     D_801448ED = 0;
     break;
   }

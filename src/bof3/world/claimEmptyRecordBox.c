@@ -7,7 +7,7 @@ extern volatile u8 D_80145E98; /* @source 0x80145E98 @kind unknown */
 
 /* Shared main-RAM flag bank the claim tests and toggles through the two flag
  * helpers below. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Record table of this payload at 0x801F3CEC: three 4-byte entries whose bytes
  * 0 and 1 are the two arguments to match, byte 2 the key byte the entry
@@ -110,7 +110,7 @@ s32 claimEmptyRecordBox(s32 arg0, s32 arg1) {
       }
     }
   }
-  bank = &D_80144F28;
+  bank = &exeFlagBank;
   if (func_8015B5D4((u32)bank, 0x1C) != 0) {
     return 0;
   }

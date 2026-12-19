@@ -20,12 +20,12 @@ extern u8 D_80143BB0;
  * the table base never becomes a hoisted register and every store re-forms its
  * own address from the scaled work index. The generated
  * undefined_syms_auto.txt rows bind these names. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FC9[];
 extern u8 D_80143FCD[];
-extern u8 D_80143FFC[];
-extern u8 D_80144000[];
-extern u8 D_80144004[];
+extern u8 effectGridXCoordinates[];
+extern u8 effectGridYCoordinates[];
+extern u8 effectRowGridSamples[];
 
 /* Front-end work-record run of the shared EXE image, published by the claim
  * arm as the work record. */
@@ -33,7 +33,7 @@ extern u8 D_80145E90[];
 
 /* Selected-battler class byte of the shared EXE image. This body uses it as a
  * mode gate in two arms and does not write it. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 /* Published work-record pointer cell of the shared EXE image. */
 extern u8 *D_80146250;
@@ -46,7 +46,7 @@ extern u8 g_ScenarioProgress;
 /* Twelve-byte name buffer of the shared EXE image and the terminator byte the
  * body clears directly after it. */
 extern u8 D_801490D8[];
-extern u8 D_801490E4;
+extern u8 itemNameTerminator;
 
 /* Scratchpad byte 0 of the shared main executable. Case 0 stores the claimed
  * work index there and re-reads it for every record store, because a store
@@ -69,7 +69,7 @@ extern u8 D_801FAECC[]; /* @source 0x801FAECC @kind data */
 /* Shared front-end record allocator of the shared EXE image: it answers the
  * work index of the record it just seeded, which is the byte this body
  * publishes in scratchpad byte 0. */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Shared no-argument helper of the shared EXE image. This body passes a
  * literal zero and discards any result. */
@@ -91,12 +91,12 @@ extern void func_80150224(u32 arg0);
  * answers an unsigned byte. Case 5 asks about entry 0 of stream 0x23 with 9
  * and 0 and keeps only whether the answer is nonzero; case 0x15 asks about
  * entry 0 of stream 0x56 with 1 and 0 and discards the answer. */
-extern u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 
 /* Local name helper of the shared EXE image: it answers the pointer to the
  * name selected by the two arguments. Case 5 asks for entry 0 of stream 0x23
  * and copies exactly twelve bytes from the answer. */
-extern u8 *func_80165D48(s32 arg0, u8 arg1);
+extern u8 *getEquipRecordBase(s32 arg0, u8 arg1);
 
 /* Shared sound-cue dispatcher of the main executable, bound by this target's
  * own map. Both case 6 and case 0x14 dispatch cue 0x106. */
@@ -126,11 +126,11 @@ claimEndPointerReset(
  * 7 through 0x13 and 0x16 through 0x31 are the table words that point at the
  * body exit, so those values return without touching any byte.
  *
- * Sub-state 0 first gates on the shared class byte D_80145F09: while it is not
+ * Sub-state 0 first gates on the shared class byte workRecordField79Table: while it is not
  * 6 the arm stores 0x32 in the sub-state byte and stops. Otherwise it asks the
- * shared allocator func_8019601C (0x8019601C) for a work index, publishes it
+ * shared allocator findFreeRecord (0x8019601C) for a work index, publishes it
  * in scratchpad byte 0 and stops if the masked index reads 0xFF. It then seeds
- * that front-end record through the shared table D_80143FC8 (0x80143FC8) at
+ * that front-end record through the shared table recordTable (0x80143FC8) at
  * the 0x74-byte stride the multiply expands to: byte 0 = 1, byte 5 = 0x34,
  * word 0x34 = 0x250000, word 0x38 = 0xB0000 and word 0x3C = 0x5000000, each
  * store re-reading the index from scratchpad byte 0. One rand roll masked to
@@ -146,21 +146,21 @@ claimEndPointerReset(
  * func_801C308C with 0, runs func_8016813C with 1 and 6, then dispatches cue
  * 0xD9 through func_80150284. Sub-state 2, while the mode byte D_80143BB0
  * (0x80143BB0) is not 2, stores 0x32 in the sub-state byte. Sub-state 5 asks
- * func_801650B4 about entry 0 of stream 0x23: a non-zero answer queues action
+ * addGroupedEntryQuantity about entry 0 of stream 0x23: a non-zero answer queues action
  * 0x42 through func_80150224 (0x80150224), stores 2 in the mode byte and
  * advances the sub-state byte to 6, while a zero answer copies the twelve-byte
- * name func_80165D48 (0x80165D48) answers for entry 0 of stream 0x23 through
+ * name getEquipRecordBase (0x80165D48) answers for entry 0 of stream 0x23 through
  * strncpy into the shared name buffer D_801490D8 (0x801490D8), clears the
- * terminator byte D_801490E4 (0x801490E4), dispatches cue 3 through
+ * terminator byte itemNameTerminator (0x801490E4), dispatches cue 3 through
  * func_80150284, stores 2 in the mode byte and advances the sub-state byte to
  * 2. Both halves of sub-state 1 and 5 end in one shared cue-dispatch tail that
  * stores 2 in the mode byte and in the sub-state byte.
  *
  * Sub-state 6, while the mode byte is not 2, dispatches cue 0x106 and stores
- * 0x32 in the sub-state byte. Sub-state 0x14, once the class byte D_80145F09
+ * 0x32 in the sub-state byte. Sub-state 0x14, once the class byte workRecordField79Table
  * reads 7, dispatches cue 0x106, queues action 0 through func_80150224, stores
  * 2 in the mode byte and advances the sub-state byte to 0x15; before that it
- * stores 0x32. Sub-state 0x15, while the mode byte is not 2, asks func_801650B4
+ * stores 0x32. Sub-state 0x15, while the mode byte is not 2, asks addGroupedEntryQuantity
  * about entry 0 of stream 0x56 with 1 and 0, discards the answer and stores
  * 0x32 in the sub-state byte. Sub-state 0x32 is the clearing tail: it runs the
  * shared overlay release helper func_8015C058 (0x8015C058) and then clears the
@@ -195,21 +195,21 @@ void statePrimary4Stages(void) {
 
   switch (D_80146875) {
   case 0:
-    if (D_80145F09 != 6u) {
+    if (workRecordField79Table != 6u) {
       D_80146875 = 0x32u;
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index == 0xFF) {
       break;
     }
-    D_80143FC8[(u32)index * 0x74u] = 1;
+    recordTable[(u32)index * 0x74u] = 1;
     D_80143FCD[(u32)slot[0] * 0x74u] = 0x34;
-    *(u32 *)(D_80143FFC + (u32)slot[0] * 0x74u) = 0x250000;
-    *(u32 *)(D_80144000 + (u32)slot[0] * 0x74u) = 0xB0000;
-    *(u32 *)(D_80144004 + (u32)slot[0] * 0x74u) = 0x5000000;
+    *(u32 *)(effectGridXCoordinates + (u32)slot[0] * 0x74u) = 0x250000;
+    *(u32 *)(effectGridYCoordinates + (u32)slot[0] * 0x74u) = 0xB0000;
+    *(u32 *)(effectRowGridSamples + (u32)slot[0] * 0x74u) = 0x5000000;
     roll = rand() & 0xF;
     D_80143FC9[(u32)slot[0] * 0x74u] = D_801FAECC[roll];
     switch (D_801FAECC[roll]) {
@@ -245,10 +245,10 @@ void statePrimary4Stages(void) {
     D_80146875 = 0x32u;
     break;
   case 5:
-    if ((func_801650B4(0, 0x23, 9, 0) & 0xFF) == 0) {
-      name = func_80165D48(0, 0x23);
+    if ((addGroupedEntryQuantity(0, 0x23, 9, 0) & 0xFF) == 0) {
+      name = getEquipRecordBase(0, 0x23);
       strncpy(D_801490D8, name, 12);
-      D_801490E4 = 0;
+      itemNameTerminator = 0;
       func_80150284(3);
       D_80143BB0 = 2u;
       D_80146875 = 2u;
@@ -266,7 +266,7 @@ void statePrimary4Stages(void) {
     D_80146875 = 0x32u;
     break;
   case 0x14:
-    if (D_80145F09 != 7u) {
+    if (workRecordField79Table != 7u) {
       D_80146875 = 0x32u;
       break;
     }
@@ -279,7 +279,7 @@ void statePrimary4Stages(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    func_801650B4(0, 0x56, 1, 0);
+    addGroupedEntryQuantity(0, 0x56, 1, 0);
     D_80146875 = 0x32u;
     break;
   case 0x32:

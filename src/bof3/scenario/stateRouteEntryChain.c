@@ -14,14 +14,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * idle; state 3 raises flag 0x180 in the mode word D_80146258, queues
  * func_80150224(0xE), arms D_80143BB0 = 2 and advances to state 4; state 4,
  * once D_80143BB0 leaves 2, stores progress byte 0x1E, arms the effect bank
- * D_8014832E = 0x1F, runs func_8014ECAC(3), rebases the D_80143F7C/D_80149308
+ * D_8014832E = 0x1F, runs setFrontLocalMode(3), rebases the D_80143F7C/D_80149308
  * pair to 0x2F0000 and the D_80143F80/D_8014930C pair to 0x1D0000, runs
  * func_80153DE8, commits D_80143F84 = 0x5800000, runs func_80154FD8(0x580) and
  * seeds D_801492D8 = -0x30A, D_801492DC = 0x180, D_8014932C = 0x480 and the
  * 0x1E-frame countdown D_80146876 before advancing to state 5; state 5, while
  * the gate word frontModeGate is clear, decrements that countdown and, at zero,
  * reruns func_801C601C(2), recommits D_80143F84 = 0x5800000, runs
- * func_80154FD8 with the re-read high halfword of that committed word, stores the object byte func_8019601C() in
+ * func_80154FD8 with the re-read high halfword of that committed word, stores the object byte findFreeRecord() in
  * scratchpad 0x1F800000 and seeds that object's 0x74-byte row at 0x80143FC8
  * (+0 = 1, +5 = 0x13, word -0x2AA at +0x64, lh D_801492DA at +0x68, word 0x200
  * at +0x6C, +9 = 0x20) unless that byte is 0xFF, then reloads the countdown
@@ -71,7 +71,7 @@ void stateRouteEntryChain(void) {
         }
         *(u8 *)&g_ScenarioProgress = 0x1eu;
         D_8014832E = 0x1fu;
-        func_8014ECAC(3u);
+        setFrontLocalMode(3u);
         D_80143F7C = 0x2f0000;
         D_80149308 = 0x2f0000u;
         D_80143F80 = 0x1d0000;
@@ -109,12 +109,12 @@ void stateRouteEntryChain(void) {
          * through this same-object byte view, which keeps the frame-scale read
          * after the store; a second symbol name let gcc hoist it ahead. */
         func_80154FD8(*(s16 *)((u8 *)&D_80143F84 + 2u));
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
-            D_80143FC8[(u32)object_index * 0x74u] = 1u;
+            recordTable[(u32)object_index * 0x74u] = 1u;
             D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
             *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2aa;
             *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;

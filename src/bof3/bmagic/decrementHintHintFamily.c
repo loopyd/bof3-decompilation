@@ -18,8 +18,8 @@ extern u8 D_801462EC; /* @source 0x801462EC @kind unknown */
  * the class byte at +0x79 and the flag word at +0x128. The original reaches each
  * with its own displacement (lui $at,%hi(X) / addu at,at,index*0x140 / load
  * %lo(X)(at)), so both keep a flat symbol instead of one shared record base. */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind data */
-extern u8 D_80145FB8[]; /* @source 0x80145FB8 @kind data */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
+extern u8 battlerFlagRecords[]; /* @source 0x80145FB8 @kind data */
 
 /* Shared main-executable helpers, both outside this payload and both bound by
  * the generated undefined_funcs_auto.txt rather than by a map row: the EMI
@@ -80,8 +80,8 @@ void decrementHintHintFamily(void) {
         count = D_80146254;
         for (i = 0; i < count; i++) {
             offset = i * 0x140;
-            if ((D_80145F09[offset] == 4) &&
-                ((*(u32 *)&D_80145FB8[offset] & 1) != 0)) {
+            if ((workRecordField79Table[offset] == 4) &&
+                ((*(u32 *)&battlerFlagRecords[offset] & 1) != 0)) {
                 found = 1;
             }
         }

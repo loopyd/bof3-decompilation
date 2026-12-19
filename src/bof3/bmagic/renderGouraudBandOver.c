@@ -17,7 +17,7 @@ extern volatile s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern volatile s32 D_1F800004; /* @source 0x1F800004 @kind data */
 extern volatile s32 D_1F800008; /* @source 0x1F800008 @kind data */
 extern volatile s32 D_1F80000C; /* @source 0x1F80000C @kind data */
-extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared main-executable helper that queues the primitive the shared cursor
  * holds; it takes the band origin's x and y, the output list and the primitive
@@ -125,17 +125,17 @@ void renderGouraudBandOver(
   D_1F80000C = ((u8*)g_battle_work)[0x0a];
   *(s32*)&D_1F800008 = rand() & 0x3f;
   i = 1;
-  D_1F800014.vx = 0;
+  scratchpadVectors.vx = 0;
   rotation_or_product = mathSineFixed(D_1F800004) * *base;
-  D_1F800014.vz = 0;
+  scratchpadVectors.vz = 0;
   stage = (s32*)(base + 1);
   count_or_ready = stage[2];
   count_or_ready = i < count_or_ready;
   sample_or_scale = rotation_or_product >> 12;
-  D_1F800014.vy = (s16)sample_or_scale;
+  scratchpadVectors.vy = (s16)sample_or_scale;
   while (count_or_ready) {
-    origin_x = ((s32)D_1F800014.vx >> 3) + FIELD_REF(s32, g_battle_work, 0x34u);
-    origin_y = ((s32)D_1F800014.vy >> 3) + FIELD_REF(s32, g_battle_work, 0x38u);
+    origin_x = ((s32)scratchpadVectors.vx >> 3) + FIELD_REF(s32, g_battle_work, 0x34u);
+    origin_y = ((s32)scratchpadVectors.vy >> 3) + FIELD_REF(s32, g_battle_work, 0x38u);
     if (GetGraphType() == 1 || GetGraphType() == 2) {
       graph_value = 0x2a5;
     } else {
@@ -149,7 +149,7 @@ void renderGouraudBandOver(
     func_8017AA94(prim);
     SetSemiTrans(prim, 1);
 
-    RotTransPers(&D_1F800014, (long*)(prim + 8), (long*)&projected,
+    RotTransPers(&scratchpadVectors, (long*)(prim + 8), (long*)&projected,
                  (long*)&depth);
 
     if (rand() & 1) {
@@ -159,14 +159,14 @@ void renderGouraudBandOver(
     }
 
     phase = (s32)((s32)(((((u8*)g_battle_work)[0x0b]) + i + 2) & 0x0fu) << 8);
-    D_1F800014.vx = 0;
+    scratchpadVectors.vx = 0;
     stage[0] = phase;
     rotation_or_product = mathSineFixed(phase);
     sample_or_scale = stage[-1];
-    D_1F800014.vy = (s16)((rotation_or_product * sample_or_scale) >> 12);
-    D_1F800014.vz = (s16)(-(i << 6));
+    scratchpadVectors.vy = (s16)((rotation_or_product * sample_or_scale) >> 12);
+    scratchpadVectors.vz = (s16)(-(i << 6));
 
-    RotTransPers(&D_1F800014, (long*)(prim + 0x10), (long*)&projected,
+    RotTransPers(&scratchpadVectors, (long*)(prim + 0x10), (long*)&projected,
                  (long*)&depth);
 
     prim[4] = stage[1];

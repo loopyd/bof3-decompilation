@@ -4,7 +4,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern s32 mathSineFixed(s32 phase);
 extern s32 mathCosineFixed(s32 phase);
 extern s32 GetGraphType(void);
@@ -54,7 +54,7 @@ void renderThirtyGouraudRadii(void) {
   SPAD_REF(u16, 0x0Cu) = work[0xA] * 6;
   SPAD_REF(u16, 0x0Eu) = work[0xA] * 6;
 
-  mid = &D_1F800014;
+  mid = &scratchpadVectors;
   *mid = (mathSineFixed(0) * D_1F800002) >> 12;
   SPAD_REF(s16, 0x16u) = (mathCosineFixed(0) * D_1F800002) >> 12;
   SPAD_REF(s16, 0x20u) = -64;

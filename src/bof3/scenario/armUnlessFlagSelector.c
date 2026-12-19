@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 extern u16 D_80145AB8;
 extern u8 D_8014623B;
 extern u32 D_8014686C;
@@ -37,7 +37,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * front-end phase byte D_80143BB0 (0x80143BB0, read with lbu) leaves 2, sets
  * scenario flag bit 0x13 of the shared flag word D_8014686C (0x8014686C, read
  * with lw) through func_8015B580 and falls into the shared clearing tail.
- * Sub-state 5, while the halfword flag pair D_80145AA8 and D_80145AB8
+ * Sub-state 5, while the halfword flag pair GAME_FRONT_PAD_STATE and D_80145AB8
  * (0x80145AA8 and 0x80145AB8, both read with lhu) has no bit in common and the
  * front-end phase byte reads 0, clears the shared scenario progress byte
  * g_ScenarioProgress (0x80146864), advances the sub-state byte to 6, and only
@@ -79,7 +79,7 @@ void armUnlessFlagSelector(void) {
     func_8015B580(D_8014686C, 0x13);
     break;
   case 5:
-    if ((D_80145AA8 & D_80145AB8) != 0u) {
+    if ((GAME_FRONT_PAD_STATE & D_80145AB8) != 0u) {
       return;
     }
     if (D_80143BB0 != 0u) {

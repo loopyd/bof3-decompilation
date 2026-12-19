@@ -62,7 +62,7 @@ extern u8 D_80146134;
  * The original addresses every store with a `lui`/`addu` base plus the row
  * offset, so each cell is declared as a byte base.
  * @source 0x80143FC8 @kind table */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind table */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind table */
@@ -104,7 +104,7 @@ void dispatchSceneHandler(s32 arg0);
 void func_801BE1B0(s32 arg0);
 void func_801C601C(s32 arg0);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F817C
  * @behavior Per-frame state-1 handler of this overlay's three-word progress
@@ -143,7 +143,7 @@ u8 func_8019601C(void);
  *   zero, clears the progress word, disarms through func_801C601C(0), clears
  *   bit 0x20 of the three record flags D_80145EB4, D_80145FF4 and D_80146134,
  *   and claims up to two front-end records from the shared allocator
- *   func_8019601C. Each allocator answer is published in scratchpad byte
+ *   findFreeRecord. Each allocator answer is published in scratchpad byte
  *   0x1F800000 before it is tested, so a full table still leaves that byte
  *   holding 0xFF, and only an answer other than 0xFF seeds a row: occupancy 1
  *   at row byte 0 and the handler selector 0x13 (first claim) or 0x2E (second
@@ -278,20 +278,20 @@ void commitStagesRouteSteps(
         D_80145FF4 &= 0xDF;
         D_80146134 &= 0xDF;
         slot = D_1F800000;
-        index = func_8019601C();
+        index = findFreeRecord();
         *slot = index;
         if (index != 0xFFu) {
-          D_80143FC8[*slot * 0x74u] = 1;
+          recordTable[*slot * 0x74u] = 1;
           D_80143FCD[*slot * 0x74u] = 0x13;
           *(s32 *)(D_8014402C + *slot * 0x74u) = -0xC6;
           *(s32 *)(D_80144030 + *slot * 0x74u) = D_801492DA;
           *(s32 *)(D_80144034 + *slot * 0x74u) = D_801492DC;
           D_80143FD1[*slot * 0x74u] = 0x40;
         }
-        index = func_8019601C();
+        index = findFreeRecord();
         *slot = index;
         if (index != 0xFFu) {
-          D_80143FC8[*slot * 0x74u] = 1;
+          recordTable[*slot * 0x74u] = 1;
           D_80143FCD[*slot * 0x74u] = 0x2E;
         }
       }

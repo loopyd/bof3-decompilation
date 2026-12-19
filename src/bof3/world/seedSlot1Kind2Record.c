@@ -8,7 +8,7 @@ extern s16 D_80146000; /* @source 0x80146000 @kind unknown */
 extern u8 D_801F3424[]; /* @source 0x801F3424 @kind table */
 
 /* Shared front-end record allocator and seeder at 0x8015CB18: takes the next
- * free 0x74-byte record index from func_8019601C and fills record byte +0 = 1,
+ * free 0x74-byte record index from findFreeRecord and fills record byte +0 = 1,
  * byte +5 = 6, byte +6 = arg0, word +0x0C = (s8)arg1, word +0x10 = (s8)arg2,
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.

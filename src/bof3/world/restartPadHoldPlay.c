@@ -4,10 +4,10 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* @source 0x801DB8F0
  * @behavior AREA030 selection-panel step handler, entry 7 of the local
  *           work-record step table 0x801E2268: while the shared pad state
- *           D_80145AA8 carries the 0x40 bit it reloads byte 9 of the work
+ *           GAME_FRONT_PAD_STATE carries the 0x40 bit it reloads byte 9 of the work
  *           record published at the scratchpad cursor 0x1F800044 from the
  *           halfword at +0x90 of the active 0x98-byte work record
- *           D_80146888[D_801E3208], otherwise it advances that byte by one;
+ *           workRecordTable[D_801E3208], otherwise it advances that byte by one;
  *           it then submits the panel pair at y 78, configures the sprite at
  *           0x80 at y 91 with the packed selector from byte 6 of the active record, draws that
  *           record byte together with the countdown through renderSlidingAmountSummary,
@@ -29,16 +29,16 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void restartPadHoldPlay(void) {
   u8* work;
 
-  if (D_80145AA8 & 0x40) {
-    scratchpadWorkPointer[9] = *(u16*)&D_80146888[D_801E3208].unk_90[0];
+  if (GAME_FRONT_PAD_STATE & 0x40) {
+    scratchpadWorkPointer[9] = *(u16*)&workRecordTable[D_801E3208].unk_90[0];
   } else {
     work = scratchpadWorkPointer;
     work[9] = work[9] + 1;
   }
   submitPanelPair(0, 78);
-  configureSpriteClut(0x80, 91, D_80146888[D_801E3208].unk_02[4]);
-  renderSlidingAmountSummary(D_80146888[D_801E3208].unk_02[4], scratchpadWorkPointer[9], 0);
-  if (scratchpadWorkPointer[9] == *(u16*)&D_80146888[D_801E3208].unk_90[0]) {
+  configureSpriteClut(0x80, 91, workRecordTable[D_801E3208].unk_02[4]);
+  renderSlidingAmountSummary(workRecordTable[D_801E3208].unk_02[4], scratchpadWorkPointer[9], 0);
+  if (scratchpadWorkPointer[9] == *(u16*)&workRecordTable[D_801E3208].unk_90[0]) {
     if (D_801E3214) {
       func_8015DF18(0x20D);
     }

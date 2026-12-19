@@ -64,7 +64,7 @@ check_two:
     D_80145E93[*cursor * 0x140] = D_801CD4AC[mode_index + 2];
     D_80145E94[*cursor * 0x140] = D_801CD4AC[mode_index + 3];
     offset = *cursor * 0x140;
-    D_80145FBC[offset] &= 0xFD;
+    partyStatModifiers[offset] &= 0xFD;
   }
   next = *cursor + 1;
   *cursor = next;

@@ -25,12 +25,12 @@ extern u8 D_80143BB0;
  * keeps only the returned byte as the ready test, so the declared return type is
  * that byte.
  */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper, outside this payload; the
  * sibling plchar lifts declare the same prototype and pass a resource id.
  */
-void func_8014D6B8(u32 flag);
+void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the shared EXE image, outside this
  * payload; the sibling lifts of this payload call it the same way.
@@ -59,8 +59,8 @@ void func_80166C48(u8* row, u32 flag);
  *           pointer cell and writes 2 into byte 0x0B so the dispatch below takes
  *           its ready arm in the same invocation. The dispatch re-reads the cell
  *           for the new value: byte 0x0B == 2 polls the shared readiness helper
- *           func_8014DAEC and, once that helper answers nonzero, passes work byte
- *           0x08 to the shared resource request helper func_8014D6B8 and writes
+ *           stepActiveWorkSequence and, once that helper answers nonzero, passes work byte
+ *           0x08 to the shared resource request helper selectActiveWorkSequence and writes
  *           3 into byte 0x0B; byte 0x0B == 0 only polls the same readiness
  *           helper and reports done as soon as it answers nonzero; every other
  *           value runs the shared no-argument update helper advanceFrontWorkSequence. The
@@ -99,8 +99,8 @@ void passThroughResourceDone2(
   step = D_1F800044[0xB];
   if (step != 0) {
     if (step == 2) {
-      if (func_8014DAEC()) {
-        func_8014D6B8(D_1F800044[8]);
+      if (stepActiveWorkSequence()) {
+        selectActiveWorkSequence(D_1F800044[8]);
         D_1F800044[0xB] = 3;
       }
     } else {
@@ -110,7 +110,7 @@ void passThroughResourceDone2(
       done = 1;
     }
   } else {
-    if (func_8014DAEC()) {
+    if (stepActiveWorkSequence()) {
       done = 1;
     }
   }

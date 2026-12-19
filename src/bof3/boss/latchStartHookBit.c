@@ -2,7 +2,7 @@
 
 /* Shared battle flag byte of the main executable: the original loads it with
  * `lbu` and tests bit 0x2. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared byte of the main executable at 0x8014864C, which this hook latches to
  * the literal 2 and the battle clear routine 0x801D67EC resets to zero. */
@@ -38,7 +38,7 @@ void func_80150224(s32 action); /* @source 0x80150224 */
 u32 latchStartHookBit(
     u8 mode) {
   if (mode == 0) {
-    if ((D_80146328 & 0x2) != 0) {
+    if ((battleStateFlags & 0x2) != 0) {
       D_8014864C = 2;
       func_80150224(0x19);
     }

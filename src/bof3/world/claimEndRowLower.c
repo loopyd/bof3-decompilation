@@ -7,7 +7,7 @@
  * keeps its own address-derived symbol: row byte 0 is the occupancy flag at
  * 0x80143FC8, row byte 5 the handler selector at 0x80143FCD and row byte 9 the
  * anchored byte at 0x80143FD1. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 
@@ -21,10 +21,10 @@ extern u8* D_80146884;
  * answers the index of the next free 0x74-byte row of the front-end record
  * table, or 0xFF when every row is occupied. This body masks the answer to a
  * byte itself, so the byte-wide return type rides on the caller's own andi. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F2D54
- * @behavior Overlay record claim: asks the shared allocator func_8019601C for a
+ * @behavior Overlay record claim: asks the shared allocator findFreeRecord for a
  * frame of the front-end record table at 0x80143FC8 and masks the answer to a
  * byte. When that index is not 0xFF it seeds the row: 1 in the occupancy byte at
  * 0x80143FC8, 0x36 in the handler selector at 0x80143FCD and 0 in the anchored
@@ -53,10 +53,10 @@ void claimEndRowLower(
     void) {
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
 
   if (index != 0xffu) {
-    D_80143FC8[(u32)index * 0x74u] = 1u;
+    recordTable[(u32)index * 0x74u] = 1u;
     D_80143FCD[(u32)index * 0x74u] = 0x36u;
     D_80143FD1[(u32)index * 0x74u] = 0u;
   } else {

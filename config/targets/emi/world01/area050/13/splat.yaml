@@ -57,7 +57,7 @@ segments:
     - c
     - setupFrontendCursorRow
     - '@source: src/bof3/world/setupFrontendCursorRow2.c'
-    - '@behavior: Runs the shared front-end startup helper D_8015C088 and then stores 4 into the shared front-end state selector byte D_801448EB and 4 into the shared second state byte D_801448ED, leaving the middle byte D_801448EC untouched, and returns 0.'
+    - '@behavior: Runs the shared front-end startup helper D_8015C088 and then stores 4 into the shared front-end state selector byte uiMode and 4 into the shared second state byte D_801448ED, leaving the middle byte fairyProgress untouched, and returns 0.'
 - - 468
   - bin
   - tail

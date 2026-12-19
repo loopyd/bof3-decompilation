@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u8 D_801448ED;
 
 /* @source 0x801F2C04
@@ -32,8 +32,8 @@ extern u8 D_801448ED;
 void setProgress5GateClear(void) {
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
-    D_801448EB = 0xA;
-    D_801448EC = 5;
+    uiMode = 0xA;
+    fairyProgress = 5;
     D_801448ED = 0xFF;
   }
 }

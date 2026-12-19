@@ -12,7 +12,7 @@ extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
  * binds the address through the generated undefined_syms_auto.txt row, so no
  * map row is needed; both accesses here read a word field, so the declaration
  * keeps the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the samples of a 12-bit
  * turn in the fixed-point scale the products elsewhere divide out, with the
@@ -25,7 +25,7 @@ s32 mathCosineFixed(s32 arg0);
  * @behavior Step handler of the bmagic effect record published through the
  * pointer cell at 0x801F1054. It adds 0x20 to the record 12-bit halfword angle
  * at offset 0x0E inside 0x1000, stores that sum back, hands it to the shared
- * rotator at 0x801782FC, and stores the shared battle word at D_801EB4E0 offset
+ * rotator at 0x801782FC, and stores the shared battle word at record801EB4E0 offset
  * 0x34 plus that rotator result shifted left five into the record word at
  * offset 0x10. The second shared rotator at 0x801783C8 receives the record
  * signed halfword at offset 0x0E, and its result shifted left five is added to
@@ -61,10 +61,10 @@ void stepAngleProjectCounters(void) {
   step = mathSineFixed(angle);
   record2 = D_801F1054;
   FIELD_REF(u32, record2, 0x10) =
-      FIELD_REF(u32, D_801EB4E0, 0x34) + (step << 5);
+      FIELD_REF(u32, record801EB4E0, 0x34) + (step << 5);
   step = mathCosineFixed((s32)FIELD_REF(s16, record2, 0x0E));
   record3 = D_801F1054;
-  position = FIELD_REF(u32, D_801EB4E0, 0x38);
+  position = FIELD_REF(u32, record801EB4E0, 0x38);
   FIELD_REF(u8, record3, 0x09) += 2;
   record4 = D_801F1054;
   FIELD_REF(u32, record3, 0x14) = position + (step << 5);

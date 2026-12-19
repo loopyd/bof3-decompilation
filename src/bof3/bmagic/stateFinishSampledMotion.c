@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM outside this overlay image,
  * bound by the generated undefined-symbol map. Only byte 0x0B is decremented
  * here, immediately before the work head is cleared. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Overlay-family angular samplers at 0x801782FC and 0x801783C8: each takes the
  * twelve-bit phase held in work word 0x14 and answers one axis sample in the
@@ -56,7 +56,7 @@ void stateFinishSampledMotion(void) {
   next = g_battle_work;
   *(u16 *)(work2 + 0x30) += (sample * 0x18) >> 12;
   if (next[9] == 0x14) {
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     stateClearWorkHead();
   }
 }

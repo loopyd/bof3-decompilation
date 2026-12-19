@@ -10,7 +10,7 @@ extern u16 D_80146876;
  * rows based at 0x80143FC8. This body addresses every field through its own
  * absolute symbol, because the original re-materialises the row base and adds
  * the scaled row offset for each access, so each field base stays separate. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind data */
@@ -40,12 +40,12 @@ extern u8 effectRowIndex; /* @source 0x801FE554 @kind data */
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared main-executable grid sampler. It bounds the signed 16.16 input pair
  * by byte dimensions, then selects and scales signed cell samples. */
-s32 func_8015477C(s32 arg0, s32 arg1);
+s32 sampleMapHeight(s32 arg0, s32 arg1);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
 void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
@@ -68,14 +68,14 @@ void func_801A78F8(void);
  * runs the shared helper func_801BE1B0(2), sets the shared scenario progress
  * byte g_ScenarioProgress (0x80146864) to 0x20 and advances to 1. Sub-state 1,
  * once that progress byte reads 0x25, asks the shared front-end record allocator
- * func_8019601C for a row, stores the answer in the overlay-local byte
+ * findFreeRecord for a row, stores the answer in the overlay-local byte
  * effectRowIndex and, unless that byte is 0xFF, seeds the 0x74-byte row at
  * 0x80143FC8: row byte 0 takes 1, row byte 5 takes the handler selector 0x13,
  * row word 0x64 takes -0x3C8, row word 0x6C takes 0xF8, row byte 9 takes 0x30
  * and row word 0x68 takes the signed position halfword D_801492DA, then it
  * advances to 2. Sub-state 2, once the progress byte reads 0x26, allocates and
  * seeds a row the same way with selector 0x2B, row word 0x34 = 0x238000, row
- * word 0x38 = 0x1F8000 and row word 0x3C = the answer of func_8015477C re-read
+ * word 0x38 = 0x1F8000 and row word 0x3C = the answer of sampleMapHeight re-read
  * from row word 0x34 and 0x1F8000, shifted left 16, and then, whether or not a
  * row was free, arms the shared countdown halfword D_80146876 to 0x5F and
  * advances to 3. Sub-states 3, 9 and 11 decrement that countdown and, on it
@@ -126,12 +126,12 @@ void waitRecordsThroughSteps(
     break;
   case 1:
     if (g_ScenarioProgress == 0x25) {
-      index = func_8019601C();
+      index = findFreeRecord();
       effectRowIndex = index;
       if (index != 0xFFu) {
         u32 row;
 
-        D_80143FC8[effectRowIndex * 0x74] = 1;
+        recordTable[effectRowIndex * 0x74] = 1;
         D_80143FCD[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
         *(s32*)(D_8014402C + row) = -0x3C8;
@@ -144,18 +144,18 @@ void waitRecordsThroughSteps(
     break;
   case 2:
     if (g_ScenarioProgress == 0x26) {
-      index = func_8019601C();
+      index = findFreeRecord();
       effectRowIndex = index;
       if (index != 0xFFu) {
         u32 row;
 
-        D_80143FC8[effectRowIndex * 0x74] = 1;
+        recordTable[effectRowIndex * 0x74] = 1;
         D_80143FCD[effectRowIndex * 0x74] = 0x2B;
         row = effectRowIndex * 0x74;
         *(s32*)(effectGridXCoordinates + row) = 0x238000;
         *(s32*)(effectGridYCoordinates + row) = 0x1F8000;
         *(s32*)(effectRowGridSamples + effectRowIndex * 0x74) =
-            func_8015477C(*(s32*)(effectGridXCoordinates + row), 0x1F8000) << 16;
+            sampleMapHeight(*(s32*)(effectGridXCoordinates + row), 0x1F8000) << 16;
       }
       D_80146876 = 0x5F;
       D_80146875 = 3;
@@ -174,12 +174,12 @@ void waitRecordsThroughSteps(
   }
   case 4:
     if (g_ScenarioProgress == 0x28) {
-      index = func_8019601C();
+      index = findFreeRecord();
       effectRowIndex = index;
       if (index != 0xFFu) {
         u32 row;
 
-        D_80143FC8[effectRowIndex * 0x74] = 1;
+        recordTable[effectRowIndex * 0x74] = 1;
         D_80143FCD[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
         *(s32*)(D_8014402C + row) = D_801492D8;
@@ -200,12 +200,12 @@ void waitRecordsThroughSteps(
     u16 *countdown = &D_80146876;
 
     if (--*countdown == 0) {
-      index = func_8019601C();
+      index = findFreeRecord();
       effectRowIndex = index;
       if (index != 0xFFu) {
         u32 row;
 
-        D_80143FC8[effectRowIndex * 0x74] = 1;
+        recordTable[effectRowIndex * 0x74] = 1;
         D_80143FCD[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
         *(s32*)(D_8014402C + row) = D_801492D8;
@@ -221,12 +221,12 @@ void waitRecordsThroughSteps(
     u32 row;
 
     row = effectRowIndex * 0x74;
-    if ((D_80143FC8[row] & 1) == 0) {
-      index = func_8019601C();
+    if ((recordTable[row] & 1) == 0) {
+      index = findFreeRecord();
       effectRowIndex = index;
       if (index != 0xFFu) {
         row = effectRowIndex * 0x74;
-        D_80143FC8[row] = 1;
+        recordTable[row] = 1;
         D_80143FCD[effectRowIndex * 0x74] = 0x13;
         row = effectRowIndex * 0x74;
         *(s32*)(D_8014402C + row) = -0x2AA;

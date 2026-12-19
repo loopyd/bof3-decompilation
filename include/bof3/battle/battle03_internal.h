@@ -323,7 +323,7 @@ extern volatile AbilityObject       ABILITY_OBJECTS[]; /* @source 0x801CA70C @ki
 extern volatile u8                  localBattlerCount; /* @source 0x801462F0 @kind unknown */
 extern volatile u16                 D_801EC2EE; /* @source 0x801EC2EE @kind unknown */
 extern Battle03TemplateRecord       D_80144968[]; /* @source 0x80144968 @kind unknown */
-extern volatile Battle03FlagRecord D_80145FB8[]; /* @source 0x80145FB8 @kind unknown */
+extern volatile Battle03FlagRecord battlerFlagRecords[]; /* @source 0x80145FB8 @kind unknown */
 extern volatile Battle03LocalHalfRecord D_80145F28[]; /* @source 0x80145F28 @kind unknown */
 extern volatile Battle03EnemyHalfRecord enemyThresholdValues[]; /* @source 0x801EB6D8 @kind unknown */
 extern volatile Battle03EnemyWordRecord D_801EB734[]; /* @source 0x801EB734 @kind unknown */
@@ -342,7 +342,7 @@ extern u8                           D_80146329; /* @source 0x80146329 @kind unkn
  * bit audioEmiStreamLoader raises before starting a stream slot;
  * the same bit gates the staged transfer slots in the EXE-side
  * stageEmiTransferSlot. */
-extern u8                           D_80146854;
+extern u8                           emiLoaderState;
 /* Shared front-selector primary state byte (0x80146874) and secondary
  * sub-state byte (0x80146875) of the main-RAM front-end state machine; written
  * by this target's battle hook requestFrontSelector.
@@ -355,7 +355,7 @@ extern u8                           D_80146875;
  * audioSelectionEmiStream reads it and selects the 0x80181EB8
  * entry with it. */
 extern u8                           frontSelection;
-/* @source 0x80146855 @kind unknown — first staged byte of the D_80146854 EMI
+/* @source 0x80146855 @kind unknown — first staged byte of the emiLoaderState EMI
  * loader state record; audioSelectionEmiStream copies it from
  * the selected 0x80181EB8 entry. */
 extern u8                           D_80146855;
@@ -424,7 +424,7 @@ extern Battle03LocalWork            D_80145E90[]; /* @source 0x80145E90 @kind un
 extern u8                           D_80145E98[]; /* @source 0x80145E98 @kind unknown */
 extern u8                           D_80145EBE[]; /* @source 0x80145EBE @kind unknown */
 extern u8                           D_80145EC0[]; /* @source 0x80145EC0 @kind unknown */
-extern u8                           D_80145F09[]; /* @source 0x80145F09 @kind unknown */
+extern u8                           workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 /* Bytes +0x7A and +0x119 of the same 0x140-stride record, read by the phase-2
  * local arm of buildRankingList. The original reaches both with `lui $at,%hi(X)` +
  * `addu at,at,index*0x140` + `lbu %lo(X)(at)` instead of a shared record base, so
@@ -453,7 +453,7 @@ extern u8 D_80145F22[]; /* @source 0x80145F22 @kind unknown */
 extern u8 D_80145F2E[]; /* @source 0x80145F2E @kind unknown */
 extern u8 D_80145FCC[]; /* @source 0x80145FCC @kind unknown */
 extern volatile u16           frontModeGate; /* @source 0x80143C40 @kind unknown */
-extern volatile u16           D_80145AA8; /* @source 0x80145AA8 @kind unknown */
+extern volatile u16           GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 extern u8                     D_801462E0; /* @source 0x801462E0 @kind unknown */
 extern volatile u8            D_8014832E; /* @source 0x8014832E @kind unknown */
 extern Battle03LocalWork* volatile D_80146250; /* @source 0x80146250 @kind unknown */
@@ -487,7 +487,7 @@ extern volatile Battle03UiRingEntry uiRingEntries[]; /* @source 0x801EB5B0 */
 extern volatile u8                   uiRingTail; /* @source 0x801EC328 */
 extern u8                            D_801462E5; /* @source 0x801462E5 */
 extern u8                            D_801462EE; /* @source 0x801462EE @kind unknown */
-extern volatile u8                   D_801462EF; /* @source 0x801462EF @kind unknown */
+extern volatile u8                   battleSelectionGate; /* @source 0x801462EF @kind unknown */
 /* stepEffectOscillator raises the factor while selectionEffectFalling is
  * zero and lowers it when the flag is one. stateEnemySelectionEffect and
  * updateSelectionEffectFactor copy it to offsets +0x02 through +0x04
@@ -514,7 +514,7 @@ extern u8                            D_80181D99[]; /* @source 0x80181D99 @kind u
 extern Battle03FlagRecord            D_80145FB4[]; /* @source 0x80145FB4 @kind unknown */
 extern u8*                           D_801EB4D8; /* @source 0x801EB4D8 @kind unknown */
 extern volatile u8*                  dispatchSlot; /* @source 0x801EB4DC @kind unknown */
-extern volatile Battle03LocalWork*   D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern volatile Battle03LocalWork*   record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern Battle03EightDispatchTable    D_801D0ED4; /* @source 0x801D0ED4 @kind unknown */
 extern Battle03FiveDispatchTable     D_801D0EF4; /* @source 0x801D0EF4 @kind table */
 extern u8                           D_801462EC; /* @source 0x801462EC @kind unknown */
@@ -692,9 +692,9 @@ void func_80158DB8(u8 arg0, u8 arg1);
 void func_80158E20(void);
 void func_80158E50(void);
 s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
-u8   func_8014DAEC(void);
+u8   stepActiveWorkSequence(void);
 void appendRenderPrim(u8 arg0, u8 arg1);
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* @behavior draws the submitted text at the given signed coordinates with the
  * justification argument and the string passed as the last argument; the body
  * is not lifted in this target.
@@ -771,12 +771,12 @@ void submitEnemyScriptBlock(u32 arg0);
 void initDeferredBattlerCountdown(u32 arg0);
 u32  func_801502D0(u32 arg0);
 void func_801501E4(void* arg0, u32 arg1, u32 arg2);
-void func_80150098(s16 arg0, s16 arg1, u32 arg2, void* arg3);
+void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, void* arg3);
 u32  claimFreeActionSlot(u32 arg0, u32 arg1);
 void copySelectedWorkQueued(void);
 void submitRolledEffectAdvance(void);
 u8   pickWeightedLocalSlot(void);
-s16  func_8015477C(s32 arg0, s32 arg1);
+s16  sampleMapHeight(s32 arg0, s32 arg1);
 
 void setupAllLocalWork(void);
 void runActiveLocalHandlers(void);

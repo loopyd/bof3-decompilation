@@ -36,7 +36,7 @@ extern s16 D_8014838A; /* @source 0x8014838A @kind data */
 extern u8 D_8014839C; /* @source 0x8014839C @kind data */
 extern u8 D_8014839D; /* @source 0x8014839D @kind data */
 extern u8 D_8014839E; /* @source 0x8014839E @kind data */
-extern u8 D_8014839F; /* @source 0x8014839F @kind data */
+extern u8 bateUiState; /* @source 0x8014839F @kind data */
 extern s16 D_801483A0; /* @source 0x801483A0 @kind data */
 extern s16 D_801483A2; /* @source 0x801483A2 @kind data */
 extern s16 D_801483AC; /* @source 0x801483AC @kind data */
@@ -115,7 +115,7 @@ void initializeBateUiState(void) {
   D_80148388 = 0;
   D_8014839D = 2;
   D_8014839E = 4;
-  D_8014839F = 3;
+  bateUiState = 3;
   D_8014839C = 1;
   D_801483A2 = -0x14;
   D_801483AC = 0;

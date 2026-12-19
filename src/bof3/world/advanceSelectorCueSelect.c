@@ -1,6 +1,6 @@
 #include "bof3/world/area00813_internal.h"
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 extern void func_8015DF18(u16 cue);
 
 /* @source 0x801F33F0
@@ -28,7 +28,7 @@ void advanceSelectorCueSelect(void) {
   u8 next;
 
   state = g_areaWork;
-  entity = &D_80146888[state->entityIndex];
+  entity = &workRecordTable[state->entityIndex];
   selector = &D_80146867;
   flags = *selector;
   g_areaWork = (World00Area008State*)entity;
@@ -43,10 +43,10 @@ void advanceSelectorCueSelect(void) {
     if (((World00Area008Entity*)g_areaWork)->unk_58 < 5) {
       D_80146876 = 0xFF;
     }
-    func_8014D6B8(2);
+    selectActiveWorkSequence(2);
     state->mode = 7;
   } else if (entity->unk_58 == 8 && entity->unk_4A == 1) {
-    func_8014D6B8(4);
+    selectActiveWorkSequence(4);
     state->mode = 4;
   }
   g_areaWork = state;

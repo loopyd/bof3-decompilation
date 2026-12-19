@@ -16,7 +16,7 @@
  *           with the panel x constant 0x14, the phase-relative second argument
  *           (0x10 - phaseTimer * 10) masked with 0xFFFE, the height constant
  *           0x118, the constant 0x13 and the main-RAM CLUT-bank byte
- *           D_80144952 as the fifth argument; then walks the slots while the
+ *           clutBank as the fifth argument; then walks the slots while the
  *           byte result of the mode scanner func_801BDB7C(0) has not been
  *           reached, reading the leading byte of the 0x140-byte-stride record
  *           D_80145FCC for each slot and drawing it through the field-list
@@ -25,7 +25,7 @@
  *           the bit-mask byte D_80144981[164 * record] and the constant 0;
  *           finally draws the money panel through drawShopMoneyPanel at
  *           phaseTimer * 32 + 0xB4 with the y constant 0x26, the constant 0 and
- *           the main-RAM value D_80144F50.
+ *           the main-RAM value partyMoney.
  * @status exact
  * @match 100.00
  * @residual none
@@ -42,7 +42,7 @@ void buildSlotList(u8 arg0) {
   if (enabled != 0) {
     timer = phaseTimer;
   }
-  renderPanelStrip(0x14, (0x10 - timer * 10) & 0xFFFE, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, (0x10 - timer * 10) & 0xFFFE, 0x118, 0x13, clutBank);
   for (slot = 0; slot < func_801BDB7C(0); slot++) {
     s32 offset;
     s32 record_offset;
@@ -59,5 +59,5 @@ void buildSlotList(u8 arg0) {
                     record, 0, 0);
     }
   }
-  drawShopMoneyPanel(timer * 32 + 0xB4, 0x26, 0, D_80144F50);
+  drawShopMoneyPanel(timer * 32 + 0xB4, 0x26, 0, partyMoney);
 }

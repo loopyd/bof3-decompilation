@@ -2,7 +2,7 @@
 
 /* Work-area record pointer cell of the shared main executable, outside this
  * overlay's payload; the exact world01 area048 lift that reads the same cell
- * records it immediately before the D_80146888 work-area array. Records
+ * records it immediately before the workRecordTable work-area array. Records
  * published through it are 0x140 bytes long: this body reads the byte +0x74 and
  * the halfword +0x7E that the neighbouring world lifts read at the same
  * offsets, the animation-flag byte and the countdown halfword.
@@ -16,7 +16,7 @@ extern u8* D_80146884;
  * area048 lift tests it the same way, so it stays a plain byte here.
  * @source 0x80145F09 @kind data
  */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 /* Records 0x80144968 + n * 0xA4 of the shared 0xA4-byte-stride record table,
  * seen from the status byte +0x0E of record 5: 0x80144968 + 5 * 0xA4 + 0x0E is
@@ -37,9 +37,9 @@ extern u8 D_80144CAA[];
  * pair by storing the two bytes, which is what this body does.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Shared main-RAM flag helper (flag bank, numbered flag). The world01 area026,
  * world03 area119 and etc/sisyou/00 lifts pass a bank base and a flag number,
@@ -86,7 +86,7 @@ extern void func_8015C088(void);
  *           pointer is re-read from its cell after those calls.
  *
  * Matching shape: the party byte is read twice through one pointer local
- *   (`party = &D_80145F09`), which is what keeps that address in $s0 across the
+ *   (`party = &workRecordField79Table`), which is what keeps that address in $s0 across the
  *   six calls; writing the two tests as direct reads of the global made gcc
  *   materialise the address at each use instead and lose the $s0 save (measured
  *   53/62 instructions, 244 bytes, first difference +0x0C). Because the
@@ -133,7 +133,7 @@ void stateSizeBumpStart(
   u8* party;
 
   D_80146884[0x74] &= ~1u;
-  party = &D_80145F09;
+  party = &workRecordField79Table;
   if (*party == 5) {
     if (D_80144CAA[0] != 0x4B) {
       return;
@@ -147,7 +147,7 @@ void stateSizeBumpStart(
   }
   if (*party == 7) {
     func_8015C088();
-    D_801448EB = 0x30;
-    D_801448EC = 0xA;
+    uiMode = 0x30;
+    fairyProgress = 0xA;
   }
 }

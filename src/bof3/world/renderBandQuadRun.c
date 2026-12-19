@@ -10,7 +10,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
  * the primitive's four corner pairs. The corner loop writes their halfword
  * lanes through constant-address scratchpad lvalues, so this base only feeds
  * the four vector arguments. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Shared primitive cursor of the main executable, which every quad of the run
  * is built at. */
@@ -144,7 +144,7 @@ void renderBandQuadRun(void) {
 
   index = D_801F367C[*(s16*)(D_1F800044 + 0x36) * 2];
   if (index < D_801F367D[*(s16*)(D_1F800044 + 0x36) * 2]) {
-    vec = D_1F800014;
+    vec = scratchpadVectors;
     rec = D_801F36C0 + index * 8;
     off = index * 8;
   record_loop:

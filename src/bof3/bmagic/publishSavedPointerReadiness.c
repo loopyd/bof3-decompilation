@@ -30,7 +30,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * the returned byte is overwritten before it is read, so the readiness role
  * stays with the sibling publishSavedWorkPointerAdvancePreviousHandlerIndex
  * WhenHelperReadyBmagicMagic08103_801EEE74 and the result is discarded. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared helper of the shared EXE image at 0x800A9820, outside this overlay's
  * image and bound through this target's generated undefined_funcs_auto.txt. It
@@ -90,7 +90,7 @@ void publishSavedPointerReadiness(
 
   saved = g_battle_work;
   g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
-  func_8014DAEC();
+  stepActiveWorkSequence();
   g_battle_work = saved;
   if (saved[0xB] == 0) {
     func_800A9820(D_80146384);

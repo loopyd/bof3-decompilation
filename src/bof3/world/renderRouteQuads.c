@@ -27,7 +27,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
 /* Resident distance helper of the main executable: takes a fixed-point
  * coordinate pair and returns the signed distance as a halfword. */
 /* @source 0x8015477C @kind unknown */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F3070
  * @behavior Overlay draw routine of this area's byte-2 state handlers
@@ -42,7 +42,7 @@ extern s16 func_8015477C(s32 x, s32 y);
  *           and 2 take ((halfword - 0x7F) << 7) plus (record unsigned
  *           halfword 0x30 * signed pass byte) + 0x40, and corners 1 and 3 take
  *           ((halfword - 0x80) << 7) plus that product - 0x40. When the mode
- *           argument is non-zero, each corner depth is -func_8015477C over the
+ *           argument is non-zero, each corner depth is -sampleMapHeight over the
  *           fixed-point pair ((x + 0x4000) << 9, (y + 0x4000) << 9) halved
  *           less record unsigned halfword 0x3E, corners 0 and 1 subtracting a
  *           further 0x180; when the mode argument is zero, corners 0 and 1
@@ -114,15 +114,15 @@ void renderRouteQuads(s32 arg0) {
 
     if (arg0 != 0) {
       x = vy[-1];
-      vy[1] = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+      vy[1] = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - 0x180;
-      vy[9] = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+      vy[9] = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E);
       x = vy[3];
       y = vy[4];
-      vy[5] = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+      vy[5] = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
               FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - 0x180;
-      vy[13] = -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
+      vy[13] = -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 -
                FIELD_REF(u16, scratchpadWorkPointer, 0x3E);
     } else {
       vy[1] = vy[5] = FIELD_REF(u16, work, 0x32) - 0x180;

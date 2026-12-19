@@ -21,7 +21,7 @@ extern volatile u8 D_801F35D8[];
  * into the packet corner pairs, one cell per component halfword. The original
  * writes every column halfword through its own literal address.
  * @source 0x1F800014 @kind data */
-extern s16 D_1F800014;
+extern s16 scratchpadVectors;
 /* @source 0x1F800016 @kind data */
 extern s16 D_1F800016;
 /* @source 0x1F800018 @kind data */
@@ -141,7 +141,7 @@ void drawLayeredTexturedQuad(
     D_1F80002C = value;
     D_1F800024 = value;
     D_1F80001C = value;
-    D_1F800014 = value;
+    scratchpadVectors = value;
     i = 0;
   }
   depthRec = D_1F800044;

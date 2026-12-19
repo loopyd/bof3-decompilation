@@ -8,7 +8,7 @@
  */
 void enterFrontendMode(void) {
     if ((battleStateFlags & 1) != 0 && frontEndGate == 0xBD) {
-        func_8014ECAC(4);
+        setFrontLocalMode(4);
         battleDispatchStep = battleDispatchStep + 1;
     }
 }

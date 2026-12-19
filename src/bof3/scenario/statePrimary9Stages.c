@@ -46,7 +46,7 @@ void func_801A78F8(void);
  * ends the chain. Sub-state 5 repeats the sub-state 0 arm with the helper
  * argument 0xA and advances the sub-state byte to 6 instead. Sub-state 6
  * advances to 7 once the progress byte reads 6, sub-state 7 runs the shared
- * front-end mode setter func_8014ECAC (0x8014ECAC) with mode 4 once the progress
+ * front-end mode setter setFrontLocalMode (0x8014ECAC) with mode 4 once the progress
  * byte reads 0xF and advances to 8, and sub-state 8, while the shared gate
  * halfword D_80143C40 (0x80143C40, read with lhu) is clear, clears the shared
  * effect bank byte D_8014832E (0x8014832E), queues front-end mode 0x3F through
@@ -117,7 +117,7 @@ void statePrimary9Stages(void) {
     if (g_ScenarioProgress != 0xFu) {
       break;
     }
-    func_8014ECAC(4);
+    setFrontLocalMode(4);
     D_80146875 = 8u;
     break;
   case 8:

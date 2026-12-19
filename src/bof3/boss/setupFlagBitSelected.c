@@ -2,7 +2,7 @@
 
 /* Shared battle flag byte whose 0x2 bit selects the battle mode this overlay
  * starts in. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared secondary sub-state byte. */
 extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
@@ -19,7 +19,7 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
 /* @source 0x800C1948
  * @behavior State-switch hook and first slot of the handler trio this overlay
  * publishes into the shared battle hook slots. It reads the shared battle flag
- * byte D_80146328 and, when that byte bit 0x2 is set, stores 0x10 into the
+ * byte battleStateFlags and, when that byte bit 0x2 is set, stores 0x10 into the
  * shared secondary sub-state byte D_80146875, runs initModeTuple510, the
  * main-program service at 0x801DDED8 that seeds the three-byte battle mode
  * tuple with 5, 1 and 0, and then stores 0x8C into the shared EXE
@@ -45,7 +45,7 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
  */
 void setupFlagBitSelected(
     void) {
-  if (D_80146328 & 0x2) {
+  if (battleStateFlags & 0x2) {
     D_80146875 = 0x10;
     initModeTuple510();
     D_80145029 = 0x8C;

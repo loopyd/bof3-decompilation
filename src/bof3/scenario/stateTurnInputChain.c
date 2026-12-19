@@ -13,7 +13,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * key word D_80149314 still reads 0x5000, rebasing D_80149322, D_8014930C,
  * D_80147A90, D_80147B28 and D_80143F80 and running func_80154698. State 0
  * decrements the countdown D_80146876 and, at zero, sets D_80146866 = 0x10,
- * arms D_8014832E = 0x1F, runs func_8014ECAC(1), queues frontend cue 0x203,
+ * arms D_8014832E = 0x1F, runs setFrontLocalMode(1), queues frontend cue 0x203,
  * reloads the countdown with 0x3C and advances to state 3; states 1 and 2 are
  * empty; state 3 branches on the running countdown, advancing through
  * D_80146866 = 0x11 to state 4 and 0x384 frames; state 4 decrements the
@@ -21,17 +21,17 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * progress byte g_ScenarioProgress, sets D_80146866 = 0x12, runs
  * applyFieldTurnInput, reloads 0x384 frames and advances to state 5; state 5
  * clears both turn accumulators D_80147BEC/D_80147BF0 while either is busy,
- * then either counts the held-button nibble D_80145AA8 >> 12 up through the
- * two-byte table D_801FCA64, publishing D_80146888 to scratchpad 0x1F800044
+ * then either counts the held-button nibble GAME_FRONT_PAD_STATE >> 12 up through the
+ * two-byte table D_801FCA64, publishing workRecordTable to scratchpad 0x1F800044
  * and its partner byte through D_80146890/func_8014D8D4, or advances the
  * progress byte until 0x15 rolls D_80146865 back, then arms D_80146866 = 0x13
  * with state 6 once D_80146865 reaches 0x1F or the countdown expires; state 6
  * re-points the scratchpad delta cell D_1F800010 at the current record's delta
- * pair, rolls both s16 deltas to +-0x40 turn steps, refreshes the D_80146888
+ * pair, rolls both s16 deltas to +-0x40 turn steps, refreshes the workRecordTable
  * scratchpad pointer and D_80146890 slot while D_80143E6C bit 1 is clear,
  * queues frontend cue 0x204 and, when D_80146866 reads 0x15, clears both turn
  * accumulators and advances to state 7; state 7 advances to state 8 when
- * D_80146866 reads 0x17; state 8 runs func_8014ECAC(0) and advances to state 9;
+ * D_80146866 reads 0x17; state 8 runs setFrontLocalMode(0) and advances to state 9;
  * state 9, while the gate word frontModeGate is clear, clears D_8014832E, masks
  * D_80146258 with 0xFFB7 and D_80145EB4 with 0xDF, seeds the front selector
  * context (9, 0x570000, 0x40000, 7) and runs func_801A78F8.
@@ -84,7 +84,7 @@ void stateTurnInputChain(void)
         if (*countdown == 0) {
             D_80146866 = 0x10;
             D_8014832E = 0x1F;
-            func_8014ECAC(1);
+            setFrontLocalMode(1);
             game_queue_frontend_cue(0x203);
             *countdown = 0x3C;
             D_80146875 = 3;
@@ -110,7 +110,7 @@ void stateTurnInputChain(void)
         u16 *countdown = &D_80146876;
 
         *countdown -= 1;
-        if ((D_80145AA8 & 0xF000) != 0 || *countdown == 0) {
+        if ((GAME_FRONT_PAD_STATE & 0xF000) != 0 || *countdown == 0) {
             D_80146865 = 0;
             *(u8 *)&g_ScenarioProgress = 0;
             D_80146866 = 0x12;
@@ -132,7 +132,7 @@ void stateTurnInputChain(void)
             D_80147BF0 = 0;
         }
 
-        pad = &D_80145AA8;
+        pad = &GAME_FRONT_PAD_STATE;
 
         if ((*pad & 0xF000) != 0) {
             u32 slot;
@@ -143,7 +143,7 @@ void stateTurnInputChain(void)
             slot = (*pad >> 12) * 2;
 
             if (D_801FCA64[slot] != 0) {
-                scratchpadWorkPointer = &D_80146888;
+                scratchpadWorkPointer = &workRecordTable;
                 D_80146890 = D_801FCA65[slot];
                 func_8014D8D4(D_80146890);
             }
@@ -178,7 +178,7 @@ void stateTurnInputChain(void)
         s16 *delta;
         s32 *turn = &D_80147BEC;
 
-        D_1F800010 = (u16 *)(*(u8 **)((u8 *)D_8017F974[D_80143F00] + 0xC) + 0x12);
+        D_1F800010 = (u16 *)(*(u8 **)((u8 *)selectedRecordPointerTable[D_80143F00] + 0xC) + 0x12);
         D_1F800010[0] = (rand() & 7) - 3;
         D_1F800010[1] = (rand() & 7) - 3;
 
@@ -195,7 +195,7 @@ void stateTurnInputChain(void)
         }
 
         if ((D_80143E6C & 0x3) == 0) {
-            scratchpadWorkPointer = &D_80146888;
+            scratchpadWorkPointer = &workRecordTable;
             D_80146890 = (u8)((D_80146890 + 1) & 3);
             func_8014D8D4(D_80146890);
         }
@@ -215,7 +215,7 @@ void stateTurnInputChain(void)
         }
         break;
     case 8:
-        func_8014ECAC(0);
+        setFrontLocalMode(0);
         D_80146875 = 9;
         break;
     case 9:

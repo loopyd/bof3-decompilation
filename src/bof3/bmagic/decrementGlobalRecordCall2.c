@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the overlay's remaining assembly loads it, so the name needs no map row, and
  * every access here is byte-addressed, so the local declaration keeps the byte
  * view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF2AC
  * @behavior Per-frame handler reached through the pointer run at 0x801F04F8
@@ -44,7 +44,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void decrementGlobalRecordCall(
     void) {
   if ((g_battle_work[0x0A] -= 2) == 8) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

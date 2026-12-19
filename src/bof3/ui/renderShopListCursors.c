@@ -11,7 +11,7 @@
  *           reads the visible-list length through func_801BDB7C(0) and draws
  *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments 0x14, 0x12, 0x118 and 0x13 plus the main-RAM CLUT-bank
- *           byte D_80144952. While the slot index stays below that length it
+ *           byte clutBank. While the slot index stays below that length it
  *           draws each visible slot through the field-list emitter
  *           renderPartyMemberBox with the fixed x 0x11, the even row offset
  *           (slot * 54 + 0x3E) & 0xFFFE, the field-record index
@@ -19,7 +19,7 @@
  *           D_8014496F shifted down to 0/1, then formats the one-based slot
  *           ordinal through sprintf into the shared text buffer D_80145AD4
  *           with the EMI-local "%d" format string D_801D0E60 and draws it
- *           through the main-exe text emitter func_80150098 at x 0x1A by the
+ *           through the main-exe text emitter drawGlyphString at x 0x1A by the
  *           sign-extended row y slot * 54 + 0x43 with the alignment constant
  *           that same flag bit selects (7 when set, 0 when clear). Afterwards
  *           it emits the slidable off-screen slot region through func_801DF00C
@@ -51,7 +51,7 @@ void renderShopListCursors(void) {
   slot = 0;
   renderBackgroundTilesKind(D_80144953);
   count = func_801BDB7C(0);
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (count != 0) {
     do {
       u8 record;
@@ -62,7 +62,7 @@ void renderShopListCursors(void) {
       renderPartyMemberBox(0x11, (u32)(slot * 54 + 0x3E) & 0xFFFE, record,
                     (D_8014496F[offset] >> 1) & 1, 0);
       sprintf((char*)D_80145AD4, D_801D0E60, slot + 1);
-      func_80150098(0x1A, (s16)(slot * 54 + 0x43),
+      drawGlyphString(0x1A, (s16)(slot * 54 + 0x43),
                     (D_8014496F[offset] & 2) ? 7 : 0, D_80145AD4);
       slot++;
     } while (slot < count);

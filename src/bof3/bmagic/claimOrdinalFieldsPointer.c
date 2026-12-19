@@ -1,6 +1,6 @@
 #include "base/types.h"
 
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 effectRecordTable[]; /* @source 0x801F0B38 @kind data */
 extern u8 reserveFreeRecordSlot(void); /* @source 0x801F09C4 @kind function */
 
@@ -25,16 +25,16 @@ void claimOrdinalFieldsPointer(void) {
     u8 *work;
     u8 *counter;
 
-    for (ordinal = 0; ordinal < D_801EB4E0[0xA]; ordinal++) {
+    for (ordinal = 0; ordinal < record801EB4E0[0xA]; ordinal++) {
         index = reserveFreeRecordSlot();
         offset = index * 0x78;
-        work = D_801EB4E0;
+        work = record801EB4E0;
         effectRecordTable[offset + 1] = 0;
         effectRecordTable[offset + 2] = 0;
         effectRecordTable[offset + 4] = ordinal;
         effectRecordTable[offset + 0xB] = (ordinal >> 1) & 7;
         effectRecordTable[offset + 9] = ordinal * 4 + 1;
-        counter = D_801EB4E0;
+        counter = record801EB4E0;
         *(u8 **)&effectRecordTable[offset + 0x74] = work;
         counter[0xB]++;
     }

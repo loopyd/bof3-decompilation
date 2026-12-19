@@ -21,7 +21,7 @@ extern Boss04916Handler D_800C1B9C[]; /* @source 0x800C1B9C @kind data */
  * payload with the same 0x800C1800 load address, whose source gated exact; no
  * word of the span is payload-relative beyond that table base, so the body
  * transfers unchanged. The installer at 0x800C1940 stores this function's
- * address into offset 0xE4 of the record it reaches through D_801EB4E8, the
+ * address into offset 0xE4 of the record it reaches through battleCurrentEnemyWork, the
  * slot the earlier installer at 0x800C1848 filled with the 0x800C18AC
  * dispatcher.
  * @status exact

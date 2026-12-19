@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void func_8017AA80(void* arg0);
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
@@ -13,7 +13,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  * the point at +0x0C and the tint byte 0x40: it arms the draw mode with
  * GetTPage(0, 1, 0x3C0, 0) installed on the packet at g_PrimCursor through
  * SetDrawMode with dfe 0 and dtd 1 and queues the 0xC-byte DR_MODE under OT
- * slot 1 through func_8014E5A0. It then initialises the 0x20-byte projection
+ * slot 1 through appendRenderPrim. It then initialises the 0x20-byte projection
  * scratch through func_801AFE18, stamps the 0x10-byte LINE_F2 at g_PrimCursor
  * through func_8017AA80 (SetLineF2) and marks it semi-transparent, projects
  * the first point through func_801AFF04 into the local screen pair and copies
@@ -49,7 +49,7 @@ void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2) {
   u8 scratch[0x20];
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
   func_801AFE18(scratch);
   prim = (LINE_F2*)g_PrimCursor;
   func_8017AA80(prim);
@@ -63,5 +63,5 @@ void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2) {
   prim->r0 = arg2;
   prim->g0 = arg2;
   prim->b0 = 0;
-  func_8014E5A0(1, 0x10);
+  appendRenderPrim(1, 0x10);
 }

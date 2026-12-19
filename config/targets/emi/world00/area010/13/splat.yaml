@@ -49,7 +49,7 @@ segments:
     - c
     - seedFrontEndRecord
     - '@source: src/bof3/world/seedFrontEndRecord.c'
-    - '@behavior: claims one front-end record through the shared allocator func_8019601C and, unless the returned index is 0xFF, sets the record occupancy byte, writes handler selector 0x1C and copies the scratch work object position words 0x34/0x38.'
+    - '@behavior: claims one front-end record through the shared allocator findFreeRecord and, unless the returned index is 0xFF, sets the record occupancy byte, writes handler selector 0x1C and copies the scratch work object position words 0x34/0x38.'
 - - 348
   - bin
   - tail

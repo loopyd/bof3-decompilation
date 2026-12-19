@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shared flag bank of the main executable. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared block bit-clear service of the main executable (bank, bit). */
 extern void func_8015B5A8(u32 arg0, u8 bit_index);
@@ -45,6 +45,6 @@ extern void func_8015B580(u32 arg0, u8 bit_index);
  * @residual none
  */
 void transitionSharedFlags(void) {
-  func_8015B5A8((u32)&D_80144F28, 0x02);
-  func_8015B580((u32)&D_80144F28, 0x03);
+  func_8015B5A8((u32)&exeFlagBank, 0x02);
+  func_8015B580((u32)&exeFlagBank, 0x03);
 }

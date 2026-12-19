@@ -3,7 +3,7 @@
 /* Readiness poll helper of the main executable, outside this payload. The
  * battle and bmagic lifts declare the same prototype and discard or test its
  * returned byte. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x800A8DE8
  * @behavior Loads the scratch work object published at the pointer cell
@@ -12,7 +12,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  *   bytes 0x5D, 0x5F and 0x5E in that store order, re-reading both the cell and
  *   byte 0xB for each of the three. It then sets object byte 0x9 to 8 and
  *   advances object byte 0x01 by one, and that store fills the delay slot of
- *   its single call, the readiness helper func_8014DAEC, whose returned byte
+ *   its single call, the readiness helper stepActiveWorkSequence, whose returned byte
  *   this step discards. Takes no arguments and returns nothing, and reads or
  *   writes no other state. No jal in this payload names 0x800A8DE8; its only
  *   in-image reference is the code-pointer word at 0x800B50D4, which follows
@@ -47,5 +47,5 @@ void stateSetScaledTriplet(
   timer[0x9] = 8;
   step = g_battle_work;
   step[1]++;
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

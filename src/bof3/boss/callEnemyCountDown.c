@@ -11,7 +11,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * and this target's exact lift of the step installer 0x800C1DCC already reads.
  * Its word at offset 0xE8 is the in-row pointer the installer copies from this
  * overlay's own word 0x800C3194. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared main-executable readiness helper at 0x801E30F8, enemyReadyOrHelper1 of
  * emi/battle/battle/03, declared with the unsigned byte return that target and
@@ -67,7 +67,7 @@ void callEnemyCountDown(
   countdown = work[9] - 1;
   work[9] = countdown;
   if (countdown == 0) {
-    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u));
+    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, battleCurrentEnemyWork, 0xE8u), 0u));
     object = D_1F800044;
     object[2] += 1;
   }

@@ -15,7 +15,7 @@ void stateMarkerPadFlags(void)
 {
   u8* countdownWork;
 
-  if (D_80145AA8 & 0x4000) {
+  if (GAME_FRONT_PAD_STATE & 0x4000) {
     countdownWork = SPAD_PTR_SLOT(u8, 0x44u);
     SPAD_REF(u8, 0) = 1;
     countdownWork[0xA] = 8;

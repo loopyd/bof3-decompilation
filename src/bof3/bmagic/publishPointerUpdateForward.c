@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * generated undefined-syms map already binds the address because the overlay's
  * remaining assembly spans load it at 0x2A0 and 0x478, so the name needs no
  * target-map row. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that
  * func_800A9820 consumes. It lives outside this overlay, so it keeps its
@@ -69,7 +69,7 @@ void publishPointerUpdateForward(
   u8 *saved;
 
   saved = g_battle_work;
-  g_battle_work = D_801EB4E0;
+  g_battle_work = record801EB4E0;
   advanceFrontWorkSequence();
   g_battle_work = saved;
   if (saved[0xB] == 0) {

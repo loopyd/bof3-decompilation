@@ -10,14 +10,14 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * Lookup15CRequestResource6CopyBattleRecordPositionSeedDistanceThenAdvanceStep
  * BossBoss02816_800C2024 reads too, with halfword 0x36 here in place of that
  * sibling's word 0x34. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable lookup and resource helpers, bound by this target's
  * generated undefined_funcs_auto.txt rows. The exact sibling named above
  * declares the same one-argument prototypes for both: 0x8014DD3C applies a
  * main lookup record and 0x8014D6B8 requests a resource id. */
 extern void applyMainLookupRecord(s32 entry);    /* @source 0x8014DD3C */
-extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Action-slot pool of the battle image at 0x801EC330 in main RAM, outside this
  * overlay: 0x78-byte stride, with each field reached through its own flat
@@ -50,7 +50,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  *           It clears the work record published through the scratchpad pointer
  *           cell 0x1F800044 at bytes 0x24, 0x2A and 0x48 and sets that record's
  *           byte 0x29 to 2, then applies main lookup record 0x15C through
- *           applyMainLookupRecord and requests resource 4 through func_8014D6B8. Each
+ *           applyMainLookupRecord and requests resource 4 through selectActiveWorkSequence. Each
  *           clear and the byte 0x29 store re-reads the cell, since a store
  *           through the loaded pointer may alias it; the 2 is loaded into $v0
  *           before the first call and that store fills the call's delay slot,
@@ -101,8 +101,8 @@ void stateDistanceSlotPointer(
   boss028CurrentRecordState[0x48] = 0;
   boss028CurrentRecordState[0x29] = 2;
   applyMainLookupRecord(0x15C);
-  func_8014D6B8(4);
-  record = D_801EB4E0;
+  selectActiveWorkSequence(4);
+  record = record801EB4E0;
   work = boss028CurrentRecordState;
   *(u16 *)(work + 0x36) = *(u16 *)(record + 0x36) + 7;
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

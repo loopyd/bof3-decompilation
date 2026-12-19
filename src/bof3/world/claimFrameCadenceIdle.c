@@ -77,7 +77,7 @@ void claimFrameCadenceIdle(
   renderEffectEntriesAdvance();
   stepActiveActiveRecords();
   if (D_80143C40 == 0) {
-    func_8014ECAC(9);
+    setFrontLocalMode(9);
     D_8014832E = 0;
     scratchpadWorkPointer[1]++;
   }

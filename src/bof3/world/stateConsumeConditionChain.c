@@ -6,7 +6,7 @@
  * +0x28 of the resident map block at 0x80104000: a halfword measured in
  * four-byte units to the first record of one map record chain. */
 extern u16 D_80143F04; /* @source 0x80143F04 @kind data */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u16 D_80104028; /* @source 0x80104028 @kind data */
 
 /* Shared main-EXE helpers, all outside this payload and unlifted, so only the
@@ -82,8 +82,8 @@ void stateConsumeConditionChain(
   u32* record;
 
   if (D_80143F04 == 0x79u) {
-    func_8015B580((u32)&D_80144F28, 0x42);
-    func_8015B5A8((u32)&D_80144F28, 0x43);
+    func_8015B580((u32)&exeFlagBank, 0x42);
+    func_8015B5A8((u32)&exeFlagBank, 0x43);
     record = PSX_PTR(u32, 0x80104000u) + D_80104028;
     while (*record != 0) {
       func_801576FC(record);

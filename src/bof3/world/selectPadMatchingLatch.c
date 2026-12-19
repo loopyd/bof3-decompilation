@@ -2,7 +2,7 @@
 
 /**
  * @source 0x801D9E40
- * @behavior Dispatches shared pad-state mask D_80145AA8 & 0xD4. The 0x04 and
+ * @behavior Dispatches shared pad-state mask GAME_FRONT_PAD_STATE & 0xD4. The 0x04 and
  * 0x80 arms select work modes 0x0A and 9; the 0x10 arm advances work
  * step 3. The 0x40 arm selects mode 9 when either shared byte
  * D_80145026 or D_80145028 is zero. Otherwise it tests the
@@ -25,7 +25,7 @@
 void selectPadMatchingLatch(void) {
   u8 *work;
 
-  switch (D_80145AA8 & 0xD4) {
+  switch (GAME_FRONT_PAD_STATE & 0xD4) {
   case 0x10:
     selectionMode = 7;
     D_8014403D = 4;

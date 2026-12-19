@@ -47,7 +47,7 @@ segments:
     - c
     - claimFrontEndHandler
     - '@source: src/bof3/world/claimFrontEndHandler.c'
-    - '@behavior: asks the shared free-record selector func_8019601C for an index, masks it to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and stores handler selector 0xBA in record byte +5. Takes no arguments and returns nothing.'
+    - '@behavior: asks the shared free-record selector findFreeRecord for an index, masks it to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 occupied (byte +0 = 1) and stores handler selector 0xBA in record byte +5. Takes no arguments and returns nothing.'
   - - 540
     - c
     - dispatchEntryMode
@@ -151,7 +151,7 @@ segments:
     - c
     - renderSpriteMainRam
     - '@source: src/bof3/world/renderSpriteMainRam.c'
-    - '@behavior: Draws the AREA121 sprite frame unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: the 0x80-by-0x18 sprite-table entry 4 at (x, y) and the 8-by-0x18 end-cap entry 5 at (x + 0x80, y) through the semi-transparent sprite emitter 0x801F39F0, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three state handlers that reach it pass x 0x5C and the animated work halfword 0x30 as y. Takes two signed halfword coordinates and returns nothing.'
+    - '@behavior: Draws the AREA121 sprite frame unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: the 0x80-by-0x18 sprite-table entry 4 at (x, y) and the 8-by-0x18 end-cap entry 5 at (x + 0x80, y) through the semi-transparent sprite emitter 0x801F39F0, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt. The three state handlers that reach it pass x 0x5C and the animated work halfword 0x30 as y. Takes two signed halfword coordinates and returns nothing.'
   - - 5516
     - c
     - dispatchState01
@@ -249,7 +249,7 @@ segments:
     - c
     - emitMeterBarPalette
     - '@source: src/bof3/world/emitMeterBarPalette.c'
-    - '@behavior: Appends one textured FT4 bar to the primitive cursor at 0x8014598C. The quad runs from (0xE4, 0x1D) to (0xE4 + (width & 0xFF), 0x1D + 0xA) and is flat 0x80 grey. Its texture is the 4x8 texel cell on texture page 0xF chosen by the 2-entry palette table at 0x801F2C04: the (palette & 0xFF) entry low byte is the left texture column and that byte plus 4 the right one, while the entry high nibble becomes clut bits 0-5 above the 0x7800 base. The local GetGraphType probe is kept as the original wrote it, and the finished primitive is handed to func_8014E5A0 at 0x28 bytes. Takes a width and a palette index and returns nothing.'
+    - '@behavior: Appends one textured FT4 bar to the primitive cursor at 0x8014598C. The quad runs from (0xE4, 0x1D) to (0xE4 + (width & 0xFF), 0x1D + 0xA) and is flat 0x80 grey. Its texture is the 4x8 texel cell on texture page 0xF chosen by the 2-entry palette table at 0x801F2C04: the (palette & 0xFF) entry low byte is the left texture column and that byte plus 4 the right one, while the entry high nibble becomes clut bits 0-5 above the 0x7800 base. The local GetGraphType probe is kept as the original wrote it, and the finished primitive is handed to appendRenderPrim at 0x28 bytes. Takes a width and a palette index and returns nothing.'
   - - 11936
     - c
     - emitShadedMeterSprite

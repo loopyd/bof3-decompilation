@@ -16,7 +16,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * clearWorkByte24Byte2AAndMode48SetByte29To5ApplyLookup15CRequestResource6Copy
  * BattleRecordPositionSeedDistanceThenAdvanceStepBossBoss02816_800C2024
  * declares the same one-argument prototype and passes a resource id. */
-extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 @kind function */
 
 /* Shared main-executable state handler, bound by this target's generated
  * undefined_funcs_auto.txt row. It takes one byte tag, a work byte in the bmagic
@@ -33,7 +33,7 @@ extern void func_800A9820(u8 state); /* @source 0x800A9820 @kind function */
  *           dispatcher reaches it through the run word and its parameter roles
  *           stay structural.
  *           It requests resource 2 through the shared main-executable helper
- *           func_8014D6B8, writes the constant 0x80 to the main-RAM battle state
+ *           selectActiveWorkSequence, writes the constant 0x80 to the main-RAM battle state
  *           byte 0x80146384, runs the shared main-executable state handler
  *           func_800A9820 with that same 0x80, and finally takes the work record
  *           pointer published at the scratchpad cell 0x1F800044, increments that
@@ -50,7 +50,7 @@ extern void func_800A9820(u8 state); /* @source 0x800A9820 @kind function */
  */
 void requestSetApplyBoss(
     void) {
-  func_8014D6B8(2);
+  selectActiveWorkSequence(2);
   D_80146384 = 0x80;
   func_800A9820(0x80);
   boss028CurrentRecordState[2]++;

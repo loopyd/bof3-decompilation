@@ -10,5 +10,5 @@
  * @residual none
  */
 u8 readMapCellCode(s16 arg0, s16 arg1) {
-  return *(u8*)(D_8014931C + arg1 * D_80104000 + arg0);
+  return *(u8*)(stampMapBase + arg1 * stampRowStride + arg0);
 }

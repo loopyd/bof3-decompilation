@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* Shared state entry this overlay advances and clears. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared progress byte that steers this overlay's front-end sequence. The
  * dispatch reads it with `lb`, so the signed read carries a cast. */
-extern u8 D_801448EC[]; /* @source 0x801448EC @kind data */
+extern u8 fairyProgress[]; /* @source 0x801448EC @kind data */
 
 /* Shared progress byte of the released front-end work. */
 extern u8 D_80146867[]; /* @source 0x80146867 @kind data */
@@ -48,17 +48,17 @@ void func_8015C088(void);
  */
 void audioReleaseOverlayProgress(
     void) {
-  switch (*(s8*)D_801448EC) {
+  switch (*(s8*)fairyProgress) {
   case 0:
     func_8015C088();
-    D_801448EC[0] = 1;
+    fairyProgress[0] = 1;
     break;
   case 1:
     if (D_80146867[0] == 2) {
       func_8015C058();
       D_80146867[0] = 0;
-      D_801448EB = 0;
-      D_801448EC[0] = 0;
+      uiMode = 0;
+      fairyProgress[0] = 0;
     }
     break;
   }

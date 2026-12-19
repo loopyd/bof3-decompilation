@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind data */
-extern u32 D_8014931C; /* @source 0x8014931C @kind data */
+extern u32 stampMapBase; /* @source 0x8014931C @kind data */
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
@@ -41,13 +41,13 @@ void stateRouteCameraDraw(void) {
   FIELD_REF(u16, D_1F800044, 0x30) = 0;
   if (func_8015B5D4((u32)&D_80144ED0, 0x0C) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + stride[0] * 21 + 1) = 0x50;
-    *(u8*)(D_8014931C + stride[0] * 22 + 1) = 0x50;
+    *(u8*)(stampMapBase + stride[0] * 21 + 1) = 0x50;
+    *(u8*)(stampMapBase + stride[0] * 22 + 1) = 0x50;
     D_1F800044[2] = 5;
   } else {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + stride[0] * 21 + 1) = 0xA1;
-    *(u8*)(D_8014931C + stride[0] * 22 + 1) = 0xA1;
+    *(u8*)(stampMapBase + stride[0] * 21 + 1) = 0xA1;
+    *(u8*)(stampMapBase + stride[0] * 22 + 1) = 0xA1;
     D_1F800044[2]++;
     if (abs(D_80145EC4 - 0x28000) <= 0x8000 &&
         (abs(D_80145EC8 - 0x150000) <= 0x10000 ||

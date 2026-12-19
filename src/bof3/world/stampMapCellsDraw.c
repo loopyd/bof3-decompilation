@@ -8,7 +8,7 @@ extern u8 D_80144ED0;
 /* Resident map base pointer cell of the main executable: the byte-oriented base
  * the world overlays stamp map cells into. Also outside this payload and bound by
  * the generated undefined-syms map. */
-extern u32 D_8014931C;
+extern u32 stampMapBase;
 
 /* Reader of shared flag bank 0x80144ED0: returns nonzero when the flag number
  * passed in the second argument is set. A main-executable routine, bound here by
@@ -58,8 +58,8 @@ void stampMapCellsDraw(
 
   if (func_8015B5D4((u32)&D_80144ED0, 0x0C) != 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + stride[0] * 21 + 1) = 0xA1;
-    *(u8*)(D_8014931C + stride[0] * 22 + 1) = 0xA1;
+    *(u8*)(stampMapBase + stride[0] * 21 + 1) = 0xA1;
+    *(u8*)(stampMapBase + stride[0] * 22 + 1) = 0xA1;
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[2] = 1;
   }

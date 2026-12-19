@@ -23,7 +23,7 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
  * the same two-argument, signed-halfword prototype and use it for the 0x34/0x38
  * work word pair: func_801D1034 publishes its result in work halfword 0x3E
  * exactly as this entry does. */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801EEC5C
  * @behavior Work byte 1 state 0 of the MAGIC080 overlay: entry 0 of the
@@ -33,7 +33,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
  *           pointer cell 0x1F800044: work word 0x34 takes the shared channel
  *           word at 0x80149308, work word 0x38 takes 0x8014930C through one
  *           value local that is also the helper's second argument, and work
- *           halfword 0x3E takes the signed func_8015477C distance of that pair.
+ *           halfword 0x3E takes the signed sampleMapHeight distance of that pair.
  *           It then seeds work byte 0xB with the low six bits of rand() (the
  *           frame-mask byte the phase-1 handler tests), sets the countdown byte
  *           9 to 0x30 and advances work byte 1 with a byte-width read-modify-
@@ -64,7 +64,7 @@ void stateChannelDistanceRandom(
   work[13] = D_80149308[0];
   y = (s32)D_8014930C[0];
   work[14] = y;
-  distance = func_8015477C((s32)work[13], y);
+  distance = sampleMapHeight((s32)work[13], y);
   *(u16 *)(g_battle_work + 0x3E) = (u16)distance;
   g_battle_work[0xB] = (u8)(rand() & 0x3F);
   g_battle_work[9] = 0x30;

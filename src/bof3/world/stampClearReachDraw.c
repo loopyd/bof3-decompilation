@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Overlay drawing routine of this payload, lifted at 0x801F37B8: three
  * selection rows of textured quads built from packed vertex triples, taking the
@@ -14,7 +14,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @behavior Handler at word 0 of the overlay state-byte-2 dispatch run based
  *           at 0x801F5024, so it has no jal caller: the dispatcher at
  *           0x801F35D8 reaches it through that table. Probes flag 0x5A of the
- *           main-RAM flag bank D_80144F28 through the shared flag tester at
+ *           main-RAM flag bank exeFlagBank through the shared flag tester at
  *           0x8015B5D4. When the flag reads set it stamps 0x80 into the work
  *           record's halfword at +0x30 of the scratchpad pointer cell
  *           0x1F800044, writes 3 into the record dispatch byte at +2 so the
@@ -28,7 +28,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  *           frame only holds ra at +0x10, and the frame is created before the
  *           flag probe.
  *
- * Name evidence: the probed flag is the `lui/addiu $a0, %hi(D_80144F28)` plus
+ * Name evidence: the probed flag is the `lui/addiu $a0, %hi(exeFlagBank)` plus
  * `addiu $a1, $zero, 0x5A` argument pair; the halfword at +0x30 is the record
  * reach counter the sibling handlers of this run step by 8 and advance past
  * 0x80, and the already-lifted entry 0 of the first run in this payload
@@ -59,7 +59,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  */
 void stampClearReachDraw(
     void) {
-  if (func_8015B5D4((u32)&D_80144F28, 0x5A) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x5A) != 0) {
     u8* work = SPAD_PTR_SLOT(u8, 0x44u);
 
     FIELD_REF(u16, work, 0x30) = 0x80;

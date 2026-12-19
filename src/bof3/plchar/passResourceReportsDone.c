@@ -28,12 +28,12 @@ extern u8 D_80143BB0;
  * sibling lifts of this target declare the same prototype. The body keeps only
  * the returned byte as the ready test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling lifts of this
  * target declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the main executable, outside this
  * payload; the sibling lifts of this payload call it the same way.
@@ -64,10 +64,10 @@ extern void func_80166C48(u8* row, s32 mode);
  *           0x05 to the shared row helper func_80166C48 with mode 0, then
  *           re-reads the pointer cell and writes 2 into byte 0x0B. It then
  *           re-reads byte 0x0B and dispatches again in the same invocation: zero
- *           polls the shared readiness helper func_8014DAEC and reports done as
+ *           polls the shared readiness helper stepActiveWorkSequence and reports done as
  *           soon as that helper answers nonzero, the value 2 polls the same
  *           helper and, once it answers nonzero, passes work byte 0x08 to the
- *           shared resource request helper func_8014D6B8 and writes 3 into byte
+ *           shared resource request helper selectActiveWorkSequence and writes 3 into byte
  *           0x0B, and every other value runs the shared no-argument update
  *           helper advanceFrontWorkSequence. The front-end phase byte 0x80143BB0 then
  *           decides the done flag for both nonzero arms of that dispatch: a zero
@@ -112,8 +112,8 @@ void passResourceReportsDone(
   step = D_1F800044[0xB];
   if (step != 0) {
     if (step == 2) {
-      if (func_8014DAEC()) {
-        func_8014D6B8(D_1F800044[8]);
+      if (stepActiveWorkSequence()) {
+        selectActiveWorkSequence(D_1F800044[8]);
         D_1F800044[0xB] = 3;
       }
     } else {
@@ -123,7 +123,7 @@ void passResourceReportsDone(
       done = 1;
     }
   } else {
-    if (func_8014DAEC()) {
+    if (stepActiveWorkSequence()) {
       done = 1;
     }
   }

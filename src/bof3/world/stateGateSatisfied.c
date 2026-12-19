@@ -11,10 +11,10 @@ extern u8* D_1F800044;
 
 /* Shared state byte the record halfword value 1 of this overlay waits on. The
  * body reads it with `lbu` and compares it against the immediate 1, so it is
- * an unsigned byte: `lbu v1,D_8014933B`, `addiu v0,zero,1`, `beq v1,v0`.
+ * an unsigned byte: `lbu v1,modeAt8014933`, `addiu v0,zero,1`, `beq v1,v0`.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Main-RAM flag bank words of the two gate arms. Each arm materialises its own
  * word with `lui`/`addiu`, so word 0x80144EF8 (bit 0x14) and word 0x80144F28
@@ -24,7 +24,7 @@ extern u8 D_8014933B;
  */
 extern u8 D_80144EF8;
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared flag tester of the main executable, outside this payload. The caller
  * passes the flag-bank word and the bit index and a non-zero answer reports the
@@ -63,22 +63,22 @@ void stateGateSatisfied(void) {
       }
       break;
     case 1:
-      if (D_8014933B == 1) {
+      if (modeAt8014933 == 1) {
         D_1F800044[2]++;
       }
       break;
     case 2:
-      if (func_8015B5D4((u32)&D_80144F28, 0x7A) != 0) {
+      if (func_8015B5D4((u32)&exeFlagBank, 0x7A) != 0) {
         D_1F800044[2]++;
       }
       break;
     case 3:
-      if (func_8015B5D4((u32)&D_80144F28, 0x7B) != 0) {
+      if (func_8015B5D4((u32)&exeFlagBank, 0x7B) != 0) {
         D_1F800044[2]++;
       }
       break;
     case 4:
-      if (func_8015B5D4((u32)&D_80144F28, 0x7C) != 0) {
+      if (func_8015B5D4((u32)&exeFlagBank, 0x7C) != 0) {
         D_1F800044[2]++;
       }
       break;

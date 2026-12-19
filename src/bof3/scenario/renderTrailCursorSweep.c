@@ -8,14 +8,14 @@
  * scale word) and the shared tint g_WorkObjectTint, starts the interpolated
  * cursor at the object's x with its y advanced by 0x8000 and keeps looping
  * while the target cell's y is not yet within that step, replacing the
- * interpolated cursor's scale-word high halfword with the func_8015477C
+ * interpolated cursor's scale-word high halfword with the sampleMapHeight
  * distance of (x, y + 0x8000); once the target cell's y is reached it snaps
  * that cursor's y and scale word to the cell's own cursor and stops one stamp
  * later. Each iteration emits one tinted sprite through
  * renderCursorPairQuad(interpolated cursor, object cursor, tint) and then advances the
  * object cursor to the interpolated one. The second pass reseats the object
  * cursor at the fixed position 0xB0000/0x138000 with its scale-word high
- * halfword set to the func_8015477C distance of that pair, switches the tint to
+ * halfword set to the sampleMapHeight distance of that pair, switches the tint to
  * the fixed 0x30/0x30/0x30 and walks the interpolated cursor the other way (y
  * minus 0x8000) toward the same cell cursor, snapping to the cell cursor as
  * soon as the interpolated y drops below it, again emitting one sprite per
@@ -50,7 +50,7 @@ void renderTrailCursorSweep(void) {
 
   obj = (Scena00WorkCell*)scratchpadWorkPointer;
   color = *(Scena00Tint*)g_WorkObjectTint;
-  rec = &D_80146888 + (u32)obj->index_06 * sizeof(Scena00WorkCell);
+  rec = &workRecordTable + (u32)obj->index_06 * sizeof(Scena00WorkCell);
   cur.coord_x_00 = obj->cursor_34.coord_x_00;
   cur.coord_y_04 = obj->cursor_34.coord_y_04;
   cur.scale_08 = obj->cursor_34.scale_08;
@@ -68,7 +68,7 @@ void renderTrailCursorSweep(void) {
       more = 0;
     } else {
       interp.scale_08.parts.depth_02 =
-          func_8015477C(cur.coord_x_00, interp.coord_y_04);
+          sampleMapHeight(cur.coord_x_00, interp.coord_y_04);
     }
     renderCursorPairQuad(interp, cur, color);
     cur = interp;
@@ -76,7 +76,7 @@ void renderTrailCursorSweep(void) {
 
   cur.coord_x_00 = 0xB0000;
   cur.coord_y_04 = 0x138000;
-  cur.scale_08.parts.depth_02 = func_8015477C(0xB0000, 0x138000);
+  cur.scale_08.parts.depth_02 = sampleMapHeight(0xB0000, 0x138000);
   color.r = 0x30;
   color.g = 0x30;
   color.b = 0x30;
@@ -91,7 +91,7 @@ void renderTrailCursorSweep(void) {
       more = 0;
     } else {
       interp.scale_08.parts.depth_02 =
-          func_8015477C(cur.coord_x_00, interp.coord_y_04);
+          sampleMapHeight(cur.coord_x_00, interp.coord_y_04);
     }
     renderCursorPairQuad(cur, interp, color);
     cur = interp;

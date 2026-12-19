@@ -2,7 +2,7 @@
 
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 extern void* D_80146884; /* @source 0x80146884 @kind data */
 /* @source 0x80146874 @kind unknown */
 extern s8 D_80146874;
@@ -31,7 +31,7 @@ void requestSubstate6Startup(
     void) {
   u8* record;
 
-  if (D_80145F09 == 6) {
+  if (workRecordField79Table == 6) {
     record = D_80146884;
     record[0x74] &= 0xFE;
     func_8015C088();

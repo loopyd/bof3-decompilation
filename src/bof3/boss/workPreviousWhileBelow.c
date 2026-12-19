@@ -15,9 +15,9 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * target's only use compares the whole returned word against a signed halfword
  * without a sign-extension pair, so the return type is the full `s32` here and
  * the width belongs to this use site. This payload's regenerated
- * undefined_funcs list still carries the func_8015477C row, so the callee needs
+ * undefined_funcs list still carries the sampleMapHeight row, so the callee needs
  * no target map row. */
-extern s32 func_8015477C(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x800C1FA8
  * @behavior Per-frame field integrator of this payload's work state machine: it
@@ -25,7 +25,7 @@ extern s32 func_8015477C(s32 arg0, s32 arg1);
  *           0x1F800044 once and adds its unsigned halfword 0x3E by its word
  *           0x14 as it stood before this update, then advances that word 0x14
  *           by word 0x20. It re-reads halfword 0x3E as a signed value, takes
- *           the func_8015477C distance of the record's position word pair at
+ *           the sampleMapHeight distance of the record's position word pair at
  *           0x34 and 0x38, and while the accumulated halfword is below that
  *           distance plus 0x180 it re-reads the pointer cell and raises work
  *           byte 2, the handler index, with a byte-width read-modify-write. The
@@ -59,7 +59,7 @@ void workPreviousWhileBelow(
   *(u16 *)(work + 0x3E) += *(u32 *)(work + 0x14);
   *(u32 *)(work + 0x14) += *(u32 *)(work + 0x20);
   if (*(s16 *)(work + 0x3E) <
-      func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x180) {
+      sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x180) {
     state = D_1F800044;
     state[2]++;
   }

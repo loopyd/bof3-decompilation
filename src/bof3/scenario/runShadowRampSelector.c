@@ -46,7 +46,7 @@ extern u32 D_80145EC8;
  * reads nonzero.
  * @source 0x80145AA8 @kind data
  */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 
 /* Shared front-end mode halfword of the main executable: arms 21 and 22 set or
  * toggle mode bit 0x08 of it.
@@ -106,7 +106,7 @@ extern u8 D_1F800000[];
  * record index. The record stride the index scales by is 0x74.
  * @source 0x80143FC8 @kind data
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* @source 0x80143FCD @kind data
  */
@@ -185,7 +185,7 @@ extern void func_801647C4(u16 arg0, u16 arg1, s32 arg2);
  * 0xFF.
  * @source 0x8019601C @kind function
  */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* @source 0x801F8F34
  * @behavior Twenty-three-arm scenario handler over the shared sub-state byte
@@ -206,7 +206,7 @@ extern s32 func_8019601C(void);
  *
  * Sub-state 3 returns unless g_ScenarioProgress reads 0x28; it then reads a
  * value row through func_801647C4 (0x801647C4) with (0xD2, 0x3C, 0), returns
- * while the shared pad-state halfword D_80145AA8 (0x80145AA8) reads 0, and on a
+ * while the shared pad-state halfword GAME_FRONT_PAD_STATE (0x80145AA8) reads 0, and on a
  * nonzero read stores 0x29 in g_ScenarioProgress and advances to 4. Sub-state 4
  * returns unless g_ScenarioProgress reads 0x2A and D_80149332 (0x80149332)
  * reads 0, then sets flag bit 2 of the shared flag word D_8014686C (0x8014686C)
@@ -222,10 +222,10 @@ extern s32 func_8019601C(void);
  * to 0xC. Sub-state 12 returns while D_80149332 reads nonzero, otherwise stores
  * 2 in g_ScenarioProgress and advances to 0xD. Sub-state 13 returns unless
  * g_ScenarioProgress reads 3; it then repeats the 0x160000 / 0x20 / D_80145EC8
- * publish of sub-state 11, claims a front-end record through func_8019601C
+ * publish of sub-state 11, claims a front-end record through findFreeRecord
  * (0x8019601C), stores the answer in the scratchpad byte D_1F800000
  * (0x1F800000) and, when it does not read 0xFF, seeds the record at the
- * 0x74-byte stride scaled by that byte: flag byte 1 at D_80143FC8 (0x80143FC8),
+ * 0x74-byte stride scaled by that byte: flag byte 1 at recordTable (0x80143FC8),
  * byte 0x13 at D_80143FCD (0x80143FCD), the word -0x1CE at D_8014402C
  * (0x8014402C), the signed halfword D_801492DA (0x801492DA) at D_80144030
  * (0x80144030), the word 0x26E at D_80144034 (0x80144034) and byte 0x14 at
@@ -245,7 +245,7 @@ extern s32 func_8019601C(void);
  * the -0x2AA and 0x200 words, stores the claimed record index in D_80146867 and
  * advances to 0x15.
  *
- * Sub-state 21 returns while the record flag byte D_80143FC8 of the row
+ * Sub-state 21 returns while the record flag byte recordTable of the row
  * D_80146867 indexes at the 0x74-byte stride reads nonzero; otherwise it clears
  * D_80146867, stores 0x19 in g_ScenarioProgress, advances to 0x16 and raises the
  * mode bit 0x08 of the shared halfword D_80146258 (0x80146258). Sub-state 22
@@ -306,7 +306,7 @@ void runShadowRampSelector(void) {
       break;
     }
     func_801647C4(0xD2, 0x3C, 0);
-    if (D_80145AA8 == 0) {
+    if (GAME_FRONT_PAD_STATE == 0) {
       break;
     }
     *progress = 0x29;
@@ -353,9 +353,9 @@ void runShadowRampSelector(void) {
     D_80149308 = 0x160000;
     D_8014932E = 0x20;
     D_8014930C = D_80145EC8;
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x13;
       *(s32 *)(D_8014402C + D_1F800000[0] * 116) = -0x1CE;
       *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
@@ -382,9 +382,9 @@ void runShadowRampSelector(void) {
     if (g_ScenarioProgress != 0xB) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x13;
       *(s32 *)(D_8014402C + D_1F800000[0] * 116) = -0x2AA;
       *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
@@ -397,9 +397,9 @@ void runShadowRampSelector(void) {
     if (g_ScenarioProgress != 0x10) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x13;
       *(s32 *)(D_8014402C + D_1F800000[0] * 116) = -0x35A;
       *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
@@ -414,9 +414,9 @@ void runShadowRampSelector(void) {
     }
     func_8015D404(0, 1);
     func_80161C20(0x13, 0x64, 8);
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if (D_1F800000[0] != 0xFF) {
-      D_80143FC8[D_1F800000[0] * 116] = 1;
+      recordTable[D_1F800000[0] * 116] = 1;
       D_80143FCD[D_1F800000[0] * 116] = 0x13;
       *(s32 *)(D_8014402C + D_1F800000[0] * 116) = -0x2AA;
       *(s32 *)(D_80144030 + D_1F800000[0] * 116) = D_801492DA;
@@ -429,7 +429,7 @@ void runShadowRampSelector(void) {
   case 21: {
     u8 *counter = &D_80146867;
 
-    if (D_80143FC8[*counter * 116] != 0) {
+    if (recordTable[*counter * 116] != 0) {
       break;
     }
     *counter = 0;

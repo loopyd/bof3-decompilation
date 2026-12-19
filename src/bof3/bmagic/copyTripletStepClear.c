@@ -9,7 +9,7 @@
  * and decrementWorkByteASubtractWorkWord3CThenAdvanceWorkByte2OnZeroBmagicMagic12503_801EF0F8
  * read from that record and from the work object; the record layout is shared,
  * the address is this target's own. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's map.
  * Declared as a named symbol so each read is a lui plus offset load: the
@@ -43,7 +43,7 @@ void copyTripletStepClear(void) {
   u32 value;
   u32 step;
 
-  source = D_801EB4E0;
+  source = record801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

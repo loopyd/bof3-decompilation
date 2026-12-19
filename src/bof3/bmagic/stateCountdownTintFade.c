@@ -52,7 +52,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  *           identical to any span of the 396 payloads under out/binaries, and
  *           its nearest exact sibling is the same target's 0x801F0024, whose
  *           store body matches statement for statement while its guard is the
- *           readiness poll of func_8014DAEC instead of this countdown.
+ *           readiness poll of stepActiveWorkSequence instead of this countdown.
  * @status exact
  * @match 100.00
  * @residual none

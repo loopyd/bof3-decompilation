@@ -42,13 +42,13 @@ extern u16 D_80143F86;
  * offset, so each address-derived column keeps its own symbol.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FFC @kind unknown */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* @source 0x80144006 @kind unknown */
 extern u8 D_80144006[];
 
@@ -67,7 +67,7 @@ extern u16 D_80147A96;
  * halfword distance between the two 16.16 coordinates passed.
  * @source 0x8015477C
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Shared view helper: receives the distance answer widened from its signed
  * halfword. Only its address is established here.
@@ -89,7 +89,7 @@ extern void func_80154698(void);
  *           shared view-origin mirror word 0x80149308 and the view-origin word
  *           0x80143F7C, subtracts 0x14 (20 cells) from the render-cell
  *           reference halfword 0x80149320, stores the signed halfword distance
- *           func_8015477C answers for the moved 0x80149308/0x8014930C pair
+ *           sampleMapHeight answers for the moved 0x80149308/0x8014930C pair
  *           into 0x80143F86, hands that distance to the shared view helper
  *           func_80154FD8 and runs func_80154698. It then walks the twenty
  *           0x74-byte front-end records of 0x80143FC8: for every row whose
@@ -143,22 +143,22 @@ void scrollFrontendRecords(void) {
     *origin += -0x140000;
     D_80149320 = (u16)(D_80149320 - 0x14);
     *view += -0x140000;
-    distance = func_8015477C(D_80149308, D_8014930C);
+    distance = sampleMapHeight(D_80149308, D_8014930C);
     D_80143F86 = (u16)distance;
     func_80154FD8(distance);
     func_80154698();
     for (; i < 20; i++) {
       row = (u32)i * 0x74u;
-      if ((D_80143FC8[row] & 1) && D_80143FCD[row] == 0x37u) {
-        x = *(s32*)(D_80143FFC + row);
-        y = *(s32*)(D_80144000 + row);
+      if ((recordTable[row] & 1) && D_80143FCD[row] == 0x37u) {
+        x = *(s32*)(effectGridXCoordinates + row);
+        y = *(s32*)(effectGridYCoordinates + row);
         x += -0x140000;
-        *(s32*)(D_80143FFC + row) = x;
-        *(s16*)(D_80144006 + row) = func_8015477C(x, y);
+        *(s32*)(effectGridXCoordinates + row) = x;
+        *(s16*)(D_80144006 + row) = sampleMapHeight(x, y);
       }
     }
     record = &D_80147A8C;
     *record += -0x140000;
-    D_80147A96 = (u16)func_8015477C(*record, D_80147A90);
+    D_80147A96 = (u16)sampleMapHeight(*record, D_80147A90);
   }
 }

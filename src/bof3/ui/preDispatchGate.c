@@ -33,7 +33,7 @@ void preDispatchGate(void) {
             } else if ((GAME_FRONT_POPUP_STATE &
                         GAME_FRONT_POPUP_PENDING_MASK) ==
                        GAME_FRONT_POPUP_PENDING_OPEN) {
-              func_8014ECAC(0);
+              setFrontLocalMode(0);
               startSelectionFx();
               game_queue_frontend_cue(0x105u);
               *front_gate = 0u;

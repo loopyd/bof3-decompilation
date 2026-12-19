@@ -66,7 +66,7 @@ extern u8 D_801EB860; /* @source 0x801EB860 @kind unknown */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-record pointer cell. The original re-reads the cell before
  * each access because the stores through the loaded record may alias the cell,
@@ -92,7 +92,7 @@ void func_801501E4(void *destination, void *source, u32 count); /* @source 0x801
 u32 func_801502D0(u32 texture_id); /* @source 0x801502D0 */
 void setupEventDispatchSlot(u8 kind, u8 arg1, u8 arg2, u8 row, u32 texture); /* @source 0x801DE560 */
 void func_801C1254(u32 arg0, u32 arg1); /* @source 0x801C1254 */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x800C2138
  * @behavior Third member of the battle hook trio publishHooksSeedCountdown
@@ -162,12 +162,12 @@ s32 dispatchBattleHookMode(u8 mode) {
       setupEventDispatchSlot(2u, 0u, 0u, 0x2du, texture);
       D_800C26E0 = 0;
       D_1F800044 = &D_801EB860;
-      D_801EB4E8 = &D_801EB860;
+      battleCurrentEnemyWork = &D_801EB860;
       func_801C1254(1u, 1u);
-      work = (Boss01316WorkTail *)D_801EB4E8;
+      work = (Boss01316WorkTail *)battleCurrentEnemyWork;
       work->data_row = &D_800C25FC;
       D_1F800044[0x29] = 4;
-      func_8014D6B8((u8)(D_1F800044[8] + 4));
+      selectActiveWorkSequence((u8)(D_1F800044[8] + 4));
       *phase_flags |= 0x40;
     }
     break;

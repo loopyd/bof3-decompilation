@@ -30,7 +30,7 @@ void runSelectionRollRefresh(void)
      * remedy stateValueRollRejected uses. */
     index = *(u8 *)&D_80146394;
     if (index < 3) {
-      D_80145FB8[index].flags_00 |= 0x2000;
+      battlerFlagRecords[index].flags_00 |= 0x2000;
     } else {
       D_801EB734[index - 3].word_00 |= 0x2000;
     }

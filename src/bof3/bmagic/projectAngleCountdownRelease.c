@@ -14,7 +14,7 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
  * already bound by this target's generated undefined_syms_auto.txt. Words 0x34
  * and 0x38 are the record's published position pair, and byte 0xB is the shared
  * countdown the release arm decrements. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable rotation sampler and its cosine-complement twin. Both
  * take a 12-bit angle and return the fixed-point sample the `>> 12` products
@@ -69,14 +69,14 @@ void projectAngleCountdownRelease(void) {
   *angle = direction << 9;
   sample = mathSineFixed((s16)(direction << 9));
   work2 = g_battle_work;
-  *(s32 *)(work2 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
+  *(s32 *)(work2 + 0x34) = *(s32 *)(record801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
   sample = mathCosineFixed(*angle);
   work3 = g_battle_work;
-  *(s32 *)(work3 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + sample * *(s32 *)(work3 + 0x0C);
+  *(s32 *)(work3 + 0x38) = *(s32 *)(record801EB4E0 + 0x38) + sample * *(s32 *)(work3 + 0x0C);
   counter = work3[0xA] - 1;
   work3[0xA] = counter;
   if (counter == 0) {
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     clearQueuedSlotState();
   }
 }

@@ -3,13 +3,13 @@
 extern void renderOffsetTilePair(u32 mode); /* @source 0x801F07B0 @kind function */
 extern void renderPixelGlyphScreen(u8 index);
 extern u8* g_battle_work; /* @source 0x1F800044 @kind data */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind unknown */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind unknown */
 extern u8 D_801F0A98[]; /* @source 0x801F0A98 @kind data */
 
 /* @source 0x801EEF4C
  * @behavior Calls overlay helper 0x801F07B0 with 4, draws work byte 0xB as a
  * grey 12-pixel glyph through the work screen pair, then reads the shared
- * pressed-pad-state halfword D_80145AA8. When its low-byte d-pad nibble is
+ * pressed-pad-state halfword GAME_FRONT_PAD_STATE. When its low-byte d-pad nibble is
  * set, reloads the work pointer through the scratchpad cell at 0x1F800044 and
  * compares the whole halfword with the byte table at 0x801F0A98 indexed by
  * work byte 0xB; that table's first four bytes are the d-pad masks 0x20, 0x40,
@@ -31,7 +31,7 @@ void renderGlyphMatchDpad(void) {
 
   renderOffsetTilePair(4);
   renderPixelGlyphScreen(g_battle_work[0xB]);
-  pad = D_80145AA8;
+  pad = GAME_FRONT_PAD_STATE;
   if (pad & 0xF0) {
     work = g_battle_work;
     if (pad == D_801F0A98[work[0xB]]) {

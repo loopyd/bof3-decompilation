@@ -6,13 +6,13 @@
  *           sub-step byte D_80148652 as index: it emits the shop panel strip
  *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
- *           CLUT-bank byte D_80144952 as the fifth argument, submits the
- *           texture row 0x1C at row 0x16 through func_8014F800 with the value
+ *           CLUT-bank byte clutBank as the fifth argument, submits the
+ *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the value
  *           returned by func_801502D0(0x9D) as its fifth argument, and draws
  *           the panel row through the row emitter func_801D67B0 at the fixed
  *           coordinates (0x20, 0x30, 1).
  *           It then steps the selected row D_801E6074 of the save-slot list
- *           with the pad state D_80145AA8 masked by 0x5000 through the shared
+ *           with the pad state GAME_FRONT_PAD_STATE masked by 0x5000 through the shared
  *           direction decoder func_8014E640: the 0x1000 bit decrements the row
  *           and wraps it to the last row when the decremented byte is negative,
  *           the 0x4000 bit increments it and wraps it to 0 when the increment
@@ -50,10 +50,10 @@ void renderSaveAcceptCancel(void) {
   u8 next;
   u8 substep;
 
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
-  func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x9D));
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x9D));
   func_801D67B0(0x20, 0x30, 1);
-  direction = func_8014E640(D_80145AA8 & 0x5000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x5000);
   cursor = D_801E6074;
   if (direction & 0x1000) {
     next = cursor - 1;
@@ -84,7 +84,7 @@ void renderSaveAcceptCancel(void) {
   if (cursor != D_801E6074) {
     func_8015DF18(0x101);
   }
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     func_8015DF18(0x104);
     if ((&D_801E60AD)[D_801E6074 * 0x1C] == 0xFF) {
       if (D_801E60FC != 0) {
@@ -102,7 +102,7 @@ void renderSaveAcceptCancel(void) {
       D_8014865B = 0;
       D_80148652 = substep + 1;
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     D_80148652 = 0xB;
   }

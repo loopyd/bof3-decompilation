@@ -3,7 +3,7 @@
 typedef void (*Boss02416Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the overlay's
- * state switch: it tests the 0x2 bit of D_80146328 and, while it is set, calls
+ * state switch: it tests the 0x2 bit of battleStateFlags and, while it is set, calls
  * func_801DDED8, and otherwise calls func_801DDF00. The second is an inert
  * handler that returns immediately, and the third returns a zero result, which
  * the void slot type drops. */
@@ -21,7 +21,7 @@ extern Boss02416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1AB0
  * @behavior Publishes a second handler trio into the shared hook slots:
- * initModeFlagBit (the state switch: tests the 0x2 bit of D_80146328 and, while
+ * initModeFlagBit (the state switch: tests the 0x2 bit of battleStateFlags and, while
  * it is set, calls func_801DDED8, and otherwise calls func_801DDF00) into
  * 0x801463A4, the inert handler noopHandler7 into
  * 0x801463A8, and the zero-result accessor

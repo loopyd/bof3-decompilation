@@ -3,7 +3,7 @@
 
 /* Shaded-rectangle filler of the resident executable: paints the rectangle at
  * (x, y) with the given size, shade byte and clut byte. */
-extern void func_801AE3F0(u16 x, u16 y, u32 width, u32 height, u32 shade,
+extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Inset-rectangle filler of the resident executable: paints the rectangle at
@@ -20,7 +20,7 @@ extern void func_8014FF0C(s16 x, s16 y, s32 arg2,
 extern s32 GetGraphType(void);
 
 /* Shared clut byte of the panels the resident executable paints. */
-extern u8 D_80144952; /* @source 0x80144952 @kind data */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Shared frame counter of the main executable; its low bits select the blink
  * phase of the message-row highlight. */
@@ -51,7 +51,7 @@ extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 
 /* Halfword offset run on the 0x80010000 main-RAM base: the offset the request
  * result halfword selects from it is added to that base to form the message
- * handle func_8014F800 takes as its fifth argument. */
+ * handle drawEncodedTextAt takes as its fifth argument. */
 /* Kind byte and variant byte of each of the eight stride-8 local record
  * slots. */
 extern u8 D_801457A8[][8]; /* @source 0x801457A8 @kind data */
@@ -80,11 +80,11 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  * @behavior Draws the commu01/07 commu entry-list screen: the message row, the
  *           list panel and window frame, the eight record-kind cells with their
  *           kind icons and record slots, and the two captions. It first paints
- *           the message-row backings through func_801AE3F0 at (0x14, 0x12) 0x118
+ *           the message-row backings through drawFramedTexturedPanel at (0x14, 0x12) 0x118
  *           by 0x13 with shade 0xF2 and func_801AED54 at (0x16, 0x14) 0x113 by
  *           0xF, both taking the shared clut byte 0x80144952. While the request
  *           result halfword 0x801D4E0C is not 0xFFFF it submits that result as a
- *           text id through func_8014F800 at (0x1D, 0x15) with mask 0xFF,
+ *           text id through drawEncodedTextAt at (0x1D, 0x15) with mask 0xFF,
  *           carrying the 0x80010000 main-RAM base plus the halfword offset the
  *           id selects from the table on that base, and while the result is the
  *           0x3D the step-5 confirm publishes it additionally stamps a
@@ -96,7 +96,7 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  *           tinted from bits 1 and 2 of the shared frame counter 0x80143E6C
  *           scaled by 32 and offset by 0x3F, inverted while bit 3 of that
  *           counter is clear, so the highlight blinks. It then paints the list
- *           backing through func_801AE3F0 at (0x15, 0x2E) 0x114 by 0xAA with
+ *           backing through drawFramedTexturedPanel at (0x15, 0x2E) 0x114 by 0xAA with
  *           shade 0x80, draws the window frame through
  *           renderWindowFrame at (0x14, 0x2D) and the header
  *           strip through func_801AED54 at (0x20, 0x38) 0xA8 by 0x10, and draws
@@ -110,7 +110,7 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  *           52 per column and bands 0x6B plus 61 per band, each through
  *           func_801AED54 with size 0x28 and shade 1: a cell the pending world's
  *           entry count (0x801F286D indexed by 0x80143F00) does not reach is
- *           filled through func_801AE3F0 with shade 1 instead, while a cell it
+ *           filled through drawFramedTexturedPanel with shade 1 instead, while a cell it
  *           reaches draws tile piece 0 at (x + 0x1A, y + 0x5B), then, for a
  *           nonzero kind byte of its stride-8 slot, the kind icon through
  *           renderKindIcon at (x + 0x22, y + 0x6C) with the icon
@@ -123,7 +123,7 @@ extern void computeKindSlotOrigin(s16* outX, s16* outY, s32 kind, s32 ordinal);
  *           0x801455C2 printed with the "%2d" format at 0x801D0C10 into the
  *           shared text buffer 0x80145AD4 and submitted through func_8014FF0C at
  *           (0x50, 0x4C), the caption at 0x801D4C30 submitted through
- *           func_8014F800 at (0x78, 0x4C) with mask 7, and the counter
+ *           drawEncodedTextAt at (0x78, 0x4C) with mask 7, and the counter
  *           0x801455C4 printed with the "%d" format at 0x801D0C14 into the same
  *           buffer and submitted at (0xB8, 0x4C). It takes no arguments, returns
  *           no value and writes no memory of its own beyond the primitive
@@ -161,10 +161,10 @@ void renderEntryListScreen(void) {
   u8 line;
   s16 origin[4];
 
-  func_801AE3F0(0x14, 0x12, 0x118, 0x13, 0xF2, D_80144952);
+  drawFramedTexturedPanel(0x14, 0x12, 0x118, 0x13, 0xF2, clutBank);
   func_801AED54(0x16, 0x14, 0x113, 0xF, 0);
   if (D_801D4E0C != 0xFFFF) {
-    func_8014F800(0x1D, 0x15, 0, 0xFF,
+    drawEncodedTextAt(0x1D, 0x15, 0, 0xFF,
                   0x80010000u + PSX_REF(u16, 0x80010000u + D_801D4E0C * 2));
     if (D_801D4E0C == 0x3D) {
       if (GetGraphType() != 1) {
@@ -191,7 +191,7 @@ void renderEntryListScreen(void) {
       GpuAppendPrim(1, 0x10);
     }
   }
-  func_801AE3F0(0x15, 0x2E, 0x114, 0xAA, 0x80, D_80144952);
+  drawFramedTexturedPanel(0x15, 0x2E, 0x114, 0xAA, 0x80, clutBank);
   renderWindowFrame(0x14, 0x2D);
   func_801AED54(0x20, 0x38, 0xA8, 0x10, 1);
 
@@ -218,7 +218,7 @@ void renderEntryListScreen(void) {
     y = (i >> 2) * 61;
     func_801AED54(x + 0x20, y + 0x6B, 0x28, 0x28, 1);
     if (D_801F286D[D_80143F00] <= i) {
-      func_801AE3F0(x + 0x20, y + 0x6B, 0x28, 0x28, 1, D_80144952);
+      drawFramedTexturedPanel(x + 0x20, y + 0x6B, 0x28, 0x28, 1, clutBank);
     } else {
       drawWindowTilePiece((s16)(x + 0x1A), (s16)(y + 0x5B), 0);
       sel = D_801457A8[i][0];
@@ -241,7 +241,7 @@ void renderEntryListScreen(void) {
   drawWindowTilePiece(0x30, 0x4C, 2);
   sprintf((char*)D_80145AD4, (const char*)D_801D0C10, D_801455C2);
   func_8014FF0C(0x50, 0x4C, 0, D_80145AD4);
-  func_8014F800(0x78, 0x4C, 0, 7, (u32)D_801D4C30);
+  drawEncodedTextAt(0x78, 0x4C, 0, 7, (u32)D_801D4C30);
   sprintf((char*)D_80145AD4, (const char*)D_801D0C14, D_801455C4);
   func_8014FF0C(0xB8, 0x4C, 0, D_80145AD4);
 }

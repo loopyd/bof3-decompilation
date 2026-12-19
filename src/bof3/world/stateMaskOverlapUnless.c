@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80145AA8 @kind unknown */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 /* @source 0x80145AB8 @kind unknown */
 extern u16 D_80145AB8;
 /* @source 0x80146258 @kind unknown */
@@ -26,7 +26,7 @@ void func_8015DF18(u16 cue);
 s32 stateMaskOverlapUnless(void) {
   u8* record;
 
-  if ((D_80145AA8 & D_80145AB8) != 0) {
+  if ((GAME_FRONT_PAD_STATE & D_80145AB8) != 0) {
     if ((D_80146258 & 0x40u) == 0) {
       func_8015DF18(0x105);
       record = SPAD_PTR_SLOT(u8, 0x44);

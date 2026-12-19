@@ -26,7 +26,7 @@ extern u16 D_1F800000; /* @source 0x1F800000 @kind data */
  * lui at,%hi(<base>) and adds the scaled row offset for every access. Splat
  * binds these addresses through the generated undefined_syms_auto.txt rows the
  * remaining asm keeps, so no target-map row is added. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind data */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 extern u8 D_801468BC[]; /* @source 0x801468BC @kind data */
 extern u8 D_801468C0[]; /* @source 0x801468C0 @kind data */
 extern u8 D_801468C4[]; /* @source 0x801468C4 @kind data */
@@ -154,15 +154,15 @@ void claimWorkSlotPair(
     return;
   }
   offset = D_1F800044[3] * 0x98;
-  D_80146888[offset] = 1;
+  workRecordTable[offset] = 1;
   D_1F800044[4] = func_8015CA48();
   if (D_1F800044[4] == 0xFF) {
     offset = D_1F800044[3] * 0x98;
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     return;
   }
   offset = D_1F800044[4] * 0x98;
-  D_80146888[offset] = 1;
+  workRecordTable[offset] = 1;
 
   cursor = D_1F800044;
   if (cursor[0xB] != 0) {
@@ -210,13 +210,13 @@ void claimWorkSlotPair(
   *(s32*)(D_801468C4 + offset) = word;
 
   offset = cursor[3] * 0x98;
-  value = D_80146888[offset];
+  value = workRecordTable[offset];
   value |= 0x20;
-  D_80146888[offset] = value;
+  workRecordTable[offset] = value;
   offset = D_1F800044[4] * 0x98;
-  value = D_80146888[offset];
+  value = workRecordTable[offset];
   value |= 0x20;
-  D_80146888[offset] = value;
+  workRecordTable[offset] = value;
 
   pair = D_1F800044;
   offset = pair[4] * 0x98;
@@ -224,8 +224,8 @@ void claimWorkSlotPair(
   offset = pair[3] * 0x98;
   D_801468E4[offset] = 0;
 
-  func_8019651C(D_80146888 + cursor[3] * 0x98, 0xF, 0, 0, 1);
-  func_8019651C(D_80146888 + cursor[4] * 0x98, 0, 0, 0xF, 1);
+  func_8019651C(workRecordTable + cursor[3] * 0x98, 0xF, 0, 0, 1);
+  func_8019651C(workRecordTable + cursor[4] * 0x98, 0, 0, 0xF, 1);
 
   D_1F800044[9] = 4;
   D_1F800044[1] = 1;

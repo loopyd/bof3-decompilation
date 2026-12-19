@@ -11,7 +11,7 @@
 void saveUpdateTextAdvance(void)
 {
   D_801E31F4 = D_801E31F0;
-  if ((D_80145AA8 & 0xE040) != 0) {
+  if ((GAME_FRONT_PAD_STATE & 0xE040) != 0) {
     D_801E31F0 = 1;
   } else {
     D_801E31F0 = 0;

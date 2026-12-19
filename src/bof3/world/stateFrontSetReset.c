@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28;  /* @source 0x80144F28 @kind unknown */
+extern u8 exeFlagBank;  /* @source 0x80144F28 @kind unknown */
 extern u16 D_80144F54; /* @source 0x80144F54 @kind unknown */
 extern u8 D_80144F56;  /* @source 0x80144F56 @kind unknown */
 extern u8 D_80146871;  /* @source 0x80146871 @kind unknown */
@@ -16,7 +16,7 @@ extern void stateClearWorkHead(void);
 
 /* @source 0x801F3BE0
  * @behavior Guards the whole handler on the shared flag tester 0x8015B5D4
- * evaluated over the main-RAM bank base D_80144F28 with flag id 0x77: a zero
+ * evaluated over the main-RAM bank base exeFlagBank with flag id 0x77: a zero
  * return retires the handler without touching anything. A nonzero return
  * clears the halfword cell D_80144F54 and the two front-state bytes D_80146880
  * and D_80146881, sets bit 0 of the state byte D_80146871, increments the byte
@@ -32,7 +32,7 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void stateFrontSetReset(void) {
-  if (func_8015B5D4((u32)&D_80144F28, 0x77) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x77) != 0) {
     u8 *state;
 
     D_80144F56++;

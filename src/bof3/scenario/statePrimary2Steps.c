@@ -55,7 +55,7 @@ extern u16 D_8014932C;
 /* Shared mode byte the two progress-gated arms publish 1, 2 and 3 in.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared record flag bytes the first arm and the tick-reset arm raise.
  * @source 0x80146158 @kind data
@@ -112,16 +112,16 @@ extern u8 D_8014497C[];
  */
 extern u8 D_80144982[];
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row the 30 arm marks at +0 and +5.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind table
  */
 extern u8 D_80143FCD[];
 
-/* Overlay-local selector byte func_8019601C answers into, in the payload's
+/* Overlay-local selector byte findFreeRecord answers into, in the payload's
  * trailing data word at 0x801FC4C0. */
 extern u8 D_801FC4C0;
 
@@ -134,12 +134,12 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_80150224(s32 action_id);
 void func_801BE1B0(u32 arg0);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015DF18(u16 cue);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
-u8 func_8019601C(void);
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 findFreeRecord(void);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void signedTableStepScaled(
     u8 amount);
 
@@ -163,16 +163,16 @@ void signedTableStepScaled(
  *           func_801BFE34, raises the same three record flags and advances to
  *           2; both branches then publish mode 2 in D_80149333. Sub-states 2, 4
  *           and 6 test the progress byte against 4, 6 and 8: at 4 they publish
- *           1 in D_8014933B, queue cue 0x202 through func_8015DF18, seed the
+ *           1 in modeAt8014933, queue cue 0x202 through func_8015DF18, seed the
  *           tick halfword with 0x1E and advance to 3; at 6 they queue the same
- *           cue, seed 0x3C and advance to 5; at 8 they publish 3 in D_8014933B,
+ *           cue, seed 0x3C and advance to 5; at 8 they publish 3 in modeAt8014933,
  *           queue cue 0x200, seed 0xD2 and advance to 7. Sub-states 3 and 5 are
  *           the countdown ends of those steps: while the tick halfword still
  *           reads nonzero they tick it and run the overlay step handler
  *           signedTableStepScaled
  *           with the per-tick scale 4, and at zero the 3 arm advances to 4 and
  *           increments the progress byte while the 5 arm publishes 2 in
- *           D_8014933B, advances to 6 and increments the progress byte.
+ *           modeAt8014933, advances to 6 and increments the progress byte.
  *           Sub-state 7 ticks the halfword down, runs the same step handler,
  *           publishes 1900 * tick / 180 in D_8014932C while the tick is at most
  *           0xB4 and mode 2 in D_80149333 afterwards, and at zero clears
@@ -184,14 +184,14 @@ void signedTableStepScaled(
  *           0x228000, 1), sets flag 4 and flag 5 of the bank D_8014686C through
  *           func_8015B580 and advances to 0x0B, which advances to 0x0C once the
  *           gate halfword D_80143C40 is clear. Sub-state 0x0C advances to 0x0D
- *           once the progress byte reads 1, through func_8014ECAC(0). Sub-state
+ *           once the progress byte reads 1, through setFrontLocalMode(0). Sub-state
  *           0x0D publishes 0 in D_8014832E, starts action 0x70 through
  *           func_80150224, publishes phase 2 in D_80143BB0 and advances to
  *           0x0E, which advances to 0x0F once the phase leaves 2. Sub-state 0x0F
  *           requests the selector context resolveFrontSelection(0xBF, 0x490000,
  *           0xD0000, 0x81), publishes 0xFF in D_80143F1E and D_80143F1D and
  *           advances to 0x10, which waits on the gate halfword, publishes 0x1F
- *           in D_8014832E, sets front-end mode 1 through func_8014ECAC and
+ *           in D_8014832E, sets front-end mode 1 through setFrontLocalMode and
  *           advances to 0x11. Sub-state 0x11, while the progress byte reads 0,
  *           marks the 0xA4-byte row that the payload byte D_80181B18 selects
  *           (+0 = 1, +6 = 9) of the table at D_8014497C, runs func_8015C058,
@@ -201,12 +201,12 @@ void signedTableStepScaled(
  *           clears the state tuple once the phase leaves 2. Sub-state 0x19, once
  *           D_80145FBB reads 0, runs func_8015C058, hands 3 to func_801BE1B0,
  *           sets flag 8 of D_8014686C, hands 0, 0x5A, 1 and 0 to
- *           func_801650B4 and clears the state tuple. Sub-state 0x1D runs
+ *           addGroupedEntryQuantity and clears the state tuple. Sub-state 0x1D runs
  *           func_8015C058, sets flag 9 of D_8014686C, hands 4 to
  *           func_801BE1B0 and clears the state tuple. Sub-state 0x1E, at
- *           progress 5, stores the object byte func_8019601C answers in
+ *           progress 5, stores the object byte findFreeRecord answers in
  *           D_801FC4C0 and, unless that byte is 0xFF, marks its 0x74-byte row at
- *           D_80143FC8 (+0 = 1, +5 = 0x91), then advances to 0x1F. Sub-state
+ *           recordTable (+0 = 1, +5 = 0x91), then advances to 0x1F. Sub-state
  *           0x20 requests the selector context resolveFrontSelection(0xBD, 0x18000000,
  *           0xC000000, 2), publishes 2 in D_8014504B, clears D_80144F54, sets
  *           bit 0 of D_80146871 and advances to 0x21, which advances to 0x22
@@ -296,7 +296,7 @@ void statePrimary2Steps(void) {
     if (g_ScenarioProgress != 4) {
       return;
     }
-    D_8014933B = 1;
+    modeAt8014933 = 1;
     func_8015DF18(0x202);
     D_80146876 = 0x1E;
     D_80146875 = 3;
@@ -334,7 +334,7 @@ void statePrimary2Steps(void) {
           4);
       return;
     }
-    D_8014933B = 2;
+    modeAt8014933 = 2;
     progress = &g_ScenarioProgress;
     D_80146875 = 6;
     (*progress)++;
@@ -344,7 +344,7 @@ void statePrimary2Steps(void) {
     if (g_ScenarioProgress != 8) {
       return;
     }
-    D_8014933B = 3;
+    modeAt8014933 = 3;
     func_8015DF18(0x200);
     D_80146876 = 0xD2;
     D_80146875 = 7;
@@ -391,7 +391,7 @@ void statePrimary2Steps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x0D;
     return;
   case 0x0D:
@@ -420,7 +420,7 @@ void statePrimary2Steps(void) {
       return;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0x11;
     return;
   case 0x11: {
@@ -458,7 +458,7 @@ void statePrimary2Steps(void) {
     func_8015C058();
     func_801BE1B0(3);
     func_8015B580(D_8014686C, 8);
-    func_801650B4(0, 0x5A, 1, 0);
+    addGroupedEntryQuantity(0, 0x5A, 1, 0);
     D_80146874 = 0;
     D_80146875 = 0;
     return;
@@ -473,9 +473,9 @@ void statePrimary2Steps(void) {
     if (g_ScenarioProgress != 5) {
       return;
     }
-    D_801FC4C0 = func_8019601C();
+    D_801FC4C0 = findFreeRecord();
     if (D_801FC4C0 != 0xFF) {
-      D_80143FC8[(u32)D_801FC4C0 * 0x74u] = 1;
+      recordTable[(u32)D_801FC4C0 * 0x74u] = 1;
       D_80143FCD[(u32)D_801FC4C0 * 0x74u] = 0x91;
     }
     D_80146875 = 0x1F;

@@ -53,18 +53,18 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           by task byte +0x0B from the count-prefixed row list at +0x20, scales
  *           its lookupShopValueRecord value by task byte +0x0A through
  *           scaleByPercentFloor, and paints the 0xAA by 0x3C inset at (x+3, y+3)
- *           with shade 0 and the shared CLUT-bank byte D_80144952. It draws the
+ *           with shade 0 and the shared CLUT-bank byte clutBank. It draws the
  *           row icon cell D_801E5E1C[func_80165E04(kind, index) & 0xFF]
  *           through func_801AEA80 at (x+4, y+7), the record pointer
- *           func_80165D48(kind, index) through func_8014F800 at (x+0xE, y+4)
+ *           getEquipRecordBase(kind, index) through drawEncodedTextAt at (x+0xE, y+4)
  *           with the mask func_801AF20C returns, then the scaled value times
  *           task byte +0x0C through sprintf into the shared buffer D_80145AD4
- *           with "%7dZ" and func_80150098 at (x+0x69, y+0x12), and the
+ *           with "%7dZ" and drawGlyphString at (x+0x69, y+0x12), and the
  *           multiplier through "*%2d" at (x+0x89, y+7). Two more rows follow:
  *           each submits a texture handle from func_801502D0 (0x27 then 0x28)
- *           through func_8014F800 at (x+0xE, y+0x20 then y+0x2D) with the 0xFF
+ *           through drawEncodedTextAt at (x+0xE, y+0x20 then y+0x2D) with the 0xFF
  *           mask, then formats func_8016628C(kind, index, 0 then 1) with
- *           "*%2d" into the shared buffer and draws it through func_80150098 at
+ *           "*%2d" into the shared buffer and draws it through drawGlyphString at
  *           (x+0x89, y+0x23 then y+0x30). It installs the texture page
  *           GetTPage(0, 0, 0x380, 0x100) as a draw-mode packet at g_PrimCursor
  *           appended at slot 1 as 0xC bytes, then draws the 0xAA-by-0x3C border
@@ -91,26 +91,26 @@ void drawShopItemDetail(PanelTask* task) {
   index = row[2];
   base = lookupShopValueRecord(kind, index);
   value = scaleByPercentFloor(base, view->unk_0A);
-  record = func_80165D48(kind, index);
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 3), 0xAA, 0x3C, 0,
-                D_80144952);
+  record = getEquipRecordBase(kind, index);
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0xAA, 0x3C, 0,
+                clutBank);
   icon = func_80165E04(kind, index);
   func_801AEA80((u16)(view->x + 4), (u16)(view->y + 7),
                 D_801E5E1C[icon & 0xFF], 0);
-  func_8014F800((s16)(view->x + 0xE), (s16)(view->y + 4), 0,
+  drawEncodedTextAt((s16)(view->x + 0xE), (s16)(view->y + 4), 0,
                 (u8)func_801AF20C(record), (u32)record);
   sprintf((char*)D_80145AD4, D_801D0E90, value * view->unk_0C);
-  func_80150098((s16)(view->x + 0x69), (s16)(view->y + 0x12), 0, D_80145AD4);
+  drawGlyphString((s16)(view->x + 0x69), (s16)(view->y + 0x12), 0, D_80145AD4);
   sprintf((char*)D_80145AD4, D_801D0E98, view->unk_0C);
-  func_80150098((s16)(view->x + 0x89), (s16)(view->y + 7), 0, D_80145AD4);
-  func_8014F800((s16)(view->x + 0xE), (s16)(view->y + 0x20), 0, 0xFF,
+  drawGlyphString((s16)(view->x + 0x89), (s16)(view->y + 7), 0, D_80145AD4);
+  drawEncodedTextAt((s16)(view->x + 0xE), (s16)(view->y + 0x20), 0, 0xFF,
                 func_801502D0(0x27));
   sprintf((char*)D_80145AD4, D_801D0E98, (u16)func_8016628C(kind, index, 0));
-  func_80150098((s16)(view->x + 0x89), (s16)(view->y + 0x23), 0, D_80145AD4);
-  func_8014F800((s16)(view->x + 0xE), (s16)(view->y + 0x2D), 0, 0xFF,
+  drawGlyphString((s16)(view->x + 0x89), (s16)(view->y + 0x23), 0, D_80145AD4);
+  drawEncodedTextAt((s16)(view->x + 0xE), (s16)(view->y + 0x2D), 0, 0xFF,
                 func_801502D0(0x28));
   sprintf((char*)D_80145AD4, D_801D0E98, (u16)func_8016628C(kind, index, 1));
-  func_80150098((s16)(view->x + 0x89), (s16)(view->y + 0x30), 0, D_80145AD4);
+  drawGlyphString((s16)(view->x + 0x89), (s16)(view->y + 0x30), 0, D_80145AD4);
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, GetTPage(0, 0, 0x380, 0x100), 0);
   GpuAppendPrim(1, 0xC);

@@ -49,12 +49,12 @@ typedef struct World00Area008Record {
 typedef void (*World00Area008Handler)(void);
 
 /* @source 0x80143FC8 @kind bss */
-extern World00Area008Record D_80143FC8[];
+extern World00Area008Record recordTable[];
 /* @source 0x1F800000 @kind unknown */
 extern u8           D_1F800000;
 /* @source 0x80146884 */
 /* @kind: bss — work-entity cursor; holds the address of the selected entry of
- * D_80146888, so the pointer difference against that table is its index. */
+ * workRecordTable, so the pointer difference against that table is its index. */
 extern World00Area008Entity* D_80146884;
 /* @source 0x80146865 @kind unknown */
 extern u8           D_80146865;
@@ -65,7 +65,7 @@ extern u8           D_80146867;
 /* @source 0x80146876 @kind unknown */
 extern u16          D_80146876;
 /* @source 0x80146888 @kind unknown */
-extern World00Area008Entity D_80146888[];
+extern World00Area008Entity workRecordTable[];
 /* @source 0x80146C4C */
 /* @kind: bss — area counter 3; stepped by +/-0x800 via the counter3 table
  * triple. */
@@ -140,7 +140,7 @@ extern u8                   D_801490D8[];
 /* @source 0x801F53F0 @kind table */
 extern u16                  D_801F53F0[];
 
-u8   func_8019601C(void);
+u8   findFreeRecord(void);
 s32  GetGraphType(void);
 s32  func_8017E3F4(char* buffer, const char* format, ...);
 void appendRenderPrim(u32 ot_index, u32 primitive_size);

@@ -23,7 +23,7 @@ void stateFlagsCountdownExpires(void) {
   work = g_game_work;
   count = work->pad_09[0];
   if (count == 0) {
-    func_8015B5A8(&D_80144F28, 0x1C);
+    func_8015B5A8(&exeFlagBank, 0x1C);
     stateClearWorkHead();
   } else {
     work->pad_09[0] = count - 1;

@@ -21,7 +21,7 @@ typedef struct BateStatusRowRecord {
 /* Shared CLUT-bank byte of the main executable that every BATE panel passes as
  * the trailing argument of its inset painter.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared sprintf work buffer of the main executable, outside this EMI payload.
  * @source 0x80145AD4 @kind data */
@@ -31,7 +31,7 @@ extern u8 D_80145AD4[];
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* PsyQ graph-type query, declared here because this translation unit reads only
@@ -59,7 +59,7 @@ void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2, s32 arg3,
 /* Text submitter of the main executable: the row position, the alignment and
  * the glyph-code row to queue. This payload only calls it.
  * @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
 
 /* Gauge helper of this overlay, still an `asm` row of this target's Splat
  * layout: the two coordinates, one selector word, the record byte at +0x08 and
@@ -71,7 +71,7 @@ extern void renderMemberPortraitPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u3
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects. This payload only calls it.
@@ -92,8 +92,8 @@ extern const u8 D_801D8A3C[]; /* @source 0x801D8A3C @kind data */
 /* @source 0x801D8208
  * @behavior Three-icon status row panel of the BATE overlay: takes the icon id,
  *           the row origin and one row record. It first insets the 200 by 48
- *           panel through func_801AE3F0 at (x + 8, y) with the shade 0 and the
- *           shared CLUT-bank byte D_80144952, and a null record skips the whole
+ *           panel through drawFramedTexturedPanel at (x + 8, y) with the shade 0 and the
+ *           shared CLUT-bank byte clutBank, and a null record skips the whole
  *           body below it. For a record it re-reads the graph type when that
  *           answer is not 1, installs the draw mode at g_PrimCursor with dfe 0,
  *           dtd 0, the texture page 0xF, no texture window and slot 1 as 0xC
@@ -104,9 +104,9 @@ extern const u8 D_801D8A3C[]; /* @source 0x801D8A3C @kind data */
  *           kinds: for every slot below 3 whose byte is not 0xFF it calls
  *           emitIconKindTile at (x + 0x56 plus 41 per
  *           slot, y + 2) with that byte as the kind and the mode 0. The five-cell name run of the record is
- *           submitted through func_8014F800 at (x + 0x15, y + 3) with the
+ *           submitted through drawEncodedTextAt at (x + 0x15, y + 3) with the
  *           alignment 0 and the count 5, then the record byte at +0x08 is
- *           formatted with "%2d" and drawn through func_80150098 at (x + 0x1F,
+ *           formatted with "%2d" and drawn through drawGlyphString at (x + 0x1F,
  *           y + 0x18), the record bytes +0x0C and +0x0D are formatted with
  *           "%02d %02d" and drawn at (x + 0x27, y + 0x25), and that same column
  *           draws the three-cell label row "  :" at y + 0x24 and y + 0x27. The
@@ -114,7 +114,7 @@ extern const u8 D_801D8A3C[]; /* @source 0x801D8A3C @kind data */
  *           helper renderMemberPortraitPanel at (x + 0x14, y + 0x12) with the selector 0.
  *           Outside the guarded block it reads the record byte at +0x14 and
  *           passes 2, or 0 when either that byte or the record is zero, as the
- *           flag of the sprite stream D_801D8A3C submitted through func_801AF390
+ *           flag of the sprite stream D_801D8A3C submitted through drawSpriteRecordTable
  *           at the row origin as two signed halfwords, and when the record is
  *           present and its +0x14 byte is set it appends the sprite 0x3D through
  *           func_801AF2A0 at (x + 0x32, y + 0x16). No jal and no table word of
@@ -141,7 +141,7 @@ void renderStatusRowPanel(u8 icon, s16 x, s16 y,
   u8 i;
   u8 flag;
 
-  func_801AE3F0((u16)(x + 8), (u16)y, 0xC8, 0x30, 0, D_80144952);
+  drawFramedTexturedPanel((u16)(x + 8), (u16)y, 0xC8, 0x30, 0, clutBank);
   if (rec != 0) {
     if (GetGraphType() != 1) {
       GetGraphType();
@@ -157,13 +157,13 @@ void renderStatusRowPanel(u8 icon, s16 x, s16 y,
             (u16)(x + 0x56 + i * 41), (u16)(y + 2), rec->sprite[i], 0);
       }
     }
-    func_8014F800((s16)(x + 0x15), (s16)(y + 3), 0, 5, (u32)rec);
+    drawEncodedTextAt((s16)(x + 0x15), (s16)(y + 3), 0, 5, (u32)rec);
     sprintf((char *)D_80145AD4, D_801D0D80, rec->unk_08);
-    func_80150098((s16)(x + 0x1F), (s16)(y + 0x18), 0, D_80145AD4);
+    drawGlyphString((s16)(x + 0x1F), (s16)(y + 0x18), 0, D_80145AD4);
     sprintf((char *)D_80145AD4, D_801D0D84, rec->unk_0C, rec->unk_0D);
-    func_80150098((s16)(x + 0x27), (s16)(y + 0x25), 0, D_80145AD4);
-    func_80150098((s16)(x + 0x27), (s16)(y + 0x24), 0, D_801D0D90);
-    func_80150098((s16)(x + 0x27), (s16)(y + 0x27), 0, D_801D0D90);
+    drawGlyphString((s16)(x + 0x27), (s16)(y + 0x25), 0, D_80145AD4);
+    drawGlyphString((s16)(x + 0x27), (s16)(y + 0x24), 0, D_801D0D90);
+    drawGlyphString((s16)(x + 0x27), (s16)(y + 0x27), 0, D_801D0D90);
     renderMemberPortraitPanel((u16)(x + 0x14), (u16)(y + 0x12), 0, rec->unk_08, rec->unk_10);
   }
   do {
@@ -174,7 +174,7 @@ void renderStatusRowPanel(u8 icon, s16 x, s16 y,
   if (rec->unk_14 != 0) {
     flag = (rec != 0) << 1;
   }
-  func_801AF390(origin_x, origin_y, D_801D8A3C, flag);
+  drawSpriteRecordTable(origin_x, origin_y, D_801D8A3C, flag);
   if (rec != 0 && rec->unk_14 != 0) {
     func_801AF2A0((s16)(x + 0x32), (s16)(y + 0x16), 0x3D, 0);
   }

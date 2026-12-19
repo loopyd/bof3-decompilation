@@ -8,7 +8,7 @@
  *           the published x halfword D_80148628 = D_80148334 +
  *           (1 - D_8014865B) * 32 + 0xDE and the published y halfword
  *           D_8014862A = D_80148336 + 5), then plays cue 0x101 and toggles the
- *           work-block byte D_8014865B when the pad state D_80145AA8 shares a
+ *           work-block byte D_8014865B when the pad state GAME_FRONT_PAD_STATE shares a
  *           bit with 0xA000.
  *           When the pad state shares the confirm mask D_80145AC2 and that
  *           work-block byte is nonzero it plays cues 0x104 and 0x102, arms the
@@ -41,7 +41,7 @@ void publishNoteConfirmCancel(void) {
   D_80148340 = 0x36;
   D_80148624 = 1;
   flag = (s8*)&D_8014865B;
-  pad = &D_80145AA8;
+  pad = &GAME_FRONT_PAD_STATE;
   D_80148628 = D_80148334 + (1 - *flag) * 32 + 0xDE;
   D_8014862A = D_80148336 + 5;
 
@@ -61,7 +61,7 @@ void publishNoteConfirmCancel(void) {
       D_8014837B = 2;
       D_80148378[0] = 1;
       firstEntry = D_801E6264[D_801E625C];
-      D_8014839F = 2;
+      bateUiState = 2;
       D_8014837C = -150;
       D_8014837E = 0x74;
       D_8014839E = 0xC;

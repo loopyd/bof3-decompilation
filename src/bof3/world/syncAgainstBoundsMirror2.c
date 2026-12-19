@@ -40,7 +40,7 @@ extern u16 D_8014625A;
  * through the shared tester func_8015B5D4.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Six-byte bounds records of this overlay: bytes +0/+2 bound the first position
  * word, +1/+3 the second, and +4/+5 are the kind id and the flag id this
@@ -161,7 +161,7 @@ void syncAgainstBoundsMirror(
         saved[0xB] |= 1 << index;
         D_8014625A |= 1 << index;
         D_1F800044[8] = D_801F5590[bounds * 6];
-        if (func_8015B5D4((u32)&D_80144F28, D_801F5591[bounds * 6]) != 0) {
+        if (func_8015B5D4((u32)&exeFlagBank, D_801F5591[bounds * 6]) != 0) {
           D_1F800044[8] ^= 4;
         }
         func_8014D8D4(D_1F800044[8]);
@@ -174,7 +174,7 @@ void syncAgainstBoundsMirror(
         }
       } else {
         kind = D_801F558C[bounds * 6 + 4];
-        if (func_8015B5D4((u32)&D_80144F28, D_801F5591[bounds * 6]) != 0) {
+        if (func_8015B5D4((u32)&exeFlagBank, D_801F5591[bounds * 6]) != 0) {
           kind ^= 4;
         }
         if (D_1F800044[8] != kind) {

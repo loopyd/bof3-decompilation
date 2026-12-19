@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 extern u16 D_801F4E04;
 extern u8 D_801F4E0C;
 
@@ -8,7 +8,7 @@ extern u8 D_801F4E0C;
  * @behavior Overlay step handler, entry 0x15 of the local handler table at
  *           0x801F3FF4 and entry 0x11 of the shifted table at 0x801F4004,
  *           which lists the same pointers four entries on: when the shared pad
- *           halfword D_80145AA8 reads exactly 0x40 it advances this overlay's
+ *           halfword GAME_FRONT_PAD_STATE reads exactly 0x40 it advances this overlay's
  *           own 16-bit counter D_801F4E04 by one, then always advances the
  *           attempt byte D_801F4E0C by one and branches on the truncated new
  *           value. Once that value has reached 0x1C (28) it stores 0x16 (22)
@@ -32,7 +32,7 @@ void stepCounterArmAttempt(void) {
   u8** slots;
   u8 attempt;
 
-  if (D_80145AA8 == 0x40) {
+  if (GAME_FRONT_PAD_STATE == 0x40) {
     D_801F4E04 += 1;
   }
   attempt = D_801F4E0C + 1;

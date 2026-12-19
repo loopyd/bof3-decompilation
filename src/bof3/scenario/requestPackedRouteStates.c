@@ -3,8 +3,8 @@
 extern u16 D_80143F00;
 extern u8 D_80143F03;
 extern u8 D_80145E98;
-extern u8 D_80145F09;
-extern u8 D_80144F28[];
+extern u8 workRecordField79Table;
+extern u8 exeFlagBank[];
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u32 D_8014686C;
@@ -45,12 +45,12 @@ void func_801BE1B0(u32 arg0);
  * high half equal to 0x25 and the second word high half in 0x1D..0x1E, it
  * publishes the D_80145E98 byte to scratchpad 0x1F800000, continues only while
  * that byte is zero or 6..7, and on bit 0x1B clear runs func_8015C088 and then
- * selects one of the func_801BE1B0 arms from the flag bits and the D_80145F09
- * byte: bit 0x18 clear calls func_801BE1B0(1) only when D_80145F09 equals the
- * saved D_80143F03 byte; bit 0x19 clear calls 4 for D_80145F09 == 8, 3 for 5
- * and 2 otherwise; bit 0x1A clear calls 5 when D_80145F09 != 7; else it calls 8
- * when D_80145F09 == 7; every such arm stores 1 in g_ScenarioProgress and
- * answers 1. Route 0x91: when bit 0x2D of the shared D_80144F28 flag bank is
+ * selects one of the func_801BE1B0 arms from the flag bits and the workRecordField79Table
+ * byte: bit 0x18 clear calls func_801BE1B0(1) only when workRecordField79Table equals the
+ * saved D_80143F03 byte; bit 0x19 clear calls 4 for workRecordField79Table == 8, 3 for 5
+ * and 2 otherwise; bit 0x1A clear calls 5 when workRecordField79Table != 7; else it calls 8
+ * when workRecordField79Table == 7; every such arm stores 1 in g_ScenarioProgress and
+ * answers 1. Route 0x91: when bit 0x2D of the shared exeFlagBank flag bank is
  * set, bit 0x0B of D_8014686C is clear, the first word's high half falls in
  * 0xA..0xB, the second word's high half falls in 0x62..0x64 and D_80145E98 is
  * zero or 6..7, it clears g_ScenarioProgress, runs func_801BE1B0(9) and stores
@@ -147,23 +147,23 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
         if (func_8015B5D4(D_8014686C, 0x1B) == 0) {
           func_8015C088();
           if (func_8015B5D4(D_8014686C, 0x18) == 0) {
-            if (D_80145F09 == mode) {
+            if (workRecordField79Table == mode) {
               func_801BE1B0(1);
             }
           } else if (func_8015B5D4(D_8014686C, 0x19) == 0) {
-            if (D_80145F09 == 8) {
+            if (workRecordField79Table == 8) {
               func_801BE1B0(4);
-            } else if (D_80145F09 == 5) {
+            } else if (workRecordField79Table == 5) {
               func_801BE1B0(3);
             } else {
               func_801BE1B0(2);
             }
           } else if (func_8015B5D4(D_8014686C, 0x1A) == 0) {
-            if (D_80145F09 != 7) {
+            if (workRecordField79Table != 7) {
               func_801BE1B0(5);
             }
           } else {
-            if (D_80145F09 == 7) {
+            if (workRecordField79Table == 7) {
               func_801BE1B0(8);
             }
           }
@@ -174,7 +174,7 @@ s32 requestPackedRouteStates(s32 arg0, s32 arg1) {
     }
   }
   if (D_80143F00 == 0x91) {
-    if (func_8015B5D4((u32)D_80144F28, 0x2D) != 0 &&
+    if (func_8015B5D4((u32)exeFlagBank, 0x2D) != 0 &&
         func_8015B5D4(D_8014686C, 0xB) == 0 &&
         (u32)((arg0 >> 16) - 0xA) < 2u &&
         (u32)((arg1 >> 16) - 0x62) < 3u &&

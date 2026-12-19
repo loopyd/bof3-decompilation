@@ -16,7 +16,7 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
  * words 0x34 and 0x38 anchor the two cursor words the rotator samples are added
  * to, and its word 0x3C is copied into the same work word; its role beyond those
  * reads is not established, so the name stays address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine samples
  * of a 12-bit turn in the fixed-point scale the `>> 12` products below divide
@@ -85,11 +85,11 @@ void mathAngleRecordAccumulate(void) {
   cell = &D_1F800004;
   *cell = angle;
   sample = mathSineFixed((s16)angle);
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + sample * 24;
   sample = mathCosineFixed(*cell);
-  record2 = D_801EB4E0;
+  record2 = record801EB4E0;
   work2 = g_battle_work;
   *(s32 *)(work2 + 0x38) = *(s32 *)(record2 + 0x38) + sample * 24;
   word3C = *(u32 *)(record2 + 0x3C);

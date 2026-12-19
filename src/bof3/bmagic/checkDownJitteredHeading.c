@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u16 D_1F800008; /* @source 0x1F800008 @kind data */
 extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
 extern u16 D_1F80000C; /* @source 0x1F80000C @kind data */
@@ -42,7 +42,7 @@ void checkDownJitteredHeading(void) {
         func_800AFD9C();
         func_800AF764();
         work = g_battle_work;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         previousX = &D_1F80000C;
         *previousX = *(u16 *)(work + 0x2E);
         D_1F80000E = *(u16 *)(work + 0x30);

@@ -76,7 +76,7 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_80150224(s32 action_id);
 void func_801BE1B0(u32 arg0);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015C088(void);
 void func_801C16B8(void);
 void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind function */
@@ -99,7 +99,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           resolveFrontSelection(0x96, 0x158000, 0x230000, 3), publishes 0xFF
  *           in D_80143F1D and 4 in D_80143F1E and advances to 2. Sub-state 2
  *           advances to 3 once the gate halfword D_80143C40 is clear. Sub-state
- *           3 ticks D_80146876 down and, at zero, runs func_8014ECAC(1),
+ *           3 ticks D_80146876 down and, at zero, runs setFrontLocalMode(1),
  *           publishes 0x1F in D_8014832E and 4 in D_80146875 and increments the
  *           progress byte. Sub-state 4, at progress 0xA, requests
  *           resolveFrontSelection(0x96, 0x3C8000, 0xD0000, 0x83) and advances to
@@ -107,7 +107,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           func_8015B580, requests resolveFrontSelection(0x96, 0x1A0000,
  *           0x190000, 0x84) and advances to 6. Sub-state 6, at progress 0x1B,
  *           requests resolveFrontSelection(0x96, 0x3B0000, 0x368000, 0x85) and
- *           advances to 7. Sub-state 7, at progress 0x24, runs func_8014ECAC(0)
+ *           advances to 7. Sub-state 7, at progress 0x24, runs setFrontLocalMode(0)
  *           and advances to 8. Sub-state 8, once the gate halfword is clear,
  *           publishes 0 in D_8014832E, starts action 0x15 through
  *           func_80150224, publishes phase 2 in D_80143BB0 and advances to 9.
@@ -120,7 +120,7 @@ void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind func
  *           resolveFrontSelection(0x96, 0x3C0000, 0x390000, 1), publishes 0xFF
  *           in D_80143F1D and D_80143F1E and advances to 0xB. Sub-state 0xB,
  *           once D_80143BB0 is clear, publishes 0x1F in D_8014832E, runs
- *           func_8014ECAC(1) and advances to 0xC. Sub-state 0xC, once the gate
+ *           setFrontLocalMode(1) and advances to 0xC. Sub-state 0xC, once the gate
  *           halfword is clear, clears bit 3 of D_80146258, runs func_8015C058
  *           and clears the primary and secondary state bytes. The body takes no
  *           arguments and returns nothing; its 0x18-byte frame keeps $ra at
@@ -187,7 +187,7 @@ void statePrimary3Steps(void) {
 
     *counter = *counter - 1;
     if (*counter == 0) {
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_8014832E = 0x1F;
       progress = &g_ScenarioProgress;
       D_80146875 = 4;
@@ -221,7 +221,7 @@ void statePrimary3Steps(void) {
     if (g_ScenarioProgress != 0x24) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 8;
     return;
   case 8:
@@ -263,7 +263,7 @@ void statePrimary3Steps(void) {
       return;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0xC;
     return;
   case 12:

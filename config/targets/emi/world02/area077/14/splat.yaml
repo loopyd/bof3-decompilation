@@ -104,7 +104,7 @@ segments:
     - c
     - stateDistancePairArm
     - '@source: src/bof3/world/stateDistancePairArm.c'
-    - '@behavior: reads the work pointer from the non-volatile scratchpad cell 0x1F800044, stores the position pair 0x740000/0x60000 in work words +0x34/+0x38, publishes the func_8015477C distance of that pair scaled by 0x10000 in work word +0x3C, arms the countdown word +0x0C with 300 and advances the dispatch byte +0x01.'
+    - '@behavior: reads the work pointer from the non-volatile scratchpad cell 0x1F800044, stores the position pair 0x740000/0x60000 in work words +0x34/+0x38, publishes the sampleMapHeight distance of that pair scaled by 0x10000 in work word +0x3C, arms the countdown word +0x0C with 300 and advances the dispatch byte +0x01.'
   - - 5332
     - c
     - stepCountdownQueueEffect
@@ -342,7 +342,7 @@ segments:
     - c
     - callSelectedOffsetDistance
     - '@source: src/bof3/world/callSelectedOffsetDistance.c'
-    - '@behavior: state handler reached only through the code pointer word at 0x801F6AC8 of the payload textbin run; selects the world record table entry 0x8017F974[0x80143F00], indexes that record''s offset-0x10 pointer table with work byte 0x03 of the record published at pointer cell 0x80148210, offsets by that record''s halfword 0x0A, reads the byte at plus 0x02 as an index into the twelve signed-byte offset pairs at 0x801F6B60, dispatches the pair with attribute 0x40 and fixed arguments (-0x400, 4, 0) through the resident dispatcher 0x801FD34C, and then steps the halfword 0x0A back by two on a nonzero answer or forward by one otherwise, storing the func_8015477C distance between the scratch work position words at 0x34/0x38 into halfword 0x3E and queueing id 0 through func_8014D6B8 when the selected entry index is 4.'
+    - '@behavior: state handler reached only through the code pointer word at 0x801F6AC8 of the payload textbin run; selects the world record table entry 0x8017F974[0x80143F00], indexes that record''s offset-0x10 pointer table with work byte 0x03 of the record published at pointer cell 0x80148210, offsets by that record''s halfword 0x0A, reads the byte at plus 0x02 as an index into the twelve signed-byte offset pairs at 0x801F6B60, dispatches the pair with attribute 0x40 and fixed arguments (-0x400, 4, 0) through the resident dispatcher 0x801FD34C, and then steps the halfword 0x0A back by two on a nonzero answer or forward by one otherwise, storing the sampleMapHeight distance between the scratch work position words at 0x34/0x38 into halfword 0x3E and queueing id 0 through selectActiveWorkSequence when the selected entry index is 4.'
   - - 13788
     - c
     - stateSharedMode2
@@ -350,7 +350,7 @@ segments:
     - c
     - markSelectedActiveValue
     - '@source: src/bof3/world/markSelectedActiveValue.c'
-    - '@behavior: reads the shared object index from func_8019601C, masks it to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 active (byte +0 = 1) and stores the caller-supplied value in record byte +5.'
+    - '@behavior: reads the shared object index from findFreeRecord, masks it to a byte and, unless that byte is 0xFF, marks the selected 0x74-byte front-end record at 0x80143FC8 active (byte +0 = 1) and stores the caller-supplied value in record byte +5.'
   - - 13904
     - textbin
     - workStepHandlers

@@ -34,13 +34,13 @@ void stateRollWorkRoute(void) {
     case 6:
       func_801ADAC0(1);
       func_8016666C(2, 0);
-      func_801ADCF4((u8)((struct GameWorkArea*)D_80146884 - D_80146888));
+      func_801ADCF4((u8)((struct GameWorkArea*)D_80146884 - workRecordTable));
       g_game_work->field_04 = 1;
       break;
     case 7:
       func_801ADAC0(1);
       func_8016666C(5, 0);
-      func_801ADCF4((u8)((struct GameWorkArea*)D_80146884 - D_80146888));
+      func_801ADCF4((u8)((struct GameWorkArea*)D_80146884 - workRecordTable));
       g_game_work->field_04 = 2;
       break;
     default:

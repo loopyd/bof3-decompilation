@@ -12,7 +12,7 @@ extern u8 D_800C318C; /* @source 0x800C318C @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-record pointer cell. The original re-loads it before the
  * byte stores that follow the call, so the source keeps the named cell. */
@@ -62,15 +62,15 @@ void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void publishStepDataStats(void) {
   u8 *work;
 
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   FIELD_REF(void *, work, 0xECu) = &stateStepDataTable;
   FIELD_REF(Boss02513StepHandler, work, 0xE4u) = callIndexedHandler21;
   FIELD_REF(void *, work, 0xE8u) = &D_800C318C;
   g_battle_work[1] = 2;
   advanceFrontWorkSequence();
   g_battle_work[8] = 1;
-  D_801EB4E8[0x7F] = 1;
-  work = D_801EB4E8;
+  battleCurrentEnemyWork[0x7F] = 1;
+  work = battleCurrentEnemyWork;
   FIELD_REF(u16, work, 0x94u) = sharedMaxHp;
   FIELD_REF(u16, work, 0xC0u) = sharedMaxHp;
   FIELD_REF(u16, work, 0xA0u) = sharedMaxHp;

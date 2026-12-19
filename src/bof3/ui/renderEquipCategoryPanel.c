@@ -24,7 +24,7 @@ typedef struct BateEquipCategoryListTask {
 /* Shared CLUT-bank byte of the main executable that every BATE panel passes as
  * the trailing argument of its inset painter.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* The two mapping tables of the main executable the usability test chains to
  * reach a character record: D_80181B10[D_80144F5A[task byte +0x0C]] is that
@@ -83,7 +83,7 @@ extern const u8 D_801D8948[];
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Entry-row emitter of the main executable: the two signed coordinates, the
@@ -98,7 +98,7 @@ extern void func_801AF800(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4,
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1. This
@@ -109,12 +109,12 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
 /* Glyph-run submitter of the main executable: the two signed coordinates, the
  * alignment, the cell count and the address of the glyph-code row it queues.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * alignment argument and the string buffer it draws.
  * @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* String measure of the main executable: it answers the length of the caption
  * run, which this body reads through its low byte and scales by four cells.
@@ -163,7 +163,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *   index, counting the kept entries, and the rest of both 128-byte lists is
  *   cleared. The task byte at +0x0D then receives D_801D8F48[task byte +0x0B],
  *   the selected entry id. The 0x99 by 0x9A inset at (x+3, y+3) is painted with
- *   the shade 0 and the shared CLUT-bank byte D_80144952, the row window is
+ *   the shade 0 and the shared CLUT-bank byte clutBank, the row window is
  *   queried through func_801AFD10 with the +0x0A byte, the two stack bytes and
  *   the +0x10 halfword, and its answer offsets both filter result lists. The
  *   returned visible row count plus nine rows are then emitted 13 pixels apart
@@ -179,7 +179,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *   drawn at (x+0x4E-4*length, y+7) with the alignment 0 and the glyph width
  *   0x10, and the kept-entry counter formatted through sprintf into the shared
  *   buffer D_80145AD4 with the format "%3d/%3d" and the bound 128, drawn through
- *   func_80150098 at (x+0x55, y+0x92) with the alignment 0. The two sprite
+ *   drawGlyphString at (x+0x55, y+0x92) with the alignment 0. The two sprite
  *   streams D_801D893C and D_801D8948 follow at the panel origin with the flag
  *   1, and the body closes with the border pieces 1 along the top from x+40 to
  *   x+112, 4 down the left side from y+24 to y+136, 0x16 at (x+0x90, y+0x18),
@@ -278,8 +278,8 @@ void renderEquipCategoryPanel(
   }
 
   task->unk_0D = D_801D8F48[task->unk_0B];
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A, 0,
-                D_80144952);
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A, 0,
+                clutBank);
   offset = (u8)func_801AFD10(&task->unk_0A, &row, &rowCount, &task->unk_10);
   rows = D_801D8F48 + offset;
   marks = D_801D8FC8 + offset;
@@ -303,19 +303,19 @@ void renderEquipCategoryPanel(
     rowIdx++;
   }
 
-  clutp = &D_80144952;
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x14, 0, *clutp);
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 0x92), 0x99, 8, 0, *clutp);
+  clutp = &clutBank;
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x14, 0, *clutp);
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 0x92), 0x99, 8, 0, *clutp);
 
   idx = task->category;
   len = (u8)func_801AF20C(D_801D8EB8[idx]);
-  func_8014F800((s16)(task->x - (len * 4 - 0x4E)), (s16)(task->y + 7), 0, 0x10,
+  drawEncodedTextAt((s16)(task->x - (len * 4 - 0x4E)), (s16)(task->y + 7), 0, 0x10,
                 (u32)D_801D8EB8[idx]);
   sprintf((char*)D_80145AD4, D_801D0D5C, count, 0x80);
-  func_80150098((s16)(task->x + 0x55), (s16)(task->y + 0x92), 0, D_80145AD4);
+  drawGlyphString((s16)(task->x + 0x55), (s16)(task->y + 0x92), 0, D_80145AD4);
 
-  func_801AF390((s16)task->x, (s16)task->y, D_801D893C, 1);
-  func_801AF390((s16)task->x, (s16)task->y, D_801D8948, 1);
+  drawSpriteRecordTable((s16)task->x, (s16)task->y, D_801D893C, 1);
+  drawSpriteRecordTable((s16)task->x, (s16)task->y, D_801D8948, 1);
 
   i = 0;
   do {

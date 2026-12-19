@@ -23,7 +23,7 @@ extern s32 D_80145EC8;
  * them.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Setup pass at 0x801FA01C, an `asm` row of this target: its 0x370 bytes clear
  * the shared 0x800E595C..0x800E5964 state, zero the 0x800E81D8 word, store
@@ -46,7 +46,7 @@ extern void resetSlotAngleState(void);
  * creates its frame, seeds that object's word at 0x34 from the shared
  * coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8, and then
  * stores into the object's word at 0x3C the distance the shared main-executable
- * helper func_8015477C computes from that pair, shifted left by 16. That call
+ * helper sampleMapHeight computes from that pair, shifted left by 16. That call
  * takes a read of the 0x34 word just stored as its first argument and the
  * D_80145EC8 value still in a register as its second, and the 0x38 store lands
  * in its delay slot, so the first call carries both the seeded coordinate and
@@ -89,7 +89,7 @@ void statePairDistanceArm(void) {
   pairB = D_80145EC8;
   pairA = *(volatile s32*)&work[0x34];
   *(s32*)&work[0x38] = pairB;
-  *(s32*)&workPointerCell[0x3C] = func_8015477C(pairA, pairB) << 16;
+  *(s32*)&workPointerCell[0x3C] = sampleMapHeight(pairA, pairB) << 16;
   resetSlotAngleState();
   *(s32*)&workPointerCell[0x0C] = 0x78;
   workPointerCell[2]++;

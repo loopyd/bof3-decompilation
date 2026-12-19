@@ -14,7 +14,7 @@ extern u8 *D_801F17B0; /* @source 0x801F17B0 @kind data */
  * Magic10503_801EF06C reads the same cell and copies the same-style word
  * triple out of it, so the word and halfword roles below stay structural and
  * the name stays address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Per-entry motion offset pair table at 0x801F00B8. Each entry is two halfwords
  * with a four-byte stride, so the entry address is the base plus the record
@@ -77,11 +77,11 @@ extern int rand(void);
 void mathRecordMotionStep(
     void) {
   if (--D_801F17B0[5] == 0) {
-    ((u32 *)D_801F17B0)[5] = ((u32 *)D_801EB4E0)[0xD];
-    ((u32 *)D_801F17B0)[6] = ((u32 *)D_801EB4E0)[0xE];
-    ((u32 *)D_801F17B0)[7] = ((u32 *)D_801EB4E0)[0xF];
-    ((u16 *)D_801F17B0)[0x10] = ((u16 *)D_801EB4E0)[0x17];
-    ((u16 *)D_801F17B0)[0x11] = ((u16 *)D_801EB4E0)[0x18];
+    ((u32 *)D_801F17B0)[5] = ((u32 *)record801EB4E0)[0xD];
+    ((u32 *)D_801F17B0)[6] = ((u32 *)record801EB4E0)[0xE];
+    ((u32 *)D_801F17B0)[7] = ((u32 *)record801EB4E0)[0xF];
+    ((u16 *)D_801F17B0)[0x10] = ((u16 *)record801EB4E0)[0x17];
+    ((u16 *)D_801F17B0)[0x11] = ((u16 *)record801EB4E0)[0x18];
     if (motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dx < 0) {
       ((u16 *)D_801F17B0)[0x10] +=
           (u16)motionOffsetPairTable[((u8 *)D_801F17B0)[7] & 0x1F].dx - (rand() & 7);

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* @source 0x801F3CA0
  * @behavior Overlay state handler: clears the shared overlay state byte at
@@ -10,5 +10,5 @@ extern u8 D_8014933B;
  * @residual none
  */
 void stateClearOverlayState(void) {
-  D_8014933B = 0;
+  modeAt8014933 = 0;
 }

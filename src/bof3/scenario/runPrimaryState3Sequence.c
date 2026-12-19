@@ -81,13 +81,13 @@ typedef struct {
 
 /* Base of the shared 0x74-byte field-record run at 0x80143FC8.
  * @source 0x80143FC8 @kind data */
-extern FieldRecord D_80143FC8[];
+extern FieldRecord recordTable[];
 
 /* Shared slot query at 0x8019601C: it answers the next free record index with
  * 0xFF meaning none, and both record arms publish the answer in the scratchpad
  * byte before indexing with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared GAME.EMI helper at 0x801BE1B0: the sub-state 0 arm opens the window
  * with selector 0.
@@ -157,11 +157,11 @@ extern void func_80150224(s32 action_id);
  * phase byte D_80143BB0 (0x80143BB0) to 2, runs the shared overlay reset helper
  * func_801C601C(0) and the shared window opener func_801BE1B0(0), and advances
  * the sub-state byte to 1. Sub-state 1, once that phase byte leaves 2, runs the
- * shared front-end mode setter func_8014ECAC(5), arms the effect bank byte
+ * shared front-end mode setter setFrontLocalMode(5), arms the effect bank byte
  * D_8014832E (0x8014832E) to 0x1F and advances to 2. Sub-state 2, while the
  * gate halfword reads 0, stores 1 in the shared scenario progress byte
  * g_ScenarioProgress (0x80146864) and advances to 3. Sub-state 3 asks the
- * shared slot query func_8019601C for a record index and publishes it in the
+ * shared slot query findFreeRecord for a record index and publishes it in the
  * scratchpad byte D_1F800000 (0x1F800000); unless that byte reads 0xFF it
  * stores six fields of the 0x74-byte record the index selects in the shared run
  * at 0x80143FC8 - the active byte 1 at +0, the arm byte 0x13 at +5, the word
@@ -179,7 +179,7 @@ extern void func_80150224(s32 action_id);
  * shared flag word D_8014686C (0x8014686C, read with lw) through func_8015B580
  * and requests front selector context seed 0x37 with the two 16.16 context
  * words 0x250000 and 0x130000 and kind 0x81 through resolveFrontSelection. Sub-state 8,
- * once the progress byte reads 0x16, runs func_8014ECAC(0xD) and advances to 9.
+ * once the progress byte reads 0x16, runs setFrontLocalMode(0xD) and advances to 9.
  * Sub-state 9, while the gate halfword reads 0, clears the effect bank byte,
  * stores 0x17 in the progress byte, requests front-end action 0x14, arms the
  * phase byte to 2, advances to 0xA and runs the shared front-end
@@ -221,7 +221,7 @@ void runPrimaryState3Sequence(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    func_8014ECAC(5);
+    setFrontLocalMode(5);
     D_8014832E = 0x1Fu;
     D_80146875 = 2u;
     break;
@@ -233,32 +233,32 @@ void runPrimaryState3Sequence(void) {
     D_80146875 = 3u;
     break;
   case 3:
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFFu) == 0xFFu) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x252;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0xA0;
-    D_80143FC8[D_1F800000[0]].unk_09 = 0x14;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x252;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0xA0;
+    recordTable[D_1F800000[0]].unk_09 = 0x14;
     D_80146875 = 4u;
     break;
   case 4:
     if (g_ScenarioProgress != 2u) {
       break;
     }
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFFu) == 0xFFu) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x35A;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x3FA;
-    D_80143FC8[D_1F800000[0]].unk_09 = 0x8C;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x35A;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x3FA;
+    recordTable[D_1F800000[0]].unk_09 = 0x8C;
     D_80146867 = D_1F800000[0];
     D_80146875 = 5u;
     break;
@@ -301,7 +301,7 @@ void runPrimaryState3Sequence(void) {
     if (g_ScenarioProgress != 0x16u) {
       break;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 9u;
     break;
   case 9:

@@ -45,7 +45,7 @@ void stateSelectedListPad(
     s32 row;
     s32 count;
 
-    pad = &D_80145AA8;
+    pad = &GAME_FRONT_PAD_STATE;
     direction = func_8014E640(*pad & 0x5000);
     if (*pad & D_80145AC4) {
         cue = 0x106;

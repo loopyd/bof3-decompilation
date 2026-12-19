@@ -15,10 +15,10 @@ extern u8 D_80145F04[];
  * lift recountLiveWorkRecordsThenCopyPartyBytesAndInvokeHelperScenarioScena1400_801FC328
  * names it the party byte at +0x79, and the bmagic magic069 sibling
  * seedWorkHalfwords2EAnd30FromSelectedBattlerRecordClassDeltaSubmitRecordStoreEffectByteAAdvanceWorkByte2BmagicMagic06903_801EF564
- * indexes the party height table with D_80145F09[index * 0x140].
+ * indexes the party height table with workRecordField79Table[index * 0x140].
  * @source 0x80145F09 @kind unknown
  */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 
 /* Battle target selector byte in main RAM, outside this overlay's image. The
  * exact bmagic lifts checkTargetKindFlag and
@@ -71,7 +71,7 @@ void renderStringPixelPen(
  * @behavior Draws the result panel of the current battle target: its four-
  *           character name at (0x70, 0x30) and ten static label strings of this
  *           overlay. It reads the selector byte D_80146384, takes the party byte
- *           of that selector's 0x140-byte work record at D_80145F09 (row offset
+ *           of that selector's 0x140-byte work record at workRecordField79Table (row offset
  *           0x79) into a saved register, stores zero over it, passes the same
  *           row's name string D_80145F04 (row offset 0x74) with the pen position
  *           (0x70, 0x30) to renderAsciiCellsPen1, re-reads the selector and stores the
@@ -104,10 +104,10 @@ void renderNameResultLabels(void) {
 
   sel = &D_80146384;
   offset = *sel * 0x140;
-  party = D_80145F09[offset];
-  D_80145F09[offset] = 0;
+  party = workRecordField79Table[offset];
+  workRecordField79Table[offset] = 0;
   renderAsciiCellsPen1(&D_80145F04[*sel * 0x140], 0x70, 0x30);
-  D_80145F09[*sel * 0x140] = party;
+  workRecordField79Table[*sel * 0x140] = party;
   renderStringPixelPen(
       textWeakLabel, 0x5A, 0x44);
   renderStringPixelPen(

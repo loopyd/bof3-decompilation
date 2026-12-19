@@ -26,7 +26,7 @@ extern u8 D_80146254;
  * accesses, so each field keeps its own address-derived byte base rather than
  * one materialised row pointer.
  */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind data */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
 extern u8 D_80145EC4[]; /* @source 0x80145EC4 @kind data */
 extern u8 D_80145EC8[]; /* @source 0x80145EC8 @kind data */
 extern u8 D_80145ECC[]; /* @source 0x80145ECC @kind data */
@@ -51,7 +51,7 @@ extern u8* D_1F800044;
 /* Shared main-executable services, both outside this payload: 0x801C1254 is
  * the transition helper and 0x8014D6B8 requests a resource by id. */
 void func_801C1254(u32 arg0, u32 arg1); /* @source 0x801C1254 */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F37C0
  * @behavior Overlay step. It reads the shared primary-state and sub-state byte
@@ -97,7 +97,7 @@ void stateResourceTripletTick(
   if (D_80146874 == 0xC06) {
     D_1F800044[0] &= ~0x40;
     func_801C1254(2, 2);
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
   } else {
     i = 0;
     count = D_80146254;
@@ -106,7 +106,7 @@ void stateResourceTripletTick(
       work = D_1F800044;
       do {
         offset = (u8)i * 0x140;
-        if (D_80145F09[offset] == state) {
+        if (workRecordField79Table[offset] == state) {
           *(u32*)&work[0x34] = *(u32*)(D_80145EC4 + offset);
           *(u32*)&work[0x38] = *(u32*)(D_80145EC8 + offset);
           *(u32*)&work[0x3C] = *(u32*)(D_80145ECC + offset);

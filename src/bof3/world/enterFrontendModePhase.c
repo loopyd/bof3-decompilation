@@ -10,7 +10,7 @@
  * @residual none
  */
 void enterFrontendModePhase(void) {
-  func_8014ECAC(1);
+  setFrontLocalMode(1);
   D_800F723C = 0;
   D_800F7244 = 1;
   D_800F7240 = func_800F66D4();

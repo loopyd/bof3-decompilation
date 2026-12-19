@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 void func_8015DF18(u16 cue);
 
@@ -14,6 +14,6 @@ void func_8015DF18(u16 cue);
  * @residual none
  */
 void stateClearSharedCall(void) {
-  D_8014933B = 0;
+  modeAt8014933 = 0;
   func_8015DF18(0x202);
 }

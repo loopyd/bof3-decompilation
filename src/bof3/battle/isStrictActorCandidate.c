@@ -31,10 +31,10 @@ u8 isStrictActorCandidate(u32 arg0) {
       return 0u;
     }
     if ((suppressionCountdown != 0u) &&
-        ((D_80145FB8[index].flags_00 & 0x10u) == 0u)) {
+        ((battlerFlagRecords[index].flags_00 & 0x10u) == 0u)) {
       return 0u;
     }
-    if ((D_80145FB8[index].flags_00 & 0x14001u) != 0u) {
+    if ((battlerFlagRecords[index].flags_00 & 0x14001u) != 0u) {
       return 0u;
     }
     state = actorPhaseExclusion;

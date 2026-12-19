@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * addWorkMotionPairIncrementByte9DecrementByteABy2ThenClearWorkBytes0To4And
  * DecrementGlobalWorkByteBBmagicMagic04303_801EF64C decrement too, each
  * unloading the cell once with lui / lw and reading the byte through it. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable helper at 0x800AF764. This overlay calls it with no
  * arguments and no result as a step ends; the generated undefined_funcs_auto.txt
@@ -56,7 +56,7 @@ void func_801EF6A0(void);
 void stateCountdownClearHead(void) {
   func_800AF764();
   func_801EF6A0();
-  D_801EB4E0[0xB]--;
+  record801EB4E0[0xB]--;
   g_battle_work[0] = 0;
   g_battle_work[1] = 0;
   g_battle_work[2] = 0;

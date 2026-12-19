@@ -3,7 +3,7 @@
 /* Shared main-RAM flag bank. The matched trigger record names the bit this
  * function sets through the shared setter below; the World03/Area118 lift
  * measured the same bank and setter. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table, the third field a
  * trigger record is matched against. */
@@ -86,7 +86,7 @@ s32 setTriggerRecordFlag(
   if (i == 2) {
     return 0;
   }
-  func_8015B5F4((u32)&D_80144F28, D_801F45E7[i * 4]);
+  func_8015B5F4((u32)&exeFlagBank, D_801F45E7[i * 4]);
   func_8015DF18(0x204);
   return 1;
 }

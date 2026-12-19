@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Five-byte-stride name table in main RAM: the row drawers of the neighbouring
- * commu overlays hand the address of one entry to func_8014F800 as a label
+ * commu overlays hand the address of one entry to drawEncodedTextAt as a label
  * pointer, so an entry is a five-character name. */
 extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind table */
 
@@ -22,7 +22,7 @@ extern s8 D_801DB0B4; /* @source 0x801DB0B4 @kind data */
 extern u8 *D_801F2948; /* @source 0x801F2948 @kind data */
 
 /* @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801D5B2C
  * @behavior Composes the shared text run at 0x80145AD4 and submits two rows.
@@ -36,7 +36,7 @@ extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *           reads 0xFF, so the run holds one or two names. It then writes 0x2B
  *           and 0xFF into the run, appends the five bytes of the name table row
  *           that byte 5 of the current commu task at 0x801F2948 selects, and
- *           terminates the run. The run is submitted through func_8014F800 at
+ *           terminates the run. The run is submitted through drawEncodedTextAt at
  *           (0x32, 0x1E) with colour 0 and mask 0xFF, and a second row is
  *           submitted at (0x32, 0x42) with the same colour and mask, its handle
  *           being the 0x80010000 main-RAM base plus the halfword offset that the
@@ -91,7 +91,7 @@ void renderComposedLabelRows(void) {
   }
 
   D_80145AD4[count] = 0;
-  func_8014F800(0x32, 0x1E, 0, 0xFF, (u32)D_80145AD4);
-  func_8014F800(0x32, 0x42, 0, 0xFF,
+  drawEncodedTextAt(0x32, 0x1E, 0, 0xFF, (u32)D_80145AD4);
+  drawEncodedTextAt(0x32, 0x42, 0, 0xFF,
                 0x80010000u + PSX_REF(u16, 0x800101C6u + D_801DB0B4 * 2));
 }

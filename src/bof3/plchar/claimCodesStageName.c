@@ -33,7 +33,7 @@ extern u8 D_801490D8[];
  * buffer above.
  * @source 0x801490E4 @kind unknown
  */
-extern u8 D_801490E4[];
+extern u8 itemNameTerminator[];
 
 /* Map cell code probe of the shared EXE image, outside this payload: it answers
  * the one-byte code of the map cell at the supplied signed column and row, the
@@ -44,7 +44,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 /* Front-end record claim of this same payload, already carried by the exact lift
  * of its own row in this target: it takes the entry state byte this body passes
  * plus the signed cell pair and seeds one front-end record through the shared
- * allocator func_8019601C, and it answers nothing. The claim body never reads a
+ * allocator findFreeRecord, and it answers nothing. The claim body never reads a
  * fourth argument, yet every call site of this body sets $a3 to the probed cell
  * code, so the caller-side declaration keeps that fourth word.
  */
@@ -56,13 +56,13 @@ void claimRecordDistanceMarked(
  * entry 0 of stream 0x29 and copies exactly twelve bytes from the answer, then
  * terminates the copy.
  */
-u8* func_80165D48(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1);
 
 /* Local name test of the shared EXE image, outside this payload: it takes four
  * unsigned bytes and answers an unsigned byte. This body asks about entry 0 of
  * stream 0x29 with 1 and 0 and keeps only whether the answer is nonzero.
  */
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the cue
  * id in a whole word. This body passes the literals 0x10B and 0x106 and discards
@@ -98,10 +98,10 @@ void func_8016813C(s32 arg0, u8 arg1);
  *           0x10B and answers 1. For the codes 0xF6 and 0xF7 (spelled
  *           (u8)(code + 0xA) below 2) it claims one record with state 0, queues
  *           cue 0x10B and rolls rand() masked to four bits: a roll below 7 claims
- *           a record with state 3, copies the twelve-byte name that func_80165D48
+ *           a record with state 3, copies the twelve-byte name that getEquipRecordBase
  *           answers for entry 0 of stream 0x29 into 0x801490D8, clears the
  *           terminator byte 0x801490E4, takes the cue selector 2 when
- *           func_801650B4 reports entry 0 of stream 0x29 as set and 3 otherwise,
+ *           addGroupedEntryQuantity reports entry 0 of stream 0x29 as set and 3 otherwise,
  *           after queueing cue 0x106 in the set case, dispatches that selector
  *           through func_80150284 and stores 2 into the work byte 0xB; a roll of
  *           0xC or more claims a record with state 2, runs func_801C308C with 0,
@@ -167,12 +167,12 @@ u8 claimCodesStageName(
     if (roll < 7) {
       claimRecordDistanceMarked(
           3, col, row, (u8)code);
-      name = func_80165D48(0, 0x29);
+      name = getEquipRecordBase(0, 0x29);
       for (i = 0; i < 12; i++) {
         D_801490D8[i] = name[i];
       }
-      D_801490E4[0] = 0;
-      if (func_801650B4(0, 0x29, 1, 0) != 0) {
+      itemNameTerminator[0] = 0;
+      if (addGroupedEntryQuantity(0, 0x29, 1, 0) != 0) {
         func_8015DF18(0x106);
         mode = 2;
       } else {

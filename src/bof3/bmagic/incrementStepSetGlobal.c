@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * so this lift needs no target-map row. The family keeps the role
  * address-anchored: the exact sibling at 0x801EF270 writes byte 0xB of the same
  * record, and nothing in this payload names the record. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper in the main executable, outside this overlay's image; the
  * target's generated undefined-funcs map binds the address. */
@@ -61,7 +61,7 @@ void incrementStepSetGlobal(void) {
   g_battle_work[0x0B] += 1;
   g_battle_work[0x04] -= 1;
   if ((g_battle_work[0x09] += 1) == 0x88) {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     record[0x0B] = 0xFF;
     clearQueuedSlotState();
   }

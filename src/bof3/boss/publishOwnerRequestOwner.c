@@ -2,7 +2,7 @@
 
 void func_800AC844(s32 arg0);
 u8  *func_800AC754(s32 arg0);
-void func_8014D6B8(s32 arg0);
+void selectActiveWorkSequence(s32 arg0);
 void func_800AC934(s32 arg0);
 
 /* Scratchpad work-record cursor: the record loaded through func_800AC754 is
@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind bss */
  * id 0 from the shared work table through func_800AC754 after stripping its
  * 0x40 flag through func_800AC844, publishes that record into the scratchpad
  * work-record cursor 0x1F800044, clears the record byte at offset 0x2A, then
- * requests resource 4 through func_8014D6B8 and clears the owner-record heads
+ * requests resource 4 through selectActiveWorkSequence and clears the owner-record heads
  * for ids 1 and 2 through the helper at 0x800AC934 in that order. Takes no
  * arguments and returns nothing; the 0x18-byte frame keeps $ra across the
  * calls.
@@ -28,7 +28,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind bss */
  * 0x800C1A6C of boss031/13. `addiu $a0,$zero,0x4` at 0x800C1C7C is this
  * overlay's own request constant where that sibling passes 1. The sw at
  * 0x800C1C84 stores $v0 straight into 0x1F800044, and the `sb $zero,0x2A($v0)`
- * in the func_8014D6B8 delay slot writes through the same live $v0, so one
+ * in the selectActiveWorkSequence delay slot writes through the same live $v0, so one
  * local carries the record and the byte is cleared before that request; the
  * sibling reloads the cursor instead because its store runs after its request.
  * This overlay publishes no 0x80146884 battle-record cell. The two
@@ -47,7 +47,7 @@ void publishOwnerRequestOwner(
   record = func_800AC754(0);
   D_1F800044 = record;
   record[0x2A] = 0;
-  func_8014D6B8(4);
+  selectActiveWorkSequence(4);
   func_800AC934(1);
   func_800AC934(2);
 }

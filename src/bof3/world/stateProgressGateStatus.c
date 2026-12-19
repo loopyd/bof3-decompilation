@@ -3,9 +3,9 @@
 /* @source 0x8015C088 @kind function */
 extern void func_8015C088(void);
 /* @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x801490C7 @kind data */
 extern s8 areaMode;
 /* @source 0x801490A8 @kind data */
@@ -39,8 +39,8 @@ extern u16 areaStatusCode;
 void stateProgressGateStatus(void) {
   if (areaMode == 0) {
     func_8015C088();
-    D_801448EB = 0x38;
-    D_801448EC = 0xA;
+    uiMode = 0x38;
+    fairyProgress = 0xA;
     areaStatusCode = 0x49;
   } else {
     areaStatusCode = 0xFFFF;

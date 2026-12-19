@@ -45,7 +45,7 @@ u32 resolveEnemyTargetDamage(s16 arg0, u8 arg1, u8 arg2) {
   }
 stage2:
   if (arg1 < 3u) {
-    if ((D_80145FB8[arg1].flags_00 & 0x100u) != 0u) {
+    if ((battlerFlagRecords[arg1].flags_00 & 0x100u) != 0u) {
       goto keep;
     }
   }

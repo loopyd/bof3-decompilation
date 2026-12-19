@@ -32,7 +32,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * record byte 0x0B is the count this body increments; the cell is read twice,
  * once for the publish and once before that increment, so each read keeps its
  * own local. Bound through this target generated undefined_syms_auto.txt row. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale by
  * with sll 4, subu and sll 3. The original reaches each field as
@@ -229,13 +229,13 @@ void renderPointHeadingHit(void) {
   if (g_battle_work[2] == 2) {
     slot = (u8)claimFreeActionSlot(1u, 0x18u);
     offset = slot * 0x78;
-    slotRecord = D_801EB4E0;
+    slotRecord = record801EB4E0;
     D_801EC331[offset] = 1;
     slotWork = g_battle_work;
     *(u32 *)&D_801EC3A4[offset] = (u32)slotRecord;
     *(u32 *)&D_801EC364[offset] = *(u32 *)(slotWork + 0x34);
     *(u32 *)&D_801EC368[offset] = *(u32 *)(slotWork + 0x38);
-    recordCount = D_801EB4E0;
+    recordCount = record801EB4E0;
     *(u32 *)&D_801EC36C[offset] = *(u32 *)(slotWork + 0x3C);
     recordCount[0xB] += 1;
   }

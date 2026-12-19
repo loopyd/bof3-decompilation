@@ -9,7 +9,7 @@ extern u8* D_1F800044;
  * for its vy and vz lanes.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
@@ -99,7 +99,7 @@ void renderLevelBandQuads(s32 level) {
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
   edge = (s16)(-((s16)*(u16*)(record + 0x3E) / 2));
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   sxy = (long*)&D_1F800034;
   acc = 0;
   for (i = 0; i < 8; i++) {

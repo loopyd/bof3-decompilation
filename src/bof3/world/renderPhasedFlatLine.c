@@ -2,12 +2,12 @@
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 GetGraphType(void);
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8017AA80(void* arg0);
 
@@ -23,7 +23,7 @@ void func_8017AA80(void* arg0);
  *           semi-transparent, and writes (D_80143E6C & 1) << 7 into its red,
  *           green and blue bytes. It writes the depth of the first two
  *           scratchpad vectors at 0x1F800014 from
- *           -func_8015477C((vx + 0x4000) << 9, (vy + 0x4000) << 9) / 2 + 4 +
+ *           -sampleMapHeight((vx + 0x4000) << 9, (vy + 0x4000) << 9) / 2 + 4 +
  *           (D_80143E6C % 48) * 2, projecting the three vectors into the line
  *           screen pair, a second screen pair, and the scratchpad pair at
  *           0x1F800034 through RotTransPers3, and links the 0x10-byte line
@@ -58,14 +58,14 @@ void renderPhasedFlatLine(void) {
   SetSemiTrans(prim, 1);
   prim->r0 = prim->g0 = prim->b0 = (D_80143E6C & 1) << 7;
 
-  v = D_1F800014;
+  v = scratchpadVectors;
   w = v + 1;
   SPAD_REF(s16, 0x18u) =
-      -func_8015477C((v[0].vx + 0x4000) << 9,
+      -sampleMapHeight((v[0].vx + 0x4000) << 9,
                      (SPAD_REF(s16, 0x16u) + 0x4000) << 9) / 2 + 4 +
       (D_80143E6C % 48) * 2;
   SPAD_REF(s16, 0x20u) =
-      -func_8015477C((w->vx + 0x4000) << 9,
+      -sampleMapHeight((w->vx + 0x4000) << 9,
                      (SPAD_REF(s16, 0x1eu) + 0x4000) << 9) / 2 + 4 +
       (D_80143E6C % 48) * 2;
 

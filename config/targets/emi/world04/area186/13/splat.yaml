@@ -29,12 +29,12 @@ segments:
     - c
     - stateFrontendOffsetSequence
     - '@source: src/bof3/world/stateFrontendOffsetSequence.c'
-    - '@behavior: Four-state overlay front-end sequence keyed by the shared state-entry progress byte D_801448EC: the guard arms rebase the shared words D_8014930C, D_80147A90 and D_80143F80 by 0x1E0000 and shift D_80149322 by 0x1E when D_80149314 reads the matching pair value, run func_80154698, and after counting D_801448EE down set D_80146867 and advance; the release arms count D_801448EE down, request front selector context 0xAD through func_8019FA28 and clear D_801448EB and the progress byte.'
+    - '@behavior: Four-state overlay front-end sequence keyed by the shared state-entry progress byte fairyProgress: the guard arms rebase the shared words D_8014930C, D_80147A90 and D_80143F80 by 0x1E0000 and shift D_80149322 by 0x1E when D_80149314 reads the matching pair value, run func_80154698, and after counting D_801448EE down set D_80146867 and advance; the release arms count D_801448EE down, request front selector context 0xAD through func_8019FA28 and clear uiMode and the progress byte.'
   - - 600
     - c
     - initFrontendModeState
     - '@source: src/bof3/world/initFrontendModeState.c'
-    - '@behavior: Initializes the shared front-end state for the mode byte argument: resets the shared halfwords D_801492D8 and D_8014932C to 0x100, zeroes D_801492DC and D_801492DA, seeds the shared pair D_80147A8C/D_80147A90 and the byte D_80147ACF per mode class, calls func_801C601C with 0 or 1, then stores 0x96 in D_801448EE, 0x27 in D_801448EB and the argument in D_801448EC.'
+    - '@behavior: Initializes the shared front-end state for the mode byte argument: resets the shared halfwords D_801492D8 and D_8014932C to 0x100, zeroes D_801492DC and D_801492DA, seeds the shared pair D_80147A8C/D_80147A90 and the byte D_80147ACF per mode class, calls func_801C601C with 0 or 1, then stores 0x96 in D_801448EE, 0x27 in uiMode and the argument in fairyProgress.'
   - - 804
     - asm
     - requestFlag88Step

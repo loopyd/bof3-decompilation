@@ -28,7 +28,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * here, as the bmagic siblings advanceWorkByte2WhenHelperReadyBmagicMagic00800
  * 801F117C and setWorkByte9To15AndAdvanceWorkByte2WhenHelperReadyBmagicMagic
  * 13103_801EFEF0 do, so its role stays address-anchored. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EEE74
  * @behavior Republishes the battle record's saved work-object pointer through
@@ -38,7 +38,7 @@ extern u8 func_8014DAEC(void);
  *           the shared battle record pointer D_801EC2E0, takes that record's
  *           word 0x74 - the saved work-object pointer - and stores it at the
  *           cell, keeping the cell's previous value in a callee-saved register.
- *           It then calls func_8014DAEC and tests only the zero-extended low
+ *           It then calls stepActiveWorkSequence and tests only the zero-extended low
  *           byte of the result: on zero it writes nothing more, on non-zero it
  *           increments byte 1 of the previously published work object through
  *           the save register. Byte 1 of the scratchpad work object is the
@@ -65,7 +65,7 @@ void publishSavedPointerPrevious(
 
   saved = g_battle_work;
   g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     saved[1]++;
   }
   g_battle_work = saved;

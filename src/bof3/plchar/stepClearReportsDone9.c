@@ -37,7 +37,7 @@ extern u8* D_80146250;
  * address, and the exact lifts of this target call it the same way.
  * @source 0x8014DAEC
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper. The body hands it the work
  * object unsigned byte 0x08 as the requested id and discards any answer. This
@@ -45,7 +45,7 @@ extern u8 func_8014DAEC(void);
  * lift at 0x801CEB34 of this target declares the same prototype.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the main executable, outside this
  * payload; the third arm of this body calls it and reads no result. This target
@@ -78,11 +78,11 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  *           0x0B of the work object and keeps one done flag across the
  *           dispatch, which is why the flag survives the calls in a
  *           callee-saved register. When byte 0x0B is zero the body only polls
- *           the shared readiness helper func_8014DAEC and reports done as soon
+ *           the shared readiness helper stepActiveWorkSequence and reports done as soon
  *           as that helper answers nonzero. When byte 0x0B is one it polls the
  *           same helper and, once the helper answers nonzero, passes the work
  *           object unsigned byte 0x08 to the shared resource request helper
- *           func_8014D6B8 and writes 2 into byte 0x0B so the next dispatch
+ *           selectActiveWorkSequence and writes 2 into byte 0x0B so the next dispatch
  *           takes the third arm; this arm never reports done. For every other
  *           value of byte 0x0B the body runs the shared no-argument update
  *           helper advanceFrontWorkSequence and reports done whenever the state byte
@@ -106,4 +106,4 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone9,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)
+    stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

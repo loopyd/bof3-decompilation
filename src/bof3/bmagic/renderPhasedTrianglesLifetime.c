@@ -23,7 +23,7 @@ extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
  * body projects. Its address is formed the same way and kept live because the
  * two later vertices sit at offsets 0x8 and 0x10 of it, while its own two
  * trailing halfwords are cleared through literal constants. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Four-entry phase tables in the overlay data run: the first two hold the two
  * vertex radii, the second two the two vertex phases, each entry a halfword
@@ -121,7 +121,7 @@ void renderPhasedTrianglesLifetime(
   *(u16 *)0x1F80000C = D_801F05F8[6] * D_801F05F8[9];
   *(u16 *)0x1F80000E = D_801F05F8[7] * D_801F05F8[9];
   work = (s16 *)(tint - 5);
-  shape = (SVECTOR *)&D_1F800014;
+  shape = (SVECTOR *)&scratchpadVectors;
   mid = shape + 1;
 
   *(u16 *)0x1F800018 = 0;

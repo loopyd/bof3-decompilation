@@ -43,7 +43,7 @@ void stateTrailProjectStep(void) {
   point.vz = *(s32*)(scratchpadWorkPointer + 0x3C);
   func_801AFF04(&point, sxy);
   *(u16*)(scratchpadWorkPointer + 0x2E) = *(u16*)sxy;
-  *(u16*)(scratchpadWorkPointer + 0x30) = D_1F800036;
+  *(u16*)(scratchpadWorkPointer + 0x30) = workScreenY;
   fade = *(s8*)(scratchpadWorkPointer + 0x5D);
   if (fade != 0) {
     *(s8*)(scratchpadWorkPointer + 0x5D) = fade - 4;

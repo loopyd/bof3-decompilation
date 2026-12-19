@@ -21,7 +21,7 @@ extern u8 D_80144968[];
 extern u8 D_801D8B38[];
 
 /* "EQUIP" caption string of this overlay, inside the same data blob and eight
- * bytes past the id table; handed to func_8014F800 as the address of byte 0.
+ * bytes past the id table; handed to drawEncodedTextAt as the address of byte 0.
  * @source 0x801D8B40 @kind data */
 extern u8 D_801D8B40[];
 
@@ -59,7 +59,7 @@ extern u32 func_801AF20C(const void* arg0);
  *           pair 9/10, selects the 164-byte field record D_80144968[index]
  *           whose item bytes it then reads, draws the 16x16 icon through
  *           func_801644D8 at (x+7, y+5) with the constants 16, 16 and 0x80 and
- *           the EQUIP caption D_801D8B40 through func_8014F800 at (x+0x2E, y+7)
+ *           the EQUIP caption D_801D8B40 through drawEncodedTextAt at (x+0x2E, y+7)
  *           with the mask 0xFF. It next selects the six equipped-item records
  *           of that field record - the weapon record of WEAPON_OBJECTS for
  *           record byte 0x0E, the armor records of ARMOR_OBJECTS for bytes 0x0F
@@ -67,7 +67,7 @@ extern u32 func_801AF20C(const void* arg0);
  *           0x12 and 0x13 - and for each of the six slots arms the cell at
  *           (x+5, y+13*slot+0x1C) through func_801AEA80 with the per-slot id
  *           byte of D_801D8B38 and 0, then submits that record again through
- *           func_8014F800 at (x+0x11, y+13*slot+0x1A) with the low byte of the
+ *           drawEncodedTextAt at (x+0x11, y+13*slot+0x1A) with the low byte of the
  *           mask func_801AF20C reports for it. Nothing is returned and the
  *           0x50-byte frame keeps $s0 to $s5 and $ra across the calls. No jal
  *           or table word of this payload names the span, so its three
@@ -96,7 +96,7 @@ void renderEquipPanel(s16 x, s16 y, u8 index) {
 
   renderPanelBacking(x, y, 9, 10);
   record = &D_80144968[index * 164];
-  func_8014F800((s16)(x + 0x2E), (s16)(y + 7), 0, 0xFF, (u32)D_801D8B40);
+  drawEncodedTextAt((s16)(x + 0x2E), (s16)(y + 7), 0, 0xFF, (u32)D_801D8B40);
   func_801644D8(0, (u16)(x + 7), (u16)(y + 5), 16, 16, 128);
   cells[0] = &WEAPON_OBJECTS[record[0x0E]];
   cells[1] = &ARMOR_OBJECTS[record[0x0F]];
@@ -108,6 +108,6 @@ void renderEquipPanel(s16 x, s16 y, u8 index) {
     row = slot * 13 + 0x1A + y;
     func_801AEA80((u16)(x + 5), (u16)(row + 2), D_801D8B38[slot], 0);
     mask = func_801AF20C(cells[slot]);
-    func_8014F800((s16)(x + 0x11), (s16)row, 0, mask & 0xFF, (u32)cells[slot]);
+    drawEncodedTextAt((s16)(x + 0x11), (s16)row, 0, mask & 0xFF, (u32)cells[slot]);
   }
 }

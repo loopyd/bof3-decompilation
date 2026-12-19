@@ -54,7 +54,7 @@ void func_8015DF18(u32 arg0);
 
 /* Readiness poll helper of the shared main executable, outside this payload.
  * This body calls it last on every path and discards the returned byte. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* No-argument slot search of the shared EXE image, outside this payload: it
  * projects the same active work area with the undoubled offsets of
@@ -129,7 +129,7 @@ u8 claimCodesItemName3(
  *           the retry also fails and the second word has a nonzero low half.
  *           Every path then increments work byte 3, so the accepted-row arm
  *           advances it twice, and the body closes by running the shared
- *           readiness helper func_8014DAEC. It takes no arguments and returns
+ *           readiness helper stepActiveWorkSequence. It takes no arguments and returns
  *           nothing. The 0x30-byte frame keeps $ra at 0x28 and the six saved
  *           registers across the calls, the range constant 0 is materialised in
  *           the delay slot of the branch into the projected path, and the cell
@@ -213,5 +213,5 @@ void queueFoundSearchCell3(
       D_1F800044[0x03] += 1;
     }
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

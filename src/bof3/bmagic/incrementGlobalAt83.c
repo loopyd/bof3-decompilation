@@ -4,7 +4,7 @@
  * address through this target's generated undefined_syms_auto.txt, and the
  * bytes read here are byte-addressed, so the local declaration keeps the byte
  * view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0090
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 and, only when
@@ -21,7 +21,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void incrementGlobalAt83(void) {
-  if (D_801EB4E0[0xB] == 0x83) {
+  if (record801EB4E0[0xB] == 0x83) {
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

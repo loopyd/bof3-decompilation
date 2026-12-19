@@ -9,7 +9,7 @@
  *           and the 16-bit semi-transparent texture page from
  *           GetTPage(1, 1, 0x300, 0x100); the primitive is tinted 0x80 grey in
  *           all three colour channels and then queued at ordering-table index 1
- *           with primitive size 0x28 through func_8014E5A0. Takes the quad
+ *           with primitive size 0x28 through appendRenderPrim. Takes the quad
  *           position and returns nothing; both in-image callers pass the fixed
  *           pair (0xDC, 0xC8).
  * @status partial

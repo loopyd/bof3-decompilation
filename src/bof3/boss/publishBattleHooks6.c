@@ -3,8 +3,8 @@
 typedef void (*Boss01216Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the overlay's
- * state switch: it tests the 0x2 bit of D_80146328 and, while it is set, stores
- * 0x23 into g_ScenarioProgress, sets the 0x8 bit of D_80146328 and calls
+ * state switch: it tests the 0x2 bit of battleStateFlags and, while it is set, stores
+ * 0x23 into g_ScenarioProgress, sets the 0x8 bit of battleStateFlags and calls
  * func_801DDED8, and otherwise calls func_801DDF00. The second is an inert
  * handler; the third returns a zero result, which the void slot type drops. */
 void setupModeFlagProgress(
@@ -22,8 +22,8 @@ extern Boss01216Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 /* @source 0x800C1B68
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
  * setupModeFlagProgress
- * (state switch: tests the 0x2 bit of D_80146328 and, while it
- * is set, stores 0x23 into g_ScenarioProgress, sets the 0x8 bit of D_80146328
+ * (state switch: tests the 0x2 bit of battleStateFlags and, while it
+ * is set, stores 0x23 into g_ScenarioProgress, sets the 0x8 bit of battleStateFlags
  * and calls func_801DDED8, and otherwise calls func_801DDF00) into
  * 0x801463A4, the inert noopHandler4 into 0x801463A8,
  * and the zero-result accessor noopStub into

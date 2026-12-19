@@ -6,11 +6,11 @@
 /* @source 0x80143F03 @kind data */
 extern u8 D_80143F03;
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 /* @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Shared flag tester and UI refresh of the main executable. */
 /* @source 0x8015B5D4 @kind function */
@@ -20,11 +20,11 @@ extern void func_8015C088(void);
 
 /* @source 0x801F3A28
  * @behavior Requires the shared front-side byte D_80143F03 to read 1 and flag
- *           0x74 of the main-RAM flag bank D_80144F28 to be clear, which it
+ *           0x74 of the main-RAM flag bank exeFlagBank to be clear, which it
  *           reads through the shared flag tester func_8015B5D4. Only on that
  *           path it runs the shared UI refresh func_8015C088 once, writes 0x2F
- *           to the shared state-entry byte D_801448EB and clears the shared
- *           progress byte D_801448EC, then returns 1; a front-side byte other
+ *           to the shared state-entry byte uiMode and clears the shared
+ *           progress byte fairyProgress, then returns 1; a front-side byte other
  *           than 1 or a set flag returns 0 and touches nothing else. Takes no
  *           arguments; the 0x18-byte frame keeps only the return address and
  *           both reject paths return through the single shared epilogue.
@@ -37,11 +37,11 @@ s32 stateFrontSideClear(
   if (D_80143F03 != 1) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x74) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x74) != 0) {
     return 0;
   }
   func_8015C088();
-  D_801448EB = 0x2F;
-  D_801448EC = 0;
+  uiMode = 0x2F;
+  fairyProgress = 0;
   return 1;
 }

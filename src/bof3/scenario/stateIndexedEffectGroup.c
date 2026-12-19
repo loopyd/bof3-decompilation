@@ -2,7 +2,7 @@
 
 extern u8 D_80181B1A;
 extern u8 D_80181B19;
-extern u8 D_8014496D[];
+extern u8 stampGateRecordId[];
 extern u8 D_8014496F[];
 extern u8 D_80146254;
 
@@ -14,7 +14,7 @@ void func_801C187C(s32 arg0);
  * the six-word code-pointer run at 0x801FE35C, the word stored at 0x801FE364,
  * and no in-image jal targets it. That run is the handler table that
  * callCoordinateLookup
- * (0x801FE03C) indexes with the signed byte returned by func_801A7AD8, so
+ * (0x801FE03C) indexes with the signed byte returned by findPendingWorldRecord, so
  * this entry runs only if the lookup returns index 2; the dispatched record
  * table holds two identical records, so the reachable indices are 0 and 1 and
  * the shipped data never selects this entry. In source statement order it
@@ -50,6 +50,6 @@ void stateIndexedEffectGroup(void) {
   func_80166E88(9, 3, 4, 0);
   offset = D_80181B19 * 0xA4;
   D_80146254 = 0;
-  D_8014496D[offset] = 9;
+  stampGateRecordId[offset] = 9;
   func_801C187C(9);
 }

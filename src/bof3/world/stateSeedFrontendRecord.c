@@ -14,7 +14,7 @@ extern u8* scratchpadWorkPointer;
  * value no other lifted body stores.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Front-end record table of the shared main executable: 20 rows of 0x74 bytes
  * based at 0x80143FC8, whose byte 0 is the occupancy flag and whose byte 5 is
@@ -25,7 +25,7 @@ extern u8 D_8014933B;
  * field base it writes separately and indexes each with one shared offset.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 1, the entry state byte of the record family; seeded with 0x17.
  * @source 0x80143FC9 @kind unknown
  */
@@ -50,7 +50,7 @@ extern u32 D_80143E6C;
 /* Front-end record allocator of the main executable: returns the index of a
  * free row of the 0x74-byte table at 0x80143FC8, or 0xFF when no row is free.
  * This body does not test the full-table value and seeds the row regardless. */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 void submitIndexedBlockCopy(u32 variant);
 void renderIndexedQuadPass(u32 pass);
@@ -62,7 +62,7 @@ void renderSplitBlockBackdrop(void);
  *           reads the work record published at the scratchpad pointer cell
  *           0x1F800044 and increments its byte-2 dispatch step, raises the
  *           shared overlay state byte 0x8014933B to 0x23, asks the front-end
- *           record allocator func_8019601C for a row index and seeds that
+ *           record allocator findFreeRecord for a row index and seeds that
  *           0x74-byte row of the table at 0x80143FC8 with the occupancy flag 1
  *           at byte 0, handler selector 0x18 at byte 5, entry state 0x17 at
  *           byte 1 and 0x0A at byte 2. Every frame then reads the shared frame
@@ -106,10 +106,10 @@ void stateSeedFrontendRecord(
   if (g_ScenarioProgress == 0xC) {
     work = scratchpadWorkPointer;
     work[2]++;
-    D_8014933B = 0x23;
-    index = func_8019601C();
+    modeAt8014933 = 0x23;
+    index = findFreeRecord();
     offset = (u32)index * 0x74u;
-    D_80143FC8[offset] = 1u;
+    recordTable[offset] = 1u;
     D_80143FCD[offset] = 0x18u;
     D_80143FC9[offset] = 0x17u;
     D_80143FCA[offset] = 0x0Au;

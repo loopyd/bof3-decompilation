@@ -1,7 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
 /* @behavior Runs one update pass over the 30 entity work records at
- * D_80146888 when the world flag 0x400 of D_8014625A is clear. Each active
+ * workRecordTable when the world flag 0x400 of D_8014625A is clear. Each active
  * record is published as the active work-area pointer (both the scratchpad
  * cell and D_80146884) and handled by its record byte 0x09, its
  * D_801468FC flags and its step table D_801C83D8; the record byte 0x06 == 10
@@ -28,7 +28,7 @@ void updateWorkAreaRecords(void) {
   }
   for (index = 0; index < 30; index++) {
     offset = index * 0x98;
-    record = (u8*)D_80146888 + offset;
+    record = (u8*)workRecordTable + offset;
     g_game_work = (struct GameWorkArea*)record;
     D_80146884 = record;
     if ((record[0] & 1) == 0) {
@@ -85,7 +85,7 @@ void updateWorkAreaRecords(void) {
         continue;
       }
       if ((work->flags_00 & 0x10) == 0) {
-        func_8014DAEC();
+        stepActiveWorkSequence();
         index++;
         continue;
       }

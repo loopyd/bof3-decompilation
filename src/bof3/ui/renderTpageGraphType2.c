@@ -18,7 +18,7 @@ extern s32 GetGraphType(void);
  *           and the two signed coordinates from arguments 0 and 1. SetSprt then
  *           stamps the packet, SetSemiTrans marks it semi transparent with 1,
  *           and the sprite is appended at slot 1 as 0x14 bytes. The two appends
- *           are func_8014E5A0 and the other callees are PsyQ helpers or the
+ *           are appendRenderPrim and the other callees are PsyQ helpers or the
  *           shared graphics-type query. Both call sites of this span, at
  *           0x801D49CC and 0x801D4A2C, lie inside func_801D4754, still an asm row
  *           of this target, so the argument roles stay structural. One payload

@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * byte 0xA: the queued action-slot index the record currently holds. The roles
  * beyond what the body does with the byte are not proven, so the address stays
  * address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Queued action-slot store based at 0x801EC330 in main RAM, entries of the
  * 0x78-byte stride this body scales the record byte 0xA by. Unlike the field
@@ -67,7 +67,7 @@ void callActionSlotStep(void) {
   u32 slot;
   u8 countdown;
 
-  slot = D_801EB4E0[0xA];
+  slot = record801EB4E0[0xA];
   func_800AF2B4(&D_801EC330[slot * 0x78], 3u);
   func_800AF764();
   func_801EF6A0();

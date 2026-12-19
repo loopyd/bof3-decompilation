@@ -14,7 +14,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * 0x54; state 3 clears D_8014832E and requests primary mode 2 in D_80143BB0;
  * state 4 seeds the front selector context (4, 0x440000, 0x80000, 5); state 5
  * sets D_8014832E = 0x1F and advances to state 6; state 6, when the shared mode
- * byte D_80146866 reads 0x23, stores the object byte func_8019601C() in
+ * byte D_80146866 reads 0x23, stores the object byte findFreeRecord() in
  * scratchpad 0x1F800000 and seeds that object's 0x74-byte row at 0x80143FC8
  * (+0 = 1, +5 = 0x13, +9 = 0x60 and the s16 words D_801492D8 + 0x180,
  * D_801492DA, D_801492DC at +0x64/+0x68/+0x6C) unless the byte is 0xFF; state 7,
@@ -58,7 +58,7 @@ void statePrimaryStageChain(void) {
       D_8014832E = 0x1fu;
       func_8015C088();
       func_8015C100();
-      func_8014ECAC(1u);
+      setFrontLocalMode(1u);
       D_80146867 = 1u;
       *counter = 0u;
       D_80146875 = 2u;
@@ -67,7 +67,7 @@ void statePrimaryStageChain(void) {
 
     case 2:
       if (D_80146867 == 0x54u) {
-        func_8014ECAC(0u);
+        setFrontLocalMode(0u);
         D_80146875 = 3u;
       }
       break;
@@ -105,12 +105,12 @@ void statePrimaryStageChain(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
             (s32)((s16)D_801492D8 + 0x180);

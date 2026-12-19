@@ -47,7 +47,7 @@ void runSelectionClearState(void)
     clearMask = 0xFFFE7FFF;
     D_80145FB4[sel[0]].unk_00 &= clearMask;
     clearMask = 0xFFFBC43F;
-    D_80145FB8[sel[0]].flags_00 &= clearMask;
+    battlerFlagRecords[sel[0]].flags_00 &= clearMask;
   } else {
     i = 0;
     do {

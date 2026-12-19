@@ -77,13 +77,13 @@ void stateMessageScrollEntry(void) {
       if (selectionMode != 7u) {
         pick = (s8)findFreeRecord();
         if (pick != -1) {
-          D_80143FC8[pick].flags_00 = 1u;
-          D_80143FC8[pick].byte_05 = 15u;
-          D_80143FC8[pick].unk_01 = 8u;
-          D_80143FC8[pick].byte_06 = scratchpadWorkPointer[6u];
+          recordTable[pick].flags_00 = 1u;
+          recordTable[pick].byte_05 = 15u;
+          recordTable[pick].unk_01 = 8u;
+          recordTable[pick].byte_06 = scratchpadWorkPointer[6u];
           slot = scratchpadWorkPointer[0x4Au];
-          D_80143FC8[pick].byte_0B = 0u;
-          D_80143FC8[pick].byte_4A = slot;
+          recordTable[pick].byte_0B = 0u;
+          recordTable[pick].byte_4A = slot;
         }
       }
       advance = scratchpadWorkPointer;

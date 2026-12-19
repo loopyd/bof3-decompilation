@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * resource id this body takes from work byte 0x04. The sibling lifts of this
  * payload declare the same one-argument form.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared main-executable resource request helper with a resource id and a
  * count. This body reaches only the pair form (0x50, 2), which the same-address
@@ -41,7 +41,7 @@ u32 func_8014D8D4(u8 arg0);
  *           already equals the chosen index the walk has arrived: the body
  *           requests the record resource through the pair (0x50, 2) of
  *           func_8014D6DC when the id itself reads 0x50 and as the bare id
- *           through func_8014D6B8 for every other id, then increments the step
+ *           through selectActiveWorkSequence for every other id, then increments the step
  *           counter byte 0x02, which moves the dispatch of 0x801CE404 to entry
  *           2 of the same run. Otherwise it stores the countdown byte 0x09 one
  *           lower and, when that reaches zero, puts it back to 2, adds the step
@@ -80,7 +80,7 @@ void requestRouteResource(
     if (D_1F800044[4] == 0x50) {
       func_8014D6DC(0x50, 2);
     } else {
-      func_8014D6B8(D_1F800044[4]);
+      selectActiveWorkSequence(D_1F800044[4]);
     }
     D_1F800044[2] = D_1F800044[2] + 1;
   } else {

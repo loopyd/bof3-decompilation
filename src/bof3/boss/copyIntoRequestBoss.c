@@ -11,7 +11,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * undefined_funcs_auto row this target already carries because its remaining asm
  * spans call 0x8014D6B8 too. The sibling boss and bmagic lifts declare the same
  * prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x800C1ED8
  * @behavior Work-step handler at index 2 of this overlay's code-pointer run
@@ -24,7 +24,7 @@ extern void func_8014D6B8(u32 flag);
  *           sw, the same literal and operand order the exact sibling
  *           copyRecordTripletMinus4000Plus4000000SetBytes9BTo10AndAToB0Then
  *           AdvanceWorkByte2BmagicMagic07903_801EEE64 uses for the same field),
- *           requests resource 2 through func_8014D6B8, then re-reads the cell to
+ *           requests resource 2 through selectActiveWorkSequence, then re-reads the cell to
  *           set object byte 0xB to 0x10 and again to advance object byte 2 by
  *           one. Takes no arguments and returns nothing; reads or writes no
  *           other state. The roles of the words at 0x20 and 0x3C and of byte 0xB
@@ -45,7 +45,7 @@ void copyIntoRequestBoss(
   work = scratchpadWorkPointer;
   value = *(u32 *)(work + 0x3C) + 0x4000000;
   *(u32 *)(work + 0x20) = value;
-  func_8014D6B8(2);
+  selectActiveWorkSequence(2);
   step = scratchpadWorkPointer;
   step[0xB] = 0x10;
   tail = scratchpadWorkPointer;

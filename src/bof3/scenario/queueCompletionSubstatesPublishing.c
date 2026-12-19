@@ -21,7 +21,7 @@ void func_80150224(u32 arg0);
 /* Shared overlay release helper of the main executable */
 void func_8015C058(void);
 /* Shared front-end mode request of the main executable */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared field-record reinitializer of the etc/game overlay */
 void func_801C16B8(void);
 /* Shared front-end cue stopper of the main executable */
@@ -57,7 +57,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   (0x801490A4) is set, treats progress 0x5A as the abort (clearing that byte
  *   and returning to primary state 0) and progress 0x5B as the go-ahead: it
  *   arms the shared byte D_80146866 (0x80146866) with 1, advances the sub-state
- *   byte to 0x14 and requests front-end mode 0x0D through func_8014ECAC.
+ *   byte to 0x14 and requests front-end mode 0x0D through setFrontLocalMode.
  *   Sub-states 0x14 through 0x19 run the front-end completion ladder once the
  *   shared field-record halfword D_80143C40 (0x80143C40) reads 0: 0x14 clears
  *   D_8014832E (0x8014832E), reinitializes the field records through
@@ -138,7 +138,7 @@ void queueCompletionSubstatesPublishing(void) {
     } else if (*progress == 0x5B) {
       D_80146866 = 1;
       D_80146875 = 0x14;
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
     }
     break;
   }

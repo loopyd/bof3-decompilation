@@ -14,11 +14,11 @@ extern u8 *volatile D_801F05F8; /* @source 0x801F05F8 @kind data */
 
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt row
- * D_801EB4E0 = 0x801EB4E0, so no target-map row is needed. The two position
+ * record801EB4E0 = 0x801EB4E0, so no target-map row is needed. The two position
  * seeds read the word fields 0x34 and 0x38 and copy the word at 0x3C, and the
  * second seed reuses the loaded pointer for both reads the way the original
  * does. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Base of the scratchpad radius cell. This is the one scratchpad address the
  * function keeps live across the two rotator calls: the original sets the base
@@ -134,14 +134,14 @@ void checkDownRadiusAngle(void) {
     step = mathSineFixed(D_1F800004 = (u16)angle);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x10) =
-        FIELD_REF(u32, D_801EB4E0, 0x34) +
+        FIELD_REF(u32, record801EB4E0, 0x34) +
         step * (s32)(s16)*spad;
     step = mathCosineFixed((s32)(s16)D_1F800004);
     record = D_801F05F8;
     FIELD_REF(u32, record, 0x14) =
-        FIELD_REF(u32, D_801EB4E0, 0x38) +
+        FIELD_REF(u32, record801EB4E0, 0x38) +
         step * (s32)(s16)*spad;
-    FIELD_REF(u32, record, 0x18) = FIELD_REF(u32, D_801EB4E0, 0x3C);
+    FIELD_REF(u32, record, 0x18) = FIELD_REF(u32, record801EB4E0, 0x3C);
     FIELD_REF(u16, record, 0x0E) = D_1F800004;
     FIELD_REF(u8, D_801F05F8, 0x05) = (rand() & 7) + 5;
     FIELD_REF(u8, D_801F05F8, 0x06) = (rand() & 7) + 5;

@@ -4,7 +4,7 @@
  * image: the main program publishes the record the overlays run against and the
  * exact same-target lift at 0x800C1858 reads the same cell. Every access here
  * is byte-addressed, so the declaration keeps the byte view only. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratch work record pointer cell in the scratchpad at 0x1F800044: the main
  * program publishes the record there, this target's map already binds that
@@ -63,7 +63,7 @@ void armClassSlotPointer(
   u32 slot;
   u8 *published;
 
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   classIndex = work[0xE0];
   state = scratchpadWorkPointer;
   state[9] = PSX_REF(u8, 0x800E40CEu + classIndex * 0x88u);

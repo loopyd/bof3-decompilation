@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC334[]; /* @source 0x801EC334 @kind data */
 extern u8 D_801EC338[]; /* @source 0x801EC338 @kind data */
@@ -49,7 +49,7 @@ void stateClaimPoseSlots(void) {
             D_801EC331[index] = 3;
             D_801EC334[index] = i & 1;
             *(u8 **)&D_801EC3A4[index] = slotWork;
-            record = D_801EB4E0;
+            record = record801EB4E0;
             selector = record[8];
             D_801EC339[index] = (i >> 1) * 8 + 1;
             D_801EC33A[index] = 0;

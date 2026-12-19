@@ -24,7 +24,7 @@ extern u8 D_800C1B50; /* @source 0x800C1B50 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back; the step setup at 0x800C1848 of this same
  * payload reaches the record through it. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's byte-indexed step dispatcher at 0x800C1998, the handler this
  * publisher installs at +0xE4: it masks its argument with 0xFF, scales it by
@@ -63,7 +63,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 void publishWorkStepFlag8(
     void) {
-  Boss02416PublishWork *work = (Boss02416PublishWork *)D_801EB4E8;
+  Boss02416PublishWork *work = (Boss02416PublishWork *)battleCurrentEnemyWork;
   u8 *state;
 
   work->data_row = &resourceStepData;

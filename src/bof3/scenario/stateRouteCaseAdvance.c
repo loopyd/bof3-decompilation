@@ -17,7 +17,7 @@
  * yieldCallbackSlotScheduler(1), then arms D_8014832E = 0x1F, clears the progress word,
  * runs func_8015B580(D_8014686C, 3) and func_80154FD8(0x480), seeds
  * D_8014932C = 0x480 and D_801492DC = 0x350, runs func_801BE1B0(0) and
- * func_801C601C(0), stores the object byte func_8019601C() in scratchpad
+ * func_801C601C(0), stores the object byte findFreeRecord() in scratchpad
  * 0x1F800000 and, unless that byte is 0xFF, seeds that object's 0x74-byte row
  * at 0x80143FC8 (+0 = 1, +5 = 0x13, the signed channel words
  * D_801492D8/D_801492DA at +0x64/+0x68, word 0x200 at +0x6C and +9 = 0x90).
@@ -63,12 +63,12 @@ void stateRouteCaseAdvance(void) {
       D_801492DC = 0x350u;
       func_801BE1B0(0u);
       func_801C601C(0u);
-      index = func_8019601C();
+      index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = index;
 
       if (index != 0xffu) {
-        D_80143FC8[(u32)index * 0x74u] = 1u;
+        recordTable[(u32)index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) =
             (s32)(s16)D_801492D8;

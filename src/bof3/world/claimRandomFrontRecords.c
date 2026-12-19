@@ -14,13 +14,13 @@ extern int rand(void);
  * the shared frame counter at `0x80143E6C` are clear, it fills a random number
  * of front-end records: the count is `rand() & 3` and the field it stores at
  * record offset `0x08` is `(rand() & 0x33) >> 4`; each iteration takes the next
- * free record index from the allocator `func_8019601C` and returns as soon as
+ * free record index from the allocator `findFreeRecord` and returns as soon as
  * that index is `0xFF`, otherwise it marks the record at `0x80143FC8` selected
  * by that index (`0x74` bytes per record) with the occupancy byte `0x00` = 1,
  * the selector `0x16` at offset `0x05`, the byte at `0x01` = 1, the loop
  * counter at offset `0x06` and the random field at offset `0x08`, and finally
  * stores the shared cursor pair `0x80145EC4`/`0x80145EC8` passed through the
- * shared `func_8015477C` distance helper, biased by `0x400`, into the signed
+ * shared `sampleMapHeight` distance helper, biased by `0x400`, into the signed
  * timer at record offset `0x3E`.
  * @status partial
  * @match 75.00
@@ -50,15 +50,15 @@ void claimRandomFrontRecords(void) {
   source = &D_80145EC4;
 
   for (i = 0; i < count; i++) {
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index == 0xFF) {
       return;
     }
-    D_80143FC8[index].flags_00 = 1;
-    D_80143FC8[index].unk_05 = 0x16;
-    D_80143FC8[index].unk_01 = 1;
-    D_80143FC8[index].unk_06 = i;
-    D_80143FC8[index].unk_08 = shaped;
-    D_80143FC8[index].timer_3E = func_8015477C(source[0], source[1]) + 0x400;
+    recordTable[index].flags_00 = 1;
+    recordTable[index].unk_05 = 0x16;
+    recordTable[index].unk_01 = 1;
+    recordTable[index].unk_06 = i;
+    recordTable[index].unk_08 = shaped;
+    recordTable[index].timer_3E = sampleMapHeight(source[0], source[1]) + 0x400;
   }
 }

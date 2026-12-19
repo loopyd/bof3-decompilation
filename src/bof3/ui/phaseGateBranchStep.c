@@ -4,7 +4,7 @@
  * @behavior shop phase step: emits the shop panel strip through this EMI's
  *           panel strip emitter renderPanelStrip with the fixed panel arguments
  *           (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
- *           D_80144952 as the fifth argument. When bit 2 of the global gate
+ *           clutBank as the fifth argument. When bit 2 of the global gate
  *           halfword D_801490A4 is set it either resets the frame timer
  *           phaseTimer and advances the UI phase byte D_80148651 by one (the
  *           work-block byte D_80148656[5] is zero) or jumps the phase byte to
@@ -14,7 +14,7 @@
  * @residual none
  */
 void phaseGateBranchStep(void) {
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if ((D_801490A4 & 0x2) != 0) {
     /* The original reads the work-block byte at +5 with a signed byte load
      * (lb), while the work-block scanner tickPhaseTimerAdvance

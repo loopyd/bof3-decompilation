@@ -1,9 +1,9 @@
 workObjectPointer = 0x1F800044;
 modeAt8014933 = 0x8014933B;
-func_8015477C = 0x8015477C;
+sampleMapHeight = 0x8015477C;
 stateClearWorkHead = 0x80196070;
 resolveFrontSelection = 0x8019FA28;
-func_801A7AD8 = 0x801A7AD8;
+findPendingWorldRecord = 0x801A7AD8;
 dispatchSceneHandler = 0x801C1DF0;
 submitBlackQuad = 0x801F71C0;
 renderTopBandGradient = 0x801F729C;

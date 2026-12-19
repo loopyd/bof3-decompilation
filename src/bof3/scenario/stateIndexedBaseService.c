@@ -3,7 +3,7 @@
 /* Shared work-record table at 0x80146888: 30 records of 0x98 bytes in main RAM,
  * outside this overlay's image. This target's generated undefined_syms_auto.txt
  * binds the address, so no target-map row is needed. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind data */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Shared record base at 0x80145E90 in main RAM, also outside this overlay's
  * image and bound by this target's generated undefined_syms_auto.txt. The role
@@ -94,7 +94,7 @@ void stateIndexedBaseService(
 
   saved = D_1F800044;
 
-  record = D_80146888 + saved[6] * 0x98;
+  record = workRecordTable + saved[6] * 0x98;
   D_1F800044 = record;
   record[0x29] = 2;
   func_8014D290();

@@ -10,10 +10,10 @@ extern u8 *volatile D_801F05F8; /* @source 0x801F05F8 @kind data */
 
 /* Screen matrix the original composes under the freshly built work record
  * transform. The shared map owns the address through this target's generated
- * undefined_syms_auto.txt row D_801492E8 = 0x801492E8, so no target-map row is
+ * undefined_syms_auto.txt row workRotationMatrix = 0x801492E8, so no target-map row is
  * needed. Every access is a matrix base handed to MulMatrix2, so the local
  * declaration keeps the object view. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EF52C
  * @behavior Pushes the GTE matrix stack and reads the work-record pointer cell
@@ -60,7 +60,7 @@ void projectRecordTransform(void) {
   rotation[2] = (s16)(-FIELD_REF(s16, record, 0x1A) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

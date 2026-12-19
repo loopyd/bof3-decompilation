@@ -41,7 +41,7 @@ extern s8 tableChanceWeight[]; /* @source 0x801EF078 @kind table */
  * tests a two-byte cue entry, 0x8017E3D4 is the PsyQ rand generator, and
  * 0x801DE8C0 pushes one UI ring triple. */
 u32 func_801502D0(u32 arg0);
-s32 func_801650B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 int rand(void);
 void func_801DE8C0(u8 arg0, u8 arg1, u32 arg2);
 
@@ -59,7 +59,7 @@ void textCopyObjectName(s32 item_index, s32 item_type);
  *           times threshold, then rolls rand() & 0xFF against that product.
  *           When the roll succeeds it reads the record halfword at offset
  *           0x00; a nonzero halfword is tested through
- *           func_801650B4(high byte, low byte, 1, 0) and, on a nonzero answer,
+ *           addGroupedEntryQuantity(high byte, low byte, 1, 0) and, on a nonzero answer,
  *           copies the equipment object name with textCopyObjectName(low byte,
  *           high byte), resolves texture handle 0x38 through func_801502D0 and
  *           pushes the ring triple func_801DE8C0(1, 0xFF, handle), clears
@@ -111,7 +111,7 @@ void stateRollChanceCue(void) {
     value = D_801EB6C8[D_80146384 - 3].unk_00;
     if (value != 0) {
       high = value >> 8;
-      if (func_801650B4(high, (u8)value, 1, 0)) {
+      if (addGroupedEntryQuantity(high, (u8)value, 1, 0)) {
         textCopyObjectName(value & 0xFF, high & 0xFF);
         func_801DE8C0(1, 0xFF, func_801502D0(0x38));
         D_801EB6C8[D_80146384 - 3].unk_02 = 0;

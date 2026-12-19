@@ -14,7 +14,7 @@ extern u8 D_8014832E;
 
 /* The four scratchpad vectors at 0x1F800014 this pass fills before projecting
  * them into the textured quad corners. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern SVECTOR D_1F80001C; /* @source 0x1F80001C @kind data */
 extern SVECTOR D_1F800024; /* @source 0x1F800024 @kind data */
 extern SVECTOR D_1F80002C; /* @source 0x1F80002C @kind data */
@@ -34,7 +34,7 @@ extern u8 D_801F5998[]; /* @source 0x801F5998 @kind data */
 
 /* Shared distance helper of the main executable: returns the projected signed
  * distance of the coordinate pair. */
-s16 func_8015477C(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
+s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* Shared primitive texture-state filler of the main executable. */
 void func_80155560(u32 arg0, void* arg1, s32 arg2); /* @source 0x80155560 */
@@ -58,7 +58,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801
  *           off, offsets the screen pair by (i & 3) << 7 in x and (i >> 2) <<
  *           7 in y, builds four scratchpad vectors around the screen point at
  *           plus/minus 0x40, takes each vector depth from the negated half
- *           distance func_8015477C returns minus the corner table byte at
+ *           distance sampleMapHeight returns minus the corner table byte at
  *           0x801F5994..0x801F5997 times the work halfword 0x32 divided by 128,
  *           projects the four vectors through RotTransPers4 into the primitive
  *           corners in the order selected by the flag byte 0x801F5998, fills
@@ -109,29 +109,29 @@ void renderIndexedQuadPass(
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
-    D_1F800014[0].vx = D_1F800034[0] + ((i & 3) << 7) - 0x40;
-    D_1F800014[0].vy = D_1F800034[1] + ((i >> 2) << 7) - 0x40;
-    distance = func_8015477C(((s16)(D_1F800034[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
-    D_1F800014[0].vz = -distance / 2 - ((D_801F5994[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
-    D_1F800014[1].vx = D_1F800034[0] + ((i & 3) << 7) + 0x40;
-    D_1F800014[1].vy = D_1F800034[1] + ((i >> 2) << 7) - 0x40;
-    distance = func_8015477C(((s16)(D_1F800034[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
-    D_1F800014[1].vz = -distance / 2 - ((D_801F5995[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
-    D_1F800014[2].vx = D_1F800034[0] + ((i & 3) << 7) - 0x40;
-    D_1F800014[2].vy = D_1F800034[1] + ((i >> 2) << 7) + 0x40;
-    distance = func_8015477C(((s16)(D_1F800034[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
-    D_1F800014[2].vz = -distance / 2 - ((D_801F5996[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
-    D_1F800014[3].vx = D_1F800034[0] + ((i & 3) << 7) + 0x40;
-    D_1F800014[3].vy = D_1F800034[1] + ((i >> 2) << 7) + 0x40;
-    distance = func_8015477C(((s16)(D_1F800034[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
-    D_1F800014[3].vz = -distance / 2 - ((D_801F5997[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
+    scratchpadVectors[0].vx = D_1F800034[0] + ((i & 3) << 7) - 0x40;
+    scratchpadVectors[0].vy = D_1F800034[1] + ((i >> 2) << 7) - 0x40;
+    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
+    scratchpadVectors[0].vz = -distance / 2 - ((D_801F5994[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
+    scratchpadVectors[1].vx = D_1F800034[0] + ((i & 3) << 7) + 0x40;
+    scratchpadVectors[1].vy = D_1F800034[1] + ((i >> 2) << 7) - 0x40;
+    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) - 0x40) + 0x4000) << 9);
+    scratchpadVectors[1].vz = -distance / 2 - ((D_801F5995[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
+    scratchpadVectors[2].vx = D_1F800034[0] + ((i & 3) << 7) - 0x40;
+    scratchpadVectors[2].vy = D_1F800034[1] + ((i >> 2) << 7) + 0x40;
+    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) - 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
+    scratchpadVectors[2].vz = -distance / 2 - ((D_801F5996[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
+    scratchpadVectors[3].vx = D_1F800034[0] + ((i & 3) << 7) + 0x40;
+    scratchpadVectors[3].vy = D_1F800034[1] + ((i >> 2) << 7) + 0x40;
+    distance = sampleMapHeight(((s16)(D_1F800034[0] + ((i & 3) << 7) + 0x40) + 0x4000) << 9, ((s16)(D_1F800034[1] + ((i >> 2) << 7) + 0x40) + 0x4000) << 9);
+    scratchpadVectors[3].vz = -distance / 2 - ((D_801F5997[i << 3] * *(s16*)(scratchpadWorkPointer + 0x32)) / 128);
     if (D_801F5998[i << 3] != 0) {
-      RotTransPers4(&D_1F800014[0], &D_1F80001C,
+      RotTransPers4(&scratchpadVectors[0], &D_1F80001C,
                     &D_1F800024, &D_1F80002C,
                     (long*)&prim->x1, (long*)&prim->x0,
                     (long*)&prim->x3, (long*)&prim->x2, &depth, &flag);
     } else {
-      RotTransPers4(&D_1F800014[0], &D_1F80001C,
+      RotTransPers4(&scratchpadVectors[0], &D_1F80001C,
                     &D_1F800024, &D_1F80002C,
                     (long*)&prim->x0, (long*)&prim->x1,
                     (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);

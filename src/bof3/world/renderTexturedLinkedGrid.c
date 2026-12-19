@@ -16,7 +16,7 @@ extern void linkGridPrimitive(s32 column, s32 row, s32 mode, s32 size);
 /* The scratchpad deck of four 8-byte vectors at 0x1F800014 that
  * RotTransPers4 projects and this body fills. */
 /* @source 0x1F800014 @kind data */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* The scratchpad cell holding the work-record pointer every handler of this
  * overlay works through. */
@@ -67,8 +67,8 @@ void renderTexturedLinkedGrid(
   SetPolyFT4(prim);
   SetShadeTex(prim, 0);
 
-  D_1F800014[0].vx = D_1F800014[2].vx = x - 0x4040;
-  D_1F800014[1].vx = D_1F800014[3].vx = x - 0x3F40;
+  scratchpadVectors[0].vx = scratchpadVectors[2].vx = x - 0x4040;
+  scratchpadVectors[1].vx = scratchpadVectors[3].vx = x - 0x3F40;
   SPAD_REF(s16, 0x16u) = SPAD_REF(s16, 0x1Eu) = y - 0x4030;
   SPAD_REF(s16, 0x26u) = SPAD_REF(s16, 0x2Eu) = y - 0x3FD0;
   SPAD_REF(s16, 0x18u) = SPAD_REF(s16, 0x20u) =
@@ -76,8 +76,8 @@ void renderTexturedLinkedGrid(
   SPAD_REF(s16, 0x28u) = SPAD_REF(s16, 0x30u) =
       FIELD_REF(u16, workRecordCursor1F800044, 0x3Eu) + 0x30;
 
-  RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2,
-                D_1F800014 + 3, (long*)((u8*)prim + 8),
+  RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                scratchpadVectors + 3, (long*)((u8*)prim + 8),
                 (long*)((u8*)prim + 0x10), (long*)((u8*)prim + 0x18),
                 (long*)((u8*)prim + 0x20), &depth, &flag);
   func_80155560(0x21800133, (void*)prim, 1);

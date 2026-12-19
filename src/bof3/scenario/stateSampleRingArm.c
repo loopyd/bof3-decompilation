@@ -6,7 +6,7 @@ void stateClearWorkClaims(void);
  * Shared fixed-point distance helper over the word pair passed as (x, z);
  * callers publish its result scaled by 0x10000.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x80147A8C @kind data
  * Resident position triplet in main RAM; the overlay sources copy these three
@@ -43,7 +43,7 @@ extern s32 D_801FA1C4[];
  *           +0x10 the ring base word at +0x00 plus the 16.16 offset word
  *           D_801FA1A4[i], at +0x14 the ring base word at +0x04 plus
  *           D_801FA1C4[i], and at +0x18 the shared distance helper
- *           func_8015477C answer for that pair, sign-extended from its halfword
+ *           sampleMapHeight answer for that pair, sign-extended from its halfword
  *           return and shifted left by eight (sll 16 / sra 8). The two offset
  *           tables are the eight unit directions (1,0), (-1,0), (0,1), (0,-1),
  *           (1,1), (-1,1) and the matching negatives, so the ring holds one
@@ -89,7 +89,7 @@ void stateSampleRingArm(
     *(s32*)(record + 0x10) = *(s32*)(base + 0) + D_801FA1A4[i];
     *(s32*)(record + 0x14) = *(s32*)(base + 4) + D_801FA1C4[i];
     *(s32*)(record + 0x18) =
-        func_8015477C(*(s32*)(record + 0x10), *(s32*)(record + 0x14)) << 8;
+        sampleMapHeight(*(s32*)(record + 0x10), *(s32*)(record + 0x14)) << 8;
     i += 1u;
   } while (i < 8u);
   stateClearWorkClaims();

@@ -46,7 +46,7 @@ extern u8 D_1F800000;
  * Each view below starts one cell of that record, so every index that walks
  * it carries the 0x74 stride. */
 /* @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -58,7 +58,7 @@ extern u8 D_80144030[];
 /* @source 0x80144034 @kind unknown */
 extern u8 D_80144034[];
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -70,7 +70,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                    u32 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F90C0
  * @behavior Primary state 6 of this overlay: word 6 (0-based) of the
@@ -86,20 +86,20 @@ u8 func_8019601C(void);
  *           func_8015B580 and runs resolveFrontSelection with 0x5E, 0x2E0000, 0x2E0000
  *           and 0x84. State 2 queues front-end action 0x38 through
  *           func_80150224, latches D_80143BB0 to 2 and advances to state 3.
- *           State 3, unless D_80143BB0 already reads 2, runs func_8014ECAC with
+ *           State 3, unless D_80143BB0 already reads 2, runs setFrontLocalMode with
  *           mode 5, stores 0x1F in D_8014832E and advances to state 4. State 4,
  *           while the gate halfword D_80143C40 reads zero, raises progress to 1
  *           and advances to state 5. State 5, at progress 2, claims a front-end
- *           record through func_8019601C, publishes the claimed index in the
+ *           record through findFreeRecord, publishes the claimed index in the
  *           scratchpad byte 0x1F800000 and, unless that index is 0xFF, seeds the
- *           0x74-byte record at D_80143FC8 with flag 1, byte 0x13, word -0x210,
+ *           0x74-byte record at recordTable with flag 1, byte 0x13, word -0x210,
  *           the D_801492DA halfword, word 0x2F2 and byte 0x14, then raises
  *           progress to 3 and advances to state 6. State 6 reseeds D_80149333
  *           with 2, decrements the halfword D_8014932C by 0x40 and counts
  *           D_80146867 up; once that count reaches 0x12 it clears D_8014932C and
  *           the count, reseeds D_80149333 with 2 and advances to state 7. State
  *           7, at progress 0x13, runs func_801C601C with mode 0, claims a
- *           front-end record through func_8019601C, publishes it in the
+ *           front-end record through findFreeRecord, publishes it in the
  *           scratchpad byte and, unless it is 0xFF, seeds that record with flag
  *           1, byte 0x13, word -0x2AA, the D_801492DA halfword, word 0x200 and
  *           byte 0x1E, then advances to state 8 and carries the claimed index
@@ -164,7 +164,7 @@ void runPrimaryState6Phases(void) {
         return;
       }
 
-      func_8014ECAC(5u);
+      setFrontLocalMode(5u);
       D_8014832E = 0x1Fu;
       D_80146875 = 4u;
       return;
@@ -187,12 +187,12 @@ void runPrimaryState6Phases(void) {
         return;
       }
 
-      index = func_8019601C();
+      index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = index;
 
       if (index != 0xffu) {
-        D_80143FC8[(u32)index * 0x74u] = 1u;
+        recordTable[(u32)index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x210;
         *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -227,12 +227,12 @@ void runPrimaryState6Phases(void) {
       }
 
       func_801C601C(0u);
-      index = func_8019601C();
+      index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = index;
 
       if (index != 0xffu) {
-        D_80143FC8[(u32)index * 0x74u] = 1u;
+        recordTable[(u32)index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) = -0x2aa;
         *(s32 *)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -245,7 +245,7 @@ void runPrimaryState6Phases(void) {
     }
 
     case 8:
-      if (D_80143FC8[(u32)D_80146867 * 0x74u] != 0u) {
+      if (recordTable[(u32)D_80146867 * 0x74u] != 0u) {
         return;
       }
 

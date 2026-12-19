@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shaded-rectangle filler of the resident executable. */
-extern void func_801AE3F0(u16 x, u16 y, u32 width, u32 height, u32 shade,
+extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Line-text drawer of the resident executable. */
@@ -9,7 +9,7 @@ extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2,
                           const void *arg3); /* @source 0x8014FF0C */
 
 /* Aligned text drawer of the resident executable. */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2,
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2,
                           const u8 *arg3); /* @source 0x80150098 */
 
 extern int sprintf(char *buffer, const char *format, ...);
@@ -18,7 +18,7 @@ extern int sprintf(char *buffer, const char *format, ...);
 extern void drawCardBoardFrame(s16 x, s16 y);
 
 /* Shared clut byte of the panels the resident executable paints. */
-extern u8 D_80144952; /* @source 0x80144952 @kind data */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Shared text buffer of the commu overlays. */
 extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind data */
@@ -56,7 +56,7 @@ extern u8 D_801DAD64[]; /* @source 0x801DAD64 @kind data */
  *           visible rows and 7 for hidden rows. The selected row follows the
  *           mode byte: mode zero uses the placeholders and any other mode uses
  *           the row values. It finally draws the dash run at 0x801D0C2C
- *           through func_80150098 at (x plus 0x39, y plus 9 plus fourteen per
+ *           through drawGlyphString at (x plus 0x39, y plus 9 plus fourteen per
  *           row) with alignment 0 for visible rows and 7 for hidden rows.
  *           Nothing is returned.
  * @status partial
@@ -72,7 +72,7 @@ void renderCardHandTable(s16 x, s16 y, u8 mode) {
   s32 offset;
   s8 selected;
 
-  func_801AE3F0((u16)x, (u16)y, 0x52, 0x7A, 0, D_80144952);
+  drawFramedTexturedPanel((u16)x, (u16)y, 0x52, 0x7A, 0, clutBank);
   drawCardBoardFrame((s16)x, (s16)y);
   selected = D_801DB0B4;
   for (i = 0; i < 8; i++) {
@@ -100,7 +100,7 @@ void renderCardHandTable(s16 x, s16 y, u8 mode) {
         func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
                       D_80145AD4);
       }
-      func_80150098((s16)(x + 0x39), (s16)(y + 9 + i * 14), 0,
+      drawGlyphString((s16)(x + 0x39), (s16)(y + 9 + i * 14), 0,
                     D_801D0C2C);
     } else if (i < selected) {
       sprintf((char *)D_80145AD4, (char *)D_801D0C24, D_801DB080[offset],
@@ -112,7 +112,7 @@ void renderCardHandTable(s16 x, s16 y, u8 mode) {
       sprintf((char *)D_80145AD4, (char *)D_801D0C20, D_801DB084[offset]);
       func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 1,
                     D_80145AD4);
-      func_80150098((s16)(x + 0x39), (s16)(y + 9 + i * 14), 0,
+      drawGlyphString((s16)(x + 0x39), (s16)(y + 9 + i * 14), 0,
                     D_801D0C2C);
     } else {
       sprintf((char *)D_80145AD4, (char *)D_801DAD60);
@@ -122,7 +122,7 @@ void renderCardHandTable(s16 x, s16 y, u8 mode) {
                     D_80145AD4);
       func_8014FF0C((s16)(x + 0x43), (s16)(y + 7 + i * 14), 7,
                     D_80145AD4);
-      func_80150098((s16)(x + 0x39), (s16)(y + 9 + i * 14), 7,
+      drawGlyphString((s16)(x + 0x39), (s16)(y + 9 + i * 14), 7,
                     D_801D0C2C);
     }
   }

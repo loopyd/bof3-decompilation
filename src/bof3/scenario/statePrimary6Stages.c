@@ -29,7 +29,7 @@ extern u8 D_8014832E;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end mode setter at 0x8014ECAC. */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 /* Shared front-end action starter at 0x80150224. */
 void func_80150224(u32 arg0);
 /* Shared scenario flag-word helper at 0x8015B580. */
@@ -93,7 +93,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           helper func_8015C058 (0x8015C058) and end in the clearing tail.
  *           Sub-state 10 runs the shared front-end startup helper
  *           func_8015C088 (0x8015C088), leaves if the mode byte reads 2, runs
- *           func_8014ECAC (0x8014ECAC) with 0xD, starts the scripted motion
+ *           setFrontLocalMode (0x8014ECAC) with 0xD, starts the scripted motion
  *           func_8015D554 (0x8015D554) with (0, 0, 4, 0x1E) and advances to 0xB.
  *           Sub-state 11, while the shared gate halfword D_80143C40
  *           (0x80143C40) is clear, stores 8 in the mode byte, clears the
@@ -130,7 +130,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           Sub-state 42 takes the address of the progress byte once into $s0,
  *           and while it reads 0xA runs func_8015D554 with (0, 1, 4, 0x1E),
  *           clears it through that held pointer and advances to 0x2B, then runs
- *           func_8014ECAC with 0xD. Sub-state 43, while the gate halfword is
+ *           setFrontLocalMode with 0xD. Sub-state 43, while the gate halfword is
  *           clear, clears the effect-bank byte and advances to 0x2C. Sub-state
  *           44 queues front-end action 0x40 through func_80150224, stores 2 in
  *           the mode byte and advances to 0x2D. Sub-state 45, while the mode
@@ -219,7 +219,7 @@ void statePrimary6Stages(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    func_8014ECAC(0xDu);
+    setFrontLocalMode(0xDu);
     func_8015D554(0, 0, 4, 0x1E);
     D_80146875 = 0xBu;
     break;
@@ -324,7 +324,7 @@ void statePrimary6Stages(void) {
     func_8015D554(0, 1, 4, 0x1E);
     *progress = 0u;
     D_80146875 = 0x2Bu;
-    func_8014ECAC(0xDu);
+    setFrontLocalMode(0xDu);
     break;
   }
   case 43:

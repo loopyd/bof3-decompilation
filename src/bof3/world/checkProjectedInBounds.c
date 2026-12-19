@@ -9,7 +9,7 @@ extern u8* D_1F800044;
  * and the vy and vz lanes through the two constant halfword cells below.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
@@ -18,7 +18,7 @@ extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
  * the projected y at 0x1F800036. The body takes the address of the first cell
  * for the projector and reads both halfwords by name. */
 extern u16 D_1F800034; /* @source 0x1F800034 @kind data */
-extern u16 D_1F800036; /* @source 0x1F800036 @kind data */
+extern u16 workScreenY; /* @source 0x1F800036 @kind data */
 
 /* @source 0x801F3194
  * @behavior Projection bounds test called by this overlay's two idle select
@@ -71,7 +71,7 @@ u8 checkProjectedInBounds(void) {
   depth = (s16)*(u16*)(work + 0x3E);
   xSpan = (*(s16*)(work + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(work + 0x3A) - 0x80) << 7;
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   vec[0].vx = xSpan;
   D_1F800018 = -(depth / 2);
   D_1F800016 = ySpan;
@@ -79,7 +79,7 @@ u8 checkProjectedInBounds(void) {
   RotTransPers(vec, sxy, &p, &flag);
   blocked = 0u;
   if ((u16)(*(u16*)sxy + 0x14) < 0x169) {
-    if ((u16)(D_1F800036 + 0x14) < 0x169) {
+    if ((u16)(workScreenY + 0x14) < 0x169) {
       return 1u;
     }
   }

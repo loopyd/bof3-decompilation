@@ -286,8 +286,8 @@ void stateMotionStepMode(void) {
       timerValue = FIELD_REF(s16, chanceGuardWork, 0x3E);
       if (timerValue >= -0x3F &&
           (s8)chanceGuardWork[0x0A] > 0) {
-        D_80143FC8[0].flags_00 =
-            (u8)(D_80143FC8[0].flags_00 | 0x40);
+        recordTable[0].flags_00 =
+            (u8)(recordTable[0].flags_00 | 0x40);
         func_8015DF18(0x206);
 
         chanceSoundWork = scratchpadWorkPointer;

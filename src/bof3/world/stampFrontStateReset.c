@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* Shared main-RAM flag bank the probe tests flag 0x77 of. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared front state this arm stamps and clears. */
 extern u16 D_80144F54; /* @source 0x80144F54 @kind data */
@@ -18,7 +18,7 @@ extern void stateClearWorkHead(void);
 
 /* @source 0x801F3678
  * @behavior Guards the whole handler on the shared flag tester 0x8015B5D4
- *           evaluated over the main-RAM bank base D_80144F28 with flag id
+ *           evaluated over the main-RAM bank base exeFlagBank with flag id
  *           0x77: a zero return retires the handler without touching anything.
  *           A nonzero return stamps the shared front halfword D_80144F54 with
  *           0x1E0, clears the two front bytes D_80146880 and D_80146881,
@@ -31,7 +31,7 @@ extern void stateClearWorkHead(void);
  *           0x80196070 jal delay slot, which leaves the just-written state
  *           byte in $a0 at the call.
  *
- * Name evidence: the probed flag is the `lui/addiu $a0, %hi(D_80144F28)` plus
+ * Name evidence: the probed flag is the `lui/addiu $a0, %hi(exeFlagBank)` plus
  * `addiu $a1, $zero, 0x77` argument pair; the stamped halfword is the
  * `addiu $v0, $zero, 0x1E0` feeding `sh $v0, %lo(D_80144F54)`; the two cleared
  * bytes and the cleared bit 0 are the `sb $zero` pair and the `andi 0xFE`
@@ -56,7 +56,7 @@ extern void stateClearWorkHead(void);
  */
 void stampFrontStateReset(
     void) {
-  if (func_8015B5D4((u32)&D_80144F28, 0x77) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x77) != 0) {
     u8 *state;
 
     state = &D_80146871;

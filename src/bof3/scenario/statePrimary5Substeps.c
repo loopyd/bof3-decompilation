@@ -11,11 +11,11 @@ extern u8 D_80143BB0;
  * table base never becomes a hoisted register and every store re-forms its own
  * address from the scaled record index. The generated undefined_syms_auto.txt
  * rows bind these names. The record stride the index scales by is 0x74. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
-extern u8 D_80143FFC[];
-extern u8 D_80144000[];
-extern u8 D_80144004[];
+extern u8 effectGridXCoordinates[];
+extern u8 effectGridYCoordinates[];
+extern u8 effectRowGridSamples[];
 
 /* Front-selection id the front-end cue helpers take as their first argument. */
 extern u8 D_80145029;
@@ -24,7 +24,7 @@ extern u8 D_80145029;
  * record angle arm tests for the two rotation bits 0x2000 and 0x8000, and the
  * pressed-state word the same arm tests for bit 0x40 before it advances. */
 extern u16 D_80145AA4;
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 
 /* Shared flag word and state bytes: the flag word the bit-set helper receives,
  * the primary state byte every clearing arm resets, the sub-state byte this
@@ -61,7 +61,7 @@ u32 func_80163EA0(void);
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end record index source at 0x8019601C; 0xFF means none. */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 /* Overlay-local rotation publisher of this same target. */
 void stateSharedAngleOffsets(
     s32 arg0);
@@ -91,7 +91,7 @@ void stateSharedAngleOffsets(
  * either case storing the rotated word back through the same cell address and
  * re-publishing its masked value through the rotation publisher; the two arms
  * end on one shared tail. It then advances to 3 while the pressed-pad word
- * D_80145AA8 (0x80145AA8) carries bit 0x40. Sub-state 3 publishes the same
+ * GAME_FRONT_PAD_STATE (0x80145AA8) carries bit 0x40. Sub-state 3 publishes the same
  * masked angle and, while the masked value lies inside 0x4A0 to 0x4E0
  * (unsigned `value - 0x4A0 < 0x41`), advances to 0x0A and otherwise to 5.
  *
@@ -105,10 +105,10 @@ void stateSharedAngleOffsets(
  * decrements the countdown the same way and, when it reaches zero, runs
  * func_801BE1B0(2), queues action 0x0A with func_8015507C(0x0A, 8) and
  * advances to 0x0C. Sub-state 0x0C, once the shared progress byte
- * g_ScenarioProgress (0x80146864) reads 1, asks func_8019601C for a front-end
+ * g_ScenarioProgress (0x80146864) reads 1, asks findFreeRecord for a front-end
  * record index and, while that index is not 0xFF, claims the record it scales
- * by 0x74: flag byte D_80143FC8 set to 1, byte D_80143FCD set to 0x7F and the
- * three words D_80143FFC, D_80144000 and D_80144004 set to 0x98000, 0x68000
+ * by 0x74: flag byte recordTable set to 1, byte D_80143FCD set to 0x7F and the
+ * three words effectGridXCoordinates, effectGridYCoordinates and effectRowGridSamples set to 0x98000, 0x68000
  * and 0xF000000; it then seeds the countdown with 0x28 and advances to 0x0D.
  * Sub-state 0x0D decrements the countdown and, at zero, stores 3 in
  * g_ScenarioProgress and advances to 0x0E. Sub-state 0x0E, once that progress
@@ -167,7 +167,7 @@ void statePrimary5Substeps(void) {
       stateSharedAngleOffsets(
           angle & 0xFFF);
     }
-    if (D_80145AA8 & 0x40) {
+    if (GAME_FRONT_PAD_STATE & 0x40) {
       D_80146875 = 3;
     }
     break;
@@ -233,13 +233,13 @@ void statePrimary5Substeps(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)index * 0x74u] = 0x7F;
-      *(u32 *)(D_80143FFC + (u32)index * 0x74u) = 0x98000;
-      *(u32 *)(D_80144000 + (u32)index * 0x74u) = 0x68000;
-      *(u32 *)(D_80144004 + (u32)index * 0x74u) = 0xF000000;
+      *(u32 *)(effectGridXCoordinates + (u32)index * 0x74u) = 0x98000;
+      *(u32 *)(effectGridYCoordinates + (u32)index * 0x74u) = 0x68000;
+      *(u32 *)(effectRowGridSamples + (u32)index * 0x74u) = 0xF000000;
     }
     D_80146876 = 0x28;
     D_80146875 = 0xD;

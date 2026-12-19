@@ -1,5 +1,5 @@
 workRecordRow = 0x80146920;
-D_80149328 = 0x80149328;
+counter1 = 0x80149328;
 areaStepCounter = 0x8014932A;
 dispatchSoundCue = 0x8015DF18;
 stateClearWorkHead = 0x80196070;

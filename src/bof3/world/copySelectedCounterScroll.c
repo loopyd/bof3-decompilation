@@ -16,8 +16,8 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * test and fills the delay recordIndex with `sw $ra` (36/39).
  *
  * The record stays addressed by the shared byte index rather than by a record
- * pointer local: one `&D_80146888[recordIndex]` local makes GCC materialise
- * `D_80146888` with `lui`/`addiu` and index from it (`lw $v1,0x34($v0)`, 37/39),
+ * pointer local: one `&workRecordTable[recordIndex]` local makes GCC materialise
+ * `workRecordTable` with `lui`/`addiu` and index from it (`lw $v1,0x34($v0)`, 37/39),
  * while per-access subscripts keep the original's folded
  * `lui $at,%hi(D_801468C0)` / `addu $at,$at,$v0` / `lw $v1,%lo(...)($at)` pair
  * for each of the three copies. The +0x3E counter is typed as the signed
@@ -36,9 +36,9 @@ void copySelectedCounterScroll(void) {
   }
   recordIndex = D_801E3208;
   work = scratchpadWorkPointer;
-  *(s32*)(work + 0x34) = D_80146888[recordIndex].x_34;
-  *(s32*)(work + 0x38) = D_80146888[recordIndex].y_38;
-  *(u16*)(work + 0x3E) = *(u16*)((u8*)&D_80146888[recordIndex] + 0x3E);
+  *(s32*)(work + 0x34) = workRecordTable[recordIndex].x_34;
+  *(s32*)(work + 0x38) = workRecordTable[recordIndex].y_38;
+  *(u16*)(work + 0x3E) = *(u16*)((u8*)&workRecordTable[recordIndex] + 0x3E);
   advanceFrontWorkSequence();
   stateComputeScrollStep();
 }

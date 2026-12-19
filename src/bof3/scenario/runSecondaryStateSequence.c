@@ -39,7 +39,7 @@ extern u8 D_801490D8[];
 /* Terminator byte cleared after the first buffer above is filled.
  * @source 0x801490E4 @kind unknown
  */
-extern u8 D_801490E4[];
+extern u8 itemNameTerminator[];
 /* Twelve-byte name buffer filled from the second stream before its cue queues.
  * @source 0x801490F8 @kind data
  */
@@ -50,8 +50,8 @@ extern u8 D_801490F8[];
 extern u8 D_80149104[];
 
 extern void strncpy(u8* dst, const u8* src, u32 count);
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-u8* func_80165D48(s32 arg0, u8 arg1);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8* getEquipRecordBase(s32 arg0, u8 arg1);
 void func_80150224(s32 action_id);
 void func_80150284(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -65,10 +65,10 @@ void func_8015DF18(u32 cue_id);
  * every value above 0x15, falls to the epilogue. State 0 arms progress 0x1E and
  * secondary state 1 unless D_80143BB0 already reads 2. State 1, at progress
  * 0x1F, advances the selection counter D_80144DF2 and gates the next entry
- * through func_801650B4 mode 1: a zero answer raises the progress byte to 0x20
+ * through addGroupedEntryQuantity mode 1: a zero answer raises the progress byte to 0x20
  * and joins the reset tail, while a nonzero answer copies the twelve-byte name
- * func_80165D48 answers for mode 1 and that entry into D_801490D8, clears its
- * terminator D_801490E4, queues front-end action 0x94 through func_80150224,
+ * getEquipRecordBase answers for mode 1 and that entry into D_801490D8, clears its
+ * terminator itemNameTerminator, queues front-end action 0x94 through func_80150224,
  * latches D_80143BB0 to 2, sets flag bit 0x22 of D_8014686C, queues cue 0x106
  * and arms secondary state 0x15. State 10 latches progress 0x23 and secondary
  * state 0x0C unless D_80143BB0 reads 2. State 12 mirrors state 1 over the
@@ -102,15 +102,15 @@ void runSecondaryStateSequence(void) {
       }
 
       field = &D_80144DF2;
-      if (func_801650B4(1, *field + 1, 1, 0) == 0) {
+      if (addGroupedEntryQuantity(1, *field + 1, 1, 0) == 0) {
         *progress = 0x20u;
         D_80146865 = 0u;
         func_8015C058();
         D_80146875 = 0u;
         D_80146874 = 0u;
       } else {
-        strncpy(D_801490D8, func_80165D48(1, *field + 1), 12);
-        D_801490E4[0] = 0u;
+        strncpy(D_801490D8, getEquipRecordBase(1, *field + 1), 12);
+        itemNameTerminator[0] = 0u;
         func_80150224(0x94);
         D_80143BB0 = 2u;
         func_8015B580(D_8014686C, 0x22);
@@ -137,14 +137,14 @@ void runSecondaryStateSequence(void) {
       }
 
       field = &D_80144DF5;
-      if (func_801650B4(2, *field + 1, 1, 0) == 0) {
+      if (addGroupedEntryQuantity(2, *field + 1, 1, 0) == 0) {
         *progress = 0x25u;
         D_80146865 = 0u;
         func_8015C058();
         D_80146875 = 0u;
         D_80146874 = 0u;
       } else {
-        strncpy(D_801490F8, func_80165D48(2, *field + 1), 12);
+        strncpy(D_801490F8, getEquipRecordBase(2, *field + 1), 12);
         D_80149104[0] = 0u;
         func_80150224(0x95);
         D_80143BB0 = 2u;

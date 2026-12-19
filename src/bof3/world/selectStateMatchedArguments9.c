@@ -8,12 +8,12 @@ extern u8 D_80145E98;
  * emi/etc/game/00 declares as scenarioState. The original takes it with `lb`
  * and tests it against 8, so the cell keeps that signed byte width.
  * @source 0x80146870 @kind bss */
-extern s8 D_80146870;
+extern s8 scenarioState;
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
  * D_801C84BC handler table with this byte, and the world overlays publish
  * their next state entry here. The original stores it with one `sb`.
  * @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* @source 0x801F3378
  * @behavior Selects the shared area state entry 0x801448EB from the signed
@@ -44,7 +44,7 @@ extern u8 D_801448EB;
  *   the same select at function level measured 20/27 with selecting into an
  *   s8/s32/u8 local or a conditional expression written straight into the cell,
  *   25/27 for this nested guard with the arms swapped, and a default
- *   `D_801448EB = 6` before a conditional `= 0x1A` reached 108 bytes at 22/27
+ *   `uiMode = 6` before a conditional `= 0x1A` reached 108 bytes at 22/27
  *   through two stores to the shared selector, which is not memory-event
  *   equivalent.
  * @status exact
@@ -60,10 +60,10 @@ s32 selectStateMatchedArguments(u16 arg0,
     return 0;
   }
   if (D_80145E98 == 1) {
-    if (D_80146870 >= 8) {
-      D_801448EB = 0x1A;
+    if (scenarioState >= 8) {
+      uiMode = 0x1A;
     } else {
-      D_801448EB = 6;
+      uiMode = 6;
     }
     return 1;
   }

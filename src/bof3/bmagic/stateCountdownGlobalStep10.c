@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address, so
  * no target-map row is added, and every access here is byte-addressed, so the
  * local declaration keeps the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFD9C
  * @behavior Entry index 3, the last word, of the four-entry work-byte-2 step
@@ -52,7 +52,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownGlobalStep(void) {
   if (--g_battle_work[0x09] == 0) {
-    D_801EB4E0[0x0B]--;
+    record801EB4E0[0x0B]--;
     clearQueuedSlotState();
   }
 }

@@ -13,7 +13,7 @@ u32 func_8014D8D4(u8 sequence);         /* @source 0x8014D8D4 */
  * the two coordinate words it is handed, and the callers of the plchar distance
  * family scale that answer by 0x100 per unit. Both call sites here store the
  * answer as the halfword distance field +0x3E of an enemy work record. */
-s32 func_8015477C(s32 x, s32 y); /* @source 0x8015477C */
+s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Map block stamper of this overlay, the lift at 0x800C29AC: the first
  * argument selects the two-byte block origin record and the second the dword
@@ -48,7 +48,7 @@ extern u16 D_80145ECE; /* @source 0x80145ECE @kind unknown */
 /* Shared mode-flag word and signed timer whose word this starter copies into
  * the enemy work segment word 0x801EBF5C while bit 0x2 of the flag word is
  * set. */
-extern u32 D_80145FB8; /* @source 0x80145FB8 @kind unknown */
+extern u32 battlerFlagRecords; /* @source 0x80145FB8 @kind unknown */
 extern s32 D_80145ECC; /* @source 0x80145ECC @kind unknown */
 extern s32 D_801EBF5C; /* @source 0x801EBF5C @kind unknown */
 
@@ -69,7 +69,7 @@ extern s32 D_801EBF5C; /* @source 0x801EBF5C @kind unknown */
  *           then repeat for the presence halfword 0x801EB8E2 of the record at
  *           0x801EB860, with flag 0x33, work sequences 3 or 2, the record base
  *           0x801EB860, and stateMapBlockStamp(0, 1) or (0, 0). It then measures
- *           both records through func_8015477C, publishing the answers in the
+ *           both records through sampleMapHeight, publishing the answers in the
  *           halfword 0x801EB66E and 0x80145ECE, and copies the signed word
  *           0x80145ECC into 0x801EBF5C while bit 0x2 of 0x80145FB8 is set. The
  *           0x18-byte frame keeps $ra at 0x14 and the one saved register $s0
@@ -112,9 +112,9 @@ void startOverlayMode(void) {
       stateMapBlockStamp(0, 0);
     }
   }
-  D_801EB66E = func_8015477C(D_801EB664, D_801EB668);
-  D_80145ECE = func_8015477C(D_80145EC4, D_80145EC8);
-  if ((D_80145FB8 & 0x2) != 0) {
+  D_801EB66E = sampleMapHeight(D_801EB664, D_801EB668);
+  D_80145ECE = sampleMapHeight(D_80145EC4, D_80145EC8);
+  if ((battlerFlagRecords & 0x2) != 0) {
     D_801EBF5C = D_80145ECC;
   }
 }

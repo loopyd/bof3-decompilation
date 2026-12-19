@@ -4,7 +4,7 @@
  * only passes its address, so the byte view is enough here.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Scratchpad pointer cell holding the work record this overlay steps. The
  * target map binds it under this name, and the neighbouring lifts of this
@@ -37,7 +37,7 @@ extern u8 D_80145FBB;
  * intersects with the mask at 0x80145AC0.
  * @source 0x80145AA8 @kind data
  */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 
 /* Second work-gate halfword of that pair.
  * @source 0x80145AC0 @kind data
@@ -98,7 +98,7 @@ extern void func_801ABBA8(u8 *record, u8 level);
 /* Shared main-executable resource request that takes the resource id byte.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 resource);
+extern void selectActiveWorkSequence(u32 resource);
 
 /* Movement probe of this overlay: nonzero unless the projected column and row
  * reach a map cell that holds the code 0x89.
@@ -181,7 +181,7 @@ void projectFacingTriggerCell(void) {
     s16 col;
     s16 row;
 
-    if (func_8015B5D4(&D_80144F28, 0x66) != 0) {
+    if (func_8015B5D4(&exeFlagBank, 0x66) != 0) {
         ((u8 *)scratchpadWorkRecord)[8] = D_80145E98;
         offset = ((u8 *)scratchpadWorkRecord)[8] * 2;
         col = scratchpadWorkRecord[0x1B] + D_80181B00[offset];
@@ -201,10 +201,10 @@ void projectFacingTriggerCell(void) {
             func_8015BAC4(((u8 *)scratchpadWorkRecord)[8]);
         }
         index = (((u8 *)scratchpadWorkRecord)[8] & 7) >> 1;
-        if ((D_80145AA8 & D_80145AC0) != 0) {
+        if ((GAME_FRONT_PAD_STATE & D_80145AC0) != 0) {
             D_80148210[0] |= 0x40;
             ((u8 *)scratchpadWorkRecord)[7] |= 8;
-            func_8014D6B8(D_801F4A6C[index * 2]);
+            selectActiveWorkSequence(D_801F4A6C[index * 2]);
             ((u8 *)scratchpadWorkRecord)[0x2A] = D_801F4A6D[index * 2];
             runCellTriggerRecord((u16)col, (u16)row);
             return;

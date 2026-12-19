@@ -66,7 +66,7 @@ extern BmagicMagic06000CounterRecord D_80145BD4[]; /* @source 0x80145BD4 @kind t
  * binds the address through this target's generated undefined_syms_auto.txt,
  * and every byte touched here is byte-addressed, so the local declaration keeps
  * the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Battle record published at 0x8014638C, outside this payload. The exact target
  * sibling submitRecordStoreEffectByteBClearWorkByte9AndIncrementWorkByte2
@@ -140,10 +140,10 @@ void decrementCountersParityPublished(void) {
   if (D_80145BD4[g_battle_work[0xB]].counter_02 == 0) {
     g_battle_work[2] = 1;
   }
-  if (D_801EB4E0[0xB] & 0x80) {
+  if (record801EB4E0[0xB] & 0x80) {
     func_80196718(D_8014638C);
     func_800AF814(D_80146384);
-    D_801EB4E0[0xB] -= 1;
+    record801EB4E0[0xB] -= 1;
     clearQueuedSlotState();
   }
 }

@@ -5,13 +5,13 @@
  * body indexes them directly with the inner vertex counter.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared rotation matrix at 0x801492E8 that the local transform is composed
  * under through MulMatrix2.
  * @source 0x801492E8 @kind unknown
  */
-extern MATRIX D_801492E8;
+extern MATRIX workRotationMatrix;
 
 /* Vertex template table at 0x801F3EE8: four template entries of twelve bytes
  * each, every entry four vertices of three component bytes. The template id
@@ -116,7 +116,7 @@ void renderRotatedTemplateQuads(s32 arg0, s32 arg1) {
   PushMatrix();
   RotTrans(&src, (VECTOR*)matrix.t, &flag);
   RotMatrix(&rotation, &matrix);
-  MulMatrix2(&D_801492E8, &matrix);
+  MulMatrix2(&workRotationMatrix, &matrix);
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
 
@@ -125,12 +125,12 @@ void renderRotatedTemplateQuads(s32 arg0, s32 arg1) {
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
     for (i = 0; i < 4; i++) {
-      D_1F800014[i].vx = D_801F3EE8[D_801F3F18[arg0][j]][i][0] << 7;
-      D_1F800014[i].vy = D_801F3EE8[D_801F3F18[arg0][j]][i][1] << 7;
-      D_1F800014[i].vz = -D_801F3EE8[D_801F3F18[arg0][j]][i][2] << 7;
+      scratchpadVectors[i].vx = D_801F3EE8[D_801F3F18[arg0][j]][i][0] << 7;
+      scratchpadVectors[i].vy = D_801F3EE8[D_801F3F18[arg0][j]][i][1] << 7;
+      scratchpadVectors[i].vz = -D_801F3EE8[D_801F3F18[arg0][j]][i][2] << 7;
     }
-    RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2,
-                  D_1F800014 + 3, (long*)&prim->x0, (long*)&prim->x1,
+    RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                  scratchpadVectors + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     func_80155560(D_801F3F20[D_801F3F18[arg0][j]] +
                       ((arg1 * D_801F3F30[D_801F3F18[arg0][j]] << 8) & 0xFFF80000),

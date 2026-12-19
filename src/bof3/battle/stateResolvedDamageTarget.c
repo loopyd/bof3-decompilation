@@ -21,7 +21,7 @@ extern u8 D_801EB075[]; /* @source 0x801EB075 @kind unknown */
  *   most 0x7FFF), the 0x1E event row is queued
  *   with 0x801EB075, 0x801483C3 is raised and 0x100 is cleared. A positive
  *   amount subtracts from the HP halfword; a party target whose shortfall
- *   stays under the D_80145F1C threshold byte and whose D_80145FB8 word holds
+ *   stays under the D_80145F1C threshold byte and whose battlerFlagRecords word holds
  *   neither bit 1 nor 2 also raises bit 4 of D_80145FB4, and the HP halfword is
  *   zeroed either way, while an enemy halfword simply zeroes. A non-positive
  *   amount adds to the HP halfword clamped at the target maximum (D_80145F20
@@ -67,7 +67,7 @@ s16 stateResolvedDamageTarget(u8 attacker, u8 target) {
       } else {
         threshold = D_80145F1C[offset];
         if ((amount - (hp & 0xFFFF)) < threshold) {
-          flags = D_80145FB8[target].flags_00;
+          flags = battlerFlagRecords[target].flags_00;
           if ((flags & 1u) == 0u) {
             if ((flags & 2u) == 0u) {
               D_80145FB4[target].flags_00 |= 4u;

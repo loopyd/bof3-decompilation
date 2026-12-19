@@ -23,7 +23,7 @@ extern u8  D_80143E07; /* @source 0x80143E07 @kind unknown */
 extern u8  D_801448D8[]; /* @source 0x801448D8 @kind data */
 extern u8  D_80144950; /* @source 0x80144950 @kind unknown */
 extern u8  D_80144951; /* @source 0x80144951 @kind unknown */
-extern u8  D_80144952; /* @source 0x80144952 @kind unknown */
+extern u8  clutBank; /* @source 0x80144952 @kind unknown */
 extern u8  D_80144953; /* @source 0x80144953 @kind unknown */
 extern u8  D_80144954; /* @source 0x80144954 @kind unknown */
 extern u8  D_80144955; /* @source 0x80144955 @kind unknown */
@@ -78,7 +78,7 @@ void initMainLookupState(void) {
   D_8014625A = 0;
   D_80144950 = 1;
   D_80144951 = 0;
-  D_80144952 = 0;
+  clutBank = 0;
   D_80144953 = 0;
   D_80144954 = 0;
   D_80144955 = 0;

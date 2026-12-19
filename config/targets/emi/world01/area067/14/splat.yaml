@@ -137,7 +137,7 @@ segments:
     - c
     - stateSeedFrontPosition
     - '@source: src/bof3/world/stateSeedFrontPosition.c'
-    - '@behavior: seeds the front-end record claimed by func_8019601C with occupancy byte 1, handler selector 0x2D at +5 and the scratch work object position pair at +0x34/+0x38'
+    - '@behavior: seeds the front-end record claimed by findFreeRecord with occupancy byte 1, handler selector 0x2D at +5 and the scratch work object position pair at +0x34/+0x38'
   - - 4992
     - asm
     - storeValidSlotIndex

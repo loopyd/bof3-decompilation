@@ -2,7 +2,7 @@
 
 /* Shared mode byte of the front-end sequence: read as a signed byte by the
  * switch and reloaded as an unsigned byte for the increment. */
-extern u8 D_801448EC[];
+extern u8 fairyProgress[];
 
 /* Shared scroll pair probed through readMapCellCode. */
 extern s16 D_80145EC6[];
@@ -15,7 +15,7 @@ extern u16 D_80143F10;
 /* Stride-0x20 record table of this target's trailing data blob and the signed
  * column byte selecting one halfword of the matched record. */
 extern u16 D_801F5338[];
-extern s8 D_80146870;
+extern s8 scenarioState;
 
 /* Five code bytes selecting the entry-name records; 0xFF terminates early. */
 extern u8 D_801F5419[];
@@ -27,18 +27,18 @@ extern u8 D_80144FE4[];
 
 /* Shared name-record buffer and per-record terminator byte. */
 extern u8 D_801490D8[];
-extern u8 D_801490E4[];
+extern u8 itemNameTerminator[];
 
 /* Shared phase byte and companion state bytes. */
 extern u8 D_80143BB0;
-extern u8 D_801448EB;
+extern u8 uiMode;
 extern u8 D_801448ED;
 
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 void func_8015C058(void);
 void func_8015C088(void);
 void func_80150224(s32 arg0);
-u8* func_80165D48(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1);
 
 /* @source 0x801F2C38
  * @behavior Steers the overlay through the shared mode byte 0x801448EC. While
@@ -51,7 +51,7 @@ u8* func_80165D48(s32 arg0, u8 arg1);
  *           0x801F5419: a 0xFF code ends the run; a nonzero flag byte at
  *           0x80144FE4 for the code copies twelve bytes into the matching
  *           0x20-byte record of 0x801490D8 from the local 0x801F5420 table for
- *           code 0x16 or from func_80165D48(0, code + 0x38) otherwise, while a
+ *           code 0x16 or from getEquipRecordBase(0, code + 0x38) otherwise, while a
  *           zero flag fills those twelve bytes with 0x5C, and each walked
  *           record clears the byte at 0x801490E4 plus its offset; after the
  *           loop func_80150224 starts action 0x16. Every mode-0 path then writes
@@ -88,7 +88,7 @@ void loadEquipNameEntries(void) {
   s32 column;
   s32 i;
 
-  switch (*(s8*)D_801448EC) {
+  switch (*(s8*)fairyProgress) {
   case 0:
     func_8015C088();
     code = (u8)readMapCellCode(D_80145EC6[0], D_80145ECA);
@@ -99,7 +99,7 @@ void loadEquipNameEntries(void) {
           break;
         }
       }
-      column = D_80146870 * 2;
+      column = scenarioState * 2;
       entry = (const s16*)D_801F5338;
       column = column + (s32)((const u8*)entry + index * 32);
       func_80150224(*(const s16*)column);
@@ -117,7 +117,7 @@ void loadEquipNameEntries(void) {
           if (code == 0x16) {
             src = D_801F5420;
           } else {
-            src = func_80165D48(0, code + 0x38);
+            src = getEquipRecordBase(0, code + 0x38);
           }
           for (i = 0; i < 0xC; i++) {
             dst[i] = src[i];
@@ -129,7 +129,7 @@ void loadEquipNameEntries(void) {
             i -= 1;
           } while (i >= 0);
         }
-        D_801490E4[record_offset] = 0;
+        itemNameTerminator[record_offset] = 0;
         record_offset += 0x20;
         count += 1;
         dst += 0x20;
@@ -137,15 +137,15 @@ void loadEquipNameEntries(void) {
       func_80150224(0x16);
     }
     D_80143BB0 = 2;
-    D_801448EC[0] = D_801448EC[0] + 1;
+    fairyProgress[0] = fairyProgress[0] + 1;
     break;
   case 1:
     if (D_80143BB0 == 2) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC[0] = 0;
+    uiMode = 0;
+    fairyProgress[0] = 0;
     D_801448ED = 0;
     break;
   }

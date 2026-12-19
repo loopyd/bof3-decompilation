@@ -28,7 +28,7 @@ extern u8 D_80144F5A[];
  * addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FCE @kind unknown */
@@ -72,7 +72,7 @@ void func_801C7A54(s32 arg0);
 /* Sibling subsegment of this same overlay that seeds the front-end record
  * table from the shared selection array. */
 void queueSelectionSlotCues(void);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void publishWorkBaseFront2(u8 step);
 
 /* @source 0x801FB30C
@@ -92,7 +92,7 @@ void publishWorkBaseFront2(u8 step);
  *           work records in turn - D_80145E90, D_80145FD0 and D_80146110 - as
  *           the scratchpad cursor at 0x1F800044, but only for a selection slot
  *           that still reads zero, claims one front-end record per published
- *           work record through func_8019601C and, unless the returned index
+ *           work record through findFreeRecord and, unless the returned index
  *           is 0xFF, seeds the 0x74-byte row at 0x80143FC8 that the index
  *           selects: record byte 0x00 = 1, byte 0x05 = 6, byte 0x06 = 3, word
  *           0x0C = 0, word 0x10 = the byte partyRecordMotionTable[head of the selection
@@ -200,10 +200,10 @@ void runPrimaryState14Phases(void) {
 
       if (D_80144F5A[0] == 0u) {
         D_1F800044 = D_80145E90;
-        D_1F800044[0x0B] = func_8019601C();
+        D_1F800044[0x0B] = findFreeRecord();
 
         if (D_1F800044[0x0B] != 0xFFu) {
-          D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+          recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
           D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
           D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
           work = D_1F800044;
@@ -219,10 +219,10 @@ void runPrimaryState14Phases(void) {
 
       if (D_80144F5A[1] == 0u) {
         D_1F800044 = D_80145FD0;
-        D_1F800044[0x0B] = func_8019601C();
+        D_1F800044[0x0B] = findFreeRecord();
 
         if (D_1F800044[0x0B] != 0xFFu) {
-          D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+          recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
           D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
           D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
           work = D_1F800044;
@@ -238,10 +238,10 @@ void runPrimaryState14Phases(void) {
 
       if (D_80144F5A[2] == 0u) {
         D_1F800044 = D_80146110;
-        D_1F800044[0x0B] = func_8019601C();
+        D_1F800044[0x0B] = findFreeRecord();
 
         if (D_1F800044[0x0B] != 0xFFu) {
-          D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+          recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
           D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
           D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = 3u;
           work = D_1F800044;

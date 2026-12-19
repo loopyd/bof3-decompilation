@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801EF890
@@ -24,7 +24,7 @@ void decrementTripletTintFields(void) {
     u32 *fields;
 
     if (--g_battle_work[9] == 0) {
-        source = (u32 *)D_801EB4E0;
+        source = (u32 *)record801EB4E0;
         work = (u32 *)g_battle_work;
         work[13] = source[13];
         work[14] = source[14];

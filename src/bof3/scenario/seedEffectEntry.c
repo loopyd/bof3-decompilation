@@ -5,7 +5,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F9E10
  * @behavior Seeds one 0x20-byte effect record handed in $a0: it stores 1 in the
@@ -44,7 +44,7 @@ void seedEffectEntry(u8* record) {
   *(s32*)(record + 8) =
       *(s32*)(workPointerCell + 0x38) +
       ((scale * mathSineFixed(angle)) >> 12);
-  distance = func_8015477C(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
+  distance = sampleMapHeight(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
   *(s32*)(record + 0x1C) = distance;
   *(s32*)(record + 0x0C) = distance;
 }

@@ -27,25 +27,25 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * @residual none
  */
 void runFlag0Startup(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     if (D_80143BB0 == 2) {
       break;
     }
     func_8015C088();
-    func_8015B580(&D_80144F28, 0);
-    D_801448EC = 1;
+    func_8015B580(&exeFlagBank, 0);
+    fairyProgress = 1;
     break;
   case 1:
     func_801BE1B0(2);
-    D_801448EC = 2;
+    fairyProgress = 2;
     break;
   case 2:
     if (D_80146867 != 0x10) {
       break;
     }
     D_801448EE = 0x10;
-    D_801448EC = 3;
+    fairyProgress = 3;
     break;
   case 3:
     {
@@ -57,7 +57,7 @@ void runFlag0Startup(void) {
       }
     }
     resolveFrontSelection(0x1B, 0x260000, 0x380000, 0x90);
-    D_801448EC = 4;
+    fairyProgress = 4;
     {
       u8* counter = &D_80146867;
 
@@ -71,9 +71,9 @@ void runFlag0Startup(void) {
       if (*counter == 0x31) {
         *counter = 0;
         func_8015C058();
-        func_8015B5A8(&D_80144F28, 0);
-        D_801448EB = 0;
-        D_801448EC = 0;
+        func_8015B5A8(&exeFlagBank, 0);
+        uiMode = 0;
+        fairyProgress = 0;
       }
     }
     break;

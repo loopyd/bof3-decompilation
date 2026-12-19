@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u8 D_801448ED;
 
 void func_8015C058(void);
@@ -28,7 +28,7 @@ void func_8015C058(void);
  */
 void clearUiSelectionState(void) {
   func_8015C058();
-  D_801448EB = 0;
-  D_801448EC = 0;
+  uiMode = 0;
+  fairyProgress = 0;
   D_801448ED = 0;
 }

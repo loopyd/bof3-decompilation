@@ -9,7 +9,7 @@ void func_801C1630(void);
  * @behavior Overlay per-record callback and entry 11, the word at 0x801FD268,
  * of the nineteen-word code-pointer run based at 0x801FD23C that the selector
  * callCoordinateRecordSelect (0x801FCC54)
- * indexes with the signed byte func_801A7AD8 returns for the four five-byte
+ * indexes with the signed byte findPendingWorldRecord returns for the four five-byte
  * lookup records at 0x801FD228, whose records select only indices 0 through 3;
  * that run word is the only reference to this address and no jal or j targets
  * it. It first re-arms the three-entry overlay effect group for ids 7, 6 and 5

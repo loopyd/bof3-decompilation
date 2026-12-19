@@ -43,7 +43,7 @@ u8 markBattlersMeetingOpposing(void) {
   while (index < 3u) {
     if ((isBattlerActorEligible(index) != 0u) &&
         (localBattlerMeetsThresholds(index, total, maximum) != 0u)) {
-      D_80145FB8[index].flags_00 |= 0x8000u;
+      battlerFlagRecords[index].flags_00 |= 0x8000u;
       count += 1u;
     }
     index += 1u;

@@ -43,7 +43,7 @@ u8 checkReferenceUnderGates(void) {
       positionLimit = 0x7FFF;
     } while (0);
     workRecord = (Area030WorkRecord*)scratchpadWorkPointer;
-    sample = D_80143FFC;
+    sample = effectGridXCoordinates;
     test = workRecord->x_34;
     test -= sample;
     if (test < 0) {
@@ -54,7 +54,7 @@ u8 checkReferenceUnderGates(void) {
       break;
     }
     test = workRecord->y_38;
-    sample = D_80144000;
+    sample = effectGridYCoordinates;
     test -= sample;
     if (test < 0) {
       test = -test;

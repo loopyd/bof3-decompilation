@@ -39,7 +39,7 @@ extern void (*D_801F0684[])(void); /* @source 0x801F0684 @kind data */
  * the overlay's remaining assembly loads it, and the name is its own
  * D_<address> form, so the binding needs no map row. Both accesses here read a
  * word field of the shared battle work record. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared frame counter in main RAM, outside this overlay's image. The shared
  * map owns the address, and the exact bmagic siblings
@@ -126,11 +126,11 @@ void callProjectPairActive(
     D_1F800000 = *(s32 *)(g_battle_work + 0xC) + ((sample << 4) >> 12);
     sample = mathCosineFixed(*phase);
     *(s32 *)(g_battle_work + 0x34) =
-        *(s32 *)(D_801EB4E0 + 0x34) + ((sample * D_1F800000) >> 3);
+        *(s32 *)(record801EB4E0 + 0x34) + ((sample * D_1F800000) >> 3);
     sample = mathSineFixed(*phase);
     angle = (D_80143E6C & 0x3F) << 6;
     *(s32 *)(g_battle_work + 0x38) =
-        *(s32 *)(D_801EB4E0 + 0x38) + ((sample * D_1F800000) >> 3);
+        *(s32 *)(record801EB4E0 + 0x38) + ((sample * D_1F800000) >> 3);
     *(s32 *)(g_battle_work + 0x38) += (mathCosineFixed(angle) << 7) >> 3;
     func_800AF764();
     renderTintedTextureQuad();

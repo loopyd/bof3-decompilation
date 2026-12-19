@@ -66,7 +66,7 @@ extern u8                    g_ScenarioProgress;
 extern World00Area028Work*   workCursor;
 
 /* @source 0x80143FC8 @kind bss */
-extern World00Area028Record D_80143FC8[];
+extern World00Area028Record recordTable[];
 
 void func_801AFE18(void* arg0);
 void stateClearWorkHead(void);
@@ -86,10 +86,10 @@ void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8   func_8019601C(void);
+u8   findFreeRecord(void);
 
 /* Shared distance helper over the word pair passed as (x, z). */
-s16  func_8015477C(s32 arg0, s32 arg1);
+s16  sampleMapHeight(s32 arg0, s32 arg1);
 
 void  drawTrailCenterSolid(void);
 void  seedWorkTable(void);

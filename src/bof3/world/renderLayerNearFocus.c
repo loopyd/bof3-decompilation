@@ -37,7 +37,7 @@ extern s16 D_8014930E;
  * original keeps their base in a saved register and writes the halfword lanes
  * through fixed addresses.
  * @source 0x1F800014 @kind data */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Local helper at 0x80155560: stamps the texture window of the primitive from
  * its command word and layer index. */
@@ -66,7 +66,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * with a zero argument, projected through RotTransPers4 into the primitive's
  * four sxy slots, has its texture window written by func_80155560 with the layer
  * in the low bits (0xBB28A100 for the z-0 layer, 0xBB509100 for the z-0x300
- * layer) and is appended by func_8014E5A0 at 0x28 bytes, to ordering table slot
+ * layer) and is appended by appendRenderPrim at 0x28 bytes, to ordering table slot
  * 5 for the far layer and slot 4 for the near one. Takes no arguments and
  * returns nothing. Its 0x58-byte frame holds the set-up RotTransPers4 arguments
  * and the two long projection results at +0x10 through +0x2F and keeps
@@ -149,20 +149,20 @@ void renderLayerNearFocus(void) {
   SetPolyFT4(prim);
   SetShadeTex(prim, 0);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   half = (2 - layer) << 8;
   vertices[0].vx = x - half;
-  D_1F800014[0].vy = y - half;
-  D_1F800014[0].vz = 0;
+  scratchpadVectors[0].vy = y - half;
+  scratchpadVectors[0].vz = 0;
   vertices[1].vx = x + half;
-  D_1F800014[1].vy = y - half;
-  D_1F800014[1].vz = 0;
+  scratchpadVectors[1].vy = y - half;
+  scratchpadVectors[1].vz = 0;
   vertices[2].vx = x - half;
-  D_1F800014[2].vy = y + half;
-  D_1F800014[2].vz = 0;
+  scratchpadVectors[2].vy = y + half;
+  scratchpadVectors[2].vz = 0;
   vertices[3].vx = x + half;
-  D_1F800014[3].vy = y + half;
-  D_1F800014[3].vz = 0;
+  scratchpadVectors[3].vy = y + half;
+  scratchpadVectors[3].vz = 0;
 
   RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                 (long*)((u8*)prim + 8), (long*)((u8*)prim + 0x10),
@@ -175,19 +175,19 @@ void renderLayerNearFocus(void) {
   SetPolyFT4(prim);
   SetShadeTex(prim, 0);
 
-  D_1F800014[0].vz = -0x300;
-  D_1F800014[1].vz = -0x300;
-  D_1F800014[2].vz = -0x300;
-  D_1F800014[3].vz = -0x300;
+  scratchpadVectors[0].vz = -0x300;
+  scratchpadVectors[1].vz = -0x300;
+  scratchpadVectors[2].vz = -0x300;
+  scratchpadVectors[3].vz = -0x300;
   half += abs(0xf - (D_80143E6C & 0x1fu));
   vertices[0].vx = x - half;
-  D_1F800014[0].vy = y - half;
+  scratchpadVectors[0].vy = y - half;
   vertices[1].vx = x + half;
-  D_1F800014[1].vy = y - half;
+  scratchpadVectors[1].vy = y - half;
   vertices[2].vx = x - half;
-  D_1F800014[2].vy = y + half;
+  scratchpadVectors[2].vy = y + half;
   vertices[3].vx = x + half;
-  D_1F800014[3].vy = y + half;
+  scratchpadVectors[3].vy = y + half;
 
   RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3,
                 (long*)((u8*)prim + 8), (long*)((u8*)prim + 0x10),

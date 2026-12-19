@@ -4,7 +4,7 @@
  * @behavior AREA030 work-record step, entry 2 of the five-entry handler table at
  * 0x801E22D0 that appendDimTileStep dispatches
  * through byte 3 of the scratch work record published at the scratchpad cursor
- * 0x1F800044. It decodes the shared pad state D_80145AA8 masked by 0xA000
+ * 0x1F800044. It decodes the shared pad state GAME_FRONT_PAD_STATE masked by 0xA000
  * through func_8014E640 and steps the shared handler-selector byte D_80144286
  * over its 0..2 range: pad bit 0x8000 decrements it, wrapping a negative byte
  * to 2, and pad bit 0x2000 increments it, wrapping to 0 above 2, both with cue
@@ -33,7 +33,7 @@ void stepSelectorPadRow(void) {
     u8* selp;
     u8* state;
 
-    pad = &D_80145AA8;
+    pad = &GAME_FRONT_PAD_STATE;
     dir = func_8014E640(*pad & 0xA000u);
     if (dir & 0x8000u) {
         func_8015DF18(0x100);

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u16 D_801448EE;
 extern u8 D_80146867;
 extern u32 D_8014686C;
@@ -23,7 +23,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * arms the shared countdown halfword D_80146876 with 0x10 and advances to 2.
  * Sub-state 2 post-decrements that countdown and, when the pre-decrement value
  * reads 0, sets scenario flag bit 3 through func_8015B580(D_8014686C, 3), seeds
- * D_801448EE = 1, D_801448EB = 5 and D_801448EC = 3, and returns the overlay to
+ * D_801448EE = 1, uiMode = 5 and fairyProgress = 3, and returns the overlay to
  * handler 0 by clearing D_80146874 together with the sub-state byte. Any other
  * sub-state value falls through to the exit without touching memory. It reads
  * and writes no other memory and returns nothing; the 0x18-byte frame only
@@ -68,8 +68,8 @@ void waitCounterFlagReset(void) {
       if (D_80146876-- == 0) {
         func_8015B580(D_8014686C, 3);
         D_801448EE = 1;
-        D_801448EB = 5;
-        D_801448EC = 3;
+        uiMode = 5;
+        fairyProgress = 3;
         D_80146874 = 0;
         *state = 0;
       }

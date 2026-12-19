@@ -10,7 +10,7 @@ extern u32 D_80143E6C;
  * 0x74-byte row offset.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
 extern u8 D_80143FC9[];
 /* @source 0x80143FCD @kind unknown */
@@ -32,9 +32,9 @@ extern void stateClearWorkHead(void);
  * reads a full-word return here; a byte return type compiles the mask away.
  * @source 0x8019601C
  */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 /* @source 0x8015477C */
-extern s16 func_8015477C(s32 coord_x, s32 coord_y);
+extern s16 sampleMapHeight(s32 coord_x, s32 coord_y);
 
 /* @source 0x801F407C
  * @behavior Gated spawner for rows of the shared 0x74-byte table based at
@@ -88,17 +88,17 @@ void spawnRandomRows(void) {
   count = answer & 3;
 
   for (i = 0; i < count; i++) {
-    slot = func_8019601C() & 0xFF;
+    slot = findFreeRecord() & 0xFF;
     if (slot == 0xFF) {
       return;
     }
     offset = (u32)(slot * 0x74);
-    D_80143FC8[offset] = 1;
+    recordTable[offset] = 1;
     D_80143FCD[offset] = 0x16;
     D_80143FC9[offset] = 1;
     D_80143FCE[offset] = i;
     D_80143FD0[offset] = nibble;
-    *(u16 *)(D_80143FC8 + offset + 0x3E) =
-        (u16)(func_8015477C(D_80145EC4[0], D_80145EC4[1]) + 0x400);
+    *(u16 *)(recordTable + offset + 0x3E) =
+        (u16)(sampleMapHeight(D_80145EC4[0], D_80145EC4[1]) + 0x400);
   }
 }

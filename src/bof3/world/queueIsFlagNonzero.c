@@ -13,7 +13,7 @@ extern u8* workRecordCursor1F800044;
  * address names.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared small mode byte of the main executable. The neighbouring handlers at
  * 0x801F4B40 and 0x801F48DC treat the same byte as the overlay's mode, this
@@ -103,7 +103,7 @@ extern void func_8015DF18(u16 cue);
 void queueIsFlagNonzero(
     void) {
   if ((FIELD_REF(s16, workRecordCursor1F800044, 0x36) == 0 &&
-       func_8015B5D4((u32)&D_80144F28, 0xD) != 0) ||
+       func_8015B5D4((u32)&exeFlagBank, 0xD) != 0) ||
       (FIELD_REF(s16, workRecordCursor1F800044, 0x36) != 0 &&
        D_8014686B != 0)) {
     func_8015DF18(0x20D);

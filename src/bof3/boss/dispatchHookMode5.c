@@ -6,7 +6,7 @@
  * battle flag byte the sibling lifts of this overlay raise. */
 extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
 extern u8 D_801462ED;  /* @source 0x801462ED @kind unknown */
-extern u8 D_80146328;  /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags;  /* @source 0x80146328 @kind unknown */
 
 /* Shared battle state bytes of the mode-1 arm: 0x80146374 is the guard byte,
  * 0x80146375 the hook state byte the arm requires to read 4 and 0x80146384 the
@@ -24,7 +24,7 @@ extern u16 D_80145FAA; /* @source 0x80145FAA @kind unknown */
 
 /* Shared battle setup word whose bits 0x1 and 0x2 this dispatcher raises and
  * clears, and the shared halfword the mode-3 arm tests for zero. */
-extern u32 D_80145FB8; /* @source 0x80145FB8 @kind unknown */
+extern u32 battlerFlagRecords; /* @source 0x80145FB8 @kind unknown */
 extern u16 D_80145F18; /* @source 0x80145F18 @kind unknown */
 
 /* Mode tuple bytes the mode-1 arm seeds and the countdown byte the mode-2 arm
@@ -52,7 +52,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * 0x801DE560 queues an event row and 0x8014D6B8 requests a resource by id. */
 void func_801501E4(void* destination, void* source, u32 count); /* @source 0x801501E4 */
 void func_801DE560(u8 arg0, u8 arg1, u8 arg2, u8 arg3, u32 arg4); /* @source 0x801DE560 */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1A44
  * @behavior Overlay hook-mode dispatcher, the third member of the handler trio
@@ -71,7 +71,7 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  * func_801501E4, queues one event row func_801DE560(1, 1, 0, 0x1E, 0x80149298),
  * stores 1 into the effect mode byte 0x801483C3, publishes 0x80145E90
  * (0x80145FB8 minus 0x128) into the scratchpad work-record pointer cell
- * 0x1F800044, requests resource 0x2C through func_8014D6B8 and stores 0x3C, 4
+ * 0x1F800044, requests resource 0x2C through selectActiveWorkSequence and stores 0x3C, 4
  * and 2 into the bytes 0x801462E5, 0x801462E0 and 0x801462E1. Mode 2, while bit
  * 0x4 of 0x80146328 is set, decrements the byte 0x801462E5 and returns 0xFF
  * while the decremented byte is non-zero, otherwise zero. Mode 3 clears bit 0x2
@@ -104,27 +104,27 @@ s32 dispatchHookMode(u8 mode) {
         *(u16*)(D_80146380 + 2) == 0x78) {
       u32* flag;
 
-      D_80146328 |= 0x4;
-      flag = &D_80145FB8;
+      battleStateFlags |= 0x4;
+      flag = &battlerFlagRecords;
       *flag &= ~0x2;
       func_801501E4(D_80149298, D_801CB06C, 0xC);
       func_801DE560(1, 1, 0, 0x1E, (u32)D_80149298);
       D_801483C3 = 1;
       D_1F800044 = (u8*)flag - 0x128;
-      func_8014D6B8(0x2C);
+      selectActiveWorkSequence(0x2C);
       D_801462E5 = 0x3C;
       D_801462E0 = 4;
       D_801462E1 = 2;
     }
     break;
   case 2:
-    if ((D_80146328 & 0x4) != 0 && --D_801462E5 != 0) {
+    if ((battleStateFlags & 0x4) != 0 && --D_801462E5 != 0) {
       return 0xFF;
     }
     break;
   case 3:
     if (D_80145F18 == 0) {
-      D_80145FB8 &= ~0x2;
+      battlerFlagRecords &= ~0x2;
     }
     break;
   case 4:
@@ -141,7 +141,7 @@ s32 dispatchHookMode(u8 mode) {
   case 6: {
     u32* flag2;
 
-    flag2 = &D_80145FB8;
+    flag2 = &battlerFlagRecords;
     *flag2 |= 0x2;
     break;
   }

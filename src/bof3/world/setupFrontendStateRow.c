@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EB;
-extern s8 D_801448EC;
+extern s8 uiMode;
+extern s8 fairyProgress;
 extern s8 D_801448ED;
 
 void func_8015C088(void);
@@ -34,7 +34,7 @@ void func_8015C088(void);
  */
 void setupFrontendStateRow(void) {
   func_8015C088();
-  D_801448EB = 0x2C;
-  D_801448EC = 0;
+  uiMode = 0x2C;
+  fairyProgress = 0;
   D_801448ED = 0x0A;
 }

@@ -51,7 +51,7 @@ extern BmagicMagic07903RingCells D_1F800000; /* @source 0x1F800000 @kind data */
  * leading ones field by field and then builds the new trailing pair in place.
  * The original addresses the quad as one eight-byte-stride object, forming the
  * base at its second vertex and deriving the first from it. */
-extern SVECTOR D_1F800014[4]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[4]; /* @source 0x1F800014 @kind data */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
@@ -245,29 +245,29 @@ void renderRibbonDepthForty(
           D_1F800000.seam + ((mathSineFixed(D_1F800000.index << 8) << 2) >> 12);
     }
 
-    D_1F800014[1].vx = offsets[0].vx + ((mathCosineFixed(0) * D_1F800000.angle) >> 12);
-    D_1F800014[1].vy = (mathSineFixed(0) * D_1F800000.angle) >> 12;
-    D_1F800014[1].vz = D_1F800000.z;
-    D_1F800014[3].vx = offsets[1].vx + ((mathCosineFixed(0) * D_1F800000.anglePrev) >> 12);
-    D_1F800014[3].vy = (mathSineFixed(0) * D_1F800000.anglePrev) >> 12;
-    D_1F800014[3].vz = D_1F800000.zPrev;
+    scratchpadVectors[1].vx = offsets[0].vx + ((mathCosineFixed(0) * D_1F800000.angle) >> 12);
+    scratchpadVectors[1].vy = (mathSineFixed(0) * D_1F800000.angle) >> 12;
+    scratchpadVectors[1].vz = D_1F800000.z;
+    scratchpadVectors[3].vx = offsets[1].vx + ((mathCosineFixed(0) * D_1F800000.anglePrev) >> 12);
+    scratchpadVectors[3].vy = (mathSineFixed(0) * D_1F800000.anglePrev) >> 12;
+    scratchpadVectors[3].vz = D_1F800000.zPrev;
 
     step = 1;
     do {
-      D_1F800014[0].vx = D_1F800014[1].vx;
-      D_1F800014[0].vy = D_1F800014[1].vy;
-      D_1F800014[0].vz = D_1F800014[1].vz;
-      D_1F800014[2].vx = D_1F800014[3].vx;
-      D_1F800014[2].vy = D_1F800014[3].vy;
-      D_1F800014[2].vz = D_1F800014[3].vz;
+      scratchpadVectors[0].vx = scratchpadVectors[1].vx;
+      scratchpadVectors[0].vy = scratchpadVectors[1].vy;
+      scratchpadVectors[0].vz = scratchpadVectors[1].vz;
+      scratchpadVectors[2].vx = scratchpadVectors[3].vx;
+      scratchpadVectors[2].vy = scratchpadVectors[3].vy;
+      scratchpadVectors[2].vz = scratchpadVectors[3].vz;
 
       phase = step << 9;
-      D_1F800014[1].vx = offsets[0].vx + ((mathCosineFixed(phase) * D_1F800000.angle) >> 12);
-      D_1F800014[1].vy = (mathSineFixed(phase) * D_1F800000.angle) >> 12;
-      D_1F800014[1].vz = D_1F800000.z;
-      D_1F800014[3].vx = offsets[1].vx + ((mathCosineFixed(phase) * D_1F800000.anglePrev) >> 12);
-      D_1F800014[3].vy = (mathSineFixed(phase) * D_1F800000.anglePrev) >> 12;
-      D_1F800014[3].vz = D_1F800000.zPrev;
+      scratchpadVectors[1].vx = offsets[0].vx + ((mathCosineFixed(phase) * D_1F800000.angle) >> 12);
+      scratchpadVectors[1].vy = (mathSineFixed(phase) * D_1F800000.angle) >> 12;
+      scratchpadVectors[1].vz = D_1F800000.z;
+      scratchpadVectors[3].vx = offsets[1].vx + ((mathCosineFixed(phase) * D_1F800000.anglePrev) >> 12);
+      scratchpadVectors[3].vy = (mathSineFixed(phase) * D_1F800000.anglePrev) >> 12;
+      scratchpadVectors[3].vz = D_1F800000.zPrev;
 
       prim = (POLY_G4 *)g_PrimCursor;
       SetPolyG4(prim);
@@ -284,8 +284,8 @@ void renderRibbonDepthForty(
       prim->g3 = (s16)D_1F800000.shadePrev / 3;
       prim->b3 = (s16)D_1F800000.shadePrev / 2;
 
-      RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2,
-                    D_1F800014 + 3,
+      RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                    scratchpadVectors + 3,
                     (long *)&prim->x0, (long *)&prim->x1, (long *)&prim->x2,
                     (long *)&prim->x3, &depth, &flag);
       linkGridPrimitive(*(s32 *)(g_battle_work + 0x34),

@@ -11,12 +11,12 @@ extern u8* D_1F800044;
  * body declare the same prototype. The original keeps only the returned byte as
  * the ready test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling world, boss and
  * bmagic lifts declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Clone dry-run: this 0x60-byte span is byte-identical to the already exact
  * lifts of the same body at plp016 0x801CFC30, plp026 0x801D0054, plp034
@@ -31,11 +31,11 @@ extern void func_8014D6B8(u32 flag);
  *           at 0x801D078C that func_801CE404 indexes with work-record byte 2
  *           scaled by four before its indirect call, so the body runs while that
  *           byte reads 14; no jal in this payload names it. It calls the shared
- *           readiness helper func_8014DAEC and keeps only the byte that helper
+ *           readiness helper stepActiveWorkSequence and keeps only the byte that helper
  *           returns as a ready test: while the helper reports not ready the
  *           handler writes nothing. Once it reports ready the handler passes the
  *           work record's unsigned byte 8 to the shared main-executable resource
- *           request helper func_8014D6B8, then re-loads the scratchpad pointer
+ *           request helper selectActiveWorkSequence, then re-loads the scratchpad pointer
  *           cell 0x1F800044 and advances the record's unsigned byte 3, the
  *           work-step index, by one. Takes no arguments, returns nothing, reads
  *           or writes no other state, and the 0x18-byte frame only keeps the
@@ -48,8 +48,8 @@ extern void func_8014D6B8(u32 flag);
  */
 void requestResourceHelperReady(
     void) {
-  if (func_8014DAEC()) {
-    func_8014D6B8(D_1F800044[8]);
+  if (stepActiveWorkSequence()) {
+    selectActiveWorkSequence(D_1F800044[8]);
     D_1F800044[3]++;
   }
 }

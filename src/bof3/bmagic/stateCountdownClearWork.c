@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* @source 0x801EFCE0
  * @behavior Decrements byte A of the scratchpad work record modulo 256.
@@ -15,7 +15,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
  */
 void stateCountdownClearWork(void) {
   if (--g_battle_work[0xA] == 0) {
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     g_battle_work[0] = 0;
     g_battle_work[1] = 0;
     g_battle_work[2] = 0;

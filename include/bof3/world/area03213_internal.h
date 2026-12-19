@@ -45,7 +45,7 @@ typedef struct World00Area032WorkRecord {
  * 0x80146884; stateArmEffectPair stores the two selected cursor ids there. */
 extern u16 D_1F800000;
 /* @source 0x1F800014 @kind unknown */
-extern s16 D_1F800014;
+extern s16 scratchpadVectors;
 /* @source 0x1F800016 @kind unknown */
 extern s16 D_1F800016;
 /* @source 0x1F800018 @kind unknown */
@@ -53,15 +53,15 @@ extern s16 D_1F800018;
 /* @source 0x1F800034 @kind unknown */
 extern u16 D_1F800034;
 /* @source 0x1F800036 @kind unknown */
-extern u16 D_1F800036;
+extern u16 workScreenY;
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkPointer;
 /* @source 0x80143FC8 @kind unknown */
-extern World00Area032Record D_80143FC8[];
+extern World00Area032Record recordTable[];
 /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x801448ED @kind unknown */
 extern u8 D_801448ED;
 /* @source 0x80145E90 @kind unknown — work base published as the scratchpad
@@ -76,7 +76,7 @@ extern s16 D_80145ECE;
 /* @source 0x80146884 @kind unknown */
 extern u8* D_80146884;
 /* @source 0x80146888 @kind unknown */
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 /* @source 0x80146250 @kind unknown */
 extern u8* D_80146250;
 /* @source 0x801490A8 @kind unknown */
@@ -110,7 +110,7 @@ u8 func_8015CA48(void);
 void func_801A4D54(void* arg0);
 
 /* Shared work-record submitter; submitWorkRecordPair hands it the 0x98-byte record of
- * D_80146888 selected by a scratch cursor byte. */
+ * workRecordTable selected by a scratch cursor byte. */
 void func_80196718(void* arg0);
 
 /* Shared work-record effect submitter; stateAdvanceLevelRamp hands it the effect byte at
@@ -119,20 +119,20 @@ void func_80196718(void* arg0);
  * parameter is one byte wide. */
 void func_80196670(u8 arg0);
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* Positional-effect submitter; the caller-visible byte result and the five
  * arguments are fixed by the call sites at 0x801F3844 and 0x801DDAB4. The
  * callee body is not in the SLUS image (file offset 0xFFD1C is zero-filled). */
 s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_8017A97C(void* arg0);
-void func_801C2438(void);
+void markPaletteRowEntries(void);
 
 /* Cursor level-state query: the argument is the signed level delta applied to
  * the 0x5D/0x5E/0x5F triple of the scratch cursor record at 0x1F800044; the
  * result is the 0/1 range flag compared by the caller at 0x801F378C. */
 s32 offsetTintChannels(s32 arg0);
-void func_8014D6B8(u32 flag);
+void selectActiveWorkSequence(u32 flag);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 

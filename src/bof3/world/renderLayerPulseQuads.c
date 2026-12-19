@@ -12,7 +12,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 /* Scratchpad vector deck at 0x1F800014 that RotTransPers4 projects; the first
  * vector's y and z lanes are reached through the vector symbol, while its x
  * lane and every other lane are addressed through the saved vector base. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind unknown */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 
 /* Shared effect bank byte whose bit 0x04 gates the whole drawing pass. */
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
@@ -135,15 +135,15 @@ void renderLayerPulseQuads(
   GpuAppendPrim(6, 0xC);
 
   i = 0;
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   z = 0xB00;
   for (; i < 3; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);
     SetShadeTex(prim, 0);
     vertices[0].vx = x - half + i * 0xA00;
-    D_1F800014[0].vy = y - half + i * 0x180;
-    D_1F800014[0].vz = z;
+    scratchpadVectors[0].vy = y - half + i * 0x180;
+    scratchpadVectors[0].vz = z;
     vertices[1].vx = x + half + i * 0xA00;
     vertices[1].vy = y - half + i * 0x180;
     vertices[1].vz = z;

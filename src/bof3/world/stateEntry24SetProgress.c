@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s8 D_801448EB;
-extern s8 D_801448EC;
+extern s8 uiMode;
+extern s8 fairyProgress;
 
 void func_8015C088(void);
 
@@ -23,6 +23,6 @@ void func_8015C088(void);
 void stateEntry24SetProgress(s8 progress)
 {
   func_8015C088();
-  D_801448EB = 0x24;
-  D_801448EC = progress;
+  uiMode = 0x24;
+  fairyProgress = progress;
 }

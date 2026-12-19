@@ -5,7 +5,7 @@
  * materialises the pointer. */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F38E0
  * @behavior State handler 0 of the local work-byte-1 dispatch table based at
@@ -13,7 +13,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           the scratchpad pointer cell 0x1F800044: word +0x34 takes the
  *           fixed-point constant 0xA0000 (10.0), word +0x38 takes 0x630000
  *           (99.0), and word +0x3C takes the shared distance helper
- *           func_8015477C evaluated at that same pair, shifted left 16 into
+ *           sampleMapHeight evaluated at that same pair, shifted left 16 into
  *           fixed point. It then advances the work object's state byte at +1
  *           from 0 to 1, which makes the next dispatch of table 0x801F545C land
  *           on its only other entry, the cursor-quad renderer at 0x801F3938
@@ -34,6 +34,6 @@ void stateSeedCursorTriple(void) {
   *(s32 *)(D_1F800044 + 0x34) = 0xA0000;
   *(s32 *)(D_1F800044 + 0x38) = 0x630000;
   *(s32 *)(D_1F800044 + 0x3C) =
-      func_8015477C(*(s32 *)(D_1F800044 + 0x34), 0x630000) << 16;
+      sampleMapHeight(*(s32 *)(D_1F800044 + 0x34), 0x630000) << 16;
   D_1F800044[1] += 1;
 }

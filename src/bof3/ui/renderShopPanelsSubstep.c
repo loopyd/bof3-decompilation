@@ -7,13 +7,13 @@
  *           renderRowSelectorPanel at the fixed origin (0x6E, 0x4C), emits
  *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
- *           D_80144952 as the fifth argument, draws the money panel through
+ *           clutBank as the fifth argument, draws the money panel through
  *           drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and the
- *           main-RAM value D_80144F50 when the saved-state byte D_8014865C is
+ *           main-RAM value partyMoney when the saved-state byte D_8014865C is
  *           not the -1 sentinel, then submits the texture row 0x1C at row 0x16
- *           through func_8014F800 with the constant 0xFF as the fourth argument
+ *           through drawEncodedTextAt with the constant 0xFF as the fourth argument
  *           and the value returned by func_801502D0(0xA2) as the fifth. When
- *           the shared pad-state halfword D_80145AA8 is nonzero it finally
+ *           the shared pad-state halfword GAME_FRONT_PAD_STATE is nonzero it finally
  *           steps the UI sub-step byte D_80148652 back by one; a clear halfword
  *           leaves that byte untouched.
  * @status exact
@@ -29,18 +29,18 @@
  * keeps one materialized address.
  *
  * The func_801502D0 result is passed in place as the fifth argument of
- * func_8014F800 instead of through a local: the original keeps it in $v0 and
- * stores it into the outgoing argument slot in the `func_8014F800` delay slot,
+ * drawEncodedTextAt instead of through a local: the original keeps it in $v0 and
+ * stores it into the outgoing argument slot in the `drawEncodedTextAt` delay slot,
  * the same shape as appendDimTileOrRedrawPanelStrip.
  */
 void renderShopPanelsSubstep(void) {
   renderRowSelectorPanel(0x6E, 0x4C);
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (D_8014865C != -1) {
-    drawShopMoneyPanel(0x62, 0x28, 0, D_80144F50);
+    drawShopMoneyPanel(0x62, 0x28, 0, partyMoney);
   }
-  func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA2));
-  if (D_80145AA8 != 0) {
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0xA2));
+  if (GAME_FRONT_PAD_STATE != 0) {
     D_80148652 = D_80148652 - 1;
   }
 }

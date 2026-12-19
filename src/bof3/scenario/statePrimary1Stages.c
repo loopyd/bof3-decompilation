@@ -16,7 +16,7 @@ extern u8 D_80149333;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end mode setter at 0x8014ECAC. */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 /* Shared front-end action starter at 0x80150224. */
 void func_80150224(u32 arg0);
 /* Shared cue dispatcher at 0x80154FD8. */
@@ -53,7 +53,7 @@ void func_801C601C(s32 arg0);
  *           lbu): 6 runs the GAME.EMI helper func_801BE1B0 with 3, 7 runs it
  *           with 1, and 0 runs it with 4, while every other value returns.
  *           Sub-state 1, once g_ScenarioProgress (0x80146864) reads 1, runs the
- *           front-end mode setter func_8014ECAC with 0xD and advances the
+ *           front-end mode setter setFrontLocalMode with 0xD and advances the
  *           sub-state byte to 2. Sub-state 2, while the shared gate halfword
  *           D_80143C40 (0x80143C40) is clear, clears the effect bank byte
  *           D_8014832E and advances to 3. Sub-state 3, once the progress byte
@@ -76,7 +76,7 @@ void func_801C601C(s32 arg0);
  *           Sub-state 11, while the shared byte D_80149332 (0x80149332) is
  *           zero, stores 1 in the progress byte and 0xC in the sub-state byte,
  *           and either way falls into the sub-state 12 body, which once the
- *           progress byte reads 2 runs func_8014ECAC with 0xD and advances to
+ *           progress byte reads 2 runs setFrontLocalMode with 0xD and advances to
  *           0xD. Sub-state 13, while D_80143C40 is clear, clears D_8014832E and
  *           advances to 0xE. Sub-state 14, once the progress byte reads 3,
  *           stores 3 in 0x80146866, clears the progress byte, advances to 0xF,
@@ -120,7 +120,7 @@ void statePrimary1Stages(void) {
     if (g_ScenarioProgress != 1u) {
       break;
     }
-    func_8014ECAC(0xDu);
+    setFrontLocalMode(0xDu);
     D_80146875 = 2u;
     break;
   case 2:
@@ -207,7 +207,7 @@ void statePrimary1Stages(void) {
     if (g_ScenarioProgress != 2u) {
       break;
     }
-    func_8014ECAC(0xDu);
+    setFrontLocalMode(0xDu);
     D_80146875 = 0xDu;
     break;
   case 13:

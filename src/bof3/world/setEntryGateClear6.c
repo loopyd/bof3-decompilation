@@ -2,8 +2,8 @@
 
 extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
 extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u8 D_801448ED;
 
 /* @source 0x801F3B08
@@ -21,8 +21,8 @@ extern u8 D_801448ED;
 void setEntryGateClear(void) {
   areaStatusCode = 0xFFFFu;
   if (areaMode == 0) {
-    D_801448EB = 0xA;
-    D_801448EC = 0;
+    uiMode = 0xA;
+    fairyProgress = 0;
     D_801448ED = 0xFF;
   }
 }

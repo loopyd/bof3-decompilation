@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EF9AC
  * @behavior Seeds work word 0xC with -0x2000 and clears word 0x10, then
@@ -22,7 +22,7 @@ void stateSeedHeadingPair(void) {
   *(s32 *)(work + 0xC) = -0x2000;
   *(s32 *)(work + 0x10) = 0;
   func_801DD350(work);
-  func_8014DAEC();
+  stepActiveWorkSequence();
   updatedWork = g_battle_work;
   updatedWork[2]++;
 }

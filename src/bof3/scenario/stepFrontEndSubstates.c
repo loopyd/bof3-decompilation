@@ -96,7 +96,7 @@ extern void func_8015DF18(u16 cue);
 /* Shared front-end mode setter at 0x8014ECAC: the arm at sub-state 0x10 sets
  * mode 0xD through it.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared action trigger at 0x80150224: sub-states 5 and 0x12 run it with the
  * action ids 0xB and 0x17.
@@ -152,7 +152,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * func_801BE1B0 with 0x10, sub-state 0x0C queues cue 0x20E through
  * func_8015DF18 and runs func_80161C20(0x8F, 0x64, 8), sub-state 0x0E runs the
  * shared overlay reset helper func_801C601C with selector 4, sub-state 0x10
- * waits for progress 5 and sets front-end mode 0xD through func_8014ECAC, and
+ * waits for progress 5 and sets front-end mode 0xD through setFrontLocalMode, and
  * sub-state 0x11 waits for the shared gate halfword D_80143C40 to read 0 before
  * it clears D_8014832E. Sub-state 0x14 clears D_80143BB0, flips bit 0x80 of
  * D_80146258, runs func_8015D404(0, 0) and func_8015D404(0, 1),
@@ -277,7 +277,7 @@ void stepFrontEndSubstates(void) {
     if (g_ScenarioProgress != 5) {
       return;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 0x11;
     return;
   case 17:

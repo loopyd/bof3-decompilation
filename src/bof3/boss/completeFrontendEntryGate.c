@@ -4,7 +4,7 @@ void func_800AC844(s32 arg0);
 
 /* Shared battle flag halfword. Bit 0x2 is the pending frontend-mode entry the
  * exact sibling 0x800C2B2C raises before it requests frontend mode 4 through
- * func_8014ECAC. */
+ * setFrontLocalMode. */
 extern u16 D_801462E8;
 
 /* Global gate halfword. The lifted UI and shop sources that test it read it as
@@ -30,7 +30,7 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
  *           Bit 0x2 is the flag the exact sibling
  *           raiseFlagEnterFrontend1 raises
  *           immediately before it requests frontend mode 4 through
- *           func_8014ECAC, so this body is the clear-side counterpart of that
+ *           setFrontLocalMode, so this body is the clear-side counterpart of that
  *           request: it waits for the gate halfword and then retires the flag
  *           together with the owner-0 0x40 flag and the effect bank. Its
  *           address appears in exactly one word of the payload, 0x800C31EC,

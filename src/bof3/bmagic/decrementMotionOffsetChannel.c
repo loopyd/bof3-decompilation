@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u32 D_80149308[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
@@ -32,7 +32,7 @@ void decrementMotionOffsetChannel(void) {
   u32 depth;
 
   if (--g_battle_work[9] == 0) {
-    g_battle_work[8] = D_801EB4E0[8];
+    g_battle_work[8] = record801EB4E0[8];
     work = (u32 *)g_battle_work;
     work[3] = 0xFFF80000;
     work[4] = 0xFFF10000;
@@ -40,7 +40,7 @@ void decrementMotionOffsetChannel(void) {
     position = (u32 *)g_battle_work;
     position[13] = D_80149308[0] + position[3];
     position[14] = D_8014930C[0] + position[4];
-    depth = *(u32 *)(D_801EB4E0 + 0x3C);
+    depth = *(u32 *)(record801EB4E0 + 0x3C);
     position[3] = 0x8000;
     position[4] = 0;
     position[15] = depth + 0x800000;

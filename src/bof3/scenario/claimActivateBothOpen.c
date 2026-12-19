@@ -23,7 +23,7 @@ typedef struct ScenarioScena1300WorkRecord {
 } ScenarioScena1300WorkRecord; /* 0x98 bytes */
 
 /* The target's generated undefined_syms_auto.txt binds the base address. */
-extern ScenarioScena1300WorkRecord D_80146888[]; /* @source 0x80146888 @kind data */
+extern ScenarioScena1300WorkRecord workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* In-image activation entry that follows this overlay's twelve-word work-object
  * handler table tintStepHandlers. Both activations of this handler hand the same
@@ -146,14 +146,14 @@ void claimActivateBothOpen(
     return;
   }
 
-  D_80146888[D_1F800044[3]].flags_00 = 1;
+  workRecordTable[D_1F800044[3]].flags_00 = 1;
   D_1F800044[4] = func_8015CA48();
   if (D_1F800044[4] == 0xFF) {
-    D_80146888[D_1F800044[3]].flags_00 = 0;
+    workRecordTable[D_1F800044[3]].flags_00 = 0;
     return;
   }
 
-  D_80146888[D_1F800044[4]].flags_00 = 1;
+  workRecordTable[D_1F800044[4]].flags_00 = 1;
 
   cursor = D_1F800044;
   slot = &D_1F800000;
@@ -164,18 +164,18 @@ void claimActivateBothOpen(
   func_801A4D54(&D_801FBF20);
   D_1F800044 = cursor;
 
-  D_80146888[cursor[3]].word_38 -= 0x10000u;
-  D_80146888[cursor[4]].word_38 += 0x10000;
+  workRecordTable[cursor[3]].word_38 -= 0x10000u;
+  workRecordTable[cursor[4]].word_38 += 0x10000;
 
-  D_80146888[cursor[3]].flags_00 |= 0x20;
-  D_80146888[D_1F800044[4]].flags_00 |= 0x20;
+  workRecordTable[cursor[3]].flags_00 |= 0x20;
+  workRecordTable[D_1F800044[4]].flags_00 |= 0x20;
 
   pair = D_1F800044;
-  D_80146888[pair[4]].byte_5C = 1;
-  D_80146888[pair[3]].byte_5C = 1;
+  workRecordTable[pair[4]].byte_5C = 1;
+  workRecordTable[pair[3]].byte_5C = 1;
 
-  func_8019651C(&D_80146888[cursor[3]], 0xF, 0, 0, 1);
-  func_8019651C(&D_80146888[cursor[4]], 0, 0, 0xF, 1);
+  func_8019651C(&workRecordTable[cursor[3]], 0xF, 0, 0, 1);
+  func_8019651C(&workRecordTable[cursor[4]], 0, 0, 0xF, 1);
 
   D_1F800044[9] = 0x20;
   D_1F800044[1] = 1;

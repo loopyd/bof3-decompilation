@@ -9,7 +9,7 @@ void func_801C1ABC(s32 arg0);
 extern u8 D_80145E90[];
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80146254 @kind unknown — shared live count of the 0x140-byte-stride
  * local work records. */
 extern u8 D_80146254;
@@ -20,7 +20,7 @@ extern u8 D_80146254;
  *           first three snapshot slots. It walks the first three
  *           0x140-byte-stride local work records based at D_80145E90, counts
  *           the ones whose leading byte has bit 0 set, snapshots each of those
- *           three records' party byte (+0x79, at D_80145F09) into an eight-byte
+ *           three records' party byte (+0x79, at workRecordField79Table) into an eight-byte
  *           stack array, and publishes the count in the shared live-record
  *           count byte D_80146254. It then walks the first three snapshot bytes
  *           and calls func_801C1ABC with every byte that is not 7. It ignores
@@ -57,7 +57,7 @@ void recountLiveRecordsParty(void) {
       count++;
     }
     /* The offset is dead after this load; reuse it for the snapshot value. */
-    offset = D_80145F09[offset];
+    offset = workRecordField79Table[offset];
     slots[i] = offset;
     i++;
   } while (i < 3);

@@ -6,7 +6,7 @@
  * view of the battleDispatchSlots entries: message pointer at +0x00, panel byte
  * at +0x06), counts the message tokens of that slot pointer through
  * countMessageTokens, forwards the state object halfwords +0x04 (minus 0x10)
- * and +0x06 to renderBattlePanelMessage, then draws through func_8014F800 the state
+ * and +0x06 to renderBattlePanelMessage, then draws through drawEncodedTextAt the state
  * halfword +0x04 lowered by four per token and raised by 0x26, the state
  * halfword +0x06 raised by 3, the slot panel byte, style 0x12 and the same slot
  * message pointer.
@@ -21,7 +21,7 @@ void renderSlotMessagePanel(void) {
 
   renderBattlePanelMessage(*(s16*)&((u8*)battlePanelRoot)[4] - 0x10,
                               *(s16*)&((u8*)battlePanelRoot)[6]);
-  func_8014F800((s16)(*(u16*)&((u8*)battlePanelRoot)[4] - count * 4 + 0x26),
+  drawEncodedTextAt((s16)(*(u16*)&((u8*)battlePanelRoot)[4] - count * 4 + 0x26),
                 (s16)(*(u16*)&((u8*)battlePanelRoot)[6] + 3),
                 slotMessages[((u8*)battlePanelRoot)[0xA]].unk_06, 0x12,
                 (u32)slotMessages[((u8*)battlePanelRoot)[0xA]].unk_00);

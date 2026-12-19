@@ -89,36 +89,36 @@ extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 /* Shared record flag byte the 0x24 arm clears. */
 extern u8 D_801FE750; /* @source 0x801FE750 @kind data */
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte, byte 5 colour and 0x34/0x38/0x3C words
  * the 6, 0xB and 0x16 arms seed.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind data
  */
 extern u8 D_80143FCD[];
 /* @source 0x80143FFC @kind data
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind data
  */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* @source 0x80144004 @kind data
  */
-extern u8 D_80144004[];
+extern u8 effectRowGridSamples[];
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 void func_80150224(s32 action_id);
 void func_80161BBC(s32 arg0);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 s32 blendPaletteChannels(u32 arg0);
 s32 func_801ACE9C(u32 arg0);
 void func_8015CEBC(void);
@@ -130,7 +130,7 @@ void func_8014B954(u32 arg0);
  * shared primary state byte D_80146874, and the switch over the shared
  * secondary sub-state byte D_80146875 through this payload's 37-slot jump
  * table at 0x801F6DC4 with an unsigned bound of 0x25. It steps the overlay's
- * stage chain through the D_80143FFC/0x80144000/0x80144004 row arm, the
+ * stage chain through the effectGridXCoordinates/0x80144000/0x80144004 row arm, the
  * blendPaletteChannels ramp and the D_801468B4 row scan, ending with the
  * 0x24 arm that clears D_80146875 after seeding D_80146874 with 6.
  * @status exact
@@ -153,11 +153,11 @@ void statePrimary5ChainSteps(void) {
     if (g_ScenarioProgress != 1) {
       return;
     }
-    D_801FE748 = func_8019601C();
+    D_801FE748 = findFreeRecord();
     if (D_801FE748 == 0xFF) {
       return;
     }
-    D_80143FC8[(u32)D_801FE748 * 0x74U] = 1;
+    recordTable[(u32)D_801FE748 * 0x74U] = 1;
     D_80143FCD[(u32)D_801FE748 * 0x74U] = 0xA4;
     D_80146875 = 7;
     return;
@@ -184,17 +184,17 @@ void statePrimary5ChainSteps(void) {
     if (func_80162D00() == 0) {
       return;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
       u32 row;
 
       row = (u32)index * 0x74U;
-      *(u32*)(D_80143FFC + row) = 0x2F8000;
-      D_80143FC8[row] = 1;
+      *(u32*)(effectGridXCoordinates + row) = 0x2F8000;
+      recordTable[row] = 1;
       D_80143FCD[row] = 0x1D;
-      *(u32*)(D_80144000 + row) = 0x278000;
-      *(u32*)(D_80144004 + row) =
-          func_8015477C(*(u32*)(D_80143FFC + row), 0x278000) << 16;
+      *(u32*)(effectGridYCoordinates + row) = 0x278000;
+      *(u32*)(effectRowGridSamples + row) =
+          sampleMapHeight(*(u32*)(effectGridXCoordinates + row), 0x278000) << 16;
     }
     func_80161C20(0x82, 0x64, 8);
     D_80146876 = 0x3C;
@@ -247,7 +247,7 @@ void statePrimary5ChainSteps(void) {
       return;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     progress = &g_ScenarioProgress;
     D_80146875 = 0x11;
     (*progress)++;
@@ -276,7 +276,7 @@ void statePrimary5ChainSteps(void) {
       return;
     }
     func_8015D404(0, 0);
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 0x13;
     return;
   case 0x13:
@@ -311,9 +311,9 @@ void statePrimary5ChainSteps(void) {
     if (--*counter != 0) {
       return;
     }
-    D_801FE748 = func_8019601C();
+    D_801FE748 = findFreeRecord();
     if (D_801FE748 != 0xFF) {
-      D_80143FC8[(u32)D_801FE748 * 0x74U] = 1;
+      recordTable[(u32)D_801FE748 * 0x74U] = 1;
       D_80143FCD[(u32)D_801FE748 * 0x74U] = 0xA5;
     }
     D_80146875 = 0x17;
@@ -323,7 +323,7 @@ void statePrimary5ChainSteps(void) {
     if ((D_80145AA4 & 0x800) == 0) {
       return;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 0x19;
     return;
   case 0x19:
@@ -361,7 +361,7 @@ void statePrimary5ChainSteps(void) {
     if (g_ScenarioProgress != 0x31) {
       return;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x21;
     return;
   case 0x21:
@@ -379,7 +379,7 @@ void statePrimary5ChainSteps(void) {
     if (*phase == 2) {
       return;
     }
-    func_801C1DF0(1);
+    dispatchSceneHandler(1);
     *phase = 6;
     D_80146875 = 0x23;
     return;

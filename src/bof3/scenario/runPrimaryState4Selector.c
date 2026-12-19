@@ -28,7 +28,7 @@ extern u8 g_ScenarioProgress;
 /* Shared front-end selector halfword the closing arm watches for 0x33. */
 extern u16 D_801490A8;
 
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_80150224(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -54,7 +54,7 @@ void func_801BE1B0(u32 arg0);
  * that holds it across a call keeps one base for the whole block.
  * Sub-state 0 runs the main-exe helper func_801BE1B0(0) and advances to 1.
  * Sub-state 1 waits until the progress byte reads 4, then selects local mode 0
- * through func_8014ECAC, arms the countdown D_80146876 with 0x3C and advances
+ * through setFrontLocalMode, arms the countdown D_80146876 with 0x3C and advances
  * to 2. Sub-state 2 waits for the gate halfword to clear, requests action 0x20
  * through func_80150224, parks the front-end mode byte at 2, clears the effect
  * bank byte and advances to 3. Sub-state 3 refuses to act while the mode byte
@@ -104,7 +104,7 @@ void runPrimaryState4Selector(void) {
     if (g_ScenarioProgress != 4u) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146876 = 0x3C;
     D_80146875 = 2;
     break;

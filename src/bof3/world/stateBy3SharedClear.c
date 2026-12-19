@@ -3,7 +3,7 @@
 /* Shared main-RAM flag bank of the main executable, outside this overlay's
  * payload, used only as the base argument of the shared flag tester. This span
  * probes one bit and keeps no other view of the bank. */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. This span advances its published halfword +0x0A, the same halfword
@@ -34,7 +34,7 @@ extern s32 func_8015B5D4(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
  * @residual none
  */
 void stateBy3SharedClear(void) {
-  if (func_8015B5D4((u32)D_80144F28, 0x4B) == 0) {
+  if (func_8015B5D4((u32)exeFlagBank, 0x4B) == 0) {
     D_80148210[5] += 3;
   }
 }

@@ -27,12 +27,12 @@ extern u8 D_80143BB0;
  * target declare the same prototype. The body keeps only the returned byte as
  * the ready test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling lifts of this
  * target declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the main executable, outside this
  * payload; the sibling lifts of this payload call it the same way.
@@ -79,4 +79,4 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)
+    stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

@@ -19,7 +19,7 @@ extern s32 D_80181B98[];
 /* Distance helper of the shared EXE image, outside this payload: it answers the
  * distance of the supplied 16.16 point pair. The front-end lifts at 0x801CF050,
  * 0x801CEF14 and 0x801CF62C declare the same prototype. */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F4544
  * @behavior Position step of this overlay, called by the plain `jal` at
@@ -49,5 +49,5 @@ void stepRouteOffsetPosition(
   *(s32*)(work + 0x18) = *(s32*)(work + 0x34) + D_80181B94[work[0x08] * 2] * 5;
   *(s32*)(work + 0x1C) = *(s32*)(work + 0x38) + D_80181B98[work[0x08] * 2] * 5;
   *(s32*)(D_1F800044 + 0x20) =
-      func_8015477C(*(s32*)(work + 0x18), *(s32*)(work + 0x1C)) << 16;
+      sampleMapHeight(*(s32*)(work + 0x18), *(s32*)(work + 0x1C)) << 16;
 }

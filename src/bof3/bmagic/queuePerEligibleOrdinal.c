@@ -13,7 +13,7 @@ extern u8 D_80146374[]; /* @source 0x80146374 @kind data */
  * scaled by the stride, so every field keeps its own base. */
 extern u8 D_80145F10[]; /* @source 0x80145F10 @kind data */
 extern u8 D_80145F2A[]; /* @source 0x80145F2A @kind data */
-extern u8 D_80145FB8[]; /* @source 0x80145FB8 @kind data */
+extern u8 battlerFlagRecords[]; /* @source 0x80145FB8 @kind data */
 
 /* Enemy record arrays at 0x801EB630 plus a byte offset scaled by the
  * 0x118-byte enemy stride: the status halfword at +0x82, the halfword at +0xAA
@@ -26,7 +26,7 @@ extern u8 D_801EB734[]; /* @source 0x801EB734 @kind data */
  * word it holds is published into the claimed slot at +0x74 and the record byte
  * 0x0B is the counter this body raises once per claimed slot; the cell is read
  * again for that increment, so the byte view below is a second cell read. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale by.
  * The original reaches each field as `lui $at,%hi(ADDR)` + `addu $at,$at,index`
@@ -108,13 +108,13 @@ void queuePerEligibleOrdinal(
            ((*(u32 *)&D_801EB734[offset] & 0x4000u) != 0u))) {
         slot = (u8)claimFreeActionSlot(1u, 0x39u);
         slotOffset = slot * 0x78u;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         D_801EC331[slotOffset] = 2;
         D_801EC334[slotOffset] = created;
         D_801EC33B[slotOffset] = sel;
         *(u32 *)&D_801EC3A4[slotOffset] = (u32)record;
         created++;
-        D_801EB4E0[0xB]++;
+        record801EB4E0[0xB]++;
       }
       sel++;
       index++;
@@ -128,17 +128,17 @@ void queuePerEligibleOrdinal(
         (D_80146374[0x10] != index) &&
         ((*(u16 *)&D_80145F2A[offset] < 2u) ||
          ((*(u16 *)&D_80145F10[offset] & 0x20u) != 0u) ||
-         ((*(u32 *)&D_80145FB8[offset] & 0x4000u) != 0u) ||
-         ((*(u32 *)&D_80145FB8[offset] & 1u) != 0u))) {
+         ((*(u32 *)&battlerFlagRecords[offset] & 0x4000u) != 0u) ||
+         ((*(u32 *)&battlerFlagRecords[offset] & 1u) != 0u))) {
       slot = (u8)claimFreeActionSlot(1u, 0x39u);
       slotOffset = slot * 0x78u;
-      record = D_801EB4E0;
+      record = record801EB4E0;
       D_801EC331[slotOffset] = 2;
       D_801EC334[slotOffset] = created;
       D_801EC33B[slotOffset] = index;
       *(u32 *)&D_801EC3A4[slotOffset] = (u32)record;
       created++;
-      D_801EB4E0[0xB]++;
+      record801EB4E0[0xB]++;
     }
     index++;
   } while (index < 3);

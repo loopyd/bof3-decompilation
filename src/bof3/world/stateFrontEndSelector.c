@@ -4,7 +4,7 @@
  * dispatchIndexedStateHandler indexes the handler table D_801C84BC with it.
  * @source 0x801448EB @kind unknown
  */
-extern s8 D_801448EB;
+extern s8 uiMode;
 
 /* Neighbouring shared byte of the same three-byte group, cleared together with
  * the selector above; its role is not established here.
@@ -22,7 +22,7 @@ void func_8015C088(void);
  *           no `jal` immediate and no pointer word in the payload names
  *           0x801F3C9C. It runs the shared front-end startup helper
  *           func_8015C088 with no arguments, then writes 0x3F into the shared
- *           front-end state selector D_801448EB, which
+ *           front-end state selector uiMode, which
  *           dispatchIndexedStateHandler indexes into the handler table
  *           D_801C84BC, and clears the shared byte D_801448ED, leaving the
  *           middle byte 0x801448EC untouched. It takes no arguments and
@@ -40,6 +40,6 @@ void func_8015C088(void);
 void stateFrontEndSelector(
     void) {
   func_8015C088();
-  D_801448EB = 0x3F;
+  uiMode = 0x3F;
   D_801448ED = 0;
 }

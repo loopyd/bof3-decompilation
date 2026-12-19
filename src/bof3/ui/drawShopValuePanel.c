@@ -7,8 +7,8 @@
  *           constants 16, 16 and 128, resolves one of the two icon palette
  *           shades through func_801502D0 (0x1C normally, 0x1B when the variant
  *           byte is zero) and draws the first row label at (x + 42, y + 7)
- *           with func_8014F800. It then draws the two value rows: each row
- *           emits its label through func_8014F800 at x + 6 and y + 25 or
+ *           with drawEncodedTextAt. It then draws the two value rows: each row
+ *           emits its label through drawEncodedTextAt at x + 6 and y + 25 or
  *           y + 41 with the shade 0 when the matching bit of the flags word is
  *           set and 7 otherwise, plus the texture 0x85, and its text through
  *           func_8014FF0C at (x + 94, same y) with the row string D_801D0E58 or
@@ -24,7 +24,7 @@
  * `addu a1,a1,s5`. Two other shapes are load-bearing: the first palette shade
  * is a short-lived u32 local, which the compiler materializes straight into a0
  * with the pre-store in the branch delay slot, and the label x offset is an s16
- * local assigned before the first func_8014F800 call so the add fills the
+ * local assigned before the first drawEncodedTextAt call so the add fills the
  * func_801502D0 delay slot; an s32 spelling of that label local grows the
  * frame. The u8 `color` local supplies the original's single `andi 0xff`.
  */
@@ -45,16 +45,16 @@ void drawShopValuePanel(s16 x, s16 y, u32 flags, u8 row, u8 variant) {
   }
   texture = func_801502D0(shade);
   left = (s16)(x + 6);
-  func_8014F800((s16)(x + 42), (s16)(y + 7), 0, 0xFF, texture);
+  drawEncodedTextAt((s16)(x + 42), (s16)(y + 7), 0, 0xFF, texture);
 
   color = (flags & 1) ? 0 : 7;
-  func_8014F800((s16)left, (s16)(y + 25), color, 0xFF, func_801502D0(0x85));
+  drawEncodedTextAt((s16)left, (s16)(y + 25), color, 0xFF, func_801502D0(0x85));
   right = (s16)(x + 94);
   text_y = (s16)(y + 25);
   func_8014FF0C(right, text_y, color, D_801D0E58);
 
   color = (flags & 2) ? 0 : 7;
-  func_8014F800((s16)left, (s16)(y + 41), color, 0xFF, func_801502D0(0x85));
+  drawEncodedTextAt((s16)left, (s16)(y + 41), color, 0xFF, func_801502D0(0x85));
   text_y = (s16)(y + 41);
   func_8014FF0C(right, text_y, color, D_801D0E5C);
 

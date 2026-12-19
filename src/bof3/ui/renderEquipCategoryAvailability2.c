@@ -72,7 +72,7 @@ extern void func_801AF800(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4,
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1.
@@ -95,8 +95,8 @@ extern int sprintf(char* buffer, const char* format, ...);
 /* @source 0x801DC6FC
  * @behavior Equipment category availability panel of the shop overlay: it
  *           paints the 0x99 by 0x9A inset at (x plus 3, y plus 3) through
- *           func_801AE3F0 with the +0x09 byte as the shade and the shared
- *           CLUT-bank byte D_80144952, asks func_801AFD10 for the row window
+ *           drawFramedTexturedPanel with the +0x09 byte as the shade and the shared
+ *           CLUT-bank byte clutBank, asks func_801AFD10 for the row window
  *           with the +0x0B byte, the two stack bytes and the +0x12 halfword,
  *           and offsets both equipment lists D_801C893C and D_801C8950 of the
  *           +0x0A category by that answer. The returned visible row count plus
@@ -126,7 +126,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           glyph width 0x10. The counter func_80166438 answers for the
  *           category is formatted through sprintf into the shared buffer
  *           D_80145AD4 with the format "%3d/%3d" and the capacity 0x20 for
- *           category 4 and 0x80 otherwise, and drawn through func_80150098 at
+ *           category 4 and 0x80 otherwise, and drawn through drawGlyphString at
  *           (x plus 0x55, y plus 0x92) with the shade 7 or 0 by the +0x09
  *           byte. The two sprite streams
  *           D_801E5650 or D_801E5638 and D_801E565C or D_801E5644 follow at the
@@ -166,8 +166,8 @@ void renderEquipCategoryAvailability(PanelTask* task) {
   u32 rowTop;
 
   view = (ShopEquipCategoryAvailabilityTask*)task;
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x9A,
-                view->unk_09, D_80144952);
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x9A,
+                view->unk_09, clutBank);
   offset = (u8)func_801AFD10(&view->unk_0B, &row, &rowCount,
                              &view->unk_12);
   rows = D_801C893C[view->unk_0A] + offset;
@@ -213,23 +213,23 @@ void renderEquipCategoryAvailability(PanelTask* task) {
     i++;
   }
 
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x14,
-                view->unk_09, D_80144952);
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 0x92), 0x99, 8,
-                view->unk_09, D_80144952);
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x14,
+                view->unk_09, clutBank);
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 0x92), 0x99, 8,
+                view->unk_09, clutBank);
 
   len = (u8)func_801AF20C(D_801E5B48[view->unk_0A]);
-  func_8014F800((s16)(view->x - (len * 4 - 0x4E)), (s16)(view->y + 7),
+  drawEncodedTextAt((s16)(view->x - (len * 4 - 0x4E)), (s16)(view->y + 7),
                 (view->unk_09 != 0) ? 7 : 0, 0x10,
                 (u32)D_801E5B48[view->unk_0A]);
   sprintf((char*)D_80145AD4, D_801D0E20, (u8)func_80166438(view->unk_0A),
           view->unk_0A == 4 ? 0x20 : 0x80);
-  func_80150098((s16)(view->x + 0x55), (s16)(view->y + 0x92),
+  drawGlyphString((s16)(view->x + 0x55), (s16)(view->y + 0x92),
                 (view->unk_09 != 0) ? 7 : 0, D_80145AD4);
 
-  func_801AF390((s16)view->x, (s16)view->y,
+  drawSpriteRecordTable((s16)view->x, (s16)view->y,
                 (view->unk_10 & 2) ? D_801E5650 : D_801E5638, 1);
-  func_801AF390((s16)view->x, (s16)view->y,
+  drawSpriteRecordTable((s16)view->x, (s16)view->y,
                 (view->unk_10 & 1) ? D_801E565C : D_801E5644, 1);
 
   if (view->unk_10 & 0xF0) {

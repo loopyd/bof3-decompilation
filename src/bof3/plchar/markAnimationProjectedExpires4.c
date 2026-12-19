@@ -47,7 +47,7 @@ u8 claimSizeItemName3(
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on both paths and discards the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801CF1C0
  * @behavior Overlay step of the front-end work object read through the
@@ -73,7 +73,7 @@ u8 func_8014DAEC(void);
  *           reads that copy and the source binds it to a variable of its own.
  *           Both paths then increment the step counter byte 0x02 through the
  *           scratchpad cell itself, and the body closes by running the shared
- *           readiness helper func_8014DAEC on every path. It takes no arguments
+ *           readiness helper stepActiveWorkSequence on every path. It takes no arguments
  *           and returns nothing. The 0x30-byte frame keeps $ra at 0x28 and the
  *           six saved registers across the calls, the range constant is
  *           materialised in the delay slot of the branch that leaves the expiry
@@ -90,4 +90,4 @@ PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
     findProjectedWorkSlot,
     claimSizeItemName3,
-    func_8014DAEC)
+    stepActiveWorkSequence)

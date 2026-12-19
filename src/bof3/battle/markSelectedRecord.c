@@ -22,7 +22,7 @@ void markSelectedRecord(void)
   selected = &actingBattlerWorkIndex;
   index = *selected;
   if (index < 3) {
-    D_80145FB8[index].flags_00 |= 0x4000;
+    battlerFlagRecords[index].flags_00 |= 0x4000;
     index = *selected;
     partyMarkCounter[index * 0x140] = 0;
   } else {

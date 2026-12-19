@@ -26,7 +26,7 @@ extern u16 D_801462E8; /* @source 0x801462E8 @kind unknown */
  * Magic01200_801EF670 and seedWorkObjectFromBattlerRecordWhenBattlerReadyAnd
  * StateByteNotSixElseFinishWorkByte2BmagicMagic01200_801EF4B8 read the same
  * cell. Bound through this target's generated undefined_syms_auto.txt. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Party and enemy action record arrays in main RAM, outside this overlay's
  * image: the 0x140-byte-stride party records at 0x80145E90 and the
@@ -165,7 +165,7 @@ void renderSnapUnavailableHit(void) {
     *flags |= 0x2000;
     func_800A9820(g_battle_work[3]);
     func_8015D71C(0x203);
-    battle = D_801EB4E0;
+    battle = record801EB4E0;
     target = g_battle_work;
     angle = func_8017A138(*(s32 *)(battle + 0x34) - *(s32 *)(target + 0x34),
                           *(s32 *)(battle + 0x38) - *(s32 *)(target + 0x38));

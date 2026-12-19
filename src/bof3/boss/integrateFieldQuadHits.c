@@ -9,7 +9,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype and discard or test its returned byte; this
  * handler discards it. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x800C244C
  * @behavior Work-step handler at index 5 of this overlay code-pointer run based
@@ -23,7 +23,7 @@ extern u8 func_8014DAEC(void);
  *           word 0x38, and word 0x18 into word 0x3C. It then advances word 0x14
  *           by word 0x20, and when that advanced word equals minus 0x40 it
  *           raises object byte 2, the handler index, by one. It finishes with
- *           its single call, the readiness helper func_8014DAEC, whose returned
+ *           its single call, the readiness helper stepActiveWorkSequence, whose returned
  *           byte it discards. The word 0x14 read for the halfword 0x3E update is
  *           the one the original loads before itself stores word 0x14, which is
  *           why the body reads word 0x14 twice; the 0x18-byte frame keeps only
@@ -52,5 +52,5 @@ void integrateFieldQuadHits(
   if (*(s32 *)(work + 0x14) == -0x40) {
     work[2]++;
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

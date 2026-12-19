@@ -20,5 +20,5 @@ u8 localReadyOrHelper2(void) {
     return 1u;
   }
 
-  return func_8014DAEC();
+  return stepActiveWorkSequence();
 }

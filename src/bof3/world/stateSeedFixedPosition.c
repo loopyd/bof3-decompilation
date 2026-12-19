@@ -6,7 +6,7 @@
  * binds the address already.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Front-end entry table of the main executable at 0x80143FC8: 0x74-byte rows
  * whose byte 0 is the occupancy flag and whose byte 5 is the handler selector
@@ -15,7 +15,7 @@ extern u8 D_8014933B;
  * generated undefined-syms map binds the address.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared two-value request helper of the main executable, outside this payload
  * and reached from this body only. Its role is unresolved, so the parameters
@@ -29,11 +29,11 @@ extern void func_8015507C(s32 arg0, s32 arg1);
  * The generated undefined-funcs map binds the address.
  * @source 0x8019601C
  */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Name evidence: the body seeds one row of the 0x74-byte front-end entry table
  * at 0x80143FC8 exactly as the exact seeded-record family does - allocator
- * func_8019601C, the 0xFF test on its masked result, the 0x74 index scale, the
+ * findFreeRecord, the 0xFF test on its masked result, the 0x74 index scale, the
  * single row-base pointer, occupancy byte 0 and handler selector byte 5 - so it
  * is named for that seed, for the request pair 0x4A/0x2F it passes first and for
  * the state byte it raises. This body writes the position pair as constants
@@ -59,7 +59,7 @@ extern u8 func_8019601C(void);
  * @behavior Overlay front-end seed. It raises the shared overlay state byte
  *           0x8014933B to 1, passes the pair 0x4A and 0x2F to the shared
  *           two-value request helper func_8015507C, and then asks the front-end
- *           record allocator func_8019601C for a row index. Unless that index
+ *           record allocator findFreeRecord for a row index. Unless that index
  *           reads 0xFF, it seeds that 0x74-byte row of the table at 0x80143FC8
  *           with handler selector 0xB7 at byte 5, the fixed position word
  *           0x460000 at 0x34, the occupancy flag 1 at byte 0 and the fixed
@@ -79,11 +79,11 @@ void stateSeedFixedPosition(
   u8* record;
   u8 index;
 
-  D_8014933B = 1;
+  modeAt8014933 = 1;
   func_8015507C(0x4A, 0x2F);
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFF) {
-    record = &D_80143FC8[(u32)index * 0x74u];
+    record = &recordTable[(u32)index * 0x74u];
     record[5] = 0xB7;
     *(u32*)(record + 0x34) = 0x460000;
     record[0] = 1;

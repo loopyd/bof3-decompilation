@@ -4,7 +4,7 @@
  * overlay setter 0x801F4118 writes 1 here and the state dispatch table at
  * 0x801F4138 selects its handlers from the work dispatch byte instead, while
  * this state-2 branch checks the shared byte directly. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Scratchpad work-record pointer cell at 0x1F800044. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
@@ -37,7 +37,7 @@ void emitMoveOffsetHalf(void);
  * @residual none
  */
 void stateAdvanceCounterEmit(void) {
-  if (D_8014933B == 2) {
+  if (modeAt8014933 == 2) {
     D_1F800044[2]++;
   }
   if (D_1F800044[9] < 0x20) {

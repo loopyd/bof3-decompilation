@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * the four vector arguments.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared primitive cursor of the main executable, which every quad of the run
  * is built at. Splat binds the address through this target's generated
@@ -126,7 +126,7 @@ void renderQuadRunSliced(void) {
 
   index = D_801F4250[*(s16*)(D_1F800044 + 0x36) * 2];
   if (index < D_801F4251[*(s16*)(D_1F800044 + 0x36) * 2]) {
-    vec = D_1F800014;
+    vec = scratchpadVectors;
     rec = D_801F4294 + index * 8;
     off = index * 8;
 record_loop:

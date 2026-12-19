@@ -3,7 +3,7 @@
 extern u16 D_80143F00; /* @source 0x80143F00 @kind data */
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u8 D_80146874; /* @source 0x80146874 @kind data */
 extern u8 D_80146875; /* @source 0x80146875 @kind data */
 
@@ -17,7 +17,7 @@ void func_8015C088(void);
  * 0xAD, substate 1 waits on func_8015B5D4(D_8014686C, 1) and then arms
  * D_80146874 to 3 and D_80146875 to 0xF when the second argument is greater
  * than 0x470000; substate 2 waits on func_8015B5D4 of the shared bank at
- * D_80144F28 with flag 0x81 and arms D_80146874 to 3 and D_80146875 to 0 when
+ * exeFlagBank with flag 0x81 and arms D_80146874 to 3 and D_80146875 to 0 when
  * the first argument's high half reads at least 0x2D and the second argument's
  * high half lies in 0x78..0x7F. While the stage word reads 0xAE and substate
  * reads 0, a first argument equal to 0x418000 and a second argument whose high
@@ -39,7 +39,7 @@ s32 routeStageTransitionGate(s32 arg0, s32 arg1) {
       }
     }
     if (D_80143F03 == 2) {
-      if (func_8015B5D4((u32)&D_80144F28, 0x81) == 0 &&
+      if (func_8015B5D4((u32)&exeFlagBank, 0x81) == 0 &&
           (arg0 >> 16) >= 0x2D && (u32)((arg1 >> 16) - 0x78) < 8u) {
         func_8015C088();
         D_80146874 = 3;

@@ -2,7 +2,7 @@
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Scratchpad work-record pointer cell: the battle code publishes the work
  * record pointer here and the record's bytes are reached through it. */
@@ -35,7 +35,7 @@ void stateRecordExpiredClear(
     void) {
   u8 *work;
 
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   if (FIELD_REF(u16, work, 0x94u) == 0xFFFFu) {
     D_80146375 = 3;
     scratchpadWorkPointer[4] = 0;

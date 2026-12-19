@@ -8,7 +8,7 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_1F800000;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -29,7 +29,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 void func_801BE1B0(u32 arg0);
 void runSceneHandler(u8 index);
 void func_801C601C(u32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 
 /* @source 0x801F8C78
@@ -45,7 +45,7 @@ void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
  *   flag word D_8014686C (0x8014686C) and plays effect (0, 1) when that probe
  *   reports zero and effect (0, 0) afterwards, then runs func_801BE1B0(0x18),
  *   func_801C601C(5) and advances to 1. Sub-states 1 and 2 seed one 0x74-byte
- *   front-end record at 0x80143FC8 from the object byte func_8019601C(), which
+ *   front-end record at 0x80143FC8 from the object byte findFreeRecord(), which
  *   they keep in scratchpad 0x1F800000: row byte 0 takes 1, +5 takes 0x13, +9
  *   takes 0x10 and the s32 words at +0x64 and +0x68 take the signed halfwords
  *   D_801492D8 and D_801492DA, while +0x6C takes 0x2C6 in sub-state 1 and 0x1FE
@@ -113,12 +113,12 @@ void runLadderRowsToggle(void) {
     u8* scratch;
     u8  object_index;
 
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = object_index;
 
     if (object_index != 0xffu) {
-      D_80143FC8[(u32)object_index * 0x74u] = 1u;
+      recordTable[(u32)object_index * 0x74u] = 1u;
       D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
       *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
       *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -137,12 +137,12 @@ void runLadderRowsToggle(void) {
       break;
     }
 
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = object_index;
 
     if (object_index != 0xffu) {
-      D_80143FC8[(u32)object_index * 0x74u] = 1u;
+      recordTable[(u32)object_index * 0x74u] = 1u;
       D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
       *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
       *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -158,7 +158,7 @@ void runLadderRowsToggle(void) {
 
     row_slot = &D_80146867;
 
-    if (D_80143FC8[(u32)*row_slot * 0x74u] == 0u) {
+    if (recordTable[(u32)*row_slot * 0x74u] == 0u) {
       *row_slot = 0;
       func_801BE1B0(0xA);
       D_80146875 = 4u;

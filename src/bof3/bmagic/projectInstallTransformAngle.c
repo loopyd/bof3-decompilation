@@ -11,9 +11,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared screen matrix composed under the freshly built work-object transform.
  * This target's generated undefined_syms_auto.txt owns the address through the
- * row D_801492E8, so no target-map row is needed. The only access is the matrix
+ * row workRotationMatrix, so no target-map row is needed. The only access is the matrix
  * base handed to MulMatrix2, so the local declaration keeps the object view. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801F00A8
  * @behavior Pushes the GTE matrix stack and reads the scratchpad work-object
@@ -65,7 +65,7 @@ void projectInstallTransformAngle(
   objectPosition[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)objectPosition, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)objectRotation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

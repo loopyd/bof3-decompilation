@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 D_80146374; /* @source 0x80146374 @kind data */
 extern u8 D_80145E90[]; /* @source 0x80145E90 @kind data */
 extern u8 D_801EB630[]; /* @source 0x801EB630 @kind data */
@@ -48,11 +48,11 @@ void stateSelectedBattlerRaise(void) {
   u32 word3C;
   u8 selector;
 
-  D_1F800044[8] = D_801EB4E0[8];
+  D_1F800044[8] = record801EB4E0[8];
   work = D_1F800044;
-  *(u32 *)&work[0x34] = *(u32 *)&D_801EB4E0[0x34];
-  *(u32 *)&work[0x38] = *(u32 *)&D_801EB4E0[0x38];
-  word3C = *(u32 *)&D_801EB4E0[0x3C];
+  *(u32 *)&work[0x34] = *(u32 *)&record801EB4E0[0x34];
+  *(u32 *)&work[0x38] = *(u32 *)&record801EB4E0[0x38];
+  word3C = *(u32 *)&record801EB4E0[0x3C];
   work[0xB] = 1;
   *(u32 *)&work[0x3C] = word3C;
   slot = claimFreeActionSlot(1, 0x49);
@@ -77,12 +77,12 @@ void stateSelectedBattlerRaise(void) {
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x49;
   D_801EC339[offset] = 0;
-  record = D_801EB4E0;
+  record = record801EB4E0;
   *(u32 *)&D_801EC3A4[offset] = (u32)work;
   D_1F800044[0x27] = (u8)func_800AFB48(record);
-  D_1F800044[0x28] = D_801EB4E0[0x28];
-  D_1F800044[0x24] = D_801EB4E0[0x24];
+  D_1F800044[0x28] = record801EB4E0[0x28];
+  D_1F800044[0x24] = record801EB4E0[0x24];
   func_800AF8F0(D_1F800044);
-  D_801EB4E0[0] |= 0x40;
+  record801EB4E0[0] |= 0x40;
   D_1F800044[1]++;
 }

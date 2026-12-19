@@ -8,7 +8,7 @@
  *           seeds the slot coordinate pair and resource id from the
  *           variant-rotation record selected by the record index and the
  *           rotation byte, seeds the slot table entry selected by the source
- *           index, selects the slot label through func_8015477C, runs the
+ *           index, selects the slot label through sampleMapHeight, runs the
  *           record-kind handler selected by the stride-8 kind byte, and
  *           advances that record's rotation byte.
  * @status exact
@@ -33,11 +33,11 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
 
   record_index = (u8)(D_801455C9[(source_index & 0xFF) * 8] - 1);
 
-  commu00ScratchTask = &D_80146888[task_index];
+  commu00ScratchTask = &workRecordTable[task_index];
   commu00ScratchTask->source_index = source_index;
   commu00ScratchTask->mode = 6;
 
-  D_80146888[task_index].unk_49[0x2F] = 0;
+  workRecordTable[task_index].unk_49[0x2F] = 0;
   commu00ScratchTask->state = 0;
 
   v_idx = variantRotation[record_index] * 3 + record_index * 9;
@@ -52,7 +52,7 @@ void activateVariantTaskSlot(u8 source_index, u8 task_index) {
    * original's packed coordinate read: the low halfword is cleared and the
    * high halfword carries the variant byte. */
   commu00ScratchTask->field_3e =
-      func_8015477C(*(s32 *)&commu00ScratchTask->field_34,
+      sampleMapHeight(*(s32 *)&commu00ScratchTask->field_34,
                     *(s32 *)&commu00ScratchTask->field_38);
   v_idx = variantRotation[record_index] * 3 + record_index * 9;
   commu00ScratchTask->resource_id = variantRecords[v_idx + 2];

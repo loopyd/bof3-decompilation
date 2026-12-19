@@ -10,7 +10,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Main-executable resource request helper at 0x8014D6B8: the sibling boss lifts
  * of this family declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared main-program helpers this boss archive family runs after the resource
  * request; both take no arguments and this payload discards any result. */
@@ -60,7 +60,7 @@ void stateClearRequestAdvance(
   work[0xB] = 0;
   slot = D_1F800044;
   slot[0x9] = 0;
-  func_8014D6B8(1);
+  selectActiveWorkSequence(1);
   advanceFrontWorkSequence();
   queueUnprojectedActiveWork();
   step = D_1F800044;

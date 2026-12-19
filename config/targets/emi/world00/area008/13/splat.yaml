@@ -231,7 +231,7 @@ segments:
     - c
     - stateClaimFrontendSlot
     - '@source: src/bof3/world/stateClaimFrontendSlot.c'
-    - '@behavior: claims the front-end record slot selected by func_8019601C, publishes that index in the scratchpad byte 0x1F800000, and when the index is not 0xFF marks the record occupancy byte, sets record byte 5 to 0x54 and stores the current work-entity index in record byte 0x0B.'
+    - '@behavior: claims the front-end record slot selected by findFreeRecord, publishes that index in the scratchpad byte 0x1F800000, and when the index is not 0xFF marks the record occupancy byte, sets record byte 5 to 0x54 and stores the current work-entity index in record byte 0x0B.'
   - - 6412
     - c
     - advanceCounter1

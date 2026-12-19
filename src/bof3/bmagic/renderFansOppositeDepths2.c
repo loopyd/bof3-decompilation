@@ -4,7 +4,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800002[]; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80000E[]; /* @source 0x1F80000E @kind data */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern u8 tablePaletteColorRamp[]; /* @source 0x801F0E74 @kind data */
 extern u8 D_801F0E75[]; /* @source 0x801F0E75 @kind data */
 extern u8 D_801F0E76[]; /* @source 0x801F0E76 @kind data */
@@ -68,23 +68,23 @@ void renderFansOppositeDepths(void) {
     D_1F800002[3] = tablePaletteColorRamp[g_battle_work[4] * 12 + D_1F800002[6] * 3];
     D_1F800002[4] = D_801F0E75[g_battle_work[4] * 12 + D_1F800002[6] * 3];
     D_1F800002[5] = D_801F0E76[g_battle_work[4] * 12 + D_1F800002[6] * 3];
-    D_1F800014[0].vx = 0;
-    D_1F800014[0].vy = 0;
-    D_1F800014[0].vz = 80;
+    scratchpadVectors[0].vx = 0;
+    scratchpadVectors[0].vy = 0;
+    scratchpadVectors[0].vz = 80;
     D_1F800002[1] = (phase & 31) << 7;
-    D_1F800014[1].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
-    D_1F800014[1].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
+    scratchpadVectors[1].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
+    scratchpadVectors[1].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
     next_phase = phase + 8;
-    D_1F800014[1].vz = 0;
+    scratchpadVectors[1].vz = 0;
     D_1F800002[1] = (next_phase & 31) << 7;
-    D_1F800014[2].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
-    D_1F800014[2].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
+    scratchpadVectors[2].vx = (mathSineFixed(D_1F800002[1]) * *radius) >> 12;
+    scratchpadVectors[2].vy = (mathCosineFixed(D_1F800002[1]) * *radius) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
-    D_1F800014[2].vz = 0;
+    scratchpadVectors[2].vz = 0;
     func_8017A97C(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
-        RotAverage3(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, (long *)&primitive->x0,
+        RotAverage3(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, (long *)&primitive->x0,
                     (long *)&primitive->x1, (long *)&primitive->x2, &depth, &flag);
     primitive->r0 = (u16)D_1F800002[3];
     primitive->g0 = (u16)D_1F800002[4];
@@ -112,23 +112,23 @@ void renderFansOppositeDepths(void) {
     D_1F80000E[-2] = palette[g_battle_work[4] * 12 + D_1F80000E[0] * 3];
     palette = D_801F0EA6;
     D_1F80000E[-1] = palette[g_battle_work[4] * 12 + D_1F80000E[0] * 3];
-    D_1F800014[0].vx = 0;
-    D_1F800014[0].vy = 0;
-    D_1F800014[0].vz = -(u16)D_1F80000E[-6];
+    scratchpadVectors[0].vx = 0;
+    scratchpadVectors[0].vy = 0;
+    scratchpadVectors[0].vz = -(u16)D_1F80000E[-6];
     D_1F80000E[-5] = (phase & 31) << 7;
-    D_1F800014[1].vx = (mathSineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
-    D_1F800014[1].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    scratchpadVectors[1].vx = (mathSineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    scratchpadVectors[1].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
     next_phase = phase + 8;
-    D_1F800014[1].vz = 0;
+    scratchpadVectors[1].vz = 0;
     D_1F80000E[-5] = (next_phase & 31) << 7;
-    D_1F800014[2].vx = (mathSineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
-    D_1F800014[2].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    scratchpadVectors[2].vx = (mathSineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
+    scratchpadVectors[2].vy = (mathCosineFixed(D_1F80000E[-5]) * D_1F80000E[-7]) >> 12;
     primitive = (POLY_G3 *)g_PrimCursor;
-    D_1F800014[2].vz = 0;
+    scratchpadVectors[2].vz = 0;
     func_8017A97C(primitive);
     SetSemiTrans(primitive, 0);
     keys[(phase - g_battle_work[9]) / 8] =
-        RotAverage3(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, (long *)&primitive->x0,
+        RotAverage3(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, (long *)&primitive->x0,
                     (long *)&primitive->x1, (long *)&primitive->x2, &depth, &flag);
     primitive->r0 = (u16)D_1F80000E[-3];
     primitive->g0 = (u16)D_1F80000E[-2];

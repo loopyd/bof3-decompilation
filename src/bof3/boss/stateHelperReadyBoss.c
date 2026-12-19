@@ -6,7 +6,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-program readiness helper, outside this payload: it answers an
  * unsigned byte and this body tests only that byte for zero. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x800C18B8
  * @behavior Step handler of this overlay: it calls the shared readiness helper
@@ -28,7 +28,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  * @residual none
  */
 void stateHelperReadyBoss(void) {
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     scratchpadWorkPointer[1] = 2u;
   }
 }

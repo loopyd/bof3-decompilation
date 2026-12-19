@@ -11,12 +11,12 @@ extern u8* D_1F800044;
  * declare the same prototype. The original keeps only the returned byte as the
  * ready test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling plchar lifts
  * declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801CEB24
  * @behavior Overlay step reached through the code-pointer word 0x801CEB24 at
@@ -26,11 +26,11 @@ extern void func_8014D6B8(u32 flag);
  *           base word 0x801CF600 with work-record byte 3 scaled by four, so the
  *           body runs as that dispatcher's step 3; no jal in this payload names
  *           it, so it is reached through the run alone. It calls the shared
- *           readiness helper func_8014DAEC and keeps only that helper's
+ *           readiness helper stepActiveWorkSequence and keeps only that helper's
  *           returned byte as a ready test, so while the helper reports not ready
  *           the handler writes nothing. Once ready it passes the work record's
  *           unsigned byte 8 to the shared main-executable resource request
- *           helper func_8014D6B8, then re-loads the scratchpad pointer cell
+ *           helper selectActiveWorkSequence, then re-loads the scratchpad pointer cell
  *           0x1F800044 and advances the record's unsigned byte 3, the work-step
  *           index, by one, so the next dispatch reaches word 9 of the same run,
  *           0x801CF610, the front-end record drop at 0x801CEB84. Takes no
@@ -44,8 +44,8 @@ extern void func_8014D6B8(u32 flag);
  */
 void requestResourceHelperReady(
     void) {
-  if (func_8014DAEC()) {
-    func_8014D6B8(D_1F800044[8]);
+  if (stepActiveWorkSequence()) {
+    selectActiveWorkSequence(D_1F800044[8]);
     D_1F800044[3]++;
   }
 }

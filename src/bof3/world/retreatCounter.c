@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80149328;
+extern u16 counter1;
 extern u8 D_80149333;
 
 /* @source 0x801F51BC
@@ -14,7 +14,7 @@ extern u8 D_80149333;
 void retreatCounter(void) {
   u16 count_;
 
-  count_ = D_80149328;
+  count_ = counter1;
   D_80149333 = 2;
-  D_80149328 = (u16)(count_ - 0x02);
+  counter1 = (u16)(count_ - 0x02);
 }

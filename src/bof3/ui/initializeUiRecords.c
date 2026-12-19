@@ -6,7 +6,7 @@
  * overlay defines it, so only its call is bound here.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* The source position of both UI work records: this body stores the first cell
  * at record offset 0x34 and the second at 0x38 of each record and passes the
@@ -112,7 +112,7 @@ void initializeUiRecords(void)
     D_801DA07C = *px;
     D_801DA080 = *py;
     D_801DA098 = field;
-    D_801DA084 = (func_8015477C(D_80149308, D_8014930C) << 16) + 0xFE000000;
+    D_801DA084 = (sampleMapHeight(D_80149308, D_8014930C) << 16) + 0xFE000000;
     D_801DA114 = *pp + 8;
     field = *(s32 *)(D_801DA114 + 4);
     D_801DA0C1 = 0;
@@ -127,5 +127,5 @@ void initializeUiRecords(void)
     D_801DA0F4 = *px;
     D_801DA0F8 = *py;
     D_801DA110 = field;
-    D_801DA0FC = (func_8015477C(D_80149308, D_8014930C) << 16) + 0x02000000;
+    D_801DA0FC = (sampleMapHeight(D_80149308, D_8014930C) << 16) + 0x02000000;
 }

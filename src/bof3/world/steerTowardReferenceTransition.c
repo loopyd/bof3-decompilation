@@ -79,8 +79,8 @@ void steerTowardReferenceTransition(
     } else {
       roll = rand();
       work = scratchpadWorkPointer;
-      dx = D_80143FFC - *(s32*)(work + 0x34);
-      dy = D_80144000 - *(s32*)(work + 0x38);
+      dx = effectGridXCoordinates - *(s32*)(work + 0x34);
+      dy = effectGridYCoordinates - *(s32*)(work + 0x38);
       if (dx < 0 && dy < 0) {
         work[8] = 0;
       } else if (dx == 0 && dy < 0) {

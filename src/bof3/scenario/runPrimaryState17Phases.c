@@ -25,7 +25,7 @@ extern s16 D_801492DA;
 /* @source 0x1F800000 @kind unknown */
 extern u8 D_1F800000;
 /* @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -37,10 +37,10 @@ extern u8 D_80144030[];
 /* @source 0x80144034 @kind unknown */
 extern u8 D_80144034[];
 
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_8015C058(void);
 void func_8015B580(u32 arg0, s32 arg1);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -59,7 +59,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           raises the progress byte to 3 and advances to state 3; state 3,
  *           at progress 0x0F, advances to state 4 and sets bit 3 of the mode
  *           halfword D_80146258; states 4 and 5, at progress 0x14 and 0x18,
- *           store the object byte func_8019601C in scratchpad 0x1F800000 and,
+ *           store the object byte findFreeRecord in scratchpad 0x1F800000 and,
  *           unless that byte is 0xFF, seed the selected 0x74-byte front-end
  *           record at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x1E, the signed
  *           word +0x64 = -0x2AA, +0x68 = the signed halfword D_801492DA and
@@ -91,7 +91,7 @@ void runPrimaryState17Phases(
       break;
 
     case 1:
-      func_8014ECAC(1u);
+      setFrontLocalMode(1u);
       D_8014832E = 0x1Fu;
       D_80146875 = 2u;
       break;
@@ -117,12 +117,12 @@ void runPrimaryState17Phases(
         u8* scratch;
         u8 object_index;
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xFFu) {
-          D_80143FC8[(u32)object_index * 0x74u] = 1u;
+          recordTable[(u32)object_index * 0x74u] = 1u;
           D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
           *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
           *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -138,12 +138,12 @@ void runPrimaryState17Phases(
         u8* scratch;
         u8 object_index;
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xFFu) {
-          D_80143FC8[(u32)object_index * 0x74u] = 1u;
+          recordTable[(u32)object_index * 0x74u] = 1u;
           D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
           *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
           *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;

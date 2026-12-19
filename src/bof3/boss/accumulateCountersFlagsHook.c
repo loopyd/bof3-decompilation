@@ -23,7 +23,7 @@ extern u8 D_801EB725;     /* @source 0x801EB725 @kind unknown */
 extern u8 D_801EB6AE;     /* @source 0x801EB6AE @kind unknown */
 extern u8 D_80146322;     /* @source 0x80146322 @kind unknown */
 extern u32 D_801463D0;    /* @source 0x801463D0 @kind unknown */
-extern u8 D_80146328;     /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags;     /* @source 0x80146328 @kind unknown */
 extern u8 D_801462ED;     /* @source 0x801462ED @kind unknown */
 extern u8 D_801462E0;     /* @source 0x801462E0 @kind unknown */
 
@@ -110,7 +110,7 @@ u32 accumulateCountersFlagsHook(u8 mode) {
     break;
   case 2:
     if (D_801463D0 == 0x15) {
-      D_80146328 |= 0x4;
+      battleStateFlags |= 0x4;
     }
     break;
   case 3:

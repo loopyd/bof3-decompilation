@@ -6,9 +6,9 @@
  *           x = phaseTimer * 48 + 0x6E with the y constant 0x4C, emits the shop
  *           panel strip through renderPanelStrip with the fixed panel arguments
  *           (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
- *           D_80144952 as the fifth argument, draws the money panel through
+ *           clutBank as the fifth argument, draws the money panel through
  *           drawShopMoneyPanel at (0x62, 0x28) with the constant 0 and the
- *           main-RAM value D_80144F50 when the saved-state byte D_8014865C is
+ *           main-RAM value partyMoney when the saved-state byte D_8014865C is
  *           not -1, then advances the frame timer phaseTimer by one and, when
  *           the advanced byte reaches 6, either resets phaseTimer and advances
  *           the UI phase byte D_80148651 by three when the overlay byte
@@ -35,9 +35,9 @@ void selectorPanelPhaseStep(void) {
    * other shop phase steps). */
   timer = (u8*)&phaseTimer;
   renderRowSelectorPanel((*timer * 48) + 0x6E, 0x4C);
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (D_8014865C != -1) {
-    drawShopMoneyPanel(0x62, 0x28, 0, D_80144F50);
+    drawShopMoneyPanel(0x62, 0x28, 0, partyMoney);
   }
   next = *timer + 1;
   *timer = next;

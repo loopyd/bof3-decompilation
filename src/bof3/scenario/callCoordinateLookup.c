@@ -4,7 +4,7 @@ typedef s32 (*ScenarioScena0100LookupHandler)(void);
 
 /* Word argument view: the resident helper consumes the low byte of each
  * coordinate, as shown by its entry masks at 0x801A7AF4 and 0x801A7AF8. */
-s32 func_801A7AD8(u8 *records, s32 count, u16 coordA, u16 coordB);
+s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB);
 
 /* Two identical five-byte lookup records at 0x801FE350 - key byte 0x08,
  * coordinates 0x32 and 0x16, flags 0x07 and span count 2 - followed by two
@@ -23,7 +23,7 @@ extern ScenarioScena0100LookupHandler coordinateHandlersTable[];
 /* @source 0x801FE03C
  * @behavior Passes the two unsigned halfword coordinates its caller forwards,
  * the two lookup records at 0x801FE350 and the length 2 to the resident helper
- * func_801A7AD8, which matches a record's key against the shared world byte
+ * findPendingWorldRecord, which matches a record's key against the shared world byte
  * D_80143F00, its coordinate span against those coordinates and its low-nibble
  * category against the shared record byte at 0x80145E98. It reads the answer as
  * a signed byte: a negative index returns -1, otherwise it calls the indexed
@@ -45,7 +45,7 @@ extern ScenarioScena0100LookupHandler coordinateHandlersTable[];
 s32 callCoordinateLookup(u16 coordA, u16 coordB) {
   s8 index;
 
-  index = func_801A7AD8(coordinateRecordTable, 2, coordA, coordB);
+  index = findPendingWorldRecord(coordinateRecordTable, 2, coordA, coordB);
   if (index < 0) {
     return -1;
   }

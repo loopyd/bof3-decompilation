@@ -18,7 +18,7 @@ extern Boss03316Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C1D70
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * selectBattleModeTuple (state switch: tests the 0x6 bits of D_80146328 and, while any
+ * selectBattleModeTuple (state switch: tests the 0x6 bits of battleStateFlags and, while any
  * is set, calls func_800AC934 for channel 0, publishes D_80145EC4/D_80145EC8
  * into 0x80149308/0x8014930C, stores 8 into D_80146875 and calls func_801DDED8,
  * and otherwise calls func_801DDF00) into 0x801463A4, the inert

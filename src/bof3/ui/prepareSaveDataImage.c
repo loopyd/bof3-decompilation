@@ -17,7 +17,7 @@ typedef struct SavePlayTimeBytes {
  *           the save-write handler func_801D51B8 and the load handler
  *           func_801D5894: it draws the shop header row through formatShopHeaderRow
  *           and func_801EF27C, copies the 16-byte scenario-state header
- *           D_80146870 into the head of the live save-data block D_801448D8 and
+ *           scenarioState into the head of the live save-data block D_801448D8 and
  *           publishes the save header fields: the scenario-progress bytes at
  *           +0x20..+0x23, the world id at +0x24, the game-mode record byte at
  *           +0x27, the player position words at +0x28/+0x2C, the cleared
@@ -27,7 +27,7 @@ typedef struct SavePlayTimeBytes {
  *           first three party-order ids D_80144F5A with 0xB when an id equals
  *           the id 4 unless the low seven bits of the byte at +0x74C are 5 or
  *           0xC, stores the result of the flag test
- *           func_8015B5D4(&D_80144F28, 0x92) at +0x14 and republishes the
+ *           func_8015B5D4(&exeFlagBank, 0x92) at +0x14 and republishes the
  *           world-flag halfword D_80146258 as a byte into D_80145025. Finally
  *           it copies the 0x10B0 live save bytes into the memory-card image
  *           buffer at 0x800C1A00, zero-fills the rest of its 0x1E00 bytes,
@@ -52,7 +52,7 @@ void prepareSaveDataImage(void) {
 
   formatShopHeaderRow();
   func_801EF27C(1, 0x13, D_80145AD4);
-  *(SaveHeaderBytes*)D_801448D8 = *(SaveHeaderBytes*)&D_80146870;
+  *(SaveHeaderBytes*)D_801448D8 = *(SaveHeaderBytes*)&scenarioState;
   /* The header cells keep the symbol form: the original emits one `lui` plus
    * one store immediate per cell instead of indexing a base register. */
   D_80144948 = 0;
@@ -93,7 +93,7 @@ void prepareSaveDataImage(void) {
   /* The flag bank at save-data +0x650 is the block whose flag 0x92 is tested;
    * the original materializes its address for the call and derives the copy
    * source below as that address minus the member offset. */
-  p = (u8*)&D_80144F28;
+  p = (u8*)&exeFlagBank;
   record[8] = party[6];
   *(SavePlayTimeBytes*)(record + 0xC) = *(SavePlayTimeBytes*)(state + 0x6E8);
   record[9] = state[0x7A];

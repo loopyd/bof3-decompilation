@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * because the overlay's remaining assembly spans load it, so the name needs no
  * map row, and every access here is byte-addressed, so the local declaration
  * keeps the byte view only. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Work-byte clear routine at 0x801EF964, bound by this target's map. Its own
  * 80-byte lift measured exact against the payload. */
@@ -64,7 +64,7 @@ void stateAdvanceCountdownClear(void) {
   counter = work[0x0A] - 1;
   work[0x0A] = counter;
   if (counter == 0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     stateClearWorkHead();
   }
 }

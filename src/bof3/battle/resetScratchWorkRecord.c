@@ -43,7 +43,7 @@ void resetScratchWorkRecord(void) {
   work2->unk_08 = mode;
   work3 = D_1F800044;
   work3->unk_48 = 0;
-  distance = func_8015477C(D_1F800044->unk_34, D_1F800044->unk_38);
+  distance = sampleMapHeight(D_1F800044->unk_34, D_1F800044->unk_38);
   work4 = D_1F800044;
   work4->unk_3e = distance;
   work4->unk_2b = 0;

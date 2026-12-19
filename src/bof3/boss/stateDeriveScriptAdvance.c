@@ -7,7 +7,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8;
  * this handler reads its word at offset 0x100. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared battle flag word at 0x801462EC, already bound by the shared target
  * map; this handler masks bits 0x2800 against 0x800. */
@@ -45,7 +45,7 @@ u8 func_801E30F8(void); /* @source 0x801E30F8 */
  */
 void stateDeriveScriptAdvance(void) {
   if ((D_801462EC & 0x2800u) != 0x800u) {
-    if ((FIELD_REF(u32, D_801EB4E8, 0x100u) & 0x2u) != 0) {
+    if ((FIELD_REF(u32, battleCurrentEnemyWork, 0x100u) & 0x2u) != 0) {
       func_801E2314(8);
     } else {
       func_801E2314(0);

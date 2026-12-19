@@ -16,11 +16,11 @@ extern u32 D_80145044;
 extern u8 D_80143BB0;
 /* Shared state entry byte of the main executable; this body clears it. */
 /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* Signed shared sub-state byte of the main executable; this body gates on it
  * reading zero and clears it. */
 /* @source 0x801448EC @kind unknown */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 /* Shared context words of the main executable the bundle is seeded from. */
 /* @source 0x80145EC4 @kind unknown */
 extern u32 D_80145EC4;
@@ -38,7 +38,7 @@ void func_8015C058(void);
 
 /* @source 0x801F5E1C
  * @behavior Guarded one-shot front selection request. It returns at once while
- *           the shared sub-state byte D_801448EC reads nonzero or while the
+ *           the shared sub-state byte fairyProgress reads nonzero or while the
  *           shared primary mode byte D_80143BB0 reads 2. On the frame both
  *           gates are open it publishes the front selector bundle: the seed
  *           halfword D_80145048 takes the shared halfword D_80143F00, and the
@@ -46,7 +46,7 @@ void func_8015C058(void);
  *           D_80145EC4 and D_80145EC8. It then requests selection 0x62 with
  *           context 0x380000 and 0x2C0000 of kind 1 through 0x8019FA28, runs
  *           the shared overlay release helper 0x8015C058, and clears the state
- *           entry byte D_801448EB and the gating sub-state byte D_801448EC.
+ *           entry byte uiMode and the gating sub-state byte fairyProgress.
  *           It takes no arguments and writes no result the payload reads.
  *
  *           Naming evidence: the body seeds the same three-cell front selector
@@ -70,7 +70,7 @@ void func_8015C058(void);
 void requestFrontSelectionOnce(void) {
   s8* gate;
 
-  gate = &D_801448EC;
+  gate = &fairyProgress;
   if (*gate != 0) {
     return;
   }
@@ -82,6 +82,6 @@ void requestFrontSelectionOnce(void) {
   D_80145048 = D_80143F00;
   resolveFrontSelection(0x62, 0x380000, 0x2C0000, 1);
   func_8015C058();
-  D_801448EB = 0;
+  uiMode = 0;
   *gate = 0;
 }

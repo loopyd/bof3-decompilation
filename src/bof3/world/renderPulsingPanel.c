@@ -26,7 +26,7 @@ extern World01Area06513PanelWork* stateWorkCursor;
 /* Scratchpad block at 0x1F800014 holding the four vertices of the projected
  * panel. */
 /* @source 0x1F800014 @kind data */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared frame counter: its low nibble advances the halfword at 0x3A and its
  * low five bits set the panel pulse. */
@@ -113,7 +113,7 @@ extern s32 GetGraphType(void);
  *           computing `half`, `x` and `y` before the four scratchpad stores was
  *           neutral at the same 323/389, and both the inlined
  *           `((scratch->unk_0b - 2) << 10)` form and the same with `half` moved
- *           ahead of `vertices = D_1F800014` regressed to 302/390 at 1560 bytes
+ *           ahead of `vertices = scratchpadVectors` regressed to 302/390 at 1560 bytes
  *           with the first difference at +0x0008. This body is the family one:
  *           its 0x614 bytes compare equal to emi/world02/area088/13 0x801F52C8
  *           apart from sixteen `lbu` %lo displacements that name this payload's
@@ -176,7 +176,7 @@ void renderPulsingPanel(
   SetPolyFT4((POLY_FT4*)primitive);
   SetShadeTex((POLY_FT4*)primitive, 0);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   SPAD_REF(s16, 0x18u) = -0x300;
   SPAD_REF(s16, 0x20u) = -0x300;
   SPAD_REF(s16, 0x28u) = -0x300;

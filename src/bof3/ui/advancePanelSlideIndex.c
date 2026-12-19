@@ -23,7 +23,7 @@ void advancePanelSlideIndex(void) {
   }
 
   renderPanelStrip(0x14, (0x10 - D_801D4289 * 10) & 0xFFFE, 0x118, 0x13,
-                D_80144952);
+                clutBank);
 
   if (D_801D4289 == 4) {
     D_801D4286 = D_801D4286 + 1;

@@ -7,7 +7,7 @@ extern u8 D_80145E98;
 /* @source 0x80143F00 @kind unknown */
 extern u16 D_80143F00;
 /* @source 0x8017F974 @kind table */
-extern void* D_8017F974[];
+extern void* selectedRecordPointerTable[];
 /* One record of the shared 0x74-byte front-end entry table at 0x80143FC8, the
  * table whose head bytes 0x00-0x05 mark a claimed entry. Only the four bytes
  * this overlay writes are named. */
@@ -23,11 +23,11 @@ typedef struct Area12114FrontEndRecord {
   u8 pad_0B[0x69]; /* 0x0B - 0x73 */
 } Area12114FrontEndRecord;
 /* @source 0x80143FC8 @kind table */
-extern Area12114FrontEndRecord D_80143FC8[];
+extern Area12114FrontEndRecord recordTable[];
 
 void func_8015AC8C(u8* arg0);
 u32 func_80166140(u32 arg0);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void publishMeterPosition(
     void);
 
@@ -61,7 +61,7 @@ void armMeterTintEntries(
   s32 i;
 
   scratchpadWorkRecord[8] = D_80145E98;
-  func_8015AC8C((u8*)(*(u32*)((u8*)D_8017F974[D_80143F00] + 8) + 8));
+  func_8015AC8C((u8*)(*(u32*)((u8*)selectedRecordPointerTable[D_80143F00] + 8) + 8));
   ((s8*)scratchpadWorkRecord)[0x5D] = -0x80;
   ((s8*)scratchpadWorkRecord)[0x5E] = -0x80;
   ((s8*)scratchpadWorkRecord)[0x5F] = -0x80;
@@ -73,10 +73,10 @@ void armMeterTintEntries(
     }
   }
   for (i = 0; i < 4; i++) {
-    index = func_8019601C();
-    D_80143FC8[index].unk_00 = 1;
-    D_80143FC8[index].unk_05 = 0x5C;
-    D_80143FC8[index].unk_01 = 3;
-    D_80143FC8[index].unk_0A = i * 8;
+    index = findFreeRecord();
+    recordTable[index].unk_00 = 1;
+    recordTable[index].unk_05 = 0x5C;
+    recordTable[index].unk_01 = 3;
+    recordTable[index].unk_0A = i * 8;
   }
 }

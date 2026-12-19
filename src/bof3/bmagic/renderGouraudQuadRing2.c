@@ -4,7 +4,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern u16 D_1F80001E; /* @source 0x1F80001E @kind data */
@@ -40,7 +40,7 @@ void renderGouraudQuadRing(void) {
     radii = &D_1F800000;
     *radii = *(s32 *)(g_battle_work + 0x14);
     D_1F800002 = (*(s32 *)(g_battle_work + 0x14) * 2) + (rand() & 7);
-    seedEdge = &D_1F800014;
+    seedEdge = &scratchpadVectors;
     *seedEdge = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * D_1F800002) >> 12);
     D_1F800016 = *(u16 *)(g_battle_work + 0x30) + ((mathCosineFixed(0) * D_1F800002) >> 12);
     D_1F80001C = *(u16 *)(g_battle_work + 0x2E) + ((mathSineFixed(0) * radii[0]) >> 12);

@@ -13,7 +13,7 @@ extern u8 D_8014832E;
 extern u8 D_80149332;
 
 /* Shared front-end mode setter of the main executable. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag bit-set helper of the main executable: it takes the
  * active flag word and the bit id. */
 void func_8015B580(u32 arg0, s32 arg1);
@@ -48,7 +48,7 @@ void func_801C601C(u32 arg0);
  *   mode bit 0x80, releases the overlay through func_8015C058 and returns to
  *   sub-state 0 and primary state 0 by clearing D_80146875 and D_80146874
  *   (0x80146874), in that order. Slot 5, once the progress byte reads 1, sets
- *   the front-end mode 5 through func_8014ECAC, arms the effect bank with 0x1F
+ *   the front-end mode 5 through setFrontLocalMode, arms the effect bank with 0x1F
  *   and advances the sub-state byte to 6. Slot 6, while the gate word
  *   D_80143C40 (0x80143C40) is clear, stores 2 in the progress byte and
  *   advances the sub-state byte to 7. Slot 7, once the progress byte reads
@@ -119,7 +119,7 @@ void runCueBankRelease(void) {
     break;
   case 5:
     if (g_ScenarioProgress == 1) {
-      func_8014ECAC(5);
+      setFrontLocalMode(5);
       D_8014832E = 0x1F;
       D_80146875 = 6;
     }

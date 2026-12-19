@@ -5,7 +5,7 @@
  * the access to lui plus %lo. The sibling bmagic lifts read the same record:
  * decrementMotionCountdownAdjustMotionPairThenDecrementGlobalWorkByteBAndAdvance
  * WorkByte2BmagicMagic01500_801EFE84 decrements its byte 0xB. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named fixed address so
  * every access re-materializes the cell with its own lui plus offset load,
@@ -45,7 +45,7 @@ void addTintCountdownAdvance(void) {
   D_1F800044[0x5F] += 8;
 
   if (--D_1F800044[9] == 0) {
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     D_1F800044[2]++;
   }
 }

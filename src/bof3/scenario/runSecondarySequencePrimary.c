@@ -49,7 +49,7 @@ void func_801C601C(u32 arg0);
  *           countdown halfword D_80146876 with 0xB4, clears D_8014832E and runs
  *           resolveFrontSelection with 0x27, 0x598000, 0x100000 and 0x82; state 4
  *           decrements that countdown on every call and, once the value it read
- *           was already 0, runs func_8014ECAC with mode 5, writes 0x1F into
+ *           was already 0, runs setFrontLocalMode with mode 5, writes 0x1F into
  *           D_8014832E and arms secondary state 7; state 7, while the shared
  *           halfword D_80143C40 reads 0, raises the progress byte to 1 and arms
  *           secondary state 0x0A; state 0x0A, at progress 2 with D_80149332
@@ -125,7 +125,7 @@ void runSecondarySequencePrimary(
         break;
       }
 
-      func_8014ECAC(5u);
+      setFrontLocalMode(5u);
       D_8014832E = 0x1F;
       D_80146875 = 7u;
       break;

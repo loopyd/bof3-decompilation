@@ -4,7 +4,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* Pointer cell of the work record this overlay publishes and every record
  * handler of the target reads.
  * @source 0x1F800044 @kind bss
@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  */
 extern u8* g_PrimCursor;
 
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -29,7 +29,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           row halfword at 0x3A into the two y values ((row - 0x80) << 7) +
  *           size - 8 and ((row - 0x80) << 7) - size + 8, the first and third
  *           corners taking the first and the second and fourth the second.
- *           Each corner depth is -func_8015477C((x + 0x4000) << 9, (y + 0x4000)
+ *           Each corner depth is -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000)
  *           << 9) / 2: the first pair of corners subtracts size - 0x40 and adds
  *           8, the second pair adds size + 0x40, and the last two distance
  *           calls reuse the first corner x with the second corner y read back
@@ -63,7 +63,7 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
   long depth;
   long flag;
 
-  v = D_1F800014;
+  v = scratchpadVectors;
 
   col = FIELD_REF(s16, D_1F800044, 0x36);
   cx = ((col - 0x80) << 7) + 0x40;
@@ -78,9 +78,9 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
       ((row2 - 0x80) << 7) - arg1 + 8;
 
   SPAD_REF(s16, 0x18u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
       (inner = arg1 - 0x40) + 8;
-  d = -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2;
+  d = -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2;
   arg1 = arg1 + 0x40;
   SPAD_REF(s16, 0x28u) = d + arg1;
 
@@ -88,9 +88,9 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
   hy = FIELD_REF(s16, v, 0x0A);
 
   SPAD_REF(s16, 0x20u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
       inner + 8;
-  d = -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2;
+  d = -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2;
   d = d + arg1;
   SPAD_REF(s16, 0x30u) = d;
 

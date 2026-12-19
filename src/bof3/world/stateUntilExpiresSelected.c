@@ -22,7 +22,7 @@ extern u8 D_801469B8[]; /* @source 0x801469B8 @kind data */
 
 /* Byte 0 of record 5 of the same table (0x80145E90 + 5 * 0x98 == 0x80146888),
  * the base the two records selected by work bytes 3 and 4 are cleared through. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind data */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* @source 0x801F35A0
  * @behavior Work-byte-1 step handler, entry 6 of the local handler table at
@@ -56,9 +56,9 @@ void stateUntilExpiresSelected(
     flag = D_1F800044[0xB] ? D_80145E90 : D_801469B8;
     flag[0] &= ~0x40;
     offset = D_1F800044[3] * 0x98;
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     offset = D_1F800044[4] * 0x98;
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     D_1F800044[1] = 2;
   }
 }

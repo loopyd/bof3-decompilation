@@ -15,7 +15,7 @@ extern s16 D_801492D8;
 extern s16 D_801492DA;
 extern s16 D_801492DC;
 extern s16 D_8014932C;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_80143FD4[];
@@ -29,7 +29,7 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C088(void);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015DF18(u32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
 void func_801F3E60(u32 arg0);
 void dispatchSceneHandler(u8 index);
@@ -60,7 +60,7 @@ void claimActivateBothActivation2(void);
  * cleared.
  * Route 0x8F: with D_80143F03 reading 0, either flag bit 0x11 is clear and it
  * stores -0x2C0/0x10E in D_801492D8/D_801492DC, claims a front-end record
- * through func_8019601C, publishes the returned index in D_801FBFEC and, unless
+ * through findFreeRecord, publishes the returned index in D_801FBFEC and, unless
  * the index is 0xFF, seeds that 0x74-byte row (+0 = 1, +5 = 0x13, +0x64 = -0x2AA,
  * +0x6C = 0x2C6, +9 = 0xFF and +0x68 = the signed channel word D_801492DA); or
  * with bit 0x11 set, bit 0x12 clear it runs func_801F3E60(1), clears D_8014832E
@@ -78,7 +78,7 @@ void claimActivateBothActivation2(void);
  * reading 4 and bit 8 clear it runs func_801BE1B0(6) and sets bit 8.
  * Route 0xC2: when bit 2 is clear it runs dispatchSceneHandler(1),
  * func_801BE1B0(0), claimActivateBothActivation(), stores -0xE00 in D_8014932C,
- * claims a front-end record through func_8019601C and, unless that index is
+ * claims a front-end record through findFreeRecord and, unless that index is
  * 0xFF, seeds the 0x74-byte row (+0 = 1, +5 = 0x31, +0x64 = -0x2AA,
  * +0x6C = 0x200, +0xC = 0, +9 = 0x1E and +0x68 = D_801492DA); when bit 2 is set,
  * bit 3 is set and bit 4 clear it runs dispatchSceneHandler(2),
@@ -89,7 +89,7 @@ void claimActivateBothActivation2(void);
  * siblings advanceScenarioEvents (0x801FA6B4) and stateRouteStageHandler
  * (0x801F92DC) dispatch on, both of which also finish by storing 2 into
  * D_80146872; D_80143F03 is the companion front-side byte and D_80143F04 the
- * route word. The record fields and the func_8019601C claim role follow the
+ * route word. The record fields and the findFreeRecord claim role follow the
  * exact sibling claimSelectorContextBank (0x801F84B8, this target).
  *
  * Clone declined: a scan of this 0x6B8-byte body over all 398 extracted
@@ -147,10 +147,10 @@ void advanceScenarioRoutes(void) {
 
         D_801492D8 = -0x2C0;
         D_801492DC = 0x10E;
-        index = func_8019601C();
+        index = findFreeRecord();
         D_801FBFEC = index;
         if (index != 0xFF) {
-          D_80143FC8[(u32)index * 116] = 1;
+          recordTable[(u32)index * 116] = 1;
           D_80143FCD[(u32)D_801FBFEC * 116] = 0x13;
           slot = D_801FBFEC;
           *(s32 *)(D_8014402C + (u32)slot * 116) = -0x2AA;
@@ -206,10 +206,10 @@ void advanceScenarioRoutes(void) {
       func_801BE1B0(0);
       claimActivateBothActivation();
       D_8014932C = -0xE00;
-      index = func_8019601C();
+      index = findFreeRecord();
       D_801FBFEC = index;
       if (index != 0xFF) {
-        D_80143FC8[(u32)index * 116] = 1;
+        recordTable[(u32)index * 116] = 1;
         D_80143FCD[(u32)D_801FBFEC * 116] = 0x31;
         slot = D_801FBFEC;
         *(s32 *)(D_8014402C + (u32)slot * 116) = -0x2AA;

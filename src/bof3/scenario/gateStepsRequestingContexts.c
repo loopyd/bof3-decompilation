@@ -6,7 +6,7 @@
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 void func_801C16B8(void);
 
@@ -16,14 +16,14 @@ void func_801C16B8(void);
  * steps. Sub-state 0 seeds the front selector context through
  * resolveFrontSelection(2, 0x4E0000, 0x340000, 0x85), stores 0xFF in D_80143F1F and
  * advances to 0x64. Sub-state 0x64 waits for the shared halfword D_80143F00 to
- * read 2, then asks func_8019601C for an object index and, unless that index
- * reads 0xFF, seeds that object row of the 0x74-byte table at D_80143FC8
+ * read 2, then asks findFreeRecord for an object index and, unless that index
+ * reads 0xFF, seeds that object row of the 0x74-byte table at recordTable
  * (+0 = 1, +5 = 0x57) before advancing to 1. Sub-state 1, at progress byte 1,
  * seeds the front selector context resolveFrontSelection(0x35, 0x3D8000, 0xD8000,
  * 0x83), stores 0xFF in D_80143F1D and D_80143F1F and advances to 2, then falls
  * through to sub-state 2, which at progress byte 2 seeds
  * resolveFrontSelection(0x35, 0x138000, 0x180000, 0x84) and advances to 3. Sub-state 3,
- * at progress byte 6, raises the shared byte D_8014933B to 1 and advances to 4.
+ * at progress byte 6, raises the shared byte modeAt8014933 to 1 and advances to 4.
  * Sub-state 4, at progress byte 8, runs func_801C16B8, func_8015B580 with the
  * shared word D_8014686C and 7, resolveFrontSelection(0x73, 0x1B0000, 0x210000, 3) and
  * func_8015C058, clears flag bit 3 of the mode halfword D_80146258, and returns
@@ -55,10 +55,10 @@ void gateStepsRequestingContexts(void) {
         if (D_80143F00 != 2u) {
             break;
         }
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
 
         if (object_index != 0xffu) {
-            row = &D_80143FC8[(u32)object_index * 0x74u];
+            row = &recordTable[(u32)object_index * 0x74u];
             row[0] = 1u;
             row[5] = 0x57u;
         }
@@ -83,7 +83,7 @@ void gateStepsRequestingContexts(void) {
 
     case 3:
         if (*(u8 *)&g_ScenarioProgress == 6u) {
-            D_8014933B = 1u;
+            modeAt8014933 = 1u;
             *state = 4u;
         }
         break;

@@ -93,7 +93,7 @@ typedef struct {
 
 /* Base of the shared 0x74-byte front-end record run of the main executable.
  * @source 0x80143FC8 @kind data */
-extern FieldRecord D_80143FC8[];
+extern FieldRecord recordTable[];
 
 /* Shared front-end flag tester at 0x8015B5D4 of the main executable: nonzero
  * when the bit is set in the flag word its first argument holds.
@@ -120,7 +120,7 @@ extern void func_80154FD8(u32 cue);
 /* Shared front-end work index allocator at 0x8019601C of the main executable:
  * it answers the next free front-end record index, with 0xFF meaning none.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared scenario handler dispatchers at 0x801C1E3C and 0x801C1DF0 of the main
  * executable: every phase arm runs one indexed handler of each through them.
@@ -361,11 +361,11 @@ void statePendingWorldSetup(void) {
       u8 index;
       u8 *record;
 
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index == 0xFF) {
         break;
       }
-      record = (u8 *)D_80143FC8 + (u32)index * 0x74;
+      record = (u8 *)recordTable + (u32)index * 0x74;
       record[0] = 1;
       record[5] = 0x77;
       record[1] = 1;
@@ -393,11 +393,11 @@ void statePendingWorldSetup(void) {
       u8 index;
       u8 *record;
 
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index == 0xFF) {
         break;
       }
-      record = (u8 *)D_80143FC8 + (u32)index * 0x74;
+      record = (u8 *)recordTable + (u32)index * 0x74;
       record[0] = 1;
       record[5] = 0x77;
       record[1] = 1;
@@ -434,11 +434,11 @@ void statePendingWorldSetup(void) {
       u8 index;
       u8 *record;
 
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index == 0xFF) {
         break;
       }
-      record = (u8 *)D_80143FC8 + (u32)index * 0x74;
+      record = (u8 *)recordTable + (u32)index * 0x74;
       record[0] = 1;
       record[5] = 0x77;
       record[1] = 1;
@@ -454,18 +454,18 @@ void statePendingWorldSetup(void) {
       if (func_8015B5D4(D_8014686C, 0x28) != 0) {
         break;
       }
-      D_1F800000[0] = func_8019601C();
+      D_1F800000[0] = findFreeRecord();
       if ((D_1F800000[0] & 0xFF) == 0xFF) {
         break;
       }
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x76;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x76;
       break;
     case 2:
-      D_1F800000[0] = func_8019601C();
+      D_1F800000[0] = findFreeRecord();
       if ((D_1F800000[0] & 0xFF) != 0xFF) {
-        D_80143FC8[D_1F800000[0]].unk_00 = 1;
-        D_80143FC8[D_1F800000[0]].unk_05 = 0x79;
+        recordTable[D_1F800000[0]].unk_00 = 1;
+        recordTable[D_1F800000[0]].unk_05 = 0x79;
       }
       func_80161BBC(0x8F);
       while (func_80162D00() == 0) {
@@ -489,28 +489,28 @@ void statePendingWorldSetup(void) {
       break;
     case 6:
       D_8014832E = 0x1F;
-      D_1F800000[0] = func_8019601C();
+      D_1F800000[0] = findFreeRecord();
       if ((D_1F800000[0] & 0xFF) == 0xFF) {
         break;
       }
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x7B;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x7B;
       break;
     case 7:
-      D_1F800000[0] = func_8019601C();
+      D_1F800000[0] = findFreeRecord();
       if ((D_1F800000[0] & 0xFF) == 0xFF) {
         break;
       }
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x7B;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x7B;
       break;
     case 8:
-      D_1F800000[0] = func_8019601C();
+      D_1F800000[0] = findFreeRecord();
       if ((D_1F800000[0] & 0xFF) == 0xFF) {
         break;
       }
-      D_80143FC8[D_1F800000[0]].unk_00 = 1;
-      D_80143FC8[D_1F800000[0]].unk_05 = 0x7C;
+      recordTable[D_1F800000[0]].unk_00 = 1;
+      recordTable[D_1F800000[0]].unk_05 = 0x7C;
       break;
     case 9:
       func_80161BBC(0x8B);

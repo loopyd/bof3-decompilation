@@ -54,7 +54,7 @@ extern void func_8015DF18(u32 cue);
 /* Readiness poll helper of the main executable, outside this payload. This body
  * calls it once on every path, as its last statement, and discards the answer.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* No-argument slot search of the shared main executable, outside this payload:
  * it answers the signed slot of the first eligible 0x74-byte front-end row of
@@ -92,7 +92,7 @@ u8 claimMapCodesCue(s16 col, s16 row);
  *           reference. It reads the front-end work object published at the
  *           scratchpad pointer cell 0x1F800044 and decrements its countdown byte
  *           0x0A; while that byte stays nonzero the body writes nothing and only
- *           runs the shared readiness helper func_8014DAEC at its end. When the
+ *           runs the shared readiness helper stepActiveWorkSequence at its end. When the
  *           countdown reaches zero the step asks the no-argument slot search
  *           func_801B5AE4 for a front-end row. An answered slot makes the step
  *           seed that row of the shared 0x74-byte front-end table: it writes 1
@@ -114,7 +114,7 @@ u8 claimMapCodesCue(s16 col, s16 row);
  *           retries one unit further on the second axis, discarding the last
  *           answer. Every path then advances work byte 3 once more, so the
  *           seeded-row arm advances it twice, and the body closes by running
- *           func_8014DAEC. It takes no arguments and returns nothing. The
+ *           stepActiveWorkSequence. It takes no arguments and returns nothing. The
  *           pointer-cell load that opens the body issues before frame creation,
  *           the 0x30-byte frame keeps the return address at 0x28 and the six
  *           saved registers across the calls, the range constant 0 is
@@ -209,5 +209,5 @@ void tickFoundSearchMark(
       D_1F800044[0x03] += 1;
     }
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

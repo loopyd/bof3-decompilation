@@ -30,18 +30,18 @@
  * with the value itself, from 0xA0 up with 0xBF - value, and copies the palette
  * block at exactly 0x20 or 0xBF), then counts the countdown down and publishes
  * ((0x130 - remaining) * 0x57943) >> 16 in D_8014932C while it runs; state 5, on
- * progress byte 5, publishes func_8019601C() in scratchpad 0x1F800000 and,
- * unless that byte is 0xFF, seeds the 0x74-byte row D_80143FC8 + index * 0x74
+ * progress byte 5, publishes findFreeRecord() in scratchpad 0x1F800000 and,
+ * unless that byte is 0xFF, seeds the 0x74-byte row recordTable + index * 0x74
  * (+0 = 1, +5 = 0x13, the word -0x34A at +0x64, the s16 words D_801492DA and
  * D_801492DC at +0x68/+0x6C, +9 = 0x60); state 6 repeats that seeding on
  * progress byte 8 (-0x2AC at +0x64, +9 = 0x20) and arms the 0x200-frame
  * countdown; state 7 counts that countdown down, publishing (remaining * 0xD) >>
  * 2 in D_8014932C while it runs; state 8, on progress byte 0xB, runs
- * func_8014ECAC(0) and clears the countdown; state 9, while the gate word is
- * clear, clears the effect bank D_8014832E, runs func_8014ECAC(1) and queues
+ * setFrontLocalMode(0) and clears the countdown; state 9, while the gate word is
+ * clear, clears the effect bank D_8014832E, runs setFrontLocalMode(1) and queues
  * func_80161CD0(2, 0x6E, 0x20); state 10 draws that window and, while the gate
  * word stays clear, reloads 0x7F into the countdown; state 11 keeps drawing that
- * window while the countdown runs and runs func_8014ECAC(0) when it reaches
+ * window while the countdown runs and runs setFrontLocalMode(0) when it reaches
  * zero; state 12 either requests keyed state 1 in D_80146874 and returns the
  * state byte to 0, or re-draws that window while the gate word is set. The
  * 0x74-byte row writes re-read the published index byte from scratchpad.
@@ -140,12 +140,12 @@ void stateWindowFadeHold(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x34a;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -166,12 +166,12 @@ void stateWindowFadeHold(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ac;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -207,7 +207,7 @@ void stateWindowFadeHold(void) {
         break;
       }
 
-      func_8014ECAC(0u);
+      setFrontLocalMode(0u);
       D_80146876 = 0u;
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
@@ -218,7 +218,7 @@ void stateWindowFadeHold(void) {
       }
 
       D_8014832E = 0u;
-      func_8014ECAC(1u);
+      setFrontLocalMode(1u);
       func_80161CD0(2u, 0x6e, 0x20);
       next = &D_80146875;
       *next = (u8)(*next + 1u);
@@ -242,7 +242,7 @@ void stateWindowFadeHold(void) {
         break;
       }
 
-      func_8014ECAC(0u);
+      setFrontLocalMode(0u);
       D_80146875 = (u8)(D_80146875 + 1u);
       break;
     }

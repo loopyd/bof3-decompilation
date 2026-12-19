@@ -10,7 +10,7 @@ extern u8 D_80146875;
 extern u8 g_ScenarioProgress;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015C088(void);
@@ -19,7 +19,7 @@ void func_8015C088(void);
  * @behavior Overlay handler reached only indirectly: the address is word 13
  * (the word stored at 0x801FE4F0) of the 38-entry in-image code-pointer table
  * at 0x801FE4BC that callCoordinateLookup2
- * (0x801FD280) indexes with the signed byte returned by func_801A7AD8
+ * (0x801FD280) indexes with the signed byte returned by findPendingWorldRecord
  * (0x801FE474, 0x0E) and calls with jalr, and that dispatcher returns this
  * handler's signed low byte, so no in-image jal targets this address. It first
  * takes the two-stage wait func_8015B5D4 on the shared flag word D_8014686C
@@ -27,7 +27,7 @@ void func_8015C088(void);
  * means the wait is still running and the handler answers -1, materialised as
  * addiu $v0,$zero,-1 in the bnez delay slot, which is the early return to the
  * shared epilogue. A zero return means the wait is done, so it branches on the
- * party byte of local work record 0 (D_80145F09, 0x80145F09): when that byte
+ * party byte of local work record 0 (workRecordField79Table, 0x80145F09): when that byte
  * holds 4 it first clears the shared progress byte g_ScenarioProgress
  * (0x80146864), then runs the shared front-end startup helper func_8015C088
  * and arms sub-state 0x32; on every other party it runs func_8015C088 and arms
@@ -59,7 +59,7 @@ s32 waitProgressRequestPrimary(void) {
     return -1;
   }
 
-  if (D_80145F09 != 4) {
+  if (workRecordField79Table != 4) {
     func_8015C088();
     D_80146875 = 0x34;
     D_80146874 = 0x0F;

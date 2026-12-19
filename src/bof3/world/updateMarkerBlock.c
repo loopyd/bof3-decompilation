@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
-extern s8 D_801448EB; /* @source 0x801448EB @kind data */
+extern s8 uiMode; /* @source 0x801448EB @kind data */
 
 /* @source 0x8015B5D4 @kind function */
 extern s32 func_8015B5D4(void* bank, u8 bit_index);
@@ -26,7 +26,7 @@ extern s32 matchGridCue(void);
  * @behavior Overlay marker-block update handler. It returns zero unless
  *           D_80143F03 reads 6, work byte 0x2B of the pointer at 0x80146250
  *           reads zero, flag 0x27 of the main-RAM bank at 0x80144F28 reads
- *           clear through func_8015B5D4 and D_801448EB reads 0x10. It then
+ *           clear through func_8015B5D4 and uiMode reads 0x10. It then
  *           queues the sixteen shared marker-block elements through
  *           queueUiBlockFill, extracts the signed cell coordinates from the
  *           packed high halves of its two arguments and, when they lie in the
@@ -57,10 +57,10 @@ s32 updateMarkerBlock(s32 pos0, s32 pos1) {
   if (D_80146250[0x2B] != 0) {
     return 0;
   }
-  if (func_8015B5D4(D_80144F28, 0x27) != 0) {
+  if (func_8015B5D4(exeFlagBank, 0x27) != 0) {
     return 0;
   }
-  if (D_801448EB != 0x10) {
+  if (uiMode != 0x10) {
     return 0;
   }
   queueUiBlockFill();

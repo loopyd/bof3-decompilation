@@ -7,7 +7,7 @@
  * offset. Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 0x05, the handler selector of this record family; this body seeds
  * the selector 0xA6 three times.
  * @source 0x80143FCD @kind unknown
@@ -34,18 +34,18 @@ extern u8* D_80146884;
  * the pointer cell above is measured against.
  * @source 0x80146888 @kind data
  */
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 
 /* Front-end record allocator of the shared main executable: answers the index
  * of the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every
  * row is occupied. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F319C
  * @behavior Handler entry 5 of the thirteen-word code-pointer run at
  *           0x801F4268 inside the reviewed textbin row stateHandlerData, so no jal in
  *           this payload names it. It asks the shared front-end record
- *           allocator func_8019601C for a free 0x74-byte row of the table at
+ *           allocator findFreeRecord for a free 0x74-byte row of the table at
  *           0x80143FC8 three times in succession. Each time the returned index
  *           is not the 0xFF table-full answer it seeds the row that index
  *           selects with, in this store order, the occupancy flag 1 at row byte
@@ -79,40 +79,40 @@ void claimFrontEndRecords(
     void) {
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xffu) {
     u32 offset;
 
     offset = (u32)index * 0x74u;
-    D_80143FC8[offset] = 1u;
+    recordTable[offset] = 1u;
     D_80143FCD[offset] = 0xa6u;
     D_80143FCE[offset] = 1u;
     D_80143FCF[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)D_80146888) * 27 * 511 * 0x40001) >>
+        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xffu) {
     u32 offset;
 
     offset = (u32)index * 0x74u;
-    D_80143FC8[offset] = 1u;
+    recordTable[offset] = 1u;
     D_80143FCD[offset] = 0xa6u;
     D_80143FCE[offset] = 0u;
     D_80143FCF[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)D_80146888) * 27 * 511 * 0x40001) >>
+        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xffu) {
     u32 offset;
 
     offset = (u32)index * 0x74u;
-    D_80143FC8[offset] = 1u;
+    recordTable[offset] = 1u;
     D_80143FCD[offset] = 0xa6u;
     D_80143FCE[offset] = 2u;
     D_80143FCF[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)D_80146888) * 27 * 511 * 0x40001) >>
+        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
 }

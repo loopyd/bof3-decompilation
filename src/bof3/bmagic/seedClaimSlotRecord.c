@@ -14,7 +14,7 @@ extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x34/0x38/0x3C at the head, and byte 0 at the tail, and re-reads the cell
  * after the stores that may alias it. Splat binds the address through this
  * target's generated undefined_syms_auto.txt, so no target-map row is added. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable. Party records are indexed 0
  * to 2 and enemy records by selector minus 3, so the unsigned compare against 3
@@ -106,11 +106,11 @@ void seedClaimSlotRecord(
   u32 word3C;
   u8 selector;
 
-  g_battle_work[8] = D_801EB4E0[8];
+  g_battle_work[8] = record801EB4E0[8];
   work = g_battle_work;
-  *(u32 *)&work[0x34] = *(u32 *)&D_801EB4E0[0x34];
-  *(u32 *)&work[0x38] = *(u32 *)&D_801EB4E0[0x38];
-  word3C = *(u32 *)&D_801EB4E0[0x3C];
+  *(u32 *)&work[0x34] = *(u32 *)&record801EB4E0[0x34];
+  *(u32 *)&work[0x38] = *(u32 *)&record801EB4E0[0x38];
+  word3C = *(u32 *)&record801EB4E0[0x3C];
   work[0xB] = 0;
   work2 = g_battle_work;
   *(u32 *)&work[0x3C] = word3C;
@@ -138,7 +138,7 @@ void seedClaimSlotRecord(
   D_801EC336[offset] = 1;
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x1F;
-  record = D_801EB4E0;
+  record = record801EB4E0;
   *(u32 *)&D_801EC3A4[offset] = (u32)work;
   record[0] |= 0x40;
 }

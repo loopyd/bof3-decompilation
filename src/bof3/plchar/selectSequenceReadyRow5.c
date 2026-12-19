@@ -23,7 +23,7 @@ extern u8 D_80143FD2[];
  * original keeps only the low byte of its answer as the ready test, and this
  * target's step handlers 0x801CF130 and 0x801D006C declare the same prototype.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * exact step at 0x801CF560 of this target declares the same prototype and
@@ -44,7 +44,7 @@ extern void func_8015DF18(u32 cue);
  *           byte 3, so the body takes no arguments and no jal in this payload
  *           names it. The preceding step at 0x801CF560 writes 1 into work byte
  *           3 and arms the countdown byte 0x0A with 0xB. The body first runs
- *           the shared readiness helper func_8014DAEC and keeps only the low
+ *           the shared readiness helper stepActiveWorkSequence and keeps only the low
  *           byte of that answer as a ready test. While the helper reports ready
  *           it passes the work record unsigned byte 8 to the shared
  *           work-sequence selector func_8014D8D4 and writes 2 into work byte 3,
@@ -84,7 +84,7 @@ extern void func_8015DF18(u32 cue);
  */
 void selectSequenceReadyRow5(
     void) {
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     func_8014D8D4(D_1F800044[8]);
     D_1F800044[3] = 2;
   } else if (D_1F800044[0x0A] != 0) {

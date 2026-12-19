@@ -16,14 +16,14 @@ extern u8 D_8014832E;
 /* Shared rotation matrix at 0x801492E8 that orients the projected quad.
  * @source 0x801492E8 @kind unknown
  */
-extern MATRIX D_801492E8;
+extern MATRIX workRotationMatrix;
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * original keeps their base in a saved register for the four vector arguments
  * and writes the halfword lanes through absolute addresses.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared graph-type probe of the main executable. */
 /* @source 0x8017B2B4 */
@@ -91,24 +91,24 @@ void stateRotatedTexturedDiamond(
   src.vz = -(s16)FIELD_REF(u16, work, 0x3E) / 2;
   RotTrans(&src, (VECTOR*)matrix.t, &flag);
   RotMatrix(&rotation, &matrix);
-  MulMatrix2(&D_801492E8, &matrix);
+  MulMatrix2(&workRotationMatrix, &matrix);
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
 
   p = ((s16)FIELD_REF(u16, scratchpadWorkRecord, 0x3E) >> 7) * 10 + 0x10;
   prim = (POLY_FT4*)g_PrimCursor;
-  D_1F800014[0].vx = -(u16)p;
-  D_1F800014[0].vy = 0;
-  D_1F800014[0].vz = 0;
-  D_1F800014[1].vx = 0;
-  D_1F800014[1].vy = -(u16)p;
-  D_1F800014[1].vz = 0;
-  D_1F800014[2].vx = 0;
-  D_1F800014[2].vy = (u16)p;
-  D_1F800014[2].vz = 0;
-  D_1F800014[3].vx = (u16)p;
-  D_1F800014[3].vy = 0;
-  D_1F800014[3].vz = 0;
+  scratchpadVectors[0].vx = -(u16)p;
+  scratchpadVectors[0].vy = 0;
+  scratchpadVectors[0].vz = 0;
+  scratchpadVectors[1].vx = 0;
+  scratchpadVectors[1].vy = -(u16)p;
+  scratchpadVectors[1].vz = 0;
+  scratchpadVectors[2].vx = 0;
+  scratchpadVectors[2].vy = (u16)p;
+  scratchpadVectors[2].vz = 0;
+  scratchpadVectors[3].vx = (u16)p;
+  scratchpadVectors[3].vy = 0;
+  scratchpadVectors[3].vz = 0;
 
   SetPolyFT4(prim);
   SetSemiTrans(prim, 1);
@@ -129,7 +129,7 @@ void stateRotatedTexturedDiamond(
   prim->v2 = half;
   prim->v3 = half;
 
-  RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2, D_1F800014 + 3,
+  RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2, scratchpadVectors + 3,
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                 (long*)&prim->x3, &p, &projected);
   prim->r0 = 0x80;

@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  * scaled row offset for each access, so each field base stays separate.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector; this body seeds it with 0x47.
  * @source 0x80143FCD @kind unknown
  */
@@ -37,7 +37,7 @@ extern u16* D_80148210;
  * payload: it answers the index of the next free 0x74-byte row at 0x80143FC8,
  * or 0xFF when every row is occupied. This target's generated
  * undefined_funcs_auto.txt binds the address-anchored name. */
-extern u8 func_8019601C(void); /* @source 0x8019601C */
+extern u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Cue selector of the shared main executable, outside this payload; the
  * sibling lifts of the front-end family pass it cue ids. This target's
@@ -46,7 +46,7 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F39F4
  * @behavior Overlay step: it asks the shared free-record selector
- *           func_8019601C for a row index and, without masking the answer,
+ *           findFreeRecord for a row index and, without masking the answer,
  *           stores it into work byte +0x0B of the record behind the scratchpad
  *           pointer cell 0x1F800044. It then re-reads that byte through a
  *           fresh cell load and, unless the byte reads 0xFF (the selector's
@@ -64,7 +64,7 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  *
  * Evidence: the payload span at offset 0xDF4 of the overlay image is 0x104
  * bytes with the prologue `addiu $sp,-0x18` / `sw $ra,0x10($sp)`, `jal
- * func_8019601C`, then `lui $v1,0x1F80` / `lw $v1,0x44($v1)` /
+ * findFreeRecord`, then `lui $v1,0x1F80` / `lw $v1,0x44($v1)` /
  * `sb $v0,0xB($v1)`; the test reloads the cell into $v0 and does
  * `lbu $v1,0xB($v0)` / `addiu $v0,$zero,0xFF` / `beq` with `sll $v0,$v1,3` in
  * the branch delay slot, and each record store walks the compiler's 0x74 form
@@ -97,10 +97,10 @@ extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
  */
 void publishIndexRowRow(
     void) {
-  D_1F800044[0x0B] = func_8019601C();
+  D_1F800044[0x0B] = findFreeRecord();
 
   if (D_1F800044[0x0B] != 0xFFu) {
-    D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+    recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
     D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 0x47u;
     D_80143FD3[(u32)D_1F800044[0x0B] * 0x74u] = 0;
     func_8015DF18(0x200);

@@ -8,7 +8,7 @@ extern u16 D_80010004; /* @source 0x80010004 @kind unknown */
 void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 
 /* Shared main-executable text and texture submitter at 0x8014F800. */
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F40C4
  * @behavior Returns immediately unless the shared display-enable byte at
@@ -16,7 +16,7 @@ void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *           semi-transparent sprite layer 4 at (x, y) and layer 5 at
  *           (x + 0x80, y), then submits the main-RAM texture handle
  *           0x80010000 plus the shared halfword at 0x80010004 at (x + 4,
- *           y + 4) with colour 0 and flag 0xFF through func_8014F800. Takes
+ *           y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt. Takes
  *           two signed halfword coordinates and returns nothing. The 0xB4
  *           original bytes are byte-identical to the span at 0x801F40C4 in
  *           emi/world00/area016/13 apart from the referenced halfword-address
@@ -34,7 +34,7 @@ void emitMarkerSpritePair(s16 arg0, s16 arg1) {
     y = arg1;
     emitSemiTransparentSprite(arg0, y, 4u);
     emitSemiTransparentSprite((s16)(arg0 + 0x80), y, 5u);
-    func_8014F800((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
+    drawEncodedTextAt((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
                   0x80010000u + (u32)D_80010004);
   }
 }

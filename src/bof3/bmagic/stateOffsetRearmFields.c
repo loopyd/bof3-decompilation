@@ -23,7 +23,7 @@ extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 /* Distance helper of the shared main executable: it takes a signed position
  * pair and answers their distance as a halfword. This body adds 0x200 to the
  * answer with a plain 32-bit add and stores the result at halfword width. */
-extern s32 func_8015477C(s32 x, s32 y); /* @source 0x8015477C */
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Cue dispatcher of the shared main executable. */
 extern void func_8015DF18(u32 cue); /* @source 0x8015DF18 */
@@ -74,7 +74,7 @@ void stateOffsetRearmFields(void) {
   position = (u32 *)g_battle_work;
   position[13] = D_80149308[0] + position[3];
   position[14] = D_8014930C[0] + position[4];
-  *(s16 *)(g_battle_work + 0x3E) = func_8015477C(D_80149308[0], D_8014930C[0]) + 0x200;
+  *(s16 *)(g_battle_work + 0x3E) = sampleMapHeight(D_80149308[0], D_8014930C[0]) + 0x200;
   func_8015DF18(0x100);
   rearm = (u32 *)g_battle_work;
   ((u8 *)rearm)[0xB] = 0x34;

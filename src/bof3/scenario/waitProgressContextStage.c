@@ -6,7 +6,7 @@ extern u16 D_80143C40;
 extern s32 D_80143F7C;
 extern s32 D_80143F80;
 extern u16 D_80143F86;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80145029;
 extern u32 D_80145548;
 extern u16 D_80146258;
@@ -26,9 +26,9 @@ extern u8 D_80181EBA[];
 extern u8 D_80181EBB[];
 extern u8 g_ScenarioProgress;
 
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_80154FD8(u32 arg0);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -54,12 +54,12 @@ extern void dispatchSoundCue(u32 cue_id);
  * D_80145EC4/D_80145EC8 pair into D_80149308/D_8014930C and the D_80181BD8 byte
  * shifted left three into D_8014932E, then advances to 1. Sub-state 1, at zero
  * D_80149332, copies the pair into D_80143F7C/D_80143F80, stores the
- * func_8015477C answer into D_80143F86 and feeds its signed form to
+ * sampleMapHeight answer into D_80143F86 and feeds its signed form to
  * func_80154FD8, raises progress to 1 and advances to 2. Sub-state 2, at
  * progress 5, claims an object index, publishes it at scratchpad 0x1F800000 and
- * seeds that row of the 0x74-byte table at D_80143FC8 (+0 = 1, +5 = 0x51,
+ * seeds that row of the 0x74-byte table at recordTable (+0 = 1, +5 = 0x51,
  * +1 = 0, word 0x158000 at +0x34, word 0x418000 at +0x38 and the shifted
- * func_8015477C answer at +0x3C), then advances to 3. Sub-state 3, at progress
+ * sampleMapHeight answer at +0x3C), then advances to 3. Sub-state 3, at progress
  * 6, arms countdown D_80146876 with 0x20, advances to 4 and starts
  * func_8015D4F8 through D_80181EBA/D_80181EBB with 0x64 and 0x20; sub-state 4
  * decrements the countdown, and at zero runs func_801BFE34(0x1C8000, 0x418000,
@@ -114,8 +114,8 @@ void waitProgressContextStage(void) {
 
       D_80143F7C = D_80149308;
       D_80143F80 = D_8014930C;
-      D_80143F86 = func_8015477C(D_80149308, D_8014930C);
-      func_80154FD8((s16)func_8015477C(D_80149308, D_8014930C));
+      D_80143F86 = sampleMapHeight(D_80149308, D_8014930C);
+      func_80154FD8((s16)sampleMapHeight(D_80149308, D_8014930C));
       g_ScenarioProgress = 1;
       D_80146875 = 2;
       break;
@@ -128,17 +128,17 @@ void waitProgressContextStage(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_1F800000 = object_index;
       if (object_index != 0xffu) {
-        row = &D_80143FC8[(u32)object_index * 0x74u];
+        row = &recordTable[(u32)object_index * 0x74u];
         *(s32*)(row + 0x34) = 0x158000;
         row[0] = 1;
         row[5] = 0x51;
         row[1] = 0;
         *(s32*)(row + 0x38) = 0x418000;
         *(s32*)(row + 0x3c) =
-            (func_8015477C(*(s32*)(row + 0x34), 0x418000) << 16);
+            (sampleMapHeight(*(s32*)(row + 0x34), 0x418000) << 16);
       }
 
       D_80146875 = 3;
@@ -299,10 +299,10 @@ void waitProgressContextStage(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_1F800000 = object_index;
       if (object_index != 0xffu) {
-        row = &D_80143FC8[(u32)object_index * 0x74u];
+        row = &recordTable[(u32)object_index * 0x74u];
         row[0] = 1;
         row[5] = 0x63;
       }

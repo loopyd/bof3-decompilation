@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
 
@@ -16,7 +16,7 @@ extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
  * @residual none
  */
 void call801ReadyOtherwise(void) {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     clearQueuedSlotState();
   } else {
     func_8014D290();

@@ -64,7 +64,7 @@ extern u8 D_8014832E;
  * record mode named by its argument.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared front-end action helper of the main executable: it starts the action
  * its argument ids.
@@ -130,7 +130,7 @@ extern void func_801A78F8(void);
  * words 0x80000 and 0x530000 and kind 0x81.
  *
  * Sub-state 4 returns unless g_ScenarioProgress (0x80146864) reads 7, then
- * sets front-end mode 0xD through func_8014ECAC (0x8014ECAC) and advances the
+ * sets front-end mode 0xD through setFrontLocalMode (0x8014ECAC) and advances the
  * sub-state byte to 5. Sub-state 5 returns while the shared header gate
  * halfword D_80143C40 (0x80143C40) reads nonzero; otherwise it clears
  * D_8014832E, advances the sub-state byte to 7, raises bit 0 of D_80146871
@@ -139,7 +139,7 @@ extern void func_801A78F8(void);
  * func_80150224 and latches D_80143BB0 to 2.
  *
  * Sub-state 7 returns while D_80143BB0 reads 2, then sets front-end mode 0xE
- * through func_8014ECAC, arms D_8014832E to 0x1F and advances the sub-state
+ * through setFrontLocalMode, arms D_8014832E to 0x1F and advances the sub-state
  * byte to 8. Sub-state 8 returns while D_80143C40 reads nonzero, then stores 9
  * in both g_ScenarioProgress and D_80146875. Sub-state 9 returns unless
  * g_ScenarioProgress reads 0x14; otherwise it clears D_80146875, the shared
@@ -184,7 +184,7 @@ void runCue11SelectorContext(void) {
     if (g_ScenarioProgress != 7) {
       break;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     D_80146875 = 5;
     break;
   case 5:
@@ -203,7 +203,7 @@ void runCue11SelectorContext(void) {
     if (D_80143BB0 == 2) {
       break;
     }
-    func_8014ECAC(0xE);
+    setFrontLocalMode(0xE);
     D_8014832E = 0x1F;
     D_80146875 = 8;
     break;

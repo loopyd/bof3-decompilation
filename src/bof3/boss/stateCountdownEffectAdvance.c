@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * this payload's exact step publisher 0x800C1CDC already reads the same cell.
  * Its word at offset 0xE8 holds the pointer that this body reads an unsigned
  * halfword from on the zero-countdown arm. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared battle byte at 0x80146384 in main RAM, outside this overlay image and
  * bound through this target's generated undefined-syms map. This body forwards
@@ -80,7 +80,7 @@ void stateCountdownEffectAdvance(void) {
 
   work = D_1F800044;
   if (--work[9] == 0) {
-    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, D_801EB4E8, 0xE8u), 0u));
+    func_801E52F0(FIELD_REF(u16, FIELD_REF(u8 *, battleCurrentEnemyWork, 0xE8u), 0u));
   }
   work = D_1F800044;
   delta = *(s32 *)(work + 0x34) + *(s32 *)(work + 0xC);

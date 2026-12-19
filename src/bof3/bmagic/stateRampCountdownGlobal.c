@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined_syms_auto.txt already binds the address, so
  * the D_<ADDRESS> spelling needs no target-map row. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 void clearQueuedSlotState(void);
 
@@ -63,7 +63,7 @@ void stateRampCountdownGlobal(void) {
   if (g_battle_work[0x0A] == 0) {
     u8 *record;
 
-    record = D_801EB4E0;
+    record = record801EB4E0;
     record[0x0B] -= 1;
     clearQueuedSlotState();
   }

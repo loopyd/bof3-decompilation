@@ -53,12 +53,12 @@ segments:
     - c
     - stateSeedHeaderRecord
     - '@source: src/bof3/bmagic/stateSeedHeaderRecord.c'
-    - '@behavior: Work byte 2 handler, entry 1 of the thirteen-word run at 0x801F06DC. Copies shared battle record word 0x34 into work word 0x34, record word 0x38 into work word 0x38 and record word 0x3C plus 0x1600000 into work word 0x3C, then seeds work byte 0x25 = 0x1D, byte 0x26 = 0, byte 0x27 = 0x1A, byte 0x28 = 1, word 0x48 = 0, words 0x40 and 0x44 = 0x10000, tint bytes 0x5D to 0x5F = 0, byte 0x5C = 0, byte 0x2A = 0, byte 0x29 = 4, halfword 0x2C = 0 and byte 0x2B = 0. Requests resource 0 through func_8014D6B8 with work byte 0x24 cleared in the call delay slot, then sets work byte 0x5D to 0x10, clears work byte 0xB, seeds work byte 9 with 0xA, clears work byte 0xA and advances work byte 2. Takes no arguments and returns nothing.'
+    - '@behavior: Work byte 2 handler, entry 1 of the thirteen-word run at 0x801F06DC. Copies shared battle record word 0x34 into work word 0x34, record word 0x38 into work word 0x38 and record word 0x3C plus 0x1600000 into work word 0x3C, then seeds work byte 0x25 = 0x1D, byte 0x26 = 0, byte 0x27 = 0x1A, byte 0x28 = 1, word 0x48 = 0, words 0x40 and 0x44 = 0x10000, tint bytes 0x5D to 0x5F = 0, byte 0x5C = 0, byte 0x2A = 0, byte 0x29 = 4, halfword 0x2C = 0 and byte 0x2B = 0. Requests resource 0 through selectActiveWorkSequence with work byte 0x24 cleared in the call delay slot, then sets work byte 0x5D to 0x10, clears work byte 0xB, seeds work byte 9 with 0xA, clears work byte 0xA and advances work byte 2. Takes no arguments and returns nothing.'
   - - 1524
     - c
     - stateGrowCountdownRearm
     - '@source: src/bof3/bmagic/stateGrowCountdownRearm.c'
-    - '@behavior: Work byte 2 handler, entry 2 of the thirteen-word run at 0x801F06DC. Calls the shared readiness helper func_8014DAEC with no arguments and discards the answer, adds 0xC to work byte 0xB, decrements work byte 9 at byte width and returns when the truncated count is non-zero. On zero it stores 0x1E back into work byte 9, stores 3 into work byte 0xA and increments work byte 2, each over a fresh read of the pointer cell. Takes no arguments and returns nothing.'
+    - '@behavior: Work byte 2 handler, entry 2 of the thirteen-word run at 0x801F06DC. Calls the shared readiness helper stepActiveWorkSequence with no arguments and discards the answer, adds 0xC to work byte 0xB, decrements work byte 9 at byte width and returns when the truncated count is non-zero. On zero it stores 0x1E back into work byte 9, stores 3 into work byte 0xA and increments work byte 2, each over a fresh read of the pointer cell. Takes no arguments and returns nothing.'
   - - 1684
     - c
     - decrementCountdownStampSlots

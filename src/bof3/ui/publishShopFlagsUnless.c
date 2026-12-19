@@ -4,17 +4,17 @@
  * @behavior shop UI phase step at entry 0 of the phase step table D_801E5360,
  *           which dispatchUiPhaseTable2 dispatches with the UI phase byte D_80148651 as
  *           index. It first tests the shared flag tester func_8015B5D4 over the
- *           main-RAM flag bank base D_80144F28 with the flag id 0x77: a nonzero
+ *           main-RAM flag bank base exeFlagBank with the flag id 0x77: a nonzero
  *           return aborts the step by selecting entry 6 of the same table (the
  *           gated UI reset setUiFlagsGated) through the phase byte and starting
  *           the action 0xEF through func_80150224. Otherwise it clears that
  *           same flag through func_8015B580 with the bank base and 0x77, except
- *           while the shared scenario-state byte D_80146870 reads 0xE and flag 5
+ *           while the shared scenario-state byte scenarioState reads 0xE and flag 5
  *           of the shared work-context word D_8014686C passes the same tester.
  *           It then publishes the main-exe per-row flag func_8016B344(0, row)
  *           of the four rows 0 through 3 into the overlay halfword table
  *           D_801E6100, sets up every nonzero row through func_8016B968(0,
- *           row), switches the frontend-local mode through func_8014ECAC with
+ *           row), switches the frontend-local mode through setFrontLocalMode with
  *           the constant 0 and finally advances the UI phase byte by one, which
  *           hands the step to entry 1 func_801D62DC.
  * @status exact
@@ -26,13 +26,13 @@ void publishShopFlagsUnless(void) {
   s16 i;
   s16 flag;
 
-  if (func_8015B5D4((u32)&D_80144F28, 0x77) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x77) != 0) {
     D_80148651 = 6;
     func_80150224(0xEF);
     return;
   }
-  if (D_80146870 != 0xE || func_8015B5D4(D_8014686C, 5) == 0) {
-    func_8015B580(&D_80144F28, 0x77);
+  if (scenarioState != 0xE || func_8015B5D4(D_8014686C, 5) == 0) {
+    func_8015B580(&exeFlagBank, 0x77);
   }
   /* The four-row publish below is the same walk the sub-step handler
    * renderStripTimerExpiry performs, and its
@@ -44,7 +44,7 @@ void publishShopFlagsUnless(void) {
       func_8016B968(0, i);
     }
   }
-  func_8014ECAC(0);
+  setFrontLocalMode(0);
   /* The original materializes the phase-byte address once and reuses that base
    * for the increment load and store (lui+addiu / lbu / sb through one
    * register), which a direct D_80148651 += 1 does not: that spelling stores

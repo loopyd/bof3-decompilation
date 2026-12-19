@@ -7,12 +7,12 @@ extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
 /* Signed scenario-state byte (the first byte of the etc/game scenario-state
  * record), taken with `lb` and tested against 8, so the declaration keeps the
  * s8 width this target's initArea source already gives it. */
-extern s8 D_80146870; /* @source 0x80146870 @kind data */
+extern s8 scenarioState; /* @source 0x80146870 @kind data */
 
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
  * 0x801C84BC handler table with this byte and the world overlays publish their
  * next state entry here. The original stores it with one `sb`. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* @source 0x801F3378
  * @behavior Selects the shared state-entry byte 0x801448EB from the signed
@@ -52,10 +52,10 @@ s32 selectStateMatchedArguments(u16 arg0,
     return 0;
   }
   if (D_80145E98 == 1) {
-    if (D_80146870 >= 8) {
-      D_801448EB = 0x1A;
+    if (scenarioState >= 8) {
+      uiMode = 0x1A;
     } else {
-      D_801448EB = 6;
+      uiMode = 6;
     }
     return 1;
   }

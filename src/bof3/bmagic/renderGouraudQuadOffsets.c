@@ -4,7 +4,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 D_80149308; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern void func_801DD350(s32 work); /* @source 0x801DD350 */
 extern void linkGridPrimitive(s32 x, s32 y, s32 mode, s32 size); /* @source 0x80155A08 */
 extern s32 GetGraphType(void);
@@ -61,7 +61,7 @@ void renderGouraudQuadOffsets(void) {
   *(s32 *)(work2 + 0x10) = -0x1000;
   func_801DD350((s32)work2);
   work3 = g_battle_work;
-  shape = D_1F800014;
+  shape = scratchpadVectors;
   shape[0].vx = ((*(s32 *)(work3 + 0x34) + *(s32 *)(work3 + 0xC)) >> 9) - 0x4000;
   SPAD_REF(s16, 0x16u) = ((*(s32 *)(work3 + 0x38) + *(s32 *)(work3 + 0x10)) >> 9) - 0x4000;
   SPAD_REF(s16, 0x18u) = -*(s16 *)(work3 + 0x3E) / 2;

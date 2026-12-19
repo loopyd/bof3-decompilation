@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 void func_8015D71C(u32 arg0);
 
 /* Shared main-executable service, bound by this target's map row. */
@@ -33,7 +33,7 @@ extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
 /* Class byte +0x79 of the same 0x140-byte local work records. The original
  * reaches it with its own displacement (lui $at,%hi / addu $at,$at,index /
  * lbu %lo), so it keeps a flat symbol instead of the record pointer above. */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind data */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
 
 /* State byte and work-pointer word of the queued action-slot store at
  * 0x801EC330, whose 0x78-byte stride these two accesses scale by. The original
@@ -59,7 +59,7 @@ extern u8 D_801EC3A4[]; /* @source 0x801EC3A4 @kind data */
  *           reads the battle target byte 0x80146374, saves the scratchpad cell,
  *           publishes the 0x140-byte-stride local work record D_80145E90 +
  *           battler * 0x140 at that cell and polls the readiness helper
- *           func_8014DAEC. When the helper answers zero the body restores the
+ *           stepActiveWorkSequence. When the helper answers zero the body restores the
  *           saved work object and returns. Otherwise it re-reads the cell,
  *           raises bit 0x40 of the published record's byte 0, restores the saved
  *           work object, clears that object's byte 0xB, claims a battle
@@ -87,7 +87,7 @@ void decrementCountdownClaimSlot(void) {
     countdown = work[9] - 1;
     work[9] = countdown;
     if (countdown == 0) {
-        if (D_80145F09[D_80146384 * 0x140] == 0) {
+        if (workRecordField79Table[D_80146384 * 0x140] == 0) {
             func_8015D71C(0x100);
         } else {
             func_8015D71C(0x101);
@@ -95,7 +95,7 @@ void decrementCountdownClaimSlot(void) {
     }
     saved = g_battle_work;
     g_battle_work = &D_80145E90[D_80146374 * 0x140];
-    if (func_8014DAEC() == 0) {
+    if (stepActiveWorkSequence() == 0) {
         g_battle_work = saved;
     } else {
         g_battle_work[0] |= 0x40;

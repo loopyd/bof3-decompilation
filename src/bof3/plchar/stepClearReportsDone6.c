@@ -26,14 +26,14 @@ extern u8 D_80143BB0;
  * this body test, so the returned byte is kept as the answer.
  * @source 0x8014DAEC
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper of the shared main executable,
  * outside this payload: it takes one id, which this body reads from work byte
  * 0x08, and its answer is discarded.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the shared main executable, outside this
  * payload; this body runs it on the third arm and discards any result.
@@ -55,11 +55,11 @@ extern void advanceFrontWorkSequence(void);
  *           dispatches on the unsigned work byte 0x0B and keeps one done flag
  *           across the dispatch, which is why that flag survives the calls in a
  *           callee-saved register. When byte 0x0B reads zero the body only polls
- *           the shared readiness helper func_8014DAEC and reports done as soon
+ *           the shared readiness helper stepActiveWorkSequence and reports done as soon
  *           as that helper answers nonzero. When byte 0x0B reads one the body
  *           polls the same helper and, once that helper answers nonzero, passes
  *           the unsigned work byte 0x08 to the shared resource request helper
- *           func_8014D6B8 and writes 2 into byte 0x0B so the next dispatch takes
+ *           selectActiveWorkSequence and writes 2 into byte 0x0B so the next dispatch takes
  *           the third arm; this arm never reports done. For every other nonzero
  *           value the body runs the shared no-argument update helper
  *           advanceFrontWorkSequence and reports done whenever the state byte 0x80143BB0
@@ -86,4 +86,4 @@ extern void advanceFrontWorkSequence(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone6,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)
+    stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

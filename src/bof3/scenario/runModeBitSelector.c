@@ -124,7 +124,7 @@ extern void func_8015C088(void);
 /* Shared front-end mode setter of the main executable.
  * @source 0x8014ECAC @kind function
  */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared resident sound-cue dispatcher of the main executable.
  * @source 0x8015DF18 @kind function

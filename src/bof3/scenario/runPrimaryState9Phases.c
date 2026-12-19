@@ -20,7 +20,7 @@ extern u16 D_80143C40;
 extern u8 D_8014832E;
 
 void func_801BE1B0(u32 arg0);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_801C16B8(void);
 void func_801C7A54(s32 arg0);
 void func_80150224(s32 arg0);
@@ -60,14 +60,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *           D_80146871 and runs resolveFrontSelection with seed 0x57, context words
  *           0x310000 and 0x2D0000 and kind 4. State 15 runs func_801BE1B0 with
  *           mode 0x0B and arms secondary state 0x10. State 16, at progress 0x14,
- *           runs func_8014ECAC with mode 0x0D, sets flag bit 0x20 of D_8014686C
+ *           runs setFrontLocalMode with mode 0x0D, sets flag bit 0x20 of D_8014686C
  *           through func_8015B580 and arms secondary state 0x11. State 17, once
  *           the header gate halfword D_80143C40 reads zero, clears the shared
  *           effect bank byte D_8014832E, queues front-end action 0x2B through
  *           func_80150224, latches the phase byte D_80143BB0 to 2 and arms
  *           secondary state 0x12. State 20 runs func_801BE1B0 with mode 0x0D and
  *           arms secondary state 0x15. State 21, at progress 2, runs
- *           func_8014ECAC with mode 0x0D, sets flag bit 0x20 of D_8014686C
+ *           setFrontLocalMode with mode 0x0D, sets flag bit 0x20 of D_8014686C
  *           through func_8015B580 and arms secondary state 0x16. State 22, once
  *           D_80143C40 reads zero, clears D_8014832E, queues front-end action
  *           0x29 through func_80150224, latches D_80143BB0 to 2 and arms
@@ -148,7 +148,7 @@ void runPrimaryState9Phases(
 
     case 16:
       if (g_ScenarioProgress == 0x14u) {
-        func_8014ECAC(0xDu);
+        setFrontLocalMode(0xDu);
         func_8015B580(D_8014686C, 0x20);
         D_80146875 = 0x11u;
       }
@@ -170,7 +170,7 @@ void runPrimaryState9Phases(
 
     case 21:
       if (g_ScenarioProgress == 2u) {
-        func_8014ECAC(0xDu);
+        setFrontLocalMode(0xDu);
         func_8015B580(D_8014686C, 0x20);
         D_80146875 = 0x16u;
       }

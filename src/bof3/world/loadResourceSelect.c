@@ -1,6 +1,6 @@
 #include "bof3/world/area00813_internal.h"
 
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @behavior Selects disabled mode when the shared high-bit flag is set;
  * otherwise installs and enables the area resource, then selects mode 2.
@@ -21,7 +21,7 @@ void loadResourceSelect(void) {
   currentState = &areaState;
   g_areaWork = &areaState;
   D_801460E8 |= 0x40;
-  func_8014D6B8(0x10);
+  selectActiveWorkSequence(0x10);
   D_80146866 = 1;
   g_areaWork = previous;
   previous->mode = 2;

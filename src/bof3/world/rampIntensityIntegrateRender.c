@@ -6,7 +6,7 @@ void func_801AFE18(void* arg0);
 
 /* 0x8015477C — shared helper over the word pair passed as (x, y); this overlay
  * publishes its result as a 0x10000-scaled record word. */
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* 0x801F2FC4 — this overlay's per-record emitter: it builds one translucent
  * sprite quad from the intensity byte at +0x03, the angle halfword at +0x04 and
@@ -44,7 +44,7 @@ typedef struct Area12513WorkRecord {
  *           until the counter reaches 0x20 and the lead byte is cleared; then it
  *           adds the velocity word at +0x18 to the position word at +0x08,
  *           advances the angle halfword at +0x04 by 8, adds the velocity word at
- *           +0x1C to the position word at +0x0C, stores func_8015477C of the two
+ *           +0x1C to the position word at +0x0C, stores sampleMapHeight of the two
  *           position words shifted left 16 into the word at +0x10, and calls
  *           this overlay's record emitter
  *           renderSemiTransparentQuad with the
@@ -93,7 +93,7 @@ s32 rampIntensityIntegrateRender(
       record->angle_04 += 8;
       y = record->position_0c + record->velocity_1c;
       record->position_0c = y;
-      record->scaled_10 = func_8015477C(record->position_08, y) << 16;
+      record->scaled_10 = sampleMapHeight(record->position_08, y) << 16;
       renderSemiTransparentQuad(record);
     }
     record++;

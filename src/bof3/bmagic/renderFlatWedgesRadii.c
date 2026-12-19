@@ -19,7 +19,7 @@ extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
 /* Scratchpad quad base at 0x1F800014: the four 8-byte vertices the projection
  * call reads, the first of which the original also names with a `lui`/`addiu`
  * pair and derives the second vertex from. */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase in the fixed-point scale the `>> 12` products undo. Both are
@@ -144,7 +144,7 @@ void renderFlatWedgesRadii(
   SPAD_REF(u16, 0x0Au) = FIELD_REF(s8, work, 0x5F) * work[0xA];
 
   step = 0;
-  shape = (SVECTOR *)&D_1F800014;
+  shape = (SVECTOR *)&scratchpadVectors;
   mid = shape + 2;
   outer = 0x332;
   phaseB = 0;

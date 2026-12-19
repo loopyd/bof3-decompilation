@@ -37,7 +37,7 @@ extern u8 D_801EB720[]; /* @source 0x801EB720 @kind data */
 
 /* Shared battle work-record pointer cell at 0x801EB4E0 in main-executable RAM.
  * Only its byte 8 is read here, after a store that may alias the cell. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-RAM byte at 0x801462EA, tested before the closing slot is
  * claimed. */
@@ -149,7 +149,7 @@ void stateSlotsActingHead(
   offset = slot * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
-  rec = D_801EB4E0;
+  rec = record801EB4E0;
   *(u32 *)&D_801EC3A4[offset] = (u32)published;
   D_801EC338[offset] = rec[8];
   g_battle_work[0xB]++;

@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * Magic01703_801EF694 declares the same unsigned byte return. This call site
  * discards the answer, which is why the original issues the jal with a nop in
  * its delay slot and never tests $v0. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EF5A4
  * @behavior Entry 8 of the code-pointer run at 0x801EEC04..0x801EEC47, the
@@ -25,7 +25,7 @@ extern u8 func_8014DAEC(void);
  *           run's first six entries into its own frame, so no instruction of
  *           this payload reads entry 8 and the word is the span's only incoming
  *           path that the payload itself carries. The body first invokes the
- *           shared readiness helper func_8014DAEC with no arguments and
+ *           shared readiness helper stepActiveWorkSequence with no arguments and
  *           discards the returned byte (jal with a nop delay slot, no test on
  *           $v0 afterwards). It then materializes the work-object pointer cell
  *           at 0x1F800044 (lui $v1,0x1F80 / lw $v1,0x44($v1)), decrements that
@@ -59,7 +59,7 @@ void callHelperDecrementStep(
   u8 countdown;
   u8 *object;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   work = D_1F800044;
   countdown = work[9] - 1;
   work[9] = countdown;

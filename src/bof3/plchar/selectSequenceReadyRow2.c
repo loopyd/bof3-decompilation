@@ -23,7 +23,7 @@ extern u8 D_80143FD2[];
  * original keeps only the low byte of its answer as the ready test, and this
  * target's step handlers 0x801CF32C and 0x801D0268 declare the same prototype.
  */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * step handler 0x801CF75C of this target and 0x801D00CC of PLP016 declare the
@@ -43,7 +43,7 @@ void func_8015DF18(u32 arg0);
  *           of the thirty-word handler run based at 0x801D0988, so it is the
  *           byte-3 step index 1 counted from that run's dispatcher base
  *           0x801D09C4; no jal in this payload names it. It first runs the
- *           shared readiness helper func_8014DAEC and keeps only the low byte
+ *           shared readiness helper stepActiveWorkSequence and keeps only the low byte
  *           of that answer as a ready test. While the helper reports ready the
  *           step passes the work record's unsigned byte 8 to the shared
  *           work-sequence selector func_8014D8D4 and writes 2 into work byte 3,
@@ -77,7 +77,7 @@ void func_8015DF18(u32 arg0);
  */
 void selectSequenceReadyRow2(
     void) {
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     func_8014D8D4(D_1F800044[8]);
     D_1F800044[3] = 2;
   } else if (D_1F800044[0x0A] != 0) {

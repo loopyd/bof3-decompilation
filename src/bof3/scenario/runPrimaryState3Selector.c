@@ -17,7 +17,7 @@ extern u8 D_80143BB0;
  * sub-state 9 raises it and sub-state 26 clears it. */
 extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the claim arm publishes the index
- * func_8019601C answers there and re-reads it for every record store, because a
+ * findFreeRecord answers there and re-reads it for every record store, because a
  * store through the record table may alias the slot itself. */
 extern u8 D_1F800000[];
 extern u8 D_80146865;
@@ -55,7 +55,7 @@ extern u8 D_80145029;
  * row offset for each access.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector seeded with 0x13 by the claim arm.
  * @source 0x80143FCD @kind unknown
  */
@@ -81,14 +81,14 @@ extern u8 D_80144034[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 /* Shared cue-and-mode helpers the sequence arms run. */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_80150224(u32 arg0);
 void func_8015C058(void);
 void func_8015C088(void);
@@ -118,7 +118,7 @@ void func_801C7A54(s32 arg0);
  * Sub-state 0, once the gate halfword D_80143C40 reads zero, requests action 1
  * through func_80150224, parks the mode byte D_80143BB0 at 2 and advances to 1.
  * Sub-state 1, while the mode byte reads anything but 2, selects local mode 1
- * through func_8014ECAC, arms the effect bank byte D_8014832E with 0x1F, runs
+ * through setFrontLocalMode, arms the effect bank byte D_8014832E with 0x1F, runs
  * func_801BE1B0(0) and func_801C601C(0) and advances to 2. Sub-state 2 waits for
  * progress 0x22, clears the effect bank byte, runs func_8015DF18(0x203), arms
  * the countdown D_80146876 with 0x2D and advances to 3. Sub-state 3 ticks that
@@ -128,7 +128,7 @@ void func_801C7A54(s32 arg0);
  * to 4. Sub-state 4, once the gate halfword clears, ticks the countdown and
  * once it reads zero selects local mode 1, arms the effect bank byte with
  * 0x1F, stores 1 in the progress byte and advances to 5. Sub-state 5 waits for
- * progress 2, asks the shared allocator func_8019601C for a front-end record
+ * progress 2, asks the shared allocator findFreeRecord for a front-end record
  * index, publishes it in scratchpad byte 0 and, unless the byte reads 0xFF,
  * seeds the 0x74-byte row it selects with byte 0 = 1, byte 5 = 0x13, word 0x64
  * = -0x2AA, word 0x68 = the shared coordinate halfword D_801492DA, word 0x6C =
@@ -192,7 +192,7 @@ void runPrimaryState3Selector(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     func_801BE1B0(0);
     func_801C601C(0);
@@ -227,7 +227,7 @@ void runPrimaryState3Selector(void) {
       *countdown = *countdown - 1;
       break;
     }
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     g_ScenarioProgress = 1;
     D_80146875 = 5;
@@ -236,11 +236,11 @@ void runPrimaryState3Selector(void) {
     if (g_ScenarioProgress != 2u) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
       *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x2AA;
       *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;
@@ -313,7 +313,7 @@ void runPrimaryState3Selector(void) {
       D_80149308 = D_80146004;
       D_8014930C = D_80146008;
     } else {
-      func_8014ECAC(0);
+      setFrontLocalMode(0);
       D_80146875 = 0x14;
     }
     break;
@@ -381,7 +381,7 @@ void runPrimaryState3Selector(void) {
     if (D_80143BB0 == 2u) {
       break;
     }
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     func_801C16B8();
     g_ScenarioProgress = 0x51;

@@ -7,7 +7,7 @@
  *           func_8015D5D8. A selection index other than 0xFF then stages the
  *           0x80181EB8 entry it selects into the EMI loader state record: the
  *           entry effect bytes go to D_80146855/D_80146856, the 0x20 transfer
- *           bit of D_80146854 is raised (with the 0x40 bit as well while
+ *           bit of emiLoaderState is raised (with the 0x40 bit as well while
  *           battleStateFlags carries bit 0x10), and the entry stream slot is
  *           published at streamSlotOrTimer and started through func_80161FDC. A 0xFF
  *           selection raises bit 0x08 of battleStateFlags instead. Every path that
@@ -50,13 +50,13 @@ void audioSelectionEmiStream(void) {
       func_8015D5D8();
       selection = frontSelection;
       if (selection != 0xFFu) {
-        loaderState = D_80146854;
+        loaderState = emiLoaderState;
         D_80146855 = D_80181EBA[selection * 4];
-        D_80146854 = loaderState | 0x20u;
+        emiLoaderState = loaderState | 0x20u;
         gate = battleStateFlags;
         D_80146856 = D_80181EBB[selection * 4];
         if ((gate & 0x10u) != 0u) {
-          D_80146854 = loaderState | 0x60u;
+          emiLoaderState = loaderState | 0x60u;
         }
         slot = D_80181EB8[selection * 2];
         streamSlotOrTimer = slot;

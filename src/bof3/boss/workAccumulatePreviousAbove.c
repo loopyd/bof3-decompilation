@@ -7,7 +7,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * address, and every access here is byte-addressed, so the declaration keeps
  * the byte view only. The roles of its bytes +1 and +2 are not established, so
  * they stay offset-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-program helper the whole boss archive family calls: it returns
  * the distance between the fixed-point position pair it takes as (x, z). This
@@ -15,7 +15,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * signed halfword without a sign-extension pair, so the return type is the full
  * `s32` here and the width belongs to this use site. This target's generated
  * undefined_funcs_auto.txt binds the address, so it needs no map row. */
-extern s32 func_8015477C(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Shared main-executable helper of this overlay's step, called without
  * arguments. Its role is not established, so it keeps its address-anchored
@@ -34,7 +34,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  *           second load of that address rather than a copy of the value the
  *           update stores, because the halfword statement precedes the update
  *           in the body and its own store may alias the word. It re-reads
- *           halfword 0x3E as a signed value, takes the func_8015477C distance
+ *           halfword 0x3E as a signed value, takes the sampleMapHeight distance
  *           of the record's position word pair at 0x34 and 0x38, and when that
  *           distance plus 0x1000 is still below the accumulated halfword, it
  *           stores 5 into byte +1 of the shared battle work record at
@@ -70,7 +70,7 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  *           source.
  *
  *           The comparison's operand order is load-bearing. With the call
- *           first (`func_8015477C(...) + 0x1000 < *(s16 *)(work + 0x3E)`) the
+ *           first (`sampleMapHeight(...) + 0x1000 < *(s16 *)(work + 0x3E)`) the
  *           build measured 18 of 35 instructions at four bytes under: the
  *           signed halfword load sank below the call, so the record pointer
  *           outlived it and took a callee-saved register, and the word 0x14
@@ -95,9 +95,9 @@ void workAccumulatePreviousAbove(
   *(u16 *)(work + 0x3E) += *(u32 *)(work + 0x14);
   *(u32 *)(work + 0x14) += *(u32 *)(work + 0x20);
   if (*(s16 *)(work + 0x3E) >
-      func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x1000) {
-    D_801EB4E0[1] = 5;
-    D_801EB4E0[2] = 0;
+      sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x1000) {
+    record801EB4E0[1] = 5;
+    record801EB4E0[2] = 0;
     clearQueuedSlotState();
   }
 }

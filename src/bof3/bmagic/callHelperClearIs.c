@@ -25,7 +25,7 @@ extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * BmagicMagic00800_801F04DC) read the same record's byte 0; splat binds the
  * address through this target's generated undefined_syms_auto.txt, so no
  * target-map row is added here. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EEF6C
  * @behavior Work byte 1 state 1 of this overlay: entry 1 of the four-entry
@@ -50,7 +50,7 @@ void callHelperClearIs(
     void) {
   if (g_battle_work[0xB] == 0xFF) {
     func_800AEF98(4, 0);
-    D_801EB4E0[0] &= 0xBF;
+    record801EB4E0[0] &= 0xBF;
     g_battle_work[1]++;
   }
 }

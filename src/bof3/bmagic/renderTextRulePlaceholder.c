@@ -6,14 +6,14 @@
  * and each table pads its rows to its own width: this body scales the code byte
  * by 18 for the default table, by 24, 22 and 20 for kinds 1, 2 and 3. The
  * neighbours in this tree prove the string role: the exact area03004 lift
- * drawSlidingEntryLabelAndAmountSummaryWorld00Area03004 copies the 18-byte row D_801C8964[id + 0x38] up to its zero
+ * drawSlidingEntryLabelAndAmountSummaryWorld00Area03004 copies the 18-byte row ITEM_OBJECTS[id + 0x38] up to its zero
  * byte into the UI text buffer, and drawAlternatingNameAndQueueIconStripWorld00Area03004_801D1F38
- * hands the 20-byte row D_801C9E7C[index * 20] to func_8014F800 as a 0xC-cell
+ * hands the 20-byte row D_801C9E7C[index * 20] to drawEncodedTextAt as a 0xC-cell
  * text run. All four addresses resolve through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added.
  * @source 0x801C8964 @kind table
  */
-extern u8 D_801C8964[];
+extern u8 ITEM_OBJECTS[];
 
 /* @source 0x801C90DC @kind table */
 extern u8 D_801C90DC[];
@@ -34,7 +34,7 @@ extern u8 D_801C9E7C[];
 extern u8 D_801F0B8C[];
 
 /* Main-executable row width query: the low byte of its answer is the cell count
- * the shared text submitter func_8014F800 takes. The exact shop00 lift
+ * the shared text submitter drawEncodedTextAt takes. The exact shop00 lift
  * drawShopEquipPanel calls it with one record pointer per slot, masks the answer
  * with 0xFF and passes it in that same argument, so the return stays word-wide
  * and the argument stays the row address it receives. */
@@ -57,10 +57,10 @@ void renderAsciiCellsPen1(u8* text, s32 x, s32 y);
  *           tables by the kind byte (second argument): 1 takes the 24-byte rows
  *           of D_801C90DC, 2 the 22-byte rows of D_801C98A4 and 3 the 20-byte
  *           rows of D_801C9E7C, while kind 0 shares the default arm that takes
- *           the 18-byte rows of D_801C8964; every larger kind lands there too.
+ *           the 18-byte rows of ITEM_OBJECTS; every larger kind lands there too.
  *           All four rows are scaled by the low byte of the first argument. It
  *           queries the selected row through func_801AF20C and submits it
- *           through the shared text submitter func_8014F800 as (0x70, y, 0,
+ *           through the shared text submitter drawEncodedTextAt as (0x70, y, 0,
  *           count & 0xFF, row), so the queried low byte is the submitted cell
  *           count and the row address is that call's fifth argument.
  *           With that byte clear it submits the twelve-glyph 0x5C rule
@@ -88,7 +88,7 @@ void renderTextRulePlaceholder(
         addr = (u32)code << 3;
         addr += code;
         addr <<= 1;
-        addr += (u32)D_801C8964;
+        addr += (u32)ITEM_OBJECTS;
         break;
       case 1:
         addr = (u32)code << 1;
@@ -113,7 +113,7 @@ void renderTextRulePlaceholder(
     }
     row = (u8*)addr;
     count = func_801AF20C(row);
-    func_8014F800(0x70, (s16)y, 0, count & 0xFF, (u32)row);
+    drawEncodedTextAt(0x70, (s16)y, 0, count & 0xFF, (u32)row);
   } else {
     renderAsciiCellsPen1(D_801F0B8C, 0x70, (s16)y);
   }

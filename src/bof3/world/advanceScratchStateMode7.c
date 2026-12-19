@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 
 /* @source 0x801F2F3C
  * @behavior Overlay work-record handoff: saves the work-record pointer
@@ -33,8 +33,8 @@ void advanceScratchStateMode7(void) {
   slots = SPAD_PTR_TABLE(u8);
   saved = slots[0x11];
   slots = SPAD_PTR_TABLE(u8);
-  slots[0x11] = (u8*)&D_80146888;
-  work = (u8*)&D_80146888;
+  slots[0x11] = (u8*)&workRecordTable;
+  work = (u8*)&workRecordTable;
   do {
     FIELD_REF(u32, work, 0x34) += 0x4000;
     i += 1u;

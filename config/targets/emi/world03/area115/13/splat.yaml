@@ -140,7 +140,7 @@ segments:
     - c
     - renderSpriteMainRam
     - '@source: src/bof3/world/renderSpriteMainRam4.c'
-    - '@behavior: Draws the two-entry sprite frame unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: entry 4 of the local semi-transparent sprite emitter 0x801F39DC at the two signed coordinates and entry 5 at x + 0x80 with the same y, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three work-byte-3 handlers 0x801F3754, 0x801F382C and 0x801F392C pass mode 0x5C and the signed work halfword 0x30 as the two arguments. Takes x and y and returns nothing.'
+    - '@behavior: Draws the two-entry sprite frame unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: entry 4 of the local semi-transparent sprite emitter 0x801F39DC at the two signed coordinates and entry 5 at x + 0x80 with the same y, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt. The three work-byte-3 handlers 0x801F3754, 0x801F382C and 0x801F392C pass mode 0x5C and the signed work halfword 0x30 as the two arguments. Takes x and y and returns nothing.'
   - - 5496
     - c
     - dispatchWorkStepHandler4

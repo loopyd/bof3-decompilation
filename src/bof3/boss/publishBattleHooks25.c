@@ -3,9 +3,9 @@
 typedef void (*Boss02416Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the overlay's
- * state switch: it tests the 0x2 bit of D_80146328 and, while it is set, stores
+ * state switch: it tests the 0x2 bit of battleStateFlags and, while it is set, stores
  * 5 into g_ScenarioProgress, stores 0x44 into D_80145029, sets the 0x8 bit of
- * D_80146328 and calls func_801DDED8, and otherwise calls func_801DDF00. The
+ * battleStateFlags and calls func_801DDED8, and otherwise calls func_801DDF00. The
  * second calls the main-program helper at 0x800AC934 with argument 3; the third
  * returns a zero result, which the void slot type drops. */
 void setFlaggedAction(void);
@@ -21,9 +21,9 @@ extern Boss02416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C19E8
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * setFlaggedAction (state switch: tests the 0x2 bit of D_80146328 and, while it is
+ * setFlaggedAction (state switch: tests the 0x2 bit of battleStateFlags and, while it is
  * set, stores 5 into g_ScenarioProgress, stores 0x44 into D_80145029, sets the
- * 0x8 bit of D_80146328 and calls func_801DDED8, and otherwise calls
+ * 0x8 bit of battleStateFlags and calls func_801DDED8, and otherwise calls
  * func_801DDF00) into 0x801463A4, the thin wrapper
  * invokeHelperArg1 (calls 0x800AC934 with argument 3) into
  * 0x801463A8, and the zero-result accessor

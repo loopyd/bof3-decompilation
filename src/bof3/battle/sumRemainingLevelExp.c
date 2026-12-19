@@ -18,7 +18,7 @@ extern u8 D_80144970[]; /* @source 0x80144970 @kind unknown */
 /* Kind byte +0x79 of the 0x140-byte battle work records that run from
  * 0x80145E90; the original reaches the byte of record `battler` as
  * 0x80145F09 + battler * 0x140, so it is bound as a flat byte run. */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 
 /* The lookup result selects a character row. The Battle03 routine at
  * this address maps seven to zero. The numeric declaration keeps the
@@ -53,7 +53,7 @@ s32 sumRemainingLevelExp(u8 battler) {
   u32 experience;
 
   total = 0;
-  selected = func_801DD7AC(D_80145F09[battler * 320]);
+  selected = func_801DD7AC(workRecordField79Table[battler * 320]);
   i = 0;
   {
     u8 row = selected;

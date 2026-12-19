@@ -6,7 +6,7 @@
  *           strip emitter renderPanelStrip with the panel x constant 0x14, the
  *           phase-relative second argument (0x12 - phaseTimer * 20) masked with
  *           0xFFFE, the height constant 0x118, the constant 0x13 and the
- *           main-RAM CLUT-bank byte D_80144952 as the fifth argument. It then
+ *           main-RAM CLUT-bank byte clutBank as the fifth argument. It then
  *           decrements the frame timer phaseTimer through its address and,
  *           when the decremented byte reaches zero, arms the work-block byte
  *           D_8014865B with 1, advances the UI sub-step byte D_80148652 by one
@@ -25,7 +25,7 @@ void retreatPanelStripStep(void) {
    * the strip-coordinate load, the countdown load and the countdown store
    * (lui+addiu / lbu / sb through one callee-saved register). */
   timer = &phaseTimer;
-  renderPanelStrip(0x14, (0x12 - *timer * 20) & 0xFFFE, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, (0x12 - *timer * 20) & 0xFFFE, 0x118, 0x13, clutBank);
   value = *timer - 1;
   *timer = value;
   if (value == 0) {

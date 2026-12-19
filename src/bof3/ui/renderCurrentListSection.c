@@ -14,7 +14,7 @@ extern u8 D_801D19F4; /* @source 0x801D19F4 @kind data */
  * cancel mask; 0x80145AD4 is the shared text buffer this function prints the
  * row fraction into, and 0x801F294C is the shared overlay step byte. The
  * overlay's own "%d/%d" format sits at the head of its payload at 0x801D0C04. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind data */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
 extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
 extern u8 D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
@@ -22,7 +22,7 @@ extern const char fractionFormat[]; /* @source 0x801D0C04 @kind data */
 extern u8 D_801F294C; /* @source 0x801F294C @kind data */
 
 /* @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* @source 0x801D1048 */
 extern void renderRemovalQueueRows(s16 arg0, s16 arg1, u8 arg2);
@@ -51,7 +51,7 @@ extern void renderPanelBackgroundTiles(u16 arg0, u16 arg1);
  *           renderPendingNotificationRows. It then formats the row counter as
  *           (cursor + 1)/total through the overlay format "%d/%d" at
  *           0x801D0C04 into the shared text buffer at 0x80145AD4 and draws it
- *           through func_80150098 at (0xEE, 0x2C). While the shared pad-state
+ *           through drawGlyphString at (0xEE, 0x2C). While the shared pad-state
  *           halfword at 0x80145AA8 carries 0x2000 it advances the cursor and
  *           wraps it to 0 once it reaches the total row count; while it carries
  *           0x8000 it decrements the cursor and wraps it below zero to
@@ -91,13 +91,13 @@ void renderCurrentListSection(void) {
     }
 
     row = D_801D19F0[0] + D_801D19F1 + D_801D19F2;
-    if (D_80145AA8 & 0x2000) {
+    if (GAME_FRONT_PAD_STATE & 0x2000) {
         D_801D19F4 = D_801D19F4 + 1;
         if ((s8)D_801D19F4 >= row) {
             D_801D19F4 = 0;
         }
     }
-    if (D_80145AA8 & 0x8000) {
+    if (GAME_FRONT_PAD_STATE & 0x8000) {
         D_801D19F4 = D_801D19F4 - 1;
         if ((s8)D_801D19F4 < 0) {
             D_801D19F4 = row - 1;
@@ -105,8 +105,8 @@ void renderCurrentListSection(void) {
     }
 
     sprintf((char *)D_80145AD4, fractionFormat, (s8)D_801D19F4 + 1, row);
-    func_80150098(0xEE, 0x2C, 0, D_80145AD4);
-    if (D_80145AA8 & (D_80145AC4 | D_80145AC2)) {
+    drawGlyphString(0xEE, 0x2C, 0, D_80145AD4);
+    if (GAME_FRONT_PAD_STATE & (D_80145AC4 | D_80145AC2)) {
         D_801F294C = D_801F294C + 1;
     }
 }

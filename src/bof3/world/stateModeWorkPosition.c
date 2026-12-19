@@ -2,7 +2,7 @@
 
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u8 *D_80148210; /* @source 0x80148210 @kind data */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* @source 0x801F3980 */
 extern u8 projectCueCellsProgress(s32 *x, s32 *y);
@@ -36,7 +36,7 @@ void stateModeWorkPosition(void) {
       advanceWorkCellColumn(x, y);
       if (SPAD_PTR_SLOT(s32, 0x44u)[0xD] == 0x858000) {
         FIELD_REF(u16, D_80148210, 0x0A) += 3;
-        D_801448EC = 0x2D;
+        fairyProgress = 0x2D;
       }
     }
   }

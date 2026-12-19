@@ -71,7 +71,7 @@ segments:
     - c
     - claimFrontEndRecords
     - '@source: src/bof3/world/claimFrontEndRecords.c'
-    - '@behavior: Handler entry 5 of the thirteen-word code-pointer run at 0x801F4268 inside textbin row stateHandlerData. Claims up to three free 0x74-byte front-end records through func_8019601C; each index other than the 0xFF table-full answer seeds row byte 0x00 = 1, handler selector at row byte 0x05 = 0xA6, row byte 0x06 = 1, 0 or 2 in the three claims, and row byte 0x07 with the work record slot computed from pointer cell 0x80146884 minus table base 0x80146888.'
+    - '@behavior: Handler entry 5 of the thirteen-word code-pointer run at 0x801F4268 inside textbin row stateHandlerData. Claims up to three free 0x74-byte front-end records through findFreeRecord; each index other than the 0xFF table-full answer seeds row byte 0x00 = 1, handler selector at row byte 0x05 = 0xA6, row byte 0x06 = 1, 0 or 2 in the three claims, and row byte 0x07 with the work record slot computed from pointer cell 0x80146884 minus table base 0x80146888.'
   - - 1928
     - c
     - stepAccumulatorsLevelTriple

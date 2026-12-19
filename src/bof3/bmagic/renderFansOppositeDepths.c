@@ -4,7 +4,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80000E; /* @source 0x1F80000E @kind data */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u8 tablePaletteColorRamp[]; /* @source 0x801F0C9C @kind data */
 extern u8 D_801F0C9D[]; /* @source 0x801F0C9D @kind data */
 extern u8 D_801F0C9E[]; /* @source 0x801F0C9E @kind data */
@@ -62,7 +62,7 @@ void renderFansOppositeDepths(void) {
        phase = next_phase) {
     scratch = &D_1F800002;
     radius = scratch - 1;
-    shape = (SVECTOR *)&D_1F800014;
+    shape = (SVECTOR *)&scratchpadVectors;
     scratch[0] = 80;
     scratch[-1] = 48;
     scratch[6] = (phase - g_battle_work[9]) / 8;
@@ -104,7 +104,7 @@ void renderFansOppositeDepths(void) {
   for (phase = g_battle_work[9]; phase < g_battle_work[9] + 32;
        phase = next_phase) {
     scratch = &D_1F80000E;
-    shape = (SVECTOR *)&D_1F800014;
+    shape = (SVECTOR *)&scratchpadVectors;
     scratch[0] = (phase - g_battle_work[9]) / 8;
     scratch[-3] = D_801F0CCC[g_battle_work[4] * 12 + scratch[0] * 3];
     scratch[-2] = D_801F0CCD[g_battle_work[4] * 12 + scratch[0] * 3];

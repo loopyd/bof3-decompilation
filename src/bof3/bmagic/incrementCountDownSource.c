@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern s32 D_1F800000; /* @source 0x1F800000 @kind data */
 extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
 extern s32 mathCosineFixed(s32 angle);
@@ -41,16 +41,16 @@ void incrementCountDownSource(void) {
     D_1F800000 = 0x28;
     sample = mathCosineFixed(*angle);
     FIELD_REF(u32, g_battle_work, 0x34) =
-        FIELD_REF(u32, D_801EB4E0, 0x34) + sample * D_1F800000;
+        FIELD_REF(u32, record801EB4E0, 0x34) + sample * D_1F800000;
     sample = mathSineFixed(*angle);
     step = sample * D_1F800000;
     tail = g_battle_work;
-    position = FIELD_REF(u32, D_801EB4E0, 0x38);
+    position = FIELD_REF(u32, record801EB4E0, 0x38);
     countdown = tail[0xA] - 1;
     tail[0xA] = countdown;
     FIELD_REF(u32, tail, 0x38) = position + step;
     if (countdown == 0) {
-        D_801EB4E0[0xB]++;
+        record801EB4E0[0xB]++;
         clearQueuedSlotState();
     }
 }

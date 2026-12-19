@@ -17,7 +17,7 @@ extern u8 D_80145024; /* @source 0x80145024 @kind unknown */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern const DrawMaskedMarkerLayerEntry D_801F53CC[]; /* @source 0x801F53CC @kind unknown */
 
-void func_8014E5A0(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1);
 void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 u8 func_801B6610(s16 arg0, s16 arg1);
@@ -29,7 +29,7 @@ extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
  *           state and appends the transformed background panel. Returns
  *           immediately unless shared byte 0x8014832E has one of bits 0x1B set;
  *           otherwise opens the drawing mode selected by GetGraphType, reserves
- *           twelve bytes through func_8014E5A0, probes the shared coordinates
+ *           twelve bytes through appendRenderPrim, probes the shared coordinates
  *           0x8014930A/0x8014930E through readMapCellCode, and draws the marker
  *           layers from the local table at 0x801F53CC while masking against
  *           0x80145AB4/0x80145AC0, calls func_801B6610, and appends the quad
@@ -50,7 +50,7 @@ void drawMaskedMarkerLayers(s16 arg0, s16 arg1) {
               GetGraphType() == 1 ? 0x22c
                                   : (GetGraphType() == 2 ? 0x22c : 0x9c),
               0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   emitSemiTransparentSprite((s16)arg0, (s16)arg1, 0);
 
   marker = readMapCellCode(PSX_REF(s16, 0x8014930au),

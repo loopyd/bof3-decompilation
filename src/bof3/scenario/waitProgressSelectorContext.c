@@ -7,7 +7,7 @@ extern u32 D_8014686C;
 extern u16 D_80146258;
 extern u8 D_80143BB0;
 extern u8 g_ScenarioProgress;
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 
 void func_80150224(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -29,7 +29,7 @@ void func_801BE1B0(u32 arg0);
  * progress byte to read 0, then releases the shared selector through
  * func_8015C058, sets scenario flag bit 5 through func_8015B580(D_8014686C, 5)
  * and advances to 2. Sub-state 2 indexes the 0x98-byte work records at
- * D_80146888 with the shared counter byte D_80146867 and, when that record's
+ * workRecordTable with the shared counter byte D_80146867 and, when that record's
  * flag byte holds bit 7, runs func_801BE1B0(2) and returns the overlay to
  * handler 0 by clearing D_80146874 and the sub-state byte. Sub-state 5 queues
  * front-end mode 0x24 through func_80150224, arms the shared primary mode byte
@@ -68,7 +68,7 @@ void waitProgressSelectorContext(void) {
 
   case 2:
     offset = (u32)D_80146867 * 0x98;
-    if ((D_80146888[offset] & 0x80) == 0) {
+    if ((workRecordTable[offset] & 0x80) == 0) {
       break;
     }
     func_801BE1B0(2);

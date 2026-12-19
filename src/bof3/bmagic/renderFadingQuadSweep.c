@@ -24,7 +24,7 @@ extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
  * halfwords as a displacement of it, the one-instruction `sh` form the quad
  * needs; a per-cell absolute address would emit an extra address pair for each
  * of them. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the samples of a 12-bit
  * turn in the fixed-point scale the `>> 12` products below divide out. This
@@ -116,7 +116,7 @@ void renderFadingQuadSweep(
   phase = &D_1F80000C - 1;
   step = g_battle_work[0x9] & 0x3F;
   if (step != ((g_battle_work[0x9] - steps) & 0x3F)) {
-    shape = &D_1F800014;
+    shape = &scratchpadVectors;
     tint = &D_1F80000C;
     do {
       phase_value = ((mathSineFixed(step << 6) << 9) >> 12) + 0x400;

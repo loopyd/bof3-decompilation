@@ -10,7 +10,7 @@
  * that pair from the scratch halves at `0x36`/`0x3A` and nudges one half by `2`
  * when the copied word at `0x0C` is clear. It then subtracts the top-seven-bit
  * signed field of the same pair from those halves, clears the scratch byte at
- * `0x0B`, increments the mode byte at `0x01`, calls the shared `func_8014D6B8`
+ * `0x0B`, increments the mode byte at `0x01`, calls the shared `selectActiveWorkSequence`
  * helper with the first byte of the local pair at `0x801F51C8` selected by the
  * step index, stores that pair's second byte to scratch offset `0x2A` and
  * finally calls the shared `func_8014D290` helper.
@@ -61,7 +61,7 @@ void seedWorkSequenceStep(void) {
   FIELD_REF(u16, scratchpadWorkPointer, 0x3au) -= (s16)D_801F51B8[scratchpadWorkPointer->unk_04[4]][1] >> 9;
   scratchpadWorkPointer->unk_0b = 0;
   scratchpadWorkPointer->mode = scratchpadWorkPointer->mode + 1;
-  func_8014D6B8(D_801F51C8[scratchpadWorkPointer->unk_04[4]][0]);
+  selectActiveWorkSequence(D_801F51C8[scratchpadWorkPointer->unk_04[4]][0]);
   FIELD_REF(u8, scratchpadWorkPointer, 0x2au) = D_801F51C8[scratchpadWorkPointer->unk_04[4]][1];
   func_8014D290();
 }

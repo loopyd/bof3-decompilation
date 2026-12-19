@@ -30,7 +30,7 @@ extern u8 D_800C1C38; /* @source 0x800C1C38 @kind data */
  * and its battle overlays read back; this target's generated
  * undefined_syms_auto.txt already binds the address, and every access here is
  * offset-anchored on that pointer rather than on a modelled record. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's byte-indexed handler dispatcher at 0x800C1978, the handler this
  * publisher installs at +0xE4: it masks its argument with 0xFF, scales it by
@@ -77,7 +77,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 void publishWorkStepBit(
     void) {
-  Boss03216PublishWork *work = (Boss03216PublishWork *)D_801EB4E8;
+  Boss03216PublishWork *work = (Boss03216PublishWork *)battleCurrentEnemyWork;
   u8 *state;
 
   work->data_row = &stateHandlerPointerTable;

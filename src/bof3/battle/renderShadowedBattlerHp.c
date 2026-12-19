@@ -29,7 +29,7 @@ extern const char D_801D0C6C[];
  * drawDecimalGlyphRun at (arg0 + 0x14, arg1 + 0xC), styled 2 while that same
  * halfword carries bit 0x4000 and 4 on its bit 11 otherwise; the "/" separator
  * at 0x801D0C6C formatted through sprintf into D_80145AD4 together with that
- * halfword shifted 13 and drawn through func_80150098 at (arg0 + 0x28,
+ * halfword shifted 13 and drawn through drawGlyphString at (arg0 + 0x28,
  * arg1 + 0x0A) in the shade (halfword >> 13) & 2; and the row maximum HP
  * halfword +0x1C through drawDecimalGlyphRun at (arg0 + 0x30, arg1 + 0xC) in
  * that same shade. Finally it outlines the box from (arg0 + 2, arg1 + 2)
@@ -97,7 +97,7 @@ void renderShadowedBattlerHp(s32 arg0, s32 arg1, u32 arg2) {
   flags = *(volatile u16*)&D_80145F10[offset];
   sprintf((char*)D_80145AD4, D_801D0C6C, flags >> 13);
   style = (flags >> 13) & 2;
-  func_80150098((s16)(x + 0x28), (s16)(y + 0xa), (u8)style, D_80145AD4);
+  drawGlyphString((s16)(x + 0x28), (s16)(y + 0xa), (u8)style, D_80145AD4);
   drawDecimalGlyphRun((s16)(x + 0x30), (s16)(y + 0xc), (u8)style,
                       *(volatile u16*)&D_80145F20[offset]);
   drawSpriteAbrFull((s16)(x + 2), (s16)(y + 2), (s16)(x + 0x49),

@@ -11,13 +11,13 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
  * both outside this overlay's payload and covered by the same generated map.
  * This step only reads them, so they are bound with plain byte externs. */
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F3590
  * @behavior Overlay step gate over the scratchpad work record at 0x1F800044.
  *           When the shared front-side byte D_80143F03 reads zero, the record
  *           pointer is loaded once to compare the record's byte at +0xA with
- *           the shared overlay state byte D_8014933B; when they are equal the
+ *           the shared overlay state byte modeAt8014933; when they are equal the
  *           step returns without touching the record. Otherwise the record
  *           pointer is loaded again and its route byte at +8 read once: when
  *           it is non-zero the gate compares the shared camera word
@@ -56,7 +56,7 @@ void stateCameraOutsideWindow(
   if (D_80143F03 == 0) {
     work = SPAD_ADDR(u8, 0x44u);
     work = *(u8**)work;
-    if (D_8014933B == FIELD_REF(u8, work, 0xA)) {
+    if (modeAt8014933 == FIELD_REF(u8, work, 0xA)) {
       return;
     }
   }

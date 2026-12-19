@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* @source 0x801F2C90
  * @behavior Overlay setter: writes the constant 0x1D to the byte at 0x801448EB.
@@ -9,5 +9,5 @@ extern u8 D_801448EB;
  * @residual none
  */
 void stateSetGlobalValue(void) {
-  D_801448EB = 0x1D;
+  uiMode = 0x1D;
 }

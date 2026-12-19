@@ -39,12 +39,12 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
 
 /* Shared main-executable resource request helper; the sibling boss and bmagic
  * lifts declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
  * before testing it, so the declared return type is the byte it reports. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x800C1F88
  * @behavior Work-step handler at index 2 of this overlay's code-pointer run
@@ -62,9 +62,9 @@ extern u8 func_8014DAEC(void);
  *           0x80146384 is below three the handler also flips object byte 8 by 2,
  *           selects the side index through that same 2 flip, and re-reads the
  *           scratchpad cell before the word store. It then requests resource 4
- *           through func_8014D6B8, re-reads the cell to advance object byte 2,
+ *           through selectActiveWorkSequence, re-reads the cell to advance object byte 2,
  *           the step index, by one, and finishes with the readiness helper
- *           func_8014DAEC, whose returned byte it discards. The 0x18-byte frame
+ *           stepActiveWorkSequence, whose returned byte it discards. The 0x18-byte frame
  *           only keeps the return address at 0x10. The roles of resource 4, of
  *           the words at 0x20/0x34/0x38/0x3C, of byte 8 and of byte 2 beyond the
  *           displacement to the next run word are not established, so the name
@@ -95,8 +95,8 @@ void stateWhileBelowSide(
       side = D_801462EC ^ 2;
     }
     *(s32 *)(work + 0x38) = D_8014930C[0] + D_800B44C0[side * 2 + 1];
-    func_8014D6B8(4);
+    selectActiveWorkSequence(4);
     scratchpadWorkPointer[2]++;
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

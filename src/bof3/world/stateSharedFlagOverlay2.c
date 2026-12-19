@@ -2,12 +2,12 @@
 
 /* Shared main-RAM flag bank of the main executable, outside this overlay's
  * payload, used only as the base argument of the shared bit clear helper. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared overlay state byte of the main executable, outside this overlay's
  * payload. The exact neighbour stateSharedMode2, entry 5 of the
  * handler table below, writes 2 to it; this entry 6 clears it. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Shared bit clear helper of the main executable, outside this overlay's
  * payload: clears the bit its second argument selects in the bank its first
@@ -19,9 +19,9 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 
  *           this payload, whose entry 5 is the exact lift
  *           stateSharedMode2 and whose word at 0x801F6848
  *           publishes this span. Clears bit 0x46 of the shared main-RAM flag
- *           bank D_80144F28 through the shared bit clear helper func_8015B5A8
+ *           bank exeFlagBank through the shared bit clear helper func_8015B5A8
  *           and then stores zero into the shared overlay state byte
- *           D_8014933B. Takes no arguments and returns nothing; the 0x18-byte
+ *           modeAt8014933. Takes no arguments and returns nothing; the 0x18-byte
  *           frame holds only $ra at +0x10, and no jal in this payload reaches
  *           the span, so its argument roles stay structural and none are
  *           taken.
@@ -42,6 +42,6 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 
  * @residual none
  */
 void stateSharedFlagOverlay(void) {
-  func_8015B5A8(&D_80144F28, 0x46);
-  D_8014933B = 0;
+  func_8015B5A8(&exeFlagBank, 0x46);
+  modeAt8014933 = 0;
 }

@@ -39,7 +39,7 @@ void renderShadowedSlotStatus(void) {
   renderShadowedBattlerStatus(*(s16*)&((u8*)battlePanelRoot)[4], value,
                                  ((u8*)battlePanelRoot)[0xA]);
 
-  if (D_801462EF != 0) {
+  if (battleSelectionGate != 0) {
     flags = *D_801EB4D8;
     if ((flags & 0xC0) == 0) {
       if (flags == ((u8*)battlePanelRoot)[0xA]) {

@@ -7,7 +7,7 @@
  * (seedWorkWordsAndCopyRecordByte27ThenAdvanceWorkByte2BmagicMagic01500_801F0D48
  * copies its byte 0x27 the same way, seedWorkObjectFromBattleRecordAndAdvance
  * WorkByte2BmagicMagic04500_801EF4A4 copies its words 0x34/0x38). */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, and the compiler re-reads the cell after a
@@ -43,7 +43,7 @@ void stateCopySeedAdvance(void) {
   u8 *setA;
   u8 *step;
 
-  source = D_801EB4E0;
+  source = record801EB4E0;
   work = D_1F800044;
   work[0x27] = source[0x27];
   motion = D_1F800044;

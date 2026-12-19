@@ -15,7 +15,7 @@ extern u8 *D_801F1054; /* @source 0x801F1054 @kind data */
  * undefined_syms_auto.txt row, so no target-map row is needed. Every access is a
  * matrix base handed to MulMatrix2, so the local declaration keeps the object
  * view. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EF994
  * @behavior Pushes the GTE matrix stack and reads the work-record pointer cell
@@ -63,7 +63,7 @@ void stateProjectTransform(void) {
   rotation[2] = (s16)(-FIELD_REF(s16, record, 0x1A) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

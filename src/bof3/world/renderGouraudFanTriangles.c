@@ -17,7 +17,7 @@ void renderGouraudFanTriangles(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4) {
   u8* primitive;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3c0, 0), 0);
-  func_8014E5A0(1, 0x0c);
+  appendRenderPrim(1, 0x0c);
   angle = 0;
   do {
     primitive = g_PrimCursor;
@@ -50,6 +50,6 @@ void renderGouraudFanTriangles(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4) {
     primitive[0x15] = arg4;
     primitive[0x16] = arg4;
     *(s16*)(primitive + 0x1a) = arg1 + (temp_lo_2 >> 12);
-    func_8014E5A0(1, 0x1c);
+    appendRenderPrim(1, 0x1c);
   } while ((u16)angle < 0x1000u);
 }

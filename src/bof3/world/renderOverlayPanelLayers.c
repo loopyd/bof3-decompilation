@@ -8,7 +8,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared overlay state byte at 0x8014933B, bound by this target's map. This
  * panel layer drawer returns immediately while the byte is zero and draws
  * both translucent layer passes otherwise. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Shared primitive cursor published by the main executable; the pointer is
  * read and republished for every primitive this body emits. */
@@ -83,7 +83,7 @@ void renderOverlayPanelLayers(void) {
   s32 h;
   s32 i;
 
-  if (D_8014933B == 0) {
+  if (modeAt8014933 == 0) {
     return;
   }
   values[0] = (0x80 - abs(0x80 - D_1F800044[9])) >> 1;

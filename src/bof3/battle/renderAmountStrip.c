@@ -16,11 +16,11 @@ extern int sprintf(char* buffer, const char* format, ...);
 extern void func_801D8270(s16 arg0, s16 arg1);
 
 /* Shared text drawers of the main executable. func_8014FF0C submits one
- * NUL-terminated character run at (arg0, arg1); func_8014F800 submits a run at
+ * NUL-terminated character run at (arg0, arg1); drawEncodedTextAt submits a run at
  * (arg0, arg1) with arg2 and arg3 as given and the run pointer on the stack as
  * its fifth argument. Declared here for their addresses. */
 extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F09F4
  * @behavior Battle-end amount strip: draws the narrow message-panel strip at
@@ -29,7 +29,7 @@ extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *   main-RAM 0x80149118 text buffer, submits that buffer at (0x7E, 0x2A)
  *   through func_8014FF0C, then submits the overlay one-character run at
  *   0x801F0CD0 at (0xB6, 0x2A) with a zero third argument and 0xFF as the
- *   fourth through func_8014F800. That run starts seven 8-pixel digits after
+ *   fourth through drawEncodedTextAt. That run starts seven 8-pixel digits after
  *   the buffer anchor, so it follows the formatted amount. Takes no arguments
  *   and returns nothing; the 0x20-byte frame keeps $ra at 0x1C($sp), $s0 at
  *   0x18($sp) across the four calls and the fifth argument of the last call at
@@ -54,5 +54,5 @@ void renderAmountStrip(void) {
   buffer = (char*)battleTextBuffer;
   sprintf(buffer, (const char*)amountFormat, partyMoney);
   func_8014FF0C(0x7e, 0x2a, 0, buffer);
-  func_8014F800(0xb6, 0x2a, 0, 0xff, (u32)amountUnitGlyph);
+  drawEncodedTextAt(0xb6, 0x2a, 0, 0xff, (u32)amountUnitGlyph);
 }

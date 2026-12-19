@@ -9,7 +9,7 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
  * sprite table 0x801F5770 with its third argument and emits the
  * semi-transparent sprite at the two signed coordinates it is given. */
 void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F40F8
  * @behavior Draws the AREA087 sprite frame unless the shared display-enable
@@ -19,7 +19,7 @@ void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
  *           texture (0, 0x50) at (x + 0x80, y) through the semi-transparent
  *           sprite emitter 0x801F3A0C, then the texture whose handle is the
  *           0x80010000 main-RAM base plus offset-table entry 0, at (x + 4,
- *           y + 4) with colour 0 and flag 0xFF through func_8014F800. The three
+ *           y + 4) with colour 0 and flag 0xFF through drawEncodedTextAt. The three
  *           state handlers 0x801F3784, 0x801F385C and 0x801F395C pass x 0x5C
  *           and the animated work halfword at record offset 0x30 as y. Takes
  *           two signed halfword coordinates and returns nothing. Its 0xB0
@@ -41,7 +41,7 @@ void renderMainRamSprite(
     y = arg1;
     emitSemiTransparentSprite(arg0, y, 4u);
     emitSemiTransparentSprite((s16)(arg0 + 0x80), y, 5u);
-    func_8014F800((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
+    drawEncodedTextAt((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
                   0x80010000u + PSX_PTR(u16, 0x80010000u)[0]);
   }
 }

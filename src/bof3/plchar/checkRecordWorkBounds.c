@@ -8,9 +8,9 @@
  * every access, so each field base stays its own address-derived symbol.
  * @source 0x80143FFC @kind unknown
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* @source 0x80144006 @kind unknown */
 extern u8 D_80144006[];
 
@@ -64,7 +64,7 @@ u8 checkRecordWorkBounds(u8 slot) {
   for (i = 1; i < D_80146254; i++) {
     row = (u32)slot * 0x74u;
     work = &D_80145E90[i * 0x140];
-    if (matchesProjectedWorkBounds(*(s32*)(D_80143FFC + row), *(s32*)(D_80144000 + row),
+    if (matchesProjectedWorkBounds(*(s32*)(effectGridXCoordinates + row), *(s32*)(effectGridYCoordinates + row),
                       (s16)(*(u16*)(D_80144006 + row) + 0x200), 1, work) != 0) {
       return 1;
     }

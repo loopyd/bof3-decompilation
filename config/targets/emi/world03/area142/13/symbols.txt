@@ -1,5 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
-func_8014D6B8 = 0x8014D6B8;
+selectActiveWorkSequence = 0x8014D6B8;
 callRunStepConsumer = 0x801F2C04;
 stateWorkClearIncrement = 0x801F2C60;
 stateWorkAdvance = 0x801F2C90;

@@ -12,7 +12,7 @@ extern u8 D_800C1CC8; /* @source 0x800C1CC8 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's step dispatcher at 0x800C198C: it masks its argument with 0xFF,
  * scales it by four and calls the entry of the 0x800C1D20 run, which is word 18
@@ -46,7 +46,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * @residual none
  */
 void publishWorkStepHandler2(void) {
-  u8 *work = D_801EB4E8;
+  u8 *work = battleCurrentEnemyWork;
 
   FIELD_REF(void *, work, 0xECu) = &workStepPointerTable;
   FIELD_REF(Boss02116StepHandler, work, 0xE4u) =

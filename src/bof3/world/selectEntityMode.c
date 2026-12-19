@@ -16,7 +16,7 @@ void selectEntityMode(void) {
   World00Area008Entity* entity;
 
   state = g_areaWork;
-  entity = &D_80146888[state->entityIndex];
+  entity = &workRecordTable[state->entityIndex];
   g_areaWork = (World00Area008State*)entity;
   if (D_80146867 & 0x80) {
     state->mode = 14;

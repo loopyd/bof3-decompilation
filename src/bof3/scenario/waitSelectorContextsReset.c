@@ -12,7 +12,7 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 /* Shared front-end mode setter at 0x8014ECAC. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
 void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
@@ -48,7 +48,7 @@ u32 func_80163EA0(void);
  * context seed 0x35 with the two 16.16 context words 0x3D8000 and 0xB0000 and
  * kind 0x85 through resolveFrontSelection. Sub-state 1, once the shared scenario
  * progress byte g_ScenarioProgress (0x80146864) reads 0xF, runs the shared
- * front-end mode setter func_8014ECAC(0xD), the shared field-record
+ * front-end mode setter setFrontLocalMode(0xD), the shared field-record
  * reinitializer func_801C16B8 and the shared step helper func_801636A0(0, 1),
  * then advances the sub-state byte to 2. Sub-state 2, while the shared gate
  * halfword D_80143C40 (0x80143C40, read with lhu) reads 0, clears the effect
@@ -83,7 +83,7 @@ void waitSelectorContextsReset(void) {
     if (g_ScenarioProgress != 0xFu) {
       break;
     }
-    func_8014ECAC(0xD);
+    setFrontLocalMode(0xD);
     func_801C16B8();
     func_801636A0(0, 1);
     D_80146875 = 2u;

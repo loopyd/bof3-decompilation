@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void func_800AFC98(s32 arg0, s32 arg1); /* @source 0x800AFC98 @kind function */
 extern void statePublishEnemyWork(u8 index, u8 scriptByte); /* @source 0x801E257C @kind function */
 extern u8 D_80146374; /* @source 0x80146374 @kind data */
@@ -20,7 +20,7 @@ extern u8 D_80146374; /* @source 0x80146374 @kind data */
 void callReadySeedAdvance(void) {
   u8 *work;
 
-  if (func_8014DAEC() != 0) {
+  if (stepActiveWorkSequence() != 0) {
     func_800AFC98(2, 0);
     statePublishEnemyWork(D_80146374, 0xB);
     work = SPAD_PTR_SLOT(u8, 0x44u);

@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the boss and bmagic lifts of this family pass it a numeric resource id the
  * same way. Splat binds the address through this target generated
  * undefined_funcs_auto.txt row, so no target-map row is added here. */
-extern void func_8014D6B8(u32 id); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 id); /* @source 0x8014D6B8 @kind function */
 
 /* Shared main-executable update helpers at 0x8014D978 and 0x8014D4E0, outside
  * this overlay image. This body calls both with no arguments and discards their
@@ -61,7 +61,7 @@ void stateClearRequestAdvance(
   work[0xB] = 0;
   slot = g_battle_work;
   slot[0x9] = 0;
-  func_8014D6B8(3);
+  selectActiveWorkSequence(3);
   advanceFrontWorkSequence();
   queueUnprojectedActiveWork();
   step = g_battle_work;

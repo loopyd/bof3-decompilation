@@ -16,7 +16,7 @@ extern u16 D_1F800002; /* @source 0x1F800002 @kind data */
 /* Shared work record pointer at 0x801EB4E0 in the main executable. Only its
  * byte 0x0B is written here, the same shared countdown byte the exact siblings
  * in the other bmagic overlays decrement. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared phase samplers in the main executable: each takes a twelve-bit turn
  * or an angle word and returns a sample in the fixed-point scale the products
@@ -90,7 +90,7 @@ void publishSampledTurnDrift(
   counter = work[0x0A] - 1;
   work[0x0A] = counter;
   if (counter == 0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     g_battle_work[0x00] = 0;
     g_battle_work[0x01] = 0;
     g_battle_work[0x02] = 0;

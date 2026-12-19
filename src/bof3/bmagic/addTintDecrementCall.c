@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 /* @source 0x801E5988 @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
@@ -24,7 +24,7 @@ void addTintDecrementCall(void) {
     D_1F800044[0x5F] += 0x10;
 
     if (((s8 *)D_1F800044)[0x5D] == -0x40) {
-        D_801EB4E0[0xB]--;
+        record801EB4E0[0xB]--;
         clearQueuedSlotState();
     }
 }

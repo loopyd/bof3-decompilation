@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F0BCC[])(void); /* @source 0x801F0BCC @kind data */
 
 /* Overlay drawing routine this dispatcher invokes once the work object is
- * active: it calls GetGraphType, then SetDrawMode and func_8014E5A0, builds a
+ * active: it calls GetGraphType, then SetDrawMode and appendRenderPrim, builds a
  * polygon with SetPolyG4 and SetSemiTrans, and walks four paint passes through
  * mathSineFixed and mathCosineFixed. Its own body is lifted at that name and
  * measured 224 of the original 240 instructions at the lane that seeded it. */

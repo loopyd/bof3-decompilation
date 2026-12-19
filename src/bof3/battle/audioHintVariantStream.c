@@ -17,7 +17,7 @@ extern u16 *D_800B4A68;
  * starts the EMI stream slot selected by the shared hint byte 0x80145024: with
  * the paired work records reporting ready, hint values 7, 0xD, 0xE and 0xF pick
  * slots 0x201, 0x202, 0x203 and 0x204, or 0x205, 0x206, 0x207 and 0x208 when
- * work byte +0x08 of D_801EB4E0 is two or more; otherwise the hint byte is the
+ * work byte +0x08 of record801EB4E0 is two or more; otherwise the hint byte is the
  * index within stream family 0x1DB (work byte +0x08 below two) or family 0x1EE.
  * With that gate word clear the slot is instead the u16 read from the pointer
  * cell D_800B4A64 or D_800B4A68 at that hint index. The selected slot is
@@ -32,7 +32,7 @@ void audioHintVariantStream(void) {
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x8000u) != 0u) {
     if (checkWorkStatusPair() != 0u) {
       if (D_80145024 == 7u) {
-        if (D_801EB4E0->unk_08 < 2u) {
+        if (record801EB4E0->unk_08 < 2u) {
           slot = 0x201u;
         } else {
           slot = 0x205u;
@@ -40,7 +40,7 @@ void audioHintVariantStream(void) {
         func_80161FDC(slot);
       }
       if (D_80145024 == 0xDu) {
-        if (D_801EB4E0->unk_08 < 2u) {
+        if (record801EB4E0->unk_08 < 2u) {
           slot = 0x202u;
         } else {
           slot = 0x206u;
@@ -48,7 +48,7 @@ void audioHintVariantStream(void) {
         func_80161FDC(slot);
       }
       if (D_80145024 == 0xEu) {
-        if (D_801EB4E0->unk_08 < 2u) {
+        if (record801EB4E0->unk_08 < 2u) {
           slot = 0x203u;
         } else {
           slot = 0x207u;
@@ -56,7 +56,7 @@ void audioHintVariantStream(void) {
         func_80161FDC(slot);
       }
       if (D_80145024 == 0xFu) {
-        if (D_801EB4E0->unk_08 < 2u) {
+        if (record801EB4E0->unk_08 < 2u) {
           slot = 0x204u;
         } else {
           slot = 0x208u;
@@ -64,14 +64,14 @@ void audioHintVariantStream(void) {
         func_80161FDC(slot);
       }
     } else {
-      if (D_801EB4E0->unk_08 < 2u) {
+      if (record801EB4E0->unk_08 < 2u) {
         func_80161FDC(D_80145024 + 0x1DBu);
       } else {
         func_80161FDC(D_80145024 + 0x1EEu);
       }
     }
   } else {
-    if (D_801EB4E0->unk_08 < 2u) {
+    if (record801EB4E0->unk_08 < 2u) {
       func_80161FDC(D_800B4A64[D_80145024]);
     } else {
       func_80161FDC(D_800B4A68[D_80145024]);

@@ -14,7 +14,7 @@ extern s32 GetGraphType(void);
  *           task's x/field-6 coordinates plus that walk's running icon offset,
  *           the record byte at +0 as the icon kind and the mode byte 0. It
  *           first substitutes the kind 0xB when the kind byte is 4 and the
- *           signed main-RAM byte D_80146870 is at least 8, then picks the
+ *           signed main-RAM byte scenarioState is at least 8, then picks the
  *           draw-mode texture page from GetGraphType (0x2E when the first query
  *           answers 1, 0x2E when a second query answers 2, 0x1E otherwise),
  *           arms SetDrawMode at g_PrimCursor with dithering enabled, no texture
@@ -41,7 +41,7 @@ void emitShopFieldIcon(u16 arg0, u16 arg1, u8 arg2, u8 arg3) {
   ShopIconTile* tile;
   s32 tpage;
 
-  if (arg2 == 4 && D_80146870 >= 8) {
+  if (arg2 == 4 && scenarioState >= 8) {
     arg2 = 0xB;
   }
   tile = &D_801E600C[arg2];

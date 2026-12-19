@@ -3,7 +3,7 @@
 typedef void (*Boss01716Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the overlay's
- * state switch: it tests the 0x2 bit of D_80146328 and, while it is set, stores
+ * state switch: it tests the 0x2 bit of battleStateFlags and, while it is set, stores
  * 0x14 into g_ScenarioProgress and calls func_801DDED8, and otherwise calls
  * func_801DDF00. The second calls func_800AC844 with argument zero. The third
  * returns a zero result, which the void slot type drops. */
@@ -22,7 +22,7 @@ extern Boss01716Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 
 /* @source 0x800C19C4
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
- * initProgressFlagBit (state switch: tests the 0x2 bit of D_80146328 and, while it is
+ * initProgressFlagBit (state switch: tests the 0x2 bit of battleStateFlags and, while it is
  * set, stores 0x14 into g_ScenarioProgress and calls func_801DDED8, and
  * otherwise calls func_801DDF00) into 0x801463A4,
  * callOwnerRecordFlag (calls func_800AC844(0)) into 0x801463A8,

@@ -1,6 +1,6 @@
-D_80143FC8 = 0x80143FC8;
-D_80145AA8 = 0x80145AA8;
-func_8019601C = 0x8019601C;
+recordTable = 0x80143FC8;
+GAME_FRONT_PAD_STATE = 0x80145AA8;
+findFreeRecord = 0x8019601C;
 dispatchWorkProgress = 0x801F6C04;
 stateSeedState1 = 0x801F6C40;
 stateAdvanceProgress = 0x801F6C54;

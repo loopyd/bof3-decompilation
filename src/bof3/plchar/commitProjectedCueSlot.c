@@ -28,7 +28,7 @@ extern u16 D_80146258;
  * scaled row offset for the store.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 0x0B, seeded with 1 by the commit path.
  * @source 0x80143FD3 @kind unknown
  */

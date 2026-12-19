@@ -32,7 +32,7 @@ segments:
     - c
     - claimPeriodicRecord
     - '@source: src/bof3/world/claimPeriodicRecord.c'
-    - '@behavior: on every eighth frame, while the shared mode byte 0x80146866 reads at least 7, claims one front-end record through the shared allocator func_8019601C, publishes the index in scratchpad byte 0x1F800000 and, unless the index is 0xFF, sets the row occupancy byte, writes handler selector 0x0B, the word at +0x1C = 5 and the byte at +7 = 3.'
+    - '@behavior: on every eighth frame, while the shared mode byte 0x80146866 reads at least 7, claims one front-end record through the shared allocator findFreeRecord, publishes the index in scratchpad byte 0x1F800000 and, unless the index is 0xFF, sets the row occupancy byte, writes handler selector 0x0B, the word at +0x1C = 5 and the byte at +7 = 3.'
   - - 476
     - textbin
     - D_801F2DDC

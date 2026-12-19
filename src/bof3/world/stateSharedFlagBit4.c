@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 void func_8015B580(void* arg0, s32 arg1);
 
@@ -13,5 +13,5 @@ void func_8015B580(void* arg0, s32 arg1);
  * @residual none
  */
 void stateSharedFlagBit4(void) {
-  func_8015B580(&D_80144F28, 4);
+  func_8015B580(&exeFlagBank, 4);
 }

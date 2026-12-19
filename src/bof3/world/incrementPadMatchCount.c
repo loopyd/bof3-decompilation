@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 extern u16 D_801F4E04;
 
 /* @source 0x801F3538
- * @behavior Overlay step: while the shared pad halfword D_80145AA8 reads
+ * @behavior Overlay step: while the shared pad halfword GAME_FRONT_PAD_STATE reads
  *           exactly 0x40 it advances this overlay's own 16-bit counter
  *           D_801F4E04 by one and then stores 0x10 into the state byte at
  *           offset 0x01 of the work record published at the scratchpad
@@ -33,7 +33,7 @@ void incrementPadMatchCount(void) {
   u8** slots;
   u16 count;
 
-  if (D_80145AA8 == 0x40) {
+  if (GAME_FRONT_PAD_STATE == 0x40) {
     count = D_801F4E04;
     slots = SPAD_PTR_TABLE(u8);
     D_801F4E04 = count + 1;

@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* Shaded-box filler of the resident executable. */
-extern void func_801AE3F0(u16 x, u16 y, u32 width, u32 height, u32 shade,
+extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Text submitter of the resident executable. */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           u32 arg4); /* @source 0x8014F800 */
 
 /* Primitive append helper of the resident executable. */
@@ -16,7 +16,7 @@ extern void appendRenderPrim(s32 ot_index,
 extern u8 *g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 /* Shared clut byte of the panel the resident executable paints. */
-extern u8 D_80144952; /* @source 0x80144952 @kind data */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Card-id work run of this overlay. */
 extern u8 D_801DB080[]; /* @source 0x801DB080 @kind data */
@@ -55,15 +55,15 @@ void renderRecordStatPanel(s16 x, s16 y, u8 slot, u8 flag) {
   u8 *names;
   u32 offset;
 
-  block = &D_80144952;
-  func_801AE3F0((u16)x, (u16)y, 0x48, 0x26, 0x80, block[0]);
+  block = &clutBank;
+  drawFramedTexturedPanel((u16)x, (u16)y, 0x48, 0x26, 0x80, block[0]);
   drawSmallWindowFrame(x, y);
   if ((flag & 0xFF) == 0) {
     offset = slot * 5;
     names = block + 0xE96;
-    func_8014F800((s16)(x + 6), (s16)(y + 4), 0, 5, (u32)&names[offset]);
+    drawEncodedTextAt((s16)(x + 6), (s16)(y + 4), 0, 5, (u32)&names[offset]);
   } else {
-    func_8014F800((s16)(x + 6), (s16)(y + 4), 0, 5, (u32)D_801DB080);
+    drawEncodedTextAt((s16)(x + 6), (s16)(y + 4), 0, 5, (u32)D_801DB080);
   }
   prim = (TILE *)g_PrimCursor;
   SetTile(prim);

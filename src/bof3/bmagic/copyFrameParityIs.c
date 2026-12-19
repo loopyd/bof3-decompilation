@@ -11,7 +11,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
  * sibling lift of 0x801F0FA4 copies into a work object. Splat binds the address
  * through this target's generated undefined_syms_auto.txt, so no target-map row
  * is added here. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, the same named cell this target's exact
  * lifts stateHelperReady and
@@ -68,7 +68,7 @@ void func_800A9820(u8 arg0);
 void copyFrameParityIs(
     void) {
   if (D_80143E6C & 1u) {
-    u8 *record = D_801EB4E0;
+    u8 *record = record801EB4E0;
     u8 *work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
@@ -80,7 +80,7 @@ void copyFrameParityIs(
       g_battle_work[2]++;
     }
   } else {
-    u8 *record = D_801EB4E0;
+    u8 *record = record801EB4E0;
     u8 *work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(work + 0x10);

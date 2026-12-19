@@ -56,7 +56,7 @@ extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data *
  * and answers nothing, so the byte at +0x02 of the step-entry table is that id.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 resource);
+extern void selectActiveWorkSequence(u32 resource);
 
 /* Entry 1 of this overlay's two-entry state-byte dispatch pair based at
  * 0x801F43EC; this body arms work byte +0x01 and then calls it, so it is the
@@ -143,7 +143,7 @@ void stateTripleApplyLookup(
   scratchpadWorkPointer[0x48] = 1;
   scratchpadWorkPointer[0x24] = 0;
   scratchpadWorkPointer[0x2A] = 0;
-  func_8014D6B8(D_801F43D8[(u32)scratchpadWorkPointer[6]].resource_02);
+  selectActiveWorkSequence(D_801F43D8[(u32)scratchpadWorkPointer[6]].resource_02);
   scratchpadWorkPointer[1] = 1;
   stateApplyModeVelocity();
 }

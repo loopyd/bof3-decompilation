@@ -2,15 +2,15 @@
 
 /* Shared main-RAM flag bank this callback tests and toggles through the flag
  * helpers below. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table: the callback accepts a
  * record only when this byte differs from the fixed value 3. */
 extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
 
 /* Shared main-RAM state bytes the hit path publishes. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u8 D_801448ED; /* @source 0x801448ED @kind data */
 
 /* Trigger table of this payload at 0x801F4908: four 4-byte records whose first
@@ -102,29 +102,29 @@ s32 stateMatchedTriggerBox(s32 arg0, s32 arg1) {
   if (i == 4) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x1C) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x1C) != 0) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, D_801F490B[i * 4]) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, D_801F490B[i * 4]) != 0) {
     return 0;
   }
   if ((checkHitsAnyBox() & 0xFF) != 0) {
     func_8015C088();
-    D_801448EB = 0x0A;
-    D_801448EC = 0x0A;
+    uiMode = 0x0A;
+    fairyProgress = 0x0A;
     D_801448ED = 0x15;
     return 0;
   }
   for (j = 0; j < 8; j++) {
     if (((D_801F490A[i << 2] >> j) & 1) != 0) {
       if (j < 4) {
-        func_8015B5A8(&D_80144F28, D_801F4928[j & 3]);
+        func_8015B5A8(&exeFlagBank, D_801F4928[j & 3]);
       } else {
-        func_8015B580(&D_80144F28, D_801F4928[j & 3]);
+        func_8015B580(&exeFlagBank, D_801F4928[j & 3]);
       }
     }
   }
-  func_8015B580(&D_80144F28, D_801F490B[i * 4]);
+  func_8015B580(&exeFlagBank, D_801F490B[i * 4]);
   func_8015DF18(0x200);
   func_8019ABB0(0xF);
   return 1;

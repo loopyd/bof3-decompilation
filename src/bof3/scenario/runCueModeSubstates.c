@@ -15,7 +15,7 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 /* Shared front-end mode request of the main executable. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
 void func_8015B580(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
@@ -47,7 +47,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * 0xD, so sub-states 0 through 0xC select a case and larger values return
  * through the single epilogue; slots 6 through 9 are empty. Sub-state 0 reads
  * and clears the shared progress byte g_ScenarioProgress: on progress 5 it
- * clears progress, stores 2 in D_80146866, calls func_8014ECAC(0xD) and
+ * clears progress, stores 2 in D_80146866, calls setFrontLocalMode(0xD) and
  * advances to 1; on progress 6 it clears progress, D_80146865, D_80146866,
  * releases the overlay and clears D_80146875 and D_80146874. Sub-state 1, on a
  * clear D_80143C40 gate, clears D_8014832E, runs func_801C16B8, advances to 2
@@ -81,7 +81,7 @@ void runCueModeSubstates(void) {
     if (*progress == 5) {
       *progress = 0;
       D_80146866 = 2;
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 1;
     }
     if (*progress == 6) {

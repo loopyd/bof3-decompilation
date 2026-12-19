@@ -17,7 +17,7 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
 /* Shared screen matrix composed under the freshly built work record transform.
  * Every access is a matrix base handed to MulMatrix2, so the local declaration
  * keeps the object view of the generated map row. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801F131C
  * @behavior Pushes the GTE matrix stack and reads the work record published at
@@ -63,7 +63,7 @@ void projectPositionInstallTransform(
   rotation[2] = (s16)(-*(s16 *)(record + 0x3E) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

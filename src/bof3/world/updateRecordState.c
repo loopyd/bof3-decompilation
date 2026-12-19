@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern void* D_80146884;
-extern u8 D_80145F09;
-extern u8 D_80144F28;
+extern u8 workRecordField79Table;
+extern u8 exeFlagBank;
 void func_8015B580(void* arg0, s32 arg1);
 void func_8015507C(s32 arg0, s32 arg1);
 
@@ -21,8 +21,8 @@ void updateRecordState(void) {
 
   record = D_80146884;
   record[0x74] &= ~1u;
-  if (D_80145F09 == 5) {
-    func_8015B580(&D_80144F28, 0x32);
+  if (workRecordField79Table == 5) {
+    func_8015B580(&exeFlagBank, 0x32);
     func_8015507C(0x4E, 0x33);
     slot = *(s8**)0x1F800044;
     *slot = 0;

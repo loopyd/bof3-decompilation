@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer cell in main RAM at 0x801EB4E0, outside
  * this overlay image and already bound by the generated undefined-syms map. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-RAM flag word whose low bit gates the optional byte 0xA step. */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
@@ -49,7 +49,7 @@ void stateAdvanceTintCountdown(void) {
   if (channel == 0) {
     u8 *object;
 
-    object = D_801EB4E0;
+    object = record801EB4E0;
     object[0xB]--;
     clearQueuedSlotState();
   }

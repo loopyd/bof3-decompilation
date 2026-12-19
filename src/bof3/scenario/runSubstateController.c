@@ -51,7 +51,7 @@ extern u8 D_8014832E;
  * occupancy flag the claim blocks of this body set to 1.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector, seeded with 0x13 by the claim blocks
  * of this body and with 0x2C by substate 14.
  * @source 0x80143FCD @kind unknown
@@ -102,7 +102,7 @@ extern u16 D_8014932C;
 /* Shared status byte set to 1 by substate 2.
  * @source 0x8014933B @kind unknown
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared flag bytes cleared by substates 16 and 21.
  * @source 0x80143F1D @kind unknown
@@ -111,7 +111,7 @@ extern u8 D_80143F1D;
 /* @source 0x80143F1E @kind unknown */
 extern u8 D_80143F1E;
 
-/* Scratchpad byte the shared object allocator func_8019601C answers through.
+/* Scratchpad byte the shared object allocator findFreeRecord answers through.
  * @source 0x1F800000 @kind data
  */
 extern u8 D_1F800000;
@@ -161,7 +161,7 @@ void addSignedTableStep(void);
  *           substate 21 arms 0x16. The progress gates run the requests the
  *           other way: substate 1 waits for D_80146864 == 0xC before
  *           func_80161CD0(D_80145029, 0x64, 8) and func_8015DF18(0x204);
- *           substate 2 waits for 0xF before setting D_8014933B = 1 and arming
+ *           substate 2 waits for 0xF before setting modeAt8014933 = 1 and arming
  *           the countdown to 0x60; substate 6 waits for 0x11 before clearing
  *           D_8014832E; substate 14 waits for 0x22 and substate 15 for 0x23;
  *           substate 17 waits for 2 before func_8015D4F8(0, 1, 0x6E, 0x10);
@@ -172,7 +172,7 @@ void addSignedTableStep(void);
  *           which leaves primary state 2 and returns the overlay to its entry
  *           state. Substates 8, 10, 15, 18 and 19 claim one 0x74-byte row of the
  *           shared record table at 0x80143FC8 from the allocator
- *           func_8019601C: they store the returned byte into the scratchpad cell
+ *           findFreeRecord: they store the returned byte into the scratchpad cell
  *           0x1F800000 and, unless that byte is 0xFF, set row byte 0 to 1 and
  *           seed row byte 5 (0x13, or 0x2C in substate 14), the two or three
  *           coordinate words at row 0x64/0x68/0x6C and row byte 9. Substates 4
@@ -249,7 +249,7 @@ void runSubstateController(void) {
         break;
       }
 
-      D_8014933B = 1u;
+      modeAt8014933 = 1u;
       D_80146876 = 0x60u;
       D_80146875 = 3u;
       break;
@@ -339,12 +339,12 @@ void runSubstateController(void) {
       *progress = *progress + 1;
       func_80161B24(0x41u, 0x64, 8);
       func_801BE1B0(5u);
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = *position;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = D_801492DA;
@@ -397,12 +397,12 @@ void runSubstateController(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2d6;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = D_801492DA;
@@ -468,7 +468,7 @@ void runSubstateController(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
@@ -476,7 +476,7 @@ void runSubstateController(void) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1u;
+      recordTable[(u32)object_index * 0x74u] = 1u;
       D_80143FCD[(u32)*scratch * 0x74u] = 0x2cu;
       D_80146875 = 0xfu;
       break;
@@ -490,12 +490,12 @@ void runSubstateController(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x3b2;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = D_801492DA;
@@ -558,12 +558,12 @@ void runSubstateController(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x58;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = D_801492DA;
@@ -588,12 +588,12 @@ void runSubstateController(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = D_801492D8;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = D_801492DA;

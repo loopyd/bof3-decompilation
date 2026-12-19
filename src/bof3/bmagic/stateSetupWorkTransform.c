@@ -9,12 +9,12 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * already bound by this target's generated undefined_syms_auto.txt. Words 0x34,
  * 0x38 and 0x3C are the record's published position triplet, which the same
  * record pointer supplies to every sibling of this handler family. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable resource helper, reached with resource 0 for the
  * effect's default frame resource. The address is outside this payload and this
  * target's generated undefined_funcs_auto.txt already binds it. */
-extern void func_8014D6B8(s32 arg0); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(s32 arg0); /* @source 0x8014D6B8 */
 
 /* @source 0x801EEFC8
  * @behavior Per-frame work-handler step of this overlay, entry two of the
@@ -34,7 +34,7 @@ extern void func_8014D6B8(s32 arg0); /* @source 0x8014D6B8 */
  *           per store. It writes 0x2A to 0 and 0x29 to 4, then from one more
  *           read the byte 0x2B to 1 and the halfword 0x2C to 0, and from a last
  *           read the byte 0x24 to 0. The byte 0x24 store fills the delay slot of
- *           the call func_8014D6B8(0), after which the body re-reads the cell,
+ *           the call selectActiveWorkSequence(0), after which the body re-reads the cell,
  *           seeds work byte 9 with 0x10 and advances work byte 2 by one, which
  *           moves the dispatcher to the next byte-2 step. Takes no arguments,
  *           returns nothing and reads or writes no other state. The 0x18-byte
@@ -65,7 +65,7 @@ void stateSetupWorkTransform(void) {
 
   if (--g_battle_work[9] == 0) {
     work = g_battle_work;
-    record = D_801EB4E0;
+    record = record801EB4E0;
     *(s32 *)(work + 0x14) = 0x07800000;
     *(s32 *)(work + 0x20) = 0x600000;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
@@ -100,7 +100,7 @@ void stateSetupWorkTransform(void) {
     step = g_battle_work;
     *(u16 *)(pair + 0x2C) = 0;
     step[0x24] = 0;
-    func_8014D6B8(0);
+    selectActiveWorkSequence(0);
     g_battle_work[9] = 0x10;
     g_battle_work[2]++;
   }

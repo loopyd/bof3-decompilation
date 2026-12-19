@@ -4,7 +4,7 @@
 /* @source 0x8017B2B4 */
 extern s32 GetGraphType(void);
 
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F532C
  * @behavior Full-screen gradient curtain of this overlay. While the shared
@@ -42,7 +42,7 @@ void renderFullSkyNavy(
   POLY_G4* prim;
   s32 tpage;
 
-  if (D_8014933B == 0u) {
+  if (modeAt8014933 == 0u) {
     return;
   }
   if (GetGraphType() == 1) {

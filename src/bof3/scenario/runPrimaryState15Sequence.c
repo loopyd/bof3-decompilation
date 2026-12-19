@@ -77,7 +77,7 @@ extern u16 D_8014932C;
 extern u8 D_80149333;
 
 /* Shared byte flag bank at 0x80144EB8: the 0x14 and 0x5E arms set bit 0x3E of
- * it, and the 0x46 arm reaches it as the word 0x70 below D_80144F28.
+ * it, and the 0x46 arm reaches it as the word 0x70 below exeFlagBank.
  * @source 0x80144EB8 @kind data */
 extern u8 D_80144EB8;
 
@@ -85,7 +85,7 @@ extern u8 D_80144EB8;
  * 0x46 arm sets bit 0x45 of it, the 0x7E arm bit 0x40 and the closing 0x96 arm
  * bit 0x33.
  * @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared window opener at 0x801BE1B0: the arms that open a window run it with
  * the selector the original encodes as 1, 2, 9 or 0xA.
@@ -99,7 +99,7 @@ extern void func_801C601C(u32 arg0);
 
 /* Shared front-end mode setter at 0x8014ECAC: six arms set mode 1, 4, 5 or 0xD.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared scenario flag-word bit-set helper at 0x8015B580: the arms pass it the
  * shared flag word, one of the two byte flag banks, and a bit index.
@@ -188,7 +188,7 @@ extern void func_8015D554(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
  * D_80143C40 (0x80143C40) to read zero. The arms that seed a front selector
  * request read g_ScenarioProgress through one address taken into a local
  * pointer and clear it before they call resolveFrontSelection; the 0x46 arm reaches the
- * second byte flag bank as the word 0x70 below D_80144F28. Its 0xE6C bytes have
+ * second byte flag bank as the word 0x70 below exeFlagBank. Its 0xE6C bytes have
  * no copy in the tree: the table spans in the sibling primary-state handlers of
  * this overlay differ in every case body and every stored literal.
  * @status exact
@@ -338,7 +338,7 @@ void runPrimaryState15Sequence(void) {
       return;
     }
     func_80150224(0x87u);
-    flag_bank = &D_80144F28;
+    flag_bank = &exeFlagBank;
     D_80143BB0 = 2u;
     D_80146875 = 0x47u;
     func_8015B5A8((u32)flag_bank, 0x45);
@@ -349,7 +349,7 @@ void runPrimaryState15Sequence(void) {
     if (D_80143BB0 == 2u) {
       return;
     }
-    func_8014ECAC(4u);
+    setFrontLocalMode(4u);
     D_80146875 = 0x48u;
     return;
   case 72:
@@ -466,7 +466,7 @@ void runPrimaryState15Sequence(void) {
     if (g_ScenarioProgress != 0x4Eu) {
       return;
     }
-    func_8014ECAC(4u);
+    setFrontLocalMode(4u);
     D_80146875 = 0x5Bu;
     return;
   case 91:
@@ -485,7 +485,7 @@ void runPrimaryState15Sequence(void) {
     if (g_ScenarioProgress != 1u) {
       return;
     }
-    func_8014ECAC(1u);
+    setFrontLocalMode(1u);
     D_8014832E = 0x1Fu;
     D_80146875 = 0x5Du;
     return;
@@ -617,7 +617,7 @@ void runPrimaryState15Sequence(void) {
     *progress = 0u;
     D_80146875 = 0x7Fu;
     D_80146258 ^= 0x80u;
-    func_8015B580((u32)&D_80144F28, 0x40);
+    func_8015B580((u32)&exeFlagBank, 0x40);
     resolveFrontSelection(0x3Bu, 0x480000u, 0x2A0000u, 0x82u);
     return;
   }
@@ -653,7 +653,7 @@ void runPrimaryState15Sequence(void) {
     if (g_ScenarioProgress != 1u) {
       return;
     }
-    func_8014ECAC(5u);
+    setFrontLocalMode(5u);
     D_8014832E = 0x1Fu;
     D_80146875 = 0x8Eu;
     return;
@@ -669,7 +669,7 @@ void runPrimaryState15Sequence(void) {
     if (g_ScenarioProgress != 7u) {
       return;
     }
-    func_8014ECAC(0xDu);
+    setFrontLocalMode(0xDu);
     D_80146875 = 0x90u;
     return;
   case 144:
@@ -715,7 +715,7 @@ void runPrimaryState15Sequence(void) {
     resolveFrontSelection(0x2Du, 0x230000u, 0x240000u, 4u);
     return;
   case 150:
-    func_8015B580((u32)&D_80144F28, 0x33);
+    func_8015B580((u32)&exeFlagBank, 0x33);
     D_8014832E = 0x1Fu;
     func_8015C058();
     g_ScenarioProgress = 0u;

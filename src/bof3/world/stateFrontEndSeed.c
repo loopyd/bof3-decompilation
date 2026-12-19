@@ -11,7 +11,7 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
  * payload, used only as the base argument of the shared flag tester and the
  * shared bit clear helper. Copied into a local pointer so each arm of the
  * payload materialises it once in $s0 and passes it to both calls. */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 
 /* Front-end record pointer cell of the main executable, outside this overlay's
  * payload. This span writes its byte +3 and its halfword +0x0A, the same
@@ -37,7 +37,7 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 
  * @behavior Handles the front-side byte D_80143F03 values 2 and 1 as two
  *           separate tests that each re-read the byte. On either value, when
  *           the shared flag tester func_8015B5D4 reports bit 0x4C of the
- *           main-RAM flag bank D_80144F28 set, it clears that bit through
+ *           main-RAM flag bank exeFlagBank set, it clears that bit through
  *           func_8015B5A8 and stores 5 into byte +3 of the front-end record
  *           published through D_80148210 for the front-side value 2 and 4 for
  *           the value 1, then stores 0xFFFE into that record halfword +0x0A.
@@ -67,7 +67,7 @@ void stateFrontEndSeed(
     u8 flag;
     s16 seed;
 
-    bank = D_80144F28;
+    bank = exeFlagBank;
     if (func_8015B5D4((u32)bank, 0x4C) != 0) {
       func_8015B5A8(bank, 0x4C);
       D_80148210[3] = 5;
@@ -88,7 +88,7 @@ void stateFrontEndSeed(
     u8 flag;
     s16 seed;
 
-    bank = D_80144F28;
+    bank = exeFlagBank;
     if (func_8015B5D4((u32)bank, 0x4C) != 0) {
       func_8015B5A8(bank, 0x4C);
       D_80148210[3] = 4;

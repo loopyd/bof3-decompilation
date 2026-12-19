@@ -10,7 +10,7 @@ void func_801C1630(void);
  * of the nineteen-word code-pointer run based at 0x801FD23C: the selector
  * callCoordinateRecordSelect (0x801FCC54)
  * passes the four five-byte lookup records at 0x801FD228 and the length 4 to
- * the resident lookup helper func_801A7AD8, reads that answer as a signed byte,
+ * the resident lookup helper findPendingWorldRecord, reads that answer as a signed byte,
  * returns -1 when it is negative and otherwise calls the selected word of that
  * run with no arguments. Its four records select only indices 0 through 3, so
  * this entry is reached only through the run word itself. That run word is the

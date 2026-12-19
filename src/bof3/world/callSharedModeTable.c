@@ -3,13 +3,13 @@
 /* Shared front-end mode byte this overlay steps. The dispatch reads it with lb,
  * so it is declared signed here while every arm stores it with a plain byte
  * store. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared halfword countdown the mode steps below arm and consume. */
 extern u16 D_801448EE; /* @source 0x801448EE @kind data */
 
 /* Shared state byte the release tail clears. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared byte the mode-10 arm arms with 2 and the mode-11 arm tests. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
@@ -87,11 +87,11 @@ extern void callRecordSeeder(void);
  * @residual none
  */
 void callSharedModeTable(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     D_80146867 = 1;
     D_801448EE = 0x10;
-    D_801448EC = 1;
+    fairyProgress = 1;
     D_801F5071 = 0;
     break;
   case 1:
@@ -101,7 +101,7 @@ void callSharedModeTable(void) {
       *countdown = *countdown - 1;
       if (*countdown < 4) {
         D_80146867 = 0;
-        D_801448EC = 2;
+        fairyProgress = 2;
       }
     }
     break;
@@ -116,28 +116,28 @@ void callSharedModeTable(void) {
       func_8015B5A8((u8*)countdown + 0x63A, 0x24);
       D_801F5071 = -1;
       func_8015C058();
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   case 10:
     func_80150224(0x39);
     D_80143BB0 = 2;
-    D_801448EC = 0xB;
+    fairyProgress = 0xB;
     break;
   case 11:
     if (D_80143BB0 == 2) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     break;
   case 20:
     D_80146867 = 0xA;
     D_801448EE = 0x10;
     D_801F5071 = 0;
-    D_801448EC = 0x15;
+    fairyProgress = 0x15;
     break;
   case 21:
     {
@@ -146,7 +146,7 @@ void callSharedModeTable(void) {
       *countdown = *countdown - 1;
       if (*countdown < 4) {
         D_80146867 = 0;
-        D_801448EC = 0x16;
+        fairyProgress = 0x16;
       }
     }
     break;
@@ -161,15 +161,15 @@ void callSharedModeTable(void) {
       func_8015B5A8((u8*)countdown + 0x63A, 0x26);
       D_801F5071 = -1;
       func_8015C058();
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   case 40:
     D_80146867 = 0x14;
     D_801448EE = 0x10;
     D_801F5071 = 0;
-    D_801448EC = 0x29;
+    fairyProgress = 0x29;
     break;
   case 41:
     {
@@ -178,7 +178,7 @@ void callSharedModeTable(void) {
       *countdown = *countdown - 1;
       if (*countdown < 4) {
         D_80146867 = 0;
-        D_801448EC = 0x2A;
+        fairyProgress = 0x2A;
       }
     }
     break;
@@ -193,20 +193,20 @@ void callSharedModeTable(void) {
       func_8015B5A8((u8*)countdown + 0x63A, 0x25);
       D_801F5071 = -1;
       func_8015C058();
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   case 45:
     D_80146867 = 0;
-    D_801448EC = 0x2E;
+    fairyProgress = 0x2E;
     break;
   case 46:
     if (D_80146867 != 0x1E) {
       break;
     }
     callRecordSeeder();
-    D_801448EC = 0x2F;
+    fairyProgress = 0x2F;
     break;
   case 47:
     if (D_80146867 != 0x28) {
@@ -221,7 +221,7 @@ void callSharedModeTable(void) {
     func_80155038(0x87, 0x12, 0);
     func_801A4BC0(0x87, 0x12, 0x10);
     D_801448EE = 0xA;
-    D_801448EC = 0x29;
+    fairyProgress = 0x29;
     break;
   }
 }

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
 
 /* @source 0x801F0218
@@ -13,7 +13,7 @@ extern void func_8015DF18(u32 cue_id); /* @source 0x8015DF18 */
  * @residual none
  */
 void callCueSubstepAdvance(void) {
-  if (D_801EB4E0[0xB] == 0x84) {
+  if (record801EB4E0[0xB] == 0x84) {
     func_8015DF18(0x103);
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }

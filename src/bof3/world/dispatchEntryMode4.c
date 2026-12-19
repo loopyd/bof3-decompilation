@@ -4,11 +4,11 @@
  * `lb`, so it is declared signed here while every arm stores it as a plain
  * byte.
  * @source 0x801448EC @kind data */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 
 /* Shared progress byte the release arms clear beside the mode byte.
  * @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Shared phase byte the wait arms compare against 2 and the step arms latch.
  * @source 0x80143BB0 @kind data */
@@ -17,7 +17,7 @@ extern u8 D_80143BB0;
 /* Shared main-RAM flag bank the mode-0 and mode-7 arms submit to the flag
  * helpers.
  * @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared word pair byte the mode-2 arm masks and rotates through the local
  * nibble table.
@@ -101,20 +101,20 @@ void func_80150224(s32 action_id);
  * @residual none
  */
 void dispatchEntryMode(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     func_8015C058();
     func_801BE1B0(0);
     D_80145ED8 = 1;
     D_80146258 |= 0x1270;
-    func_8015B580(&D_80144F28, 0x66);
-    D_801448EC = 1;
+    func_8015B580(&exeFlagBank, 0x66);
+    fairyProgress = 1;
     break;
   case 1:
     if (D_8014932C != 0x680) {
       D_8014932C = D_8014932C + 0x40;
     } else {
-      D_801448EC = 2;
+      fairyProgress = 2;
     }
     D_80149333 = 2;
     break;
@@ -132,13 +132,13 @@ void dispatchEntryMode(void) {
     break;
   case 5:
     D_80146867 = 1;
-    D_801448EC = 6;
+    fairyProgress = 6;
     break;
   case 6:
     if (D_8014932C != 0) {
       D_8014932C = D_8014932C - 0x40;
     } else {
-      D_801448EC = 7;
+      fairyProgress = 7;
     }
     func_8015C088();
     D_80149333 = 2;
@@ -147,21 +147,21 @@ void dispatchEntryMode(void) {
     func_8015C058();
     D_80145ED8 = 0;
     D_80146258 &= 0xED8F;
-    func_8015B5A8(&D_80144F28, 0x66);
+    func_8015B5A8(&exeFlagBank, 0x66);
     func_801B3CCC(0);
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     break;
   case 10:
     func_80150224(1);
     D_80143BB0 = 2;
-    D_801448EC = 0xB;
+    fairyProgress = 0xB;
     break;
   case 11:
     if (D_80143BB0 != 2) {
       func_8015C058();
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   }

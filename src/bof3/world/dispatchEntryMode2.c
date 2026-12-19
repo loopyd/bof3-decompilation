@@ -3,7 +3,7 @@
 /* Shared front-end mode byte this overlay steps. The dispatch reads it with lb,
  * so it is declared signed here while every arm stores it with a plain byte
  * store. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared phase byte the waiting arms compare against 2 and latch back to 2. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
@@ -12,11 +12,11 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Shared state-entry tuple the release arms reset. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 D_801448ED; /* @source 0x801448ED @kind data */
 
 /* Shared main-RAM flag bank the mode-10 arm sets bit 0x69 of. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 u32 func_80166140(u32 arg0);
 void func_80150224(s32 action_id);
@@ -82,13 +82,13 @@ void func_801BE1B0(u32 arg0);
  * @residual none
  */
 void dispatchEntryMode(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     if ((u8)func_80166140(6) != 0) {
-      D_801448EC = 10;
+      fairyProgress = 10;
       break;
     }
-    D_801448EC = 1;
+    fairyProgress = 1;
     break;
   case 1:
     {
@@ -100,15 +100,15 @@ void dispatchEntryMode(void) {
       }
       func_80150224(0x83);
       *phase = 2;
-      D_801448EC = 2;
+      fairyProgress = 2;
     }
     break;
   case 2:
     if (D_80143BB0 == 2) {
       break;
     }
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     D_801448ED = 0;
     func_8015C058();
     break;
@@ -122,8 +122,8 @@ void dispatchEntryMode(void) {
       }
       func_80150224(0x82);
       *phase = 2;
-      func_8015B5F4(&D_80144F28, 0x69);
-      D_801448EC = 11;
+      func_8015B5F4(&exeFlagBank, 0x69);
+      fairyProgress = 11;
     }
     break;
   case 11:
@@ -131,7 +131,7 @@ void dispatchEntryMode(void) {
       break;
     }
     func_801BE1B0(6);
-    D_801448EC = 12;
+    fairyProgress = 12;
     break;
   case 12:
     if (D_80146867 != 0x28) {
@@ -142,15 +142,15 @@ void dispatchEntryMode(void) {
     } else {
       resolveFrontSelection(0xBC, 0x80000, 0x220000, 0x88);
     }
-    D_801448EC = 13;
+    fairyProgress = 13;
     break;
   case 13:
     if (D_80146867 != 0) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     D_801448ED = 0;
     break;
   }

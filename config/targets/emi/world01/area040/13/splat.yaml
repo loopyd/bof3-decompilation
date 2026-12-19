@@ -80,7 +80,7 @@ segments:
     - c
     - updateMarkerBlock
     - '@source: src/bof3/world/updateMarkerBlock.c'
-    - '@behavior: when D_80143F03 reads 6, work byte 0x2B is zero, flag 0x27 is clear and D_801448EB reads 0x10, queues the four-by-four marker block, resolves its packed cell pair or fills the grid through the cell node flag query and shared request helpers, and returns zero.'
+    - '@behavior: when D_80143F03 reads 6, work byte 0x2B is zero, flag 0x27 is clear and uiMode reads 0x10, queues the four-by-four marker block, resolves its packed cell pair or fills the grid through the cell node flag query and shared request helpers, and returns zero.'
   - - 2416
     - asm
     - matchGridCue

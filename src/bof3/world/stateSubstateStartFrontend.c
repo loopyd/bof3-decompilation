@@ -21,12 +21,12 @@ extern s8 D_801490C7;
  * an entry/progress pair by storing the two bytes, as this body does.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Progress byte of that front-end entry.
  * @source 0x801448EC @kind data
  */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Companion byte stored beside that entry and progress pair. Other paths reuse
  * it as a commu record row, so its role stays the family's stored-companion
@@ -90,8 +90,8 @@ void stateSubstateStartFrontend(
   D_801490A8 = 0xFFFFu;
   if (D_801490C7 == 0) {
     func_8015C088();
-    D_801448EB = 0xA;
-    D_801448EC = 5;
+    uiMode = 0xA;
+    fairyProgress = 5;
     D_801448ED = 0xFF;
   }
 }

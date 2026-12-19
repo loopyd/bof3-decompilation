@@ -10,11 +10,11 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared main-program readiness helper; its result is dropped here, the same
  * way the exact sibling accumulateEnemyThenRearmScratchState3BossBoss02213_800C1938
  * drops it. */
-void func_8014DAEC(void); /* @source 0x8014DAEC */
+void stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-program rectangle clear, carried by the main executable as
  * clearRenderRect(x, y, width, height). */
-void func_8014E564(s16 x, s16 y, s16 w, s16 h); /* @source 0x8014E564 */
+void clearRenderRect(s16 x, s16 y, s16 w, s16 h); /* @source 0x8014E564 */
 
 /* Shared main-program sound-cue dispatcher, carried by the main executable as
  * dispatchSoundCue(cue_id). */
@@ -73,8 +73,8 @@ void stateSizeAnchorRotated(
   s32 anchor_x;
   s32 anchor_y;
 
-  func_8014DAEC();
-  func_8014E564(0x340, 0x100, 0xC0, 0x100);
+  stepActiveWorkSequence();
+  clearRenderRect(0x340, 0x100, 0xC0, 0x100);
 
   work = scratchpadWorkPointer;
   anchor_x = FIELD_REF(s16, work, 0x2Eu);

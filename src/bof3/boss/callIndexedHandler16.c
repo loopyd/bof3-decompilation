@@ -19,7 +19,7 @@ extern Boss02316Handler D_800C1AA0[]; /* @source 0x800C1AA0 @kind data */
  *           register. The table holds this overlay's three inert handlers, so a
  *           dispatch through it has no side effect. The installer at 0x800C1848
  *           publishes this function's address into the slot at offset 0xE4 of the
- *           record it reaches through D_801EB4E8, the same slot the boss021/16
+ *           record it reaches through battleCurrentEnemyWork, the same slot the boss021/16
  *           dispatcher occupies. Same C shape as the exact indexed dispatcher at
  *           0x800C198C of BIN/BOSS/BOSS021.EMI#16, whose 56-byte body differs in
  *           the low half of its table load word alone.

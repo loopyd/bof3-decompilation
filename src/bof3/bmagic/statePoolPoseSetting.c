@@ -25,7 +25,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x38 and halfword 0x3E of that record are the pose the sibling
  * copyDirectionTowardStore
  * publishes the same way, with its biases added. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle record pointer in main RAM whose word 0x74 holds a saved
  * work-object pointer: the exact sibling
@@ -47,7 +47,7 @@ extern u8 D_80145988; /* @source 0x80145988 @kind data */
  * request helper and keep no result, so its role stays address-anchored here.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is added. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801EED44
  * @behavior Entry stage 0 of this overlay: word 0 of the four-word pointer run
@@ -73,7 +73,7 @@ extern void func_8014D6B8(u32 flag);
  *           0x801EC2E0, publishes that record word 0x74, the saved work-object
  *           pointer, through the scratchpad cell while keeping the cell previous
  *           value in a callee-saved register, requests resource 1 from the
- *           shared helper func_8014D6B8, restores the cell, and increments byte
+ *           shared helper selectActiveWorkSequence, restores the cell, and increments byte
  *           0x1 of the work object it published earlier, the handler index this
  *           overlay dispatches on, so the next frame runs the following entry.
  *           Takes no arguments and returns nothing; the 0x18-byte frame keeps
@@ -101,7 +101,7 @@ void statePoolPoseSetting(void) {
         D_801EFA8D[offset] = 0;
         D_801EFA8E[offset] = 0;
     }
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
@@ -115,7 +115,7 @@ void statePoolPoseSetting(void) {
     saved = g_battle_work;
     *(u16 *)0x8003AC00 = *(u16 *)0x80036C00;
     g_battle_work = *(u8 **)(next + 0x74);
-    func_8014D6B8(1);
+    selectActiveWorkSequence(1);
     g_battle_work = saved;
     saved[1] = saved[1] + 1;
 }

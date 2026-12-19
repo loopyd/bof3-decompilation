@@ -11,7 +11,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * a word and scales it before the store.
  * @source 0x8015477C @kind function
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F2EE4
  * @behavior Entry 0 of the two-entry state-byte-1 step dispatch table based at
@@ -21,7 +21,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  *           byte +1 of the work record published at the scratchpad pointer cell
  *           0x1F800044. It loads that work-record pointer, passes the record's
  *           cursor words at +0x34 and +0x38 to the shared main-executable
- *           sampler func_8015477C, stores the answer shifted left 16 into the
+ *           sampler sampleMapHeight, stores the answer shifted left 16 into the
  *           record's third cursor word at +0x3C, and then advances byte +1 by
  *           one, which hands the next dispatch to entry 1. The pointer is
  *           loaded before the stack frame because both argument loads need it
@@ -44,7 +44,7 @@ void stateStoreCursorDistance(
   s32 distance;
 
   work = D_1F800044;
-  distance = func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
+  distance = sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
   next = D_1F800044;
   state = next[1];
   *(s32 *)(next + 0x3C) = distance << 16;

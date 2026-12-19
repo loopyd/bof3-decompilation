@@ -18,7 +18,7 @@ void func_801A4D54(void *arg0);
 /* @source 0x801F3444
  * @behavior Activates up to six records of one of this payload's three record
  * banks. It first reads the code byte at 0x80144982 and asks the shared wait
- * helper 0x8015B5D4 about the main-RAM bank D_80144F28 with flag id 0x77: a
+ * helper 0x8015B5D4 about the main-RAM bank exeFlagBank with flag id 0x77: a
  * nonzero answer retires the handler before anything is activated. Otherwise
  * it asks the same helper about the second main-RAM bank D_80144EF8 with id
  * 0x0A and folds that answer together with the code byte and the shared
@@ -36,7 +36,7 @@ void func_801A4D54(void *arg0);
  * is the `andi` this build shares there while the one-use arm in the pending
  * arm folds it into its `sltiu`.
  *
- * Name evidence: the flag 0x77 tested on the D_80144F28 bank is the
+ * Name evidence: the flag 0x77 tested on the exeFlagBank bank is the
  * `addiu $a1, $zero, 0x77` argument of the first 0x8015B5D4 call, the id 0x0A
  * wait on 0x80144EF8 is the `addiu $a1, $zero, 0xA` argument of the second,
  * the three candidate banks are the three pointer words of 0x801F3A08 scaled

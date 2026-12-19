@@ -17,7 +17,7 @@ s32 func_801558F0(s32 x, s32 y);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 
 /* Flag bank of the main executable, probed here at flag 0x7E. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Map work block of the main executable. Its first byte is the row stride (read
  * here through the block base, which the original materialises as a full 32-bit
@@ -104,7 +104,7 @@ void stampElementsAttachTexture(
   u32 cellOffset;
   u32 areaBase;
 
-  flagClear = func_8015B5D4((u32)&D_80144F28, 0x7E) == 0;
+  flagClear = func_8015B5D4((u32)&exeFlagBank, 0x7E) == 0;
 
   for (row = 0; row < 0x7; row++) {
     for (col = 0; col < 0x9; col++) {

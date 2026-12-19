@@ -30,17 +30,17 @@ void resolveFairyLabelLevel(void) {
     if (level == 0) {
       fairyProgress[0] = 2;
     } else {
-      D_801448EC += 1;
+      fairyProgress += 1;
     }
   } else {
-    name = func_80165D48(state & 0xF,
+    name = getEquipRecordBase(state & 0xF,
                          fairyRecords[fairySlotIndex].record_state);
     for (i = 0; i < 12; i++) {
       D_801490D8[i] = name[i];
     }
     slot = &fairySlotIndex;
     itemNameTerminator[0] = 0;
-    if (func_801650B4(fairyRecords[*slot].unk_03 & 0xF,
+    if (addGroupedEntryQuantity(fairyRecords[*slot].unk_03 & 0xF,
                       fairyRecords[*slot].record_state,
                       (u8)D_801F26CC[level].unk_04, 0) != 0) {
       fairyRecords[*slot].record_state = 0;

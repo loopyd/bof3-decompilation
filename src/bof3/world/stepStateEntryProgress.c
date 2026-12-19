@@ -3,13 +3,13 @@
 /* Shared state-entry selector byte cleared together with the progress byte on
  * both release arms. Stored with one `sb`.
  * @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED. This
  * body reads it once as a signed byte (`lb`) and stores it with `sb`; the
  * target's other source declares the cell unsigned, so the signed view is
  * taken through this source's pointer cast.
  * @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* Shared area status byte, read unsigned with `lbu` and cleared with `sb`.
  * @source 0x80146865 @kind unknown */
 extern u8 D_80146865;
@@ -19,21 +19,21 @@ void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F2C04
  * @behavior Four-state overlay handler keyed by the shared state-entry
- *   progress byte D_801448EC read once as a signed byte through an address
+ *   progress byte fairyProgress read once as a signed byte through an address
  *   local kept in $s1 across the release call. Progress 0 advances the byte to
  *   1. Progress 1 reads the shared area status byte D_80146865; when it reads
  *   2 the body runs the shared overlay release helper func_8015C058, clears
- *   the status byte, clears the state-entry selector D_801448EB and returns
+ *   the status byte, clears the state-entry selector uiMode and returns
  *   the progress byte to 0. Progress 10 calls func_801BE1B0(1) and advances the
  *   progress byte to 11. Progress 11 reads the status byte; when it reads 0
- *   the body runs func_8015C058 and clears D_801448EB and the progress byte.
+ *   the body runs func_8015C058 and clears uiMode and the progress byte.
  *   Every other progress value leaves the cells untouched. Takes no arguments
  *   and returns nothing; the 0x20-byte frame saves $ra, $s0 and $s1.
  *
- * Name evidence: the shared byte D_801448EB is the state-entry selector and
- *   D_801448EC the progress byte of the same state-entry tuple cleared by this
- *   target's startStateEntryGate (which stores 0xB into D_801448EB and 0 or
- *   0xA into D_801448EC) and by the reviewed world area handlers. The body
+ * Name evidence: the shared byte uiMode is the state-entry selector and
+ *   fairyProgress the progress byte of the same state-entry tuple cleared by this
+ *   target's startStateEntryGate (which stores 0xB into uiMode and 0 or
+ *   0xA into fairyProgress) and by the reviewed world area handlers. The body
  *   steps that progress byte and releases the overlay on the area status
  *   gates, and no payload word or in-image `jal` names 0x801F2C04, so its
  *   argument roles stay structural and the name states the described work.
@@ -56,7 +56,7 @@ void func_801BE1B0(u32 arg0);
 void stepStateEntryProgress(void) {
   s8* state;
 
-  state = (s8*)&D_801448EC;
+  state = (s8*)&fairyProgress;
   switch (*state) {
   case 0:
     *state = 1;
@@ -69,7 +69,7 @@ void stepStateEntryProgress(void) {
       if (*status == 2) {
         func_8015C058();
         *status = 0;
-        D_801448EB = 0;
+        uiMode = 0;
         *state = 0;
       }
     }
@@ -81,7 +81,7 @@ void stepStateEntryProgress(void) {
   case 11:
     if (D_80146865 == 0) {
       func_8015C058();
-      D_801448EB = 0;
+      uiMode = 0;
       *state = 0;
     }
     break;

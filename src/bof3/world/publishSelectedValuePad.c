@@ -3,7 +3,7 @@
 /* @source 0x801DCDB8
  * @behavior AREA030 scratch work-record handler (entry 1 of the 0x801E22F0 handler table
  * dispatched through scratch byte 4): it first decodes the shared pad state
- * D_80145AA8 masked by 0x5000 through func_8014E640 and submits the fixed
+ * GAME_FRONT_PAD_STATE masked by 0x5000 through func_8014E640 and submits the fixed
  * drawEncodedTextAt call (0x1D, 0x14, 0, 0xFF, 0x80010000 + the
  * main-executable halfword D_800100A4 while bit 0 of the shared panel flag
  * byte D_80144287 is set, else D_800100A2). While the pad state shares a bit
@@ -32,7 +32,7 @@ void publishSelectedValuePad(void) {
   u8 index;
   s32 direction;
 
-  pad = &D_80145AA8;
+  pad = &GAME_FRONT_PAD_STATE;
   direction = func_8014E640(*pad & 0x5000);
   if (*pad & D_80145AC4) {
     u16 cancelValue;

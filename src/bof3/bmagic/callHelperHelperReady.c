@@ -17,7 +17,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * declares the same u8 return for the same andi 0xff test of the same result.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Helper of the main executable at 0x8015D71C. The bmagic lifts pass it a
  * constant selector (0x100 in seedMotionTintAndChannelFieldsThenAdvanceWorkByte2
@@ -33,7 +33,7 @@ void func_8015D71C(s32 arg0);
  * (0x801F0330, 0x801F037C, 0x801F03FC, 0x801F047C, 0x801F04DC, 0x801F0548),
  * which 0x801F0294 copies into its frame and dispatches on scratchpad work
  * object byte 0x2, so this body runs on the frame where that byte holds 3. It
- * calls the shared readiness helper func_8014DAEC and tests its returned byte;
+ * calls the shared readiness helper stepActiveWorkSequence and tests its returned byte;
  * while the helper reports not-ready the handler does nothing and byte 0x2 stays
  * 3. Once it reports ready the handler invokes the shared helper at 0x8015D71C
  * with the selector 0x101, stores 0x0F into the work object byte 0x9 (the
@@ -49,7 +49,7 @@ void func_8015D71C(s32 arg0);
  * @residual none
  */
 void callHelperHelperReady(void) {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     func_8015D71C(0x101);
     g_battle_work[9] = 0xF;
     g_battle_work[2]++;

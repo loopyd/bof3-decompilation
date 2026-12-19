@@ -3,7 +3,7 @@
 /* Shared main-RAM front-end flag bank: this body materializes it as
  * `lui $a0,0x8014` / `addiu $a0,$a0,0x4F28`, so the bank is passed by address
  * and the bit index arrives in $a1. */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* Front-end effect-bank byte the overlay arms with 0x1F and clears elsewhere
  * in its own state handlers. */
 extern u8 D_8014832E;
@@ -27,7 +27,7 @@ void dispatchSceneHandler(u8 index);
  * D_8014832E with 0x1F, runs the shared field-record reinitializer
  * func_801C16B8, runs the active scenario's own handler 0 through
  * dispatchSceneHandler(0), sets bit 0x43 and then clears bit 0x42 of the shared
- * main-RAM flag bank D_80144F28 through the main-executable bit-set helper
+ * main-RAM flag bank exeFlagBank through the main-executable bit-set helper
  * func_8015B580 and bit-clear helper func_8015B5A8, and finishes by advancing
  * the shared scenario state byte D_80146872 to 1 for the next frame. It reads
  * no other state, takes no arguments and returns nothing.
@@ -49,7 +49,7 @@ void dispatchSceneHandler(u8 index);
  * Shape: statement order, operand forms, offset spellings and declaration
  * style come from three exact siblings. The `extern u8` bank cell plus
  * `void func_8015B580(u32 arg0, s32 arg1)` setter/clearer pair and the
- * `(u32)&D_80144F28` argument spelling are those of the exact lift
+ * `(u32)&exeFlagBank` argument spelling are those of the exact lift
  * setFlag6eThenSetFlag71WhenFlags6dTo70SetWorld01Area05613_801F346C
  * (0x801F346C, world01/area056/13), whose bytes show the same `lui`/`addiu`
  * bank materialization. The frame, the `sw $s0` save scheduled into the first
@@ -75,7 +75,7 @@ void bootSceneState(void) {
   D_8014832E = 0x1F;
   func_801C16B8();
   dispatchSceneHandler(0u);
-  func_8015B580((u32)&D_80144F28, 0x43);
-  func_8015B5A8((u32)&D_80144F28, 0x42);
+  func_8015B580((u32)&exeFlagBank, 0x43);
+  func_8015B5A8((u32)&exeFlagBank, 0x42);
   D_80146872 = 1;
 }

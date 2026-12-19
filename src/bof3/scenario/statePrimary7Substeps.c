@@ -12,7 +12,7 @@ extern s16 D_801492DC;
 extern s16 D_8014932C;
 extern u32 D_80149308;
 extern u32 D_8014930C;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_80143FD4[];
@@ -26,7 +26,7 @@ void armWindowStepChannels(
     u32 id, u32 frames);
 
 /* Shared front-end record allocator at 0x8014ECAC. */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 /* Shared front-end record release helper at 0x8015D404. */
 extern void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue helper at 0x80161C20. */
@@ -47,7 +47,7 @@ extern void func_801C7A54(s32 arg0);
 extern void func_801BE1B0(u32 arg0);
 /* Shared free work-record selector at 0x8019601C; returns the chosen id or
  * 0xFF when none is free. */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* @source 0x801FA844
  * @behavior Entry 7 of the nine-entry primary-state handler table at
@@ -63,7 +63,7 @@ extern s32 func_8019601C(void);
  * default and the body has cases 0..0x0A, 0x14..0x1A, 0x1C and 0x1D.
  *
  * Sub-state 0, once the shared progress byte g_ScenarioProgress (0x80146864)
- * reads 0x0B, releases the front-end record through func_8014ECAC(0) and
+ * reads 0x0B, releases the front-end record through setFrontLocalMode(0) and
  * func_8015D404(0, 0) and advances the sub-state byte to 1. Sub-state 1, once
  * the shared gate halfword D_80143C40 reads zero, clears the shared front-end
  * phase byte D_8014832E, queues the cue func_80161C20(0x6F, 0x64, 0x10), arms
@@ -76,14 +76,14 @@ extern s32 func_8019601C(void);
  * countdown at 0x3C and advances the sub-state byte to 5, 5 re-arms the
  * countdown at 0x12C and advances to 6, 6 advances to 7, 8 re-arms the
  * countdown at 0x96, advances to 9 and releases a front-end record through
- * func_8014ECAC(6). Sub-state 9's tail stores -0x2AA in the shared halfword
+ * setFrontLocalMode(6). Sub-state 9's tail stores -0x2AA in the shared halfword
  * D_801492D8 and 0x200 in D_801492DC, advances the progress byte, releases a
- * front-end record through func_8014ECAC(1), sets D_8014832E to 0x1F and
+ * front-end record through setFrontLocalMode(1), sets D_8014832E to 0x1F and
  * advances to 0x0A, and both of its arms then clear D_8014832E again once
  * D_80143C40 reads zero. Sub-state 3, once D_80143C40 reads zero, releases a
- * front-end record through func_8014ECAC(7), sets D_8014832E to 0x1F, seeds the
+ * front-end record through setFrontLocalMode(7), sets D_8014832E to 0x1F, seeds the
  * shared halfwords D_801492D8 with -0x386, D_801492DC with 0x3B8 and D_8014932C
- * with -0xDFC, and then, while the free-record selector func_8019601C returns
+ * with -0xDFC, and then, while the free-record selector findFreeRecord returns
  * an id other than 0xFF, fills the 0x74-byte shared record that id indexes: its
  * flag byte at +0, the byte at +5 with 0x31, the word at +0x64 with -0x2EC, the
  * word at +0x68 with the D_801492DA halfword, the byte at +9 with 0x3C, the
@@ -97,7 +97,7 @@ extern s32 func_8019601C(void);
  * the countdown at 0x1E and advances to 0x15. Sub-state 0x15 decrements the
  * countdown and adds 0x50 to D_8014932C before its zero test, then releases a
  * front-end record through func_8015D404(0, 0) and, while the selector
- * func_8019601C returns an id other than 0xFF, sets that record's flag byte at
+ * findFreeRecord returns an id other than 0xFF, sets that record's flag byte at
  * +0 and its +5 byte to 0x87, and re-arms the countdown at 0x1E before advancing
  * to 0x16. Sub-state 0x16, once the countdown reads zero, sets the sub-state
  * byte to 0x17 and advances the progress byte. Sub-state 0x17, once the progress
@@ -110,7 +110,7 @@ extern s32 func_8019601C(void);
  * and advances the progress byte. Sub-state 0x1A, once the progress byte reads
  * 0x37, runs func_801C7A54(0x25) and advances to 0x1B. Sub-state 0x1C advances
  * the progress byte, runs func_801BE1B0(7), publishes the selector
- * func_8019601C to D_801FBFEC and, while that result is not 0xFF, sets that
+ * findFreeRecord to D_801FBFEC and, while that result is not 0xFF, sets that
  * record's flag byte at +0 and its +5 byte to 0x86, then advances the sub-state
  * byte to 0x1D.
  *
@@ -145,7 +145,7 @@ void statePrimary7Substeps(void) {
     if (g_ScenarioProgress != 0xB) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     func_8015D404(0, 0);
     D_80146875 = 1;
     break;
@@ -178,16 +178,16 @@ void statePrimary7Substeps(void) {
     if (D_80143C40 != 0) {
       break;
     }
-    func_8014ECAC(7);
+    setFrontLocalMode(7);
     D_8014832E = 0x1F;
     D_801492D8 = -0x386;
     D_801492DC = 0x3B8;
     D_8014932C = -0xDFC;
-    D_801FBFEC = func_8019601C();
+    D_801FBFEC = findFreeRecord();
     if (D_801FBFEC != 0xFF) {
       u8 slot;
 
-      D_80143FC8[D_801FBFEC * 116] = 1;
+      recordTable[D_801FBFEC * 116] = 1;
       D_80143FCD[D_801FBFEC * 116] = 0x31;
       slot = D_801FBFEC;
       *(s32 *)(D_8014402C + slot * 116) = -0x2EC;
@@ -257,7 +257,7 @@ void statePrimary7Substeps(void) {
     }
     *countdown = 0x96;
     D_80146875 = 9;
-    func_8014ECAC(6);
+    setFrontLocalMode(6);
     break;
   }
   case 9: {
@@ -274,7 +274,7 @@ void statePrimary7Substeps(void) {
       D_801492D8 = -0x2AA;
       D_801492DC = 0x200;
       *progress = *progress + 1;
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_8014832E = 0x1F;
       D_80146875 = 0xA;
     }
@@ -318,9 +318,9 @@ void statePrimary7Substeps(void) {
       break;
     }
     func_8015D404(0, 0);
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[index * 116] = 1;
+      recordTable[index * 116] = 1;
       D_80143FCD[index * 116] = 0x87;
     }
     *countdown = 0x1E;
@@ -384,9 +384,9 @@ void statePrimary7Substeps(void) {
 
     *progress = *progress + 1;
     func_801BE1B0(7);
-    D_801FBFEC = func_8019601C();
+    D_801FBFEC = findFreeRecord();
     if (D_801FBFEC != 0xFF) {
-      D_80143FC8[D_801FBFEC * 116] = 1;
+      recordTable[D_801FBFEC * 116] = 1;
       D_80143FCD[D_801FBFEC * 116] = 0x86;
     }
     D_80146875 = 0x1D;

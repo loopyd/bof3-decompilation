@@ -7,7 +7,7 @@
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank whose bit 0x28 this step clears and then probes. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* 7x7 table of per-cell draw codes of this overlay: the code of cell (row,
  * column) is read as one byte and passed straight on as that cell's draw size.
@@ -40,7 +40,7 @@ void func_801A4BC0(s16 x, s16 y, u32 size);
 
 /* @source 0x801F46A8
  * @behavior While the shared front-side gate byte D_80143F03 reads clear this
- *           step clears flag 0x28 of the main-RAM bank D_80144F28 through
+ *           step clears flag 0x28 of the main-RAM bank exeFlagBank through
  *           0x8015B5A8.
  *
  *           When that byte then reads 1 it draws the whole 7x7 grid: the code
@@ -50,7 +50,7 @@ void func_801A4BC0(s16 x, s16 y, u32 size);
  *           seven-word template at 0x801F5BFC, and queues
  *           the four cursor rectangles (0x11, 0xAD), (0x12, 0xAD), (0x11,
  *           0xAE) and (0x12, 0xAE) through the shared UI queue at 0x801A4BC0:
- *           sizes 0x50, 0x50, 0 and 0 while flag 0x28 of D_80144F28 reads
+ *           sizes 0x50, 0x50, 0 and 0 while flag 0x28 of exeFlagBank reads
  *           clear through 0x8015B5D4, and 0xA1, 0xA1, 0xC0 and 0xC0 while it
  *           reads set. The last rectangle is queued from a single shared tail
  *           whose size the two arms load before it.
@@ -104,7 +104,7 @@ void redrawCodesRestoreRects(
   s16 row;
 
   if (D_80143F03 == 0) {
-    func_8015B5A8(&D_80144F28, 0x28);
+    func_8015B5A8(&exeFlagBank, 0x28);
   }
   if (D_80143F03 == 1) {
     for (col = 0; col < 7; col++) {
@@ -115,7 +115,7 @@ void redrawCodesRestoreRects(
     for (row = 0; row < 7; row++) {
       D_801F5C18[row] = D_801F5BFC[row];
     }
-    if (func_8015B5D4((u32)&D_80144F28, 0x28) == 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x28) == 0) {
       func_801A4BC0(0x11, 0xAD, 0x50);
       func_801A4BC0(0x12, 0xAD, 0x50);
       func_801A4BC0(0x11, 0xAE, 0x00);

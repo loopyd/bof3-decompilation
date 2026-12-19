@@ -14,7 +14,7 @@ extern u8* scratchpadWorkPointer;
  * constant halfword cells below for the vy and vz lanes.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
@@ -40,7 +40,7 @@ extern u8* g_PrimCursor;
 /* Shared distance helper of the main executable: it takes the record's
  * fixed-point position pair and returns the projected distance as a signed
  * halfword, which this body halves and negates for the near edge of the band. */
-extern s16 func_8015477C(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* Texture-state filler of the main executable: it writes the packed texture
  * page, texture window and colour lookup word into the primitive and starts
@@ -60,7 +60,7 @@ extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2,
  *           0x36 and 0x3A of the record's fixed-point position pair as the
  *           integer parts of the band centre shifted left seven, and hands the
  *           pair's words 0x34 and 0x38 to the shared distance helper
- *           func_8015477C. Half of the returned distance, negated, is the near
+ *           sampleMapHeight. Half of the returned distance, negated, is the near
  *           edge of the band; the low three bits of the shared frame counter
  *           0x80143E6C shifted left two oscillate that edge by the first
  *           argument, which the callers pass as the per-band step, and the
@@ -126,10 +126,10 @@ void renderShadedSteppingDepth(
   record = scratchpadWorkPointer;
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
-  distance = func_8015477C(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
+  distance = sampleMapHeight(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
 
   phase = (D_80143E6C << 2) & 7;
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   band = phase * arg0;
   acc = 0;
   base = (s16)(-(distance / 2)) - band;

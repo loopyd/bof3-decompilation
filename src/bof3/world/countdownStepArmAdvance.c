@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 extern u16 D_801F4E04;
 extern u8 D_801F4E00;
 extern u8 D_801F4E0C;
@@ -16,7 +16,7 @@ extern u32 D_80146865;
  *           dispatchStateByte1Table4004World01Area06813 index their handler
  *           tables with - and re-reads that pointer cell for its own store.
  *           When the countdown reaches zero, 0x14 is stored. Otherwise, while
- *           the shared pad halfword D_80145AA8 reads exactly 0x40, the
+ *           the shared pad halfword GAME_FRONT_PAD_STATE reads exactly 0x40, the
  *           overlay's own 16-bit counter D_801F4E04 is advanced by one, the
  *           byte D_801F4E0C is cleared, 0x11 is stored and the shared byte
  *           D_80146865 is advanced by one; every other case advances
@@ -53,7 +53,7 @@ void countdownStepArmAdvance(void) {
   if (gate == 0) {
     slots = SPAD_PTR_TABLE(u8);
     slots[0x11][0x01] = 0x14;
-  } else if (D_80145AA8 == 0x40) {
+  } else if (GAME_FRONT_PAD_STATE == 0x40) {
     count = D_801F4E04;
     slots = SPAD_PTR_TABLE(u8);
     D_801F4E0C = 0;

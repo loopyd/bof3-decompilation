@@ -25,7 +25,7 @@ extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * read the same record's byte 0xB and word 0x3C; splat binds the address
  * through this target's generated undefined_syms_auto.txt, so no target-map
  * row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF9D4
  * @behavior Work byte 0x1 state 1 of this overlay: entry 1 of the four-entry
@@ -49,7 +49,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateInvokeHelperIs(
     void) {
   if (g_battle_work[0xB] == 0xFF) {
-    D_801EB4E0[0] &= 0xBF;
+    record801EB4E0[0] &= 0xBF;
     func_800AEF98(4, 0);
     g_battle_work[1]++;
   }

@@ -10,7 +10,7 @@ s32 mathCosineFixed(s32 arg0);
  *           texture page GetTPage(0, 1, 0x380, 0x100) on the primitive cursor
  *           g_PrimCursor with dithering off and frame-buffer dithering on,
  *           queues the 0xC-byte draw-mode primitive at ordering table index 1
- *           through the shared append func_8014E5A0, and then stamps a fan of
+ *           through the shared append appendRenderPrim, and then stamps a fan of
  *           thirty-two translucent Gouraud triangles into that cursor. It
  *           clamps both shade arguments into 0x00..0xFF the way the sibling
  *           emitters of this tree do, negative to zero and anything from 0x100

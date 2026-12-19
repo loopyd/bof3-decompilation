@@ -26,7 +26,7 @@ extern s32 func_8015B5D4(u32 arg0, s32 arg1);
 extern void func_8015C088(void);
 extern void func_8015DF18(s32 arg0);
 extern void func_801BE1B0(s32 arg0);
-extern void func_801C1DF0(s32 arg0);
+extern void dispatchSceneHandler(s32 arg0);
 extern void func_801C1E3C(s32 arg0);
 extern void func_801C601C(s32 arg0);
 
@@ -45,7 +45,7 @@ extern void func_801C601C(s32 arg0);
  * clear, arms the countdown D_80146876 with 0x3C, stores -0x344 in D_801492D8,
  * clears the progress word and D_801492DA, stores 0x10E in D_801492DC and runs
  * func_801BE1B0(0); event 0x2D, when bit 1 is set and bit 2 clear, runs
- * func_8015C088, func_801C1DF0(0), clears the progress word, arms
+ * func_8015C088, dispatchSceneHandler(0), clears the progress word, arms
  * func_80154FD8(0x1C0), stores 0x2BC in D_8014932C and runs func_801C601C(1),
  * and when bit 0x18 is set and bit 0x19 clear it runs func_8015C088, stores
  * -0x2EC in D_801492D8 and 0x376 in D_801492DC, runs func_801C601C(2) and
@@ -114,7 +114,7 @@ void advanceScenarioEventChain(void) {
     if (func_8015B5D4(D_8014686C, 1) != 0 &&
         func_8015B5D4(D_8014686C, 2) == 0) {
       func_8015C088();
-      func_801C1DF0(0);
+      dispatchSceneHandler(0);
       g_ScenarioProgress = 0;
       func_80154FD8(0x1C0);
       D_8014932C = 0x2BC;

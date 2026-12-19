@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 @kind function */
-extern void func_8014D6B8(s32 resource); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(s32 resource); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EF10C
  * @behavior Per-frame work handler of this overlay, entry one of the
@@ -58,7 +58,7 @@ void stateSetupWorkProjection(void) {
   s32 sourceWord;
   s32 delta;
 
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
@@ -77,7 +77,7 @@ void stateSetupWorkProjection(void) {
   delta = *(s32 *)(work3 + 0x10);
   sourceWord = sourceWord + delta;
   *(s32 *)(work3 + 0x38) = sourceWord;
-  *(s32 *)(work3 + 0x3C) = *(s32 *)(D_801EB4E0 + 0x3C) + *(s32 *)(work3 + 0x14);
+  *(s32 *)(work3 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C) + *(s32 *)(work3 + 0x14);
   *(s32 *)(work3 + 0xC) = -0x1000;
   *(s32 *)(work3 + 0x10) = 0;
   *(s32 *)(work3 + 0x20) = 0x300000;
@@ -102,7 +102,7 @@ void stateSetupWorkProjection(void) {
   work6 = g_battle_work;
   *(u16 *)(work5 + 0x2C) = 0;
   work6[0x24] = 0;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   g_battle_work[4] = 0;
   g_battle_work[0xB] = 0;
   g_battle_work[9] = 0x20;

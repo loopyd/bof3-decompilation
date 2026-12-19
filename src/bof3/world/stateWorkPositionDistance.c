@@ -8,13 +8,13 @@
  */
 extern u8* scratchpadWorkPointer;
 
-s16 func_8015477C(s32 coord_x, s32 coord_y);
+s16 sampleMapHeight(s32 coord_x, s32 coord_y);
 
 /* @source 0x801F57FC
  * @behavior Overlay step handler: hands the fixed-point position pair of the
  *           work record published through the scratchpad pointer cell
  *           0x1F800044, its x word at 0x34 and its y word at 0x38, to the
- *           shared func_8015477C distance helper, re-reads the cell because
+ *           shared sampleMapHeight distance helper, re-reads the cell because
  *           the helper may republish it, and stores the returned signed
  *           distance in the record's halfword at 0x3E. The 0x18-byte frame
  *           only keeps $ra across the call. Takes no arguments, returns
@@ -32,7 +32,7 @@ void stateWorkPositionDistance(void) {
   s16 distance;
 
   work = scratchpadWorkPointer;
-  distance = func_8015477C(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
+  distance = sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38));
   target = scratchpadWorkPointer;
   *(s16 *)(target + 0x3E) = distance;
 }

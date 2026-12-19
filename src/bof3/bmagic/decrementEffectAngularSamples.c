@@ -12,7 +12,7 @@ extern u8 *g_battle_work;
  * through the loaded pointer instead of at the constant address.
  * @source 0x801EB4E0 @kind data
  */
-extern u8 *D_801EB4E0;
+extern u8 *record801EB4E0;
 
 /* Scratchpad word the two angular sample helpers take as their argument. This
  * body publishes the scaled work byte into it and re-reads it for the second
@@ -23,7 +23,7 @@ extern s32 D_1F800000;
 
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
-extern void func_8014D6B8(u8 value); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u8 value); /* @source 0x8014D6B8 */
 
 /* @source 0x801EF0D0
  * @behavior Handler entry 0 of the two-entry code-pointer run based at
@@ -42,7 +42,7 @@ extern void func_8014D6B8(u8 value); /* @source 0x8014D6B8 */
  *           seeds work byte 0x25 with 0x1D, byte 0x27 with 0xA0, bytes 0x24 and
  *           0x29 with 4 and byte 0x2B with 1, clears work halfword 0x2C and work
  *           bytes 0x26, 0x28, 0x2A and 0x5C to 0x5F, submits work byte 0xB
- *           divided by three to the shared helper func_8014D6B8 and advances work
+ *           divided by three to the shared helper selectActiveWorkSequence and advances work
  *           byte 2. Each store group re-reads the scratchpad cell, so the pointer
  *           is rebuilt before every group. Takes no arguments and returns
  *           nothing; the 0x18-byte frame only keeps $ra at 0x14 and $s0 at 0x10,
@@ -75,12 +75,12 @@ void decrementEffectAngularSamples(void) {
   *sampleWord = sample;
   sample = mathSineFixed(sample);
   *(s32 *)(g_battle_work + 0x34) =
-      *(s32 *)(D_801EB4E0 + 0x34) + ((sample * 5 << 13) >> 12);
+      *(s32 *)(record801EB4E0 + 0x34) + ((sample * 5 << 13) >> 12);
   sample = mathCosineFixed(*sampleWord);
   *(s32 *)(g_battle_work + 0x38) =
-      *(s32 *)(D_801EB4E0 + 0x38) + ((sample * 5 << 13) >> 12);
+      *(s32 *)(record801EB4E0 + 0x38) + ((sample * 5 << 13) >> 12);
   work = g_battle_work;
-  ((u16 *)work)[0x1F] = ((u16 *)D_801EB4E0)[0x1F] + 0x180;
+  ((u16 *)work)[0x1F] = ((u16 *)record801EB4E0)[0x1F] + 0x180;
   work[0x25] = 0x1D;
   g_battle_work[0x26] = 0;
   g_battle_work[0x27] = 0xA0;
@@ -95,6 +95,6 @@ void decrementEffectAngularSamples(void) {
   work = g_battle_work;
   work[0x2B] = 1;
   ((u16 *)work)[0x16] = 0;
-  func_8014D6B8((u32)g_battle_work[0xB] / 3);
+  selectActiveWorkSequence((u32)g_battle_work[0xB] / 3);
   g_battle_work[2]++;
 }

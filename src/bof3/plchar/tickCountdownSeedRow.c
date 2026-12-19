@@ -48,7 +48,7 @@ extern u8 D_80143FD2[];
 /* Readiness poll helper of the shared EXE image, outside this payload. This body
  * calls it once on every path, as its last statement, and discards the answer.
  */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Cue dispatcher of the shared EXE image, outside this payload. The original
  * passes the literal cue 0x10B and keeps no result.
@@ -94,7 +94,7 @@ u8 claimCodesItemName2(
  *           0x1F800044 and, while its countdown byte 0x0A reads nonzero,
  *           decrements that byte and re-reads the cell; only a countdown that
  *           reaches zero runs the step, and every path closes by running the
- *           shared readiness helper func_8014DAEC. The step asks the
+ *           shared readiness helper stepActiveWorkSequence. The step asks the
  *           no-argument slot search func_801B5AE4 for a front-end row. An
  *           answered slot seeds that row of the shared 0x74-byte front-end
  *           table, writing 1 into row byte 0x0A and the work route byte 0x08
@@ -117,7 +117,7 @@ u8 claimCodesItemName2(
  *           it retries one unit further on the second axis, discarding the last
  *           answer. Every path then advances work byte 3 once more, so the
  *           seeded-row arm advances it twice, and the body closes by running
- *           func_8014DAEC. It takes no arguments and returns nothing. The
+ *           stepActiveWorkSequence. It takes no arguments and returns nothing. The
  *           pointer-cell load that opens the body issues before frame creation,
  *           the 0x30-byte frame keeps the return address at 0x28 and the six
  *           saved registers across the calls, the range constant 0 is
@@ -199,5 +199,5 @@ void tickCountdownSeedRow(
       D_1F800044[0x03] += 1;
     }
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

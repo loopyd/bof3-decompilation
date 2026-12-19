@@ -1,7 +1,7 @@
 D_80143C40 = 0x80143C40;
 D_80145029 = 0x80145029;
 D_80145988 = 0x80145988;
-D_801462E2 = 0x801462E2;
+battleDispatchStep = 0x801462E2;
 noopHandler = 0x801CE758;
 bootInitSubsystems = 0x801CE760;
 setupStreamDisplay = 0x801CE7F4;

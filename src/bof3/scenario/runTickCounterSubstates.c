@@ -19,7 +19,7 @@ extern u8 D_80149333;
 /* Shared tick counter helper of this overlay. */
 void alternateTickCounterPhases(u8 step);
 /* Shared front-end mode request of the main executable. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared front-end action dispatcher of the main executable. */
 void func_80150224(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
@@ -162,7 +162,7 @@ void runTickCounterSubstates(void) {
   case 15:
     if (g_ScenarioProgress == 0x19) {
       func_8015DF18(0x201);
-      func_8014ECAC(0xF);
+      setFrontLocalMode(0xF);
       D_80146875 = 0x10;
     }
     break;
@@ -178,7 +178,7 @@ void runTickCounterSubstates(void) {
 
     if (*progress == 0x1B) {
       D_8014832E = 0x1F;
-      func_8014ECAC(0x10);
+      setFrontLocalMode(0x10);
       D_80146875 = 0x12;
       func_801BFE34(0x1C0000, 0x5B0000, 0xC);
       *progress = 0x1C;
@@ -201,7 +201,7 @@ void runTickCounterSubstates(void) {
     break;
   case 20:
     if (g_ScenarioProgress == 0x2B) {
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x15;
     }
     break;
@@ -230,7 +230,7 @@ void runTickCounterSubstates(void) {
     break;
   case 25:
     if (g_ScenarioProgress == 1) {
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x1A;
     }
     break;

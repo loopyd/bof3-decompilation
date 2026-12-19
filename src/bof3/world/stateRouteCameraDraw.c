@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 extern u8 D_80144ED0; /* @source 0x80144ED0 @kind data */
-extern u32 D_8014931C; /* @source 0x8014931C @kind data */
+extern u32 stampMapBase; /* @source 0x8014931C @kind data */
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
@@ -30,8 +30,8 @@ void stateRouteCameraDraw(void) {
   FIELD_REF(u16, scratchpadWorkRecord, 0x30) = 0;
   if (func_8015B5D4((u32)&D_80144ED0, 0x0F) == 0) {
     stride = PSX_PTR(u8, 0x80104000u);
-    *(u8*)(D_8014931C + stride[0] * 62 + 0x41) = 0x52;
-    *(u8*)(D_8014931C + stride[0] * 63 + 0x41) = 0x52;
+    *(u8*)(stampMapBase + stride[0] * 62 + 0x41) = 0x52;
+    *(u8*)(stampMapBase + stride[0] * 63 + 0x41) = 0x52;
     scratchpadWorkRecord[2] = 5;
   } else {
     scratchpadWorkRecord[2]++;

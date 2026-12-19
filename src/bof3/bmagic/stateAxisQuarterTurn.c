@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 extern void func_801DD350(s32 work); /* @source 0x801DD350 */
 
 /* @source 0x801F0E90
@@ -41,7 +41,7 @@ void stateAxisQuarterTurn(void) {
   *(s32 *)(offset_work + 0xC) = 0xC000;
   *(s32 *)(offset_work + 0x10) = 0;
   func_801DD350((s32)offset_work);
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(work + 0xC);
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(work + 0x10);
@@ -51,7 +51,7 @@ void stateAxisQuarterTurn(void) {
   position[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)position, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)rotation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

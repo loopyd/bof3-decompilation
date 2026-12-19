@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801EEC70
@@ -23,8 +23,8 @@ void stateSeedWorkBattle(void) {
   u8 *step;
   u32 value;
 
-  g_battle_work[8] = D_801EB4E0[8];
-  record = D_801EB4E0;
+  g_battle_work[8] = record801EB4E0[8];
+  record = record801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

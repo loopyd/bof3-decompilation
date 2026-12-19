@@ -2,7 +2,7 @@
 
 extern u32 D_80146144; /* @source 0x80146144 @kind data */
 extern u32 D_80146148; /* @source 0x80146148 @kind data */
-extern s16 func_8015477C(s32 x, s32 y); /* @source 0x8015477C @kind function */
+extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function */
 
 /* @source 0x801D0EF0
  * @behavior Work-state handler of this payload, entry 3 of the handler run
@@ -34,7 +34,7 @@ void stateSeedWorkPosition(void) {
   work = PSX_REF(u8*, SPAD_BASE + slot_offset);
   *(u32*)(work + 0x34) = D_80146144;
   *(u32*)(work + 0x38) = D_80146148;
-  distance = func_8015477C(*(s32*)(work + 0x34), *(s32*)(work + 0x38));
+  distance = sampleMapHeight(*(s32*)(work + 0x34), *(s32*)(work + 0x38));
   copy = PSX_REF(u8*, SPAD_BASE + slot_offset);
   *(s32*)(copy + 0x3C) = distance << 16;
   *(u8*)(copy + 0x5D) = 0;

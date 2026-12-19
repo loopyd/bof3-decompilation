@@ -16,7 +16,7 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
  * both outside this overlay's payload and covered by the same generated map.
  * This step only reads them, so they are bound with plain byte externs. */
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Front-end phase byte of the main executable; the cue below only fires while
  * that phase holds zero. */
@@ -71,7 +71,7 @@ void stateCameraInsideWindow(
   s32 limit;
 
   if (D_80143F03 == 0 &&
-      D_8014933B == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
+      modeAt8014933 == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
     if (D_80143BB0 == 0) {
       dispatchSoundCue(0x200);
     }

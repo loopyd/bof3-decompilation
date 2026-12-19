@@ -9,7 +9,7 @@
  *           open three-point flat line from (x+4, y) to (x, y+4) to (x, y+h-1)
  *           with SetLineF3 and the closed four-corner border (x+4, y),
  *           (x+w-1, y), (x+w-1, y+h-1), (x, y+h-1) with SetLineF4, queueing each
- *           0x18/0x1C-byte primitive through func_8014E5A0(1, size).
+ *           0x18/0x1C-byte primitive through appendRenderPrim(1, size).
  * @status exact
  * @match 100.00
  * @residual none
@@ -59,7 +59,7 @@ void renderSelectedEntryBorder(u16 x, u16 y, u16 w, u16 h, u8 colorEnable, u8 ma
   line3->r0 = channels[2];
   line3->g0 = channels[1];
   line3->b0 = channels[0];
-  func_8014E5A0(1, 0x18);
+  appendRenderPrim(1, 0x18);
 
   line4 = (LINE_F4 *)g_PrimCursor;
   SetLineF4(line4);
@@ -75,5 +75,5 @@ void renderSelectedEntryBorder(u16 x, u16 y, u16 w, u16 h, u8 colorEnable, u8 ma
   line4->r0 = channels[2];
   line4->g0 = channels[1];
   line4->b0 = channels[0];
-  func_8014E5A0(1, 0x1C);
+  appendRenderPrim(1, 0x1C);
 }

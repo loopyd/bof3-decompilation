@@ -23,7 +23,7 @@ void handleMenuInput(void) {
      * jal delay slots and reverse the lbu/lhu argument loads. */
     *(u8*)&D_80146874 = 1u;
 
-    func_8014ECAC(4);
+    setFrontLocalMode(4);
 
     sel = GAME_FRONT_SELECTION;
     bank = *(u16*)&D_80143F20;

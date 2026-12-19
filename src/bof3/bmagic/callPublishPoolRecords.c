@@ -7,13 +7,13 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared work-object pointer cell at 0x801EB4E0. It sits outside this overlay
- * image, and the generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0
+ * image, and the generated undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0
  * already names it, so the name needs no target-map row. The sweep below saves
  * the cell, publishes the record's own work pointer into it and restores it
  * after the record's step handler returns; the sibling
  * invokeHelperA9820WithWorkByte4WhenWorkByteBIsZeroThenDecrementGlobalWorkByteBA
  * ndInvokeHelperBmagicMagic06303_801EF2E4 of this target reads the same cell. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Record flags pool of this overlay at 0x801F0454: 0x60 records of stride 0x20,
  * so the pool ends exactly at 0x801F1054, the record pointer cell the sweep
@@ -106,12 +106,12 @@ void callPublishPoolRecords(
     offset = index * 0x20;
     if (stateRecordFlags[offset] & 1) {
       record = &stateRecordFlags[offset];
-      saved_pointer = D_801EB4E0;
+      saved_pointer = record801EB4E0;
       record_work = *(u8 **)((u8 *)D_801F0470 + offset);
       D_801F1054 = record;
-      D_801EB4E0 = record_work;
+      record801EB4E0 = record_work;
       callRecordHandler();
-      D_801EB4E0 = saved_pointer;
+      record801EB4E0 = saved_pointer;
     }
   }
 }

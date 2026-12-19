@@ -3,13 +3,13 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x8014496D @kind unknown */
-extern u8 D_8014496D;
+extern u8 stampGateRecordId;
 /* @source 0x80146871 @kind unknown */
 extern u8 D_80146871;
 /* @source 0x80104000 @kind unknown */
-extern u8 D_80104000;
+extern u8 stampRowStride;
 /* @source 0x8014931C @kind unknown */
-extern u32 D_8014931C;
+extern u32 stampMapBase;
 /* @source 0x801F591C @kind data */
 extern const u8 D_801F591C[][4];
 
@@ -20,7 +20,7 @@ u8 func_8019A194(void);
  */
 extern void stateClearWorkHead(void);
 void applyMainLookupRecord(u16 entry);
-void func_8014D6B8(u32 flag);
+void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F5170
  * @behavior State handler 0 of the two-word handler table 0x801F6270, the pair
@@ -54,7 +54,7 @@ void func_8014D6B8(u32 flag);
 void initializeStampMapGated(void) {
   u8 index;
 
-  if (D_8014496D == 9 || (D_80146871 & 1) != 0) {
+  if (stampGateRecordId == 9 || (D_80146871 & 1) != 0) {
     stateClearWorkHead();
     return;
   }
@@ -69,9 +69,9 @@ void initializeStampMapGated(void) {
   FIELD_REF(u8, scratchpadWorkRecord, 0x5Fu) = 0;
 
   index = scratchpadWorkRecord[0x0B];
-  *(u8*)(D_8014931C + D_801F591C[index][1] * D_80104000 +
+  *(u8*)(stampMapBase + D_801F591C[index][1] * stampRowStride +
          D_801F591C[index][0]) = 0xA0;
 
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   FIELD_REF(u8, scratchpadWorkRecord, 0x01u) = 1;
 }

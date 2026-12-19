@@ -19,8 +19,8 @@ extern u8 D_80147ACF; /* @source 0x80147ACF @kind unknown */
 
 /* Shared front-end state-entry selector byte, countdown halfword and progress
  * byte this initializer arms after the mode setup. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 extern u16 D_801448EE; /* @source 0x801448EE @kind data */
 
 /* Shared main-executable front-end mode switch outside this payload, called
@@ -37,8 +37,8 @@ extern void func_801C601C(s32 mode); /* @source 0x801C601C @kind function */
  *           the same 0x48000 into D_80147A8C, 0x640000 into D_80147A90,
  *           writes 2 into D_80147ACF and calls func_801C601C with 1. Both arms
  *           then store 0x96 into the countdown halfword D_801448EE, 0x27 into
- *           the byte D_801448EB and the argument's low byte into the progress
- *           byte D_801448EC. Takes one unsigned byte argument; the 0x18-byte
+ *           the byte uiMode and the argument's low byte into the progress
+ *           byte fairyProgress. Takes one unsigned byte argument; the 0x18-byte
  *           frame saves $ra at 0x14 and $s0 at 0x10, $s0 holding the argument
  *           for the final store. The payload holds one call to this body, the
  *           jal at 0x801F2F68 inside requestFlag88Step, which passes 0x0A or
@@ -64,6 +64,6 @@ void initFrontendModeState(u8 mode) {
     func_801C601C(1);
   }
   D_801448EE = 0x96;
-  D_801448EB = 0x27;
-  D_801448EC = mode;
+  uiMode = 0x27;
+  fairyProgress = mode;
 }

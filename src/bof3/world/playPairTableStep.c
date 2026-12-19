@@ -11,7 +11,7 @@ extern u16 D_80143F00;
  * per-state byte-script pointers this handler walks.
  * @source 0x8017F974 @kind table
  */
-extern void* D_8017F974[];
+extern void* selectedRecordPointerTable[];
 
 /* Pointer cell of the shared front record in the main executable. This handler
  * reads its byte +3 as the index of the per-state script pointer and its
@@ -38,7 +38,7 @@ extern u8 D_80145E98[];
 
 /* Resident overlay helper of this payload: indexes the record table it is given
  * by twice its second argument, requests the first byte of that record through
- * func_8014D6B8 and copies the second byte into work byte 0x2A, storing the
+ * selectActiveWorkSequence and copies the second byte into work byte 0x2A, storing the
  * argument back into work byte 0x08.
  * @source 0x801F4A5C
  */
@@ -60,7 +60,7 @@ extern void audioPlayPairRecord(
  *           with bit 0x04 flipped is the step index into the eight two-byte
  *           records of that pair table: the resident helper 0x801F4A5C stores
  *           the index into work byte 0x08, requests the record first byte
- *           through func_8014D6B8 and copies the record second byte into work
+ *           through selectActiveWorkSequence and copies the record second byte into work
  *           byte 0x2A. The handler then advances the front record halfword 0x0A
  *           by one, and it re-reads the pointer cell for that store, so the
  *           halfword it advances is the one the helper left behind. Unlike the
@@ -81,7 +81,7 @@ void playPairTableStep(
   u16 offset;
 
   work = D_80148210;
-  states = *(u32**)((u8*)D_8017F974[D_80143F00] + 0x10);
+  states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   script = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   cursor = script + offset;

@@ -18,15 +18,15 @@ typedef struct Area06513FrontEndRecord {
 } Area06513FrontEndRecord;
 
 /* @source 0x80143FC8 @kind data */
-extern Area06513FrontEndRecord D_80143FC8[];
+extern Area06513FrontEndRecord recordTable[];
 /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC4[];
 /* @source 0x80196070 */
 extern void stateClearWorkHead(void);
 /* @source 0x8019601C */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 /* @source 0x8015477C */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 extern int rand(void);
 
 /* @source 0x801F41F4
@@ -64,15 +64,15 @@ void stateSeedRandomTicks(void) {
   shaped = masked >> 4;
   source = D_80145EC4;
   for (i = 0; i < count; i++) {
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index == 0xFF) {
       return;
     }
-    D_80143FC8[index].unk_00 = 1;
-    D_80143FC8[index].unk_05 = 0x16;
-    D_80143FC8[index].unk_01 = 1;
-    D_80143FC8[index].unk_06 = i;
-    D_80143FC8[index].unk_08 = shaped;
-    D_80143FC8[index].unk_3E = func_8015477C(source[0], source[1]) + 0x400;
+    recordTable[index].unk_00 = 1;
+    recordTable[index].unk_05 = 0x16;
+    recordTable[index].unk_01 = 1;
+    recordTable[index].unk_06 = i;
+    recordTable[index].unk_08 = shaped;
+    recordTable[index].unk_3E = sampleMapHeight(source[0], source[1]) + 0x400;
   }
 }

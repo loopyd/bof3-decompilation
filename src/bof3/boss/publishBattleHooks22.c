@@ -3,7 +3,7 @@
 typedef void (*Boss03416Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the overlay's
- * mode-transition handler: it tests the 0x2 bit of D_80146328 and, while it is
+ * mode-transition handler: it tests the 0x2 bit of battleStateFlags and, while it is
  * set, stores 5 into the byte at D_80146875 and calls initModeTuple510, and
  * otherwise calls initModeTuple520. The second is an inert handler that returns
  * immediately. The third returns a zero result, which the void slot type
@@ -22,7 +22,7 @@ extern Boss03416Handler D_801463AC; /* @source 0x801463AC @kind unknown */
 /* @source 0x800C2340
  * @behavior Publishes this overlay's handler trio into the shared hook slots:
  * setupModeTupleFlag (mode transition: tests the
- * 0x2 bit of D_80146328 and, while it is set, stores 5 into the byte at
+ * 0x2 bit of battleStateFlags and, while it is set, stores 5 into the byte at
  * D_80146875 and calls initModeTuple510, and otherwise calls initModeTuple520)
  * into 0x801463A4, the inert handler noopHandler7 into
  * 0x801463A8, and the zero-result accessor noopStub

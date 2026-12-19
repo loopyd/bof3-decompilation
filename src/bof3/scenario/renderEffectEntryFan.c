@@ -5,7 +5,7 @@ void func_801AFF04(const void* arg0, void* arg1);
 void func_8017A97C(void* arg0);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F9BDC
  * @behavior Emits the sixteen-triangle semi-transparent fan of one effect
@@ -37,11 +37,11 @@ void renderEffectEntryFan(u8* record) {
 
   point[0] = *(s32*)(record + 4);
   point[1] = *(s32*)(record + 8);
-  point[2] = func_8015477C(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
+  point[2] = sampleMapHeight(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
   func_801AFF04(point, screenA);
   point[0] = *(s32*)(record + 4) + (mathCosineFixed(0) << 2);
   point[1] = *(s32*)(record + 8) + (mathSineFixed(0) << 2);
-  point[2] = func_8015477C(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
+  point[2] = sampleMapHeight(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
   func_801AFF04(point, screenB);
   step = 0;
   i = 0;
@@ -57,7 +57,7 @@ void renderEffectEntryFan(u8* record) {
     prim->y1 = screenB[1];
     point[0] = *(s32*)(record + 4) + (mathCosineFixed(phase) << 2);
     point[1] = *(s32*)(record + 8) + (mathSineFixed(phase) << 2);
-    point[2] = func_8015477C(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
+    point[2] = sampleMapHeight(*(s32*)(record + 4), *(s32*)(record + 8)) << 16;
     func_801AFF04(point, screenB);
     prim->x2 = screenB[0];
     prim->y2 = screenB[1];

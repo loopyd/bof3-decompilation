@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * address, so Splat's generated undefined_syms_auto.txt binds it and no
  * target-map row is needed. Byte 0xB of that record is the work step the exact
  * siblings of this overlay read and rewrite. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF0FC
  * @behavior Advances the scratchpad work object's byte at offset 0x9 by one
@@ -57,7 +57,7 @@ void stateSetGlobalCall(void) {
   value = work[9] + 1;
   work[9] = value;
   if (value == 0x20) {
-    D_801EB4E0[0xB] = 0xFF;
+    record801EB4E0[0xB] = 0xFF;
     clearQueuedSlotState();
   }
 }

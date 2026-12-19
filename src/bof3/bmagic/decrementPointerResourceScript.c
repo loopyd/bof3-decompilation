@@ -48,7 +48,7 @@ extern u8* D_80146250; /* @source 0x80146250 @kind unknown */
  * 0xB advance instead of reusing the pointer it just stored, so the
  * declaration keeps the plain pointer spelling. Splat binds the address through
  * this target's generated undefined_syms_auto.txt. */
-extern u8* D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Mode byte and work-pointer word of the queued action-slot store at
  * 0x801EC330, whose 0x78-byte stride these two accesses scale by. The original
@@ -74,7 +74,7 @@ extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C */
  * one plus 0x10, which is why the declaration narrows its argument to byte
  * width. Splat binds the address through this target's generated
  * undefined_funcs_auto.txt. */
-extern void func_8014D6B8(u8 resource); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u8 resource); /* @source 0x8014D6B8 */
 
 /* Shared battle helper of the main executable: it publishes the 0x118-byte enemy
  * work record at 0x801EB2E8 indexed by its first argument and runs the enemy
@@ -117,8 +117,8 @@ extern void func_801DD858(u32 arg0); /* @source 0x801DD858 */
  *           record cell at 0x80146250 as the argument of func_801DD858, restoring
  *           the saved cell afterwards. It re-reads the acting battler byte and,
  *           while it is still below 3, publishes the matching party record as the
- *           scratchpad work object, asks func_8014D6B8 for that record's byte 8
- *           plus 0x10, restores the saved work object and asks func_8014D6B8
+ *           scratchpad work object, asks selectActiveWorkSequence for that record's byte 8
+ *           plus 0x10, restores the saved work object and asks selectActiveWorkSequence
  *           again with that object's byte 8 plus 0x10. Once the acting battler
  *           byte is 3 or above, which is the enemy panel, it instead calls the
  *           shared battle helper statePublishEnemyWork with the acting battler byte as
@@ -149,16 +149,16 @@ void decrementPointerResourceScript(void) {
 
     if (--g_battle_work[9] == 0) {
         offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         D_801EC331[offset] = 0;
-        queued = D_801EB4E0;
+        queued = record801EB4E0;
         *(u32*)&D_801EC3A4[offset] = (u32)record;
         queued[0xB]++;
 
         offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
-        record2 = D_801EB4E0;
+        record2 = record801EB4E0;
         D_801EC331[offset] = 2;
-        queued2 = D_801EB4E0;
+        queued2 = record801EB4E0;
         *(u32*)&D_801EC3A4[offset] = (u32)record2;
         queued2[0xB]++;
 
@@ -174,9 +174,9 @@ void decrementPointerResourceScript(void) {
             work = g_battle_work;
             party = &D_80145E90[index * 0x140];
             g_battle_work = party;
-            func_8014D6B8(party[8] + 0x10);
+            selectActiveWorkSequence(party[8] + 0x10);
             g_battle_work = work;
-            func_8014D6B8(work[8] + 0x10);
+            selectActiveWorkSequence(work[8] + 0x10);
         } else {
             statePublishEnemyWork(D_80146374[0], 4);
         }

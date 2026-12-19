@@ -5,7 +5,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared main-executable resource request helper; the sibling world, boss and
  * plchar lifts declared the same prototype and passed a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F3A24
  * @behavior Entry 0 of this overlay's handler pointer run at 0x801F4A30, whose
@@ -14,7 +14,7 @@ extern void func_8014D6B8(u32 flag);
  *           run alone reaches it. It loads the scratchpad work-object pointer
  *           cell 0x1F800044 once, reads the object's unsigned byte at +0x08 and
  *           passes that byte's bit 0x04 as the selector of its single argument:
- *           the resource request helper func_8014D6B8 receives 0x40 when the bit
+ *           the resource request helper selectActiveWorkSequence receives 0x40 when the bit
  *           reads set and 0x41 when it reads clear. The branch's delay slot
  *           holds the 0x41 candidate, so a clear bit keeps the value it already
  *           staged. It takes no arguments and returns nothing, and its 0x18-byte
@@ -26,5 +26,5 @@ extern void func_8014D6B8(u32 flag);
  * @residual none
  */
 void requestResource40PerWork(void) {
-  func_8014D6B8((D_1F800044[8] & 4) ? 0x40 : 0x41);
+  selectActiveWorkSequence((D_1F800044[8] & 4) ? 0x40 : 0x41);
 }

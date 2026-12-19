@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void resourceClaimWorkRecord(void); /* @source 0x801F03D8 @kind function */
 
@@ -24,7 +24,7 @@ void advancePairedWorkStates(void) {
     work = g_battle_work;
     count = work[0xB];
     if (count >= 0x18) {
-      D_801EB4E0[2]++;
+      record801EB4E0[2]++;
       g_battle_work[2]++;
     } else {
       work[0xB] = count + 1;

@@ -9,7 +9,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * Shared distance helper over the word pair passed as (x, z); callers publish
  * its result scaled by 0x10000.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801F9AC0
  * @behavior Per-frame work-state handler for work byte 1 == 6: entry 6 of the
@@ -52,7 +52,7 @@ void tickCountdownSeedQueue(
     next = workObjectPointer;
     *(u32*)(next + 0x34) = 0x4B0000;
     *(u32*)(next + 0x38) = 0x4B0000;
-    distance = func_8015477C(*(s32*)(next + 0x34), 0x4B0000);
+    distance = sampleMapHeight(*(s32*)(next + 0x34), 0x4B0000);
     later = workObjectPointer;
     *(u32*)(later + 0x0C) = 0xFFFF4925u;
     state = later[1];

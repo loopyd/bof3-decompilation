@@ -6,8 +6,8 @@
  *           sub-step byte D_80148652 as index: it emits the shop panel strip
  *           through this EMI's panel strip emitter renderPanelStrip with the fixed
  *           panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
- *           CLUT-bank byte D_80144952 as the fifth argument, submits the
- *           texture row 0x1C at row 0x16 through func_8014F800 with the value
+ *           CLUT-bank byte clutBank as the fifth argument, submits the
+ *           texture row 0x1C at row 0x16 through drawEncodedTextAt with the value
  *           returned by func_801502D0(0x92) as its fifth argument, and draws
  *           the sliding shop value panel through drawShopValuePanel at the origin
  *           (0x62, 0x4C) with the overlay flag byte D_801E60F8, the main-RAM
@@ -31,8 +31,8 @@
 void renderValueAcceptTransition(void) {
   u8 previous;
 
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
-  func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x92));
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
+  drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x92));
   drawShopValuePanel(0x62, 0x4C, D_801E60F8, D_8018E260, 1);
   if ((u8)renderOptionPromptChoice()) {
     /* The original tests the work-block byte with a signed load (lb) on the

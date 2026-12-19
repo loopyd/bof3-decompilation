@@ -4,7 +4,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* @source 0x801DB140
  * @behavior AREA030 work-record dispatch step, handler 2 of the local table
  * 0x801E2268 selected by scratch work-record byte 3: saves the selected-record
- * value byte D_801E31F8 into D_801E31FC. While the shared counter D_80144000
+ * value byte D_801E31F8 into D_801E31FC. While the shared counter effectGridYCoordinates
  * reads at most 0x3E7FFF it walks the two pad halfwords: pad bits 0xC000 of
  * D_80145AA4 select record value 2 with the fresh countdown 8 in scratch byte 9
  * and the byte at 0x801E320C + 5 published into D_8014421C, otherwise the
@@ -29,14 +29,14 @@ void stepPadModesOverflow(void) {
   u8* work;
 
   D_801E31FC = D_801E31F8;
-  if (D_80144000 > 0x3E7FFF) {
+  if (effectGridYCoordinates > 0x3E7FFF) {
     selectionCount = 1;
     D_8014419E = 4;
     D_8014403D = 4;
     selectionMode = 7;
     D_80143FC9 = 0;
     D_8014420D = 0;
-    D_80146888[D_801E3208].handler_01 = 6;
+    workRecordTable[D_801E3208].handler_01 = 6;
     func_8015DF18(0x203);
     func_8015D404(0, 1);
     func_80161C20(0x2A, 100, 8);
@@ -46,7 +46,7 @@ void stepPadModesOverflow(void) {
     return;
   }
   if (D_80145AA4 & 0xC000) {
-    if (D_80145AA8 & 0xC000) {
+    if (GAME_FRONT_PAD_STATE & 0xC000) {
       u8 selection;
       do {
         selection = 2;
@@ -69,9 +69,9 @@ void stepPadModesOverflow(void) {
         func_8014D8D4(7);
       }
     }
-    if (D_80145AA8 & 0x40) {
-      D_80146888[D_801E3208].unk_1C =
-          (s8)(D_80146888[D_801E3208].unk_1C - (((u8*)D_801E320C)[3] + 2));
+    if (GAME_FRONT_PAD_STATE & 0x40) {
+      workRecordTable[D_801E3208].unk_1C =
+          (s8)(workRecordTable[D_801E3208].unk_1C - (((u8*)D_801E320C)[3] + 2));
       func_8014D8D4(7);
       selectRecordValueSlot();
       recordSelectionProgressState[0]++;
@@ -90,13 +90,13 @@ void stepPadModesOverflow(void) {
     do {
       D_8014421C = mode[6];
     } while (0);
-    D_80146888[selected].unk_1C = 0;
+    workRecordTable[selected].unk_1C = 0;
     func_8014D8D4(0);
     selectionProgress--;
   } else if (D_80145AA4 & 0x40) {
-    if (D_80145AA8 & 0x40) {
-      D_80146888[D_801E3208].unk_1C =
-          (s8)(D_80146888[D_801E3208].unk_1C - (((u8*)D_801E320C)[3] + 2));
+    if (GAME_FRONT_PAD_STATE & 0x40) {
+      workRecordTable[D_801E3208].unk_1C =
+          (s8)(workRecordTable[D_801E3208].unk_1C - (((u8*)D_801E320C)[3] + 2));
     } else {
       stateValueFrameMask();
     }
@@ -108,7 +108,7 @@ void stepPadModesOverflow(void) {
   } else {
     D_801E31F8 = 0;
     D_8014421C = 0;
-    D_80146888[D_801E3208].unk_1C = 0;
+    workRecordTable[D_801E3208].unk_1C = 0;
     func_8014D8D4(7);
   }
   audioCueChangedValue();

@@ -13,7 +13,7 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * needed. The sibling lifts of this target read the same record and copy or
  * guard on its words 0x34 and 0x38; this body only reads those two words as the
  * aimed-at position. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -90,7 +90,7 @@ void stateWithinHeadingToward(
   recordCell = &D_8014638C;
   func_800AF2B4(*recordCell, 0x60);
   if (func_800AF66C(*recordCell, 0xC000)) {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     target = D_1F800044;
     heading = func_8017A138(*(s32 *)(record + 0x34) - *(s32 *)(target + 0x34),
                             *(s32 *)(record + 0x38) - *(s32 *)(target + 0x38));

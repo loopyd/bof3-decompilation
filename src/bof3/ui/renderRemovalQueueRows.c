@@ -26,7 +26,7 @@ extern const char D_801D195C[]; /* @source 0x801D195C @kind data */
 extern const char D_801D1964[]; /* @source 0x801D1964 @kind data */
 
 /* Fixed halfwords of the image offset table that sits on the 0x80010000
- * main-RAM base: added to that base each is the handle func_8014F800 takes as
+ * main-RAM base: added to that base each is the handle drawEncodedTextAt takes as
  * its fifth argument. */
 extern u16 D_8001006E; /* @source 0x8001006E @kind data */
 extern u16 D_80010070; /* @source 0x80010070 @kind data */
@@ -34,7 +34,7 @@ extern u16 D_80010072; /* @source 0x80010072 @kind data */
 extern u16 D_80010074; /* @source 0x80010074 @kind data */
 
 /* @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x8014FF0C */
 extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
@@ -47,7 +47,7 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
  *           three list sections, the removal-queue section the step 1
  *           dispatcher at 0x801D0D4C selects when its walk lands on section 0
  *           and calls it with (0x28, 0x28, row). It first submits the section
- *           image through func_8014F800 at (arg0 + 0x28, arg1) with colour 0
+ *           image through drawEncodedTextAt at (arg0 + 0x28, arg1) with colour 0
  *           and flag 0xFF, the handle being the 0x80010000 main-RAM base plus
  *           the fixed table halfword at 0x8001006E, draws the section icon 1
  *           through renderRowIconSprite at (arg0 + 8, arg1 + 0x14), and submits
@@ -61,7 +61,7 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
  *           or the plural "faeries" at 0x801D195C otherwise. It then walks up
  *           to seven entries of the removal-queue byte run at 0x80145E30,
  *           stopping at the first position arg2 * 7 + i the counter does not
- *           reach. Entry i is submitted through func_8014F800 at
+ *           reach. Entry i is submitted through drawEncodedTextAt at
  *           (arg0 + 0x14, arg1 + 0x2C + i * 0x10) with colour 0 and mask 5,
  *           carrying the five-character label that the low seven bits of the
  *           entry byte select from the name table at 0x801457E8; when the high
@@ -78,28 +78,28 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
 void renderRemovalQueueRows(s16 arg0, s16 arg1, u8 arg2) {
     s32 i;
 
-    func_8014F800(arg0 + 0x28, arg1, 0, 0xFF, 0x80010000u + D_8001006E);
+    drawEncodedTextAt(arg0 + 0x28, arg1, 0, 0xFF, 0x80010000u + D_8001006E);
     renderRowIconSprite(arg0 + 8, arg1 + 0x14, 1);
-    func_8014F800(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010070);
+    drawEncodedTextAt(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010070);
     sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, D_80145E44);
     func_8014FF0C(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
     if (D_80145E44 == 1) {
-        func_8014F800(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1964);
+        drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1964);
     } else {
-        func_8014F800(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D195C);
+        drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D195C);
     }
 
     for (i = 0; i < 7; i++) {
         if (i + arg2 * 7 >= D_80145E44) {
             break;
         }
-        func_8014F800(arg0 + 0x14, arg1 + 0x2C + i * 0x10, 0, 5,
+        drawEncodedTextAt(arg0 + 0x14, arg1 + 0x2C + i * 0x10, 0, 5,
                       (u32)D_801457E8[D_80145E30[arg2 * 7 + i] & 0x7F]);
         if ((D_80145E30[arg2 * 7 + i] & 0x80) != 0) {
-            func_8014F800(arg0 + 0x48, arg1 + 0x2C + i * 0x10, 0, 0xFF,
+            drawEncodedTextAt(arg0 + 0x48, arg1 + 0x2C + i * 0x10, 0, 0xFF,
                           0x80010000u + D_80010074);
         } else {
-            func_8014F800(arg0 + 0x48, arg1 + 0x2C + i * 0x10, 0, 0xFF,
+            drawEncodedTextAt(arg0 + 0x48, arg1 + 0x2C + i * 0x10, 0, 0xFF,
                           0x80010000u + D_80010072);
         }
     }

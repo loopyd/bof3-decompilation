@@ -4,7 +4,7 @@
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * body keeps their base in a saved register and writes the halfword lanes
  * through it. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Scratchpad work-record pointer cell. The position words and the depth
  * halfword are read through this cell, and the queue arguments are recomputed
@@ -13,7 +13,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Shared rotation matrix at 0x801492E8 that the local transform is composed
  * under through MulMatrix2. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* Texture-state word pair: the two words 0xBD500128 and 0xBD500129 at
  * 0x801F42D4, selected by the band index through this body's one loop. */
@@ -99,10 +99,10 @@ void renderRotatedQuadBand(s32 arg0) {
   PushMatrix();
   RotTrans(&src, (VECTOR*)matrix.t, &flag);
   RotMatrix(&rotation, &matrix);
-  MulMatrix2(&D_801492E8, &matrix);
+  MulMatrix2(&workRotationMatrix, &matrix);
   SetRotMatrix(&matrix);
   SetTransMatrix(&matrix);
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   for (; i < 2; i++) {
     prim = (POLY_FT4*)g_PrimCursor;
     SetPolyFT4(prim);

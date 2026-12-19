@@ -14,7 +14,7 @@ extern u8 D_80143F03;
  * single 0x7A probe of the front-side-1 arm of world 0x8D.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* Shared scenario flag word, handed to the main-executable flag tester
  * func_8015B5D4 with ids 0x15, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F, 8 and 9.
  * @source 0x8014686C @kind data
@@ -47,7 +47,7 @@ void func_80161BBC(u32 selection_id);
  * pass runs the shared front-end startup helper func_8015C088, stores 7 in the
  * shared primary state byte D_80146874 and 0, 1 or 2 in the shared secondary
  * sub-state byte D_80146875. Front side 1 needs the main-RAM flag bank
- * D_80144F28 to answer flag 0x7A set and then the same flag-word probe to report
+ * exeFlagBank to answer flag 0x7A set and then the same flag-word probe to report
  * id 0x19 or, failing that, 0x1A clear, with the first argument at or below
  * 0x397FFF or 0x2D7FFF and the high half of the second in 0x31..0x34, and stores
  * the pair 7/3 or 7/4. The world 0x8E gate splits the same way: front side 1
@@ -115,7 +115,7 @@ s32 requestWorldSideZone(
       }
     }
     if (D_80143F03 == 1) {
-      if (func_8015B5D4((u32)&D_80144F28, 0x7A) != 0) {
+      if (func_8015B5D4((u32)&exeFlagBank, 0x7A) != 0) {
         if (func_8015B5D4(D_8014686C, 0x19) == 0) {
           if (arg0 <= 0x397FFF && (u32)((arg1 >> 16) - 0x31) < 4u) {
             func_8015C088();

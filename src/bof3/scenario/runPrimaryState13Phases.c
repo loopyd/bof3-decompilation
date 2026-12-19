@@ -23,12 +23,12 @@ extern u8 D_80143BB0;
  * 0x74-byte row its claimed index selects, through one address computation.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Shared flag bank that the state 4 and state 6 arms and the reset arms of
  * states 7 and 8 address directly.
  * @source 0x80144F28 @kind unknown
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 void func_80150224(s32 arg0);
 void func_8015B5A8(u32 arg0, s32 arg1);
@@ -39,7 +39,7 @@ void func_8015DF18(u32 arg0);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
 void func_801BE1B0(u32 arg0);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801FB014
  * @behavior Primary state 13 of this overlay, reached as word 13 (0-based) of
@@ -52,7 +52,7 @@ u8 func_8019601C(void);
  *           phase byte D_80143BB0 to 2 and arms secondary state 1; state 1
  *           runs only while that phase byte reads anything but 2, arms
  *           func_801A4BC0(0x5D, 0x2E, 0), claims one front-end record through
- *           func_8019601C and, unless the claim reads 0xFF, writes 1 to byte 0
+ *           findFreeRecord and, unless the claim reads 0xFF, writes 1 to byte 0
  *           and 0x45 to byte +5 of the 0x74-byte row the claimed index selects
  *           in the table at 0x80143FC8, then publishes the shared flag word
  *           D_8014686C to func_8015B5A8 mode 0x26 and func_8015B580 mode 0x2D
@@ -98,10 +98,10 @@ void runPrimaryState13Phases(void) {
       }
 
       func_801A4BC0(0x5D, 0x2E, 0);
-      index = func_8019601C();
+      index = findFreeRecord();
 
       if (index != 0xFFu) {
-        record = (u8 *)D_80143FC8 + (u32)index * 0x74;
+        record = (u8 *)recordTable + (u32)index * 0x74;
         record[0] = 1u;
         record[5] = 0x45u;
       }
@@ -130,7 +130,7 @@ void runPrimaryState13Phases(void) {
 
     case 4:
       func_801A4BC0(0x5D, 0x2E, 0x51);
-      func_8015B580((u32)&D_80144F28, 0x2F);
+      func_8015B580((u32)&exeFlagBank, 0x2F);
       func_8015DF18(0x201);
       func_801BE1B0(1u);
       D_80146875 = 5u;
@@ -158,7 +158,7 @@ void runPrimaryState13Phases(void) {
       if (func_8015B5D4(D_8014686C, 0x25) == 0) {
         D_80146875 = 7u;
       } else {
-        func_8015B580((u32)&D_80144F28, 0x2F);
+        func_8015B580((u32)&exeFlagBank, 0x2F);
         func_8015DF18(0x201);
         func_8015DF18(0x204);
         func_80161C20(0x5B, 0x64, 8);
@@ -169,7 +169,7 @@ void runPrimaryState13Phases(void) {
       break;
 
     case 7:
-      func_8015B5A8((u32)&D_80144F28, 0x2F);
+      func_8015B5A8((u32)&exeFlagBank, 0x2F);
       g_ScenarioProgress = 0u;
       D_80146865 = 0u;
       D_80146866 = 0u;
@@ -184,7 +184,7 @@ void runPrimaryState13Phases(void) {
         break;
       }
 
-      func_8015B5A8((u32)&D_80144F28, 0x2F);
+      func_8015B5A8((u32)&exeFlagBank, 0x2F);
       D_80146865 = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;

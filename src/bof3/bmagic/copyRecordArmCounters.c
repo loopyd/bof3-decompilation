@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * address of the record whose byte 8 and words 0x34, 0x38 and 0x3C this step
  * copies into the work object. It sits outside this overlay image and is spelled
  * in its raw address form, so it binds without a row in this target's map. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Main-executable helper this step calls with no arguments before it seeds the
  * work bytes. Outside the payload, so it keeps a raw origin-tagged prototype and
@@ -68,10 +68,10 @@ void copyRecordArmCounters(void) {
     u8 *src;
     u8 *dst;
 
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     work[8] = record[8];
-    src = D_801EB4E0;
+    src = record801EB4E0;
     dst = g_battle_work;
     *(u32 *)(dst + 0x34) = *(u32 *)(src + 0x34);
     *(u32 *)(dst + 0x38) = *(u32 *)(src + 0x38);

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_1F800000;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -14,7 +14,7 @@ extern u32 D_8014686C;
 extern u8 g_ScenarioProgress;
 extern u8 D_801FEA6C; /* @source 0x801FEA6C @kind data */
 
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void func_8015C058(void);
 void func_801BE1B0(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -24,7 +24,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * D_80146874, driving its own sub-state D_80146875 through the shared
  * sub-state byte. Sub-state 0 runs the shared front-end startup helper
  * func_8015C058 and func_801BE1B0(1) and then returns the overlay to handler 0.
- * Sub-state 0xA asks func_8019601C for an object index, masks it to a byte,
+ * Sub-state 0xA asks findFreeRecord for an object index, masks it to a byte,
  * publishes it in scratchpad 0x1F800000 and, unless that byte reads 0xFF, seeds
  * the object's 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x20, word
  * -0x2EC at +0x64, the signed halfword D_801492DA at +0x68 and word 0xB6 at
@@ -65,14 +65,14 @@ void stateObjectRowsFlag(void) {
       break;
 
     case 0xa:
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1u;
+      recordTable[(u32)object_index * 0x74u] = 1u;
       D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
       *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ec;
       *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -86,13 +86,13 @@ void stateObjectRowsFlag(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1u;
+      recordTable[(u32)object_index * 0x74u] = 1u;
       D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13u;
       offset = (u32)D_801FEA6C * 0x74u;
       *(s32*)(D_8014402C + offset) = -0x2aa;
@@ -104,7 +104,7 @@ void stateObjectRowsFlag(void) {
       break;
 
     case 0xc:
-      if ((D_80143FC8[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
+      if ((recordTable[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
         break;
       }
 

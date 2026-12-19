@@ -34,7 +34,7 @@ extern u16 D_801F54E4[][2];
 extern u8 D_801F54F4[][2];
 
 void applyMainLookupRecord(u16 entry);
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 void func_8014D290(void);
 
 /* @source 0x801F4264
@@ -116,7 +116,7 @@ void stateFacingPairResource(
     FIELD_REF(u16, record, 0x3A) = half;
     next[0x01]++;
   }
-  func_8014D6B8(D_801F54F4[scratchpadWorkRecord[0x08]][0]);
+  selectActiveWorkSequence(D_801F54F4[scratchpadWorkRecord[0x08]][0]);
   scratchpadWorkRecord[0x2A] = D_801F54F4[scratchpadWorkRecord[0x08]][1];
   func_8014D290();
 }

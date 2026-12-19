@@ -3,7 +3,7 @@
 /* Shared overlay state byte at 0x8014933B, bound by this target's map. The
  * overlay setter 0x801F4118 writes 1 here and this step advances the dispatch
  * state byte only while it still reads 1. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Overlay rotated panel grid draw routine at 0x801F3030, lifted in this
  * target as renderRotatedPanelGrid. It takes one signed mode argument whose
@@ -30,7 +30,7 @@ void renderRotatedPanelGrid(s32 mode);
 void stateAdvanceStepDraw(void) {
   u8* work;
 
-  if (D_8014933B == 1) {
+  if (modeAt8014933 == 1) {
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[2]++;
   }

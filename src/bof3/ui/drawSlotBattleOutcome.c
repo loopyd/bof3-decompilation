@@ -8,8 +8,8 @@
  * four-byte weight record selected by the local record-kind slot byte while
  * stepping through the record's remaining weights to pick the band the drawn
  * value falls in, resolves the local reward-id byte pair selected by that band
- * times sixteen plus a random nibble through func_801650B4 and, when that pair
- * reports as consumed, copies the twelve-byte name func_80165D48 resolves for
+ * times sixteen plus a random nibble through addGroupedEntryQuantity and, when that pair
+ * reports as consumed, copies the twelve-byte name getEquipRecordBase resolves for
  * it into the shared name buffer, terminates that buffer and starts action
  * 0x4F, otherwise starts action 0x50; every continuing path publishes the
  * elapsed battle count as the fairy slot record progress anchor, clears that
@@ -75,10 +75,10 @@ void drawSlotBattleOutcome(void) {
     pair_index = i + (rand() & 0xF);
     hi = rewardPairHigh[pair_index * 2];
     lo = rewardPairLow[pair_index * 2];
-    if (func_801650B4(hi, lo, 1, 0) == 0) {
+    if (addGroupedEntryQuantity(hi, lo, 1, 0) == 0) {
       func_80150224(0x50);
     } else {
-      name = func_80165D48(hi, lo);
+      name = getEquipRecordBase(hi, lo);
       for (i = 0; i < 12; i++) {
         D_801490D8[i] = name[i];
       }

@@ -3,7 +3,7 @@
 typedef void (*Boss04216Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the state
- * handler at 0x800C193C, which tests bit 1 of D_80146328 and either stores 5
+ * handler at 0x800C193C, which tests bit 1 of battleStateFlags and either stores 5
  * into D_80146875 and calls func_801DDED8, or calls func_801DDF00. The second
  * takes no argument and returns immediately. The third returns a zero result,
  * which the void slot type drops. */

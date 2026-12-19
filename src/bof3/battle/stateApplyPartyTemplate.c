@@ -31,7 +31,7 @@ void stateApplyPartyTemplate(void) {
   tmpl = partySlotTemplate;
   do {
     offset = (u32)slot * 0x140u;
-    if ((D_80145FB8[slot].flags_00 & 0x2u) != 0u) {
+    if ((battlerFlagRecords[slot].flags_00 & 0x2u) != 0u) {
       x = *(s16*)&tmpl[0];
       x = x - (x * D_80145F1E[offset] + 5) / 10;
       record = (u8*)D_80145E90;

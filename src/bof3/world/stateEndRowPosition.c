@@ -5,7 +5,7 @@
  * stride. This body touches the row byte 0, the row byte 1, the row byte 5 and
  * the position triple at +0x34/+0x38/+0x3C; the rest of the row is not touched
  * here. */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind bss */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind bss */
 
 /* Scratch work object published through the pointer cell at 0x1F800044. The
  * original materialises the fixed cell with `lui 0x1F80` plus `lw 0x44(reg)`
@@ -16,11 +16,11 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F54EC
  * @behavior Seeds one claimed front-end record from the current work position:
- * it claims the record through the shared allocator func_8019601C and, unless
+ * it claims the record through the shared allocator findFreeRecord and, unless
  * the returned index is 0xFF, seeds the claimed 0x74-byte row at 0x80143FC8 -
  * byte +0 takes 1, the occupancy flag the whole family sets, byte +5 takes the
  * handler selector 0x90, and byte +1 is cleared to zero - then copies the
@@ -31,12 +31,12 @@ u8 func_8019601C(void);
  *
  * Evidence from the original bytes at 0x801F54EC: the span is one complete
  * 0x90-byte function - addiu $sp,-0x18 and sw $ra,0x10($sp) in front, a single
- * jal func_8019601C, and the epilogue lw $ra,0x10($sp); addiu $sp,$sp,0x18;
+ * jal findFreeRecord, and the epilogue lw $ra,0x10($sp); addiu $sp,$sp,0x18;
  * jr $ra; nop - with a single return path. The allocator result is masked with
  * andi $v1,$v0,0xFF and compared against addiu $v0,$zero,0xFF inside the
  * branch, whose delay slot already starts the index scale `sll $v0,$v1,3`; the
  * scale is the compiler's 0x74 form sll 3 / subu / sll 2 / addu / sll 2 on the
- * allocator result, then lui/addiu of D_80143FC8 into $v1 and
+ * allocator result, then lui/addiu of recordTable into $v1 and
  * `addu $v0,$v0,$v1`, so every store addresses one computed row base ($v0):
  * addiu $v1,$zero,1 into sb 0x0($v0), addiu $v1,$zero,0x90 into sb 0x5($v0),
  * sb $zero,0x1($v0), then lui $a0,(0x1F800044 >> 16) plus
@@ -79,9 +79,9 @@ void stateEndRowPosition(
   u8* work;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFF) {
-    record = &D_80143FC8[(u32)index * 0x74u];
+    record = &recordTable[(u32)index * 0x74u];
     record[0] = 1;
     record[5] = 0x90;
     record[1] = 0;

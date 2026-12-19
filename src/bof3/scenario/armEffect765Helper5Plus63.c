@@ -10,7 +10,7 @@ void func_801C1630(void);
  * entry 10 (the word stored at 0x801FD264) of the nineteen-word in-image
  * code-pointer run at 0x801FD23C that
  * callCoordinateRecordSelect (0x801FCC54)
- * indexes with the signed byte func_801A7AD8 returns for the four five-byte
+ * indexes with the signed byte findPendingWorldRecord returns for the four five-byte
  * lookup records at 0x801FD228 and the length 4; that resident helper returns
  * the record index, so the selector reaches only entries 0 through 3 of the
  * run. The word at 0x801FD264 is the only in-image reference to this address

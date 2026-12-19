@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28;
-extern u8 D_8014933B;
+extern u8 exeFlagBank;
+extern u8 modeAt8014933;
 
 void func_8015B5A8(void* flag_bank, u8 bit_index);
 
@@ -29,6 +29,6 @@ void func_8015B5A8(void* flag_bank, u8 bit_index);
  * @residual none
  */
 void stateSharedFlagOverlay(void) {
-  func_8015B5A8(&D_80144F28, 0x46);
-  D_8014933B = 0;
+  func_8015B5A8(&exeFlagBank, 0x46);
+  modeAt8014933 = 0;
 }

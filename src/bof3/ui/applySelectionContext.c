@@ -32,7 +32,7 @@ void applySelectionContext(void) {
 
   request_kind = D_80143F1D;
   if ((u8)(request_kind + 2u) >= 2u) {
-    func_8014ECAC(request_kind);
+    setFrontLocalMode(request_kind);
     waitTransition(1u);
     if (*(u8*)&D_80143F02 & 1u) {
       func_801A0048(D_8014930A, D_8014930E);

@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt still binds the address for
  * the assembly spans that load it (0x801EEC7C, 0x801EF914), so no map row is
  * needed, and every access here is byte-addressed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF2D4
  * @behavior Entry 6 of the ten-pointer handler table based at 0x801EFA9C (the
@@ -49,7 +49,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownGlobalStep(void) {
   if (--g_battle_work[0x09] == 0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

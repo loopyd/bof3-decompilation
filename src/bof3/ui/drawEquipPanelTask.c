@@ -6,9 +6,9 @@
  * first call. */
 /* @source 0x801DB938
  * @behavior shop panel emitter: submits the shaded panel rectangle through
- *           func_801AE3F0 with the task's x and field-6 halfwords, the fixed
+ *           drawFramedTexturedPanel with the task's x and field-6 halfwords, the fixed
  *           0x8B by 0x9F size, the low byte of arg1 offset by 0xF0 and the
- *           main-RAM CLUT-bank byte D_80144952 as the trailing stack argument,
+ *           main-RAM CLUT-bank byte clutBank as the trailing stack argument,
  *           then draws the same task twice, once through the equipment-slot
  *           block renderEquipSlotRows and once through the
  *           still-unlifted shop row emitter func_801D9254, with the leading
@@ -22,8 +22,8 @@ void drawEquipPanelTask(PanelTask* task, u32 arg1) {
   u32 off;
   u8 mode = arg1 & 0xFF;
 
-  func_801AE3F0(task->x, task->field_06, 0x8B, 0x9F, (arg1 + 0xF0) & 0xFF,
-                D_80144952);
+  drawFramedTexturedPanel(task->x, task->field_06, 0x8B, 0x9F, (arg1 + 0xF0) & 0xFF,
+                clutBank);
   off = *((u8*)task + 0xC) * 0x140;
   renderEquipSlotRows(task->x, task->field_06, D_80145FCC[off],
                                    mode);

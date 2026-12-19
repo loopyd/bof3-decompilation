@@ -28,7 +28,7 @@ extern const u8 D_801D991C[]; /* @source 0x801D991C @kind unknown */
  * argument. It lies below this overlay's load address, in the main executable,
  * so this target only reads it.
  */
-extern u8 D_80144952; /* @source 0x80144952 @kind data */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* The shared main-RAM flag byte whose bit 0 clears the highlight of command
  * code 0x12 in this body. It lies in the main executable as well.
@@ -40,11 +40,11 @@ extern u8 D_80143F02; /* @source 0x80143F02 @kind data */
  * word-wide and narrowed here, and the panel emitter's last argument is the
  * zero-extended byte load of the CLUT-bank cell.
  */
-void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                    u32 arg5);
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 u32 func_801AF20C(const void *arg0);
-void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
+void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 u32 func_80166140(u32 arg0);
 s32 func_8016628C(s32 table, s32 code, s32 mode);
 
@@ -53,14 +53,14 @@ s32 func_8016628C(s32 table, s32 code, s32 mode);
  *           selects a five-byte record of D_801D9CE8 whose first byte is the
  *           command count and whose following bytes are command codes, and for
  *           every code the body emits the shaded 0x2D by 0x14 panel at the x
- *           argument plus 0x30 per entry and the row y through func_801AE3F0
+ *           argument plus 0x30 per entry and the row y through drawFramedTexturedPanel
  *           with the shared CLUT-bank byte, sets the shade byte 7 for each
  *           entry other than the selection while the selection lies inside the
  *           count, forces that shade for the Ally code 0x12 while bit 0 of
  *           D_80143F02 is clear and for the Chng code 8 while func_80166140
  *           with 0xF and func_8016628C with 0, 0x58 and 0 both answer zero,
  *           loads the command label D_801D9C8C[code] once, submits it through
- *           the text drawer func_8014F800 at x plus the 0x30 step plus a
+ *           the text drawer drawEncodedTextAt at x plus the 0x30 step plus a
  *           right-aligned four-cell inset and y plus 3 with width 0x10, and
  *           emits the 0x18-byte sprite-record stream D_801D991C for the
  *           selected entry or D_801D9904 for any other entry at x plus the
@@ -96,7 +96,7 @@ void renderMenuCommandRow(u16 x, u16 y, u8 group, u8 selected)
         u8 *record;
 
         record = &((u8 *)D_801D9CE8)[offset];
-        func_801AE3F0((u16)(x + i * 0x30), (u16)y, 0x2D, 0x14, 0, D_80144952);
+        drawFramedTexturedPanel((u16)(x + i * 0x30), (u16)y, 0x2D, 0x14, 0, clutBank);
         shade = 0;
         if (selected < D_801D9CE8[group][0]) {
             shade = (i != selected) ? 7 : 0;
@@ -114,10 +114,10 @@ void renderMenuCommandRow(u16 x, u16 y, u8 group, u8 selected)
             }
         }
         label = D_801D9C8C[record[i + 1]];
-        func_8014F800((s16)(x + i * 0x30 +
+        drawEncodedTextAt((s16)(x + i * 0x30 +
                            (4 - (u8)func_801AF20C(label)) * 4 + 6),
                       (s16)(y + 3), shade, 0x10, (u32)label);
-        func_801AF390((s16)(x + i * 0x30), (s16)y,
+        drawSpriteRecordTable((s16)(x + i * 0x30), (s16)y,
                       (i != selected) ? D_801D9904 : D_801D991C, 0);
         i++;
     } while (i < D_801D9CE8[group][0]);

@@ -1,6 +1,6 @@
 scratchpadWorkPointer = 0x1F800044;
-func_800AC7D0 = 0x800AC7D0;
-func_800ACFF4 = 0x800ACFF4;
+findPendingOwnerRecord = 0x800AC7D0;
+stateClearWorkHead = 0x800ACFF4;
 checkSizeWithinRecord = 0x800AF5FC;
 callStateTable275Boss = 0x800C1804;
 publishStepDataBoss = 0x800C1848;
@@ -39,4 +39,4 @@ func_8015C264 = 0x8015C264;
 clearPendingBit = 0x801DE1B0;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
-D_801EB4E8 = 0x801EB4E8;
+battleCurrentEnemyWork = 0x801EB4E8;

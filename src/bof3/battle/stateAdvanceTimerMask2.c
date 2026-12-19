@@ -13,8 +13,8 @@
 void stateAdvanceTimerMask2(void) {
   Battle03LocalWork* work;
 
-  D_801EB4E0->flags_00 &= 0xBFu;
-  work = D_801EB4E0;
+  record801EB4E0->flags_00 &= 0xBFu;
+  work = record801EB4E0;
   if (work->unk_40 != 0x10000) {
     work->unk_40 += 0x2000;
     return;
@@ -23,7 +23,7 @@ void stateAdvanceTimerMask2(void) {
   /* The mask block indexes through the published work pointer rather than the
    * `work` local: the pointer is loaded once into $a1 and the selection byte is
    * re-read by each statement. */
-  D_80145FB4[D_801EB4E0->unk_05].flags_00 &= ~0x2000u;
-  D_80145FB8[D_801EB4E0->unk_05].flags_00 &= 0xFFFCFFF9u;
+  D_80145FB4[record801EB4E0->unk_05].flags_00 &= ~0x2000u;
+  battlerFlagRecords[record801EB4E0->unk_05].flags_00 &= 0xFFFCFFF9u;
   clearQueuedSlotState();
 }

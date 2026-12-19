@@ -3,7 +3,7 @@
 /* @source 0x801E19CC
  * @behavior draws the AREA030 panel combination at the requested origin: submits the
  * 0xB3 by 0x42 inset panel rectangle through drawFramedTexturedPanel with the
- * shared CLUT-bank byte D_80144952 as the trailing argument, selects graphics
+ * shared CLUT-bank byte clutBank as the trailing argument, selects graphics
  * mode 9/1, draws the 0x25 sprite at x, fifteen 0x26 sprites spaced eight
  * pixels from x + 0x20, the 0x27 and 0x28 sprites at x + 0x98 and x + 0xB0,
  * the two renderIndexedQuadHeight text rows of width
@@ -20,7 +20,7 @@
 void renderInsetPanel(s16 x, s16 y) {
   s32 i;
 
-  drawFramedTexturedPanel((u16)x, (u16)(y + 1), 0xB3, 0x42, 0x80, D_80144952);
+  drawFramedTexturedPanel((u16)x, (u16)(y + 1), 0xB3, 0x42, 0x80, clutBank);
   submitTpageDrawMode(9, 1);
   appendIndexedSprite(0x25, 1, x, y);
 

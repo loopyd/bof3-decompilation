@@ -87,7 +87,7 @@ extern u8           D_8014688E[];
 /* @source 0x80146888 @kind bss: 0x98-byte commu00 task slots; the scratchpad
  * task cursor at 0x1F800044 points into this array.
  */
-extern Commu00TaskSlot D_80146888[];
+extern Commu00TaskSlot workRecordTable[];
 /* @source 0x80146904 @kind bss */
 extern u16          taskLabelCodes[1];
 /* @source 0x801448EB @kind bss: commu00 UI mode byte; requested values 0, 14, and 23. */
@@ -101,7 +101,7 @@ extern u8           fairyProgress[1];
  * scalar, which folds each access at the symbol address instead of
  * materializing the array base into a register.
  */
-extern u8           D_801448EC;
+extern u8           fairyProgress;
 /* @source 0x801448ED @kind bss: fairy slot index byte; indexes the slot handler table. */
 extern u8           fairySlotIndex;
 /* @source 0x801448F2 @kind unknown: byte stored as 1 once the commu00 mode-0x17 UI
@@ -428,11 +428,11 @@ s32  func_8015C088(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_801636A0(u32 arg0, u32 arg1);
 u32  func_80163EA0(void);
-u8   func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-u8*  func_80165D48(s32 arg0, u8 arg1);
+u8   addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8*  getEquipRecordBase(s32 arg0, u8 arg1);
 void initFamilyStreamSlot(u8 index, u8 family);
 
-s16  func_8015477C(s32 coord_x, s32 coord_y);
+s16  sampleMapHeight(s32 coord_x, s32 coord_y);
 void applyMainLookupRecord(u16 arg0); /* @source 0x8014DD3C */
 void scanNotificationQueue(void);
 void advanceActiveRecordPool(u8 row_index);

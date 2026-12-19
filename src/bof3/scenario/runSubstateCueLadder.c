@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
 extern u16 D_80143C40;
 
 /* Shared front-end mode request of the main executable. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared front-end action dispatcher of the main executable. */
 void func_80150224(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
@@ -59,7 +59,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * 0x1E, clears D_80146866, D_80146875 and D_80146874, then chooses resolveFrontSelection
  * kind 0x85 when D_80146254 reads 3 and 0x8B otherwise, toggling mode bit 0x80
  * in both arms. Sub-state 30, while D_80143BB0 differs from 2, handles progress
- * 0x64 by clearing progress, advancing to 0x1F, calling func_8014ECAC(0xD),
+ * 0x64 by clearing progress, advancing to 0x1F, calling setFrontLocalMode(0xD),
  * func_801C16B8 and func_8015D554(0, 1, 4, 0x1E), and progress 0x65 by
  * releasing and clearing progress, D_80146875 and D_80146874. Sub-state 31 runs
  * func_801636A0(0, 1) and advances to 0x20; sub-state 32 clears D_8014832E on a
@@ -177,7 +177,7 @@ void runSubstateCueLadder(void) {
       if (*progress == 0x64) {
         *progress = 0;
         D_80146875 = 0x1F;
-        func_8014ECAC(0xD);
+        setFrontLocalMode(0xD);
         func_801C16B8();
         func_8015D554(0, 1, 4, 0x1E);
       } else if (*progress == 0x65) {
@@ -201,7 +201,7 @@ void runSubstateCueLadder(void) {
     }
     break;
   case 33:
-    func_8014ECAC(0xE);
+    setFrontLocalMode(0xE);
     D_8014832E = 0x1F;
     D_80146875 = 0x22;
     break;

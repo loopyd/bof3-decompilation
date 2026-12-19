@@ -36,7 +36,7 @@ extern u8 D_8014832E;
  * body draws only while flag 0x6A of the bank is set.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* Shared per-frame counter whose low bit the two extent conversions of this
  * body add to the converted amplitude.
  * @source 0x80143E6C @kind data
@@ -136,7 +136,7 @@ void renderLineQuadsBetween(
   u16 ang1;
 
   if (D_8014832E != 0) {
-    if (func_8015B5D4(&D_80144F28, 0x6A) != 0) {
+    if (func_8015B5D4(&exeFlagBank, 0x6A) != 0) {
       SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
       linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x18u),
                     FIELD_REF(s32, D_1F800044, 0x1Cu), 0, 0xC);

@@ -28,7 +28,7 @@ void renderStatusMarkerFrame(s16 originX, s16 originY) {
     top = y;
   } else {
     s32 scrollOffset;
-    scrollOffset = (s16)sampleMapHeight(D_80143FFC, D_80144000);
+    scrollOffset = (s16)sampleMapHeight(effectGridXCoordinates, effectGridYCoordinates);
     if (scrollOffset < 0) {
       scrollOffset += 31;
     }

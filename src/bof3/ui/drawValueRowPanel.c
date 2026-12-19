@@ -13,14 +13,14 @@ extern void func_801644D8(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u32 arg5);
 
 /* Main-exe text handle query: returns the handle that the byte index selects,
- * which this body hands on as the text argument of func_8014F800.
+ * which this body hands on as the text argument of drawEncodedTextAt.
  * @source 0x801502D0 */
 extern u32 func_801502D0(u32 arg0);
 
 /* Main-exe caption drawer: the two signed coordinates, the alignment argument,
  * the 0xFF mask and the text handle.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Main-exe line-text drawer: the two signed coordinates, the shade the flags
  * select and the string it draws.
@@ -45,12 +45,12 @@ extern const char D_801D0D98[]; /* @source 0x801D0D98 @kind data */
  *           the 7 by 4 cell backing through this overlay's own renderPanelBacking
  *           with the counts 7 and 4, emits the 16 by 16 icon 0x14 through
  *           func_801644D8 at (x + 7, y + 5) with the size pair 16/16 and the
- *           attribute 128, and the caption through func_8014F800 at
+ *           attribute 128, and the caption through drawEncodedTextAt at
  *           (x + 42, y + 7) with the shade 0 and the 0xFF mask. That caption
  *           handle is func_801502D0(0x1C), or func_801502D0(0x1B) when the
  *           variant byte is zero. It then draws the two rows at y + 25 and
  *           y + 41: each row emits the label func_801502D0(0x85) through
- *           func_8014F800 at x + 6 with the shade 0 when the matching bit of the
+ *           drawEncodedTextAt at x + 6 with the shade 0 when the matching bit of the
  *           flags word is set and 7 otherwise, plus the 0xFF mask, and its value
  *           through func_8014FF0C at x + 94 with the same shade, which is the
  *           string "1" for the first row and "2" for the second. Finally it
@@ -89,16 +89,16 @@ void drawValueRowPanel(s16 x, s16 y, u32 flags, u8 row,
   }
   texture = func_801502D0(shade);
   left = (s16)(x + 6);
-  func_8014F800((s16)(x + 42), (s16)(y + 7), 0, 0xFF, texture);
+  drawEncodedTextAt((s16)(x + 42), (s16)(y + 7), 0, 0xFF, texture);
 
   color = (flags & 1) ? 0 : 7;
-  func_8014F800(left, (s16)(y + 25), color, 0xFF, func_801502D0(0x85));
+  drawEncodedTextAt(left, (s16)(y + 25), color, 0xFF, func_801502D0(0x85));
   right = (s16)(x + 94);
   text_y = (s16)(y + 25);
   func_8014FF0C(right, text_y, color, D_801D0D94);
 
   color = (flags & 2) ? 0 : 7;
-  func_8014F800(left, (s16)(y + 41), color, 0xFF, func_801502D0(0x85));
+  drawEncodedTextAt(left, (s16)(y + 41), color, 0xFF, func_801502D0(0x85));
   text_y = (s16)(y + 41);
   func_8014FF0C(right, text_y, color, D_801D0D98);
 

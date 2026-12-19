@@ -10,7 +10,7 @@ extern u32 D_8014686C;
  * bit. */
 extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the four claim arms publish the
- * index func_8019601C answers there and re-read it for every record store,
+ * index findFreeRecord answers there and re-read it for every record store,
  * because a store through the record table may alias the slot itself. */
 extern u8 D_1F800000[];
 extern u8 D_80146874;
@@ -37,7 +37,7 @@ extern u32 D_80145548;
  * row offset for each access.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector seeded with 0x14 by the three progress
  * claim arms and with 0x13 by the fifth sub-state.
  * @source 0x80143FCD @kind unknown
@@ -64,7 +64,7 @@ extern u8 D_80144034[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -96,7 +96,7 @@ void func_801651DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * Sub-state 0 runs the shared helper func_801BE1B0(0), stores 1 in the shared
  * progress byte g_ScenarioProgress and advances to 1. Sub-states 1, 2 and 3
  * each wait for that progress byte to read 0x28, 0x29 and 0x2A respectively,
- * then ask the shared allocator func_8019601C for a front-end record index,
+ * then ask the shared allocator findFreeRecord for a front-end record index,
  * publish that index in scratchpad byte 0 and, unless the byte reads 0xFF, seed
  * the 0x74-byte record it selects with byte 0 = 1 and byte 5 = 0x14, run
  * func_8015DF18(0x203) and advance to the next sub-state. Sub-state 4 waits for
@@ -136,11 +136,11 @@ void runPrimaryState1Selector(void) {
     if (g_ScenarioProgress != 0x28u) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x14;
       func_8015DF18(0x203);
     }
@@ -150,11 +150,11 @@ void runPrimaryState1Selector(void) {
     if (g_ScenarioProgress != 0x29u) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x14;
       func_8015DF18(0x203);
     }
@@ -164,11 +164,11 @@ void runPrimaryState1Selector(void) {
     if (g_ScenarioProgress != 0x2Au) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x14;
       func_8015DF18(0x203);
     }
@@ -187,11 +187,11 @@ void runPrimaryState1Selector(void) {
     D_80146875 = 5;
     break;
   case 5:
-    index = func_8019601C();
+    index = findFreeRecord();
     slot = D_1F800000;
     slot[0] = index;
     if (index != 0xFFu) {
-      D_80143FC8[(u32)index * 0x74u] = 1;
+      recordTable[(u32)index * 0x74u] = 1;
       D_80143FCD[(u32)slot[0] * 0x74u] = 0x13;
       *(s32 *)(D_8014402C + (u32)slot[0] * 0x74u) = -0x31A;
       *(s32 *)(D_80144030 + (u32)slot[0] * 0x74u) = D_801492DA;

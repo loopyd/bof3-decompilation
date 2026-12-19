@@ -2,7 +2,7 @@
 
 /* @source 0x801EB494 @kind table */
 extern u8 D_801EB494[];
-void func_8014D6B8(u8 request);
+void selectActiveWorkSequence(u8 request);
 
 /* @source 0x801E6E54
  * @behavior Clears scratch byte +0x0B, selects the next enabled 0x58 group bit,
@@ -47,6 +47,6 @@ void initializeGroupFlagScratch(void) {
     motion_work->unk_0c = 0;
     ((u8*)motion_work)[0x0a] = 0x3c;
     deriveQueuedDrawPosition();
-    func_8014D6B8(D_801EB494[index]);
+    selectActiveWorkSequence(D_801EB494[index]);
     D_1F800044->unk_01 += 2;
 }

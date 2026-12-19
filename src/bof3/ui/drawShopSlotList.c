@@ -5,7 +5,7 @@
  *           which the phase dispatcher dispatchUiPhaseTable3 selects with the UI phase
  *           byte D_80148651: it rebuilds the shop slot list through
  *           buildSlotList(0), submits the texture row 0x1C at row 0x15 through
- *           func_8014F800 with the halfword handle
+ *           drawEncodedTextAt with the halfword handle
  *           func_801502D0((s8)D_8014865D + 0x65) as its fifth argument, draws
  *           the slot price list through renderShopPriceList with the
  *           work-block index byte D_80148656[0], 0x98, 0x3F, 0 and the 0xFF
@@ -15,7 +15,7 @@
  *           func_801647C4 at the fixed column 0x9B, the halfword row offset
  *           (row * 13 + 0x44) & 0xFFFF and the mode 0. It then reads the pad
  *           direction func_8014E640 returns for the mask 0x5000 of the pad
- *           state D_80145AA8 and steps that row byte with it: bit 0x4000 plays
+ *           state GAME_FRONT_PAD_STATE and steps that row byte with it: bit 0x4000 plays
  *           cue 0x100 and increments the byte, wrapping it back to zero once
  *           the incremented byte is no longer below 8 as a signed byte, and
  *           bit 0x1000 plays cue 0x100 and decrements the byte, wrapping it to
@@ -23,7 +23,7 @@
  *           shares a bit with the confirm mask D_80145AC2 the step dispatches
  *           on the price of the 164-byte field record that
  *           D_80145FCC[(s8)D_80148656[0] * 0x140] selects: while the main-RAM
- *           value D_80144F50 is below ten times that record's +6 byte it plays
+ *           value partyMoney is below ten times that record's +6 byte it plays
  *           cue 0x107, arms the work-block byte D_8014865B with 0xB, the
  *           saved-state byte D_8014865F with 0xC and the frame timer
  *           phaseTimer with 0x3C and advances the UI phase byte by five,
@@ -52,7 +52,7 @@
  * 165 of 170 instructions with the first difference on the base. The price
  * record is reached through the owning table D_80144968 at offset +6, so the
  * original folds that offset into the same %lo immediate the header declares at
- * 0x8014496E, and the money comparison is the unsigned sltu of (u32)D_80144F50
+ * 0x8014496E, and the money comparison is the unsigned sltu of (u32)partyMoney
  * against ten times the level byte.
  */
 void drawShopSlotList(void) {
@@ -63,14 +63,14 @@ void drawShopSlotList(void) {
 
   buildSlotList(0);
   row = &D_8014865D;
-  func_8014F800(0x1C, 0x15, 0, 0xFF,
+  drawEncodedTextAt(0x1C, 0x15, 0, 0xFF,
                 func_801502D0((u16)((s8)*row + 0x65)));
   renderShopPriceList(*(&D_80148655 + 1), 0x98, 0x3F, 0, 0xFF);
   emitLineRectangleBorder(0x11, ((s8)D_80148656[0] * 54 + 0x3E) & 0xFFFE,
                               0x80, 0x34, 0, 6);
   func_801647C4(0x9B, (u16)((s8)*row * 13 + 0x44), 0);
 
-  direction = func_8014E640(D_80145AA8 & 0x5000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x5000);
   if (direction & 0x4000) {
     func_8015DF18(0x100);
     if ((s8)(++*row) >= 8) {
@@ -85,9 +85,9 @@ void drawShopSlotList(void) {
     }
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     record_offset = D_80145FCC[(s8)D_80148656[0] * 0x140] * 164;
-    if ((u32)D_80144F50 < D_80144968[record_offset + 6] * 10) {
+    if ((u32)partyMoney < D_80144968[record_offset + 6] * 10) {
       func_8015DF18(0x107);
       D_8014865B = 0xB;
       D_8014865F = 0xC;
@@ -99,7 +99,7 @@ void drawShopSlotList(void) {
       D_80148651 += 1;
     }
   }
-  if (D_80145AA8 & D_80145AC4) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     u8* phase;
 
     func_8015DF18(0x106);

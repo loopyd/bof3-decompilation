@@ -2,7 +2,7 @@
 
 /* The shared battle flag halfword whose bit 0x2 requests the front-end handoff;
  * the sibling handler raiseFlagBit2ThenEnterFrontendMode4 (0x800C2B2C) of this
- * same payload raises the same bit before the same func_8014ECAC(4) call and is
+ * same payload raises the same bit before the same setFrontLocalMode(4) call and is
  * lifted with this non-volatile u16 declaration. */
 extern u16 D_801462E8;
 
@@ -33,7 +33,7 @@ extern u8 D_801FE4EC[]; /* @source 0x801FE4EC @kind unknown */
  * 0x801463A8 and 0x801463AC, so the battle step reaches it through slot
  * 0x801463A8 and no in-payload `jal` targets it. It first raises bit 0x2 of the
  * shared battle flag halfword D_801462E8 and requests frontend mode 4 through
- * func_8014ECAC, the same two-step handoff its sibling handler
+ * setFrontLocalMode, the same two-step handoff its sibling handler
  * raiseFlagBit2ThenEnterFrontendMode4 (0x800C2B2C) performs. It then reads the
  * saved count byte 0x801FE4E4, publishes it as the work-record count D_80146254
  * only so that byte can bound the copy, restores that many bytes of the saved
@@ -60,7 +60,7 @@ void enterRestoreSavedIds(
 
   flags = &D_801462E8;
   *flags |= 2;
-  func_8014ECAC(4);
+  setFrontLocalMode(4);
   D_80146254 = D_801FE4E4;
   for (i = 0; (u8)i < D_80146254; i++) {
     D_80144F5D[(u8)i] = D_801FE4EC[(u8)i];

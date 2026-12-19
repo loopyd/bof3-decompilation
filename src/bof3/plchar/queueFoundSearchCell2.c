@@ -76,7 +76,7 @@ u8 claimCodesItemEnd(
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it last on every path and discards the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801CEFB0
  * @behavior Work byte 3 == 1 step of the front-end work object read through the
@@ -111,7 +111,7 @@ u8 func_8014DAEC(void);
  *           second word has a nonzero low half it retries one unit further on the
  *           second axis, discarding that last answer. Every path then increments
  *           work byte 3 once more and the body closes by running the shared
- *           readiness helper func_8014DAEC. It takes no arguments and returns
+ *           readiness helper stepActiveWorkSequence. It takes no arguments and returns
  *           nothing. The 0x30-byte frame keeps $ra at 0x28 and the six saved
  *           registers $s5 to $s0 at 0x24 to 0x10 across the calls, the pointer
  *           cell is read before the frame is created, and the range constant 0 is
@@ -188,5 +188,5 @@ void queueFoundSearchCell2(
       D_1F800044[0x03] += 1;
     }
   }
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

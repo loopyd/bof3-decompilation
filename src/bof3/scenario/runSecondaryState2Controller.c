@@ -6,7 +6,7 @@
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
-/* The 0x74-byte row at D_80143FC8 is seeded through one extern base per field
+/* The 0x74-byte row at recordTable is seeded through one extern base per field
  * (D_80143FCD/D_80143FD1 and the word bases D_8014402C/D_80144030/D_80144034)
  * because the original re-materialises `lui at,0x8014` for every statement: a
  * single struct base lets the compiler fold the trailing stores into one
@@ -15,26 +15,26 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 
 /* @behavior Runs the secondary SCENA16 controller selected by the state byte
  * D_80146875 through a twelve-entry absolute jump table: state 0, while the gate
- * word frontModeGate is clear, runs func_8014ECAC(1), func_8016C0C0(0, 0) and
+ * word frontModeGate is clear, runs setFrontLocalMode(1), func_8016C0C0(0, 0) and
  * func_80161C20(6, 0x50, 8), raises flag 0x80 in the mode word D_80146258 and
  * advances; state 1 draws the 0x7A/0x64 window from D_80010020 over the shared
  * VRAM base and, while the gate word is clear, clears D_80146876 and advances;
  * state 2 counts D_80146876 up, runs func_8016C0C0(counter, counter),
  * re-draws that window and, at 0x7F, runs
- * func_8014ECAC(0), clears the counter and advances; state 3 keeps re-drawing
+ * setFrontLocalMode(0), clears the counter and advances; state 3 keeps re-drawing
  * that window while the gate word is set and otherwise arms effect bank 0x1F in
- * D_8014832E, runs func_8015C088/func_8015C100/func_8014ECAC(1), stores 1 in
+ * D_8014832E, runs func_8015C088/func_8015C100/setFrontLocalMode(1), stores 1 in
  * D_80146867, clears D_80146876 and advances; state 4 at D_80146867 = 0x54 runs
- * func_8014ECAC(0) and advances; state 5, while the gate word is clear, clears
- * D_8014832E, runs func_8014ECAC(1) and advances; state 6 draws the 0x50/0x50
+ * setFrontLocalMode(0) and advances; state 5, while the gate word is clear, clears
+ * D_8014832E, runs setFrontLocalMode(1) and advances; state 6 draws the 0x50/0x50
  * window from D_80010022 and, while the gate word is clear, reloads 0x7F into
  * D_80146876 and advances; state 7 re-draws that window, counts D_80146876 down
- * and at zero runs func_8014ECAC(0) and advances; state 8 draws the second window
+ * and at zero runs setFrontLocalMode(0) and advances; state 8 draws the second window
  * while the gate word is set and otherwise seeds the front selector context
  * resolveFrontSelection(4, 0x440000, 0x80000, 5) before advancing; state 9, at
  * D_80143F03 = 2, arms D_8014832E = 0x1F and advances; state 10, at
- * D_80146866 = 0x23, publishes func_8019601C() in scratchpad 0x1F800000 and,
- * unless that byte is 0xFF, seeds the 0x74-byte row D_80143FC8 + index * 0x74
+ * D_80146866 = 0x23, publishes findFreeRecord() in scratchpad 0x1F800000 and,
+ * unless that byte is 0xFF, seeds the 0x74-byte row recordTable + index * 0x74
  * (+0 = 1, +5 = 0x13, the signed words D_801492D8 + 0x180, D_801492DA and
  * D_801492DC at +0x64/+0x68/+0x6C, +9 = 0x60) before advancing; state 11, at
  * D_80146867 = 0x60, seeds the front selector context
@@ -56,7 +56,7 @@ void runSecondaryState2Controller(void) {
       u16 flags;
 
       if (frontModeGate == 0u) {
-        func_8014ECAC(1u);
+        setFrontLocalMode(1u);
         func_8016C0C0(0, 0);
         func_80161C20(6u, 0x50, 8);
         next = &D_80146875;
@@ -84,7 +84,7 @@ void runSecondaryState2Controller(void) {
       func_8016C0C0((s32)(s16)*counter, (s32)(s16)*counter);
       SCENA16_DRAW_TEXT_OFFSET(0x7a, 100, D_80010020);
       if (*counter == 0x7fu) {
-        func_8014ECAC(0u);
+        setFrontLocalMode(0u);
         *counter = 0u;
         D_80146875 = (u8)(D_80146875 + 1u);
       }
@@ -99,7 +99,7 @@ void runSecondaryState2Controller(void) {
       D_8014832E = 0x1fu;
       func_8015C088();
       func_8015C100();
-      func_8014ECAC(1u);
+      setFrontLocalMode(1u);
       ((u8 *)&g_ScenarioProgress)[3] = 1u;
       D_80146876 = 0u;
       D_80146875 = (u8)(D_80146875 + 1u);
@@ -109,7 +109,7 @@ void runSecondaryState2Controller(void) {
       u8* next;
 
       if (((u8 *)&g_ScenarioProgress)[3] == 0x54u) {
-        func_8014ECAC(0u);
+        setFrontLocalMode(0u);
         next = &D_80146875;
         *next = (u8)(*next + 1u);
       }
@@ -121,7 +121,7 @@ void runSecondaryState2Controller(void) {
 
       if (frontModeGate == 0u) {
         D_8014832E = 0u;
-        func_8014ECAC(1u);
+        setFrontLocalMode(1u);
         next = &D_80146875;
         *next = (u8)(*next + 1u);
       }
@@ -142,7 +142,7 @@ void runSecondaryState2Controller(void) {
       SCENA16_DRAW_TEXT_OFFSET(0x50, 0x50, D_80010022);
       *counter = (u16)(*counter - 1u);
       if (*counter == 0u) {
-        func_8014ECAC(0u);
+        setFrontLocalMode(0u);
         D_80146875 = (u8)(D_80146875 + 1u);
       }
       break;
@@ -183,12 +183,12 @@ void runSecondaryState2Controller(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
             (s32)((s16)D_801492D8 + 0x180);

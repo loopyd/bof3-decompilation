@@ -4,7 +4,7 @@
  * record, declared as scenarioState at the same address in
  * include/bof3/ui/game00_internal.h, and lies outside this EMI payload, so this
  * target declares it locally at the original signed byte access width. */
-extern s8 D_80146870; /* @source 0x80146870 @kind bss */
+extern s8 scenarioState; /* @source 0x80146870 @kind bss */
 
 /* Sprite emitter of this EMI (unlifted): it stores the two coordinates as the
  * sprite halfwords at 0x8 and 0xA of the primitive at g_PrimCursor, scales the
@@ -38,7 +38,7 @@ extern void renderSpritePrimShade(s32 x, s32 y, s32 kind, s32 mode);
  */
 void renderSpriteKindSubstitution(u16 x, u16 y, u8 kind, u8 mode)
 {
-    if (kind == 4 && D_80146870 >= 8)
+    if (kind == 4 && scenarioState >= 8)
     {
         kind = 0xB;
     }

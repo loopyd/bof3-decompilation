@@ -4,7 +4,7 @@
  * handed to RotTransPers4, based at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared primitive cursor of the main executable, the FT4 packet this helper
  * seeds and submits.
@@ -76,7 +76,7 @@ void renderSizedCenterPage(s32 size, s32 page) {
   ylo = -0x1F00 - extent;
   yhi = extent - 0x1F00;
 
-  v = D_1F800014;
+  v = scratchpadVectors;
   v[0].vx = v[2].vx = lo;
   v[1].vx = v[3].vx = hi;
   SPAD_REF(s16, 0x30u) = -0x80;

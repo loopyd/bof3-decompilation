@@ -1,7 +1,7 @@
 g_battle_work = 0x1F800044;
 D_80145E90 = 0x80145E90;
 D_80145E98 = 0x80145E98;
-D_80145F09 = 0x80145F09;
+workRecordField79Table = 0x80145F09;
 func_8019651C = 0x8019651C;
 func_80196718 = 0x80196718;
 checkBattlerInactiveFlag4000 = 0x801DB524;

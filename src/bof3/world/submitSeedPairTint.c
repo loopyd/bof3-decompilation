@@ -16,14 +16,14 @@ extern u8* D_80146884; /* @source 0x80146884 @kind unknown */
 
 void func_80196718(void* arg0); /* @source 0x80196718 */
 void applyMainLookupRecord(s32 arg0);   /* @source 0x8014DD3C */
-void func_8014D6B8(u32 flag);   /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 flag);   /* @source 0x8014D6B8 */
 extern s32 func_8019651C(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F2FBC
  * @behavior Boots the scratch work record published at the pointer cell
  * 0x1F800044 and leaves it in the state the next step reads: submits that
  * record through func_80196718, requests entry 0x1BD through applyMainLookupRecord and
- * entry 0 through func_8014D6B8, clears work byte 0x2A, stores 0xE000 in both
+ * entry 0 through selectActiveWorkSequence, clears work byte 0x2A, stores 0xE000 in both
  * words of the 0x40/0x44 pair, submits the record's positional effect through
  * func_8019651C with the 0/0/0 offsets and mode 1 and stores the returned
  * submitted-effect byte at 0x93 of the work record published at 0x80146884,
@@ -85,7 +85,7 @@ void submitSeedPairTint(
 
   func_80196718(D_1F800044);
   applyMainLookupRecord(0x1BD);
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   D_1F800044[0x2A] = 0;
 
   work = D_1F800044;

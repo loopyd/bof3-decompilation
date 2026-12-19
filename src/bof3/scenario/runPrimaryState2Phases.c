@@ -17,7 +17,7 @@ extern u8 D_80145E98;
 /* @source 0x1F800000 @kind unknown */
 extern u8 D_1F800000;
 /* @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -37,7 +37,7 @@ void func_801BE1B0(u32 arg0);
 void func_80150224(u32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 
 /* @source 0x801F7C6C
  * @behavior Primary state 2 of this overlay, reached as word 2 of the
@@ -66,7 +66,7 @@ s32 func_8019601C(void);
  *           the same release and clear path; state 15, unless the phase byte
  *           reads 2, raises the progress byte to 0x19, runs func_801BE1B0 with
  *           mode 8 and advances to state 0x10; state 0x10, at progress 0x1A,
- *           stores the object byte func_8019601C in scratchpad 0x1F800000 and,
+ *           stores the object byte findFreeRecord in scratchpad 0x1F800000 and,
  *           unless that byte is 0xFF, seeds the selected 0x74-byte front-end
  *           record at 0x80143FC8 (+0 = 1, +5 = 0x13, +9 = 0x3C, +0x64 = the
  *           signed halfword D_801492D8, +0x68 = the signed halfword D_801492DA
@@ -188,12 +188,12 @@ void runPrimaryState2Phases(
         u8* scratch;
         u8 object_index;
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xFFu) {
-          D_80143FC8[(u32)object_index * 0x74u] = 1u;
+          recordTable[(u32)object_index * 0x74u] = 1u;
           D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
           *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
           *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -208,7 +208,7 @@ void runPrimaryState2Phases(
     case 17: {
       u8* selected = &D_80146865;
 
-      if (D_80143FC8[(u32)*selected * 0x74u] == 0u) {
+      if (recordTable[(u32)*selected * 0x74u] == 0u) {
         g_ScenarioProgress = 0x1Bu;
         *selected = 0u;
         D_80146875 = 0x12u;
@@ -221,12 +221,12 @@ void runPrimaryState2Phases(
         u8* scratch;
         u8 object_index;
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xFFu) {
-          D_80143FC8[(u32)object_index * 0x74u] = 1u;
+          recordTable[(u32)object_index * 0x74u] = 1u;
           D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
           *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)(s16)D_801492D8;
           *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;

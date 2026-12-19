@@ -107,7 +107,7 @@ extern u16 D_8014840E;
 extern u8 D_8014839C;
 extern u8 D_8014839D;
 extern u8 D_8014839E;
-extern u8 D_8014839F;
+extern u8 bateUiState;
 extern s16 D_801483A0;
 extern s16 D_801483A2;
 /* Two byte cells of the note-list selection block written only by the sub-step
@@ -191,7 +191,7 @@ extern u8 D_801483A7;
 
 /* Shared pressed-button mask paired with D_80145AC4 in this target's pad
  * tests: the note-list handler takes its confirm arm while the pad state
- * D_80145AA8 shares a bit with this mask and its cancel arm while it shares
+ * GAME_FRONT_PAD_STATE shares a bit with this mask and its cancel arm while it shares
  * one with D_80145AC4. Not owned by the shared map; the generated
  * undefined-symbol list carries the address, so no target-map row is added.
  * @source 0x80145AC2 @kind unknown */
@@ -275,7 +275,7 @@ extern volatile u8  D_8014865F;
  * product into the shared text buffer D_80145AD4 with the "%d" string
  * D_801D0C1C. The sub-step sibling
  * stepChargePriceSubstep scales the same cell the
- * same way and compares the product against the main-RAM value D_80144F50
+ * same way and compares the product against the main-RAM value partyMoney
  * before subtracting it from that value, so the scaled cell is the charged
  * amount of the shop screen; what the byte itself counts is not recovered, so it stays
  * address-anchored at the original `lbu` width. Not owned by the shared map;
@@ -518,7 +518,7 @@ extern u16 D_80143F00;
  * publishShopFlagsUnless, which hands it to the
  * shared flag tester func_8015B5D4 as the flag-bank base with the flag index 5.
  * The address is the word immediately before the scenario-state byte
- * D_80146870 and lies outside this EMI's payload; emi/scenario/scena00/00,
+ * scenarioState and lies outside this EMI's payload; emi/scenario/scena00/00,
  * emi/scenario/scena16/00 and emi/world00/area026/13 declare the same word
  * volatile, while the plain view recorded here is the single plain word load
  * this target performs. Not owned by the shared map, and the generated
@@ -535,12 +535,12 @@ extern u32 D_8014686C;
  * row existed for it before this lift.
  * @source 0x80146870
  * @kind unknown */
-extern s8 D_80146870;
+extern s8 scenarioState;
 
 /* Live save-data block (0x10B0 bytes) that the save-data prepare routine
  * prepareSaveDataImage fills from the scenario state and
  * copies into the 0x1E00-byte memory-card image buffer at 0x800C1A00. The save
- * format puts the flag bank D_80144F28 at byte +0x650, the u16 checksum that
+ * format puts the flag bank exeFlagBank at byte +0x650, the u16 checksum that
  * the routine clears and re-sums at +0x70 and the first party record at +0x90;
  * the shop keeps its save-slot panel record at +0xCA0. Every access is
  * byte-offset arithmetic from this base, so it stays a raw byte array. The
@@ -652,7 +652,7 @@ extern u8 D_801E6110;
  * handler armShopValueSubstep stores the two selectable
  * values into the pair before that panel is drawn, and the sub-step handler
  * renderToggleAcceptCancel cycles the main-RAM value
- * word D_8018E260 between them while the pad state D_80145AA8 carries a
+ * word D_8018E260 between them while the pad state GAME_FRONT_PAD_STATE carries a
  * vertical direction bit. Both are zero-filled in the shipped payload, so their
  * values there are not observable; each is kept as a raw byte at the width of
  * the original access (sb/lbu).
@@ -664,7 +664,7 @@ extern u8 D_801E608C;
 /* Overlay-local scan bound of rebuildPanelRecordTable: the bound of that
  * function's inner 0x18-byte-stride table scan, loaded with `lbu` once for the
  * loop entry test and re-loaded at every iteration because the loop body calls
- * func_801EEC30. Zero-filled in the shipped payload, so its value there is not
+ * runEachOccupiedStep. Zero-filled in the shipped payload, so its value there is not
  * observable; kept as a raw byte at the width of the original load. The
  * address is not owned by the shared map, so this target declares it locally
  * and adds a target-map row.
@@ -937,7 +937,7 @@ extern u32 D_801E537C[][3][4];
 
 /* Shared main-exe flag-bank bit clear: the shop phase step
  * stateUpRowsTriples passes
- * the save flag bank D_80144F28 and the flag id 0x77, which is the form
+ * the save flag bank exeFlagBank and the flag id 0x77, which is the form
  * include/bof3/ui/game00_internal.h records for the same address.
  * @source 0x8015B5A8 */
 void func_8015B5A8(void* flag_bank, u8 bit_index);
@@ -957,7 +957,7 @@ void func_801C1254(u8 arg0, u8 arg1);
  * world lifts and called by the shop phase step with the work record's byte at
  * +0x08.
  * @source 0x8014D6B8 */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 /* Shared overlay reset: the shop phase step runs it with no arguments after it
  * publishes the position pair primaryPlayerPosition/D_8014930C, and the world dispatch step
  * seedChannelPairAndAdvanceWorkDispatchWorld00Area03004_801DC74C and the
@@ -980,14 +980,14 @@ void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 /* Main-exe shaded-panel rectangle helper (executable space, unlifted) called by
  * the shop panel emitter drawEquipPanelTask with the task's x and field-6 halfwords,
  * the fixed 0x8B by 0x9F rectangle size, the low byte of that function's second
- * argument offset by 0xF0 and the main-RAM CLUT-bank byte D_80144952 as the
+ * argument offset by 0xF0 and the main-RAM CLUT-bank byte clutBank as the
  * trailing stack argument. The AREA030 cell drawers and the sisyou00 panel
  * strip emitter submit the same rectangle through this address with the byte
  * global as the trailing argument; the widths below are the widths observed at
  * those reviewed call sites (u16 coordinates, word-size rectangle arguments),
  * not a recovered callee contract.
  * @source 0x801AE3F0 */
-void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                    u32 arg5);
 
 /* Main-exe save-directory reader (executable space, unlifted) called by the
@@ -1088,7 +1088,7 @@ void drawShopEquipPanel(s16 x, s16 y, u8 index);
 void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
 /* Main-exe equipment-record mask query called by drawShopEquipPanel with one of
  * the six item-record pointers it selected; the caller masks the result with
- * 0xFF and hands it to func_8014F800 as that call's third argument, so the
+ * 0xFF and hands it to drawEncodedTextAt as that call's third argument, so the
  * return is declared word-wide (the caller-side narrowing of a byte result) and
  * the argument stays the record address it receives.
  * @source 0x801AF20C */
@@ -1122,7 +1122,7 @@ void rebuildFieldRecordSlots(u8 arg0);
  * list panel: the shaded backing and frame at that origin, then per slot the
  * icon handle func_801502D0(row + 0xDE) and the amount ten times the +6 byte of
  * the field record D_80145FCC[arg0 * 0x140] selects, shaded 7 when the
- * main-RAM value D_80144F50 is below that amount or the record's +0x19 mask
+ * main-RAM value partyMoney is below that amount or the record's +0x19 mask
  * byte D_80144981 is nonzero, and marked 2 on its own bit and on the selected
  * row. Its body stores both halfword arguments from their zero-extended 16-bit
  * forms (andi 0xFFFF), masks the fourth and fifth arguments to bytes and reads
@@ -1154,9 +1154,9 @@ void rebuildPanelRecordTable(void);
  * tickPhaseTimerThenAdvanceWorkCounter.c) called by the sibling phase steps
  * commitSlotRowFlag/rollbackSlotRowStep/retreatSlotRowStep with the address of the work-block
  * byte D_8014865B and a limit byte: it reads that byte with lbu, submits the
- * texture row 0x1C at row 0x14 through func_8014F800 with func_801502D0(byte +
+ * texture row 0x1C at row 0x14 through drawEncodedTextAt with func_801502D0(byte +
  * 0x63) as the fifth argument, counts phaseTimer down, re-arms the timer with
- * 0x3C once the countdown reaches zero or the pad state D_80145AA8 is nonzero,
+ * 0x3C once the countdown reaches zero or the pad state GAME_FRONT_PAD_STATE is nonzero,
  * increments the byte and reports whether it now equals the limit by returning
  * 0 or 1 in a full word. The return is declared word-wide because the callers
  * mask it explicitly with andi 0xFF.
@@ -1165,9 +1165,9 @@ u32 tickPhaseTimerThenAdvanceWorkCounter(u8* arg0, u8 arg1);
 /* Literal variant of the byte-counter step above (lifted: src/bof3/ui/
  * tickPhaseTimerCounter.c): it reads the counter byte through
  * its pointer argument, submits the texture row 0x1C at row 0x16 through
- * func_8014F800 with func_801502D0(byte + 0x85) as the fifth argument, counts
+ * drawEncodedTextAt with func_801502D0(byte + 0x85) as the fifth argument, counts
  * phaseTimer down, re-arms the timer with 0xA once the countdown reaches zero
- * or the pad state D_80145AA8 is nonzero, increments the byte and reports
+ * or the pad state GAME_FRONT_PAD_STATE is nonzero, increments the byte and reports
  * whether it now equals the limit by returning 0 or 1 in a full word. No
  * assembled call site and no payload pointer names this entry, so the widths
  * below are the ones its body shows.
@@ -1215,7 +1215,7 @@ u8 func_801665A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * call sites of func_801D3A24 test only its low byte, so the widths below are
  * the widths observed at those call sites, not a recovered callee contract.
  * @source 0x801650B4 */
-u8 func_801650B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Main-exe per-entry helper called by the two handlers that walk the four
  * halfwords D_801E6100: emitStripRebuildShop passes
  * the constant 0 and its signed halfword loop counter, and func_801D62DC
@@ -1296,10 +1296,10 @@ u32 func_80163EA0(void);
  * mode halfword at 0x80143C90 and installs callback slot 2, both only while
  * 0x80143C40 is clear; the width below is the width of that lifted source.
  * @source 0x8014ECAC */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 
 /* Main-exe direction decoder called by this target's note-list sub-step
- * handlers with the pad state D_80145AA8 masked by 0x500C and by 0xF000, and by
+ * handlers with the pad state GAME_FRONT_PAD_STATE masked by 0x500C and by 0xF000, and by
  * the sisyou/00 selector handlers func_801D0DD4 and func_801D10AC with their own
  * pad masks;
  * the reviewed sisyou/00 call sites declare it s32 func_8014E640(u32) and test
@@ -1347,7 +1347,7 @@ u8 func_801BDB7C(u8 arg0);
 /* Shop money panel drawer of this EMI (lifted in
  * src/bof3/ui/drawShopMoneyPanel.c); the sibling dispatcher dispatchMoneyPanelState and
  * the shop phase and sub-step handlers draw the panel through it with the panel
- * origin, the constant 0 and the main-RAM value D_80144F50. Both task arguments
+ * origin, the constant 0 and the main-RAM value partyMoney. Both task arguments
  * arrive loaded with `lhu` (the u16 fields at the observed call sites) and the
  * body uses them at the u16 and s16 widths its own rectangle, text and row
  * arithmetic requires, so they stay u16. The body reads the fourth argument as
@@ -1452,8 +1452,8 @@ void func_801E45C0(PanelTask* task);
 /* Shop panel emitter (this EMI); the dispatcher dispatchPanelFrameState forwards the
  * global panel task root to it. It reads the u16 x/y at 0x4/0x6 and the byte
  * at 0xA of the argument task (same layout as drawShopItemDetail and
- * func_801E45C0) and drives the primitive helpers func_801AE3F0,
- * renderPanelFrame, func_801502D0 and func_8014F800 with coordinates derived
+ * func_801E45C0) and drives the primitive helpers drawFramedTexturedPanel,
+ * renderPanelFrame, func_801502D0 and drawEncodedTextAt with coordinates derived
  * from those fields.
  * @source 0x801E4DF4 */
 void drawShopTexturePanel(PanelTask* task);
@@ -1470,7 +1470,7 @@ void drawFieldGridPanel(PanelTask* task);
  * src/bof3/ui/emitShopFieldIcon.c); called only by drawFieldGridPanel,
  * which passes the task's x/field-6 halfwords offset by its running icon
  * position, the record's byte at +0 as the icon kind and the mode byte 0. It
- * substitutes the kind 0xB when the kind byte is 4 and D_80146870 is at least
+ * substitutes the kind 0xB when the kind byte is 4 and scenarioState is at least
  * 8, then emits one SPRT from the icon tile table D_801E600C. The first three
  * widths below are the widths observed at that call site (two `u16` truncated
  * coordinates and one `lbu`); the call site passes the literal 0 as the fourth
@@ -1491,13 +1491,13 @@ void emitShopFieldIcon(u16 arg0, u16 arg1, u8 arg2, u8 arg3);
 void renderPanelFrame(s16 x, s16 y, u8 w, u8 h);
 
 /* Main-exe pair lookups the shop price list panel resolves once per row from
- * that row's (kind, index) bytes. func_80165D48 answers the record pointer the
- * body draws through func_8014F800 and queries through func_801AF20C, and
+ * that row's (kind, index) bytes. getEquipRecordBase answers the record pointer the
+ * body draws through drawEncodedTextAt and queries through func_801AF20C, and
  * func_80165E04's low byte selects the icon cell of D_801E5E0C. The widths
  * below are the widths observed at that call site (two `lbu` arguments), not a
  * recovered callee contract.
  * @source 0x80165D48 */
-u8* func_80165D48(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1);
 /* @source 0x80165E04 */
 u32 func_80165E04(s32 arg0, u8 arg1);
 
@@ -1505,8 +1505,8 @@ u32 func_80165E04(s32 arg0, u8 arg1);
  * src/bof3/ui/renderShopSortOption.c); forwardSortOptionTask forwards the global
  * panel task root to it. It reads the u16 x/y at 0x4/0x6 of the argument task
  * (same layout as drawShopItemDetail) and emits the panel rectangle through
- * func_801AE3F0, the caption and the LOOK/High/Low option rows through
- * func_8014F800 and the tile-record streams through func_801AF390.
+ * drawFramedTexturedPanel, the caption and the LOOK/High/Low option rows through
+ * drawEncodedTextAt and the tile-record streams through drawSpriteRecordTable.
  * @source 0x801E3F5C */
 void renderShopSortOption(PanelTask* task);
 
@@ -1532,7 +1532,7 @@ void drawShopValuePanel(s16 arg0, s16 arg1, u32 arg2, u8 arg3, u8 arg4);
 
 /* Shop panel strip emitter (this EMI); the phase step advancePanelSubstep calls it
  * with the fixed panel arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM
- * CLUT-bank byte D_80144952 as the fifth argument.
+ * CLUT-bank byte clutBank as the fifth argument.
  * @source 0x801DAB90 */
 void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
 
@@ -1541,9 +1541,9 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
  * redrawStripConditionallySubstep calls it with no arguments
  * and the prompt consumers test the low byte of the result, so a nonzero value
  * reports that a choice was made. Its body submits the texture row 0x1C at row
- * 0x16 through func_8014F800 with the value returned by func_801502D0(0xF),
+ * 0x16 through drawEncodedTextAt with the value returned by func_801502D0(0xF),
  * masks a coordinate through func_801647C4, then tests the input halfwords
- * D_80145AC4 and D_80145AC2 against D_80145AA8, plays a cue through
+ * D_80145AC4 and D_80145AC2 against GAME_FRONT_PAD_STATE, plays a cue through
  * func_8015DF18 on each accepted test and toggles the work-block byte
  * D_8014865B. Every return path loads $v0 with the constant 1 or 0, so the
  * result is a whole word.
@@ -1575,7 +1575,7 @@ void func_801D67B0(s16 arg0, s32 arg1, s32 arg2);
  * width is proven; the widths below are the widths observed at those call
  * sites, not a recovered callee contract. Its body emits the frame through
  * renderPanelFrame with 16-bit sign extensions (`sll`/`sra`), while
- * func_801AE3F0 receives the same arguments truncated with `andi 0xFFFF`.
+ * drawFramedTexturedPanel receives the same arguments truncated with `andi 0xFFFF`.
  * @source 0x801D6D6C */
 void renderRowSelectorPanel(s32 arg0, s32 arg1);
 
@@ -1608,7 +1608,7 @@ extern void (*D_801E545C[])(void);
 
 /* Shop icon tiles: twelve 4-byte entries indexed by the icon kind byte of the
  * shop icon wrapper mapShopIconKind, which substitutes the highest kind 0xB when
- * its kind is 4 and the shared byte D_80146870 is at least 8. Every clut column
+ * its kind is 4 and the shared byte scenarioState is at least 8. Every clut column
  * is a multiple of 0x10, and the payload bytes after entry 0xB are string data
  * rather than further entries. Read-only payload data inside the rodata tail
  * (the extracted label T_801E5144 carries the segment), so no target-map row is
@@ -1620,7 +1620,7 @@ extern ShopIconTile D_801E5850[];
 /* Shop field-record icon tiles: twelve 4-byte entries indexed by the icon kind
  * byte of the shop field-record icon sprite emitter
  * emitShopFieldIcon, which substitutes the highest kind 0xB when its
- * kind is 4 and the shared byte D_80146870 is at least 8. Same u/v/palette-byte
+ * kind is 4 and the shared byte scenarioState is at least 8. Same u/v/palette-byte
  * layout as D_801E5850, with the emitter drawing the smaller 0x24 by 0x28
  * sprite and adding 3 to the texture column and 5 to the texture row. Every
  * clut column is a multiple of 0x10, and the payload after entry 0xB is zero
@@ -1778,7 +1778,7 @@ void normalizeSkillBankPairs(void);
 /* Shop slot-list renderer in this EMI (lifted: renderNumberedShopStrip,
  * 0x801DEE64); called by the phase step refreshListBackgroundStep with no arguments. It
  * reads phaseTimer and the value tables through renderPartyMemberBox/sprintf/
- * func_80150098, then emits the slidable off-screen slot region through
+ * drawGlyphString, then emits the slidable off-screen slot region through
  * func_801DF00C and the shop panel strip through renderPanelStrip.
  * @source 0x801DEE64 */
 void renderNumberedShopStrip(void);
@@ -1801,7 +1801,7 @@ void func_801DF00C(u16 arg0, s32 arg1);
  * no prototype in this target before this lift; it is bound by the generated
  * undefined-symbol list, so no target-map row is added.
  * @source 0x80150098 */
-void func_80150098(s32 arg0, s16 arg1, s32 arg2, u8* arg3);
+void drawGlyphString(s32 arg0, s16 arg1, s32 arg2, u8* arg3);
 
 /* Shop list/state rebuild in this EMI (resets D_801E6258, refills the eight
  * D_801E6264 entries, then rewrites D_80148331/0x32/0x33); called by the phase
@@ -1823,7 +1823,7 @@ void rebuildShopListState(void);
  * plays the cue 0x107 when that byte reads -1, on both of its two calls, so the
  * return is declared as a word here and truncated at that call site.
  * @source 0x801EEC30 */
-s32 func_801EEC30(u32 arg0, void* arg1, u32 arg2, u32 arg3, u32 arg4);
+s32 runEachOccupiedStep(u32 arg0, void* arg1, u32 arg2, u32 arg3, u32 arg4);
 
 /* Main-exe gate (unlifted, outside this EMI's payload) tested by the sub-step
  * handler renderValueActionId once the selected
@@ -1839,7 +1839,7 @@ s32 func_801EEC30(u32 arg0, void* arg1, u32 arg2, u32 arg3, u32 arg4);
 s32 func_801EF200(void);
 
 /* Shared flag-bank tester: the entry predicate checkShopEntryRequirement passes the
- * main-RAM bank base D_80144F28 and the flag index 0x6C and treats a nonzero
+ * main-RAM bank base exeFlagBank and the flag index 0x6C and treats a nonzero
  * return as "flag set". The two-argument (base, flag) prototype is the one
  * carried by emi/etc/commu00/00, emi/etc/sisyou/00, emi/scenario/scena00/00,
  * emi/scenario/scena16/00 and emi/world00/area027/13. The shop phase step
@@ -1851,7 +1851,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 
 /* Shared flag-bank setter of the same family as the tester above: the shop
  * phase step publishShopFlagsUnless clears the save
- * flag 0x77 by passing the main-RAM bank base D_80144F28 and the flag id, and
+ * flag 0x77 by passing the main-RAM bank base exeFlagBank and the flag id, and
  * emi/etc/sisyou/00, emi/world00/area026/13 and emi/world00/area027/13 carry
  * the same (bank base, bit index) two-argument prototype. Every call site drops
  * the result, so the widths below are the widths observed at those call sites,
@@ -1897,15 +1897,15 @@ extern u16 D_801C9E8E[];
 
 /* Main-RAM CLUT-bank byte read as the fifth argument of the shop panel strip
  * emitter renderPanelStrip by the phase step advancePanelSubstep; the same address is
- * declared as D_80144952 by emi/etc/sisyou/00.
+ * declared as clutBank by emi/etc/sisyou/00.
  * @source 0x80144952 @kind unknown */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Main-RAM index byte read at the entry of the phase step refreshListBackgroundStep and
  * passed as the only argument of the shop background painter
  * renderBackgroundTilesKind, which
  * masks it to 0xFF and indexes the D_801E5B1C table with it. It is the byte
- * after the CLUT-bank byte D_80144952; the two are separate target-map rows.
+ * after the CLUT-bank byte clutBank; the two are separate target-map rows.
  * @source 0x80144953 @kind unknown */
 extern u8 D_80144953;
 
@@ -1914,7 +1914,7 @@ extern u8 D_80144953;
  * the fourth argument of the panel dispatcher dispatchMoneyPanelState and of the shop
  * phase and sub-step handlers that draw the same panel.
  * @source 0x80144F50 @kind unknown */
-extern s32 D_80144F50;
+extern s32 partyMoney;
 
 /* Main-RAM byte table read by the shop panel dispatcher dispatchEquipPanelState with the
  * panel task byte 0xA as index; its byte result indexes D_80181B10. The same
@@ -1945,9 +1945,9 @@ extern u8 D_80144F59;
  * emi/world03/area127/13; it is not owned by the shared map, so this target
  * declares it locally and adds a target-map row.
  * @source 0x80144F28 @kind unknown */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
-/* Main-RAM record index byte of the save flag bank area (D_80144F28 + 0x101):
+/* Main-RAM record index byte of the save flag bank area (exeFlagBank + 0x101):
  * the shop phase step
  * stateUpRowsTriples stores
  * 0xFF into it, the none-selected value the battle overlays store as 0x6A or
@@ -1966,9 +1966,9 @@ extern u8 frontSelection;
  * button state bits. It is not owned by the shared map, so this target declares
  * it locally and adds a target-map row.
  * @source 0x80145AA8 @kind unknown */
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 
-/* Shared pressed-button mask tested against the same pad state D_80145AA8: the
+/* Shared pressed-button mask tested against the same pad state GAME_FRONT_PAD_STATE: the
  * entry-0 sibling stepListItemOpen takes its
  * cue-0x106 cancel arm when this mask matches the pad state, and the pad helper
  * renderOptionPromptChoice
@@ -2045,7 +2045,7 @@ extern u32 D_8018E228;
 
 /* Main-RAM table of 0x18-byte entries scanned by rebuildPanelRecordTable:
  * for each of the three panel records it walks the entries in order, forms the
- * entry address 0x8018E990 + 0x18 * j and passes it to func_801EEC30 together
+ * entry address 0x8018E990 + 0x18 * j and passes it to runEachOccupiedStep together
  * with the constants 1, 1, 0x1C and 0xEA0, and compares the entry's byte at
  * +0x11 minus 0x30 against the panel record index 0..2 to select that record's
  * entry. The table lies in main RAM outside this EMI's payload, is not owned by
@@ -2105,7 +2105,7 @@ extern u8 D_80144968[];
  * @source 0x801E5834 @kind table */
 extern u8 D_801E5834[];
 
-/* "EQUIP" caption of the shop equipment panel, handed to func_8014F800 by
+/* "EQUIP" caption of the shop equipment panel, handed to drawEncodedTextAt by
  * drawShopEquipPanel as its fifth argument. It sits in the same payload rodata
  * run as the row captions D_801E5828 ("Def"), D_801E582C ("Int"),
  * D_801E5830 ("Agl") and D_801E5844 ("EXP"); the name stays the generated one
@@ -2281,7 +2281,7 @@ extern const char D_801D0C20[];
  * "BOF3-%02d/%02d/%02d" here, and that handler formats it into the shared text
  * buffer D_80145AD4 with the play-time clock bytes D_80144FC0, D_80144FC1 and
  * D_80144FC2 before copying the result into the record it submits to the
- * memory-card routine func_801EEC30. Not owned by the shared map; declared
+ * memory-card routine runEachOccupiedStep. Not owned by the shared map; declared
  * locally with a target-map row.
  * @source 0x801D0C68 @kind rodata */
 extern const char saveTimestampFormatStrings[];

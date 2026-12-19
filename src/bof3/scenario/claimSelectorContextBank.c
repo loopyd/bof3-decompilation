@@ -31,7 +31,7 @@ extern u16 D_801492DA;
 /* Overlay-local front-end record table of the main executable: 20 records of
  * 0x74 bytes. The seed below writes one row, and the original materialises
  * `lui at,0x8014` per statement, so each field keeps its own extern base. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -43,7 +43,7 @@ extern u8 D_801FBFEC;
 
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -62,13 +62,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * `sltiu` against 6) through the overlay-local six-word jump table at
  * 0x801F6C04 in the payload leading table data.
  *
- * Sub-state 0 claims a front-end record through the shared claim func_8019601C,
+ * Sub-state 0 claims a front-end record through the shared claim findFreeRecord,
  * publishes the returned index in D_801FBFEC and, unless that index is 0xFF,
  * seeds the 0x74-byte row it selects: +0 = 1, +5 = 0x13, the word +0x64
  * = -0x2AA, the word +0x6C = 0x200, +9 = 0x80 and the word +0x68 = the signed
  * shared channel word D_801492DA, then advances to 1. Sub-state 1 waits for the
  * progress byte to read 8, sets the shared front-end local mode 0 through
- * func_8014ECAC and advances to 2. Sub-state 2 waits for the gate word
+ * setFrontLocalMode and advances to 2. Sub-state 2 waits for the gate word
  * D_80143C40 to clear, clears the effect-bank byte D_8014832E, yields to the
  * loader through yieldCallbackSlotScheduler(1), arms the front-end phase byte D_80143BB0
  * with 6 and advances to 3. Sub-state 3 waits for that phase byte to clear,
@@ -76,7 +76,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * func_8015B580, seeds the front selector context (0x7E, 0x4E0000, 0x2C8000, 1)
  * through resolveFrontSelection, arms D_80143F1D and D_80143F1E with 0xFF and advances
  * to 4. Sub-state 4 waits for the phase byte to clear, arms the effect bank
- * with 0x1F, sets the local mode 1 through func_8014ECAC and advances to 5.
+ * with 0x1F, sets the local mode 1 through setFrontLocalMode and advances to 5.
  * Sub-state 5 waits for the gate word to clear, clears bit 3 of the mode-flag
  * halfword D_80146258, releases the front end through func_8015C058 and returns
  * the handler to its idle entry by clearing both the progress byte and the
@@ -84,10 +84,10 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * arguments, returns nothing and its 0x18-byte frame keeps only $ra.
  *
  * Name evidence: the claimed row is the 0x74-byte front-end record table
- * D_80143FC8 that the exact siblings func_801F9868 (0x801F9868,
+ * recordTable that the exact siblings func_801F9868 (0x801F9868,
  * emi/scenario/scena00/00) and
  * claimFrontEndRecordPublishWorkPointerAndResetStateScenarioScena1100_801F82D8
- * (0x801F82D8, emi/scenario/scena11/00) both claim through func_8019601C and
+ * (0x801F82D8, emi/scenario/scena11/00) both claim through findFreeRecord and
  * seed with the same fields; resolveFrontSelection is the shared front-selector context
  * seeder of the exact lift resolveFrontSelection (0x8019FA28, ui) that also owns the
  * D_80143BB0 phase-byte role; D_8014832E is the front-end effect bank the exact
@@ -126,14 +126,14 @@ void claimSelectorContextBank(void) {
 
   switch (D_80146875) {
   case 0:
-    index = func_8019601C();
+    index = findFreeRecord();
     D_801FBFEC = index;
 
     if (index == 0xffu) {
       break;
     }
 
-    D_80143FC8[(u32)index * 0x74u] = 1u;
+    recordTable[(u32)index * 0x74u] = 1u;
     D_80143FCD[(u32)D_801FBFEC * 0x74u] = 0x13u;
     row = D_801FBFEC;
     *(s32 *)(D_8014402C + (u32)row * 0x74u) = -0x2aa;
@@ -148,7 +148,7 @@ void claimSelectorContextBank(void) {
       break;
     }
 
-    func_8014ECAC(0u);
+    setFrontLocalMode(0u);
     D_80146875 = 2u;
     break;
 
@@ -182,7 +182,7 @@ void claimSelectorContextBank(void) {
     }
 
     D_8014832E = 0x1fu;
-    func_8014ECAC(1u);
+    setFrontLocalMode(1u);
     D_80146875 = 5u;
     break;
 

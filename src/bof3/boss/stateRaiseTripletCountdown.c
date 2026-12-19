@@ -9,7 +9,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype and discard or test its returned byte. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x800C25D4
  * @behavior Work-step handler at index 7 of this overlay's code-pointer run
@@ -23,7 +23,7 @@ extern u8 func_8014DAEC(void);
  *           that store order, re-reading both the cell and byte 0xB for each of
  *           the three. It then sets object byte 0x9 to 8 and advances object
  *           byte 2 by one, and that store fills the delay slot of its single
- *           call, the readiness helper func_8014DAEC, whose returned byte this
+ *           call, the readiness helper stepActiveWorkSequence, whose returned byte this
  *           step discards. The next step of the same run, 0x800C26A4, repeats
  *           the 0x5D/0x5F/0x5E writes and decrements byte 0x9, so 8 is that
  *           countdown's start. Takes no arguments and returns nothing; reads or
@@ -59,5 +59,5 @@ void stateRaiseTripletCountdown(
   timer[0x9] = 8;
   step = scratchpadWorkPointer;
   step[2]++;
-  func_8014DAEC();
+  stepActiveWorkSequence();
 }

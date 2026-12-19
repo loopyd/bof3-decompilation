@@ -4,7 +4,7 @@
  * the matched trigger record names the bit it sets; the game00 lift clears the
  * same bit through func_8015B5A8 and this overlay's neighbours probe their own
  * bank through the tester declared below. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Leading byte of the main-RAM game-mode record table, the third field a
  * trigger record is matched against. */
@@ -82,10 +82,10 @@ s32 stateTriggerMatchedArguments(
   if (i == 1) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x1C) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x1C) != 0) {
     return 0;
   }
-  func_8015B5F4((u32)&D_80144F28, D_801F59E3[i * 4]);
+  func_8015B5F4((u32)&exeFlagBank, D_801F59E3[i * 4]);
   func_8019ABB0(0xF);
   dispatchSoundCue(0x203);
   return 1;

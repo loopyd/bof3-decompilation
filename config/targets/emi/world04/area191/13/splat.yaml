@@ -79,7 +79,7 @@ segments:
     - c
     - stateStatusOr10Gate
     - '@source: src/bof3/world/stateStatusOr10Gate.c'
-    - '@behavior: Entry 4 of the handler pointer run at 0x801F4168: loads the shared gate byte D_801490C7 into a local, stores 0xFFFF into the shared status halfword D_801490A8, and then stores into the shared front-end mode byte D_801448EC the value 2 while the gate byte is zero, 10 while it is one, and 20 for every other value.'
+    - '@behavior: Entry 4 of the handler pointer run at 0x801F4168: loads the shared gate byte D_801490C7 into a local, stores 0xFFFF into the shared status halfword D_801490A8, and then stores into the shared front-end mode byte fairyProgress the value 2 while the gate byte is zero, 10 while it is one, and 20 for every other value.'
   - - 1108
     - asm
     - chooseStateOrScene
@@ -135,7 +135,7 @@ segments:
     - c
     - activateRecordsUnlessPending
     - '@source: src/bof3/world/activateRecordsUnlessPending.c'
-    - '@behavior: Reads the shared signed scenario byte D_80146870 and calls the local record activator submitFlaggedTableEntries whenever that byte is not 0x0E; for scenario 0x0E it first runs the shared two-stage wait 0x8015B5D4 over the scenario progress word D_8014686C with id 5 and skips the activator only when that wait reports a nonzero, unfinished result.'
+    - '@behavior: Reads the shared signed scenario byte scenarioState and calls the local record activator submitFlaggedTableEntries whenever that byte is not 0x0E; for scenario 0x0E it first runs the shared two-stage wait 0x8015B5D4 over the scenario progress word D_8014686C with id 5 and skips the activator only when that wait reports a nonzero, unfinished result.'
   - - 3500
     - asm
     - submitFlaggedTableEntries
@@ -148,7 +148,7 @@ segments:
     - c
     - stateFrontSetReset
     - '@source: src/bof3/world/stateFrontSetReset.c'
-    - '@behavior: Guards the handler on the shared flag tester 0x8015B5D4 over the main-RAM bank base D_80144F28 with flag id 0x77: a zero return retires without touching anything. A nonzero return clears the halfword cell D_80144F54 and the front-state bytes D_80146880 and D_80146881, sets bit 0 of the state byte D_80146871, increments the byte cell D_80144F56 of the same bank as D_80144F54, then runs the resident work-area reset 0x80196070.'
+    - '@behavior: Guards the handler on the shared flag tester 0x8015B5D4 over the main-RAM bank base exeFlagBank with flag id 0x77: a zero return retires without touching anything. A nonzero return clears the halfword cell D_80144F54 and the front-state bytes D_80146880 and D_80146881, sets bit 0 of the state byte D_80146871, increments the byte cell D_80144F56 of the same bank as D_80144F54, then runs the resident work-area reset 0x80196070.'
   - - 4180
     - textbin
     - workStepHandlers

@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
-extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801F08B4
  * @behavior Rewrites work words 0x38 and 0x34 and halfword 0x3E from
@@ -91,5 +91,5 @@ void stateHeaderTintConditional(void) {
   if (g_battle_work[0xB] == 0) {
     func_8015DF18(0x100);
   }
-  func_8014D6B8(g_battle_work[0xB]);
+  selectActiveWorkSequence(g_battle_work[0xB]);
 }

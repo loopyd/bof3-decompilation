@@ -6,7 +6,7 @@ extern u16 D_80143C40;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 extern u8 D_80143F1F;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -29,7 +29,7 @@ typedef struct ScenaSelectorRow {
   s32 word_38;
   u8 pad_3c[0x5c];
 } ScenaSelectorRow;
-extern ScenaSelectorRow D_80146888[];
+extern ScenaSelectorRow workRecordTable[];
 extern ScenaSelectorRow* D_80148208;
 extern u8 D_8014832E;
 extern u16 D_801490A8;
@@ -44,17 +44,17 @@ extern s32 effectSlotPairState; /* @source 0x801FEA74 @kind data */
 extern s32 D_801FEA78; /* @source 0x801FEA78 @kind data */
 extern u8 g_ScenarioProgress;
 
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void func_80150224(u32 arg0);
 void func_80161B24(u32 arg0, u32 arg1, u32 arg2);
 void func_80161CD0(u8 selection_id, s32 cue_level, s32 cue_shape);
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_8015B580(u32 arg0, s32 arg1);
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015C058(void);
 void func_801BE1B0(u32 arg0);
-void func_801C1DF0(u32 arg0);
+void dispatchSceneHandler(u32 arg0);
 void func_801C1E3C(u32 arg0);
 void func_801C601C(u32 arg0);
 void claimActivateBothTemplates(void);
@@ -72,18 +72,18 @@ extern void dispatchSoundCue(u32 cue_id);
  * advances to 1; sub-state 1, at zero gate, runs func_80150224(0x27), arms
  * D_80143BB0 to 2 and advances to 2; sub-state 2, unless D_80143BB0 reads 2,
  * sets D_8014832E to 0x1F, runs func_80161B24(0xC, 0x64, 0x20) and
- * func_8014ECAC(1) and advances to 3; sub-state 3, at zero gate, sets progress
+ * setFrontLocalMode(1) and advances to 3; sub-state 3, at zero gate, sets progress
  * byte 1 and advances to 4; sub-state 4, at progress 2, claims an object index,
  * publishes it at D_801FEA6C and seeds that row of the 0x74-byte table at
- * D_80143FC8 (+0 = 1, +5 = 0x13, word -0x44C at +0x64, word 0x124 at +0x6C,
+ * recordTable (+0 = 1, +5 = 0x13, word -0x44C at +0x64, word 0x124 at +0x6C,
  * byte 0x40 at +9 and the signed D_801492DA halfword at +0x68) and advances to
- * 5; sub-state 5, at progress 5, runs func_8014ECAC(6) and advances to 6;
+ * 5; sub-state 5, at progress 5, runs setFrontLocalMode(6) and advances to 6;
  * sub-state 6, at zero gate, clears D_8014832E and advances to 7; sub-state 7,
  * unless D_80143BB0 reads 2, sets flag 0xC through func_8015B580(D_8014686C,
  * 0xC), runs resolveFrontSelection(0xC, effectSlotPairState, D_801FEA78,
  * D_801FEA70), sets D_80143F1E and D_80143F1D to 0xFF and advances to 8;
  * sub-state 8, at zero gate, returns unless D_80143BB0 reads 5, then runs
- * func_8014ECAC(1), sets D_8014832E to 0x1F, clears progress, runs
+ * setFrontLocalMode(1), sets D_8014832E to 0x1F, clears progress, runs
  * func_8015C058() and returns the overlay to handler 0. Sub-state 0xA decrements
  * the countdown D_80146876 and at zero runs func_8015C058() and
  * func_801BE1B0(0) and advances to 0xB; sub-state 0xB, at progress 2, seeds an
@@ -112,13 +112,13 @@ extern void dispatchSoundCue(u32 cue_id);
  * the countdown with 0x3C and advances to 0x19; sub-state 0x19 decrements the
  * countdown and at zero runs func_80161B24(D_80143F1F, 0x64, 8) and advances to
  * 0x1A; sub-state 0x1A, at D_801490A8 = 0xE and D_80143BB0 = 2, computes the
- * record index (D_80148208 - D_80146888) / 0x98 into D_801FEA70, copies the
+ * record index (D_80148208 - workRecordTable) / 0x98 into D_801FEA70, copies the
  * selected record's +0x34 and +0x38 words into effectSlotPairState and
  * D_801FEA78, runs func_801BE1B0(2) and advances to 0x1B; sub-state 0x1B, at
  * zero progress, sets flag 0xE of D_8014686C, clears bit 5 of D_80146258,
- * clears byte 0 of that indexed D_80146888 record, runs func_801C1DF0(2),
+ * clears byte 0 of that indexed workRecordTable record, runs dispatchSceneHandler(2),
  * copies D_801FEA7C bytes to D_80144F5D/D_80144F5E and the saved pair to
- * D_80146004/D_80146008, stores func_8015477C(effectSlotPairState,
+ * D_80146004/D_80146008, stores sampleMapHeight(effectSlotPairState,
  * D_801FEA78) into D_8014600E and returns the overlay to handler 0. It takes no
  * arguments, returns nothing and its 0x18-byte frame keeps $ra.
  * Name evidence: follows the accepted exact siblings waitProgressSelectorContext
@@ -160,7 +160,7 @@ void runProgressSelectorStages(void) {
 
       D_8014832E = 0x1f;
       func_80161B24(0xc, 0x64, 0x20);
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_80146875 = 3;
       break;
 
@@ -181,10 +181,10 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1;
+        recordTable[(u32)object_index * 0x74u] = 1;
         D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
         offset = (u32)D_801FEA6C * 0x74u;
         *(s32*)(D_8014402C + offset) = -0x44c;
@@ -202,7 +202,7 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      func_8014ECAC(6);
+      setFrontLocalMode(6);
       D_80146875 = 6;
       break;
 
@@ -236,7 +236,7 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_8014832E = 0x1f;
       g_ScenarioProgress = 0;
       func_8015C058();
@@ -269,10 +269,10 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1;
+        recordTable[(u32)object_index * 0x74u] = 1;
         D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
         offset = (u32)D_801FEA6C * 0x74u;
         *(s32*)(D_8014402C + offset) = (s32)D_801492D8;
@@ -317,13 +317,13 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
       offset = (u32)D_801FEA6C * 0x74u;
       *(s32*)(D_8014402C + offset) = (s32)D_801492D8;
@@ -335,7 +335,7 @@ void runProgressSelectorStages(void) {
     }
 
     case 14:
-      if ((D_80143FC8[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
+      if ((recordTable[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
         break;
       }
 
@@ -365,13 +365,13 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
       offset = (u32)D_801FEA6C * 0x74u;
       *(s32*)(D_8014402C + offset) = (s32)D_801492D8;
@@ -390,13 +390,13 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
       offset = (u32)D_801FEA6C * 0x74u;
       *(s32*)(D_8014402C + offset) = -0x2aa;
@@ -417,13 +417,13 @@ void runProgressSelectorStages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index == 0xffu) {
         break;
       }
 
-      D_80143FC8[(u32)object_index * 0x74u] = 1;
+      recordTable[(u32)object_index * 0x74u] = 1;
       D_80143FCD[(u32)D_801FEA6C * 0x74u] = 0x13;
       offset = (u32)D_801FEA6C * 0x74u;
       *(s32*)(D_8014402C + offset) = -0x2aa;
@@ -474,7 +474,7 @@ void runProgressSelectorStages(void) {
       }
 
       record = D_80148208;
-      D_801FEA70 = (u8)(record - D_80146888);
+      D_801FEA70 = (u8)(record - workRecordTable);
       effectSlotPairState = record->word_34;
       D_801FEA78 = record->word_38;
       func_801BE1B0(2);
@@ -489,13 +489,13 @@ void runProgressSelectorStages(void) {
 
       func_8015B580(D_8014686C, 0xe);
       D_80146258 &= 0xffdfu;
-      ((u8*)D_80146888)[(u32)D_801FEA70 * 0x98u] = 0;
-      func_801C1DF0(2);
+      ((u8*)workRecordTable)[(u32)D_801FEA70 * 0x98u] = 0;
+      dispatchSceneHandler(2);
       D_80144F5D = D_801FEA7C[0];
       D_80144F5E = D_801FEA7C[1];
       D_80146004 = effectSlotPairState;
       D_80146008 = D_801FEA78;
-      D_8014600E = func_8015477C(effectSlotPairState, D_801FEA78);
+      D_8014600E = sampleMapHeight(effectSlotPairState, D_801FEA78);
       D_80146874 = 0;
       D_80146875 = 0;
       break;

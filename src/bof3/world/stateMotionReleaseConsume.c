@@ -21,7 +21,7 @@ void func_801B0DFC(void);
 s32 func_80154F28(s32 x, s32 y);
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F3F18
  * @behavior Overlay per-frame step of the scratch work record published through
@@ -33,7 +33,7 @@ void func_8014D6B8(u32 resource);
  * signed halfword at 0x3E. When that halfword is below the narrowed distance the
  * record is released: the raw result is stored into the 0x3E halfword, the 0x14
  * and 0x20 words are zeroed, 2 is written into the handler byte at 0x04,
- * resource 0x39 is requested through func_8014D6B8 and byte 0x01 of the shared
+ * resource 0x39 is requested through selectActiveWorkSequence and byte 0x01 of the shared
  * record at 0x80148210 is set to 4. Otherwise it consumes two units of that
  * shared record's halfword at 0x0A. Both arms continue into the shared closing
  * frame restore, which no arm writes. Takes no arguments and returns nothing.
@@ -73,7 +73,7 @@ void stateMotionReleaseConsume(
     *(s32 *)(record + 0x14) = 0;
     *(s32 *)(record + 0x20) = 0;
     record[4] = 2;
-    func_8014D6B8(0x39);
+    selectActiveWorkSequence(0x39);
     ((u8 *)D_80148210)[1] = 4;
   } else {
     D_80148210[5] -= 2;

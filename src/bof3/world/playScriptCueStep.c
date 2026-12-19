@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80143F00; /* @source 0x80143F00 @kind unknown */
-extern void* D_8017F974[]; /* @source 0x8017F974 @kind table */
+extern void* selectedRecordPointerTable[]; /* @source 0x8017F974 @kind table */
 extern u8* D_80148210; /* @source 0x80148210 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 extern s16 D_801F5388[]; /* @source 0x801F5388 @kind table */
@@ -11,7 +11,7 @@ void func_80150224(s32 arg0);
 /* @source 0x801F439C
  * @behavior Overlay handler reached only from the code-pointer word at
  * 0x801F5314 in this target payload handler run at 0x801F52F0; no jal in the
- * payload names it. It indexes the shared world record table D_8017F974 with
+ * payload names it. It indexes the shared world record table selectedRecordPointerTable with
  * the shared route halfword D_80143F00, takes the record word at offset 0x10 as
  * a table of per-state byte-script pointers, picks the entry with byte +0x03
  * of the front record published through the pointer cell at 0x80148210, adds
@@ -33,7 +33,7 @@ void playScriptCueStep(void) {
   u16 offset;
 
   work = D_80148210;
-  states = *(u32**)((u8*)D_8017F974[D_80143F00] + 0x10);
+  states = *(u32**)((u8*)selectedRecordPointerTable[D_80143F00] + 0x10);
   script = (u8*)states[work[3]];
   offset = *(u16*)(work + 0xA);
   cursor = script + offset;

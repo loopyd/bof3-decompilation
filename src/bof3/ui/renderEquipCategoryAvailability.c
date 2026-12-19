@@ -24,7 +24,7 @@ typedef struct ShisuEquipCategoryAvailabilityTask {
 /* Shared CLUT-bank byte of the main executable that every SHISU panel passes as
  * the trailing argument of its inset painter.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared work byte of the main executable: this body sign-extends it as the
  * index of the two mapping tables below.
@@ -81,7 +81,7 @@ extern const u8 D_801D9984[];
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Row-window query of the main executable: the selected-entry byte, the two
@@ -112,7 +112,7 @@ extern u32 func_801AF20C(const void *arg0);
 /* Glyph-run submitter of the main executable: the two signed coordinates, the
  * shade, the glyph width and the address of the glyph-code row it queues.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Category entry-count lookup of the main executable: the category byte answers
  * the number of entries the equipment list of that category holds, which this
@@ -126,12 +126,12 @@ extern int sprintf(char *buffer, const char *format, ...);
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * shade argument, the alignment argument and the string buffer it draws.
  * @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8 *arg3);
 
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1.
@@ -148,7 +148,7 @@ extern void func_801AFA1C(const u8 *arg0, u8 arg1, s16 arg2, s16 arg3,
 /* @source 0x801D7BFC
  * @behavior Equipment category list panel of the SHISU overlay, the variant
  *   that shows unavailable entries instead of filtering them out. It paints the
- *   0x99 by 0x9A inset at (x plus 3, y plus 3) through func_801AE3F0 with the
+ *   0x99 by 0x9A inset at (x plus 3, y plus 3) through drawFramedTexturedPanel with the
  *   +0x09 byte as the shade and the shared CLUT-bank byte, asks func_801AFD10
  *   for the row window with the +0x0B byte, the two stack bytes and the +0x12
  *   halfword, and offsets both equipment lists D_801C893C and D_801C8950 of the
@@ -178,7 +178,7 @@ extern void func_801AFA1C(const u8 *arg0, u8 arg1, s16 arg2, s16 arg3,
  *   counter func_80166438 answers for the category is formatted through sprintf
  *   into the shared buffer D_80145AD4 with the format "%3d/%3d" and the
  *   capacity 0x20 for the category 4 and 0x80 otherwise, and drawn through
- *   func_80150098 at (x plus 0x55, y plus 0x92) with the same shade. The two
+ *   drawGlyphString at (x plus 0x55, y plus 0x92) with the same shade. The two
  *   sprite streams D_801D9960 or D_801D9978 and D_801D996C or D_801D9984 then
  *   follow at the panel origin with the flag 1, selected by bits 0x02 and 0x01
  *   of the +0x10 halfword, which the body steps down by 0x10 while any bit of
@@ -236,8 +236,8 @@ void renderEquipCategoryAvailability(
   u32 len;
   u32 rowTop;
 
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A,
-                task->unk_09, D_80144952);
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x9A,
+                task->unk_09, clutBank);
   offset = (u8)func_801AFD10(&task->unk_0B, &row, &rowCount, &task->unk_12);
   rows = D_801C893C[task->unk_0A] + offset;
   marks = D_801C8950[task->unk_0A] + offset;
@@ -283,24 +283,24 @@ void renderEquipCategoryAvailability(
     i++;
   }
 
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x14,
-                task->unk_09, D_80144952);
-  func_801AE3F0((u16)(task->x + 3), (u16)(task->y + 0x92), 0x99, 8,
-                task->unk_09, D_80144952);
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 3), 0x99, 0x14,
+                task->unk_09, clutBank);
+  drawFramedTexturedPanel((u16)(task->x + 3), (u16)(task->y + 0x92), 0x99, 8,
+                task->unk_09, clutBank);
 
   len = (u8)func_801AF20C(D_801D9E70[task->unk_0A]);
-  func_8014F800((s16)(task->x - (len * 4 - 0x4E)), (s16)(task->y + 7),
+  drawEncodedTextAt((s16)(task->x - (len * 4 - 0x4E)), (s16)(task->y + 7),
                 (task->unk_09 != 0) ? 7 : 0, 0x10,
                 (u32)D_801D9E70[task->unk_0A]);
   sprintf((char *)D_80145AD4, D_801D0D40,
           (u8)func_80166438(task->unk_0A),
           task->unk_0A == 4 ? 0x20 : 0x80);
-  func_80150098((s16)(task->x + 0x55), (s16)(task->y + 0x92),
+  drawGlyphString((s16)(task->x + 0x55), (s16)(task->y + 0x92),
                 (task->unk_09 != 0) ? 7 : 0, D_80145AD4);
 
-  func_801AF390((s16)task->x, (s16)task->y,
+  drawSpriteRecordTable((s16)task->x, (s16)task->y,
                 (task->unk_10 & 2) ? D_801D9978 : D_801D9960, 1);
-  func_801AF390((s16)task->x, (s16)task->y,
+  drawSpriteRecordTable((s16)task->x, (s16)task->y,
                 (task->unk_10 & 1) ? D_801D9984 : D_801D996C, 1);
 
   if (task->unk_10 & 0xF0) {

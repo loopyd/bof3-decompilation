@@ -11,7 +11,7 @@ extern u8 D_80144EB8;
  * probed before the write, and the matched record's fourth byte names the bit
  * that is set. */
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Leading byte of the main-RAM game-mode record table, the third field the
  * trigger records are matched against. */
@@ -112,10 +112,10 @@ s32 stateMatchedTriggerFlag(
   if (i == 2) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x1C) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x1C) != 0) {
     return 0;
   }
-  func_8015B5F4((u32)&D_80144F28, D_801F6B17[i * 4]);
+  func_8015B5F4((u32)&exeFlagBank, D_801F6B17[i * 4]);
   func_8015DF18(0x201);
   func_8019ABB0(0xF);
   return 1;

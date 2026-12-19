@@ -43,7 +43,7 @@ void func_801C16B8(void);
  *           `sltiu` against 6, and every state falls through to one epilogue
  *           that restores $ra from a 0x18-byte frame; the state-byte load and
  *           its bound test are hoisted above the frame setup.
- *           State 0 requests front-end mode 0x0D through func_8014ECAC and
+ *           State 0 requests front-end mode 0x0D through setFrontLocalMode and
  *           advances to state 1. State 1, while the shared halfword D_80143C40
  *           reads zero, clears D_8014832E, advances to state 2 and seeds the
  *           front-selector context (0x35, 0x120000, 0x180000, 0x81) through
@@ -65,7 +65,7 @@ void func_801C16B8(void);
 void runPrimaryState5Phases(void) {
   switch (D_80146875) {
     case 0:
-      func_8014ECAC(0xDu);
+      setFrontLocalMode(0xDu);
       D_80146875 = 1u;
       break;
 
@@ -84,7 +84,7 @@ void runPrimaryState5Phases(void) {
         break;
       }
 
-      func_8014ECAC(0xDu);
+      setFrontLocalMode(0xDu);
       func_801C16B8();
       D_80146875 = 3u;
       func_8015B580(D_8014686C, 0x11);

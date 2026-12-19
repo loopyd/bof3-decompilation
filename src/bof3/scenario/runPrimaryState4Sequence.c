@@ -99,13 +99,13 @@ typedef struct {
 
 /* Base of the shared 0x74-byte field-record run at 0x80143FC8.
  * @source 0x80143FC8 @kind data */
-extern FieldRecord D_80143FC8[];
+extern FieldRecord recordTable[];
 
 /* Shared slot query at 0x8019601C: it answers the next free record index with
  * 0xFF meaning none, and the record arm publishes the answer in the scratchpad
  * byte before indexing with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared GAME.EMI helper at 0x801BE1B0: sub-states 10 and 30 open a window with
  * selector 9 and 0xD.
@@ -171,7 +171,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * byte D_80146866 (0x80146866), advances to 0xC and requests front selector
  * context seed 0x31 with the context words 0x248000 and 0x210000 and kind 0x8A.
  * Sub-state 12 runs the shared overlay reset helper func_801C601C(3), asks the
- * slot query func_8019601C for a record index and publishes it in the scratchpad
+ * slot query findFreeRecord for a record index and publishes it in the scratchpad
  * byte D_1F800000 (0x1F800000); unless that byte reads 0xFF it stores six fields
  * of the 0x74-byte record the index selects in the shared run at 0x80143FC8 -
  * the active byte 1 at +0, the arm byte 0x13 at +5, the word -0x268 at +0x64,
@@ -280,16 +280,16 @@ void runPrimaryState4Sequence(void) {
     break;
   case 12:
     func_801C601C(3);
-    D_1F800000[0] = func_8019601C();
+    D_1F800000[0] = findFreeRecord();
     if ((D_1F800000[0] & 0xFFu) == 0xFFu) {
       break;
     }
-    D_80143FC8[D_1F800000[0]].unk_00 = 1;
-    D_80143FC8[D_1F800000[0]].unk_05 = 0x13;
-    D_80143FC8[D_1F800000[0]].unk_64 = -0x268;
-    D_80143FC8[D_1F800000[0]].unk_68 = D_801492DA;
-    D_80143FC8[D_1F800000[0]].unk_6C = 0x10E;
-    D_80143FC8[D_1F800000[0]].unk_09 = 2;
+    recordTable[D_1F800000[0]].unk_00 = 1;
+    recordTable[D_1F800000[0]].unk_05 = 0x13;
+    recordTable[D_1F800000[0]].unk_64 = -0x268;
+    recordTable[D_1F800000[0]].unk_68 = D_801492DA;
+    recordTable[D_1F800000[0]].unk_6C = 0x10E;
+    recordTable[D_1F800000[0]].unk_09 = 2;
     D_80146875 = 0xDu;
     break;
   case 13:

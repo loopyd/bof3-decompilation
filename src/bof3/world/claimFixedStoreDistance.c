@@ -3,19 +3,19 @@
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. The allocator below answers the index of the next
  * free row, or 0xFF when every row is occupied. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared front-end record allocator: it answers the index of the next free
  * 0x74-byte row at 0x80143FC8, or 0xFF when the table is full. */
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 
 /* Shared distance helper: it takes the 16.16 word pair (x, y) and answers
  * their distance as a word. */
-s32 func_8015477C(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F431C
  * @behavior Claims one front-end record and seeds it at a fixed position. The
- *           body asks the shared allocator func_8019601C for a row index,
+ *           body asks the shared allocator findFreeRecord for a row index,
  *           masks it to a byte and, unless that byte is 0xFF, scales it by the
  *           0x74-byte row stride and seeds the row at 0x80143FC8: row byte 0
  *           takes 1, the occupancy flag, row word 0x34 takes the fixed first
@@ -51,15 +51,15 @@ void claimFixedStoreDistance(
   s32 index;
   u8 frame_reserve[0x10]; /* size-only frame reservation, see the note above */
 
-  index = func_8019601C() & 0xFF;
+  index = findFreeRecord() & 0xFF;
   if (index != 0xFF) {
-    record = (u8*)(D_80143FC8 + index * 0x74);
+    record = (u8*)(recordTable + index * 0x74);
     record[0] = 1;
     *(s32*)(record + 0x34) = 0x890000;
     record[5] = 0x48;
     *(s32*)(record + 0x38) = 0x118000;
     *(s32*)(record + 0x3C) =
-        func_8015477C(*(s32*)(record + 0x34), 0x118000) << 8;
+        sampleMapHeight(*(s32*)(record + 0x34), 0x118000) << 8;
     record[0xB] = 0x10;
   }
 }

@@ -6,13 +6,13 @@ extern u8* workRecordCursor1F800044;
  * Shared distance helper over the word pair passed as (x, z); callers publish
  * its result scaled by 0x10000.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801F4078
  * @behavior Overlay work-byte-1 handler, entry 0 of the local handler table at
  *           0x801F6270: reads the work pointer from scratchpad slot 0x1F800044,
  *           stores the position pair 0x740000/0x60000 in its words at offsets
- *           0x34 and 0x38, then publishes the func_8015477C distance of that
+ *           0x34 and 0x38, then publishes the sampleMapHeight distance of that
  *           pair, scaled by 0x10000, in its word at offset 0x3C. It reloads the
  *           work pointer after the call, arms the countdown word at offset 0x0C
  *           with 300 and advances the dispatch byte at offset 0x01, handing the
@@ -45,7 +45,7 @@ void stateDistancePairArm(
   work = workRecordCursor1F800044;
   *(u32*)(work + 0x34) = 0x740000;
   *(u32*)(work + 0x38) = 0x60000;
-  distance = func_8015477C(*(s32*)(work + 0x34), 0x60000);
+  distance = sampleMapHeight(*(s32*)(work + 0x34), 0x60000);
   next = workRecordCursor1F800044;
   *(u32*)(next + 0x3C) = distance << 16;
   *(u32*)(next + 0x0C) = 300;

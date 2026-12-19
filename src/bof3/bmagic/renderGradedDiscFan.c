@@ -51,7 +51,7 @@ s32 GetGraphType(void);
  *           It first picks the opening draw-mode texture-page argument 0x125
  *           when GetGraphType returns 1 or 2 and 0x55 otherwise, arms SetDrawMode
  *           on g_PrimCursor with dfe 0, dtd 1 and a null RECT, and appends a
- *           0xC-byte packet to output list 5 through func_8014E5A0. It then
+ *           0xC-byte packet to output list 5 through appendRenderPrim. It then
  *           publishes the fan numbers: radius word 0x1F800000 is set to 0x180,
  *           the phase cell 0x1F800008 becomes the sine of work byte 0x09 low
  *           six bits shifted left six, scaled by << 9 and >> 12 and biased by
@@ -106,7 +106,7 @@ void renderGradedDiscFan(
     graph = 0x55;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_8014E5A0(5, 0xC);
+  appendRenderPrim(5, 0xC);
 
   cells = &D_1F800000;
   *cells = 0x180;
@@ -153,7 +153,7 @@ void renderGradedDiscFan(
     prim->r2 = 1;
     prim->g2 = 1;
     prim->b2 = 1;
-    func_8014E5A0(5, 0x1C);
+    appendRenderPrim(5, 0x1C);
     i++;
   } while (i < 0x11);
 
@@ -163,5 +163,5 @@ void renderGradedDiscFan(
     graph = 0x15;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, graph, 0);
-  func_8014E5A0(5, 0xC);
+  appendRenderPrim(5, 0xC);
 }

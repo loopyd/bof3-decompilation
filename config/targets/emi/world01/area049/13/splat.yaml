@@ -133,7 +133,7 @@ segments:
     - c
     - stateSpawnBandRecords
     - '@source: src/bof3/world/stateSpawnBandRecords.c'
-    - '@behavior: Overlay step handler: reads the signed band halfword at work-object offset 0x36, looks its flag id up in D_801181D0 and probes that flag of the shared bank 0x80144ED0 through func_8015B5D4. When the flag reports set it queues sound cue 0x20A through func_8015DF18 and claims two front-end records through func_8019601C with handler selectors 0x6E and 0x6D, seeding the first position triple from the eight-byte D_801181C0/D_801181C4 entry indexed by that halfword with +0x3C = 0x07800000 and the second kind byte +6 from the low byte of that halfword; it then clears work-object byte +9 and increments work-object byte +2. Every path ends with renderShadedBandQuads(0x80, 0). Takes no arguments and returns nothing.'
+    - '@behavior: Overlay step handler: reads the signed band halfword at work-object offset 0x36, looks its flag id up in D_801181D0 and probes that flag of the shared bank 0x80144ED0 through func_8015B5D4. When the flag reports set it queues sound cue 0x20A through func_8015DF18 and claims two front-end records through findFreeRecord with handler selectors 0x6E and 0x6D, seeding the first position triple from the eight-byte D_801181C0/D_801181C4 entry indexed by that halfword with +0x3C = 0x07800000 and the second kind byte +6 from the low byte of that halfword; it then clears work-object byte +9 and increments work-object byte +2. Every path ends with renderShadedBandQuads(0x80, 0). Takes no arguments and returns nothing.'
   - - 3568
     - c
     - stateFramesComplementShade

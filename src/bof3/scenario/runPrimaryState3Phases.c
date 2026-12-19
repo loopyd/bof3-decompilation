@@ -31,7 +31,7 @@ extern u8 D_1F800000;
 /* Shared 0x74-byte front-end record table; a byte pointer keeps its element
  * stride, so every store below carries the 0x74 scale itself. */
 /* @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -63,7 +63,7 @@ void func_80166180(s32 arg0);
 extern void resolveFrontSelection(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_801C16B8(void);
 void func_801C601C(u32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F8188
  * @behavior Word 3 (0-based) of the eighteen-word primary state table at
@@ -77,9 +77,9 @@ u8 func_8019601C(void);
  *           State 1, while the shared halfword D_80143C40 reads zero, raises the
  *           progress byte to 1, runs func_801C601C with mode 0 and advances to
  *           state 3. States 3, 5, 9, 11 and 12 all store the object byte
- *           func_8019601C in the scratchpad byte 0x1F800000 and, unless that
+ *           findFreeRecord in the scratchpad byte 0x1F800000 and, unless that
  *           byte is 0xFF, seed the selected 0x74-byte front-end record at
- *           D_80143FC8 with flag 1 and byte 0x13 at +5, word +0x64, word +0x68,
+ *           recordTable with flag 1 and byte 0x13 at +5, word +0x64, word +0x68,
  *           word +0x6C and byte +9, differing only in those four literals and
  *           in the state they arm: state 3, at progress 3, writes 0x31, the
  *           signed halfwords D_801492D8 and D_801492DA, 0x124, 0x700 and 0x5A
@@ -142,12 +142,12 @@ void runPrimaryState3Phases(
         return;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x31u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = (s32)D_801492D8;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -177,12 +177,12 @@ void runPrimaryState3Phases(
         return;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x3B5;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -218,12 +218,12 @@ void runPrimaryState3Phases(
         return;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -250,12 +250,12 @@ void runPrimaryState3Phases(
       u8 object_index;
 
       func_801C601C(0u);
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = 0;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -274,12 +274,12 @@ void runPrimaryState3Phases(
         return;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;

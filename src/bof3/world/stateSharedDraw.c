@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Overlay drawing routine of this payload, lifted at 0x801F37B8: three
  * selection rows of textured quads built from packed vertex triples, taking the
@@ -36,7 +36,7 @@ void renderVertexTriplesScaled(
  * @residual none
  */
 void stateSharedDraw(void) {
-  D_8014933B = 1;
+  modeAt8014933 = 1;
   renderVertexTriplesScaled(
       2, 0);
 }

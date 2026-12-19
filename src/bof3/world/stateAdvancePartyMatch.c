@@ -5,7 +5,7 @@ extern u8 D_80146254; /* @source 0x80146254 @kind unknown */
 
 /* Party byte of the 0x140-byte local work records of the run at 0x80145E90,
  * read here as the flat +0x79 word the payload's own lui/addiu pair names. */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 
 extern u16* D_80148210; /* @source 0x80148210 @kind unknown */
 
@@ -52,7 +52,7 @@ void stateAdvancePartyMatch(void) {
     record = D_80148210;
     do {
       offset = (u8)i * 0x140;
-      if (D_80145F09[offset] == state) {
+      if (workRecordField79Table[offset] == state) {
         record[5] += 3;
         return;
       }

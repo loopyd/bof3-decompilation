@@ -3,7 +3,7 @@
 /* Shared work-record table at 0x80146888: 30 records of 0x98 bytes in main RAM,
  * outside this overlay's image. This target's generated undefined_syms_auto.txt
  * binds the address, so no target-map row is needed. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind data */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Shared main-executable service that consumes the record published through the
  * scratchpad pointer cell. Its callers disagree on the signature (see the note
@@ -58,7 +58,7 @@ void stateActiveRecordsMatch(
   saved = PSX_REF(u8 *, SPAD_BASE + 0x44u);
 
   for (i = 0; (u8)i < 0x1E; i++) {
-    record = D_80146888 + (u8)i * 0x98;
+    record = workRecordTable + (u8)i * 0x98;
     PSX_REF(u8 *, SPAD_BASE + 0x44u) = record;
 
     if ((record[0] & 1) && (record[6] == 6)) {

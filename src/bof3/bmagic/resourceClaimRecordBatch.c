@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 D_801F0604[]; /* @source 0x801F0604 @kind data */
 extern void func_800A9610(u8 arg0, s32 arg1); /* @source 0x800A9610 */
@@ -45,13 +45,13 @@ void resourceClaimRecordBatch(void) {
         for (index = 0; index < 0x40; index++) {
             claimed = resourceReserveFreeRecord10();
             offset = claimed * 0x78;
-            owner = D_801EB4E0;
+            owner = record801EB4E0;
             D_801F0604[offset + 1] = 0;
             D_801F0604[offset + 0xB] = index;
             *(u8 **)(D_801F0604 + offset + 0x74) = owner;
             value = ((index / 6u) * 8) + (rand() & 7) + 1;
             D_801F0604[offset + 9] = value;
-            count = D_801EB4E0;
+            count = record801EB4E0;
             count[0xB]++;
         }
         count = g_battle_work;

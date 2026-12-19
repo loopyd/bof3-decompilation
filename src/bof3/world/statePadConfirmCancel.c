@@ -2,7 +2,7 @@
 extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* @behavior AREA030 work-record pad decision step, the index-1 handler of the
- * record step table at 0x801E2248: when the shared pad state D_80145AA8 shares
+ * record step table at 0x801E2248: when the shared pad state GAME_FRONT_PAD_STATE shares
  * a bit with the mask D_80145AC2 it clears the shared word D_801440C8, plays
  * sound cue 0x200 through func_8015DF18, disables the selected-record cue bytes
  * D_801E31FC and D_801E31F8 with 0xFF, requests resource 2 through
@@ -23,7 +23,7 @@ void statePadConfirmCancel(void) {
   u8* work;
   u8* stateWork;
 
-  padMask = D_80145AA8;
+  padMask = GAME_FRONT_PAD_STATE;
   if (padMask & D_80145AC2) {
     D_801440C8 = 0;
     func_8015DF18(0x200);

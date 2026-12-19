@@ -10,11 +10,11 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * carries the cursor pair at 0x34 and 0x38 and the word 0x3C this body copies
  * into the same work offsets; its role beyond that copy is not established, so
  * the name stays address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable resource request helper, called here with the literal
  * zero. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EF078
  * @behavior Per-frame work-handler step of this overlay: entry 1 of the
@@ -30,7 +30,7 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
  *           16.16 motion pair at 0x40 and 0x44 = 0x10000, the tint bytes 0x5D,
  *           0x5E and 0x5F = 0, mode byte 0x5C = 0, byte 0x2A = 0, byte 0x29 = 4,
  *           the halfword at 0x2C = 0 and byte 0x2B = 0. It requests resource 0
- *           through func_8014D6B8 with the byte 0x24 clear filling the call
+ *           through selectActiveWorkSequence with the byte 0x24 clear filling the call
  *           delay slot, then sets work byte 0x5D to 0x10, clears work byte 0xB,
  *           seeds work byte 9 with 0xA, clears work byte 0xA and advances work
  *           byte 2 with a byte-width read, add and store. The 0x18-byte frame
@@ -73,7 +73,7 @@ void stateSeedHeaderRecord(void) {
   u8 *decay;
   u8 *phase;
 
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
@@ -107,7 +107,7 @@ void stateSeedHeaderRecord(void) {
   pair[0x2B] = 0;
   count = g_battle_work;
   count[0x24] = 0;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   marker = g_battle_work;
   marker[0x5D] = 0x10;
   arm = g_battle_work;

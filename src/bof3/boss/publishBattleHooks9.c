@@ -3,7 +3,7 @@
 typedef void (*Boss01516Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is the state switch
- * at 0x800C1930, which tests bit 1 of D_80146328 and either stores 0x4B into
+ * at 0x800C1930, which tests bit 1 of battleStateFlags and either stores 0x4B into
  * g_ScenarioProgress and runs initModeTuple510 (0x801DDED8), or runs
  * initModeTuple520 (0x801DDF00). The second takes no argument and forwards 1 to
  * func_800AC934. The third returns a zero result, which the void slot type

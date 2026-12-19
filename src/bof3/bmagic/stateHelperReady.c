@@ -13,14 +13,14 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * stepWorkSequenceAndClearByte12BOnNonzero) read as a non-zero ready flag.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801F117C
  * @behavior Entry 3 (index 3) of the six-entry pointer table at 0x801EEC94
  * (0x801F0E54, 0x801F0FA4, 0x801F1090, 0x801F117C, 0x801F11C4, 0x801F1274),
  * which 0x801F0DA8 copies into its frame and dispatches on scratchpad
  * work-object byte 2. Per frame it calls the shared readiness helper
- * func_8014DAEC and tests its returned byte; while the helper reports
+ * stepActiveWorkSequence and tests its returned byte; while the helper reports
  * not-ready the handler does nothing, and once it reports ready the handler
  * re-reads the work-object pointer cell at 0x1F800044 and increments the work
  * object's state byte 2 with a byte-width add (lbu / addiu 1 / sb), advancing
@@ -32,7 +32,7 @@ u8 func_8014DAEC(void);
  * @residual none
  */
 void stateHelperReady(void) {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     g_battle_work[2]++;
   }
 }

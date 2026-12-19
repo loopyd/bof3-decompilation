@@ -33,14 +33,14 @@ extern u8 D_80143BB0;
  * and the lifted siblings of this overlay call it the same way.
  * @source 0x8014DAEC
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper. The body hands it the work
  * object's unsigned byte 0x08 as the requested id and discards any answer; the
  * exact sibling lift of this body in plp27a/00 declares the same prototype.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 id);
+extern void selectActiveWorkSequence(u32 id);
 
 /* Shared no-argument update helper of the main executable, outside this payload;
  * the lifted siblings of this overlay call it the same way.
@@ -58,10 +58,10 @@ extern void advanceFrontWorkSequence(void);
  *           of the work object and keeps one done flag across the dispatch,
  *           which is why the flag survives the calls in a callee-saved register.
  *           When byte 0x0B is zero the body only polls the shared readiness
- *           helper func_8014DAEC and reports done as soon as that helper answers
+ *           helper stepActiveWorkSequence and reports done as soon as that helper answers
  *           nonzero. When byte 0x0B is one it polls the same helper and, once the
  *           helper answers nonzero, passes the work object's unsigned byte 0x08
- *           to the shared resource request helper func_8014D6B8 and writes 2 into
+ *           to the shared resource request helper selectActiveWorkSequence and writes 2 into
  *           byte 0x0B so the next dispatch takes the third arm; this arm never
  *           reports done. For every other value of byte 0x0B the body runs the
  *           shared no-argument update helper advanceFrontWorkSequence and reports done
@@ -91,4 +91,4 @@ extern void advanceFrontWorkSequence(void);
 PLCHAR_DEFINE_WORK_BYTE_B_STEP(
     stepClearReportsDone,
     D_1F800044, D_80146250, D_80143BB0,
-    func_8014DAEC, func_8014D6B8, advanceFrontWorkSequence)
+    stepActiveWorkSequence, selectActiveWorkSequence, advanceFrontWorkSequence)

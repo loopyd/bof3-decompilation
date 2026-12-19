@@ -43,7 +43,7 @@ extern void func_801AF930(s16 arg0, s16 arg1, s32 arg2, u8 arg3,
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1.
@@ -52,8 +52,8 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
 
 /* @source 0x801E1710
  * @behavior Per-record skill list panel of the shop overlay: it paints the
- *           0x92 by 0xA0 inset at (x+3, y+3) through func_801AE3F0 with the
- *           shade 0 and the shared CLUT-bank byte D_80144952, takes the ten
+ *           0x92 by 0xA0 inset at (x+3, y+3) through drawFramedTexturedPanel with the
+ *           shade 0 and the shared CLUT-bank byte clutBank, takes the ten
  *           skill bytes at offset +0x7A of the 164-byte field record D_80144968
  *           selected by the task byte +0x0A, and walks them 13 pixels apart
  *           from the panel origin. A zero entry emits nothing; every other
@@ -65,7 +65,7 @@ extern void func_801AF2A0(s16 x, s16 y, u8 sprite_id, u8 flags);
  *           matches the +0x0C byte and 0 otherwise - while every other row is
  *           emitted once at 0x1A with shade 0 and flag 0. The 164-byte field
  *           record the +0x0A byte selects then supplies its five-glyph name run
- *           through func_8014F800 at (x+0x48 minus 6 times the name length
+ *           through drawEncodedTextAt at (x+0x48 minus 6 times the name length
  *           capped at 5, y+7) with shade 0 and glyph count 5. The two sprite
  *           streams selected by bits 0x02 and 0x01 of task byte +0x0D follow at
  *           the panel origin and at x minus 8 with flag 1, and the byte is then
@@ -93,8 +93,8 @@ void renderFieldSkillPanel(PanelTask* task) {
   u32 len;
 
   view = (ShopFieldSkillTask*)task;
-  base = &D_80144952;
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 3), 0x92, 0xA0, 0,
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x92, 0xA0, 0,
                 base[0]);
   base = base + 0x90;
   rows = base + view->unk_0A * 164;
@@ -125,12 +125,12 @@ void renderFieldSkillPanel(PanelTask* task) {
   if ((u8)len >= 6) {
     len = 5;
   }
-  func_8014F800((s16)(view->x - ((u8)len * 6 - 0x48)), (s16)(view->y + 7), 0,
+  drawEncodedTextAt((s16)(view->x - ((u8)len * 6 - 0x48)), (s16)(view->y + 7), 0,
                 5, (u32)record);
 
-  func_801AF390((s16)view->x, (s16)view->y,
+  drawSpriteRecordTable((s16)view->x, (s16)view->y,
                 (view->unk_0D & 2) ? D_801E5C90 : D_801E5C78, 1);
-  func_801AF390((s16)(view->x - 8), (s16)view->y,
+  drawSpriteRecordTable((s16)(view->x - 8), (s16)view->y,
                 (view->unk_0D & 1) ? D_801E5CB4 : D_801E5CA8, 1);
 
   if ((view->unk_0D & 0xF0) == 0) {

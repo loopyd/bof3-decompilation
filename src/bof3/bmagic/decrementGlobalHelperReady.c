@@ -2,13 +2,13 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
  * needed. The exact sibling lift
  * decrementWorkMotionWord44By1000ThenDecrementGlobalWorkByteBAndInvokeHelper
  * WhenTintChannel5FIsMinus80BmagicMagic15403_801EF454 reads the same record
  * through this pointer and decrements its global work byte 0xB the same way
  * this body decrements byte 9. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, outside this overlay's
  * image. This target's map binds no name there, so the cell is reached through
@@ -21,12 +21,12 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Readiness poll helper of the shared main executable, bound by this target's
- * generated undefined_funcs_auto.txt row func_8014DAEC = 0x8014DAEC. The
+ * generated undefined_funcs_auto.txt row stepActiveWorkSequence = 0x8014DAEC. The
  * original keeps only the low byte of the returned word as the guard
  * (andi $v0,0xFF), so the declared return type is that byte, the prototype the
  * exact sibling lift requestResourceForWorkByte8ThenAdvanceWorkByte3
  * WhenHelperReadyPlcharPlp03400_801CF84C measures with the same call sequence. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 
 /* @source 0x801EF648
  * @behavior Work byte 2 step handler of this overlay's work object, entry 2 of
@@ -36,7 +36,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
  *           BmagicMagic15403_801EF4B4 copies into its own frame and invokes
  *           with no arguments and no bounds test, so the payload holds no jal
  *           to this address. It calls the shared readiness helper
- *           func_8014DAEC and keeps only that helper's returned byte as the
+ *           stepActiveWorkSequence and keeps only that helper's returned byte as the
  *           test (jal / andi $v0,0xFF / beqz), so while the helper reports not
  *           ready the handler writes nothing. Once it reports ready the handler
  *           decrements the shared battle work record's byte 9 by one at byte
@@ -53,8 +53,8 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
  */
 void decrementGlobalHelperReady(
     void) {
-  if (func_8014DAEC()) {
-    D_801EB4E0[9]--;
+  if (stepActiveWorkSequence()) {
+    record801EB4E0[9]--;
     D_1F800044[2]++;
   }
 }

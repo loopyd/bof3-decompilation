@@ -49,7 +49,7 @@ void selectCellWorkSequence(void) {
     do {
       flag = FIELD_REF(const u8, seedResourceTable, offset + 2);
     } while (0);
-    func_8014D6B8(flag);
+    selectActiveWorkSequence(flag);
   } else {
     World00Area016Scratch* mode;
     u32                     state_byte;
@@ -73,7 +73,7 @@ void selectCellWorkSequence(void) {
     target->unk_44 = 0x10000;
     target->unk_48 = state;
     scratchpadWorkPointer->unk_04[5] = 8;
-    func_8014D6B8(flag);
+    selectActiveWorkSequence(flag);
   }
 
   scratchpadWorkPointer->mode = state;

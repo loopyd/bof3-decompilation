@@ -8,10 +8,10 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared main-program readiness helper; its result is unused here. */
-void func_8014DAEC(void); /* @source 0x8014DAEC */
+void stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-program enemy accumulation pass: it raises scratch work flag 0x40,
  * folds the current enemy work halfwords into the global accumulators, submits
@@ -44,9 +44,9 @@ void accumulateEnemyRearm(void) {
   u8 *work;
   u8 *spad;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   accumulateEnemyTotals();
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   spad = scratchpadWorkPointer;
   FIELD_REF(u32, work, 0x100u) |= 0x1000u;
   spad[0] &= 0xBFu;

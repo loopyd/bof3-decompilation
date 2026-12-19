@@ -14,7 +14,7 @@ extern u8 D_801EB710[]; /* @source 0x801EB710 @kind unknown */
 
 /* Main-executable resource request helper: the sibling boss lifts of this family
  * declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
@@ -23,7 +23,7 @@ extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
  * published at the pointer cell 0x1F800044, clears its byte 0x0B, re-reads the
  * cell and stores byte 0x52 of the 0x88-byte class row selected by the leading
  * class byte of D_801EB710 into record byte 0x09, requests resource 4 through
- * func_8014D6B8, runs the shared battle updates advanceFrontWorkSequence and queueUnprojectedActiveWork
+ * selectActiveWorkSequence, runs the shared battle updates advanceFrontWorkSequence and queueUnprojectedActiveWork
  * in that order, then re-reads the cell once more and advances record byte 0x02
  * by one. The class rows are based at 0x800E407C, so the byte read is
  * 0x800E40CE + class * 0x88, the same row family the main-executable lift
@@ -57,7 +57,7 @@ void stateClassRowRequest(
   work[0xB] = 0;
   slot = D_1F800044;
   slot[0x9] = PSX_REF(u8, 0x800E40CEu + D_801EB710[0] * 0x88u);
-  func_8014D6B8(4);
+  selectActiveWorkSequence(4);
   advanceFrontWorkSequence();
   queueUnprojectedActiveWork();
   step = D_1F800044;

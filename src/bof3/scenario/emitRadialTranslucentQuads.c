@@ -32,7 +32,7 @@ void emitRadialTranslucentQuads(void) {
 
   zero = 0;
   SetDrawMode((DR_MODE*)g_PrimCursor, zero, 1, graph_value, 0);
-  func_8014E5A0(2, 12);
+  appendRenderPrim(2, 12);
   i = 0;
   radius = &D_1F800000;
 
@@ -67,6 +67,6 @@ void emitRadialTranslucentQuads(void) {
     primitive[21] = 1;
     primitive[22] = 1;
     primitive[6] = color * 6;
-    func_8014E5A0(2, 28);
+    appendRenderPrim(2, 28);
   } while (i < 8);
 }

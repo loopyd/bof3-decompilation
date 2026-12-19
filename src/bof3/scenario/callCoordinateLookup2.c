@@ -4,7 +4,7 @@ typedef s32 (*ScenarioScena0900LookupHandler)(void);
 
 /* Word argument view: the resident helper consumes the low byte of each
  * coordinate, as shown by its entry masks at 0x801A7AF4 and 0x801A7AF8. */
-s32 func_801A7AD8(u8 *records, s32 count, u16 coordA, u16 coordB);
+s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB);
 
 /* Fourteen five-byte lookup records, followed by two alignment bytes.
  * @source 0x801FE474 @kind table
@@ -28,7 +28,7 @@ extern ScenarioScena0900LookupHandler coordinateLookupHandlers[];
 s32 callCoordinateLookup2(u16 coordA, u16 coordB) {
     s8 index;
 
-    index = func_801A7AD8(coordinateLookupRecords, 14, coordA, coordB);
+    index = findPendingWorldRecord(coordinateLookupRecords, 14, coordA, coordB);
     if (index < 0) {
         return -1;
     }

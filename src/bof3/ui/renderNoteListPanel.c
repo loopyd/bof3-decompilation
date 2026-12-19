@@ -55,7 +55,7 @@ extern void func_801AF930(s16 arg0, s16 arg1, s32 arg2, u8 arg3,
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Sprite emitter of the main executable: it fills one GT quad from the
  * sprite-record table entry the id selects and appends it at slot 1.
@@ -77,8 +77,8 @@ extern int sprintf(char* buffer, const char* format, ...);
 
 /* @source 0x801E112C
  * @behavior Note-list panel of the shop overlay: it paints the 0x99 by 0x9A
- *           inset at (x+3, y+3) through func_801AE3F0 with the shade 0 and the
- *           shared CLUT-bank byte D_80144952, asks func_801AFD10 for the row
+ *           inset at (x+3, y+3) through drawFramedTexturedPanel with the shade 0 and the
+ *           shared CLUT-bank byte clutBank, asks func_801AFD10 for the row
  *           window with the +0x0A byte, the two stack bytes and the halfword at
  *           +0x0D, and offsets the 128-slot skill-notes bank D_8014546C by that
  *           answer. The returned visible row count plus nine rows are emitted
@@ -101,7 +101,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           with shade 0 and glyph width 0x10. The note counter func_801664A0
  *           answers is formatted through sprintf into the shared buffer
  *           D_80145AD4 with the format "%3d/%3d" and the capacity 0x80, and
- *           drawn through func_80150098 at (x+0x55, y+0x92) with shade 0. The
+ *           drawn through drawGlyphString at (x+0x55, y+0x92) with shade 0. The
  *           two sprite streams D_801E5C78 and D_801E5C84 follow at the panel
  *           origin with flag 1, then the border pieces 1 along the top from
  *           x plus 40 to x plus 112, 4 down the left side from y plus 24 to
@@ -132,8 +132,8 @@ void renderNoteListPanel(PanelTask* task) {
   u32 len;
 
   view = (ShopNoteListTask*)task;
-  base = &D_80144952;
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x9A, 0,
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x9A, 0,
                 base[0]);
   offset = (u8)func_801AFD10(&view->unk_0A, &row, &rowCount,
                              (u16*)&view->unk_0D);
@@ -163,20 +163,20 @@ void renderNoteListPanel(PanelTask* task) {
     rowY += 0xD;
   }
 
-  base = &D_80144952;
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x14,
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x14,
                 view->unk_09, base[0]);
-  func_801AE3F0((u16)(view->x + 3), (u16)(view->y + 0x92), 0x99, 8,
+  drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 0x92), 0x99, 8,
                 view->unk_09, base[0]);
 
   len = (u8)func_801AF20C(D_801E5D1C);
-  func_8014F800((s16)(view->x - (len * 4 - 0x4E)), (s16)(view->y + 7), 0, 0x10,
+  drawEncodedTextAt((s16)(view->x - (len * 4 - 0x4E)), (s16)(view->y + 7), 0, 0x10,
                 (u32)D_801E5D1C);
   sprintf((char*)D_80145AD4, D_801D0E7C, (u8)func_801664A0(0, 0xFF, 0), 0x80);
-  func_80150098((s16)(view->x + 0x55), (s16)(view->y + 0x92), 0, D_80145AD4);
+  drawGlyphString((s16)(view->x + 0x55), (s16)(view->y + 0x92), 0, D_80145AD4);
 
-  func_801AF390((s16)view->x, (s16)view->y, D_801E5C78, 1);
-  func_801AF390((s16)view->x, (s16)view->y, D_801E5C84, 1);
+  drawSpriteRecordTable((s16)view->x, (s16)view->y, D_801E5C78, 1);
+  drawSpriteRecordTable((s16)view->x, (s16)view->y, D_801E5C84, 1);
 
   i = 0;
   do {

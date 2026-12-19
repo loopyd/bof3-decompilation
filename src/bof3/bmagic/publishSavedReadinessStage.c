@@ -19,12 +19,12 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * overlay image and bound by this target's generated undefined_funcs_auto.txt.
  * The bmagic lifts declare the same zero-extended byte prototype; this body
  * calls it for its effect only and discards the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EEE50
  * @behavior Republishes the shared battle record's saved work-object pointer
  *           through the scratchpad work-object pointer cell at 0x1F800044,
- *           invokes the shared readiness helper func_8014DAEC, restores the
+ *           invokes the shared readiness helper stepActiveWorkSequence, restores the
  *           cell to the pointer it held, and then clears work byte 0x09 and
  *           work byte 0x0A. It reads the cell once into a callee-saved register
  *           before the publish, reads the record pointer 0x801EC2E0 and takes
@@ -54,7 +54,7 @@ void publishSavedReadinessStage(void) {
 
   saved = g_battle_work;
   g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
-  func_8014DAEC();
+  stepActiveWorkSequence();
   g_battle_work = saved;
   saved[9] = 0;
   g_battle_work[0xA] = 0;

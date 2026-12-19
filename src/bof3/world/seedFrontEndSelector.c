@@ -10,22 +10,22 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Front-end record table at 0x80143FC8 - 0x74 bytes per record (the original
  * scales the allocator index by 0x74). Only the fields this body writes are
  * declared. */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind bss */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind bss */
 extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCE[]; /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FD1[]; /* @source 0x80143FD1 @kind unknown */
 extern u8 D_80143FF4[]; /* @source 0x80143FF4 @kind unknown */
-extern u8 D_80143FFC[]; /* @source 0x80143FFC @kind unknown */
-extern u8 D_80144000[]; /* @source 0x80144000 @kind unknown */
-extern u8 D_80144004[]; /* @source 0x80144004 @kind unknown */
+extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind unknown */
+extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind unknown */
+extern u8 effectRowGridSamples[]; /* @source 0x80144004 @kind unknown */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F2E28
  * @behavior Overlay spawn step: claims one front-end record through the shared
- * allocator func_8019601C, publishes the returned index in scratchpad byte
+ * allocator findFreeRecord, publishes the returned index in scratchpad byte
  * 0x1F800000 and, unless that index is 0xFF, seeds the claimed 0x74-byte row at
  * 0x80143FC8: byte +0 takes 1 (the occupancy flag the whole family sets), byte
  * +5 takes the handler selector 0x37 (the same +5 selector byte the front-end
@@ -69,21 +69,21 @@ void seedFrontEndSelector(
   u8* work;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   scratch = &D_1F800000;
   *scratch = index;
 
   if (index != 0xffu) {
-    D_80143FC8[(u32)index * 0x74u] = 1u;
+    recordTable[(u32)index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x37u;
     *(u16*)(D_80143FF4 + (u32)*scratch * 0x74u) = 0x64u;
     D_80143FD1[(u32)*scratch * 0x74u] = 1u;
     D_80143FCE[(u32)*scratch * 0x74u] = 0u;
 
     work = D_1F800044;
-    *(u32*)(D_80143FFC + (u32)*scratch * 0x74u) = *(u32*)(work + 0x34);
-    *(u32*)(D_80144000 + (u32)*scratch * 0x74u) = *(u32*)(work + 0x38);
-    *(u32*)(D_80144004 + (u32)*scratch * 0x74u) =
+    *(u32*)(effectGridXCoordinates + (u32)*scratch * 0x74u) = *(u32*)(work + 0x34);
+    *(u32*)(effectGridYCoordinates + (u32)*scratch * 0x74u) = *(u32*)(work + 0x38);
+    *(u32*)(effectRowGridSamples + (u32)*scratch * 0x74u) =
         *(u32*)(work + 0x3C) + 0x800000u;
   }
 }

@@ -26,7 +26,7 @@ extern void drawProjectedQuad(s32* position);
  * indexes with the record byte at +1. Entry 0 of that table,
  * stateStoreCursorDistance,
  * hands the record words +0x34 and +0x38 to the shared distance
- * helper func_8015477C and stores that answer shifted left 16 into +0x3C, so the
+ * helper sampleMapHeight and stores that answer shifted left 16 into +0x3C, so the
  * triple the second step forwards is that coordinate pair plus the distance
  * entry 0 computed from it.
  *

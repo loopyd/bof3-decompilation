@@ -49,7 +49,7 @@ segments:
     - c
     - runOwnerPendingBit
     - '@source: src/bof3/boss/runOwnerPendingBit.c'
-    - '@behavior: Handler word of this overlay battle work state machine: runs the shared readiness helper at 0x8014DAEC, resolves the owner-0 record index through the shared battle record scan at 0x800AC7D0, hands that 0x98-byte record of the table at 0x801468FC to the shared record routine at 0x8015C264 with 0, -0xE, 0x40, -0x400, 0xFF and 0, and only when that returns zero clears the pending bit of byte +5 of the work object at the scratchpad cell 0x1F800044, raises bit 0x2 of the shared battle flag byte D_80146328 and calls the shared battle work reset at 0x800ACFF4.'
+    - '@behavior: Handler word of this overlay battle work state machine: runs the shared readiness helper at 0x8014DAEC, resolves the owner-0 record index through the shared battle record scan at 0x800AC7D0, hands that 0x98-byte record of the table at 0x801468FC to the shared record routine at 0x8015C264 with 0, -0xE, 0x40, -0x400, 0xFF and 0, and only when that returns zero clears the pending bit of byte +5 of the work object at the scratchpad cell 0x1F800044, raises bit 0x2 of the shared battle flag byte battleStateFlags and calls the shared battle work reset at 0x800ACFF4.'
   - - 456
     - c
     - callIndexedHandler1
@@ -147,7 +147,7 @@ segments:
     - c
     - setupFlagOwnerFields
     - '@source: src/bof3/boss/setupFlagOwnerFields.c'
-    - '@behavior: Progress hook this overlay publishes into the shared battle hook slot 0x801463A4: it reads the shared battle flag word D_80146328 and, when the 0x6 mask of that word is set, copies the owner-0 field group of the shared battle record base 0x801EB630, stores 0x6D into the shared scenario progress byte 0x80146864 and 0x18 into the shared selected-record index byte 0x80145029, then calls the shared initializer at 0x801DDED8; when the mask is clear it calls the one at 0x801DDF00 instead.'
+    - '@behavior: Progress hook this overlay publishes into the shared battle hook slot 0x801463A4: it reads the shared battle flag word battleStateFlags and, when the 0x6 mask of that word is set, copies the owner-0 field group of the shared battle record base 0x801EB630, stores 0x6D into the shared scenario progress byte 0x80146864 and 0x18 into the shared selected-record index byte 0x80145029, then calls the shared initializer at 0x801DDED8; when the mask is clear it calls the one at 0x801DDF00 instead.'
   - - 1768
     - c
     - callOwnerRecordFlag
@@ -161,7 +161,7 @@ segments:
     - c
     - initModeFlagBit
     - '@source: src/bof3/boss/initModeFlagBit.c'
-    - '@behavior: Mode-transition handler at the first slot of the trio this overlay publishes into the shared battle hook slots: reads the shared battle flag byte D_80146328 and, when its 0x2 bit is set, stores 5 into the shared mode byte D_80146875 and calls the shared initializer at 0x801DDED8, otherwise calls the one at 0x801DDF00.'
+    - '@behavior: Mode-transition handler at the first slot of the trio this overlay publishes into the shared battle hook slots: reads the shared battle flag byte battleStateFlags and, when its 0x2 bit is set, stores 5 into the shared mode byte D_80146875 and calls the shared initializer at 0x801DDED8, otherwise calls the one at 0x801DDF00.'
   - - 1940
     - c
     - noopHandler9

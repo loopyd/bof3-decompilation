@@ -14,7 +14,7 @@ extern u8* D_1F800044;
  * scaled row offset again for the second store instead of keeping one base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 5, the entry handler selector, seeded here with 0x3A.
  * @source 0x80143FCD @kind unknown
  */
@@ -34,7 +34,7 @@ extern u8 advanceFrontWorkSequence(void);
  * shape.
  * @source 0x8019601C
  */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Cue dispatcher of the shared main executable: the sibling lifts of the
  * scenario and world payloads pass sound cue ids to 0x8015DF18. This call site
@@ -52,7 +52,7 @@ extern void func_8015DF18(u32 cue);
  *           scratchpad pointer cell 0x1F800044. It runs the shared external
  *           update advanceFrontWorkSequence first and only then tests the work halfword
  *           0x58; when that halfword reads 10 (0x0A) it claims a front-end
- *           record by asking the shared allocator func_8019601C for a free
+ *           record by asking the shared allocator findFreeRecord for a free
  *           0x74-byte row index, storing that answer in work byte 0x0B and, if
  *           the byte is not 0xFF, seeding the row at 0x80143FC8: occupancy byte
  *           0 takes 1 and handler selector byte 5 takes 0x3A. Whether or not a
@@ -94,11 +94,11 @@ void claimFrontRecordRow(
   if (*(u16*)(D_1F800044 + 0x58) != 10) {
     return;
   }
-  D_1F800044[0xB] = func_8019601C();
+  D_1F800044[0xB] = findFreeRecord();
   index = D_1F800044[0xB];
   if (index != 0xFF) {
     row = (u32)index * 0x74;
-    D_80143FC8[row] = 1;
+    recordTable[row] = 1;
     row = (u32)D_1F800044[0xB] * 0x74;
     D_80143FCD[row] = 0x3A;
   }

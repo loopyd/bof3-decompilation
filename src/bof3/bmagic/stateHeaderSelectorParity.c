@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * exact sibling lifts of this family call it the same way and its address is
  * still named by the remaining asm of this target, so the generated
  * undefined_funcs_auto.txt binds it. */
-extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
 
 /* Shared cue dispatcher of the main executable, outside this payload. The
  * original hands it work byte 0xA with its low bit cleared and 0x100 set, the
@@ -34,7 +34,7 @@ extern void func_8015DF18(u16 cue); /* @source 0x8015DF18 @kind function */
  *           slot. Every other store group re-reads the cell through its own
  *           load, so the source keeps one local per group and the named-cell
  *           form rather than a cached pointer. The body then requests resource
- *           5 through the resident wrapper func_8014D6B8, re-reads the cell and
+ *           5 through the resident wrapper selectActiveWorkSequence, re-reads the cell and
  *           dispatches cue ((work byte 0xA & 1) | 0x100) through the shared cue
  *           dispatcher func_8015DF18, so the cue is 0x101 while byte 0xA reads
  *           odd and 0x100 while it reads even, and finally re-reads the cell and
@@ -89,7 +89,7 @@ void stateHeaderSelectorParity(
   clear2A = g_battle_work;
   *(u16 *)(pair + 0x2C) = 0;
   clear2A[0x2A] = 0;
-  func_8014D6B8(5);
+  selectActiveWorkSequence(5);
   func_8015DF18((g_battle_work[0xA] & 1) | 0x100);
   step = g_battle_work;
   step[2]++;

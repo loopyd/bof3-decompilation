@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80144F28 @kind unknown */
-extern s32 D_80144F28;
-extern u8 D_801448EB;
-extern u8 D_801448EC;
+extern s32 exeFlagBank;
+extern u8 uiMode;
+extern u8 fairyProgress;
 extern u8 D_8014832E;
 extern u8 D_80143F1D;
 
@@ -25,10 +25,10 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  */
 void stateEffectBankShared(
     void) {
-  if (func_8015B5D4((u32)&D_80144F28, 0x8A) != 0) {
-    D_801448EB = 0x39;
+  if (func_8015B5D4((u32)&exeFlagBank, 0x8A) != 0) {
+    uiMode = 0x39;
     D_8014832E = 0;
-    D_801448EC = 0x14;
+    fairyProgress = 0x14;
   } else {
     D_80143F1D = 1;
   }

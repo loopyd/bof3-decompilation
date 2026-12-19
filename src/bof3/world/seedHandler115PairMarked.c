@@ -8,29 +8,29 @@
  * 0x38 and 0x3C the position pair and shifted distance cell.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Front-end record allocator of the shared main-executable data segment: it
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword, which
  * this overlay promotes with a plain left shift and a 0x02000000 add.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F3AEC
  * @behavior Entry 2 of this overlay's handler pointer run at 0x801F4A30 - the
  *           word at 0x801F4A38 - claims up to two front-end records through the
- *           shared allocator func_8019601C and seeds each 0x74-byte row at
+ *           shared allocator findFreeRecord and seeds each 0x74-byte row at
  *           0x80143FC8. It masks the allocator answer to a byte and skips a row
  *           whose index reads 0xFF. The first row takes byte 0 = 1 (claimed),
  *           byte 1 = 1 (state), byte 5 = 0x73 (handler selector 115), byte 0x0B
  *           = 1 (marked), word 0x34 = 0x2E0000, word 0x38 = 0x1C0000 and word
- *           0x3C = (func_8015477C(row word 0x34, 0x1C0000) << 16) + 0x02000000,
+ *           0x3C = (sampleMapHeight(row word 0x34, 0x1C0000) << 16) + 0x02000000,
  *           then its word 0x34 drops by 0x8000 to 0x2D8000. The second row takes
  *           the same values except word 0x34 = 0x2F0000 (dropping to 0x2E8000)
  *           and byte 0x0B = 0. Every distance call re-reads row word 0x34 from
@@ -69,9 +69,9 @@ void seedHandler115PairMarked(void) {
   u8 index;
   u8* record;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFFu) {
-    record = &D_80143FC8[index * 0x74];
+    record = &recordTable[index * 0x74];
     record[0] = 1;
     record[1] = 1;
     record[5] = 0x73;
@@ -79,12 +79,12 @@ void seedHandler115PairMarked(void) {
     *(s32*)(record + 0x34) = 0x2E0000;
     *(s32*)(record + 0x38) = 0x1C0000;
     *(s32*)(record + 0x3C) =
-        (func_8015477C(*(s32*)(record + 0x34), 0x1C0000) << 16) + 0x02000000;
+        (sampleMapHeight(*(s32*)(record + 0x34), 0x1C0000) << 16) + 0x02000000;
     *(s32*)(record + 0x34) -= 0x8000;
   }
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFFu) {
-    record = &D_80143FC8[index * 0x74];
+    record = &recordTable[index * 0x74];
     record[0] = 1;
     record[5] = 0x73;
     record[1] = 1;
@@ -92,7 +92,7 @@ void seedHandler115PairMarked(void) {
     *(s32*)(record + 0x34) = 0x2F0000;
     *(s32*)(record + 0x38) = 0x1C0000;
     *(s32*)(record + 0x3C) =
-        (func_8015477C(*(s32*)(record + 0x34), 0x1C0000) << 16) + 0x02000000;
+        (sampleMapHeight(*(s32*)(record + 0x34), 0x1C0000) << 16) + 0x02000000;
     *(s32*)(record + 0x34) -= 0x8000;
   }
 }

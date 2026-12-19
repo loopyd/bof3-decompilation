@@ -2,9 +2,9 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined_syms_auto.txt binds the address through the
- * row D_801EB4E0 = 0x801EB4E0, so the name needs no target-map row, and the
+ * row record801EB4E0 = 0x801EB4E0, so the name needs no target-map row, and the
  * record is read here only through the byte view below. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared no-argument helper of the main executable. The call site sets up no
  * argument register and this body discards the answer, since the epilogue
@@ -40,6 +40,6 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
  * @residual none
  */
 void decrementGlobalStateFlush2(void) {
-  D_801EB4E0[0xB]--;
+  record801EB4E0[0xB]--;
   clearQueuedSlotState();
 }

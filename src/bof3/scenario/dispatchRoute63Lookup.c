@@ -6,7 +6,7 @@ typedef void (*Scena0300Route63LookupHandler)(void);
 
 /* Word argument view: the resident helper consumes the low byte of each
  * coordinate, as shown by its entry masks at 0x801A7AF4 and 0x801A7AF8. */
-s32 func_801A7AD8(u8 *records, s32 count, u16 coordA, u16 coordB);
+s32 findPendingWorldRecord(u8 *records, s32 count, u16 coordA, u16 coordB);
 
 /* One five-byte lookup record at 0x801FD030, inside the overlay data blob
  * T_801FCF84: route key 0x63, coordinates 0x23 and 0x4F, flags 0x01 and span
@@ -26,7 +26,7 @@ extern Scena0300Route63LookupHandler route63HandlerTable[];
  * no in-image jal targets it. It takes the two unsigned halfword coordinates
  * its caller forwards and passes them with the single five-byte lookup record
  * at 0x801FD030 (route key 0x63, coordinates 0x23 and 0x4F, flags 0x01, span
- * count 1) and the length 1 to the resident helper func_801A7AD8, which
+ * count 1) and the length 1 to the resident helper findPendingWorldRecord, which
  * matches that record against the shared route word D_80143F00 and the
  * coordinate pair. A negative signed-byte answer returns -1 without touching
  * any other state; otherwise it calls the indexed no-argument handler of the
@@ -46,7 +46,7 @@ extern Scena0300Route63LookupHandler route63HandlerTable[];
 s32 dispatchRoute63Lookup(u16 coordA, u16 coordB) {
   s8 index;
 
-  index = func_801A7AD8(route63LookupTable, 1, coordA, coordB);
+  index = findPendingWorldRecord(route63LookupTable, 1, coordA, coordB);
   if (index < 0) {
     return -1;
   }

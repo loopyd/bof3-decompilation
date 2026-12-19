@@ -50,7 +50,7 @@ extern u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */
  * overlay's image. The bmagic siblings declare the zero-extended byte
  * prototype; this body calls it for its effect and uses no part of the answer,
  * so its role stays address-anchored. */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EEEDC
  * @behavior Word 2 of the four-word handler pointer run at 0x801EEC04 that the
@@ -66,7 +66,7 @@ extern u8 func_8014DAEC(void); /* @source 0x8014DAEC */
  *           record's saved work-object pointer, word 0x74 of the record reached
  *           through the pointer cell 0x801EC2E0, through the scratchpad cell
  *           while keeping the cell's previous value in a callee-saved register,
- *           calls the readiness helper func_8014DAEC, and restores the cell from
+ *           calls the readiness helper stepActiveWorkSequence, and restores the cell from
  *           that register. With the previous work object published again it sets
  *           work byte 0xB to 1 and increments work byte 1, the handler index this
  *           overlay dispatches on - the local dispatcher
@@ -99,7 +99,7 @@ void claimPointerSavedPointer(
   saved = g_battle_work;
   *(u8 **)(D_801EC3A4 + offset) = published;
   g_battle_work = *(u8 **)(record + 0x74);
-  func_8014DAEC();
+  stepActiveWorkSequence();
   g_battle_work = saved;
   saved[0xB] = 1;
   g_battle_work[1]++;

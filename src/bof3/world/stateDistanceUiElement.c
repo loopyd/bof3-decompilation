@@ -50,7 +50,7 @@ extern u32 D_801F4BDC[];
  * sign-extends with the `sll`/`sra` pair before negating it.
  * @source 0x8015477C
  */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 /* Shared world-marker queue of the shared main executable; the sibling handlers
  * of this payload hand it a halfword pair and a size.
@@ -138,7 +138,7 @@ void stateDistanceUiElement(
   workRecordCursor1F800044[8] = (y == 0);
   FIELD_REF(u16, workRecordCursor1F800044, 0x36) = D_801F4B7C[x * 2];
   FIELD_REF(u16, workRecordCursor1F800044, 0x3A) = D_801F4B7D[x * 2];
-  distance = func_8015477C(FIELD_REF(u32, workRecordCursor1F800044, 0x34),
+  distance = sampleMapHeight(FIELD_REF(u32, workRecordCursor1F800044, 0x34),
                            FIELD_REF(u32, workRecordCursor1F800044, 0x38));
   FIELD_REF(u16, workRecordCursor1F800044, 0x3E) =
       -distance / 2 - D_801F4B5C[x];

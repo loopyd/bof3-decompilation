@@ -17,7 +17,7 @@ void updateStateMachine(void) {
     case 0:
       break;
     case 1:
-      func_8014ECAC(2);
+      setFrontLocalMode(2);
       waitTransition(0);
       D_80143B90 = 3;
       D_80143B92 = 0;
@@ -50,7 +50,7 @@ void updateStateMachine(void) {
                       16);
       }
       if (D_80143F1E != 0xff) {
-        func_8014ECAC(D_80143F1E);
+        setFrontLocalMode(D_80143F1E);
         waitTransition(0);
       }
       selection = frontSelection;

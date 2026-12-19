@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 s32 applyMainLookupRecord(u16 entry);
-void func_8014D6B8(u8 request);
+void selectActiveWorkSequence(u8 request);
 
 /* @source 0x801E6B28
  * @behavior Loads entry 0x18 through the resident helper, sets scratch byte
@@ -20,9 +20,9 @@ void setupRequestKindMask(void)
     D_1F800044->unk_2a = 0;
     index = FIELD_REF(u16, BATTLE_GLOBAL_PTR_6380, 2);
     if (D_801CA71C[index].mask_00 & 0x200) {
-        func_8014D6B8(0);
+        selectActiveWorkSequence(0);
     } else {
-        func_8014D6B8(2);
+        selectActiveWorkSequence(2);
     }
     D_1F800044->unk_01++;
 }

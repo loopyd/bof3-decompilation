@@ -7,7 +7,7 @@ extern u8 D_80146255; /* @source 0x80146255 @kind unknown */
 /* Shared battle flag bytes: 0x80146328 is the battle flag byte whose 0x1 bit
  * selects the arm, and 0x80146325 the byte whose 0x80 bit the taken arm
  * raises. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 extern u8 D_80146325; /* @source 0x80146325 @kind unknown */
 
 /* Shared action byte this handler either stores 0x32 into or advances; the
@@ -24,7 +24,7 @@ void func_801DDF28(void); /* @source 0x801DDF28 */
  * trio the exact installer publishBattleHooks12 publishes into the shared
  * battle hook slot 0x801463A4; no jal in this payload reaches it and the
  * installer's store is the only word naming it. It loads the shared battle
- * flag byte D_80146328 and tests bit 0x1. While the bit is set it stores 7
+ * flag byte battleStateFlags and tests bit 0x1. While the bit is set it stores 7
  * into the shared battle mode byte D_80146255, raises bit 0x80 of the shared
  * battle byte D_80146325, runs func_801DDF28 and then stores 0x32 into the
  * shared action byte D_80146875. While the bit is clear it first advances
@@ -39,7 +39,7 @@ void func_801DDF28(void); /* @source 0x801DDF28 */
  * @residual none
  */
 void stateBattleModeSwitch3(void) {
-  if (D_80146328 & 0x1) {
+  if (battleStateFlags & 0x1) {
     D_80146255 = 7;
     D_80146325 |= 0x80;
     func_801DDF28();

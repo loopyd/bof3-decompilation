@@ -3,7 +3,7 @@
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 extern u8 D_80143F06; /* @source 0x80143F06 @kind data */
 extern u8 D_80144EA9; /* @source 0x80144EA9 @kind data */
-extern u8 D_80144F28[]; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 @kind data */
 extern u16 D_80146258; /* @source 0x80146258 @kind data */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8 D_801F4960[4][4]; /* @source 0x801F4960 @kind data */
@@ -45,7 +45,7 @@ void stateUiBlocksModes(void) {
       func_801A4BC0(0x44, y + 3, 0xA4);
     }
   }
-  if (D_80143F03 == 6 && func_8015B5D4(D_80144F28, 0x27) == 0) {
+  if (D_80143F03 == 6 && func_8015B5D4(exeFlagBank, 0x27) == 0) {
     func_801A4BC0(0x92, 0x1D, 0);
     func_801A4BC0(0x93, 0x1D, 0);
     func_801A4BC0(0x92, 0x1C, 0x50);
@@ -54,7 +54,7 @@ void stateUiBlocksModes(void) {
   if (D_80143F06 == 6) {
     if (D_80143F03 == 2) {
       D_80146258 &= 0xEFFF;
-      func_8015B5A8(D_80144F28, 0x27);
+      func_8015B5A8(exeFlagBank, 0x27);
       g_ScenarioProgress = 0;
     }
   }

@@ -3,7 +3,7 @@
 extern u8 D_80143BB0;
 extern u16 D_80143B90;
 extern u8 D_8014623B;
-extern u16 D_80145AA8;
+extern u16 GAME_FRONT_PAD_STATE;
 extern u16 D_80145AB8;
 extern u16 D_801F59E4; /* @source 0x801F59E4 @kind data */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
@@ -42,7 +42,7 @@ void stateCounterWithinLimit(void) {
 
   if (D_80143BB0 == 2 || D_80143B90 == 4 || D_8014623B == 2 ||
       D_80143BB0 == 1 || D_80143B90 == 3 ||
-      (D_80145AA8 & D_80145AB8) != 0) {
+      (GAME_FRONT_PAD_STATE & D_80145AB8) != 0) {
     return;
   }
   word = D_801F59E4;

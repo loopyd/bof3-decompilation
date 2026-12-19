@@ -7,7 +7,7 @@
  * Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte 0x05, the handler selector of this record family; the same byte is
  * the dispatch index of src/bof3/ui/func_8019A0E4.c and the sibling seeds at
  * src/bof3/world/seedFrontEndRecordHandler37AtFixedPositionQueueCue202RaiseFlagBank20To22ByPendingWorldElseBumpCountdown7EWorld02Area09613_801F3188.c
@@ -46,17 +46,17 @@ extern u8* D_80146884;
  * the pointer cell above is measured against.
  * @source 0x80146888 @kind data
  */
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 
 /* Front-end record allocator of the shared main executable: answers the index
  * of the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every
  * row is occupied. Its byte answer is why the original narrows the result with
  * one `andi 0xFF`. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F4050
  * @behavior Claims one free front-end record through the shared allocator
- *           func_8019601C and seeds it with fixed values. The allocator answers
+ *           findFreeRecord and seeds it with fixed values. The allocator answers
  *           the row index as a byte, and this body keeps that answer in one byte
  *           local: 0xFF means every row is occupied and leaves the table
  *           untouched, and any other value seeds the 0x74-byte row it selects
@@ -110,16 +110,16 @@ void claimIndexedRecord(
   u8 index;
   u32 offset;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xffu) {
     offset = (u32)index * 0x74u;
-    D_80143FC8[offset] = 1u;
+    recordTable[offset] = 1u;
     D_80143FCD[offset] = 0x92u;
     *(s16*)(D_80143FF8 + offset) = -0x1e;
     D_80143FF1[offset] = 6u;
     D_80143FF6[offset / sizeof(u16)] = 0u;
     D_80143FD3[offset] =
-        (u8)(-(s32)(((u32)D_80146884 - (u32)D_80146888) * 27 * 511 * 0x40001) >>
+        (u8)(-(s32)(((u32)D_80146884 - (u32)workRecordTable) * 27 * 511 * 0x40001) >>
              3);
   }
 }

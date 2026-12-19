@@ -29,7 +29,7 @@ extern s8 D_801F355C[]; /* @source 0x801F355C @kind data */
 /* Scratchpad projection vector at 0x1F800014, the three halfwords RotTransPers
  * reads here. The original materialises its address as a value (lui plus
  * addiu %lo) and keeps it live across the grid walk, so it is taken by name. */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class. This body links kind-1, 0xC-class cells. */
@@ -113,7 +113,7 @@ void renderWarpNearPoint(
   scratchpadWorkPointer[9] += 2;
 
   row = 0;
-  vtx = (SVECTOR*)&D_1F800014;
+  vtx = (SVECTOR*)&scratchpadVectors;
   row_bias = 0;
   do {
     column = 0;

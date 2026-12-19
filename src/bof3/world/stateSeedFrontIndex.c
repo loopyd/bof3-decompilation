@@ -7,23 +7,23 @@ extern u8 D_1F800000; /* @source 0x1F800000 @kind unknown */
 /* Front-end record table at 0x80143FC8 - 0x74 bytes per record (the original
  * scales the allocator index by 0x74). Only the two bytes this body writes are
  * declared. */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind bss */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind bss */
 extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind unknown */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F2CF4
  * @behavior Overlay spawn step: claims one front-end record through the shared
- * allocator func_8019601C, publishes the returned index in scratchpad byte
+ * allocator findFreeRecord, publishes the returned index in scratchpad byte
  * 0x1F800000 and, unless that index is 0xFF, seeds the claimed 0x74-byte row at
  * 0x80143FC8: byte +0 takes 1 (the occupancy flag the whole family sets) and
  * byte +5 takes the handler selector 0x25. Takes no arguments and returns
  * nothing; a full table (index 0xFF) leaves every row untouched.
  *
  * Evidence: the span is a complete function - addiu $sp,-0x18 with
- * sw $ra,0x10($sp), one jal to func_8019601C, and the epilogue
+ * sw $ra,0x10($sp), one jal to findFreeRecord, and the epilogue
  * lw $ra,0x10($sp); addiu $sp,$sp,0x18; jr $ra; nop - with a single 0x88-byte
  * body and one conditional arm. The published index serves two purposes, which
  * is why both spellings appear: the 0xFF test and the first row store use the
@@ -32,7 +32,7 @@ u8 func_8019601C(void);
  * scratchpad byte (`lbu $v1,0x0($a0)` with its load-delay nop) before repeating
  * the `(index * 0x74)` shift chain `sll 3 / subu / sll 2 / addu / sll 2`. Both
  * row stores re-materialise `lui $at,0x8014` and add the scaled index into $at
- * (`sb $v1,%lo(D_80143FC8)($at)` and `sb $v1,%lo(D_80143FCD)($at)`), so each
+ * (`sb $v1,%lo(recordTable)($at)` and `sb $v1,%lo(D_80143FCD)($at)`), so each
  * store is its own extern base with the index added, not a computed record
  * base. The stored literals are 1 and 0x25.
  *
@@ -57,12 +57,12 @@ void stateSeedFrontIndex(void) {
   u8* scratch;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   scratch = &D_1F800000;
   *scratch = index;
 
   if (index != 0xffu) {
-    D_80143FC8[(u32)index * 0x74u] = 1u;
+    recordTable[(u32)index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x25u;
   }
 }

@@ -108,7 +108,7 @@ segments:
       Sub-state 0 stores 5 in the shared selector byte D_80146866, runs the
       shared mode helper func_801BE1B0 with mode 6 and advances to 1. Sub-state
       1 waits for the shared progress byte g_ScenarioProgress to read 0x21,
-      asks the shared front-end mode setter func_8014ECAC for mode 0xD and
+      asks the shared front-end mode setter setFrontLocalMode for mode 0xD and
       advances to 2. Sub-state 2 waits for the shared gate halfword D_80143C40
       to read zero, clears the shared phase byte D_8014832E, dispatches action
       0x16 through the shared action dispatcher func_80150224, stores 2 in the
@@ -144,7 +144,7 @@ segments:
       the shared flag word D_8014686C and plays effect (0, 1) when that probe
       reports zero and effect (0, 0) afterwards, then runs func_801BE1B0(0x18),
       func_801C601C(5) and advances to 1. Sub-states 1 and 2 seed one 0x74-byte
-      front-end record at 0x80143FC8 from the object byte func_8019601C() kept
+      front-end record at 0x80143FC8 from the object byte findFreeRecord() kept
       in scratchpad 0x1F800000: row byte 0 takes 1, +5 takes 0x13, +9 takes 0x10
       and +0x64/+0x68 take the signed halfwords D_801492D8 and D_801492DA, while
       +0x6C takes 0x2C6 in sub-state 1 and 0x1FE in sub-state 2; sub-state 2 only
@@ -232,7 +232,7 @@ segments:
       sub-state byte D_80146875 through the seven-slot jump table at 0x801F6E24:
       slot 0 runs func_801BE1B0 with 6 and func_801C601C with 2 and advances;
       slot 1 waits for progress 0x2B and takes the front-end word pair 0x100000
-      and 0x70000 with 0xA to func_801BFE34; slot 2 asks func_8019601C for an
+      and 0x70000 with 0xA to func_801BFE34; slot 2 asks findFreeRecord for an
       object index, publishes it in scratchpad 0x1F800000 and, unless it reads
       0xFF, seeds that objects 0x74-byte row at 0x80143FC8 (+0 = 1, +5 = 0x13,
       +9 = 0x14, -0x2BA at +0x64, the halfword D_801492DA at +0x68 and 0x260 at
@@ -310,12 +310,12 @@ segments:
       and a larger sub-state the unsigned bound rejects returns untouched.
       0x0A sets flag bit 0x1D through func_8015B580 and seeds func_8019FA28 with
       0x0B, 0x200000, 0x110000 and 0x80; 0x0B sets front-end mode 5 through
-      func_8014ECAC and arms the effect bank D_8014832E with 0x1F; 0x0C, once
+      setFrontLocalMode and arms the effect bank D_8014832E with 0x1F; 0x0C, once
       D_80143C40 reads zero, stores 1 in g_ScenarioProgress and runs
       func_801C601C with 0 before claiming a front-end record; 0x0D claims one
       once g_ScenarioProgress reads 2. Both claims publish the index in
       scratchpad 0x1F800000 and, unless it reads 0xFF, seed the 0x74-byte row of
-      D_80143FC8: +0 = 1, +5 = 0x13, +9 = 0xB4 (0x40 on 0x0D), the word at +0x64
+      recordTable: +0 = 1, +5 = 0x13, +9 = 0xB4 (0x40 on 0x0D), the word at +0x64
       = -0x4D0 (-0x2AA), the word at +0x68 = the signed halfword D_801492DA and
       the word at +0x6C = 0x2B0 (0x200). 0x0E, once g_ScenarioProgress reads 3,
       raises mode bit 8 of D_80146258 and runs func_801BE1B0 with 1; 0x0F, once
@@ -347,7 +347,7 @@ segments:
       byte and D_80146865 and D_80146867, raises mode bit 0x80, releases the
       overlay through func_8015C058 and returns to sub-state 0 and primary
       state 0; slot 5, once the progress byte reads 1, sets front-end mode 5
-      through func_8014ECAC, arms the effect bank with 0x1F and advances to 6;
+      through setFrontLocalMode, arms the effect bank with 0x1F and advances to 6;
       slot 6, while the gate word D_80143C40 is clear, stores 2 in the progress
       byte and advances to 7; slot 7, once the progress byte reads 0xF, sets
       flag bit 0x20 through func_8015B580, clears the progress byte and the

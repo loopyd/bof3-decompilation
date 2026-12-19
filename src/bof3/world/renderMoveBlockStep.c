@@ -12,7 +12,7 @@ extern u8* workRecordCursor1F800044;
  * index and an 8-pixel column index, build the 0x8 by 0x78 rect
  * x = 0x240 + row * 0x40 + (column + 1) * 8, y = 0x160 at +0x10 of its frame,
  * hand that rect to SetDrawMove with the primitive published in g_PrimCursor and
- * then call func_8014E5A0(6, 0x18). Both argument roles stay described by that
+ * then call appendRenderPrim(6, 0x18). Both argument roles stay described by that
  * arithmetic because the emitter itself is unlifted.
  */
 void renderSetDrawOrigin(s16 row, u8 column);

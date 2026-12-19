@@ -46,7 +46,7 @@ extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 
  * 0x28-byte frame, then sign-extends both arguments through `sll 16` plus
  * `sra 16`, so it takes the pair of signed 16-bit cells this body passes. It
  * asks the shared map-cell query readMapCellCode for the map code at that point
- * and the shared allocator func_8019601C for a front-end record, reusing the
+ * and the shared allocator findFreeRecord for a front-end record, reusing the
  * claim of this payload at 0x801D06E8, and answers a byte whose zero value is
  * the failure this body retries. The three call sites here are the only ones in
  * the payload, so the boundary follows the claim's own review rather than a
@@ -56,7 +56,7 @@ u8 claimSizeItemRecord(s16 x, s16 y);
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on every path and discards the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801D0268
  * @behavior Overlay step of the front-end work object read through the
@@ -83,7 +83,7 @@ u8 func_8014DAEC(void);
  *           reads that copy and the source binds it to a variable of its own.
  *           Both paths then increment the step counter byte 0x02 through the
  *           scratchpad cell itself, and the body closes by running the shared
- *           readiness helper func_8014DAEC on every path. It takes no arguments
+ *           readiness helper stepActiveWorkSequence on every path. It takes no arguments
  *           and returns nothing. The 0x30-byte frame keeps $ra at 0x28 and the
  *           six saved registers across the calls, the range constant is
  *           materialised in the delay slot of the branch that leaves the expiry
@@ -103,4 +103,4 @@ PLCHAR_DEFINE_COUNTDOWN_PROJECTED_CELL_CLAIM(
     D_1F800044, D_80181B94, D_80181B98, D_801468FC,
     findProjectedWorkSlot,
     claimSizeItemRecord,
-    func_8014DAEC)
+    stepActiveWorkSequence)

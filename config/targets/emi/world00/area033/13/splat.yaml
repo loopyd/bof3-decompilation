@@ -29,7 +29,7 @@ segments:
     - c
     - stateStatusResetGate
     - '@source: src/bof3/world/stateStatusResetGate4.c'
-    - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte D_801448EC when the shared gate byte D_801490C7 is zero.'
+    - '@behavior: Stores 0xFFFF into the shared status halfword D_801490A8 on every path, and first writes 2 to the shared mode byte fairyProgress when the shared gate byte D_801490C7 is zero.'
   - - 56
     - asm
     - clearSeparatedMapSquares
@@ -145,7 +145,7 @@ segments:
     - c
     - renderMarkerSpritePair
     - '@source: src/bof3/world/renderMarkerSpritePair.c'
-    - '@behavior: When the shared display-enable byte 0x8014832E holds any of bits 0x1B, emits the semi-transparent sprite table entries 4 at (x, y) and 5 at (x + 0x80, y) through this overlay''s renderSemiTransSprite and then submits the main-RAM texture whose handle is the 0x80010000 base plus the shared halfword D_80010008 at (x + 4, y + 4) with shade 0 and flag 0xFF through func_8014F800. Both coordinates are narrowed to signed halfwords at the calls; takes two signed halfword coordinates and returns nothing.'
+    - '@behavior: When the shared display-enable byte 0x8014832E holds any of bits 0x1B, emits the semi-transparent sprite table entries 4 at (x, y) and 5 at (x + 0x80, y) through this overlay''s renderSemiTransSprite and then submits the main-RAM texture whose handle is the 0x80010000 base plus the shared halfword D_80010008 at (x + 4, y + 4) with shade 0 and flag 0xFF through drawEncodedTextAt. Both coordinates are narrowed to signed halfwords at the calls; takes two signed halfword coordinates and returns nothing.'
   - - 5292
     - c
     - dispatchFacingStep

@@ -7,7 +7,7 @@
  * address-anchored.
  * @source 0x80146870 @kind data
  */
-extern s8 D_80146870;
+extern s8 scenarioState;
 
 /* Front-end record pointer cell of the shared main executable. The scenario
  * branch of this body clears this record's state byte 0x12B and touches no
@@ -75,4 +75,4 @@ extern s32 func_801B2D00(u8 index);
  */
 PLCHAR_DEFINE_NEAREST_ROUTE_REARM(
     statePickNearerRearm2,
-    D_80146870, D_80146250, D_1F800044, func_801B2D00)
+    scenarioState, D_80146250, D_1F800044, func_801B2D00)

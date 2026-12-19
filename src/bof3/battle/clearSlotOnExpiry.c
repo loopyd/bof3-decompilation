@@ -9,7 +9,7 @@
 void clearSlotOnExpiry(void) {
   u16* flags;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   if (--D_1F800044->unk_09 == 0u) {
     flags = (u16*)&BATTLE_GLOBAL_HALF_62E8;
     *flags |= 0x20u;

@@ -8,7 +8,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared pad state and the two pressed-button masks of the main executable,
  * outside this overlay payload. Splat binds them through this target's
  * generated undefined-syms map. */
-extern u16 D_80145AA8; /* @source 0x80145AA8 @kind data */
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 @kind data */
 extern u16 D_80145AC2; /* @source 0x80145AC2 @kind data */
 extern u16 D_80145AC4; /* @source 0x80145AC4 @kind data */
 
@@ -33,7 +33,7 @@ void renderGlyphBannerSelection(s32 x, s32 y);
  *           the scratchpad pointer cell 0x1F800044, reads the record word at
  *           0x4C as the phase pointer the exact publisher at 0x801F2D3C stores
  *           there, and keeps the phase byte it points at as the old value.
- *           Pad bit 0x8000 of the shared state D_80145AA8 increments that byte
+ *           Pad bit 0x8000 of the shared state GAME_FRONT_PAD_STATE increments that byte
  *           and wraps it to zero once it reaches 9; pad bit 0x2000 decrements
  *           it and wraps a negative signed byte to 8. Both arms re-read the
  *           pointer cell and record word after their store. When the adjusted
@@ -50,7 +50,7 @@ void renderGlyphBannerSelection(s32 x, s32 y);
  *           nothing and keeps a 0x18-byte frame holding only the return
  *           address at 0x10.
  *
- * Name evidence: D_80145AA8 is the shared pad state and D_80145AC2 /
+ * Name evidence: GAME_FRONT_PAD_STATE is the shared pad state and D_80145AC2 /
  * D_80145AC4 the confirm and cancel masks used by the sibling pad handlers
  * statePadConfirmCancel and stepSelectorPadRow; the record word at 0x4C is the
  * selected glyph phase pointer published by the exact handler at 0x801F2D3C,
@@ -67,7 +67,7 @@ void inputGlyphPhaseSelect(void) {
   u16 buttons;
   u8 oldPhase;
 
-  pad = D_80145AA8;
+  pad = GAME_FRONT_PAD_STATE;
   phase = *(u8**)(scratchpadWorkPointer + 0x4C);
   oldPhase = *phase;
   if (pad & 0x8000) {
@@ -77,7 +77,7 @@ void inputGlyphPhaseSelect(void) {
       *phase = 0;
     }
   }
-  if (D_80145AA8 & 0x2000) {
+  if (GAME_FRONT_PAD_STATE & 0x2000) {
     u8* p;
 
     p = *(u8**)(scratchpadWorkPointer + 0x4C);
@@ -90,7 +90,7 @@ void inputGlyphPhaseSelect(void) {
   if (oldPhase != **(u8**)(scratchpadWorkPointer + 0x4C)) {
     func_8015DF18(0x204);
   }
-  buttons = D_80145AA8;
+  buttons = GAME_FRONT_PAD_STATE;
   if (buttons & D_80145AC2) {
     func_8015DF18(0x205);
     D_801F5990[scratchpadWorkPointer[6]] =

@@ -3,7 +3,7 @@
 /* @source 0x801D934C
  * @behavior draws the semi-transparent fill of the requested rectangle in a
  *           palette colour: it reads the 15-bit entry zero of sub-palette row 1
- *           of the CLUT bank selected by the shared CLUT-bank byte D_80144952,
+ *           of the CLUT bank selected by the shared CLUT-bank byte clutBank,
  *           expands it into the red, green and blue channel bytes and selects
  *           texture-page draw mode 6, then emits three semi-transparent packets
  *           from the shared primitive cursor. The leading 0x18-byte quad runs
@@ -26,7 +26,7 @@ void renderTransRectangleFill(u16 x, u16 y, u16 w, u16 h) {
   u8 g;
   u8 b;
 
-  paletteOffset = (*(s8*)&D_80144952 << 6) | 0x20;
+  paletteOffset = (*(s8*)&clutBank << 6) | 0x20;
   color = *(u16*)(PSX_PTR(u8, 0x80033A08u) + paletteOffset);
   r = (color & 0x1f) << 3;
   g = (color >> 2) & 0xf8;

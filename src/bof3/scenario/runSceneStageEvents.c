@@ -28,7 +28,7 @@ void func_8015C058(void);
  * @behavior Overlay primary-state handler: it switches the shared sub-state
  * byte D_80146875 over seven cases. State 0 advances to 1 when
  * g_ScenarioProgress reads 3; state 1 advances to 2 at progress 0x0D; state 2 at
- * progress 0x10 calls func_8014ECAC(0) and advances to 3; state 3, while the
+ * progress 0x10 calls setFrontLocalMode(0) and advances to 3; state 3, while the
  * shared halfword D_80143C40 reads zero, increments g_ScenarioProgress, calls
  * func_801C16B8, queues func_80161D20(D_80145029), calls func_801636A0(0, 1),
  * clears D_8014832E and advances to 4; state 4, when func_80163EA0 returns a
@@ -36,7 +36,7 @@ void func_8015C058(void);
  * D_80146871, clears scenario flag mode 2 through func_8015B580(D_8014686C, 2),
  * queues resolveFrontSelection(0xAF, 0x2D8000, 0x5E0000, 0x83), sets D_80143F1D and
  * D_80143F1E to 0xFF and advances to 5; state 5, while D_80143C40 reads zero,
- * sets D_8014832E to 0x1F, calls func_8014ECAC(1) and advances to 6; and state
+ * sets D_8014832E to 0x1F, calls setFrontLocalMode(1) and advances to 6; and state
  * 6, while D_80143C40 reads zero, increments g_ScenarioProgress, calls
  * func_8015C058, clears bit 0x08 of D_80146258 and clears D_80146874 and
  * D_80146875. Every other value returns untouched; its 0x18-byte frame keeps
@@ -64,7 +64,7 @@ void runSceneStageEvents(void) {
 
     case 2:
       if (g_ScenarioProgress == 0x10) {
-        func_8014ECAC(0);
+        setFrontLocalMode(0);
         D_80146875 = 3;
       }
       break;
@@ -97,7 +97,7 @@ void runSceneStageEvents(void) {
     case 5:
       if (D_80143C40 == 0) {
         D_8014832E = 0x1F;
-        func_8014ECAC(1);
+        setFrontLocalMode(1);
         D_80146875 = 6;
       }
       break;

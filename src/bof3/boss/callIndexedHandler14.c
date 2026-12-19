@@ -20,7 +20,7 @@ extern Boss02116Handler D_800C1D5C[]; /* @source 0x800C1D5C @kind data */
  * handler table, so the selected handler's result stays in the return
  * register. The step publisher at 0x800C1A28 stores this function's address
  * into the slot at offset 0xE4 of the work record it reaches through
- * D_801EB4E8. Byte-identical, all 0x38 bytes, to the lifted exact dispatcher at
+ * battleCurrentEnemyWork. Byte-identical, all 0x38 bytes, to the lifted exact dispatcher at
  * 0x800C18C4 of BIN/BOSS/BOSS035.EMI#16, which indexes the same table address;
  * this target keeps its own source and binding.
  * @status exact

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80144F28 @kind unknown */
-extern s32 D_80144F28;
+extern s32 exeFlagBank;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 
@@ -19,7 +19,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
 void incrementStepSharedSet(void) {
   u8* work;
 
-  if (func_8015B5D4((u32)&D_80144F28, 7) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 7) != 0) {
     work = SPAD_PTR_SLOT(u8, 0x44);
     work[2]++;
   }

@@ -20,7 +20,7 @@ extern u8 D_801F5902[];
 
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F3C50
  * @behavior Overlay step-1 handler, entry 1 of the step table at 0x801F61A0
@@ -109,6 +109,6 @@ arm:
   work[0x48] = state;
   scratchpadWorkRecord[0x09] = 8;
 request:
-  func_8014D6B8(value);
+  selectActiveWorkSequence(value);
   scratchpadWorkRecord[0x01] = state;
 }

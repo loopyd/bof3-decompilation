@@ -12,7 +12,7 @@ extern u8 D_80148652;
 /* @source 0x801D20E8
  * @behavior First handler of the BATE overlay sub-step handler pointer table
  *           D_801D8770, reached as its entry zero. It requests frontend-local
- *           mode 3 through the main-exe setter func_8014ECAC and then advances
+ *           mode 3 through the main-exe setter setFrontLocalMode and then advances
  *           the shared UI sub-step byte D_80148652 by one, so control leaves
  *           this handler in another sub-step and still in the front-end input
  *           mode that call installs. The 0x18-byte frame only saves the return
@@ -27,7 +27,7 @@ extern u8 D_80148652;
 void stateLocalUiSubstep(void) {
   u8 *cell;
 
-  func_8014ECAC(3);
+  setFrontLocalMode(3);
   cell = &D_80148652;
   *cell += 1;
 }

@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Resource request wrapper of the shared main executable, outside this payload.
  * This target's generated undefined_funcs_auto.txt already binds the address
  * because the overlay's other spans call it too. */
-extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EF528
  * @behavior Entry 4 (index 4 of the fourteen-word byte-1 handler run based at
@@ -29,7 +29,7 @@ extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
  *           the cell for every store: zero into bytes 0x5D, 0x5E, 0x5F and
  *           0x5C, then zero into byte 0x2A, two into byte 0x29, zero into the
  *           unsigned halfword at 0x2C and one into byte 0x2B. The body then
- *           requests resource 0 through the shared wrapper func_8014D6B8 and
+ *           requests resource 0 through the shared wrapper selectActiveWorkSequence and
  *           reads work byte 2, adds one and stores the sum back, which advances
  *           the work-byte-2 dispatcher to its next step. It takes no arguments,
  *           returns nothing and keeps no value live across the call, so its
@@ -95,6 +95,6 @@ void stateHeaderClearRequest(
   g_battle_work[0x29] = 2;
   *(u16 *)(g_battle_work + 0x2C) = 0;
   g_battle_work[0x2B] = 1;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   g_battle_work[2]++;
 }

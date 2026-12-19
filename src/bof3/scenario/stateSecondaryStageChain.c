@@ -9,7 +9,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @behavior Runs the secondary SCENA00 state controller selected by the state
  * byte D_80146875: state 0, when the shared mode byte D_80146866 reads 0x30,
  * arms effect bank 0x1F in D_8014832E, requests frontend local mode 1 through
- * func_8014ECAC, stores the object byte func_8019601C() in scratchpad
+ * setFrontLocalMode, stores the object byte findFreeRecord() in scratchpad
  * 0x1F800000 and seeds that object's 0x74-byte row at 0x80143FC8 (+0 = 1,
  * +5 = 0x13, +9 = 0xFF and the s16 words D_801492D8 + 0x1C0, D_801492DA and
  * D_801492DC at +0x64/+0x68/+0x6C) unless that byte is 0xFF, then advances the
@@ -47,13 +47,13 @@ void stateSecondaryStageChain(void) {
       }
 
       D_8014832E = 0x1fu;
-      func_8014ECAC(1u);
-      object_index = func_8019601C();
+      setFrontLocalMode(1u);
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) =
             (s32)((s16)D_801492D8 + 0x1c0);

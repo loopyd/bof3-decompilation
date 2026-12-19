@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
-extern s8 D_80146870; /* @source 0x80146870 @kind data */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern s8 scenarioState; /* @source 0x80146870 @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* @source 0x801F3378
  * @behavior Returns 0 unless the two zero-extended u16 arguments read 0x3F and
@@ -55,10 +55,10 @@ s32 selectStateMatchedArguments(u16 arg0,
     return 0;
   }
   if (D_80145E98 == 1) {
-    if (D_80146870 >= 8) {
-      D_801448EB = 0x1A;
+    if (scenarioState >= 8) {
+      uiMode = 0x1A;
     } else {
-      D_801448EB = 6;
+      uiMode = 6;
     }
     return 1;
   }

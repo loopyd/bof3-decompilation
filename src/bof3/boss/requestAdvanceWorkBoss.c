@@ -8,7 +8,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared main-program resource request helper: the original passes the
  * resource id 6 and drops the result, so only its argument shape is known
  * here. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Entry 0 of this overlay's second handler run: the twelve words based at
  * 0x800C1FEC hold in-image code pointers of this payload's functions and shared
@@ -34,6 +34,6 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  * @residual none
  */
 void requestAdvanceWorkBoss(void) {
-  func_8014D6B8(6);
+  selectActiveWorkSequence(6);
   scratchpadWorkPointer[2]++;
 }

@@ -22,7 +22,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * four cases: state 0, while the shared halfword D_80143C40 reads zero, queues
  * front-end action 1 through func_80150224, latches D_80143BB0 to 2 and
  * advances the sub-state to 1; state 1, while D_80143BB0 does not read 2, calls
- * func_8014ECAC(1), stores 0x2D8000 and 0x5D0000 into the shared words
+ * setFrontLocalMode(1), stores 0x2D8000 and 0x5D0000 into the shared words
  * 0x80149308 and 0x8014930C, calls func_80153DE8, sets D_8014832E to 0x1F and
  * advances to 2; state 2, while D_80143C40 reads zero, sets g_ScenarioProgress
  * to 1 and advances to 3; and state 3, at progress byte 0x15, calls
@@ -53,7 +53,7 @@ void advanceSceneTransition(void) {
       if (D_80143BB0 == 2) {
         break;
       }
-      func_8014ECAC(1);
+      setFrontLocalMode(1);
       D_80149308 = 0x2D8000;
       D_8014930C = 0x5D0000;
       func_80153DE8();

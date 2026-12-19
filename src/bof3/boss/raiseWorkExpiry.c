@@ -2,7 +2,7 @@
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* @source 0x800C1A04
  * @behavior Entry 1 of the handler run the byte-indexed dispatcher
@@ -22,7 +22,7 @@ extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
  * @residual none
  */
 void raiseWorkExpiry(void) {
-  if (FIELD_REF(u16, D_801EB4E8, 0x94u) == 0) {
-    FIELD_REF(u16, D_801EB4E8, 0x94u) = 1;
+  if (FIELD_REF(u16, battleCurrentEnemyWork, 0x94u) == 0) {
+    FIELD_REF(u16, battleCurrentEnemyWork, 0x94u) = 1;
   }
 }

@@ -29,7 +29,7 @@ void stateActiveGameRecords(void) {
   do {
     var_v1_19 = var_s0_15 & 0xFF;
 
-    temp_a0_28 = (struct GameWorkArea*)((u8*)D_80146888 +
+    temp_a0_28 = (struct GameWorkArea*)((u8*)workRecordTable +
                                         (var_v1_19 * ENTITY_SLOT_SIZE));
 
     SCRATCH_WORK = temp_a0_28;

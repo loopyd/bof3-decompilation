@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EF8E4
@@ -24,7 +24,7 @@ void incrementDecrementGlobalHelper(void) {
     value = work[0xA] + 1;
     work[0xA] = value;
     if (value == 12) {
-        D_801EB4E0[0xB]--;
+        record801EB4E0[0xB]--;
         clearQueuedSlotState();
     }
 }

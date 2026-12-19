@@ -19,7 +19,7 @@ extern Boss03516Handler D_800C1DD4[]; /* @source 0x800C1DD4 @kind data */
  * register. All three entries are the inert handlers 0x800C1B34, 0x800C1B3C
  * and 0x800C1B44 that follow this function. The overlay entry point at
  * 0x800C1A98 publishes this function's address into the slot at offset 0xE4 of
- * the record it reaches through D_801EB4E8, next to the record's other handler
+ * the record it reaches through battleCurrentEnemyWork, next to the record's other handler
  * bases 0x800C1D04 at 0xEC and 0x800C1D1C at 0xE8. Same C shape as the sibling
  * indexed dispatcher at 0x800C18C4 of this overlay and the exact dispatcher at
  * 0x800C1D00 of BIN/BOSS/BOSS002.EMI#16; only the table address in the load

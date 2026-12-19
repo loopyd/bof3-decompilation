@@ -8,7 +8,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind bss */
 
 /* Shared main-RAM flag bank whose bit the rollover clears. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared bit service of the main executable that clears one bit of a flag
  * bank: the original passes the bank address and the record halfword 0x34
@@ -79,7 +79,7 @@ void accumulatePhaseOffsetStep(void) {
   *(u16*)(work + 0x3E) = *(u16*)(work + 0x3E) + (s8)delta;
   if (next[9] >= 0x10u) {
     *(u16*)(D_1F800044 + 0x3A) = (*(u16*)(D_1F800044 + 0x3A) + 1) & 3;
-    func_8015B5A8(&D_80144F28, *(u16*)(D_1F800044 + 0x34));
+    func_8015B5A8(&exeFlagBank, *(u16*)(D_1F800044 + 0x34));
     D_1F800044[2] = D_1F800044[2] - 1;
   }
   stampBandCellGrids();

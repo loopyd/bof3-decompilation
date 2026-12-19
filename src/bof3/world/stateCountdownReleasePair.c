@@ -17,19 +17,19 @@ void stateCountdownReleasePair(void) {
 
   if (scratchpadWorkPointer[9] != 0) {
     offset = scratchpadWorkPointer[11] * 152;
-    value = D_80146888[offset];
+    value = workRecordTable[offset];
     value |= 0x40;
-    D_80146888[offset] = value;
+    workRecordTable[offset] = value;
     scratchpadWorkPointer[9]--;
   } else {
     offset = scratchpadWorkPointer[11] * 152;
-    value = D_80146888[offset];
+    value = workRecordTable[offset];
     value &= 0xBF;
-    D_80146888[offset] = value;
+    workRecordTable[offset] = value;
     offset = scratchpadWorkPointer[3] * 152;
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     offset = scratchpadWorkPointer[4] * 152;
-    D_80146888[offset] = 0;
+    workRecordTable[offset] = 0;
     scratchpadWorkPointer[1] = 2;
   }
 }

@@ -6,13 +6,13 @@
  */
 extern u8 D_80143F03;
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* Front-end state entry and progress byte of the shared main executable.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* Scratchpad byte counting matching neighbour probes.
  * @source 0x1F800000 @kind data
  */
@@ -44,7 +44,7 @@ s32 testNeighborTileCode(s32 x, s32 y) {
   if (D_80143F03 != 2) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x73) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x73) != 0) {
     return 0;
   }
   D_1F800000[0] = 0;
@@ -68,8 +68,8 @@ s32 testNeighborTileCode(s32 x, s32 y) {
   }
   if ((D_1F800000[0] & 0xFF) != 0) {
     func_8015C088();
-    D_801448EB = 0x30;
-    D_801448EC = 0x14;
+    uiMode = 0x30;
+    fairyProgress = 0x14;
   }
   return 0;
 }

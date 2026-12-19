@@ -57,7 +57,7 @@ extern u8 D_80146867;
 /* Shared effect-cue byte at 0x8014933B: sub-states 0x14 and 0x1F arm it to 3
  * and sub-state 0x23 clears it.
  * @source 0x8014933B @kind unknown */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared effect halfword at 0x8014932E: sub-state 0x26 arms it to 0x20.
  * @source 0x8014932E @kind unknown */
@@ -96,7 +96,7 @@ extern u8 D_80144F5A[];
  * so each field is addressed as its own absolute symbol rather than through one
  * struct base.
  * @source 0x80143FC8 @kind unknown */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FCE @kind unknown */
@@ -114,7 +114,7 @@ extern u8 D_80143FF8[];
  * the sub-state 0x21 arm stores the answer in the work record's byte 0x0B
  * before indexing the 0x74-byte record run with it.
  * @source 0x8019601C @kind function */
-extern s32 func_8019601C(void);
+extern s32 findFreeRecord(void);
 
 /* Shared GAME.EMI window opener at 0x801BE1B0: sub-states 0x0F, 0x14 and 0x27
  * run it with selectors 0, 2 and 4.
@@ -123,7 +123,7 @@ extern void func_801BE1B0(u32 arg0);
 
 /* Shared front-end mode setter at 0x8014ECAC: sub-state 0x1F sets mode 1.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared scenario flag-word bit-set helper at 0x8015B580: two arms pass it the
  * shared flag word and bit 0x12 or 0x17.
@@ -185,13 +185,13 @@ extern void func_801C7A54(s32 arg0);
  * func_8015C058, clears the shared character bytes D_80146865, D_80146866 and
  * D_80146867 and resets the sub-state and primary state bytes. Sub-state 0x14
  * queues cue 0x206 through func_8015DF18, arms the shared effect-cue byte
- * D_8014933B to 3, runs func_801BE1B0(2) and advances to 0x15, and sub-state
+ * modeAt8014933 to 3, runs func_801BE1B0(2) and advances to 0x15, and sub-state
  * 0x15 resets the state once the progress byte reads 1. Sub-state 0x1E advances
  * to 0x1F and requests front selector context seed 0x77 with the context words
  * 0x98000 and 0x348000 and kind 0x83 through resolveFrontSelection. Sub-state 0x1F
  * sets bit 3 of the shared mode halfword D_80146258 (0x80146258, read with
- * lhu), runs func_8014ECAC(1), arms the effect bank byte D_8014832E
- * (0x8014832E) to 0x1F, queues cue 0x207, arms D_8014933B to 3 and advances to
+ * lhu), runs setFrontLocalMode(1), arms the effect bank byte D_8014832E
+ * (0x8014832E) to 0x1F, queues cue 0x207, arms modeAt8014933 to 3 and advances to
  * 0x20. Sub-state 0x20, while the shared gate halfword D_80143C40 (0x80143C40,
  * read with lhu) is zero, runs func_801BFE34(0x118000, 0x348000, 0x35), stores
  * 2 into the progress byte and advances to 0x21. Sub-state 0x21, once the
@@ -199,7 +199,7 @@ extern void func_801C7A54(s32 arg0);
  * list D_80144F5A (0x80144F5A, read with lbu) and for each slot that reads 7
  * publishes the slot's 0x140-byte work record of the shared run at 0x80145E90
  * in the scratchpad pointer cell stateWorkObject (0x1F800044), stores the
- * record index func_8019601C answers in that record's byte 0x0B and, unless
+ * record index findFreeRecord answers in that record's byte 0x0B and, unless
  * that byte reads 0xFF, seeds its 0x74-byte record of the shared front-end run
  * at 0x80143FC8: byte 0x00 = 1, byte 0x05 = 6, byte 0x06 = 2, word 0x0C = 0,
  * word 0x10 = 0x24, and the halfwords at 0x2E and 0x30 copied from the work
@@ -208,7 +208,7 @@ extern void func_801C7A54(s32 arg0);
  * for every party slot that reads 2, 0x2F for every slot that reads 4, 0x2E for
  * every slot that reads 8 and 0x2D for every slot that reads 5, then arms the
  * phase byte to 2 and advances to 0x23. Sub-state 0x23, once the progress byte
- * reads 7, clears D_8014933B, queues cue 0x208 and advances to 0x24. Sub-state
+ * reads 7, clears modeAt8014933, queues cue 0x208 and advances to 0x24. Sub-state
  * 0x24, once the progress byte reads 0x0A, clears that byte through one address
  * taken into a local pointer, runs func_801BFE34(0xD8000, 0x348000, 0x35) and
  * func_801C7A54(0x35) and advances to 0x25. Sub-state 0x26 copies the
@@ -232,7 +232,7 @@ extern void func_801C7A54(s32 arg0);
  *
  * Representation notes: the seven record stores name their scaled offset in one
  * `u32` local that is reassigned from a fresh work-byte read before every
- * store. The inline subscript form (`D_80143FC8[(u32)work[0x0B] * 0x74u]`),
+ * store. The inline subscript form (`recordTable[(u32)work[0x0B] * 0x74u]`),
  * which is the shape the exact scena01/scena02 publish helpers use outside a
  * loop, measured 372 of 444 at 0x30 bytes over the original here: inside this
  * loop GCC hoisted the four leading table bases into $s1 through $s4 and
@@ -302,7 +302,7 @@ void runPrimaryState8Sequence(void) {
     return;
   case 0x14:
     func_8015DF18(0x206);
-    D_8014933B = 3u;
+    modeAt8014933 = 3u;
     func_801BE1B0(2u);
     D_80146875 = 0x15u;
     return;
@@ -322,10 +322,10 @@ void runPrimaryState8Sequence(void) {
     return;
   case 0x1F:
     D_80146258 |= 8u;
-    func_8014ECAC(1u);
+    setFrontLocalMode(1u);
     D_8014832E = 0x1Fu;
     func_8015DF18(0x207);
-    D_8014933B = 3u;
+    modeAt8014933 = 3u;
     D_80146875 = 0x20u;
     return;
   case 0x20:
@@ -343,12 +343,12 @@ void runPrimaryState8Sequence(void) {
     for (i = 0; i < 3; i++) {
       if (D_80144F5A[i] == 7u) {
         stateWorkObject = D_80145E90 + i * 0x140;
-        stateWorkObject[0x0B] = func_8019601C();
+        stateWorkObject[0x0B] = findFreeRecord();
         if (stateWorkObject[0x0B] != 0xFFu) {
           u32 offset;
 
           offset = (u32)stateWorkObject[0x0B] * 0x74u;
-          D_80143FC8[offset] = 1u;
+          recordTable[offset] = 1u;
           offset = (u32)stateWorkObject[0x0B] * 0x74u;
           D_80143FCD[offset] = 6u;
           offset = (u32)stateWorkObject[0x0B] * 0x74u;
@@ -400,7 +400,7 @@ void runPrimaryState8Sequence(void) {
     if (g_ScenarioProgress != 7u) {
       return;
     }
-    D_8014933B = 0u;
+    modeAt8014933 = 0u;
     func_8015DF18(0x208);
     D_80146875 = 0x24u;
     return;

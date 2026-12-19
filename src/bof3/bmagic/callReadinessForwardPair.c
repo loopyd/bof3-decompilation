@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * BmagicMagic00800_801F1400 declare the same prototype and test the returned
  * byte. This call site issues the jal and never reads $v0, so the answer is
  * discarded. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared helper of the main executable at 0x800A9820, outside this overlay's
  * image: its one argument is forwarded from the shared battle byte 0x80146384,
@@ -48,7 +48,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           and dispatches on scratchpad work-object byte 0x2, the state
  *           0x801F037C advances from 1, so this body runs on the frame where
  *           that byte holds 2. Per frame it calls the shared readiness helper
- *           func_8014DAEC and discards the returned byte, then re-materializes
+ *           stepActiveWorkSequence and discards the returned byte, then re-materializes
  *           the work-object pointer cell at 0x1F800044 and decrements that
  *           object's unsigned byte 9 in place (lbu / addiu -1 / sb), testing
  *           the stored byte truncated to eight bits (andi 0xFF / bnez), so the
@@ -83,7 +83,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  * @residual none
  */
 void callReadinessForwardPair(void) {
-  func_8014DAEC();
+  stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
     func_800A9820(D_80146384);
     func_800AFC98(2, 4);

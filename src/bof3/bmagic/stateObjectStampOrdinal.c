@@ -8,7 +8,7 @@
  * dvanceWorkByte1BmagicMagic00100_801EECC4 binds the same address and the
  * generated undefined_syms_auto.txt row of this target already names it. Its
  * field roles stay address-anchored. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work like the other lifts of this payload declare it. The body
@@ -96,7 +96,7 @@ void stateObjectStampOrdinal(void) {
   u32 offset;
   u32 word3C;
 
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = g_battle_work;
   *(u32 *)&work[0x34] = *(u32 *)&record[0x34];
   *(u32 *)&work[0x38] = *(u32 *)&record[0x38];

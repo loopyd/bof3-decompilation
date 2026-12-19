@@ -2,21 +2,21 @@
 
 extern u8* D_1F800044;
 /* @source 0x80143FC8 @kind table */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
-s16 func_8015477C(s32 arg0, s32 arg1);
-u8 func_8019601C(void);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
+u8 findFreeRecord(void);
 
 /* @source 0x801F7554
  * @behavior Overlay step handler reached only indirectly (the overlay's
  * work-byte-1 handler table word 4 at 0x801FD5B8 holds its address): it reads
  * the work object published at scratchpad pointer cell 0x1F800044 and, while
  * the low nibble of that object's word at offset 0x0C is zero, claims a
- * front-end record through func_8019601C: unless that index reads 0xFF it takes
+ * front-end record through findFreeRecord: unless that index reads 0xFF it takes
  * row (index * 0x74) of the 0x74-byte front-end record table at 0x80143FC8,
  * sets byte 0 to 1 and byte 5 to 0x26, copies the work object's words at 0x34
  * and 0x38 into the record's words at 0x34 and 0x38, and stores the shared
- * distance helper func_8015477C's answer for those two coordinates, shifted
+ * distance helper sampleMapHeight's answer for those two coordinates, shifted
  * left 16, into the record word at 0x3C. Every frame after that claim it
  * re-reads the pointer cell, decrements the object's signed word at offset 0x0C
  * by one, stores the new value, and once that value reaches zero increments the
@@ -25,7 +25,7 @@ u8 func_8019601C(void);
  * (the record pointer) across the calls, and the pointer cell is re-read after
  * the index call and once more for the decrement. Its 236 bytes were written
  * from the record-table statement shape of the exact sibling
- * claimWorkRecordSlots (0x801F7E6C) - the `&D_80143FC8[index * 0x74]` row
+ * claimWorkRecordSlots (0x801F7E6C) - the `&recordTable[index * 0x74]` row
  * spelling, byte stores and 0x34/0x38 word copies - and the work-object
  * countdown shape of renderCursorTickProgress (0x801F745C), with this span's
  * own nibble guard, record bytes 1 and 0x26, distance conversion and the 0x0C/1
@@ -42,15 +42,15 @@ void seedCountdownPositionRecord(void) {
   s32 progress;
 
   if ((*(s32*)(D_1F800044 + 0x0c) & 0xF) == 0) {
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFFu) {
-      record = &D_80143FC8[index * 0x74];
+      record = &recordTable[index * 0x74];
       record[0] = 1;
       record[5] = 0x26;
       work = D_1F800044;
       *(s32*)(record + 0x34) = *(s32*)(work + 0x34);
       *(s32*)(record + 0x38) = *(s32*)(work + 0x38);
-      *(s32*)(record + 0x3c) = func_8015477C(*(s32*)(work + 0x34),
+      *(s32*)(record + 0x3c) = sampleMapHeight(*(s32*)(work + 0x34),
           *(s32*)(work + 0x38)) << 16;
     }
   }

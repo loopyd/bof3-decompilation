@@ -16,7 +16,7 @@ void openSelection(void) {
   *timer_ptr = timer;
 
   if ((s32)(timer << 0x10) == 0) {
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     startSelectionFx();
     GAME_FRONT_STATE = GAME_FRONT_STATE + 1u;
   }

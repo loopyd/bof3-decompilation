@@ -6,7 +6,7 @@ extern int rand(void);
  * signed 16.16 word pair as (x, y) and returns the pair's distance as a signed
  * halfword. The per-record sweep of this target publishes the same result in
  * the angle halfword of the record at 0x800E4800 it draws. */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* The weight table this entry walks to pick its record: eight byte weights that
  * sum to 0x40, the range of the rand() draw taken below, so the walk always
@@ -38,12 +38,12 @@ typedef struct Area12513WorkRecord {
   u8 unk_40[0x58];
 } Area12513WorkRecord;
 
-extern Area12513WorkRecord D_80146888[];
+extern Area12513WorkRecord workRecordTable[];
 
 /* Shared halfwords of the main executable: the cell this entry reads and the
  * cell it writes that value minus 5 into. Neither address is inside this
  * overlay's own image, so both stay bound by address. */
-extern u16 D_80145FB8[];
+extern u16 battlerFlagRecords[];
 extern u16 D_80143F22;
 
 /* @source 0x801F3504
@@ -57,7 +57,7 @@ extern u16 D_80143F22;
  *           bits of that draw as the index of the eight byte-pair entries at
  *           0x801F37D8, stores the entry's x byte shifted left 16 in the
  *           record's position word at +0x34 and its y byte the same way in the
- *           word at +0x38, then stores the distance helper func_8015477C of
+ *           word at +0x38, then stores the distance helper sampleMapHeight of
  *           those two words in the signed halfword at +0x3E. Finally it stores
  *           the halfword at 0x80145FB8 minus 5 in the shared halfword at
  *           0x80143F22 and returns nothing; its 0x20-byte frame keeps $ra and
@@ -84,17 +84,17 @@ void stateWeightedOthersDistance(
 
   for (i = 0; i < 8; i++) {
     if (i != slot) {
-      D_80146888[i].flags_00 = 0;
+      workRecordTable[i].flags_00 = 0;
     }
   }
 
   if (slot < 8) {
     pick = rand();
-    D_80146888[slot].position_34 = D_801F37D8[pick & 7].x << 16;
-    D_80146888[slot].position_38 = D_801F37D8[pick & 7].y << 16;
-    D_80146888[slot].distance_3E = func_8015477C(
-        D_80146888[slot].position_34, D_80146888[slot].position_38);
+    workRecordTable[slot].position_34 = D_801F37D8[pick & 7].x << 16;
+    workRecordTable[slot].position_38 = D_801F37D8[pick & 7].y << 16;
+    workRecordTable[slot].distance_3E = sampleMapHeight(
+        workRecordTable[slot].position_34, workRecordTable[slot].position_38);
   }
 
-  D_80143F22 = D_80145FB8[0] - 5;
+  D_80143F22 = battlerFlagRecords[0] - 5;
 }

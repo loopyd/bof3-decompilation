@@ -4,7 +4,7 @@ extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 
 /* @source 0x801EB494 @kind table */
 extern u8 D_801EB494[];
-void func_8014D6B8(u8 request);
+void selectActiveWorkSequence(u8 request);
 
 /* @source 0x801E6FB0
  * @behavior When battle global halfword 0x801462E8 carries bit 0x400 and the
@@ -30,7 +30,7 @@ void countdownGroupSelectionRefresh(void) {
   u16 group_flags;
 
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x400u) != 0u
-      && (D_801EB4E0->unk_05 == actingBattlerIndex
+      && (record801EB4E0->unk_05 == actingBattlerIndex
           || (D_80146375 == 4u
               && (D_801463C0 == 0x97u || D_801463C0 == 0xe1u)))) {
     D_1F800044->unk_01++;
@@ -46,14 +46,14 @@ void countdownGroupSelectionRefresh(void) {
     ((u8*)D_1F800044)[0x27] = 0xff;
     ((u8*)D_1F800044)[0x0a] = 0x3c;
     if (((u8*)D_1F800044)[0x0b] != index) {
-      func_8014D6B8(D_801EB494[index]);
+      selectActiveWorkSequence(D_801EB494[index]);
       ((u8*)D_1F800044)[0x0b] = index;
     }
   } else {
     ((u8*)D_1F800044)[0x0a]--;
   }
 
-  work = D_801EB4E0;
+  work = record801EB4E0;
   selector = work->unk_05;
   if (selector < 3u) {
     group_flags = D_80145E90[selector].unk_80 & 0x58u;
@@ -68,8 +68,8 @@ void countdownGroupSelectionRefresh(void) {
   advanceFrontWorkSequence();
   queueUnprojectedActiveWork();
 
-  if (checkBattlerInactiveFlag4000(D_801EB4E0->unk_05) != 0u
-      && (D_801EB4E0->flags_00 & 0x01u) == 0u) {
+  if (checkBattlerInactiveFlag4000(record801EB4E0->unk_05) != 0u
+      && (record801EB4E0->flags_00 & 0x01u) == 0u) {
     ((u8*)D_1F800044)[1] = 0;
   }
 }

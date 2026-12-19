@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * splat binds 0x801EB4E0 through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF2BC
  * @behavior Entry 12 of this overlay's fourteen-entry work-byte-1 handler table
@@ -59,7 +59,7 @@ void stateRampGlobalDecrement(void)
   tick = (u8)(g_battle_work[0xA] + 1);
   g_battle_work[0xA] = tick;
   if (tick == 0xA0) {
-    D_801EB4E0[0x0B] -= 1;
+    record801EB4E0[0x0B] -= 1;
     g_battle_work[2]++;
   }
 }

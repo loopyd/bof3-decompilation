@@ -35,7 +35,7 @@ extern u32 D_80143F84;
 
 void func_801B0DFC(void);
 s32 func_80154F28(s32 x, s32 y);
-void func_8014D6B8(u32 arg0);
+void selectActiveWorkSequence(u32 arg0);
 void func_80154FD8(u32 arg0);
 
 /* @source 0x801F44C4
@@ -51,7 +51,7 @@ void func_80154FD8(u32 arg0);
  * zeroed - each after its own fresh load of the cell - and one further load
  * then stores the raw result into the 0x3E halfword, zeroes the 0x14 and 0x20
  * words, writes 2 into the handler byte at 0x04, requests resource 0x39
- * through func_8014D6B8 and writes 4 into byte 0x01 of the shared record at
+ * through selectActiveWorkSequence and writes 4 into byte 0x01 of the shared record at
  * 0x80148210. Otherwise it consumes two units of that shared record's halfword
  * at 0x0A. Both arms continue into the shared tail, which subtracts 2 from the
  * three factor bytes +0x0, +0x1 and +0x2 of the 12-byte record selected by
@@ -73,7 +73,7 @@ void func_80154FD8(u32 arg0);
  * halfword is its own s16 local because the original narrows the call result
  * into a second register before the comparison and keeps the raw result for
  * the 0x3E store; the world00/area03004 sibling calls the same coordinate-pair
- * result a distance, and func_80154F28 is the sibling of the func_8015477C
+ * result a distance, and func_80154F28 is the sibling of the sampleMapHeight
  * distance routine that lift uses. The factor triplet goes through an offset
  * local so the original's per-access re-materialisation of the table base
  * survives; writing the index inline instead makes the compiler cache the
@@ -101,7 +101,7 @@ void stateFactorRampLevel(
     *(s32*)(record + 0x14) = 0;
     *(s32*)(record + 0x20) = 0;
     record[4] = 2;
-    func_8014D6B8(0x39);
+    selectActiveWorkSequence(0x39);
     ((u8*)D_80148210)[1] = 4;
   } else {
     D_80148210[5] -= 2;

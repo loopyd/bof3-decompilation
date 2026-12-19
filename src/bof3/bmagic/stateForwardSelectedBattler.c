@@ -10,7 +10,7 @@ void func_800A9820(u8 arg0);
  * record through the same cell, and this target's generated
  * undefined_syms_auto.txt already binds the address, so no target-map row is
  * added here. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's own
  * map row g_battle_work. Declared as a named cell symbol, the form the same
@@ -112,7 +112,7 @@ void stateForwardSelectedBattler(
   if (g_battle_work[0xB] != 0) {
     return;
   }
-  D_801EB4E0[0] &= 0xBF;
+  record801EB4E0[0] &= 0xBF;
   copyBattleBuffer();
   func_800AEF98(0x1C, 0);
   func_800A9820(D_80146384);

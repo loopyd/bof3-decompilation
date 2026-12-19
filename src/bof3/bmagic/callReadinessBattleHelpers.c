@@ -22,7 +22,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * BmagicMagic00800_801F1400 declares the same prototype and tests the returned
  * byte. This call site issues the jal and never tests $v0, so the answer is
  * discarded. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 0) and its result discarded,
@@ -47,7 +47,7 @@ void func_800A9820(u8 arg0);
  *           service func_8014D290 when work byte 0 is non-zero. No jal in this
  *           payload names this function, so those two table words are its only
  *           incoming paths. Per frame it calls the shared readiness helper
- *           func_8014DAEC and discards the returned byte, then re-materializes
+ *           stepActiveWorkSequence and discards the returned byte, then re-materializes
  *           the work-object pointer cell at 0x1F800044 and decrements that
  *           object's unsigned byte 9 in place (lbu / addiu -1 / sb), testing
  *           the stored byte truncated to eight bits (andi 0xFF / bnez), so the
@@ -80,7 +80,7 @@ void func_800A9820(u8 arg0);
  * @residual none
  */
 void callReadinessBattleHelpers(void) {
-  func_8014DAEC();
+  stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
     func_800AFC98(2, 0);
     func_800A9820(D_80146384);

@@ -5,7 +5,7 @@
  * file, and every access here is byte-addressed, so the local declaration keeps
  * the byte view only. The exact siblings of this target declare it the same
  * way. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named fixed address, the
  * form this target's exact siblings use, so each access group re-materializes
@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * This call site discards the answer, which is why the original issues the jal
  * without any test on $v0. Splat binds the address through this target's
  * generated undefined_funcs_auto file, so no target-map row is needed. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared battle helper of the main executable, outside this overlay's image; it
  * takes the battle target byte zero-extended in one register argument. The
@@ -54,7 +54,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           at 0x801EB4E0 once, ahead of frame creation, and compares that
  *           record's byte 0xB against one (lbu $v1 / addiu $v0,$zero,1 / bne,
  *           empty delay slot); anything but one branches straight to the
- *           epilogue. On one it runs the shared readiness helper func_8014DAEC
+ *           epilogue. On one it runs the shared readiness helper stepActiveWorkSequence
  *           and discards the returned byte, then re-materializes the scratchpad
  *           work-object pointer cell at 0x1F800044 and decrements that object's
  *           unsigned byte 9 in place (lbu / addiu -1 / sb), testing the stored
@@ -84,8 +84,8 @@ void func_800AFC98(s32 arg0, s32 arg1);
  * @residual none
  */
 void callBattleHelpersGlobal(void) {
-  if (D_801EB4E0[0xB] == 1) {
-    func_8014DAEC();
+  if (record801EB4E0[0xB] == 1) {
+    stepActiveWorkSequence();
     if (--D_1F800044[9] == 0) {
       func_800A9820(D_80146384);
       func_800AFC98(2, 4);

@@ -2,7 +2,7 @@
 
 extern u8 D_1F800000;
 extern u8 D_80143F1F;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -18,11 +18,11 @@ extern u32 D_8014686C;
 extern u8 D_8014832E;
 extern u8 g_ScenarioProgress;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -45,11 +45,11 @@ void func_801C7A54(s32 arg0);
  *   of the shared flag word D_8014686C (0x8014686C) through func_8015B580 and
  *   seeds the front selector context resolveFrontSelection with 0x0B, 0x200000,
  *   0x110000 and kind 0x80. Sub-state 0x0B sets front-end mode 5 through
- *   func_8014ECAC, stores 0x1F in the shared effect-bank byte D_8014832E
+ *   setFrontLocalMode, stores 0x1F in the shared effect-bank byte D_8014832E
  *   (0x8014832E) and advances to 0x0C.
  *   Sub-states 0x0C and 0x0D claim a front-end record through the shared
- *   allocator func_8019601C, publish that index in the scratchpad byte
- *   0x1F800000 and, unless it reads 0xFF, seed the 0x74-byte row of D_80143FC8
+ *   allocator findFreeRecord, publish that index in the scratchpad byte
+ *   0x1F800000 and, unless it reads 0xFF, seed the 0x74-byte row of recordTable
  *   (0x80143FC8) the index selects: +0 reads 1, +5 reads 0x13, the word at
  *   +0x64 reads -0x4D0 (-0x2AA on 0x0D), the signed halfword D_801492DA
  *   (0x801492DA) lands at +0x68, the word at +0x6C reads 0x2B0 (0x200 on 0x0D)
@@ -115,7 +115,7 @@ void runLadderSelectorContexts(void) {
     resolveFrontSelection(0xB, 0x200000, 0x110000, 0x80);
     break;
   case 0xB:
-    func_8014ECAC(5);
+    setFrontLocalMode(5);
     D_8014832E = 0x1F;
     D_80146875 = 0xC;
     break;
@@ -125,13 +125,13 @@ void runLadderSelectorContexts(void) {
     }
     g_ScenarioProgress = 1;
     func_801C601C(0);
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
-    D_80143FC8[(u32)object_index * 0x74u] = 1u;
+    recordTable[(u32)object_index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
     *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x4D0;
     *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -143,13 +143,13 @@ void runLadderSelectorContexts(void) {
     if (g_ScenarioProgress != 2) {
       break;
     }
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
-    D_80143FC8[(u32)object_index * 0x74u] = 1u;
+    recordTable[(u32)object_index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
     *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
     *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;

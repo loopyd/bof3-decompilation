@@ -3,7 +3,7 @@
 /* @source 0x801D7D68
  * @behavior draws one 0x28 by 0x10 AREA030 status-panel cell at the requested origin:
  * submits the inset panel rectangle through drawFramedTexturedPanel with the
- * shared CLUT-bank byte D_80144952 as its trailing argument, selects graphics
+ * shared CLUT-bank byte clutBank as its trailing argument, selects graphics
  * mode 8/1, then draws the groupIndex-selected spriteBase (groupIndex*4 +
  * 0x1D) at (x, y), the (groupIndex*4 + 0x1E) spriteBase on the y + 0x10
  * lowerY, four (groupIndex*4 + 0x1F) sprites spaced eight pixels from x + 8 on
@@ -18,7 +18,7 @@ void renderGroupedCellSprites(s16 x, s16 y, u8 groupIndex) {
   s32 spriteBase;
   s32 cellIndex;
 
-  drawFramedTexturedPanel((u16)(x + 2), (u16)(y + 2), 0x28, 0x10, 0, D_80144952);
+  drawFramedTexturedPanel((u16)(x + 2), (u16)(y + 2), 0x28, 0x10, 0, clutBank);
   submitTpageDrawMode(8, 1);
   spriteBase = groupIndex * 4;
   appendIndexedSprite((spriteBase + 0x1D) & 0xFF, 1, x, y);

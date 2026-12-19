@@ -3,13 +3,13 @@
 /* Shared front-end mode byte this overlay steps. The dispatch reads it with
  * `lb`, so it is declared signed here while every arm stores it with a plain
  * byte store. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared phase byte the mode-1 arm waits on to leave 2. */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Shared state-entry byte the release tail clears beside the mode byte. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 void func_80150224(s32 action_id);
 void func_8015C058(void);
@@ -49,7 +49,7 @@ void stepReleaseOverlayChange(
     void) {
   s8* mode;
 
-  mode = &D_801448EC;
+  mode = &fairyProgress;
   switch (*mode) {
   case 0:
     func_80150224(1);
@@ -61,7 +61,7 @@ void stepReleaseOverlayChange(
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
+    uiMode = 0;
     *mode = 0;
     break;
   }

@@ -20,7 +20,7 @@ void renderRadialTriangleFan(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
  * @behavior Effect step that draws this overlay's soft radial disc. It selects
  *           the texture page GetTPage(0, 1, 0x380, 0x100) for the current
  *           primitive cursor, appends the 0xC-byte draw-mode primitive for it
- *           through func_8014E5A0, then builds the shared three-word world
+ *           through appendRenderPrim, then builds the shared three-word world
  *           position descriptor on its own frame: D_80145EC4, D_80145EC8 and
  *           D_80145ECC plus 0x800000. It hands that descriptor to
  *           renderRadialTriangleFan together with its signed argument, the centre colour

@@ -9,7 +9,7 @@
  *           confirmation path keyed by the owner byte: 0xB, 0xD and 0xE set bit
  *           3, 4 or 5 of D_80144F59 and 0xC additionally tests the flag 0x6C of
  *           the flag bank at masterIndex + 0x63B through func_8015B5D4, runs the
- *           func_801650B4 gate and sets that flag through func_8015B580; each
+ *           addGroupedEntryQuantity gate and sets that flag through func_8015B580; each
  *           of those paths only copies the record's five-byte prefix into the
  *           shared work buffer once the difference reaches three. Every other
  *           owner byte scans the twelve-byte per-master descriptor at
@@ -81,7 +81,7 @@ void confirmSelectedEntry(void) {
       if (func_8015B5D4((u32)(master + 0x63B), 0x6C) != 0) {
         goto done;
       }
-      if (func_801650B4(3, 0x16, 1, 0) == 0) {
+      if (addGroupedEntryQuantity(3, 0x16, 1, 0) == 0) {
         goto done;
       }
       func_8015B580(master + 0x63B, 0x6C);

@@ -24,7 +24,7 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto row; the sibling boss lifts declare the same
  * prototype and pass a resource id. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Shared main-program enemy accumulation pass: it raises scratch work flag
  * 0x40, folds the current enemy work halfwords into the global accumulators,
@@ -66,7 +66,7 @@ void shrinkScaleHandOff(
   if (D_1F800044[9] == 0) {
     D_1F800044[0x48] = 0;
     applyMainLookupRecord(0x83);
-    func_8014D6B8(0);
+    selectActiveWorkSequence(0);
     accumulateEnemyTotals();
     D_1F800044[0] &= 0xBF;
     D_1F800044[1] = 6;

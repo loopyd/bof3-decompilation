@@ -13,7 +13,7 @@ extern u16 D_801463C0; /* @source 0x801463C0 @kind unknown */
 /* Readiness poll helper of the main executable, outside this overlay's image.
  * The sibling bmagic lifts declare the same prototype; this call site issues the
  * jal and never tests the returned byte. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared battle helper of the main executable, outside this overlay's image,
  * unlifted and not semantically named anywhere in the tree, so it keeps its
@@ -30,7 +30,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           copies into its frame and indexes with scratchpad work-object byte
  *           2, so the body runs while work byte 2 is 1 and no jal in this
  *           payload names it. It first runs the shared readiness helper
- *           func_8014DAEC and discards the returned byte, then re-materialises
+ *           stepActiveWorkSequence and discards the returned byte, then re-materialises
  *           the scratchpad work-object pointer cell at 0x1F800044 and
  *           decrements that object's unsigned byte 9 in place (lbu / addiu -1 /
  *           sb), testing the stored byte truncated to eight bits (andi 0xFF /
@@ -61,7 +61,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  */
 void callReadinessKindMode(
     void) {
-  func_8014DAEC();
+  stepActiveWorkSequence();
   if (--g_battle_work[9] == 0) {
     if (D_801463C0 >= 0x85u) {
       func_800AFC98(2, 4);

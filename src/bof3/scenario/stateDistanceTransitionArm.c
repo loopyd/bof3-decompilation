@@ -23,7 +23,7 @@ extern s32 D_80145EC8;
  * them.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Table-clearing helper at 0x801F8358: it zeroes the lead byte of each of the
  * eight 0x1C-byte-stride records at 0x800E4800 and then the two flag bytes at
@@ -40,7 +40,7 @@ void stateClearClaimFlags(void);
  * 0x1F800044 before it creates its frame, seeds that object's word at 0x34 from
  * the shared coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8,
  * and then stores into the object's word at 0x3C the distance the shared
- * main-executable helper func_8015477C computes from that pair, shifted left by
+ * main-executable helper sampleMapHeight computes from that pair, shifted left by
  * 16. That call takes a read of the 0x34 word just stored as its first argument
  * and the D_80145EC8 value still in a register as its second, and the 0x38
  * store lands in its delay slot, so the first call carries both the seeded
@@ -97,7 +97,7 @@ void stateDistanceTransitionArm(
   pairB = D_80145EC8;
   pairA = *(volatile s32*)&work[0x34];
   *(s32*)&work[0x38] = pairB;
-  *(s32*)&workPointerCell[0x3C] = func_8015477C(pairA, pairB) << 16;
+  *(s32*)&workPointerCell[0x3C] = sampleMapHeight(pairA, pairB) << 16;
   stateClearClaimFlags();
   saved = workPointerCell;
   saved[6] = 1;

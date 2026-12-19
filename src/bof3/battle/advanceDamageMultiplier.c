@@ -31,7 +31,7 @@ void advanceDamageMultiplier(void)
   selected = (BattleSelectionCell *)&actingBattlerWorkIndex;
   index = selected->index;
   if (index < 3) {
-    D_80145FB8[index].flags_00 |= 0x80;
+    battlerFlagRecords[index].flags_00 |= 0x80;
     current = selected->index;
     offset = current * 0x140;
     advance = D_80145FC9[offset];

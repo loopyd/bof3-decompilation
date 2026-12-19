@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80146888[];
+extern u8 workRecordTable[];
 
 /* @source 0x801F31FC
  * @behavior Saves the work pointer at scratchpad cell 0x1F800044 and publishes
@@ -23,8 +23,8 @@ void stateSetScratchCountdown(void) {
   slots = SPAD_PTR_TABLE(u8);
   saved = slots[0x11];
   slots = SPAD_PTR_TABLE(u8);
-  slots[0x11] = (u8*)&D_80146888;
-  work = (u8*)&D_80146888;
+  slots[0x11] = (u8*)&workRecordTable;
+  work = (u8*)&workRecordTable;
   do {
     FIELD_REF(u32, work, 0x38) += 0x4000;
     i += 1u;

@@ -4,7 +4,7 @@
 
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 void renderDistanceSizedQuad(void);
 
@@ -34,7 +34,7 @@ void stateCameraOutsideFixed(void) {
     work = D_1F800044;
     work[2] = 4;
   }
-  if (D_8014933B != 0) {
+  if (modeAt8014933 != 0) {
     work = D_1F800044;
     work[2] = 3;
   }

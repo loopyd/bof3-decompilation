@@ -47,7 +47,7 @@ extern u8 D_80145029;
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 /* Shared cue-and-mode helpers the sequence arms run. */
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_80153DE8(void);
 void func_80157F98(void);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -72,7 +72,7 @@ void func_801C16B8(void);
  * survives across a call.
  * Sub-state 0, while the mode byte D_80143BB0 reads anything but 2, clears the
  * progress byte g_ScenarioProgress, selects local mode 0 through
- * func_8014ECAC and advances to 1. Sub-state 1, once the gate halfword
+ * setFrontLocalMode and advances to 1. Sub-state 1, once the gate halfword
  * D_80143C40 reads zero, arms the countdown D_80146876 with 0x3C, clears the
  * effect bank byte D_8014832E and advances to 2. Sub-state 2 ticks that
  * countdown and once it reads zero requests selector context seed 0x63 with the
@@ -92,7 +92,7 @@ void func_801C16B8(void);
  * func_80161CD0(D_80145029, 0x64, 8), func_801636A0(0, 1) and func_801C16B8 and
  * advances to 0xA. Sub-state 10, once the predicate func_80163EA0 answers a
  * nonzero low byte, arms the effect bank byte with 0x1F, clears bit 0 of
- * D_80146871, runs func_80157F98 and func_8014ECAC(1) and advances to 0xB.
+ * D_80146871, runs func_80157F98 and setFrontLocalMode(1) and advances to 0xB.
  * Sub-state 11, once the gate halfword clears, stores 6 in the progress byte and
  * advances to 0xC. Sub-state 12 waits for progress 8, raises bit 0x80 of
  * D_80146258, runs func_8015C058, clears the progress byte, the primary state
@@ -138,7 +138,7 @@ void runPrimaryState6Selector(void) {
       break;
     }
     g_ScenarioProgress = 0;
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 1;
     break;
   case 1:
@@ -195,7 +195,7 @@ void runPrimaryState6Selector(void) {
     }
     D_8014832E = 0x1F;
     g_ScenarioProgress = 1;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 7;
     break;
   }
@@ -203,7 +203,7 @@ void runPrimaryState6Selector(void) {
     if (g_ScenarioProgress != 5u) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 8;
     break;
   case 8:
@@ -237,7 +237,7 @@ void runPrimaryState6Selector(void) {
     flag = &D_80146871;
     *flag = *flag & 0xFE;
     func_80157F98();
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 0xB;
     break;
   }

@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern s16 D_1F800014;
+extern s16 scratchpadVectors;
 extern s16 D_1F800016;
 extern s16 D_1F800018;
 extern u16 D_1F800034;
-extern u16 D_1F800036;
+extern u16 workScreenY;
 extern s32 D_80145EC4;
 extern s32 D_80145EC8;
 extern s16 D_80145ECE;
@@ -35,7 +35,7 @@ void projectSharedCoordinatesInto(
   u8* record;
   u8* cursor;
 
-  vtx = (SVECTOR*)&D_1F800014;
+  vtx = (SVECTOR*)&scratchpadVectors;
   sxy = (long*)&D_1F800034;
 
   vtx->vx = (s16)(D_80145EC4 >> 9) - 0x4000;
@@ -46,7 +46,7 @@ void projectSharedCoordinatesInto(
   record = scratchpadWorkPointer;
   *(s32*)(record + 0x60) = otz;
   *(u16*)(record + 0x2e) = *(u16*)sxy;
-  screen_y = D_1F800036;
+  screen_y = workScreenY;
   *(u8*)(record + 0x09) = 0;
   cursor = scratchpadWorkPointer;
   *(u16*)(record + 0x30) = screen_y;

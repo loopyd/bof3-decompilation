@@ -24,14 +24,14 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 
 /* Resident map base pointer and map row stride byte of the main executable.
  * Both outside this overlay's payload and bound by their D_<ADDRESS> names. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
-extern u8 D_80104000;  /* @source 0x80104000 @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
+extern u8 stampRowStride;  /* @source 0x80104000 @kind unknown */
 
 /* @source 0x8015477C @kind unknown
  * Resident distance helper of the main executable. It takes the two coordinate
  * words of a work record and returns their signed distance as a halfword.
  */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 /* The overlay record draw routine this step finishes with, called with a zero
  * mode argument. It is a later code span of this same overlay. */
@@ -103,7 +103,7 @@ void statePoseTablesInside(
   FIELD_REF(s16, scratchpadWorkPointer, 0x3A) = D_801F515D[index];
   FIELD_REF(u8, scratchpadWorkPointer, 0x08) = col == 0;
 
-  dist = func_8015477C(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
+  dist = sampleMapHeight(FIELD_REF(s32, scratchpadWorkPointer, 0x34),
                        FIELD_REF(s32, scratchpadWorkPointer, 0x38));
   FIELD_REF(s16, scratchpadWorkPointer, 0x3E) = -dist / 2 - D_801F513C[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x32) = D_801F513C[col];
@@ -112,9 +112,9 @@ void statePoseTablesInside(
   FIELD_REF(s16, scratchpadWorkPointer, 0x2E) = D_801F514C[col];
   FIELD_REF(s16, scratchpadWorkPointer, 0x30) = 0;
 
-  *(u8*)(D_8014931C + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
+  *(u8*)(stampMapBase + FIELD_REF(s16, scratchpadWorkPointer, 0x3A) * stride[0] +
          FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
-  *(u8*)(D_8014931C + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
+  *(u8*)(stampMapBase + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
          FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0x52;
   ++FIELD_REF(u8, scratchpadWorkPointer, 0x02);
 
@@ -150,8 +150,8 @@ void statePoseTablesInside(
     }
   }
 
-  *(u8*)(D_8014931C + row * stride[0] + cur) = 0xA1;
-  *(u8*)(D_8014931C + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
+  *(u8*)(stampMapBase + row * stride[0] + cur) = 0xA1;
+  *(u8*)(stampMapBase + (FIELD_REF(s16, scratchpadWorkPointer, 0x3A) + 1) * stride[0] +
          FIELD_REF(s16, scratchpadWorkPointer, 0x36)) = 0xA1;
   FIELD_REF(s16, scratchpadWorkPointer, 0x30) = -0x100;
   FIELD_REF(u8, scratchpadWorkPointer, 0x02) = 3;

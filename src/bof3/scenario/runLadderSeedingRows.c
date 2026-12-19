@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_1F800000;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -16,7 +16,7 @@ extern u8 D_80146875;
 extern u32 D_8014686C;
 extern u8 g_ScenarioProgress;
 
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
@@ -36,7 +36,7 @@ void func_8015C058(void);
  *   with 2, then advances the sub-state byte to 1. Slot 1, once the shared
  *   progress byte g_ScenarioProgress (0x80146864) reads 0x2B, takes the
  *   front-end word pair 0x100000 and 0x70000 with 0xA to func_801BFE34 and
- *   advances to 2. Slot 2 asks func_8019601C for an object index, publishes that
+ *   advances to 2. Slot 2 asks findFreeRecord for an object index, publishes that
  *   byte in scratchpad 0x1F800000 and, unless it reads 0xFF, seeds the objects
  *   0x74-byte row at 0x80143FC8: +0 reads 1, +5 reads 0x13, +9 reads 0x14, the
  *   word at +0x64 reads -0x2BA, the signed halfword D_801492DA (0x801492DA)
@@ -101,13 +101,13 @@ void runLadderSeedingRows(void) {
     }
     break;
   case 2:
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
-    D_80143FC8[(u32)object_index * 0x74u] = 1u;
+    recordTable[(u32)object_index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
     *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2BA;
     *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -128,13 +128,13 @@ void runLadderSeedingRows(void) {
     }
     break;
   case 5:
-    object_index = func_8019601C();
+    object_index = findFreeRecord();
     scratch = &D_1F800000;
     *scratch = object_index;
     if (object_index == 0xFF) {
       break;
     }
-    D_80143FC8[(u32)object_index * 0x74u] = 1u;
+    recordTable[(u32)object_index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
     *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
     *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;

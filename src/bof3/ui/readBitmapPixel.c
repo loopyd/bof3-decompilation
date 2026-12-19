@@ -1,7 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
 /* @behavior reads one pixel from the 4bpp bitmap based at 0x80032000: a column
- * at or beyond the D_80104000 width or a row at or beyond the D_80104001
+ * at or beyond the stampRowStride width or a row at or beyond the D_80104001
  * height yields 0, otherwise the pixel index (column + width * row) selects the
  * bitmap byte at index / 2 and an odd index returns its low nibble while an
  * even index returns its high nibble.
@@ -17,14 +17,14 @@ u8 readBitmapPixel(s16 arg0, s16 arg1) {
   u16 index;
   u16 offset;
 
-  if ((u16)arg0 >= D_80104000) {
+  if ((u16)arg0 >= stampRowStride) {
     return 0;
   }
   if ((u16)arg1 >= D_80104001) {
     return 0;
   }
 
-  index = arg0 + D_80104000 * arg1;
+  index = arg0 + stampRowStride * arg1;
   offset = index >> 1;
   if (index & 1) {
     return PSX_PTR(u8, 0x80032000u)[offset] & 0xF;

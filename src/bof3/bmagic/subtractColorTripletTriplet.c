@@ -9,7 +9,7 @@
  * bmagic lift decrementWorkByte9ThenCopyWorkWordTripletClearWord14AndByte9SetA
  * To26AndAdvanceWorkByte2BmagicMagic22203_801EF634 copies the same words 0x34,
  * 0x38 and 0x3C out of it. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named fixed address, the
  * form the exact siblings use, so the assembler folds the constant address into
@@ -59,7 +59,7 @@ void subtractColorTripletTriplet(void) {
   D_1F800044[0x5F] -= 8;
 
   if (--D_1F800044[9] == 0) {
-    source = (u32 *)D_801EB4E0;
+    source = (u32 *)record801EB4E0;
     target = (u32 *)D_1F800044;
     target[13] = source[13];
     target[14] = source[14];

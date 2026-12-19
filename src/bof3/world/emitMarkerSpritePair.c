@@ -14,7 +14,7 @@ void emitMarkerSpritePair(s16 arg0, s16 arg1) {
     y = arg1;
     emitSemiTransparentSprite(arg0, y, 4u);
     emitSemiTransparentSprite((s16)(arg0 + 0x80), y, 5u);
-    func_8014F800((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
+    drawEncodedTextAt((s16)(arg0 + 4), (s16)(arg1 + 4), 0, 0xffu,
                   0x80010000u + (u32)D_80010008);
   }
 }

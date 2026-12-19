@@ -17,7 +17,7 @@ extern u8 D_800C1A68; /* @source 0x800C1A68 @kind data */
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back, the same cell the exact publishers of
  * this archive family write. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's byte-indexed dispatcher at 0x800C1934, this overlay's next
  * code span: it masks its argument with 0xFF, scales it by four and calls the
@@ -52,23 +52,23 @@ void publishWorkStepState(void) {
   u8 *work;
 
   if (SPAD_PTR_SLOT(u8, 0x44u)[5] == 3) {
-    work = D_801EB4E8;
+    work = battleCurrentEnemyWork;
     FIELD_REF(void *, work, 0xECu) = &D_800C1A4C;
   } else {
-    work = D_801EB4E8;
+    work = battleCurrentEnemyWork;
     FIELD_REF(void *, work, 0xECu) = &resourceStepData;
   }
   if (SPAD_PTR_SLOT(u8, 0x44u)[5] == 3) {
-    work = D_801EB4E8;
+    work = battleCurrentEnemyWork;
     FIELD_REF(void *, work, 0xE8u) = &D_800C1A58;
   } else if (SPAD_PTR_SLOT(u8, 0x44u)[5] == 4) {
-    work = D_801EB4E8;
+    work = battleCurrentEnemyWork;
     FIELD_REF(void *, work, 0xE8u) = &D_800C1A60;
   } else {
-    work = D_801EB4E8;
+    work = battleCurrentEnemyWork;
     FIELD_REF(void *, work, 0xE8u) = &D_800C1A68;
   }
-  work = D_801EB4E8;
+  work = battleCurrentEnemyWork;
   FIELD_REF(Boss02316StepHandler, work, 0xE4u) = callIndexedHandler16;
   SPAD_PTR_SLOT(u8, 0x44u)[1] = 2;
   advanceFrontWorkSequence();

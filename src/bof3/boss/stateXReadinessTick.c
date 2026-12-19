@@ -10,7 +10,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype and discard or test its returned byte; this step
  * discards it. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Spent-countdown helper of the main executable, reached by every bmagic and
  * battle countdown step that fires when its timer reaches zero. Bound by the
@@ -27,7 +27,7 @@ void clearQueuedSlotState(void);
  *           writes the same value -(object byte 0xB << 4) to object bytes 0x5D,
  *           0x5F and 0x5E in that store order, re-reading both the cell and byte
  *           0xB for each of the three. The last of those three stores fills the
- *           delay slot of its first call, the readiness helper func_8014DAEC,
+ *           delay slot of its first call, the readiness helper stepActiveWorkSequence,
  *           whose returned byte this step discards. It then re-reads the cell,
  *           counts object byte 0x9 down by one as an unsigned-byte wrap add, and
  *           only when that byte was already zero, so the countdown stores 0xFF,
@@ -57,7 +57,7 @@ void stateXReadinessTick(
   z[0x5F] = -(z[0xB] << 4);
   y = scratchpadWorkPointer;
   y[0x5E] = -(y[0xB] << 4);
-  func_8014DAEC();
+  stepActiveWorkSequence();
   work = scratchpadWorkPointer;
   value = work[0x9];
   work[0x9] = value + 0xFF;

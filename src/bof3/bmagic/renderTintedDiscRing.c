@@ -25,7 +25,7 @@ extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
  * the three channels as word offsets of the 0x1F800000 pointer. */
 extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
 extern s32 D_1F800010; /* @source 0x1F800010 @kind data */
-extern s32 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s32 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern s32 D_1F800018; /* @source 0x1F800018 @kind data */
 
 /* Colour table at 0x801F038C inside this overlay image: three byte lanes per
@@ -142,7 +142,7 @@ void renderTintedDiscRing(s32 x, s32 y, s32 radius, s32 colorIndex) {
   D_1F80000C = work[9] << 2;
   index = (colorIndex & 0xFF) * 3;
   D_1F800010 = D_801F038C[index] * work[9];
-  D_1F800014 = D_801F038D[index] * work[9];
+  scratchpadVectors = D_801F038D[index] * work[9];
   D_1F800018 = D_801F038E[index] * work[9];
 
   cells = &D_1F800000;

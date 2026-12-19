@@ -8,7 +8,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Shared overlay state byte. This step runs only while it is nonzero and
  * clears it once the final ring shade reaches zero. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* Shared frame counter whose low nibble scaled by sixteen sets the ring-mark
  * phase offsets. */
@@ -20,7 +20,7 @@ extern s8 D_801F3BA4[]; /* @source 0x801F3BA4 @kind data */
 
 /* Scratchpad projection vector at 0x1F800014 and the projected screen pair at
  * 0x1F800034. */
-extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
 extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
@@ -84,15 +84,15 @@ void renderFadingRadialRings(void) {
   long projected;
   long flags;
 
-  if (D_8014933B == 0) {
+  if (modeAt8014933 == 0) {
     return;
   }
-  D_1F800014.vx =
+  scratchpadVectors.vx =
       (s16)((*(s32 *)(scratchpadWorkPointer + 0x34) >> 9) - 0x4000);
   D_1F800016 =
       (s16)((*(s32 *)(scratchpadWorkPointer + 0x38) >> 9) - 0x4000);
   D_1F800018 = 0x80;
-  RotTransPers((SVECTOR *)&D_1F800014, (long *)D_1F800034, &projected,
+  RotTransPers((SVECTOR *)&scratchpadVectors, (long *)D_1F800034, &projected,
                &flags);
 
   if (GetGraphType() == 1 || GetGraphType() == 2) {
@@ -172,6 +172,6 @@ void renderFadingRadialRings(void) {
   linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                 *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
   if (shade == 0) {
-    D_8014933B = 0;
+    modeAt8014933 = 0;
   }
 }

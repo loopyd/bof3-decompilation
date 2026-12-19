@@ -78,7 +78,7 @@ extern u8 D_80146875;
  * clears flag 0x29 of that bank, which the other arms reach through the flag
  * word above.
  * @source 0x80144F28 @kind data */
-extern u8 D_80144F28[];
+extern u8 exeFlagBank[];
 
 /* Base of the shared 0x74-byte field-record run of the main executable. The
  * two record arms scale the index the slot query answers by 0x74, form that
@@ -86,7 +86,7 @@ extern u8 D_80144F28[];
  * 5 take 1 and 0x77 in both arms, and byte 1 takes 2 in the sub-state 2 arm and
  * 0 in the arm sub-states 9 and 0x16 share.
  * @source 0x80143FC8 @kind data */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Low byte of the overlay-local halfword at 0x801FD288: the arm at sub-state
  * 0x14 reads it with lbu and tests it against the window 0x62 through 0x66.
@@ -96,7 +96,7 @@ extern u8 D_801FD288;
 /* Shared word-at-a-time slot query at 0x8019601C of the main executable: it
  * answers the next free 0..0xFE record index, with 0xFF meaning none.
  * @source 0x8019601C @kind function */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Shared front-end action queue at 0x80150224: the first arm queues action 2,
  * the record arm queues action 0xD and the arm at sub-state 0x1B queues 0x13.
@@ -132,7 +132,7 @@ extern void func_801C601C(u32 arg0);
 /* Shared front-end cue helper at 0x8014ECAC: the arm at sub-state 0x2B passes
  * the constant 4.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared sound-cue dispatch at 0x801C1E3C: the gate arm at sub-state 0x2C runs
  * it once or twice per masked work byte before the second helper.
@@ -168,9 +168,9 @@ extern void func_8015C058(void);
  * 0x80146865 and 0x80146866, the byte 0x80146867, runs the overlay release
  * helper func_8015C058 (0x8015C058) and clears the sub-state byte and the state
  * byte D_80146874. Sub-state 2 takes the work byte address once: while that
- * byte is not 2 it asks the shared slot query func_8019601C (0x8019601C) for a
+ * byte is not 2 it asks the shared slot query findFreeRecord (0x8019601C) for a
  * record index, and when the answer is not 0xFF it forms the 0x74-byte record
- * base of the run D_80143FC8 (0x80143FC8) from that index and stores 1 in
+ * base of the run recordTable (0x80143FC8) from that index and stores 1 in
  * record byte 0, 0x77 in record byte 5 and 2 in record byte 1, then queues
  * action 0xD and stores 2 through the saved work byte address; both paths then
  * advance to sub-state 3. Sub-state 3 waits for the work byte to leave 2, sets
@@ -202,7 +202,7 @@ extern void func_8015C058(void);
  * 0x87. Sub-state 0x16 waits for the progress byte to read 10 and leaves that
  * byte standing, clears the bytes 0x80146865 and 0x80146867, stores 10 in the
  * byte 0x80146866, runs the release helper, clears the sub-state and state bytes,
- * sets flag 0x29 of the bank base D_80144F28 (0x80144F28), clears flag 0x14 of
+ * sets flag 0x29 of the bank base exeFlagBank (0x80144F28), clears flag 0x14 of
  * the shared flag word and then answers the slot query and seeds the record
  * base with 1, 0x77 and 0 in record bytes 0, 5 and 1, the third store being the
  * zero the exit delay slot carries.
@@ -228,7 +228,7 @@ extern void func_8015C058(void);
  * 0x27 and then runs the context 0x85, 0x318000, 0x268000 with kind 0x87 for
  * masked id 8 or with kind 0x88 for masked id 0x11. Sub-state 0x2A clears the
  * byte 0x80146865, runs func_801C601C with 1 and advances to sub-state 0x2B,
- * which waits for the progress byte to read 5, runs func_8014ECAC
+ * which waits for the progress byte to read 5, runs setFrontLocalMode
  * (0x8014ECAC) with 4 and advances to sub-state 0x2C. Sub-state 0x2C returns
  * while the gate halfword D_80143C40 is nonzero; otherwise it advances to
  * sub-state 0x2D, toggles bit 0x0E of the mode halfword, clears the progress
@@ -288,9 +288,9 @@ stepSeedingRequestingOff(
     u8 index;
 
     if (*workByte != 2u) {
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index != 0xFF) {
-        u8 *record = D_80143FC8 + (u32)index * 0x74u;
+        u8 *record = recordTable + (u32)index * 0x74u;
 
         record[0] = 1;
         record[5] = 0x77;
@@ -358,9 +358,9 @@ stepSeedingRequestingOff(
     func_8015C058();
     D_80146875 = 0;
     D_80146874 = 0;
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      u8 *record = D_80143FC8 + (u32)index * 0x74u;
+      u8 *record = recordTable + (u32)index * 0x74u;
 
       record[0] = 1;
       record[5] = 0x77;
@@ -410,11 +410,11 @@ stepSeedingRequestingOff(
     func_8015C058();
     D_80146875 = 0;
     D_80146874 = 0;
-    func_8015B580((u32)&D_80144F28, 0x29);
+    func_8015B580((u32)&exeFlagBank, 0x29);
     func_8015B5A8(D_8014686C, 0x14);
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      u8 *record = D_80143FC8 + (u32)index * 0x74u;
+      u8 *record = recordTable + (u32)index * 0x74u;
 
       record[0] = 1;
       record[5] = 0x77;
@@ -521,7 +521,7 @@ stepSeedingRequestingOff(
     if (g_ScenarioProgress != 5u) {
       break;
     }
-    func_8014ECAC(4);
+    setFrontLocalMode(4);
     D_80146875 = 0x2C;
     break;
   case 0x2C: {

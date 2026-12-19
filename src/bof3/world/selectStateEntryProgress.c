@@ -10,7 +10,7 @@ extern u8 D_80143F03;
  * tester with ids 0x4F, 0x51, 0x52 and 0x53.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared flag test helper of the main executable. */
 /* @source 0x8015B5D4 */
@@ -57,8 +57,8 @@ s32 selectStateEntryProgress(s32 arg0, s32 arg1) {
   if (D_80143F03 != 0) {
     return 0;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x4F) != 0) {
-    if (func_8015B5D4((u32)&D_80144F28, 0x51) == 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x4F) != 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x51) == 0) {
       if (arg1 != 0x248000) {
         return 0;
       }
@@ -77,21 +77,21 @@ s32 selectStateEntryProgress(s32 arg0, s32 arg1) {
     stateEntry24SetProgress(2);
     return 1;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x52) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x52) != 0) {
     if (arg1 != 0x258000) {
       return 0;
     }
     if ((u32)((arg0 >> 16) - 0x1A) >= 2) {
       return 0;
     }
-    if (func_8015B5D4((u32)&D_80144F28, 0x53) != 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x53) != 0) {
       stateEntry24SetProgress(0x10);
     } else {
       stateEntry24SetProgress(0xC);
     }
     return 1;
   }
-  if (func_8015B5D4((u32)&D_80144F28, 0x53) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x53) != 0) {
     if (arg0 != 0x268000) {
       return 0;
     }

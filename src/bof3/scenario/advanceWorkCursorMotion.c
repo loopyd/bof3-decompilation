@@ -16,7 +16,7 @@ extern u8 D_80181BD4[];
  * a halfword, as stateCursorDepthResnap declares it.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Work-sequence selector of the shared main image; the same helper
  * func_8014D8D4 is used by the plchar lifts. */
@@ -32,7 +32,7 @@ void func_8015C9CC(void);
  *           0x0C and work word 0x38 by word 0x10, decrements work byte 0xA,
  *           folds work word 0x14 shifted right eight into the depth halfword
  *           0x3E and adds the signed halfword argument 4 to work word 0x14. It
- *           then passes the updated coordinate words to func_8015477C; when
+ *           then passes the updated coordinate words to sampleMapHeight; when
  *           work word 0x14 is negative and the returned depth exceeds the
  *           depth halfword plus 0x240, it resnaps that halfword to the answer
  *           plus 0x240. When work word 0x14 is non-positive, the old value it
@@ -69,7 +69,7 @@ s32 advanceWorkCursorMotion(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4,
   *(s32 *)(D_1F800044 + 0x14) = oldWord + arg4;
   mode5 = (u8)arg5;
   mode6 = (u8)arg6;
-  depth = (s16)func_8015477C(*(s32 *)(D_1F800044 + 0x34),
+  depth = (s16)sampleMapHeight(*(s32 *)(D_1F800044 + 0x34),
                              *(s32 *)(D_1F800044 + 0x38));
   if (*(s32 *)(D_1F800044 + 0x14) < 0) {
     if ((s16)depth > *(s16 *)(D_1F800044 + 0x3E) + 0x240) {

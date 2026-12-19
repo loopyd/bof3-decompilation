@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801F03EC
  * @behavior Clears work bytes 0xB and 9, calls the resident helper at
@@ -15,6 +15,6 @@ extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
 void stateClearInvokeAdvance(void) {
   g_battle_work[0xB] = 0;
   g_battle_work[9] = 0;
-  func_8014D6B8(3);
+  selectActiveWorkSequence(3);
   g_battle_work[2]++;
 }

@@ -16,7 +16,7 @@ typedef struct Area17213LocalRecord {
 extern Area17213LocalRecord D_80145E90[]; /* @source 0x80145E90 @kind table */
 
 /* Six 0x98-byte game work records. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind bss */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind bss */
 
 void func_8014D290(void);
 
@@ -56,7 +56,7 @@ void publishRecordsOtRun(
   saved = scratchpadWorkPointer;
 
   for (i = 0; (i & 0xFF) < 6; i++) {
-    game_record = &D_80146888[(i & 0xFF) * 0x98];
+    game_record = &workRecordTable[(i & 0xFF) * 0x98];
     scratchpadWorkPointer = game_record;
     game_record[0x29] = 2;
     func_8014D290();

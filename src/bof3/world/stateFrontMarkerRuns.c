@@ -12,7 +12,7 @@ extern u8 D_80143F03;
  * target's generated undefined-syms map, so no target-map row is needed.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Five-byte marker-run records of this payload: eight of them at 0x801F4D94
  * and one more at 0x801F4DBC. The body addresses each run by its own fixed
@@ -74,7 +74,7 @@ void stateFrontMarkerRuns(
     queueMarkerRun(D_801F4D94 + 5, 1);
   }
   if (D_80143F03 == 1) {
-    if (func_8015B5D4((u32)&D_80144F28, 0x7A) == 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x7A) == 0) {
       for (i = 2; i < 4; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
       }
@@ -83,7 +83,7 @@ void stateFrontMarkerRuns(
         queueMarkerRun(D_801F4D94 + i * 5, 0);
       }
     }
-    if (func_8015B5D4((u32)&D_80144F28, 0x7B) == 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x7B) == 0) {
       for (i = 4; i < 6; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
       }
@@ -92,7 +92,7 @@ void stateFrontMarkerRuns(
         queueMarkerRun(D_801F4D94 + i * 5, 0);
       }
     }
-    if (func_8015B5D4((u32)&D_80144F28, 0x7C) == 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, 0x7C) == 0) {
       for (i = 6; i < 8; i++) {
         queueMarkerRun(D_801F4D94 + i * 5, 1);
       }

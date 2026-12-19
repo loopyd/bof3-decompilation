@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * target's generated undefined_syms_auto.txt row owns the address, so no
  * target-map row is needed. The only access is a matrix base handed to
  * MulMatrix2, so the local declaration keeps the object view. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EF5C0
  * @behavior Installs the work record's transform for this overlay's draw pass:
@@ -68,7 +68,7 @@ void renderWorkObjectMatrix(
   position[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)position, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)zero_rotation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

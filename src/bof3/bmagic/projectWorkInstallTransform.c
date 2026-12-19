@@ -4,7 +4,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EF2F0
  * @behavior Pushes the GTE matrix stack and installs a transform built from the
@@ -68,7 +68,7 @@ void projectWorkInstallTransform(void) {
   position[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)position, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)rotation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

@@ -37,7 +37,7 @@ extern u32 D_8014686C;
 /* Shared flag bank the mode-20 arm and the shared tail address directly.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared gate halfword the mode-2 arm waits on before it starts its action.
  * @source 0x80143C40 @kind data
@@ -81,7 +81,7 @@ extern u16 D_80144F54;
  * own selector byte; each record's leading byte carries the busy bit 0.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Overlay-local selector byte the move helper claimSignedVectorRecord publishes and this
  * body indexes the field-record table with; it lives in the payload's trailing
@@ -127,18 +127,18 @@ void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u3
  *           and 0x28 or 0x38 to func_801647C4 instead. Sub-states 4 and 6 start
  *           action 0x13 or 0x14 through func_80150224 unless the field record
  *           the payload byte D_801FC4C0 selects in the 0x74-byte-stride table
- *           D_80143FC8 has its busy bit 0 set, then advance to 5 and 7.
+ *           recordTable has its busy bit 0 set, then advance to 5 and 7.
  *           Sub-state 7 runs the shared front-end step func_8015C058, sets flag
  *           bit 1 of D_8014686C through func_8015B5A8, requests the selector
  *           context resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x82) and clears
  *           the state tuple and bit 0 of the front state byte, or hands 0x98
  *           and 0x10 to func_801647C4 while the phase reads 2. Sub-states 20 and
  *           25 share one arm: while the phase is not 2 they either run
- *           func_8015B5A8 with flag 0x77 of D_80144F28 and request selector
+ *           func_8015B5A8 with flag 0x77 of exeFlagBank and request selector
  *           context 0x83 when the sub-state is 20, or set flags 2 and 3 of
  *           D_8014686C, request selector context 0x84 and publish 0xFF in
  *           D_80143F1E otherwise, and both finish by setting flag 0x8A of
- *           D_80144F28, publishing 0xFF in D_80143F1D and D_80143F1F, clearing
+ *           exeFlagBank, publishing 0xFF in D_80143F1D and D_80143F1F, clearing
  *           the state tuple and clearing bit 0 of the front state byte. The
  *           remaining slots of the table return untouched. It takes no
  *           arguments and returns nothing; its 0x20-byte frame holds $ra at
@@ -235,7 +235,7 @@ void statePrimary1Steps(void) {
     func_801647C4(0x98, 0x28, 0);
     return;
   case 4:
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1) != 0) {
       return;
     }
     func_80150224(0x13);
@@ -251,7 +251,7 @@ void statePrimary1Steps(void) {
     func_801647C4(0x98, 0x38, 0);
     return;
   case 6:
-    if ((D_80143FC8[(u32)D_801FC4C0 * 0x74u] & 1) != 0) {
+    if ((recordTable[(u32)D_801FC4C0 * 0x74u] & 1) != 0) {
       return;
     }
     func_80150224(0x14);
@@ -278,7 +278,7 @@ void statePrimary1Steps(void) {
       return;
     }
     if (D_80146875 == 20) {
-      func_8015B5A8((u32)&D_80144F28, 0x77);
+      func_8015B5A8((u32)&exeFlagBank, 0x77);
       D_8014504A = 0;
       resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x83);
     } else {
@@ -287,7 +287,7 @@ void statePrimary1Steps(void) {
       resolveFrontSelection(0xC1, 0x1A8000, 0x1C0000, 0x84);
       D_80143F1E = 0xFF;
     }
-    func_8015B580((u32)&D_80144F28, 0x8A);
+    func_8015B580((u32)&exeFlagBank, 0x8A);
     D_80143F1D = 0xFF;
     D_80143F1F = 0xFF;
     D_80146874 = 0;

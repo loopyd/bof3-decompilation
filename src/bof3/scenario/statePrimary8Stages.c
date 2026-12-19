@@ -6,12 +6,12 @@ extern u8 D_80143BB0;
 extern u16 D_80143C40;
 extern u32 D_8014686C;
 extern u8 D_8014832E;
-/* The 0x74-byte row at D_80143FC8 is seeded through one extern base per field
+/* The 0x74-byte row at recordTable is seeded through one extern base per field
  * because the original re-materialises `lui at,0x8014` for every statement: a
  * single struct base lets the compiler fold the trailing stores into one
  * base+offset chain. Same spelling as the exact scena00 and scena16 row
  * seeders. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FC9[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
@@ -26,7 +26,7 @@ extern u16 D_8014932C;
 extern u16 D_8014932E;
 extern u8 D_80149332;
 extern u8 D_80149333;
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Shared front-end action starter at 0x80150224. */
 void func_80150224(u32 arg0);
@@ -38,7 +38,7 @@ void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
 /* Shared front-end record allocator at 0x8019601C; answers 0xFF when none is
  * free. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 /* Shared front selection/context request at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -64,9 +64,9 @@ extern void dispatchSoundCue(u32 cue_id);
  * the front selection context (0x65, 0x240000, 0x250000, 0x80) through
  * resolveFrontSelection.
  * Sub-states 1, 3, 6, 8, 14, 18, 20, 21 each claim a front-end record through
- * the allocator func_8019601C, publish the index in the scratchpad byte
+ * the allocator findFreeRecord, publish the index in the scratchpad byte
  * D_1F800000 and, unless that index reads 0xFF, seed the 0x74-byte row of
- * D_80143FC8 it selects: +0 = 1, +5 = 0x13 (0x31 on sub-states 3, 18 and 21;
+ * recordTable it selects: +0 = 1, +5 = 0x13 (0x31 on sub-states 3, 18 and 21;
  * 0x18 on the second claim of sub-state 14), the signed word at +0x64 = the
  * sub-state's own literal, the word at +0x68 = the signed halfword
  * D_801492DA, the word at +0x6C, the byte at +9 and, on sub-states 3, 18 and
@@ -76,7 +76,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * D_8014932E; sub-state 14 also dispatches cue 0x200, runs func_801C601C(1),
  * stores 2 in D_80149333, lowers D_8014932C by 0x780, and after its first claim
  * requests the screen position func_8015507C(0x53, 0x1B) and claims a second
- * record, then stores 0x23 in D_8014933B. Sub-states 6, 14, 18, 20 and 21
+ * record, then stores 0x23 in modeAt8014933. Sub-states 6, 14, 18, 20 and 21
  * republish the index they claimed into D_80146867, sub-state 14 after its
  * first claim, while sub-states 1, 3 and 8 advance with only their sub-state
  * byte.
@@ -115,12 +115,12 @@ void statePrimary8Stages(void) {
       D_80149333 = 2u;
       D_8014932C = (u16)(D_8014932C - 0x500u);
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x1a2;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -144,12 +144,12 @@ void statePrimary8Stages(void) {
       D_8014930C = 0x230000u;
       D_8014932E = 4u;
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x31u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2aa;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -177,12 +177,12 @@ void statePrimary8Stages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2ec;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -198,7 +198,7 @@ void statePrimary8Stages(void) {
       u8* claimed;
 
       claimed = &D_80146867;
-      if (D_80143FC8[(u32)*claimed * 0x74u] == 0u) {
+      if (recordTable[(u32)*claimed * 0x74u] == 0u) {
         g_ScenarioProgress = 5u;
         *claimed = 0u;
         D_80146875 = 8u;
@@ -213,12 +213,12 @@ void statePrimary8Stages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2aa;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -233,7 +233,7 @@ void statePrimary8Stages(void) {
       if (g_ScenarioProgress != 0x14u) {
         break;
       }
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x0au;
       break;
 
@@ -284,12 +284,12 @@ void statePrimary8Stages(void) {
       D_80149333 = 2u;
       D_8014932C = (u16)(D_8014932C - 0x780u);
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x3c8;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -301,16 +301,16 @@ void statePrimary8Stages(void) {
 
       func_8015507C(0x53, 0x1b);
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x18u;
         D_80143FC9[(u32)*scratch * 0x74u] = 0x5fu;
       }
 
-      D_8014933B = 0x23u;
+      modeAt8014933 = 0x23u;
       break;
     }
 
@@ -318,7 +318,7 @@ void statePrimary8Stages(void) {
       u8* claimed;
 
       claimed = &D_80146867;
-      if (D_80143FC8[(u32)*claimed * 0x74u] != 0u) {
+      if (recordTable[(u32)*claimed * 0x74u] != 0u) {
         break;
       }
       *claimed = 0u;
@@ -332,7 +332,7 @@ void statePrimary8Stages(void) {
       if (D_80143BB0 == 2u) {
         break;
       }
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x11u;
       break;
 
@@ -353,12 +353,12 @@ void statePrimary8Stages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x31u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x370;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -375,7 +375,7 @@ void statePrimary8Stages(void) {
       u8* claimed;
 
       claimed = &D_80146867;
-      if (D_80143FC8[(u32)*claimed * 0x74u] != 0u) {
+      if (recordTable[(u32)*claimed * 0x74u] != 0u) {
         break;
       }
       g_ScenarioProgress = 3u;
@@ -392,12 +392,12 @@ void statePrimary8Stages(void) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x256;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -418,17 +418,17 @@ void statePrimary8Stages(void) {
         break;
       }
       row = (u32)D_80146867 * 0x74u;
-      if (D_80143FC8[row] != 0u) {
+      if (recordTable[row] != 0u) {
         break;
       }
       D_80146867 = 0u;
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xffu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x31u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x386;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)D_801492DA;
@@ -445,7 +445,7 @@ void statePrimary8Stages(void) {
       u8* claimed;
 
       claimed = &D_80146867;
-      if (D_80143FC8[(u32)*claimed * 0x74u] != 0u) {
+      if (recordTable[(u32)*claimed * 0x74u] != 0u) {
         break;
       }
       g_ScenarioProgress = 7u;
@@ -519,7 +519,7 @@ void statePrimary8Stages(void) {
       if (g_ScenarioProgress != 2u) {
         break;
       }
-      func_8014ECAC(4);
+      setFrontLocalMode(4);
       D_80146875 = 0x24u;
       break;
 

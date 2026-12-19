@@ -24,7 +24,7 @@ extern u16 D_1F80000A; /* @source 0x1F80000A @kind data */
  * register and writes every corner x lane through that base with displacements
  * 0, 8, 0x10 and 0x18, while each corner y and depth halfword is stored through
  * the absolute scratchpad address form used below. */
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared rotation samplers of the main executable: both return the sample of a
  * 12-bit angle in the fixed-point scale the shift-right-twelve products below
@@ -96,16 +96,16 @@ void renderFixedTintedQuad(void) {
   *scale = 0x100;
   D_1F80000A = work[0xA] * 6;
 
-  ((SVECTOR *)&D_1F800014)[0].vx = (mathCosineFixed(0x200) * *scale) >> 12;
+  ((SVECTOR *)&scratchpadVectors)[0].vx = (mathCosineFixed(0x200) * *scale) >> 12;
   SPAD_REF(s16, 0x16u) = (mathSineFixed(0x200) * *scale) >> 12;
   SPAD_REF(s16, 0x18u) = 0;
-  ((SVECTOR *)&D_1F800014)[1].vx = (mathCosineFixed(0x600) * *scale) >> 12;
+  ((SVECTOR *)&scratchpadVectors)[1].vx = (mathCosineFixed(0x600) * *scale) >> 12;
   SPAD_REF(s16, 0x1Eu) = (mathSineFixed(0x600) * *scale) >> 12;
   SPAD_REF(s16, 0x20u) = 0;
-  ((SVECTOR *)&D_1F800014)[2].vx = (mathCosineFixed(0xE00) * *scale) >> 12;
+  ((SVECTOR *)&scratchpadVectors)[2].vx = (mathCosineFixed(0xE00) * *scale) >> 12;
   SPAD_REF(s16, 0x26u) = (mathSineFixed(0xE00) * *scale) >> 12;
   SPAD_REF(s16, 0x28u) = 0;
-  ((SVECTOR *)&D_1F800014)[3].vx = (mathCosineFixed(0xA00) * *scale) >> 12;
+  ((SVECTOR *)&scratchpadVectors)[3].vx = (mathCosineFixed(0xA00) * *scale) >> 12;
   SPAD_REF(s16, 0x2Eu) = (mathSineFixed(0xA00) * *scale) >> 12;
   SPAD_REF(s16, 0x30u) = 0;
 
@@ -125,8 +125,8 @@ void renderFixedTintedQuad(void) {
   primitive->g0 = D_1F80000A;
   primitive->b0 = D_1F80000A;
 
-  RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F800014 + 1,
-                (SVECTOR *)&D_1F800014 + 2, (SVECTOR *)&D_1F800014 + 3,
+  RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&scratchpadVectors + 1,
+                (SVECTOR *)&scratchpadVectors + 2, (SVECTOR *)&scratchpadVectors + 3,
                 (long *)&primitive->x0, (long *)&primitive->x1,
                 (long *)&primitive->x2, (long *)&primitive->x3, &depth,
                 &flag);

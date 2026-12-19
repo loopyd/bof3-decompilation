@@ -48,7 +48,7 @@ void renderSlidingAmountSummary(s32 entryId, s32 amount, s32 slideCount) {
     for (index = 0; index < 12; index++) *textCursor++ = D_801E28D0[index];
   } else {
     index = 0;
-    labelRow = D_801C8964 + (((entryId & 0xff) + 0x38) * 18);
+    labelRow = ITEM_OBJECTS + (((entryId & 0xff) + 0x38) * 18);
     while (index < 12) {
       *textCursor = *labelRow;
       if (*labelRow == 0) {

@@ -58,7 +58,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, 0xf, texture_window);
-  func_8014E5A0(1u, 0x0cu);
+  appendRenderPrim(1u, 0x0cu);
 
   primitive = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(primitive);
@@ -100,7 +100,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   }
 
   primitive->tpage = 0x0fu;
-  func_8014E5A0(1u, 0x28u);
+  appendRenderPrim(1u, 0x28u);
   x = ((s32)width16 - 4) >> 1;
 
   primitive = (POLY_FT4*)g_PrimCursor;
@@ -135,7 +135,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   }
 
   primitive->tpage = 0x0fu;
-  func_8014E5A0(1u, 0x28u);
+  appendRenderPrim(1u, 0x28u);
 
   primitive = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(primitive);
@@ -168,7 +168,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   }
 
   primitive->tpage = 0x0fu;
-  func_8014E5A0(1u, 0x28u);
+  appendRenderPrim(1u, 0x28u);
 
   primitive = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(primitive);
@@ -207,7 +207,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   }
 
   primitive->tpage = 0x0fu;
-  func_8014E5A0(1u, 0x28u);
+  appendRenderPrim(1u, 0x28u);
 
   texture_window = (RECT*)g_PrimCursor;
   g_PrimCursor = (u8*)(texture_window + 1);
@@ -222,7 +222,7 @@ void renderPanelStrip(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4) {
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, 0xf, texture_window);
-  func_8014E5A0(1u, 0x0cu);
+  appendRenderPrim(1u, 0x0cu);
   func_801AEBA0((s16)left_x, (s16)(arg1 + two), (s16)(arg2 - 4),
                 (s16)(arg3 - 4), 0);
 }

@@ -124,7 +124,7 @@ extern void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 /* Shared front-end cue helper at 0x8014ECAC: the sub-state 0x19 arm passes the
  * constant 4.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared effect-group arm helper at 0x801C16B8: the sub-state 0x1C arm runs it
  * with no arguments right after its flag request.
@@ -181,7 +181,7 @@ extern void func_801C16B8(void);
  * sub-state 0x19, sets flag 0x18, requests the context 0x85, 0x1E0000, 0x5D0000
  * with kind 0x82 and runs the front-end selection func_80161C20 (0x80161C20)
  * with (0x8F, 0x64, 8). Sub-state 0x19 waits for the progress byte to read 4,
- * runs the front-end cue helper func_8014ECAC (0x8014ECAC) with 4 and advances to
+ * runs the front-end cue helper setFrontLocalMode (0x8014ECAC) with 4 and advances to
  * sub-state 0x1A, which returns while the gate halfword is non-zero; otherwise
  * it toggles bit 0x16 of the mode halfword, clears the progress byte and the
  * effect-bank byte, queues action 0x11, stores 2 in the work byte and advances to
@@ -364,7 +364,7 @@ stepRequestingGreyingArming(
     if (g_ScenarioProgress != 4u) {
       return;
     }
-    func_8014ECAC(4);
+    setFrontLocalMode(4);
     D_80146875 = 0x1A;
     return;
   case 26:

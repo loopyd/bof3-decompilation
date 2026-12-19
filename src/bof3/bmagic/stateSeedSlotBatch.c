@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay image and
  * already bound by this target's generated undefined_syms_auto.txt. Word 0x3C is
  * the record's published position depth and byte 0xB its shared countdown. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool whose 0x78-byte stride these accesses scale by. The original
  * reaches each field as `lui $at,%hi(ADDR)` + `addu $at,$at,index*0x78` +
@@ -75,7 +75,7 @@ void stateSeedSlotBatch(void) {
   u8 index;
 
   work = g_battle_work;
-  record = D_801EB4E0;
+  record = record801EB4E0;
   *(s32 *)(work + 0x14) -= *(s32 *)(work + 0x20);
   *(s32 *)(work + 0x3C) = *(s32 *)(record + 0x3C) + *(s32 *)(work + 0x14);
   if (--work[9] == 0) {
@@ -85,10 +85,10 @@ void stateSeedSlotBatch(void) {
       slotOffset = slot << 4;
       slotOffset -= slot;
       slotOffset <<= 3;
-      published = D_801EB4E0;
+      published = record801EB4E0;
       D_801EC331[slotOffset] = 2;
       D_801EC33B[slotOffset] = index;
-      queued = D_801EB4E0;
+      queued = record801EB4E0;
       *(u32 *)&D_801EC3A4[slotOffset] = (u32)published;
       queued[0xB]++;
     }

@@ -16,12 +16,12 @@ extern u8 effectRecordTable[]; /* @source 0x801F0B38 @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared work-object pointer cell at 0x801EB4E0. It sits outside this overlay
- * image, which the generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0
+ * image, which the generated undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0
  * already names, and every other claimed source of this target that reads the
  * cell declares it the same way. The sweep saves the cell, publishes the
  * record's own work pointer into it and restores it once the record's step
  * handler returns. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* In-image work byte-1 handler table at 0x801F0AD8: the ten code pointers
  * 0x801EED14, 0x801EEDAC, 0x801EEE28, 0x801EEEA4, 0x801EEF4C, 0x801EF04C,
@@ -76,12 +76,12 @@ void callEachOccupiedIts(
     if (effectRecordTable[offset] & 1) {
       record = &effectRecordTable[offset];
       savedWork = g_battle_work;
-      savedRecord = D_801EB4E0;
+      savedRecord = record801EB4E0;
       recordWork = *(u8 **)&effectRecordTable[offset + 0x74];
       g_battle_work = record;
-      D_801EB4E0 = recordWork;
+      record801EB4E0 = recordWork;
       dispatchRecordStep();
-      D_801EB4E0 = savedRecord;
+      record801EB4E0 = savedRecord;
       g_battle_work = savedWork;
     }
   }

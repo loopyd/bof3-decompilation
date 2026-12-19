@@ -88,12 +88,12 @@ extern s16 D_801492DC;
  */
 extern u8 D_80146254;
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row the 0x11 and 0x17 arms claim at +0, +5, +0x34, +0x38 and
  * +0x3C.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared 0xA4-byte-stride effect rows: the 0x17 arm copies byte 0x0C onwards of
  * the selected row, plus its destination cells, through the bases below.
@@ -154,8 +154,8 @@ typedef struct {
 } EffectRecord;
 
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-u32 func_8019601C(void);
-s32 func_8015477C(s32 x, s32 y);
+u32 findFreeRecord(void);
+s32 sampleMapHeight(s32 x, s32 y);
 u32 func_80163EA0(void);
 void func_8015C058(void);
 void func_8015B580(u32 arg0, s32 arg1);
@@ -209,9 +209,9 @@ void func_801A78F8(void);
  *           object-row byte 0x80143F1F; 0x10, at progress 1, drives the overlay
  *           move helper claimSignedVectorRecord with action 0x31 over the shared position
  *           halfwords and hands 0x9F to func_80161BBC; 0x11, at progress 9,
- *           claims the free 0x74-byte field record func_8019601C answers,
+ *           claims the free 0x74-byte field record findFreeRecord answers,
  *           seeds its state, row byte, two coordinates and the distance
- *           func_8015477C reports; 0x12 starts the 0x78-frame beat. Sub-state
+ *           sampleMapHeight reports; 0x12 starts the 0x78-frame beat. Sub-state
  *           0x14 starts action 0x22 once the shared flag halfword D_80143C40 is
  *           clear and publishes front-end phase 2; 0x15 hands 0x0B and 1 to
  *           dispatchSceneHandler and yieldCallbackSlotScheduler and publishes phase 6; 0x16 raises
@@ -231,7 +231,7 @@ void func_801A78F8(void);
  *           the selection byte to func_80161D74 and advances to 0x20. The body
  *           takes no arguments, returns nothing and uses a 0x20-byte frame that
  *           keeps $ra at 0x1C and $s0 at 0x18, $s0 holding the field-record
- *           pointer across the func_8015477C call while the scratchpad index
+ *           pointer across the sampleMapHeight call while the scratchpad index
  *           pointer stays in $a0 across the two walk loops. The jump table is
  *           placed by the matching section-placement row for the .rodata
  *           section at 0x801F6F54.
@@ -378,15 +378,15 @@ void statePrimary7Steps(void) {
     if (g_ScenarioProgress != 9) {
       return;
     }
-    row = func_8019601C();
+    row = findFreeRecord();
     if (row != 0xFF) {
-      rec = D_80143FC8 + (u32)row * 0x74u;
+      rec = recordTable + (u32)row * 0x74u;
       *(u32*)(rec + 0x34) = 0x1C8000;
       rec[0] = 1;
       rec[5] = 0x97;
       *(u32*)(rec + 0x38) = 0x268000;
       *(u32*)(rec + 0x3C) =
-          (func_8015477C(*(s32*)(rec + 0x34), 0x268000) << 16) + 0x800000;
+          (sampleMapHeight(*(s32*)(rec + 0x34), 0x268000) << 16) + 0x800000;
     }
     D_80146875 = 0x12;
     return;
@@ -476,18 +476,18 @@ void statePrimary7Steps(void) {
       *walk = *walk + 1;
     }
     D_8014832E = 0x1F;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146876 = 0x40;
     D_80146875 = 0x18;
-    row = func_8019601C();
+    row = findFreeRecord();
     if (row != 0xFF) {
-      rec = D_80143FC8 + (u32)row * 0x74u;
+      rec = recordTable + (u32)row * 0x74u;
       *(u32*)(rec + 0x34) = 0x1C8000;
       rec[0] = 1;
       rec[5] = 0x98;
       *(u32*)(rec + 0x38) = 0x268000;
       *(u32*)(rec + 0x3C) =
-          (func_8015477C(*(s32*)(rec + 0x34), 0x268000) << 16) + 0x800000;
+          (sampleMapHeight(*(s32*)(rec + 0x34), 0x268000) << 16) + 0x800000;
     }
     return;
   }

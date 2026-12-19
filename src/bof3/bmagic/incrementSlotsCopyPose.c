@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC338[]; /* @source 0x801EC338 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
@@ -44,7 +44,7 @@ void incrementSlotsCopyPose(void) {
         slotWork = g_battle_work;
         D_801EC331[index] = 0;
         D_801EC33B[index] = 0;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         *(u8 **)&D_801EC3A4[index] = slotWork;
         selector = record[8];
         D_801EC339[index] = 0;
@@ -58,7 +58,7 @@ void incrementSlotsCopyPose(void) {
         slotWork = g_battle_work;
         D_801EC331[index] = 0;
         D_801EC33B[index] = 1;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         *(u8 **)&D_801EC3A4[index] = slotWork;
         selector = record[8];
         D_801EC339[index] = 0;

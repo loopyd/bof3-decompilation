@@ -7,7 +7,7 @@ extern u8 D_801F4D7E[];
 
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F30F0
  * @behavior Snapshots the work-record byte 0x0B into byte 0x07, then acts on
@@ -89,6 +89,6 @@ reset:
   record[0x48] = state;
   scratchpadWorkPointer[0x09] = 8;
 request:
-  func_8014D6B8(resource);
+  selectActiveWorkSequence(resource);
   scratchpadWorkPointer[0x01] = state;
 }

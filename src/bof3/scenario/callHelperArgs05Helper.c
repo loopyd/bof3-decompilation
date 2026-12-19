@@ -12,7 +12,7 @@ void func_801C1630(void);
  * stored at 0x801FE4C8, 0-based entry 15 of the 22-entry in-image code-pointer
  * list at 0x801FE48C (0x801FDD7C ... 0x801FE38C) that the overlay dispatcher
  * func_801FDD14 indexes with the signed byte returned by
- * func_801A7AD8(0x801FE478, 4) and then calls with no arguments, so the overlay
+ * findPendingWorldRecord(0x801FE478, 4) and then calls with no arguments, so the overlay
  * invokes it indirectly and no in-image jal targets it; the list is terminated
  * by a null word at 0x801FE4E4. The 48 bytes are the same three-call shape as
  * the adjacent in-image entries 14

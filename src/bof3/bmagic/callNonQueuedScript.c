@@ -47,7 +47,7 @@ extern u8 D_801EB631[]; /* @source 0x801EB631 @kind table */
  * exact sibling lift setGlobalWorkByteBToFFAtWorkByte2State5ThenAdvance
  * WorkByte2WhenHelperReadyBmagicMagic00800_801F1400 writes through the same
  * declaration. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Byte counter of the shared queued-slot store in main RAM, outside this
  * overlay's image: decremented in place and then used as the index of the three
@@ -74,7 +74,7 @@ u8 checkBattlerInactiveFlag4000(u8 arg0);
 /* Resource request helper of the main executable at 0x8014D6B8, outside this
  * overlay's image. The original completes its single argument with andi 0xFF,
  * so the parameter is byte wide here. */
-void func_8014D6B8(u8 arg0);
+void selectActiveWorkSequence(u8 arg0);
 
 /* Enemy script helper of the main executable at 0x801E257C, outside this
  * overlay's image: it publishes the enemy work record indexed by its first
@@ -115,7 +115,7 @@ u8 lookupParticipantCountdown(void);
  *           reads 6 the frame ends with no state written. In every other case
  *           it branches on the acting battler byte 0x80146374: below 3 (a party
  *           slot) it requests the resource for work byte 8 plus 0xC through
- *           func_8014D6B8, decrements the byte counter 0x80145A00 in place and
+ *           selectActiveWorkSequence, decrements the byte counter 0x80145A00 in place and
  *           zeroes the entry at the new count in the word array 0x80145A04 and
  *           in the two halfword arrays 0x80145A54 and 0x80145A7C; for 3 and
  *           above (an enemy panel slot) it stores 0xFF into work byte 0x4B and
@@ -169,7 +169,7 @@ void callNonQueuedScript(void) {
         return;
       }
       if (D_80146374 < 3) {
-        func_8014D6B8(g_battle_work[8] + 0xC);
+        selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
         *(u16 *)&D_80145A54[slot * 2] = 0;
@@ -187,7 +187,7 @@ void callNonQueuedScript(void) {
         return;
       }
       if (D_80146374 < 3) {
-        func_8014D6B8(g_battle_work[8] + 0xC);
+        selectActiveWorkSequence(g_battle_work[8] + 0xC);
         slot = --D_80145A00;
         *(u32 *)&D_80145A04[slot * 4] = 0;
         *(u16 *)&D_80145A54[slot * 2] = 0;
@@ -201,7 +201,7 @@ void callNonQueuedScript(void) {
       next = work[2] + 1;
     }
   } else {
-    D_801EB4E0[0xB] = 0xFF;
+    record801EB4E0[0xB] = 0xFF;
     work = g_battle_work;
     next = 6;
   }

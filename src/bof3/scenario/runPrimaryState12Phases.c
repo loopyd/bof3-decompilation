@@ -58,7 +58,7 @@ void func_8015D404(u32 arg0, s32 arg1);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_80150224(s32 action_id);
 void func_801667A4(s32 arg0);
@@ -166,7 +166,7 @@ void runPrimaryState12Phases(
 
     case 6:
       if (g_ScenarioProgress == 0x1D) {
-        func_8014ECAC(4);
+        setFrontLocalMode(4);
         D_80146875 = 7u;
       }
       break;
@@ -236,7 +236,7 @@ void runPrimaryState12Phases(
         func_801BE1B0(3u);
         func_8015B580(D_8014686C, 0);
         D_80146875 = 0x10;
-        func_8014ECAC(0x0D);
+        setFrontLocalMode(0x0D);
       }
       break;
 

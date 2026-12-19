@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer;
  * band counter passes its last band, and other overlay steps raise it.
  * @source 0x8014933B @kind data
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Block drawer at 0x801F4E70, still unlifted assembly inside this target, so
  * only its prototype is declared. It draws the four-way block set that the
@@ -65,7 +65,7 @@ void renderBandCycleClose(
   bandCursor = scratchpadWorkPointer;
   bandTicks = bandCursor[9];
   if ((u8)(bandTicks / 5) == 3) {
-    D_8014933B = 0;
+    modeAt8014933 = 0;
     bandCursor[9] = 1;
     stepCursor = scratchpadWorkPointer;
     stepCursor[2]++;

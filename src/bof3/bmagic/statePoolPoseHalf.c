@@ -24,13 +24,13 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * word triplet 0x34, 0x38 and 0x3C of this same cell into the scratchpad work
  * object, so the body repeats an established copy rather than a new role. Splat
  * binds the address through the generated symbol table row of this target. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Enemy work record pointer in main RAM that the main program publishes and the
  * battle overlays read back. Byte 0xF0 of that record is compared here against
  * 0x29; nothing else in this target reads the byte, so its role stays
  * address-anchored. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* Shared main-RAM byte used here only as a two-state selector: the body tests it
  * for zero before the second queued action slot is claimed. Its role is not
@@ -134,8 +134,8 @@ void statePoolPoseHalf(
     D_801EFF3E[offset] = 0;
   }
 
-  g_battle_work[8] = D_801EB4E0[8];
-  record = D_801EB4E0;
+  g_battle_work[8] = record801EB4E0[8];
+  record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);
@@ -146,7 +146,7 @@ void statePoolPoseHalf(
   D_801EC331[offset] = 0;
   *(u32 *)&D_801EC3A4[offset] = (u32)published;
 
-  if ((D_801462EA != 0) && (D_801EB4E8[0xF0] == 0x29)) {
+  if ((D_801462EA != 0) && (battleCurrentEnemyWork[0xF0] == 0x29)) {
     offset = (u8)claimFreeActionSlot(1u, 0x32u) * 0x78u;
     published = g_battle_work;
     D_801EC331[offset] = 1;

@@ -8,7 +8,7 @@
  *           halfword D_80148628 = D_801483E8 + 5 and the y halfword
  *           D_8014862A = D_801483EA + 16 * D_801483EE + 0x1A), then steps the
  *           three-value row index D_801483EE with the direction bits of the
- *           pad state D_80145AA8 masked by 0x5000: bit 0x1000 decrements the
+ *           pad state GAME_FRONT_PAD_STATE masked by 0x5000: bit 0x1000 decrements the
  *           index and wraps a decrement below zero back to 2, bit 0x4000
  *           increments it and wraps a count above two back to zero, and both
  *           arms play cue 0x101. When the pad state then shares the confirm
@@ -34,7 +34,7 @@ void stepShopCommandSubstep(void) {
   D_80148340 = 0x18;
   D_80148628 = (u16)D_801483E8 + 5;
   D_8014862A = (u16)D_801483EA + (D_801483EE * 16 + 0x1A);
-  direction = func_8014E640(D_80145AA8 & 0x5000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x5000);
 
   if (direction & 0x1000) {
     func_8015DF18(0x101);
@@ -50,7 +50,7 @@ void stepShopCommandSubstep(void) {
     }
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     func_8015DF18(0x103);
     row = D_801483EE;
     if ((u8)row == 0) {
@@ -61,7 +61,7 @@ void stepShopCommandSubstep(void) {
     } else {
       dispatchCommand(row);
     }
-  } else if (D_80145AA8 & D_80145AC4) {
+  } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x102);
     func_8015DF18(0x106);
     D_801483E4 = 0;

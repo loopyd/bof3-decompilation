@@ -17,7 +17,7 @@ extern s16 D_1F800004; /* @source 0x1F800004 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, so the name needs no map row. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Paired sine/cosine table samplers in the shared main executable, declared at
  * their own addresses as target-local prototypes: they lie outside this
@@ -69,10 +69,10 @@ void incrementProjectPairAngle(void) {
     *angle = direction << 9;
     sample = mathSineFixed((s16)(direction << 9));
     work2 = g_battle_work;
-    *(s32 *)(work2 + 0x34) = *(s32 *)(D_801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
+    *(s32 *)(work2 + 0x34) = *(s32 *)(record801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
     sample = mathCosineFixed(*angle);
     work3 = g_battle_work;
-    *(s32 *)(work3 + 0x38) = *(s32 *)(D_801EB4E0 + 0x38) + sample * *(s32 *)(work3 + 0x0C);
+    *(s32 *)(work3 + 0x38) = *(s32 *)(record801EB4E0 + 0x38) + sample * *(s32 *)(work3 + 0x0C);
     counter = work3[9] - 1;
     work3[9] = counter;
     if (counter == 0) {

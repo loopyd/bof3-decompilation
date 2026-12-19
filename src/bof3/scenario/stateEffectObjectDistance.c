@@ -17,7 +17,7 @@ extern u8* D_801FDFBC;
  * sees as a word return.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F7638
  * @behavior Overlay handler and word 0 of the four-word in-image code-pointer
@@ -27,7 +27,7 @@ extern s32 func_8015477C(s32 x, s32 y);
  * zero; no in-image `jal` reaches the address and that run word is the only
  * image word naming it. It loads the work-object pointer cell at 0x1F800044
  * before it creates its frame and passes that object's signed words at 0x34 and
- * 0x38 to the shared main-executable distance helper func_8015477C, which reads
+ * 0x38 to the shared main-executable distance helper sampleMapHeight, which reads
  * them as a 16.16 coordinate pair. Through a second read of the pointer cell it
  * stores the helper's answer shifted left by 16 into the object's word at 0x3C,
  * so the object carries the pair's distance in 16.16 form, and it copies that
@@ -77,7 +77,7 @@ void stateEffectObjectDistance(
   u32 pad[4];
 
   work = workPointerCell;
-  distance = func_8015477C(*(s32*)(work + 0x34), *(s32*)(work + 0x38));
+  distance = sampleMapHeight(*(s32*)(work + 0x34), *(s32*)(work + 0x38));
   saved = workPointerCell;
   *(s32*)(saved + 0x3C) = distance << 16;
   PSX_REF(s32, 0x800E5148u) = *(s32*)(saved + 0x34);

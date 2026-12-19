@@ -54,7 +54,7 @@ typedef struct World00Area016Scratch {
 } World00Area016Scratch;
 
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* @source 0x1F800044 @kind unknown */
 extern volatile World00Area016Scratch* scratchpadWorkPointer;
 /* @source 0x801F4D7C @kind unknown */
@@ -87,9 +87,9 @@ extern World00Area016Handler D_801F51D0[];
 /* @source 0x801F51AC @kind unknown */
 extern World00Area016Handler D_801F51AC[];
 /* @source 0x80104000 @kind unknown */
-extern u8 D_80104000;
+extern u8 stampRowStride;
 /* @source 0x80104001 @kind unknown — resident AREA016 map height (the width is
- * D_80104000; the same pair is evidenced by `emi/etc/game/00`). */
+ * stampRowStride; the same pair is evidenced by `emi/etc/game/00`). */
 extern u8 D_80104001;
 /* @source 0x80143B90 @kind unknown */
 extern u16 D_80143B90;
@@ -100,15 +100,15 @@ extern u32 D_80143E6C;
 /* @source 0x80143F10 @kind unknown */
 extern u16 D_80143F10;
 /* @source 0x80143FC8 @kind bss */
-extern World00Area016Record D_80143FC8[];
+extern World00Area016Record recordTable[];
 /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC[];
+extern u8 fairyProgress[];
 /* @source 0x801448ED @kind unknown */
 extern u8 D_801448ED;
 /* @source 0x8014496D @kind unknown */
-extern u8 D_8014496D;
+extern u8 stampGateRecordId;
 /* @source 0x80144FE4 @kind unknown */
 extern u8 D_80144FE4[];
 /* @source 0x801454F2 @kind unknown */
@@ -136,7 +136,7 @@ extern u16 D_80146258;
 /* @source 0x8014625A @kind unknown */
 extern u16 D_8014625A;
 /* @source 0x80146870 @kind unknown */
-extern s8 D_80146870;
+extern s8 scenarioState;
 /* @source 0x80146871 @kind unknown */
 extern u8 D_80146871;
 /* @source 0x801490A8 @kind unknown */
@@ -146,7 +146,7 @@ extern s8 areaMode;
 /* @source 0x801490D8 @kind unknown */
 extern u8 D_801490D8[];
 /* @source 0x801490E4 @kind unknown */
-extern u8 D_801490E4[];
+extern u8 itemNameTerminator[];
 /* @source 0x801492D8 @kind unknown — rotation seed handed to `RotMatrix` by
  * renderAnchorQuadPanel. Declared as a named object so the address is
  * expanded through the shared map symbol, as the original does. */
@@ -156,7 +156,7 @@ extern s16 D_8014930A;
 /* @source 0x8014930E @kind unknown */
 extern s16 D_8014930E;
 /* @source 0x8014931C @kind unknown */
-extern u32 D_8014931C;
+extern u32 stampMapBase;
 /* @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
 /* @source 0x80010008 @kind unknown */
@@ -182,22 +182,22 @@ extern u8 D_801F51E0[];
 void func_8014D260(void);
 void func_8014D290(void);
 void queueUnprojectedActiveWork(void);
-void func_8014D6B8(u32 flag);
+void selectActiveWorkSequence(u32 flag);
 s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void applyMainLookupRecord(s32 arg0);
 void appendRenderPrim(u8 arg0, u8 arg1);
-void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 void func_80150224(s32 arg0);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 void* func_801559AC(s32 arg0, s32 arg1);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8015C058(void);
 void func_8015C088(void);
-u8*  func_80165D48(s32 arg0, u8 arg1);
+u8*  getEquipRecordBase(s32 arg0, u8 arg1);
 u8   func_801B6610(s16 arg0, s16 arg1);
 void stateClearWorkHead(void);
-u8   func_8019601C(void);
-s16  func_8015477C(s32 arg0, s32 arg1);
+u8   findFreeRecord(void);
+s16  sampleMapHeight(s32 arg0, s32 arg1);
 /* @source 0x8019A194 */
 u8   queryWorldSlotIndex(void);
 

@@ -84,10 +84,10 @@ s32 resolveBattlerDamageAmount(u8 attacker, u8 target, u16 kind_mask) {
   }
 
   if (attacker < 3u) {
-    if ((D_80145FB8[attacker].flags_00 & 0x40u) != 0u) {
+    if ((battlerFlagRecords[attacker].flags_00 & 0x40u) != 0u) {
       u16* acc = &D_801EC30C;
       *acc += *acc * D_80145E90[attacker].unk_138 / 2;
-      D_80145FB8[attacker].flags_00 &= 0xffffffbfu;
+      battlerFlagRecords[attacker].flags_00 &= 0xffffffbfu;
       D_80145E90[attacker].unk_138 = 0;
     }
   } else {

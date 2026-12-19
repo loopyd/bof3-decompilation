@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_1F800000;
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FCE[];
 extern u8 D_80143FD1[];
@@ -9,9 +9,9 @@ extern u8 D_80143FD4[];
 extern u8 D_80143FD8[];
 extern u8 D_80143FF6[];
 extern u8 D_80143FF8[];
-extern u8 D_80143FFC[];
-extern u8 D_80144000[];
-extern u8 D_80144004[];
+extern u8 effectGridXCoordinates[];
+extern u8 effectGridYCoordinates[];
+extern u8 effectRowGridSamples[];
 extern u8 D_8014402C[];
 extern u8 D_80144030[];
 extern u8 D_80144034[];
@@ -19,7 +19,7 @@ extern u8 D_80145029[];
 extern u8 D_80145E9B;
 extern u16 D_80145EBE;
 extern u16 D_80145EC0;
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 extern u32 D_8014686C;
 extern s32 D_801468BC;
 extern s32 D_801468C0;
@@ -32,7 +32,7 @@ extern s16 D_801492DA;
 extern s16 D_801492DC;
 extern u8 g_ScenarioProgress;
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 void func_8015DF18(u32 cue);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_801C601C(s32 arg0);
@@ -45,16 +45,16 @@ void seedMatchedCueRecords(void);
 /* @source 0x801FB914
  * @behavior Overlay primary-state handler switching the shared sub-state byte
  * D_80146875 over thirteen cases. State 0 claims a table record through
- * func_8019601C, publishes it at D_80145E9B and seeds its 0x74-byte row with
+ * findFreeRecord, publishes it at D_80145E9B and seeds its 0x74-byte row with
  * occupancy 1, selector 6, byte 6 = 1, cleared word 0x0C, the table byte
- * D_80181B28[D_80145F09] into word 0x10, D_80145EBE and D_80145EC0 into
+ * D_80181B28[workRecordField79Table] into word 0x10, D_80145EBE and D_80145EC0 into
  * halfwords 0x2E and 0x30, then advances to 1. State 1, while the published
  * row's occupancy bit is clear, sets g_ScenarioProgress to 1, calls
  * func_801C601C(0) and advances to 2. State 2 at progress 2 calls
  * func_801BFE34(0x4A0000, 0x220000, 0x1E), func_801BE1B0(0)
  * and advances to 3. State 3 at progress 9 queues func_80161CD0(D_80145029,
  * 0x64, 8) and advances to 4. State 4 at progress 0x0A claims a record through
- * func_8019601C published at scratchpad D_1F800000 and seeds its row with
+ * findFreeRecord published at scratchpad D_1F800000 and seeds its row with
  * occupancy 1, selector 0x3B, word 0x34 = D_801468BC, word 0x38 = D_801468C0
  * and word 0x3C = D_801468C4 + 0x01000000, arms D_80146876 with 0x8C and
  * advances to 5. State 5 decrements D_80146876 while it is non-zero, otherwise
@@ -83,16 +83,16 @@ void runSceneEventSwitch(void) {
 
   switch (D_80146875) {
     case 0:
-      index = func_8019601C();
+      index = findFreeRecord();
       state_cell = &D_80145E9B;
       *state_cell = index;
       if (index != 0xFF) {
-        D_80143FC8[(u32)(*state_cell) * 0x74u] = 1;
+        recordTable[(u32)(*state_cell) * 0x74u] = 1;
         D_80143FCD[(u32)(*state_cell) * 0x74u] = 6;
         D_80143FCE[(u32)(*state_cell) * 0x74u] = 1;
         *(s32*)(D_80143FD4 + (u32)(*state_cell) * 0x74u) = 0;
         *(s32*)(D_80143FD8 + (u32)(*state_cell) * 0x74u) =
-            D_80181B28[D_80145F09];
+            D_80181B28[workRecordField79Table];
         *(u16*)(D_80143FF6 + (u32)(*state_cell) * 0x74u) = D_80145EBE;
         *(u16*)(D_80143FF8 + (u32)(*state_cell) * 0x74u) = D_80145EC0;
         D_80146875 = 1;
@@ -100,7 +100,7 @@ void runSceneEventSwitch(void) {
       break;
 
     case 1:
-      if ((D_80143FC8[(u32)D_80145E9B * 0x74u] & 1) == 0) {
+      if ((recordTable[(u32)D_80145E9B * 0x74u] & 1) == 0) {
         g_ScenarioProgress = 1;
         func_801C601C(0);
         D_80146875 = 2;
@@ -124,16 +124,16 @@ void runSceneEventSwitch(void) {
 
     case 4:
       if (g_ScenarioProgress == 0xA) {
-        index = func_8019601C();
+        index = findFreeRecord();
         scratch_cell = &D_1F800000;
 
         *scratch_cell = index;
         if (index != 0xFF) {
-          D_80143FC8[(u32)index * 0x74u] = 1;
+          recordTable[(u32)index * 0x74u] = 1;
           D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x3B;
-          *(s32*)(D_80143FFC + (u32)(*scratch_cell) * 0x74u) = D_801468BC;
-          *(s32*)(D_80144000 + (u32)(*scratch_cell) * 0x74u) = D_801468C0;
-          *(s32*)(D_80144004 + (u32)(*scratch_cell) * 0x74u) =
+          *(s32*)(effectGridXCoordinates + (u32)(*scratch_cell) * 0x74u) = D_801468BC;
+          *(s32*)(effectGridYCoordinates + (u32)(*scratch_cell) * 0x74u) = D_801468C0;
+          *(s32*)(effectRowGridSamples + (u32)(*scratch_cell) * 0x74u) =
               D_801468C4 + 0x01000000;
           D_80146876 = 0x8C;
           D_80146875 = 5;
@@ -144,11 +144,11 @@ void runSceneEventSwitch(void) {
     case 5: {
       u16* timer = &D_80146876;
       if (*timer == 0) {
-        index = func_8019601C();
+        index = findFreeRecord();
         scratch_cell = &D_1F800000;
         *scratch_cell = index;
         if (index != 0xFF) {
-          D_80143FC8[(u32)index * 0x74u] = 1;
+          recordTable[(u32)index * 0x74u] = 1;
           D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x13;
           *(s32*)(D_8014402C + (u32)(*scratch_cell) * 0x74u) = -0x33E;
           *(s32*)(D_80144030 + (u32)(*scratch_cell) * 0x74u) = D_801492DA;
@@ -182,12 +182,12 @@ void runSceneEventSwitch(void) {
 
     case 8:
       if (g_ScenarioProgress == 0xE) {
-        index = func_8019601C();
+        index = findFreeRecord();
         scratch_cell = &D_1F800000;
 
         *scratch_cell = index;
         if (index != 0xFF) {
-          D_80143FC8[(u32)index * 0x74u] = 1;
+          recordTable[(u32)index * 0x74u] = 1;
           D_80143FCD[(u32)(*scratch_cell) * 0x74u] = 0x13;
           *(s32*)(D_8014402C + (u32)(*scratch_cell) * 0x74u) = -0x2AA;
           *(s32*)(D_80144030 + (u32)(*scratch_cell) * 0x74u) = D_801492DA;

@@ -84,7 +84,7 @@ segments:
     - c
     - publishWorkBaseGate
     - '@source: src/bof3/world/publishWorkBaseGate.c'
-    - '@behavior: Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte areaMode equals 1, publishes the D_80145E90 work base as the scratchpad cursor at 0x1F800044, requests resource 0x80 through func_8014D6B8, and restores the previously published cursor.'
+    - '@behavior: Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte areaMode equals 1, publishes the D_80145E90 work base as the scratchpad cursor at 0x1F800044, requests resource 0x80 through selectActiveWorkSequence, and restores the previously published cursor.'
   - - 2720
     - c
     - setProgress5GateClear
@@ -124,22 +124,22 @@ segments:
     - c
     - spawnEntryQuarterTurn
     - '@source: src/bof3/world/spawnEntryQuarterTurn.c'
-    - '@behavior: Copies the work record published at the scratchpad cursor 0x1F800044 into the front-end record table at 0x80143FC8: stores the free-record index returned by func_8019601C into cursor byte 0x0B and, when that byte is not 0xFF, marks the selected 0x74-byte record occupied (byte 0x00 set to 1), writes 0x50 into its byte 0x05 and 0x78 into its byte 0x09, copies cursor byte 0x08 into record byte 0x06, and copies the cursor words at 0x34, 0x38 and 0x3C into the same record words, adding 0x4000 to the 0x38 word and 0x1000000 to the 0x3C word.'
+    - '@behavior: Copies the work record published at the scratchpad cursor 0x1F800044 into the front-end record table at 0x80143FC8: stores the free-record index returned by findFreeRecord into cursor byte 0x0B and, when that byte is not 0xFF, marks the selected 0x74-byte record occupied (byte 0x00 set to 1), writes 0x50 into its byte 0x05 and 0x78 into its byte 0x09, copies cursor byte 0x08 into record byte 0x06, and copies the cursor words at 0x34, 0x38 and 0x3C into the same record words, adding 0x4000 to the 0x38 word and 0x1000000 to the 0x3C word.'
   - - 4120
     - c
     - spawnEntryWorkLink
     - '@source: src/bof3/world/spawnEntryWorkLink.c'
-    - '@behavior: Stores the free-record index returned by func_8019601C into byte 0x0B of the current work record published at the scratchpad cursor 0x1F800044 and, when that byte is not 0xFF, marks the front-end record it selects at 0x80143FC8 as occupied (record byte 0x00 set to 1), writes 0x4F into the record byte 0x05, and stores the index of the current work record (the 0x80146884 minus 0x80146888 pointer difference) in the record byte 0x0B.'
+    - '@behavior: Stores the free-record index returned by findFreeRecord into byte 0x0B of the current work record published at the scratchpad cursor 0x1F800044 and, when that byte is not 0xFF, marks the front-end record it selects at 0x80143FC8 as occupied (record byte 0x00 set to 1), writes 0x4F into the record byte 0x05, and stores the index of the current work record (the 0x80146884 minus 0x80146888 pointer difference) in the record byte 0x0B.'
   - - 4392
     - c
     - spawnEntryKindTag
     - '@source: src/bof3/world/spawnEntryKindTag.c'
-    - '@behavior: Stores the free-record index returned by func_8019601C into byte 0x0B of the current work record published at the scratchpad cursor 0x1F800044 and, when that byte is not 0xFF, marks the front-end record it selects at 0x80143FC8 as occupied (record byte 0x00 set to 1) and writes 0x4E into the record byte 0x05.'
+    - '@behavior: Stores the free-record index returned by findFreeRecord into byte 0x0B of the current work record published at the scratchpad cursor 0x1F800044 and, when that byte is not 0xFF, marks the front-end record it selects at 0x80143FC8 as occupied (record byte 0x00 set to 1) and writes 0x4E into the record byte 0x05.'
   - - 4556
     - c
     - spawnEntryHalfTurn
     - '@source: src/bof3/world/spawnEntryHalfTurn.c'
-    - '@behavior: Copies the work record published at the scratchpad cursor 0x1F800044 into the front-end record table at 0x80143FC8: stores the free-record index returned by func_8019601C into cursor byte 0x0B and, when that byte is not 0xFF, marks the selected 0x74-byte record occupied (byte 0x00 set to 1), writes 0x50 into its byte 0x05, copies cursor byte 0x08 into record byte 0x06, copies the cursor words at 0x34, 0x38 and 0x3C into the same record words adding 0x8000 to the 0x38 word and 0x1000000 to the 0x3C word, and writes 0x3C into record byte 0x09.'
+    - '@behavior: Copies the work record published at the scratchpad cursor 0x1F800044 into the front-end record table at 0x80143FC8: stores the free-record index returned by findFreeRecord into cursor byte 0x0B and, when that byte is not 0xFF, marks the selected 0x74-byte record occupied (byte 0x00 set to 1), writes 0x50 into its byte 0x05, copies cursor byte 0x08 into record byte 0x06, copies the cursor words at 0x34, 0x38 and 0x3C into the same record words adding 0x8000 to the 0x38 word and 0x1000000 to the 0x3C word, and writes 0x3C into record byte 0x09.'
   - - 4972
     - data
     - T_801F3F6C

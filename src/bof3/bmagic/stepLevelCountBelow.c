@@ -20,7 +20,7 @@ extern u8 *D_8014638C; /* @source 0x8014638C @kind unknown */
  * needed. The same-target lift addWorkColorTripletBy16ThenDecrementGlobalWork
  * ByteBAndAdvanceWorkByte2BmagicMagic01500_801F1180 read and decremented byte
  * 0xB of the same record. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -40,7 +40,7 @@ extern u8 D_801F1640[][2]; /* @source 0x801F1640 @kind data */
  * image. Splat binds the address through the generated undefined-funcs map, so
  * no map row is needed. The sibling lifts of this target call it for its side
  * effect and discard the byte it returns, as this body does. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable helper, outside every payload. Its role is not
  * established, so the raw address name stays and no map row is needed. This
@@ -127,7 +127,7 @@ void stepLevelCountBelow(void) {
     work[9]--;
   }
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   func_800AF4A0(D_8014637C, 0x2000, 0);
 
   work = D_1F800044;
@@ -136,7 +136,7 @@ void stepLevelCountBelow(void) {
   if (*(s32 *)(work + 0x14) < 0) {
     if (*(s32 *)(work + 0x3C) < *(s32 *)(D_8014638C + 0x3C)) {
       if (work[0xB] != 0) {
-        D_801EB4E0[0xB]--;
+        record801EB4E0[0xB]--;
         clearQueuedSlotState();
       } else {
         work[0x5D] = 0;

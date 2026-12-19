@@ -21,7 +21,7 @@ extern s16 D_1F800018;
  * directly, which is why the anchor above and this deck are both kept.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Per-pass row table of this overlay at 0x801F5018: the two signed scale bytes
  * that size the quad through the unsigned work halfword 0x30, followed by the
@@ -224,8 +224,8 @@ void renderTexturedCellQuads(
       FIELD_REF(s16, vx, 0x1Au) = value;
       FIELD_REF(s16, vx, 0xAu) = value;
     }
-    RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2,
-                  D_1F800014 + 3, (long*)&prim->x0, (long*)&prim->x1,
+    RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                  scratchpadVectors + 3, (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     closeIndexWork = D_1F800044;
     func_80155560(((u32*)D_801F5018)[FIELD_REF(s16, closeIndexWork, 0x32u)],

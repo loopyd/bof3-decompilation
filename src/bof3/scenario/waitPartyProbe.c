@@ -4,7 +4,7 @@
 extern u32 D_8014686C;
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 
@@ -12,10 +12,10 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @behavior Overlay handler reached only indirectly: the address is word 1
  * (the word stored at 0x801FE4C0) of the 38-entry in-image code-pointer table
  * at 0x801FE4BC that callCoordinateLookup2
- * (0x801FD280) indexes with the signed byte returned by func_801A7AD8
+ * (0x801FD280) indexes with the signed byte returned by findPendingWorldRecord
  * (0x801FE474, 0x0E) and calls with jalr, so no in-image jal addresses this
  * entry and the dispatcher returns this handler signed low byte. While the
- * party byte of local work record 0 (D_80145F09, 0x80145F09) holds 5 it walks
+ * party byte of local work record 0 (workRecordField79Table, 0x80145F09) holds 5 it walks
  * a three-step chain of the two-stage wait func_8015B5D4 on the shared flag
  * word D_8014686C (0x8014686C, reloaded with lui/lw into $a0 before each
  * probe) for wait ids 0x0C, then 0x0E, then 0x0D. The first wait that reports
@@ -36,7 +36,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * waitRequestPrimaryShared
  * (0x801FD6F8) through the third wait probe and differs from it only from
  * there on, in the sub-state constant of that arm and in the still-running arm
- * that sibling spends on the shared byte D_8014933B. No shipped EMI payload
+ * that sibling spends on the shared byte modeAt8014933. No shipped EMI payload
  * under out/binaries holds a byte-identical copy of this 0x110-byte span, so
  * no clone candidate exists; the neighbouring table words keep only the
  * wait-then-request shape, which is shape evidence and not clone proof.
@@ -45,7 +45,7 @@ s32 func_8015B5D4(u32 arg0, s32 arg1);
  * @residual none
  */
 s32 waitPartyProbe(void) {
-  if (D_80145F09 == 5) {
+  if (workRecordField79Table == 5) {
     if (func_8015B5D4(D_8014686C, 0x0C) == 0) {
       SCENA09_START_AND_REQUEST_STATE6(2);
       return 1;

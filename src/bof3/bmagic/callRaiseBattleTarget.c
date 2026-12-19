@@ -12,10 +12,10 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
  * needed. The original reads record byte 0, masks it with 0xBF and stores it
  * back through one register that holds the record base. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* Shared battle target byte in main RAM, outside this overlay's image. This
  * target's generated undefined_syms_auto.txt binds the address and the
@@ -78,7 +78,7 @@ void callRaiseBattleTarget(
     void) {
   if (D_1F800044[9] == 0) {
     func_800AEF98(4, 0);
-    D_801EB4E0[0] &= 0xBF;
+    record801EB4E0[0] &= 0xBF;
     func_800A9610(D_80146384, 0x10);
     D_1F800044[1]++;
   }

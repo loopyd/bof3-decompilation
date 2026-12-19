@@ -24,7 +24,7 @@ extern u8 *D_801EC2E0; /* @source 0x801EC2E0 @kind unknown */
  * 0x801EEEDC declare the same zero-extended byte prototype, and every one of
  * those sites tests only the returned byte, so its role stays address-anchored
  * and no map row is added here. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x800C1A84
  * @behavior Step handler of this overlay work state machine: it publishes word
@@ -32,7 +32,7 @@ extern u8 func_8014DAEC(void);
  *           work-object pointer, into the scratchpad work-object pointer cell
  *           0x1F800044 while keeping the cell's previous value in a
  *           callee-saved register, calls the shared readiness helper
- *           func_8014DAEC and tests only the zero-extended low byte of its
+ *           stepActiveWorkSequence and tests only the zero-extended low byte of its
  *           answer; on non-zero it increments byte 1 of the work object that
  *           was published before this call, on zero it writes nothing more, and
  *           either way it restores the cell to the saved pointer. Byte 1 of the
@@ -58,7 +58,7 @@ void publishSavedPointerPrevious(
 
   previous = g_battle_work;
   g_battle_work = *(u8 **)(D_801EC2E0 + 0x74);
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     previous[1] = previous[1] + 1;
   }
   g_battle_work = previous;

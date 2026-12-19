@@ -8,16 +8,16 @@ extern int sprintf(char* buffer, const char* format, ...);
 
 /* Shared EXE helpers of the equipment record and icon path. func_80165E04
  * answers the palette byte the overlay table 0x801F0CD4 is indexed with;
- * func_80165D48 answers the twelve-byte name for the same type/index pair;
+ * getEquipRecordBase answers the twelve-byte name for the same type/index pair;
  * func_801AF20C answers the shading value the name is submitted with. Only
- * func_80165D48 is declared elsewhere in the tree (u8* func_80165D48(s32, u8)),
+ * getEquipRecordBase is declared elsewhere in the tree (u8* getEquipRecordBase(s32, u8)),
  * so the other two keep their address-anchored prototypes here. */
 extern u32 func_80165E04(s32 arg0, u8 arg1);
-extern u8* func_80165D48(s32 arg0, u8 arg1);
+extern u8* getEquipRecordBase(s32 arg0, u8 arg1);
 extern u32 func_801AF20C(const void* arg0);
 extern void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* @source 0x801F0A74
  * @behavior Battle-end counted-list entry drawer: refuses to draw unless both
@@ -26,13 +26,13 @@ extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
  *   the entry (indexed by func_80165E04 over the id split into its high byte
  *   and its low byte) is handed to func_801AEA80 together with the entry
  *   anchor, the anchor's row stepped down by two and the caller's last byte;
- *   the name func_80165D48 answers for the same split id is submitted at the
- *   anchor stepped right by ten through func_8014F800, with the id's high byte
+ *   the name getEquipRecordBase answers for the same split id is submitted at the
+ *   anchor stepped right by ten through drawEncodedTextAt, with the id's high byte
  *   as the alignment and func_801AF20C of the name as the shading value. When
  *   the count is two or more it is formatted through the overlay "*%2d" at
  *   0x801EEC50 into the shared text buffer 0x80145AD4 and that buffer is
  *   submitted at the anchor stepped right by 0x6D on the row stepped down by
- *   two through func_80150098, once more with the id's high byte as the
+ *   two through drawGlyphString, once more with the id's high byte as the
  *   alignment. The 0x40-byte frame keeps $ra and $s0-$s7 across the six calls
  *   and carries no stack arguments of its own.
  * @status partial
@@ -65,11 +65,11 @@ void renderCountedListEntry(s16 x, s16 y, s32 flags, u32 item_type,
   }
   func_801AEA80((u16)x, (u16)(y + 2),
                 D_801F0CD4[func_80165E04(item_type & 0xff, item_index) & 0xff], arg6);
-  name = func_80165D48(item_type & 0xff, item_index);
-  func_8014F800((s16)(x + 0xa), (s16)y, flags & 0xff,
+  name = getEquipRecordBase(item_type & 0xff, item_index);
+  drawEncodedTextAt((s16)(x + 0xa), (s16)y, flags & 0xff,
                 func_801AF20C(name) & 0xff, (u32)name);
   if (cnt >= 2) {
     sprintf((char*)D_80145AD4, (const char*)D_801EEC50, cnt);
-    func_80150098((s16)(x + 0x6d), (s16)(y + 2), flags & 0xff, D_80145AD4);
+    drawGlyphString((s16)(x + 0x6d), (s16)(y + 2), flags & 0xff, D_80145AD4);
   }
 }

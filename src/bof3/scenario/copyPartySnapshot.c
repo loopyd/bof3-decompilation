@@ -9,7 +9,7 @@ void func_801C1630(void);
 extern u8 D_80146254;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80144908 @kind unknown */
 extern u8 D_80144908[];
 
@@ -30,11 +30,11 @@ extern u8 D_80144908[];
  * @residual none
  */
 /* Matching note: the scaled stride belongs in a separate `offset` local here.
- * With the stride inline in the D_80145F09 subscript gcc hoists the whole
+ * With the stride inline in the workRecordField79Table subscript gcc hoists the whole
  * symbol address into a saved register (`lui/addiu` before the loop, then
  * `addu v0,v0,a1; lbu v0,0(v0)`), which costs one instruction (measured
  * 47/55, 220 bytes). Naming the product keeps the original folded form
- * `lui $at,%hi(D_80145F09); addu $at,$at,offset; lbu %lo($at)` per iteration
+ * `lui $at,%hi(workRecordField79Table); addu $at,$at,offset; lbu %lo($at)` per iteration
  * (measured 54/54, 216 bytes, first mismatch none). The D_80144908 store keeps
  * its bare `i` subscript and already folds.
  */
@@ -48,7 +48,7 @@ void copyPartySnapshot(void) {
   if (D_80146254 != 0) {
     do {
       offset = i * 0x140;
-      party = D_80145F09[offset];
+      party = workRecordField79Table[offset];
       D_80144908[i] = party;
       slots[i] = party;
       i++;

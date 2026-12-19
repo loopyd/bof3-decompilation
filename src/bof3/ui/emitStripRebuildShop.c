@@ -5,7 +5,7 @@
  *           D_801E52F0, which the dispatcher dispatchUiPhaseTable1 selects with the UI
  *           sub-step byte D_80148652: emits the shop panel strip through
  *           renderPanelStrip with the fixed panel arguments (0x14, 0x12, 0x118,
- *           0x13) and the main-RAM CLUT-bank byte D_80144952 as the fifth
+ *           0x13) and the main-RAM CLUT-bank byte clutBank as the fifth
  *           argument. When the global gate halfword frontModeGate is set the
  *           handler returns after the strip. When the gate is clear it calls
  *           this target's record rebuild helper rebuildFieldRecordSlots with
@@ -24,7 +24,7 @@
 void emitStripRebuildShop(void) {
   s16 i;
 
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   if (frontModeGate == 0) {
     rebuildFieldRecordSlots(1);
     D_8014865B = 1;

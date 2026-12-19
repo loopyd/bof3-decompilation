@@ -15,7 +15,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 /* Shared screen matrix composed under the freshly built work-object transform.
  * This target's generated auto-symbol row binds the address, so no target-map
  * row is added. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* @source 0x801EF284
  * @behavior Transform installer called from dispatchDrawPop at 0x801EEF94
@@ -73,7 +73,7 @@ void projectInstallTransformParity(void) {
   objectPosition[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   RotTrans((SVECTOR *)objectPosition, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)objectRotation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

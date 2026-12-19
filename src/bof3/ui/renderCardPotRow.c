@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* Shaded-rectangle filler of the resident executable. */
-extern void func_801AE3F0(u16 x, u16 y, u32 width, u32 height, u32 shade,
+extern void drawFramedTexturedPanel(u16 x, u16 y, u32 width, u32 height, u32 shade,
                           u32 clut); /* @source 0x801AE3F0 */
 
 /* Text submitter of the resident executable. */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
                           u32 arg4); /* @source 0x8014F800 */
 
 /* Line-text drawer of the resident executable. */
@@ -18,7 +18,7 @@ extern int sprintf(char *buffer, const char *format, ...);
 extern void drawCardPanelBackdrop(s16 x, s16 y);
 
 /* Shared clut byte of the panels the resident executable paints. */
-extern u8 D_80144952; /* @source 0x80144952 @kind data */
+extern u8 clutBank; /* @source 0x80144952 @kind data */
 
 /* Right-aligned decimal format and the two through four digit formats of the
  * resident executable header. */
@@ -40,10 +40,10 @@ extern u8 D_801DACB4[]; /* @source 0x801DACB4 @kind data */
 /* @source 0x801D32A0
  * @behavior Draws one numeric card row at (x, y) with a width selected by the
  *           kind byte: it paints the 0x6A by 0x28 backing rectangle at (x plus
- *           1, y plus 1) through func_801AE3F0 with shade 0x80 and clut byte
+ *           1, y plus 1) through drawFramedTexturedPanel with shade 0x80 and clut byte
  *           0x80144952, draws the panel backdrop through drawCardPanelBackdrop
  *           and submits the Pot caption at (x plus 0x2C, y plus 7) through
- *           func_8014F800 with mask 3. The signed word at 0x801DB07C is then
+ *           drawEncodedTextAt with mask 3. The signed word at 0x801DB07C is then
  *           formatted into the shared buffer at 0x80145AD4: kind 2 uses the
  *           two-digit format and right edge x plus 0x3E when the value is
  *           below ten, kind 3 the three-digit format and x plus 0x36 when
@@ -51,16 +51,16 @@ extern u8 D_801DACB4[]; /* @source 0x801DACB4 @kind data */
  *           when below one thousand, and every other case the right-aligned
  *           format at x plus 0x16. The text is drawn at y plus 0x18 through
  *           func_8014FF0C and the one-byte cell at 0x801DACB4 is submitted at
- *           (x plus 0x4E, y plus 0x18) through func_8014F800 with mask 1.
+ *           (x plus 0x4E, y plus 0x18) through drawEncodedTextAt with mask 1.
  *           Nothing is returned.
  * @status exact
  * @match 100.00
  * @residual none
  */
 void renderCardPotRow(s16 x, s16 y, u8 kind) {
-  func_801AE3F0((u16)(x + 1), (u16)(y + 1), 0x6A, 0x28, 0x80, D_80144952);
+  drawFramedTexturedPanel((u16)(x + 1), (u16)(y + 1), 0x6A, 0x28, 0x80, clutBank);
   drawCardPanelBackdrop((s16)x, (s16)y);
-  func_8014F800((s16)(x + 0x2C), (s16)(y + 7), 0, 3, (u32)D_801DACB0);
+  drawEncodedTextAt((s16)(x + 0x2C), (s16)(y + 7), 0, 3, (u32)D_801DACB0);
   switch (kind) {
   case 2:
     if (D_801DB07C < 10) {
@@ -98,5 +98,5 @@ void renderCardPotRow(s16 x, s16 y, u8 kind) {
     func_8014FF0C((s16)(x + 0x16), (s16)(y + 0x18), 0, D_80145AD4);
     break;
   }
-  func_8014F800((s16)(x + 0x4E), (s16)(y + 0x18), 0, 1, (u32)D_801DACB4);
+  drawEncodedTextAt((s16)(x + 0x4E), (s16)(y + 0x18), 0, 1, (u32)D_801DACB4);
 }

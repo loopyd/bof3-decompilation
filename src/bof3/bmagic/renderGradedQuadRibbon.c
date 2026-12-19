@@ -8,7 +8,7 @@ extern s32 D_1F800004; /* @source 0x1F800004 @kind data */
 extern s32 D_1F800008; /* @source 0x1F800008 @kind data */
 extern s32 D_1F80000C; /* @source 0x1F80000C @kind data */
 
-extern u16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern u16 D_1F800018; /* @source 0x1F800018 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
@@ -147,9 +147,9 @@ void renderGradedQuadRibbon(void) {
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
-        RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F800014 + 1,
-                      (SVECTOR *)&D_1F800014 + 2,
-                      (SVECTOR *)&D_1F800014 + 3, (long *)&prim->x0,
+        RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&scratchpadVectors + 1,
+                      (SVECTOR *)&scratchpadVectors + 2,
+                      (SVECTOR *)&scratchpadVectors + 3, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2,
                       (long *)&prim->x3, &depth, &flag);
         if (g_battle_work[2] == 2) {
@@ -210,7 +210,7 @@ void renderGradedQuadRibbon(void) {
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
-        RotTransPers4((SVECTOR *)&D_1F800014, far, (SVECTOR *)&D_1F800024,
+        RotTransPers4((SVECTOR *)&scratchpadVectors, far, (SVECTOR *)&D_1F800024,
                       (SVECTOR *)&D_1F80002C, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2,
                       (long *)&prim->x3, &depth, &flag);
@@ -242,17 +242,17 @@ void renderGradedQuadRibbon(void) {
             D_1F80002E = qy;
             D_1F800030 = qz + oldWidth / 2;
         }
-        D_1F800014 = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
+        scratchpadVectors = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
         D_1F800016 = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
         depthC = cells[-1];
         D_1F800018 = depthC;
-        D_1F800024 = D_1F800014;
+        D_1F800024 = scratchpadVectors;
         D_1F800028 = depthC + newWidth / 2;
         D_1F800026 = D_1F800016;
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
-        RotTransPers4((SVECTOR *)&D_1F800014, far, (SVECTOR *)&D_1F800024,
+        RotTransPers4((SVECTOR *)&scratchpadVectors, far, (SVECTOR *)&D_1F800024,
                       (SVECTOR *)&D_1F80002C, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2,
                       (long *)&prim->x3, &depth, &flag);
@@ -284,10 +284,10 @@ void renderGradedQuadRibbon(void) {
             D_1F80002E = qy;
             D_1F800030 = qz + oldWidth;
         }
-        D_1F800014 = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
+        scratchpadVectors = (mathSineFixed(cells[0]) * cells[-3]) >> 12;
         D_1F800016 = (mathCosineFixed(cells[0]) * cells[-3]) >> 12;
-        D_1F800024 = D_1F800014;
-        seed.vx = D_1F800014;
+        D_1F800024 = scratchpadVectors;
+        seed.vx = scratchpadVectors;
         depthD = cells[-1];
         D_1F800018 = depthD + newWidth / 2;
         D_1F800028 = depthD + newWidth;
@@ -304,9 +304,9 @@ void renderGradedQuadRibbon(void) {
         prim = (POLY_G4 *)g_PrimCursor;
         SetPolyG4(prim);
         SetSemiTrans(prim, 1);
-        RotTransPers4((SVECTOR *)&D_1F800014, (SVECTOR *)&D_1F800014 + 1,
-                      (SVECTOR *)&D_1F800014 + 2,
-                      (SVECTOR *)&D_1F800014 + 3, (long *)&prim->x0,
+        RotTransPers4((SVECTOR *)&scratchpadVectors, (SVECTOR *)&scratchpadVectors + 1,
+                      (SVECTOR *)&scratchpadVectors + 2,
+                      (SVECTOR *)&scratchpadVectors + 3, (long *)&prim->x0,
                       (long *)&prim->x1, (long *)&prim->x2,
                       (long *)&prim->x3, &depth, &flag);
         if (i == one) {

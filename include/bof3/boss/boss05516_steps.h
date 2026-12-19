@@ -9,7 +9,7 @@
         g_battle_work[0x48] = 0; \
         g_battle_work[0x24] = 0; \
         FIELD_REF(s32, g_battle_work, 0x3C) = 0; \
-        func_8014D6B8((copy).bytes[D_801463BE]); \
+        selectActiveWorkSequence((copy).bytes[D_801463BE]); \
         (ready)(); \
         (update)(); \
         refreshPositionModeScale(); \

@@ -2,7 +2,7 @@
 
 /* Shared battle work pointer outside this overlay, already resolved by its
  * generated undefined-symbol map. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF148
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 once and
@@ -32,7 +32,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void stateIncrementStepIndex(void) {
-  if (D_801EB4E0[0xB] < 2u) {
+  if (record801EB4E0[0xB] < 2u) {
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

@@ -11,7 +11,7 @@ extern u8 D_80146354[]; /* @source 0x80146354 @kind data */
  * this repository pass it a record family byte, a record id and a count and read
  * its byte answer, so it is declared here for its address; this body discards
  * the answer it gets back. */
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
 
 /* @source 0x801EF870
  * @behavior Battle-end counted-list gate and phase change, run once the
@@ -49,7 +49,7 @@ void gateCountedEntriesEnter(void) {
       ids = (u16*)(count + 0xd);
       do {
         id = ids[i];
-        func_801650B4(id >> 8, id & 0xff, D_80146354[i], 0);
+        addGroupedEntryQuantity(id >> 8, id & 0xff, D_80146354[i], 0);
         i += 1;
       } while (i < *((u8*)ids - 0xd));
     }

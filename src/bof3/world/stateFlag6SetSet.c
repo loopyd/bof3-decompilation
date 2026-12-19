@@ -4,14 +4,14 @@
  * every call site in this body materializes it as `lui $a0,0x8014` /
  * `addiu $a0,$a0,0x4F28`, so the bank is addressed as a fixed cell and the
  * index arrives in $a1. */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015B580(u32 arg0, s32 arg1);
 
 /* @source 0x801F346C
  * @behavior Overlay rendezvous step entered by the loader: sets flag 0x6E of
- *           the shared main-RAM flag bank D_80144F28 through the EXE-side flag
+ *           the shared main-RAM flag bank exeFlagBank through the EXE-side flag
  *           setter at 0x8015B580, then scans flags 0x6D through 0x70 of that
  *           same bank with the EXE-side flag tester at 0x8015B5D4 and returns 0
  *           as soon as any of them reads clear, leaving the rendezvous flag
@@ -25,7 +25,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * argument pair; the scan bound is the `addiu $s0,$zero,0x6D` loop start with
  * the signed `slti $v0,$s0,0x71` test and the `addiu $a1,$zero,0x71` setter
  * call on the exhaust path; the bank is the repeating `lui/addiu $a0,
- * %hi/%lo(D_80144F28)` pair, and the two helpers are the `jal 0x8015B580` /
+ * %hi/%lo(exeFlagBank)` pair, and the two helpers are the `jal 0x8015B580` /
  * `jal 0x8015B5D4` targets whose roles the already-lifted siblings in this
  * tree record (setter and tester of one bit of a byte flag bank).
  *
@@ -45,12 +45,12 @@ void func_8015B580(u32 arg0, s32 arg1);
 s32 stateFlag6SetSet(void) {
   s32 i;
 
-  func_8015B580((u32)&D_80144F28, 0x6E);
+  func_8015B580((u32)&exeFlagBank, 0x6E);
   for (i = 0x6D; i < 0x71; i++) {
-    if (func_8015B5D4((u32)&D_80144F28, i) == 0) {
+    if (func_8015B5D4((u32)&exeFlagBank, i) == 0) {
       return 0;
     }
   }
-  func_8015B580((u32)&D_80144F28, 0x71);
+  func_8015B580((u32)&exeFlagBank, 0x71);
   return 0;
 }

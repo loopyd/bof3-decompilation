@@ -13,9 +13,9 @@ typedef struct WorkRecordBytes {
 /* Pointer cell publishing the active work record; every record access below
  * re-reads it because a record store may alias the cell. */
 extern WorkRecordBytes *D_80148208;
-extern WorkRecordBytes D_80146888[];
+extern WorkRecordBytes workRecordTable[];
 extern u8 D_80146867;
-extern u8 D_801448EB;
+extern u8 uiMode;
 extern u8 D_801448ED;
 
 void func_8015C088(void);
@@ -57,11 +57,11 @@ s32 stateResetRecordEntry(
   D_80148208->bytes[1] = state;
   do {
     D_80148208->bytes[0x77] = 0;
-    index = D_80148208 - D_80146888;
+    index = D_80148208 - workRecordTable;
     *(u16 *)((u8 *)D_80148208 + 0x7E) = 0;
   } while (0);
   D_80146867 = (u8)index;
-  D_801448EB = state;
+  uiMode = state;
   D_801448ED = 9;
   return 0;
 }

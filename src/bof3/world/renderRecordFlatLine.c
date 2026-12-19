@@ -2,12 +2,12 @@
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind unknown */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u16 D_1F800034[]; /* @source 0x1F800034 @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 GetGraphType(void);
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_8017AA80(void* arg0);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -23,7 +23,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           through func_8017AA80, marks the packet semi-transparent, and writes
  *           (D_80143E6C & 1) << 7 into its red, green and blue bytes. It writes
  *           the depth of the first two scratchpad vectors at 0x1F800014 from
- *           -func_8015477C((vx + 0x4000) << 9, (vy + 0x4000) << 9) / 2 minus
+ *           -sampleMapHeight((vx + 0x4000) << 9, (vy + 0x4000) << 9) / 2 minus
  *           the work record unsigned halfword 0x3E plus 0xFFC4 plus
  *           (D_80143E6C % 48) * 2, projecting the three vectors into the line
  *           screen pair, a second screen pair, and the scratchpad pair at
@@ -66,15 +66,15 @@ void renderRecordFlatLine(void) {
   SetSemiTrans(prim, 1);
   prim->r0 = prim->g0 = prim->b0 = (D_80143E6C & 1) << 7;
 
-  v = D_1F800014;
+  v = scratchpadVectors;
   w = v + 1;
   SPAD_REF(s16, 0x18u) =
-      -func_8015477C((v[0].vx + 0x4000) << 9,
+      -sampleMapHeight((v[0].vx + 0x4000) << 9,
                      (SPAD_REF(s16, 0x16u) + 0x4000) << 9) / 2 -
       FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu) + 0xFFC4 +
       (D_80143E6C % 48) * 2;
   SPAD_REF(s16, 0x20u) =
-      -func_8015477C((w->vx + 0x4000) << 9,
+      -sampleMapHeight((w->vx + 0x4000) << 9,
                      (SPAD_REF(s16, 0x1Eu) + 0x4000) << 9) / 2 -
       FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu) + 0xFFC4 +
       (D_80143E6C % 48) * 2;

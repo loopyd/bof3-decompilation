@@ -45,7 +45,7 @@ extern IconTile D_801D8B54[];
  *           size at 0x28 by 0x30, assembles the clut word at 0xE as
  *           ((clutY + 0x1E0) << 6) | (clutX >> 4) from the last two bytes of
  *           that entry, and appends the sprite at slot 1 as a 0x14-byte
- *           primitive. Both appends are func_8014E5A0 and the other callees are
+ *           primitive. Both appends are appendRenderPrim and the other callees are
  *           PsyQ helpers. The payload names this span only from the two jal
  *           sites 0x801D36A0 inside
  *           drawSpriteKindSubstitute and 0x801D833C

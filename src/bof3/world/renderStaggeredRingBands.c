@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 extern void func_8015507C(s32 arg0, s32 arg1); /* @source 0x8015507C @kind function */
 
@@ -30,7 +30,7 @@ extern void draw32TexturedRingStrips(s32 inner, s32 outer, s32 texture);
  *           the first radius has reached 0x100 and work byte 0xB is zero it
  *           requests func_8015507C(0xB, 0x22) and sets work byte 0xB to 1. When
  *           the last radius has reached 0x100 it stores 2 into the shared
- *           overlay state byte D_8014933B and calls stateClearWorkHead at
+ *           overlay state byte modeAt8014933 and calls stateClearWorkHead at
  *           0x80196070. Its 0x38-byte frame saves $ra, $fp and $s7 through $s0.
  *           Name evidence: the body is the second continuation of the
  *           staggered ring ramp at 0x801F3278 and drives eight staggered
@@ -107,7 +107,7 @@ void renderStaggeredRingBands(void) {
     }
   }
   if (radius8 >= 0x100) {
-    D_8014933B = 2;
+    modeAt8014933 = 2;
     stateClearWorkHead();
   }
 }

@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * record's byte 0xB and clears the same work bytes in the same order, and
  * splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no map row or WEAK_SYMBOL_AT binding is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared rotators and readiness helper, all outside this overlay's image and
  * bound through this target's generated undefined_funcs_auto.txt. The 4.12
@@ -29,7 +29,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * advanceWorkByte2WhenHelperReadyBmagicMagic00800_801F117C tests. */
 s32 mathSineFixed(s32 angle);
 s32 mathCosineFixed(s32 angle);
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EFB68
  * @behavior Step handler of the battle work object reached through the
@@ -80,9 +80,9 @@ void stateAccumulatePhasePosition(
   *(s32 *)(work + 0x38) += (sample * 8) >> 3;
   *(u16 *)(work + 0x3E) -= 8;
 
-  if (func_8014DAEC() != 0u ||
+  if (stepActiveWorkSequence() != 0u ||
       *(s16 *)(g_battle_work + 0x3E) < *(s32 *)(g_battle_work + 0x14)) {
-    D_801EB4E0[0x0B]--;
+    record801EB4E0[0x0B]--;
     g_battle_work[0x00] = 0;
     g_battle_work[0x01] = 0;
     g_battle_work[0x02] = 0;

@@ -14,13 +14,13 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * AndInvokeHelperWhenZeroBmagicMagic00800_801F08C4) write the same record's
  * byte 0xB; splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared readiness helper, outside this overlay's image. It reports a readiness
  * byte, which the sibling entry 0x801F117C also reads as a non-zero ready flag.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801F1400
  * @behavior Entry 2 and entry 5 of the seven-entry handler run at 0x801EECAC
@@ -28,7 +28,7 @@ u8 func_8014DAEC(void);
  * 0x801F16E8), which 0x801F1294 copies into its own 0x38-byte frame and
  * dispatches on scratchpad work-object byte 2 before running the shared
  * main-executable service func_8014D290 when work byte 0 is non-zero. Per frame
- * it calls the shared readiness helper func_8014DAEC and tests its returned
+ * it calls the shared readiness helper stepActiveWorkSequence and tests its returned
  * byte; while the helper reports not-ready the handler does nothing. Once it
  * reports ready it re-reads the work-object pointer cell at 0x1F800044 and,
  * when the work object state byte 2 still equals 5, stores 0xFF into byte 0xB of
@@ -46,9 +46,9 @@ u8 func_8014DAEC(void);
  * @residual none
  */
 void stateGlobalHelperReady(void) {
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     if (g_battle_work[2] == 5) {
-      D_801EB4E0[0xB] = 0xFF;
+      record801EB4E0[0xB] = 0xFF;
     }
     g_battle_work[2]++;
   }

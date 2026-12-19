@@ -7,7 +7,7 @@ extern int sprintf(char* buffer, const char* format, ...);
 /* @source 0x801D8364
  * @behavior draws the AREA030 lure column at the requested origin: submits the 0x8B by
  * 0x9E inset panel through drawFramedTexturedPanel with shade 0x80 and the
- * shared CLUT-bank byte D_80144952 as its trailing argument, then walks the
+ * shared CLUT-bank byte clutBank as its trailing argument, then walks the
  * 0x80 slot entries of the shared main-executable tables D_801451CC (record
  * index) and D_801453CC (count) and, for every slot whose 20-byte equipment
  * record in D_801C9E7C carries the kind byte 10 at +0x0E, draws that record's
@@ -21,7 +21,7 @@ extern int sprintf(char* buffer, const char* format, ...);
  * unhighlighted copy of its name is drawn two pixels up; the work halfword
  * +0x3A is stamped with that row's slot index. A slot count of two or more is
  * formatted through "*%2d" into the shared 0x80145AD4 buffer and drawn through
- * func_80150098. The column closes with renderListColumnFrame at
+ * drawGlyphString. The column closes with renderListColumnFrame at
  * the origin, the stretched panel column at x + 0x80 whose height loses six
  * pixels per row beyond the ninth and whose origin follows the work-record
  * scroll byte, and the four-character "LURE" title of the panel at (x + 0x37,
@@ -57,7 +57,7 @@ void renderLureListColumn(s16 arg0, s16 arg1) {
 
   x = arg0;
   y = arg1;
-  drawFramedTexturedPanel(x, (u16)(y + 1), 0x8B, 0x9E, 0x80, D_80144952);
+  drawFramedTexturedPanel(x, (u16)(y + 1), 0x8B, 0x9E, 0x80, clutBank);
 
   {
     u8* scrollWork;
@@ -121,8 +121,8 @@ void renderLureListColumn(s16 arg0, s16 arg1) {
           } while (0);
           sprintf((char*)buf, (const char*)D_801D0C14, count);
           textX += 0x68;
-          func_80150098((s16)textX, (s16)(baseY + (s16)(textY + 4)), 7, buf);
-          func_80150098((s16)textX, (s16)(baseY + (s16)(textY + 2)), 0, buf);
+          drawGlyphString((s16)textX, (s16)(baseY + (s16)(textY + 4)), 7, buf);
+          drawGlyphString((s16)textX, (s16)(baseY + (s16)(textY + 2)), 0, buf);
         }
         goto row_drawn;
 unselected:
@@ -130,7 +130,7 @@ unselected:
                       (u32)&D_801C9E7C[*slotCursor * 20]);
         if (D_801453CC[i] >= 2) {
           sprintf((char*)buf, (const char*)D_801D0C14, D_801453CC[i]);
-          func_80150098((s16)(x + 0x68), (s16)(baseY + (s16)(textY + 4)), 0, buf);
+          drawGlyphString((s16)(x + 0x68), (s16)(baseY + (s16)(textY + 4)), 0, buf);
         }
 row_drawn:
         record = scratchpadWorkPointer;

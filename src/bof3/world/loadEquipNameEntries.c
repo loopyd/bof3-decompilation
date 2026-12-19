@@ -14,7 +14,7 @@ extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
  * 0x801F50E4: the four 0x20-byte records at 0x801490D8 are then each filled
  * with twelve 0x5C bytes when the selected code's flag byte at 0x80144FE4 is
  * clear, or copied from the local 0x801F50F4 table (code 0x16) or from
- * func_80165D48(0, code + 0x38) otherwise, clearing the byte at 0x801490E4
+ * getEquipRecordBase(0, code + 0x38) otherwise, clearing the byte at 0x801490E4
  * plus the record offset, and action (selection + 0x16) is started through
  * func_80150224; every path then writes 2 to the shared phase byte at
  * 0x80143BB0 and increments the mode byte; when the shared mode byte is 1 and
@@ -38,7 +38,7 @@ void loadEquipNameEntries(void) {
   s32 record_offset;
   s32 i;
 
-  switch (*(s8*)D_801448EC) {
+  switch (*(s8*)fairyProgress) {
   case 0:
     func_8015C088();
     code = (u8)readMapCellCode(D_80145EC6[0], D_80145ECA);
@@ -49,7 +49,7 @@ void loadEquipNameEntries(void) {
           break;
         }
       }
-      column = D_80146870 * 2;
+      column = scenarioState * 2;
       entry = (const s16*)D_801F4FC4;
       column = column + (s32)((const u8*)entry + index * 32);
       func_80150224(*(const s16*)column);
@@ -80,7 +80,7 @@ void loadEquipNameEntries(void) {
         if (code == 0x16) {
           src = D_801F50F4;
         } else {
-          src = func_80165D48(0, code + 0x38);
+          src = getEquipRecordBase(0, code + 0x38);
         }
         for (i = 0; i < 0xC; i++) {
           dst[i] = src[i];
@@ -95,7 +95,7 @@ void loadEquipNameEntries(void) {
           i -= 1;
         } while (i >= 0);
       }
-      D_801490E4[record_offset] = 0;
+      itemNameTerminator[record_offset] = 0;
       record_offset += 0x20;
       dst += 0x20;
       codes += 1;
@@ -107,15 +107,15 @@ void loadEquipNameEntries(void) {
       func_80150224((s16)(index + 0x16));
     }
     D_80143BB0 = 2;
-    D_801448EC[0] = D_801448EC[0] + 1;
+    fairyProgress[0] = fairyProgress[0] + 1;
     break;
   case 1:
     if (D_80143BB0 == 2) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC[0] = 0;
+    uiMode = 0;
+    fairyProgress[0] = 0;
     D_801448ED = 0;
     break;
   }

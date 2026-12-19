@@ -16,7 +16,7 @@ extern u8* D_1F800044;
  * handler selector at 0x80143FCD.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 
@@ -26,7 +26,7 @@ extern u8 D_80143FCD[];
  * the work byte and only then compares that byte, so this overlay sees the
  * byte-wide return type.
  */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* Shared update helper of the shared EXE image, outside this payload. This
  * body calls it on every entry and discards any result. */
@@ -45,7 +45,7 @@ void func_8015DF18(u32 cue_id);
  *           0x801CF900, so no branch of the payload names the span. The body
  *           runs the shared update helper advanceFrontWorkSequence and returns while the
  *           work halfword 0x58 does not read 0x0A. When it does, the body
- *           claims a front-end record through the allocator func_8019601C,
+ *           claims a front-end record through the allocator findFreeRecord,
  *           stores the answer in work byte 0x0B and, unless that byte reads
  *           0xFF, seeds the 0x74-byte row at 0x80143FC8 that the byte indexes:
  *           row byte 0 takes 1, the occupancy flag, and row byte 5 takes the
@@ -73,9 +73,9 @@ void claimFrontRecordRow(
     void) {
   advanceFrontWorkSequence();
   if (*(u16*)(D_1F800044 + 0x58) == 0x0A) {
-    D_1F800044[0x0B] = func_8019601C();
+    D_1F800044[0x0B] = findFreeRecord();
     if (D_1F800044[0x0B] != 0xFFu) {
-      D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1;
+      recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1;
       D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 0x3A;
     }
     func_8015DF18(*(u16*)(D_1F800044 + 0x2C) + 0x100);

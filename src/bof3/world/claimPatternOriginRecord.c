@@ -5,7 +5,7 @@
  * into it, so the base stays an address-anchored byte array.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared work block of the main executable that this handler copies whole
  * into the claimed front-end row. The 0x74-byte block begins at 0x801469B8;
@@ -46,11 +46,11 @@ typedef struct FrontEndRecordBlock {
 
 /* Shared front-end record allocator: it answers the unsigned byte index of a
  * free 0x74-byte row at 0x80143FC8, or 0xFF when every row is occupied. */
-extern u8 func_8019601C(void);
+extern u8 findFreeRecord(void);
 
 /* Shared main-executable seed helper: the body passes the fixed
  * 0x340/0x100/0x80/0x100 tuple and ignores the answer. */
-extern void func_8014E564(s16 x, s16 y, s16 w, s16 h);
+extern void clearRenderRect(s16 x, s16 y, s16 w, s16 h);
 
 /* Shared no-argument service of the main executable, called once between the
  * publish and the reset helper with no result read. */
@@ -63,9 +63,9 @@ extern void stateClearWorkHead(void);
 /* @source 0x801F2E28
  * @behavior Step 0 of the work-byte-1 handler run at 0x801F43D0, reached
  *           through that table alone and taking no arguments. It asks the
- *           shared front-end allocator func_8019601C for a row index and,
+ *           shared front-end allocator findFreeRecord for a row index and,
  *           unless the answer is 0xFF, forms the 0x74-byte row at
- *           0x80143FC8 + index * 0x74, calls func_8014E564 with
+ *           0x80143FC8 + index * 0x74, calls clearRenderRect with
  *           0x340/0x100/0x80/0x100, copies the whole 0x74-byte shared work
  *           block at 0x801469B8 into the row, marks the row occupancy byte 0
  *           with 1, copies the block's word cells at 0x801469EC/0x801469F0/
@@ -92,10 +92,10 @@ void claimPatternOriginRecord(
   u8 index;
   u16 originY;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   if (index != 0xFFu) {
-    record = D_80143FC8 + (u32)index * 0x74u;
-    func_8014E564(0x340, 0x100, 0x80, 0x100);
+    record = recordTable + (u32)index * 0x74u;
+    clearRenderRect(0x340, 0x100, 0x80, 0x100);
 
     *(FrontEndRecordBlock*)record = *(FrontEndRecordBlock*)D_801469B8;
     record[0] = 1;

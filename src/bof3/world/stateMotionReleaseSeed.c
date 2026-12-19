@@ -25,7 +25,7 @@ s32 func_80154F28(s32 x, s32 y);
 
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F3E10
  * @behavior Handler 0 of the two-entry overlay handler table at 0x801F5C94,
@@ -38,7 +38,7 @@ void func_8014D6B8(u32 resource);
  *           0x20 step word takes -8, the 0x0C, 0x10 and 0x14 words are zeroed
  *           and the handler byte at +4 takes 1, which hands the next frame to
  *           the table's second entry stateMotionReleaseConsume. It then
- *           requests resource 0x3B through func_8014D6B8, sets bit 0x40 of
+ *           requests resource 0x3B through selectActiveWorkSequence, sets bit 0x40 of
  *           byte 0 of the shared record at 0x80148210, stores 0x14 times the
  *           index of the record published through 0x80146250 in the 0x140-byte
  *           table at 0x80145E90 into that record's byte 1, and consumes two
@@ -61,7 +61,7 @@ void stateMotionReleaseSeed(void) {
   *(s32*)(D_1F800044 + 0x10) = 0;
   *(s32*)(D_1F800044 + 0x14) = 0;
   D_1F800044[4] = 1;
-  func_8014D6B8(0x3B);
+  selectActiveWorkSequence(0x3B);
   ((u8*)D_80148210)[0] |= 0x40;
   index =
       (s32)((((u32)((u8*)D_80146250 - (u8*)D_80145E90)) * 0xCCCCCCCDu)) >> 6;

@@ -8,7 +8,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
  * Shared distance helper over the word pair passed as (x, z); callers publish
  * its result scaled by 0x10000.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801D0C48
  * @behavior Entry 0 of this overlay's step-handler run: the eight-word code
@@ -17,7 +17,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
  * while the work object's unsigned byte at offset +0x1 is zero. It takes no
  * arguments and returns nothing. It seeds the work object's position pair with
  * 0x308000 at +0x34 and 0x740000 at +0x38, calls the shared distance helper
- * func_8015477C with the word just stored at +0x34 and the literal 0x740000,
+ * sampleMapHeight with the word just stored at +0x34 and the literal 0x740000,
  * and publishes that distance scaled by 0x10000 in the word at +0x3C. It then
  * seeds the second work word triple with 0x308000 at +0x0C, 0x718000 at +0x10
  * and 0xFEC00000 at +0x14, clears the angle halfword at +0x2E and the tint byte
@@ -42,7 +42,7 @@ extern s16 func_8015477C(s32 arg0, s32 arg1);
  * Shape evidence: the exact lift
  * seedWorkDistancePairArmCountdownAndAdvanceStepWorld02Area07714_801F4078
  * (0x801F4078 in emi/world02/area077/14) is the same statement order over the
- * same words - position pair into +0x34/+0x38, func_8015477C over the pair,
+ * same words - position pair into +0x34/+0x38, sampleMapHeight over the pair,
  * distance scaled by 0x10000 into +0x3C through a reloaded work pointer, then
  * the +0x0C seed and the +0x1 advance - and the exact lift
  * tickCountdownByte9SeedWorkWords34To3CAnd0CTo14AdvanceStateAndQueueCues202And203ScenarioScena0800_801F9AC0
@@ -60,7 +60,7 @@ void stateOriginTripleAngle(
   work = D_1F800044;
   *(u32*)(work + 0x34) = 0x308000;
   *(u32*)(work + 0x38) = 0x740000;
-  distance = func_8015477C(*(s32*)(work + 0x34), 0x740000);
+  distance = sampleMapHeight(*(s32*)(work + 0x34), 0x740000);
   next = D_1F800044;
   *(u32*)(next + 0x3C) = distance << 16;
   *(u32*)(next + 0x0C) = 0x308000;

@@ -16,7 +16,7 @@ extern Boss03616Handler D_800C2074[]; /* @source 0x800C2074 @kind data */
  * 0xFF, scales it by four and calls the handler selected from the 0x800C2074
  * handler table, so the selected handler's result stays in the return register.
  * The overlay entry block at 0x800C1854 publishes this address into the
- * step-handler slot at offset 0xE4 of the record from D_801EB4E8; no
+ * step-handler slot at offset 0xE4 of the record from battleCurrentEnemyWork; no
  * instruction in the payload calls it directly. Same C shape as the sibling
  * indexed dispatchers at 0x800C2074 of boss018/16 and 0x800C1AF0 of boss028/16;
  * only the table address in the load word differs.

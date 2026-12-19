@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * so this lift needs no target-map row. The family keeps the role
  * address-anchored: its exact step handlers read and write byte 0xB of the
  * same record, and nothing in this payload names the record. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF270
  * @behavior Frame step of the overlay work object: adds 3 to the work object
@@ -45,7 +45,7 @@ void stateStepFlagAdvance(void) {
   value = work9[9] + 1;
   work9[9] = value;
   if (value == 8) {
-    D_801EB4E0[0xB] = 1;
+    record801EB4E0[0xB] = 1;
     g_battle_work[2]++;
   }
 }

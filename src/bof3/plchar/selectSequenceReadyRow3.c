@@ -24,7 +24,7 @@ extern u8 D_80143FD2[];
  * target and of the battle and bmagic overlays declare the same prototype. The
  * original keeps only the returned byte as the ready test.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Work-sequence selector of the shared EXE image. The exact sibling at
  * 0x801D0060 of this target declares the same prototype and passes the same
@@ -43,7 +43,7 @@ extern void func_8015DF18(u32 cue);
  *           0x801D0688 inside the thirty-word code-pointer run at 0x801D0630,
  *           which the dispatcher callWorkTable0684
  *           indexes from that base, so it takes no arguments and any result is
- *           discarded. It first runs the shared readiness helper func_8014DAEC
+ *           discarded. It first runs the shared readiness helper stepActiveWorkSequence
  *           and keeps only that answer's low byte. While the helper reports
  *           ready the step passes the work record's unsigned byte 8 to the
  *           shared work-sequence selector func_8014D8D4 and writes 2 into work
@@ -74,7 +74,7 @@ extern void func_8015DF18(u32 cue);
  */
 void selectSequenceReadyRow(
     void) {
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     func_8014D8D4(D_1F800044[8]);
     D_1F800044[3] = 2;
   } else if (D_1F800044[0x0A] != 0) {

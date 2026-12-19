@@ -3,7 +3,7 @@
 extern u8 D_80145029;         /* @source 0x80145029 @kind unknown */
 extern u16 D_80146258;        /* @source 0x80146258 @kind unknown */
 extern u8 D_801462ED;         /* @source 0x801462ED @kind unknown */
-extern u8 D_80146328;         /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags;         /* @source 0x80146328 @kind unknown */
 extern u32 D_8014632C;        /* @source 0x8014632C @kind unknown */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
 extern u16 D_801EB6B6;        /* @source 0x801EB6B6 @kind unknown */
@@ -33,7 +33,7 @@ void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 /* Resource request helper of the main executable, reached through the same
  * generated undefined_funcs_auto row; the sibling boss and bmagic lifts declare
  * the same prototype and pass a resource id. */
-void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x800C2348
  * @behavior Battle-hook installer step of this overlay and first member of the
@@ -70,7 +70,7 @@ void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 */
  */
 void setupBattleSumApply(
     void) {
-  if (D_80146328 & 0x2) {
+  if (battleStateFlags & 0x2) {
     g_ScenarioProgress = 0x14;
     D_8014632C = D_801EB6B6 + D_801EB7CE;
     initModeTuple510();
@@ -80,7 +80,7 @@ void setupBattleSumApply(
       applyMainLookupRecord(0xF9);
       D_1F800044[0x24] &= 0xFE;
       D_1F800044[0x2A] = 0x1;
-      func_8014D6B8(1);
+      selectActiveWorkSequence(1);
     }
     g_ScenarioProgress = 0x50;
     initModeTuple530();

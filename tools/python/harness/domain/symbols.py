@@ -148,19 +148,19 @@ def validate_symbols(symbols: list[MapSymbol], *, source: str = "map") -> None:
         if name.casefold() in folded:
             other = folded[name.casefold()]
             raise ValueError(f"{source}: case-only collision: {other.name} and {name}")
-        if (
-            symbol.address in addresses
-            and addresses[symbol.address].canonical_name != name
-            and not symbol.is_alias
-        ):
-            other = addresses[symbol.address]
-            raise ValueError(
-                f"{source}: address collision 0x{symbol.address:08X}: "
-                f"{other.name} and {name}"
-            )
+        if not symbol.is_alias:
+            if (
+                symbol.address in addresses
+                and addresses[symbol.address].canonical_name != name
+            ):
+                other = addresses[symbol.address]
+                raise ValueError(
+                    f"{source}: address collision 0x{symbol.address:08X}: "
+                    f"{other.name} and {name}"
+                )
+            addresses.setdefault(symbol.address, symbol)
         names[name] = symbol
         folded[name.casefold()] = symbol
-        addresses.setdefault(symbol.address, symbol)
 
 
 _MAP_CACHE: dict[str, tuple[tuple[int, int, int], list[MapSymbol]]] = {}

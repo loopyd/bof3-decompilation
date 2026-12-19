@@ -3,9 +3,9 @@
 /* @source 0x8015C088 @kind function */
 extern void func_8015C088(void);
 /* @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* @source 0x801F3184
  * @behavior Calls the shared front-end startup helper at 0x8015C088, writes
@@ -19,7 +19,7 @@ extern u8 D_801448EC;
 void stateEntry38AdvanceWork(
     u8* work) {
   func_8015C088();
-  D_801448EB = 0x38;
-  D_801448EC = 0;
+  uiMode = 0x38;
+  fairyProgress = 0;
   *(u16*)(work + 0x7E) += 1;
 }

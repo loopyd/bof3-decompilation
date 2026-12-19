@@ -30,7 +30,7 @@ extern u8 D_80143BB0;
  * and the other lifts of this target declare the same prototype.
  * @source 0x8014DAEC
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper. The body hands it the work
  * object unsigned byte 0x08 as the requested id and discards any answer. This
@@ -38,7 +38,7 @@ extern u8 func_8014DAEC(void);
  * lift at 0x801CEB34 of this target declares the same prototype.
  * @source 0x8014D6B8
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the main executable, outside this
  * payload; the third arm of this body calls it and reads no result. This target
@@ -87,12 +87,12 @@ extern void func_80166C48(u8* row, s32 mode);
  *           byte it just wrote. The dispatch on byte 0x0B keeps one done flag
  *           across the calls, which is why the flag survives them in a
  *           callee-saved register: zero polls the shared readiness helper
- *           func_8014DAEC and reports done as soon as that helper answers
+ *           stepActiveWorkSequence and reports done as soon as that helper answers
  *           nonzero, while a nonzero byte takes one of two arms and both of
  *           them then report done whenever the front-end phase byte 0x80143BB0
  *           reads zero. Byte 2 polls the same helper and, once it answers
  *           nonzero, passes work byte 8 to the shared resource request helper
- *           func_8014D6B8 and writes 3 into byte 0x0B; every other value runs
+ *           selectActiveWorkSequence and writes 3 into byte 0x0B; every other value runs
  *           the shared no-argument update helper advanceFrontWorkSequence. When the done
  *           flag is set the body clears work byte 0x2B and then byte 0x12B of
  *           the record published at 0x80146250, re-reading both pointer cells
@@ -120,8 +120,8 @@ void passPaletteReportsDone(
   step = D_1F800044[0xB];
   if (step != 0) {
     if (step == 2) {
-      if (func_8014DAEC()) {
-        func_8014D6B8(D_1F800044[8]);
+      if (stepActiveWorkSequence()) {
+        selectActiveWorkSequence(D_1F800044[8]);
         D_1F800044[0xB] = 3;
       }
     } else {
@@ -131,7 +131,7 @@ void passPaletteReportsDone(
       done = 1;
     }
   } else {
-    if (func_8014DAEC()) {
+    if (stepActiveWorkSequence()) {
       done = 1;
     }
   }

@@ -14,7 +14,7 @@ extern u8 D_801F3944[];
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword. This
  * overlay stores the answer in the work record's halfword +0x3E. */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Shared world-marker queue of the main executable: the sibling handlers of
  * this payload hand it a halfword pair and a size. */
@@ -28,7 +28,7 @@ extern int rand(void);
  *           the dispatcher 0x801F2C04 indexes. It reads the work record
  *           published by the scratchpad pointer cell 0x1F800044, hands its
  *           position word pair +0x34 and +0x38 to the shared distance helper
- *           func_8015477C and stores the answer into record halfword +0x3E. It
+ *           sampleMapHeight and stores the answer into record halfword +0x3E. It
  *           then forms a two-bit index from the low bit of record halfwords
  *           +0x36 and +0x3A, the second bit shifted up by one, and reads the
  *           byte at that index of the four-entry countdown table 0x801F3944
@@ -59,7 +59,7 @@ void selectLsbsCountdownRandom(void) {
   s32 roll;
 
   from = D_1F800044;
-  distance = func_8015477C(*(s32*)(from + 0x34), *(s32*)(from + 0x38));
+  distance = sampleMapHeight(*(s32*)(from + 0x34), *(s32*)(from + 0x38));
   position = D_1F800044;
   *(s16*)(position + 0x3E) = distance;
   seed = D_801F3944[((*(u16*)(position + 0x36) & 1) |

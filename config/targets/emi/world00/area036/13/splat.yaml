@@ -46,7 +46,7 @@ segments:
     - c
     - stateStoreCursorDistance
     - '@source: src/bof3/world/stateStoreCursorDistance.c'
-    - '@behavior: computes the projected-cursor distance as entry 0 of the two-entry state-byte-1 handler table at 0x801F3304: it passes the work-object cursor words +0x34 and +0x38 published through the scratchpad cell 0x1F800044 to the shared distance helper func_8015477C, stores the answer shifted left 16 in the same object at +0x3C, and advances the state byte at +1 so entry 1, renderCursorQuad, draws the quad next. Takes no arguments and returns nothing.'
+    - '@behavior: computes the projected-cursor distance as entry 0 of the two-entry state-byte-1 handler table at 0x801F3304: it passes the work-object cursor words +0x34 and +0x38 published through the scratchpad cell 0x1F800044 to the shared distance helper sampleMapHeight, stores the answer shifted left 16 in the same object at +0x3C, and advances the state byte at +1 so entry 1, renderCursorQuad, draws the quad next. Takes no arguments and returns nothing.'
   - - 424
     - c
     - renderCursorQuad

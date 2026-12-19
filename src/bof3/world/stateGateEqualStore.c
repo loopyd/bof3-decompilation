@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 
 /* @source 0x801F392C
  * @behavior Loads the shared gate byte D_801490C7 and, while it equals 1,
@@ -16,7 +16,7 @@ extern s8 D_801448EC;
 void stateGateEqualStore(void) {
   if (D_801490C7 == 1) {
     D_801490A8 = 0x5F;
-    D_801448EC = 1;
+    fairyProgress = 1;
   } else {
     D_801490A8 = 0xFFFF;
   }

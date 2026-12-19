@@ -4,7 +4,7 @@ typedef void (*Boss03816Handler)(void);
 
 /* Overlay entrypoints this installer publishes. The first is this target's
  * battle-flag state switch at 0x800C1BBC, an `asm` boundary of this target: it
- * loads the shared flag byte D_80146328, tests bit 0x2, and while the bit is set
+ * loads the shared flag byte battleStateFlags, tests bit 0x2, and while the bit is set
  * stores 5 into 0x80146875 and calls initModeTuple510 at 0x801DDED8, and when
  * the bit is clear it calls initModeTuple520 at 0x801DDF00. Its return type is
  * not proven; the void slot type only needs its address. The second is this

@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x801448ED @kind unknown */
 extern u8 D_801448ED;
 
@@ -35,8 +35,8 @@ void func_8015C088(void);
  */
 s32 initStateSelectorTriple(void) {
   func_8015C088();
-  D_801448EB = 0x2C;
-  D_801448EC = 0;
+  uiMode = 0x2C;
+  fairyProgress = 0;
   D_801448ED = 0xD;
   return 0;
 }

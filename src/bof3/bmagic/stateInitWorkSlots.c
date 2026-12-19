@@ -7,7 +7,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer cell in main RAM at 0x801EB4E0, outside
  * this overlay image and already bound by the generated undefined-syms map. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool in main executable RAM whose 0x78-byte stride the claimed
  * slot index scales: the state byte at +0x01, the tint byte at +0x09 and the
@@ -69,9 +69,9 @@ void stateInitWorkSlots(void) {
     count++;
   } while (count < 8);
 
-  g_battle_work[8] = D_801EB4E0[8];
+  g_battle_work[8] = record801EB4E0[8];
   work = (u32 *)g_battle_work;
-  record = (u32 *)D_801EB4E0;
+  record = (u32 *)record801EB4E0;
   work[0xD] = record[0xD];
   work[0xE] = record[0xE];
   work[0xF] = record[0xF];

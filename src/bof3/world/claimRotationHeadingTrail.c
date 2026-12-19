@@ -14,7 +14,7 @@ u8* queryFreeRecord(void);
 typedef struct RecordWordBytes {
   u8 bytes[4];
 } RecordWordBytes;
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 void func_801AFE18(void* arg0);
@@ -35,7 +35,7 @@ void func_801AFF04(const void* arg0, void* arg1);
  *           and a random spread of -0x100..0xFF, rotates the work position by
  *           that angle through the shared 12-bit rotation pair
  *           mathCosineFixed/mathSineFixed scaled by 256 into +0x28 and +0x2C,
- *           stores the heading func_8015477C of that rotated point scaled by
+ *           stores the heading sampleMapHeight of that rotated point scaled by
  *           0x10000 into +0x30, and derives the velocity words at +0x8 and +0xC
  *           from the second angle (the first angle plus the spread plus 0x800)
  *           scaled by 16. It clears +0x10, copies one word of the eight-entry
@@ -80,7 +80,7 @@ void claimRotationHeadingTrail(
   *(s32*)(D_801F44A4 + 0x2C) =
       *(s32*)(D_1F800044 + 0x38) + (mathSineFixed(angle) << 8);
   *(s32*)(D_801F44A4 + 0x30) =
-      func_8015477C(*(s32*)(D_801F44A4 + 0x28), *(s32*)(D_801F44A4 + 0x2C))
+      sampleMapHeight(*(s32*)(D_801F44A4 + 0x28), *(s32*)(D_801F44A4 + 0x2C))
       << 16;
   turn = angle + spread + 0x800;
   *(s32*)(D_801F44A4 + 0x8) = mathCosineFixed(turn) << 4;

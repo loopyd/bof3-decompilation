@@ -7,10 +7,10 @@
  * state byte; the reviewed dispatchSharedModeByteTable* family calls it the
  * shared mode byte and dispatches it through a jump table in the leading table
  * data, which is the name this body keeps. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared state-entry byte the mode-4 arm clears beside the mode byte. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared front-end phase byte the mode-3 arm raises to 2 and the mode-4 arm
  * waits to leave. */
@@ -31,7 +31,7 @@ extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
  * whose +0x34/+0x38 words are the row position. This target's exact neighbour
  * at 0x801F3724 seeds the same four cells of the same table, and this
  * target's generated undefined-syms map binds the address. */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind data */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind data */
 
 /* Shared front-end handler of the main executable. The mode-0 arm passes 0,
  * the selector the reviewed dispatchSharedModeByteTable* family passes to
@@ -41,7 +41,7 @@ extern void func_801C601C(u32 arg0); /* @source 0x801C601C */
 /* Front-end record allocator of the main executable: returns the index of a
  * free row of the 0x74-byte table at 0x80143FC8, or 0xFF when no row is free.
  * The generated undefined-funcs map binds the address. */
-extern u8 func_8019601C(void); /* @source 0x8019601C */
+extern u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Shared selector request helper of the main executable. The mode-3 arm passes
  * the mode selector 3; the argument role stays structural. The generated
@@ -111,10 +111,10 @@ extern void func_8015C058(void); /* @source 0x8015C058 */
  * @residual none
  */
 void stateModeStepAdvance(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     func_801C601C(0);
-    D_801448EC = 1;
+    fairyProgress = 1;
     break;
   case 1:
     {
@@ -124,16 +124,16 @@ void stateModeStepAdvance(void) {
       if (g_ScenarioProgress != 1) {
         break;
       }
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index != 0xFF) {
-        record = &D_80143FC8[(u32)index * 0x74u];
+        record = &recordTable[(u32)index * 0x74u];
         record[0] = 1;
         record[5] = 0x9B;
         *(u32*)(record + 0x34) = 0x460000;
         *(u32*)(record + 0x38) = 0x340000;
       }
       D_801448EE = 0x1E;
-      D_801448EC = 2;
+      fairyProgress = 2;
     }
     break;
   case 2:
@@ -146,7 +146,7 @@ void stateModeStepAdvance(void) {
         break;
       }
       progress = &g_ScenarioProgress;
-      D_801448EC = 3;
+      fairyProgress = 3;
       *progress = *progress + 1;
     }
     break;
@@ -156,15 +156,15 @@ void stateModeStepAdvance(void) {
     }
     func_80150224(3);
     D_80143BB0 = 2;
-    D_801448EC = 4;
+    fairyProgress = 4;
     break;
   case 4:
     if (D_80143BB0 == 2) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     break;
   }
 }

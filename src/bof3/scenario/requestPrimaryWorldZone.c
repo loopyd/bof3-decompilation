@@ -9,7 +9,7 @@ extern u8 D_80143F03;
 /* @source 0x80145E98 @kind unknown */
 extern u8 D_80145E98;
 /* @source 0x80145F09 @kind unknown */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 /* @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 /* @source 0x80146864 @kind unknown */
@@ -56,7 +56,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * wait: it returns 0 while the shared byte D_80143F03 is set, then matches two
  * adjacent tile windows of the position, stores the shared byte D_80145E98
  * into scratchpad byte 0 and branches on it (values 4, 5 and 6 answer 0) and on
- * the party byte D_80145F09 (0x80145F09) to pick its sub-state. No arm matched
+ * the party byte workRecordField79Table (0x80145F09) to pick its sub-state. No arm matched
  * answers 0. It takes the position only, and its 0x20-byte frame keeps $ra plus
  * the two position words in $s0/$s1 across the calls. No byte-identical copy of
  * this 0x95C-byte span exists in any shipped payload under out/binaries, and a
@@ -291,7 +291,7 @@ s32 requestPrimaryWorldZone(s32 x,
       if (gate == 4) {
         return 0;
       }
-      if (D_80145F09 != 2) {
+      if (workRecordField79Table != 2) {
         if (func_8015B5D4(D_8014686C, 0x20) != 0 &&
             func_8015B5D4(D_8014686C, 0x21) == 0) {
           return 0;

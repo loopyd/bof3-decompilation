@@ -8,7 +8,7 @@ void func_801C1630(void);
 /* @source 0x801FCF44
  * @behavior Overlay per-record callback and entry 9 (the word at 0x801FD260) of
  * the code-pointer run at 0x801FD23C that the selector func_801FCC54
- * (0x801FCC54) indexes with the signed byte func_801A7AD8 returns for the
+ * (0x801FCC54) indexes with the signed byte findPendingWorldRecord returns for the
  * four-byte overlay record at 0x801FD228; that run word is the only in-image
  * reference to this address and no in-image jal targets it. It first re-arms
  * the three-entry overlay effect group for ids 7, 8 and 5 through

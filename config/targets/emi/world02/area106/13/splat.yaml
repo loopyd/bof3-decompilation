@@ -71,7 +71,7 @@ segments:
     - c
     - stateResetEffectFlags
     - '@source: src/bof3/world/stateResetEffectFlags.c'
-    - '@behavior: Switch on signed progress byte D_801448EC: progress 0, 2, 0xA, 0xC, 0xE and 0x10 step the shared effect bank through func_801BE1B0 with ids 0 through 5, clear the state-entry byte D_801448EB and progress byte D_801448EC, and set or clear the main-RAM flag bank 0x80144F28 word pair 0x51/0x52/0x53 through the shared flag helpers.'
+    - '@behavior: Switch on signed progress byte fairyProgress: progress 0, 2, 0xA, 0xC, 0xE and 0x10 step the shared effect bank through func_801BE1B0 with ids 0 through 5, clear the state-entry byte uiMode and progress byte fairyProgress, and set or clear the main-RAM flag bank 0x80144F28 word pair 0x51/0x52/0x53 through the shared flag helpers.'
   - - 4308
     - c
     - selectStateEntryProgress

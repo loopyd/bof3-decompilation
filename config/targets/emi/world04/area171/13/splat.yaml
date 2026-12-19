@@ -81,7 +81,7 @@ segments:
     - c
     - stateUnlessFrontSide
     - '@source: src/bof3/world/stateUnlessFrontSide.c'
-    - '@behavior: Handler of this payload handler table at 0x801F3F5C, registered by the pointer word 0x801F3764 at 0x801F4184 (entry 138), so no jal of the payload reaches it and the overlay dispatcher 0x801F2C5C indexes the table by the state byte at +0x02 of the work record published at the scratchpad pointer cell 0x1F800044. It reads the shared front-side byte D_80143F03 of the main executable and, on every value other than 3, clears flag 0x74 of the main-RAM flag bank D_80144F28 through the shared flag-bit clear helper func_8015B5A8; on the value 3 it clears nothing. Takes no arguments and returns nothing.'
+    - '@behavior: Handler of this payload handler table at 0x801F3F5C, registered by the pointer word 0x801F3764 at 0x801F4184 (entry 138), so no jal of the payload reaches it and the overlay dispatcher 0x801F2C5C indexes the table by the state byte at +0x02 of the work record published at the scratchpad pointer cell 0x1F800044. It reads the shared front-side byte D_80143F03 of the main executable and, on every value other than 3, clears flag 0x74 of the main-RAM flag bank exeFlagBank through the shared flag-bit clear helper func_8015B5A8; on the value 3 it clears nothing. Takes no arguments and returns nothing.'
   - - 2972
     - c
     - findWorkPositionBounds
@@ -106,7 +106,7 @@ segments:
     - c
     - stateSharedRequestQueue
     - '@source: src/bof3/world/stateSharedRequestQueue.c'
-    - '@behavior: Overlay handler entered by the overlay loader, since no jal and no table word of this payload names 0x801F3F24; sets the shared overlay state byte D_8014933B to 1, passes the pair 0x1C and 0x4A to the shared request helper func_8015507C, then queues the fixed sound cue 0x109 through the shared cue dispatcher func_8015DF18. Takes no arguments and returns nothing.'
+    - '@behavior: Overlay handler entered by the overlay loader, since no jal and no table word of this payload names 0x801F3F24; sets the shared overlay state byte modeAt8014933 to 1, passes the pair 0x1C and 0x4A to the shared request helper func_8015507C, then queues the fixed sound cue 0x109 through the shared cue dispatcher func_8015DF18. Takes no arguments and returns nothing.'
   - - 4956
     - textbin
     - workStateHandlers

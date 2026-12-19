@@ -20,7 +20,7 @@ extern u8 D_1F800000;
  * are declared, each at its own byte base because the original re-materialises
  * `lui $at,0x8014` for every row store.
  * @source 0x80143FC8 @kind bss */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FCF @kind unknown */
@@ -30,12 +30,12 @@ extern u8 D_80143FE4[];
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F2CD4
  * @behavior On every eighth frame, while the shared mode byte D_80146866 reads
  * at least 7, claims one front-end record through the shared allocator
- * func_8019601C, publishes the returned index in scratchpad byte 0x1F800000
+ * findFreeRecord, publishes the returned index in scratchpad byte 0x1F800000
  * and, unless that index is 0xFF, seeds the claimed 0x74-byte row at
  * 0x80143FC8: byte +0 takes 1 (the occupancy flag the whole family sets), byte
  * +5 takes the handler selector 0x0B, the word at +0x1C takes 5 and byte +7
@@ -45,7 +45,7 @@ u8 func_8019601C(void);
  * Evidence: the payload span 0x801F2CD4-0x801F2DDC is one complete function -
  * the scheduled prologue `lui/lbu` of D_80146866 with `addiu $sp,-0x18` between
  * them and `sw $ra,0x10($sp)` in the `bnez` delay slot, one `jal
- * func_8019601C` whose delay slot is a `nop`, and the single epilogue
+ * findFreeRecord` whose delay slot is a `nop`, and the single epilogue
  * `lw $ra,0x10($sp); addiu $sp,$sp,0x18; jr $ra; nop`. Both gates branch to
  * that one epilogue: `lbu`/`sltiu $v0,$v0,0x7`/`bnez` for the mode byte and
  * `lw`/`andi $v0,$v0,0x7`/`bnez` for the frame counter. The claim-and-publish
@@ -53,7 +53,7 @@ u8 func_8019601C(void);
  * and `beq` with `sll $v0,$v1,3` in its delay slot, then the compiler's 0x74
  * index scale `sll 3 / subu / sll 2 / addu / sll 2` on the allocator result -
  * and each of the four row stores re-materialises its own `lui $at` base with
- * the scaled index added (`sb 1` at D_80143FC8, `sb 0xB` at D_80143FCD,
+ * the scaled index added (`sb 1` at recordTable, `sb 0xB` at D_80143FCD,
  * `sw 5` at D_80143FE4, `sb 3` at D_80143FCF), so no single computed row base
  * exists in the original. The second, third and fourth row addresses re-read
  * the scratchpad byte (`lbu $v1,0x0($a0)` with its load-delay `nop`) instead of
@@ -97,12 +97,12 @@ void claimPeriodicRecord(
     return;
   }
 
-  index = func_8019601C();
+  index = findFreeRecord();
   scratch = &D_1F800000;
   *scratch = index;
 
   if (index != 0xffu) {
-    D_80143FC8[(u32)index * 0x74u] = 1u;
+    recordTable[(u32)index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x0bu;
     *(s32*)(D_80143FE4 + (u32)*scratch * 0x74u) = 5;
     D_80143FCF[(u32)*scratch * 0x74u] = 3u;

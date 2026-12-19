@@ -78,10 +78,10 @@ void stateSequenceBouncingMarker(void) {
     if (panelStepModeTable[check[0xA]].mode == 0x50) {
       slot = (u8)findFreeRecord();
       WORLD00_AREA030_ARM_PANEL_ENTRY(slot);
-      D_80143FC8[slot].unk_02 = 2u;
-      D_80143FC8[slot].unk_03 = 2u;
-      D_80143FC8[slot].halfword_2E = 0xF0u;
-      D_80143FC8[slot].halfword_30 = 0xA6u;
+      recordTable[slot].unk_02 = 2u;
+      recordTable[slot].unk_03 = 2u;
+      recordTable[slot].halfword_2E = 0xF0u;
+      recordTable[slot].halfword_30 = 0xA6u;
     }
     next = scratchpadWorkPointer;
     next[0xA] = next[0xA] + 1;

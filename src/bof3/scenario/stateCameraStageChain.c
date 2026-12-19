@@ -22,13 +22,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_801FCA4C nibble entry (frames D_80143E6C & 0xF) times 4; state 5 first
  * re-arms the countdown and advances to state 6 on progress byte 0x11 and then
  * repeats that mode-byte decrement/D_80147A96 step; state 6 counts down and, at
- * zero, stores the object byte func_8019601C() in scratchpad 0x1F800000 and,
+ * zero, stores the object byte findFreeRecord() in scratchpad 0x1F800000 and,
  * unless that byte is 0xFF, seeds that object's 0x74-byte row at 0x80143FC8
  * (+0 = 1, +5 = 0x1E, the D_80145EC4/D_80145EC8 word pair at +0x34/+0x38, the
- * func_8015477C distance of that pair scaled by 0x10000 at +0x3C and 0 at
+ * sampleMapHeight distance of that pair scaled by 0x10000 at +0x3C and 0 at
  * +0x29), then reloads the countdown with 0x84, advances the progress byte and
  * requests state 7; state 7 counts down and, at exactly 0x20, runs
- * func_8014ECAC(8) and advances to state 8; state 8 counts down, clearing the
+ * setFrontLocalMode(8) and advances to state 8; state 8 counts down, clearing the
  * effect bank D_8014832E while the gate word frontModeGate is clear, and at zero
  * sets progress byte 0x14 and reloads 0x40 frames before requesting state 10;
  * state 9, on progress byte 0x14, runs func_80164020(0, 1) and arms 0x25C
@@ -158,22 +158,22 @@ void stateCameraStageChain(void) {
             break;
         }
 
-        object_index = func_8019601C();
+        object_index = findFreeRecord();
         scratch = &D_1F800000;
         *scratch = object_index;
 
         if (object_index != 0xffu) {
             u32 seed;
 
-            D_80143FC8[(u32)object_index * 0x74u] = 1u;
+            recordTable[(u32)object_index * 0x74u] = 1u;
             D_80143FCD[(u32)*scratch * 0x74u] = 0x1eu;
-            seed = (u32)(D_80143FFC + (u32)*scratch * 0x74u);
+            seed = (u32)(effectGridXCoordinates + (u32)*scratch * 0x74u);
             *(s32 *)seed = D_80145EC4;
-            seed = (u32)(D_80144000 + (u32)*scratch * 0x74u);
+            seed = (u32)(effectGridYCoordinates + (u32)*scratch * 0x74u);
             *(s32 *)seed = D_80145EC8;
-            *(s32 *)(D_80144004 + (u32)*scratch * 0x74u) =
-                func_8015477C(*(s32 *)(D_80143FFC + (u32)*scratch * 0x74u),
-                              *(s32 *)(D_80144000 + (u32)*scratch * 0x74u)) << 16;
+            *(s32 *)(effectRowGridSamples + (u32)*scratch * 0x74u) =
+                sampleMapHeight(*(s32 *)(effectGridXCoordinates + (u32)*scratch * 0x74u),
+                              *(s32 *)(effectGridYCoordinates + (u32)*scratch * 0x74u)) << 16;
             seed = *scratch;
             D_80143FF1[seed * 0x74u] = 0u;
         }
@@ -193,7 +193,7 @@ void stateCameraStageChain(void) {
             break;
         }
 
-        func_8014ECAC(8u);
+        setFrontLocalMode(8u);
         D_80146875 = 8u;
         break;
     }

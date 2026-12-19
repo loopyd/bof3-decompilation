@@ -15,9 +15,9 @@ typedef struct AdvanceFrontendModeRecord {
 /* Shared front-end mode byte, halfword countdown and state byte. The switch
  * reads the mode byte signed through a cast and every arm stores it back as a
  * plain byte. */
-extern u8  D_801448EC; /* @source 0x801448EC @kind data */
+extern u8  fairyProgress; /* @source 0x801448EC @kind data */
 extern u16 D_801448EE; /* @source 0x801448EE @kind data */
-extern u8  D_801448EB; /* @source 0x801448EB @kind data */
+extern u8  uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared progress, gate and effect bytes the arms test and arm. */
 extern u8 D_80146867;  /* @source 0x80146867 @kind data */
@@ -40,10 +40,10 @@ extern u8  D_80181BD7; /* @source 0x80181BD7 @kind data */
 extern u8  D_80181BD8; /* @source 0x80181BD8 @kind data */
 
 /* Shared flag bank the release arm clears bit 0x1D of. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind unknown */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind unknown */
 
 /* Shared 0x74-byte-stride front-end record table the mode-4 arm seeds. */
-extern u8 D_80143FC8; /* @source 0x80143FC8 @kind unknown */
+extern u8 recordTable; /* @source 0x80143FC8 @kind unknown */
 
 /* Local overlay record-table count, base pointer cell and page-latch byte. */
 extern s8 D_801F6298[]; /* @source 0x801F6298 @kind unknown */
@@ -66,10 +66,10 @@ extern u8 D_80146875; /* @source 0x80146875 @kind data */
 void func_8015B580(void* flag_bank, u8 bit_index);
 void func_8015C058(void);
 void func_8015DF18(u16 cue);
-s32  func_8015477C(s32 arg0, s32 arg1);
+s32  sampleMapHeight(s32 arg0, s32 arg1);
 void func_80154FD8(u32 arg0);
 void func_8015507C(s32 arg0, s32 arg1);
-s32  func_8019601C(void);
+s32  findFreeRecord(void);
 void func_801C601C(u32 arg0);
 
 /* @source 0x801F50F0
@@ -89,14 +89,14 @@ void func_801C601C(u32 arg0);
  *           word pair 0x80145EC4/0x80145EC8 into 0x80149308/0x8014930C with
  *           page byte 0x80181BD8 shifted left three and increments the mode
  *           byte. Mode 3 waits for 0x80149332 to clear, hands the published
- *           word pair to func_8015477C, passes the signed halfword of its
+ *           word pair to sampleMapHeight, passes the signed halfword of its
  *           answer to func_80154FD8, clears mode and state bytes 0x801448EC
  *           and 0x801448EB and calls func_8015C058. Mode 4 waits for
  *           0x80146867 to read 4, allocates a front-end record index through
- *           func_8019601C and, unless that answer is 0xFF, seeds the
+ *           findFreeRecord and, unless that answer is 0xFF, seeds the
  *           0x74-byte-stride row at 0x80143FC8 with word 0x218000 at +0x34,
  *           word 0x2F8000 at +0x38, byte 0 to 1, byte 5 to 0x35 and the signed
- *           halfword of func_8015477C(row word +0x34, 0x2F8000) at +0x3C;
+ *           halfword of sampleMapHeight(row word +0x34, 0x2F8000) at +0x3C;
  *           every path then stores 0x1E into the countdown 0x801448EE, 5 into
  *           the mode byte and 0x41 into the low half of 0x801F629B while
  *           clearing its high nibble. Mode 5 decrements the countdown
@@ -133,7 +133,7 @@ void advanceFrontendMode(void) {
   u8* row;
   AdvanceFrontendModeRecord* records;
 
-  switch ((s8)D_801448EC) {
+  switch ((s8)fairyProgress) {
   case 0:
     {
       u16* countdown = &D_801448EE;
@@ -142,12 +142,12 @@ void advanceFrontendMode(void) {
       if (*countdown == 0) {
         w0 = D_80147B24;
         w1 = D_80147B28;
-        adv = (u8)(D_801448EC + 1);
+        adv = (u8)(fairyProgress + 1);
         page = D_80181BD7 << 3;
         D_80149308 = w0;
         D_8014930C = w1;
         D_8014932E = page;
-        D_801448EC = adv;
+        fairyProgress = adv;
       }
     }
     break;
@@ -156,7 +156,7 @@ void advanceFrontendMode(void) {
       u8* mode;
 
       func_801C601C((u8)(D_80147B67 - 1));
-      mode = &D_801448EC;
+      mode = &fairyProgress;
       D_80143FC0 = 4;
       D_80146867 = 1;
       (*mode)++;
@@ -170,11 +170,11 @@ void advanceFrontendMode(void) {
       if (*gate == 2) {
         *gate = 0;
         if (D_80147B67 == 9) {
-          D_801448EC = 4;
+          fairyProgress = 4;
         } else {
           u8* mode;
 
-          mode = &D_801448EC;
+          mode = &fairyProgress;
           D_80149308 = D_80145EC4;
           D_8014930C = D_80145EC8;
           D_8014932E = D_80181BD8 << 3;
@@ -185,9 +185,9 @@ void advanceFrontendMode(void) {
     break;
   case 3:
     if (D_80149332 == 0) {
-      func_80154FD8((s16)func_8015477C(D_80149308, D_8014930C));
-      D_801448EC = 0;
-      D_801448EB = 0;
+      func_80154FD8((s16)sampleMapHeight(D_80149308, D_8014930C));
+      fairyProgress = 0;
+      uiMode = 0;
       func_8015C058();
     }
     break;
@@ -195,18 +195,18 @@ void advanceFrontendMode(void) {
     if (D_80146867 == 4) {
       u8* latch;
 
-      slot = (u8)func_8019601C();
+      slot = (u8)findFreeRecord();
       if (slot != 0xFF) {
-        row = &D_80143FC8 + (u32)slot * 0x74;
+        row = &recordTable + (u32)slot * 0x74;
         *(s32*)(row + 0x34) = 0x218000;
         row[0] = 1;
         row[5] = 0x35;
         *(s32*)(row + 0x38) = 0x2F8000;
         *(s32*)(row + 0x3C) =
-            (s16)func_8015477C(*(s32*)(row + 0x34), 0x2F8000);
+            (s16)sampleMapHeight(*(s32*)(row + 0x34), 0x2F8000);
       }
       D_801448EE = 0x1E;
-      D_801448EC = 5;
+      fairyProgress = 5;
       latch = &D_801F629B;
       *latch = (u8)((*latch & 0xF0) | 0x41);
     }
@@ -259,7 +259,7 @@ void advanceFrontendMode(void) {
         func_8015507C(0x20, 0x2F);
         D_80147A58 = 0;
         *countdown = 0x1E;
-        D_801448EC = 9;
+        fairyProgress = 9;
       }
     }
     break;
@@ -269,8 +269,8 @@ void advanceFrontendMode(void) {
 
       *countdown = *countdown - 1;
       if (*countdown == 0) {
-        D_801448EC = 0;
-        D_801448EB = 0;
+        fairyProgress = 0;
+        uiMode = 0;
         D_80146874 = 3;
         D_80146875 = 0;
       }

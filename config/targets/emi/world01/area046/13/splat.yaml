@@ -29,7 +29,7 @@ segments:
     - c
     - stepStateEntryProgress
     - '@source: src/bof3/world/stepStateEntryProgress.c'
-    - '@behavior: steps the shared state-entry progress byte D_801448EC: progress 0 advances to 1; progress 1 releases the overlay through func_8015C058 when the shared area status byte D_80146865 reads 2, clearing that status byte, the state-entry selector D_801448EB and the progress byte; progress 10 calls func_801BE1B0(1) and advances to 11; progress 11 releases through func_8015C058 when D_80146865 reads 0 and clears D_801448EB and the progress byte; every other value returns untouched.'
+    - '@behavior: steps the shared state-entry progress byte fairyProgress: progress 0 advances to 1; progress 1 releases the overlay through func_8015C058 when the shared area status byte D_80146865 reads 2, clearing that status byte, the state-entry selector uiMode and the progress byte; progress 10 calls func_801BE1B0(1) and advances to 11; progress 11 releases through func_8015C058 when D_80146865 reads 0 and clears uiMode and the progress byte; every other value returns untouched.'
   - - 228
     - c
     - startStateEntryGate

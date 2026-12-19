@@ -30,16 +30,16 @@ void drawBattleLocalPanel(void)
   func_800B06F4((s16)BATTLE_PANEL_BOX->x, (s16)BATTLE_PANEL_BOX->y,
                 BATTLE_PANEL_BOX->width, BATTLE_PANEL_BOX->height);
 
-  bank = &D_80144952;
-  func_801AE3F0((u16)(BATTLE_PANEL_BOX->x + 6),
+  bank = &clutBank;
+  drawFramedTexturedPanel((u16)(BATTLE_PANEL_BOX->x + 6),
                 (u16)(BATTLE_PANEL_BOX->y + 0x21),
                 (u16)((BATTLE_PANEL_BOX->width << 3) - 0xF),
                 (u16)((BATTLE_PANEL_BOX->height << 3) - 0x27), 0,
                 *bank);
-  func_801AE3F0((u16)(BATTLE_PANEL_BOX->x + 0x36),
+  drawFramedTexturedPanel((u16)(BATTLE_PANEL_BOX->x + 0x36),
                 (u16)(BATTLE_PANEL_BOX->y + 6), 0x48, 0x18, 0,
                 *bank);
-  func_801AE3F0((u16)(BATTLE_PANEL_BOX->x + 0x87),
+  drawFramedTexturedPanel((u16)(BATTLE_PANEL_BOX->x + 0x87),
                 (u16)(BATTLE_PANEL_BOX->y + 0xA), 0x30, 0x10, 0,
                 *bank);
 

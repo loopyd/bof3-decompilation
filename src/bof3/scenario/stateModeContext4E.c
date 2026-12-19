@@ -34,7 +34,7 @@ void func_8015C058(void);
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void publishWorkBaseFront(u8 arg0);
 
 /* @source 0x801FC380
@@ -57,7 +57,7 @@ void publishWorkBaseFront(u8 arg0);
  * 2 requests resolveFrontSelection(0x4E, 0x220000, 0x720000, 0x8D). Sub-state 4, once
  * g_ScenarioProgress reads 4, advances to 5, sets bit 0 of the three shared
  * main-RAM bytes D_80144A13, D_80144CA3 and D_80144D47, and dispatches the same
- * masked mode: mode 1 runs func_801C1DF0(3) and mode 2 runs func_801C1DF0(2).
+ * masked mode: mode 1 runs dispatchSceneHandler(3) and mode 2 runs dispatchSceneHandler(2).
  * Sub-state 5, once the shared phase byte D_80143BB0 reads zero, stores 5 into
  * g_ScenarioProgress and advances to 6. Sub-state 6, once g_ScenarioProgress
  * reads 5, sets bit 0x32 of the flag word, runs the shared overlay release
@@ -134,10 +134,10 @@ void stateModeContext4E(void) {
       D_80144D47 |= 1;
       switch (D_80145024 & 0x7F) {
       case 1:
-        func_801C1DF0(3);
+        dispatchSceneHandler(3);
         break;
       case 2:
-        func_801C1DF0(2);
+        dispatchSceneHandler(2);
         break;
       }
     }

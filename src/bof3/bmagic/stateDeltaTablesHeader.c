@@ -22,7 +22,7 @@ extern u8 D_80146374[]; /* @source 0x80146374 @kind unknown */
  * sibling publishBattleWorkRecordPointerInvokeUpdateHelperThenForwardBattleByte
  * RaiseFlag4AndInvokeHelperWhenWorkByteBZeroBmagicMagic13803_801EEED8 declares
  * the same cell for the same role. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Party record block of the shared main executable, addressed with a
  * 0x140-byte stride. This body reads the halfwords at stride offsets 0x2E and
@@ -48,7 +48,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * payload. The sibling lift seedWorkHeaderKind84SelectorB4SelectCueByByteAParity
  * RequestResourceAdvanceWorkByte2BmagicMagic13803_801EF5D0 calls the same
  * address, whose generated undefined_funcs_auto.txt row binds it here. */
-extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
 
 /* @source 0x801EF04C
  * @behavior Overlay header handler, entry index 3 of the nine-word handler
@@ -75,7 +75,7 @@ extern void func_8014D6B8(u32 selector); /* @source 0x8014D6B8 @kind function */
  *           0x2B, 0x5C, 0x5D, 0x5E and 0x5F together with work halfword 0x2C, and
  *           stores 1 into work byte 0x48, 0xA0 into byte 0x27, 0x84 into byte
  *           0x24 and 3 into byte 0x29. It then requests resource
- *           ((0x80146384 - 3) & 1) through the shared wrapper func_8014D6B8,
+ *           ((0x80146384 - 3) & 1) through the shared wrapper selectActiveWorkSequence,
  *           stores 3 into work byte 9 and advances unsigned work byte 2 by one,
  *           so the next dispatch of the dispatcher above reaches its entry 1.
  *           It takes no arguments, returns nothing, and the 0x18-byte frame
@@ -135,7 +135,7 @@ void stateDeltaTablesHeader(
   s32 off;
 
   if (D_80146374[0] < 3) {
-    if ((D_801EB4E0[9] & 1) != 0) {
+    if ((record801EB4E0[9] & 1) != 0) {
       index = D_80146374[0] * 0x140;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x28;
@@ -151,7 +151,7 @@ void stateDeltaTablesHeader(
       target = *(s16 *)(D_80145EC0 + index);
     }
   } else {
-    if ((D_801EB4E0[9] & 1) != 0) {
+    if ((record801EB4E0[9] & 1) != 0) {
       index = (D_80146374[0] - 3) * 0x118;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x28;
@@ -188,7 +188,7 @@ void stateDeltaTablesHeader(
   pair = g_battle_work;
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 0;
-  func_8014D6B8((D_80146384 - 3) & 1);
+  selectActiveWorkSequence((D_80146384 - 3) & 1);
   g_battle_work[9] = 3;
   g_battle_work[2]++;
 }

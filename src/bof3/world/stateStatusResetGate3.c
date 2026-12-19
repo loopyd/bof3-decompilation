@@ -10,7 +10,7 @@
  */
 void stateStatusResetGate(void) {
   if (areaMode == 0) {
-    D_801448EC[0] = 2;
+    fairyProgress[0] = 2;
     areaStatusCode = 0xFFFFu;
   } else {
     areaStatusCode = 0xFFFFu;

@@ -7,7 +7,7 @@ extern u32 D_8014686C;
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
 void func_8015DF18(u16 arg0);
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_8015B580(u32 arg0, s32 arg1);
 
 /* @source 0x801F3B48
@@ -22,7 +22,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  *           that flag still reads set the function returns, and once it reads
  *           clear (`bnez $v0` on the helper result) it sends sound cue 0x106
  *           through func_8015DF18, runs the availability gate
- *           func_801650B4(0, 0x28, 1, 0) with a discarded result, and sets
+ *           addGroupedEntryQuantity(0, 0x28, 1, 0) with a discarded result, and sets
  *           flag 6 again through func_8015B580. Takes no arguments, returns
  *           nothing, and its 0x18-byte frame only keeps $ra across the calls.
  * @status exact
@@ -42,7 +42,7 @@ void func_8015B580(u32 arg0, s32 arg1);
  * on the clear-gate arm are the shared flag test func_8015B5D4 (read with
  * flag 6), the main-exe sound cue dispatcher func_8015DF18 (cue 0x106, the
  * same cue the plchar claim handlers send after their own
- * func_801650B4(0, N, 1, 0) availability gate accepts), the gate itself with
+ * addGroupedEntryQuantity(0, N, 1, 0) availability gate accepts), the gate itself with
  * the constants 0, 0x28, 1, 0, and the flag setter func_8015B580 with the same
  * flag 6, so the tail of the name names those call roles rather than a
  * dispatch role the overlay evidence does not show. The range has its own
@@ -60,7 +60,7 @@ void stateWaitClaimFlag(
   if (gate == 0) {
     if (func_8015B5D4(D_8014686C, 6) == 0) {
       func_8015DF18(0x106);
-      func_801650B4(0, 0x28, 1, 0);
+      addGroupedEntryQuantity(0, 0x28, 1, 0);
       func_8015B580(D_8014686C, 6);
     }
   }

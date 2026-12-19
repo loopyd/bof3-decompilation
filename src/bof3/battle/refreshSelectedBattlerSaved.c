@@ -3,7 +3,7 @@
 /* Shared main-executable resource request helper, outside this payload; the
  * sibling battle lifts declare the same prototype and pass a resource id.
  */
-void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Shared main-executable palette block row helper, outside this payload; it
  * receives the 0x80035600 palette block base plus the scaled work byte and
@@ -21,11 +21,11 @@ void markPaletteHighBits(void); /* @source 0x80196B9C */
  * @behavior Handler 3 of the five-entry battle-mode table at 0x801D0F58, which
  *           callModePhaseHandler indexes with scratchpad work byte +0x01. While
  *           the loader is not ready the body returns with no side effect.
- *           Otherwise it publishes the work record at D_801EB4E0 as the current
+ *           Otherwise it publishes the work record at record801EB4E0 as the current
  *           scratchpad work, keeps the previous pointer cell value in a saved
  *           local, and names the local work record selected by work byte +0x05
  *           through the pointer cell 0x80146250. It then passes work byte +0x08
- *           plus four to the shared resource request helper func_8014D6B8,
+ *           plus four to the shared resource request helper selectActiveWorkSequence,
  *           submits the selected D_80145E90 record through func_80196718,
  *           passes the 0x80035600 palette block row at (work byte +0x05 << 6) to
  *           func_80166C48 with mode zero, submits the +0x80 halfword of the
@@ -52,11 +52,11 @@ void refreshSelectedBattlerSaved(void) {
   if (func_80162D00() == 0) {
     return;
   }
-  work = D_801EB4E0;
+  work = record801EB4E0;
   saved = D_1F800044;
   D_1F800044 = work;
   D_80146250 = &D_80145E90[work->unk_05];
-  func_8014D6B8((u8)(work->unk_08 + 4));
+  selectActiveWorkSequence((u8)(work->unk_08 + 4));
   func_80196718(&D_80145E90[D_1F800044->unk_05]);
   func_80166C48((u8*)(0x80035600u + (D_1F800044->unk_05 << 6)), 0);
   submitMaskedEffect(D_80145E90[D_1F800044->unk_05].unk_80);

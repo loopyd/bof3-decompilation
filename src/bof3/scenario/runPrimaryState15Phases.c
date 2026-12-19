@@ -41,7 +41,7 @@ extern u16 D_80143C40;
 /* Shared flag bank that state 6 publishes through func_8015B580 mode 7.
  * @source 0x80144F28 @kind unknown
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* The shared three-byte front-end selection array: the three scan arms of
  * state 0x14 walk it as a table.
  * @source 0x80144F5A @kind unknown
@@ -52,7 +52,7 @@ extern u8 D_80144F5A[];
  * is addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind unknown */
@@ -71,7 +71,7 @@ extern u8 D_1F800000;
 /* Shared effect cue byte state 6 arms.
  * @source 0x8014933B @kind unknown
  */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 /* Signed source halfwords the row arms copy into the claimed row fields +0x68
  * and +0x6C.
  * @source 0x801492DA @kind unknown
@@ -80,7 +80,7 @@ extern s16 D_801492DA;
 /* @source 0x801492DC @kind unknown */
 extern s16 D_801492DC;
 
-void func_8014ECAC(u16 local_mode);
+void setFrontLocalMode(u16 local_mode);
 void func_80150224(s32 arg0);
 void func_8015B580(u32 arg0, s32 arg1);
 void func_8015C058(void);
@@ -90,10 +90,10 @@ void func_8015DF18(u32 arg0);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801FBD88
  * @behavior Word 15 (0-based) of the 18-word primary state table at
@@ -109,14 +109,14 @@ u8 func_8019601C(void);
  *           and joins the reset tail; state 5 queues action 0x1B, latches the
  *           phase byte to 2 and arms secondary state 6; state 6, unless the
  *           phase byte reads 2, claims one front-end record through
- *           func_8019601C and, unless the claim reads 0xFF, writes 1 to byte 0
+ *           findFreeRecord and, unless the claim reads 0xFF, writes 1 to byte 0
  *           and 0x4B to byte +5 of the 0x74-byte row the claim selects, then
- *           runs func_801BE1B0 mode 6, arms the effect cue byte D_8014933B to
+ *           runs func_801BE1B0 mode 6, arms the effect cue byte modeAt8014933 to
  *           1, publishes the shared flag bank 0x80144F28 through func_8015B580
  *           mode 7, queues cues 0x207 and 0x201 and arms secondary state 9;
- *           state 9, at progress 0x29, runs func_8014ECAC mode 0x0F and arms
+ *           state 9, at progress 0x29, runs setFrontLocalMode mode 0x0F and arms
  *           secondary state 0x0A; states 0x0A and 0x0B wait on the gate
- *           halfword D_80143C40, where 0x0A runs func_8014ECAC mode 0x10,
+ *           halfword D_80143C40, where 0x0A runs setFrontLocalMode mode 0x10,
  *           func_801BE1B0 mode 7 and func_801C601C mode 2 before arming 0x0B,
  *           and 0x0B latches progress 0x2A and arms 0x0C; state 0x0C, at
  *           progress 0x2D, stores its claim in the scratchpad cell 0x1F800000
@@ -139,7 +139,7 @@ u8 func_8019601C(void);
  *           then latches the phase byte to 2 and arms 0x15; state 21, unless
  *           the phase byte reads 2, latches progress 0x48 and arms 0x16; state
  *           22 at progress 0x49 publishes D_8014686C through func_8015B580
- *           mode 0x2C, runs func_801650B4(0, 0x57, 1, 0) and joins the reset
+ *           mode 0x2C, runs addGroupedEntryQuantity(0, 0x57, 1, 0) and joins the reset
  *           tail; state 30 queues action 0x26, latches the phase byte to 2 and
  *           arms secondary state 1. States 1 and 22 join one reset tail that
  *           clears D_80146865 to D_80146867, runs the shared overlay release
@@ -189,17 +189,17 @@ void runPrimaryState15Phases(
         break;
       }
 
-      index = func_8019601C();
+      index = findFreeRecord();
 
       if (index != 0xFFu) {
-        record = (u8*)D_80143FC8 + (u32)index * 0x74;
+        record = (u8*)recordTable + (u32)index * 0x74;
         record[0] = 1u;
         record[5] = 0x4Bu;
       }
 
       func_801BE1B0(6u);
-      D_8014933B = 1u;
-      func_8015B580((u32)&D_80144F28, 7);
+      modeAt8014933 = 1u;
+      func_8015B580((u32)&exeFlagBank, 7);
       func_8015DF18(0x207);
       func_8015DF18(0x201);
       D_80146875 = 9u;
@@ -211,7 +211,7 @@ void runPrimaryState15Phases(
         break;
       }
 
-      func_8014ECAC(0x0F);
+      setFrontLocalMode(0x0F);
       D_80146875 = 0xAu;
       break;
 
@@ -220,7 +220,7 @@ void runPrimaryState15Phases(
         break;
       }
 
-      func_8014ECAC(0x10);
+      setFrontLocalMode(0x10);
       func_801BE1B0(7u);
       func_801C601C(2u);
       D_80146875 = 0xBu;
@@ -243,12 +243,12 @@ void runPrimaryState15Phases(
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x32E;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -268,16 +268,16 @@ void runPrimaryState15Phases(
 
       row = (u32)*slot * 0x74u;
 
-      if (D_80143FC8[row] != 0u) {
+      if (recordTable[row] != 0u) {
         break;
       }
 
-      object_index = func_8019601C();
+      object_index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = object_index;
 
       if (object_index != 0xFFu) {
-        D_80143FC8[(u32)object_index * 0x74u] = 1u;
+        recordTable[(u32)object_index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32*)(D_8014402C + (u32)*scratch * 0x74u) = -0x2AA;
         *(s32*)(D_80144030 + (u32)*scratch * 0x74u) = (s32)(s16)D_801492DA;
@@ -292,7 +292,7 @@ void runPrimaryState15Phases(
     case 14: {
       u8* slot = &D_80146867;
 
-      if (D_80143FC8[(u32)*slot * 0x74u] != 0u) {
+      if (recordTable[(u32)*slot * 0x74u] != 0u) {
         break;
       }
 
@@ -377,7 +377,7 @@ void runPrimaryState15Phases(
       }
 
       func_8015B580(D_8014686C, 0x2C);
-      func_801650B4(0, 0x57, 1, 0);
+      addGroupedEntryQuantity(0, 0x57, 1, 0);
       D_80146865 = 0u;
       D_80146866 = 0u;
       D_80146867 = 0u;

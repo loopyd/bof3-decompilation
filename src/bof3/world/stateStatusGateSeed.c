@@ -23,11 +23,11 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 /* State entry byte of the shared front-end tuple in the main executable,
  * outside this overlay's payload. The setStatusFFFFAndStateEntry handlers of
  * the world family request their entry through it. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Progress byte of the same shared front-end tuple, written beside the entry
  * byte by every handler of that family. */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared front-end startup helper of the main executable, outside this
  * overlay's payload, also reached from the neighbouring handlers of this
@@ -103,6 +103,6 @@ void stateStatusGateSeed(
   }
   func_8015C088();
   D_80146867 = 0x40;
-  D_801448EB = 0x20;
-  D_801448EC = 0x15;
+  uiMode = 0x20;
+  fairyProgress = 0x15;
 }

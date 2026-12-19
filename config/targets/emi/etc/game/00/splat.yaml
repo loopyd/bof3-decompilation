@@ -595,7 +595,7 @@ segments:
     - c
     - stateWorkFlagsReady
     - '@source: src/bof3/ui/stateWorkFlagsReady.c'
-    - '@behavior: runs the shared readiness helper func_8014DAEC and, when it reports ready (non-zero byte), clears the scratchpad work-area flags through stateClearWorkHead; while the helper is not ready the shared main-executable service func_8014D290 runs instead.'
+    - '@behavior: runs the shared readiness helper stepActiveWorkSequence and, when it reports ready (non-zero byte), clears the scratchpad work-area flags through stateClearWorkHead; while the helper is not ready the shared main-executable service func_8014D290 runs instead.'
   - - 29012
     - asm
     - func_8019C954
@@ -809,7 +809,7 @@ segments:
     - c
     - publishFrontendRequest
     - '@source: src/bof3/ui/publishFrontendRequest.c'
-    - '@behavior: publishes a pending frontend request: a nonzero kind first sets bit 3 of the world-flags halfword D_8014625A, then the active flag D_80146260, the handler index kind (D_80146261), a cleared byte D_80146262 and the two argument words D_80146264/D_80146268 are stored; while the record count D_80146254 is nonzero it walks that many 0x140-byte-stride records at D_80145FBB, copying the per-kind byte D_801C8380[kind] into each record leading byte and setting bit 1 of each record second byte at D_80145FBC.'
+    - '@behavior: publishes a pending frontend request: a nonzero kind first sets bit 3 of the world-flags halfword D_8014625A, then the active flag D_80146260, the handler index kind (D_80146261), a cleared byte D_80146262 and the two argument words D_80146264/D_80146268 are stored; while the record count D_80146254 is nonzero it walks that many 0x140-byte-stride records at D_80145FBB, copying the per-kind byte D_801C8380[kind] into each record leading byte and setting bit 1 of each record second byte at partyStatModifiers.'
   - - 43080
     - asm
     - func_801A0048
@@ -843,7 +843,7 @@ segments:
     - c
     - updateWorkAreaRecords
     - '@source: src/bof3/ui/updateWorkAreaRecords.c'
-    - '@behavior: Walks the 30 entity work records at D_80146888 with stride 0x98 when world flag 0x400 of D_8014625A is clear, publishing each active record and updating it through its step, tint and palette branches; copies D_80143F22 into D_80146878 at the end.'
+    - '@behavior: Walks the 30 entity work records at workRecordTable with stride 0x98 when world flag 0x400 of D_8014625A is clear, publishing each active record and updating it through its step, tint and palette branches; copies D_80143F22 into D_80146878 at the end.'
   - - 45796
     - asm
     - func_801A0AE4
@@ -950,7 +950,7 @@ segments:
     - c
     - dispatchIndexedStateHandler
     - '@source: src/bof3/ui/dispatchIndexedStateHandler.c'
-    - '@behavior: dispatches through the indexed handler table at D_801C84BC using the s8 state selector at D_801448EB.'
+    - '@behavior: dispatches through the indexed handler table at D_801C84BC using the s8 state selector at uiMode.'
   - - 74984
     - c
     - noopHandler2
@@ -982,7 +982,7 @@ segments:
     - c
     - dispatchRecordCallback
     - '@source: src/bof3/ui/dispatchRecordCallback.c'
-    - '@behavior: dispatches through the handler table at D_801C85F0 indexed by the work byte at 0x7A, passing D_80144F28 as the second argument.'
+    - '@behavior: dispatches through the handler table at D_801C85F0 indexed by the work byte at 0x7A, passing exeFlagBank as the second argument.'
   - - 77588
     - c
     - stateProgress
@@ -1243,7 +1243,7 @@ segments:
     - c
     - stepSequenceClearNonzero
     - '@source: src/bof3/ui/stepSequenceClearNonzero.c'
-    - '@behavior: Steps the scratch work sequence through func_8014DAEC and clears D_80146250[0x12B] when its low return byte is nonzero. A nonzero result can mean sequence end or a control redirect. The scratch work pointer and D_80146250 need not identify the same record.'
+    - '@behavior: Steps the scratch work sequence through stepActiveWorkSequence and clears D_80146250[0x12B] when its low return byte is nonzero. A nonzero result can mean sequence end or a control redirect. The scratch work pointer and D_80146250 need not identify the same record.'
   - - 120208
     - c
     - dispatchWorkReady
@@ -1414,7 +1414,7 @@ segments:
     - c
     - findCellRectangleRecord
     - '@source: src/bof3/ui/findCellRectangleRecord.c'
-    - '@behavior: scans the stride-8 cell-rectangle records reached from the world object D_8017F974[D_80143F00] (+0x2C pointer, +0x31 signed count) from record count down to record 0; for every length index of each record it compares the leading/second bytes (shifted along the length by +0 or +1) against the work-area cell built from the route step table D_80181B00 / D_80181B01 plus the boundary cell, returning the first matching record or 0.'
+    - '@behavior: scans the stride-8 cell-rectangle records reached from the world object selectedRecordPointerTable[D_80143F00] (+0x2C pointer, +0x31 signed count) from record count down to record 0; for every length index of each record it compares the leading/second bytes (shifted along the length by +0 or +1) against the work-area cell built from the route step table D_80181B00 / D_80181B01 plus the boundary cell, returning the first matching record or 0.'
   - - 132696
     - asm
     - func_801B5E58
@@ -1824,12 +1824,12 @@ segments:
     - c
     - checkWorkRecordReadiness
     - '@source: src/bof3/ui/checkWorkRecordReadiness.c'
-    - '@behavior: Walks the D_80146254 work records, scans D_80144F5A for the record byte 0x79 and advances the record step byte from 0 to 1 when func_8014DAEC reports ready; reports 1 only when every record step byte reads 1.'
+    - '@behavior: Walks the D_80146254 work records, scans D_80144F5A for the record byte 0x79 and advances the record step byte from 0 to 1 when stepActiveWorkSequence reports ready; reports 1 only when every record step byte reads 1.'
   - - 172256
     - c
     - updateSelectedWorkPosition
     - '@source: src/bof3/ui/updateSelectedWorkPosition.c'
-    - '@behavior: Copies the coordinate pairs into the per-record slots, selects the record whose byte 0x79 matches D_80144F5A[0] and publishes the scaled position delta through func_8015477C into D_80149330.'
+    - '@behavior: Copies the coordinate pairs into the per-record slots, selects the record whose byte 0x79 matches D_80144F5A[0] and publishes the scaled position delta through sampleMapHeight into D_80149330.'
   - - 172740
     - c
     - advanceWorkRecordsSequence
@@ -2188,7 +2188,7 @@ segments:
     - c
     - readBitmapPixel
     - '@source: src/bof3/ui/readBitmapPixel.c'
-    - '@behavior: reads one pixel from the 4bpp bitmap based at D_80032000: a column at or beyond the D_80104000 width or a row at or beyond the D_80104001 height yields 0, otherwise the pixel index (column + width * signed row) selects the bitmap byte at index / 2 and the even index returns its high nibble while the odd index returns its low nibble.'
+    - '@behavior: reads one pixel from the 4bpp bitmap based at D_80032000: a column at or beyond the stampRowStride width or a row at or beyond the D_80104001 height yields 0, otherwise the pixel index (column + width * signed row) selects the bitmap byte at index / 2 and the even index returns its high nibble while the odd index returns its low nibble.'
   - - 202852
     - asm
     - func_801C7064

@@ -18,16 +18,16 @@ extern u8 D_801181D0[]; /* @source 0x801181D0 @kind data */
 /* Front-end record table at 0x80143FC8 - 0x74 bytes per record. Its occupancy
  * byte is at +0, the handler selector at +5, the record kind at +6 and the
  * position triple at +0x34/+0x38/+0x3C. */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind bss */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind bss */
 extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCE[]; /* @source 0x80143FCE @kind unknown */
-extern u8 D_80143FFC[]; /* @source 0x80143FFC @kind unknown */
-extern u8 D_80144000[]; /* @source 0x80144000 @kind unknown */
-extern u8 D_80144004[]; /* @source 0x80144004 @kind unknown */
+extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind unknown */
+extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind unknown */
+extern u8 effectRowGridSamples[]; /* @source 0x80144004 @kind unknown */
 
 s32 func_8015B5D4(u32 bank, s32 flag);
 void func_8015DF18(u16 cue);
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 extern void renderShadedBandQuads(s32 shade, s32 arg1); /* @source 0x80117E78 */
 
 /* @source 0x80117C58
@@ -36,7 +36,7 @@ extern void renderShadedBandQuads(s32 shade, s32 arg1); /* @source 0x80117E78 */
  * work-object offset 0x36, looks its flag id up in D_801181D0 and probes that
  * flag of the shared bank 0x80144ED0 through func_8015B5D4. When the flag
  * reports set it queues sound cue 0x20A through func_8015DF18 and claims two
- * front-end records through func_8019601C: the first takes occupancy +0 = 1,
+ * front-end records through findFreeRecord: the first takes occupancy +0 = 1,
  * handler selector +5 = 0x6E and the coordinate pair at +0x34/+0x38 from the
  * eight-byte table entry D_801181C0/D_801181C4 indexed by the work halfword at
  * 0x36 with +0x3C = 0x07800000; the second takes occupancy +0 = 1, handler
@@ -60,21 +60,21 @@ void stateSpawnBandRecords(void) {
                     D_801181D0[*(s16 *)(scratchpadWorkPointer + 0x36)]) != 0) {
     func_8015DF18(0x20A);
 
-    index = func_8019601C() & 0xFF;
+    index = findFreeRecord() & 0xFF;
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74u] = 1u;
+      recordTable[(u32)index * 0x74u] = 1u;
       D_80143FCD[(u32)index * 0x74u] = 0x6Eu;
       work = scratchpadWorkPointer;
-      *(u32 *)(D_80143FFC + (u32)index * 0x74u) =
+      *(u32 *)(effectGridXCoordinates + (u32)index * 0x74u) =
           *(u32 *)(D_801181C0 + (u32)*(s16 *)(work + 0x36) * 8u);
-      *(u32 *)(D_80144000 + (u32)index * 0x74u) =
+      *(u32 *)(effectGridYCoordinates + (u32)index * 0x74u) =
           *(u32 *)(D_801181C4 + (u32)*(s16 *)(work + 0x36) * 8u);
-      *(u32 *)(D_80144004 + (u32)index * 0x74u) = 0x07800000u;
+      *(u32 *)(effectRowGridSamples + (u32)index * 0x74u) = 0x07800000u;
     }
 
-    index = func_8019601C() & 0xFF;
+    index = findFreeRecord() & 0xFF;
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74u] = 1u;
+      recordTable[(u32)index * 0x74u] = 1u;
       D_80143FCD[(u32)index * 0x74u] = 0x6Du;
       D_80143FCE[(u32)index * 0x74u] =
           *(u16 *)(scratchpadWorkPointer + 0x36);

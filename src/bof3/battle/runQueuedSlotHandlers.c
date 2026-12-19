@@ -21,7 +21,7 @@ void runQueuedSlotHandlers(void) {
 
       D_801EC2E0 = (Battle03QueuedSlot*)slot;
       D_1F800044 = (Battle03LocalWork*)slot;
-      D_801EB4E0 = work;
+      record801EB4E0 = work;
       table[slot[6]]();
     }
     slot += 0x78;

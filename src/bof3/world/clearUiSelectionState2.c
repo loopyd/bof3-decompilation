@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 D_801448EB; /* @source 0x801448EB @kind unknown */
-extern u8 D_801448EC; /* @source 0x801448EC @kind unknown */
+extern u8 uiMode; /* @source 0x801448EB @kind unknown */
+extern u8 fairyProgress; /* @source 0x801448EC @kind unknown */
 extern u8 D_801448ED; /* @source 0x801448ED @kind unknown */
 
 /* Shared front-end release helper at 0x8015C058: the sibling bodies that carry
@@ -36,7 +36,7 @@ extern void func_8015C058(void);
  */
 void clearUiSelectionState(void) {
   func_8015C058();
-  D_801448EB = 0;
-  D_801448EC = 0;
+  uiMode = 0;
+  fairyProgress = 0;
   D_801448ED = 0;
 }

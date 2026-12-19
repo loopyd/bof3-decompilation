@@ -70,7 +70,7 @@ extern const u8 D_801D98EC[];
 /* Shared CLUT-bank byte of the main executable that every SHISU panel passes as
  * the trailing argument of its inset painter.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared render-flags word of the main executable, outside this EMI payload: bit
  * 3 selects the direction its two-bit shading field in bits 1 and 2 is read in,
@@ -82,7 +82,7 @@ extern s32 D_80143E6C;
  * width, the height, the shade and the CLUT-bank byte. This payload only calls
  * it.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Text submitter of the main executable: the row position, the alignment, the
@@ -100,7 +100,7 @@ extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x801
  * coordinates, the stream blob and the flag byte it carries. This payload only
  * calls it.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8 *arg2, u8 arg3);
 
 /* The two rotation helpers of the main executable: phase in, fixed-point cosine
  * and sine out. They are not lifted, so only the calls are bound here.
@@ -127,8 +127,8 @@ extern void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2,
  * @behavior Rotating icon-slot panel of the SHISU overlay. It copies the
  *           payload's ten-entry label table into its frame, loads the three
  *           icon kinds 0, 1 and 2 beside it, paints the 0x45 by 0x30 inset
- *           panel at (x + 3, y + 3) through func_801AE3F0 with the shade 0 and
- *           the shared CLUT-bank byte D_80144952, and takes the record the
+ *           panel at (x + 3, y + 3) through drawFramedTexturedPanel with the shade 0 and
+ *           the shared CLUT-bank byte clutBank, and takes the record the
  *           selector byte indexes with a 0x14-byte stride. The record's label is
  *           submitted through func_8014FC90 at (x + 0x27 - labelLen * 4,
  *           y + 0x28) as a labelLen-cell run with the alignment 0, so it is
@@ -157,7 +157,7 @@ extern void emitPanelIconPrim(u16 arg0, u16 arg1, s32 arg2,
  *           0x1E texture row, the clut GetClut(0x10, 0x1E0) and the slot's
  *           colour byte, and submits the three sprite streams D_801D98BC at
  *           (x, y), D_801D98E0 six times from x in eight-pixel steps and
- *           D_801D98EC at (x, y) through func_801AF390 with the flag 0. No jal
+ *           D_801D98EC at (x, y) through drawSpriteRecordTable with the flag 0. No jal
  *           and no table word of this payload names this body, so it is an
  *           overlay entry called from outside the payload; its 0x130-byte frame
  *           keeps $s0 through $s7, $fp and $ra and the epilogue returns no
@@ -203,7 +203,7 @@ void renderRotatingIconSlot(u16 x, u16 y, u8 index, u8 mask,
     iconId[0] = D_801D0CFC[0];
     iconId[1] = D_801D0CFC[1];
     iconId[2] = D_801D0CFC[2];
-    func_801AE3F0((u16)(x + 3), (u16)(y + 3), 0x45, 0x30, 0, D_80144952);
+    drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x45, 0x30, 0, clutBank);
     record = &table.entry[index & 0xFF];
     func_8014FC90((s16)(x + 0x27 - record->labelLen * 4), (s16)(y + 0x28), 0,
                   record->labelLen, record->label);
@@ -283,9 +283,9 @@ void renderRotatingIconSlot(u16 x, u16 y, u8 index, u8 mask,
             (u16)(y + 0x17 + D_801D9F10[i].y - 8), (u8)(iconId[i] + 3), 0x1E,
             (u16)GetClut(0x10, 0x1E0), channels[i]);
     }
-    func_801AF390((s16)x, (s16)y, D_801D98BC, 0);
+    drawSpriteRecordTable((s16)x, (s16)y, D_801D98BC, 0);
     for (i = 0; i < 6; i++) {
-        func_801AF390((s16)(x + i * 8), (s16)y, D_801D98E0, 0);
+        drawSpriteRecordTable((s16)(x + i * 8), (s16)y, D_801D98E0, 0);
     }
-    func_801AF390((s16)x, (s16)y, D_801D98EC, 0);
+    drawSpriteRecordTable((s16)x, (s16)y, D_801D98EC, 0);
 }

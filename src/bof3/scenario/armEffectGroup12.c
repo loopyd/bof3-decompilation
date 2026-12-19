@@ -17,7 +17,7 @@ void func_801C187C(s32 arg0);
  * payload offset 0x78BC, reading 0x801FE1D4 - of the 22-entry code-pointer list
  * at 0x801FE48C that runs to the word at 0x801FE4E0 and is followed by a null
  * word at 0x801FE4E4; func_801FDD14 selects the entry with the signed index
- * func_801A7AD8(0x801FE478, 4) returns over the four five-byte records at
+ * findPendingWorldRecord(0x801FE478, 4) returns over the four five-byte records at
  * 0x801FE478 and invokes it indirectly, so no in-image jal targets the address.
  * The list neighbours 11 (0x801FE198, id 2) and 13 (0x801FE210, ids 1 and 2)
  * run the same arm call and helper head with a different func_801C187C id, and

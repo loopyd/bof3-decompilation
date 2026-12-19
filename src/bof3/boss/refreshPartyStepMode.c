@@ -2,7 +2,7 @@
 
 /* Shared battle flag byte: bit 0x2 gates this overlay's work-record refresh and
  * is tested the same way by the sibling overlays of this archive family. */
-extern u8 D_80146328; /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags; /* @source 0x80146328 @kind unknown */
 
 /* Shared battle step byte. The other step handlers of this archive family store
  * 4, 7 and 0x14 into it immediately before the mode-tuple call; this handler
@@ -79,7 +79,7 @@ void refreshPartyStepMode(
   u8 *rec;
   u16 flag;
 
-  if ((D_80146328 & 0x2) != 0) {
+  if ((battleStateFlags & 0x2) != 0) {
     rec = &D_80145E90[0x0];
     if ((rec[0] & 0x1) != 0) {
       clearBattlerActionFlags(D_80145E90[0x5]);

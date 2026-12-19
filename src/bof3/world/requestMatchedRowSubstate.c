@@ -31,12 +31,12 @@ extern u8 D_80145E98;
  * D_801C84BC handler table with this byte, and the world overlays publish their
  * next state entry here.
  * @source 0x801448EB @kind unknown */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Shared sub-state byte published together with the state entry: the same pair
  * the scenario overlays write as primary state and sub-state.
  * @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Shared two-stage flag wait of the main executable: it reports whether the
  * flag of the bank it is given is set, taking the bank base and the flag id.
@@ -59,8 +59,8 @@ void func_8015C088(void);
  *   the record walkers of this project use. When the walk runs past the seventh
  *   row, or when the shared two-stage flag wait func_8015B5D4(&D_80144EF0, 9)
  *   reports the flag clear, it answers 0; otherwise it runs the shared front-end
- *   startup helper func_8015C088, publishes primary state 0x14 in D_801448EB
- *   with the matched row's fourth byte as the sub-state in D_801448EC, and
+ *   startup helper func_8015C088, publishes primary state 0x14 in uiMode
+ *   with the matched row's fourth byte as the sub-state in fairyProgress, and
  *   answers 1. The 0x18-byte frame keeps $s0 - both the row counter and the row
  *   index the sub-state column is read with - and $ra. No word and no jal of any
  *   overlay holds 0x801F4504, so this handler is reached from outside the
@@ -70,7 +70,7 @@ void func_8015C088(void);
  *   dispatches its D_801C84BC handler table through (dispatchIndexedStateHandler
  *   reads it as a table index) and that the world overlays publish their next
  *   state entry into; the scenario overlays write the same pair as primary state
- *   and sub-state, so 0x14 names the family and D_801448EC the row sub-state.
+ *   and sub-state, so 0x14 names the family and fairyProgress the row sub-state.
  *   0x80144EF0 with the id 9 is the bank/id pair of the shared flag wait
  *   func_8015B5D4, the helper the same families call to test one flag bit (the
  *   sibling at 0x801E4C2C reads flag 0x6C of the neighbouring bank 0x80144F28
@@ -120,7 +120,7 @@ s32 requestMatchedRowSubstate(
   }
 
   func_8015C088();
-  D_801448EB = 0x14;
-  D_801448EC = stateGateResultValue[i * 4];
+  uiMode = 0x14;
+  fairyProgress = stateGateResultValue[i * 4];
   return 1;
 }

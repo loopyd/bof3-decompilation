@@ -19,7 +19,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * copyWorkWordPairAndHalfwordClearBytes9AThenAdvanceWorkByte2BmagicMagic10303
  * _801EEF94 copy out of the record they read through 0x8014638C: the record
  * layout is shared and the address is not this target's own. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Record pointer at 0x8014638C in main RAM, outside this overlay image. This
  * lift reads words 0x34 and 0x38 and halfwords 0x2E and 0x30 of the record it
@@ -105,7 +105,7 @@ void decrementDirectionAngleRearm(void) {
   s32 angle;
 
   if (--g_battle_work[9] == 0) {
-    record = D_801EB4E0;
+    record = record801EB4E0;
     work = g_battle_work;
     *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 recordFlagPool[]; /* @source 0x801EFE14 @kind data */
-extern u8 func_8014DAEC(void); /* @source 0x8014DAEC @kind function */
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void func_8015D71C(s32 arg0); /* @source 0x8015D71C @kind function */
 extern u8 reservePoolSlot(void);
 
@@ -27,7 +27,7 @@ void setupPoolRecordPair(void) {
     u8 *work;
     u8 *counter;
 
-    func_8014DAEC();
+    stepActiveWorkSequence();
     if (--g_battle_work[9] == 0) {
         func_8015D71C(0x100);
         g_battle_work[9] = 0;

@@ -18,7 +18,7 @@ extern u8 D_801F13B4[][0x1C]; /* @source 0x801F13B4 @kind data */
  * This target's generated undefined-symbol table binds 0x801EB4E0, so the name
  * needs no target-map row, and the record is read only through the byte view
  * below. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper of the main executable at 0x801E5988, outside this overlay's
  * image; the payload only calls it. */
@@ -53,6 +53,6 @@ void stateInvokeHelperNo(
       return;
     }
   }
-  D_801EB4E0[0xB] &= 0xFE;
+  record801EB4E0[0xB] &= 0xFE;
   clearQueuedSlotState();
 }

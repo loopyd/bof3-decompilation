@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Scratchpad work-object pointer cell, bound in this target's map at
  * 0x1F800044. The original reads the cell once inside the flag-set arm as
@@ -23,7 +23,7 @@ void renderPartsTexturedQuad(void);
  *           0x18-byte frame only keeps $ra at 0x10 across the two calls.
  *
  * Name evidence: the flag index is the `addiu $a1,$zero,0x28` argument the
- * original pairs with the `lui/addiu $a0,%hi(D_80144F28)` bank address; the
+ * original pairs with the `lui/addiu $a0,%hi(exeFlagBank)` bank address; the
  * advanced field is the `lbu $v0,0x2($v1)` / `addiu $v0,$v0,1` / `sb` triple
  * on the cell the payload's two dispatchers read at offsets 0x01 and 0x02;
  * the trailing call is the `jal 0x801F3244` both neighbours issue; and the
@@ -43,7 +43,7 @@ void renderPartsTexturedQuad(void);
  * @residual none
  */
 void stateHandlerDraw(void) {
-  if (func_8015B5D4((u32)&D_80144F28, 0x28) != 0) {
+  if (func_8015B5D4((u32)&exeFlagBank, 0x28) != 0) {
     workRecordSlot[2] = workRecordSlot[2] + 1;
   }
   renderPartsTexturedQuad();

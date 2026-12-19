@@ -9,7 +9,7 @@
  * it, so the declaration is the bank base.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared block bit-set helper of the main executable (bank, bit index), outside
  * this payload and reached from this body only. The exact lifts that call it
@@ -47,7 +47,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
 /* @source 0x801F3B20
  * @behavior Overlay handler with no caller in this payload: no jal and no table
  *           word of this overlay names it, so the overlay loader enters it. It
- *           sets bit 0x45 of the main-RAM flag bank D_80144F28 through the
+ *           sets bit 0x45 of the main-RAM flag bank exeFlagBank through the
  *           shared set-bit helper func_8015B580, passes the pair 0x4A and 0x1E
  *           to the shared request helper func_8015507C, queues the fixed sound
  *           cue 0x109 through the shared cue dispatcher func_8015DF18, and then
@@ -87,7 +87,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  */
 void stateBankMarkerSize(
     void) {
-  func_8015B580(&D_80144F28, 0x45);
+  func_8015B580(&exeFlagBank, 0x45);
   func_8015507C(0x4a, 0x1e);
   func_8015DF18(0x109);
   func_801A4BC0(0x49, 0x1e, 0xa1);

@@ -5,7 +5,7 @@ extern int rand(void);
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt
  * (func_801F1D60 still references it), so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. Kept as the named cell symbol the exact siblings on this target use
@@ -47,7 +47,7 @@ void stateSeedTintTransform(void) {
     u8 *setA;
     u8 *step;
 
-    source = (s32 *)D_801EB4E0;
+    source = (s32 *)record801EB4E0;
     work = (s32 *)g_battle_work;
     work[13] = source[13];
     work[14] = source[14];

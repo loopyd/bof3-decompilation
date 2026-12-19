@@ -6,7 +6,7 @@
  * AdvanceWorkByte2BmagicMagic00800_801F0FA4 reads the same record through this
  * pointer. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added here. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, the same named cell this target's exact
  * lifts subtractWorkColorTripletBy3ThenDecrementWorkByte9SetGlobalWorkByteBToFF
@@ -87,9 +87,9 @@ void stateTintFieldsTransform(
   *(s8 *)(tintG + 0x5E) = -0x50;
   tintB = g_battle_work;
   *(s8 *)(tintB + 0x5F) = -0x50;
-  g_battle_work[0x27] = D_801EB4E0[0x27];
-  g_battle_work[8] = D_801EB4E0[8];
-  record = D_801EB4E0;
+  g_battle_work[0x27] = record801EB4E0[0x27];
+  g_battle_work[8] = record801EB4E0[8];
+  record = record801EB4E0;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

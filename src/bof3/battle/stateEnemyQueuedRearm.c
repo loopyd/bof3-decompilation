@@ -1,7 +1,7 @@
 #include "bof3/battle/battle03_internal.h"
 
 /* @source 0x801E414C
- * @behavior Runs func_8014DAEC and then either submits the scratch work or
+ * @behavior Runs stepActiveWorkSequence and then either submits the scratch work or
  * re-derives the enemy queued flag before re-arming the scratch work state.
  * While the current enemy work halfword +0x82 carries bit 0x4000 it submits
  * that work through func_80196718, clears bit 0x40 of the global 0x801462E8
@@ -22,7 +22,7 @@
 void stateEnemyQueuedRearm(void) {
   u16* flags;
 
-  func_8014DAEC();
+  stepActiveWorkSequence();
   if ((battleCurrentEnemyWork->unk_82 & 0x4000u) != 0u) {
     func_80196718(D_1F800044);
     *(u16*)&BATTLE_GLOBAL_HALF_62E8 &= 0xffbfu;

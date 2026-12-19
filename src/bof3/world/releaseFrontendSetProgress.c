@@ -12,9 +12,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
 /* @source 0x801448EB @kind data */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 
 /* @source 0x801F30BC
  * @behavior Dispatches on signed progress byte 0x801448EC. For progress 0,
@@ -38,7 +38,7 @@ extern s8 D_801448EC;
  * @residual none
  */
 void releaseFrontendSetProgress(void) {
-  s8* progress = &D_801448EC;
+  s8* progress = &fairyProgress;
 
   switch (*progress) {
     case 0:
@@ -60,6 +60,6 @@ void releaseFrontendSetProgress(void) {
     default:
       return;
   }
-  D_801448EB = 0;
+  uiMode = 0;
   *progress = 0;
 }

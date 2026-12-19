@@ -12,7 +12,7 @@ extern u8 D_801F3AAC[];
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Graph-type selector of the main executable; the draw mode depth of this
  * overlay's two-pass quad is 0x225 for graph types 1 and 2 and 0x95
@@ -112,7 +112,7 @@ void renderMirroredGraphType(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
   GpuAppendPrim(6, 0xC);
   i = 0;
-  v = D_1F800014;
+  v = scratchpadVectors;
   vy = (s16*)v + 1;
 
   for (; i < 2; i++) {

@@ -5,12 +5,12 @@
  * store.
  * @source 0x801448EC @kind data
  */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 /* Shared front-end state byte the mode-1 arm clears; the overlay's state-entry
  * tuple writes the same pair.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* Shared front-end record index the two seeding arms publish through the
  * shared allocator, and the key their 0x74-byte record rows are indexed by.
  * @source 0x801448ED @kind data
@@ -33,7 +33,7 @@ extern u8 D_8014832E;
  * func_8015B580, func_8015B5F4 and func_8015B5D4.
  * @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* Shared signed halfword the seeding arms copy into the record word at +0x68.
  * @source 0x801492DA @kind data
  */
@@ -44,7 +44,7 @@ extern s16 D_801492DA;
  * channels at +0x64/+0x68/+0x6C of the same row follow.
  * @source 0x80143FC8 @kind data
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind data */
 extern u8 D_80143FCD[];
 /* @source 0x80143FD1 @kind data */
@@ -68,7 +68,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void func_8015DF18(u32 arg0);
 void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
@@ -85,7 +85,7 @@ void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  *           cleared, which is one register add and not a second symbol
  *           materialisation - and requests the front selector context 0x95 with
  *           0x1C0000, 0xC0000 and kind 0x80. Mode 10 claims a front-end record
- *           through the shared allocator func_8019601C, stores the returned
+ *           through the shared allocator findFreeRecord, stores the returned
  *           index in 0x801448ED and, unless that index is 0xFF, seeds the
  *           record row: byte +0 = 1, +5 = 0x13, the word -0x39A at +0x64, the
  *           signed halfword 0x801492DA at +0x68, the word 0x190 at +0x6C and
@@ -119,10 +119,10 @@ void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
  * @residual none
  */
 void dispatchEntryMode(void) {
-  switch (D_801448EC) {
+  switch (fairyProgress) {
   case 0:
     func_801BE1B0(0);
-    D_801448EC = 1;
+    fairyProgress = 1;
     break;
   case 1:
     {
@@ -131,9 +131,9 @@ void dispatchEntryMode(void) {
       if (D_80146867 != 0x18) {
         break;
       }
-      state = &D_801448EB;
+      state = &uiMode;
       *state = 0;
-      D_801448EC = 0;
+      fairyProgress = 0;
       func_8015B580(state + 0x63D, 0x46);
       resolveFrontSelection(0x95, 0x1C0000, 0xC0000, 0x80);
     }
@@ -143,35 +143,35 @@ void dispatchEntryMode(void) {
       u8* slot;
       u8 record_index;
 
-      record_index = func_8019601C();
+      record_index = findFreeRecord();
       slot = &D_801448ED;
       *slot = record_index;
       if (record_index == 0xFF) {
         break;
       }
-      D_80143FC8[(u32)record_index * 0x74] = 1;
+      recordTable[(u32)record_index * 0x74] = 1;
       D_80143FCD[(u32)*slot * 0x74] = 0x13;
       *(s32*)(D_8014402C + (u32)*slot * 0x74) = -0x39A;
       *(s32*)(D_80144030 + (u32)*slot * 0x74) = (s32)(s16)D_801492DA;
       *(s32*)(D_80144034 + (u32)*slot * 0x74) = 0x190;
       D_80143FD1[(u32)*slot * 0x74] = 0x30;
-      D_801448EC = 11;
+      fairyProgress = 11;
     }
     break;
   case 11:
-    if (D_80143FC8[(u32)D_801448ED * 0x74] & 1) {
+    if (recordTable[(u32)D_801448ED * 0x74] & 1) {
       break;
     }
     func_801C601C(2);
-    D_801448EC = 12;
+    fairyProgress = 12;
     break;
   case 12:
     if (D_80146867 != 0x20) {
       break;
     }
-    func_8015B580(&D_80144F28, 0x5A);
+    func_8015B580(&exeFlagBank, 0x5A);
     D_801448EE = 0x20;
-    D_801448EC = 13;
+    fairyProgress = 13;
     break;
   case 13:
     {
@@ -182,18 +182,18 @@ void dispatchEntryMode(void) {
       if (--*counter != 0) {
         break;
       }
-      record_index = func_8019601C();
+      record_index = findFreeRecord();
       D_801448ED = record_index;
       if (record_index == 0xFF) {
         break;
       }
-      D_80143FC8[(u32)record_index * 0x74] = 1;
+      recordTable[(u32)record_index * 0x74] = 1;
       D_80143FCD[(u32)D_801448ED * 0x74] = 0x13;
       *(s32*)(D_8014402C + (u32)D_801448ED * 0x74) = -0x2AA;
       *(s32*)(D_80144030 + (u32)D_801448ED * 0x74) = (s32)(s16)D_801492DA;
       *(s32*)(D_80144034 + (u32)D_801448ED * 0x74) = 0x200;
       D_80143FD1[(u32)D_801448ED * 0x74] = 0x20;
-      D_801448EC = 14;
+      fairyProgress = 14;
     }
     break;
   case 14:
@@ -201,14 +201,14 @@ void dispatchEntryMode(void) {
       break;
     }
     func_8015C058();
-    D_801448EB = 0;
-    D_801448EC = 0;
+    uiMode = 0;
+    fairyProgress = 0;
     break;
   case 20:
     {
       u8* bank;
 
-      bank = &D_80144F28;
+      bank = &exeFlagBank;
       func_8015B5F4(bank, 0x6A);
       func_8015DF18(0x204);
       if (func_8015B5D4(bank, 0x6A) != 0) {
@@ -218,7 +218,7 @@ void dispatchEntryMode(void) {
       }
       D_801448EE = 0xF;
       D_8014832E = 0;
-      D_801448EC = 21;
+      fairyProgress = 21;
     }
     break;
   case 21:
@@ -231,8 +231,8 @@ void dispatchEntryMode(void) {
       }
       D_8014832E = 0x1F;
       func_8015C058();
-      D_801448EB = 0;
-      D_801448EC = 0;
+      uiMode = 0;
+      fairyProgress = 0;
     }
     break;
   }

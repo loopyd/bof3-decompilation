@@ -14,7 +14,7 @@ extern u8 D_80145E5C; /* @source 0x80145E5C @kind data */
 extern u8 D_80145E48[]; /* @source 0x80145E48 @kind table */
 
 /* Five-byte-stride label table in main RAM. The sibling row drawer at
- * 0x801D1048 hands the address of one entry to func_8014F800 as a row's label
+ * 0x801D1048 hands the address of one entry to drawEncodedTextAt as a row's label
  * pointer, so an entry is a five-character label. */
 extern u8 D_801457E8[][5]; /* @source 0x801457E8 @kind table */
 
@@ -32,13 +32,13 @@ extern const char D_801D196C[]; /* @source 0x801D196C @kind data */
 extern const char D_801D1974[]; /* @source 0x801D1974 @kind data */
 
 /* Fixed halfwords of the image offset table that sits on the 0x80010000 main-RAM
- * base: added to that base each is the handle func_8014F800 takes as its fifth
+ * base: added to that base each is the handle drawEncodedTextAt takes as its fifth
  * argument, the same way a row handle is formed. */
 extern u16 D_8001006E; /* @source 0x8001006E @kind data */
 extern u16 D_80010076; /* @source 0x80010076 @kind data */
 
 /* @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x8014FF0C */
 extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
@@ -51,7 +51,7 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
  *           three list sections, the one whose row drawer the step 1 dispatcher
  *           at 0x801D0D4C selects when its walk lands on section 1 and calls it
  *           with (0x28, 0x28, row). It first submits the section image through
- *           func_8014F800 at (arg0 + 0x28, arg1) with colour 0 and flag 0xFF, the
+ *           drawEncodedTextAt at (arg0 + 0x28, arg1) with colour 0 and flag 0xFF, the
  *           handle being the 0x80010000 main-RAM base plus the fixed table
  *           halfword at 0x8001006E, draws the section icon 0 through
  *           renderRowIconSprite at (arg0 + 8, arg1 + 0x14), and submits a
@@ -66,7 +66,7 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
  *           entries of a grid three columns wide and seven rows deep, stopping at
  *           the first entry whose position, i + arg2 * 0x14, the count byte does
  *           not reach. Entry i sits at column i % 3 and row i / 3, so it is
- *           submitted through func_8014F800 at (arg0 + 0x12 + 0x48 * column,
+ *           submitted through drawEncodedTextAt at (arg0 + 0x12 + 0x48 * column,
  *           arg1 + 0x2C + 0x10 * row) with colour 0 and mask 5, carrying the
  *           five-character label that the entry byte at 0x80145E48 + arg2 * 0xF +
  *           i selects from the name table at 0x801457E8. The count byte is re-read
@@ -79,22 +79,22 @@ extern void renderRowIconSprite(s16 arg0, s16 arg1, u8 arg2);
 void renderFairySectionRows(s16 arg0, s16 arg1, u8 arg2) {
     s32 i;
 
-    func_8014F800(arg0 + 0x28, arg1, 0, 0xFF, 0x80010000u + D_8001006E);
+    drawEncodedTextAt(arg0 + 0x28, arg1, 0, 0xFF, 0x80010000u + D_8001006E);
     renderRowIconSprite(arg0 + 8, arg1 + 0x14, 0);
-    func_8014F800(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010076);
+    drawEncodedTextAt(arg0 + 0x18, arg1 + 0x14, 0, 0xFF, 0x80010000u + D_80010076);
     sprintf((char *)D_80145AD4, (const char *)D_801D0C0C, D_80145E5C);
     func_8014FF0C(arg0 + 0x6C, arg1 + 0x14, 0, D_80145AD4);
     if (D_80145E5C == 1) {
-        func_8014F800(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1974);
+        drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D1974);
     } else {
-        func_8014F800(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D196C);
+        drawEncodedTextAt(arg0 + 0x84, arg1 + 0x14, 0, 7, (u32)D_801D196C);
     }
 
     for (i = 0; i < 0x14; i++) {
         if (i + arg2 * 20 >= D_80145E5C) {
             break;
         }
-        func_8014F800(arg0 + 0x12 + (i % 3) * 0x48,
+        drawEncodedTextAt(arg0 + 0x12 + (i % 3) * 0x48,
                       arg1 + 0x2C + (i / 3) * 0x10, 0, 5,
                       (u32)D_801457E8[D_80145E48[arg2 * 15 + i]]);
     }

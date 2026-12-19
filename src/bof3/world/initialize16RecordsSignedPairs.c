@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x8015477C @kind function */
-extern s16 func_8015477C(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y);
 
 typedef struct Area14313SignedPair {
   s8 x;
@@ -47,7 +47,7 @@ void initialize16RecordsSignedPairs(void) {
     record->unk_03 = rand() & 0x1F;
     record->unk_04 = tableRecordPointPairs[i].x << 16;
     record->unk_08 = tableRecordPointPairs[i].y << 16;
-    record->unk_0c = func_8015477C(record->unk_04, record->unk_08) << 16;
+    record->unk_0c = sampleMapHeight(record->unk_04, record->unk_08) << 16;
     flags += 0x14;
     i++;
     record++;

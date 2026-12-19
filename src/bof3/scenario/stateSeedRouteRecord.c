@@ -6,7 +6,7 @@
  * runs the two-stage wait func_8015B5D4(D_8014686C, 2): on a zero return it
  * clears the scenario progress word g_ScenarioProgress, reruns
  * func_80154FD8(0x300) and func_801C601C(0), raises D_801492D8 by 0xAA, stores
- * the object byte func_8019601C() in scratchpad 0x1F800000 and, unless that
+ * the object byte findFreeRecord() in scratchpad 0x1F800000 and, unless that
  * byte is 0xFF, seeds that object's 0x74-byte row at 0x80143FC8 (+0 = 1,
  * +5 = 0x13, word D_801492D8 - 0xAA at +0x64, the signed halfwords
  * D_801492DA/D_801492DC at +0x68/+0x6C and +9 = 0x40); it then runs
@@ -35,12 +35,12 @@ void stateSeedRouteRecord(void) {
       func_801C601C(0u);
       ramp = &D_801492D8;
       *ramp = (u16)(*ramp + 0xaau);
-      index = func_8019601C();
+      index = findFreeRecord();
       scratch = &D_1F800000;
       *scratch = index;
 
       if (index != 0xffu) {
-        D_80143FC8[(u32)index * 0x74u] = 1u;
+        recordTable[(u32)index * 0x74u] = 1u;
         D_80143FCD[(u32)*scratch * 0x74u] = 0x13u;
         *(s32 *)(D_8014402C + (u32)*scratch * 0x74u) =
             (s32)(s16)*ramp - 0xaau;

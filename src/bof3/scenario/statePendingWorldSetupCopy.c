@@ -5,7 +5,7 @@ extern u16 D_80143F00;
 /* @source 0x80145024 @kind data */
 extern u8 D_80145024;
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 /* @source 0x80144CA3 @kind data */
 extern u8 D_80144CA3;
 /* @source 0x80144D47 @kind data */
@@ -35,7 +35,7 @@ void func_8015B5A8(u32 arg0, s32 arg1);
 void func_801A78F8(void);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801BE1B0(u32 arg0);
-void func_801C1DF0(s32 arg0);
+void dispatchSceneHandler(s32 arg0);
 void func_801C1E3C(s32 arg0);
 void func_80161BBC(u32 arg0);
 s32 func_80162D00(void);
@@ -57,7 +57,7 @@ void func_8015DF18(u16 arg0);
  * the shared state bytes. Zones 0x44, 0x45 and 0x4E select primary states and
  * substates through the flag bits, waiting on the scene loader with
  * func_80161BBC/func_80162D00/func_8014B87C and calling func_80161C20,
- * func_8015DF18, func_801C1DF0, func_801C1E3C and func_801BE1B0, with the
+ * func_8015DF18, dispatchSceneHandler, func_801C1E3C and func_801BE1B0, with the
  * seven-case D_80146866 switch of zone 0x4E toggling the front-end bytes
  * D_80144CA3 and D_80144D47. Zone 0x4F clears the shared state bytes, zone
  * 0x50 waits on the loader after func_80161BBC(0x66), and zone 0x51 clears
@@ -111,12 +111,12 @@ void statePendingWorldSetup(void) {
       switch (D_80145024 & 0x7F) {
       case 2:
         func_801C1E3C(3);
-        func_801C1DF0(5);
+        dispatchSceneHandler(5);
         func_801BE1B0(4);
         break;
       case 6:
         func_801C1E3C(3);
-        func_801C1DF0(6);
+        dispatchSceneHandler(6);
         func_801BE1B0(4);
         break;
       case 1:
@@ -146,7 +146,7 @@ void statePendingWorldSetup(void) {
         break;
       case 4:
         g_ScenarioProgress = 0;
-        func_8015B5A8((u32)&D_80144F28, 0x26);
+        func_8015B5A8((u32)&exeFlagBank, 0x26);
         break;
       case 5:
         D_8014832E = 0x1F;
@@ -244,7 +244,7 @@ void statePendingWorldSetup(void) {
         D_80146865 = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_801C1DF0(5);
+        dispatchSceneHandler(5);
         func_801BE1B0(0);
       }
       break;
@@ -261,7 +261,7 @@ void statePendingWorldSetup(void) {
         D_80146865 = 0;
         D_80146866 = 0;
         D_80146867 = 0;
-        func_801C1DF0(6);
+        dispatchSceneHandler(6);
         func_801BE1B0(0);
       }
       break;
@@ -275,7 +275,7 @@ void statePendingWorldSetup(void) {
         D_80146866 = 0;
         D_80146867 = 0;
         func_8015DF18(0x200);
-        func_801C1DF0(7);
+        dispatchSceneHandler(7);
         {
           u8* flags;
           flags = &D_80144CA3;
@@ -294,7 +294,7 @@ void statePendingWorldSetup(void) {
       D_80146866 = 0;
       D_80146867 = 0;
       func_8015DF18(0x200);
-      func_801C1DF0(7);
+      dispatchSceneHandler(7);
       {
         u8* flags;
         flags = &D_80144CA3;
@@ -312,7 +312,7 @@ void statePendingWorldSetup(void) {
       D_80146866 = 0;
       D_80146867 = 0;
       func_8015DF18(0x200);
-      func_801C1DF0(5);
+      dispatchSceneHandler(5);
       {
         u8* flags;
         flags = &D_80144D47;

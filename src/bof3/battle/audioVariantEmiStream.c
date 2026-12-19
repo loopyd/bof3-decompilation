@@ -12,7 +12,7 @@ void audioVariantEmiStream(void) {
     Battle03LocalWork* work;
     u32 slot;
 
-    work = D_801EB4E0;
+    work = record801EB4E0;
     if (FIELD_REF(u16, work, 0x2cu) == 0) {
         if (work->unk_08 < 2) {
             slot = 0x23cu;

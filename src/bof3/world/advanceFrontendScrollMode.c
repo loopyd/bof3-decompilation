@@ -6,7 +6,7 @@
  * bind it as the mode/sub-state byte of the same shared tuple.
  * @source 0x801448EC @kind data
  */
-extern s8 D_801448EC;
+extern s8 fairyProgress;
 
 /* Shared countdown halfword of the same front-end state tuple; the scroll
  * modes decrement it and publish the next mode when it reaches zero.
@@ -18,7 +18,7 @@ extern u16 D_801448EE;
  * byte by the two selector-request arms.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 
 /* Shared scenario progress byte: the selector-request arms publish 0x20.
  * @source 0x80146867 @kind data
@@ -66,7 +66,7 @@ extern u16 D_80147A96;
  * halfword distance between the two 16.16 coordinates passed.
  * @source 0x8015477C
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* Shared view helper receiving the distance answer widened from its signed
  * halfword; only its address is established here.
@@ -101,7 +101,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           mode 0xA consumes a 0x63FF request symmetrically by rewriting the
  *           word as 0x77FF and subtracting 0x140000 and 0x14 from those cells.
  *           In both scroll modes the body refreshes the view distance halfword
- *           0x80143F86 through func_8015477C, passes that signed halfword to
+ *           0x80143F86 through sampleMapHeight, passes that signed halfword to
  *           func_80154FD8, runs func_80154698 and refreshes the work-record
  *           distance halfword 0x80147A96, then decrements the countdown
  *           halfword 0x801448EE and stores 2 (mode 0) or 0xC (mode 0xA) into the
@@ -143,7 +143,7 @@ void advanceFrontendScrollMode(void) {
   s8* mode;
   s16 distance;
 
-  mode = &D_801448EC;
+  mode = &fairyProgress;
   switch (*mode) {
   case 0:
     if (D_80149310 == 0x77FFu) {
@@ -154,12 +154,12 @@ void advanceFrontendScrollMode(void) {
       *origin += 0x140000;
       D_80149320 = (u16)(D_80149320 + 0x14);
       *view += 0x140000;
-      distance = func_8015477C(D_80149308, D_8014930C);
+      distance = sampleMapHeight(D_80149308, D_8014930C);
       D_80143F86 = (u16)distance;
       func_80154FD8(distance);
       func_80154698();
       *record += 0x140000;
-      D_80147A96 = (u16)func_8015477C(*record, D_80147A90);
+      D_80147A96 = (u16)sampleMapHeight(*record, D_80147A90);
     }
     D_801448EE = (u16)(D_801448EE - 1);
     if (D_801448EE == 0) {
@@ -168,7 +168,7 @@ void advanceFrontendScrollMode(void) {
     break;
   case 2:
     D_80146867 = 0x20;
-    D_801448EB = 0;
+    uiMode = 0;
     *mode = 0;
     func_8019FA28(0xA7, 0x280000, 0x630000, 0x81);
     break;
@@ -181,12 +181,12 @@ void advanceFrontendScrollMode(void) {
       *origin += -0x140000;
       D_80149320 = (u16)(D_80149320 - 0x14);
       *view += -0x140000;
-      distance = func_8015477C(D_80149308, D_8014930C);
+      distance = sampleMapHeight(D_80149308, D_8014930C);
       D_80143F86 = (u16)distance;
       func_80154FD8(distance);
       func_80154698();
       *record += -0x140000;
-      D_80147A96 = (u16)func_8015477C(*record, D_80147A90);
+      D_80147A96 = (u16)sampleMapHeight(*record, D_80147A90);
     }
     D_801448EE = (u16)(D_801448EE - 1);
     if (D_801448EE == 0) {
@@ -195,7 +195,7 @@ void advanceFrontendScrollMode(void) {
     break;
   case 0xC:
     D_80146867 = 0x20;
-    D_801448EB = 0;
+    uiMode = 0;
     *mode = 0;
     func_8019FA28(0x94, 0xA0000, 0x190000, 0x81);
     break;

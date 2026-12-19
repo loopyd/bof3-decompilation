@@ -5,7 +5,7 @@
  * the shared byte D_80144286): it first submits the fixed drawEncodedTextAt
  * call (0x1D, 0x14, 0, 0xFF, 0x80010000 + the main-executable halfword
  * D_800100C2). Then, only while the shared state byte D_80144281 holds 8, it
- * reacts to the shared pad state D_80145AA8: the Up bit 0x2000 dispatches cue
+ * reacts to the shared pad state GAME_FRONT_PAD_STATE: the Up bit 0x2000 dispatches cue
  * 0x102, publishes the halfword at D_801442BE plus one into the shared index
  * D_801442BC, wraps that index to 0 above 0x16, publishes 0 into the shared
  * pad gate byte 0x80144288 and advances the state byte; the Down bit 0x8000
@@ -29,7 +29,7 @@ void stepIndexLatchPad(
     if (*state != 8) {
         return;
     }
-    if (D_80145AA8 & 0x2000) {
+    if (GAME_FRONT_PAD_STATE & 0x2000) {
         func_8015DF18(0x102);
         D_801442BC = D_801442BE + 1;
         if (D_801442BC >= 0x17) {
@@ -37,7 +37,7 @@ void stepIndexLatchPad(
         }
         padIndexGate = 0;
         *state = *state + 1;
-    } else if (D_80145AA8 & 0x8000) {
+    } else if (GAME_FRONT_PAD_STATE & 0x8000) {
         func_8015DF18(0x102);
         D_801442BC = D_801442BE - 1;
         if ((s16)D_801442BC < 0) {
@@ -45,7 +45,7 @@ void stepIndexLatchPad(
         }
         padIndexGate = 1;
         *state = *state + 1;
-    } else if (D_80145AA8 & D_80145AC4) {
+    } else if (GAME_FRONT_PAD_STATE & D_80145AC4) {
         func_8015DF18(0x106);
         scratchpadWorkPointer[4] = 0;
         work = scratchpadWorkPointer;

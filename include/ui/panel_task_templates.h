@@ -128,7 +128,7 @@
     icon->unk_05 = arg5;                                                       \
     icon->unk_04 = arg5;                                                       \
     SetSemiTrans(icon, 0);                                                     \
-    func_8014E5A0(1, 0x10);                                                    \
+    appendRenderPrim(1, 0x10);                                                    \
   }
 
 #endif /* UI_PANEL_TASK_TEMPLATES_H */

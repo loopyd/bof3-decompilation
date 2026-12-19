@@ -21,7 +21,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * record pointer. */
 extern u8 D_80145E90[]; /* @source 0x80145E90 @kind table */
 extern u8 D_80145E98[]; /* @source 0x80145E98 @kind unknown */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind unknown */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind unknown */
 extern u8 D_801EB2E8[]; /* @source 0x801EB2E8 @kind unknown */
 
 /* Party y-delta byte pair: the original picks the 0x801EB108 byte while the
@@ -96,10 +96,10 @@ void stateBattlerClassDelta(
     if (index < 3u) {
         if (D_80145E98[index * 0x140u] < 2u) {
             ((u16 *)work)[0x18] =
-                height - D_801EB108[D_80145F09[index * 0x140u] * 2];
+                height - D_801EB108[workRecordField79Table[index * 0x140u] * 2];
         } else {
             ((u16 *)work)[0x18] =
-                height - D_801EB109[D_80145F09[index * 0x140u] * 2];
+                height - D_801EB109[workRecordField79Table[index * 0x140u] * 2];
         }
     } else {
         enemy = index - 3;

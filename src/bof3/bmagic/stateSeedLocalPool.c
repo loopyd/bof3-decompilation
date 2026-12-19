@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u16 D_801492D8; /* @source 0x801492D8 @kind unknown */
 extern u8 D_801F0C58[]; /* @source 0x801F0C58 @kind data */
@@ -63,7 +63,7 @@ void stateSeedLocalPool(void) {
   work32[0xD] += work32[3];
   work32[0xE] += work32[4];
   work32[5] -= work32[8];
-  work32[0xF] = *(u32 *)(D_801EB4E0 + 0x3C) + work32[5];
+  work32[0xF] = *(u32 *)(record801EB4E0 + 0x3C) + work32[5];
   ((u8 *)work32)[0xB] += 6;
   if ((D_80143E6C & 3) == 0) {
     slot = (u8)claimFreeRecord();
@@ -86,7 +86,7 @@ void stateSeedLocalPool(void) {
         offset = seedSlot << 4;
         offset -= seedSlot;
         offset <<= 3;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         D_801F0C91[offset] = 0;
         *(u32 *)&D_801F0D04[offset] = (u32)record;
         row = index >> 3;
@@ -94,7 +94,7 @@ void stateSeedLocalPool(void) {
         D_801F0C99[offset] = row * 3 + 1;
         D_801F0CED[offset] = D_801F0C58[row];
         D_801F0C9A[offset] = D_801F0C5C[row];
-        D_801EB4E0[0xB]++;
+        record801EB4E0[0xB]++;
       }
     }
     half = &D_801492D8;

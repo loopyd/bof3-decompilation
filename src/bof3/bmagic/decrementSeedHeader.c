@@ -2,11 +2,11 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
  * needed. The sibling bmagic lifts read the same record through this pointer:
  * seedWorkObjectFromBattleRecordAndAdvanceWorkByte2BmagicMagic04500_801EF4A4
  * copies its word triplet, and the magic086 lifts test its byte 0xB. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name there,
  * so the cell is reached through its address-anchored name and every store
@@ -23,7 +23,7 @@ extern void func_801DD350(u8 *work); /* @source 0x801DD350 @kind function */
  * and seedWorkHeaderClearTintGroupAndRequestResourceThenAdvanceWorkByte2
  * BmagicMagic17303_801F0540 declare the same prototype and pass a resource id
  * in the same slot. */
-extern void func_8014D6B8(u32 resource); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 @kind function */
 
 /* Resident helper of the main executable this overlay calls with no arguments
  * and with an unfilled branch delay slot, so the call carries no operand. */
@@ -56,7 +56,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 @kind function
  *           0x1D, byte 0x26 = 0, byte 0x27 = 0xA0, byte 0x28 = 0, byte 0x2A =
  *           bit 0 of byte 0x8, byte 0x29 = 3, byte 0x24 = 4, then the halfword
  *           at 0x2C = 0 and byte 0x2B = 0 from one load. It requests resource 0
- *           through func_8014D6B8, calls advanceFrontWorkSequence, clears countdown byte
+ *           through selectActiveWorkSequence, calls advanceFrontWorkSequence, clears countdown byte
  *           0x9 and advances work byte 0x2 with a byte-width read, increment and
  *           store. The frame is 0x18 bytes with the return address at 0x10 and
  *           no saved registers; it takes no arguments and returns nothing.
@@ -126,14 +126,14 @@ void decrementSeedHeader(
   if (counter != 0) {
     return;
   }
-  source = D_801EB4E0;
+  source = record801EB4E0;
   name = D_1F800044;
   name[8] = source[8];
   work = D_1F800044;
   *(u32 *)(work + 0xC) = 0;
   *(u32 *)(work + 0x10) = work[0xB] << 15;
   func_801DD350(work);
-  record = D_801EB4E0;
+  record = record801EB4E0;
   work = D_1F800044;
   sourceWord = *(s32 *)(record + 0x34);
   delta = *(s32 *)(work + 0xC);
@@ -163,7 +163,7 @@ void decrementSeedHeader(
   pair = D_1F800044;
   *(u16 *)(pair + 0x2C) = 0;
   pair[0x2B] = 0;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   advanceFrontWorkSequence();
   clear = D_1F800044;
   clear[9] = 0;

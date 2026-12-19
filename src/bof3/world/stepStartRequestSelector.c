@@ -3,13 +3,13 @@
 /* Shared front-end mode byte this overlay steps. The dispatch reads it with lb,
  * so it is declared signed here while every arm stores it with a plain byte
  * store; the mode pointer also reaches the shared flag bank as a byte offset. */
-extern s8 D_801448EC; /* @source 0x801448EC @kind data */
+extern s8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared counter byte the finish arms wait on. */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Shared flag byte the finish arms clear. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 void func_801BE1B0(u32 arg0);
 void func_8015B580(void* flag_bank, u8 bit_index);
@@ -40,7 +40,7 @@ void stepStartRequestSelector(
     void) {
   s8* mode;
 
-  mode = &D_801448EC;
+  mode = &fairyProgress;
   switch (*mode) {
   case 0:
     func_801BE1B0(1);
@@ -67,6 +67,6 @@ void stepStartRequestSelector(
   default:
     return;
   }
-  D_801448EB = 0;
+  uiMode = 0;
   *mode = 0;
 }

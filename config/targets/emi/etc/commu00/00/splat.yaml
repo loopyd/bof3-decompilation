@@ -107,7 +107,7 @@ segments:
     - c
     - activateVariantTaskSlot
     - '@source: src/bof3/ui/activateVariantTaskSlot.c'
-    - '@behavior: Configures the indexed commu00 task slot as a variant-6 task and dispatches it: publishes the slot as the scratchpad task cursor, records the source index, derives the stride-8 active-record index from the source-indexed record byte, seeds the slot coordinate pair and resource id from the variant-rotation record selected by that record index and the rotation byte, seeds the slot table entry selected by the source index modulo six, selects the slot label through func_8015477C, runs the record-kind handler selected by the stride-8 kind byte, and advances that record rotation byte.'
+    - '@behavior: Configures the indexed commu00 task slot as a variant-6 task and dispatches it: publishes the slot as the scratchpad task cursor, records the source index, derives the stride-8 active-record index from the source-indexed record byte, seeds the slot coordinate pair and resource id from the variant-rotation record selected by that record index and the rotation byte, seeds the slot table entry selected by the source index modulo six, selects the slot label through sampleMapHeight, runs the record-kind handler selected by the stride-8 kind byte, and advances that record rotation byte.'
   - - 8180
     - c
     - activateTaskRandomLabel
@@ -283,7 +283,7 @@ segments:
     - c
     - drawSlotBattleOutcome
     - '@source: src/bof3/ui/drawSlotBattleOutcome.c'
-    - '@behavior: Fairy-slot battle outcome draw: state 3 of the fairy slot stride-8 active-record state byte starts action 0x52 through func_80150224; state 2 draws rand() & 0x7F capped at 100, subtracts the first three bytes of the four-byte weight record selected by the local record-kind slot byte while stepping through the record weights to pick the band the drawn value falls in, resolves the local reward-id byte pair selected by that band times sixteen plus a random nibble through func_801650B4 and, when that pair reports as consumed, copies the twelve-byte name func_80165D48 resolves for it into the shared name buffer, terminates that buffer and starts action 0x4F, otherwise starts action 0x50; every continuing path publishes the elapsed battle count as the fairy slot record progress anchor, clears that record state byte and labels the current commu00 task 0x51, and all paths advance the fairy progress byte and latch the shared frontend mode byte at 0x80143BB0 to 2.'
+    - '@behavior: Fairy-slot battle outcome draw: state 3 of the fairy slot stride-8 active-record state byte starts action 0x52 through func_80150224; state 2 draws rand() & 0x7F capped at 100, subtracts the first three bytes of the four-byte weight record selected by the local record-kind slot byte while stepping through the record weights to pick the band the drawn value falls in, resolves the local reward-id byte pair selected by that band times sixteen plus a random nibble through addGroupedEntryQuantity and, when that pair reports as consumed, copies the twelve-byte name getEquipRecordBase resolves for it into the shared name buffer, terminates that buffer and starts action 0x4F, otherwise starts action 0x50; every continuing path publishes the elapsed battle count as the fairy slot record progress anchor, clears that record state byte and labels the current commu00 task 0x51, and all paths advance the fairy progress byte and latch the shared frontend mode byte at 0x80143BB0 to 2.'
   - - 12916
     - c
     - dispatchProgressTable3

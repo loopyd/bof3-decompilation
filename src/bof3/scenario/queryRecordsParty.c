@@ -4,7 +4,7 @@
 extern u8 D_80146254;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 
 /* @source 0x801FDA34
  * @behavior Scans the live local work records for one whose party byte is 2.
@@ -28,7 +28,7 @@ u8 queryRecordsParty(void) {
   if (D_80146254 != 0) {
     do {
       offset = i * 0x140;
-      if (D_80145F09[offset] == 2) {
+      if (workRecordField79Table[offset] == 2) {
         return 1;
       }
       i++;

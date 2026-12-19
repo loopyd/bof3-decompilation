@@ -42,14 +42,14 @@ extern Boss033EnemyActionRecord D_801EB664[]; /* @source 0x801EB664 @kind unknow
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
  * before testing it, so the declared return type is the byte it reports. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* @source 0x800C2310
  * @behavior Work-step handler at index 4 of the overlay code-pointer run
  *           based at 0x800C27B4, the base word the step dispatcher
  *           func_800C1E70 indexes with work byte 2 scaled by four; run word 4 at
  *           0x800C27C4 holds this address and no jal in this payload names it.
- *           It first calls the readiness helper func_8014DAEC and keeps only
+ *           It first calls the readiness helper stepActiveWorkSequence and keeps only
  *           the returned byte of that helper as a ready test, writing nothing
  *           while the helper reports not ready. Once it reports ready it loads the
  *           scratch work object published at the pointer cell 0x1F800044 once
@@ -62,7 +62,7 @@ extern u8 func_8014DAEC(void);
  *           0x14 and -8 into word 0x20. It then advances object byte 2, the step
  *           index, by one, so the next dispatch selects the handler at index 5
  *           of the same run (0x800C244C), and finishes with the readiness helper
- *           func_8014DAEC again, whose returned byte it discards; that step
+ *           stepActiveWorkSequence again, whose returned byte it discards; that step
  *           index store fills the delay slot of the second call. Takes no
  *           arguments and returns nothing; the 0x18-byte frame only keeps the
  *           return address at 0x10 across its two calls. The roles of the words
@@ -81,7 +81,7 @@ void stateAxisDeltasEnemy(
   volatile u8 *sel;
   u8 *work;
 
-  if (func_8014DAEC()) {
+  if (stepActiveWorkSequence()) {
     sel = &D_80146374;
     work = scratchpadWorkPointer;
     *(s32 *)(work + 0xC) =
@@ -93,6 +93,6 @@ void stateAxisDeltasEnemy(
     *(s32 *)(work + 0x18) =
         (D_801EB664[sel[0] - 3u].unk_08 - *(s32 *)(work + 0x3C)) / 16;
     work[2]++;
-    func_8014DAEC();
+    stepActiveWorkSequence();
   }
 }

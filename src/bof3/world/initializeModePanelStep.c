@@ -102,8 +102,8 @@ void initializeModePanelStep(void) {
   selectActiveWorkSequence(1);
   index = (u8)findFreeRecord();
   if (index != 0xFFu) {
-    D_80143FC8[index].flags_00 = 1u;
-    D_80143FC8[index].byte_05 = 10u;
+    recordTable[index].flags_00 = 1u;
+    recordTable[index].byte_05 = 10u;
   }
 
   AREA030_SCRATCH[7] = D_801E3210[0x0Fu];

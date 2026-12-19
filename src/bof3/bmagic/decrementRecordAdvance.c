@@ -10,9 +10,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's
  * image. This target's generated undefined-syms map already binds the address
- * through the row D_801EB4E0 = 0x801EB4E0, so the name needs no target-map
+ * through the row record801EB4E0 = 0x801EB4E0, so the name needs no target-map
  * row, and the record is read only through the byte view below. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF2CC
  * @behavior Tests the scratchpad work object's unsigned byte at offset 0xB
@@ -47,7 +47,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void decrementRecordAdvance(
     void) {
   if (g_battle_work[0xB] == 0) {
-    D_801EB4E0[0xB]--;
+    record801EB4E0[0xB]--;
     g_battle_work[2]++;
   }
 }

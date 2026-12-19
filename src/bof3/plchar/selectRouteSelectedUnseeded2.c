@@ -17,7 +17,7 @@ extern u8* D_1F800044;
  * offset for that access, so the base keeps an address-derived symbol.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Front-end record pointer cell of the shared main executable. The body clears
  * this record's state byte 0x12B through the published pointer, and no other
@@ -34,7 +34,7 @@ extern u8* D_80146250;
  * overlays that call it. This target's generated undefined_funcs_auto.txt binds
  * the address, and the remaining asm rows of this payload reference it too.
  */
-u32 func_8014DAEC(void);
+u32 stepActiveWorkSequence(void);
 
 /* Shared arrival-sequence selector of the shared main-executable image, outside
  * this payload: it takes the route index in one byte and selects that route's
@@ -57,7 +57,7 @@ u32 func_8014D8D4(u8 route);
  *           pending-request flag of the work object, the same flag
  *           claimFrontEndRecordHandler3a clears after it queues a cue: while that
  *           byte is nonzero the body runs the shared readiness helper
- *           func_8014DAEC and returns while the helper reports not-ready, and
+ *           stepActiveWorkSequence and returns while the helper reports not-ready, and
  *           once it reports ready it hands the work route byte 0x08 to the
  *           shared arrival-sequence selector func_8014D8D4 and clears the flag.
  *           While the flag reads zero the body runs the same readiness helper and
@@ -88,13 +88,13 @@ u32 func_8014D8D4(u8 route);
 void selectRouteSelectedUnseeded(
     void) {
   if (D_1F800044[0x07] != 0) {
-    if ((func_8014DAEC() & 0xFF) == 0) {
+    if ((stepActiveWorkSequence() & 0xFF) == 0) {
       return;
     }
     func_8014D8D4(D_1F800044[0x08]);
     D_1F800044[0x07] = 0;
-  } else if ((func_8014DAEC() & 0xFF) != 0) {
-    if (D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
+  } else if ((stepActiveWorkSequence() & 0xFF) != 0) {
+    if (recordTable[(u32)D_1F800044[0x0B] * 0x74u] == 0) {
       D_1F800044[0x2B] = 0;
       D_80146250[0x12B] = 0;
     }

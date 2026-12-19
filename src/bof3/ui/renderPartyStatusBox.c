@@ -4,7 +4,7 @@
  * as the CLUT-bank argument of the inset painter and forms the selected record
  * 0x16 bytes past that byte, so the leading byte is the only cell named here.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared sprintf work buffer of the main executable, outside this EMI payload:
  * every formatted value row is written here and then handed to the line-text
@@ -45,18 +45,18 @@ extern const u8 D_801D8B20[];
  * width, the height, the shade and the CLUT-bank byte. Both coordinates arrive
  * zero-extended here, so those are the call-site widths.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Text submitter of the main executable: the pen origin, the alignment, the
  * cell count and the glyph-code row it queues.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * palette shade and the string it draws.
  * @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* Status-marker drawer of the main executable: the two signed coordinates, the
  * shade, the width and the marker string.
@@ -67,7 +67,7 @@ extern void func_8014FC90(s16 arg0, s16 arg1, s32 arg2, u32 arg3,
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Portrait emitter of this overlay, still an `asm` row of this target's Splat
  * layout: the two zero-extended coordinates, the record index, the record level
@@ -113,14 +113,14 @@ typedef struct BatePartyStatusRecord {
 
 /* @source 0x801D27C4
  * @behavior Party-member status box of the BATE overlay: it fills the 0x7D by
- *   0x30 inset rectangle at (x+3, y+3) through func_801AE3F0 with the panel
- *   flag as its shade and the CLUT-bank byte D_80144952[0], then selects the
+ *   0x30 inset rectangle at (x+3, y+3) through drawFramedTexturedPanel with the panel
+ *   flag as its shade and the CLUT-bank byte clutBank[0], then selects the
  *   164-byte party record at 0x80144968 - the byte 0x16 past the CLUT cell - by
  *   its index byte and draws that member: the record icon at
  *   (x+0x56, y+2) through drawSpriteKindSubstitute,
  *   whose mode is 1 for a flagged box and otherwise bit 1 of the status word
  *   shifted down by six; the five name glyph codes of the record head through
- *   func_8014F800 at (x+0x14, y+3) with that shade as its alignment; the level
+ *   drawEncodedTextAt at (x+0x14, y+3) with that shade as its alignment; the level
  *   byte through sprintf with "%3d"
  *   at (x+0x16, y+0x17); the status marker through func_8014FC90 at
  *   (x+0x2E, y+0x17), which is the "Pois" run 0x801D8B18 when both status bits
@@ -163,15 +163,15 @@ void renderPartyStatusBox(u16 x, u16 y, u8 index, u8 flag) {
   s16 textY;
 
   align = flag ? 7 : 0;
-  base = &D_80144952;
-  func_801AE3F0((u16)(x + 3), (u16)(y + 3), 0x7D, 0x30, flag, base[0]);
-  record = (BatePartyStatusRecord*)(&D_80144952 + 0x16) + index;
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x7D, 0x30, flag, base[0]);
+  record = (BatePartyStatusRecord*)(&clutBank + 0x16) + index;
   drawSpriteKindSubstitute(
       (u16)(x + 0x56), (u16)(y + 2), record->icon,
       flag ? 1 : (u8)((record->status.half >> 6) & 2));
-  func_8014F800((s16)(x + 0x14), (s16)(y + 3), align, 5, (u32)record);
+  drawEncodedTextAt((s16)(x + 0x14), (s16)(y + 3), align, 5, (u32)record);
   sprintf((char*)D_80145AD4, D_801D0C20, record->level);
-  func_80150098((s16)(x + 0x16), (s16)(y + 0x17), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x16), (s16)(y + 0x17), align, D_80145AD4);
 
   if ((record->status.word & 0xA0) == 0xA0) {
     if (D_80143E6C & 0x20) {
@@ -206,7 +206,7 @@ void renderPartyStatusBox(u16 x, u16 y, u8 index, u8 flag) {
     align = 7;
   }
   sprintf((char*)D_80145AD4, D_801D0C24, record->hp);
-  func_80150098((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
 
   if (!flag) {
     align = record->marker ? 4 : 0;
@@ -214,7 +214,7 @@ void renderPartyStatusBox(u16 x, u16 y, u8 index, u8 flag) {
     align = 7;
   }
   sprintf((char*)D_80145AD4, D_801D0C2C, record->hpLimit);
-  func_80150098((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
 
   align = flag ? 7 : 0;
   if (!flag) {
@@ -230,13 +230,13 @@ void renderPartyStatusBox(u16 x, u16 y, u8 index, u8 flag) {
   sprintf((char*)D_80145AD4, D_801D0C24, record->mp);
   textX = (s16)(x + 0x16);
   textY = (s16)(y + 0x27);
-  func_80150098(textX, textY, align, D_80145AD4);
+  drawGlyphString(textX, textY, align, D_80145AD4);
 
   align = flag ? 7 : 0;
   sprintf((char*)D_80145AD4, D_801D0C2C, record->mpLimit);
-  func_80150098(textX, textY, align, D_80145AD4);
+  drawGlyphString(textX, textY, align, D_80145AD4);
 
-  func_801AF390((s16)x, (s16)y, D_801D8780, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, D_801D8780, 0);
   renderMemberPortraitPanel((u16)(x + 0x14), (u16)(y + 0x12), index, record->level,
                 record->unk_08);
 }

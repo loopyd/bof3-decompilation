@@ -32,7 +32,7 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern s16 D_1F80001E; /* @source 0x1F80001E @kind data */
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 
 /* Shared phase rotators of the main executable: the 0x801782FC sample feeds
  * every x halfword and the 0x801783C8 sample every y halfword, in the fixed

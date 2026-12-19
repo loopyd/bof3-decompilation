@@ -5,14 +5,14 @@
  *           which the phase dispatcher dispatchUiPhaseTable3 selects with the UI phase
  *           byte D_80148651: it reads the visible slot count through
  *           func_801BDB7C(0), rebuilds the slot list through buildSlotList(0),
- *           submits the texture row 0x1C at row 0x15 through func_8014F800 with
+ *           submits the texture row 0x1C at row 0x15 through drawEncodedTextAt with
  *           the value returned by func_801502D0(0x63) as its fifth argument,
  *           draws the slot price list through renderShopPriceList with the
  *           work-block index byte D_80148656[0], 0x98, 0x3F, 0 and 0xFF, and
  *           marks the selected row through emitLineRectangleBorder with the
  *           even value (index * 54 + 0x3E) & 0xFFFE alongside 0x11, 0x80, 0x34,
  *           1 and 6. It then reads the pad direction func_8014E640 returns for
- *           the mask 0x5000 of the pad state D_80145AA8 and steps the
+ *           the mask 0x5000 of the pad state GAME_FRONT_PAD_STATE and steps the
  *           work-block index byte with it: bit 0x4000 plays cue 0x100 and
  *           increments the index, wrapping it back to zero once the
  *           incremented byte is no longer below the slot count as a signed
@@ -47,11 +47,11 @@ void renderListAcceptCancel(void) {
 
   count = func_801BDB7C(0);
   buildSlotList(0);
-  func_8014F800(0x1C, 0x15, 0, 0xFF, func_801502D0(0x63));
+  drawEncodedTextAt(0x1C, 0x15, 0, 0xFF, func_801502D0(0x63));
   renderShopPriceList(D_80148656[0], 0x98, 0x3F, 0, 0xFF);
   emitLineRectangleBorder(0x11, ((s8)D_80148656[0] * 54 + 0x3E) & 0xFFFE,
                               0x80, 0x34, 1, 6);
-  direction = func_8014E640(D_80145AA8 & 0x5000);
+  direction = func_8014E640(GAME_FRONT_PAD_STATE & 0x5000);
 
   if (direction & 0x4000) {
     func_8015DF18(0x100);
@@ -66,7 +66,7 @@ void renderListAcceptCancel(void) {
     }
   }
 
-  if (D_80145AA8 & D_80145AC2) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC2) {
     offset = (s8)D_80148656[0] * 0x140;
     record_offset = D_80145FCC[offset] * 164;
     if (D_80144981[record_offset] != 0) {
@@ -81,7 +81,7 @@ void renderListAcceptCancel(void) {
       D_80148651 += 1;
     }
   }
-  if (D_80145AA8 & D_80145AC4) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     D_8014865B = 0xF;
     D_80148651 = 6;

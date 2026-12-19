@@ -12,11 +12,11 @@
  *           pad) into the slot byte D_80148360. It then counts the
  *           shared frame timer phaseTimer down: a nonzero timer is decremented
  *           and the handler returns immediately. Once the timer reads zero and
- *           the pad state D_80145AA8 carries the cancel mask D_80145AC4, it
+ *           the pad state GAME_FRONT_PAD_STATE carries the cancel mask D_80145AC4, it
  *           plays the main-exe cues 0x106 and 0x102 through the cue dispatcher
  *           func_8015DF18, arms D_80148357 with 2, returns both 0x24-byte panel
  *           records anchored at D_80148378 to the state byte 1 that the opener
- *           initShopPanelRecords overwrites with 2 (D_8014837B and D_8014839F are that
+ *           initShopPanelRecords overwrites with 2 (D_8014837B and bateUiState are that
  *           byte of the first and second record), re-arms the published slot
  *           byte D_80148360 with the 0x7F none sentinel that
  *           initializeShopUiState also uses, re-arms phaseTimer with 8 and
@@ -44,12 +44,12 @@ void tickClosePanelsCancel(void) {
     *timer = value - 1;
     return;
   }
-  if (D_80145AA8 & D_80145AC4) {
+  if (GAME_FRONT_PAD_STATE & D_80145AC4) {
     func_8015DF18(0x106);
     func_8015DF18(0x102);
     D_80148357 = 2;
     D_8014837B = 1;
-    D_8014839F = 1;
+    bateUiState = 1;
     D_80148360 = 0x7F;
     *timer = 8;
     D_80148652 += 1;

@@ -5,7 +5,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Scratchpad work-record pointer cell bound by this target's map; the first
  * argument of the original is stored in the rotation vector and scales the
@@ -17,7 +17,7 @@ extern u8* workRecordCursor1F800044;
 /* Shared screen matrix composed under the freshly built transform.
  * @source 0x801492E8 @kind unknown
  */
-extern MATRIX D_801492E8;
+extern MATRIX workRotationMatrix;
 
 /* Packed vertex triples of this overlay's tile table: four vertices per tile
  * row, three signed bytes per vertex, so each tile row is twelve bytes. The
@@ -101,7 +101,7 @@ void renderProjectedTileQuads(
   PushMatrix();
   RotTrans(&view, (VECTOR*)object_work.t, &flag);
   RotMatrix(&rotation, &object_work);
-  MulMatrix2(&D_801492E8, &object_work);
+  MulMatrix2(&workRotationMatrix, &object_work);
   SetRotMatrix(&object_work);
   SetTransMatrix(&object_work);
   for (i = 0; i < 8; i++) {
@@ -112,12 +112,12 @@ void renderProjectedTileQuads(
       continue;
     }
     for (j = 0; j < 4; j++) {
-      D_1F800014[j].vx = (s16)D_801F4D94[i][j][0] * 128;
-      D_1F800014[j].vy = (s16)D_801F4D94[i][j][1] * 128;
-      D_1F800014[j].vz = -((D_801F4D94[i][j][2] * 0x140));
+      scratchpadVectors[j].vx = (s16)D_801F4D94[i][j][0] * 128;
+      scratchpadVectors[j].vy = (s16)D_801F4D94[i][j][1] * 128;
+      scratchpadVectors[j].vz = -((D_801F4D94[i][j][2] * 0x140));
     }
-    RotTransPers4(&D_1F800014[0], &D_1F800014[1], &D_1F800014[2],
-                  &D_1F800014[3], (long*)&prim->x0, (long*)&prim->x1,
+    RotTransPers4(&scratchpadVectors[0], &scratchpadVectors[1], &scratchpadVectors[2],
+                  &scratchpadVectors[3], (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
     tex = D_801F4DF4[i][index & 1];
     if ((tex & 0xF80000) == 0) {

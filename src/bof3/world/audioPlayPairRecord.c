@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer;
  * body passes it the first byte of the two-byte pair record the step selected,
  * which is the asset id it starts.
  */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F4A5C
  * @behavior Resident step player of this overlay, called by the three
@@ -23,7 +23,7 @@ void func_8014D6B8(u32 resource);
  *           published through the scratchpad pointer cell 0x1F800044, indexes
  *           the table by twice the index masked to a byte, requests the first
  *           byte of the selected two-byte record through the shared
- *           main-executable helper func_8014D6B8, then re-reads the scratchpad
+ *           main-executable helper selectActiveWorkSequence, then re-reads the scratchpad
  *           cell and copies the record second byte into work byte 0x2A. The
  *           step index therefore reaches the work record before the record
  *           byte is consumed, and both stored bytes come from the selected
@@ -44,7 +44,7 @@ void audioPlayPairRecord(
   offset = index * 2;
   work[8] = index;
   record = table + offset;
-  func_8014D6B8(record[0]);
+  selectActiveWorkSequence(record[0]);
   work = scratchpadWorkPointer;
   work[0x2A] = record[1];
 }

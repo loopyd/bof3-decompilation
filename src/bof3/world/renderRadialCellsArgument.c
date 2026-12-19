@@ -15,7 +15,7 @@ extern u8* scratchpadWorkPointer;
  * below, so the base is a vector and the other two lanes are separate symbols.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 extern s16 D_1F800016; /* @source 0x1F800016 @kind data */
 extern s16 D_1F800018; /* @source 0x1F800018 @kind data */
@@ -38,7 +38,7 @@ extern s32 D_80143E6C;
  * halfword, which this body halves and negates for the band depth.
  * @source 0x8015477C
  */
-extern s16 func_8015477C(s32 coord_x, s32 coord_y);
+extern s16 sampleMapHeight(s32 coord_x, s32 coord_y);
 
 /* Primitive linker of the main executable: it orders the packet at g_PrimCursor
  * by the given cell pair, links it with the given kind and advances the cursor
@@ -75,7 +75,7 @@ extern s32 GetGraphType(void);
  *           pointer cell 0x1F800044, builds one scratchpad vector at
  *           0x1F800014 whose x and y are the record's signed halfwords 0x36 and
  *           0x3A minus 0x80 shifted left seven and whose z is the negation of
- *           half the distance the shared func_8015477C returns for the record's
+ *           half the distance the shared sampleMapHeight returns for the record's
  *           position pair 0x34/0x38, and projects that vector with RotTransPers
  *           into the scratchpad pair at 0x1F800034.
  *           It then emits the pass draw mode at g_PrimCursor with dfe 0 and dtd
@@ -139,9 +139,9 @@ void renderRadialCellsArgument(
   record = scratchpadWorkPointer;
   xSpan = (*(s16*)(record + 0x36) - 0x80) << 7;
   ySpan = (*(s16*)(record + 0x3A) - 0x80) << 7;
-  distance = func_8015477C(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
+  distance = sampleMapHeight(*(s32*)(record + 0x34), *(s32*)(record + 0x38));
   edge = -(distance / 2);
-  vec = D_1F800014;
+  vec = scratchpadVectors;
   vec->vx = xSpan;
   D_1F800016 = ySpan;
   D_1F800018 = edge;

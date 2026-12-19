@@ -7,7 +7,7 @@
  * spawn step at 0x801F395C publishes the record that finder returns. */
 extern u8* D_801F44A4;
 
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void renderProjectedTrail(u8* record);
 
 /* @source 0x801F3870
@@ -16,7 +16,7 @@ void renderProjectedTrail(u8* record);
  *           walks the table with an unsigned byte counter. For each entry
  *           whose lead byte at +0x00 reads nonzero it adds the word at +0x08
  *           to the position word at +0x28, adds the word at +0x0C to the word
- *           at +0x2C, stores the heading helper func_8015477C answer over that
+ *           at +0x2C, stores the heading helper sampleMapHeight answer over that
  *           updated +0x28/+0x2C pair shifted left 16 into +0x30, calls the
  *           per-record trail drawer renderProjectedTrail with the cursor
  *           reloaded from the cell, decrements the byte at +0x01 as an
@@ -61,7 +61,7 @@ void stepActiveTrailRecords(void) {
       *(s32*)(D_801F44A4 + 0x2C) =
           *(s32*)(D_801F44A4 + 0x2C) + *(s32*)(D_801F44A4 + 0xC);
       *(s32*)(D_801F44A4 + 0x30) =
-          func_8015477C(*(s32*)(D_801F44A4 + 0x28),
+          sampleMapHeight(*(s32*)(D_801F44A4 + 0x28),
                         *(s32*)(D_801F44A4 + 0x2C)) << 16;
       renderProjectedTrail(D_801F44A4);
       countdown = (u8)(D_801F44A4[1] - 1);

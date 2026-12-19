@@ -38,7 +38,7 @@ extern u16 D_80146876;
 extern u32 D_8014686C;
 /* @source 0x80144F28 @kind data
  */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared gate halfword the nine action arms wait to clear.
  * @source 0x80143C40 @kind data
@@ -93,15 +93,15 @@ extern u8 D_80143F1F;
 extern s16 D_8014932C; /* @source 0x8014932C @kind data */
 
 /* Shared status byte the 0x2A arm publishes 2 in. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
-/* Shared 0x74-byte field-record table: the object byte func_8019601C answers
+/* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and byte 5 colour the 2, 7, 0xB, 0x10,
  * 0x16, 0x1A and 0x1C arms seed, and whose occupancy bit 0 the 6 and 0xD arms
  * test.
  * @source 0x80143FC8 @kind table
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind data
  */
 extern u8 D_80143FCD[];
@@ -111,7 +111,7 @@ extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 /* Shared flag cell the 0x11 arm clears. */
 extern u8 D_801FE74C; /* @source 0x801FE74C @kind data */
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u32 arg5);
 void func_80161BBC(s32 arg0);
@@ -136,7 +136,7 @@ void func_801F32D4(void);
  * table at 0x801F6E5C with an unsigned bound of 0x37, sub-state 0xE falling
  * through to the trailing addShiftedFrameDelta(D_801FE754) call. It steps
  * the overlay's closing stage chain through the cycleRandomCountdown arms,
- * the D_80143FC8 row seeds and the selector-context requests, ending with
+ * the recordTable row seeds and the selector-context requests, ending with
  * the 0x36 reset tail that clears D_80146874, D_80146875 and D_80143F49.
  * @status exact
  * @match 100.00
@@ -151,7 +151,7 @@ void statePrimary6ChainSteps(void) {
       break;
     }
     D_8014832E = 0xFB;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_80146875 = 1;
     progress = &g_ScenarioProgress;
     (*progress)++;
@@ -174,9 +174,9 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 8) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74U] = 1;
+      recordTable[(u32)index * 0x74U] = 1;
       D_80143FCD[(u32)index * 0x74U] = 0xA9;
     }
     D_80146875 = 3;
@@ -216,7 +216,7 @@ void statePrimary6ChainSteps(void) {
     D_80146875 = 6;
     break;
   case 6:
-    if ((D_80143FC8[(u32)D_801FE748 * 0x74U] & 1) != 0) {
+    if ((recordTable[(u32)D_801FE748 * 0x74U] & 1) != 0) {
       break;
     }
     D_80146876 = 0x1E;
@@ -229,9 +229,9 @@ void statePrimary6ChainSteps(void) {
     if (--*counter != 0) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74U] = 1;
+      recordTable[(u32)index * 0x74U] = 1;
       D_80143FCD[(u32)index * 0x74U] = 0xA8;
     }
     D_8014832E = 0x1F;
@@ -265,9 +265,9 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 0xF) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74U] = 1;
+      recordTable[(u32)index * 0x74U] = 1;
       D_80143FCD[(u32)index * 0x74U] = 0xAA;
     }
     func_8015D404(0, 0);
@@ -289,7 +289,7 @@ void statePrimary6ChainSteps(void) {
     break;
   }
   case 0xD:
-    if ((D_80143FC8[(u32)D_801FE748 * 0x74U] & 1) != 0) {
+    if ((recordTable[(u32)D_801FE748 * 0x74U] & 1) != 0) {
       break;
     }
     func_801C7A54(0x37);
@@ -313,9 +313,9 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74U] = 1;
+      recordTable[(u32)index * 0x74U] = 1;
       D_80143FCD[(u32)index * 0x74U] = 0xAB;
     }
     D_80146876 = 0x3C;
@@ -356,7 +356,7 @@ void statePrimary6ChainSteps(void) {
     u16* counter = &D_80146876;
 
     if (--*counter == 0) {
-      func_8014ECAC(0);
+      setFrontLocalMode(0);
       D_80146875 = 0x15;
     }
     cycleRandomCountdown();
@@ -423,9 +423,9 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 9) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74U] = 1;
+      recordTable[(u32)index * 0x74U] = 1;
       D_80143FCD[(u32)index * 0x74U] = 0xAD;
     }
     D_80146875 = 0x1B;
@@ -445,9 +445,9 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
-      D_80143FC8[(u32)index * 0x74U] = 1;
+      recordTable[(u32)index * 0x74U] = 1;
       D_80143FCD[(u32)index * 0x74U] = 0xAE;
     }
     D_80146876 = 0xC;
@@ -470,7 +470,7 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 0) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x1F;
     break;
   case 0x1F:
@@ -499,7 +499,7 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 3) {
       break;
     }
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x23;
     break;
   case 0x23:
@@ -530,7 +530,7 @@ void statePrimary6ChainSteps(void) {
       break;
     }
     *progress = 0;
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x27;
     break;
   }
@@ -551,7 +551,7 @@ void statePrimary6ChainSteps(void) {
     break;
   case 0x29:
     func_8015B580(D_8014686C, 0x15);
-    func_8015B580((u32)&D_80144F28, 0x58);
+    func_8015B580((u32)&exeFlagBank, 0x58);
     func_8019FA28(0xAD, 0x2E0000, 0x610000, 0);
     D_80143F1E = 0xFF;
     D_80143F1F = 0xA1;
@@ -561,7 +561,7 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    D_8014933B = 2;
+    modeAt8014933 = 2;
     D_80146875 = 0x2B;
     break;
   case 0x2B: {
@@ -571,7 +571,7 @@ void statePrimary6ChainSteps(void) {
       break;
     }
     *progress = 0;
-    func_8014ECAC(0);
+    setFrontLocalMode(0);
     D_80146875 = 0x2C;
     break;
   }
@@ -634,7 +634,7 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress == 0x15) {
       func_8015D4F8(0, 0, 0x64, 8);
       func_8015DF18(2);
-      func_8014ECAC(0xF);
+      setFrontLocalMode(0xF);
       D_80146875 = 0x34;
     }
     func_801F32D4();
@@ -645,7 +645,7 @@ void statePrimary6ChainSteps(void) {
     }
     func_8015D404(0, 0);
     D_8014832E = 0;
-    func_8014ECAC(0x10);
+    setFrontLocalMode(0x10);
     D_80146875 = 0x35;
     break;
   case 0x35:

@@ -4,7 +4,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* Pointer cell of the work record this overlay publishes and every record
  * handler of the target reads.
  * @source 0x1F800044 @kind bss
@@ -113,7 +113,7 @@ void renderVertexTriplesScaled(
 
   i = 0;
   sel = arg0 & 1;
-  v = D_1F800014;
+  v = scratchpadVectors;
   off = 0;
   do {
     prim = (POLY_FT4*)g_PrimCursor;
@@ -124,11 +124,11 @@ void renderVertexTriplesScaled(
     src = off;
     dst = 0;
     do {
-      FIELD_REF(volatile s16, D_1F800014, dst) =
+      FIELD_REF(volatile s16, scratchpadVectors, dst) =
           FIELD_REF(u16, D_801F5038, src) + (sel << 7) -
           FIELD_REF(u16, work, 0x30) * (s8)D_801F5034[sel];
-      FIELD_REF(volatile s16, D_1F800014, dst + 2) = FIELD_REF(volatile u16, D_801F503A, src);
-      FIELD_REF(volatile s16, D_1F800014, dst + 4) = FIELD_REF(volatile u16, D_801F503C, src);
+      FIELD_REF(volatile s16, scratchpadVectors, dst + 2) = FIELD_REF(volatile u16, D_801F503A, src);
+      FIELD_REF(volatile s16, scratchpadVectors, dst + 4) = FIELD_REF(volatile u16, D_801F503C, src);
       dst += 8;
       src += 6;
       j++;

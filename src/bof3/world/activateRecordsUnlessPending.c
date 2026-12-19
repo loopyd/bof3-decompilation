@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s8 D_80146870;  /* @source 0x80146870 @kind data */
+extern s8 scenarioState;  /* @source 0x80146870 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
 
 s32 func_8015B5D4(u32 arg0, s32 arg1);
@@ -9,7 +9,7 @@ void submitFlaggedTableEntries(void);
 /* @source 0x801F3964
  * @behavior Frame handler whose address is published in the local pointer
  * word 0x801F41CC of this overlay's own tail data run. It reads the shared
- * signed scenario byte D_80146870 with lb and compares it against 0x0E: any
+ * signed scenario byte scenarioState with lb and compares it against 0x0E: any
  * other value goes straight to the activator call. Only for scenario 0x0E
  * does it read the shared scenario progress word D_8014686C with lw and run
  * the shared two-stage wait 0x8015B5D4 over it with id 5; a nonzero return
@@ -30,7 +30,7 @@ void submitFlaggedTableEntries(void);
  */
 void activateRecordsUnlessPending(
     void) {
-  if (D_80146870 != 0x0E || func_8015B5D4(D_8014686C, 5) == 0) {
+  if (scenarioState != 0x0E || func_8015B5D4(D_8014686C, 5) == 0) {
     submitFlaggedTableEntries();
   }
 }

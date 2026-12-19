@@ -9,7 +9,7 @@ void func_801C1630(void);
  * @behavior Overlay handler reached only indirectly: the address is word 27
  * (the word stored at 0x801FE528) of the 38-entry in-image code-pointer table
  * at 0x801FE4BC that func_801FD280 (0x801FD280) indexes with the signed byte
- * returned by func_801A7AD8(0x801FE474, 0x0E) and calls with jalr, so no
+ * returned by findPendingWorldRecord(0x801FE474, 0x0E) and calls with jalr, so no
  * in-image jal targets this address and that table word is its only reference.
  * It first re-arms the three-entry overlay effect group for the ids 7, 4 and 8
  * through func_80166E88(7, 4, 8, 0) - a0=7, a1=4 and a2=8 materialised in that

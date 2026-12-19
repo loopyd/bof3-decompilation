@@ -7,8 +7,8 @@
  * progress anchor), stepping back one entry afterwards. When no entry matches
  * it starts action 0x98 through func_80150224. Otherwise it resolves the
  * selected entry's +3/+2 bytes into the shared twelve-byte item-name buffer
- * through func_80165D48, terminates that buffer at 0x801490E4, starts action
- * 0x96, and then either advances the fairy progress byte when func_801650B4
+ * through getEquipRecordBase, terminates that buffer at 0x801490E4, starts action
+ * 0x96, and then either advances the fairy progress byte when addGroupedEntryQuantity
  * reports the entry as consumed or publishes the shared count as the record's
  * new progress anchor. Every path advances the fairy progress byte once more
  * and latches the shared phase byte at 0x80143BB0 to 2.
@@ -37,13 +37,13 @@ void resolveBandItemName(void) {
   if (i < 0) {
     func_80150224(0x98);
   } else {
-    name = func_80165D48(bands[i].unk_03, bands[i].unk_02);
+    name = getEquipRecordBase(bands[i].unk_03, bands[i].unk_02);
     for (j = 0; j < 12; j++) {
       D_801490D8[j] = name[j];
     }
     itemNameTerminator[0] = 0;
     func_80150224(0x96);
-    if (func_801650B4(bands[i].unk_03, bands[i].unk_02, 1, 0) == 0) {
+    if (addGroupedEntryQuantity(bands[i].unk_03, bands[i].unk_02, 1, 0) == 0) {
       fairyProgress[0] += 1;
     } else {
       fairyRecords[fairySlotIndex].progress_anchor = D_8014502C;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 @kind function */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 @kind function */
 extern void func_8014D290(void); /* @source 0x8014D290 @kind function */
 
 /* @source 0x801F0D6C
@@ -51,6 +51,6 @@ void stateHeaderSelectParity(void) {
   clear9[9] = 0;
   step = g_battle_work;
   step[2]++;
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   func_8014D290();
 }

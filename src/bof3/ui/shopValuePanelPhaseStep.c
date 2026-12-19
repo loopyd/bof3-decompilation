@@ -7,7 +7,7 @@
  *           and the main-RAM byte D_8018E260 and the variant constant 1, emits
  *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank byte
- *           D_80144952 as the fifth argument, then advances the frame timer
+ *           clutBank as the fifth argument, then advances the frame timer
  *           phaseTimer by one and, when the advanced byte reaches 4, arms the UI
  *           sub-step byte D_80148652 with 0x12 when the overlay byte D_801E6080
  *           is set, otherwise with its own value incremented by one.
@@ -26,7 +26,7 @@ void valuePanelPhaseStep(void) {
    * same byte). */
   timer = &phaseTimer;
   drawShopValuePanel((*timer * 48) + 0x62, 0x4C, D_801E60F8, D_8018E260, 1);
-  renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+  renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
   next = *timer + 1;
   *timer = next;
   if (next == 4) {

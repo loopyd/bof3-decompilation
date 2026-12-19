@@ -9,15 +9,15 @@
  * binds the same cell the same way. The target's generated
  * undefined_syms_auto.txt already names the address, so no target-map row is
  * needed. */
-extern SVECTOR D_1F800014; /* @source 0x1F800014 @kind data */
+extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared screen matrix the overlay transform is composed under. The address is
  * owned by this target's generated undefined_syms_auto.txt row
- * D_801492E8 = 0x801492E8. Every access hands it to MulMatrix2 as a matrix
+ * workRotationMatrix = 0x801492E8. Every access hands it to MulMatrix2 as a matrix
  * base, which the exact bmagic sibling
  * projectWorkRecordPositionAndInstallTransform at 0x801EF52C shows for the same
  * cell. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* Shared phase samplers reached through this payload's generated
  * undefined_funcs_auto.txt rows; both return a 12-bit fixed-point sample. */
@@ -135,7 +135,7 @@ void renderWedgesFadingBlack(
   pos.vz = 0x80;
   RotTrans(&pos, (VECTOR *)mtx.t, &trans_flag);
   RotMatrix(&rot, &mtx);
-  MulMatrix2(&D_801492E8, &mtx);
+  MulMatrix2(&workRotationMatrix, &mtx);
   SetRotMatrix(&mtx);
   SetTransMatrix(&mtx);
   ot_x = 0x1F8000;
@@ -147,7 +147,7 @@ void renderWedgesFadingBlack(
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, tpage, 0);
   i = 0;
-  v = &D_1F800014;
+  v = &scratchpadVectors;
   linkGridPrimitive(ot_x, ot_y, 2, 0xC);
   arg0 = arg0 & 0xFFFF;
   do {

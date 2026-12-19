@@ -4,7 +4,7 @@
  * @source 0x801FBE88
  * @behavior Points the scratchpad delta cell at 0x1F800010 at the delta pair
  * of the current world record, clears the first axis delta, folds the held
- * face-button bits of D_80145AA8 into the two signed halfwords of that pair,
+ * face-button bits of GAME_FRONT_PAD_STATE into the two signed halfwords of that pair,
  * steps the turn accumulator of the matching axis (D_80147BEC / D_80147BF0)
  * by 0x40, and queues frontend cue 0x204.
  * @status exact
@@ -19,9 +19,9 @@
  */
 void applyFieldTurnInput(void)
 {
-    u16 *pad = &D_80145AA8;
+    u16 *pad = &GAME_FRONT_PAD_STATE;
 
-    D_1F800010 = (u16 *)(*(u8 **)((u8 *)D_8017F974[D_80143F00] + 0xC) + 0x12);
+    D_1F800010 = (u16 *)(*(u8 **)((u8 *)selectedRecordPointerTable[D_80143F00] + 0xC) + 0x12);
     D_1F800010[0] = 0;
 
     if (*pad & 0x2000) {

@@ -20,13 +20,13 @@ void initializePickedEntryHandler(void) {
   if (D_801E1F20[rowWork[6u]][3u] != 0u) {
     entryIndex = (s8)findFreeRecord();
     if (entryIndex != -1) {
-      D_80143FC8[entryIndex].flags_00 = 1u;
-      D_80143FC8[entryIndex].byte_05 = 15u;
+      recordTable[entryIndex].flags_00 = 1u;
+      recordTable[entryIndex].byte_05 = 15u;
       rowSelector = scratchpadWorkPointer[6u];
-      D_80143FC8[entryIndex].byte_4A = 0u;
-      D_80143FC8[entryIndex].byte_0B = 0u;
-      D_80143FC8[entryIndex].unk_01 = 8u;
-      D_80143FC8[entryIndex].byte_06 = rowSelector;
+      recordTable[entryIndex].byte_4A = 0u;
+      recordTable[entryIndex].byte_0B = 0u;
+      recordTable[entryIndex].unk_01 = 8u;
+      recordTable[entryIndex].byte_06 = rowSelector;
     }
     dispatchWork = (u8*)scratchpadWorkPointer;
     dispatchWork[1u] = 6u;

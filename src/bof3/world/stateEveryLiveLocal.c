@@ -3,7 +3,7 @@
 /* Shared work-record table at 0x80146888: 30 records of 0x98 bytes in main RAM,
  * outside this overlay's image. This target's generated undefined_syms_auto.txt
  * binds the address, so no target-map row is needed. */
-extern u8 D_80146888[]; /* @source 0x80146888 @kind data */
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
 /* Shared record array at 0x80145E90 in main RAM, also outside this overlay's
  * image and bound by this target's generated undefined_syms_auto.txt. This body
@@ -84,7 +84,7 @@ void stateEveryLiveLocal(
   saved = workRecordSlot;
 
   for (i = 0; (i & 0xFF) < 0x1E; i++) {
-    record = D_80146888 + (i & 0xFF) * 0x98;
+    record = workRecordTable + (i & 0xFF) * 0x98;
     workRecordSlot = record;
 
     if (record[0] & 1) {

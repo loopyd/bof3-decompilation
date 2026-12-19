@@ -72,8 +72,8 @@ void integrateMotionConditionallyScroll(void) {
       *(s32*)(rec + 0x20u) = -0x8000;
       entrySlot = (u8)findFreeRecord();
       if (entrySlot != 0xFFu) {
-        D_80143FC8[entrySlot].flags_00 = 1u;
-        D_80143FC8[entrySlot].byte_05 = 10u;
+        recordTable[entrySlot].flags_00 = 1u;
+        recordTable[entrySlot].byte_05 = 10u;
       }
     }
   } else {

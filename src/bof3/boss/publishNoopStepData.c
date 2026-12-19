@@ -12,7 +12,7 @@ extern u8 D_800C1CD0; /* @source 0x800C1CD0 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* The step handler this publisher installs at +0xE4: it masks its argument with
  * 0xFF, scales it by four and calls the entry of the 0x800C1D5C run, whose
@@ -46,7 +46,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 void publishNoopStepData(
     void) {
-  u8 *work = D_801EB4E8;
+  u8 *work = battleCurrentEnemyWork;
 
   FIELD_REF(void *, work, 0xECu) = &D_800C1CBC;
   FIELD_REF(Boss02116StepHandler, work, 0xE4u) =

@@ -20,7 +20,7 @@ support_sources = [
 ]
 psyq_source = "src/bof3/support/area044_13_psyq.c"
 
-# The switch dispatches the state byte D_801448EC through this entry's own
+# The switch dispatches the state byte fairyProgress through this entry's own
 # twenty-one-word table at 0x801F2C5C in the reviewed leading table segment.
 # psyq gcc emits the jump table after `.rdata` + `.align 3`, so the section
 # carries 8-byte alignment while the reviewed address is 4-mod-8; the placement

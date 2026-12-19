@@ -34,12 +34,12 @@ void runSelectionPassCounter(void)
   selected = (BattleSelectionCell *)&actingBattlerWorkIndex;
   index = selected->index;
   if (index < 3) {
-    D_80145FB8[index].flags_00 |= 0x40;
+    battlerFlagRecords[index].flags_00 |= 0x40;
     current = selected->index;
     offset = current * 0x140;
     advance = partySelectionPassCount[offset];
     if (advance < 2) {
-      ((u8 *)D_80145FB8)[offset + 0x10] = (u8)(advance + 1);
+      ((u8 *)battlerFlagRecords)[offset + 0x10] = (u8)(advance + 1);
     }
   } else {
     D_801EB734[index - 3].word_00 |= 0x40;

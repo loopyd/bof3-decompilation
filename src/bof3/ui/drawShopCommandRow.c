@@ -29,7 +29,7 @@ extern const u8 D_801E55DC[];
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Command-code mapper of the main executable: it reports the mapped code of the
  * table it is given in the requested mode, and this body tests only the low
@@ -42,14 +42,14 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
  *           selects one five-byte record of D_801E59C0 whose first byte is the
  *           command count and whose following bytes are command codes, and for
  *           every code the body paints the 0x2D by 0x14 panel at the x argument
- *           plus 0x30 per entry and the row y through func_801AE3F0 with the
- *           shade 0 and the CLUT-bank byte D_80144952, sets the shade 7 for
+ *           plus 0x30 per entry and the row y through drawFramedTexturedPanel with the
+ *           shade 0 and the CLUT-bank byte clutBank, sets the shade 7 for
  *           every entry other than the selection while the selection lies
  *           inside the count, forces that shade for the Ally code 0x12 while
  *           bit 0 of D_80143F02 is clear and for the Chng code 8 while
  *           func_80166140 with 0xF and func_8016628C with 0, 0x58 and 0 both
  *           answer zero, loads the command label D_801E5964[code] once, submits
- *           it through the text emitter func_8014F800 at x plus the 0x30 step
+ *           it through the text emitter drawEncodedTextAt at x plus the 0x30 step
  *           plus a right-aligned four-cell inset and y plus 3 with the mask
  *           0x10, and emits the 0x18-byte sprite-record stream D_801E55F4 for
  *           the selected entry or D_801E55DC for any other entry at x plus the
@@ -101,7 +101,7 @@ void drawShopCommandRow(s16 x, s16 y, u8 group, u8 selected, s32 arg4) {
     u8* record;
 
     record = &D_801E59C0[offset];
-    func_801AE3F0((u16)(x + i * 0x30), (u16)y, 0x2D, 0x14, 0, D_80144952);
+    drawFramedTexturedPanel((u16)(x + i * 0x30), (u16)y, 0x2D, 0x14, 0, clutBank);
     shade = 0;
     if (sel < D_801E59C0[offset]) {
       shade = (i != sel) ? 7 : 0;
@@ -119,10 +119,10 @@ void drawShopCommandRow(s16 x, s16 y, u8 group, u8 selected, s32 arg4) {
       }
     }
     label = D_801E5964[*(record + i + 1)];
-    func_8014F800(
+    drawEncodedTextAt(
         (s16)(x + i * 0x30 + (u32)((4 - (u8)func_801AF20C(label)) * 4 + 6)),
         (s16)(y + 3), shade, 0x10, (u32)label);
-    func_801AF390((s16)(x + i * 0x30), (s16)y,
+    drawSpriteRecordTable((s16)(x + i * 0x30), (s16)y,
                   (i != sel) ? D_801E55DC : D_801E55F4, 0);
     i++;
   } while (i < D_801E59C0[offset]);

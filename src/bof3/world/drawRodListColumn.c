@@ -38,7 +38,7 @@ void drawRodListColumn(s16 arg0, s32 arg1) {
 
   x = arg0;
   baseY = arg1;
-  options = &D_80144952;
+  options = &clutBank;
   panelY = baseY + 1;
   drawFramedTexturedPanel(x, (u16)panelY, 0x8B, 0x9E, 0xF0, *options);
   slotIndex = 0;
@@ -75,9 +75,9 @@ void drawRodListColumn(s16 arg0, s32 arg1) {
     count = D_801453CC[slotIndex];
     if (count >= 2) {
       sprintf((char*)buffer, D_801D0C14, count);
-      func_80150098((s16)countX, (s16)(baseY + 0x1D + rowOffset),
+      drawGlyphString((s16)countX, (s16)(baseY + 0x1D + rowOffset),
                     7, buffer);
-      func_80150098((s16)countX, (s16)(baseY + 0x1B + rowOffset),
+      drawGlyphString((s16)countX, (s16)(baseY + 0x1B + rowOffset),
                     0, buffer);
     }
     goto row_drawn;
@@ -88,7 +88,7 @@ unselected:
     count = D_801453CC[slotIndex];
     if (count >= 2) {
       sprintf((char*)buffer, D_801D0C14, count);
-      func_80150098((s16)countX, (s16)(baseY + 0x1D + rowOffset),
+      drawGlyphString((s16)countX, (s16)(baseY + 0x1D + rowOffset),
                     0, buffer);
     }
 

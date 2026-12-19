@@ -40,7 +40,7 @@ void emitPanelKindSprite(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
   }
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, page, 0);
-  func_8014E5A0(1, 0xC);
+  appendRenderPrim(1, 0xC);
 
   sprite = (SPRT*)g_PrimCursor;
   SetSprt(sprite);
@@ -66,5 +66,5 @@ void emitPanelKindSprite(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
   sprite->clut = (u16)(((texture[3] + 0x1E0) << 6) | (texture[2] >> 4));
   sprite->w = 0x28;
   sprite->h = 0x30;
-  func_8014E5A0(1, 0x14);
+  appendRenderPrim(1, 0x14);
 }

@@ -33,7 +33,7 @@ u8 func_80196CF0(u8* owner, u8* source_table);
 /* Resource-request helper of the shared main executable at 0x8014D6B8: it
  * starts the asset id it is given, which is 9 here.
  */
-void func_8014D6B8(u32 resource);
+void selectActiveWorkSequence(u32 resource);
 
 /* @source 0x801F3C8C
  * @behavior State handler of this overlay, reached through the word 0x801F6610,
@@ -56,5 +56,5 @@ void allocatePaletteSlotPayload(
   func_8014E4BC(scratchpadWorkPointer);
   func_80196CF0(scratchpadWorkPointer, (u8*)D_801F66D4);
   scratchpadWorkPointer[0x2A] = 1;
-  func_8014D6B8(9);
+  selectActiveWorkSequence(9);
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 
 /* @source 0x801EEFAC
  * @behavior Work-object step handler. Copies the record words at 0x34, 0x38 and
@@ -24,7 +24,7 @@ void copyTripletClear(void) {
     u8 *step;
     u32 value;
 
-    source = D_801EB4E0;
+    source = record801EB4E0;
     work = D_1F800044;
     *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

@@ -3,14 +3,14 @@
 /* @source 0x801490C7 @kind unknown */
 extern s8 D_801490C7;
 /* @source 0x801448EC @kind unknown */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 /* @source 0x801490A8 @kind unknown */
 extern u16 D_801490A8;
 
 /* @source 0x801F2C04
  * @behavior Reads the shared gate byte D_801490C7 with a signed byte load and,
  *           when that byte is zero, writes 2 to the shared mode byte
- *           D_801448EC before storing 0xFFFF into the shared status halfword
+ *           fairyProgress before storing 0xFFFF into the shared status halfword
  *           D_801490A8. The status store sits on both arms, so the halfword is
  *           written on every path and the gate byte only decides the mode
  *           write. Takes no arguments and returns nothing; the body is a leaf
@@ -32,7 +32,7 @@ extern u16 D_801490A8;
  */
 void stateStatusResetGate(void) {
   if (D_801490C7 == 0) {
-    D_801448EC = 2;
+    fairyProgress = 2;
     D_801490A8 = 0xFFFFu;
   } else {
     D_801490A8 = 0xFFFFu;

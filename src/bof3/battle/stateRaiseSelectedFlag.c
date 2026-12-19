@@ -17,7 +17,7 @@ void stateRaiseSelectedFlag(void)
   stateRefreshFlagStatus();
   index = *(u8 *)&actingBattlerWorkIndex;
   if (index < 3) {
-    D_80145FB8[index].flags_00 |= 0x1000;
+    battlerFlagRecords[index].flags_00 |= 0x1000;
   } else {
     D_801EB734[index - 3].word_00 |= 0x1000;
   }

@@ -5,7 +5,7 @@
 extern u8 D_80146254;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at 0x80145E90. */
-extern u8 D_80145F09[];
+extern u8 workRecordField79Table[];
 /* @source 0x80143BB0 @kind unknown — shared front-end phase byte. */
 extern u8 D_80143BB0;
 
@@ -15,7 +15,7 @@ void func_80150224(s32 arg0);
  * @behavior Overlay party-scan action starter: it walks the four candidate party
  *           ids of the caller's byte row in order and scans the D_80146254 live
  *           0x140-byte-stride local work records for one whose party byte (+0x79,
- *           at D_80145F09) equals the candidate. On the first match it starts
+ *           at workRecordField79Table) equals the candidate. On the first match it starts
  *           that candidate's front-end action - the paired halfword row entry
  *           through func_80150224 - publishes phase 2 in the shared front-end
  *           phase byte D_80143BB0 and returns the action id, and when no live
@@ -36,7 +36,7 @@ void func_80150224(s32 arg0);
  *           the returned reload, the candidate-row pointer stays in $t0 and dies
  *           before that call, and the record count is re-read for the inner
  *           loop's bottom test because the body calls out. The inner loop keeps
- *           the record offset in its own local so the D_80145F09 access stays
+ *           the record offset in its own local so the workRecordField79Table access stays
  *           the folded lui/addu/lbu form rather than a hoisted table base.
  *           The returned element is read a second time through a pointer local
  *           rather than as `actions[i]` again: the argument read is emitted
@@ -60,7 +60,7 @@ u16 audioActionPresentCandidate(
   for (i = 0; i < 4; i++) {
     for (j = 0; j < D_80146254; j++) {
       offset = j * 0x140;
-      if (D_80145F09[offset] == candidates[i]) {
+      if (workRecordField79Table[offset] == candidates[i]) {
         func_80150224(actions[i]);
         D_80143BB0 = 2;
         action = &actions[i];

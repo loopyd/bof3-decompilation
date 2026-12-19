@@ -10,9 +10,9 @@
  *           task root state byte with no arguments (framed jalr), then draws
  *           the shop panel strip through renderPanelStrip with the same task
  *           root's x and field-6 halfwords, the constants 0x118 and 0x13 and
- *           the main-RAM CLUT-bank byte D_80144952. When the signed halfword at
+ *           the main-RAM CLUT-bank byte clutBank. When the signed halfword at
  *           task offset 0x10 is nonzero it submits a texture through
- *           func_8014F800 at (x + 7, y + 3) with the constants 0 and 0xFF and
+ *           drawEncodedTextAt at (x + 7, y + 3) with the constants 0 and 0xFF and
  *           the handle func_801502D0 of that id masked to 16 bits, and for the
  *           ids 0x36, 0x49, 0x4A and 0x52 it submits a second texture at the
  *           same position with the handle func_801502D0(0xF).
@@ -30,14 +30,14 @@ void renderStripSubmitTexture(void) {
   s16 textureId;
 
   panelField6HandlerTable[shopPanelRoot->state]();
-  renderPanelStrip(shopPanelRoot->x, shopPanelRoot->field_06, 0x118, 0x13, D_80144952);
+  renderPanelStrip(shopPanelRoot->x, shopPanelRoot->field_06, 0x118, 0x13, clutBank);
   if (*((s16*)((u8*)((u8*)shopPanelRoot) + 0x10)) != 0) {
-    func_8014F800((s16)(shopPanelRoot->x + 7), (s16)(shopPanelRoot->field_06 + 3), 0,
+    drawEncodedTextAt((s16)(shopPanelRoot->x + 7), (s16)(shopPanelRoot->field_06 + 3), 0,
                   0xFF,
                   func_801502D0((u16)*((s16*)((u8*)((u8*)shopPanelRoot) + 0x10))));
     textureId = *((s16*)((u8*)((u8*)shopPanelRoot) + 0x10));
     if (textureId == 0x36 || (u16)(textureId - 0x49) < 2 || textureId == 0x52) {
-      func_8014F800((s16)(shopPanelRoot->x + 7), (s16)(shopPanelRoot->field_06 + 3),
+      drawEncodedTextAt((s16)(shopPanelRoot->x + 7), (s16)(shopPanelRoot->field_06 + 3),
                     0, 0xFF, func_801502D0(0xF));
     }
   }

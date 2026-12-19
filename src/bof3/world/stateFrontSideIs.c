@@ -6,7 +6,7 @@
 /* @source 0x80143F03 @kind data */
 extern u8 D_80143F03;
 /* @source 0x80144F28 @kind data */
-extern u8 D_80144F28;
+extern u8 exeFlagBank;
 
 /* Shared flag-bit clear of the main executable. */
 /* @source 0x8015B5A8 @kind function */
@@ -25,6 +25,6 @@ extern void func_8015B5A8(void* flag_bank, u8 bit_index);
  */
 void stateFrontSideIs(void) {
   if (D_80143F03 != 1) {
-    func_8015B5A8(&D_80144F28, 0x74);
+    func_8015B5A8(&exeFlagBank, 0x74);
   }
 }

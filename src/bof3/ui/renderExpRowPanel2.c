@@ -4,7 +4,7 @@
  * as the CLUT-bank argument of the inset painter and forms the selected record
  * 0x16 bytes past that byte, so the leading byte is the only cell named here.
  * @source 0x80144952 @kind data */
-extern u8 D_80144952;
+extern u8 clutBank;
 
 /* Shared sprintf work buffer of the main executable, outside this EMI payload:
  * the formatted value row is written here and then handed to the line-text
@@ -36,13 +36,13 @@ extern const u8 D_801D99A8[];
  * width, the height, the shade and the CLUT-bank byte. Both coordinates arrive
  * zero-extended here, so those are the call-site widths.
  * @source 0x801AE3F0 */
-extern void func_801AE3F0(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
+extern void drawFramedTexturedPanel(u16 arg0, u16 arg1, u32 arg2, u32 arg3, u32 arg4,
                           u8 arg5);
 
 /* Caption drawer of the main executable: the two signed coordinates, the
  * alignment argument 0, the 0xFF mask and the caption address.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Line-text drawer of the main executable: the two signed coordinates, the
  * shade and the buffer it draws.
@@ -52,7 +52,7 @@ extern void func_8014FF0C(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 extern int sprintf(char* buffer, const char* format, ...);
 
@@ -72,10 +72,10 @@ typedef struct ShisuExpRowRecord {
 
 /* @source 0x801D4158
  * @behavior Experience row panel of the SHISU overlay: it fills the 0x65 by
- *           0x25 inset rectangle at (x+3, y+3) through func_801AE3F0 with the
- *           shade 0 and the CLUT-bank byte D_80144952[0], then selects the
- *           164-byte party record D_80144952[index*164+0x16]. With the mode
- *           byte zero it draws the EXP caption D_801D9B6C through func_8014F800
+ *           0x25 inset rectangle at (x+3, y+3) through drawFramedTexturedPanel with the
+ *           shade 0 and the CLUT-bank byte clutBank[0], then selects the
+ *           164-byte party record clutBank[index*164+0x16]. With the mode
+ *           byte zero it draws the EXP caption D_801D9B6C through drawEncodedTextAt
  *           at (x+0x2C, y+7) with the mask 0xFF and takes the word at
  *           record+8 as its value; with the mode byte set it draws the NEXT
  *           caption D_801D9B70 at (x+0x26, y+7) with the same mask and takes as
@@ -85,7 +85,7 @@ typedef struct ShisuExpRowRecord {
  *           when it is not -1 and with the placeholder D_801D0C1C when it is,
  *           draws that buffer through func_8014FF0C at (x+0x15, y+0x1A) with
  *           the shade 0 and finally submits the sprite stream D_801D99A8 at
- *           (x, y) through func_801AF390 with the flag 1. Nothing is returned
+ *           (x, y) through drawSpriteRecordTable with the flag 1. Nothing is returned
  *           and the 0x50-byte frame keeps $s0 to $s5 and $ra across the calls.
  *           No jal and no word of this payload names the span, so its four
  *           arguments have the roles their uses give them: a caller outside the
@@ -124,11 +124,11 @@ void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
   const char* caption;
   u8 frame_reserve[0x18]; /* size-only frame reservation */
 
-  base = &D_80144952;
-  func_801AE3F0((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
+  base = &clutBank;
+  drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x65, 0x25, 0, base[0]);
   record = (ShisuExpRowRecord*)(base + 0x16) + index;
   caption = mode == 0 ? D_801D9B6C : D_801D9B70;
-  func_8014F800((s16)(x + (mode == 0 ? 0x2C : 0x26)), (s16)(y + 7), 0, 0xFF,
+  drawEncodedTextAt((s16)(x + (mode == 0 ? 0x2C : 0x26)), (s16)(y + 7), 0, 0xFF,
                 (u32)caption);
   if (mode == 0) {
     value = record->exp;
@@ -141,5 +141,5 @@ void renderExpRowPanel(s16 x, s16 y, u8 index, u8 mode) {
     sprintf((char*)D_80145AD4, D_801D0C1C);
   }
   func_8014FF0C((s16)(x + 0x15), (s16)(y + 0x1A), 0, D_80145AD4);
-  func_801AF390((s16)x, (s16)y, D_801D99A8, 1);
+  drawSpriteRecordTable((s16)x, (s16)y, D_801D99A8, 1);
 }

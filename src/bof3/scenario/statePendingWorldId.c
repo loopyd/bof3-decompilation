@@ -19,7 +19,7 @@ extern u8 D_80149333;
 
 /* Front-end record table of the shared EXE image, walked here at the 0x74-byte
  * stride the sibling lifts of the same table use. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 
 /* Shared flag word the two flag probes read. */
 extern u32 D_8014686C;
@@ -46,7 +46,7 @@ void func_8015C088(void);
 void func_80154FD8(u32 cue);
 
 /* Shared front-end work index allocator of the shared EXE image. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F72E4
  * @behavior Word 1 of the overlay progress handler run at 0x801FAEF0, the word
@@ -79,8 +79,8 @@ u8 func_8019601C(void);
  * state byte through the eleven-word absolute jump table at 0x801F6C34: state 1
  * dispatches scenario handler 3, state 2 dispatches cue 0x200 through
  * func_80154FD8 and stores 2 in D_80149333, and state 10 asks the shared work
- * index allocator func_8019601C for an index and, unless the masked index reads
- * 0xFF, seeds that front-end record in D_80143FC8 (0x80143FC8) at the 0x74-byte
+ * index allocator findFreeRecord for an index and, unless the masked index reads
+ * 0xFF, seeds that front-end record in recordTable (0x80143FC8) at the 0x74-byte
  * stride with byte 0 = 1, byte 5 = 0x77 and byte 1 = 1. Worlds 0x2D, 0x41, 0x57,
  * 0x10 and 0x73 fall into the clearing tail, which clears g_ScenarioProgress,
  * 0x80146865, 0x80146866, 0x80146867, D_80146875 and D_80146874 in that order.
@@ -246,11 +246,11 @@ void statePendingWorldId(void) {
     case 9:
       break;
     case 10:
-      index = func_8019601C();
+      index = findFreeRecord();
       if (index == 0xFF) {
         break;
       }
-      record = D_80143FC8 + (u32)index * 0x74;
+      record = recordTable + (u32)index * 0x74;
       record[0] = 1;
       record[5] = 0x77;
       record[1] = 1;

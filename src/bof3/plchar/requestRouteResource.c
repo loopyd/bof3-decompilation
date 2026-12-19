@@ -18,7 +18,7 @@ void func_8014D6DC(s32 resource, s32 count);
  * payload. The plp016 and plp026 work-byte-3 step handlers pass their record
  * byte 8 to it, and this target's generated undefined_funcs_auto.txt binds the
  * address. */
-void func_8014D6B8(s32 resource);
+void selectActiveWorkSequence(s32 resource);
 
 /* Work-sequence selector of the shared EXE image, outside this payload: it takes
  * a zero-extended byte sequence id and answers a word this body ignores. The
@@ -41,7 +41,7 @@ u32 func_8014D8D4(u8 arg0);
  *           body requests the resource named by work byte 0x04 through the
  *           shared helpers: the two-argument form func_8014D6DC with the
  *           resource 0x50 and the count 2 when byte 0x04 already reads 0x50, and
- *           the single-argument form func_8014D6B8 with byte 0x04 otherwise. It
+ *           the single-argument form selectActiveWorkSequence with byte 0x04 otherwise. It
  *           then increments the step counter byte 0x02, which advances the
  *           dispatch to the next entry of the same run. Otherwise it stores the
  *           countdown byte 0x09 one lower, and when that reaches zero puts it
@@ -70,7 +70,7 @@ void requestRouteResource(
     if (D_1F800044[4] == 0x50) {
       func_8014D6DC(0x50, 2);
     } else {
-      func_8014D6B8(D_1F800044[4]);
+      selectActiveWorkSequence(D_1F800044[4]);
     }
     D_1F800044[2] = D_1F800044[2] + 1;
   } else {

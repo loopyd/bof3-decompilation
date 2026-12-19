@@ -32,7 +32,7 @@ extern u8 D_801490D8[];
  * buffer above.
  * @source 0x801490E4 @kind unknown
  */
-extern u8 D_801490E4[];
+extern u8 itemNameTerminator[];
 
 /* Map cell code probe of the shared EXE image, outside this payload: it answers
  * the one-byte code of the map cell at the supplied signed column and row, the
@@ -44,7 +44,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  * of the next free 0x74-byte row of the front-end record table, or 0xFF when
  * every row is occupied. This body only tests the answer before claiming.
  */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* Record claim of this same payload: it seeds one front-end record from the
  * caller's state byte and signed cell pair and ignores the result.
@@ -57,13 +57,13 @@ void claimRecordDistance(
  * entry 0 of stream 0x56 and copies exactly twelve bytes from the answer, then
  * terminates the copy, the same shape the commu00 lifts of this image use.
  */
-u8* func_80165D48(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1);
 
 /* Local name test of the shared EXE image, outside this payload: it takes four
  * unsigned bytes and answers an unsigned byte. This body asks about entry 0 of
  * stream 0x56 with 1 and 0 and keeps only whether the answer is nonzero.
  */
-u8 func_801650B4(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the cue
  * id in a whole word. This body passes the literal 0x106 and discards any
@@ -94,7 +94,7 @@ void func_801553B8(s16 x, s16 y);
  *           arguments to the signed cell pair that the map probe and the record
  *           claim take and asks the shared map probe readMapCellCode for the
  *           one-byte code of that cell. For the code 0xF2 it asks the shared
- *           allocator func_8019601C for a free front-end record and, unless that
+ *           allocator findFreeRecord for a free front-end record and, unless that
  *           answer is 0xFF, claims one record with state 0 at the cell, rolls
  *           rand() and keeps the low four bits. A roll below 0xD stops there;
  *           from 0xD on the size starts at 5 and drops to 2 for the rolls 0xD and
@@ -105,9 +105,9 @@ void func_801553B8(s16 x, s16 y);
  *           cell, narrowing that pair again from the arguments; every path that
  *           claimed a record then stores 1 into the work byte 0xB. For the code
  *           0xF8 it claims one record with state 0 at the cell, copies the
- *           twelve-byte name that func_80165D48 answers for entry 0 of stream
+ *           twelve-byte name that getEquipRecordBase answers for entry 0 of stream
  *           0x56 into 0x801490D8, clears the terminator byte 0x801490E4, and
- *           takes the cue selector 2 when func_801650B4 reports entry 0 of stream
+ *           takes the cue selector 2 when addGroupedEntryQuantity reports entry 0 of stream
  *           0x56 as set, after queueing cue 0x106 through func_8015DF18, and the
  *           selector 3 otherwise. It then dispatches that selector through
  *           func_80150284, marks the local state byte 0x80143BB0 busy with 2 and
@@ -155,7 +155,7 @@ u8 claimSizeItemName3(
   row = y;
   code = readMapCellCode(col, row);
   if (code == 0xF2) {
-    index = func_8019601C();
+    index = findFreeRecord();
     if (index != 0xFF) {
       claimRecordDistance(
           0, col, row);
@@ -181,12 +181,12 @@ u8 claimSizeItemName3(
   } else if (code == 0xF8) {
     claimRecordDistance(
         0, col, row);
-    name = func_80165D48(0, 0x56);
+    name = getEquipRecordBase(0, 0x56);
     for (i = 0; i < 12; i++) {
       D_801490D8[i] = name[i];
     }
-    D_801490E4[0] = 0;
-    if (func_801650B4(0, 0x56, 1, 0) != 0) {
+    itemNameTerminator[0] = 0;
+    if (addGroupedEntryQuantity(0, 0x56, 1, 0) != 0) {
       func_8015DF18(0x106);
       mode = 2;
     } else {

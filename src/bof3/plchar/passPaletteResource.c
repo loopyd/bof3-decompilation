@@ -25,12 +25,12 @@ extern u8 D_80143BB0;
  * declare the same prototype. The body keeps only the returned byte as the ready
  * test, so the declared return type is that byte.
  */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared main-executable resource request helper; the sibling lifts of this
  * target declare the same prototype and pass a resource id.
  */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* Shared no-argument update helper of the main executable, outside this payload;
  * the sibling lifts of this payload call it the same way.
@@ -66,11 +66,11 @@ extern void func_80166C48(u8* row, s32 mode);
  *           work byte 5 to the shared palette helper func_80166C48 with mode 0
  *           and writes 2 into byte 0x0B. It then re-reads the pointer cell and
  *           dispatches on byte 0x0B again: zero polls the shared readiness helper
- *           func_8014DAEC and reports done as soon as that helper answers
+ *           stepActiveWorkSequence and reports done as soon as that helper answers
  *           nonzero, while a nonzero byte takes one of two arms and both of them
  *           then report done whenever the front-end phase byte 0x80143BB0 reads
  *           zero: byte 2 polls the same helper and, once it answers nonzero,
- *           passes work byte 8 to the shared resource request helper func_8014D6B8
+ *           passes work byte 8 to the shared resource request helper selectActiveWorkSequence
  *           and writes 3 into byte 0x0B, and every other value runs the shared
  *           no-argument update helper advanceFrontWorkSequence. When the done flag is set it
  *           clears work byte 0x2B and then byte 0x12B of the record published at
@@ -98,8 +98,8 @@ void passPaletteResource(
   step = D_1F800044[0xB];
   if (step != 0) {
     if (step == 2) {
-      if (func_8014DAEC()) {
-        func_8014D6B8(D_1F800044[8]);
+      if (stepActiveWorkSequence()) {
+        selectActiveWorkSequence(D_1F800044[8]);
         D_1F800044[0xB] = 3;
       }
     } else {
@@ -109,7 +109,7 @@ void passPaletteResource(
       done = 1;
     }
   } else {
-    if (func_8014DAEC()) {
+    if (stepActiveWorkSequence()) {
       done = 1;
     }
   }

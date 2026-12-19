@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
 extern u8 D_8014832E; /* @source 0x8014832E @kind unknown */
-extern SVECTOR D_1F800014[]; /* @source 0x1F800014 @kind unknown */
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 GetGraphType(void);
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
-void func_8014E5A0(u32 ot_index, u32 primitive_size);
+void appendRenderPrim(u32 ot_index, u32 primitive_size);
 
 /* @source 0x801F381C
  * @behavior Overlay record draw routine called by this target's byte-1 state
@@ -33,7 +33,7 @@ void func_8014E5A0(u32 ot_index, u32 primitive_size);
  *           on the zero orientation, with base ((halfword - 0x7F) << 7) for
  *           the first and third corners and ((halfword - 0x80) << 7) for the
  *           second and fourth. When the mode argument is nonzero, the first
- *           and fourth corner depths take -func_8015477C((x + 0x4000) << 9,
+ *           and fourth corner depths take -sampleMapHeight((x + 0x4000) << 9,
  *           (y + 0x4000) << 9) / 2 minus the record unsigned halfword 0x3E minus
  *           0x140, while the second and third take that expression without the
  *           0x140 term, the first pair using the deck word 0 and the second
@@ -83,7 +83,7 @@ void renderCellOrientedQuad(s32 arg0) {
     tpage = 0x95;
   }
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0, tpage, 0);
-  func_8014E5A0(6, 0xC);
+  appendRenderPrim(6, 0xC);
 
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
@@ -117,21 +117,21 @@ void renderCellOrientedQuad(s32 arg0) {
   }
 
   if (arg0 != 0) {
-    cx = D_1F800014[0].vx;
-    cy = FIELD_REF(s16, D_1F800014, 0x02u);
+    cx = scratchpadVectors[0].vx;
+    cy = FIELD_REF(s16, scratchpadVectors, 0x02u);
     SPAD_REF(s16, 0x18u) =
-        -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
+        -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
         FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu) - 0x140;
     SPAD_REF(s16, 0x28u) =
-        -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
+        -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
         FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu);
-    hx = D_1F800014[1].vx;
-    hy = FIELD_REF(s16, D_1F800014, 0x0Au);
+    hx = scratchpadVectors[1].vx;
+    hy = FIELD_REF(s16, scratchpadVectors, 0x0Au);
     SPAD_REF(s16, 0x20u) =
-        -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
+        -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
         FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu) - 0x140;
     SPAD_REF(s16, 0x30u) =
-        -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
+        -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
         FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu);
   } else {
     SPAD_REF(s16, 0x18u) = SPAD_REF(s16, 0x20u) =
@@ -140,12 +140,12 @@ void renderCellOrientedQuad(s32 arg0) {
         FIELD_REF(u16, scratchpadWorkPointer, 0x32u);
   }
 
-  RotTransPers4(D_1F800014, D_1F800014 + 1, D_1F800014 + 2,
-                D_1F800014 + 3, (long*)&prim->x0, (long*)&prim->x1,
+  RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
+                scratchpadVectors + 3, (long*)&prim->x0, (long*)&prim->x1,
                 (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);
   tailWork = scratchpadWorkPointer;
   func_80155560(((tailWork[8] * 0x29) << 16) | 0x26500000 |
                     FIELD_REF(s16, tailWork, 0x2Eu),
                 (void*)prim, 1);
-  func_8014E5A0(6, 0x28);
+  appendRenderPrim(6, 0x28);
 }

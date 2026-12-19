@@ -41,7 +41,7 @@ extern u8 D_80145EC0[]; /* @source 0x80145EC0 @kind data */
 extern s32 D_80145EC4; /* @source 0x80145EC4 @kind data */
 extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 extern s16 D_80145ECE; /* @source 0x80145ECE @kind data */
-extern u8 D_80145F09[]; /* @source 0x80145F09 @kind data */
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 @kind data */
 extern u8 D_80145F10[]; /* @source 0x80145F10 @kind data */
 
 /* Shared battle state cells in main RAM, outside this overlay's image. The
@@ -104,7 +104,7 @@ extern void func_80196718(void *arg0); /* @source 0x80196718 */
 extern void func_801DDFEC(u32 arg0); /* @source 0x801DDFEC */
 extern void func_801DD14C(u8 arg0); /* @source 0x801DD14C */
 extern void func_801DE1B0(u32 arg0); /* @source 0x801DE1B0 */
-extern s16 func_8015477C(s32 arg0, s32 arg1); /* @source 0x8015477C */
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 extern void func_801DE190(u32 arg0); /* @source 0x801DE190 */
 extern void func_801C1254(u8 arg0, u8 arg1); /* @source 0x801C1254 */
 extern void func_80166C48(u8 *row, s32 mode); /* @source 0x80166C48 */
@@ -125,7 +125,7 @@ extern u32 func_8014D8D4(u8 arg0); /* @source 0x8014D8D4 */
  *           bit of the acting battler byte 0x80146374 through func_801DE1B0,
  *           copies the selected 0x140-byte record onto record 0, stores the
  *           target pair 0x80143F24/0x80143F28 into record 0 bytes 0x34/0x38
- *           and the distance answer of func_8015477C into its halfword 0x3E,
+ *           and the distance answer of sampleMapHeight into its halfword 0x3E,
  *           copies the same pair and a shifted second distance answer into
  *           0x801EC364/0x801EC368/0x801EC36C, zeroes 0x80145FD0 and
  *           0x80146110, clears 0x80146374, folds the old local battler count
@@ -184,10 +184,10 @@ void setupBattleRecordStep(void) {
   D_80145E95 = 0;
   D_80145EC4 = D_80143F24;
   D_80145EC8 = D_80143F28;
-  D_80145ECE = func_8015477C(D_80143F24, D_80143F28);
+  D_80145ECE = sampleMapHeight(D_80143F24, D_80143F28);
   D_801EC364 = D_80143F24;
   D_801EC368 = D_80143F28;
-  D_801EC36C = (u32)func_8015477C(D_80145EC4, D_80145EC8) << 16;
+  D_801EC36C = (u32)sampleMapHeight(D_80145EC4, D_80145EC8) << 16;
   D_801462E8 |= 0x8000;
   oldCount = localBattlerCount;
   D_80145FD0 = 0;
@@ -207,10 +207,10 @@ void setupBattleRecordStep(void) {
       D_80148333[offset] = 0;
       *(u16 *)&D_80148334[offset] = (u16)(*(u16 *)&D_80145EBE[stride] +
                 (s8)D_801EB0B0[(D_80145E98[stride] << 1) +
-                               (D_80145F09[stride] << 3)] +
+                               (workRecordField79Table[stride] << 3)] +
                 (s8)D_801EAEA4[(D_801462EC & 0xFE) ^ 2]);
       do {
-        b0 = (D_80145E98[stride] << 1) + (D_80145F09[stride] << 3);
+        b0 = (D_80145E98[stride] << 1) + (workRecordField79Table[stride] << 3);
         value = D_801EB0B1[b0];
         b0 = *(u16 *)&D_80145EC0[stride];
       } while (0);

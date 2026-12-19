@@ -22,7 +22,7 @@ extern s32 D_80145EC8;
  * them.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* Block setup pass at 0x801F90F4, an `asm` row of this target: it takes the
  * 0x800E4C24 block's own base, seeds the three words that base reaches at
@@ -44,7 +44,7 @@ extern void setupBlockSlotBounds(u8* block);
  * it creates its frame, seeds that object's word at 0x34 from the shared
  * coordinate word D_80145EC4 and its word at 0x38 from D_80145EC8, and then
  * stores into the object's word at 0x3C the distance the shared main-executable
- * helper func_8015477C computes from that pair, shifted left by 16, through a
+ * helper sampleMapHeight computes from that pair, shifted left by 16, through a
  * second read of the pointer cell. It publishes that same pair and distance
  * into the shared main-RAM block at 0x800E4C24: word 0x800E4C24 takes the
  * object's 0x34 word, 0x800E4C28 its 0x38 word and 0x800E4C2C its re-read 0x3C
@@ -105,7 +105,7 @@ void stateDistanceBlockArm(
   } while (0);
   pairB = D_80145EC8;
   *(s32*)&work[0x38] = pairB;
-  *(s32*)&workPointerCell[0x3C] = func_8015477C(pairA, pairB) << 16;
+  *(s32*)&workPointerCell[0x3C] = sampleMapHeight(pairA, pairB) << 16;
   saved = workPointerCell;
   PSX_REF(s32, 0x800E4C24u) = *(s32*)(saved + 0x34);
   PSX_REF(s32, 0x800E4C28u) = *(s32*)(saved + 0x38);

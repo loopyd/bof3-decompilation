@@ -7,7 +7,7 @@
  * guards on its byte 0xB and
  * seedWorkObjectFromBattleRecordAndAdvanceWorkByte2BmagicMagic04500_801EF4A4
  * copies its words at 0x34 and 0x38 and its halfword at 0x3E. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -58,7 +58,7 @@ void decrementMotionAdjustMotion(void) {
   *(u16 *)(work + 0x3E) += 0x20;
   work[9] = counter;
   if (counter == 0) {
-    source = D_801EB4E0;
+    source = record801EB4E0;
     copy = D_1F800044;
     *(u32 *)(copy + 0x34) = *(u32 *)(source + 0x34);
     *(u32 *)(copy + 0x38) = *(u32 *)(source + 0x38);

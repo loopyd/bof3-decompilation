@@ -5,7 +5,7 @@
  *           func_801E45C0 once per non-empty slot with the stored slot byte
  *           minus one: for the ids 0xB, 0xD and 0xE it reports whether bit 3, 4
  *           or 5 of the main-RAM flag byte D_80144F59 is set and for the id
- *           0xC whether flag 0x6C of the main-RAM flag bank D_80144F28 is set,
+ *           0xC whether flag 0x6C of the main-RAM flag bank exeFlagBank is set,
  *           which it reads through the shared flag tester func_8015B5D4. For
  *           every other id it selects the 0xFF-terminated requirement list of
  *           the EMI-local pointer table D_801E5FC0 with that id and returns 1
@@ -33,7 +33,7 @@ s32 checkShopEntryRequirement(u8 arg0) {
     flag = D_80144F59 & 8;
     break;
   case 0xC:
-    flag = func_8015B5D4((u32)&D_80144F28, 0x6C);
+    flag = func_8015B5D4((u32)&exeFlagBank, 0x6C);
     break;
   case 0xD:
     flag = D_80144F59 & 0x10;

@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * Its only access is a matrix base handed to MulMatrix2, so the local declaration
  * keeps the object view of the row the target's generated undefined_syms_auto.txt
  * already binds. */
-extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair and answers their distance as a halfword while the answer arrives in a
@@ -19,7 +19,7 @@ extern MATRIX D_801492E8; /* @source 0x801492E8 @kind unknown */
  * no map row.
  * @source 0x8015477C
  */
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801EF8E8
  * @behavior Pushes the GTE matrix stack and reads the work record published at
@@ -73,12 +73,12 @@ void projectTransformHalfNegated(
   if (work[2] < 3) {
     rotation[2] = (s16)(-*(s16 *)(work + 0x3E) / 2);
   } else {
-    rotation[2] = (s16)(-(s16)func_8015477C(*(s32 *)(work + 0x34),
+    rotation[2] = (s16)(-(s16)sampleMapHeight(*(s32 *)(work + 0x34),
                                             *(s32 *)(work + 0x38)) / 2);
   }
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);
-  MulMatrix2(&D_801492E8, (MATRIX *)&object_work);
+  MulMatrix2(&workRotationMatrix, (MATRIX *)&object_work);
   SetRotMatrix((MATRIX *)&object_work);
   SetTransMatrix((MATRIX *)&object_work);
 }

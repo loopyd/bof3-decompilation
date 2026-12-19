@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * BmagicMagic01703_801EF694, whose tail this function reproduces word for
  * word, declares the same unsigned byte return: the caller masks the answer
  * with andi $v0,$v0,0xFF before testing it. */
-extern u8 func_8014DAEC(void);
+extern u8 stepActiveWorkSequence(void);
 
 /* Shared battle helper of the main executable, outside this overlay's image,
  * unlifted and not semantically named anywhere in the tree, so it keeps its
@@ -45,7 +45,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  *           the countdown reaches zero. On zero it invokes the shared battle
  *           helper func_800AFC98 with the immediates 2 and 5. The tail runs
  *           unconditionally: it calls the shared readiness helper
- *           func_8014DAEC, masks the returned byte (andi $v0,$v0,0xFF) and
+ *           stepActiveWorkSequence, masks the returned byte (andi $v0,$v0,0xFF) and
  *           branches on zero, and on a nonzero answer re-materializes the
  *           scratchpad cell and stores 8 into work byte 9 (addiu $v0,$zero,0x8
  *           materialized in the branch delay slot / sb), then re-materializes
@@ -75,7 +75,7 @@ void stateCountdownBattleAdvance(
   if (g_battle_work[9] != 0xFF && --g_battle_work[9] == 0) {
     func_800AFC98(2, 5);
   }
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     g_battle_work[9] = 8;
     g_battle_work[2]++;
   }

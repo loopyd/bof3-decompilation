@@ -11,7 +11,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * and already bound by the generated undefined_syms_auto.txt. Only its byte 2,
  * the shared work state byte, is read here, and the original re-reads the cell
  * for that one access. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers and bound at 0x1F800044 by this target's map. Kept as the named cell
@@ -84,7 +84,7 @@ void queueGatedWorkPointer(void) {
     g_battle_work[0xB]++;
     g_battle_work[4]++;
   }
-  if (D_801EB4E0[2] == 5) {
+  if (record801EB4E0[2] == 5) {
     countdown = g_battle_work[0xA] - 1;
     g_battle_work[0xA] = countdown;
     if (countdown == 0) {

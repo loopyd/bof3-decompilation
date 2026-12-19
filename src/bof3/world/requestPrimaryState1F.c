@@ -18,10 +18,10 @@ extern u8 D_80145E98; /* @source 0x80145E98 @kind data */
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
  * D_801C84BC handler table with this byte, and the world overlays publish their
  * next state entry here. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared sub-state byte published together with the state entry. */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared front-end startup helper; takes no arguments and answers nothing. */
 void func_8015C088(void);
@@ -34,8 +34,8 @@ void func_8015C088(void);
  *   walk advances a byte offset by 0x04 per row and stops at the accepted row;
  *   a run that walks past the single row answers 0 without publishing anything.
  *   On acceptance it runs the shared front-end startup helper func_8015C088,
- *   publishes primary state 0x1F in D_801448EB with the matched row's fourth
- *   byte as the sub-state in D_801448EC, and answers 1. The 0x18-byte frame
+ *   publishes primary state 0x1F in uiMode with the matched row's fourth
+ *   byte as the sub-state in fairyProgress, and answers 1. The 0x18-byte frame
  *   keeps $s0 - both the row counter and the index the sub-state column is read
  *   with - and $ra at 0x14. No word and no jal of this payload holds
  *   0x801F41A0, so this handler is reached from outside the payload.
@@ -45,7 +45,7 @@ void func_8015C088(void);
  *   publish their next state entry into, with 0x801448EC the sub-state of the
  *   same pair; this overlay enters with the tuple 0x1F/0xA from setupFrontendState1F
  *   and its neighbouring entry gate requestStateInStrip publishes 0x1F on its success
- *   path, so 0x1F names the requested state family here and D_801448EC the
+ *   path, so 0x1F names the requested state family here and fairyProgress the
  *   matched row's sub-state. The arguments carry no evidenced role beyond table
  *   keys, so the name keeps them structural.
  *
@@ -85,7 +85,7 @@ s32 requestPrimaryState1F(
     return 0;
   }
   func_8015C088();
-  D_801448EB = 0x1F;
-  D_801448EC = D_801F615F[i * 4];
+  uiMode = 0x1F;
+  fairyProgress = D_801F615F[i * 4];
   return 1;
 }

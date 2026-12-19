@@ -8,7 +8,7 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 
 /* Shared main-RAM flag bank whose bit 0x28 the prologue sets and the tail
  * probes before it publishes the state bytes. */
-extern u8 D_80144F28; /* @source 0x80144F28 @kind data */
+extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Work record published at the scratchpad pointer cell: this body reads its
  * route byte at offset 8 to select the shared route-step entry. */
@@ -24,8 +24,8 @@ extern u8 D_80181B01[]; /* @source 0x80181B01 @kind table */
 
 /* The two shared mode bytes the overlay's entry states seed: 0x801448EB is
  * the state selector, 0x801448EC its companion code. */
-extern u8 D_801448EB; /* @source 0x801448EB @kind data */
-extern u8 D_801448EC; /* @source 0x801448EC @kind data */
+extern u8 uiMode; /* @source 0x801448EB @kind data */
+extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared flag helpers of the resident executable: the bit setter, the bit
  * tester and the front-end startup helper the overlay's entry states call. */
@@ -42,7 +42,7 @@ void selectScrollCellEnter(
  * @behavior One-shot position trigger that enters state 11 for the work
  *           record published at scratchpad pointer cell 0x44. While the shared
  *           gate byte D_80143F03 reads clear it sets flag 0x28 of the main-RAM
- *           bank D_80144F28 through 0x8015B5A8, and it returns 0 unless that
+ *           bank exeFlagBank through 0x8015B5A8, and it returns 0 unless that
  *           byte then reads 1.
  *
  *           It takes the doubled cell coordinate of each argument from `>> 15`
@@ -58,7 +58,7 @@ void selectScrollCellEnter(
  *           rectangle edges at 0x20, 0x26, 0x16C and 0x172. The 0x26 edge
  *           tests the first coordinate against the second coordinate's
  *           0x16E..0x170 range. When the cell index pair falls inside 0x11..0x12 and
- *           0xB7..0xB8 and flag 0x28 of D_80144F28 reads clear, it runs the
+ *           0xB7..0xB8 and flag 0x28 of exeFlagBank reads clear, it runs the
  *           front-end startup helper 0x8015C088 and publishes state selector
  *           0x11 with code 0x14. Every path returns 0; the 0x20-byte frame
  *           keeps $ra, $s0 and $s1.
@@ -83,7 +83,7 @@ void selectScrollCellEnter(
  *           the discriminating 0x162/0x17C cell immediates appear only in this
  *           payload. The near neighbour at 0x801F46A8 of this same payload is
  *           the shape evidence: it opens with the identical D_80143F03
- *           two-read gate, the same 0x8015B5A8(&D_80144F28, 0x28) call and the
+ *           two-read gate, the same 0x8015B5A8(&exeFlagBank, 0x28) call and the
  *           same `bne 1` guard, which fixes the prologue spelling, while its
  *           body is a different walk. The body is therefore seeded from the
  *           original bytes: the eight edge tests repeat one pattern (truncated
@@ -108,7 +108,7 @@ s32 enterCodeMatchedCell(
   s32 want;
 
   if (D_80143F03 == 0) {
-    func_8015B5A8(&D_80144F28, 0x28);
+    func_8015B5A8(&exeFlagBank, 0x28);
   }
   if (D_80143F03 != 1) {
     return 0;
@@ -200,10 +200,10 @@ s32 enterCodeMatchedCell(
 
   if ((u32)(arg0 >> 16) - 0x11 < 2) {
     if ((u32)(arg1 >> 16) - 0xB7 < 2) {
-      if (func_8015B5D4((u32)&D_80144F28, 0x28) == 0) {
+      if (func_8015B5D4((u32)&exeFlagBank, 0x28) == 0) {
         func_8015C088();
-        D_801448EB = 0x11;
-        D_801448EC = 0x14;
+        uiMode = 0x11;
+        fairyProgress = 0x14;
       }
     }
   }

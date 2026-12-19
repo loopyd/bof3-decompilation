@@ -72,7 +72,7 @@ void renderMapScrollBands(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0,
               GetGraphType() == 1 || GetGraphType() == 2 ? 0x225 : 0x95,
               window);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   prim = (POLY_FT4*)g_PrimCursor;
   SetPolyFT4(prim);
@@ -96,7 +96,7 @@ void renderMapScrollBands(void) {
   prim->tpage =
       GetGraphType() == 1 || GetGraphType() == 2 ? 0x225 : 0x95;
   prim->clut = 0x7900;
-  func_8014E5A0(7, 0x28);
+  appendRenderPrim(7, 0x28);
 
   window = (RECT*)g_PrimCursor;
   g_PrimCursor = (u8*)(window + 1);
@@ -107,7 +107,7 @@ void renderMapScrollBands(void) {
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 0,
               GetGraphType() == 1 || GetGraphType() == 2 ? 0x225 : 0x95,
               window);
-  func_8014E5A0(7, 0xC);
+  appendRenderPrim(7, 0xC);
 
   for (i = 0; i < 3; i++) {
     prim = (POLY_FT4*)g_PrimCursor;

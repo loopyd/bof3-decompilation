@@ -41,7 +41,7 @@ extern void applyMainLookupRecord(s32 entry); /* @source 0x8014DD3C */
 
 /* Shared main-executable resource request helper; the sibling battle, world and
  * plchar lifts declare the same prototype and pass a resource id. */
-extern void func_8014D6B8(u32 flag); /* @source 0x8014D6B8 */
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Shared main-executable readiness helper of this overlay step, called without
  * arguments and with its result discarded, exactly as the exact sibling step

@@ -16,7 +16,7 @@ extern u8 D_80148650;
 extern u8 D_80148699;
 extern u16 D_80143B90;
 
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 void func_8015C058(void);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80161C20(u8 selection_id, s32 cue_level, s32 cue_shape);
@@ -41,7 +41,7 @@ void func_801C16B8(void);
  *   value returns through the single epilogue. Sub-state 0 ends the front-end
  *   phase: while the shared progress byte g_ScenarioProgress (0x80146864) reads
  *   0x64 it clears that byte, requests front-end mode 0x0D through
- *   func_8014ECAC and advances to 0x14, and while that byte reads 0x65 it
+ *   setFrontLocalMode and advances to 0x14, and while that byte reads 0x65 it
  *   clears it, clears D_80146865 and D_80146866, releases the overlay through
  *   func_8015C058 and returns the sub-state and primary-state bytes
  *   D_80146875 and D_80146874 (0x80146874) to zero. Sub-states 1, 2, 3, 7 and 8
@@ -106,7 +106,7 @@ void runCompletionSubstatesSeeding(void) {
     progress = &g_ScenarioProgress;
     if (*progress == 0x64) {
       *progress = 0;
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       D_80146875 = 0x14;
     }
     if (*progress == 0x65) {

@@ -11,8 +11,8 @@
  *           through 0x0B, publish the icon handle through the shared tail:
  *           the shop panel strip through renderPanelStrip with the fixed panel
  *           arguments (0x14, 0x12, 0x118, 0x13) and the main-RAM CLUT-bank
- *           byte D_80144952, then the texture row 0x1C at row 0x16 through
- *           func_8014F800 with func_801502D0(handle + 0x85) as the fifth
+ *           byte clutBank, then the texture row 0x1C at row 0x16 through
+ *           drawEncodedTextAt with func_801502D0(handle + 0x85) as the fifth
  *           argument. Action 2 does the same with the handle 0x89 but first
  *           clears the overlay byte D_801E607C and the work-block byte
  *           D_8014865B and arms the sub-step 0xF. Actions 5 and 9 emit the
@@ -32,7 +32,7 @@
  *           submits func_801502D0(0x8B), draws the panel row through
  *           func_801D67B0(0x20, 0x30, 0) and arms the sub-step 8. The armed
  *           sub-step stays 0x12 for the shared tail. A nonzero shared pad
- *           state D_80145AA8 arms it at once; a clear pad state arms it only
+ *           state GAME_FRONT_PAD_STATE arms it at once; a clear pad state arms it only
  *           for the action ids 8 and 0x0A, and only once the frame timer
  *           phaseTimer it counts down reaches zero. Every arm clears
  *           phaseTimer, plays the accept cue 0x104 through func_8015DF18
@@ -96,9 +96,9 @@ void renderIdSubstepTimer(void) {
     iconHandle = 6;
     break;
   case 5:
-    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
     nextSubstep = 8;
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x97));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x97));
     drawShopValuePanel(0x62, 0x4C, D_801E60F8, D_8018E260, 1);
     D_801E6078 = 3;
     D_801E60FC = 0xF;
@@ -115,17 +115,17 @@ void renderIdSubstepTimer(void) {
     iconHandle = 8;
     break;
   case 8:
-    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
     nextSubstep = 0xB;
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x8F));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x8F));
     func_801D67B0(0x20, 0x30, 0);
     D_801E6080 = 1;
     D_801E6110 = 1;
     break;
   case 9:
-    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
     nextSubstep = 8;
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x95));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x95));
     drawShopValuePanel(0x62, 0x4C, D_801E60F8, D_8018E260, 1);
     D_801E6078 = 3;
     D_801E60FC = 0xF;
@@ -136,17 +136,17 @@ void renderIdSubstepTimer(void) {
     D_801E60AD = 0xFF;
     break;
   case 10:
-    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
     nextSubstep = 0xB;
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x96));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x96));
     func_801D67B0(0x20, 0x30, 0);
     D_801E6080 = 1;
     D_801E6110 = 1;
     break;
   case 11:
-    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
     nextSubstep = 8;
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(0x8B));
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(0x8B));
     func_801D67B0(0x20, 0x30, 0);
     break;
   default:
@@ -154,10 +154,10 @@ void renderIdSubstepTimer(void) {
     break;
   }
   if (iconHandle != 0) {
-    renderPanelStrip(0x14, 0x12, 0x118, 0x13, D_80144952);
-    func_8014F800(0x1C, 0x16, 0, 0xFF, func_801502D0(iconHandle + 0x85));
+    renderPanelStrip(0x14, 0x12, 0x118, 0x13, clutBank);
+    drawEncodedTextAt(0x1C, 0x16, 0, 0xFF, func_801502D0(iconHandle + 0x85));
   }
-  if (D_80145AA8 == 0) {
+  if (GAME_FRONT_PAD_STATE == 0) {
     if (D_8018E228 != 10 && D_8018E228 != 8) {
       return;
     }

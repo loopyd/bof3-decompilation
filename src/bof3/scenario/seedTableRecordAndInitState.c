@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
-extern u8 D_80143FC8[]; /* @source 0x80143FC8 @kind data */
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind data */
 extern u8 D_80143FCD[]; /* @source 0x80143FCD @kind data */
 extern u8 D_80143FD3[]; /* @source 0x80143FD3 @kind data */
 extern u8 D_80146260; /* @source 0x80146260 @kind data */
@@ -19,16 +19,16 @@ extern u8 D_801FE60E[]; /* @source 0x801FE60E @kind data */
 extern u8 D_801FE611[]; /* @source 0x801FE611 @kind data */
 
 void func_8015C088(void);
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 void func_80153DE8(void);
 void func_801BE1B0(s32 arg0);
 void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
 
 /* @source 0x801FA6BC
  * @behavior Selects one record of the shared 0x80143F00 stage table from the
- * selector passed in $a0, marks the 0x74-byte row at D_80143FC8 as active and
+ * selector passed in $a0, marks the 0x74-byte row at recordTable as active and
  * seeds its flag byte at D_80143FCD with 0x89 and its selector byte at
- * D_80143FD3 with the argument, unless the index read through func_8019601C
+ * D_80143FD3 with the argument, unless the index read through findFreeRecord
  * equals 0xFF. It also sets g_ScenarioProgress to 1 after func_8015C088. In
  * every path it takes the tenth-byte-stride record at D_801FE608 selected by
  * the argument low byte and copies its signed halfwords at offsets 0, 2, 4
@@ -63,10 +63,10 @@ void selectStageRecordAndInitState(s32 arg0) {
 
   func_8015C088();
   g_ScenarioProgress = 1;
-  result = func_8019601C();
+  result = findFreeRecord();
   D_801FE748 = result;
   if (result != 0xFF) {
-    D_80143FC8[result * 0x74] = 1;
+    recordTable[result * 0x74] = 1;
     D_80143FCD[D_801FE748 * 0x74] = 0x89;
     D_80143FD3[D_801FE748 * 0x74] = arg0;
   }

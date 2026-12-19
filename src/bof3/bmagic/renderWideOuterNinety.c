@@ -19,7 +19,7 @@ extern s16 D_1F800002; /* @source 0x1F800002 @kind data */
 /* Quad vertex cells. The original materialises the quad base 0x1F800014 once
  * in the loop preheader and reaches all eight halfwords through that register,
  * so the four z clears below are register displacements and not literals. */
-extern s16 D_1F800014; /* @source 0x1F800014 @kind data */
+extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Primed outer and inner edge halfwords: the first vertex of each pair takes
  * the sine sample and the second the cosine sample of turn zero, stored
@@ -108,7 +108,7 @@ void renderWideOuterNinety(
   GpuAppendPrim(5, 0xC);
 
   step = 1;
-  shape = (SVECTOR *)&D_1F800014;
+  shape = (SVECTOR *)&scratchpadVectors;
   radii = &D_1F800000;
 
   for (; step < 0x41; step++) {

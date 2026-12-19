@@ -3,9 +3,9 @@
 /* Front-end state entry and progress byte of the shared main executable.
  * @source 0x801448EB @kind data
  */
-extern u8 D_801448EB;
+extern u8 uiMode;
 /* @source 0x801448EC @kind data */
-extern u8 D_801448EC;
+extern u8 fairyProgress;
 
 /* Shared front-end startup helper of the main executable. */
 void func_8015C088(void);
@@ -50,8 +50,8 @@ s32 testNeighborTileCode(s32 x, s32 y) {
   }
   if (count != 0) {
     func_8015C088();
-    D_801448EB = 0x36;
-    D_801448EC = 0;
+    uiMode = 0x36;
+    fairyProgress = 0;
     return 1;
   }
   return 0;

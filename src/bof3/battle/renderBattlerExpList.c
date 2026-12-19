@@ -36,7 +36,7 @@ extern void renderPanelFrame(s32 x, s32 y, s32 width,
  * character run its fifth argument points at — a NUL-terminated glyph string —
  * at (arg0, arg1), carrying arg2 and arg3 through to the primitive. Declared
  * here for its address. */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* The second shared text submitter at 0x8014FF0C: same pen position and run
  * pointer, but no mask argument. Declared here for its address. */
@@ -63,7 +63,7 @@ extern s32 sumRemainingLevelExp(u8 battler);
  *   the local battlers below the volatile count byte at 0x801462F0 and draws
  *   one row per battler, stepping y by 0x10 from 0x2C. Every row submits the
  *   battler's four-character name, the name field of the 0x140-byte work
- *   record selected by the row index, through func_8014F800 at (0x19, y) with
+ *   record selected by the row index, through drawEncodedTextAt at (0x19, y) with
  *   the mask 5. When the row's byte +0x06 reads 0x63 the row draws only the
  *   overlay texture row 0x41 at (0x55, y) with the mask 0xFF; otherwise it
  *   prints the remaining experience sumRemainingLevelExp
@@ -104,14 +104,14 @@ void renderBattlerExpList(void) {
     buffer = battleTextBuffer;
     do {
       offset = (u8)i * 0x140;
-      func_8014F800(0x19, y, 0, 5, (u32)&D_80145F04[offset]);
+      drawEncodedTextAt(0x19, y, 0, 5, (u32)&D_80145F04[offset]);
       if (D_80145F04[offset + 6] == 0x63) {
-        func_8014F800(0x55, y, 0, 0xff, func_801502D0(0x41));
+        drawEncodedTextAt(0x55, y, 0, 0xff, func_801502D0(0x41));
       } else {
         sprintf((char *)buffer, (const char *)D_801EEC44,
                 sumRemainingLevelExp(i));
         func_8014FF0C(0x50, y, 0, buffer);
-        func_8014F800(0x85, y, 0, 0xff, func_801502D0(0x15));
+        drawEncodedTextAt(0x85, y, 0, 0xff, func_801502D0(0x15));
         sprintf((char *)buffer, (const char *)D_801EEC48,
                 D_80145F04[offset + 6] + 1);
         func_8014FF0C(0x118, y, 0, buffer);

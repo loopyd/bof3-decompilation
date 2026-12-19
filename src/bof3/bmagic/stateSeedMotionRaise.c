@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the rest of the work-byte-1 table) load the same cell, so the target's
  * generated undefined_syms_auto.txt already binds the address and no map row
  * is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF034
  * @behavior Work-byte-1 state 3 handler of this overlay: entry 3 of the
@@ -59,7 +59,7 @@ void stateSeedMotionRaise(void) {
     if (countdown == 0) {
         seeded = g_battle_work;
         halves = (u16 *)seeded;
-        record = D_801EB4E0;
+        record = record801EB4E0;
         source = (u16 *)record;
         ((u32 *)seeded)[3] = 0xB;
         halves[0x17] = source[0x17] + 0x37;

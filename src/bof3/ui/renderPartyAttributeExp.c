@@ -49,12 +49,12 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height, s32 shade);
  * alignment argument and the string buffer it draws. This payload only calls
  * it.
  * @source 0x80150098 */
-extern void func_80150098(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
+extern void drawGlyphString(s16 arg0, s16 arg1, u32 arg2, const u8* arg3);
 
 /* Glyph-run submitter of the main executable: the two signed coordinates, the
  * alignment, the cell count and the address of the glyph-code row it queues.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Sprite emitter of this overlay, defined by
  * renderTpageGraphType.c: the icon kind at the two
@@ -88,11 +88,11 @@ typedef struct BateAttributeBlock {
  *   func_801AED54 with the shade 0xF1 and then fills a two-by-two attribute
  *   grid of the 164-byte party record the index byte selects out of D_80144984.
  *   Each attribute halfword is formatted with "%3d" into the shared buffer
- *   D_80145AD4 through sprintf and drawn through func_80150098 at (x+0x29, y+5)
+ *   D_80145AD4 through sprintf and drawn through drawGlyphString at (x+0x29, y+5)
  *   for the record word at +0x04, (x+0x29, y+0x12) for +0x06, (x+0x6F, y+5) for
  *   +0x0A and (x+0x6F, y+0x12) for +0x08, and the four six-byte caption rows of
  *   D_801D8B84 - "Pwr", "Def", "Int" and "Agl" - follow as four-cell runs
- *   through func_8014F800 at (x+5, y+3), (x+5, y+0x10), (x+0x4B, y+3) and
+ *   through drawEncodedTextAt at (x+5, y+3), (x+5, y+0x10), (x+0x4B, y+3) and
  *   (x+0x4B, y+0x10). It then paints the 0x56 by 0x14 inset rectangle at
  *   (x+0x33, y+0x2E) with the shade 0xF1 and fills the two value rows inside
  *   it: the experience word at record byte 0x08 formatted "%7d" at
@@ -145,25 +145,25 @@ void renderPartyAttributeExp(s16 x, s16 y,
   func_801AED54((s16)(x + 2), (s16)(y + 2), 0x86, 0x2A, 0xF1);
   record = (BateAttributeBlock*)&D_80144984[index * 164];
   sprintf((char*)D_80145AD4, D_801D0C20, record->power);
-  func_80150098((s16)(x + 0x29), (s16)(y + 5), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x29), (s16)(y + 5), align, D_80145AD4);
   sprintf((char*)D_80145AD4, D_801D0C20, record->defense);
-  func_80150098((s16)(x + 0x29), (s16)(y + 0x12), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x29), (s16)(y + 0x12), align, D_80145AD4);
   sprintf((char*)D_80145AD4, D_801D0C20, record->intelligence);
-  func_80150098((s16)(x + 0x6F), (s16)(y + 5), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x6F), (s16)(y + 5), align, D_80145AD4);
   sprintf((char*)D_80145AD4, D_801D0C20, record->agility);
-  func_80150098((s16)(x + 0x6F), (s16)(y + 0x12), align, D_80145AD4);
-  func_8014F800((s16)(x + 5), (s16)(y + 3), align, 4, (u32)D_801D8B84);
-  func_8014F800((s16)(x + 5), (s16)(y + 0x10), align, 4,
+  drawGlyphString((s16)(x + 0x6F), (s16)(y + 0x12), align, D_80145AD4);
+  drawEncodedTextAt((s16)(x + 5), (s16)(y + 3), align, 4, (u32)D_801D8B84);
+  drawEncodedTextAt((s16)(x + 5), (s16)(y + 0x10), align, 4,
                 (u32)(D_801D8B84 + 6));
-  func_8014F800((s16)(x + 0x4B), (s16)(y + 3), align, 4,
+  drawEncodedTextAt((s16)(x + 0x4B), (s16)(y + 3), align, 4,
                 (u32)(D_801D8B84 + 0xC));
-  func_8014F800((s16)(x + 0x4B), (s16)(y + 0x10), align, 4,
+  drawEncodedTextAt((s16)(x + 0x4B), (s16)(y + 0x10), align, 4,
                 (u32)(D_801D8B84 + 0x12));
   func_801AED54((s16)(x + 0x33), (s16)(y + 0x2E), 0x56, 0x14, 0xF1);
   renderTpageGraphType((u16)(x + 0x36),
                                                   (u16)(y + 0x30), 4, flag);
   sprintf((char*)D_80145AD4, D_801D0C44, *(s32*)&D_80144970[index * 164]);
-  func_80150098((s16)(x + 0x4E), (s16)(y + 0x30), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x4E), (s16)(y + 0x30), align, D_80145AD4);
   renderTpageGraphType((u16)(x + 0x36),
                                                   (u16)(y + 0x39), 5, flag);
   level = D_8014496E[index * 164];
@@ -175,5 +175,5 @@ void renderPartyAttributeExp(s16 x, s16 y,
     sprintf((char*)D_80145AD4, D_801D0C48);
     rowY = y + 0x30;
   }
-  func_80150098((s16)(x + 0x4E), (s16)(rowY + 0x39), align, D_80145AD4);
+  drawGlyphString((s16)(x + 0x4E), (s16)(rowY + 0x39), align, D_80145AD4);
 }

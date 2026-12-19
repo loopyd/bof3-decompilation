@@ -20,7 +20,7 @@ extern u8 func_8019A194(void);
 /* @source 0x8014DD3C */
 extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
 /* @source 0x8014D6B8 */
-extern void func_8014D6B8(u32 flag);
+extern void selectActiveWorkSequence(u32 flag);
 
 /* @source 0x801F44D0
  * @behavior State handler 0 of the local state-1 handler run, the two code
@@ -72,6 +72,6 @@ void initializeWorkStampMap(void) {
   *(u8*)(stampMapBase + stampCellCoordinates[index][1] * stampRowStride +
          stampCellCoordinates[index][0]) = 0xA0;
 
-  func_8014D6B8(0);
+  selectActiveWorkSequence(0);
   FIELD_REF(u8, workRecordCursor1F800044, 0x01u) = 1;
 }

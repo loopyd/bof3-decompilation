@@ -9,7 +9,7 @@ void func_801C187C(s32 arg0);
  * @behavior Entry 2 of the four-word primary-state request handler run at
  * 0x801FA230 (0x801FA074, 0x801FA0B4, 0x801FA12C, 0x801FA178) that
  * callCoordinateLookupHandler
- * (0x801FA010) indexes with the sign-extended byte func_801A7AD8(&D_801FA228,
+ * (0x801FA010) indexes with the sign-extended byte findPendingWorldRecord(&D_801FA228,
  * 1, ...) returns, so only that indirect call reaches it and no in-image jal
  * targets it. It first re-arms the overlay effect group for the ids 0, 1 and 5
  * through func_80166E88(0, 1, 5, 0) - a0 and a3 both zeroed with addu, a1=1 and

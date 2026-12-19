@@ -10,9 +10,9 @@
  * the scaled row offset.
  * @source 0x80143FFC @kind unknown
  */
-extern u8 D_80143FFC[];
+extern u8 effectGridXCoordinates[];
 /* @source 0x80144000 @kind unknown */
-extern u8 D_80144000[];
+extern u8 effectGridYCoordinates[];
 /* @source 0x80144006 @kind unknown */
 extern u8 D_80144006[];
 
@@ -89,8 +89,8 @@ u8 checkProjectedWorkRecords(
 
   projectionRow = (u32)slot * 0x74u;
   route = SPAD_PTR_SLOT(u8, 0x44u)[8];
-  x = *(s32*)(D_80143FFC + projectionRow) + (D_80181B94[route * 2] << 1);
-  y = *(s32*)(D_80144000 + projectionRow) + (D_80181B98[route * 2] << 1);
+  x = *(s32*)(effectGridXCoordinates + projectionRow) + (D_80181B94[route * 2] << 1);
+  y = *(s32*)(effectGridYCoordinates + projectionRow) + (D_80181B98[route * 2] << 1);
   for (i = 1; i < D_80146254; i++) {
     /* Keep the reference row's lifetime separate from the projected pair. */
     row = (u32)slot * 0x74u;

@@ -4,7 +4,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 /* Pointer cell of the work record this overlay publishes and every record
  * handler of the target reads.
  * @source 0x1F800044 @kind bss
@@ -17,7 +17,7 @@ extern u8* scratchpadWorkPointer;
  */
 extern u8* g_PrimCursor;
 
-s16 func_8015477C(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1);
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -32,7 +32,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  *           size - 8 and ((row - 0x80) << 7) - size + 8, the first and third
  *           corners taking the first and the second and fourth the second. Each
  *           corner's z is -distance / 2 - the record halfword at 0x3E, where
- *           distance is func_8015477C over the fixed-point pair ((x + 0x4000)
+ *           distance is sampleMapHeight over the fixed-point pair ((x + 0x4000)
  *           << 9, (y + 0x4000) << 9) of the corner's own x and y: the first two
  *           z values are computed from the x and y the body just assigned, while
  *           the last two read the first corner's x and the second corner's y
@@ -71,7 +71,7 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
   long depth;
   long flag;
 
-  v = D_1F800014;
+  v = scratchpadVectors;
 
   col = FIELD_REF(s16, scratchpadWorkPointer, 0x36);
   cx = ((col - 0x80) << 7) + 0x40;
@@ -86,20 +86,20 @@ void renderCellTexturedQuad(s32 arg0, s32 arg1) {
       ((row2 - 0x80) << 7) - arg1 + 8;
 
   SPAD_REF(s16, 0x18u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
       FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - arg1 + 8;
   SPAD_REF(s16, 0x28u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 -
       FIELD_REF(u16, scratchpadWorkPointer, 0x3E) + arg1;
 
   hx = v[1].vx;
   hy = FIELD_REF(s16, v, 0x0A);
 
   SPAD_REF(s16, 0x20u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
       FIELD_REF(u16, scratchpadWorkPointer, 0x3E) - arg1 + 8;
   SPAD_REF(s16, 0x30u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 -
       FIELD_REF(u16, scratchpadWorkPointer, 0x3E) + arg1;
 
   prim = (POLY_FT4*)g_PrimCursor;

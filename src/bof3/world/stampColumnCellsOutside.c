@@ -14,11 +14,11 @@ extern s32 D_80145EC8; /* @source 0x80145EC8 @kind data */
 /* Resident map base pointer and map row stride byte of the main executable,
  * the same pair func_801F4610 stamps through. Both outside this overlay's
  * payload and bound by their D_<ADDRESS> names. */
-extern u32 D_8014931C; /* @source 0x8014931C @kind unknown */
-extern u8 D_80104000;  /* @source 0x80104000 @kind unknown */
+extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
+extern u8 stampRowStride;  /* @source 0x80104000 @kind unknown */
 
 /* Shared overlay state byte of the main executable. This step only reads it. */
-extern u8 D_8014933B; /* @source 0x8014933B @kind data */
+extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F3FD0
  * @behavior Byte-2 state handler that the overlay's second byte-2 dispatch
@@ -64,7 +64,7 @@ void stampColumnCellsOutside(
   work = SPAD_ADDR(u8, 0x44u);
   work = *(u8**)work;
   limit = 0x20000;
-  if (D_8014933B == FIELD_REF(u8, work, 0x0A)) {
+  if (modeAt8014933 == FIELD_REF(u8, work, 0x0A)) {
     goto draw;
   }
 
@@ -100,10 +100,10 @@ void stampColumnCellsOutside(
       d = d > limit;
       if (d) {
 stamp:
-        *(u8*)(D_8014931C + FIELD_REF(s16, work, 0x3A) * D_80104000 + col) = 0x52;
+        *(u8*)(stampMapBase + FIELD_REF(s16, work, 0x3A) * stampRowStride + col) = 0x52;
         record = SPAD_ADDR(u8, 0x44u);
         record = *(u8**)record;
-        *(u8*)(D_8014931C + (FIELD_REF(s16, record, 0x3A) + 1) * D_80104000 +
+        *(u8*)(stampMapBase + (FIELD_REF(s16, record, 0x3A) + 1) * stampRowStride +
                FIELD_REF(s16, record, 0x36)) = 0x52;
         work = SPAD_ADDR(u8, 0x44u);
         work = *(u8**)work;

@@ -6,7 +6,7 @@
  * absolute symbol instead of one record view.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* Row byte +5, the front-end entry table handler selector this body sets to
  * 0x3F.
  * @source 0x80143FCD @kind unknown
@@ -48,11 +48,11 @@ extern u8 D_1F800000;
 /* Front-end record allocator of the shared main executable: it answers the
  * index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when every row is
  * occupied. */
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801F5190
  * @behavior Claims the next free 0x74-byte front-end record row of the shared
- *           table at 0x80143FC8 through the allocator func_8019601C, publishes
+ *           table at 0x80143FC8 through the allocator findFreeRecord, publishes
  *           the returned index in scratchpad byte 0x1F800000 and, unless that
  *           index is 0xFF, seeds the claimed row: byte +0 takes the occupancy
  *           flag 1, byte +5 the handler selector 0x3F, the words at +0x0C and
@@ -67,7 +67,7 @@ u8 func_8019601C(void);
  * @match 100.00
  * @residual none
  *
- * Name evidence: the allocator func_8019601C and the 0x74-byte row table at
+ * Name evidence: the allocator findFreeRecord and the 0x74-byte row table at
  * 0x80143FC8 are the front-end record family that the exact lifts
  * claimFrontEndRecordHandler0BEveryEighthFrameWhileModeAtLeast7World00Area00113_801F2CD4
  * and claimFrontEndRecordHandler34FromPositionPairStoreStateDistanceAndClearRowByteBPlcharPlp46700_801D010C
@@ -98,12 +98,12 @@ s32 claimEndPointPair(
   u8* scratch;
   u8 index;
 
-  index = func_8019601C();
+  index = findFreeRecord();
   scratch = &D_1F800000;
   *scratch = index;
 
   if (index != 0xffu) {
-    D_80143FC8[(u32)index * 0x74u] = 1u;
+    recordTable[(u32)index * 0x74u] = 1u;
     D_80143FCD[(u32)*scratch * 0x74u] = 0x3fu;
     *(s32*)(D_80143FD4 + (u32)*scratch * 0x74u) = x0;
     *(s32*)(D_80143FD8 + (u32)*scratch * 0x74u) = y0;

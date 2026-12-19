@@ -4,7 +4,7 @@
  * record), read here with `lb`, so the declaration keeps the s8 width that
  * include/bof3/ui/shop00_internal.h and include/bof3/world/area01613_internal.h
  * give it. */
-extern s8 D_80146870; /* @source 0x80146870 @kind data */
+extern s8 scenarioState; /* @source 0x80146870 @kind data */
 
 /* Front-side byte published by the front-selector updates; read with `lbu`
  * here, so it stays u8. Bind by the shared map row. */
@@ -59,7 +59,7 @@ void func_8015DF18(u16 arg0);
  * @residual none
  */
 void setupModuleQueueCue(void) {
-  if (D_80146870 >= 8) {
+  if (scenarioState >= 8) {
     func_801EECA4();
   }
   D_801455C7 = 0;

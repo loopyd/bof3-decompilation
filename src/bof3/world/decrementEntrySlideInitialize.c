@@ -33,7 +33,7 @@ void decrementEntrySlideInitialize(void) {
     index = (u8)findFreeRecord();
     WORLD00_AREA030_ARM_PANEL_ENTRY(index);
     values = scratchpadWorkPointer;
-    D_80143FC8[index].unk_02 = FIELD_REF(u16, values, 0x3E);
+    recordTable[index].unk_02 = FIELD_REF(u16, values, 0x3E);
     next = scratchpadWorkPointer;
     next[1]++;
   }

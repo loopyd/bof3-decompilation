@@ -11,13 +11,13 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * $v1,0xB4E0, the canonical hi/lo split of 0x801EB4E0 (the halfword offset is
  * sign-extended), so it binds that address; the neighbouring bmagic lifts write
  * the same record's byte 0xB. */
-extern u8* D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared readiness helper of the main executable at 0x8014DAEC. It reports a
  * readiness byte, which this handler tests truncated to eight bits, the same
  * way the exact sibling advanceWorkByte2WhenHelperReadyBmagicMagic00800_801F117C
  * reads it. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EF158
  * @behavior Entry 3 (index 3) of the five-entry handler run at 0x801EEC10
@@ -49,8 +49,8 @@ u8 func_8014DAEC(void);
  * @residual none
  */
 void decrementGlobalHelperReady(void) {
-  if (func_8014DAEC() != 0u) {
-    D_801EB4E0[0xB]--;
+  if (stepActiveWorkSequence() != 0u) {
+    record801EB4E0[0xB]--;
     g_battle_work[2]++;
   }
 }

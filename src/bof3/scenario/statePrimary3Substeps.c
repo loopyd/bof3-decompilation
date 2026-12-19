@@ -11,7 +11,7 @@ extern u8 D_80143BB0;
  * table base never becomes a hoisted register and every store re-forms its own
  * address from the scaled record index. The generated undefined_syms_auto.txt
  * rows bind these names. The record stride the index scales by is 0x74. */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 extern u8 D_80143FCD[];
 extern u8 D_80143FD1[];
 extern u8 D_8014402C[];
@@ -54,7 +54,7 @@ extern s16 D_801492DC;
 extern u32 D_80149308;
 extern u32 D_8014930C;
 extern u16 D_80149338;
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* Overlay-local front-end record selector: the id the shared allocator answers
  * and the arms scale into the record table. */
@@ -64,13 +64,13 @@ extern u8 D_801FBFEC;
 extern u8 g_ScenarioProgress;
 
 /* Shared front-end record release helper at 0x8014ECAC. */
-void func_8014ECAC(u16 arg0);
+void setFrontLocalMode(u16 arg0);
 /* Shared front-end action queue helper at 0x80150224. */
 void func_80150224(u32 action);
 /* Shared main-executable helper at 0x80153DE8; role not established. */
 void func_80153DE8(void);
 /* Shared distance helper at 0x8015477C; it answers a signed word. */
-s32 func_8015477C(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
 void func_8015B580(u32 flags, s32 bit);
 /* Shared overlay release helper at 0x8015C058. */
@@ -86,7 +86,7 @@ void func_801661C4(s32 arg0);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared free front-end record selector at 0x8019601C; 0xFF means none. */
-s32 func_8019601C(void);
+s32 findFreeRecord(void);
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared main-executable helper at 0x801C601C; role not established. */
@@ -106,17 +106,17 @@ void func_801C601C(s32 arg0);
  * so those ten values are the default and the body has cases 0 to 5, 0x0A to
  * 0x0D and 0x14 to 0x18.
  *
- * Sub-states 0 and 2 claim a front-end record with func_8019601C once the
+ * Sub-states 0 and 2 claim a front-end record with findFreeRecord once the
  * shared progress byte g_ScenarioProgress reads 2 and 3, publish the answered
  * id in D_801FBFEC and, while that id is not 0xFF, fill the 0x74-byte record it
- * scales: the flag byte D_80143FC8 set to 1, the byte D_80143FCD set to 0x13
+ * scales: the flag byte recordTable set to 1, the byte D_80143FCD set to 0x13
  * and the words D_8014402C, D_80144034 and D_80144030 set to -0x370 or -0x2AA,
  * 0x299 or 0x200, and the shared angle halfword D_801492DA, with the byte
  * D_80143FD1 set to 0xFF or 0x40. Sub-state 0 then lowers the shared halfword
  * D_80149338 by 0x800, seeds the countdown D_80146876 with 0x80 and advances to
  * 1; sub-state 2 seeds that countdown with 0x20 and advances to 3. Sub-states 1
  * and 3 decrement the countdown through its own address and, at zero, store 1
- * or 0 into the shared byte D_8014933B and advance to 2 or 4. Sub-state 1
+ * or 0 into the shared byte modeAt8014933 and advance to 2 or 4. Sub-state 1
  * lowers D_80149338 by 0x800; sub-state 3 raises it by 0x800. Sub-state 4, once the progress byte reads zero, raises D_80149338 by
  * 0x800, sets bit 7 of D_8014686C through func_8015B580 and clears both state
  * bytes. Sub-state 5 runs the shared release helper func_8015C058 and
@@ -128,13 +128,13 @@ void func_801C601C(s32 arg0);
  * byte D_80143BB0 and advances to 0x0C. Sub-state 0x0C, while that mode byte
  * leaves 2, seeds D_80149308 and D_8014930C with 0xA0000 and 0x620000 and the
  * same pair into D_80143F7C and D_80143F80, stores the distance helper answer
- * func_8015477C(D_80149308, D_8014930C) into the halfword D_80143F86, runs
+ * sampleMapHeight(D_80149308, D_8014930C) into the halfword D_80143F86, runs
  * func_80153DE8 and queues action 0x19, stores 2 in the mode byte, arms the
  * effect bank with 0x1F, seeds the shared angle pair D_801492D8 and D_801492DC
  * with -0x344 and 0x3A2 and then claims and fills one front-end record the same
  * way sub-state 2 does, with 0x64 in D_80143FD1. It advances to 0x0D only
  * when allocation succeeds. Sub-state
- * 0x0D, while the claimed record flag byte D_80143FC8 still carries no bit 0
+ * 0x0D, while the claimed record flag byte recordTable still carries no bit 0
  * and the mode byte leaves 2, sets bit 9 of D_8014686C, seeds the front
  * selector context resolveFrontSelection(0x91, 0x3F8000, 0x5E0000, 0x88), stores 0x5C
  * in D_80145029 and clears both state bytes.
@@ -167,13 +167,13 @@ void statePrimary3Substeps(void) {
     if (g_ScenarioProgress != 2) {
       break;
     }
-    D_801FBFEC = func_8019601C();
+    D_801FBFEC = findFreeRecord();
     if (D_801FBFEC != 0xFF) {
       u8 slot;
       s32 angle;
       u16 delta;
 
-      D_80143FC8[D_801FBFEC * 116] = 1;
+      recordTable[D_801FBFEC * 116] = 1;
       D_80143FCD[D_801FBFEC * 116] = 0x13;
       slot = D_801FBFEC;
       *(s32 *)(D_8014402C + slot * 116) = -0x370;
@@ -194,7 +194,7 @@ void statePrimary3Substeps(void) {
     if (*countdown != 0) {
       break;
     }
-    D_8014933B = 1;
+    modeAt8014933 = 1;
     D_80146875 = 2;
     D_80149338 = D_80149338 - 0x800;
     break;
@@ -203,12 +203,12 @@ void statePrimary3Substeps(void) {
     if (g_ScenarioProgress != 3) {
       break;
     }
-    D_801FBFEC = func_8019601C();
+    D_801FBFEC = findFreeRecord();
     if (D_801FBFEC != 0xFF) {
       u8 slot;
       s32 angle;
 
-      D_80143FC8[D_801FBFEC * 116] = 1;
+      recordTable[D_801FBFEC * 116] = 1;
       D_80143FCD[D_801FBFEC * 116] = 0x13;
       slot = D_801FBFEC;
       *(s32 *)(D_8014402C + slot * 116) = -0x2AA;
@@ -227,7 +227,7 @@ void statePrimary3Substeps(void) {
     if (*countdown != 0) {
       break;
     }
-    D_8014933B = 0;
+    modeAt8014933 = 0;
     D_80146875 = 4;
     D_80149338 = D_80149338 + 0x800;
     break;
@@ -279,17 +279,17 @@ void statePrimary3Substeps(void) {
     }
     D_80143F7C = 0xA0000;
     D_80143F80 = 0x620000;
-    D_80143F86 = func_8015477C(D_80149308, D_8014930C);
+    D_80143F86 = sampleMapHeight(D_80149308, D_8014930C);
     func_80153DE8();
     func_80150224(0x19);
     *mode = 2;
-    func_8014ECAC(1);
+    setFrontLocalMode(1);
     D_8014832E = 0x1F;
     D_801492D8 = -0x344;
     D_801492DC = 0x3A2;
-    D_801FBFEC = func_8019601C();
+    D_801FBFEC = findFreeRecord();
     if (D_801FBFEC != 0xFF) {
-      D_80143FC8[D_801FBFEC * 116] = 1;
+      recordTable[D_801FBFEC * 116] = 1;
       D_80143FCD[D_801FBFEC * 116] = 0x13;
       slot = D_801FBFEC;
       *(s32 *)(D_8014402C + slot * 116) = -0x2AA;
@@ -302,7 +302,7 @@ void statePrimary3Substeps(void) {
     break;
   }
   case 13:
-    if ((D_80143FC8[D_801FBFEC * 116] & 1) != 0) {
+    if ((recordTable[D_801FBFEC * 116] & 1) != 0) {
       break;
     }
     if (D_80143BB0 == 2) {
@@ -338,9 +338,9 @@ void statePrimary3Substeps(void) {
       *countdown = *countdown - 1;
       break;
     }
-    slot = func_8019601C();
+    slot = findFreeRecord();
     if (slot != 0xFF) {
-      D_80143FC8[slot * 116] = 1;
+      recordTable[slot * 116] = 1;
       D_80143FCD[slot * 116] = 0x80;
     }
     *countdown = 0x46;

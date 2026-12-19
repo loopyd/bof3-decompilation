@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145029;         /* @source 0x80145029 @kind unknown */
-extern u8 D_80146328;         /* @source 0x80146328 @kind unknown */
+extern u8 battleStateFlags;         /* @source 0x80146328 @kind unknown */
 extern u8 D_80146875;         /* @source 0x80146875 @kind unknown */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind unknown */
 
@@ -37,7 +37,7 @@ void initModeTuple520(void); /* @source 0x801DDF00 */
  */
 void stateFlagProgressSwitch(
     void) {
-  if (D_80146328 & 0x2) {
+  if (battleStateFlags & 0x2) {
     g_ScenarioProgress = 5;
     D_80146875 = 0x20;
     D_80145029 = 0x77;

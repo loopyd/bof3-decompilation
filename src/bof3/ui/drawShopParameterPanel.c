@@ -10,14 +10,14 @@ extern const char D_801D0CE4[];
 /* Caption cells of this EMI's payload, at payload byte 0x14E10: three
  * six-byte cells holding "Pwr", "Def" and "Agl", the labels of the three value
  * rows this panel draws on its left edge. The body takes each cell address as
- * the fifth argument of func_8014F800, so the cells are read only through that
+ * the fifth argument of drawEncodedTextAt, so the cells are read only through that
  * pointer and their role is "the caption this panel submits"; the name stays
  * the generated one.
  * @source 0x801E5A10 @kind data */
 extern const u8 D_801E5A10[];
 
 /* Sprite-record stream of this EMI's payload, at payload byte 0x14ADC: a run
- * of 3-byte records submitted once at the panel origin through func_801AF390
+ * of 3-byte records submitted once at the panel origin through drawSpriteRecordTable
  * with the flag byte 0. Nothing in the payload interprets the record fields,
  * so the blob keeps the generated name.
  * @source 0x801E56DC @kind data */
@@ -26,7 +26,7 @@ extern const u8 D_801E56DC[];
 /* Sprite-record stream emitter of the main executable: the two signed
  * coordinates, the stream blob and the flag byte it carries.
  * @source 0x801AF390 */
-extern void func_801AF390(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
+extern void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, u8 arg3);
 
 /* Shop icon wrapper of this EMI (src/bof3/ui/mapShopIconKind.c), lifted
  * exact: it substitutes the icon kind 0xB for the kind 4 in one save-state
@@ -76,19 +76,19 @@ typedef struct ShopParameterPanelRecord {
  *   group 3, asks the main-exe group query func_80165EC0 for that group with
  *   the task byte arg4 and takes bit arg2 of the answer inverted as the panel
  *   flag. It then fills the 0x6C by 0x30 shaded rectangle at (x+3, y+3)
- *   through func_801AE3F0 with the CLUT-bank byte D_80144952. With the flag
+ *   through drawFramedTexturedPanel with the CLUT-bank byte clutBank. With the flag
  *   clear it hands the record index, arg3 minus one and arg4 to the main-exe
  *   preview builder func_80164D2C, whose four-cell value run has its fourth
  *   cell copied over the third, and formats the three values that remain with
  *   "%3d" into the shared buffer D_80145AD4 and draws each through
- *   func_80150098 at (x+0x2C, y + 15*i + 8) with that row's own shade byte.
+ *   drawGlyphString at (x+0x2C, y + 15*i + 8) with that row's own shade byte.
  *   With the flag set it formats the record's own power, defense and agility
  *   halfwords at +0x20, +0x22 and +0x24 the same way and draws them in the
  *   same column with the shade 7. It then draws the record id byte through the
  *   shop icon wrapper mapShopIconKind at (x+0x46, y+2), submits the three
- *   caption cells of D_801E5A10 at (x+5, y + 15*i + 6) through func_8014F800
+ *   caption cells of D_801E5A10 at (x+5, y + 15*i + 6) through drawEncodedTextAt
  *   with the mask 0xFF and the shade the value rows used, and closes with the
- *   stream D_801E56DC at (x, y) through func_801AF390 with the flag 0. Nothing
+ *   stream D_801E56DC at (x, y) through drawSpriteRecordTable with the flag 0. Nothing
  *   is returned and the 0x58-byte frame keeps $s0 through $s7 and $fp beside
  *   $ra across the calls, spilling the flag byte to 0x28($sp). The compact
  *   form of the flag is exact: the group answer is a byte, so the inverted bit
@@ -141,7 +141,7 @@ void drawShopParameterPanel(u16 x, u16 y, u8 index, u8 mode, u8 arg4) {
   }
 
   flag = ((func_80165EC0(kind, arg4) >> index) ^ 1) & 1;
-  func_801AE3F0((u16)(x + 3), (u16)(y + 3), 0x6C, 0x30, flag, D_80144952);
+  drawFramedTexturedPanel((u16)(x + 3), (u16)(y + 3), 0x6C, 0x30, flag, clutBank);
 
   if (flag == 0) {
     func_80164D2C(index, (u8)(mode - 1), arg4, shades, values);
@@ -149,25 +149,25 @@ void drawShopParameterPanel(u16 x, u16 y, u8 index, u8 mode, u8 arg4) {
     shades[2] = shades[3];
     for (i = 0; i < 3; i++) {
       sprintf((char*)D_80145AD4, D_801D0CE4, values[i]);
-      func_80150098((s16)(x + 0x2C), (s16)(y + i * 15 + 8), shades[i],
+      drawGlyphString((s16)(x + 0x2C), (s16)(y + i * 15 + 8), shades[i],
                     D_80145AD4);
     }
   } else {
     shade = 7;
     sprintf((char*)D_80145AD4, D_801D0CE4, record->power);
-    func_80150098((s16)(x + 0x2C), (s16)(y + 8), 7, D_80145AD4);
+    drawGlyphString((s16)(x + 0x2C), (s16)(y + 8), 7, D_80145AD4);
     sprintf((char*)D_80145AD4, D_801D0CE4, record->defense);
-    func_80150098((s16)(x + 0x2C), (s16)(y + 0x17), 7, D_80145AD4);
+    drawGlyphString((s16)(x + 0x2C), (s16)(y + 0x17), 7, D_80145AD4);
     sprintf((char*)D_80145AD4, D_801D0CE4, record->agility);
-    func_80150098((s16)(x + 0x2C), (s16)(y + 0x26), 7, D_80145AD4);
+    drawGlyphString((s16)(x + 0x2C), (s16)(y + 0x26), 7, D_80145AD4);
   }
 
   mapShopIconKind((u16)(x + 0x46), (u16)(y + 2), record->id, flag);
 
   for (i = 0; i < 3; i++) {
-    func_8014F800((s16)(x + 5), (s16)(y + i * 15 + 6), shade, 0xFF,
+    drawEncodedTextAt((s16)(x + 5), (s16)(y + i * 15 + 6), shade, 0xFF,
                   (u32)(D_801E5A10 + i * 6));
   }
 
-  func_801AF390((s16)x, (s16)y, D_801E56DC, 0);
+  drawSpriteRecordTable((s16)x, (s16)y, D_801E56DC, 0);
 }

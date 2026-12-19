@@ -9,7 +9,7 @@ extern u8 paletteRows801F627D[];
 /* @source 0x801F6298 @kind data */
 extern u8 paletteSourceBlocks801F6298[];
 /* @source 0x80144F28 @kind unknown */
-extern s32 D_80144F28;
+extern s32 exeFlagBank;
 
 void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
                                                u32 destinationRow, u32 destinationBlock);
@@ -55,7 +55,7 @@ void stepPaletteCadenceMismatch(
   row = paletteRows801F6278[*(s16*)(blockCursor + 0x36)];
   copyPaletteStageBlock(row, 9, row, 0);
   flagCursor = workRecordCursor1F800044;
-  flags = D_80144F28;
+  flags = exeFlagBank;
   condition = *(u16*)(flagCursor + 0x3A);
   mask = (condition >> 4) & 15;
   flags = (flags >> 4) & mask;

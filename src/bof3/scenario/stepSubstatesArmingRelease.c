@@ -19,7 +19,7 @@ extern u8 D_80143F03;
 /* Shared main-RAM byte of the main executable: the two sub-switches of
  * sub-state 0 read it as the second selector of the action request.
  * @source 0x80145F09 @kind unknown */
-extern u8 D_80145F09;
+extern u8 workRecordField79Table;
 
 /* Shared gate halfword of the main executable: sub-states 3 and 5 return while
  * it reads non-zero.
@@ -78,7 +78,7 @@ extern void func_80150224(s32 action_id);
 /* Shared front-end mode setter at 0x8014ECAC: sub-state 1 sets mode 0xD and
  * sub-state 4 sets mode 0xE through it.
  * @source 0x8014ECAC @kind function */
-extern void func_8014ECAC(u16 arg0);
+extern void setFrontLocalMode(u16 arg0);
 
 /* Shared effect-group arm helper at 0x801C16B8: sub-state 1 runs it with no
  * arguments before the four-argument call that follows it.
@@ -145,12 +145,12 @@ extern void func_8015B5A8(u32 arg0, s32 arg1);
  * 0x16 through 0x1D are holes that point at the return path, and an explicit
  * default returns untouched too. Sub-state 0 returns while the shared
  * front-end mode byte D_80143BB0 still reads 2, switches on the shared byte
- * D_80143F03 and then on D_80145F09 through the two seven-entry absolute jump
+ * D_80143F03 and then on workRecordField79Table through the two seven-entry absolute jump
  * tables at 0x801F7044 and 0x801F7064 to pass the shared action trigger
  * func_80150224 (0x80150224) the action ids 0x18, 0x19 and 0x1A before it arms
  * D_80143BB0 with 2 and advances to sub-state 1 or 0xA. Sub-state 1 takes one of
  * two exits on the shared progress byte g_ScenarioProgress (0x80146864): at
- * 0x0A it clears that byte, sets front-end mode 0xD through func_8014ECAC
+ * 0x0A it clears that byte, sets front-end mode 0xD through setFrontLocalMode
  * (0x8014ECAC), arms the effect group through func_801C16B8 (0x801C16B8) and
  * runs func_8015D554 (0x8015D554) with (0, 1, 4, 0x1E); the zero exit waits for
  * progress 5 and releases the front-end through func_8015C058 (0x8015C058). Sub-
@@ -196,7 +196,7 @@ void stepSubstatesArmingRelease(void) {
     }
     switch (D_80143F03) {
     case 2:
-      switch (D_80145F09) {
+      switch (workRecordField79Table) {
       case 2:
       case 4:
       case 6:
@@ -214,7 +214,7 @@ void stepSubstatesArmingRelease(void) {
       }
       return;
     case 3:
-      switch (D_80145F09) {
+      switch (workRecordField79Table) {
       case 2:
       case 4:
       case 6:
@@ -244,7 +244,7 @@ void stepSubstatesArmingRelease(void) {
     if (value == 0xA) {
       *progress = 0;
       D_80146875 = 2;
-      func_8014ECAC(0xD);
+      setFrontLocalMode(0xD);
       func_801C16B8();
       func_8015D554(0, 1, 4, 0x1E);
       return;
@@ -271,7 +271,7 @@ void stepSubstatesArmingRelease(void) {
     D_80146875 = 4;
     return;
   case 4:
-    func_8014ECAC(0xE);
+    setFrontLocalMode(0xE);
     D_8014832E = 0x1F;
     D_80146875 = 5;
     return;

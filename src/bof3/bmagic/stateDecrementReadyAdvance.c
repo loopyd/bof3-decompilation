@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * lifts of this helper already declare. This target's generated
  * undefined_funcs_auto.txt binds the address through the remaining assembly
  * spans, so no target-map row is needed. */
-u8 func_8014DAEC(void);
+u8 stepActiveWorkSequence(void);
 
 /* @source 0x801EF674
  * @behavior Handler at entry index 4 of the ten-pointer code run
@@ -34,7 +34,7 @@ u8 func_8014DAEC(void);
  *           with lbu and beqz; only when that byte is non-zero does it subtract
  *           two at byte width (lbu 0x0A / addiu -2 in the branch delay slot /
  *           sb 0x0A). It then invokes the shared readiness helper
- *           func_8014DAEC, zero-extends the returned byte with andi 0xFF and
+ *           stepActiveWorkSequence, zero-extends the returned byte with andi 0xFF and
  *           tests it; only when the helper reports ready does it re-read the
  *           pointer cell, now past the jal that clobbered its register, and
  *           increment the work object's dispatch byte 0x02 (lbu 0x02 / addiu 1
@@ -62,7 +62,7 @@ void stateDecrementReadyAdvance(void) {
   if (g_battle_work[0x0A] != 0) {
     g_battle_work[0x0A] -= 2;
   }
-  if (func_8014DAEC() != 0u) {
+  if (stepActiveWorkSequence() != 0u) {
     g_battle_work[0x02]++;
   }
 }

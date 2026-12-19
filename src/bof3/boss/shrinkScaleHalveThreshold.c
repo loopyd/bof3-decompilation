@@ -8,7 +8,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Current enemy work record pointer the main program publishes at 0x801EB4E8
  * and its battle overlays read back. */
-extern u8 *D_801EB4E8; /* @source 0x801EB4E8 @kind unknown */
+extern u8 *battleCurrentEnemyWork; /* @source 0x801EB4E8 @kind unknown */
 
 /* This payload's colour table at 0x800C2640: three byte lanes selected by the
  * current enemy work record byte 0xF0 minus eight, times three. */
@@ -49,7 +49,7 @@ void shrinkScaleHalveThreshold(
   u32 blue;
 
   if (D_1F800044[9] == D_1F800044[0x0A]) {
-    enemy = D_801EB4E8;
+    enemy = battleCurrentEnemyWork;
     index = (enemy[0xF0] - 8) * 3;
     red = (u32)stateStepDataTable[index] >> 3;
     green = (u32)D_800C2641[index] >> 3;

@@ -16,3 +16,4 @@ WEAK_SYMBOL_AT(renderFullScreenTint, 0x801f7edc);
 WEAK_SYMBOL_AT(updateScenarioWorldProgress, 0x801f8050);
 WEAK_SYMBOL_AT(stateScenarioProgressGate, 0x801f8ae4);
 WEAK_SYMBOL_AT(dispatchScenarioPhaseEvents, 0x801f8c0c);
+WEAK_SYMBOL_AT(findPendingWorldRecord, 0x801a7ad8);

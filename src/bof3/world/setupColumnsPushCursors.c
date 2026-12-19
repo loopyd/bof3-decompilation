@@ -17,7 +17,7 @@ extern u8 D_801F54D5[];
 /* Shared overlay state byte of the main executable, cleared here and set to 1 by
  * the only caller of this body. */
 /* @source 0x8014933B @kind data */
-extern u8 D_8014933B;
+extern u8 modeAt8014933;
 
 /* @source 0x801F2E14
  * @behavior Resets the two-layer trail of the overlay: it clears both entries of
@@ -58,5 +58,5 @@ void setupColumnsPushCursors(
   } while (layer < 2);
   D_801F54D2[0] = 1;
   D_801F54D5[0] = 0;
-  D_8014933B = 0;
+  modeAt8014933 = 0;
 }

@@ -5,7 +5,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Pointer cell of the work record this overlay publishes and every record
  * handler reads.
@@ -20,7 +20,7 @@ extern u8 D_8014832E;
 
 /* Shared distance helper of the main executable: returns the projected signed
  * distance of the coordinate pair. */
-s16 func_8015477C(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
+s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* Shared primitive texture-state filler of the main executable. */
 void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x80155560 */
@@ -32,19 +32,19 @@ void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x8015556
  *           chooses the draw-mode texture page from GetGraphType (0x225 for
  *           types 1 and 2, 0x95 otherwise), arms SetDrawMode on the shared
  *           primitive cursor g_PrimCursor with both dither arguments zero, and
- *           appends a 0xC-byte draw-mode packet through func_8014E5A0. It then
+ *           appends a 0xC-byte draw-mode packet through appendRenderPrim. It then
  *           seeds the cursor as a POLY_FT4 through SetPolyFT4 and SetShadeTex
  *           and fills the four scratchpad vectors at 0x1F800014 from the work
  *           record halfword at offset 0x30: all four x values take -0x3F40,
  *           corners 0 and 2 take that halfword minus 0x34C0 as y while corners
  *           1 and 3 take it minus 0x35C0, and each corner depth takes
- *           -func_8015477C((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 plus 0x40
+ *           -sampleMapHeight((x + 0x4000) << 9, (y + 0x4000) << 9) / 2 plus 0x40
  *           for corners 0 and 1 and plus 0x180 for corners 2 and 3. The first
  *           two depth calls pass the folded x 0x18000 while the last two load
  *           the first corner x from the deck. RotTransPers4 projects the deck
  *           into the four primitive vertex pairs, func_80155560 fills the
  *           texture state from the fixed word 0x25500123, and a 0x28-byte
- *           packet is appended through func_8014E5A0. Takes no arguments and
+ *           packet is appended through appendRenderPrim. Takes no arguments and
  *           returns nothing; the 0x48-byte frame keeps $ra at 0x40 and $s0
  *           through $s3 below it.
  * @status exact
@@ -78,7 +78,7 @@ void renderDistanceSizedQuad(void) {
   SetPolyFT4(prim);
   SetShadeTex(prim, 0);
 
-  v = D_1F800014;
+  v = scratchpadVectors;
   work = D_1F800044;
   cx = -0x3F40;
   v[0].vx = v[1].vx = v[2].vx = v[3].vx = cx;
@@ -90,17 +90,17 @@ void renderDistanceSizedQuad(void) {
       FIELD_REF(u16, work, 0x30) - 0x35C0;
 
   SPAD_REF(s16, 0x18u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x40;
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x40;
   SPAD_REF(s16, 0x28u) =
-      -func_8015477C((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x180;
+      -sampleMapHeight((cx + 0x4000) << 9, (cy + 0x4000) << 9) / 2 + 0x180;
 
   hx = v[1].vx;
   hy = FIELD_REF(s16, v, 0x0A);
 
   SPAD_REF(s16, 0x20u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x40;
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x40;
   SPAD_REF(s16, 0x30u) =
-      -func_8015477C((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x180;
+      -sampleMapHeight((hx + 0x4000) << 9, (hy + 0x4000) << 9) / 2 + 0x180;
 
   RotTransPers4(v, v + 1, v + 2, v + 3, (long*)&prim->x0, (long*)&prim->x1,
                 (long*)&prim->x2, (long*)&prim->x3, &depth, &flag);

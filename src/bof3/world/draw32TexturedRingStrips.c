@@ -7,9 +7,9 @@ extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80
 extern u8 D_801F4320[]; /* @source 0x801F4320 @kind data */
 extern u8 D_801F4321[]; /* @source 0x801F4321 @kind data */
 extern s16 D_1F800034[]; /* @source 0x1F800034 @kind unknown */
-extern s16 D_1F800036; /* @source 0x1F800036 @kind unknown */
+extern s16 workScreenY; /* @source 0x1F800036 @kind unknown */
 extern s16 D_1F800038; /* @source 0x1F800038 @kind unknown */
-extern u16 D_1F800014[]; /* @source 0x1F800014 @kind unknown */
+extern u16 scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u16 D_1F800016[]; /* @source 0x1F800016 @kind unknown */
 extern u16 D_1F800018[]; /* @source 0x1F800018 @kind unknown */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
@@ -42,7 +42,7 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
   center = D_1F800034;
   pair = texture * 2;
   center[0] = -0x3A40;
-  D_1F800036 = -0x2F40;
+  workScreenY = -0x2F40;
   D_1F800038 = -0x3C0;
   i = 0;
   do {
@@ -52,7 +52,7 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     SetShadeTex(quad, 0);
     do {
       angle = (step + i) << 7;
-      *(u16 *)((u8 *)D_1F800014 + offset) = center[0];
+      *(u16 *)((u8 *)scratchpadVectors + offset) = center[0];
       *(u16 *)((u8 *)D_1F800016 + offset) = center[1] -
           ((mathSineFixed(angle) * inner) >> 13);
       *(u16 *)((u8 *)D_1F800018 + offset) = center[2] +
@@ -64,7 +64,7 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     offset = 0x10;
     do {
       angle = (step + i) << 7;
-      *(u16 *)((u8 *)D_1F800014 + offset) = center[0];
+      *(u16 *)((u8 *)scratchpadVectors + offset) = center[0];
       *(u16 *)((u8 *)D_1F800016 + offset) = center[1] -
           ((mathSineFixed(angle) * outer) >> 13);
       *(u16 *)((u8 *)D_1F800018 + offset) = center[2] +
@@ -72,8 +72,8 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
       i++;
       offset += 8;
     } while (i < 2);
-    RotTransPers4((SVECTOR *)D_1F800014, (SVECTOR *)(D_1F800014 + 4),
-                 (SVECTOR *)(D_1F800014 + 8), (SVECTOR *)(D_1F800014 + 12),
+    RotTransPers4((SVECTOR *)scratchpadVectors, (SVECTOR *)(scratchpadVectors + 4),
+                 (SVECTOR *)(scratchpadVectors + 8), (SVECTOR *)(scratchpadVectors + 12),
                  (s32 *)&quad->x0, (s32 *)&quad->x1,
                  (s32 *)&quad->x2, (s32 *)&quad->x3, &p, &flag);
     SetSemiTrans(quad, 0);

@@ -17,7 +17,7 @@ extern u8 *D_1F800044;
  * addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 D_80143FC8[];
+extern u8 recordTable[];
 /* @source 0x80143FCD @kind unknown */
 extern u8 D_80143FCD[];
 /* @source 0x80143FCE @kind unknown */
@@ -39,11 +39,11 @@ extern u8 D_80144F5A;
  */
 extern u8 D_801FD5C0[];
 
-u8 func_8019601C(void);
+u8 findFreeRecord(void);
 
 /* @source 0x801FC8A0
  * @behavior Publishes the shared work base D_80145E90 as the scratchpad cursor
- * at 0x1F800044, stores the front-end record index returned by func_8019601C
+ * at 0x1F800044, stores the front-end record index returned by findFreeRecord
  * into that base's byte 0x0B and, unless that byte reads 0xFF, seeds the
  * 0x74-byte front-end record it selects at 0x80143FC8: record byte 0x00 = 1,
  * byte 0x05 = 6, byte 0x06 = the argument's value plus 0x70 truncated to a byte,
@@ -57,7 +57,7 @@ u8 func_8019601C(void);
  * work byte 0x0B through the cursor cell, so each addresses the cell directly,
  * while the last four share one cursor load in $a1, kept here as a single local
  * pointer, and only byte 0x0B is re-read through it. The argument is copied to
- * $s0 in the func_8019601C delay slot because it is not used until the third
+ * $s0 in the findFreeRecord delay slot because it is not used until the third
  * store. The scratchpad cell keeps its named symbol form, the spelling the
  * exact scena02 sibling published for this same body, where its metadata
  * measured the constant-address alternative folding into one saved register
@@ -70,10 +70,10 @@ void publishWorkBaseFront(u8 arg0) {
   u8 *work;
 
   D_1F800044 = D_80145E90;
-  D_1F800044[0x0B] = func_8019601C();
+  D_1F800044[0x0B] = findFreeRecord();
 
   if (D_1F800044[0x0B] != 0xFFu) {
-    D_80143FC8[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
+    recordTable[(u32)D_1F800044[0x0B] * 0x74u] = 1u;
     D_80143FCD[(u32)D_1F800044[0x0B] * 0x74u] = 6u;
     D_80143FCE[(u32)D_1F800044[0x0B] * 0x74u] = (u8)(arg0 + 0x70u);
 

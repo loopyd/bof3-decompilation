@@ -24,6 +24,6 @@ void commitMasterSelectionReset(void)
             D_80146889[recordIndex * 152] = value;
         }
         modeIndex = 0;
-        D_801448EC++;
+        fairyProgress++;
     }
 }

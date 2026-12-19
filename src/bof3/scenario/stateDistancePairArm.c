@@ -10,14 +10,14 @@ extern void dispatchSoundCue(u32 cue_id);
  * Shared distance helper over the word pair passed as (x, z); callers publish
  * its result scaled by 0x10000.
  */
-extern s16 func_8015477C(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1);
 
 /* @source 0x801F7B2C
  * @behavior Overlay per-frame work-state handler, entry 0 of the work-byte-2
  * handler table at 0x801FE8E4: seeds the shared halfword at 0x800E4C1E with
  * 0xC0, reads the work pointer from scratchpad slot 0x44 and stores the
  * position pair 0x6B0000/0x460000 in its words at offsets 0x34 and 0x38, then
- * publishes the func_8015477C distance of that pair, scaled by 0x10000, in its
+ * publishes the sampleMapHeight distance of that pair, scaled by 0x10000, in its
  * word at offset 0x3C. It reloads the work pointer after the call, stores 0x20
  * in its countdown byte at offset 0x09, reads the pointer cell again for its
  * work-byte-2 dispatch state, increments that state modulo 256 and queues
@@ -41,7 +41,7 @@ void stateDistancePairArm(void) {
   work = workObjectPointer;
   *(u32*)(work + 0x34) = 0x6B0000;
   *(u32*)(work + 0x38) = 0x460000;
-  distance = func_8015477C(*(s32*)(work + 0x34), 0x460000);
+  distance = sampleMapHeight(*(s32*)(work + 0x34), 0x460000);
   next = workObjectPointer;
   next[9] = 0x20;
   state = workObjectPointer;

@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable helper. It takes two coordinate words and returns
  * a signed word computed from the height map. */
-extern s32 func_8015477C(s32 x, s32 z); /* @source 0x8015477C */
+extern s32 sampleMapHeight(s32 x, s32 z); /* @source 0x8015477C */
 
 /* @source 0x801F2DD4
  * @behavior Step handler: entry 0 of the two-entry step dispatch table based at
@@ -47,7 +47,7 @@ void stateStoreCursorDistance(
 
   work = D_1F800044;
   distance =
-      func_8015477C(FIELD_REF(s32, work, 0x34), FIELD_REF(s32, work, 0x38));
+      sampleMapHeight(FIELD_REF(s32, work, 0x34), FIELD_REF(s32, work, 0x38));
   tail = D_1F800044;
   FIELD_REF(u32, tail, 0x3C) = (u32)distance << 16;
   tail[1]++;

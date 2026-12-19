@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay image.
  * The generated undefined_syms_auto.txt row binds the address and the remaining
  * asm of this target still references it, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0700
  * @behavior Per-call countdown step of this overlay: no jal and no table word
@@ -46,7 +46,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownGlobalStep(void) {
     if ((g_battle_work[9] -= 4) == 0) {
-        D_801EB4E0[0xB] -= 1;
+        record801EB4E0[0xB] -= 1;
         clearQueuedSlotState();
     }
 }

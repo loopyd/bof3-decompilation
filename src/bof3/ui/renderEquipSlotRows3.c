@@ -27,7 +27,7 @@ extern void func_801AED54(s32 x, s32 y, s32 width, s32 height, s32 shade);
  * alignment, the cell count and, as its fifth argument, the glyph-code row it
  * queues. This payload only calls it.
  * @source 0x8014F800 */
-extern void func_8014F800(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
 
 /* Palette cell emitter of the main executable: one cell at the two
  * zero-extended coordinates with the palette byte and the caller flag. This
@@ -43,7 +43,7 @@ extern void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
  *   weapon record of WEAPON_OBJECTS for record byte 0x0E, the armor records of
  *   ARMOR_OBJECTS for bytes 0x0F through 0x11 and the accessory records of
  *   ACCESSORY_OBJECTS for bytes 0x12 and 0x13. Each slot name is submitted
- *   through func_8014F800 at (x+0x0F, y+0x46/0x53/0x60/0x6D/0x81/0x8E) as an
+ *   through drawEncodedTextAt at (x+0x0F, y+0x46/0x53/0x60/0x6D/0x81/0x8E) as an
  *   eight-cell run, aligned to 7 when the flag byte is nonzero and to 0 when it
  *   is zero; the six palette cells 8, 0xA, 9, 0xB, 0xC and 0xC follow at
  *   (x+5, y+0x49/0x56/0x63/0x70/0x84/0x91) through func_801AEA80 with that same
@@ -51,7 +51,7 @@ extern void func_801AEA80(u16 arg0, u16 arg1, u8 arg2, s32 arg3);
  *   jal at 0x801DB9A4 inside drawEquipPanelTask, which passes the task x and field-6
  *   halfwords, the leading byte of the 0x140-byte record D_80145FCC[task byte
  *   0xC] and the low byte of its own second argument, right after painting the
- *   panel backing through func_801AE3F0. Its 0x38-byte frame keeps $s0 through
+ *   panel backing through drawFramedTexturedPanel. Its 0x38-byte frame keeps $s0 through
  *   $s6 and $ra. One payload cmp proved these 0x2CC bytes equal
  *   drawEquipSlotRowsShisu00_801D4AF4 at 0x801D4AF4 in emi/etc/shisu/00 and
  *   drawEquipSlotRowsBate00_801D3B4C at 0x801D3B4C in emi/etc/bate/00, so the
@@ -69,17 +69,17 @@ void renderEquipSlotRows(u16 x, u16 y, u8 index, u8 flag) {
   align = flag ? 7 : 0;
   func_801AED54((s16)(x + 2), (s16)(y + 0x44), 0x87, 0x58, 0xF1);
   record = &D_80144968[index * 164];
-  func_8014F800((s16)(x + 0xF), (s16)(y + 0x46), align, 8,
+  drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x46), align, 8,
                 (u32)&WEAPON_OBJECTS[record[0x0E]]);
-  func_8014F800((s16)(x + 0xF), (s16)(y + 0x53), align, 8,
+  drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x53), align, 8,
                 (u32)&ARMOR_OBJECTS[record[0x0F]]);
-  func_8014F800((s16)(x + 0xF), (s16)(y + 0x60), align, 8,
+  drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x60), align, 8,
                 (u32)&ARMOR_OBJECTS[record[0x10]]);
-  func_8014F800((s16)(x + 0xF), (s16)(y + 0x6D), align, 8,
+  drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x6D), align, 8,
                 (u32)&ARMOR_OBJECTS[record[0x11]]);
-  func_8014F800((s16)(x + 0xF), (s16)(y + 0x81), align, 8,
+  drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x81), align, 8,
                 (u32)&ACCESSORY_OBJECTS[record[0x12]]);
-  func_8014F800((s16)(x + 0xF), (s16)(y + 0x8E), align, 8,
+  drawEncodedTextAt((s16)(x + 0xF), (s16)(y + 0x8E), align, 8,
                 (u32)&ACCESSORY_OBJECTS[record[0x13]]);
   func_801AEA80((u16)(x + 5), (u16)(y + 0x49), 8, flag);
   func_801AEA80((u16)(x + 5), (u16)(y + 0x56), 0xA, flag);

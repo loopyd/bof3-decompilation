@@ -5,7 +5,7 @@ extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-extern s32 func_8015477C(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F8478
  * @behavior Seeds one 0x1C-byte work record handed in $a0: it stores 1 in the

@@ -15,7 +15,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * its byte 0xB before the colour group and decrements that byte once the
  * channel saturates. Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0658
  * @behavior Overlay step handler that finishes the colour fade the sibling
@@ -41,13 +41,13 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void addTintGuardedFade(void) {
-  if (D_801EB4E0[0xB] == 1) {
+  if (record801EB4E0[0xB] == 1) {
     g_battle_work[0x5D] += 0x10;
     g_battle_work[0x5E] += 0x10;
     g_battle_work[0x5F] += 0x10;
 
     if (((s8 *)g_battle_work)[0x5D] == 0) {
-      D_801EB4E0[0xB]--;
+      record801EB4E0[0xB]--;
       g_battle_work[2]++;
     }
   }

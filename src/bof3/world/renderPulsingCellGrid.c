@@ -25,7 +25,7 @@ extern World02Area08813PanelWork* scratchpadWorkRecord;
 /* Scratchpad block at 0x1F800014 holding the four vertices of the projected
  * panel. */
 /* @source 0x1F800014 @kind data */
-extern SVECTOR D_1F800014[];
+extern SVECTOR scratchpadVectors[];
 
 /* Shared frame counter: its low nibble advances the halfword at 0x3A and its
  * low five bits set the panel pulse. */
@@ -175,7 +175,7 @@ void renderPulsingCellGrid(
   SetPolyFT4((POLY_FT4*)primitive);
   SetShadeTex((POLY_FT4*)primitive, 0);
 
-  vertices = D_1F800014;
+  vertices = scratchpadVectors;
   SPAD_REF(s16, 0x18u) = -0x300;
   SPAD_REF(s16, 0x20u) = -0x300;
   SPAD_REF(s16, 0x28u) = -0x300;

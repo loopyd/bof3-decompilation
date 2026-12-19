@@ -7,7 +7,7 @@
  * target and needs no target-map row. The byte-array type is the one the
  * byte-identical sibling incrementWorkByte2WhenGlobalWorkByteBBelow3
  * BmagicMagic22003_801EF888 declares, because this body reads one record byte. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's own map names it
  * g_battle_work, and its two existing exact lifts declare the same name, so
@@ -41,7 +41,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * @residual none
  */
 void stateIncrementStepIndex(void) {
-  if (D_801EB4E0[0xB] < 3u) {
+  if (record801EB4E0[0xB] < 3u) {
     g_battle_work[2]++;
   }
 }
