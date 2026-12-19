@@ -24,6 +24,8 @@ sources = [
     "src/bof3/scenario/statePrimary4Steps.c",
     "src/bof3/scenario/statePrimary2Steps.c",
     "src/bof3/scenario/statePrimary6Steps.c",
+    "src/bof3/scenario/statePrimary3Steps.c",
+    "src/bof3/scenario/advanceScenarioStateEvents.c",
 ]
 support_sources = [
     "src/bof3/support/scenario_scena14_00_symbols.c",
@@ -79,6 +81,18 @@ function = 0x801F7FB8
 section = ".rodata"
 address = 0x801F6C6C
 size = 0x94
+
+# The primary-state-3 handler's switch dispatches the same shared secondary
+# sub-state byte through a 13-slot table that the original placed at 0x801F6D04
+# (0x34 bytes, directly after the primary-state-2 table's 0x801F6C6C..0x801F6CFF
+# run and before the state controller's 0x801F6D3C table). That address is
+# 4-mod-8, so the same placement route lowers the affected section's alignment
+# and the emitted lui/lw relocation matches.
+[[matching.section_placements]]
+function = 0x801F88DC
+section = ".rodata"
+address = 0x801F6D04
+size = 0x34
 
 # The reviewed switch of the state controller dispatches the same shared
 # secondary sub-state byte through a 25-slot table that the original placed in

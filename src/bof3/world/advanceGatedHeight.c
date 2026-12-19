@@ -16,7 +16,7 @@ extern u16 D_80146258;
 
 /* The local emitter at 0x801F4034 narrows both arguments with `sll`/`sra 16`
  * in its own body and the call site consumes no result. */
-void func_801F4034(s16 arg0, s16 arg1);
+void renderSpriteMainRam(s16 arg0, s16 arg1);
 
 /* @source 0x801F3898
  * @behavior Entry 3 of the four-entry work-byte-3 handler table based at
@@ -62,5 +62,5 @@ void advanceGatedHeight(
     scratchpadWorkRecord[3] = 1;
   }
   emitter = scratchpadWorkRecord;
-  func_801F4034(0x5C, FIELD_REF(s16, emitter, 0x30));
+  renderSpriteMainRam(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

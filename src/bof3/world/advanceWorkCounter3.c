@@ -12,7 +12,7 @@ extern u8* scratchpadWorkRecord;
 
 /* The local emitter at 0x801F4034 narrows both arguments with `sll`/`sra 16`
  * in its own body and the call site consumes no result. */
-void func_801F4034(s16 arg0, s16 arg1);
+void renderSpriteMainRam(s16 arg0, s16 arg1);
 
 /* @source 0x801F3798
  * @behavior Entry 2 of the handler table based at 0x801F5458, which the byte-3
@@ -54,5 +54,5 @@ void advanceWorkCounter(
     scratchpadWorkRecord[3]++;
   }
   emitter = scratchpadWorkRecord;
-  func_801F4034(0x5C, FIELD_REF(s16, emitter, 0x30));
+  renderSpriteMainRam(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

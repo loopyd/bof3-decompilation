@@ -48,8 +48,10 @@ segments:
     - asm
     - tickConditionalReset
   - - 436
-    - asm
-    - func_801F2DB4
+    - c
+    - renderRadialTriangleFan
+    - '@source: src/bof3/world/renderRadialTriangleFan2.c'
+    - '@behavior: translucent Gouraud triangle fan of this overlay: fills a 0x20-byte projection scratch through func_801AFE18, projects the three-word world position handed as arg0 through func_801AFF04, stores the signed halfword extent arg1 into the first halfword of a size pair and converts it at the same depth through func_801AFFD8, takes the converted unsigned halfword plus twice the low bit of the shared frame counter D_80143E6C as the signed radius, then emits 32 semi-transparent POLY_G3 triangles at g_PrimCursor, each seeded by func_8017A97C and joining the projected centre to vertices scaled by func_801783C8 and func_801782FC at the phase and at the phase plus 0x80 with colour arg2 on the centre vertex and arg3 on the other two, and queues each 0x1C-byte packet at ordering table slot 1.'
   - - 864
     - c
     - renderFadingGouraudRing
@@ -59,7 +61,7 @@ segments:
     - c
     - renderPositionGouraudDisc
     - '@source: src/bof3/world/renderPositionGouraudDisc.c'
-    - '@behavior: selects the texture page GetTPage(0, 1, 0x380, 0x100) for the current primitive cursor, appends its 0xC-byte draw-mode primitive, builds the shared three-word world position descriptor from D_80145EC4, D_80145EC8 and D_80145ECC plus 0x800000 on its own frame, and hands it to the fan drawer func_801F2DB4 with its signed halfword argument and the centre colour 0x60 against the rim colour 0, so the disc fades from grey at the projected centre to black at the rim.'
+    - '@behavior: selects the texture page GetTPage(0, 1, 0x380, 0x100) for the current primitive cursor, appends its 0xC-byte draw-mode primitive, builds the shared three-word world position descriptor from D_80145EC4, D_80145EC8 and D_80145ECC plus 0x800000 on its own frame, and hands it to the fan drawer renderRadialTriangleFan with its signed halfword argument and the centre colour 0x60 against the rim colour 0, so the disc fades from grey at the projected centre to black at the rim.'
   - - 1688
     - c
     - stateRecordsClearActive
@@ -79,10 +81,12 @@ segments:
     - c
     - statePositionClearDraw
     - '@source: src/bof3/world/statePositionClearDraw.c'
-    - '@behavior: reads the work record published by the scratchpad pointer cell 0x1F800044 and, while its unsigned byte at +0x02 reads zero, seeds the record world position words with -0x3900 at +0x34, -0x3880 at +0x38 and -0x7F0 at +0x3C and writes that byte back incremented by one through a second read, then always runs the overlay draw step at 0x801F34A0; takes no arguments and returns nothing.'
+    - '@behavior: reads the work record published by the scratchpad pointer cell 0x1F800044 and, while its unsigned byte at +0x02 reads zero, seeds the record world position words with -0x3900 at +0x34, -0x3880 at +0x38 and -0x7F0 at +0x3C and writes that byte back incremented by one through a second read, then always runs the overlay draw step renderWorkVectorQuads at 0x801F34A0; takes no arguments and returns nothing.'
   - - 2208
-    - asm
-    - func_801F34A0
+    - c
+    - renderWorkVectorQuads
+    - '@source: src/bof3/world/renderWorkVectorQuads2.c'
+    - '@behavior: overlay record drawer run by statePositionClearDraw: pushes the GTE matrix stack, selects the draw-mode texture page 0x225 for graph types 1 and 2 and 0x95 otherwise, queues the 0xC-byte draw-mode packet at ordering table slot 4, takes the work record position words 0x34, 0x38 and 0x3C at the scratchpad cell 0x1F800044 into a zeroed-rotation matrix through RotTrans, RotMatrix, MulMatrix2 with the shared matrix D_801492E8, SetRotMatrix and SetTransMatrix, then emits sixteen textured Gouraud quads at g_PrimCursor with UV lanes, CLUT 0x78CF and per-vertex colours stepped by the shared frame counter D_80143E6C, writes the four scratch vectors at 0x1F800014 with x lanes of 16*i and 16*(i+1), sine-sampled y lanes shifted right twelve and z lanes -0xC0 and 0, projects them through RotTransPers4, and queues each 0x34-byte packet at ordering table slot 4 before re-selecting the page with dtd 0, queueing the 0xC-byte packet and popping the matrix.'
   - - 3316
     - c
     - stateChannelPairWorld

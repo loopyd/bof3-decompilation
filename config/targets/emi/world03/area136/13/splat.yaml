@@ -49,8 +49,10 @@ segments:
     - '@source: src/bof3/world/publishModeStatusFrom2.c'
     - '@behavior: Reads the shared mode byte 0x801490C7 once with lb and keeps the signed value across the indexed load, indexes this payload''s halfword table 0x801F43FC with sll one and addu into $at, publishes the fetched halfword into the shared status halfword 0x801490A8, and then tests the same byte with bnez, storing 0x06 into the shared scenario progress byte 0x80146864 only while that byte is zero; the branch delay slot carries the constant. Leaf, no arguments, no return value.'
   - - 360
-    - asm
-    - func_801F2D68
+    - c
+    - armWithinLimitRetreat
+    - '@source: src/bof3/world/armWithinLimitRetreat2.c'
+    - '@behavior: Overlay step handler: loads the scratch work record published at the scratchpad pointer cell 0x1F800044, masks record byte 8 with 0x07 and adds the corresponding two-word entry of the route offset run 0x80181B98 to record word 0x38, then shifts the byte of this payload trailing table 0x801F4400 selected by the shared companion byte 0x801448ED left by 16 and compares that limit against the projected row with sltu, returning while the row is above the limit; otherwise it stores 1 into record byte 7 of the record published at 0x80148210, calls func_801ABBA8 with that record and level 5, and after a fresh pointer load subtracts 2 from its halfword at 0x0A. Takes no arguments and returns nothing with a 0x18-byte frame that keeps only ra at 0x10.'
   - - 520
     - c
     - queueSharedUiElement
@@ -94,8 +96,10 @@ segments:
     - '@source: src/bof3/world/advanceCounter2By23.c'
     - '@behavior: Overlay handler step: reads the shared halfword counter at 0x8014932A, stores the constant 2 into the shared status byte at 0x80149333, then writes the counter back advanced by 0x02. Advance half of the pair whose retreat half is the adjacent retreatCounter2By2; both are adjacent .word entries at 0x801F437C and 0x801F4380 in this payload''s handler table. Leaf, no arguments, no return value.'
   - - 1432
-    - asm
-    - func_801F3198
+    - c
+    - dispatchEntryMode
+    - '@source: src/bof3/world/dispatchEntryMode6.c'
+    - '@behavior: Steps the shared front-end mode byte 0x801448EC through this overlay area-entry sequence, selecting the arm from the 14-slot jump table the payload keeps at 0x801F2C04; modes 0, 1, 2, 10, 11, 12 and 13 have bodies and the remaining slots return untouched. Mode 0 queries the shared selector predicate 0x80166140 with 6 and advances to 10 when its answer is nonzero, else to 1. Mode 1 waits until the shared phase byte 0x80143BB0 differs from 2, requests master action 0x83 through 0x80150224, latches that phase byte to 2 and advances to 2. Mode 2 waits for the same phase difference and resets the shared state-entry tuple 0x801448EB, 0x801448EC and 0x801448ED before the shared front-end step 0x8015C058 runs. Mode 10 sets flag 0x2E of the shared scenario flag word 0x8014686C through 0x8015B580, then waits for the phase byte 0x80143BB0 to differ from 2, requests action 0x82, latches the phase byte to 2, sets bit 0x29 of the shared main-RAM flag bank 0x80144F28 through 0x8015B5F4 and advances to 11. Mode 11 waits for the phase difference and runs the shared helper 0x801BE1B0 with 0 before advancing to 12. Mode 12 waits for the shared byte 0x80146867 to read 0x28 and then requests a front selector context through 0x8019FA28 with 0x88 as the selection seed: when the shared byte 0x801448ED is zero it passes 0x330000 and 0x470000 as kind 0x81, otherwise 0x80000 and 0x220000 as kind 0x82; it advances to 13. Mode 13 waits for 0x80146867 to read zero, runs 0x8015C058, clears the same three state-entry bytes and clears flag 0x2E of 0x8014686C through 0x8015B5A8. Takes no arguments and returns nothing while keeping a 0x18-byte frame that saves ra at 0x14 and s0 at 0x10.'
   - - 1980
     - c
     - selectCrossedFrontSide

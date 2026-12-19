@@ -13,6 +13,8 @@ sources = [
     "src/bof3/world/statePositionClearDraw.c",
     "src/bof3/world/tickCountdownClearTable.c",
     "src/bof3/world/claimFrontendRecord3d.c",
+    "src/bof3/world/renderRadialTriangleFan2.c",
+    "src/bof3/world/renderWorkVectorQuads2.c",
 ]
 support_sources = [
     "src/bof3/support/world01_area047_13_symbols.c",

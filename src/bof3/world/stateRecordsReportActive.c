@@ -42,9 +42,10 @@ void renderFadingGouraudRing(u8* record);
  * which ignores the result, and tickConditionalReset, whose
  * `andi $v0, $v0, 0xFF` / `bnez` after the `jal` at 0x801F2D88 proves the
  * reporting call site consumes that low byte and skips func_80196070 when it is
- * zero. The three-word descriptor it copies is the one func_801F31F4 publishes
- * to func_801F2DB4 one instruction run earlier, so it stays address-anchored at
- * its shared main-RAM binding.
+ * zero. The three-word descriptor it copies is the one
+ * renderPositionGouraudDisc publishes to renderRadialTriangleFan one
+ * instruction run earlier, so it stays address-anchored at its shared main-RAM
+ * binding.
  * @status exact
  * @match 100.00
  * @residual none

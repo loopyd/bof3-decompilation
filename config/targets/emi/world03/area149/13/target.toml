@@ -13,6 +13,8 @@ sources = [
     "src/bof3/world/callHelperDecrementRecord.c",
     "src/bof3/world/stepLowerLevelTriple.c",
     "src/bof3/world/stateSharedSceneFlags.c",
+    "src/bof3/world/scrollFrontendRecords.c",
+    "src/bof3/world/advanceFrontendScrollMode.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area149_13_symbols.c",

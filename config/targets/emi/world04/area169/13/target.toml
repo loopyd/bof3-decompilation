@@ -12,6 +12,8 @@ sources = [
     "src/bof3/world/stateFrontSideIs.c",
     "src/bof3/world/stateAdvanceDrawCounter.c",
     "src/bof3/world/loadWorkCellState.c",
+    "src/bof3/world/renderScreenTintFrame2.c",
+    "src/bof3/world/syncBoundsMirrorChange2.c",
 ]
 support_sources = [
     "src/bof3/support/world04_area169_13_symbols.c",

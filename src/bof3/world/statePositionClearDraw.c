@@ -9,11 +9,12 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchWorkCursor;
 
-/* Overlay draw step of the same work record, still on its `asm` row at
- * 0x801F34A0. It loads the record words 0x34, 0x38 and 0x3C into the RotTrans
- * argument triple (0x801F354C..0x801F356C) and installs the projected matrix,
- * so it takes no arguments and returns nothing. */
-void func_801F34A0(void);
+/* Overlay draw step of the same work record at 0x801F34A0, lifted as
+ * renderWorkVectorQuads. It projects the record words 0x34, 0x38 and 0x3C
+ * through RotTrans into the GTE matrix translation, composes the shared
+ * rotation matrix D_801492E8 and emits sixteen textured Gouraud quads, so it
+ * takes no arguments and returns nothing. */
+void renderWorkVectorQuads(void);
 
 /* @source 0x801F3448
  * @behavior Overlay work-record seeding step: reads the work record published
@@ -22,8 +23,9 @@ void func_801F34A0(void);
  *           record world position words with -0x3900 at +0x34, -0x3880 at
  *           +0x38 and -0x7F0 at +0x3C, then re-reads the very same byte and
  *           writes it back incremented by one, so a later pass of this handler
- *           no longer reseeds. It then always runs the overlay draw step at
- *           0x801F34A0, which loads those three words and projects them. Takes
+ *           no longer reseeds. It then always runs the overlay draw step
+ *           renderWorkVectorQuads at 0x801F34A0, which loads those three words
+ *           and projects them. Takes
  *           no arguments and returns nothing.
  *
  * Shape notes from the original bytes. The range opens with its own
@@ -68,5 +70,5 @@ void statePositionClearDraw(
     FIELD_REF(u32, work, 0x3C) = 0xFFFFF810;
     FIELD_REF(u8, work, 0x2) = FIELD_REF(u8, work, 0x2) + 1;
   }
-  func_801F34A0();
+  renderWorkVectorQuads();
 }

@@ -21,6 +21,8 @@ sources = [
     "src/bof3/world/advanceGatedHeight.c",
     "src/bof3/world/decrementGatedHeight.c",
     "src/bof3/world/prepareWorkRecordLookup1.c",
+    "src/bof3/world/loadEquipNameEntries2.c",
+    "src/bof3/world/renderSpriteMainRam2.c",
 ]
 support_sources = [
     "src/bof3/support/world03_area151_13_symbols.c",

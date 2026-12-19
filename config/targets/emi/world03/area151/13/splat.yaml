@@ -31,8 +31,10 @@ segments:
     - '@source: src/bof3/world/stateStatusResetGate8.c'
     - '@behavior: Reads the shared gate byte 0x801490C7 and, when that byte is zero, writes 2 to the shared mode byte 0x801448EC and then stores 0xFFFF into the shared status halfword 0x801490A8. The status store is present on both arms, so the halfword is written on every path.'
   - - 56
-    - asm
-    - func_801F2C38
+    - c
+    - loadEquipNameEntries
+    - '@source: src/bof3/world/loadEquipNameEntries2.c'
+    - '@behavior: Steers the overlay through the shared mode byte 0x801448EC. While it is 0 it starts the shared front-end helper 0x8015C088, probes the shared scroll pair 0x80145EC6/0x80145ECA through readMapCellCode, and on a 0xA1 code searches the seven stride-0x20 records at 0x801F5338 for the record whose first halfword equals 0x80143F10 and starts the signed halfword at its 0x80146870 column through func_80150224. Otherwise it walks the five code bytes at 0x801F5419: a 0xFF code ends the run; a nonzero flag byte at 0x80144FE4 for the code copies twelve bytes into the matching 0x20-byte record of 0x801490D8 from the local 0x801F5420 table for code 0x16 or from func_80165D48(0, code + 0x38) otherwise, while a zero flag fills those twelve bytes with 0x5C, and each walked record clears the byte at 0x801490E4 plus its offset; after the loop func_80150224 starts action 0x16. Every mode-0 path then writes 2 to the shared phase byte 0x80143BB0 and increments the mode byte. While the mode byte is 1 and the phase byte is not 2 it calls the shared func_8015C058 helper and clears 0x801448EB, the mode byte and 0x801448ED.'
   - - 604
     - asm
     - renderProjectScrollScratch
@@ -128,8 +130,10 @@ segments:
     - asm
     - renderAnchorQuadPanel
   - - 5172
-    - asm
-    - func_801F4034
+    - c
+    - renderSpriteMainRam
+    - '@source: src/bof3/world/renderSpriteMainRam2.c'
+    - '@behavior: Draws the two-entry sprite frame unless the shared display-enable byte 0x8014832E holds none of bits 0x1B: entry 4 of the local semi-transparent sprite emitter at 0x801F3948 at the two signed arguments and entry 5 at x + 0x80 with the same y, then the texture whose handle is the 0x80010000 main-RAM base plus offset-table entry 0, at (x + 4, y + 4) with colour 0 and flag 0xFF through func_8014F800. The three work-byte-3 handlers pass mode 0x5C and the signed work halfword 0x30 as the two arguments. Takes x and y and returns nothing.'
   - - 5348
     - c
     - dispatchFacingRun

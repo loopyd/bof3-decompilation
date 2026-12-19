@@ -14,7 +14,7 @@ extern u32 D_80145ECC;
  * ring angle. Its second argument is the halfword it stores into the descriptor
  * before that projection, and the third and fourth are the centre and rim
  * colour bytes. It takes no result the caller uses. */
-void func_801F2DB4(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
+void renderRadialTriangleFan(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
 
 /* @source 0x801F31F4
  * @behavior Effect step that draws this overlay's soft radial disc. It selects
@@ -23,7 +23,7 @@ void func_801F2DB4(VECTOR* pos, s16 arg1, u8 arg2, u8 arg3);
  *           through func_8014E5A0, then builds the shared three-word world
  *           position descriptor on its own frame: D_80145EC4, D_80145EC8 and
  *           D_80145ECC plus 0x800000. It hands that descriptor to
- *           func_801F2DB4 together with its signed argument, the centre colour
+ *           renderRadialTriangleFan together with its signed argument, the centre colour
  *           0x60 and the rim colour 0, so the fan fades from flat grey at the
  *           projected centre to black at the rim. Takes its signed halfword
  *           argument in $a0 and returns nothing; the callee loads its own
@@ -59,5 +59,5 @@ void renderPositionGouraudDisc(s16 arg0) {
   pos.vx = D_80145EC4;
   pos.vy = D_80145EC8;
   pos.vz = D_80145ECC + 0x800000u;
-  func_801F2DB4(&pos, arg0, 0x60, 0);
+  renderRadialTriangleFan(&pos, arg0, 0x60, 0);
 }
