@@ -8,7 +8,7 @@ from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
 from harness.pages.build import build_site
-from harness.pages.publish import build_revision, install_hook, pre_push, publish
+from harness.pages.publish import PagesPublisher, build_revision, install_hook
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,9 +37,9 @@ def run(args) -> int:
     if args.action == "install-hook":
         install_hook(root)
     elif args.action == "pre-push":
-        pre_push(root, args.remote, sys.stdin)
+        PagesPublisher(root=root, remote=args.remote).pre_push(sys.stdin)
     elif args.action == "publish":
-        publish(root, args.remote, args.revision)
+        PagesPublisher(root=root, remote=args.remote).publish(args.revision)
     elif args.action == "preview":
         build_revision(root, args.revision, args.output)
     elif args.action == "build":

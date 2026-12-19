@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from harness.common.paths import OUT_ROOT
-
 import fcntl
 import json
 import os
@@ -13,17 +11,18 @@ import tempfile
 from pathlib import Path
 
 from harness.common.logging import emit_text
+from harness.common.models import FrozenHarnessModel
+from harness.common.paths import OUT_ROOT
 from harness.pages.build import ASSETS
 
 
-def git(root: Path, *args: str, input: str | None = None, env=None) -> str:
+def git(root: Path, *args: str, input: str | None = None) -> str:
     result = subprocess.run(
         ["git", "-C", str(root), *args],
         input=input,
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        env=env,
     )
     if result.returncode:
         raise RuntimeError(f"git {args[0]} failed: {result.stderr.strip()}")
@@ -31,7 +30,9 @@ def git(root: Path, *args: str, input: str | None = None, env=None) -> str:
 
 
 def build_revision(root: Path, revision: str, output: Path) -> None:
-    revision = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
+    revision = git(
+        root, "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"
+    )
     output = output.resolve()
     scratch = root / OUT_ROOT / "pages"
     scratch.mkdir(parents=True, exist_ok=True)
@@ -66,35 +67,96 @@ def build_revision(root: Path, revision: str, output: Path) -> None:
             git(root, "worktree", "remove", "--force", str(checkout))
 
 
-def fetch_parent(root: Path, remote: str) -> str | None:
-    refs = git(root, "ls-remote", remote, "refs/heads/gh-pages")
-    if not refs:
-        return None
-    git(root, "fetch", "--no-tags", remote, "refs/heads/gh-pages")
-    return git(root, "rev-parse", "FETCH_HEAD")
+class PagesPublisher(FrozenHarnessModel):
+    root: Path
+    remote: str
+
+    def remote_head(self) -> str | None:
+        refs = git(self.root, "ls-remote", "--", self.remote, "refs/heads/gh-pages")
+        if not refs:
+            return None
+        fields = refs.split()
+        if len(fields) != 2 or fields[1] != "refs/heads/gh-pages":
+            raise ValueError("unexpected gh-pages ref response")
+        return fields[0]
+
+    def publish(self, revision: str) -> None:
+        revision = git(
+            self.root,
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            f"{revision}^{{commit}}",
+        )
+        scratch = self.root / OUT_ROOT / "pages"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with (scratch / "publish.lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise RuntimeError("another pages publication is running") from exc
+            parent = self.remote_head()
+            if parent:
+                git(
+                    self.root,
+                    "fetch",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    "--",
+                    self.remote,
+                    "refs/heads/gh-pages",
+                )
+                previous = json.loads(git(self.root, "show", f"{parent}:status.json"))
+                if previous.get("revision") == revision:
+                    emit_text("pages: pushed commit is already prepared")
+                    return
+            with tempfile.TemporaryDirectory(
+                prefix="publish-", dir=scratch
+            ) as directory:
+                output = Path(directory) / "site"
+                build_revision(self.root, revision, output)
+                commit = create_commit(self.root, output, revision, parent)
+                git(
+                    self.root,
+                    "push",
+                    "--",
+                    self.remote,
+                    f"{commit}:refs/heads/gh-pages",
+                )
+                if self.remote_head() != commit:
+                    raise RuntimeError(
+                        "remote gh-pages revision changed during publication"
+                    )
+                emit_text(
+                    f"pages: prepared gh-pages {commit[:12]} for main {revision[:12]}"
+                )
+
+    def pre_push(self, updates) -> None:
+        for update in updates:
+            fields = update.split()
+            if len(fields) != 4:
+                raise ValueError("malformed Git pre-push update")
+            _local_ref, revision, remote_ref, _old = fields
+            if remote_ref == "refs/heads/main" and set(revision) != {"0"}:
+                self.publish(revision)
 
 
 def create_commit(root: Path, output: Path, revision: str, parent: str | None) -> str:
     expected = {*ASSETS, "status.json", ".nojekyll"}
     if {path.name for path in output.iterdir()} != expected:
         raise ValueError("unexpected files in pages output")
-    index = output.parent / "git-index"
-    env = {**os.environ, "GIT_INDEX_FILE": str(index)}
-    git(root, "read-tree", "--empty", env=env)
-    for name in sorted(expected):
-        path = output / name
-        if path.is_symlink() or not path.is_file():
-            raise ValueError(f"not a regular site artifact: {name}")
-        blob = git(root, "hash-object", "-w", str(path))
-        git(
-            root,
-            "update-index",
-            "--add",
-            "--cacheinfo",
-            f"100644,{blob},{name}",
-            env=env,
-        )
-    tree = git(root, "write-tree", env=env)
+    paths = [output / name for name in sorted(expected)]
+    for path in paths:
+        if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+            raise ValueError(f"not a regular site artifact: {path.name}")
+    blobs = git(
+        root, "hash-object", "-w", "--", *(str(path.absolute()) for path in paths)
+    ).splitlines()
+    entries = "".join(
+        f"100644 blob {blob}\t{path.name}\n"
+        for path, blob in zip(paths, blobs, strict=True)
+    )
+    tree = git(root, "mktree", input=entries)
     parents = ["-p", parent] if parent else []
     return git(
         root,
@@ -103,46 +165,6 @@ def create_commit(root: Path, output: Path, revision: str, parent: str | None) -
         *parents,
         input=f"Publish decompilation status for {revision}\n",
     )
-
-
-def publish(root: Path, remote: str, revision: str) -> None:
-    revision = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
-    scratch = root / OUT_ROOT / "pages"
-    scratch.mkdir(parents=True, exist_ok=True)
-    with (scratch / "publish.lock").open("w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RuntimeError("another pages publication is running") from exc
-        parent = fetch_parent(root, remote)
-        if parent:
-            previous = json.loads(git(root, "show", f"{parent}:status.json"))
-            if previous.get("revision") == revision:
-                emit_text("pages: pushed commit is already prepared")
-                return
-        with tempfile.TemporaryDirectory(prefix="publish-", dir=scratch) as directory:
-            output = Path(directory) / "site"
-            build_revision(root, revision, output)
-            commit = create_commit(root, output, revision, parent)
-            git(root, "push", remote, f"{commit}:refs/heads/gh-pages")
-            actual = git(root, "ls-remote", remote, "refs/heads/gh-pages").split()[0]
-            if actual != commit:
-                raise RuntimeError(
-                    "remote gh-pages revision changed during publication"
-                )
-            emit_text(
-                f"pages: prepared gh-pages {commit[:12]} for main {revision[:12]}"
-            )
-
-
-def pre_push(root: Path, remote: str, updates) -> None:
-    for update in updates:
-        fields = update.split()
-        if len(fields) != 4:
-            raise ValueError("malformed Git pre-push update")
-        _local_ref, revision, remote_ref, _old = fields
-        if remote_ref == "refs/heads/main" and set(revision) != {"0"}:
-            publish(root, remote, revision)
 
 
 def install_hook(root: Path) -> None:

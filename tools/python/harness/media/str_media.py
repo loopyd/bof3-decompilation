@@ -1,7 +1,10 @@
+"""Inspect XA sectors, stage STR streams and verify converted media timing."""
+
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 from fractions import Fraction
 from pathlib import Path
 import shutil
@@ -9,9 +12,11 @@ import struct
 import subprocess
 from typing import Any
 
+from harness.common.models import FrozenHarnessModel
+
 
 XA_SECTOR_SIZE = 2336
-RAW_SECTOR_SIZE = 2352
+MAX_FRAME_GAPS = 1_000_000
 STR_MAGIC = b"\x60\x01\x01\x80"
 
 
@@ -23,10 +28,9 @@ def inspect_str(data: bytes) -> dict[str, Any]:
     audio: dict[tuple[int, int, int], int] = {}
     duplicate_subheader_errors: list[int] = []
     eof_sectors: list[int] = []
-    for sector_index in range(len(data) // XA_SECTOR_SIZE):
-        sector = data[
-            sector_index * XA_SECTOR_SIZE : (sector_index + 1) * XA_SECTOR_SIZE
-        ]
+    for start in range(0, len(data), XA_SECTOR_SIZE):
+        sector_index = start // XA_SECTOR_SIZE
+        sector = data[start : start + 20]
         if sector[:4] != sector[4:8]:
             duplicate_subheader_errors.append(sector_index)
         file_number, channel, submode, coding = sector[:4]
@@ -44,16 +48,22 @@ def inspect_str(data: bytes) -> dict[str, Any]:
     for frame, chunks in frames.items():
         counts = {count for _, count in chunks}
         expected = next(iter(counts)) if len(counts) == 1 else -1
-        if expected < 0 or sorted(chunk for chunk, _ in chunks) != list(
-            range(expected)
+        if expected != len(chunks) or any(
+            chunk != i for i, (chunk, _) in enumerate(sorted(chunks))
         ):
             incomplete_frames.append(frame)
     ordered_frames = sorted(frames)
-    frame_gaps = (
-        sorted(set(range(ordered_frames[0], ordered_frames[-1] + 1)) - set(frames))
-        if ordered_frames
-        else []
-    )
+    if (
+        ordered_frames
+        and ordered_frames[-1] - ordered_frames[0] + 1 - len(frames) > MAX_FRAME_GAPS
+    ):
+        raise ValueError("STR frame gap count exceeds the diagnostic limit")
+    frame_gaps = [
+        missing
+        for left, right in zip(ordered_frames, ordered_frames[1:])
+        if right != left + 1
+        for missing in range(left + 1, right)
+    ]
 
     audio_streams = []
     for (file_number, channel, coding), sector_count in sorted(audio.items()):
@@ -91,22 +101,55 @@ def _bcd(value: int) -> int:
     return (value // 10) * 16 + value % 10
 
 
-def raw_sector_bytes(data: bytes) -> bytes:
-    inspection = inspect_str(data)
-    sync = b"\x00" + b"\xff" * 10 + b"\x00"
-    output = bytearray(int(inspection["sector_count"]) * RAW_SECTOR_SIZE)
-    for sector_index in range(int(inspection["sector_count"])):
-        lba = sector_index + 150
-        header = sync + bytes(
-            (_bcd(lba // 4500), _bcd((lba // 75) % 60), _bcd(lba % 75), 2)
+class StrStream(FrozenHarnessModel):
+    source: Path
+    data: bytes
+
+    @classmethod
+    def read(cls, source: Path) -> StrStream:
+        return cls(source=source, data=source.read_bytes())
+
+    def stage(self, output_dir: Path) -> dict[str, Any]:
+        result = inspect_str(self.data)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        wrapper = output_dir / f"{self.source.stem}.raw.str"
+        _check_destination(wrapper, self.source)
+        _check_destination(output_dir / "validation.json", self.source)
+        sync = b"\x00" + b"\xff" * 10 + b"\x00"
+        view = memoryview(self.data)
+        with wrapper.open("wb", buffering=1024 * 1024) as stream:
+            for sector_index in range(result["sector_count"]):
+                lba = sector_index + 150
+                stream.write(
+                    sync
+                    + bytes(
+                        (_bcd(lba // 4500), _bcd(lba // 75 % 60), _bcd(lba % 75), 2)
+                    )
+                )
+                start = sector_index * XA_SECTOR_SIZE
+                stream.write(view[start : start + XA_SECTOR_SIZE])
+        result.update(
+            schema="harness.str-validation/v1",
+            source=str(self.source),
+            source_sha256=hashlib.sha256(self.data).hexdigest(),
+            wrapper=str(wrapper),
+            status="observed",
         )
-        source_start = sector_index * XA_SECTOR_SIZE
-        output_start = sector_index * RAW_SECTOR_SIZE
-        output[output_start : output_start + 16] = header
-        output[output_start + 16 : output_start + RAW_SECTOR_SIZE] = data[
-            source_start : source_start + XA_SECTOR_SIZE
-        ]
-    return bytes(output)
+        return result
+
+
+def _check_destination(destination: Path, *inputs: Path) -> None:
+    if destination.is_symlink():
+        raise ValueError(f"symlink media output: {destination}")
+    if destination.exists() and (
+        not destination.is_file() or destination.stat().st_nlink != 1
+    ):
+        raise ValueError(f"unsafe media output: {destination}")
+    for path in inputs:
+        if destination.resolve() == path.resolve() or (
+            destination.exists() and path.exists() and destination.samefile(path)
+        ):
+            raise ValueError(f"media output would overwrite an input: {destination}")
 
 
 def _probe(path: Path, ffprobe: str) -> dict[str, Any]:
@@ -162,23 +205,12 @@ def validate_str(
     expected_fps: float | None = None,
     ffprobe: str | None = None,
 ) -> dict[str, Any]:
-    data = source.read_bytes()
-    result = inspect_str(data)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    wrapper = output_dir / f"{source.stem}.raw.str"
-    wrapper.write_bytes(raw_sector_bytes(data))
-    result.update(
-        {
-            "schema": "harness.str-validation/v1",
-            "source": str(source),
-            "source_sha256": hashlib.sha256(data).hexdigest(),
-            "wrapper": str(wrapper),
-            "status": "observed",
-        }
-    )
+    if expected_fps is not None and (
+        not math.isfinite(expected_fps) or expected_fps <= 0
+    ):
+        raise ValueError("expected FPS must be greater than zero and finite")
+    result = StrStream.read(source).stage(output_dir)
     if expected_fps is not None:
-        if expected_fps <= 0:
-            raise ValueError("expected FPS must be greater than zero")
         primary_audio = result["audio_streams"][0] if result["audio_streams"] else None
         video_duration = result["frame_count"] / expected_fps
         audio_duration = (
@@ -205,7 +237,7 @@ def validate_str(
             "pass" if delta is not None and delta <= tolerance else "fail"
         )
     if ffprobe:
-        result["ffprobe"] = _probe(wrapper, ffprobe)
+        result["ffprobe"] = _probe(Path(result["wrapper"]), ffprobe)
     manifest = output_dir / "validation.json"
     manifest.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     result["manifest"] = str(manifest)
@@ -221,11 +253,21 @@ def convert_str(
     ffmpeg: str | None = None,
     ffprobe: str | None = None,
 ) -> dict[str, Any]:
-    if fps <= 0:
-        raise ValueError("FPS must be greater than zero")
+    if not math.isfinite(fps) or fps <= 0:
+        raise ValueError("FPS must be greater than zero and finite")
     ffmpeg = ffmpeg or shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("ffmpeg is required for STR conversion")
+    destination = output or output_dir / f"{source.stem}_{fps:g}fps.mkv"
+    manifest = output_dir / "conversion.json"
+    _check_destination(manifest, source)
+    _check_destination(
+        destination,
+        source,
+        output_dir / f"{source.stem}.raw.str",
+        output_dir / "validation.json",
+        manifest,
+    )
     validation = validate_str(source, output_dir, expected_fps=fps)
     primary_audio = (
         validation["audio_streams"][0] if validation["audio_streams"] else None
@@ -237,7 +279,6 @@ def convert_str(
     decoded_samples = int(primary_audio["samples"])
     pad_samples = max(0, round(video_duration * sample_rate) - decoded_samples)
     final_audio_samples = decoded_samples + pad_samples
-    destination = output or output_dir / f"{source.stem}_{fps:g}fps.mkv"
     destination.parent.mkdir(parents=True, exist_ok=True)
     ffprobe = ffprobe or shutil.which("ffprobe")
     source_probe = _probe(Path(validation["wrapper"]), ffprobe) if ffprobe else None
@@ -362,7 +403,6 @@ def convert_str(
             "status": "pass" if timing_pass else "fail",
         }
         result["status"] = "pass" if timing_pass else "fail"
-    manifest = output_dir / "conversion.json"
     manifest.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     result["manifest"] = str(manifest)
     return result
