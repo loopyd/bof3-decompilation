@@ -97,7 +97,7 @@ def expanded_function(fragment: str, record: FunctionRecord) -> tuple[str, str]:
 
 
 def bind_expanded_members(
-    root: Path, source: Path, preprocessed_text: str
+    root: Path, source: Path, preprocessed_text: str, *, manifests=None
 ) -> dict[int, ExpandedFunction]:
     """Require one reviewed emitted function for each authored metadata record."""
     root, source = root.resolve(), source.resolve()
@@ -105,7 +105,7 @@ def bind_expanded_members(
         raise ValueError("configured preprocessing output exceeds the size limit")
     text = read_source(source)
     records = parse_function_records(text, validate_progress=False)
-    manifest = owning_manifest(root, source)
+    manifest = owning_manifest(root, source, manifests=manifests)
     if not records or manifest is None:
         raise ValueError(
             "expanded functions require metadata and explicit target ownership"
@@ -185,12 +185,14 @@ def preprocess_source_with_programs(root: Path, source: Path) -> tuple[str, dict
     return content.decode("utf-8"), programs
 
 
-def expand_function_members(root: Path, source: Path) -> dict[int, ExpandedFunction]:
+def expand_function_members(
+    root: Path, source: Path, *, manifests=None
+) -> dict[int, ExpandedFunction]:
     """Return fresh configured implementations for naming or native validation."""
     root, source = root.resolve(), source.resolve()
     before = read_source(source)
     expanded = preprocess_source(root, source)
-    members = bind_expanded_members(root, source, expanded)
+    members = bind_expanded_members(root, source, expanded, manifests=manifests)
     if read_source(source) != before:
         raise ValueError("source changed during configured expansion")
     return members

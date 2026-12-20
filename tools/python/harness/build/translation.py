@@ -44,14 +44,15 @@ def prepare_translation(
     from harness.domain.sources import compiled_symbol_name, owning_manifest
     from .sections import partition_assembly
 
+    manifests = load_target_manifests(root)
     if count == 1:
-        manifest = owning_manifest(root, source)
+        manifest = owning_manifest(root, source, manifests=manifests)
         if manifest is not None:
             if dispatch is None:
                 raise ValueError(
                     "translation expansion requires an active configured compiler invocation"
                 )
-            expand_function_members(root, source)
+            expand_function_members(root, source, manifests=manifests)
             dispatch.validate()
             name = compiled_symbol_name(
                 root, source, parse_source_tag(text), manifest=manifest
@@ -67,12 +68,12 @@ def prepare_translation(
     dispatch.validate()
     records = parse_function_records(text, validate_progress=False)
     if expand:
-        expand_function_members(root, source)
+        expand_function_members(root, source, manifests=manifests)
         dispatch.validate()
     relative = source.relative_to(root.resolve()).as_posix()
     owners = [
         manifest
-        for manifest in load_target_manifests(root).values()
+        for manifest in manifests.values()
         if relative in manifest.sources + manifest.support_sources
     ]
     if len(owners) != 1:
