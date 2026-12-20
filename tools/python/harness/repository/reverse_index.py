@@ -625,6 +625,18 @@ class ReverseIndexRepository(
             (pattern, sql_limit),
         )
 
+    def outgoing_call_rows(self, functions: list[str]):
+        for start in range(0, len(functions), 450):
+            batch = functions[start : start + 450]
+            marks = ",".join("?" for _ in batch)
+            yield from self.rows(
+                "SELECT caller, callee, callsite, NULL AS target_address, 'snapshot' AS kind "
+                f"FROM calls WHERE caller IN ({marks}) UNION ALL "
+                "SELECT caller, NULL, callsite, target_address, kind FROM unresolved_calls "
+                f"WHERE caller IN ({marks}) ORDER BY caller, callsite, callee, target_address, kind",
+                (*batch, *batch),
+            )
+
     def call_edges_for(self, selector: str, *, incoming: bool) -> list[tuple]:
         where = "caller = ? OR callee = ?" if incoming else "caller = ?"
         operands = (selector, selector) if incoming else (selector,)

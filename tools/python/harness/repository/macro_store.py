@@ -326,22 +326,15 @@ class MacroRepositoryMixin:
             for row in rows
         ]
 
-    def function_address(self, function_id: str) -> int:
-        rows = self.rows("SELECT address FROM functions WHERE id = ?", (function_id,))
-        if not rows:
-            raise ValueError(f"missing indexed function: {function_id}")
-        return int(rows[0]["address"])
-
-    def function_data_shape(self, function_id: str) -> list[tuple[Any, ...]]:
-        rows = self.rows(
-            "SELECT source, access_kind, opcode, address FROM data_references "
-            "WHERE function_id = ? ORDER BY source, access_kind, opcode, address",
-            (function_id,),
-        )
-        return [
-            (row["source"], row["access_kind"], row["opcode"], row["address"])
-            for row in rows
-        ]
+    def similarity_references(self, functions: list[str]):
+        for start in range(0, len(functions), 500):
+            batch = functions[start : start + 500]
+            marks = ",".join("?" for _ in batch)
+            yield from self.rows(
+                "SELECT function_id, source, access_kind, opcode, address FROM data_references "
+                f"WHERE function_id IN ({marks}) ORDER BY function_id, source, access_kind, opcode, address",
+                batch,
+            )
 
     def target_rows(self) -> list[tuple[str, str, int]]:
         return [

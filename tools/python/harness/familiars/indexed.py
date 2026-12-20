@@ -16,6 +16,19 @@ class IndexedCall(HarnessRecord):
     provenance: str
 
 
+def outgoing_calls(repository, selectors: list[str]):
+    """Project outgoing resolved and unresolved edges in bounded batches."""
+    for row in repository.outgoing_call_rows(selectors):
+        callee = row["callee"]
+        yield IndexedCall(
+            row["caller"],
+            callee,
+            row["callsite"],
+            parse_function_id(callee).address if callee else row["target_address"],
+            row["kind"],
+        )
+
+
 def indexed_calls(
     repository, selector: str, *, incoming: bool = True
 ) -> tuple[IndexedCall, ...]:
