@@ -1,6 +1,6 @@
 {
   "provider": "ninerouter",
-  "model": "qwen-combo",
+  "model": "gpt-combo",
   "disabled": false,
   "oracle": {
     "enabled": true,
