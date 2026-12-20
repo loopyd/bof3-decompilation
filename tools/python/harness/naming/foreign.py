@@ -1232,10 +1232,10 @@ def verify_combined_edit(
         for program in headers["programs"]:
             if program not in census_programs:
                 census_programs.append(program)
-        independent_owners = {owner for owner, _ in independent} | {
-            owner for owner, _, _ in aliases
+        original_paths = {
+            destination: source for source, destination in planned.moves.items()
         }
-        for phase in headers["phases"].values():
+        for phase_name, phase in headers["phases"].items():
             for owner, coverage in phase.items():
                 if (
                     (scratch or isolated_fields)
@@ -1244,10 +1244,11 @@ def verify_combined_edit(
                 ):
                     continue
                 sources.setdefault(owner, set())
-                if owner in independent_owners or isolated_fields:
-                    support_sources.setdefault(owner, set()).update(
-                        row["source"] for row in coverage["companion_build_coverage"]
-                    )
+                for companion in coverage["companion_build_coverage"]:
+                    source = companion["source"]
+                    if phase_name == "post":
+                        source = original_paths.get(source, source)
+                    support_sources.setdefault(owner, set()).add(source)
                 selectors.setdefault(owner, set()).update(
                     coverage["required_selectors"]
                 )

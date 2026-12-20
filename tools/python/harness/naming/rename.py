@@ -171,6 +171,7 @@ def _resolve(
     new: str,
     *,
     manifests=None,
+    census=None,
     group: frozenset[str] = frozenset(),
     independent_objects: bool = False,
     allow_noop: bool = False,
@@ -243,7 +244,7 @@ def _resolve(
                 )
                 break
     _collect_paths(plan, root, manifest)
-    _check_consumers(plan, root, target, old, independent_objects)
+    _check_consumers(plan, root, target, old, independent_objects, census)
     if allocate:
         _allocate_filenames([plan], root)
     return plan
@@ -924,11 +925,16 @@ def _local_same_spelling(
 
 
 def _check_consumers(
-    plan: RenamePlan, root: Path, target: str, old: str, independent_objects: bool
+    plan: RenamePlan,
+    root: Path,
+    target: str,
+    old: str,
+    independent_objects: bool,
+    census=None,
 ) -> None:
     try:
         manifests = load_manifests_for(plan)
-        index = _census(root, manifests)
+        index = census() if census is not None else _census(root, manifests)
         coordinated = independent_objects or bool(plan.group and plan.source)
 
         @cache
@@ -1211,6 +1217,11 @@ def _batch_rows(
 def _batch_plans(root, singles, groups):
     """Resolve against one inventory and reserve each destination across the batch."""
     manifests = load_target_manifests(root) if singles or groups else {}
+
+    @cache
+    def census():
+        return _census(root, manifests)
+
     # A raw address may name distinct storage in the executable and an overlay.
     # Only mutual edits qualify. Preview and apply both verify the original images.
     pairs = {}
@@ -1254,6 +1265,7 @@ def _batch_plans(root, singles, groups):
             old,
             new,
             manifests=manifests,
+            census=census,
             group=table_groups.get(old, image_groups.get(old, frozenset())),
             independent_objects=target in table_groups.get(old, ()),
             allow_noop=anchor,
@@ -1268,6 +1280,7 @@ def _batch_plans(root, singles, groups):
                 group["new"],
                 group["members"],
                 manifests=manifests,
+                census=census,
                 allocate=False,
             )
         )
@@ -1424,6 +1437,7 @@ def _group_plans(
     selections: list[tuple[str, str]],
     *,
     manifests=None,
+    census=None,
     allocate: bool = True,
     max_files: int | None = None,
     max_targets: int | None = None,
@@ -1434,6 +1448,8 @@ def _group_plans(
     )
     if manifests is None:
         manifests = load_target_manifests(root)
+    if census is None:
+        census = cache(lambda: _census(root, manifests))
     plans = [
         _resolve(
             root,
@@ -1441,6 +1457,7 @@ def _group_plans(
             old,
             new,
             manifests=manifests,
+            census=census,
             group=targets,
             allow_noop=True,
             allocate=False,
