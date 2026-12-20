@@ -127,7 +127,7 @@ Subcommands:
 Request:
 
 ```json
-[{"analysis query":{"command":"describe","function":"exe/logo@0xADDRESS"}}]
+[{"analysis query":{"command":"status"}}]
 ```
 
 ## readiness
@@ -153,7 +153,7 @@ research function/global conflicts without the reverse index.
 Owner: `harness.commands.boundary` entry `main` kind `label`.
 
 Fields:
-- `selectors` (str)
+- `selectors` (list[str])
 - `probe_textbin` (flag)
 - `json` (flag)
 - `output` (str)
@@ -161,7 +161,7 @@ Fields:
 Request:
 
 ```json
-[{"analysis boundary":{"selectors":"value"}}]
+[{"analysis boundary":{"selectors":["exe/logo@0x801CE758"]}}]
 ```
 
 ## scan
@@ -171,14 +171,14 @@ scan an image for structured data.
 Owner: `harness.commands.data_scan` entry `main` kind `label`.
 
 Fields:
-- `targets` (str)
+- `targets` (list[str])
 - `json` (flag)
 - `all` (flag)
 
 Request:
 
 ```json
-[{"analysis scan":{"targets":"value"}}]
+[{"analysis scan":{"targets":["exe/logo"]}}]
 ```
 
 ## data-labels
@@ -188,14 +188,14 @@ flag asm subsegments whose bytes are decisively data.
 Owner: `harness.analysis.datalabels` entry `main` kind `label`.
 
 Fields:
-- `targets` (str)
+- `targets` (list[str])
 - `json` (flag)
 - `check` (flag)
 
 Request:
 
 ```json
-[{"analysis data-labels":{"targets":"value"}}]
+[{"analysis data-labels":{"targets":["exe/logo"]}}]
 ```
 
 ## data-candidates
@@ -205,14 +205,14 @@ rank unlifted asm ranges that look like data, not functions.
 Owner: `harness.analysis.datacandidates` entry `main` kind `label`.
 
 Fields:
-- `targets` (str)
+- `targets` (list[str])
 - `json` (flag)
 - `limit` (int, default=200)
 
 Request:
 
 ```json
-[{"analysis data-candidates":{"targets":"value"}}]
+[{"analysis data-candidates":{"targets":["exe/logo"]}}]
 ```
 
 ## carve
@@ -231,7 +231,7 @@ Fields:
 Request:
 
 ```json
-[{"analysis carve":{"selector":"exe/logo@0xADDRESS","range":"value"}}]
+[{"analysis carve":{"selector":"exe/logo@0x801CE758","range":"0x758:0x760"}}]
 ```
 
 ## scratchpad
@@ -253,7 +253,7 @@ Subcommands:
 Request:
 
 ```json
-[{"analysis scratchpad":{"command":"share","function":"exe/logo@0xADDRESS"}}]
+[{"analysis scratchpad":{"command":"preview","function":"exe/logo@0x801CE758"}}]
 ```
 
 ## rz-project
@@ -274,12 +274,12 @@ Subcommands:
   - `target` (str, required)
 - `query`:
   - `target` (str, required)
-  - `execute` (str, required)
+  - `execute` (list[str], required)
 
 Request:
 
 ```json
-[{"analysis rz-project":{"command":"open","target":"exe/logo"}}]
+[{"analysis rz-project":{"command":"status","target":"exe/logo"}}]
 ```
 
 ## rizin
@@ -289,12 +289,12 @@ run the pinned local Rizin analyzer.
 Owner: `harness.commands.tool` entry `main` kind `fixed` name `rizin`.
 
 Fields:
-- `arguments` (list[str], forwarded to fixed tool)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"analysis rizin":{"arguments":["--help"]}}]
+[{"analysis rizin":{"arguments":["-v"]}}]
 ```
 
 ## spimdisasm
@@ -304,12 +304,12 @@ run the pinned spimdisasm disassembler.
 Owner: `harness.commands.tool` entry `main` kind `fixed` name `spimdisasm`.
 
 Fields:
-- `arguments` (list[str], forwarded to fixed tool)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"analysis spimdisasm":{"arguments":["--help"]}}]
+[{"analysis spimdisasm":{"arguments":["--version"]}}]
 ```
 
 ## machinecode
@@ -330,5 +330,5 @@ Fields:
 Request:
 
 ```json
-[{"analysis machinecode":{"source":"CMakeLists.txt","address":"0x80010000"}}]
+[{"analysis machinecode":{"source":"out/example.bin","address":"0x80010000"}}]
 ```

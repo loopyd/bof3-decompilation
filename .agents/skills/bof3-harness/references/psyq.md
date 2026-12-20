@@ -14,7 +14,7 @@ Fields:
 Request:
 
 ```json
-[{"psyq scan":{"all":"true"}}]
+[{"psyq scan":{"all":true}}]
 ```
 
 ## calls
@@ -29,7 +29,7 @@ Fields:
 Request:
 
 ```json
-[{"psyq calls":{"all":"true"}}]
+[{"psyq calls":{"all":true}}]
 ```
 
 ## proposal
@@ -44,7 +44,7 @@ Fields:
 Request:
 
 ```json
-[{"psyq proposal":{"all":"true"}}]
+[{"psyq proposal":{"all":true}}]
 ```
 
 ## import
@@ -64,5 +64,5 @@ Fields:
 Request:
 
 ```json
-[{"psyq import":{"version":"value"}}]
+[{"psyq import":{"version":"4.7"}}]
 ```

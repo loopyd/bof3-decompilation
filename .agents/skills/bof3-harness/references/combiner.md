@@ -16,7 +16,7 @@ Subcommands:
 - `check`:
   - `target` (str, required)
   - `json` (flag)
-  - `selectors` (str)
+  - `selectors` (list[str])
 
 Request:
 

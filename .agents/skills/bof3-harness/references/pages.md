@@ -28,5 +28,5 @@ Subcommands:
 Request:
 
 ```json
-[{"pages":{"command":"build","revision":"value","output":"out/text-export"}}]
+[{"pages":{"command":"preview","revision":"HEAD","output":"out/text-export"}}]
 ```

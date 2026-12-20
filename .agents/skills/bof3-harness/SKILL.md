@@ -11,15 +11,16 @@ metadata:
 
 # BOF3 harness
 
-Project agents: load applicable assigned skills once. Before discovery run `bin/harness context <role>` exactly as written with your own role, once. This is the only argv exception. No `cd`, pipes, redirects, JSON or reference reads for startup. Reuse the prefill; stop and report failures.
-
-After startup, pipe JSON to `bin/harness`. Use the linked node for missing fields only. No CLI probing, guessed options, repeated discovery or full context reloads. Refill only missing or stale evidence.
-
+Load applicable assigned skills once. Startup is not discovery: run `bin/harness context <role>` once with your own role, no `cd`, redirects or pipes. This is the only argv exception. Stop and report startup failures.
 ## Invocation contract
-
-- JSON batch: send a JSON array of single-key objects to `bin/harness --json-stdin` or stdin; each key is `<domain> <command>` (or `<domain>` for passthrough), and its value is the node's ActionInput field map.
-- Request array shape: `[{"<domain> <command>": {"field_name": "value"}}]`; receive an ordered JSON array of ActionOutput envelopes.
-- References: one file per active domain in `references/`; link a node as `references/<domain>.md#<action>`.
+After startup use JSON stdin only. No CLI probing, guessed options or repeated discovery. Refill only missing or stale evidence.
+Use `domain action` keys (`domain` for passthrough). Pipe one item or batch independent actions:
+```sh
+printf '%s\n' '[{"build prelude":{"json":true}}]' | bin/harness
+printf '%s\n' '[{"skill generate":{"check":true}},{"build prelude":{"json":true}}]' | bin/harness
+```
+- Use the linked reference and verified inputs. Examples grant no write or publication authority.
+- Search Hindsight before rediscovery. Verify and credit relevant facts. Coordinate durable corrections with the parent; never store secrets.
 - `ActionInput` (`harness.common.config.ActionInput`, Pydantic v2): parser-defined extras from node `Fields` are allowed.
   - `json: bool = False`
 - `ActionOutput` (`harness.common.config.ActionOutput`, frozen Pydantic v2):
@@ -29,9 +30,8 @@ After startup, pipe JSON to `bin/harness`. Use the linked node for missing field
   - `stdout: str | None = None`
   - `stderr: str | None = None`
   - `result: Any = None`
-- Invalid batch input, unknown nodes or invalid field values return `exit_code: 2` with `status: "error"` and diagnostics. Action failures keep nonzero exits and stderr diagnostics.
-- For nodes with `Subcommands`, set `command` to the selected subcommand and supply its fields. Opaque external CLI nodes use an `arguments` list forwarded to the owner.
-- Owner `kind`: `label` runs the handler; `passthrough` forwards action token and remaining args; `fixed` forwards fixed tool `name`. Owner output is captured on stdout/stderr; JSON-pipe handlers leave `result` null.
+- Invalid envelopes, duplicate keys, unknown nodes or field-shape errors: one error object, exit 2, no execution. Otherwise inspect each ordered envelope, including stderr. Decode stdout only when the owner emits JSON; result stays null.
+- First failure sets exit. Interruption or uncertain cleanup stops later items. Never blindly replay. Use `command` for subcommands, `arguments` arrays for opaque tools and booleans for flags.
 
 ## Active registry nodes
 

@@ -63,6 +63,13 @@ def _actions(parser: argparse.ArgumentParser):
 
 
 def _type_name(action) -> str:
+    if (
+        isinstance(action, argparse._AppendAction)
+        or action.nargs in ("*", "+", argparse.REMAINDER)
+        or type(action.nargs) is int
+        and action.nargs > 0
+    ):
+        return "list[str]"
     if action.nargs == 0:
         return "flag"
     tp = action.type
@@ -79,7 +86,7 @@ def _meta(action) -> str:
     parts = [_type_name(action)]
     if action.option_strings and action.required:
         parts.append("required")
-    if not action.option_strings and action.nargs not in ("?", "*"):
+    if not action.option_strings and action.nargs not in ("?", "*", argparse.REMAINDER):
         parts.append("required")
     choices = getattr(action, "choices", None)
     if choices and not isinstance(choices, argparse._SubParsersAction):
@@ -116,16 +123,36 @@ def field_lines(parser: argparse.ArgumentParser | None) -> list[str]:
     return lines
 
 
-def _sample(action) -> str:
+def _sample(action):
     choices = getattr(action, "choices", None)
     if choices:
         return str(list(choices)[0])
     name = action.dest
+    if action.nargs == 0:
+        return not isinstance(action, argparse._StoreFalseAction)
+    if action.type is int:
+        return 1
+    if action.type is float:
+        return 1.0
     preferred = {
         "target": "exe/logo",
-        "source": "CMakeLists.txt" if action.type is pathlib.Path else "exe/logo",
-        "selector": "exe/logo@0xADDRESS",
-        "function": "exe/logo@0xADDRESS",
+        "source": "src/bof3/boot/noopHandler.c"
+        if action.type is pathlib.Path
+        else "exe/logo@0x801CE758",
+        "selector": "exe/logo@0x801CE758",
+        "selectors": ["exe/logo@0x801CE758"],
+        "function": "exe/logo@0x801CE758",
+        "targets": ["exe/logo"],
+        "range": "0x758:0x760",
+        "variants": ["out/candidate.c"],
+        "revision": "HEAD",
+        "object": "out/example.o",
+        "entry_symbol": "noopHandler",
+        "version": "4.7",
+        "out": "out/validation.json",
+        "request": "out/request.json",
+        "diagnosis": "out/diagnosis.json",
+        "proposal": "out/proposal.json",
         "old": "old_name",
         "new": "new_name",
         "path": "out/example",
@@ -143,21 +170,17 @@ def _sample(action) -> str:
     }
     if name in preferred:
         return preferred[name]
-    if action.nargs == 0:
-        return "true"
-    if action.type is int:
-        return "1"
-    if action.type is float:
-        return "1.0"
+    if name.startswith("expected_"):
+        return "REPLACE_WITH_VERIFIED_SHA256"
     type_name = getattr(action.type, "__name__", "").lower()
     if "int" in type_name:
         return "1"
     if "float" in type_name:
         return "1.0"
-    return "value"
+    return name.upper()
 
 
-def _example_fields(parser: argparse.ArgumentParser) -> dict[str, str]:
+def _example_fields(parser: argparse.ArgumentParser) -> dict:
     actions = list(_actions(parser))
     required = [
         action
@@ -176,7 +199,14 @@ def _example_fields(parser: argparse.ArgumentParser) -> dict[str, str]:
         None,
     )
     if subparsers is not None:
-        name = next(iter(subparsers.choices))
+        name = next(
+            (
+                key
+                for key in ("list", "status", "preview", "check")
+                if key in subparsers.choices
+            ),
+            next(iter(subparsers.choices)),
+        )
         result = {"command": name, **_example_fields(subparsers.choices[name])}
     return result
 
@@ -187,7 +217,12 @@ def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
 
         fields = {"arguments": EXAMPLE_ARGUMENTS[node]}
     else:
-        fields = _example_fields(parser)
+        from harness.common.examples import EXAMPLE_FIELDS
+
+        fields = (
+            EXAMPLE_FIELDS[node] if node in EXAMPLE_FIELDS else _example_fields(parser)
+        )
+    argv_from_fields(parser, node, fields)
     return json.dumps([{node: fields}], separators=(",", ":"))
 
 

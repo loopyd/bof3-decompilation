@@ -9,7 +9,7 @@ Cargo build; optionally run a Rust audio operation.
 Owner: `harness.commands.audio` entry `build_main` kind `label`.
 
 Fields:
-- `arguments` (str, required)
+- `arguments` (list[str])
 
 Request:
 
@@ -29,7 +29,7 @@ Fields:
 Request:
 
 ```json
-[{"audio package":{"output":"out/text-export"}}]
+[{"audio package":{"output":"out/audio-source.zip"}}]
 ```
 
 ## index

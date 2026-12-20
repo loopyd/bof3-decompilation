@@ -16,5 +16,5 @@ Fields:
 Request:
 
 ```json
-[{"cleanup":{"dry_run":"true"}}]
+[{"cleanup":{"dry_run":true}}]
 ```

@@ -16,7 +16,7 @@ Fields:
 Request:
 
 ```json
-[{"decomp diagnose":{"request":"value","expected_request_digest":"value","output":"out/text-export"}}]
+[{"decomp diagnose":{"request":"out/request.json","expected_request_digest":"REPLACE_WITH_VERIFIED_SHA256","output":"out/text-export"}}]
 ```
 
 ## audit
@@ -36,5 +36,5 @@ Fields:
 Request:
 
 ```json
-[{"decomp audit":{"diagnosis":"value","proposal":"value","expected_diagnosis_digest":"value","expected_proposal_sha256":"value","output":"out/text-export"}}]
+[{"decomp audit":{"diagnosis":"out/diagnosis.json","proposal":"out/proposal.json","expected_diagnosis_digest":"REPLACE_WITH_VERIFIED_SHA256","expected_proposal_sha256":"REPLACE_WITH_VERIFIED_SHA256","output":"out/text-export"}}]
 ```

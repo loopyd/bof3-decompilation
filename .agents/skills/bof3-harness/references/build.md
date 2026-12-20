@@ -12,7 +12,7 @@ Fields:
 Request:
 
 ```json
-[{"build":{"selector":"exe/logo@0xADDRESS"}}]
+[{"build":{"selector":"exe/logo@0x801CE758"}}]
 ```
 
 ## payload
@@ -54,7 +54,7 @@ Subcommands:
 Request:
 
 ```json
-[{"build variants":{"command":"list","validate":"true"}}]
+[{"build variants":{"command":"list","validate":false}}]
 ```
 
 ## object
@@ -73,7 +73,7 @@ Fields:
 Request:
 
 ```json
-[{"build object":{"object":"value","entry_symbol":"value"}}]
+[{"build object":{"object":"out/example.o","entry_symbol":"noopHandler"}}]
 ```
 
 ## prelude
@@ -89,5 +89,5 @@ Fields:
 Request:
 
 ```json
-[{"build prelude":{"output":"out/text-export"}}]
+[{"build prelude":{"json":true}}]
 ```

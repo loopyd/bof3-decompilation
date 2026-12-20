@@ -8,14 +8,14 @@ Owner: `harness.commands.agent` entry `main` kind `passthrough`.
 
 Fields:
 - `role` (str, choices=agents,bof3-cleaner,bof3-lifter,bof3-macro,bof3-namer,bof3-reviewer,classifier,cleanup,oracle,planner,psx-emulator,researcher,reverse,review,reviewer,scout,worker, default='agents')
-- `scope` (str)
+- `scope` (list[str])
 - `section` (str)
-- `lead` (str, default=[])
-- `rename_to` (str)
+- `lead` (list[str], default=[])
+- `rename_to` (list[str])
 - `mode` (str, choices=stable,compatibility, default='stable')
 
 Request:
 
 ```json
-[{"context":{"role":"agents"}}]
+[{"context":{"role":"bof3-lifter","section":".agents/skills/bof3-re/references/target-contract.md"}}]
 ```

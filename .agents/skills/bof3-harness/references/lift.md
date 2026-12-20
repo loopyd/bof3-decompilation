@@ -17,7 +17,7 @@ Fields:
 Request:
 
 ```json
-[{"lift asm-diff":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift asm-diff":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## asm-compare
@@ -33,7 +33,7 @@ Fields:
 Request:
 
 ```json
-[{"lift asm-compare":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift asm-compare":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## byte-match
@@ -50,7 +50,7 @@ Fields:
 Request:
 
 ```json
-[{"lift byte-match":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift byte-match":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## m2c
@@ -63,12 +63,12 @@ Fields:
 - `function` (str)
 - `void` (flag)
 - `out` (str)
-- `context` (str, default=[])
+- `context` (list[str], default=[])
 
 Request:
 
 ```json
-[{"lift m2c":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift m2c":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## m2ctx
@@ -85,7 +85,7 @@ Fields:
 Request:
 
 ```json
-[{"lift m2ctx":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift m2ctx":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## promote
@@ -103,7 +103,7 @@ Fields:
 Request:
 
 ```json
-[{"lift promote":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift promote":{"function":"exe/logo@0x801CE758","candidate":"src/bof3/boot/noopHandler.c"}}]
 ```
 
 ## flag-search
@@ -121,7 +121,7 @@ Fields:
 Request:
 
 ```json
-[{"lift flag-search":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift flag-search":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## permute
@@ -161,7 +161,7 @@ Fields:
 Request:
 
 ```json
-[{"lift permute":{"source":"CMakeLists.txt"}}]
+[{"lift permute":{"source":"exe/logo@0x801CE758"}}]
 ```
 
 ## status
@@ -176,12 +176,12 @@ Fields:
 - `no_cache` (flag)
 - `coverage_only` (flag)
 - `out` (Path)
-- `targets` (str)
+- `targets` (list[str])
 
 Request:
 
 ```json
-[{"lift status":{"json":"true"}}]
+[{"lift status":{"targets":["exe/logo"],"json":true}}]
 ```
 
 ## companion-check
@@ -196,7 +196,7 @@ Fields:
 Request:
 
 ```json
-[{"lift companion-check":{"function":"exe/logo@0xADDRESS"}}]
+[{"lift companion-check":{"function":"exe/logo@0x801CE758"}}]
 ```
 
 ## gate
@@ -206,14 +206,14 @@ run the combined per-selector native gates.
 Owner: `harness.commands.gate` entry `main` kind `label`.
 
 Fields:
-- `selectors` (str)
+- `selectors` (list[str])
 - `target_id` (str)
 - `naming_check` (Path)
 
 Request:
 
 ```json
-[{"lift gate":{"selectors":"value"}}]
+[{"lift gate":{"target_id":"exe/logo","selectors":["exe/logo@0x801CE758"]}}]
 ```
 
 ## clone
@@ -233,7 +233,7 @@ Fields:
 Request:
 
 ```json
-[{"lift clone":{"selector":"exe/logo@0xADDRESS","source":"exe/logo"}}]
+[{"lift clone":{"selector":"exe/logo@0x801CE758","source":"exe/logo@0x801CE758"}}]
 ```
 
 ## sweep
@@ -245,14 +245,14 @@ Owner: `harness.commands.sweep` entry `main` kind `label`.
 Fields:
 - `selector` (str, required)
 - `source` (Path, required)
-- `variants` (str, required)
+- `variants` (list[str], required)
 - `keep_best` (flag)
 - `subprocess` (flag)
 
 Request:
 
 ```json
-[{"lift sweep":{"selector":"exe/logo@0xADDRESS","source":"CMakeLists.txt","variants":"value"}}]
+[{"lift sweep":{"selector":"exe/logo@0x801CE758","source":"src/bof3/boot/noopHandler.c","variants":["out/candidate.c"]}}]
 ```
 
 ## next
@@ -281,13 +281,13 @@ Owner: `harness.commands.lift_batch` entry `main` kind `label`.
 Fields:
 - `limit` (int, default=10)
 - `pool` (int, default=400)
-- `exclude` (str, default=[])
+- `exclude` (list[str], default=[])
 - `json` (flag)
 
 Request:
 
 ```json
-[{"lift batch":{"limit":"1"}}]
+[{"lift batch":{"limit":1}}]
 ```
 
 ## campaign
@@ -298,10 +298,10 @@ Owner: `harness.commands.campaign` entry `main` kind `label`.
 
 Fields:
 - `action` (str, choices=add,sync, default='sync')
-- `items` (str)
+- `items` (list[str])
 
 Request:
 
 ```json
-[{"lift campaign":{"action":"add"}}]
+[{"lift campaign":{"action":"sync"}}]
 ```

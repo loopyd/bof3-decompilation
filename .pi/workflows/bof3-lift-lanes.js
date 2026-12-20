@@ -236,10 +236,13 @@ const resultContract = (lane) =>
     `actually measured, including the ones you reverted.`,
   ].join("\n");
 
-const contextPipe = (fields) => {
-  const payload = JSON.stringify([{ context: fields }]).replaceAll("'", "'\\''");
+const harnessPipe = (...entries) => {
+  const payload = JSON.stringify(entries).replaceAll("'", "'\\''");
   return `printf '%s\\n' '${payload}' | bin/harness`;
 };
+
+const contextPipe = (fields) => harnessPipe({ context: fields });
+const gatePipe = (lane) => harnessPipe({ "lift gate": { target_id: lane.target, selectors: lane.refs } });
 
 const liftBrief = (lane) =>
   [
@@ -280,19 +283,18 @@ const liftBrief = (lane) =>
     `3b. A range proven to be data is closed by promoting the span, not by authoring C. Inside your write`,
     `   set: change that splat entry from 'asm' to the data kind the neighbours use ('textbin' for a`,
     `   pointer run), rename its label to the matching 'D_<ADDRESS>' form, rename the symbols.txt row to`,
-    `   the same label, run 'bin/harness source splat' on the target, and confirm 'bin/harness analysis`,
-    `   data-candidates' on the target no longer lists the span. Evidence must include no prologue, no`,
+    `   the same label. Run ${harnessPipe({ "source splat": { target: lane.target } })}`,
+    `   On success, confirm the span disappeared via ${harnessPipe({ "analysis data-candidates": { targets: [lane.target] } })}`,
+    `   Evidence must include no prologue, no`,
     `   'jr $ra', and a consumer that indexes the span as a table base. Report outcome 'data' with those`,
     `   facts and no lift-gate claim.`,
-    "4. Prove it with ONE call: bin/harness lift gate --target " +
-      lane.target +
-      " <REF> [<REF> ...]",
+    `4. Gate only wired selectors together, adjusting the list as needed: ${gatePipe(lane)}`,
     `   covering every selector you wired in this lane at once, so the target-scoped stages`,
     `   (symbols normalize/check, splat) run once for the lane instead of once per selector.`,
     `   It takes one native measurement per selector yielding both the instruction diff and`,
     `   the byte match, and retries recognized races until an unchanged failure repeats. Never call asm-diff/byte-match`,
     `   again for an unchanged candidate; the pre-edit diagnosis above remains required. Explore eligible alternatives with`,
-    `   'bin/harness lift sweep <REF> SOURCE variant...'. Keep the owning compiler/flags fixed;`,
+    `   the lift sweep JSON node (selector, source, variants array). Keep the owning compiler/flags fixed;`,
     `   flag catalogs and compiler-variant batches are not matching rungs. At a stall, use the RE skill's`,
     `   compiler-source/RTL and bounded-runtime evidence branches. Permute still needs parent authorization.`,
     `   NEVER run just check / check-all / check-unit.`,
@@ -305,7 +307,7 @@ const liftBrief = (lane) =>
     `stay on their raw func_<ADDRESS> placeholder, never a semantic name with a suffix.`,
     `A 100% gate PASS needs no review.`,
     ``,
-    `Use 'bin/harness lift sweep' for eligible clean-C alternatives without call or variant quotas.`,
+    `Use the lift sweep JSON node for eligible clean-C alternatives without call or variant quotas.`,
     ``,
     `Rung authority. You may run clean-C probes that the ledger does not close without`,
     `asking the supervisor, and /tmp is yours for sweep variants and diagnostic dumps.`,
@@ -402,7 +404,7 @@ const partialBrief = (lane, model) =>
     `For missing selector evidence only: ${contextPipe({ role: "bof3-lifter", scope: [lane.refs[0]] })}`,
     `Check ActionOutput and reuse stdout. Never repeat startup.`,
     `Then read the current source and its @status/@match/@residual block, and take the live`,
-    `diff with 'bin/harness lift gate --target ${lane.target} <REF> [<REF> ...]'.`,
+    `diff with ${gatePipe(lane)}`,
     `Keep the owning compiler and flags fixed. The ladder is exhausted after this rung, so`,
     ``,
     `Rung authority. You may run clean-C probes that the ledger does not close without`,
@@ -473,14 +475,14 @@ const macroBrief = (lane, liftText, liftModel) => [
   `references. You may edit only the invocation that replaces this body; nothing else moves.`,
   ``,
   `Steps:`,
-  `1. 'bin/harness macros list ${lane.target} --kind definitions' for the candidate set, then`,
-  `   '--kind uses' and '--kind byte-repeats' for an existing exact user to compare against.`,
-  `2. 'bin/harness macros check ${lane.target} <SELECTOR> --json' for definition diagnostics,`,
+  `1. For a fresh index, batch bounded evidence: ${harnessPipe(...["definitions", "uses"].map(kind => ({ macros: { command: "list", target: lane.target, kind, limit: 40, json: true } })))}`,
+  `   Request byte-repeats only for a named gap.`,
+  `2. ${harnessPipe({ macros: { command: "check", target: lane.target, selectors: lane.refs, json: true } })} for definition diagnostics,`,
   `   parameter shape and consumer identity. Read the definition and the compared body.`,
   `3. A match requires equal emitted instructions, equal index width, equal cell identities and`,
   `   equal statement order. A near miss is a no-match with the measured difference recorded.`,
   `4. On a match, replace the body with the invocation, keep the metadata block above it, and`,
-  `   'bin/harness lift gate --target ${lane.target} <SELECTOR>' must PASS at 100% with identical`,
+  `   ${gatePipe(lane)} must PASS at 100% with identical`,
   `   bytes. A regression means restoring the previous body, re-gating, and reporting blocked.`,
   `5. Never create a macro, never edit a shared definition, never extract across targets, and never`,
   `   rename anything — the naming stage runs after you on the merged body.`,
@@ -596,7 +598,7 @@ const macroReviewBrief = (lane, liftText, macroText) => [
   `every condition below holds; otherwise return workflow:"blocked" with the missing fact.`,
   ``,
   `Check:`,
-  `- 'bin/harness lift gate --target ${lane.target} <SELECTOR>' passes at 100% with identical bytes;`,
+  `- ${gatePipe(lane)} passes at 100% with identical bytes;`,
   `- every affected selector is named and re-gated, not just the first;`,
   `- the parameter and cell mapping in the report matches the definition and the original accesses;`,
   `- the metadata block, @source and @behavior facts survive above the invocation;`,
@@ -621,7 +623,7 @@ const repairBrief = (lane, reviewOutput, proposedText) =>
     `Record every command and outcome, including queries and failures, in cumulative history.`,
     `No call, variant or repair-round allowance is required. Preserve explicit history gaps.`,
     `Read the retained candidate and ledger, obtain its live normal diff, then apply an untried reviewed shape.`,
-    `'bin/harness lift gate --target ${lane.target} <FAILING_REF> [...]' proves`,
+    `The lift gate JSON node with target_id and failing selectors proves`,
     `all repaired selectors together. No just check, other targets or shared headers. Restore regressions,`,
     `not the best coherent partial: retain it for review with truthful metadata; parent owns restoration.`,
     ``,
@@ -630,7 +632,7 @@ const repairBrief = (lane, reviewOutput, proposedText) =>
     `Reviewer proposal:`,
     String(reviewOutput || ""),
     ``,
-    `Carry forward the full ordered ledger and outcomes. Use eligible 'bin/harness lift sweep'`,
+    `Carry forward the full ordered ledger and outcomes. Use the lift sweep JSON node when eligible`,
     `alternatives without call/variant quotas. Repeat a lever only with changed evidence explaining its`,
     `expected effect. Keep the owning compiler/flags fixed; use compiler-source/RTL and bounded-runtime`,
     `evidence before more source probes. No flag catalogs or compiler-variant batches. Permute requires`,

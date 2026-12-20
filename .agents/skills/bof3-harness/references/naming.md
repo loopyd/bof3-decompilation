@@ -27,7 +27,7 @@ Subcommands:
   - `target` (str)
   - `json` (flag)
   - `output` (Path)
-  - `selectors` (str)
+  - `selectors` (list[str])
   - `preserve_from` (Path)
   - `all` (flag)
   - `targets_file` (str)
@@ -37,7 +37,7 @@ Subcommands:
   - `target` (str, required)
   - `old` (str, required)
   - `new` (str, required)
-  - `with_target` (str, default=[])
+  - `with_target` (list[str], default=[])
   - `dry_run` (flag)
   - `max_files` (int)
   - `max_targets` (int)
@@ -45,5 +45,5 @@ Subcommands:
 Request:
 
 ```json
-[{"naming":{"command":"batch","plan":"value"}}]
+[{"naming":{"command":"list","target":"exe/logo"}}]
 ```

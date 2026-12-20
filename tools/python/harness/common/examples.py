@@ -2,7 +2,29 @@
 
 from __future__ import annotations
 
+EXAMPLE_FIELDS = {
+    "build prelude": {"json": True},
+    "context": {
+        "role": "bof3-lifter",
+        "section": ".agents/skills/bof3-re/references/target-contract.md",
+    },
+    "lift promote": {
+        "function": "exe/logo@0x801CE758",
+        "candidate": "src/bof3/boot/noopHandler.c",
+    },
+    "lift gate": {"target_id": "exe/logo", "selectors": ["exe/logo@0x801CE758"]},
+    "lift campaign": {"action": "sync"},
+    "lift permute": {"source": "exe/logo@0x801CE758"},
+    "lift status": {"targets": ["exe/logo"], "json": True},
+    "media str": {"command": "inspect", "source": "out/extracted/MOVIE.STR"},
+    "analysis machinecode": {"source": "out/example.bin", "address": "0x80010000"},
+    "source symbols": {"command": "check", "target": "exe/logo"},
+    "audio package": {"output": "out/audio-source.zip"},
+}
+
 EXAMPLE_ARGUMENTS: dict[str, list[str]] = {
+    "analysis rizin": ["-v"],
+    "analysis spimdisasm": ["--version"],
     "audio index": ["--mode", "music", "--disc-root", "out/extracted", "--json"],
     "audio query": [
         "--mode",

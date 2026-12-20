@@ -17,7 +17,7 @@ Subcommands:
   - `json` (flag)
 - `check`:
   - `target` (str, required)
-  - `selectors` (str)
+  - `selectors` (list[str])
   - `json` (flag)
 
 Request:
@@ -68,14 +68,14 @@ Subcommands:
   - `target` (str)
 - `import-psyq`:
   - `proposal` (Path, required)
-  - `selectors` (str)
+  - `selectors` (list[str])
   - `all_qualified` (flag)
   - `write` (flag)
 
 Request:
 
 ```json
-[{"source symbols":{"command":"normalize","target":"exe/logo"}}]
+[{"source symbols":{"command":"check","target":"exe/logo"}}]
 ```
 
 ## validate
@@ -90,5 +90,5 @@ Fields:
 Request:
 
 ```json
-[{"source validate":{"out":"value"}}]
+[{"source validate":{"out":"out/validation.json"}}]
 ```

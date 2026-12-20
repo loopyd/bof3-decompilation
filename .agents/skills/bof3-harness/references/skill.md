@@ -14,5 +14,5 @@ Fields:
 Request:
 
 ```json
-[{"skill generate":{"check":"true"}}]
+[{"skill generate":{"check":true}}]
 ```

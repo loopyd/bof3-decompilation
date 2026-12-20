@@ -25,10 +25,10 @@ Subcommands:
   - `audio_cooperative_capture` (str)
   - `origin` (Path)
   - `disc` (Path)
-  - `replacement` (str, default=[])
-  - `module` (str, default=[])
-  - `input` (str, default=[])
-  - `argument` (str, default=[])
+  - `replacement` (list[str], default=[])
+  - `module` (list[str], default=[])
+  - `input` (list[str], default=[])
+  - `argument` (list[str], default=[])
   - `output_limit` (int, default=2097152)
 
 Request:
