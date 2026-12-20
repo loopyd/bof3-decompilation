@@ -68,7 +68,9 @@ def target_compile_limits(sizes: dict[str, int]) -> tuple[int, dict[str, int]]:
     """Budget for the largest possible set of concurrent compiler jobs."""
     if not sizes:
         return 1, {}
-    budget = compile_jobs(sum(max(1, n) for n in sizes.values()))
+    # Each simultaneous PRE/POST view adds its own watchers to the nested
+    # compiler watches. Keep their combined fan-out below the tested ceiling.
+    budget = min(9, compile_jobs(sum(max(1, n) for n in sizes.values())))
     # A wider worker pool shrinks each view's compiler share below the
     # largest owner's selector count and leaves that straggler behind; four
     # concurrent views measured faster on the 75-owner fan-out. Each sandbox
