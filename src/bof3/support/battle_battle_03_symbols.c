@@ -2,6 +2,22 @@
 
 /* Addresses this target names but has not lifted: each entry binds the
  * reviewed name to the payload address so the map row is tracked. */
+WEAK_SYMBOL_AT(markBattlerTargetReady, 0x800a9820);
+WEAK_SYMBOL_AT(pendingBattlerBitset, 0x801463c2);
+WEAK_SYMBOL_AT(stepActiveWorkSequence, 0x8014daec);
+WEAK_SYMBOL_AT(setFrontLocalMode, 0x8014ecac);
+WEAK_SYMBOL_AT(drawEncodedTextAt, 0x8014f800);
+WEAK_SYMBOL_AT(drawGlyphString, 0x80150098);
+WEAK_SYMBOL_AT(copyBoundedString, 0x801501e4);
+WEAK_SYMBOL_AT(resolveTextHandle, 0x801502d0);
+WEAK_SYMBOL_AT(sampleMapHeight, 0x8015477c);
+WEAK_SYMBOL_AT(startFrontendSession, 0x8015c088);
+WEAK_SYMBOL_AT(requestResourceSelector, 0x8015d71c);
+WEAK_SYMBOL_AT(queueFrontendCue, 0x8015df18);
+WEAK_SYMBOL_AT(resetLayoutBank, 0x80161808);
+WEAK_SYMBOL_AT(drawIconSpriteAt, 0x801644d8);
+WEAK_SYMBOL_AT(rebuildFieldRecord, 0x80164a44);
+WEAK_SYMBOL_AT(submitPositionEffect, 0x8019651c);
 WEAK_SYMBOL_AT(invokeHelper, 0x8019b0ec);
 WEAK_SYMBOL_AT(pickRandomLocalId, 0x800a94a8);
 WEAK_SYMBOL_AT(pickRandomEnemyId, 0x800a955c);
