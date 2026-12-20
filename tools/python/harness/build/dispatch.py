@@ -2,20 +2,13 @@
 
 from __future__ import annotations
 
-from harness.common.paths import BOF3_SOURCE_ROOT, OUT_ROOT, SOURCE_ROOT
-
-from harness.common.paths import COMPILER_FLAGS_RELATIVE
-
-from harness.common.paths import compiler_flags_path, compiler_variants_path
-
 import hashlib
 import os
 import shutil
-from harness.common.models import HarnessRecord, dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from harness.build.arguments import inspect_arguments, observe_input
+from harness.build.arguments import Operands, inspect_arguments, observe_input
 from harness.build.compilation import configured_command
 from harness.build.compiler import (
     build_compiler_arguments,
@@ -29,7 +22,16 @@ from harness.build.programs import ProgramSnapshot
 from harness.common.digests import json_sha256
 from harness.build.compiler import select_compiler
 from harness.common.files import read_file
+from harness.common.models import HarnessRecord, dataclass
 from harness.common.observation import PathWatch
+from harness.common.paths import (
+    BOF3_SOURCE_ROOT,
+    COMPILER_FLAGS_RELATIVE,
+    OUT_ROOT,
+    SOURCE_ROOT,
+    compiler_flags_path,
+    compiler_variants_path,
+)
 from harness.domain.tags import count_function_metadata
 
 _LIMIT = 16 * 1024 * 1024
@@ -62,14 +64,6 @@ def _resolve_executable(name: str) -> Path:
     if not path.is_file():
         raise ValueError(f"compiler executable is not a file: {path}")
     return path
-
-
-def close_dispatch(dispatch: Dispatch) -> None:
-    """Release the invocation-owned directory event fence after terminal checks."""
-    try:
-        dispatch.watch.close()
-    finally:
-        dispatch.programs.close()
 
 
 def _select_profile_compiler(root, arguments, operands, grouped, *, configured=False):
@@ -175,6 +169,51 @@ class Dispatch(HarnessRecord):
     watch: PathWatch
     invocation: Invocation
     programs: ProgramSnapshot
+
+    def close(self) -> None:
+        try:
+            self.watch.close()
+        finally:
+            self.programs.close()
+
+    def validate(self) -> None:
+        self.watch.validate()
+        self.programs.validate(self.invocation)
+        if json_sha256(self.state) != self.fingerprint:
+            raise ValueError("compiler invocation binding changed")
+        if not self.programs.matches(self.state["programs"]):
+            raise ValueError("compiler program generation binding changed")
+        self._validate_environment("dispatch")
+        self.programs.protect_outputs(
+            [self.output] if self.output else [],
+            inputs=[_input_path(name) for name in self.state["contents"]],
+        )
+        _verify_recipe(self)
+        self._verify_observations()
+        for name, checksum in self.state["contents"].items():
+            if _input_digest(_input_path(name)) != checksum:
+                raise ValueError(f"compiler input changed: {name}")
+        self._verify_observations()
+        self.watch.validate()
+        self.programs.validate(self.invocation)
+        self._validate_environment("validation")
+
+    def _verify_observations(self) -> None:
+        for name, observation in self.state["observations"].items():
+            if observe_input(_input_path(name)) != observation:
+                raise ValueError(f"compiler input or ancestor changed: {name}")
+
+    def _validate_environment(self, phase: str) -> None:
+        if self.state["working_directory"] != _observe_working_directory():
+            raise ValueError(f"compiler working directory changed during {phase}")
+        if self.state.get("environment_fingerprint") != json_sha256(dict(os.environ)):
+            raise ValueError(f"compiler environment changed during {phase}")
+
+
+def _input_digest(path: Path) -> str:
+    return hashlib.sha256(
+        read_file(path.parent, path.name, max_bytes=64 * 1024 * 1024)
+    ).hexdigest()
 
 
 def _observe_working_directory() -> dict:
@@ -301,11 +340,8 @@ def _prepare_invocation(
             arguments,
             compiler,
             executable,
-            source,
-            output,
-            grouped,
-            sources,
-            operands.describe_forced(),
+            operands,
+            bool(grouped),
             paths,
             directories,
             watch,
@@ -329,11 +365,8 @@ def _capture_dispatch(
     arguments,
     compiler,
     executable,
-    source,
-    output,
-    grouped,
-    sources,
-    forced,
+    operands: Operands,
+    grouped: bool,
     paths,
     directories,
     watch,
@@ -343,6 +376,8 @@ def _capture_dispatch(
     programs,
     configured,
 ) -> Dispatch:
+    sources, output = operands.sources, operands.output
+    source = sources[0] if len(sources) == 1 else None
     observations = {
         str(parent): observe_input(parent) for parent in sorted(directories)
     }
@@ -350,9 +385,7 @@ def _capture_dispatch(
     for path in sorted(paths):
         observations[str(path)] = observe_input(path)
         if path.is_file():
-            contents[str(path)] = hashlib.sha256(
-                read_file(path.parent, path.name, max_bytes=64 * 1024 * 1024)
-            ).hexdigest()
+            contents[str(path)] = _input_digest(path)
     state = {
         "working_directory": working_directory,
         "root": str(root),
@@ -364,7 +397,7 @@ def _capture_dispatch(
         "grouped": bool(grouped),
         "compiler_selection": "configured" if configured else "invocation",
         "sources": [str(path) for path in sources],
-        "forced_inputs": forced,
+        "forced_inputs": operands.describe_forced(),
         "observations": observations,
         "contents": contents,
         "environment": {name: environment.get(name) for name in _ENVIRONMENT},
@@ -386,7 +419,7 @@ def _capture_dispatch(
         invocation,
         programs,
     )
-    validate_dispatch(dispatch)
+    dispatch.validate()
     return dispatch
 
 
@@ -396,21 +429,8 @@ def _input_path(name: str) -> Path:
     return Path(name)
 
 
-def validate_dispatch(dispatch: Dispatch) -> None:
-    """Reject source, configuration or argument drift through a live invocation."""
-    dispatch.watch.validate()
-    dispatch.programs.validate(dispatch.invocation)
-    if json_sha256(dispatch.state) != dispatch.fingerprint:
-        raise ValueError("compiler invocation binding changed")
+def _verify_recipe(dispatch: Dispatch) -> None:
     state = dispatch.state
-    if not dispatch.programs.matches(state["programs"]):
-        raise ValueError("compiler program generation binding changed")
-    if state["working_directory"] != _observe_working_directory():
-        raise ValueError("compiler working directory changed during dispatch")
-    dispatch.programs.protect_outputs(
-        [dispatch.output] if dispatch.output else [],
-        inputs=[_input_path(name) for name in state["contents"]],
-    )
     operands = inspect_arguments(
         list(dispatch.arguments), cwd=Path(state["working_directory"]["path"])
     )
@@ -460,26 +480,5 @@ def validate_dispatch(dispatch: Dispatch) -> None:
         or plan_dispatch(state, dict(os.environ)).describe() != state["recipe"]
     ):
         raise ValueError("compiler stage recipe changed")
-    for name, observation in state["observations"].items():
-        if observe_input(_input_path(name)) != observation:
-            raise ValueError(f"compiler input or ancestor changed: {name}")
-    for name, checksum in state["contents"].items():
-        path = _input_path(name)
-        if (
-            hashlib.sha256(
-                read_file(path.parent, path.name, max_bytes=64 * 1024 * 1024)
-            ).hexdigest()
-            != checksum
-        ):
-            raise ValueError(f"compiler input changed: {name}")
     if bool(grouped) != state["grouped"]:
         raise ValueError("compiler source grouping changed")
-    for name, observation in state["observations"].items():
-        if observe_input(_input_path(name)) != observation:
-            raise ValueError(f"compiler input or ancestor changed: {name}")
-    dispatch.watch.validate()
-    dispatch.programs.validate(dispatch.invocation)
-    if state["working_directory"] != _observe_working_directory():
-        raise ValueError("compiler working directory changed during validation")
-    if state.get("environment_fingerprint") != json_sha256(dict(os.environ)):
-        raise ValueError("compiler environment changed during validation")

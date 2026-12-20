@@ -9,7 +9,7 @@ import stat
 from contextlib import closing, nullcontext
 from pathlib import Path
 
-from harness.build.dispatch import close_dispatch, prepare_dispatch, validate_dispatch
+from harness.build.dispatch import prepare_dispatch
 from harness.build.driver import execute_compiler
 from harness.build.execution import verify_execution
 from harness.common.logging import emit_error
@@ -124,11 +124,11 @@ def _run_producer(root: Path, arguments: list[str]) -> tuple[int, dict | None]:
                     max_bytes=_LIMIT,
                 )
                 _write_receipt(root, receipt, b"", previous)
-                validate_dispatch(dispatch)
+                dispatch.validate()
                 status, execution = execute_compiler(root, arguments, dispatch=dispatch)
                 if status:
                     return status, None
-                validate_dispatch(dispatch)
+                dispatch.validate()
                 outputs = {
                     dispatch.output,
                     dispatch.output.with_name(dispatch.output.name + ".s"),
@@ -137,7 +137,7 @@ def _run_producer(root: Path, arguments: list[str]) -> tuple[int, dict | None]:
                     outputs = _collect_outputs(dispatch)
                     content = _encode_receipt(dispatch, outputs, execution)
                     watch.validate()
-                    validate_dispatch(dispatch)
+                    dispatch.validate()
                     verify_writer(root)
                     produced = {
                         "receipt": str(receipt),
@@ -150,7 +150,7 @@ def _run_producer(root: Path, arguments: list[str]) -> tuple[int, dict | None]:
                     published = content
                     _write_receipt(root, receipt, content, b"")
                     watch.validate()
-                    validate_dispatch(dispatch)
+                    dispatch.validate()
                     if (
                         read_file(
                             root,
@@ -161,7 +161,7 @@ def _run_producer(root: Path, arguments: list[str]) -> tuple[int, dict | None]:
                     ):
                         raise ValueError("producer receipt changed during publication")
             finally:
-                close_dispatch(dispatch)
+                dispatch.close()
             verify_writer(root)
         return 0, produced
     except BaseException:
@@ -236,7 +236,7 @@ def verify_production(root: Path, arguments: list[str], expected_sha256: str) ->
                         "producer receipt differs from current configured provenance"
                     )
                 watch.validate()
-                validate_dispatch(dispatch)
+                dispatch.validate()
                 verify_writer(root)
                 result = {
                     "status": "configured-provenance-verified",
@@ -249,5 +249,5 @@ def verify_production(root: Path, arguments: list[str], expected_sha256: str) ->
                     ),
                 }
         finally:
-            close_dispatch(dispatch)
+            dispatch.close()
     return result

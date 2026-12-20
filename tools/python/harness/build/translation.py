@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from harness.build.arguments import read_source
-from harness.build.dispatch import Dispatch, validate_dispatch
+from harness.build.dispatch import Dispatch
 from harness.domain.functions import parse_function_records, requires_function_expansion
 from harness.domain.tags import count_function_metadata, parse_source_tag
 
@@ -28,13 +28,13 @@ def prepare_translation(
             or dispatch.root != root
         ):
             raise ValueError("translation source differs from its compiler invocation")
-        validate_dispatch(dispatch)
+        dispatch.validate()
     text = read_source(source).replace("\r\n", "\n").replace("\r", "\n")
     count = count_function_metadata(text)
     expand = count > 0 and requires_function_expansion(text)
     if count < 2 and not expand:
         if dispatch is not None:
-            validate_dispatch(dispatch)
+            dispatch.validate()
         return assembly
 
     # Ordinary units need neither the symbol inventory nor the Splat parser.
@@ -52,23 +52,23 @@ def prepare_translation(
                     "translation expansion requires an active configured compiler invocation"
                 )
             expand_function_members(root, source)
-            validate_dispatch(dispatch)
+            dispatch.validate()
             name = compiled_symbol_name(
                 root, source, parse_source_tag(text), manifest=manifest
             )
             partition_assembly(assembly, [name])
         if dispatch is not None:
-            validate_dispatch(dispatch)
+            dispatch.validate()
         return assembly
     if dispatch is None:
         raise ValueError(
             "grouped translation requires an active configured compiler invocation"
         )
-    validate_dispatch(dispatch)
+    dispatch.validate()
     records = parse_function_records(text, validate_progress=False)
     if expand:
         expand_function_members(root, source)
-        validate_dispatch(dispatch)
+        dispatch.validate()
     relative = source.relative_to(root.resolve()).as_posix()
     owners = [
         manifest
@@ -92,5 +92,5 @@ def prepare_translation(
             )
         names.append(name)
     result = partition_assembly(assembly, names)
-    validate_dispatch(dispatch)
+    dispatch.validate()
     return result

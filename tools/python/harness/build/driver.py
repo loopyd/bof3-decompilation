@@ -12,10 +12,8 @@ from pathlib import Path
 from harness.build.arguments import inspect_arguments
 from harness.build.dispatch import (
     Dispatch,
-    close_dispatch,
     prepare_configured_dispatch,
     prepare_dispatch,
-    validate_dispatch,
 )
 from harness.build.execution import Execution, capture_stage, complete_stage
 from harness.build.invocation import Stage, select_mode
@@ -158,11 +156,11 @@ def inspect_assembler_input(
         description = dispatch.state["programs"]
         qualify_assembler_inspection(description)
         _execute_stage(compiler, temporary, execution)
-        validate_dispatch(dispatch)
+        dispatch.validate()
         translated = _execute_stage(translator, temporary, execution).encode("utf-8")
         generated = read_file(temporary, "compiler.s", max_bytes=64 * 1024 * 1024)
         execution.check_publication(generated, "compiler.s")
-        validate_dispatch(dispatch)
+        dispatch.validate()
         return generated, translated, description
 
 
@@ -179,7 +177,7 @@ def inspect_preprocessor_input(root: Path, arguments: list[str]) -> tuple[bytes,
         ):
             raise ValueError("expected a configured preprocessing command")
         rendered = _execute_stage(invocation.stages[0], temporary, execution)
-        validate_dispatch(dispatch)
+        dispatch.validate()
         content = read_file(temporary, "direct-output", max_bytes=64 * 1024 * 1024)
         execution.check_publication(content, "direct-output")
         if rendered:
@@ -200,7 +198,7 @@ def _inspection(dispatch: Dispatch):
         execution = Execution(
             invocation, dispatch.fingerprint, dispatch.state["grouped"], temporary
         )
-        validate_dispatch(dispatch)
+        dispatch.validate()
         yield temporary, execution
     except ProcessCleanupError:
         cleanup = False
@@ -211,9 +209,9 @@ def _inspection(dispatch: Dispatch):
             if cleanup and temporary is not None:
                 shutil.rmtree(temporary)
                 if sys.exc_info()[0] is None:
-                    validate_dispatch(dispatch)
+                    dispatch.validate()
         finally:
-            close_dispatch(dispatch)
+            dispatch.close()
 
 
 def _publish(output: Path, content: bytes, original: bytes | None) -> None:
@@ -246,7 +244,7 @@ def _run(
     if dispatch is not None:
         if dispatch.root != root or dispatch.arguments != tuple(arguments):
             raise ValueError("borrowed compiler dispatch differs from the invocation")
-        validate_dispatch(dispatch)
+        dispatch.validate()
     cwd = Path.cwd()
     operands = inspect_arguments(arguments, cwd=cwd)
     sources, output = list(operands.sources), operands.output
@@ -267,7 +265,7 @@ def _run(
         execution = Execution(
             invocation, dispatch.fingerprint, dispatch.state["grouped"], temporary
         )
-        validate_dispatch(dispatch)
+        dispatch.validate()
         if invocation.mode == "direct":
             original = (
                 read_file(
@@ -283,7 +281,7 @@ def _run(
             if original is not None:
                 (temporary / "previous-object").write_bytes(original)
             rendered = _execute_stage(invocation.stages[0], temporary, execution)
-            validate_dispatch(dispatch)
+            dispatch.validate()
             if output:
                 publication_started = True
                 _publish_recorded(
@@ -295,9 +293,9 @@ def _run(
                     original,
                     "direct-output",
                 )
-            validate_dispatch(dispatch)
+            dispatch.validate()
             emit_text(rendered, end="", flush=True)
-            validate_dispatch(dispatch)
+            dispatch.validate()
             return execution
         source = invocation.source
         original = read_file(
@@ -318,13 +316,13 @@ def _run(
             if original_assembly is not None:
                 (temporary / "previous-assembly").write_bytes(original_assembly)
             _execute_stage(invocation.stages[0], temporary, execution)
-            validate_dispatch(dispatch)
+            dispatch.validate()
             translated = _execute_stage(invocation.stages[1], temporary, execution)
             unpartitioned = translated
             translated = prepare_translation(
                 root, source, translated, dispatch=dispatch
             )
-            validate_dispatch(dispatch)
+            dispatch.validate()
             partitioned = temporary / "partitioned.s"
             partitioned.write_text(translated)
             execution.record_partition(
@@ -333,11 +331,11 @@ def _run(
             )
             rendered = _execute_stage(invocation.stages[2], temporary, execution)
 
-        validate_dispatch(dispatch)
+        dispatch.validate()
         content = read_file(temporary, "translation.o", max_bytes=64 * 1024 * 1024)
         if dispatch.state["grouped"] and not content:
             raise ValueError("grouped assembler produced an empty object")
-        validate_dispatch(dispatch)
+        dispatch.validate()
         if source.suffix == ".c":
             publication_started = True
             _publish_recorded(
@@ -347,12 +345,12 @@ def _run(
                 original_assembly,
                 "compiler.s",
             )
-        validate_dispatch(dispatch)
+        dispatch.validate()
         publication_started = True
         _publish_recorded(execution, output, content, original, "translation.o")
-        validate_dispatch(dispatch)
+        dispatch.validate()
         emit_text(rendered, end="", flush=True)
-        validate_dispatch(dispatch)
+        dispatch.validate()
         return execution
     except ProcessCleanupError:
         cleanup = False
@@ -372,7 +370,7 @@ def _run(
             if cleanup and temporary is not None:
                 shutil.rmtree(temporary)
                 if dispatch is not None and sys.exc_info()[0] is None:
-                    validate_dispatch(dispatch)
+                    dispatch.validate()
         except BaseException:
             emit_error(
                 f"compiler cleanup or terminal check failed; inspect output {output}; staging may have been removed: {temporary}"
@@ -380,7 +378,7 @@ def _run(
             raise
         finally:
             if owns_dispatch and dispatch is not None:
-                close_dispatch(dispatch)
+                dispatch.close()
 
 
 def execute_compiler(

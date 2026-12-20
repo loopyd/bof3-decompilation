@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from harness.build.compilation import configured_command
-from harness.build.dispatch import close_dispatch, prepare_dispatch
-from harness.build.driver import execute_compiler, validate_dispatch
+from harness.build.dispatch import prepare_dispatch
+from harness.build.driver import execute_compiler
 
 
 def compile_support(root: Path, source: Path, output: Path) -> tuple[dict, list[str]]:
@@ -24,7 +24,7 @@ def compile_support(root: Path, source: Path, output: Path) -> tuple[dict, list[
         code, evidence = execute_compiler(root, arguments, dispatch=dispatch)
         if code != 0 or evidence is None:
             raise RuntimeError(f"support object build failed: {source}")
-        validate_dispatch(dispatch)
+        dispatch.validate()
         return dispatch.programs.describe(), arguments[:-2]
     finally:
-        close_dispatch(dispatch)
+        dispatch.close()

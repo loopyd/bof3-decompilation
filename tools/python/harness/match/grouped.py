@@ -11,7 +11,7 @@ from contextlib import ExitStack, closing, nullcontext
 from pathlib import Path
 
 from harness.build.dependencies import IncludeSnapshot
-from harness.build.dispatch import close_dispatch, prepare_dispatch, validate_dispatch
+from harness.build.dispatch import prepare_dispatch
 from harness.build.driver import protect_staging
 
 from harness.build.compiler import (
@@ -497,7 +497,7 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
             str(output),
         ]
         dispatch = prepare_dispatch(root, arguments)
-        stack.callback(close_dispatch, dispatch)
+        stack.callback(dispatch.close)
         includes = stack.enter_context(
             closing(
                 IncludeSnapshot(
@@ -545,7 +545,7 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
             includes.check()
 
         guard()
-        validate_dispatch(dispatch)
+        dispatch.validate()
         produced = produce_object(root, arguments)
         guard()
         if produced["invocation_fingerprint"] != dispatch.fingerprint:
@@ -643,7 +643,7 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
         guard()
         producer_watch.validate()
         linked_watch.validate()
-        validate_dispatch(dispatch)
+        dispatch.validate()
         includes.validate()
         if (
             _capture_states(root, extra_paths) != native_inputs
@@ -698,7 +698,7 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
             producer_watch.validate()
             linked_watch.validate()
             includes.validate()
-            validate_dispatch(dispatch)
+            dispatch.validate()
             if (
                 _capture_states(root, extra_paths) != native_inputs
                 or _capture_states(root, producer_paths) != producer_states

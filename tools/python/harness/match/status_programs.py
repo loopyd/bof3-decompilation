@@ -222,9 +222,7 @@ class StatusPrograms:
     def observe_grouped(self, source: Path) -> None:
         """Hold the configured grouped producer's programs without caching a member."""
         from harness.build.dispatch import (
-            close_dispatch,
             prepare_configured_dispatch,
-            validate_dispatch,
         )
 
         output = (
@@ -237,9 +235,9 @@ class StatusPrograms:
             description = self._capture(describe_inputs(dispatch.invocation))
             if not dispatch.programs.matches(description):
                 raise ValueError(f"grouped compiler inputs changed: {source}")
-            validate_dispatch(dispatch)
+            dispatch.validate()
         finally:
-            close_dispatch(dispatch)
+            dispatch.close()
 
     def fingerprint(self, source: Path) -> str:
         self.watch.validate()

@@ -10,9 +10,7 @@ from pathlib import Path
 
 from harness.build.dependencies import IncludeSnapshot
 from harness.build.dispatch import (
-    close_dispatch,
     prepare_configured_dispatch,
-    validate_dispatch,
 )
 from harness.build.driver import execute_compiler, protect_staging
 from harness.build.execution import verify_execution
@@ -104,7 +102,7 @@ def _capture_ordinary(root, source, output_root, members):
         dispatch = prepare_configured_dispatch(
             root, source_path, resolved["object_path"]
         )
-        stack.callback(close_dispatch, dispatch)
+        stack.callback(dispatch.close)
         includes = stack.enter_context(
             closing(
                 IncludeSnapshot(
@@ -146,7 +144,7 @@ def _capture_ordinary(root, source, output_root, members):
             watch.validate()
             includes.validate()
             programs.validate()
-            validate_dispatch(dispatch)
+            dispatch.validate()
             if capture_members(root, source) != members:
                 raise ValueError("ordinary member inputs changed during capture")
             if _capture_states(root, present) != states:
