@@ -434,7 +434,21 @@ def validate_candidate_index(
         if layout_repository is None or root is None:
             validate_structure(connection)
         else:
-            validate_status_index(connection, root, repository=layout_repository)
+            from harness.domain.repository_layout import load_repository_layout
+
+            live = load_repository_layout(root)
+            captured = layout_repository.files
+            if (
+                captured.root != live.files.root
+                or captured.canonical_paths != live.files.canonical_paths
+                or captured.digests != live.files.digests
+                or captured.absent_paths != live.files.absent_paths
+                or layout_repository.manifests != live.manifests
+            ):
+                raise ValueError(
+                    "repository inputs changed during reverse index rebuild"
+                )
+            validate_status_index(connection, root, repository=live)
         actual_targets = {
             row[0] for row in connection.execute("SELECT id FROM targets")
         }

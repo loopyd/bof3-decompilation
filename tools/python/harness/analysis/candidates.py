@@ -10,6 +10,7 @@ from harness.analysis.priority import priority_rows
 from harness.domain.claims import collect_manifest_source_addresses
 from harness.domain.ids import normalize_target_id
 from harness.domain.manifests import load_target_manifests
+from harness.domain.psx import PSX_EXE_MAGIC, binary_offset_for
 from harness.domain.sdk_map import load_sdk_map, sdk_map_path
 
 _TRAPS = {0x1A, 0x1B, 0x0D}
@@ -18,7 +19,7 @@ _HEAD_WORDS = 7
 _HEAD_POINTERS = 3
 
 
-def has_trap(payload: bytes) -> bool:
+def has_trap(payload: bytes | memoryview) -> bool:
     aligned = payload[: len(payload) // 4 * 4]
     return any(
         word >> 26 == 0 and word & 0x3F in _TRAPS
@@ -61,7 +62,8 @@ class CandidatePool:
         rows = self.ranked(target, _MAX_SCREEN_POOL)
         if not rows:
             return [], 0
-        data = (self.root / manifest.binary).read_bytes()
+        image = (self.root / manifest.binary).read_bytes()
+        data = memoryview(image)[binary_offset_for(image) :]
         survivors = []
         scanned = 0
         requested = min(max(1, limit), _MAX_SCREEN_POOL)
@@ -86,11 +88,12 @@ class CandidatePool:
         path = self.root / manifest.binary
         load = manifest.load_address
         offset = address - load
-        size = path.stat().st_size
-        if offset < 0 or offset + 4 * _HEAD_WORDS > size:
-            return False
         with path.open("rb") as stream:
-            stream.seek(offset)
+            start = binary_offset_for(stream.read(len(PSX_EXE_MAGIC)))
+            size = path.stat().st_size - start
+            if offset < 0 or offset + 4 * _HEAD_WORDS > size:
+                return False
+            stream.seek(start + offset)
             head = stream.read(4 * _HEAD_WORDS)
         if len(head) != 4 * _HEAD_WORDS:
             raise ValueError(f"candidate payload changed: {target}")

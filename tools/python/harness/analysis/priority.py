@@ -9,6 +9,7 @@ from typing import Any
 from ..domain.sources import CompiledSymbolError
 from ..domain.manifests import load_target_manifests
 from ..domain.layout import parse_splat_layout
+from ..domain.psx import PSX_EXE_MAGIC, binary_offset_for
 from ..domain.sources import reviewed_function_name
 from ..domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
 from .graph import dominates, enrich_graph, function_metrics
@@ -81,7 +82,7 @@ def load_candidate_context(
     manifest = manifests[target]
     binary = root / manifest.binary
     if not binary.is_file():
-        return manifest, None, None, frozenset(), None
+        return manifest, None, None, frozenset(), None, 0
     if sdk_cache is None:
         sdk_cache = {}
     sdk_addresses = sdk_cache.get(target)
@@ -97,12 +98,15 @@ def load_candidate_context(
             if not symbol.is_raw
         )
         sdk_cache[target] = sdk_addresses
+    with binary.open("rb") as stream:
+        payload_start = binary_offset_for(stream.read(len(PSX_EXE_MAGIC)))
     return (
         manifest,
-        binary.stat().st_size,
+        binary.stat().st_size - payload_start,
         parse_splat_layout(root / manifest.splat, manifest.load_address),
         sdk_addresses,
         binary,
+        payload_start,
     )
 
 
@@ -116,7 +120,7 @@ def candidate_exclusion(root: Path, row: dict[str, Any], *, context=None) -> str
     address = int(str(row["address"]), 0)
     if context is None:
         context = load_candidate_context(root, row["target"])
-    manifest, image_size, layout, sdk_addresses, binary = context
+    manifest, image_size, layout, sdk_addresses, binary, payload_start = context
     if manifest.id.value != row["target"]:
         raise ValueError("candidate context belongs to a different target")
     if image_size is None:
@@ -131,7 +135,7 @@ def candidate_exclusion(root: Path, row: dict[str, Any], *, context=None) -> str
     if offset < 0 or size < 0 or offset + size > image_size:
         return "boundary_outside_binary"
     with binary.open("rb") as handle:
-        handle.seek(offset)
+        handle.seek(payload_start + offset)
         payload = handle.read(size)
     if len(payload) != size:
         return "boundary_outside_binary"
