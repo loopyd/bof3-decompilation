@@ -14,10 +14,16 @@ from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.ids import normalize_target_id
 from harness.domain.inspection import InspectionScope, ListingScope
 from harness.domain.manifests import load_target_manifests
+from harness.domain.layout import parse_splat_layout
 from harness.domain.registry import resolve_target_functions
 from harness.domain.symbols import load_map, map_path
 
-from .debt import collect_symbol_debt, source_file_debt
+from .debt import (
+    classify_raw_symbol,
+    collect_symbol_debt,
+    source_file_debt,
+    support_files,
+)
 from .map_checks import symbol_findings
 from .schema import name_report, token_index, size_words
 from .source_identifiers import collect_source_identifiers
@@ -111,14 +117,16 @@ def list_report(
                 debt_kind = (
                     "function" if key in functions else "data" if key in data else None
                 )
-                if kind == "debt" and debt_kind is None and not size_words(symbol.name):
-                    continue
                 report = name_report(
                     symbol.name,
                     target=target,
                     tokens_by_target=tokens_by_target,
                     kind=debt_kind,
                 )
+                if debt_kind is None and not report.passed:
+                    debt_kind = "schema"
+                if kind == "debt" and debt_kind is None and not size_words(symbol.name):
+                    continue
                 rows.append(
                     {
                         "kind": "symbol",
@@ -133,16 +141,42 @@ def list_report(
                         **report.as_dict(),
                     }
                 )
+        if kind in {"debt", "all"}:
+            mapped = {(s.address, s.name) for s in symbols}
+            layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+            for boundary in layout.boundaries:
+                name = boundary.name
+                if (
+                    not name
+                    or boundary.kind == "bin"
+                    or (boundary.virtual_start, name) in mapped
+                ):
+                    continue
+                if not classify_raw_symbol(name) and not size_words(name):
+                    continue
+                rows.append(
+                    {
+                        "kind": "boundary",
+                        "target": target,
+                        "name": name,
+                        "address": f"0x{boundary.virtual_start:08X}",
+                        "source": manifest.splat,
+                        "line": None,
+                        "debt_kind": "function" if boundary.is_function else "data",
+                        "debt_is_semantic_proof": False,
+                    }
+                )
         if kind in {"identifiers", "all"}:
             rows.extend(collect_source_identifiers(root, target, manifests=manifests))
         if kind in {"references", "all"}:
             rows.extend(_locations(root, manifest, {row.name for row in symbols}))
         if kind in {"debt", "files", "all"}:
+            support = support_files(root, manifests)
             for path in manifest_source_paths(root, manifest):
                 if not path.is_file():
                     raise FileNotFoundError(f"missing claimed source: {path}")
                 relative = format_relative_path(root, path)
-                debt_kind = source_file_debt(root, path, manifests)
+                debt_kind = source_file_debt(root, path, manifests, support=support)
                 if kind == "debt" and debt_kind is None:
                     continue
                 rows.append(

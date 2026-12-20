@@ -101,6 +101,7 @@ def check_in_parallel(root, targets: list[str], jobs: int) -> list[dict]:
 
     if jobs <= 1 or len(targets) < 2:
         return check_batch(root, targets)
+    jobs = min(jobs, default_jobs(), len(targets))
     chunks = [targets[index::jobs] for index in range(jobs)]
     chunks = [chunk for chunk in chunks if chunk]
     with ProcessPoolExecutor(max_workers=len(chunks)) as pool:
@@ -109,7 +110,11 @@ def check_in_parallel(root, targets: list[str], jobs: int) -> list[dict]:
     for chunk_reports in results:
         for report in chunk_reports:
             by_target[report["scope"]["target"]] = report
-    ordered = [by_target[target] for target in targets if target in by_target]
+    if set(by_target) != set(targets) or sum(map(len, results)) != len(targets):
+        raise ValueError(
+            "naming workers returned incomplete or unexpected target coverage"
+        )
+    ordered = [by_target[target] for target in targets]
     # Concurrent builds can report a link failure that a quiet tree does not have, so
     # every target that reported one is confirmed serially before it is believed.
     suspect = [
@@ -120,7 +125,7 @@ def check_in_parallel(root, targets: list[str], jobs: int) -> list[dict]:
     if suspect:
         for report in check_batch(root, suspect):
             by_target[report["scope"]["target"]] = report
-        ordered = [by_target[target] for target in targets if target in by_target]
+        ordered = [by_target[target] for target in targets]
     return ordered
 
 
@@ -335,9 +340,10 @@ def run_operation(args: argparse.Namespace) -> int:
         )
         jobs = default_jobs() if args.jobs is None else args.jobs
         reports = check_in_parallel(args.root, targets, jobs)
-        if args.json:
+        if args.json and not args.summary:
             emit_json(reports, indent=2)
             return 0 if all(report["passed"] for report in reports) else 1
+        summaries = []
         failed = 0
         for report in reports:
             codes: dict[str, int] = {}
@@ -345,8 +351,8 @@ def run_operation(args: argparse.Namespace) -> int:
                 codes[finding["code"]] = codes.get(finding["code"], 0) + 1
             if not report["passed"]:
                 failed += 1
-            if codes or not args.summary:
-                emit_json(
+            if codes or not report["passed"] or not args.summary:
+                summaries.append(
                     {
                         "target": report["scope"]["target"],
                         "records": len(report["records"]),
@@ -354,7 +360,12 @@ def run_operation(args: argparse.Namespace) -> int:
                         "findings": codes,
                     }
                 )
-        emit_text(f"targets={len(reports)} failed={failed}")
+        if args.json:
+            emit_json({"targets": len(reports), "failed": failed, "reports": summaries})
+        else:
+            for summary in summaries:
+                emit_json(summary)
+            emit_text(f"targets={len(reports)} failed={failed}")
         return 0 if failed == 0 else 1
     elif args.action == "check":
         if args.preserve_from is not None:

@@ -21,7 +21,10 @@ from harness.domain.splat_evidence import boundary_kind_evidence
 
 _RAW_FUNCTION = re.compile(r"func_(?P<address>[0-9A-F]{8})")
 _RAW_DATA = re.compile(r"D_(?P<address>[0-9A-F]{8})(?:_[A-Za-z0-9_]+)?")
-_MAP_ROW = re.compile(r"(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x[0-9A-Fa-f]+;")
+_MAP_ROW = re.compile(
+    r"^\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?:0x[0-9A-Fa-f]+|[A-Za-z_]\w*)\s*;",
+    re.MULTILINE,
+)
 # A semantic source filename is camelCase with no other token: no target marker,
 # no address suffix and no underscore. Identity lives in the map row, the Splat
 # row and the metadata, so an address in the name is debt, not identity.
@@ -66,13 +69,15 @@ def classify_raw_symbol(name: str) -> str | None:
     return None
 
 
-def _support_parents(root: Path, manifests: dict[str, TargetManifest]) -> set[Path]:
-    parents = set()
-    for manifest in manifests.values():
-        for name in manifest.support_sources:
-            if name.endswith(".c"):
-                parents.add((root / name).parent)
-    return parents
+def support_files(root: Path, manifests: dict[str, TargetManifest]) -> set[Path]:
+    support = {
+        root / name
+        for manifest in manifests.values()
+        for name in manifest.support_sources
+    }
+    return support.difference(
+        root / name for manifest in manifests.values() for name in manifest.sources
+    )
 
 
 def _inventory_paths(
@@ -100,16 +105,16 @@ def source_file_debt(
     path: Path,
     manifests: dict[str, TargetManifest],
     *,
-    support_parents: set[Path] | None = None,
+    support: set[Path] | None = None,
 ) -> str | None:
     """Classify one authored C filename using the configured inventory rules."""
     if path.suffix != ".c":
         return None
     if _RAW_FUNCTION.fullmatch(path.stem):
         return "raw_function_file"
-    if support_parents is None:
-        support_parents = _support_parents(root, manifests)
-    if path.parent not in support_parents and (
+    if support is None:
+        support = support_files(root, manifests)
+    if path not in support and (
         not _SEMANTIC_FILE.fullmatch(path.name)
         or position_spelling(path.stem) is not None
         or size_words(path.stem)
@@ -125,11 +130,11 @@ def collect_naming_debt(
     invalid_semantic_files: set[str] = set()
 
     paths = _inventory_paths(root, manifests, claimed_only=claimed_only)
-    support_parents = _support_parents(root, manifests)
+    support = support_files(root, manifests)
     for path in paths:
         if claimed_only and not path.is_file():
             continue
-        kind = source_file_debt(root, path, manifests, support_parents=support_parents)
+        kind = source_file_debt(root, path, manifests, support=support)
         if kind == "raw_function_file":
             raw_function_files.add(path.relative_to(root).as_posix())
         elif kind == "invalid_semantic_file":
