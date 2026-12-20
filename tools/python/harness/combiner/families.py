@@ -16,6 +16,7 @@ class InvocationFamilies:
         self._groups = defaultdict(list)
         self._implementations = {}
         self._source_members = {}
+        self._addresses = {}
 
     def add(self, row: dict, boundary) -> None:
         facts = row["relationships"]
@@ -76,6 +77,7 @@ class InvocationFamilies:
             profile["compiler_id"],
             tuple(profile["arguments"]),
         )
+        self._addresses[row["selector"]] = boundary.virtual_start
         self._groups[key].append(
             {
                 "selector": row["selector"],
@@ -93,8 +95,8 @@ class InvocationFamilies:
         for (definition, compiler, arguments), members in sorted(self._groups.items()):
             if len(members) < 2:
                 continue
-            members.sort(key=lambda member: (member["source"], member["line"]))
-            sources = sorted({member["source"] for member in members})
+            members.sort(key=lambda member: self._addresses[member["selector"]])
+            sources = list(dict.fromkeys(member["source"] for member in members))
             families.append(
                 {
                     "target": self.target,
