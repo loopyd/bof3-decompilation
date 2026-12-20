@@ -8,7 +8,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tomllib
 from typing import Any
@@ -16,25 +15,12 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "python"))
 
+from harness.common.action_client import run_actions
 from harness.domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP, parse_function_id
 
 ROOT = Path(__file__).resolve().parents[4]
 
 SYMBOL = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*) = 0x([0-9A-F]{8});$")
-
-
-def run(root: Path, *args: str) -> dict[str, Any]:
-    completed = subprocess.run(args, cwd=root, text=True, capture_output=True)
-    result: dict[str, Any] = {"command": list(args), "exit_code": completed.returncode}
-    stdout = completed.stdout.strip()
-    if stdout:
-        try:
-            result["json"] = json.loads(stdout)
-        except json.JSONDecodeError:
-            result["stdout"] = stdout[-2000:]
-    if completed.stderr.strip():
-        result["stderr"] = completed.stderr.strip()[-2000:]
-    return result
 
 
 def selector(value: str) -> tuple[str, int]:
@@ -177,28 +163,17 @@ def main() -> int:
         "data_table_probe": data_table_probe(
             binary, int(manifest["load_address"]), address
         ),
-        "rizin": run(
-            root, "bin/harness", "analysis", "rz-project", "status", target, "--json"
-        ),
-        "mission": run(
-            root,
-            "bin/harness",
-            "analysis",
-            "query",
-            "--json",
-            "mission",
-            f"{target}@0x{address:08X}",
-        ),
     }
+    function = f"{target}@0x{address:08X}"
+    requests = [
+        {"analysis rz-project": {"command": "status", "target": target, "json": True}},
+        {"analysis query": {"command": "mission", "function": function, "json": True}},
+    ]
     if source is not None and source.is_file():
-        comparison = run(
-            root,
-            "bin/harness",
-            "lift",
-            "asm-diff",
-            f"{target}@0x{address:08X}",
-            "--json",
-        )
+        requests.append({"lift asm-diff": {"function": function, "json": True}})
+    report["rizin"], report["mission"], *comparisons = run_actions(root, requests)
+    if comparisons:
+        comparison = comparisons[0]
         report["asm_diff"] = comparison
         payload = comparison.get("json")
         if isinstance(payload, dict):
@@ -234,27 +209,24 @@ def main() -> int:
     if args.prepare:
         evidence = root / "out" / "skill-evidence" / target / f"func_{address:08X}"
         evidence.mkdir(parents=True, exist_ok=True)
-        report["prepare"] = [
-            run(root, "bin/harness", "source", "splat", target),
-            run(
-                root,
-                "bin/harness",
-                "lift",
-                "m2ctx",
-                f"{target}@0x{address:08X}",
-                "-o",
-                str(evidence / "context.c"),
-            ),
-            run(
-                root,
-                "bin/harness",
-                "lift",
-                "m2c",
-                f"{target}@0x{address:08X}",
-                "-o",
-                str(evidence / "candidate.c"),
-            ),
-        ]
+        report["prepare"] = run_actions(
+            root,
+            [
+                {"source splat": {"target": target}},
+                {
+                    "lift m2ctx": {
+                        "function": function,
+                        "out": str(evidence / "context.c"),
+                    }
+                },
+                {
+                    "lift m2c": {
+                        "function": function,
+                        "out": str(evidence / "candidate.c"),
+                    }
+                },
+            ],
+        )
         report["prepare_output"] = evidence.relative_to(root).as_posix()
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0

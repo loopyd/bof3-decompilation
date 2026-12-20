@@ -6,16 +6,17 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import subprocess
 import sys
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "python"))
 
-sys.path.insert(0, str(ROOT / "tools" / "python"))
-
+from harness.common.action_client import run_actions
 from harness.domain.ids import FUNCTION_ID_FORMAT, FUNCTION_ID_HELP, parse_function_id
+
+
+ROOT = Path(__file__).resolve().parents[4]
 
 
 def selector(value: str) -> tuple[str, int]:
@@ -26,19 +27,12 @@ def selector(value: str) -> tuple[str, int]:
     return function.target.value, function.address
 
 
-def command(root: Path, *args: str) -> tuple[int, dict[str, Any] | None, str]:
-    completed = subprocess.run(
-        ("bin/harness", *args), cwd=root, text=True, capture_output=True
-    )
-    if completed.returncode not in (0, 1):
-        return completed.returncode, None, (completed.stderr or completed.stdout).strip()[-2000:]
-    try:
-        payload = json.loads(completed.stdout)
-    except json.JSONDecodeError as error:
-        return completed.returncode, None, f"invalid JSON: {error}; {completed.stderr.strip()[-1000:]}"
-    if not isinstance(payload, dict):
-        return completed.returncode, None, "expected one JSON object from naming command"
-    return completed.returncode, payload, ""
+def receipt(item: dict) -> tuple[int, dict[str, Any] | None, str]:
+    code = item["exit_code"]
+    payload = item.get("json")
+    if code not in (0, 1) or not isinstance(payload, dict):
+        return code, None, item.get("stderr") or "expected one naming report"
+    return code, payload, ""
 
 
 def compact_finding(finding: Any) -> Any:
@@ -47,7 +41,8 @@ def compact_finding(finding: Any) -> Any:
     return {
         key: value
         for key, value in finding.items()
-        if key in ("code", "severity", "message", "selector", "source", "path", "detail")
+        if key
+        in ("code", "severity", "message", "selector", "source", "path", "detail")
     }
 
 
@@ -106,10 +101,32 @@ def summarize(
         "selectors": selectors,
     }
     ok = True
+    requests = []
     if include_list:
-        exit_code, payload, error = command(
-            root, "naming", "list", target, "--kind", "debt", "--json"
+        requests.append(
+            {
+                "naming": {
+                    "command": "list",
+                    "target": target,
+                    "kind": "debt",
+                    "json": True,
+                }
+            }
         )
+    if include_check:
+        requests.append(
+            {
+                "naming": {
+                    "command": "check",
+                    "target": target,
+                    "selectors": selectors,
+                    "json": True,
+                }
+            }
+        )
+    results = iter(run_actions(root, requests))
+    if include_list:
+        exit_code, payload, error = receipt(next(results))
         if payload is None:
             report["debt"] = {"exit_code": exit_code, "error": error}
             ok = False
@@ -148,9 +165,7 @@ def summarize(
                 "other_records": len(records) - len(selected),
             }
     if include_check:
-        exit_code, payload, error = command(
-            root, "naming", "check", target, *selectors, "--json"
-        )
+        exit_code, payload, error = receipt(next(results))
         if payload is None:
             report["check"] = {"exit_code": exit_code, "error": error}
             ok = False

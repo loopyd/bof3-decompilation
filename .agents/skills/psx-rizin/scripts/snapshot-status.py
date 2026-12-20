@@ -7,33 +7,21 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 import sys
 from typing import Any
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools" / "python"))
 
+from harness.common.action_client import run_actions
 from harness.domain.manifests import TargetManifest, load_target_manifests
 
 ROOT = Path(__file__).resolve().parents[4]
 
 
-def command(root: Path, *args: str) -> dict[str, Any]:
-    completed = subprocess.run(args, cwd=root, text=True, capture_output=True)
-    result: dict[str, Any] = {"command": list(args), "exit_code": completed.returncode}
-    stdout = completed.stdout.strip()
-    if stdout:
-        try:
-            result["json"] = json.loads(stdout)
-        except json.JSONDecodeError:
-            result["stdout"] = stdout[-2000:]
-    if completed.stderr.strip():
-        result["stderr"] = completed.stderr.strip()[-2000:]
-    return result
-
-
-def target_record(root: Path, target: str, manifest: TargetManifest) -> dict[str, Any]:
+def target_record(
+    root: Path, target: str, manifest: TargetManifest, snapshot: dict
+) -> dict[str, Any]:
     binary = root / manifest.binary
     manifest_path = root / "config" / "targets" / manifest.id.value / "target.toml"
     return {
@@ -54,9 +42,7 @@ def target_record(root: Path, target: str, manifest: TargetManifest) -> dict[str
                 else {}
             ),
         },
-        "snapshot": command(
-            root, "bin/harness", "analysis", "rz-project", "status", target, "--json"
-        ),
+        "snapshot": snapshot,
     }
 
 
@@ -72,7 +58,16 @@ def main() -> int:
     if args.target and args.target not in known:
         parser.error(f"unknown target: {args.target}")
     selected = [args.target] if args.target else sorted(known)
-    records = [target_record(root, target, known[target]) for target in selected]
+    requests = [
+        {"analysis rz-project": {"command": "status", "target": target, "json": True}}
+        for target in selected
+    ]
+    requests.append({"analysis query": {"command": "status", "json": True}})
+    *snapshots, index = run_actions(root, requests)
+    records = [
+        target_record(root, target, known[target], snapshot)
+        for target, snapshot in zip(selected, snapshots, strict=True)
+    ]
     fresh = sum(
         bool(record["snapshot"].get("json", {}).get("fresh")) for record in records
     )
@@ -84,11 +79,9 @@ def main() -> int:
             "fresh": fresh,
             "stale_or_unavailable": len(records) - fresh,
         },
-        "reverse_index": command(
-            root, "bin/harness", "analysis", "query", "--json", "status"
-        ),
+        "reverse_index": index,
         "next_action": (
-            "run bin/harness analysis rz-project analyze TARGET for each stale target, then bin/harness analysis index"
+            "request analysis rz-project analyze for each stale target, then analysis index via JSON stdin"
             if fresh != len(records)
             else "reverse-index queries are ready when reverse_index exit_code is 0"
         ),

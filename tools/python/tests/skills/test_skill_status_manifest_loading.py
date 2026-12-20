@@ -63,10 +63,10 @@ def _workspace(root: Path, *, fresh: bool) -> dict[str, str]:
     harness.write_text(
         "#!/usr/bin/env python3\n"
         "import json, sys\n"
-        "if sys.argv[1:3] == ['analysis', 'rz-project']:\n"
-        f"    print(json.dumps({{'fresh': {fresh}}}))\n"
-        "else:\n"
-        "    print(json.dumps({'items': []}))\n",
+        "requests = json.load(sys.stdin)\n"
+        f"rows = [{{'fresh': {fresh}}} if 'analysis rz-project' in request "
+        "else {'items': []} for request in requests]\n"
+        "print(json.dumps([{'status':'ok','exit_code':0,'stdout':json.dumps(row)} for row in rows]))\n",
         encoding="utf-8",
     )
     harness.chmod(0o755)
