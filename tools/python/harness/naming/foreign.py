@@ -1583,6 +1583,10 @@ def verify_combined_edit(
                         )
             merge(relationship, facts.digests())
 
+    from harness.domain.manifests import load_manifest_generation
+
+    generation = load_manifest_generation(root)
+
     def verify_owner(owner, compiler_limit):
         owner_moves = {
             source: dest
@@ -1624,6 +1628,7 @@ def verify_combined_edit(
             retained_tables=retained_tables.get(owner, ()),
             weak_origins=(weak_origins or {}).get(owner, ()),
             compiler_limit=compiler_limit,
+            generation=generation,
         )
 
     # Check source-line relocations before unrelated native comparisons.
@@ -1641,6 +1646,8 @@ def verify_combined_edit(
         verified = _verify_views(
             {key: len(selectors[key]) for key in priority}, verify_owner
         )
+        if load_manifest_generation(root) != generation:
+            raise ValueError("manifest generation changed during native verification")
         _stage("verify_views", stage_start)
     stage_start = time.monotonic()
     proofs = {owner: verified[owner] for owner in sorted(verified)}

@@ -264,6 +264,7 @@ def _worker(request_path: Path) -> None:
                     output,
                     lambda path: _observe(root, path, watch, captured_inputs),
                     unreviewed_storage=row.get("storage") == "proposed-identity",
+                    manifests=manifests,
                 )
                 support_images[name] = {"arguments": arguments, "image": image}
                 data_consumers[name] = {
@@ -396,7 +397,9 @@ def _worker(request_path: Path) -> None:
             else:
                 payloads[function.address] = run_asm_diff_one(comparison, layout=layout)
         for requests in grouped_requests.values():
-            compared = compare_selected_members(requests, layout=layout)
+            compared = compare_selected_members(
+                requests, layout=layout, generation=generation
+            )
             if set(compared) != {item.address for item in requests}:
                 raise ValueError("incomplete preservation group comparison")
             payloads.update(compared)

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from harness.common.logging import emit_error
-
 import json
 import errno
 import os
@@ -658,6 +656,8 @@ def exec_tool(
             [executable, *argv], capture_output=True, check=False, env=env
         )
     except OSError as error:
+        from harness.common.logging import emit_error
+
         status = 127 if error.errno == errno.ENOENT else 126
         emit_error(f"{executable}: {error.strerror}")
         return status

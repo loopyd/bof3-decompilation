@@ -200,6 +200,7 @@ def capture_support_image(
     read_input,
     *,
     unreviewed_storage: bool = False,
+    manifests=None,
 ) -> dict:
     """Resolve every allocated section through unique target-owned symbol anchors.
 
@@ -214,6 +215,7 @@ def capture_support_image(
     bindings = load_target_bindings(
         root,
         manifest,
+        manifests=manifests,
         read_file=lambda path: read_input(path.relative_to(root).as_posix()),
     )
     binary = read_input(manifest.binary)

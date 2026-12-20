@@ -1611,6 +1611,7 @@ def capture_target_members(
         bindings = load_target_bindings(
             root,
             manifest,
+            manifests=generation.manifests if generation else None,
             read_file=lambda path: read(
                 path.relative_to(root).as_posix(),
                 required=path

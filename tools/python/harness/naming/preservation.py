@@ -2665,6 +2665,7 @@ def verify_prospective_view(
     retained_tables=(),
     weak_origins=(),
     compiler_limit=None,
+    generation=None,
 ):
     """Compare an unchanged checkout and an isolated planned target view.
 
@@ -2685,7 +2686,11 @@ def verify_prospective_view(
     # original bytes. They remain on the roster so their translation units
     # are proven as support companions, while native capture and coverage
     # exclude them (see _coverage and _worker).
-    bounded = _reviewed_boundary_addresses(root, target)
+    bounded = (
+        _boundary_addresses(root, generation.manifests[target])
+        if generation is not None
+        else _reviewed_boundary_addresses(root, target)
+    )
     files = {name: _path(root, name) for name in before}
     if any(path.relative_to(root).as_posix() != name for name, path in files.items()):
         raise ValueError(

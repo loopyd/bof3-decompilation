@@ -258,7 +258,7 @@ def compare_selected_member(request: AsmDiffRequest, *, layout: RepoLayout) -> d
 
 
 def compare_selected_members(
-    requests: list[AsmDiffRequest], *, layout: RepoLayout
+    requests: list[AsmDiffRequest], *, layout: RepoLayout, generation=None
 ) -> dict[int, dict]:
     """Render multiple member diagnostics under one live compilation and guard set."""
     if not requests:
@@ -295,6 +295,7 @@ def compare_selected_members(
             (output_dir / "group.o").relative_to(root).as_posix(),
             2 * 1024 * 1024,
             requests=requests,
+            generation=generation,
         )
         return {int(address): payload for address, payload in comparison.report.items()}
 
@@ -473,7 +474,9 @@ def _render_selected(
     return payload
 
 
-def _compare_members(root, source, output_name, output_limit, *, requests=()):
+def _compare_members(
+    root, source, output_name, output_limit, *, requests=(), generation=None
+):
     if (
         relative(source) != source
         or not source.startswith(BOF3_SOURCE_PREFIX)
@@ -493,7 +496,7 @@ def _compare_members(root, source, output_name, output_limit, *, requests=()):
     execution = NativeExecution(root, output_limit)
     tools = layout.psyqo_toolchain_root / "bin"
     with ExitStack() as stack:
-        members = capture_members(root, source)
+        members = capture_members(root, source, generation=generation)
         configuration = read_file(
             root,
             COMPILER_FLAGS_RELATIVE,
@@ -548,7 +551,7 @@ def _compare_members(root, source, output_name, output_limit, *, requests=()):
         protect_staging(dispatch, inputs=protected_inputs)
         native_watch = stack.enter_context(closing(PathWatch(extra_paths)))
         native_inputs = _capture_states(root, extra_paths)
-        if capture_members(root, source) != members:
+        if capture_members(root, source, generation=generation) != members:
             raise ValueError("grouped member inputs changed during capture")
         includes.validate()
         for path, content in includes.content.items():
