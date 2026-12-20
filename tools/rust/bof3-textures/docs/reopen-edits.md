@@ -18,7 +18,7 @@ build/tools/rust/bof3-textures/release/bof3-textures verify out/textures/repacke
 The reopened package contains the edited words, index planes, cells, and animation
 records supported by the source format. Packing it without further edits
 reproduces the supplied packed archives exactly. Verification still exits 1 while
-full coverage or runtime acceptance is incomplete. Check `byte_checks_passed`
+required coverage or verification checks remain incomplete. Check `byte_checks_passed`
 separately from `complete`.
 
 After re-export, you can move the former input tree, edit package, and packed

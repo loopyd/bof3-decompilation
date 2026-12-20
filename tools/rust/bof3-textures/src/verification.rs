@@ -171,6 +171,102 @@ struct ResourceResult {
     failures: Vec<String>,
 }
 
+#[derive(Default, Serialize)]
+struct ByteCounts {
+    total_bytes: usize,
+    matched_bytes: usize,
+    mismatched_bytes: usize,
+    unchecked_bytes: usize,
+    extra_bytes: usize,
+}
+
+impl ByteCounts {
+    fn add(&mut self, file: &Self) {
+        self.total_bytes += file.total_bytes;
+        self.matched_bytes += file.matched_bytes;
+        self.mismatched_bytes += file.mismatched_bytes;
+        self.unchecked_bytes += file.unchecked_bytes;
+        self.extra_bytes += file.extra_bytes;
+    }
+
+    fn matches(&self) -> bool {
+        self.matched_bytes == self.total_bytes && self.extra_bytes == 0
+    }
+}
+
+#[derive(Serialize)]
+struct ByteRange {
+    offset: usize,
+    length: usize,
+}
+
+#[derive(Serialize)]
+struct ByteComparison {
+    #[serde(flatten)]
+    counts: ByteCounts,
+    mismatched_ranges: Option<Vec<ByteRange>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mismatch_bitmap_hex: Option<String>,
+    unchecked_range: Option<ByteRange>,
+    extra_range: Option<ByteRange>,
+}
+
+const MAX_MISMATCH_RANGES: usize = 128;
+
+fn compare_bytes(expected: &[u8], output: &[u8]) -> ByteComparison {
+    let checked = expected.len().min(output.len());
+    let unchecked = expected.len() - checked;
+    let extra = output.len() - checked;
+    let mut ranges: Vec<ByteRange> = Vec::new();
+    let mut mismatched = 0;
+    if expected[..checked] != output[..checked] {
+        for (offset, (a, b)) in expected.iter().zip(output).enumerate() {
+            if a == b {
+                continue;
+            }
+            mismatched += 1;
+            if let Some(last) = ranges.last_mut().filter(|r| r.offset + r.length == offset) {
+                last.length += 1;
+            } else if ranges.len() <= MAX_MISMATCH_RANGES {
+                ranges.push(ByteRange { offset, length: 1 });
+            }
+        }
+    }
+    let bitmap = (ranges.len() > MAX_MISMATCH_RANGES).then(|| {
+        expected[..checked]
+            .chunks(4)
+            .zip(output.chunks(4))
+            .map(|(a, b)| {
+                let bits = a
+                    .iter()
+                    .zip(b)
+                    .enumerate()
+                    .fold(0, |mask, (i, (a, b))| mask | (usize::from(a != b) << i));
+                b"0123456789abcdef"[bits] as char
+            })
+            .collect()
+    });
+    ByteComparison {
+        counts: ByteCounts {
+            total_bytes: expected.len(),
+            matched_bytes: checked - mismatched,
+            mismatched_bytes: mismatched,
+            unchecked_bytes: unchecked,
+            extra_bytes: extra,
+        },
+        mismatched_ranges: bitmap.is_none().then_some(ranges),
+        mismatch_bitmap_hex: bitmap,
+        unchecked_range: (unchecked > 0).then_some(ByteRange {
+            offset: checked,
+            length: unchecked,
+        }),
+        extra_range: (extra > 0).then_some(ByteRange {
+            offset: checked,
+            length: extra,
+        }),
+    }
+}
+
 #[derive(Serialize)]
 struct FileResult {
     source: String,
@@ -182,6 +278,7 @@ struct FileResult {
     edited_reconstruction: &'static str,
     unrelated_bytes: &'static str,
     output_matches_intent: bool,
+    byte_comparison: ByteComparison,
     resources: Vec<ResourceResult>,
     failures: Vec<String>,
 }
@@ -209,12 +306,96 @@ fn payload<'a>(
     .ok_or_else(|| Error::Invalid("output resource exceeds its file".into()))
 }
 
+fn compare_views(
+    resource: &Resource,
+    result: &mut ResourceResult,
+    expected: &[u8],
+    observed: Option<Result<&[u8]>>,
+) {
+    match observed {
+        Some(Ok(bytes)) => {
+            result.output_sha256 = Some(sha256_hex(bytes));
+            match (content(resource, expected), content(resource, bytes)) {
+                (Ok(Some(expected)), Ok(Some(observed))) => {
+                    result.decode = if resource
+                        .resident_animation
+                        .as_ref()
+                        .is_some_and(|info| info.unresolved_programs != 0)
+                    {
+                        "partial-unresolved-programs"
+                    } else if resource.area_surface.is_some() {
+                        "partial-area-metadata"
+                    } else if !resource.object_quads.is_empty() {
+                        "partial-object-geometry"
+                    } else if resource.sprite_definitions.is_some() {
+                        "partial-sprite-definitions"
+                    } else {
+                        "verified"
+                    };
+                    result.editable_views = if expected == observed {
+                        "match"
+                    } else {
+                        "failed"
+                    };
+                    if expected != observed {
+                        result
+                            .failures
+                            .push("decoded editable views differ from intent".into());
+                    }
+                }
+                (Ok(None), Ok(None)) if resource.evidence_status == "owner-qualified" => {
+                    result.decode = "delegated";
+                }
+                (Ok(None), Ok(None)) => {}
+                (Err(error), _) | (_, Err(error)) => {
+                    result.decode = "failed";
+                    result.editable_views = "failed";
+                    result.failures.push(error.to_string());
+                }
+                _ => {
+                    result.decode = "failed";
+                    result.editable_views = "failed";
+                    result
+                        .failures
+                        .push("output graphics interpretation differs".into());
+                }
+            }
+        }
+        Some(Err(error)) => {
+            result.decode = "failed";
+            result.editable_views = "unavailable";
+            result.failures.push(error.to_string());
+        }
+        None => {
+            result.decode = "unavailable";
+            result.editable_views = "unavailable";
+        }
+    }
+}
+
+fn parse_output(bytes: &[u8], original: &ArchiveImage) -> Result<ArchiveImage> {
+    let archive = ArchiveImage::from_bytes(bytes.to_vec())?;
+    if archive.version() != original.version()
+        || archive.entries().len() != original.entries().len()
+        || archive
+            .entries()
+            .iter()
+            .zip(original.entries())
+            .any(|(a, b)| (a.offset, a.size) != (b.offset, b.size))
+    {
+        return Err(Error::Invalid(
+            "output EMI layout differs from the original".into(),
+        ));
+    }
+    Ok(archive)
+}
+
 fn check_file(
     index: &Index,
     source: &SourceFile,
     original: &[u8],
     intended: &[u8],
-    actual: Result<Vec<u8>>,
+    output: Option<Result<Vec<u8>>>,
 ) -> Result<FileResult> {
     let original_archive = source
         .emi_entries
@@ -224,46 +405,16 @@ fn check_file(
         .emi_entries
         .map(|_| ArchiveImage::from_bytes(intended.to_vec()))
         .transpose()?;
-    let mut failures = Vec::new();
-    let actual = match actual {
-        Ok(bytes) => Some(bytes),
-        Err(error) => {
-            failures.push(error.to_string());
-            None
-        }
-    };
-    let actual_archive = actual.as_ref().and_then(|bytes| {
-        source.emi_entries?;
-        match ArchiveImage::from_bytes(bytes.clone()) {
-            Ok(archive) if Some(archive.entries().len()) == source.emi_entries => Some(archive),
-            Ok(_) => {
-                failures.push("output EMI entry count differs".into());
-                None
-            }
-            Err(error) => {
-                failures.push(error.to_string());
-                None
-            }
-        }
-    });
-    let structure =
-        if actual.is_some() && (source.emi_entries.is_none() || actual_archive.is_some()) {
-            "verified"
-        } else {
-            "failed"
-        };
     let mut resources = Vec::new();
     let mut inverse_payloads = Vec::new();
-    for resource in index
+    let members: Vec<_> = index
         .resources
         .iter()
         .filter(|resource| resource.source == source.path)
-    {
+        .collect();
+    for resource in &members {
         let before = payload(resource, original, original_archive.as_ref())?;
         let expected = payload(resource, intended, intended_archive.as_ref())?;
-        let observed = actual
-            .as_ref()
-            .map(|bytes| payload(resource, bytes, actual_archive.as_ref()));
         let mut result = ResourceResult {
             resource: resource.id.clone(),
             original_sha256: sha256_hex(before),
@@ -296,65 +447,6 @@ fn check_file(
                 result.failures.push(error.to_string());
             }
         }
-        match observed {
-            Some(Ok(bytes)) => {
-                result.output_sha256 = Some(sha256_hex(bytes));
-                match (content(resource, expected), content(resource, bytes)) {
-                    (Ok(Some(expected)), Ok(Some(observed))) => {
-                        result.decode = if resource
-                            .resident_animation
-                            .as_ref()
-                            .is_some_and(|info| info.unresolved_programs != 0)
-                        {
-                            "partial-unresolved-programs"
-                        } else if resource.area_surface.is_some() {
-                            "partial-area-metadata"
-                        } else if !resource.object_quads.is_empty() {
-                            "partial-object-geometry"
-                        } else if resource.sprite_definitions.is_some() {
-                            "partial-sprite-definitions"
-                        } else {
-                            "verified"
-                        };
-                        result.editable_views = if expected == observed {
-                            "match"
-                        } else {
-                            "failed"
-                        };
-                        if expected != observed {
-                            result
-                                .failures
-                                .push("decoded editable views differ from intent".into());
-                        }
-                    }
-                    (Ok(None), Ok(None)) if resource.evidence_status == "owner-qualified" => {
-                        result.decode = "delegated";
-                    }
-                    (Ok(None), Ok(None)) => {}
-                    (Err(error), _) | (_, Err(error)) => {
-                        result.decode = "failed";
-                        result.editable_views = "failed";
-                        result.failures.push(error.to_string());
-                    }
-                    _ => {
-                        result.decode = "failed";
-                        result.editable_views = "failed";
-                        result
-                            .failures
-                            .push("output graphics interpretation differs".into());
-                    }
-                }
-            }
-            Some(Err(error)) => {
-                result.decode = "failed";
-                result.editable_views = "unavailable";
-                result.failures.push(error.to_string());
-            }
-            None => {
-                result.decode = "unavailable";
-                result.editable_views = "unavailable";
-            }
-        }
         resources.push(result);
     }
     let borrowed: Vec<_> = inverse_payloads
@@ -376,6 +468,59 @@ fn check_file(
     } else {
         "failed"
     };
+    let actual = output.unwrap_or_else(|| {
+        Ok(rebuilt
+            .as_ref()
+            .map_or(original, ArchiveImage::bytes)
+            .to_vec())
+    });
+    let mut failures = Vec::new();
+    let actual = match actual {
+        Ok(bytes) => Some(bytes),
+        Err(error) => {
+            failures.push(error.to_string());
+            None
+        }
+    };
+    let actual_archive = actual.as_ref().and_then(|bytes| {
+        let archive = original_archive.as_ref()?;
+        match parse_output(bytes, archive) {
+            Ok(archive) => Some(archive),
+            Err(error) => {
+                failures.push(error.to_string());
+                None
+            }
+        }
+    });
+    let structure = if actual
+        .as_ref()
+        .is_some_and(|bytes| bytes.len() == original.len())
+        && failures.is_empty()
+    {
+        "verified"
+    } else {
+        "failed"
+    };
+    for (resource, result) in members.into_iter().zip(&mut resources) {
+        let expected = payload(resource, intended, intended_archive.as_ref())?;
+        let observed = actual
+            .as_ref()
+            .map(|bytes| payload(resource, bytes, actual_archive.as_ref()));
+        if let (Some(slot), Some(archive)) = (resource.entry, &actual_archive)
+            && result.original_sha256 != result.intended_sha256
+        {
+            let mut prefix = [0; 4];
+            let n = expected.len().min(prefix.len());
+            prefix[..n].copy_from_slice(&expected[..n]);
+            if archive.entries()[slot].first4.to_le_bytes() != prefix {
+                result.failures.push(format!(
+                    "cached payload word differs from intent at 0x{:x}",
+                    0x18 + slot * 0x10
+                ));
+            }
+        }
+        compare_views(resource, result, expected, observed);
+    }
     let edited: Vec<_> = resources
         .iter()
         .filter(|resource| resource.original_sha256 != resource.intended_sha256)
@@ -408,7 +553,8 @@ fn check_file(
     } else {
         "unavailable"
     };
-    let output_matches_intent = actual.as_deref() == Some(intended);
+    let byte_comparison = compare_bytes(intended, actual.as_deref().unwrap_or_default());
+    let output_matches_intent = actual.is_some() && byte_comparison.counts.matches();
     if actual.is_some() && !output_matches_intent {
         failures.push("complete output bytes differ from intended reconstruction".into());
     }
@@ -422,6 +568,7 @@ fn check_file(
         edited_reconstruction,
         unrelated_bytes,
         output_matches_intent,
+        byte_comparison,
         resources,
         failures,
     })
@@ -429,17 +576,24 @@ fn check_file(
 
 fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
     let coverage = catalog::coverage(index);
-    let byte_checks_passed = files.iter().all(|file| {
-        file.structure == "verified"
-            && file.unchanged_reconstruction == "byte-identical"
-            && file.edited_reconstruction != "failed"
-            && file.unrelated_bytes == "byte-identical"
-            && file.output_matches_intent
-            && file
-                .resources
-                .iter()
-                .all(|resource| resource.failures.is_empty())
-    });
+    let mut byte_comparison = ByteCounts::default();
+    for file in &files {
+        byte_comparison.add(&file.byte_comparison.counts);
+    }
+    let byte_checks_passed = coverage["physical"]["inventory_matches_qualification"] == true
+        && coverage["physical"]["inventoried_bytes"] == byte_comparison.total_bytes
+        && byte_comparison.matches()
+        && files.iter().all(|file| {
+            file.structure == "verified"
+                && file.unchanged_reconstruction == "byte-identical"
+                && file.edited_reconstruction != "failed"
+                && file.unrelated_bytes == "byte-identical"
+                && file.output_matches_intent
+                && file
+                    .resources
+                    .iter()
+                    .all(|resource| resource.failures.is_empty())
+        });
     let decode_failed = files
         .iter()
         .flat_map(|file| &file.resources)
@@ -455,9 +609,9 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
     let complete =
         byte_checks_passed && dependencies_resolved && !partial && coverage["full_support"] == true;
     let mut report = json!({
-        "schema": "bof3.textures-verification/v3", "release": index.release,
+        "schema": "bof3.textures-verification/v4", "release": index.release,
         "inventory_sha256": index.inventory_sha256, "interpretation_sha256": index.interpretation_sha256,
-        "scope": scope, "complete": complete, "byte_checks_passed": byte_checks_passed,
+        "scope": scope, "complete": complete, "byte_checks_passed": byte_checks_passed, "byte_comparison":byte_comparison,
         "structure": {"status": if files.iter().all(|file| file.structure == "verified") { "verified" } else { "failed" }},
         "dependencies": {"status":if dependencies_resolved {"verified"} else {"unresolved"}, "missing_count": coverage["unresolved_dependency_count"], "details":"coverage.unresolved_dependencies"},
         "decode": {"status": if decode_failed { "failed" } else if partial {"partial"} else {"verified"},
@@ -472,7 +626,8 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
             "scope": "intended edited source views decoded independently from actual output"},
         "unrelated_bytes": {"status": if files.iter().all(|file| file.unrelated_bytes == "byte-identical") { "byte-identical" } else { "failed" },
             "scope": "every file byte outside the original-to-intended change positions, including headers and gaps"},
-        "runtime": {"status": "unobserved", "scope":"This command checks file bytes. Prior scoped observations are listed in coverage.runtime."},
+        "visual_review": {"status":"not-run", "scope":"Record offline comparisons separately from automated results."},
+        "runtime": {"required":false, "status": "unobserved", "scope":"This command checks file bytes. Prior scoped observations are listed in coverage.runtime."},
         "files": files,
     });
     report["coverage"] = coverage;
@@ -484,13 +639,7 @@ pub fn original(input: &Input) -> Result<Value> {
     let mut files = Vec::new();
     for source in &index.files {
         let original = sources::verify_source(&input.source_path(source), source)?;
-        files.push(check_file(
-            &index,
-            source,
-            &original,
-            &original,
-            Ok(original.clone()),
-        )?);
+        files.push(check_file(&index, source, &original, &original, None)?);
     }
     Ok(report(&index, files, "qualified-original-inputs"))
 }
@@ -511,7 +660,7 @@ pub fn output(root: &Path, package_root: &Path) -> Result<Value> {
             source,
             &reconstructed.original,
             &reconstructed.output,
-            actual,
+            Some(actual),
         )?);
     }
     Ok(report(&manifest.index, files, "bound-package-output"))

@@ -509,7 +509,7 @@ the graph before editing in `index.resources` and `index.records`, through their
 
 ## Format and evidence limits
 
-Verification uses `bof3.textures-verification/v3` and reports structure,
+Verification uses `bof3.textures-verification/v4` and reports structure,
 dependencies, decoding, unchanged reconstruction, edited reconstruction,
 unrelated bytes, and runtime evidence separately. On original inputs it exercises
 the supported word, index, palette, bank, sprite, resident-record and save-icon
@@ -530,29 +530,46 @@ included. The check refuses symlink traversal in output members. Missing files,
 malformed archives, changed allocations and mismatched views produce failed
 properties in the JSON report.
 
+Read `byte_comparison` for the selected input and `files[].byte_comparison`
+for each source. `matched_bytes`, `mismatched_bytes` and `unchecked_bytes`
+sum to `total_bytes`, the original length. Each file lists contiguous
+`mismatched_ranges` by zero-based offset and length in bytes. A short or
+missing output leaves an `unchecked_range`. Extra bytes have their own
+`extra_bytes` count and `extra_range`. Either condition fails the check.
+An unreadable file leaves its entire original range unchecked.
+
+For more than 128 mismatch runs in one file, `mismatched_ranges` is null.
+Read `mismatch_bitmap_hex` instead. Bit `b` of hexadecimal digit `i`, starting
+with bit zero at the least significant end, marks a mismatch at file offset
+`4 * i + b`. This keeps reports bounded even for alternating byte damage.
+
 `byte_checks_passed` describes only these byte and source-view checks. For example,
 an intact edited icon with damaged neighboring code can pass the edited-view
 comparison while failing unrelated-byte preservation. The report retains file
 and resource hashes and failure details. Neither byte equality nor decoded views
-establish full category, palette-loading or runtime acceptance. Verification
-returns exit 1 while full acceptance remains incomplete, even when its byte
-checks pass. Invalid input or an invalid edit package returns exit 2.
-Use `coverage --strict` to expose unresolved logical sources and dependencies;
-its nonzero result is expected while those findings remain.
+establish which palette the game loads. Verification returns exit 1 while
+required checks remain incomplete, even when the bytes match. Invalid input
+or an invalid edit package returns exit 2. Use `coverage --strict` to expose
+unresolved logical sources, dependencies and unsupported operations.
 
-Coverage schema `bof3.textures-coverage/v4` lists sorted IDs and counts under
+Coverage schema `bof3.textures-coverage/v5` lists sorted IDs and counts under
 `categories[].physical_resources` and `categories[].logical_records`. Look up
 their extents, hashes and evidence in `physical.ranges` and `logical.ranges`.
-Logical ranges can overlap. Only physical ranges count toward file coverage.
+Compare `physical.inventoried_bytes` with `physical.bytes` for the selected
+scope. The [counting rules](docs/catalog.md#coverage) include headers, gaps and
+padding and count shared data once. Only a corpus run can establish coverage of
+all `physical.qualified_corpus_bytes`.
 `present` identifies a category with members. `unknown` marks a category with
 no identified member in this input. `unclassified-graphics` retains the
 `unresolved` disposition. The regional screen check compares the full US
 inventory with the specific European warning file and frame size.
 
 `unresolved_dependencies` groups outstanding edges by kind, status, target and
-reason, including conditional links that need a live consumer. `runtime` lists
-the observed original and edited archive hashes, mission scope and remaining
-consumer families. These stored observations cover the listed edits only.
+reason. A capture alone cannot establish a source binding. Historical
+`runtime` observations include archive hashes and consumer conditions.
+Missing observations do not affect byte counts, strict coverage, full support
+or exit status. The commands run without an emulator. `visual_review` in a
+verification report stays `not-run`. Record visual findings separately.
 Regenerate older indexes and packages with the current executable.
 
 Raw upload placement uses `SLUS_004.22@0x80162698` and the existing EMI image
@@ -721,8 +738,8 @@ table at `0x8017f53c`. Records must fit before the next distinct cell address or
 the program end. Only existing step pairs and qualified cell records are
 editable. A valid program or an edited record does not establish its use or
 appearance.
-Unresolved logical resources, categories, dependencies, inverse formats, and
-runtime families keep full-support acceptance open.
+Unresolved logical resources, categories, dependencies and inverse formats
+block full support.
 
 
 ## Logical bank records

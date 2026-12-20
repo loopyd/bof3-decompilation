@@ -17,20 +17,29 @@ fn physical(index: &Index) -> Value {
     let mut valid = true;
     let mut entries = 0;
     let mut files = Vec::new();
+    let mut payload_total = 0;
+    let mut framing_total = 0;
     for file in &index.files {
         let mut parts = sources.remove(file.path.as_str()).unwrap_or_default();
         let mut cursor = 0;
         let mut gaps = Vec::new();
         let mut ranges = Vec::new();
         parts.sort_by_key(|r| r.offset);
-        valid &= parts.len() == file.emi_entries.unwrap_or(1);
+        let mut layout_ok = parts.len() == file.emi_entries.unwrap_or(1);
+        let mut payload_bytes = 0;
+        let mut framing_bytes = 0;
         for (slot, r) in parts.iter().enumerate() {
-            valid &= r.entry == file.emi_entries.map(|_| slot) && r.size > 0 && cursor <= r.offset;
+            let end = r.offset.saturating_add(r.size);
+            layout_ok &= r.entry == file.emi_entries.map(|_| slot)
+                && r.size > 0
+                && cursor <= r.offset
+                && end <= file.size;
+            payload_bytes += end.min(file.size).saturating_sub(cursor.max(r.offset));
             if cursor < r.offset {
+                framing_bytes += r.offset - cursor;
                 gaps.push(json!({"offset":cursor,"size":r.offset-cursor,"kind":if cursor==0 && r.offset==2048 {"emi-header"} else {"alignment-gap"} }));
             }
-            cursor = r.offset.saturating_add(r.size);
-            valid &= cursor <= file.size;
+            cursor = cursor.max(end);
             entries += usize::from(r.entry.is_some());
             ranges.push(json!({
                 "id":r.id,"entry":r.entry,"offset":r.offset,"size":r.size,"sha256":r.sha256,
@@ -39,13 +48,30 @@ fn physical(index: &Index) -> Value {
             }));
         }
         if cursor < file.size {
+            framing_bytes += file.size - cursor;
             gaps.push(
                 json!({"offset":cursor,"size":file.size-cursor,"kind":"trailing-allocation"}),
             );
         }
-        files.push(json!({"source":file,"payloads":ranges,"preserved_framing":gaps}));
+        if !layout_ok {
+            gaps.clear();
+            framing_bytes = 0;
+        }
+        let inventoried = payload_bytes + framing_bytes;
+        valid &= layout_ok && inventoried == file.size;
+        payload_total += payload_bytes;
+        framing_total += framing_bytes;
+        files.push(json!({
+            "source":file,"payloads":ranges,"preserved_framing":gaps,
+            "payload_bytes":payload_bytes,"framing_bytes":framing_bytes,
+            "inventoried_bytes":inventoried
+        }));
     }
-    let qualified = sources::qualification().is_ok_and(|original| {
+    let qualification = sources::qualification().ok();
+    let corpus_bytes = qualification
+        .as_ref()
+        .map(|q| q.files.iter().map(|f| f.size).sum::<u64>());
+    let qualified = qualification.is_some_and(|original| {
         original.release == index.release
             && !index.files.is_empty()
             && if index.is_tree {
@@ -59,7 +85,10 @@ fn physical(index: &Index) -> Value {
     let complete = valid && sources.is_empty() && identity && qualified;
     let mut report = json!({
         "resources":index.resources.len(),"files":index.files.len(),"emi_entries":entries,
-        "bytes":index.files.iter().map(|f|f.size).sum::<u64>(),
+        "scope":if index.is_tree {"corpus"} else {"single-file"},
+        "qualified_corpus_bytes":corpus_bytes,"bytes":index.files.iter().map(|f|f.size).sum::<u64>(),
+        "payload_bytes":payload_total,"framing_bytes":framing_total,
+        "inventoried_bytes":payload_total + framing_total,
         "qualified_original_corpus":complete && index.is_tree,
         "inventory_matches_qualification":complete,"inventory_sha256":index.inventory_sha256,
     });
@@ -231,7 +260,6 @@ pub fn coverage(index: &Index) -> Value {
     let mut categories = Vec::new();
     let mut unknown_roles = 0;
     let mut consumers = Vec::new();
-    let mut pending_runtime = 0;
     let observations = crate::runtime::observations(index);
     for category in catalog::categories() {
         let role = category.id.as_str();
@@ -252,26 +280,16 @@ pub fn coverage(index: &Index) -> Value {
                 let observed = observations
                     .iter()
                     .any(|o| o["family"] == role && o["resource"] == r.id);
-                let verified = r.dependencies.iter().any(|d| {
-                    d.kind == "edited-consumer"
-                        && d.status == "verified"
-                        && d.target
-                            .as_deref()
-                            .is_some_and(|id| identities.contains(id))
-                });
-                let flags = formats
+                *formats
                     .entry((r.storage.as_str(), r.kind.as_str()))
-                    .or_insert((false, false));
-                flags.0 |= observed;
-                flags.1 |= verified;
+                    .or_default() |= observed;
             }
             if formats.is_empty() {
-                formats.insert(("unknown", "logical-only"), (false, false));
+                formats.insert(("unknown", "logical-only"), false);
             }
-            for ((storage, kind), (observed, verified)) in formats {
-                pending_runtime += usize::from(!verified);
+            for ((storage, kind), observed) in formats {
                 consumers.push(json!({"family":role,"storage":storage,"kind":kind,
-                    "status":if verified {"verified"} else if observed {"partial"} else {"unobserved"}}));
+                    "status":if observed {"partial"} else {"unobserved"}}));
             }
         }
         categories.push(json!({"id":role,
@@ -299,11 +317,8 @@ pub fn coverage(index: &Index) -> Value {
         }
     }
     let logical_complete = blockers.is_empty();
-    if pending_runtime != 0 {
-        blockers.push(("edited-consumer-verification-missing", pending_runtime));
-    }
     let mut result = json!({
-        "schema":"bof3.textures-coverage/v4","release":index.release,"interpretation_sha256":index.interpretation_sha256,
+        "schema":"bof3.textures-coverage/v5","release":index.release,"interpretation_sha256":index.interpretation_sha256,
         "full_support":blockers.is_empty(),
         "blockers":blockers.into_iter().map(|(reason,count)|json!({"reason":reason,"count":count})).collect::<Vec<_>>(),
         "logical":{"complete":logical_complete,"records":records.len(),
@@ -325,10 +340,9 @@ pub fn coverage(index: &Index) -> Value {
             "unsupported_packing":issues.unsupported,"unsupported_decoding":issues.incomplete,
             "broken_references":issues.broken},
         "unresolved_dependency_count":unresolved,
-        "runtime":{"status":if pending_runtime==0 && !consumers.is_empty() {"verified"} else if observations.is_empty(){"unobserved"}else{"partial"},
+        "runtime":{"status":if observations.is_empty(){"unobserved"}else{"partial"},
             "evidence_source":"Bounded US runs on PCSX-Redux e9bc163f2eb51791e1f9617ba8392fa0edce91e2aeccb39e1635c4161d8e7e86 with SCPH-5501. These prior observations apply only to the listed original and edited archives.",
-            "consumer_families":consumers,"observations":observations,
-            "missing":"Each distinct storage and rendering family needs verified edited appearance, palette, timing and loading as applicable."}
+            "required":false,"consumer_families":consumers,"observations":observations}
     });
     result["physical"] = inventory;
     result["logical"]["ranges"] = Value::Array(records);

@@ -225,9 +225,25 @@ you edit a payload, the packer refreshes that copy at file offset
 bytes. Verification checks the expected table updates and preserves
 the gaps between entries.
 
-Reopen the result with the [edit package](reopen-edits.md). A successful
-rebuild establishes source fidelity. To check appearance, compare the
-same consumer and input schedule on original and edited media, including
-the loading transition and any animation ticks. Review the missing cases
-in the runtime report. Verification exits 1 if byte checks fail or strict
-coverage remains incomplete.
+Reopen the result with the [edit package](reopen-edits.md). Verification
+exits 1 if byte checks fail or strict coverage remains incomplete. The
+optional observations in `coverage.runtime` describe specific past runs.
+An emulator is optional. Offline images cannot establish actual load order,
+blending or playback timing.
+
+## Review appearance
+
+Start with the [reopened glyph comparison](glyph-edit.md#compare-the-reopened-glyph).
+Record the source ID, file hashes, consumer, palette, anticipated change and a
+control region before editing. Change one property and reopen the packed
+result. Compare the original, reopened and difference views at the same scale.
+Check every known use of a shared palette or tile. Verify transparent pixels
+and STP against the source words because a background can hide differences.
+
+For sprites, use a common canvas, anchor and part order. Keep the [draw
+context](composition.md) fixed except for the property under review. Lay out
+animation steps in program order and check the decoded durations, cell
+references and loop target. Record the commands, images, findings and limits
+alongside the verification report. Reject unexplained differences even if all
+bytes match the intended edit. Keep uncertain cases open until the source and
+draw context support a conclusion.

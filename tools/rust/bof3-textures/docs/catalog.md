@@ -298,12 +298,28 @@ their retained-index fingerprints. See the [ranges commands](../README.md#qualif
 
 ## Coverage
 
-`bof3.textures-coverage/v4` separates physical files and entries from logical
+`bof3.textures-coverage/v5` separates physical files and entries from logical
 views. Each category lists sorted unique IDs in `physical_resources` and
 `logical_records` with corresponding counts. Look up an ID in
 `physical.ranges` or `logical.ranges` for the source extent, hash and evidence.
-Query the index for the associated dependencies and uses. Overlapping logical
-records do not add to the physical byte count.
+Query the index for dependencies and known uses of a shared palette.
+Its physical range counts once, even if several sprites address the same colors.
+Count each copy stored at a different offset or in a different file. Decoded
+images, overlapping logical records and generated dumps add no source bytes.
+
+Read `physical.scope` before comparing totals. `physical.qualified_corpus_bytes`
+is the sum of the qualified US file lengths. `physical.bytes` is the length of
+the selected input, either the corpus or one file. A single EMI can match its
+qualification while `qualified_original_corpus` remains false.
+
+For each `physical.ranges[]` file, compare `source.size` with
+`inventoried_bytes`. The latter counts the union of stored payload ranges
+(`payload_bytes`) and disjoint `preserved_framing` ranges (`framing_bytes`).
+Offsets start at zero and each range ends just before `offset + size`.
+Framing includes the EMI header, sector alignment gaps and trailing allocation.
+Missing entries, invalid extents or overlaps invalidate the layout. The same
+three byte counts under `physical` sum the file results. They measure the
+inventory. Use `verify` to measure the reconstructed bytes.
 
 The disposition is `present` for a category with identified members, `unknown`
 for an empty category and `unresolved` for `unclassified-graphics`. An empty
@@ -311,11 +327,13 @@ filter result cannot prove absence. For a complete input,
 `physical.regional_screen_check` reports the narrower US inventory comparison
 with the European `WARNING.EMI` layout.
 
-Inspect `blockers`, `unresolved_dependencies` and `runtime.consumer_families`
-before relying on an edit. Each `runtime.observations` item names an original
-and edited payload, archive hashes and a bounded consumer check. Strict
-coverage fails while any required evidence remains incomplete. Regenerate
-older indexes and packages with the current executable.
+Inspect `blockers` and `unresolved_dependencies` before relying on an edit.
+Strict coverage requires the qualified corpus, classified graphics, resolved
+dependencies and supported decoding and packing. A binding known only from a
+capture remains unresolved. Optional `runtime.observations` identify the
+original and edited payloads, archive hashes and conditions for each consumer
+check. Missing observations have no effect on strict coverage or verification.
+Regenerate older indexes and packages with the current executable.
 
 Catalog files and package manifests have a 512 MiB read limit. Each original
 source file keeps its separate 128 MiB limit. Readers refuse files above these limits and reads whose size changes. The larger document limit allows the full corpus to retain
