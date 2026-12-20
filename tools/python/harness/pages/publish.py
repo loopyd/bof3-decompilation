@@ -28,6 +28,19 @@ def build_revision(root: Path, revision: str, output: Path) -> None:
         checkout = Path(directory) / "source"
         git(root, "worktree", "add", "--detach", str(checkout), revision)
         try:
+            pin = git(root, "rev-parse", f"{revision}:web/site")
+            frontend = root / "web/site"
+            if not (frontend / ".git").exists():
+                raise ValueError("initialize web/site before preparing Pages data")
+            git(
+                frontend,
+                "clone",
+                "--local",
+                "--no-checkout",
+                ".",
+                str(checkout / "web/site"),
+            )
+            git(checkout / "web/site", "checkout", "--detach", pin)
             for toolchain in ("rizin", "psyqo"):
                 (checkout / "toolchains" / toolchain).symlink_to(
                     root / "toolchains" / toolchain, target_is_directory=True

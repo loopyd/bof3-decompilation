@@ -2,13 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createRequire } from 'node:module';
+import { validateSnapshot } from './site/src/snapshot.js';
 import assert from 'node:assert/strict';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const revision = git('rev-parse', 'HEAD');
 const site = resolve('out/pages/site');
-const files = ['.nojekyll', 'api.json', 'app.js', 'binary-map.js', 'bof3-logo.webp', 'index.html', 'status.json', 'style.css'];
+const files = ['.nojekyll', 'api.json', 'bof3-logo.webp', 'index.html', 'status.json'];
+const assets = [];
 const sha = data => createHash('sha256').update(data).digest('hex');
 const read = name => readFileSync(`${site}/${name}`);
 const branch = 'refs/heads/gh-pages';
@@ -31,8 +32,14 @@ function build() {
 }
 
 function verify() {
-  assert.deepEqual(readdirSync(site).sort(), files);
-  for (const file of files) {
+  assert.deepEqual(readdirSync(site).sort(), [...files, 'assets'].sort());
+  assert(lstatSync(`${site}/assets`).isDirectory());
+  for (const asset of readdirSync(`${site}/assets`).sort()) {
+    assert(/^index-[a-zA-Z0-9_-]+\.(css|js)$/.test(asset), asset);
+    assets.push(`assets/${asset}`);
+  }
+  assert.equal(assets.length, 2);
+  for (const file of [...files, ...assets]) {
     const stat = lstatSync(`${site}/${file}`);
     assert(stat.isFile() && stat.nlink === 1 && (file === '.nojekyll' ? !stat.size : stat.size > 0), file);
   }
@@ -53,7 +60,7 @@ function verify() {
     seen.add(id);
     totals.set(fn.target, totals.get(fn.target) - 1);
   }
-  createRequire(import.meta.url)('./app.js').validateSnapshot(status);
+  validateSnapshot(status);
   const manifests = git('ls-tree', '-r', '--name-only', revision, '--', 'config/targets').split('\n')
     .filter(path => path.endsWith('/target.toml')).map(path => path.slice(15, -12));
   assert.deepEqual(status.targets.map(t => t.id).sort(), manifests.sort());
@@ -62,13 +69,18 @@ function verify() {
   }
   const base = new URL('https://loopyd.github.io/bof3-decompilation/');
   const html = read('index.html').toString();
+  const linked = new Set();
   for (const [, ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     const url = new URL(ref, base);
-    if (url.origin !== base.origin) continue;
+    assert.equal(url.origin, base.origin);
     assert(url.pathname.startsWith(base.pathname), ref);
     const name = url.pathname.slice(base.pathname.length);
-    assert(files.includes(name), ref);
-    if (name !== 'status.json') assert.equal(url.searchParams.get('v'), sha(read(name)).slice(0, 16));
+    assert(assets.includes(name) || name === 'bof3-logo.webp', ref);
+    linked.add(name);
+  }
+  for (const name of assets) {
+    assert(linked.has(name), name);
+    assert(!/__TAURI_INTERNALS__|backend:8787|127\.0\.0\.1:5173|\/ipc\b/.test(read(name).toString()), name);
   }
   console.log(`Verified ${status.targets.length} targets for ${revision}`);
 }
@@ -77,8 +89,10 @@ function publish() {
   const remote = git('ls-remote', 'origin', branch);
   const parent = remote.split('\t')[0];
   if (parent) git('fetch', '--no-tags', 'origin', branch);
-  const entries = files.map(name => `100644 blob ${git('hash-object', '-w', '--', `${site}/${name}`)}\t${name}\n`);
-  const tree = execFileSync('git', ['mktree'], { input: entries.join(''), encoding: 'utf8' }).trim();
+  const blob = name => `100644 blob ${git('hash-object', '-w', '--', `${site}/${name}`)}\t${name.split('/').pop()}\n`;
+  const makeTree = entries => execFileSync('git', ['mktree'], { input: entries.join(''), encoding: 'utf8' }).trim();
+  const assetTree = makeTree(assets.map(blob));
+  const tree = makeTree([...files.map(blob), `040000 tree ${assetTree}\tassets\n`]);
   assert.equal(git('ls-remote', 'origin', 'refs/heads/main').split('\t')[0], revision, 'Superseded main revision');
   if (parent && git('rev-parse', `${parent}^{tree}`) === tree) return;
   const commit = git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',

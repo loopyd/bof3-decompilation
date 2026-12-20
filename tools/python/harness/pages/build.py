@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import gzip
-import hashlib
+import subprocess
 import json
 import re
 import shutil
@@ -17,7 +17,23 @@ from harness.domain.manifests import load_target_manifests
 from harness.common.logging import emit_text
 from harness.pages.export import write_snapshot
 
-ASSETS = ("index.html", "style.css", "binary-map.js", "app.js", "bof3-logo.webp")
+
+def build_frontend(root: Path, output: Path) -> None:
+    source = root / "web/site"
+    if not (source / "package-lock.json").is_file():
+        raise ValueError("initialize the pinned web/site submodule before building")
+    subprocess.run(
+        [
+            "docker",
+            "build",
+            "--target",
+            "static",
+            "--output",
+            f"type=local,dest={output}",
+            str(source),
+        ],
+        check=True,
+    )
 
 
 def prepare_index(root: Path, cache: Path) -> None:
@@ -90,14 +106,8 @@ def build_site(
         (output / "status.json").write_text(
             json.dumps(snapshot, separators=(",", ":")) + "\n", encoding="utf-8"
         )
-    for name in ASSETS:
-        shutil.copyfile(root / "web" / name, output / name)
-    index = output / "index.html"
-    html = index.read_text(encoding="utf-8")
-    for name in ASSETS:
-        if name == "index.html":
-            continue
-        digest = hashlib.sha256((output / name).read_bytes()).hexdigest()[:16]
-        html = html.replace(f'"{name}"', f'"{name}?v={digest}"')
-    index.write_text(html, encoding="utf-8")
+    if public_inputs is None:
+        build_frontend(root, output)
+    else:
+        shutil.copytree(root / "web/dist", output, dirs_exist_ok=True)
     (output / ".nojekyll").touch()

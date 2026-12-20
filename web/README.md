@@ -8,18 +8,26 @@ The deployment job uses the `github-pages` environment. Other branches cannot de
 
 ## Build from a clean checkout
 
-Use Linux, Docker, Git and Node.js 22 or later. Run from the repository root with
+Use Linux, Docker with BuildKit, Git and Node.js 22 or later. Run from the repository root with
 `out/pages/site` absent:
 
 ```sh
+git submodule update --init --recursive -- web/site
 node web/pages.mjs build
 python3 -m http.server 8000 --directory out/pages/site
 ```
 
-Open `http://localhost:8000`. The website image installs the Python dependencies
-from `uv.lock`. The network-disabled build runs `bin/harness pages build` via
-JSON stdin. The verifier checks the revision, target inventory, dashboard schema,
-asset hashes and links under `/bof3-decompilation/`.
+Open `http://localhost:8000`. The Node stage installs locked dependencies, lints,
+type-checks and builds the pinned Vue site. The Python stage uses `uv.lock` and
+runs `bin/harness pages build` via JSON stdin with networking disabled. The verifier
+checks both catalogs, target inventory, allowed files, and asset links under
+`/bof3-decompilation/`. Hash routes such as `#/api` and `#/target?id=exe/logo`
+work without server rewrites.
+
+The [frontend repository](https://github.com/loopyd/bof3-decomp-web) owns Vue,
+SCSS, the binary viewer, Rust IPC and the [private development setup](site/README.md).
+Push its tested revision before committing the `web/site` pointer in this repository.
+The public browser fetches only static files; it requires no development backend.
 
 ## Refresh the public input
 

@@ -4,9 +4,12 @@
 !bin/harness
 !bin/python-env
 !tools/python/harness/**/*.py
-!web/index.html
-!web/style.css
-!web/app.js
-!web/binary-map.js
-!web/bof3-logo.webp
 !web/public-status.json.gz
+!web/site/package.json
+!web/site/package-lock.json
+!web/site/eslint.config.js
+!web/site/tsconfig.json
+!web/site/vite.config.ts
+!web/site/index.html
+!web/site/src/**
+!web/site/public/bof3-logo.webp
