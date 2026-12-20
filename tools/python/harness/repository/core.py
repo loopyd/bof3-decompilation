@@ -41,6 +41,12 @@ class SqliteRepository:
         self.root = root
         self.read_only = read_only
         self._owned = owned
+        self._closed = False
+        self._previous_query_only = (
+            connection.execute("PRAGMA query_only").fetchone()[0]
+            if read_only and not owned
+            else None
+        )
         self._engine = create_engine(
             "sqlite://",
             creator=lambda: connection,
@@ -53,7 +59,7 @@ class SqliteRepository:
             if read_only:
                 dbapi_connection.execute("PRAGMA query_only = ON")
 
-        self._session = Session(self._engine)
+        self._session = Session(self._engine, close_resets_only=False)
 
     @classmethod
     def from_sqlite(
@@ -81,12 +87,21 @@ class SqliteRepository:
         self._session.rollback()
 
     def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
         try:
             self._session.close()
         finally:
-            self._engine.dispose(close=self._owned)
-            if self._owned:
-                self.connection.close()
+            try:
+                self._engine.dispose(close=self._owned)
+            finally:
+                if self._owned:
+                    self.connection.close()
+                elif self._previous_query_only is not None:
+                    self.connection.execute(
+                        f"PRAGMA query_only = {self._previous_query_only}"
+                    )
 
     def __enter__(self) -> "SqliteRepository":
         return self
@@ -103,11 +118,10 @@ class SqliteRepository:
         """Commit on success and roll back on failure or interruption."""
         try:
             yield self
+            self.commit()
         except BaseException:
             self.rollback()
             raise
-        else:
-            self.commit()
 
     def rows(
         self, sql: str, params: Iterable[object] | Mapping[str, object] = ()

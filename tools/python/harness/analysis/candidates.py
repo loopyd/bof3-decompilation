@@ -133,10 +133,9 @@ class CandidatePool:
 
 def surviving_rows(root: Path, target: str, limit: int) -> tuple[list[dict], int]:
     manifests = load_target_manifests(root)
-    with connect(root, allow_stale=True) as repository:
-        return CandidatePool(root, manifests, repository).screen(
-            normalize_target_id(target).value, limit
-        )
+    owner = normalize_target_id(target).value
+    with connect(root, manifests=manifests, targets=(owner,)) as repository:
+        return CandidatePool(root, manifests, repository).screen(owner, limit)
 
 
 def select_lanes(
