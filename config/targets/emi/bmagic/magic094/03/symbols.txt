@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 raiseBattlerStatusFlag = 0x800A9610;
+appendRenderPrim = 0x8014E5A0;
 submitPositionEffect = 0x8019651C;
 clearQueuedSlotState = 0x801E5988;
 dispatchLocalHandlers = 0x801EEC04;
