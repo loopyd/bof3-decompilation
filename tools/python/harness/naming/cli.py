@@ -325,6 +325,9 @@ def run_operation(args: argparse.Namespace) -> int:
                 receipt.write("\n")
         else:
             result["timings"] = timings
+        if getattr(args, "json", False):
+            emit_receipt(args, result)
+            return 0 if result["passed"] else 1
         if "members" in result:
             emit_text(
                 f"naming rename-group: new={result['new']} applied={result['applied']} passed={result['passed']}"
@@ -447,14 +450,13 @@ def build_parser() -> argparse.ArgumentParser:
         action.add_argument(
             "target", metavar="TARGET", nargs="?" if name == "check" else None
         )
-        if name != "rename":
-            action.add_argument("--json", action="store_true")
-            action.add_argument(
-                "--output",
-                type=Path,
-                metavar="NEW_FILE",
-                help="save JSON receipt exclusively; implies --json",
-            )
+        action.add_argument("--json", action="store_true")
+        action.add_argument(
+            "--output",
+            type=Path,
+            metavar="NEW_FILE",
+            help="save JSON receipt exclusively; implies --json",
+        )
         if name == "list":
             action.add_argument("--kind", choices=KINDS, default="debt")
             action.add_argument("--limit", type=int)

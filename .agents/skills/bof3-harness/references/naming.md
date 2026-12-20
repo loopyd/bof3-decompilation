@@ -35,6 +35,8 @@ Subcommands:
   - `jobs` (int)
 - `rename`:
   - `target` (str, required)
+  - `json` (flag)
+  - `output` (Path)
   - `old` (str, required)
   - `new` (str, required)
   - `with_target` (list[str], default=[])
