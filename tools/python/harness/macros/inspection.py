@@ -125,9 +125,8 @@ def list_report(
                 rows.extend(
                     {"record_kind": "byte_repetition", **row}
                     for row in block_opportunities_payload(
-                        connection, root, min_instructions=4
+                        connection, root, min_instructions=4, target=target
                     )
-                    if any(member["target"] == target for member in row["members"])
                 )
     except (OSError, RuntimeError, ValueError, sqlite3.Error) as error:
         _target_manifest(root, target)

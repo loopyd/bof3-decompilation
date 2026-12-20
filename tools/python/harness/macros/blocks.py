@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-import sqlite3
+from bisect import bisect_left
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,7 @@ from harness.domain.psx import (
 from harness.domain.sdk_map import load_sdk_map, project_symbols, sdk_map_path
 from harness.macros.facts import _GENERATED
 from harness.macros.repeats import repeated_intervals
+from harness.repository.reverse_index import ReverseIndexRepository
 
 MINIMUM_USES = 4
 
@@ -30,9 +31,12 @@ def validate_minimum(value: object) -> int:
     return value
 
 
-def _corpus(connection: sqlite3.Connection, root: Path, minimum: int):
+def _corpus(connection: ReverseIndexRepository, root: Path, minimum: int):
+    root = root.resolve()
     manifests = load_target_manifests(root)
-    contexts = {}
+    sdk_map = load_sdk_map(sdk_map_path(root))
+    source_hashes = {}
+    current_target = None
     functions = []
     words: list[int] = []
     positions: list[tuple[int, int]] = []
@@ -40,30 +44,30 @@ def _corpus(connection: sqlite3.Connection, root: Path, minimum: int):
         identity, target, address, size, expected, source, status = raw
         if size < minimum * 4 or size % 4 or address % 4:
             continue
-        if target not in contexts:
+        if target != current_target:
+            current_target = target
             manifest = manifests[target]
             binary = (root / manifest.binary).read_bytes()
             if is_psx_exe(binary):
                 validate_psx_header(
                     binary, manifest.load_address, binary_name=manifest.binary
                 )
-            contexts[target] = (
-                binary,
-                payload_for(binary, manifest.load_address, binary_name=manifest.binary),
-                parse_splat_layout(root / manifest.splat, manifest.load_address),
-                frozenset(
-                    symbol.address
-                    for symbol in project_symbols(
-                        load_sdk_map(sdk_map_path(root)),
-                        target=target,
-                        space=manifest.psyq_space,
-                        manifests=manifests,
-                    )
-                    if not symbol.is_raw
-                ),
+            payload = payload_for(
+                binary, manifest.load_address, binary_name=manifest.binary
             )
-        binary, payload, layout, sdk = contexts[target]
-        boundary = layout.find_boundary_at(address)
+            layout = parse_splat_layout(root / manifest.splat, manifest.load_address)
+            boundaries = {row.virtual_start: row for row in reversed(layout.boundaries)}
+            sdk = frozenset(
+                symbol.address
+                for symbol in project_symbols(
+                    sdk_map,
+                    target=target,
+                    space=manifest.psyq_space,
+                    manifests=manifests,
+                )
+                if not symbol.is_raw
+            )
+        boundary = boundaries.get(address)
         if (
             address in sdk
             or boundary is None
@@ -78,14 +82,20 @@ def _corpus(connection: sqlite3.Connection, root: Path, minimum: int):
             raise ValueError(f"stale reviewed assembly block input: {identity}")
         source_hash = None
         if source:
-            path = (root / source).resolve()
-            if not path.is_relative_to(root.resolve()) or not path.is_file():
-                raise ValueError(f"stale assembly block source: {identity}")
-            content = path.read_bytes()
-            if _GENERATED.search(content.decode("utf-8", errors="replace")):
+            if source not in source_hashes:
+                path = (root / source).resolve()
+                if not path.is_relative_to(root) or not path.is_file():
+                    raise ValueError(f"stale assembly block source: {identity}")
+                content = path.read_bytes()
+                source_hashes[source] = (
+                    path.relative_to(root).as_posix(),
+                    None
+                    if _GENERATED.search(content.decode("utf-8", errors="replace"))
+                    else hashlib.sha256(content).hexdigest(),
+                )
+            source, source_hash = source_hashes[source]
+            if source_hash is None:
                 continue
-            source = path.relative_to(root.resolve()).as_posix()
-            source_hash = hashlib.sha256(content).hexdigest()
         offset = payload.binary_offset + address - payload.load_address
         data = binary[offset : offset + size]
         stream = normalized_instruction_stream(data)
@@ -134,7 +144,11 @@ def _nonoverlapping(functions, positions, starts, size):
 
 
 def block_opportunities_payload(
-    connection: sqlite3.Connection, root: Path, *, min_instructions: int
+    connection: ReverseIndexRepository,
+    root: Path,
+    *,
+    min_instructions: int,
+    target: str | None = None,
 ) -> list[dict[str, Any]]:
     """Find repeated sub-function intervals; all output remains evidence-blocked."""
     minimum = validate_minimum(min_instructions)
@@ -156,6 +170,10 @@ def block_opportunities_payload(
             if best is None:
                 continue
             size, selected = best
+        if target is not None and not any(
+            functions[i]["target"] == target for i, _ in selected
+        ):
+            continue
         function_index, offset = selected[0]
         shape = functions[function_index]["stream"].words[offset : offset + size]
         if not any(shape):
@@ -181,6 +199,9 @@ def block_opportunities_payload(
         for function_index, offset in selected:
             function = functions[function_index]
             start = function["address"] + offset * 4
+            parameters = function["stream"].parameters
+            first = bisect_left(parameters, (offset,))
+            last = bisect_left(parameters, (offset + size,), lo=first)
             members.append(
                 {
                     key: value
@@ -197,8 +218,7 @@ def block_opportunities_payload(
                     ).hexdigest(),
                     "parameters": [
                         {"instruction": index - offset, "field": field, "value": value}
-                        for index, field, value in function["stream"].parameters
-                        if offset <= index < offset + size
+                        for index, field, value in parameters[first:last]
                     ],
                 }
             )

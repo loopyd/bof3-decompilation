@@ -12,34 +12,32 @@ def repeated_intervals(
     length = len(words)
     if not length:
         return
-    alphabet = {word: rank for rank, word in enumerate(sorted(set(words)))}
+    alphabet = {word: rank for rank, word in enumerate(sorted(set(words)), 1)}
     ranks = [alphabet[word] for word in words]
     suffixes = list(range(length))
     span = 1
+    shift = length.bit_length()
     while span < length:
-
-        def key(position: int) -> tuple[int, int]:
-            return ranks[position], ranks[
-                position + span
-            ] if position + span < length else -1
-
-        suffixes.sort(key=key)
-        updated = [0] * length
+        keys = [
+            (left << shift) | right
+            for left, right in zip(ranks, ranks[span:] + [0] * span)
+        ]
+        suffixes.sort(key=keys.__getitem__)
         rank = 0
-        for previous, current in zip(suffixes, suffixes[1:]):
-            rank += key(previous) != key(current)
-            updated[current] = rank
-        ranks = updated
-        if rank == length - 1:
+        previous = -1
+        for position in suffixes:
+            current = keys[position]
+            rank += current != previous
+            ranks[position] = rank
+            previous = current
+        del keys
+        if rank == length:
             break
         span *= 2
-    inverse = [0] * length
-    for rank, position in enumerate(suffixes):
-        inverse[position] = rank
     common = [0] * length
     matched = 0
     for position in range(length):
-        rank = inverse[position]
+        rank = ranks[position] - 1
         if rank == 0:
             matched = 0
             continue

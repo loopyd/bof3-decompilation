@@ -655,11 +655,11 @@ class ReverseIndexRepository(
 
     def payload_status(self) -> list[dict[str, Any]]:
         return self.rows(
-            "SELECT t.id, t.engine, COUNT(DISTINCT f.id) AS functions, "
-            "COUNT(DISTINCT s.address) AS symbols FROM targets t "
-            "LEFT JOIN functions f ON f.target_id = t.id "
-            "LEFT JOIN symbols s ON s.target_id = t.id "
-            "GROUP BY t.id ORDER BY t.id",
+            "WITH counts AS (SELECT target_id, COUNT(*) AS n FROM functions GROUP BY target_id), "
+            "addresses AS (SELECT target_id, COUNT(DISTINCT address) AS n FROM symbols GROUP BY target_id) "
+            "SELECT t.id, t.engine, COALESCE(f.n, 0) AS functions, COALESCE(s.n, 0) AS symbols "
+            "FROM targets t LEFT JOIN counts f ON f.target_id = t.id "
+            "LEFT JOIN addresses s ON s.target_id = t.id ORDER BY t.id",
         )
 
     def payload_duplicates(
