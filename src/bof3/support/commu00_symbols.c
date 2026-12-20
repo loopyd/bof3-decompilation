@@ -5,6 +5,8 @@ WEAK_SYMBOL_AT(uiMode, 0x801448eb);
 WEAK_SYMBOL_AT(fairyProgress, 0x801448ec);
 WEAK_SYMBOL_AT(fairyProgressScalarState, 0x801448ec);
 WEAK_SYMBOL_AT(startFrontendAction, 0x80150224);
+WEAK_SYMBOL_AT(startFrontendSession, 0x8015c088);
+WEAK_SYMBOL_AT(activateFrontendSelection, 0x80161c20);
 WEAK_SYMBOL_AT(fairySlotIndex, 0x801448ed);
 WEAK_SYMBOL_AT(uiMode23Issued, 0x801448f2);
 WEAK_SYMBOL_AT(paletteStageSerial, 0x80145988);

@@ -22,7 +22,7 @@
 void stateProgressSelectionStep(void) {
   u8* progress;
 
-  progress = &fairyProgress;
+  progress = &fairyProgressScalarState;
 
   switch (*(s8*)progress) {
   case 0:
