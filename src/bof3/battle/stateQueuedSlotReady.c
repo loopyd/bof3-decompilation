@@ -12,7 +12,7 @@ extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
  * @residual none
  */
 void stateQueuedSlotReady(void) {
-  if (advanceFrontWorkSequence() != 0u) {
+  if ((u8)advanceFrontWorkSequence() != 0u) {
     clearQueuedSlotState();
   } else {
     queueUnprojectedActiveWork();

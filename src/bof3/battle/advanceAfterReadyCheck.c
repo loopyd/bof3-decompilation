@@ -11,7 +11,7 @@ void advanceAfterReadyCheck(void)
 {
     u8** scratch_slots;
 
-    if (advanceFrontWorkSequence() != 0u) {
+    if ((u8)advanceFrontWorkSequence() != 0u) {
         scratch_slots = SPAD_PTR_TABLE(u8);
         scratch_slots[0x11][1]++;
         scratch_slots = SPAD_PTR_TABLE(u8);
