@@ -22,7 +22,7 @@ enum Content {
     SaveIcon(save_icon::Images),
     Resident(resident::Document),
     Area(area::Document),
-    Objects(crate::object::Document),
+    Graphics(crate::graphics::Document),
     Definitions(sprite_definition::Document),
     Sprite(
         sprite_bank::Document,
@@ -45,11 +45,11 @@ fn content(resource: &Resource, bytes: &[u8]) -> Result<Option<Content>> {
     if resource.resident_animation.is_some() {
         return Ok(Some(Content::Resident(resident::decode(bytes)?)));
     }
-    if resource.area_surface.is_some() {
-        return Ok(Some(Content::Area(area::decode(bytes)?)));
+    if let Some(info) = &resource.area_surface {
+        return Ok(Some(Content::Area(info.decode(bytes)?)));
     }
-    if !resource.object_quads.is_empty() {
-        return Ok(Some(Content::Objects(crate::object::decode(
+    if !resource.graphics.is_empty() {
+        return Ok(Some(Content::Graphics(crate::graphics::decode(
             resource, bytes,
         )?)));
     }
@@ -121,10 +121,16 @@ fn inverse(resource: &Resource, original: &[u8]) -> Result<Option<Vec<u8>>> {
             &images,
         )?)),
         Some(Content::Resident(document)) => Ok(Some(resident::encode(original, &document)?)),
-        Some(Content::Area(document)) => Ok(Some(area::encode(original, &document)?)),
-        Some(Content::Objects(document)) => {
-            Ok(Some(crate::object::encode(resource, original, &document)?))
-        }
+        Some(Content::Area(document)) => Ok(Some(
+            resource
+                .area_surface
+                .as_ref()
+                .unwrap()
+                .encode(original, &document)?,
+        )),
+        Some(Content::Graphics(document)) => Ok(Some(crate::graphics::encode(
+            resource, original, &document,
+        )?)),
         Some(Content::Definitions(document)) => {
             Ok(Some(sprite_definition::encode(original, &document)?))
         }
@@ -323,10 +329,6 @@ fn compare_views(
                         .is_some_and(|info| info.unresolved_programs != 0)
                     {
                         "partial-unresolved-programs"
-                    } else if resource.area_surface.is_some() {
-                        "partial-area-metadata"
-                    } else if !resource.object_quads.is_empty() {
-                        "partial-object-geometry"
                     } else if resource.sprite_definitions.is_some() {
                         "partial-sprite-definitions"
                     } else {

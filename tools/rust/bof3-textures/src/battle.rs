@@ -290,18 +290,96 @@ impl Request {
     }
 }
 
+pub(crate) fn whelp(resource: &Resource) -> bool {
+    resource.source == "BIN/BPLCHAR/BPLD27A.EMI" && resource.entry == Some(7)
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct DisplayPalette {
+    pub offset: usize,
+    pub clut: u16,
+    pub words: [u16; 32],
+}
+
+fn stored(document: &sprite_bank::Document) -> Result<&sprite_bank::Palette> {
+    document
+        .roots
+        .get(2)
+        .and_then(|r| r.palettes.first())
+        .filter(|p| p.offset == 0x412f0)
+        .ok_or_else(|| Error::Invalid("missing Whelp root 2 palette 0".into()))
+}
+
+impl DisplayPalette {
+    pub fn project(document: &sprite_bank::Document) -> Result<Self> {
+        let p = stored(document)?;
+        let mut words = p.words;
+        let clut = whelp_clut(&mut words)?;
+        Ok(Self {
+            offset: p.offset,
+            clut,
+            words,
+        })
+    }
+
+    pub fn merge(
+        &self,
+        baseline: &sprite_bank::Document,
+        edited: &mut sprite_bank::Document,
+    ) -> Result<()> {
+        let before = Self::project(baseline)?;
+        if self.offset != before.offset || self.clut != before.clut {
+            return Err(Error::Invalid(
+                "display palette source or CLUT differs".into(),
+            ));
+        }
+        let original = &stored(baseline)?.words;
+        let mut next = stored(edited)?.words;
+        for (i, &word) in self.words.iter().enumerate() {
+            if word == before.words[i] {
+                continue;
+            }
+            let desired = if i == 0 {
+                word
+            } else {
+                if word & 0x8000 == 0 {
+                    return Err(Error::Invalid(format!(
+                        "display palette word {i} must have STP set"
+                    )));
+                }
+                (word & 0x7fff) | (original[i] & 0x8000)
+            };
+            if next[i] != original[i] && next[i] != desired {
+                return Err(Error::Invalid(format!(
+                    "conflicting stored and displayed palette edits at word {i}"
+                )));
+            }
+            next[i] = desired;
+        }
+        edited.roots[2].palettes[0].words = next;
+        Ok(())
+    }
+}
+
+fn whelp_clut(words: &mut [u16; 32]) -> Result<u16> {
+    let clut = crate::palette::Clut::entity(2, 120, 0)?;
+    for word in &mut words[1..] {
+        *word = crate::palette::with_stp(*word, true);
+    }
+    clut.address()
+}
+
 pub(crate) fn observe_palette(
     parent: &Resource,
     record: &mut Record,
     mut words: [u16; 32],
 ) -> Result<()> {
-    if parent.source != "BIN/BPLCHAR/BPLD27A.EMI" || parent.entry != Some(7) {
+    if !whelp(parent) {
         return Ok(());
     }
     const DISPLAYED: &str = "a92165b5f02529449e941a1fd7c139e1300986aa6c522bb0a545c78c3be8e328";
-    for word in &mut words[1..] {
-        *word |= 0x8000;
-    }
+    let clut = whelp_clut(&mut words)?;
     if record.offset != 0x412f0
         || record.sha256 != "2ab13047beebc3615b3d706706a669c73aeb8f69b3d543130ac1eebdbafdb92f"
         || crate::digest::sha256_hex(words.map(u16::to_le_bytes).as_flattened()) != DISPLAYED
@@ -314,19 +392,34 @@ pub(crate) fn observe_palette(
         mission: "US mine battle, frame 2300. Whelp at 0x80145E90, root 0x8007A80C, palette 0, packets at 0x80020C18 and 0x80029C18.".into(),
         state_sha256: "dad28c64cbaba8562debd1addeede0cc88e6bdb8d5fa9a9f37e3721239b6300e".into(),
         vram_sha256: "e8f74404a34e08a5d1d3a12f13e8b2c20285faa247ab0af98d06b40f18e7bbcf".into(),
-        clut: 0x7bc0,
+        clut,
         words,
         words_sha256: DISPLAYED.into(),
     }));
     record
         .evidence
         .push("0x80035600:source-words,0x80039600:staged-words,VRAM(0,495):32-words".into());
-    record.dependencies.push(Dependency {
-        kind: "display-palette".into(),
-        status: "capture-only".into(),
-        target: None,
-        reason: "STP differs for indices 1 through 31 in this capture. The later write has no verified inverse. Edit the stored sprite palette separately.".into(),
-    });
+    for (consumer, reason) in [
+        (
+            "BIN/BATTLE/BATTLE.EMI#entry-003",
+            "0x801E76E4, 0x801E8438 and 0x801E8C78 copy palette zero before marking the active party CLUT. 0x801D1704 marks active records.",
+        ),
+        (
+            "BIN/ETC/GAME.EMI#entry-000",
+            "0x80196B9C uses mode 2, selector 120 and +0x24 mask 4 clear. It sets STP on words 1 through 31 of staged row 15. Word zero passes through.",
+        ),
+        (
+            "SLUS_004.22#file",
+            "0x80166C48 copies 32 words to 0x80035600 and 0x80039600 for slot zero. Dirty upload 0x8014E22C precedes DrawOTag. CLUT 0x7BC0 applies until another write.",
+        ),
+    ] {
+        record.dependencies.push(Dependency {
+            kind: "display-palette".into(),
+            target: Some(format!("{}:{consumer}", sources::RELEASE)),
+            status: "unresolved".into(),
+            reason: reason.into(),
+        });
+    }
     Ok(())
 }
 
@@ -549,6 +642,28 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
         .iter()
         .map(|r| r.id.clone())
         .collect::<BTreeSet<_>>();
+    for record in records
+        .iter_mut()
+        .filter(|r| matches!(r.binding.as_deref(), Some(Binding::CapturedPalette { .. })))
+    {
+        let chain = record
+            .dependencies
+            .iter()
+            .filter(|d| d.kind == "display-palette");
+        if chain.clone().count() == 3
+            && chain
+                .clone()
+                .all(|d| d.target.as_ref().is_some_and(|id| available.contains(id)))
+        {
+            for edge in record
+                .dependencies
+                .iter_mut()
+                .filter(|d| d.kind == "display-palette")
+            {
+                edge.status = "verified".into();
+            }
+        }
+    }
     let mut aliases = BTreeMap::<&str, BTreeSet<(&str, usize)>>::new();
     for record in records.iter() {
         if let Some(

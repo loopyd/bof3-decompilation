@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v10";
+pub const SCHEMA: &str = "bof3.textures-index/v11";
 pub const MAX_INDEX_BYTES: u64 = 512 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -107,6 +107,10 @@ pub struct Resource {
     pub sha256: String,
     pub emi_type: Option<u16>,
     pub load_argument: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transfer: Option<crate::loader::Transfer>,
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    pub callbacks: Vec<crate::residency::Callback>,
     pub kind: String,
     pub categories: Vec<String>,
     pub storage: String,
@@ -126,8 +130,8 @@ pub struct Resource {
     pub resident_animation: Option<resident::Info>,
     pub area_surface: Option<area::Info>,
     pub sprite_definitions: Option<sprite_definition::Info>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub object_quads: Vec<usize>,
+    #[serde(default, skip_serializing_if = "crate::graphics::Layout::is_empty")]
+    pub graphics: crate::graphics::Layout,
     pub save_icon: Option<save_icon::Info>,
     pub findings: Vec<String>,
 }
@@ -153,8 +157,12 @@ pub fn interpretation_hash() -> String {
             SCHEMA,
             sources::QUALIFICATION,
             include_str!("catalog.rs"),
+            include_str!("loader.rs"),
+            include_str!("residency.rs"),
+            include_str!("vram.rs"),
             include_str!("record.rs"),
             include_str!("formats.rs"),
+            include_str!("graphics.rs"),
             include_str!("package.rs"),
             include_str!("png.rs"),
             include_str!("preview.rs"),
@@ -168,6 +176,7 @@ pub fn interpretation_hash() -> String {
             include_str!("animation.rs"),
             include_str!("resident.rs"),
             include_str!("area.rs"),
+            include_str!("decoration.rs"),
             include_str!("artwork.rs"),
             include_str!("cell.rs"),
             include_str!("sprite_bank.rs"),
@@ -266,7 +275,13 @@ pub fn build_from(
     let mut records = Vec::new();
     let mut definition_groups = BTreeMap::new();
     let mut resident_groups = BTreeMap::new();
+    let mut executable = None;
     let qualification = sources::qualification()?;
+    if input.is_tree && input.files != qualification.files {
+        return Err(Error::Invalid(
+            "US tree must follow the qualified disc inventory".into(),
+        ));
+    }
     for file in &input.files {
         let bytes = read(file)?;
         if !qualification.files.contains(file)
@@ -299,6 +314,12 @@ pub fn build_from(
                     sha256: sha256_hex(payload),
                     emi_type: Some(entry.file_type),
                     load_argument: Some(entry.ram_ptr),
+                    transfer: None,
+                    callbacks: if entry.file_type == 0 {
+                        crate::residency::callbacks(entry.ram_ptr, payload)?
+                    } else {
+                        Vec::new()
+                    },
                     kind: "unresolved-entry".into(),
                     categories: vec![],
                     storage: "opaque".into(),
@@ -317,7 +338,7 @@ pub fn build_from(
                     resident_animation: None,
                     area_surface: None,
                     sprite_definitions: None,
-                    object_quads: Vec::new(),
+                    graphics: Default::default(),
                     save_icon: None,
                     findings: vec!["logical records and consumers have not been enumerated".into()],
                 };
@@ -416,7 +437,7 @@ pub fn build_from(
                     resource.categories = vec!["area-terrain".into()];
                     resource.storage = "area-cell-packed-words".into();
                     resource.decode = "grid-and-feature-coordinate-fields-verified".into();
-                    resource.pack = "selected-packed-word-edits-verified".into();
+                    resource.pack = "selected-word-coordinate-timing-edits-verified".into();
                     resource.evidence_status = "consumer-qualified".into();
                     resource.evidence.extend([
                         "SLUS_004.22@0x80154294:conditional-cell-record-selection".into(),
@@ -444,7 +465,7 @@ pub fn build_from(
                             reason: reason.into(),
                         });
                     }
-                    resource.findings = vec!["Only selected floor, wall and feature texture words and bounded transfer ticks are editable. Heights, vertices, anchors, coordinates and unclaimed bytes stay immutable.".into()];
+                    resource.findings = vec!["Edit floor, wall, feature and switch texture words, shared coordinates, compatible decorations, vertex colors, setup colors, fades, transfer sources and ticks. Preserve geometry, conditions, anchors and unclaimed bytes.".into()];
                     resource.area_surface = Some(document.info(payload)?);
                     records.extend(record::area_records(&resource, payload, &document)?);
                 }
@@ -805,6 +826,8 @@ pub fn build_from(
                 sha256: file.sha256.clone(),
                 emi_type: None,
                 load_argument: None,
+                transfer: None,
+                callbacks: Vec::new(),
                 kind: "unresolved-file".into(),
                 categories: vec![],
                 storage: "opaque".into(),
@@ -823,14 +846,20 @@ pub fn build_from(
                 resident_animation: None,
                 area_surface: None,
                 sprite_definitions: None,
-                object_quads: Vec::new(),
+                graphics: Default::default(),
                 save_icon: None,
                 findings,
             };
             crate::media::annotate(&mut resource);
             records.extend(crate::lookup::party_actions(&mut resource, &bytes)?);
+            if input.is_tree && file.path == sources::RELEASE {
+                executable = Some(bytes);
+            }
             resources.push(resource);
         }
+    }
+    if let Some(executable) = executable {
+        crate::loader::bind(&executable, &input.files, &mut resources)?;
     }
     crate::interface::annotate(&mut resources)?;
     crate::atlas::associate(&mut resources, &mut records)?;
@@ -840,7 +869,7 @@ pub fn build_from(
     crate::battle::annotate(&mut resources, &mut records);
     crate::effects::annotate(&mut resources, &mut records);
     crate::boss::associate(&mut resources, &mut records)?;
-    annotate_area_requests(&mut resources);
+    annotate_area_requests(&mut resources)?;
     annotate_definition_groups(
         &mut resources,
         &mut records,
@@ -848,6 +877,12 @@ pub fn build_from(
         &resident_groups,
     )?;
     crate::field::annotate(&mut resources, &mut records)?;
+    if input.is_tree {
+        crate::residency::associate(&mut resources, &mut records)?;
+        crate::vram::associate(&mut resources)?;
+        crate::scene::qualify_surfaces(&mut resources, &mut records)?;
+        crate::world::qualify(&mut resources)?;
+    }
     Ok(Index {
         schema: SCHEMA.into(),
         release: sources::RELEASE.into(),
@@ -1044,17 +1079,31 @@ fn annotate_definition_groups(
     Ok(())
 }
 
-fn annotate_area_requests(resources: &mut [Resource]) {
+fn annotate_area_requests(resources: &mut [Resource]) -> Result<()> {
     let exe = format!("{}:SLUS_004.22#file", sources::RELEASE);
     let game = format!("{}:BIN/ETC/GAME.EMI#entry-000", sources::RELEASE);
     let has_exe = resources.iter().any(|resource| resource.id == exe);
     let has_game = resources.iter().any(|resource| resource.id == game);
-    for resource in resources {
-        let Some(info) = resource.area_surface.as_mut() else {
+    for archive in resources.chunk_by_mut(|a, b| a.source == b.source) {
+        let Some(mut request) = area::source_request(&archive[0].source) else {
             continue;
         };
-        let Some(request) = area::source_request(&resource.source) else {
-            continue;
+        if has_exe && has_game {
+            crate::loader::area_stage(archive, &mut request)?;
+        }
+        let bound = request.staged_rows.is_some();
+        let status = if bound { "verified" } else { "unresolved" };
+        let resource = archive
+            .iter_mut()
+            .find(|r| r.area_surface.is_some())
+            .ok_or_else(|| {
+                Error::Invalid(format!("missing AREA surface at slot {}", request.slot))
+            })?;
+        if resource.load_argument != Some(0x8010_4000) || resource.emi_type != Some(0) {
+            return Err(Error::Invalid(format!(
+                "unexpected AREA surface destination for {}",
+                resource.id
+            )));
         };
         resource.evidence.extend([
             "BIN/ETC/GAME.EMI#0@0x8019FB80:conditional-area-slot-request".into(),
@@ -1067,29 +1116,30 @@ fn annotate_area_requests(resources: &mut [Resource]) {
         resource.dependencies.push(Dependency {
             kind: "area-request".into(),
             target: Some(game.clone()),
-            status: if has_game { "partial" } else { "unresolved" }.into(),
+            status: status.into(),
             reason: format!(
-                "For current masked s0 = {}, the original GAME path requests slot {} when its stored 16-bit value differs and its state byte is 5. Incoming argument preservation, path reachability and request completion remain unproved.",
+                "GAME saves a0 in s0. If (s0 & 0xffff) = {} differs from halfword 0x80143F00 and byte 0x80143BB0 is 5, GAME saves the new index and requests slot {}. Otherwise this call bypasses the request and stage.",
                 request.index, request.slot,
             ),
         });
         resource.dependencies.push(Dependency {
             kind: "area-slot-lba".into(),
             target: Some(exe.clone()),
-            status: if has_exe { "partial" } else { "unresolved" }.into(),
+            status: status.into(),
             reason: format!(
-                "Original EXE table slot {} selects LBA {}; all selected original-disc sector payload bytes equal this complete qualified archive. The loader reloads the stored slot across external calls; intervening writes and active residency remain unresolved.",
+                "Slot {} selects LBA {} at 0x80182444. Transfer addresses use consecutive whole sectors after the header and stay within the qualified archive.",
                 request.slot, request.lba,
             ),
         });
         resource.dependencies.push(Dependency {
             kind: "area-palette-stage".into(),
             target: Some(exe.clone()),
-            status: if has_exe { "partial" } else { "unresolved" }.into(),
-            reason: "The local GAME path waits for byte[0x80146494] == 3 before calling 0x8014E284. On stable valid memory, that routine clears [0x80037000,0x80037800), then copies 32 rows of 512 bytes from 0x80033800 to 0x80037800. Later palette mutation, uploads, CLUT uses and display remain unresolved.".into(),
+            status: status.into(),
+            reason: "GAME waits for status 3. SLUS 0x8014E284 clears rows 28..31 then copies 32 rows of 512 bytes from 0x80033800 to 0x80037800. Normal loads replace the indicated rows. Flag 0x20 leaves all first 28 rows incoming. Without completion there is no stage.".into(),
         });
-        info.request = Some(request);
+        resource.area_surface.as_mut().unwrap().request = Some(request);
     }
+    Ok(())
 }
 
 impl Index {

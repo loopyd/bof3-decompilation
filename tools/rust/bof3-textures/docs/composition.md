@@ -37,9 +37,9 @@ same consumer observation. Geometry alone does not choose an image, identify a
 resident bank or resolve palette uploads. An exact source-bank match in RAM
 establishes byte identity only.
 
-## Indexed source texels
+## Source texels
 
-`Geometry::sample` selects palette color words for one indexed rectangle or
+`Geometry::sample` selects color words for a textured rectangle or
 qualified quad. Supply `SampleState::from_commands(draw_mode, texture_window)`
 with explicit GP0(E1h) and GP0(E2h) commands. A missing texture-window observation
 cannot be replaced with an assumed zero command.
@@ -54,14 +54,16 @@ every selected color word. Missing words cause an error. Separate regions retain
 holes between uploads. If regions overlap at a selected word, their values must
 agree; the sampler does not infer transfer order.
 
-The sampler supports 4-bit and 8-bit indices. A rectangle's page must match E1.
+The sampler supports 4-bit and 8-bit indices and 16-bit direct color.
+Direct color reads a full word and ignores the CLUT. A rectangle's page must match E1.
 A quad selects its own packet page, which can differ from E1. Both paths wrap
-sampled UV bytes, apply E2 masks and offsets, and resolve the encoded CLUT.
+sampled UV bytes and apply E2 masks and offsets. Indexed pages resolve the
+selected CLUT word. X addresses wrap within a 1024-word row.
 Color words retain transparent zero and STP bits. The returned `SourceFrame`
 contains its signed origin and a `png::WordImage` suitable for `png::encode_words`.
 It remains a source derivative and does not replace editable records.
 
-Quads require the axis-aligned XY and UV grid emitted by `compose`. The sampler
+Quads require an axis-aligned XY grid. Each UV corner can vary independently. The sampler
 splits them into triangles in packet order, excludes bottom and right edges,
 and handles reversed coordinates and UV endpoints. UV edge increments truncate
 in 16.16 before row accumulation. Each span includes the first integer pixel's
@@ -69,11 +71,27 @@ edge correction and a half-texel sampling bias. Ideal image resizing can select
 different texels. The model follows the [PSX GPU specification](https://psx-spx.consoledev.net/graphicsprocessingunitgpu/)
 and retained [hardware interpolation probes](../../../../third_party/pcsx-redux-agentic/src/mips/tests/gpu-raster-phase20/raster-expected-phase20.h).
 
-The sampler refuses empty rectangles, odd rectangle UV coordinates or width,
-zero-area quads, quads spanning at least 1024 X pixels or 512 Y pixels,
-other quad layouts, extended VRAM, hardware rectangle flips and direct color.
+The sampler refuses empty rectangles, zero-area quads, quads spanning at
+least 1024 X pixels or 512 Y pixels, other quad layouts, extended VRAM,
+hardware rectangle flips and reserved depth fields.
 It does not clip, shade, blend, apply framebuffer masks or determine layer order.
 Per-part source selection does not establish assembled-frame or runtime accuracy.
+
+Use `SampleState::with_window` for the rectangle passed to the US window
+builder at `0x8017CA0C`. A null argument retains the previous window.
+The rectangle `[0, 0, 256, 256]` clears the mask. Use `SampleState::texel`
+to resolve the VRAM word and bit position for a page and UV pair.
+`Texel::palette` returns the selected color address for indexed words.
+The [software rasterizer](https://github.com/stenzek/duckstation/blob/master/src/core/gpu_sw_rasterizer.inl)
+also illustrates how the window, depth and page select a packed word.
+
+To track competing transfers, replay `vram::Vram::upload`, `write` and `copy`
+in submission order. Give each upload or decoded buffer a distinct resource
+number. `word` returns that number and a byte offset in the source. Copies
+retain the original source. A skipped transfer leaves it unchanged. An
+interrupted transfer invalidates the affected words. A missing source stays
+unknown until a later write. The replay rejects partially overlapping move
+rectangles.
 
 ## Source frames
 

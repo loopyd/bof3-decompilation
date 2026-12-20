@@ -65,6 +65,166 @@ impl PaletteUpload {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Color {
+    pub source: Option<crate::vram::Word>,
+    pub value: Option<u16>,
+}
+
+const ROW: usize = 256;
+const WORDS: usize = ROW * 32;
+
+fn bad_stage() -> Error {
+    Error::Invalid("palette operation exceeds the staged CLUT".into())
+}
+
+fn position([x, y]: [usize; 2], count: usize) -> Result<usize> {
+    if !(480..512).contains(&y) || count == 0 || x.checked_add(count).is_none_or(|end| end > ROW) {
+        return Err(bad_stage());
+    }
+    Ok((y - 480) * ROW + x)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Clut {
+    pub origin: [usize; 2],
+    pub length: usize,
+}
+
+impl Clut {
+    pub fn entity(mode: u8, selector: u8, flags: u8) -> Result<Self> {
+        let length = *[16, 256, 32, 64, 128]
+            .get(usize::from(mode))
+            .ok_or_else(bad_stage)?;
+        let colors = usize::from(selector) * length;
+        let origin = [
+            colors % ROW,
+            480 + colors / ROW + usize::from(flags & 4 != 0) * 16,
+        ];
+        position(origin, length)?;
+        Ok(Self { origin, length })
+    }
+
+    pub fn address(self) -> Result<u16> {
+        position(self.origin, self.length)?;
+        let [x, y] = self.origin;
+        if !x.is_multiple_of(16) {
+            return Err(bad_stage());
+        }
+        Ok(((y << 6) | (x >> 4)) as u16)
+    }
+}
+
+pub fn with_stp(word: u16, set: bool) -> u16 {
+    (word & 0x7fff) | (u16::from(set) << 15)
+}
+
+pub fn fade(word: u16, delta: [i8; 3]) -> u16 {
+    let mut color = word & 0x8000;
+    for (shift, change) in [0, 5, 10].into_iter().zip(delta) {
+        let channel = ((word >> shift) & 31) as i16;
+        if channel != 0 {
+            color |= ((channel + i16::from(change)).clamp(1, 31) as u16) << shift;
+        }
+    }
+    color
+}
+
+pub struct Stage {
+    base: Vec<Color>,
+    active: Vec<Color>,
+    dirty: bool,
+}
+
+impl Default for Stage {
+    fn default() -> Self {
+        Self {
+            base: vec![Color::default(); WORDS],
+            active: vec![Color::default(); WORDS],
+            dirty: false,
+        }
+    }
+}
+
+impl Stage {
+    pub fn install(&mut self, resource: usize, bank: &PaletteUpload, bytes: &[u8]) -> Result<()> {
+        bank.validate(bytes)?;
+        let start = position([bank.vram_x_words, bank.vram_y], 1)?;
+        for (i, pair) in bytes.as_chunks::<2>().0.iter().enumerate() {
+            self.base[start + i] = Color {
+                source: Some(crate::vram::Word {
+                    resource,
+                    offset: i * 2,
+                }),
+                value: Some(u16::from_le_bytes(*pair)),
+            };
+        }
+        Ok(())
+    }
+
+    pub fn stage_all(&mut self) {
+        self.base[28 * ROW..].fill(Color {
+            source: None,
+            value: Some(0),
+        });
+        self.active.copy_from_slice(&self.base);
+    }
+
+    pub fn restore_row(&mut self, row: u8) -> Result<()> {
+        let start = position([0, 480 + usize::from(row)], ROW)?;
+        self.active[start..start + ROW].copy_from_slice(&self.base[start..start + ROW]);
+        self.dirty = true;
+        Ok(())
+    }
+
+    pub fn word(&self, at: [usize; 2]) -> Result<Color> {
+        Ok(self.active[position(at, 1)?])
+    }
+
+    pub fn copy(&mut self, from: [usize; 2], to: [usize; 2], count: usize) -> Result<()> {
+        let from = position(from, count)?;
+        let to = position(to, count)?;
+        for i in 0..count {
+            self.active[to + i] = self.active[from + i];
+        }
+        self.dirty = true;
+        Ok(())
+    }
+
+    pub fn mark(&mut self, clut: Clut, set: bool) -> Result<()> {
+        let start = position(clut.origin, clut.length)?;
+        for color in &mut self.active[start + 1..start + clut.length] {
+            color.value = color.value.map(|v| with_stp(v, set));
+        }
+        self.dirty = true;
+        Ok(())
+    }
+
+    pub fn fade(&mut self, mut slots: i32, mut rows: i32, delta: [i8; 3]) {
+        for row in 3..15 {
+            if rows & 1 != 0 {
+                for slot in 0..16 {
+                    if row != 3 || slots & 1 != 0 {
+                        let start = row * ROW + slot * 16;
+                        for i in start..start + 16 {
+                            let mut color = self.base[i];
+                            color.value = color.value.map(|word| fade(word, delta));
+                            self.active[i] = color;
+                        }
+                    }
+                    slots /= 2;
+                }
+            }
+            rows /= 2;
+        }
+        self.dirty = true;
+    }
+
+    pub fn flush(&mut self) -> Option<&[Color]> {
+        std::mem::take(&mut self.dirty).then_some(&self.active)
+    }
+}
+
 /// Original PSX color words. Duplicate colors, palette order, and STP are retained.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]

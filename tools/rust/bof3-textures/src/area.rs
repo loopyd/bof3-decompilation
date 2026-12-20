@@ -6,8 +6,51 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result, digest::sha256_hex};
 
-pub const SCHEMA: &str = "bof3.area-surface/v2";
+pub const SCHEMA: &str = "bof3.area-surface/v3";
 const MAX_BYTES: usize = 1024 * 1024;
+
+pub struct Attributes<'a> {
+    data: &'a [u8],
+    width: u8,
+    height: u8,
+}
+
+impl<'a> Attributes<'a> {
+    pub fn decode(data: &'a [u8], [width, height]: [u8; 2]) -> Result<Self> {
+        let cells = usize::from(width) * usize::from(height);
+        let used = cells.div_ceil(2);
+        if cells == 0
+            || cells > 10000
+            || data.len() != 5000
+            || !cells.is_multiple_of(2) && data[used - 1] & 15 != 0
+            || data[used..].iter().any(|&byte| byte != 0)
+        {
+            return Err(invalid("invalid attribute grid or nonzero padding"));
+        }
+        Ok(Self {
+            data: &data[..used],
+            width,
+            height,
+        })
+    }
+
+    pub fn get(&self, x: u16, y: u16) -> u8 {
+        if x >= u16::from(self.width) || y >= u16::from(self.height) {
+            return 0;
+        }
+        let cell = usize::from(y * u16::from(self.width) + x);
+        let packed = self.data[cell / 2];
+        if cell.is_multiple_of(2) {
+            packed >> 4
+        } else {
+            packed & 15
+        }
+    }
+
+    pub fn used_bytes(&self) -> usize {
+        self.data.len()
+    }
+}
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -15,6 +58,15 @@ pub struct SourceRequest {
     pub index: u16,
     pub slot: u16,
     pub lba: u32,
+    pub staged_rows: Option<Box<[PaletteRow; 32]>>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum PaletteRow {
+    Incoming,
+    Entry { entry: usize, offset: usize },
+    Clear,
 }
 
 // Original EXE table 0x80182444, slots 683..882. Each selected original-disc
@@ -62,6 +114,7 @@ pub(crate) fn source_request(source: &str) -> Option<SourceRequest> {
         index,
         slot: 683 + index,
         lba,
+        staged_rows: None,
     })
 }
 
@@ -72,7 +125,7 @@ pub struct Info {
     pub height: u8,
     pub grid_cells: usize,
     pub selected_records: usize,
-    pub coordinate_spans: usize,
+    pub coordinate_spans: Vec<Span>,
     pub request: Option<SourceRequest>,
 }
 
@@ -95,6 +148,18 @@ pub struct Placement {
     pub east_walls: Vec<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature: Option<Feature>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replacement: Option<Replacement>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Replacement {
+    pub cell: u16,
+    pub target: Option<usize>,
+    pub alternate: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub switch: Option<Switch>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -120,10 +185,95 @@ pub struct Document {
     pub grid_offset: usize,
     pub grid_sha256: String,
     pub records: Vec<Record>,
+    pub coordinates: Vec<Coordinates>,
     pub timings: Vec<crate::environment::Timing>,
+    pub tints: Vec<crate::environment::Tint>,
+    pub decorations: Vec<crate::decoration::Decoration>,
 }
 
-/// Observed source read, not a writable allocation or complete table extent.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Coordinates {
+    Rectangle {
+        offset: usize,
+        origin: [u8; 2],
+        extent: [u8; 2],
+    },
+    Pair {
+        offset: usize,
+        corners: [[u8; 2]; 4],
+    },
+}
+
+impl Coordinates {
+    fn decode(source: &[u8], span: &Span) -> Result<Self> {
+        let offset = span.offset;
+        match *bytes(source, offset, span.size)? {
+            [dv, du, v, u] => Ok(Self::Rectangle {
+                offset,
+                origin: [u, v],
+                extent: [du, dv],
+            }),
+            [v1, u1, v0, u0, v3, u3, v2, u2] => Ok(Self::Pair {
+                offset,
+                corners: [[u0, v0], [u1, v1], [u2, v2], [u3, v3]],
+            }),
+            _ => Err(invalid("coordinate read must contain four or eight bytes")),
+        }
+    }
+    fn span(&self) -> Span {
+        match *self {
+            Self::Rectangle { offset, .. } => Span { offset, size: 4 },
+            Self::Pair { offset, .. } => Span { offset, size: 8 },
+        }
+    }
+    fn corners(&self) -> Result<[[u8; 2]; 4]> {
+        match *self {
+            Self::Rectangle {
+                origin: [u, v],
+                extent: [du, dv],
+                ..
+            } => {
+                let end = |x: u8, delta| {
+                    x.checked_add(delta)
+                        .ok_or_else(|| invalid("coordinate exceeds the texture page"))
+                };
+                let (right, bottom) = (end(u, du)?, end(v, dv)?);
+                Ok([[u, v], [right, v], [u, bottom], [right, bottom]])
+            }
+            Self::Pair { corners, .. } => Ok(corners),
+        }
+    }
+    fn write(&self, output: &mut [u8]) -> Result<()> {
+        let span = self.span();
+        let [[u0, v0], [u1, v1], [u2, v2], [u3, v3]] = self.corners()?;
+        let target = &mut output[span.offset..span.offset + span.size];
+        match self {
+            Self::Rectangle {
+                extent: [du, dv], ..
+            } => target.copy_from_slice(&[*dv, *du, v0, u0]),
+            Self::Pair { .. } => target.copy_from_slice(&[v1, u1, v0, u0, v3, u3, v2, u2]),
+        }
+        Ok(())
+    }
+}
+
+impl Info {
+    pub(crate) fn encode(&self, original: &[u8], document: &Document) -> Result<Vec<u8>> {
+        encode_with(self, original, document)
+    }
+
+    pub fn decode(&self, bytes: &[u8]) -> Result<Document> {
+        let mut document = decode(bytes)?;
+        document.coordinates = self
+            .coordinate_spans
+            .iter()
+            .map(|span| Coordinates::decode(bytes, span))
+            .collect::<Result<_>>()?;
+        Ok(document)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(deny_unknown_fields)]
 pub struct Span {
@@ -179,22 +329,8 @@ pub fn resolve(source: &[u8], word: u32) -> Result<View> {
         let header = if paired { 6 } else { 4 } + 4 * selector as usize;
         let index = (word & if paired { 0x7ff } else { 0xff }) as usize;
         let offset = half(source, header)? * 4 + index * size;
-        let record = bytes(source, offset, size)?;
-        let uv = if paired {
-            [
-                [record[3], record[2]],
-                [record[1], record[0]],
-                [record[7], record[6]],
-                [record[5], record[4]],
-            ]
-        } else {
-            let u = record[3];
-            let v = record[2];
-            let end_u = u.wrapping_add(record[1]);
-            let end_v = v.wrapping_add(record[0]);
-            [[u, v], [end_u, v], [u, end_v], [end_u, end_v]]
-        };
-        (uv, Some(Span { offset, size }))
+        let span = Span { offset, size };
+        (Coordinates::decode(source, &span)?.corners()?, Some(span))
     };
     for (bit, permutation) in [(18, [2, 0, 3, 1]), (16, [1, 0, 3, 2]), (17, [2, 3, 0, 1])] {
         if word & (1 << bit) != 0 {
@@ -214,6 +350,101 @@ pub fn resolve(source: &[u8], word: u32) -> Result<View> {
         semi_transparency: word & 0x8000 != 0,
         coordinate_read,
     })
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Switch {
+    pub offset: usize,
+    pub group: usize,
+    pub condition: u16,
+    pub opcode: u8,
+    pub cell: u16,
+    pub part: u8,
+    pub target: Option<usize>,
+}
+
+impl Switch {
+    pub fn source_offset(
+        &self,
+        state: &crate::environment::Conditions<'_>,
+        trigger: bool,
+    ) -> Result<usize> {
+        let mut condition = self.condition;
+        if condition == 0x8000 && trigger {
+            condition |= 1;
+        }
+        let enabled = state.enabled(condition)?;
+        if self.opcode == 1 && enabled || self.opcode > 3 {
+            return Err(invalid("no second word for a direct packet update"));
+        }
+        Ok(self.offset
+            + if self.opcode == 3 {
+                4 + usize::from(enabled) * 2
+            } else {
+                4 + usize::from(enabled) * 4
+            })
+    }
+}
+
+pub fn switches(source: &[u8]) -> Result<Vec<Switch>> {
+    let header = bytes(source, 0, 48)?;
+    let width = usize::from(header[0]);
+    let height = usize::from(header[1]);
+    let grid = half(source, 2)? * 4;
+    let base = grid + 4 * (width * height).div_ceil(2);
+    let mut group = 4 * half(source, 40)?;
+    let mut out = Vec::new();
+    while bytes(source, group, 4)? != [0; 4] {
+        let condition = half(source, group)? as u16;
+        let mut offset = group + 4;
+        let end = offset + 4 * half(source, group + 2)?;
+        if end <= offset || end > source.len() {
+            return Err(invalid("unbounded switch table"));
+        }
+        while offset < end {
+            let [y, x, flags, opcode] = bytes(source, offset, 4)?
+                .first_chunk::<4>()
+                .copied()
+                .unwrap();
+            if usize::from(x) >= width
+                || usize::from(y) >= height
+                || opcode > 3
+                || opcode == 1 && condition != 0x4000
+            {
+                return Err(invalid("unsupported switch selector or cell"));
+            }
+            let cell = usize::from(y) * width + usize::from(x);
+            let index = half(source, grid + 2 * cell)?;
+            let target = match opcode {
+                0 => {
+                    let at = base + 4 * (index + usize::from(flags & 15));
+                    if at + 4 > half(source, 4)? * 4 {
+                        return Err(invalid("switch exceeds surface records"));
+                    }
+                    (index != 0).then_some(at)
+                }
+                1 => None,
+                2 => Some(48 + 4 * cell),
+                _ => Some(4 * half(source, 20)? + cell),
+            };
+            out.push(Switch {
+                offset,
+                group,
+                condition,
+                opcode,
+                cell: cell as u16,
+                part: flags >> 4,
+                target,
+            });
+            offset += if matches!(opcode, 0 | 2) { 12 } else { 8 };
+        }
+        if offset != end {
+            return Err(invalid("partial switch command"));
+        }
+        group = end;
+    }
+    Ok(out)
 }
 
 pub fn decode(source: &[u8]) -> Result<Document> {
@@ -273,11 +504,75 @@ pub fn decode(source: &[u8]) -> Result<Document> {
     if selected.keys().any(|offset| offset + 4 > limit) {
         return Err(invalid("selected floor or wall overlaps coordinate data"));
     }
-    features(source, &mut selected)?;
+    for init in crate::environment::initializers(source)? {
+        if let crate::environment::Initializer::Replace { offset, x, y } = init {
+            if x >= width || y >= height {
+                return Err(invalid("replacement cell outside grid"));
+            }
+            let cell = u16::from(y) * u16::from(width) + u16::from(x);
+            let target = records_offset + 4 * half(grid, usize::from(cell) * 2)?;
+            if !selected
+                .get(&target)
+                .is_some_and(|p| p.floors.contains(&cell))
+            {
+                return Err(invalid("replacement does not select an allocated floor"));
+            }
+            for (location, alternate) in [(offset + 4, true), (offset + 8, false)] {
+                let placement = Placement {
+                    replacement: Some(Replacement {
+                        cell,
+                        target: Some(target),
+                        alternate,
+                        switch: None,
+                    }),
+                    ..Placement::default()
+                };
+                if selected.insert(location, placement).is_some() {
+                    return Err(invalid("overlapping floor replacements"));
+                }
+            }
+        }
+    }
+    for operation in switches(source)? {
+        if operation.opcode > 1 {
+            continue;
+        }
+        if operation
+            .target
+            .is_some_and(|at| !selected.contains_key(&at))
+        {
+            return Err(invalid("switch target is outside the allocated terrain"));
+        }
+        let count = if operation.opcode == 1 { 1 } else { 2 };
+        for choice in 0..count {
+            let replacement = Replacement {
+                cell: operation.cell,
+                target: operation.target,
+                alternate: choice == 1,
+                switch: Some(operation.clone()),
+            };
+            let placement = Placement {
+                replacement: Some(replacement),
+                ..Placement::default()
+            };
+            if selected
+                .insert(operation.offset + 4 + choice * 4, placement)
+                .is_some()
+            {
+                return Err(invalid("overlapping switch source"));
+            }
+        }
+    }
+    let mut decorations = Vec::new();
+    features(source, &mut selected, &mut decorations)?;
     let mut records = Vec::with_capacity(selected.len());
+    let mut reads = BTreeSet::new();
+    decoration_reads(source, &decorations, &mut reads)?;
     for (offset, placement) in selected {
         let word = u32::from_le_bytes(bytes(source, offset, 4)?.try_into().unwrap());
-        resolve(source, word)?;
+        if let Some(span) = resolve(source, word)?.coordinate_read {
+            reads.insert(span);
+        }
         records.push(Record {
             offset,
             word,
@@ -291,11 +586,38 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         grid_offset,
         grid_sha256: sha256_hex(grid),
         records,
+        coordinates: reads
+            .iter()
+            .map(|span| Coordinates::decode(source, span))
+            .collect::<Result<_>>()?,
         timings: crate::environment::timings(source)?,
+        tints: crate::environment::tints(source, &decorations)?,
+        decorations,
     })
 }
 
-fn features(source: &[u8], selected: &mut BTreeMap<usize, Placement>) -> Result<()> {
+fn decoration_reads(
+    source: &[u8],
+    decorations: &[crate::decoration::Decoration],
+    reads: &mut BTreeSet<Span>,
+) -> Result<()> {
+    for d in decorations {
+        if let crate::decoration::Draw::Packed { words } = d.draw(source)? {
+            for word in words {
+                if let Some(span) = resolve(source, word)?.coordinate_read {
+                    reads.insert(span);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn features(
+    source: &[u8],
+    selected: &mut BTreeMap<usize, Placement>,
+    decorations: &mut Vec<crate::decoration::Decoration>,
+) -> Result<()> {
     let mut pos = half(source, 36)? * 4;
     if pos < half(source, 4)? * 4 {
         return Err(invalid("feature table precedes coordinate data"));
@@ -393,7 +715,9 @@ fn features(source: &[u8], selected: &mut BTreeMap<usize, Placement>) -> Result<
                         }
                     }
                 }
-                _ => {}
+                _ => decorations.push(crate::decoration::Decoration::read(
+                    source, pos, anchor, len,
+                )?),
             }
             pos += len;
         }
@@ -403,6 +727,7 @@ fn features(source: &[u8], selected: &mut BTreeMap<usize, Placement>) -> Result<
 impl Document {
     pub fn coordinate_reads(&self, source: &[u8]) -> Result<BTreeSet<Span>> {
         let mut reads = BTreeSet::new();
+        decoration_reads(source, &self.decorations, &mut reads)?;
         for record in &self.records {
             if let Some(span) = resolve(source, record.word)?.coordinate_read {
                 reads.insert(span);
@@ -417,16 +742,36 @@ impl Document {
             height: self.height,
             grid_cells: usize::from(self.width) * usize::from(self.height),
             selected_records: self.records.len(),
-            coordinate_spans: self.coordinate_reads(source)?.len(),
+            coordinate_spans: self.coordinate_reads(source)?.into_iter().collect(),
             request: None,
         })
     }
 }
 
 pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
-    let before = decode(original)?;
+    encode_with(&decode(original)?.info(original)?, original, document)
+}
+
+fn encode_with(info: &Info, original: &[u8], document: &Document) -> Result<Vec<u8>> {
+    let before = info.decode(original)?;
     let mut shape = document.clone();
     shape.timings.clone_from(&before.timings);
+    shape.tints.clone_from(&before.tints);
+    if before.decorations.len() != shape.decorations.len() {
+        return Err(invalid("decoration count changed"));
+    }
+    shape.decorations.clone_from(&before.decorations);
+    if !shape
+        .coordinates
+        .iter()
+        .map(Coordinates::span)
+        .eq(before.coordinates.iter().map(Coordinates::span))
+    {
+        return Err(invalid(
+            "coordinate offsets, encodings and allocation must match the source",
+        ));
+    }
+    shape.coordinates.clone_from(&before.coordinates);
     for (record, old) in shape.records.iter_mut().zip(&before.records) {
         record.word = old.word;
     }
@@ -435,10 +780,10 @@ pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
             "preserve schema, dimensions, grid identity and record locators",
         ));
     }
-    let reads = before.coordinate_reads(original)?;
+    let reads = &info.coordinate_spans;
     let mut protected = vec![false; original.len()];
     let mut allowed_coordinates = vec![false; original.len()];
-    for span in &reads {
+    for span in reads {
         allowed_coordinates[span.offset..span.offset + span.size].fill(true);
     }
     for (offset, size) in [
@@ -461,6 +806,20 @@ pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
     }
     let mut edited = original.to_vec();
     crate::environment::retime(&mut edited, &document.timings)?;
+    crate::environment::adjust_tints(&mut edited, &before.tints, &document.tints)?;
+    for (item, old) in document.decorations.iter().zip(&before.decorations) {
+        item.write(old, &mut edited)?;
+    }
+    let mut end = half(original, 4)? * 4;
+    let limit = half(original, 32)? * 4;
+    for row in &document.coordinates {
+        let span = row.span();
+        if span.offset < end || span.offset + span.size > limit {
+            return Err(invalid("coordinate ranges overlap reserved data"));
+        }
+        row.write(&mut edited)?;
+        end = span.offset + span.size;
+    }
     for record in &document.records {
         let encoded = record.word.to_le_bytes();
         for (index, byte) in encoded.into_iter().enumerate() {
@@ -483,7 +842,7 @@ pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
             ));
         }
     }
-    if decode(&edited)? != *document {
+    if info.decode(&edited)? != *document {
         return Err(invalid(
             "edited surface metadata does not re-decode to its intent",
         ));

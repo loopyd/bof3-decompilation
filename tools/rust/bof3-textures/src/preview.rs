@@ -28,6 +28,8 @@ pub struct SpriteFrameContext {
     pub root: usize,
     pub image: usize,
     pub palette: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub palette_stage: Option<PaletteStage>,
     pub cell_offset: usize,
     pub entity: Vec<u8>,
     pub graph_type: u8,
@@ -36,6 +38,12 @@ pub struct SpriteFrameContext {
     pub draw_mode: u32,
     pub texture_window: u32,
     pub part_order: Vec<usize>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PaletteStage {
+    BattleStp,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -104,7 +112,11 @@ impl CellContext<'_> {
 }
 
 /// Sample caller-selected records, without inferring an active entity or upload.
-pub fn sprite_frame(source: &[u8], context: &SpriteFrameContext) -> Result<SourceFrame> {
+pub fn sprite_frame(
+    resource: &Resource,
+    source: &[u8],
+    context: &SpriteFrameContext,
+) -> Result<SourceFrame> {
     let invalid = |reason: &str| Error::Invalid(format!("source-frame context: {reason}"));
     let document = sprite_bank::decode(source)?;
     let root = document
@@ -136,10 +148,33 @@ pub fn sprite_frame(source: &[u8], context: &SpriteFrameContext) -> Result<Sourc
             .map(|bytes| u16::from_le_bytes(*bytes))
             .collect(),
     };
+    let words = match context.palette_stage {
+        None => palette.words,
+        Some(PaletteStage::BattleStp) => {
+            let e = &context.entity;
+            if !crate::battle::whelp(resource)
+                || context.root != 2
+                || context.palette != 0
+                || context.palette_origin != [0, 495]
+                || e.len() < 0x60
+                || e[0] & 1 == 0
+                || e[5] != 0
+                || e[0x24] & 4 != 0
+                || e[0x27] != 120
+                || e[0x28] != 2
+                || e[0x4c..0x50] != 0x8007_a80cu32.to_le_bytes()
+            {
+                return Err(invalid(
+                    "battle STP requires active Whelp root 2, slot 0 and CLUT 0x7BC0",
+                ));
+            }
+            crate::battle::DisplayPalette::project(&document)?.words
+        }
+    };
     let palette = WordImage {
-        width: palette.words.len(),
+        width: words.len(),
         height: 1,
-        words: palette.words.to_vec(),
+        words: words.to_vec(),
     };
     let texture = [WordRegion::new(
         context.texture_origin[0],

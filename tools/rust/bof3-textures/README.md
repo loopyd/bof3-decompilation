@@ -132,7 +132,7 @@ See [byte ranges](docs/byte-ranges.md) for coordinates, qualification and limits
 
 ## Catalog
 
-The index schema is `bof3.textures-index/v10`. A resource ID combines release,
+The index schema is `bof3.textures-index/v11`. A resource ID combines release,
 original path, and EMI slot or file locator. Equal hashes retain distinct original
 locations. Each physical resource has its byte offset, size, hash, kind, game categories,
 storage, decode and pack status, evidence, dependencies, known uses, and findings.
@@ -252,7 +252,7 @@ AREA024 index patch and its conditional palette source, with byte verification.
 [Edit a compressed sprite image](docs/bank-image-edit.md) covers a mode-2 index
 plane, a stored palette word, compression limits, and re-export.
 
-The manifest schema is `bof3.textures-package/v11`. The package includes qualified
+The manifest schema is `bof3.textures-package/v12`. The package includes qualified
 original snapshots, validated baseline snapshots, raw resources, its bound catalog,
 and coverage. A new original export uses the original snapshots as its baselines. A
 qualified raw upload also has `words.json` and indexed `indices-4.png` and
@@ -442,12 +442,14 @@ establish that loading or the ID lookup executed. The final entity byte at
 unresolved. Group tables are read-only, including through `animation.json`.
 
 Qualified type-0 area payloads at `0x80104000` export `surface.json` with schema
-`bof3.area-surface/v2`. A record identifies a stored word and its floor,
-south-wall, east-wall or feature uses. Edit `word` as an unsigned 32-bit
-integer. The `timings` entries allow changes to existing palette and VRAM
-transfer ticks. Preserve the final tick, order, dimensions, offsets, cell IDs,
-geometry and coordinate tables. The [terrain guide](docs/terrain-edit.md)
-covers shared words and animation limits.
+`bof3.area-surface/v3`. A record identifies a stored word and its floor,
+south-wall, east-wall, feature or switch uses. Edit `word` as an unsigned
+32-bit integer. The `timings` entries control palette and VRAM copy ticks
+and frame sources. Each `coordinates` entry edits one shared rectangle or
+four UV pairs. Use `tints` for setup colors, fades and gradients. Use
+`decorations` for strip selectors and vertex colors. Preserve the final
+tick, order, dimensions, offsets, cell IDs and geometry.
+The [terrain guide](docs/terrain-edit.md) covers shared edits.
 
 Bits 16, 17 and 18 permute the coordinate pairs; bit 15 controls the primitive's
 semi-transparency flag. Nibble mode, selected when `word & 0xF00 == 0`, stores the
@@ -458,21 +460,21 @@ are combined. A payload bound alone does not authorize a new table reference.
 
 Query these payloads with `--kind area-surface-metadata`. `surface-word` records
 identify editable words; `surface-coordinate` and `surface-coordinate-pair`
-records identify read-only source reads. `area_surface.request` reports the
+records identify editable coordinate spans. `area_surface.request` reports the
 original area index, request slot and disc LBA. The `area-request`,
 `area-slot-lba` and `area-palette-stage` dependencies describe the conditional
-load-to-staging path and its missing observations. See [catalog records](docs/catalog.md).
+load and staging conditions. See [catalog records](docs/catalog.md).
 The `area` module resolves coordinate permutations, CLUT fields and both
-graph-type branches. The catalog records candidate texture and palette
-uploads for the retail branch. Later writes, camera placement and geometry
+graph-type branches. The full catalog checks the texture and palette
+owners across both encodings. Later writes, camera placement and geometry
 can affect which pixels reach the display.
 
-An entry with `object_quads` exports `objects.json` under schema
-`bof3.object-quads/v1`. Each distinct 40-byte quad has four signed 16-bit
-vertex triples, one signed normal triple, four byte UV pairs and a palette
-selector from 0 through 15. Preserve the offset, record order and record count.
-One edit changes every use of that quad. Mesh tables and placement commands
-stay read-only.
+The manifest's `graphics` path points to a `bof3.graphics/v1` document.
+Edit the available arrays in `graphics.json` and preserve offsets, order
+and record counts. AREA entries can hold object placements, mesh lists,
+shared quads, world markers and the AREA189 fade table. Geometry may live
+in a different entry from the placement. Follow [terrain and object
+edits](docs/terrain-edit.md#edit-a-mesh-quad) to check linked uses.
 
 Edit raw upload words as unsigned 16-bit values, or preserve a PNG's dimensions
 and palette order while editing its indices. A 4-bit view accepts indices 0 to

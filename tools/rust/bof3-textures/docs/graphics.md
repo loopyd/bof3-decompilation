@@ -73,9 +73,10 @@ timing. A change to a shared quad affects each placement that uses it.
 On the world map, check the marker selector and mask along with the
 resident page and later overlay. A marker can change as the player moves.
 For water and other animated surfaces, inspect `environment-control` for
-timed copies and `area-controller` for code-driven scrolling. Only the
-listed timed schedules have editable ticks. Generated pixels, story
-conditions and scroll phase need separate runtime evidence.
+timed copies and `area-controller` for code-driven scrolling. The
+[terrain guide](terrain-edit.md) covers transfer sources, ticks, tints
+and shared coordinates. Supply the timer, flags, camera and buffer state
+to replay a particular draw with the Rust `environment` module.
 
 ## Battle and effects
 
@@ -107,11 +108,24 @@ To compare Whelp's stored palette with the observed battle CLUT, run
 "$tex" query "$index" --category battle-character --source BPLD27A.EMI --records --kind palette-record --dependency display-palette --json
 ```
 
-The `captured-palette` binding identifies the original state, VRAM
-image, CLUT and 32 displayed words. In that state the game sets STP
-on colors 1 through 31. This observation remains read-only across
-reopened packages. Change the stored colors in `sprite.json`. The
-display-time operation has no verified inverse.
+In BPLD27A entry 7, `sprite.json` contains the stored words for root 2,
+palette 0 at decoded offset `0x412F0`. Use `display-palette.json` for the
+32 staged words at CLUT `0x7BC0`. For active slot 0, `0x80166C48` copies
+the palette into `0x80035600` and `0x80039600`. GAME `0x80196B9C` leaves
+word 0 intact and sets STP on words 1 through 31 in the second buffer.
+The dirty upload at `0x8014E22C` sends this row to VRAM (0,495).
+
+The display view accepts all 16 bits of word 0. Other words must keep
+bit 15 set. Packing copies their lower 15 bits and preserves the stored
+high bit from the package baseline. To change that bit explicitly, edit
+`sprite.json`. Conflicting changes to the same word fail. The
+`captured-palette` binding retains the original observation across reopens.
+
+For `frame`, set `"palette_stage": "battle-stp"` in the sprite context to
+apply this projection. Supply Whelp root 2, palette 0, palette origin
+`[0,495]` and an active slot-zero entity with root pointer `0x8007A80C`,
+selector 120, mode 2 and byte `+0x24` mask 4 clear. Omit the field to
+sample stored colors.
 
 For an enemy, follow a formation's `templates` to `encounter-figure`.
 In AREA003 row zero, rolls 1 and 2 can select template 3 in several

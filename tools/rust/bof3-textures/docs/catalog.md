@@ -1,10 +1,46 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v10`. Its `resources` array contains
+The index schema is `bof3.textures-index/v11`. Its `resources` array contains
 original files and EMI entries. Its `records` array addresses logical views
 inside those sources. Use [Find and edit graphics](graphics.md) for category
 and dependency queries. The `binding.kind` field on a record with a binding
 identifies the interpretation of its fields.
+
+## Disc transfers
+
+In a full US tree, each EMI entry has a `transfer` with the SLUS disc slot,
+archive LBA, first payload sector, sector count, handler and destination.
+Sector numbers are absolute. The archive header occupies the first sector.
+The entry order follows the descriptor table. An individual EMI lacks the
+executable tables, so its transfer remains unbound.
+
+Type 0 copies whole words. Type 1 expands 1 KiB input blocks into RAM. Type 3
+queues 32 by 32 word chunks in order. The `upload` field identifies skipped
+positions, which keep their previous VRAM words. Audio destinations list the
+three layouts in selector order where applicable. With flag `0x20` the loader
+stops at the first type below 6. Only entries marked `admitted_with_flag_20`
+precede that stop. Status 3 requires a completed read and an empty queue.
+A failed request cannot establish the contents of a completed bank.
+
+The `overwrites` array on a VRAM destination identifies the preceding entry
+and chunk at each replaced position in the archive. Absence of a preceding
+entry means the incoming value depends on earlier loads.
+
+## Resident programs
+
+`residency::Ram` tracks completed transfers by address. `owner` returns a
+single source only when its last write covers the whole requested range.
+The initial program pointer is `0x800D3800` and the AREA definition pointer
+is `0x800E3804`. Each overlay's `callbacks` records the install, indirect
+call and reset instructions. Call `enter` for an installed callback and
+`leave` when it executes its reset. Returns select `0x800D3800`, even after
+a nested switch. A skipped callback leaves the current pointer intact.
+
+Entity byte `+0x24` bit 0 selects the stream path when set. Otherwise
+`0x8014D878` reads the active resident bank, halfword group `+0x2C` and
+program byte `+0x4B`. The bank at a given address depends on the most
+recent completed load. A bank without a local callback can reside in RAM
+without being selected by its overlay.
 
 ## Actors and selection tables
 
@@ -68,6 +104,14 @@ and group. The original `SLUS_004.22@0x8014DD3C` lookup selects the first matchi
 ID. Duplicate IDs remain distinct ordered records. `first_match` marks the
 record the normal lookup can select. `reset_clut` assumes reset flags.
 
+To check duplicate IDs, query `--records --kind sprite-definition --source AREA009`.
+In entry 3, ID 27 occurs at byte offsets 92 and 108. The reader compares the
+low 16 bits of the requested ID against rows at `base + 8 * index` in order.
+The first match copies row bytes 4, 5, 2 and 6 to entity offsets 0x25 through
+0x28, then widens byte 7 to the halfword at 0x2C. The two columns indexed
+by ID at `0x80181484` supply the word at 0x70 and the byte at 0x2B.
+Success returns zero. An empty table or a miss returns one without these writes.
+
 The original initializer at `0x8014EBB8` stores definition base `0x800E3804` and
 resident base `0x800D3800`. The page origin, V base and palette start resolve
 to local uploads when their ranges contain those coordinates. Later writes,
@@ -116,40 +160,82 @@ selects a program, so definition order does not identify programs or directions.
 `area_surface` reports dimensions, grid size, unique selected words and
 coordinate-read spans. `surface-word` records contain four entry-payload
 bytes. Their placement identifies grid cells, neighbor walls and feature
-references. `surface-coordinate` and `surface-coordinate-pair` retain
-four- and eight-byte reads, including overlaps. Unselected words, gaps and
-tails remain outside the editable surface records.
+references. `surface-coordinate` and `surface-coordinate-pair` identify
+editable four- and eight-byte spans. Every use of the same span shares one
+entry in `surface.json`. The list includes setup replacements, switch
+arms, decorations and scrolling controllers. Unselected words, gaps and
+tails stay unchanged.
 
 An `object-placement` links an initializer to an `object-mesh` and its
 `object-quad` records. Equal offsets share one editable quad, even across
 meshes. Later movement, lighting, culling and depth order need runtime
 state. See [terrain and object edits](terrain-edit.md).
 
-For qualified area archives, `area_surface.request` contains the original
-16-bit `index`, request `slot` and disc `lba`. The selected original-disc extents
-match the complete archive bytes. This mapping covers indices 0 through 199;
-it does not establish an argument bound in the game. Query `--dependency
-area-request`, `--dependency area-slot-lba` or `--dependency area-palette-stage`
-to inspect the required GAME and EXE consumers. Missing consumers remain
-unresolved; captured consumers retain partial status because execution and
-intervening writes have not been established.
+The `area-attributes` payload loads at `0x80032000`. Its EMI entry number
+varies. GAME at `0x801C6FD4` checks X and Y against the first two bytes of
+the surface payload and returns zero outside that rectangle. It reads the
+high nibble for even cells and the low nibble for odd cells in row order.
+The movement checks use this grid independently of the texture selector.
+The tool preserves the full 5,000 bytes, including zero padding. A type 1
+load can reuse part of this RAM for decompression scratch at `0x800327A0`.
 
-The conditional GAME path requests `(s0 & 0xFFFF) + 683`, waits for
-`byte[0x80146494] == 3`, then calls `SLUS_004.22@0x8014E284`. On stable valid
-memory, this routine clears `[0x80037000,0x80037800)` and copies 32 rows of
-512 bytes from `0x80033800` to `0x80037800`. The final four copied rows are zero.
-This static relationship does not identify a surface's palette source or prove
-completed uploads, later palette mutations, CLUT selection or display.
+Each `area_surface.request` identifies an original 16-bit `index`, disc
+`slot` and `lba` for indices 0 through 199. GAME requests the new slot
+`(s0 & 0xFFFF) + 683` when the index differs from the saved halfword at
+`0x80143F00` and the state byte at `0x80143BB0` is 5. Otherwise it skips
+both the request and the copy. Query `--dependency area-request`,
+`--dependency area-slot-lba` or `--dependency area-palette-stage` to inspect
+the matching GAME and SLUS consumers.
+
+After status 3, `SLUS_004.22@0x8014E284` clears source rows 28 through 31,
+then copies 32 rows of 512 bytes from `0x80033800` to `0x80037800`.
+On the full tree, `staged_rows` lists the normal copy in row order. Each
+`entry` gives the local EMI entry number and byte offset. An `incoming` row
+keeps the previous contents of the source buffer. A `clear` row contains
+zeroes. With flag `0x20`, all first 28 rows remain incoming. A request that
+has yet to complete leaves the copy pending. Missing consumers leave these
+bindings unresolved. Palette animation and subsequent VRAM writes affect
+the colors used at draw time.
 
 The original `SLUS_004.22@0x80154294` consumer selects a word at
 `grid + align_up(2 * width * height, 4) + 4 * cell_id`, where
 `grid = 0x80104000 + 4 * u16[0x80104002]`. The selected word reaches the coordinate
-consumer at `0x80155560`. Its CLUT and page calculations do not identify a
-physical palette or texture source on their own. General dependencies, complete
-consumer uses and runtime appearance remain unresolved and queryable.
+consumer at `0x80155560`. In the full catalog, `texture-source` and
+`palette` point to the physical owners after the normal upload. Queries
+on one archive leave those dependencies conditional because the request
+and staging code reside in other files.
+
+`palette::Stage` tracks the base colors, active copy and dirty flag.
+`environment::setup` applies setup writes and palette refresh in table
+order. `apply_transfers` handles exact palette ticks, texture moves and
+the space consumed by camera-visible gradient packets. A packet must
+leave at least one free byte. `flush` supplies the staged colors for
+the next dirty upload. For a bypassed load keep the preceding contents.
+
+`battle_fade` applies a signed change to nonzero channels in rows 3
+through 14 and then refreshes palette copies if the gate is open.
+Channels stay in 1 through 31. Zero channels and STP survive. The AREA148
+toggle darkens rows 10 through 12 when set and restores rows 10 and 11
+when cleared. Entity STP writes skip the first color in the selected bank.
+
+For the coordinate reader, let `s` be bits 28 and 29 of the surface word.
+Bits 8 through 11 select the read below. Header offsets are relative to the
+start of the AREA surface payload. Each header halfword counts four-byte words.
+
+| Condition | Header offset | Byte offset from selected table | Coordinates |
+| --- | --- | --- | --- |
+| Bits 8 through 11 clear | None | None | Low byte selects a 16 by 16 tile |
+| Bit 11 clear, any of bits 8 through 10 set | `4 + 4 * s` | `4 * (word & 255)` | Bytes 3 and 2 give U and V. Add bytes 1 and 0 for the opposite corner. |
+| Bit 11 set | `6 + 4 * s` | `8 * (word & 2047)` | Read UV pairs at byte indices (3,2), (1,0), (7,6), (5,4). |
+
+Apply the permutations for bits 18, 16 and 17 in that order. The packet
+stores the low byte of each component. Bit 31 selects 4-bit indices when
+set and 8-bit indices when clear. GPU types 1 and 2 use the alternate page
+encoding. The reader writes one 40-byte packet per requested copy and skips
+packet writes for a nonpositive count.
 
 One original `BIN/WORLD00/AREA024.EMI#13` surface word at payload offset 58300,
-grid record 563, retains conditional `texture-source` and `palette` edges.
+grid record 563, has separate `texture-source` and `palette` edges.
 Query it with `--records --source AREA024 --kind surface-word --dependency
 texture-source`. Entries 7 and 8 list the record in their `uses` fields.
 The original word `0x5380007a` produces page `0x0097`, CLUT `0x7980` and UVs
@@ -162,13 +248,11 @@ vertices lie above the captured draw area. Actual sampling remains unresolved.
 
 All declared entry 7 upload bytes match serialized VRAM. The nominal UV region
 lies in chunk 54, and the selected CLUT row matches entry 8 words 768 through
-1023. Upload history, source uniqueness and display remain unresolved.
-Other palette rows contain differences whose causes and inverse edits remain
-unresolved. Both edges stay conditional, and the record keeps its general
-surface dependencies.
+1023. Other palette rows can differ after staging. Keep the transfer
+sequence and phase with any comparison of those rows.
 
-The surface word at payload offset 58940, grid record 723, also retains
-conditional texture and palette edges. Its original word `0x13800095` reaches
+The surface word at payload offset 58940, grid record 723, selects the
+same uploads. Its original word `0x13800095` reaches
 the constructor with the complete metadata entry present in RAM. Recorded writes
 connect its page `0x0097`, CLUT `0x7980` and UVs `(80,144), (95,144), (80,159),
 (95,159)` to the matching GPU payload. Its encoded vertices lie inside the known
@@ -182,10 +266,8 @@ A combined edit replaces the 16x16 index patch with index 179 and entry 8 word
 opening input schedule show a magenta surface patch in the opening mine. The
 complete metadata entry and known packet remain equal in both final RAM captures.
 This comparison does not trace the later GPU consumption or isolate the texel
-and palette changes' contributions. Both edges remain conditional. Complete
-shared uses, other palette-row differences and general surface dependencies
-stay unresolved. See the [terrain edit guide](terrain-edit.md) for the supported
-combined edit.
+and palette changes' contributions. See the [terrain edit guide](terrain-edit.md)
+for the combined edit.
 
 Resident metadata counts unique offsets per physical resource in
 `decoded_programs`, `initial_frame_programs` and `unresolved_programs`.

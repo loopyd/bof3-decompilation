@@ -29,7 +29,7 @@ package, then pack into another new destination.
 
 ## Original identity and current baseline
 
-Package schema `bof3.textures-package/v11` separates `snapshots` from `baselines`.
+Package schema `bof3.textures-package/v12` separates `snapshots` from `baselines`.
 Both lists follow the catalog's original source order and identify snapshot
 members by SHA-256. In an original export, both refer to the same bytes. A reopened
 package retains each qualified original snapshot and adds the reconstructed
@@ -48,10 +48,10 @@ Compressed edits retain the qualified original allocation across re-exports.
 An image's `consumed_bytes` field reports its baseline stream length. Re-export
 can reduce that value; further edits still use the original snapshot's capacity.
 Keep the exported image descriptors unchanged.
-Area `surface.json` edits retain the original direct-selected word set and
-coordinate-read policy across re-exports. A prior edit does not qualify a new
-coordinate allocation. Raw area bytes, headers, grid IDs, coordinate bytes and
-unknown spans remain read-only.
+Area `surface.json` edits retain the original selected words, coordinate
+allocations and transfer frame sources across re-exports. A selector edit
+can leave an original coordinate unused. Its record remains available for
+later edits. Preserve grid IDs, anchors, geometry, conditions and raw files.
 
 Pack and verification reports continue to compare the resulting bytes with the
 qualified originals. Baseline edits remain in the reported changed resources

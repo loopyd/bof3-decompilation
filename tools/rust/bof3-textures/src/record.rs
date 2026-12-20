@@ -114,6 +114,8 @@ pub enum Binding {
         count: u8,
         flags: u8,
         page: u16,
+        alternate_page: u16,
+        first_quad: u32,
     },
     ObjectQuad {
         clut: u16,
@@ -122,6 +124,8 @@ pub enum Binding {
     ObjectPlacement {
         selector: u8,
         handler: u8,
+        slot: Option<u8>,
+        direction: u8,
         position_q16: [u32; 2],
         guards: Vec<usize>,
     },
@@ -235,6 +239,7 @@ pub enum Binding {
         area: u16,
         selector: u8,
         mask: Option<u16>,
+        alternate_page: u16,
         page: u16,
         clut: u16,
         uv: [u8; 2],
@@ -242,9 +247,22 @@ pub enum Binding {
     },
     Environment {
         opcode: u8,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        gradient: Option<crate::environment::Gradient>,
         condition: Option<u16>,
         period: Option<u16>,
         transfers: Vec<crate::environment::Transfer>,
+    },
+    AreaSetup {
+        operation: crate::environment::Initializer,
+    },
+    Decoration {
+        opcode: u8,
+        anchor: [u8; 2],
+        draw: crate::decoration::Draw,
+    },
+    AreaSwitch {
+        operation: area::Switch,
     },
     Surface {
         placement: area::Placement,
@@ -350,7 +368,7 @@ pub(crate) fn entry_id(parent: &str, kind: &str, offset: usize) -> String {
 }
 
 impl<'a> Builder<'a> {
-    fn id(&self, kind: &str, offset: usize) -> String {
+    pub(crate) fn id(&self, kind: &str, offset: usize) -> String {
         format!(
             "{}/{}/{kind}@{offset:08x}",
             self.parent.id,
@@ -427,6 +445,15 @@ impl<'a> Builder<'a> {
             "glyph-extended" => "SLUS_004.22@0x8014F84C:control-15-operand".into(),
             "area-actor" => "BIN/ETC/GAME.EMI#0@0x801A4BF8:area-initializer-dispatch".into(),
             "world-marker" => "SLUS_004.22@0x8014E5A0:marker-sprite-packet".into(),
+            "area-setup" => "SLUS_004.22@0x80157F98:area-setup-dispatch".into(),
+            "area-switch" => "SLUS_004.22@0x801576FC:condition-and-replacement".into(),
+            "area-day-fade" => {
+                "BIN/WORLD04/AREA189.EMI#13@0x801F3A68,0x801F3C4C,0x801F5600:day-cycle".into()
+            }
+            "surface-header-colors" => "SLUS_004.22@0x80156ED4,0x80156FF8:RGB555-overlay".into(),
+            "area-decoration" => {
+                "SLUS_004.22@0x80155CC4,0x80155D18,0x8017F668:feature-dispatch".into()
+            }
             "environment-control" => "SLUS_004.22@0x801584CC:area-control-dispatch".into(),
             "bank-image" => "SLUS_004.22@0x8014E6D0:image-records".into(),
             "palette-record" if self.parent.save_icon.is_some() => {
@@ -585,7 +612,7 @@ impl<'a> Builder<'a> {
         records
     }
 
-    fn edge(&mut self, from: &str, kind: &str, to: String, reason: String) {
+    pub(crate) fn edge(&mut self, from: &str, kind: &str, to: String, reason: String) {
         self.records
             .get_mut(from)
             .unwrap()
@@ -909,6 +936,14 @@ pub(crate) fn resident_records(
     Ok(builder.finish())
 }
 
+pub(crate) fn coordinate_kind(span: &area::Span) -> &'static str {
+    if span.size == 8 {
+        "surface-coordinate-pair"
+    } else {
+        "surface-coordinate"
+    }
+}
+
 pub(crate) fn area_records(
     parent: &Resource,
     source: &[u8],
@@ -936,7 +971,35 @@ pub(crate) fn area_records(
             alternate_page: view.alternate_page,
             clut: view.clut,
         }));
-        if let Some(feature) = &placement.feature {
+        if let Some(replacement) = &placement.replacement {
+            let branch = u8::from(replacement.alternate);
+            let rule = if let Some(op) = &replacement.switch {
+                record.evidence = vec![
+                    "SLUS_004.22@0x801576FC,0x80157818,0x801578DC:grid-and-resident-packet".into(),
+                    "SLUS_004.22@0x801551E4,0x80155384,0x8015447C:trigger-and-reset".into(),
+                ];
+                format!(
+                    "switch {:04X} at +0x{:X}, branch {branch}, part {}",
+                    op.condition, op.group, op.part
+                )
+            } else {
+                record.evidence =
+                    vec!["SLUS_004.22@0x80157F98,0x80158400:conditional-grid-write".into()];
+                format!("0x8014933C = {branch} during setup")
+            };
+            record.uses = vec![format!("cell {} {rule}", replacement.cell)];
+            if let Some(target) = replacement.target {
+                let base = entry_id(&parent.id, "surface-word", target);
+                builder.record_mut(&base).uses.push(id.clone());
+                builder.edge(
+                    &id,
+                    "replacement-target",
+                    base.clone(),
+                    "Write this shared grid word before the resident packet lookup.".into(),
+                );
+                builder.edge(&base, "replacement-source", id.clone(), rule);
+            }
+        } else if let Some(feature) = &placement.feature {
             record.evidence = vec![
                 match feature.kind {
                     0 => "SLUS_004.22@0x8015617C:feature-quad",
@@ -957,22 +1020,18 @@ pub(crate) fn area_records(
             );
         }
         if let Some(span) = view.coordinate_read {
-            let kind = if span.size == 8 {
-                "surface-coordinate-pair"
-            } else {
-                "surface-coordinate"
-            };
+            let kind = coordinate_kind(&span);
             let coordinates = builder.add(kind, span.offset, span.size, id.clone())?;
-            builder.records.get_mut(&coordinates).unwrap().pack = "preservation-only".into();
             builder.edge(
                 &id,
                 "surface-coordinates",
                 coordinates,
-                "Read-only coordinate span".into(),
+                "Shared coordinate span in surface.json".into(),
             );
         }
     }
     crate::environment::controls(&mut builder, source)?;
+    crate::decoration::records(&mut builder, source, document)?;
     Ok(builder.finish())
 }
 

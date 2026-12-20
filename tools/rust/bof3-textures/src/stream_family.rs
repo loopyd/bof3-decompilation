@@ -159,14 +159,16 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
             "SLUS_004.22@0x80182444:original-disc-lbas".into(),
             "SLUS_004.22@0x80181B34:three-selector-identifiers".into(),
         ]);
+        let selected = resource.transfer.as_ref().is_some_and(|transfer| {
+            transfer.slot == request.slot && transfer.archive_lba == request.lba
+        });
         resource.dependencies.push(Dependency {
             kind: "stream-request".into(),
             target: Some(exe.clone()),
-            status: if has_exe { "partial" } else { "unresolved" }.into(),
+            status: if selected { "verified" } else { "unresolved" }.into(),
             reason: format!(
-                "Original family {} index {} requests slot {} at LBA {}. {} Request completion and final residency are unobserved.",
-                request.family, request.index, request.slot, request.lba,
-                if has_exe { "The original EXE is captured." } else { "The original EXE is not captured in this input." },
+                "Family {} index {} requests slot {} at LBA {}. Flag 0x20 stops before the first type below 6. The entry destination applies to a completed unrestricted transfer.",
+                request.family, request.index, request.slot, request.lba
             ),
         });
         if request.family != 0 {
@@ -299,10 +301,10 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
         }
         resource.stream_request = Some(request);
     }
-    annotate_entry_order(resources, has_exe);
+    annotate_entry_order(resources);
 }
 
-fn annotate_entry_order(resources: &mut [Resource], has_exe: bool) {
+fn annotate_entry_order(resources: &mut [Resource]) {
     let pairs = resources
         .iter()
         .enumerate()
@@ -351,6 +353,16 @@ fn annotate_entry_order(resources: &mut [Resource], has_exe: bool) {
                 "SLUS_004.22@0x80162C14:entry-copy-destination".into(),
             ]);
         }
+        let ordered = resources[clear_index]
+            .transfer
+            .as_ref()
+            .zip(resources[bank_index].transfer.as_ref())
+            .is_some_and(|(zero, payload)| {
+                zero.slot == payload.slot
+                    && zero.first_sector + zero.sectors <= payload.first_sector
+                    && !zero.admitted_with_flag_20
+                    && !payload.admitted_with_flag_20
+            });
         let prefix = &mut resources[clear_index];
         prefix.kind = "battle-bank-prefix".into();
         prefix.storage = "zero-filled-transfer".into();
@@ -362,15 +374,8 @@ fn annotate_entry_order(resources: &mut [Resource], has_exe: bool) {
         resources[bank_index].dependencies.push(Dependency {
             kind: "entry-order".into(),
             target: Some(clear),
-            status: if has_exe { "partial" } else { "unresolved" }.into(),
-            reason: format!(
-                "On the original normal, unskipped no-error path with mode bit 0x20 clear, entry 3's 16384 zero bytes at RAM 0x8003b800..0x8003f800 finish transferring before entry 7 is selected. The later bank declares the same destination and a larger decoded span. Audio-owned types 6/8/7 intervene. {} Their complete RAM effects, later writes, request completion and draw-time state remain unresolved. This ordering does not establish a decoder dependency on zero history.",
-                if has_exe {
-                    "The original EXE entry-selection consumer is captured."
-                } else {
-                    "The required original EXE entry-selection consumer is not captured."
-                },
-            ),
+            status: if ordered { "verified" } else { "unresolved" }.into(),
+            reason: "With flag 0x20 clear, entry 3 writes 16384 zero bytes at 0x8003B800. Audio slots 4 through 6 use separate buffers. The decoder starts entry 7 at the same address without prior history. Flag 0x20 stops before both transfers. A failed load supplies no completed replacement.".into(),
         });
     }
 }

@@ -352,8 +352,7 @@ pub(crate) fn annotate(
     else {
         return Ok(Vec::new());
     };
-    surfaces(resources, records)?;
-    crate::environment::associate(resources, records);
+    crate::environment::associate(resources, records)?;
     let locate = |address| {
         resources
             .iter()
@@ -366,25 +365,31 @@ pub(crate) fn annotate(
     let encounter = locate(0x800e4000)?;
     let attributes = locate(0x80032000)?;
     let terrain = locate(0x80104000)?;
+    surfaces(resources, records, image.entry(terrain)?)?;
     let dimensions = image
         .entry(terrain)?
         .get(..2)
         .ok_or_else(|| invalid("missing area dimensions"))?;
-    let cells = usize::from(dimensions[0]) * usize::from(dimensions[1]);
-    if cells.div_ceil(2) > image.entry(attributes)?.len() {
-        return Err(invalid("area attributes exceed allocation"));
-    }
+    let attributes_grid =
+        area::Attributes::decode(image.entry(attributes)?, [dimensions[0], dimensions[1]])?;
     let target = resources[terrain].id.clone();
     let grid = &mut resources[attributes];
     grid.kind = "area-attributes".into();
     grid.storage = "us-packed-nibbles".into();
-    grid.decode = "partial-cell-attributes".into();
+    grid.decode = "gameplay-cell-attributes-verified".into();
+    grid.pack = "fixed-gameplay-data-verified".into();
+    grid.evidence_status = "consumer-qualified".into();
     grid.categories = vec!["area-terrain".into()];
     grid.evidence.extend([
         "BIN/ETC/GAME.EMI#0@0x801C6FD4:even-high-odd-low".into(),
-        "BIN/ETC/GAME.EMI#0@0x801BD1A4,0x801C7560,0x801C7778:attribute-tests".into(),
+        "BIN/ETC/GAME.EMI#0@0x801BD1A4,0x801C7560:entity-and-position-tests".into(),
+        "BIN/ETC/GAME.EMI#0@0x801C76E0,0x801C7730,0x801C7778,0x801C779C,0x801C77B4,0x801C77E4:direction-tests".into(),
+        "SLUS_004.22@0x80164028,0x80164064:decompressor-scratch".into(),
     ]);
-    grid.findings = vec!["This lookup tests map attributes. No texture interpretation is established for the remaining allocation.".into()];
+    grid.findings = vec![format!(
+        "GAME reads {} bytes at 0x80032000 for movement tests. Out-of-bounds positions return zero. Preserve all 5000 bytes including zero padding. Type 1 loads reuse scratch at 0x800327A0.",
+        attributes_grid.used_bytes()
+    )];
     grid.dependencies.push(Dependency {
         kind: "area-dimensions".into(),
         status: "verified".into(),
@@ -420,7 +425,15 @@ pub(crate) fn annotate(
     ]);
     parent.findings = vec!["Scans stored actor requests on all branches. Conditions, allocation, other scripts and execution remain unresolved.".into()];
     crate::field::master_area(request.index, parent);
-    let objects = crate::object::annotate(
+    if request.index == 189 {
+        if crate::digest::sha256_hex(area::bytes(source, 0xe64, 0x1f0)?)
+            != "0d995c8640e29a9cfc1e75267eebca5571aecd3d9a595f69382a88e7f3a7081a"
+        {
+            return Err(invalid("unqualified day cycle"));
+        }
+        parent.graphics.fade_table = Some(0x3654);
+    }
+    let mut objects = crate::object::annotate(
         image,
         resources,
         script,
@@ -429,6 +442,19 @@ pub(crate) fn annotate(
         &operations,
     )?;
     let mut builder = Builder::new(&resources[script], source, CoordinateSpace::EntryPayload);
+    if let Some(offset) = resources[script].graphics.fade_table {
+        let pages = crate::vram::Pages::new(resources)?;
+        let a = pages
+            .palette(484 << 6, 256)
+            .ok_or_else(|| invalid("missing fade source"))?;
+        if pages.palette(485 << 6, 256) != Some(a) {
+            return Err(invalid("incomplete day cycle palette"));
+        }
+        let id = builder.add("area-day-fade", offset, 48, "phase-912-to-959".into())?;
+        let r = builder.record_mut(&id);
+        tag(&mut r.categories, "animated-environment");
+        link(r,"palette",Some(resources[a].id.clone()),"Rows 4 and 5. Signed RGB changes at phases 432..479 and 912..959. Hold between transitions.".into());
+    }
     for actor in operations {
         let handler = actor.data[0] >> 4;
         if matches!(handler, 10 | 11) {
@@ -488,6 +514,20 @@ pub(crate) fn annotate(
         }));
     }
     let mut result = builder.finish();
+    for r in &result {
+        for target in r
+            .dependencies
+            .iter()
+            .filter(|d| d.kind == "mesh")
+            .filter_map(|d| d.target.as_ref())
+        {
+            let mesh = objects
+                .iter_mut()
+                .find(|m| m.id == *target)
+                .ok_or_else(|| invalid("missing controller mesh"))?;
+            mesh.uses.push(r.id.clone());
+        }
+    }
     let encounters = crate::encounter::figures(
         request.index,
         encounter,
@@ -513,55 +553,407 @@ pub(crate) fn annotate(
         resources,
         records,
     )?);
+    scroll_coordinates(
+        &mut result,
+        records,
+        &mut resources[terrain],
+        image.entry(terrain)?,
+    )?;
     Ok(result)
 }
 
-fn surfaces(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
+fn scroll_coordinates(
+    result: &mut Vec<Record>,
+    records: &mut [Record],
+    parent: &mut Resource,
+    bytes: &[u8],
+) -> Result<()> {
+    if !result.iter().any(|r| {
+        matches!(
+            r.binding.as_deref(),
+            Some(Binding::AreaController {
+                step_q16: Some(_),
+                ..
+            })
+        )
+    }) {
+        return Ok(());
+    }
+    let mut builder = Builder::new(parent, bytes, CoordinateSpace::EntryPayload);
+    let mut extra = BTreeSet::new();
+    let mut by_span = records
+        .iter_mut()
+        .filter(|r| {
+            r.parent == parent.id
+                && matches!(
+                    r.kind.as_str(),
+                    "surface-coordinate" | "surface-coordinate-pair"
+                )
+        })
+        .map(|r| ((r.offset, r.size), r))
+        .collect::<BTreeMap<_, _>>();
+    for record in result.iter_mut() {
+        let Some(Binding::AreaController {
+            step_q16: Some(_),
+            surfaces,
+            ..
+        }) = record.binding.as_deref()
+        else {
+            continue;
+        };
+        for (word, view) in surfaces {
+            let Some(span) = &view.coordinate_read else {
+                continue;
+            };
+            let id = if let Some(owner) = by_span.get_mut(&(span.offset, span.size)) {
+                owner.uses.push(record.id.clone());
+                owner.id.clone()
+            } else {
+                extra.insert(span.clone());
+                builder.add(
+                    record::coordinate_kind(span),
+                    span.offset,
+                    span.size,
+                    record.id.clone(),
+                )?
+            };
+            record.dependencies.push(Dependency {
+                kind: "surface-coordinates".into(),
+                target: Some(id),
+                status: "verified".into(),
+                reason: format!("0x80155560 reads the local UVs for 0x{word:08X}."),
+            });
+        }
+    }
+    result.extend(builder.finish());
+    let info = parent
+        .area_surface
+        .as_mut()
+        .ok_or_else(|| invalid("missing scroll terrain"))?;
+    info.coordinate_spans.extend(extra);
+    info.coordinate_spans.sort();
+    info.encode(bytes, &info.decode(bytes)?)?;
+    Ok(())
+}
+
+fn surface_sources(
+    pages: &crate::vram::Pages,
+    page: u16,
+    alternate: u16,
+    clut: u16,
+) -> Result<[usize; 2]> {
+    let normalized = (alternate & 15) | ((alternate & 32) >> 1) | ((alternate & 0x780) >> 2);
+    if normalized != page || page >= 256 {
+        return Err(invalid("inconsistent indexed terrain pages"));
+    }
+    let texture = pages
+        .page(page)
+        .ok_or_else(|| invalid("incomplete resident terrain page"))?;
+    let colors = if page & 128 == 0 { 16 } else { 256 };
+    let palette = pages
+        .palette(clut, colors)
+        .ok_or_else(|| invalid("incomplete resident terrain CLUT"))?;
+    Ok([texture, palette])
+}
+
+fn decoration_sources(
+    pages: &crate::vram::Pages,
+    bytes: &[u8],
+    draw: &crate::decoration::Draw,
+) -> Result<Option<[usize; 2]>> {
+    use crate::decoration::Draw;
+    match draw {
+        Draw::Strips { clut, .. } => surface_sources(pages, 0x1b, 0x2b, *clut).map(Some),
+        Draw::Packed { words } => {
+            let mut owner = None;
+            for &word in words {
+                let view = area::resolve(bytes, word)?;
+                let pair =
+                    surface_sources(pages, view.normal_page, view.alternate_page, view.clut)?;
+                if owner.replace(pair).is_some_and(|p| p != pair) {
+                    return Err(invalid("different decoration owners"));
+                }
+            }
+            Ok(owner)
+        }
+        _ => Ok(None),
+    }
+}
+
+pub(crate) fn check_surface(
+    bytes: &[u8],
+    document: &area::Document,
+    resources: &[Resource],
+) -> Result<()> {
+    let pages = crate::vram::Pages::new(resources)?;
+    for record in &document.records {
+        let view = area::resolve(bytes, record.word)?;
+        surface_sources(&pages, view.normal_page, view.alternate_page, view.clut)?;
+    }
+    for d in &document.decorations {
+        decoration_sources(&pages, bytes, &d.draw(bytes)?)?;
+    }
+    Ok(())
+}
+
+fn surfaces(resources: &mut [Resource], records: &mut [Record], bytes: &[u8]) -> Result<()> {
     let metadata = resources
         .iter()
         .position(|r| r.area_surface.is_some())
         .ok_or_else(|| invalid("missing area metadata"))?;
+    let pages = crate::vram::Pages::new(resources)?;
+    let mut local = None;
     for record in records {
-        let Some(Binding::Surface { page, clut, uv, .. }) = record.binding.as_deref() else {
-            continue;
+        let selected = match record.binding.as_deref() {
+            Some(Binding::Surface {
+                page,
+                alternate_page,
+                clut,
+                ..
+            }) => surface_sources(&pages, *page, *alternate_page, *clut)?,
+            Some(Binding::Decoration { draw, .. }) => {
+                match decoration_sources(&pages, bytes, draw)? {
+                    Some(v) => v,
+                    None => continue,
+                }
+            }
+            _ => continue,
         };
-        let texture = resources.iter().position(|r| {
-            uv.iter().all(|[u, v]| {
-                let x = usize::from(page & 15) * 64
-                    + usize::from(*u) / if page & 128 == 0 { 4 } else { 2 };
-                let y = usize::from((page >> 4) & 1) * 256 + usize::from(*v);
-                contains(r, x, y)
-            })
-        });
-        let palette = resources.iter().position(|r| palette_contains(r, *clut));
-        for (kind, index, reason) in [
+        if local
+            .replace(selected)
+            .is_some_and(|previous| previous != selected)
+        {
+            return Err(invalid(
+                "terrain page or CLUT owner changes within the archive",
+            ));
+        }
+        for ((kind, reason), i) in [
             (
                 "texture-source",
-                texture,
-                "Normal page UV corners, before windows or later transfers.",
+                "All UVs, both page encodings, after normal AREA upload.",
             ),
             (
                 "palette",
-                palette,
-                "Staged CLUT start before palette animation and overwrites.",
+                "Full indexed CLUT in the AREA source rows before animation.",
             ),
-        ] {
-            link(
-                record,
-                kind,
-                index.map(|i| resources[i].id.clone()),
-                reason.into(),
-            );
+        ]
+        .into_iter()
+        .zip(selected)
+        {
+            link(record, kind, Some(resources[i].id.clone()), reason.into());
             for category in &record.categories {
                 tag(&mut resources[metadata].categories, category);
-                if let Some(i) = index {
-                    tag(&mut resources[i].categories, category);
-                }
+                tag(&mut resources[i].categories, category);
             }
-            if let Some(i) = index {
-                resources[i].uses.push(record.id.clone());
+            resources[i].uses.push(record.id.clone());
+        }
+    }
+    if let Some([texture, palette]) = local {
+        for (kind, i, reason) in [
+            (
+                "surface-texels",
+                texture,
+                "Both page encodings select the same VRAM words. Each UV after window masking stays on this page. A restricted or bypassed load keeps the previous page. Apply admitted 0x82 transfers in control order before sampling.",
+            ),
+            (
+                "surface-palette",
+                palette,
+                "Normal load stages the selected rows. Use the last dirty upload, including enabled fades, palette refresh and 0x80 copies. Other loads keep incoming rows.",
+            ),
+        ] {
+            let id = resources[i].id.clone();
+            let edge = resources[metadata]
+                .dependencies
+                .iter_mut()
+                .find(|e| e.kind == kind)
+                .ok_or_else(|| invalid("missing terrain dependency"))?;
+            edge.target = Some(id);
+            edge.reason = reason.into();
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn qualify_surfaces(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
+    let mut regions = BTreeMap::new();
+    let mut scripts = BTreeMap::new();
+    let executable = resources
+        .iter()
+        .find(|r| r.source == crate::sources::RELEASE)
+        .ok_or_else(|| invalid("missing executable for terrain"))?
+        .id
+        .clone();
+    for archive in resources.chunk_by_mut(|a, b| a.source == b.source) {
+        let Some(metadata) = archive.iter().position(|r| r.area_surface.is_some()) else {
+            continue;
+        };
+        let area = archive[metadata].area_surface.as_ref().unwrap();
+        let Some(rows) = area.request.as_ref().and_then(|r| r.staged_rows.as_deref()) else {
+            continue;
+        };
+        let owner = |kind: &str| {
+            archive[metadata]
+                .dependencies
+                .iter()
+                .find(|d| d.kind == kind)
+                .and_then(|d| d.target.as_ref())
+                .and_then(|id| archive.iter().find(|r| r.id == *id))
+                .ok_or_else(|| invalid("missing terrain owner"))
+        };
+        let texture = owner("surface-texels")?;
+        let colors = owner("surface-palette")?;
+        let bank = colors
+            .palette_upload
+            .as_ref()
+            .ok_or_else(|| invalid("terrain palette unavailable"))?;
+        if bank.vram_x_words!=0 || bank.vram_y!=483
+            || !(0..bank.word_count/256).all(|i|matches!(rows[3+i],area::PaletteRow::Entry{entry,offset} if Some(entry)==colors.entry && offset==i*512))
+            || !texture.transfer.as_ref().is_some_and(|t|matches!(t.destination,crate::loader::Destination::Vram{skipped:0,..}))
+        {
+            return Err(invalid("incomplete normal terrain transfer"));
+        }
+        regions.insert(
+            archive[metadata].id.clone(),
+            (texture.id.clone(), colors.id.clone(), area.selected_records),
+        );
+        let script = archive
+            .iter()
+            .find(|r| r.kind == "area-initializer")
+            .ok_or_else(|| invalid("missing scroll initializer"))?;
+        for r in archive
+            .iter()
+            .filter(|r| r.kind == "area-initializer" || r.kind == "object-geometry")
+        {
+            scripts.insert(r.id.clone(), archive[metadata].id.clone());
+        }
+        let mut fades = Vec::new();
+        if area.request.as_ref().unwrap().index == 148 {
+            fades.push(Dependency{
+                kind:"palette-fade".into(),
+                target:Some(script.id.clone()),
+                status:"verified".into(),
+                reason:"0x801F4024 toggles bit 0x6A at 0x80144F28. Set fades rows 10..12 by (-6,-4,-4), clear restores only 10..11. Then disable frame transfers.".into()
+            });
+        }
+        let grid = &mut archive[metadata];
+        grid.dependencies.extend(fades);
+        grid.dependencies.push(Dependency{
+            kind:"palette-fade".into(),
+            target:Some(executable.clone()),
+            status:"verified".into(),
+            reason:"0x80155AF8 skips when 0x80146871 bit 0 is set. Otherwise apply the signed battle delta to rows 3..14 then refresh 0x80 controls.".into(),
+        });
+        grid.evidence.extend([
+            "SLUS_004.22@0x801557B4,0x8017B2B4:corresponding-page-layouts".into(),
+            "SLUS_004.22@0x80157F98,0x80158400:initial-cell-replacement".into(),
+            "SLUS_004.22@0x8014AB38,0x8014E22C:palette-upload-before-draw".into(),
+            "SLUS_004.22@0x80155CC4,0x801576FC,0x8015447C:feature-dispatch-switch-reset".into(),
+        ]);
+        for edge in &mut grid.dependencies {
+            if matches!(edge.kind.as_str(), "surface-texels" | "surface-palette") {
+                edge.status = "verified".into();
+            } else if edge.kind == "surface-consumers" {
+                edge.target = Some(executable.clone());
+                edge.status = "verified".into();
+                edge.reason="Allocate nonzero floor indices and height-selected walls. Feature commands use visible ring cells. Switches may replace a grid word and update an allocated packet independently.".into();
             }
         }
+    }
+    for r in records {
+        let scroll = matches!(
+            r.binding.as_deref(),
+            Some(Binding::AreaController {
+                step_q16: Some(_),
+                ..
+            })
+        );
+        let owner = scripts.get(&r.parent).unwrap_or(&r.parent);
+        let Some((texture, colors, remaining)) = regions.get_mut(owner) else {
+            continue;
+        };
+        match r.binding.as_deref() {
+            Some(
+                Binding::Surface { .. }
+                | Binding::ObjectQuad { .. }
+                | Binding::WorldMarker { .. }
+                | Binding::Decoration {
+                    draw:
+                        crate::decoration::Draw::Strips { .. } | crate::decoration::Draw::Packed { .. },
+                    ..
+                }
+                | Binding::AreaController {
+                    step_q16: Some(_), ..
+                },
+            ) => {
+                if scroll {
+                    for edge in &mut r.dependencies {
+                        if matches!(edge.kind.as_str(), "controller-code" | "scroll-phase") {
+                            if edge.target.as_ref() != Some(&r.parent) {
+                                return Err(invalid("incorrect scroll callback"));
+                            }
+                            edge.status = "verified".into();
+                        }
+                    }
+                } else if r.kind == "surface-word" {
+                    *remaining = remaining
+                        .checked_sub(1)
+                        .ok_or_else(|| invalid("extra terrain word"))?;
+                }
+                let source_kind = if r.kind == "object-quad" {
+                    "texture"
+                } else {
+                    "texture-source"
+                };
+                for (kind, target) in [(source_kind, &*texture), ("palette", &*colors)] {
+                    let mut found = false;
+                    for edge in r.dependencies.iter_mut().filter(|d| d.kind == kind) {
+                        if edge.target.as_ref() != Some(target) {
+                            return Err(invalid("conflicting surface source"));
+                        }
+                        edge.status = "verified".into();
+                        found = true;
+                    }
+                    if !found {
+                        return Err(invalid("missing surface source"));
+                    }
+                }
+            }
+            Some(Binding::AreaController {
+                selector: 48 | 92, ..
+            }) => {
+                for edge in &mut r.dependencies {
+                    if edge.kind == "mesh" && edge.target.is_some()
+                        || edge.kind == "controller-code" && edge.target.as_ref() == Some(&r.parent)
+                    {
+                        edge.status = "verified".into();
+                    }
+                }
+            }
+            None if r.kind == "area-day-fade" => {
+                for edge in &mut r.dependencies {
+                    if edge.kind == "palette" && edge.target.as_ref() == Some(&*colors) {
+                        edge.status = "verified".into();
+                    }
+                }
+            }
+            Some(Binding::Environment {
+                period: Some(_), ..
+            }) => {
+                for edge in &mut r.dependencies {
+                    if matches!(
+                        edge.kind.as_str(),
+                        "texture-source" | "palette" | "previous-frame" | "competing-transfer"
+                    ) && edge.target.is_some()
+                    {
+                        edge.status = "verified".into();
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if regions.values().any(|(_, _, n)| *n != 0) {
+        return Err(invalid("incomplete surface alternatives"));
     }
     Ok(())
 }
@@ -591,7 +983,7 @@ pub(crate) fn propagate_requests(
         let mut queue: Vec<_> = actor
             .dependencies
             .iter()
-            .filter(|e| e.kind != "host-actor")
+            .filter(|e| !matches!(e.kind.as_str(), "host-actor" | "mesh"))
             .filter_map(|e| e.target.as_deref())
             .map(str::to_owned)
             .collect();

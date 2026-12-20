@@ -3,7 +3,7 @@ use crate::{
     catalog::Resource,
     digest::sha256_hex,
     record::{Binding, Builder, Record},
-    scene::{Operation, contains, link, palette_contains, tag},
+    scene::{Operation, link, tag},
 };
 use emi_ex_v2::image::ArchiveImage;
 
@@ -120,23 +120,33 @@ fn scroll(
     let ocean = matches!(area, 104 | 121);
     let (size, expected) = if ocean {
         (
-            0x380,
-            "59bf79d50493f42f011d6553ddc4577dadf6cc1bc7fdbd14035750752da587b4",
+            0x384,
+            "b1ae657339ee10344edc97aa2401094f666c14af89dc7b7dd7c03d6db824161f",
         )
     } else {
         (
-            0x374,
-            "3fad08f4348544d1e0d2a5ab0b5c31871725881083662377df7b94ccf3a52f94",
+            0x614,
+            "ae7ea8278ec6abd93467e0ab1f0cdcdad8263caaa89706aa34ea3532c679d74d",
         )
     };
-    if sha256_hex(area::bytes(source, start, size)?) != expected {
-        return Err(invalid());
-    }
+    let mut code = area::bytes(source, start, size)?.to_vec();
     let variant = u32::from(argument - 2);
     let mut words = vec![0xbb509100 | variant];
     if ocean {
-        words.push(0xbb28a100 | variant);
+        words.insert(0, 0xbb28a100 | variant);
     } else {
+        let base = area::half(source, start + 0x388)?;
+        for instruction in code[0x374..0x564].as_chunks_mut::<4>().0 {
+            if instruction[3] == 0x90 {
+                let relative = area::half(instruction, 0)?
+                    .checked_sub(base)
+                    .ok_or_else(invalid)?;
+                if !matches!(relative, 0 | 4 | 8) {
+                    return Err(invalid());
+                }
+                instruction[..2].copy_from_slice(&(relative as u16).to_le_bytes());
+            }
+        }
         let metrics = area::half(source, start + 0x388)?
             .checked_sub(0x2c00)
             .ok_or_else(invalid)?;
@@ -152,40 +162,30 @@ fn scroll(
             data[i + 8]
         ));
     }
+    if sha256_hex(&code) != expected {
+        return Err(invalid());
+    }
     let index = resources
         .iter()
         .position(|r| r.area_surface.is_some())
         .ok_or_else(invalid)?;
     let terrain = image.entry(index)?;
-    link(
-        record,
-        "surface-coordinates",
-        Some(resources[index].id.clone()),
-        "SLUS_004.22@0x80155560 reads the local UV directory before generating the packet.".into(),
-    );
     let mut surfaces = Vec::new();
+    let pages = crate::vram::Pages::new(resources)?;
     for word in words {
         let view = area::resolve(terrain, word)?;
-        let texture = resources.iter().find(|r| {
-            view.uv.iter().all(|[u, v]| {
-                contains(
-                    r,
-                    usize::from(view.normal_page & 15) * 64 + usize::from(*u) / 4,
-                    256 + usize::from(*v),
-                )
-            })
-        });
-        let palette = resources.iter().find(|r| palette_contains(r, view.clut));
+        let texture = pages.page(view.normal_page).ok_or_else(invalid)?;
+        let palette = pages.palette(view.clut, 16).ok_or_else(invalid)?;
         link(
             record,
             "texture-source",
-            texture.map(|r| r.id.clone()),
+            Some(resources[texture].id.clone()),
             format!("0x{word:08x} normal page before later transfers."),
         );
         link(
             record,
             "palette",
-            palette.map(|r| r.id.clone()),
+            Some(resources[palette].id.clone()),
             format!("0x{word:08x} original staging before later writes."),
         );
         surfaces.push((word, view));
@@ -193,7 +193,22 @@ fn scroll(
     for name in ["world-map", "animated-environment", "textured-effect"] {
         tag(&mut record.categories, name);
     }
-    link(record,"scroll-phase",None,"Initial phase includes 0x80143E6C & 15. Gate 0x8014832E bit 2 advances the second coordinate, wrapping its integer part from above height+8 to -8. Generated packets have no fixed inverse.".into());
+    if !ocean {
+        for (kind, slot) in [
+            ("texture-source", pages.page(0x5b)),
+            ("palette", pages.palette(0x78cb, 16)),
+        ] {
+            link(record,kind,Some(resources[slot.ok_or_else(invalid)?].id.clone()),"A visible nonzero ring tile uses the fractional UV overlay at page 0x5B and CLUT 0x78CB.".into());
+        }
+    }
+    link(
+        record,
+        "scroll-phase",
+        Some(resources[script].id.clone()),
+        format!(
+            "0x{address:08x} adds timer & 15 once. Bit 2 of 0x8014832E advances Y by argument << 10. Above height + 8, only the integer half resets to -8. Draw if either camera distance is under 26."
+        ),
+    );
     Ok(surfaces)
 }
 
@@ -251,6 +266,33 @@ pub(crate) fn add(
     if selector == 24 && matches!(argument, 2 | 3) {
         surfaces = scroll(record, image, resources, area, address, argument)?;
         step_q16 = Some(u32::from(argument) << 10);
+    } else if selector == 48 || selector == 92 && matches!(area, 104 | 121) {
+        let mesh = if selector == 48 { argument } else { 1 };
+        let parent = resources
+            .iter()
+            .find(|r| r.kind == "area-initializer")
+            .ok_or_else(invalid)?;
+        let at = parent
+            .graphics
+            .meshes
+            .get(usize::from(mesh))
+            .ok_or_else(invalid)?;
+        tag(&mut record.categories, "object-decoration");
+        record.evidence.push(
+            match (selector, area) {
+                (48, _) => {
+                    "BIN/ETC/GAME.EMI#0@0x8019CB94,0x801C8154,0x8019CC1C:state-zero-entity-0B"
+                }
+                (_, 104) => {
+                    "BIN/WORLD02/AREA104.EMI#14@0x801F53D4,0x801F6B18,0x801F57DC:state-zero-mesh-1"
+                }
+                _ => {
+                    "BIN/WORLD03/AREA121.EMI#14@0x801F5918,0x801F68A4,0x801F5D20:state-zero-mesh-1"
+                }
+            }
+            .into(),
+        );
+        link(record,"mesh",Some(crate::record::entry_id(&parent.id,"object-mesh",*at)),"After controller allocation state zero selects the AREA directory mesh. The no-slot branch installs nothing.".into());
     } else if selector == 23 {
         tag(&mut record.categories, "object-decoration");
         record.evidence.extend([

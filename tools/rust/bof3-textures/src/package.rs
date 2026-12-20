@@ -20,7 +20,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v11";
+pub const SCHEMA: &str = "bof3.textures-package/v12";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -52,8 +52,9 @@ pub struct Export {
     pub animation: Option<String>,
     pub surface: Option<String>,
     pub definitions: Option<String>,
-    pub objects: Option<String>,
+    pub graphics: Option<String>,
     pub sprite: Option<String>,
+    pub display_palette: Option<String>,
     pub selections: Option<String>,
     pub bank_images: Vec<BankImage>,
     pub save_frames: Vec<String>,
@@ -118,11 +119,13 @@ fn exports(index: &Index) -> Result<Vec<Export>> {
                     .map(|_| format!("{directory}/animation.json")),
                 surface: resource.area_surface.as_ref().map(|_| format!("{directory}/surface.json")),
                 definitions: resource.sprite_definitions.as_ref().map(|_| format!("{directory}/definitions.json")),
-                objects: (!resource.object_quads.is_empty()).then(|| format!("{directory}/objects.json")),
+                graphics: (!resource.graphics.is_empty()).then(|| format!("{directory}/graphics.json")),
                 sprite: resource
                     .sprite_bank
                     .as_ref()
                     .map(|_| format!("{directory}/sprite.json")),
+                display_palette: crate::battle::whelp(resource)
+                    .then(||format!("{directory}/display-palette.json")),
                 selections: field::has_selections(resource)
                     .then(|| format!("{directory}/selections.json")),
                 bank_images: resource
@@ -154,6 +157,8 @@ fn exports(index: &Index) -> Result<Vec<Export>> {
                     "embedded 16-word palette copied to save header +0x60; PNG colors retain original words, edited words are imported separately"
                 } else if resource.palette_upload.is_some() {
                     "palette-word source; draw CLUT selection and texture uses are unresolved"
+                } else if crate::battle::whelp(resource) {
+                    "Whelp root 2 palette 0 uses display-palette.json for CLUT 0x7BC0. The captured palette remains read-only."
                 } else if resource.sprite_bank.is_some() {
                     "edit stored palette words in sprite.json. Captured display palettes in the catalog are read-only"
                 } else {
@@ -265,6 +270,11 @@ fn import_bank(
         )));
     }
     retain_image_allocations(&original_document, &mut document)?;
+    if let Some(member) = &export.display_palette {
+        let display: crate::battle::DisplayPalette =
+            serde_json::from_slice(&read_member(root, member, 4096)?)?;
+        display.merge(&baseline_document, &mut document)?;
+    }
     let mut planes = Vec::with_capacity(export.bank_images.len());
     for view in &export.bank_images {
         let descriptor = &original_document.roots[view.root].images[view.image];
@@ -393,6 +403,14 @@ fn export_source(
             if let Some(member) = &export.sprite {
                 let document = sprite_bank::decode(&decoded)?;
                 stage.write(member, &serde_json::to_vec_pretty(&document)?)?;
+                if let Some(view) = &export.display_palette {
+                    stage.write(
+                        view,
+                        &serde_json::to_vec_pretty(&crate::battle::DisplayPalette::project(
+                            &document,
+                        )?)?,
+                    )?;
+                }
                 for view in &export.bank_images {
                     let descriptor = &document.roots[view.root].images[view.image];
                     stage.write(
@@ -405,13 +423,13 @@ fn export_source(
         if let Some(member) = &export.animation {
             stage.write(member, &serde_json::to_vec_pretty(&resident::decode(raw)?)?)?;
         }
-        if let Some(member) = &export.surface {
-            stage.write(member, &serde_json::to_vec_pretty(&area::decode(raw)?)?)?;
+        if let (Some(member), Some(info)) = (&export.surface, &resource.area_surface) {
+            stage.write(member, &serde_json::to_vec_pretty(&info.decode(raw)?)?)?;
         }
-        if let Some(member) = &export.objects {
+        if let Some(member) = &export.graphics {
             stage.write(
                 member,
-                &serde_json::to_vec_pretty(&crate::object::decode(resource, raw)?)?,
+                &serde_json::to_vec_pretty(&crate::graphics::decode(resource, raw)?)?,
             )?;
         }
         if let Some(member) = &export.definitions {
@@ -600,7 +618,7 @@ pub fn load(root: &Path) -> Result<Manifest> {
     if index != manifest.index {
         if !captured_palettes(&index).eq(captured_palettes(&manifest.index)) {
             return Err(Error::Invalid(
-                "captured display palette has no verified source binding for edits. Restore the capture and edit stored palette words in sprite.json".into(),
+                "the original display capture is read-only. Edit sprite.json or display-palette.json".into(),
             ));
         }
         return Err(Error::Invalid(
@@ -645,13 +663,13 @@ fn validate_resource_edit(resource: &Resource, original: &[u8], edited: &[u8]) -
         save_icon::encode(original, info, &save_icon::decode(edited, info)?)?
     } else if resource.resident_animation.is_some() {
         resident::encode(original, &resident::decode(edited)?)?
-    } else if resource.area_surface.is_some() {
-        area::encode(original, &area::decode(edited)?)?
-    } else if !resource.object_quads.is_empty() {
-        crate::object::encode(
+    } else if let Some(info) = &resource.area_surface {
+        info.encode(original, &info.decode(edited)?)?
+    } else if !resource.graphics.is_empty() {
+        crate::graphics::encode(
             resource,
             original,
-            &crate::object::decode(resource, edited)?,
+            &crate::graphics::decode(resource, edited)?,
         )?
     } else if resource.sprite_definitions.is_some() {
         sprite_definition::encode(original, &sprite_definition::decode(edited)?)?
@@ -938,7 +956,7 @@ pub fn frame(
             preview::FrameContext::SpriteBank(binding) => {
                 let decoded = bank_bytes(resource, payloads[0])?;
                 (
-                    preview::sprite_frame(&decoded, binding)?,
+                    preview::sprite_frame(resource, &decoded, binding)?,
                     Some(sha256_hex(&decoded)),
                 )
             }
@@ -1156,7 +1174,7 @@ pub(crate) fn reconstruct(
         if (resource.bank.is_some()
             || resource.sprite_bank.is_some()
             || resource.sprite_definitions.is_some()
-            || !resource.object_quads.is_empty()
+            || !resource.graphics.is_empty()
             || resource.area_surface.is_some())
             && imported_raw != raw
         {
@@ -1180,14 +1198,18 @@ pub(crate) fn reconstruct(
         if let Some(member) = &export.surface {
             let document: area::Document =
                 serde_json::from_slice(&read_member(root, member, 16 * 1024 * 1024)?)?;
-            edit.add(member, area::encode(original_raw, &document)?)?;
+            let info = resource
+                .area_surface
+                .as_ref()
+                .ok_or_else(|| Error::Invalid("missing area metadata".into()))?;
+            edit.add(member, info.encode(original_raw, &document)?)?;
         }
-        if let Some(member) = &export.objects {
-            let document: crate::object::Document =
+        if let Some(member) = &export.graphics {
+            let document: crate::graphics::Document =
                 serde_json::from_slice(&read_member(root, member, 1024 * 1024)?)?;
             edit.add(
                 member,
-                crate::object::encode(resource, original_raw, &document)?,
+                crate::graphics::encode(resource, original_raw, &document)?,
             )?;
         }
         if let Some(member) = &export.definitions {
@@ -1269,23 +1291,31 @@ pub(crate) fn reconstruct(
                 resource.id
             )));
         }
-        if resource.area_surface.is_some()
-            && area::encode(original_raw, &area::decode(&bytes)?)? != bytes
-        {
-            return Err(Error::Invalid(format!(
-                "{}: area edits exceed qualified packed words",
-                resource.id
-            )));
+        if let Some(info) = &resource.area_surface {
+            let document = info.decode(&bytes)?;
+            if info.encode(original_raw, &document)? != bytes {
+                return Err(Error::Invalid(format!(
+                    "{}: area edits exceed qualified packed words",
+                    resource.id
+                )));
+            }
+            let entries = manifest
+                .index
+                .resources
+                .chunk_by(|a, b| a.source == b.source)
+                .find(|entries| entries[0].source == source.path)
+                .ok_or_else(|| Error::Invalid("missing area entries".into()))?;
+            crate::scene::check_surface(&bytes, &document, entries)?;
         }
-        if !resource.object_quads.is_empty()
-            && crate::object::encode(
+        if !resource.graphics.is_empty()
+            && crate::graphics::encode(
                 resource,
                 original_raw,
-                &crate::object::decode(resource, &bytes)?,
+                &crate::graphics::decode(resource, &bytes)?,
             )? != bytes
         {
             return Err(Error::Invalid(format!(
-                "{}: edit exceeds the original object quads",
+                "{}: edit exceeds the qualified graphics fields",
                 resource.id
             )));
         }
@@ -1312,7 +1342,7 @@ pub(crate) fn reconstruct(
                 && resource.resident_animation.is_none()
                 && resource.area_surface.is_none()
                 && resource.sprite_definitions.is_none()
-                && resource.object_quads.is_empty()
+                && resource.graphics.is_empty()
                 && resource.sprite_bank.is_none()
                 && resource.save_icon.is_none()
             {

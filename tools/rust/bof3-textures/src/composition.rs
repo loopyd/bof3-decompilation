@@ -153,8 +153,40 @@ impl<'a> WordRegion<'a> {
     }
 }
 
-/// Explicit GP0(E1h/E2h) state for indexed source sampling.
-/// Extended VRAM, hardware rectangle flips and direct color remain unsupported.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Texel {
+    pub position: [usize; 2],
+    bits: u8,
+    shift: u8,
+}
+
+impl Texel {
+    pub fn bits(self) -> u8 {
+        self.bits
+    }
+
+    pub fn shift(self) -> u8 {
+        self.shift
+    }
+
+    pub fn index(self, word: u16) -> u16 {
+        (word >> self.shift) & (u16::MAX >> (16 - self.bits))
+    }
+
+    pub fn palette(self, word: u16, clut: u16) -> Result<Option<[usize; 2]>> {
+        if self.bits == 16 {
+            return Ok(None);
+        }
+        if clut & 0x8000 != 0 {
+            return Err(invalid("CLUT outside retail VRAM"));
+        }
+        Ok(Some([
+            (usize::from(clut & 63) * 16 + usize::from(self.index(word))) & 1023,
+            usize::from(clut >> 6),
+        ]))
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct SampleState {
     draw_mode: u32,
@@ -168,8 +200,8 @@ impl SampleState {
                 "source sampling requires a retail E1 command without hardware flips",
             ));
         }
-        if (draw_mode >> 7) & 3 > 1 {
-            return Err(invalid("source sampling requires 4-bit or 8-bit indices"));
+        if (draw_mode >> 7) & 3 == 3 {
+            return Err(invalid("reserved texture page depth"));
         }
         if texture_window & 0xfff0_0000 != 0xe200_0000 {
             return Err(invalid("source sampling requires an explicit E2 command"));
@@ -177,6 +209,34 @@ impl SampleState {
         Ok(Self {
             draw_mode,
             texture_window,
+        })
+    }
+
+    pub fn with_window(mut self, rect: Option<[i16; 4]>) -> Self {
+        if let Some([x, y, w, h]) = rect {
+            let field = |v: i16| u32::from(v as u8) >> 3;
+            self.texture_window = 0xe200_0000
+                | field(w.wrapping_neg())
+                | field(h.wrapping_neg()) << 5
+                | field(x) << 10
+                | field(y) << 15;
+        }
+        self
+    }
+
+    pub fn texel(self, page: u16, [u, v]: [u8; 2]) -> Result<Texel> {
+        if page & !0x1ff != 0 || (page >> 7) == 3 {
+            return Err(invalid("invalid retail texture page"));
+        }
+        let bits = 4u8 << (page >> 7);
+        let u = self.window(u, 0);
+        let v = self.window(v, 5);
+        let column = usize::from(page & 15) * 64 + usize::from(u / (16 / bits));
+        let row = usize::from((page >> 4) & 1) * 256 + usize::from(v);
+        Ok(Texel {
+            position: [column & 1023, row],
+            bits,
+            shift: (u % (16 / bits)) * bits,
         })
     }
 
@@ -217,20 +277,13 @@ fn source_word(regions: &[WordRegion<'_>], x: usize, y: usize, kind: &str) -> Re
 
 impl Texels<'_> {
     fn color(&self, u: u8, v: u8) -> Result<u16> {
-        let bits = if self.tpage & 0x80 == 0 { 4 } else { 8 };
-        let per_word = 16 / bits;
-        let u = usize::from(self.state.window(u, 0));
-        let v = usize::from(self.state.window(v, 5));
-        let page_x = usize::from(self.tpage & 15) * 64;
-        let page_y = usize::from((self.tpage >> 4) & 1) * 256;
-        let word = source_word(self.texture, page_x + u / per_word, page_y + v, "texture")?;
-        let index = usize::from((word >> ((u % per_word) * bits)) & ((1 << bits) - 1));
-        source_word(
-            self.palette,
-            usize::from(self.clut & 63) * 16 + index,
-            usize::from(self.clut >> 6),
-            "palette",
-        )
+        let texel = self.state.texel(self.tpage, [u, v])?;
+        let [x, y] = texel.position;
+        let word = source_word(self.texture, x, y, "texture")?;
+        match texel.palette(word, self.clut)? {
+            None => Ok(word),
+            Some([x, y]) => source_word(self.palette, x, y, "palette"),
+        }
     }
 }
 
@@ -264,18 +317,8 @@ impl Geometry {
                     packet_coordinate(a.y),
                     packet_coordinate(c.y),
                 ];
-                if a.x != c.x
-                    || b.x != d.x
-                    || a.y != b.y
-                    || c.y != d.y
-                    || a.u != c.u
-                    || b.u != d.u
-                    || a.v != b.v
-                    || c.v != d.v
-                {
-                    return Err(invalid(
-                        "quad does not have the qualified axis-aligned XY/UV layout",
-                    ));
+                if a.x != c.x || b.x != d.x || a.y != b.y || c.y != d.y {
+                    return Err(invalid("quad does not have an axis-aligned XY layout"));
                 }
                 if x0 == x1 || y0 == y1 {
                     return Err(invalid("source frame contains a zero-area quad"));
@@ -300,9 +343,9 @@ impl Geometry {
         let (tpage, clut) = match *self {
             Self::Rectangle { tpage, clut, .. } | Self::Quad { tpage, clut, .. } => (tpage, clut),
         };
-        if tpage & !0x1ff != 0 || (tpage >> 7) & 3 > 1 || clut & 0x8000 != 0 {
+        if tpage & !0x1ff != 0 || tpage >> 7 == 3 || tpage >> 7 < 2 && clut & 0x8000 != 0 {
             return Err(invalid(
-                "source sampling requires retail indexed page and CLUT fields",
+                "source sampling requires a retail texture page and valid indexed CLUT",
             ));
         }
         let texels = Texels {
@@ -333,9 +376,6 @@ impl Geometry {
                 if u32::from(tpage) != state.draw_mode & 0x1ff {
                     return Err(invalid("rectangle page differs from its E1 command"));
                 }
-                if origin.u & 1 != 0 || origin.v & 1 != 0 || width & 1 != 0 {
-                    return Err(invalid("rectangle sampling requires even UV and width"));
-                }
                 for y in 0..height {
                     for x in 0..width {
                         frame.image.words[usize::from(y) * usize::from(width) + usize::from(x)] =
@@ -353,10 +393,6 @@ impl Geometry {
     }
 }
 
-// Every qualified quad is an axis-aligned XY/UV grid. Its two triangles can
-// still select different texels from an ideal image resize: UV edge increments
-// truncate in 16.16 before row accumulation. X intersections retain the full
-// ratio. Each span starts at its first integer X with a half-texel bias.
 fn sample_triangle(
     vertices: [Vertex; 3],
     texels: &Texels<'_>,
