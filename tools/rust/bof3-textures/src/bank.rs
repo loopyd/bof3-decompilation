@@ -106,6 +106,12 @@ pub fn decode(packed: &[u8]) -> Result<Decoded> {
             output.push(output[source + step]);
         }
     }
+    if reader.position.div_ceil(1024) != packed.len().div_ceil(1024) {
+        return Err(Error::Codec(format!(
+            "outer-bank terminator at byte {} precedes the last 1 KiB loader block",
+            reader.position - 1
+        )));
+    }
     if output.len() != declared {
         return Err(Error::Codec(format!(
             "outer-bank header declares {declared} bytes; terminator follows {} decoded bytes",
@@ -176,16 +182,77 @@ impl Matches {
     }
 }
 
-fn literal(encoded: &mut Vec<u8>, values: &[u8]) {
-    if values.is_empty() {
-        return;
+enum Run<'a> {
+    Literal(&'a [u8]),
+    Reference { distance: usize, length: usize },
+}
+
+impl Run<'_> {
+    fn size(&self) -> usize {
+        match self {
+            Self::Literal(bytes) => bytes.len() + 1 + usize::from(bytes.len() >= 16),
+            Self::Reference { length, .. } => 2 + usize::from(*length >= 18),
+        }
     }
-    if values.len() < 16 {
-        encoded.push((32 - values.len()) as u8);
-    } else {
-        encoded.extend_from_slice(&[0x10, (values.len() - 16) as u8]);
+
+    fn write(&self, encoded: &mut Vec<u8>, extra: &mut usize) {
+        match *self {
+            Self::Literal(mut bytes) => {
+                while *extra != 0 && bytes.len() > 1 {
+                    if bytes.len() != 16 {
+                        *extra -= 1;
+                    }
+                    encoded.extend_from_slice(&[0x1f, bytes[0]]);
+                    bytes = &bytes[1..];
+                }
+                if bytes.len() < 16 {
+                    encoded.push((32 - bytes.len()) as u8);
+                } else {
+                    encoded.extend_from_slice(&[0x10, (bytes.len() - 16) as u8]);
+                }
+                encoded.extend_from_slice(bytes);
+            }
+            Self::Reference { distance, length } => {
+                let displacement = -(distance as isize);
+                encoded.extend_from_slice(&[
+                    (((displacement >> 3) & 0xe0) as u8) | ((length - 3).min(15) as u8),
+                    displacement as u8,
+                ]);
+                if length >= 18 {
+                    encoded.push((length - 18) as u8);
+                }
+            }
+        }
     }
-    encoded.extend_from_slice(values);
+}
+
+fn runs(values: &[u8]) -> Vec<Run<'_>> {
+    let mut runs = Vec::new();
+    let mut matches = Matches::default();
+    let mut position = 0;
+    let mut pending = 0;
+    while position < values.len() {
+        matches.before(values, position);
+        let (distance, length) = matches.longest(values, position);
+        if length >= 3 {
+            if pending != position {
+                runs.push(Run::Literal(&values[pending..position]));
+            }
+            runs.push(Run::Reference { distance, length });
+            position += length;
+            pending = position;
+        } else {
+            position += 1;
+            if position - pending == MAX_LITERAL {
+                runs.push(Run::Literal(&values[pending..position]));
+                pending = position;
+            }
+        }
+    }
+    if pending != position {
+        runs.push(Run::Literal(&values[pending..]));
+    }
+    runs
 }
 
 /// Preserve unchanged streams, opaque header bytes and trailing allocation bytes.
@@ -200,40 +267,28 @@ pub fn encode(values: &[u8], original: &[u8]) -> Result<Vec<u8>> {
             "outer-bank edit changes its decoded allocation".into(),
         ));
     }
-    let mut encoded = original[..HEADER].to_vec();
-    let mut matches = Matches::default();
-    let mut position = 0;
-    let mut pending = 0;
-    while position < values.len() {
-        matches.before(values, position);
-        let (distance, length) = matches.longest(values, position);
-        if length >= 3 {
-            literal(&mut encoded, &values[pending..position]);
-            let displacement = -(distance as isize);
-            encoded.extend_from_slice(&[
-                (((displacement >> 3) & 0xe0) as u8) | ((length - 3).min(15) as u8),
-                displacement as u8,
-            ]);
-            if length >= 18 {
-                encoded.push((length - 18) as u8);
-            }
-            position += length;
-            pending = position;
-            continue;
-        }
-        position += 1;
-        if position - pending == MAX_LITERAL {
-            literal(&mut encoded, &values[pending..position]);
-            pending = position;
-        }
+    let runs = runs(values);
+    let needed = HEADER + runs.iter().map(Run::size).sum::<usize>() + 1;
+    let mut extra = decoded
+        .info
+        .consumed_bytes
+        .checked_sub(needed)
+        .ok_or_else(|| {
+            Error::Codec(format!(
+                "outer-bank edit needs {needed} bytes; original consumed span is {}",
+                decoded.info.consumed_bytes
+            ))
+        })?;
+    let mut encoded = Vec::with_capacity(decoded.info.consumed_bytes);
+    encoded.extend_from_slice(&original[..HEADER]);
+    for run in runs {
+        run.write(&mut encoded, &mut extra);
     }
-    literal(&mut encoded, &values[pending..]);
     encoded.push(0xff);
-    if encoded.len() > decoded.info.consumed_bytes {
+    if encoded.len() != decoded.info.consumed_bytes {
         return Err(Error::Codec(format!(
-            "outer-bank edit needs {} bytes; original consumed span is {}",
-            encoded.len(),
-            decoded.info.consumed_bytes
+            "outer-bank edit cannot preserve the terminator at byte {}",
+            decoded.info.consumed_bytes - 1
         )));
     }
     let mut output = original.to_vec();

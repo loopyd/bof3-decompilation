@@ -10,6 +10,7 @@ Equal bytes at separate original locations retain separate resource identities.
 | Source layer | Coordinates | Required relationship |
 | --- | --- | --- |
 | Original file or EMI entry | Physical file and entry offsets | Qualified original path, size and hash |
+| Executable party actions | File offsets including the header | Identifier map, action list and first matching area definition |
 | Outer compressed bank | Decoded-bank offsets | Qualified compressed entry and bounded decoder |
 | Nested image, palette or program | Containing payload or decoded-bank offsets | Validated section and record references |
 | Active RAM data | Runtime address | Observed or conditional load, current base and entity selection |
@@ -56,9 +57,21 @@ the caller-supplied root, selector and image-skip conditions.
 
 `stream-request`, `root-selection`, `image-stage`, `palette-stage` and
 `resident-base` edges retain the conditional request and loading relationships.
-PL, BPLD and BPLU family identifiers do not assign character names or field and
-battle roles. Shared destinations and same-archive ordering do not establish
-exclusive producers, completed decompression or draw-time residency.
+`stream_request.party_records` relates PL roots to the field party. For
+BPLCHAR and personal transformations use `battle_request`. Equal root bytes
+retain distinct disc locations. An address alone cannot identify the last
+writer or prove that a draw supplied its own image.
+
+For normal battle entry, follow `encounter-load`. When the request runs,
+GAME entry 0 at `0x80197BC0` masks the party byte at `0x80145024` with
+`0x7f`. Bit 1 at `0x801462ec` selects BPLD when clear and BPLU when set.
+Battle callbacks can replace these banks later.
+
+On transformation routes, `hints` lists the party rows that select a bank.
+A null value means the loader takes the first word of the form table
+regardless of the party row. For forms 3, 11 and 13, `MAGIC151` entry 3
+uses this rule at `0x801EF44C`. It still reads the party row to install
+the root at `0x801EF860`, then stages the palette at `0x801EF8A4`.
 
 ## Resident programs and draw-state tables
 
@@ -73,14 +86,16 @@ The catalog also recognizes the qualified shared BATTLE/BOSS metadata at
 `0x800F0800` when its archive contains the matching common battle code. The
 original path at `emi/battle/battle/03@0x801E6C84` conditionally sets this base
 around a selected callback, then writes constant `0x800D3800` after return.
-Callback selection and reachability of the resident renderer remain unresolved.
-This path does not restore an observed previous base.
+The group-zero callback at `0x801E6724` uses the hit sheet and row 507.
+Group one uses a resident interface strip. Group two can use the dragon
+sheet. The callback writes a fixed base on return. A stored group does not
+prove that a particular action selected it.
 
-Resident sources share cell and animation layouts, not an established image or
-palette. Active bases, entity flags, selectors and later uploads must agree
-before a stored reference can identify a draw-time resource. Unresolved programs
-remain visible and read-only. [Sprite selection](selection.md) describes the
-resident lookup; [composition](composition.md) requires explicit draw context.
+Use `sprite-definition` and `resident-group` records together. Check the
+active base, page, optional V correction, palette selector and subsequent
+uploads. Unresolved programs remain visible and read-only.
+[Sprite selection](selection.md) describes the lookup.
+[Composition](composition.md) requires explicit draw context.
 
 ## Embedded data and runtime producers
 
@@ -88,14 +103,16 @@ Qualified `SHOP.EMI` entry 8 and `START.EMI` entry 9 contain icon data alongside
 producer code. Their separate source identities retain the palette and three
 frame spans described by the [save-icon owner](../src/save_icon.rs). The original
 producer at each payload's `0x801EF27C` copies these bytes into an `SC` save
-header. Source layout and editable reconstruction are supported. A qualified
-original save-header capture, source loading, BIOS animation timing and edited
-display remain unresolved. Save operations belong to the emulator owner.
+header. A host-directed START call and a memory-card directory read qualify
+the frame data on disposable saves. They leave the normal save sequence
+and BIOS animation timing open. The emulator owns save operations.
 
-`SLUS_004.22` and other original non-EMI files remain catalog inputs. Identifying
-an executable as a consumer does not classify its remaining bytes as graphics
-or prove the absence of embedded graphics. Unresolved embedded, generated and
-media-owned dispositions remain coverage blockers.
+The catalog tracks executable consumers separately from stored art.
+`LOGO/CAPCOM30.STR` belongs to the media workflow. The qualified US tree
+lacks the European `WARNING.EMI` name and exact 153,600-byte entry layout.
+An equivalent embedded or generated screen would need its own evidence.
+Use [graphics discovery](graphics.md) to distinguish indexed uploads, direct
+color, generated pages and framebuffer copies.
 
 The original helper at `SLUS_004.22@0x8014D54C` copies bytes through the selected
 program pointer. That copy does not identify generated texels. Runtime-generated

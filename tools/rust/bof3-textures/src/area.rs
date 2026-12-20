@@ -1,12 +1,12 @@
 //! Conditional area-cell records consumed by SLUS_004.22@0x80154294/0x80155560.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result, digest::sha256_hex};
 
-pub const SCHEMA: &str = "bof3.area-surface/v1";
+pub const SCHEMA: &str = "bof3.area-surface/v2";
 const MAX_BYTES: usize = 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -42,7 +42,6 @@ const AREA_LBAS: [u32; 200] = [
     0x2c925, 0x2caab, 0x2cbe0, 0x2cd67, 0x2cee1, 0x2d020, 0x2d1a9, 0x2d2f0, 0x2d499, 0x2d5fb,
 ];
 
-/// Called only for already qualified original type-0/load-0x80104000 sources.
 /// The original GAME path requests current (s0 & 0xffff) + 683 conditionally;
 /// these known entries do not establish a bound on that unchecked argument.
 pub(crate) fn source_request(source: &str) -> Option<SourceRequest> {
@@ -82,6 +81,34 @@ pub struct Info {
 pub struct Record {
     pub offset: usize,
     pub word: u32,
+    pub placement: Placement,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Placement {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub floors: Vec<u16>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub south_walls: Vec<u16>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub east_walls: Vec<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature: Option<Feature>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Feature {
+    pub offset: usize,
+    pub kind: u8,
+    pub anchor: [u8; 2],
+    pub condition: u16,
+    pub geometry_offset: usize,
+    pub geometry_bytes: usize,
+    pub geometry_sha256: String,
+    pub period: Option<u8>,
+    pub threshold: Option<u8>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -93,16 +120,19 @@ pub struct Document {
     pub grid_offset: usize,
     pub grid_sha256: String,
     pub records: Vec<Record>,
+    pub timings: Vec<crate::environment::Timing>,
 }
 
 /// Observed source read, not a writable allocation or complete table extent.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(deny_unknown_fields)]
 pub struct Span {
     pub offset: usize,
     pub size: usize,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct View {
     pub uv: [[u8; 2]; 4],
     pub clut: u16,
@@ -117,7 +147,7 @@ fn invalid(reason: &str) -> Error {
     Error::Codec(format!("area surface: {reason}"))
 }
 
-fn bytes(source: &[u8], offset: usize, size: usize) -> Result<&[u8]> {
+pub(crate) fn bytes(source: &[u8], offset: usize, size: usize) -> Result<&[u8]> {
     let end = offset
         .checked_add(size)
         .ok_or_else(|| invalid("source extent overflows"))?;
@@ -126,7 +156,7 @@ fn bytes(source: &[u8], offset: usize, size: usize) -> Result<&[u8]> {
         .ok_or_else(|| invalid("selected record exceeds its payload"))
 }
 
-fn half(source: &[u8], offset: usize) -> Result<usize> {
+pub(crate) fn half(source: &[u8], offset: usize) -> Result<usize> {
     Ok(usize::from(u16::from_le_bytes(
         bytes(source, offset, 2)?.try_into().unwrap(),
     )))
@@ -190,7 +220,7 @@ pub fn decode(source: &[u8]) -> Result<Document> {
     if source.len() > MAX_BYTES {
         return Err(invalid("source exceeds 1 MiB"));
     }
-    let header = bytes(source, 0, 22)?;
+    let header = bytes(source, 0, 48)?;
     let width = header[0];
     let height = header[1];
     if width == 0 || height == 0 {
@@ -199,21 +229,60 @@ pub fn decode(source: &[u8]) -> Result<Document> {
     let cells = usize::from(width) * usize::from(height);
     let grid_offset = half(source, 2)? * 4;
     let grid = bytes(source, grid_offset, 2 * cells)?;
-    bytes(source, half(source, 20)? * 4, cells)?;
+    let walk = half(source, 20)? * 4;
+    let heights = bytes(source, 48, cells * 4)?;
+    bytes(source, walk, cells)?;
+    if walk < 48 + cells * 4 || grid_offset < walk + cells {
+        return Err(invalid("height, walk or grid data overlap"));
+    }
     let records_offset = grid_offset + 4 * cells.div_ceil(2);
-    let ids: BTreeSet<_> = grid
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|pair| u16::from_le_bytes(*pair))
-        .filter(|id| *id != 0)
-        .collect();
-    let mut records = Vec::with_capacity(ids.len());
-    for id in ids {
-        let offset = records_offset + 4 * usize::from(id);
+    let mut selected: BTreeMap<usize, Placement> = BTreeMap::new();
+    let cols = usize::from(width);
+    let limit = half(source, 4)? * 4;
+    for (cell, pair) in grid.as_chunks::<2>().0.iter().enumerate() {
+        let id = u16::from_le_bytes(*pair);
+        if id == 0 {
+            continue;
+        }
+        let mut offset = records_offset + 4 * usize::from(id);
+        selected.entry(offset).or_default().floors.push(cell as u16);
+        let (col, row) = (cell % cols, cell / cols);
+        if col == 0 || col + 1 == cols || row == 0 || row + 1 == usize::from(height) {
+            continue;
+        }
+        let h = |delta| heights[4 * cell + delta] as i8;
+        if h(4 * cols) < h(2) || h(4 * cols + 1) < h(3) {
+            offset += 4;
+            selected
+                .entry(offset)
+                .or_default()
+                .south_walls
+                .push(cell as u16);
+        }
+        if h(4) < h(1) || h(6) < h(3) {
+            offset += 4;
+            if bytes(source, offset, 4)? != [0; 4] {
+                selected
+                    .entry(offset)
+                    .or_default()
+                    .east_walls
+                    .push(cell as u16);
+            }
+        }
+    }
+    if selected.keys().any(|offset| offset + 4 > limit) {
+        return Err(invalid("selected floor or wall overlaps coordinate data"));
+    }
+    features(source, &mut selected)?;
+    let mut records = Vec::with_capacity(selected.len());
+    for (offset, placement) in selected {
         let word = u32::from_le_bytes(bytes(source, offset, 4)?.try_into().unwrap());
         resolve(source, word)?;
-        records.push(Record { offset, word });
+        records.push(Record {
+            offset,
+            word,
+            placement,
+        });
     }
     Ok(Document {
         schema: SCHEMA.into(),
@@ -222,7 +291,113 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         grid_offset,
         grid_sha256: sha256_hex(grid),
         records,
+        timings: crate::environment::timings(source)?,
     })
+}
+
+fn features(source: &[u8], selected: &mut BTreeMap<usize, Placement>) -> Result<()> {
+    let mut pos = half(source, 36)? * 4;
+    if pos < half(source, 4)? * 4 {
+        return Err(invalid("feature table precedes coordinate data"));
+    }
+    loop {
+        let header = bytes(source, pos, 4)?;
+        if header == [0; 4] {
+            return Ok(());
+        }
+        let anchor = [header[1], header[0]];
+        let end = pos + half(source, pos + 2)? * 4;
+        pos += 4;
+        if end < pos || end > source.len() {
+            return Err(invalid("invalid feature block extent"));
+        }
+        while pos < end {
+            let kind = source[pos + 3];
+            let len = usize::from(source[pos + 2]) * 4;
+            if len == 0 || pos + len > end {
+                return Err(invalid("invalid feature extent"));
+            }
+            let mut insert = |offset,
+                              geometry_offset,
+                              geometry_bytes,
+                              period,
+                              threshold|
+             -> Result<()> {
+                let feature = Feature {
+                    offset: pos,
+                    kind,
+                    anchor,
+                    condition: half(source, pos)? as u16,
+                    geometry_offset,
+                    geometry_bytes,
+                    geometry_sha256: sha256_hex(bytes(source, geometry_offset, geometry_bytes)?),
+                    period,
+                    threshold,
+                };
+                if selected
+                    .insert(
+                        offset,
+                        Placement {
+                            feature: Some(feature),
+                            ..Placement::default()
+                        },
+                    )
+                    .is_some()
+                {
+                    return Err(invalid("feature texture aliases another selection"));
+                }
+                Ok(())
+            };
+            match kind {
+                0 | 0x22 => {
+                    let (start, stride) = if kind == 0 { (4, 20) } else { (12, 24) };
+                    if len < start || !(len - start).is_multiple_of(stride) {
+                        return Err(invalid("misaligned feature quads"));
+                    }
+                    for step in (start..len).step_by(stride) {
+                        let offset = pos + step + stride - 4;
+                        insert(offset, offset - 16, 16, None, None)?;
+                    }
+                }
+                0x10 | 0x27 => {
+                    let mut cursor = pos + 4;
+                    let limit = pos + len;
+                    while cursor < limit {
+                        let timetable = cursor + if kind == 0x10 { 16 } else { 4 };
+                        if timetable + 2 > limit {
+                            return Err(invalid("missing feature timing"));
+                        }
+                        let period = source[timetable];
+                        let count = usize::from(source[timetable + 1]);
+                        let stride = if kind == 0x10 { 4 } else { 8 };
+                        let table = timetable + 4 * ((count + 5) / 4);
+                        if period == 0 || count == 0 || table + count * stride > limit {
+                            return Err(invalid("feature frames exceed record"));
+                        }
+                        let ticks = &source[timetable + 2..timetable + 2 + count];
+                        if !ticks.is_sorted() || ticks[count - 1] < period {
+                            return Err(invalid("unbounded feature frame lookup"));
+                        }
+                        for (i, tick) in ticks.iter().enumerate() {
+                            let offset = table + stride * (i + 1) - 4;
+                            let (geometry, bytes) = if kind == 0x10 {
+                                (cursor, 16)
+                            } else {
+                                (offset - 4, 4)
+                            };
+                            insert(offset, geometry, bytes, Some(period), Some(*tick))?;
+                        }
+                        cursor = table + stride * count;
+                        if kind == 0x27 && cursor != limit {
+                            return Err(invalid("trailing billboard data"));
+                        }
+                    }
+                }
+                _ => {}
+            }
+            pos += len;
+        }
+    }
 }
 
 impl Document {
@@ -248,11 +423,10 @@ impl Document {
     }
 }
 
-/// Only original directly selected words are editable. All other bytes remain
-/// original, including source coordinates that alias a selected word.
 pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
     let before = decode(original)?;
     let mut shape = document.clone();
+    shape.timings.clone_from(&before.timings);
     for (record, old) in shape.records.iter_mut().zip(&before.records) {
         record.word = old.word;
     }
@@ -268,7 +442,10 @@ pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
         allowed_coordinates[span.offset..span.offset + span.size].fill(true);
     }
     for (offset, size) in [
-        (0, 22),
+        (
+            0,
+            48 + 4 * usize::from(before.width) * usize::from(before.height),
+        ),
         (
             before.grid_offset,
             usize::from(before.width) * usize::from(before.height) * 2,
@@ -283,6 +460,7 @@ pub fn encode(original: &[u8], document: &Document) -> Result<Vec<u8>> {
         protected[offset..offset + size].fill(true);
     }
     let mut edited = original.to_vec();
+    crate::environment::retime(&mut edited, &document.timings)?;
     for record in &document.records {
         let encoded = record.word.to_le_bytes();
         for (index, byte) in encoded.into_iter().enumerate() {

@@ -1,0 +1,233 @@
+# Find and edit graphics
+
+Build [bof3-textures](../README.md#build) and start at the repository root.
+The examples use the original US PlayStation release (`SLUS_004.22`) in
+`out/extracted`. Keep the source tree available for index freshness checks.
+Use a new destination for each index, export and packed result.
+
+```sh
+tex=build/tools/rust/bof3-textures/release/bof3-textures
+index=out/textures/graphics.json
+mkdir -p out/textures
+"$tex" categories --json
+"$tex" index out/extracted --output "$index"
+```
+
+A category describes a game role. One resource can serve several roles.
+By default, `query` returns physical resources. Add `--records` to find
+individual cells, placements or calls. Use the record's `parent` to find
+its archive and `dependencies` to follow the texture and palette suppliers.
+A reference can lead to a different archive. Equal payloads in different
+archives have distinct IDs.
+
+Check `storage`, `decode`, `pack` and `evidence_status` independently. A
+`conditional` link needs the listed state, such as an active resident bank
+or a particular upload order. An `unresolved` link still lacks a source
+or consumer. Use `unclassified-graphics` to find records without an
+established game role. [Catalog records](catalog.md) explains the locators.
+
+## Field, world and terrain
+
+```sh
+"$tex" query "$index" --category field-character --source PL27A.EMI --records --kind animation-selection --json
+"$tex" query "$index" --category field-character --source SLUS_004.22 --records --kind party-action --json
+"$tex" query "$index" --category npc --source AREA000.EMI --records --kind area-actor --json
+"$tex" query "$index" --category world-map --source AREA016.EMI --records --kind world-marker --json
+"$tex" query "$index" --category world-map --source AREA016.EMI --records --kind sprite-lookup --json
+"$tex" query "$index" --category area-terrain --source AREA024.EMI --records --kind surface-word --json
+"$tex" query "$index" --category animated-environment --source AREA000.EMI --records --kind environment-control --json
+"$tex" query "$index" --category object-decoration --source AREA001.EMI --records --kind object-quad --json
+```
+
+For a party figure, inspect the selected root, party record and visual
+variant. A party name can refer to several outfits, ages or forms. Follow
+[selection rules](selection.md) for the image, program and mirror flag.
+The [bank image workflow](bank-image-edit.md) applies to the editable roots.
+Keep the original allocation and check which other slots share the root.
+
+For a field command with bit 7 set, check `party-action` in the executable.
+The character identifier and command select a sprite ID, program and mirror
+flag. Follow the linked area definitions and programs. These actions can
+draw from the active area instead of the ordinary character bank.
+
+For an NPC, start with `area-actor`. Check its script guards, sprite ID and
+possible program selectors. Follow the definition to the resident group,
+then the program to the cell. The definition supplies a candidate page, V
+base and CLUT. Check the actual draw before treating that combination as
+active. Some master identifications are inferred. Fairy and village
+resources also depend on the facility request.
+
+Some controllers select a sprite in native code. Follow `sprite-lookup`
+to the first matching definition in the active area. The lookup's
+`condition` identifies the branch or selector source. In AREA016, for
+example, controller 14 requests ID 517 and initializes program 0.
+Shared GAME calls can target definitions in many areas. Index the full
+corpus to see them together.
+
+Use `area-terrain` for field and battle surfaces. `surface-word` records
+identify floor, wall and feature uses. For a prop, follow `object-placement`
+to `object-mesh` and `object-quad`. Follow the [terrain and object
+workflow](terrain-edit.md) to change UVs, palettes, geometry or transfer
+timing. A change to a shared quad affects each placement that uses it.
+
+On the world map, check the marker selector and mask along with the
+resident page and later overlay. A marker can change as the player moves.
+For water and other animated surfaces, inspect `environment-control` for
+timed copies and `area-controller` for code-driven scrolling. Only the
+listed timed schedules have editable ticks. Generated pixels, story
+conditions and scroll phase need separate runtime evidence.
+
+## Battle and effects
+
+```sh
+"$tex" query "$index" --category battle-character --source BPLD012.EMI --records --kind animation-selection --json
+"$tex" query "$index" --category enemy --source AREA003.EMI --records --kind encounter-formation --json
+"$tex" query "$index" --category boss --source SCENA00.EMI --records --kind boss-call --json
+"$tex" query "$index" --category dragon --source BATTLE.EMI --records --kind dragon-icon --json
+"$tex" query "$index" --category textured-effect --source MAGIC120.EMI --records --kind effect-primitive --json
+"$tex" query "$index" --category procedural-effect --source MAGIC097.EMI --records --kind effect-primitive --json
+```
+
+A battle figure can require a different bank from its field counterpart.
+Inspect the party request, action, variant and resident base before editing
+the [compressed images](bank-image-edit.md). Personal transformations
+and dragon forms can replace a root or change the palette. The current
+party, action and facing determine which selectors the consumer uses.
+Before a dragon transformation, `MAGIC151` requests facing plus 60 on
+Ryu's current root. After the load it requests facing plus four on the
+replacement root. In `BPLD27A`, the former selectors belong to root 1
+(Ryu). Root 2 (Whelp) ends before selector 60.
+For Rei, `MAGIC064` requests facing plus 56 on his ordinary root, then
+the facing itself on the transformed root. The side and root ordinal
+determine which of the four replacement banks loads.
+
+To compare Whelp's stored palette with the observed battle CLUT, run
+
+```sh
+"$tex" query "$index" --category battle-character --source BPLD27A.EMI --records --kind palette-record --dependency display-palette --json
+```
+
+The `captured-palette` binding identifies the original state, VRAM
+image, CLUT and 32 displayed words. In that state the game sets STP
+on colors 1 through 31. This observation remains read-only across
+reopened packages. Change the stored colors in `sprite.json`. The
+display-time operation has no verified inverse.
+
+For an enemy, follow a formation's `templates` to `encounter-figure`.
+In AREA003 row zero, rolls 1 and 2 can select template 3 in several
+positions. Each position has its own threshold. A null `normal_rolls`
+means the ordinary weighted roll cannot choose that row. For scripted
+battles, follow `boss-call` to `boss-mode` and check both the overlay
+request and the host area. A multipart figure can reuse the host's
+resident graphics across the transition.
+
+In the battle resident bank at `0x800f0800`, group 0 supplies strike
+animations, group 1 supplies symbols and group 2 supplies dragon menu
+stones. The confirmation symbols use `initial-frame` selectors 18 and 19.
+Edit the referenced cell in `animation.json`. The selector and unused pair
+are read-only. The stones use the 8-bit sheet in BATL_DRA entry 0 with
+palette entry 1.
+
+For the Data and Best lists, follow `dragon-icon`. The draw calls at
+`0x800b11dc` and `0x800b1908` use the low five bits of the fourth byte
+in the stored combination. A byte of `0xff` skips the row. For the
+supported selectors, read the remap at `0x800b6d68` to find the 40×24
+rectangle in BATL_DRA entry 2 and its 16-word subpalette in entry 3.
+For example, selector 0 uses rectangle 2 at `(80,0)` and words 32..47.
+Check the other selectors that use the same rectangle before editing.
+
+Use `effect-dispatch` to trace a command to the requested overlay.
+An `effect-primitive` describes a GPU construction site. Check its source,
+page, CLUT and draw conditions. For MAGIC120, edit the selected upload
+and [palette](palette-edit.md), then compare before, during and after
+the cast. The handler sets STP on words 1–15 and 33–47 in row 506.
+It copies words 17–31 directly and skips words 0, 16 and 32.
+
+`procedural-effect` includes untextured
+draws. These have no local texture to replace. A missing local image alone
+cannot tell you whether an effect is procedural. It may reuse a resident
+page, generate texels or copy the framebuffer.
+
+## Fonts, interface, portraits and minigames
+
+```sh
+"$tex" query "$index" --category font --source FIRST.EMI --records --kind glyph-8x12 --json
+"$tex" query "$index" --category interface --source FIRST.EMI --records --kind hand-cursor --json
+"$tex" query "$index" --category portrait --source BATE.EMI --records --kind portrait-selection --json
+"$tex" query "$index" --category minigame --source COMMU02.EMI --records --kind casino-card --json
+```
+
+Follow the [shared glyph example](glyph-edit.md) to edit FIRST. Ordinary
+glyphs, compact glyphs and extended symbols can refer to overlapping words.
+Check the HUD digits and labels, windows, cursors and other consumers of
+the same atlas. The text tool owns character codes and text layout.
+
+For a portrait, read the selector's UV rectangle, page, CLUT and caller.
+Look for earlier and later writers of the same rectangle. For example,
+START can replace a portrait uploaded by FIRST. Match the last active
+writer before applying a palette edit.
+
+Minigame queries include area graphics and separately requested facilities.
+Check the facility and mode as well as the map. In the casino, the
+`casino-card`, `casino-back` and `casino-panel` records identify different
+sheet regions. Check card faces, backs and both wager panels after a deal.
+
+## System screens and save icons
+
+```sh
+"$tex" query "$index" --category system-screen --source SCENA17.EMI --records --kind ending-fin --json
+"$tex" query "$index" --category save-icon --source START.EMI --records --kind save-icon-frame --json
+```
+
+Follow `title-region`, `start-label`, `game-over-region`, `attract-logo`
+and `ending-fin` dependencies to the uploads active in that scene.
+The title, menu and attract sequence can use different writers. The
+ending also uses its own glyphs. For an indexed region, edit the index
+plane and the selected CLUT. For direct-color words, retain the high
+bit and use the exact word representation. A 16-bit view of an upload
+alone does not establish that the game draws it as direct color.
+Streamed video stays with the media tool.
+
+The US inventory lacks the European `WARNING.EMI` file and an EMI entry
+matching its raw 320×240 layout. The full coverage report records this in
+`physical.regional_screen_check`. Embedded, compressed or generated screens
+need their own evidence. The US mappings do not apply to other releases.
+
+START entry 9 and SHOP entry 8 contain separate copies of the save icon
+producer. In each package, edit the three `save-frame-N.png` index planes
+and the 16 palette words in `words.json`. Preserve the PNG dimensions and
+original palette. Check the packed producer and its generated header with
+a disposable memory card. Creating saves, updating directory entries and
+checking BIOS playback belong to the emulator workflow.
+
+## Pack and check an edit
+
+For a single archive, use its exact path inside the original disc tree.
+For edits to several archives, unpack the full root in one operation.
+Keep the manifest, original bytes and derivative previews unchanged.
+The manifest's `exports` list gives each editable path by resource ID.
+
+```sh
+"$tex" unpack out/extracted/BIN/ETC/FIRST.EMI --source BIN/ETC/FIRST.EMI --output out/textures/first-edit
+```
+
+Apply the intended edits, then use a new output directory.
+
+```sh
+"$tex" pack out/textures/first-edit --output out/textures/first-packed --json
+"$tex" verify out/textures/first-packed --package out/textures/first-edit --json
+```
+
+Check `byte_checks_passed`, `edited_reconstruction` and `unrelated_bytes`.
+Each EMI table entry caches the first four bytes of its payload. When
+you edit a payload, the packer refreshes that copy at file offset
+`0x18 + 0x10 * entry`. An unchanged payload retains its original table
+bytes. Verification checks the expected table updates and preserves
+the gaps between entries.
+
+Reopen the result with the [edit package](reopen-edits.md). A successful
+rebuild establishes source fidelity. To check appearance, compare the
+same consumer and input schedule on original and edited media, including
+the loading transition and any animation ticks. Review the missing cases
+in the runtime report. Verification exits 1 if byte checks fail or strict
+coverage remains incomplete.

@@ -9,7 +9,7 @@ use crate::{
     cell::{self, Cell},
 };
 
-pub const SCHEMA: &str = "bof3.resident-animation/v3";
+pub const SCHEMA: &str = "bof3.resident-animation/v4";
 const MAX_PROGRAMS: usize = 65_536;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -19,6 +19,7 @@ pub struct Info {
     pub program_indices: usize,
     pub unique_programs: usize,
     pub decoded_programs: usize,
+    pub initial_frame_programs: usize,
     pub unresolved_programs: usize,
     pub cells: usize,
     pub parts: usize,
@@ -36,6 +37,13 @@ pub struct Sequence {
 #[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Program {
     Decoded(Sequence),
+    InitialFrame {
+        offset: usize,
+        end: usize,
+        cell_offset: usize,
+        initial: animation::Step,
+        unused_pair: [u8; 2],
+    },
     Unresolved {
         offset: usize,
         end: usize,
@@ -47,20 +55,23 @@ impl Program {
     pub fn offset(&self) -> usize {
         match self {
             Self::Decoded(sequence) => sequence.offset,
-            Self::Unresolved { offset, .. } => *offset,
+            Self::InitialFrame { offset, .. } | Self::Unresolved { offset, .. } => *offset,
         }
     }
 
     pub fn end(&self) -> usize {
         match self {
             Self::Decoded(sequence) => sequence.end,
-            Self::Unresolved { end, .. } => *end,
+            Self::InitialFrame { end, .. } | Self::Unresolved { end, .. } => *end,
         }
     }
 
     pub fn sequence(&self) -> Result<&Sequence> {
         match self {
             Self::Decoded(sequence) => Ok(sequence),
+            Self::InitialFrame { .. } => Err(invalid(
+                "the menu queues only the initial cell, without advancing the program",
+            )),
             Self::Unresolved { offset, reason, .. } => Err(invalid(&format!(
                 "program at byte {offset} is unresolved: {reason}"
             ))),
@@ -72,6 +83,7 @@ impl Program {
 #[serde(deny_unknown_fields)]
 pub struct Group {
     pub offset: usize,
+    pub terminal_offset: Option<usize>,
     pub programs: Vec<Program>,
 }
 
@@ -102,6 +114,14 @@ impl Document {
                     Program::Decoded(sequence) => Some(sequence.offset),
                     _ => None,
                 })
+                .collect::<BTreeSet<_>>()
+                .len(),
+            initial_frame_programs: self
+                .groups
+                .iter()
+                .flat_map(|group| &group.programs)
+                .filter(|p| matches!(p, Program::InitialFrame { .. }))
+                .map(Program::offset)
                 .collect::<BTreeSet<_>>()
                 .len(),
             unresolved_programs: self
@@ -205,12 +225,22 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         let table = bytes
             .get(..first)
             .ok_or_else(|| invalid("truncated program table"))?;
-        let offsets: Vec<_> = table
+        let mut offsets: Vec<_> = table
             .as_chunks::<2>()
             .0
             .iter()
             .map(|bytes| offset + usize::from(u16::from_le_bytes(*bytes)))
             .collect();
+        let terminal_offset = if offset == 4
+            && end == source.len()
+            && offsets.len() > 1
+            && offsets.last() == Some(&end)
+            && offsets.windows(2).all(|pair| pair[0] < pair[1])
+        {
+            offsets.pop()
+        } else {
+            None
+        };
         if offsets
             .iter()
             .any(|start| *start < offset + first || *start >= end)
@@ -219,8 +249,28 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         }
         let starts: BTreeSet<_> = offsets.iter().copied().collect();
         let mut programs = Vec::new();
-        for offset in offsets {
+        for (slot, offset) in offsets.into_iter().enumerate() {
             let end = extent(offset, &starts, end);
+            if groups.len() == 2
+                && matches!((slot, offset, end), (18, 3664, 3678) | (19, 3678, 3692))
+                && source.len() == 3692
+                && source[..12] == [12, 0, 0, 0, 0, 7, 0, 0, 176, 10, 0, 0]
+                && source[offset..offset + 9] == [1, 2, 1, 0, 1, 1, 2, 0, 1]
+            {
+                let cell_offset = offset + 8;
+                cells.insert(cell_offset, cell::decode_cell(source, cell_offset, end)?);
+                programs.push(Program::InitialFrame {
+                    offset,
+                    end,
+                    cell_offset,
+                    initial: animation::Step {
+                        duration: 1,
+                        operand: 0,
+                    },
+                    unused_pair: [1, 1],
+                });
+                continue;
+            }
             match decode_sequence(source, offset, end) {
                 Ok((sequence, decoded_cells)) => {
                     for (address, cell) in decoded_cells {
@@ -243,7 +293,11 @@ pub fn decode(source: &[u8]) -> Result<Document> {
                 }),
             }
         }
-        groups.push(Group { offset, programs });
+        groups.push(Group {
+            offset,
+            terminal_offset,
+            programs,
+        });
     }
     Ok(Document {
         schema: SCHEMA.into(),
@@ -255,22 +309,24 @@ pub fn decode(source: &[u8]) -> Result<Document> {
 /// Resolve the resident branch at SLUS_004.22@0x8014D878 before initialization.
 /// The caller must bind source to the base at 0x801459F0 and supply the same
 /// entity's u16 group at +0x2C and byte program at +0x4B. No direction is inferred.
-pub fn select(source: &[u8], group_index: u16, program_index: u8) -> Result<Sequence> {
+pub fn select(source: &[u8], group_index: u16, program_index: u8) -> Result<Program> {
     let document = decode(source)?;
     let group = document
         .groups
         .get(usize::from(group_index))
         .ok_or_else(|| invalid(&format!("selected group {group_index} exceeds its table")))?;
-    group
+    let program = group
         .programs
         .get(usize::from(program_index))
         .ok_or_else(|| {
             invalid(&format!(
                 "selected program {program_index} exceeds group {group_index}'s table"
             ))
-        })?
-        .sequence()
-        .cloned()
+        })?;
+    if matches!(program, Program::Unresolved { .. }) {
+        program.sequence()?;
+    }
+    Ok(program.clone())
 }
 
 /// Change existing forward step pairs and cell records. Unchanged program aliases
@@ -282,7 +338,10 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
     }
     let mut edits = crate::aliases::Aliases::new();
     for (group_index, (group, raw)) in edited.groups.iter().zip(&original.groups).enumerate() {
-        if group.offset != raw.offset || group.programs.len() != raw.programs.len() {
+        if group.offset != raw.offset
+            || group.terminal_offset != raw.terminal_offset
+            || group.programs.len() != raw.programs.len()
+        {
             return Err(invalid("edit changes a group or program table"));
         }
         for (program_index, (program, raw)) in group.programs.iter().zip(&raw.programs).enumerate()
@@ -293,7 +352,7 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
             let (Program::Decoded(program), Program::Decoded(raw)) = (program, raw) else {
                 if program != raw {
                     return Err(invalid(
-                        "unresolved programs and their original findings are read-only",
+                        "initial-frame selectors and unresolved program metadata are read-only",
                     ));
                 }
                 continue;
@@ -321,6 +380,15 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
         match program {
             Program::Decoded(sequence) => animation::decode(source, sequence.offset, sequence.end)?
                 .validate_preserved(source, &output)?,
+            Program::InitialFrame {
+                offset,
+                cell_offset,
+                ..
+            } => {
+                if source[*offset..*cell_offset] != output[*offset..*cell_offset] {
+                    return Err(invalid("edit changes a fixed menu selector"));
+                }
+            }
             Program::Unresolved { offset, end, .. } => {
                 if source[*offset..*end] != output[*offset..*end] {
                     return Err(invalid(

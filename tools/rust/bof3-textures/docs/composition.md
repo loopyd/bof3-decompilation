@@ -165,7 +165,7 @@ with the current executable when their interpretation hash is stale.
 
 ## Qualified source associations
 
-The catalog retains one conditional association for the original US
+One association comes from observing the US
 `BIN/WORLD00/AREA024.EMI#4` cell at payload offset `0x0c51`. Query its logical
 record with `--records` and use `--palette` or `--dependency` to follow its known
 sources. Entry 5 and entry 6 list that cell in their `uses` fields.
@@ -176,8 +176,8 @@ VRAM backing of the inclusive UV envelope `U=128..176, V=16..32` at both capture
 boundaries. The envelope contains indices `0..31`, selecting entry 6 palette
 words `32..63`. Index 17 selects source word 49.
 
-The edges have status `conditional`. The cell retains its unresolved general
-palette and resident dependencies. The association does not establish other draw
-contexts, which UVs rasterization samples, whether the `V=32` endpoint is sampled,
-or unchanged VRAM between capture boundaries. It does not assign a character
+The links are `conditional`. Other selectors can supply different palettes
+or textures. This observation leaves open which UVs the rasterizer samples,
+whether it samples the `V=32` endpoint and whether VRAM changes between
+capture boundaries. It does not assign a character
 identity or make a flattened preview editable.

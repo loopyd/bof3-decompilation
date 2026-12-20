@@ -22,6 +22,7 @@ enum Content {
     SaveIcon(save_icon::Images),
     Resident(resident::Document),
     Area(area::Document),
+    Objects(crate::object::Document),
     Definitions(sprite_definition::Document),
     Sprite(
         sprite_bank::Document,
@@ -46,6 +47,11 @@ fn content(resource: &Resource, bytes: &[u8]) -> Result<Option<Content>> {
     }
     if resource.area_surface.is_some() {
         return Ok(Some(Content::Area(area::decode(bytes)?)));
+    }
+    if !resource.object_quads.is_empty() {
+        return Ok(Some(Content::Objects(crate::object::decode(
+            resource, bytes,
+        )?)));
     }
     if resource.sprite_definitions.is_some() {
         return Ok(Some(Content::Definitions(sprite_definition::decode(
@@ -116,6 +122,9 @@ fn inverse(resource: &Resource, original: &[u8]) -> Result<Option<Vec<u8>>> {
         )?)),
         Some(Content::Resident(document)) => Ok(Some(resident::encode(original, &document)?)),
         Some(Content::Area(document)) => Ok(Some(area::encode(original, &document)?)),
+        Some(Content::Objects(document)) => {
+            Ok(Some(crate::object::encode(resource, original, &document)?))
+        }
         Some(Content::Definitions(document)) => {
             Ok(Some(sprite_definition::encode(original, &document)?))
         }
@@ -300,6 +309,8 @@ fn check_file(
                             "partial-unresolved-programs"
                         } else if resource.area_surface.is_some() {
                             "partial-area-metadata"
+                        } else if !resource.object_quads.is_empty() {
+                            "partial-object-geometry"
                         } else if resource.sprite_definitions.is_some() {
                             "partial-sprite-definitions"
                         } else {
@@ -315,6 +326,9 @@ fn check_file(
                                 .failures
                                 .push("decoded editable views differ from intent".into());
                         }
+                    }
+                    (Ok(None), Ok(None)) if resource.evidence_status == "owner-qualified" => {
+                        result.decode = "delegated";
                     }
                     (Ok(None), Ok(None)) => {}
                     (Err(error), _) | (_, Err(error)) => {
@@ -433,16 +447,24 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
     let any_edit = files
         .iter()
         .any(|file| file.edited_reconstruction != "unobserved");
-    json!({
-        "schema": "bof3.textures-verification/v2", "release": index.release,
+    let dependencies_resolved = coverage["unresolved_dependency_count"] == 0;
+    let partial = files
+        .iter()
+        .flat_map(|f| &f.resources)
+        .any(|r| r.decode != "verified" && !r.decode.starts_with("delegated"));
+    let complete =
+        byte_checks_passed && dependencies_resolved && !partial && coverage["full_support"] == true;
+    let mut report = json!({
+        "schema": "bof3.textures-verification/v3", "release": index.release,
         "inventory_sha256": index.inventory_sha256, "interpretation_sha256": index.interpretation_sha256,
-        "scope": scope, "complete": false, "byte_checks_passed": byte_checks_passed,
+        "scope": scope, "complete": complete, "byte_checks_passed": byte_checks_passed,
         "structure": {"status": if files.iter().all(|file| file.structure == "verified") { "verified" } else { "failed" }},
-        "dependencies": {"status": "unresolved", "missing": coverage["unresolved_dependencies"]},
-        "decode": {"status": if decode_failed { "failed" } else { "partial" },
+        "dependencies": {"status":if dependencies_resolved {"verified"} else {"unresolved"}, "missing_count": coverage["unresolved_dependency_count"], "details":"coverage.unresolved_dependencies"},
+        "decode": {"status": if decode_failed { "failed" } else if partial {"partial"} else {"verified"},
             "scope": "source words, palettes, bank bytes, image index planes and parsed records; no rendered appearance",
             "verified_resources": files.iter().flat_map(|file| &file.resources).filter(|resource| resource.decode == "verified").count(),
-            "partial_resources": files.iter().flat_map(|file| &file.resources).filter(|resource| matches!(resource.decode, "partial-unresolved-programs" | "partial-area-metadata")).count(),
+            "partial_resources": files.iter().flat_map(|file| &file.resources).filter(|resource|resource.decode.starts_with("partial-")).count(),
+            "delegated_resources": files.iter().flat_map(|file| &file.resources).filter(|resource|resource.decode=="delegated").count(),
             "unsupported_resources": files.iter().flat_map(|file| &file.resources).filter(|resource| resource.decode == "unsupported").count()},
         "unchanged_reconstruction": {"status": if files.iter().all(|file| file.unchanged_reconstruction == "byte-identical") { "byte-identical" } else { "failed" },
             "scope": "complete original files after supported unchanged inverses; unknown bytes preserved"},
@@ -450,9 +472,11 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
             "scope": "intended edited source views decoded independently from actual output"},
         "unrelated_bytes": {"status": if files.iter().all(|file| file.unrelated_bytes == "byte-identical") { "byte-identical" } else { "failed" },
             "scope": "every file byte outside the original-to-intended change positions, including headers and gaps"},
-        "runtime": {"status": "unobserved", "missing": ["consumer appearance, palette choice, placement, timing and loading observations"]},
-        "files": files, "coverage": coverage,
-    })
+        "runtime": {"status": "unobserved", "scope":"This command checks file bytes. Prior scoped observations are listed in coverage.runtime."},
+        "files": files,
+    });
+    report["coverage"] = coverage;
+    report
 }
 
 pub fn original(input: &Input) -> Result<Value> {

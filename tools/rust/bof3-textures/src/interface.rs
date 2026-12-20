@@ -139,6 +139,190 @@ const SHARED_CONTENT: &[SharedContent] = &[
 
 const ATLASES: &[Atlas] = &[
     Atlas {
+        source: "BIN/WORLD00/AREA004.EMI",
+        entry: 14,
+        sha256: "9a9596bd0e775a1f7a5b8bf46a2871eb9def7a889cc9989ffaa9ab8a18d33ad1",
+        categories: &["system-screen"],
+        content: "Attract logo over the mine scene",
+        consumer: Some("GAME#1@0x801D12B4:selector-10,SCENA16#0@0x801F6CF8:AREA004"),
+        palettes: &[PaletteBinding {
+            entry: 12,
+            bits: 8,
+            first_words: &[2816],
+            sha256: "c49bd8acb337f6f46f5c737c09d85e58db59fecceefb4022067ad9baffb4a484",
+            selection: "The observed 128 by 80 sprite at (192,4) uses page 0x9d, CLUT 0x7b80 and UV (0,0). Only the first AREA004 scene was checked.",
+        }],
+    },
+    Atlas {
+        source: "BIN/WORLD00/AREA024.EMI",
+        entry: 9,
+        sha256: "17e0b3058b76fbdd0d0527293464d3148c8b24dbbf77b41922019b7f92bb410a",
+        categories: &["system-screen"],
+        content: "Logo raster matching FIRST entry 12",
+        consumer: None,
+        palettes: &[],
+    },
+    Atlas {
+        source: "BIN/ETC/FIRST.EMI",
+        entry: 6,
+        sha256: "7aa25b5cecccbe52a2197fc325e28fecb15c7d568207178e6867e9aadc57daed",
+        categories: &["interface"],
+        content: "Item and equipment icons in the first two loaded chunks",
+        consumer: None,
+        palettes: &[],
+    },
+    Atlas {
+        source: "BIN/ETC/START.EMI",
+        entry: 10,
+        sha256: "2269d4d35e2e206c80c2e4cc0bbb89093a21eb9657ebbbb731feedda78e50009",
+        categories: &["interface"],
+        content: "Status symbols and interface icons matching FIRST entry 7",
+        consumer: None,
+        palettes: &[],
+    },
+    Atlas {
+        source: "BIN/ETC/START.EMI",
+        entry: 5,
+        sha256: "e06a47cfcb16a85833ecc5b40ba7b9b82f0c82729a5d7fc946fc522960665c89",
+        categories: &["interface", "system-screen"],
+        content: "NEW GAME and LOAD GAME labels",
+        consumer: Some("START#8@0x801E6E18:two-rows"),
+        palettes: &[PaletteBinding {
+            entry: 6,
+            bits: 4,
+            first_words: &[32],
+            sha256: "6c7062b7a9cee41fc118beb533e53ab24393293fd416103241ea2a8bf4041ce7",
+            selection: "The label pass at 0x801E6F2C selects retail page 0x2e and CLUT (32,483). A separate pass selects row 491 and depends on earlier uploads.",
+        }],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_DRA.EMI",
+        entry: 0,
+        sha256: "7a8e2563a799babd9cbd9285aaf65c1df3786eed7387e0a9d800f4202fe4af8a",
+        categories: &["interface", "dragon"],
+        content: "Dragon menu stones, confirmation symbols and variants",
+        consumer: Some("BATTLE#15@0x800A4714:slot-0"),
+        palettes: &[PaletteBinding {
+            entry: 1,
+            bits: 8,
+            first_words: &[0],
+            sha256: "0fe552023acf1b843054fd8805475ff9aaf66cce8ae991cb075cd9ecb5be20c3",
+            selection: "The 5 by 10 grid uses 24 by 24 indexed tiles. BATTLE entry 15 at 0x800AD310 selects page 0x1e, 8-bit mode, selector 27 and group 2. The resulting CLUT starts at (0,507). Loading and live selection are conditional.",
+        }],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_DRA.EMI",
+        entry: 2,
+        sha256: "6263d2367dc279d7b020f47dc7a9863a7deb8c9653284badc4726e55d43657db",
+        categories: &["interface", "dragon"],
+        content: "Dragon menu icons, panels and arrows",
+        consumer: Some("BATTLE#15@0x800B1DAC:0x800B6D68-icon-remap"),
+        palettes: &[PaletteBinding {
+            entry: 3,
+            bits: 4,
+            first_words: &[0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208],
+            sha256: "40559660b9ddc18f7c6bbcbf2dfb75ad3abb88a57725ac455b18ca561e70a990",
+            selection: "The icon routine uses page 0x3d, 40 by 24 rectangles and one 16-color subpalette per remapped icon in row 506. Menu state selects the icon.",
+        }],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_RE2.EMI",
+        entry: 0,
+        sha256: "9e0fa06bfa6b767cac38d392564308c30b372b524b680ce824786f0865d5f4ab",
+        categories: &["textured-effect"],
+        content: "Battle slashes, impacts and smoke",
+        consumer: Some("BATTLE#15@0x800A4B80:slot-3"),
+        palettes: &[PaletteBinding {
+            entry: 1,
+            bits: 4,
+            first_words: &[
+                0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+            ],
+            sha256: "37f812d1c20e62e4ab5c6750aedc05f6590ad47caef8d5adba49945007b19290",
+            selection: "The return upload stages the strike sheet at X=896 with the common row 507. These are candidate subpalettes. Individual animation choices remain unresolved.",
+        }],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_RET.EMI",
+        entry: 3,
+        sha256: "9e0fa06bfa6b767cac38d392564308c30b372b524b680ce824786f0865d5f4ab",
+        categories: &["textured-effect"],
+        content: "Battle slashes, impacts and smoke",
+        consumer: Some("BATTLE#3@0x801D3F38:slot-4"),
+        palettes: &[PaletteBinding {
+            entry: 4,
+            bits: 4,
+            first_words: &[
+                0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+            ],
+            sha256: "37f812d1c20e62e4ab5c6750aedc05f6590ad47caef8d5adba49945007b19290",
+            selection: "The return upload stages the strike sheet at X=832 with the common row 507. These are candidate subpalettes. Individual animation choices remain unresolved.",
+        }],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_RET.EMI",
+        entry: 6,
+        sha256: "08425dbe70f9f7fac389b81efce7d70592581cf6aaf0b54337747368a91919cc",
+        categories: &["font"],
+        content: "Kanji raster matching FIRST entry 5",
+        consumer: Some("BATTLE#3@0x801D3F38:slot-4"),
+        palettes: &[],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_SE.EMI",
+        entry: 3,
+        sha256: "9e0fa06bfa6b767cac38d392564308c30b372b524b680ce824786f0865d5f4ab",
+        categories: &["textured-effect"],
+        content: "Battle slashes, impacts and smoke matching BATL_RET entry 3",
+        consumer: Some("BATTLE#3@0x801D28B0:slot-5"),
+        palettes: &[],
+    },
+    Atlas {
+        source: "BIN/BATTLE/BATL_OVR.EMI",
+        entry: 1,
+        sha256: "7bce9d78e95fc0b5c918ce41c30122c69e5255f9fb95bfa768220286d40a7527",
+        categories: &["system-screen"],
+        content: "Game-over lettering and three background rectangles",
+        consumer: Some("BATL_OVR#0@0x801EF180,0x801EF3B4"),
+        palettes: &[PaletteBinding {
+            entry: 2,
+            bits: 8,
+            first_words: &[0],
+            sha256: "19304df77cc2d98740c389c99509930efd882a4368436936d6aa963b05f099d3",
+            selection: "The sprites use retail page 0x9d and CLUT row 506. A controlled US defeat transition loaded both complete uploads.",
+        }],
+    },
+    Atlas {
+        source: "BIN/SCENARIO/SCENA17.EMI",
+        entry: 1,
+        sha256: "291a1ec4cd4f1cc8e83445f00e8439a632581b7256da28bca701de871096904d",
+        categories: &["system-screen"],
+        content: "Closing Fin label",
+        consumer: Some("SCENA17#0@0x801F8FAC"),
+        palettes: &[PaletteBinding {
+            entry: 3,
+            bits: 8,
+            first_words: &[0],
+            sha256: "b4b211b3f29f2edf9383675e31fba1c473d6104ea4842c1a76ff8f3f891226f8",
+            selection: "The ending code samples 64 by 32 pixels at UV (0,0) with page 0xbd and row 493.",
+        }],
+    },
+    Atlas {
+        source: "BIN/SCENARIO/SCENA17.EMI",
+        entry: 2,
+        sha256: "e1fa26a5094b673bcb91ee6ee3d9f24d79e11bd74c57dc1438c54bfc87aa87b1",
+        categories: &["system-screen", "font"],
+        content: "Staff roll type and logo",
+        consumer: Some("SCENA17#0@0x801F91F0"),
+        palettes: &[PaletteBinding {
+            entry: 4,
+            bits: 4,
+            first_words: &[0, 16, 32, 80],
+            sha256: "162dfa734a89b5aa2ff01dea308b28b040672346584aabf4207e72394780ea3a",
+            selection: "The US staff roll selects row 494, slots 0 through 2 for glyphs and slot 5 for the logo. The retail draw page is 0x3f.",
+        }],
+    },
+    Atlas {
         source: "BIN/ETC/FIRST.EMI",
         entry: 3,
         sha256: "d72c7f620b52d93f75a979fb9ae9892aa91d687a4f71eac7605b00795c58493d",
@@ -509,7 +693,7 @@ fn annotate_staging(resources: &mut [Resource]) -> Result<()> {
 
 fn annotate_content(image: &mut Resource, categories: &[&str], content: &str) {
     for category in categories {
-        push_unique(&mut image.categories, category);
+        crate::scene::tag(&mut image.categories, category);
     }
     push_unique(&mut image.evidence, "qualified-original-interface-content");
     push_unique(&mut image.uses, content);
@@ -558,6 +742,9 @@ fn bind_palette(
         image.dependencies.push(dependency);
     }
     let palette = &mut resources[palette_index];
+    for category in atlas.categories {
+        crate::scene::tag(&mut palette.categories, category);
+    }
     push_unique(&mut palette.uses, &image_id);
     if let Some(consumer) = atlas.consumer {
         push_unique(&mut palette.evidence, consumer);

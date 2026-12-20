@@ -61,16 +61,28 @@ edits. It does not infer direction names, discover selectors, establish an
 active entity or publish a package. The package's `sprite.json` still keeps
 selection tails read-only. Separately qualified slots use `selections.json`.
 
-### Pack field-route mirror slots
+### Pack mirror slots
 
-The 19 qualified three-root `PL` field banks export `selections.json` with schema
-`bof3.sprite-selections/v1`. Its `slots` list contains selectors 0 through 7 in
-each root, `skip_image=false` and the stored `mirror_flag`. The package validates
-all 24 image and program references before exporting them. This image-enabled
-view does not claim observed entity state. Only `mirror_flag` is editable.
-Keep every other field and the list length unchanged. Find the member path in
-the package manifest's matching export. Other families and tail bytes remain
-outside this edit route.
+The `bof3.sprite-selections/v1` document lists the slots qualified for the
+bank. Use the manifest to find `selections.json`. Each exported slot has
+`skip_image=false` so the tool can check the image and program references
+together. The live actor can still skip the upload. Edit only `mirror_flag`.
+Keep the other fields and the list length unchanged.
+
+| Caller | Exported selectors | Conditions |
+| --- | --- | --- |
+| PL route update | 0 through 7 | GAME masks the updated direction. |
+| PL direction | 8 through 15 | GAME adds eight to a direction in 0 through 7. |
+| PLP paired direction | `0x42` through `0x45` | The controller computes `0x42 + trunc((direction-1)/2)` for roots whose selector ID is below 9. |
+| START naming figure | 8 through 15 | Only root zero feeds the rotating preview. |
+| Battle facing | 4 through 7 | Slots 576 through 579 use 0 through 3 instead. Transformed party roots for ID 4 can also use 0 through 3. |
+| Battle status | 24 through 31 and, where present, 48 through 51 | The first two blocks depend on status and actor state. The last requires space for 52 triples. Slots 576 through 579 skip these blocks. |
+
+A four-entry battle block uses the facing as its low two bits. See
+`binding` on the `animation-selection` record for the root, selector and
+candidate palette slots. Later status calls can override the initial request.
+
+#### Field route conditions
 
 Original `BIN/ETC/GAME.EMI#0` routine `0x801BEE5C` has a route-update path at
 `0x801BEFA0..0x801BEFC8` that masks the updated entity byte `0x08` with `7`.
@@ -149,15 +161,21 @@ payload referenced by `0x801459f0`, the same entity's unsigned 16-bit value at
 `0x2c`, and its program byte at `0x4b`. The function validates the recognized
 resident layout before selecting a program.
 
-The group offset is a 32-bit value relative to the resident base. The program
-offset is a 16-bit value relative to that group. The result contains the program
-header offset, bounded end and original step pairs in payload coordinates.
-Repeated offsets retain the original alias. A missing group or program returns
-an error. A selected unresolved program also returns its original refusal reason;
-other decoded programs remain selectable. Partial documents use
-`bof3.resident-animation/v3`, with `status: decoded` or `status: unresolved`
-for each program. Unresolved programs and their complete source spans are read-only. Selection returns the two-byte program header; it does not initialize
-or advance playback.
+The group offset is relative to the resident base. Each 16-bit program
+offset is relative to its group. Repeated offsets retain the original alias.
+The `bof3.resident-animation/v4` document distinguishes three cases.
+
+- `decoded` supplies a bounded sequence with the original step pairs.
+- `initial-frame` supplies the first step, the cell offset and an unused
+  pair. In battle group 2 the confirmation callbacks initialize selector
+  18 or 19 and queue the cell. They never advance to the second pair,
+  which would address a cell beyond the table. Edit the cell only.
+- `unresolved` retains the reason and the entire read-only program span.
+
+`resident::select` returns a `Program` for the first two cases. Calling
+`sequence()` on an initial frame returns an error. Missing selectors and
+unresolved programs fail selection. Other decoded slots remain usable.
+Selection does not initialize or advance the game's playback state.
 
 The caller must establish the active resident base and entity together. Table
 membership does not assign an action, game direction, playback mode, image or

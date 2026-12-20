@@ -9,11 +9,12 @@ Qualified sprite-definition tables expose editable draw-state bytes.
 Recognized sprite banks and standalone roots have editable index planes, palette
 words, programs, and cells. Compression layers stay within their original spans.
 
-Full graphics support is incomplete. Category discovery lists the intended game
-roles. Most resource roles, CLUT associations, sprite composition,
-reverse playback callers, unsupported bank variants, and runtime appearance remain unresolved.
-Strict coverage and complete verification return exit 1. A successful raw upload
-edit does not establish its appearance in the game.
+Start with [Find and edit graphics](docs/graphics.md) to trace an actor, terrain
+surface, effect or screen to its source entries. The catalog separates stored
+records from conditional draw state and observations of individual consumers.
+Some actions, palette changes, shared uploads and generated images still lack
+a verified reconstruction. Strict coverage and complete verification return
+exit 1 while any required evidence is missing.
 
 The catalog retains qualified original audio containers, including auxiliary
 containers, as `audio-owned-container` resources. Textures preserves their bytes.
@@ -68,9 +69,10 @@ build/tools/rust/bof3-textures/release/bof3-textures package out/textures/bof3-t
 ```
 
 The output must be new. The archive includes both local Rust crates, lockfiles,
-the MIT license, release qualification metadata, and build instructions. It
-excludes game media, exported images, and build outputs. It uses the source tree
-where the executable was built; `--source-root REPOSITORY_ROOT` selects another
+the MIT license, release qualification metadata, build instructions and the
+texture guides. Links to the audio and text manuals require the full checkout.
+The ZIP excludes game media, exported images, and build outputs. It uses the
+source tree where the executable was built. Use `--source-root REPOSITORY_ROOT` to select another
 checkout containing the two crates and the qualification manifest.
 
 Extract the archive, then use the build command above from its `bof3-textures`
@@ -130,7 +132,7 @@ See [byte ranges](docs/byte-ranges.md) for coordinates, qualification and limits
 
 ## Catalog
 
-The index schema is `bof3.textures-index/v9`. A resource ID combines release,
+The index schema is `bof3.textures-index/v10`. A resource ID combines release,
 original path, and EMI slot or file locator. Equal hashes retain distinct original
 locations. Each physical resource has its byte offset, size, hash, kind, game categories,
 storage, decode and pack status, evidence, dependencies, known uses, and findings.
@@ -152,10 +154,10 @@ also covers identical original copies of the `FIRST.EMI` entry 4 portrait atlas
 and the `SHISU.EMI` entry 2 atlas of windows, arrows and controls. Both the payload
 hash and upload layout must match the qualified source. Each copy keeps its
 original locator and its own dependency evidence.
-Equal bytes do not transfer palette, consumer or loading associations between
-archives. The resources retain `unclassified-graphics` because their complete
-logical regions and uses remain unresolved. An image can contain rasterized text
-even when it also has another graphics role.
+Each archive needs its own palette, consumer and loading evidence. A known
+role can coexist with unresolved regions on the same sheet. Use the
+`unclassified-graphics` filter for resources whose role remains open and the
+dependency filters for incomplete links within a known category.
 
 Atlases with qualified consumer evidence name their physical palette sources in
 `dependencies`. Content recognition alone leaves the palette unresolved. A
@@ -194,13 +196,12 @@ loader slot, disc LBA and three selector identifiers. Only the 19 qualified
 members of each family are mapped. The original request function accepts a byte
 index without enforcing these family extents.
 
-Three-root `PL` banks additionally expose `stream_request.party_records` and the
-`field-character` category. Each item records its root ordinal, selector ID,
-mutable record index and original default name. GAME's field-party initializer
-and the original EXE table bind these identifiers to START/STATUS default
-records. Ages, forms, actions, directions and current mutable names remain
-unresolved. `BPLD` and `BPLU` retain `party_records: null`; the field consumer
-does not qualify their game roles.
+Three-root `PL` banks expose `stream_request.party_records` and the
+`field-character` category. Each item identifies a root, a selector ID, the
+mutable record index and the original default name. The art and matching root
+bytes support a visual variant. Save data determines the active party.
+Battle banks use `battle_request` for the party, transformation or form route,
+side and disc slot. The field-party default alone cannot select a battle actor.
 
 Use `--dependency stream-request` or `--dependency root-selection` to find these
 records. The edges name the original EXE and GAME entry 0 consumer. They remain
@@ -251,7 +252,7 @@ AREA024 index patch and its conditional palette source, with byte verification.
 [Edit a compressed sprite image](docs/bank-image-edit.md) covers a mode-2 index
 plane, a stored palette word, compression limits, and re-export.
 
-The manifest schema is `bof3.textures-package/v10`. The package includes qualified
+The manifest schema is `bof3.textures-package/v11`. The package includes qualified
 original snapshots, validated baseline snapshots, raw resources, its bound catalog,
 and coverage. A new original export uses the original snapshots as its baselines. A
 qualified raw upload also has `words.json` and indexed `indices-4.png` and
@@ -313,10 +314,10 @@ the original palette; packed color changes come from `words.json`. Packing
 preserves producer code and the gaps between stored frames. Changes in `raw.bin`
 must follow the same image-range restrictions and agree with changed views.
 
-The source layout and archive edits are supported. Original save-header capture,
-source loading, BIOS animation timing and edited icon display remain unresolved.
-Memory-card import, export and save operations remain with the emulator's
-memory-card owner.
+The START producer at `0x801ef27c` copies the icon into an SC header. The
+memory-card directory reader distinguishes all three edited frames on a
+disposable save. In-game saving, loading and BIOS animation timing still need
+separate observation. The emulator owns memory-card import and export.
 
 A qualified outer compressed bank has a read-only `decoded.bin` view. Recognized
 sprite banks and standalone roots export `sprite.json` with schema
@@ -364,22 +365,25 @@ for the context fields and limits. The PNG is a derivative; edit the package's
 source views to change its contents.
 
 A recognized resident animation bank has an editable `animation.json` document
-with schema `bof3.resident-animation/v3`.
-Each group retains its program pointers and byte extents. Programs with
-`status: decoded` retain their existing step pairs. Programs with
-`status: unresolved` retain their original `offset`, `end` and `reason`; their
-entire source spans are read-only. Structural group or program table errors
-reject the bank. A program-local decode failure does not discard other programs.
-Edit `duration` and `operand` values from 0 to 255. Keep the number of groups,
-programs, and steps, and preserve all `offset` and `end` fields. Durations below
-128 select cells. Durations of 128 or more select a forward step target. An edit
-must preserve each step's frame or control role and keep every reference valid.
+with schema `bof3.resident-animation/v4`.
+Each group retains its program pointers and byte extents. A `decoded`
+program has editable step pairs. The two `initial-frame` confirmation
+selectors allow edits to their referenced cells and protect the unused
+step bytes. An `unresolved` program keeps its entire original span and
+finding read-only. Structural group or program table errors reject the
+bank. See [resident selection](docs/selection.md#resident-banks).
+
+For decoded programs, edit `duration` and `operand` values from 0 to 255.
+Preserve all offsets, ends, group counts, program counts and step counts.
+Durations below 128 select cells. Higher values select a forward step
+target. Preserve each step's frame or control role and keep all references
+valid.
 Programs shared by several table indices must receive agreeing edits. Unchanged
 aliases do not override a changed view. Conflicts name every changed program view.
 
-Some normal frame operands read a lookup word beyond the declared cell-offset
-table and resolve to a zero-part cell inside that table. These metadata aliases
-remain separate from declared offsets. Their programs' step pairs, headers,
+Some frame operands read a lookup word beyond the declared cell-offset
+table. Accepted aliases select a zero-part cell in that table or the qualified
+effect payload described below. Their step pairs, headers,
 declared offsets, lookup words and zero count bytes are read-only. Packing checks
 these bytes against the original source after all cell, palette and image writes,
 including edits submitted through a raw view. A part edit that overlaps a lookup
@@ -396,13 +400,14 @@ entity's offset. Editing these records does not resolve texture pages or CLUTs.
 Packing preserves headers, pointer tables, cell counts, padding, and unrelated
 bytes. It applies the same restrictions to changes in `raw.bin`.
 
-Query these banks with `--kind resident-animation-bank`. `--animation` accepts
-their resource ID. Image and palette bindings, reverse playback callers, game roles, and
-runtime appearance remain unresolved. Unrecognized resident variants have no
-editable animation document and retain their refusal findings in the catalog.
-Partial banks report decoded and unresolved program counts separately. Their
-unknown references and runtime impact remain coverage blockers. The verifier
-reports `partial-unresolved-programs`, even when unchanged bytes reconstruct.
+Query these banks with `--kind resident-animation-bank`. Use their resource ID
+with `--animation`. Actor, encounter and effect bindings identify candidate
+pages, palettes and selectors. Their actual use depends on the active entity.
+Resident metadata separates playable programs, initial-frame selectors and
+unresolved spans. Edit the cells of an initial-frame selector through the
+same document. Leave its steps unchanged. An unknown reference blocks full
+coverage. The verifier reports `partial-unresolved-programs` for banks with
+unresolved spans, even when all original bytes reconstruct.
 
 Qualified type-0 sprite-definition tables at `0x800E3800` export
 `definitions.json` with schema `bof3.sprite-definitions/v1`. The first header
@@ -419,11 +424,11 @@ The table's `raw.bin` is read-only. Query physical tables with
 `--kind sprite-definition-table`, or add `--records --kind sprite-definition`
 for individual records. `sprite_definitions` reports record and tail-byte counts.
 
-Page, V base and CLUT selector values do not identify physical image or palette
-sources. Group selection also depends on the active entity flags and resident
-base. Entity selection, loading, complete shared uses and edited appearance
-remain unresolved. Verification reports `partial-sprite-definitions` even when
-the source records and archive bytes reconstruct exactly.
+Definition records expose `first_match`, the CLUT with reset flags and the
+local uploads that cover the page origin and palette start. A definition can
+be shadowed by an earlier record with the same ID. Page corrections, entity
+flags, later writes and the current resident base can change the draw.
+Verification keeps the source checks separate from these conditions.
 
 Use `query INDEX --records --kind resident-group` to inspect immutable program
 tables. Their `animation` edges identify the programs stored in each table;
@@ -437,11 +442,12 @@ establish that loading or the ID lookup executed. The final entity byte at
 unresolved. Group tables are read-only, including through `animation.json`.
 
 Qualified type-0 area payloads at `0x80104000` export `surface.json` with schema
-`bof3.area-surface/v1`. Its records are the unique four-byte words selected by
-nonzero original cell IDs. Change `word` as an unsigned 32-bit integer. Keep the
-schema, dimensions, grid identity, record order and offsets unchanged. The raw
-view, cell IDs, headers, coordinate tables and all other payload bytes are
-read-only. A word edit that overlaps any of those protected reads is refused.
+`bof3.area-surface/v2`. A record identifies a stored word and its floor,
+south-wall, east-wall or feature uses. Edit `word` as an unsigned 32-bit
+integer. The `timings` entries allow changes to existing palette and VRAM
+transfer ticks. Preserve the final tick, order, dimensions, offsets, cell IDs,
+geometry and coordinate tables. The [terrain guide](docs/terrain-edit.md)
+covers shared words and animation limits.
 
 Bits 16, 17 and 18 permute the coordinate pairs; bit 15 controls the primitive's
 semi-transparency flag. Nibble mode, selected when `word & 0xF00 == 0`, stores the
@@ -456,13 +462,17 @@ records identify read-only source reads. `area_surface.request` reports the
 original area index, request slot and disc LBA. The `area-request`,
 `area-slot-lba` and `area-palette-stage` dependencies describe the conditional
 load-to-staging path and its missing observations. See [catalog records](docs/catalog.md).
-The `area` Rust module also resolves
-coordinate permutations, CLUT fields and both page-encoding branches. The
-original graph-type getter selects the page branch; no stable getter value or
-active draw state is assumed. Physical texel and palette uploads, complete table
-allocations, vertex geometry, primitive submission and runtime appearance remain
-unresolved. Verification reports `partial-area-metadata` and full support remains
-false even when the metadata and archive inverse checks pass.
+The `area` module resolves coordinate permutations, CLUT fields and both
+graph-type branches. The catalog records candidate texture and palette
+uploads for the retail branch. Later writes, camera placement and geometry
+can affect which pixels reach the display.
+
+An entry with `object_quads` exports `objects.json` under schema
+`bof3.object-quads/v1`. Each distinct 40-byte quad has four signed 16-bit
+vertex triples, one signed normal triple, four byte UV pairs and a palette
+selector from 0 through 15. Preserve the offset, record order and record count.
+One edit changes every use of that quad. Mesh tables and placement commands
+stay read-only.
 
 Edit raw upload words as unsigned 16-bit values, or preserve a PNG's dimensions
 and palette order while editing its indices. A 4-bit view accepts indices 0 to
@@ -499,7 +509,7 @@ the graph before editing in `index.resources` and `index.records`, through their
 
 ## Format and evidence limits
 
-Verification uses `bof3.textures-verification/v2` and reports structure,
+Verification uses `bof3.textures-verification/v3` and reports structure,
 dependencies, decoding, unchanged reconstruction, edited reconstruction,
 unrelated bytes, and runtime evidence separately. On original inputs it exercises
 the supported word, index, palette, bank, sprite, resident-record and save-icon
@@ -530,15 +540,20 @@ checks pass. Invalid input or an invalid edit package returns exit 2.
 Use `coverage --strict` to expose unresolved logical sources and dependencies;
 its nonzero result is expected while those findings remain.
 
-Coverage schema `bof3.textures-coverage/v3` lists each category's
-`physical_resources` and `logical_records` with separate counts. Members are
-sorted by resource ID and retain their source locators, hashes, evidence status,
-evidence references and dependencies. Physical members also retain their
-findings. Logical members identify their parent and offset coordinate space.
-Structural record evidence does not establish the extent of a game category.
-Category dispositions remain `unresolved`; an empty member list does not prove
-absence. Overlapping logical extents are not additional physical source bytes.
-Older indexes and packages must be regenerated with the current executable.
+Coverage schema `bof3.textures-coverage/v4` lists sorted IDs and counts under
+`categories[].physical_resources` and `categories[].logical_records`. Look up
+their extents, hashes and evidence in `physical.ranges` and `logical.ranges`.
+Logical ranges can overlap. Only physical ranges count toward file coverage.
+`present` identifies a category with members. `unknown` marks a category with
+no identified member in this input. `unclassified-graphics` retains the
+`unresolved` disposition. The regional screen check compares the full US
+inventory with the specific European warning file and frame size.
+
+`unresolved_dependencies` groups outstanding edges by kind, status, target and
+reason, including conditional links that need a live consumer. `runtime` lists
+the observed original and edited archive hashes, mission scope and remaining
+consumer families. These stored observations cover the listed edits only.
+Regenerate older indexes and packages with the current executable.
 
 Raw upload placement uses `SLUS_004.22@0x80162698` and the existing EMI image
 owner. Each chunk contains 32 by 32 little-endian VRAM words. Descriptor masks
@@ -580,11 +595,12 @@ The `bank` module implements the outer stream consumed at
 `SLUS_004.22@0x80164064`, with forward overlapping copies at `0x801642F4`.
 Qualified type-1 entries loaded at `0x8003b800` have a six-byte header and an
 `0xff` terminator. Decoded size must match the first header word and cannot
-exceed 1 MiB. The decoder rejects references before the output start. The library
-inverse preserves unchanged streams exactly, retains opaque header and trailing
-bytes, and requires edited output to fit the original consumed span. This byte
-inverse does not validate logical sprite edits. Packages validate their record
-edits through the sprite-bank owner before encoding the outer bank.
+exceed 1 MiB. References before the output start are invalid. The loader reads
+1024-byte input blocks. A terminator in an earlier block can leave later data
+in the stream. The inverse keeps unchanged streams exact, preserves opaque
+header and trailing bytes, and fits the new encoding to the original consumed
+span by splitting literal runs when necessary. An edit that cannot satisfy
+these bounds fails before publication. Sprite records are checked separately.
 The qualified raw `BPLU349.EMI#0` payload bypasses this outer codec. Original
 type-0 dispatch at `SLUS_004.22@0x801622A8` selects `0x801625E4`, which copies
 sectors into the entry's destination through `0x80162C14`. Packing edits its
@@ -634,15 +650,13 @@ axis-aligned quads, including fixed-point triangle interpolation. Ordered source
 frames retain exact color words. They do not infer source residency or reproduce
 scene rendering.
 
-The [selection library](docs/selection.md) resolves one explicit root selector
-through the original consumer. It preserves the image-skip path, independent
-program selection and raw mirror byte. It does not infer a valid selector range
-or make the surrounding tail editable. The package owner separately qualifies
-selectors 0 through 7 in each root of the 19 three-root `PL` field banks through
-an original GAME route-update path. It validates all 24 triples before exporting
-`selections.json` with schema `bof3.sprite-selections/v1`. The actor, active root,
-saved-register and copy-buffer assumptions remain conditional. This does not
-qualify other route paths, battle families, compass names or actual reachability.
+The [selection library](docs/selection.md) resolves an explicit selector
+against a root. `selections.json` uses `bof3.sprite-selections/v1` and lists the
+exact editable slots in that package. Field roots expose selectors 0 through
+15 and, where qualified, 0x42 through 0x45. The START naming figure uses
+root zero, selectors 8 through 15. Battle routes select facing and status
+blocks according to the loader, transformation and available triples. The
+remaining table bytes stay immutable.
 
 Only each slot's `mirror_flag` is editable. Zero disables horizontal mirroring;
 any nonzero byte enables it. Keep the schema, root, selector, image-skip state
@@ -679,20 +693,27 @@ loaded at `0x800f0800` when its qualified archive contains the matching common
 battle code. The code at `emi/battle/battle/03@0x801e6c84` skips its callback
 when byte `0x801462e0` equals 5. Otherwise it sets the active base to
 `0x800f0800`, calls the selected callback, and writes constant `0x800d3800`
-after return. This does not restore an observed prior value or prove that the
-callback reaches the resident renderer. That consumer binding stays unresolved.
+after return. Group 0 draws hit effects, group 1 uses the interface strip,
+and group 2 uses the dragon sheet. The selected routine, live palette row
+and order of the uploads determine which source reaches the screen.
+
+The two confirmation symbols in group 2 use selectors 18 and 19.
+The menu initializes the first frame and draws it without ticking the
+sequence. The unused second operand would exceed the cell table.
+The bank exposes the first cell and preserves both step pairs. A request
+to play either selector as an animation returns an error.
 
 A 32-bit relative group table leads to 16-bit relative program
 tables. Each table's first offset delimits its entries. References may be
 repeated or out of order. Each program and its cells must fit before the
 next distinct program address, within its group and payload. The parser bounds
 sources at 1 MiB, group indices and total program indices at 65,536, and each
-group's program indices at 256. A normal frame operand beyond the declared cell
-count is supported only when its lookup word fits inside the same program and
-selects a zero count byte inside the declared offset table. Parsed programs expose
-these source-bound lookups separately as `metadata_cells`; they do not increase
-the declared cell count. Other metadata references remain unsupported. The setup
-call at `0x8014c6fc` precedes the zero-part branch, so a zero-part cell does not
+group's program indices at 256. An out-of-range normal operand must resolve
+through an in-program lookup to a zero count in the declared offset table.
+One further effect layout has a checked metadata hash, a program at bytes
+132..688, a lookup at 190 and a zero count at 422. Parsed programs expose
+these read-only aliases as `metadata_cells`. The declared cell count stays
+fixed. The setup call at `0x8014c6fc` precedes the zero-part branch, so a zero-part cell does not
 establish an invisible frame or absence of GPU effects. Cell records follow the
 count byte at `0x8014c6f8` and the
 five-byte stride at `0x8014c700`. Their size codes use the original dimension
@@ -706,9 +727,9 @@ runtime families keep full-support acceptance open.
 
 ## Logical bank records
 
-`query INDEX --records` queries individual records in validated sprite banks and
-resident banks, sprite definitions, resident groups, and qualified save-icon
-frames and palettes.
+`query INDEX --records` selects logical records, including field placements,
+sprite bindings, terrain and object primitives, encounters, effect calls,
+glyphs, screen regions and save-icon frames.
 The default query reports physical files and EMI entries. Both scopes support the
 same filters. [Catalog records](docs/catalog.md) explains identities, byte
 coordinates, structural references and coverage units.

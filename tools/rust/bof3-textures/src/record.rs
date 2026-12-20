@@ -15,13 +15,274 @@ use crate::{
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum CoordinateSpace {
+    File,
     DecodedBank,
     EntryPayload,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum PrimitiveSource {
+    Untextured,
+    SpellPage {
+        position: [u16; 2],
+        bits: u8,
+        blend: Option<u8>,
+        palette_row: u16,
+        palette_x: Option<u16>,
+    },
+    ScenePage {
+        position: Option<[u16; 2]>,
+        bits: u8,
+        blend: u8,
+        clut: Option<u16>,
+    },
+    Resident {
+        position: [u16; 2],
+        bits: u8,
+        palette_row: u16,
+    },
+    FramebufferCopy {
+        destination: [u16; 2],
+        bits: u8,
+    },
+    GeneratedPage {
+        position: [u16; 2],
+        bits: u8,
+    },
+    AreaSurface,
+    FieldPage {
+        page: u16,
+        clut: u16,
+        uv_bounds: Option<[[u8; 2]; 2]>,
+    },
+    Unresolved,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Binding {
+    CapturedPalette {
+        mission: String,
+        state_sha256: String,
+        vram_sha256: String,
+        clut: u16,
+        words: [u16; 32],
+        words_sha256: String,
+    },
+    PartyAction {
+        selector_id: u8,
+        command: u8,
+        sprite_id: u16,
+        program: u8,
+        mirror: bool,
+        party_slots: Vec<[u8; 2]>,
+    },
+    ResidentGroup {
+        program_offsets: Vec<usize>,
+    },
+    SpriteLookup {
+        call: u32,
+        sprite_id: u16,
+        selectors: Vec<u8>,
+        condition: String,
+    },
+    SpriteDefinition {
+        definition: sprite_definition::Definition,
+        reset_clut: u16,
+        first_match: bool,
+        artwork_sha256: Option<String>,
+    },
+    BattleResident {
+        group: u8,
+        page: u8,
+        v_base: u8,
+        bits: u8,
+        cluts: Vec<u16>,
+        consumers: Vec<u32>,
+    },
+    HudStrip {
+        uv: [u8; 2],
+        size: [u8; 2],
+        selectors: u8,
+        advance: u8,
+        page: u16,
+        palette_row: u16,
+    },
+    ObjectMesh {
+        selector: u8,
+        count: u8,
+        flags: u8,
+        page: u16,
+    },
+    ObjectQuad {
+        clut: u16,
+        uv: [[u8; 2]; 4],
+    },
+    ObjectPlacement {
+        selector: u8,
+        handler: u8,
+        position_q16: [u32; 2],
+        guards: Vec<usize>,
+    },
+    EffectPrimitive {
+        site: u32,
+        constructor: u32,
+        opcode: u8,
+        source: PrimitiveSource,
+    },
+    ScreenRegion {
+        selector: u8,
+        uv: [u8; 2],
+        size: [u16; 2],
+        position: Option<[i16; 2]>,
+        page: u16,
+        cluts: Vec<u16>,
+        advance: Option<u8>,
+        consumer: u32,
+    },
+    InterfaceSprite {
+        selector: Option<u8>,
+        uv: [u8; 2],
+        size: [u8; 2],
+        page: u16,
+        clut: u16,
+        consumer: u32,
+    },
+    Glyph {
+        codes: Vec<u8>,
+        uv: [u8; 2],
+        size: [u8; 2],
+        page: u16,
+        row_offsets: Vec<usize>,
+    },
+    Portrait {
+        selector: u8,
+        uv: [u8; 2],
+        size: [u8; 2],
+        page: u16,
+        clut: u16,
+        consumer: u32,
+        calls: Vec<u32>,
+    },
+    BossMode {
+        mode: u8,
+        formation: u8,
+        request_index: u8,
+        slot: u16,
+        archive: String,
+    },
+    BossCall {
+        mode: u8,
+        address: u32,
+        selector: Option<u8>,
+    },
+    AreaController {
+        area: u16,
+        selector: u8,
+        argument: u8,
+        position_q16: [u32; 2],
+        guards: Vec<usize>,
+        handler: u32,
+        callback: Option<u32>,
+        step_q16: Option<u32>,
+        surfaces: Vec<(u32, area::View)>,
+    },
+    Effect {
+        selector: u8,
+        slot: Option<u16>,
+        handler: u32,
+        commands: Vec<u8>,
+        disposition: String,
+    },
+    SaveHeader {
+        mode: u8,
+        header_offset: usize,
+        frame: Option<u8>,
+    },
+    BattleSelection {
+        root: usize,
+        root_sha256: String,
+        selector: u8,
+        direction: u8,
+        mirror_flag: u8,
+        palette_slots: Vec<u8>,
+    },
+    Formation {
+        area: u16,
+        row: u8,
+        templates: [Option<u8>; 8],
+        weight: u8,
+        normal_rolls: Option<[u8; 2]>,
+        position_thresholds: [u8; 8],
+    },
+    Encounter {
+        area: u16,
+        slot: u8,
+        enemy_id: u8,
+        name: String,
+        formations: Vec<[u8; 2]>,
+        class_key: u16,
+        sprite_id: Option<u16>,
+        dispatch: u8,
+        variant: u8,
+        group: Option<u8>,
+        clut: Option<u16>,
+        page: Option<u8>,
+        v_base: Option<u8>,
+    },
+    WorldMarker {
+        area: u16,
+        selector: u8,
+        mask: Option<u16>,
+        page: u16,
+        clut: u16,
+        uv: [u8; 2],
+        size: [u8; 2],
+    },
+    Environment {
+        opcode: u8,
+        condition: Option<u16>,
+        period: Option<u16>,
+        transfers: Vec<crate::environment::Transfer>,
+    },
+    Surface {
+        placement: area::Placement,
+        uv: [[u8; 2]; 4],
+        page: u16,
+        alternate_page: u16,
+        clut: u16,
+    },
+    AreaActor {
+        area: u16,
+        handler: u8,
+        battle_position: Option<u8>,
+        role_candidate: Option<String>,
+        sprite_id: u16,
+        argument: u8,
+        flags: u8,
+        selectors: Vec<u8>,
+        mirror: Option<bool>,
+        guards: Vec<usize>,
+        clut: Option<u16>,
+        page: Option<u8>,
+        v_base: Option<u8>,
+    },
+    FieldSelection {
+        root: usize,
+        root_sha256: String,
+        party_id: u8,
+        selector: u8,
+        action: String,
+        directions: Vec<u8>,
+        mirror_flag: u8,
+    },
 }
 
 impl CoordinateSpace {
     fn label(self) -> &'static str {
         match self {
+            Self::File => "file",
             Self::DecodedBank => "decoded-bank",
             Self::EntryPayload => "entry-payload",
         }
@@ -49,12 +310,15 @@ pub struct Record {
     pub evidence: Vec<String>,
     pub dependencies: Vec<Dependency>,
     pub uses: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub binding: Option<Box<Binding>>,
 }
 
 impl Queryable for Record {
     fn query_fields(&self) -> QueryFields<'_> {
         QueryFields {
             id: &self.id,
+            parent: Some(&self.parent),
             source: &self.source,
             categories: &self.categories,
             storage: &self.storage,
@@ -62,12 +326,18 @@ impl Queryable for Record {
             evidence_status: &self.evidence_status,
             dependencies: &self.dependencies,
             is_palette: self.kind == "palette-record",
-            is_animation: self.kind == "animation-program",
+            is_animation: matches!(
+                self.kind.as_str(),
+                "animation-program" | "animation-selection"
+            ) || self
+                .categories
+                .iter()
+                .any(|category| category == "animated-environment"),
         }
     }
 }
 
-struct Builder<'a> {
+pub(crate) struct Builder<'a> {
     parent: &'a Resource,
     source: &'a [u8],
     space: CoordinateSpace,
@@ -88,7 +358,13 @@ impl<'a> Builder<'a> {
         )
     }
 
-    fn add(&mut self, kind: &str, offset: usize, size: usize, usage: String) -> Result<String> {
+    pub(crate) fn add(
+        &mut self,
+        kind: &str,
+        offset: usize,
+        size: usize,
+        usage: String,
+    ) -> Result<String> {
         let end = offset
             .checked_add(size)
             .ok_or_else(|| Error::Invalid("bank record extent overflows its coordinates".into()))?;
@@ -106,6 +382,52 @@ impl<'a> Builder<'a> {
             return Ok(id);
         }
         let consumer = match kind {
+            "object-mesh" => {
+                "SLUS_004.22@0x8015AC8C,0x8015AD78,0x8015AE88:quad-list-and-page".into()
+            }
+            "object-quad" => "SLUS_004.22@0x8015AF08,0x8015B200:POLY_FT4-and-CLUT".into(),
+            "object-placement" => {
+                "BIN/ETC/GAME.EMI#0@0x801A68C0,0x801A6C98:mesh-selector-and-anchor".into()
+            }
+            "effect-dispatch" => {
+                "BIN/BATTLE/BATTLE.EMI#15@0x800AE20C,0x800AE230,0x800AE31C:effect-slot".into()
+            }
+            "effect-primitive" => {
+                "SLUS_004.22@0x8017A954..0x8017AB28:GPU-packet-constructors".into()
+            }
+            "encounter-figure" => "BIN/BATTLE/BATTLE.EMI#15@0x800ABEB4:class-sprite-key".into(),
+            "encounter-formation" => {
+                "BIN/ETC/GAME.EMI#0@0x801C6178,0x801C6A7C:weighted-selection".into()
+            }
+            "boss-mode" => "BIN/ETC/GAME.EMI#0@0x80197D88,0x801C7A54:mode-and-disc-request".into(),
+            "boss-call" => "BIN/ETC/GAME.EMI#0@0x801C7A54:script-mode-argument".into(),
+            "area-controller" => "BIN/ETC/GAME.EMI#0@0x8019615C,0x8019A12C:area-controller".into(),
+            "sprite-lookup" => "SLUS_004.22@0x8014DD3C:first-keyed-definition".into(),
+            "party-action" => {
+                "SLUS_004.22@0x8014D6DC,0x8014D79C,0x8014D7C8:high-bit-party-request".into()
+            }
+            "portrait-selection" => "US-portrait-table:four-byte-UV-and-CLUT".into(),
+            "hand-cursor" => "SLUS_004.22@0x80164838:hand-sprite".into(),
+            "dialog-marker" => "SLUS_004.22@0x801526F4:flag-0x20".into(),
+            "start-label" => "START#8@0x801E6E18:menu-label".into(),
+            "dragon-icon" => "BATTLE#15@0x800B1DAC,0x800B6D68:icon-remap".into(),
+            "title-region" => "GAME#1@0x801D17D8:rectangle-table".into(),
+            "attract-logo" => "GAME#1@0x801D12B4:selector-10-in-AREA004".into(),
+            "game-over-region" => "BATL_OVR#0@0x801EF180,0x801EF3B4:retail-sprites".into(),
+            "ending-glyph" => "SCENA17#0@0x801F91F0,0x801F97DC:credit-selector-and-advance".into(),
+            "ending-logo" => "SCENA17#0@0x801F9160:credit-logo".into(),
+            "ending-fin" => "SCENA17#0@0x801F8FAC:closing-label".into(),
+            "casino-card" | "casino-back" => "BIN/ETC/COMMU02.EMI#8@0x801D2CF8:card-sprite".into(),
+            "casino-panel" => "0x801D2EDC,0x801DAC60:casino-window-metrics".into(),
+            "glyph-8x8" => "SLUS_004.22@0x8015012C:8-by-8-character".into(),
+            "hud-digit-small" => "0x801D94D4,0x801D95C8,0x801D9620:four-columns-or-sentinel".into(),
+            "hud-digit-large" => "0x801D9684,0x801D9754,0x801D979C:three-columns".into(),
+            "hud-label" => "0x801D9804,0x801D98CC,0x801E5E14:selectors-0-to-2".into(),
+            "glyph-8x12" => "SLUS_004.22@0x8014FA58:ordinary-character".into(),
+            "glyph-extended" => "SLUS_004.22@0x8014F84C:control-15-operand".into(),
+            "area-actor" => "BIN/ETC/GAME.EMI#0@0x801A4BF8:area-initializer-dispatch".into(),
+            "world-marker" => "SLUS_004.22@0x8014E5A0:marker-sprite-packet".into(),
+            "environment-control" => "SLUS_004.22@0x801584CC:area-control-dispatch".into(),
             "bank-image" => "SLUS_004.22@0x8014E6D0:image-records".into(),
             "palette-record" if self.parent.save_icon.is_some() => {
                 format!("{}@0x801EFE68:save-header-palette-source", self.parent.id)
@@ -123,25 +445,50 @@ impl<'a> Builder<'a> {
             }
             _ => unreachable!(),
         };
-        self.records.insert(id.clone(), Record {
-            id: id.clone(), parent: self.parent.id.clone(), source: self.parent.source.clone(),
-            entry: self.parent.entry, coordinate_space: self.space,
-            coordinate_source_sha256: self.source_sha256.clone(), offset, size,
-            sha256: sha256_hex(bytes), kind: kind.into(), categories: self.parent.categories.clone(),
-            storage: format!("{}-record", self.parent.storage), decode: "record-layout-verified".into(),
-            pack: "parent-package-controls-edits".into(), evidence_status: "source-qualified".into(),
-            evidence: vec![consumer], uses: vec![usage],
-            dependencies: vec![
-                Dependency { kind: "source".into(), target: Some(self.parent.id.clone()),
-                    status: "verified".into(), reason: "record bytes are bound to this physical resource and coordinate source".into() },
-                Dependency { kind: "palette".into(), target: None,
-                    status: "unresolved".into(), reason: "draw CLUT associations and full neighboring colors are not established by record structure".into() },
-            ],
-        });
+        self.records.insert(
+            id.clone(),
+            Record {
+                id: id.clone(),
+                parent: self.parent.id.clone(),
+                source: self.parent.source.clone(),
+                entry: self.parent.entry,
+                coordinate_space: self.space,
+                coordinate_source_sha256: self.source_sha256.clone(),
+                offset,
+                size,
+                sha256: sha256_hex(bytes),
+                kind: kind.into(),
+                categories: self.parent.categories.clone(),
+                storage: format!("{}-record", self.parent.storage),
+                decode: "record-layout-verified".into(),
+                pack: "parent-package-controls-edits".into(),
+                evidence_status: "source-qualified".into(),
+                evidence: vec![consumer],
+                uses: vec![usage],
+                binding: None,
+                dependencies: if matches!(
+                    kind,
+                    "animation-program" | "sprite-cell" | "resident-group" | "bank-image"
+                ) {
+                    vec![Dependency {
+                        kind: "palette".into(),
+                        target: None,
+                        status: "unresolved".into(),
+                        reason: "Draw CLUT and neighboring colors".into(),
+                    }]
+                } else {
+                    Vec::new()
+                },
+            },
+        );
         Ok(id)
     }
 
-    fn new(parent: &'a Resource, source: &'a [u8], space: CoordinateSpace) -> Self {
+    pub(crate) fn record_mut(&mut self, id: &str) -> &mut Record {
+        self.records.get_mut(id).unwrap()
+    }
+
+    pub(crate) fn new(parent: &'a Resource, source: &'a [u8], space: CoordinateSpace) -> Self {
         Self {
             parent,
             source,
@@ -184,13 +531,13 @@ impl<'a> Builder<'a> {
                 &program_id,
                 "cell",
                 cell_id.clone(),
-                format!("cell slot {slot} is a u16 offset relative to the program cell table"),
+                format!("Relative u16 cell slot {slot}"),
             );
             self.edge(
                 &cell_id,
                 "animation",
                 program_id.clone(),
-                "this program cell table references the record; execution is not inferred".into(),
+                "Stored cell reference".into(),
             );
         }
         for alias in decoded.metadata_cells() {
@@ -199,7 +546,7 @@ impl<'a> Builder<'a> {
                 Error::Invalid("metadata alias selects a missing source-bound cell".into())
             })?;
             cell.evidence.push(format!(
-                "SLUS_004.22@0x8014DBFC:u16 lookup at byte {} stores {}; zero part count at byte {} lies in the declared cell-offset table; setup at 0x8014C6FC precedes the zero-part branch",
+                "SLUS_004.22@0x8014DBFC:u16 lookup at byte {} stores {}. Zero part count at byte {}. Setup at 0x8014C6FC precedes the zero-part branch.",
                 alias.lookup_offset, alias.relative_offset, alias.cell_offset
             ));
             self.edge(
@@ -212,19 +559,19 @@ impl<'a> Builder<'a> {
                 &cell_id,
                 "animation-metadata",
                 program_id.clone(),
-                "the zero count overlaps this program's immutable declared offset table; execution and rendering are unresolved".into(),
+                "The zero count overlaps immutable program data. Execution and rendering are unresolved.".into(),
             );
             self.edge(
                 &cell_id,
                 "metadata-lookup",
                 self.parent.id.clone(),
-                format!("immutable {} lookup bytes {}..{} store relative offset {}; all alias-bearing program steps are read-only", self.space.label(), alias.lookup_offset, alias.lookup_offset + 2, alias.relative_offset),
+                format!("Immutable {} lookup bytes {}..{} store relative offset {}. Alias-bearing program steps are read-only.", self.space.label(), alias.lookup_offset, alias.lookup_offset + 2, alias.relative_offset),
             );
         }
         Ok(())
     }
 
-    fn finish(self) -> Vec<Record> {
+    pub(crate) fn finish(self) -> Vec<Record> {
         let mut records: Vec<_> = self.records.into_values().collect();
         for record in &mut records {
             record.uses.sort();
@@ -270,12 +617,15 @@ pub(crate) fn sprite_records(
             )?;
         }
         for (slot, palette) in root.palettes.iter().enumerate() {
-            builder.add(
+            let id = builder.add(
                 "palette-record",
                 palette.offset,
                 64,
                 format!("root-{root_index}/palette-slot-{slot}"),
             )?;
+            if root_index == 2 && slot == 0 {
+                crate::battle::observe_palette(parent, builder.record_mut(&id), palette.words)?;
+            }
         }
         builder.cells(&root.cells, &format!("root-{root_index}"))?;
         for (slot, program) in root.programs.iter().enumerate() {
@@ -286,11 +636,12 @@ pub(crate) fn sprite_records(
             )?;
         }
     }
+    let mut hashes = BTreeMap::new();
     for slot in crate::field::selections(parent, source)? {
         let root = document
             .roots
             .get(slot.root)
-            .ok_or_else(|| Error::Invalid("field selection refers to a missing root".into()))?;
+            .ok_or_else(|| Error::Invalid("selection refers to a missing root".into()))?;
         let selected = sprite_bank::select_from(source, root, slot.selector, slot.skip_image)?;
         let id = builder.add(
             "animation-selection",
@@ -298,29 +649,139 @@ pub(crate) fn sprite_records(
             3,
             format!("root-{}/selection-{}", slot.root, slot.selector),
         )?;
-        builder.edge(&id, "animation", builder.id("animation-program", selected.program.offset),
-            "The validated triple selects this program if the qualified field root and route selector reach 0x8014DC08; execution is not inferred.".into());
+        builder.edge(
+            &id,
+            "animation",
+            builder.id("animation-program", selected.program.offset),
+            "The selected root and selector must reach 0x8014DC08.".into(),
+        );
         if let Some(image) = selected.image {
             builder.edge(&id, "image", builder.id("bank-image", image.offset),
                 "The image-enabled view validates this table reference. Entity byte zero bit 0x02 must be clear for the consumer to use it; no upload or rendering acceptance.".into());
         }
-        let record = builder.records.get_mut(&id).unwrap();
-        record
-            .evidence
-            .push("BIN/ETC/GAME.EMI#0@0x801BEFA0:conditional-route-selector-mask-7".into());
-        record.dependencies.push(Dependency {
-            kind: "selector-domain".into(),
-            target: None,
-            status: "conditional".into(),
-            reason: "GAME 0x801BEFA0..0x801BEFC8 masks the route update to 0..7 before the call to 0x8014D664. Applying it to this root requires a stable actor and scratch pointer, the qualified root installation, preserved saved registers/stack, and a valid 0xA00-byte forward copy to 0x800F0800+0xA00*entity[5] without aliasing the source, bank, actor, scratch or stack. Other paths and selectors remain unresolved.".into(),
-        });
-        if crate::field::observed_selection(parent, &slot) {
-            record.evidence.push(
-                "SLUS_004.22@0x8014DC14:observed-incoming-selector-5-root-2-image-enabled".into(),
+        let root_sha256 = hashes
+            .entry(slot.root)
+            .or_insert_with(|| sha256_hex(&source[root.offset..root.end]))
+            .clone();
+        if let Some(request) = &parent.battle_request {
+            let (evidence, rule) = request.palette_rule();
+            let palette_slots = if request.form_palette() {
+                root.palettes.len()
+            } else {
+                1
+            };
+            let record = builder.record_mut(&id);
+            record.evidence_status = "conditional".into();
+            record.binding = Some(Box::new(Binding::BattleSelection {
+                root: slot.root,
+                root_sha256,
+                selector: slot.selector,
+                direction: slot.selector % 4,
+                mirror_flag: slot.mirror_flag,
+                palette_slots: (0..palette_slots as u8).collect(),
+            }));
+            record.evidence.push(evidence.into());
+            let condition = match slot.selector & !3 {
+                0 => "Rei transformation facing",
+                4 => "initial facing plus four",
+                24 => "0x801EF544 if status mask 0x2080",
+                28 => "0x801EF5B4 if 0x801DB524 returns nonzero",
+                48 => "0x801EF580 if status mask 0x0800",
+                56 => "Rei's facing plus 56 before loading the transformed bank",
+                60 => "Ryu's facing plus 60 before loading the dragon bank",
+                _ => return Err(Error::Invalid("unknown battle selector".into())),
+            };
+            let extra = match slot.selector & !3 {
+                60 => Some("BIN/BMAGIC/MAGIC151.EMI#3@0x801EEEF0:pre-transformation-facing"),
+                56 => Some("BIN/BMAGIC/MAGIC064.EMI#3@0x801EEDC4:pre-transformation-facing"),
+                24 | 28 | 48 => {
+                    Some("BIN/BMAGIC/MAGIC131.EMI#3@0x801EF508:conditional-status-overrides")
+                }
+                _ => None,
+            };
+            if let Some(evidence) = extra {
+                record.evidence.push(evidence.into());
+            }
+            crate::scene::link(
+                record,
+                "selector-domain",
+                Some(parent.id.clone()),
+                format!(
+                    "Slot {} with stable root, {condition}. Later status calls may override this request.",
+                    request.slot
+                ),
             );
+            for palette in root.palettes.iter().take(palette_slots) {
+                let target = builder.id("palette-record", palette.offset);
+                crate::scene::link(
+                    builder.record_mut(&id),
+                    "palette",
+                    Some(target),
+                    rule.into(),
+                );
+            }
+        } else {
+            let palette = root
+                .palettes
+                .first()
+                .ok_or_else(|| Error::Invalid("missing field root palette".into()))?;
+            let palette_id = builder.id("palette-record", palette.offset);
+            let (action, evidence, reason, directions) =
+                crate::field::selector_domain(parent, &slot);
+            let party_id = if crate::field::naming(parent) {
+                0
+            } else {
+                crate::stream_family::request(&parent.source)
+                    .ok_or_else(|| Error::Invalid("missing field party selector".into()))?
+                    .selector_ids[slot.root]
+            };
+            let record = builder.records.get_mut(&id).unwrap();
+            record.binding = Some(Box::new(Binding::FieldSelection {
+                root: slot.root,
+                root_sha256,
+                party_id,
+                selector: slot.selector,
+                action,
+                directions,
+                mirror_flag: slot.mirror_flag,
+            }));
+            record.evidence.push(evidence);
+            record.dependencies.push(Dependency {
+                kind: "palette".into(),
+                target: Some(palette_id),
+                status: "conditional".into(),
+                reason: "GAME 0x801C1254 initializes the selected root with palette zero. Covers the first 32 colors only while the upload remains resident.".into(),
+            });
+            record.dependencies.push(Dependency {
+                kind: "selector-domain".into(),
+                target: None,
+                status: "conditional".into(),
+                reason,
+            });
+            if crate::field::observed_selection(parent, &slot) {
+                record.evidence.push(
+                    "SLUS_004.22@0x8014DC14:observed-incoming-selector-5-root-2-image-enabled"
+                        .into(),
+                );
+            }
         }
+        let record = builder.record_mut(&id);
         record.evidence.sort();
         record.evidence.dedup();
+        let targets = record
+            .dependencies
+            .iter()
+            .filter(|edge| matches!(edge.kind.as_str(), "image" | "animation" | "palette"))
+            .filter_map(|edge| edge.target.clone())
+            .collect::<Vec<_>>();
+        for target in targets {
+            builder
+                .records
+                .get_mut(&target)
+                .ok_or_else(|| Error::Invalid("missing selection target".into()))?
+                .uses
+                .push(id.clone());
+        }
     }
     Ok(builder.finish())
 }
@@ -356,15 +817,48 @@ pub(crate) fn resident_records(
         let group_id = builder.add(
             "resident-group",
             group.offset,
-            2 * group.programs.len(),
+            2 * (group.programs.len() + usize::from(group.terminal_offset.is_some())),
             format!("group-slot-{group_slot}"),
         )?;
-        builder.records.get_mut(&group_id).unwrap().pack = "preservation-only".into();
+        let table = builder.record_mut(&group_id);
+        table.pack = "preservation-only".into();
+        table.binding = Some(Box::new(Binding::ResidentGroup {
+            program_offsets: group
+                .programs
+                .iter()
+                .map(resident::Program::offset)
+                .collect(),
+        }));
         for (program_slot, program) in group.programs.iter().enumerate() {
             let usage = format!("group-{group_slot}/program-slot-{program_slot}");
             match program {
                 resident::Program::Decoded(sequence) => {
                     builder.program(sequence.offset, sequence.end, usage)?
+                }
+                resident::Program::InitialFrame {
+                    offset,
+                    cell_offset,
+                    ..
+                } => {
+                    let id =
+                        builder.add("animation-program", *offset, cell_offset - offset, usage)?;
+                    let record = builder.record_mut(&id);
+                    record.decode = "initial-frame-verified".into();
+                    record.pack = "preservation-only".into();
+                    record.evidence.push("BATTLE#15@0x800AD7E8,0x800AD8E0,0x800AD8FC:initialize group 2 selectors 19 and 18. The queue calls at 0x800AD7F0 and 0x800AD8C0 do not advance the cursor. The second pair would read outside the declared table.".into());
+                    let cell_id = builder.id("sprite-cell", *cell_offset);
+                    builder.edge(
+                        &id,
+                        "cell",
+                        cell_id.clone(),
+                        "Static confirmation symbol, relative u16 slot 0".into(),
+                    );
+                    builder.edge(
+                        &cell_id,
+                        "animation",
+                        id,
+                        "Only the initial cell is selected".into(),
+                    );
                 }
                 resident::Program::Unresolved {
                     offset,
@@ -401,8 +895,12 @@ pub(crate) fn resident_records(
     }
     let partial = document.info().unresolved_programs != 0;
     for record in builder.records.values_mut() {
-        record.dependencies.push(Dependency { kind: "resident-base".into(), target: None, status: "unresolved".into(),
-            reason: "the resident program/cell source does not bind its image producer, active uploads or texture page".into() });
+        record.dependencies.push(Dependency {
+            kind: "resident-base".into(),
+            target: None,
+            status: "unresolved".into(),
+            reason: "Draw page and active upload".into(),
+        });
         if partial {
             record.dependencies.push(Dependency { kind: "shared-program-impact".into(), target: None,
                 status: "unresolved".into(), reason: "unresolved programs can have external RAM dependencies; physical edit bounds do not prove complete runtime use relationships".into() });
@@ -418,15 +916,47 @@ pub(crate) fn area_records(
 ) -> Result<Vec<Record>> {
     let mut builder = Builder::new(parent, source, CoordinateSpace::EntryPayload);
     for word in &document.records {
+        let placement = &word.placement;
+        let view = area::resolve(source, word.word)?;
         let id = builder.add(
             "surface-word",
             word.offset,
             4,
-            "conditional-direct-cell".into(),
+            if let Some(feature) = &placement.feature {
+                format!("feature-{:02x}@{:08x}", feature.kind, feature.offset)
+            } else {
+                "conditional-grid-selection".into()
+            },
         )?;
         let record = builder.records.get_mut(&id).unwrap();
-        record.dependencies.extend(parent.dependencies.clone());
-        if let Some(span) = area::resolve(source, word.word)?.coordinate_read {
+        record.binding = Some(Box::new(Binding::Surface {
+            placement: placement.clone(),
+            uv: view.uv,
+            page: view.normal_page,
+            alternate_page: view.alternate_page,
+            clut: view.clut,
+        }));
+        if let Some(feature) = &placement.feature {
+            record.evidence = vec![
+                match feature.kind {
+                    0 => "SLUS_004.22@0x8015617C:feature-quad",
+                    0x10 => "SLUS_004.22@0x80156D9C:timed-quad",
+                    0x22 => "SLUS_004.22@0x801575CC:rotating-quad",
+                    0x27 => "SLUS_004.22@0x80157C94:billboard",
+                    _ => unreachable!(),
+                }
+                .into(),
+            ];
+            crate::scene::tag(&mut record.categories, "object-decoration");
+            if feature.kind == 0x22 || feature.period.is_some_and(|period| period > 1) {
+                crate::scene::tag(&mut record.categories, "animated-environment");
+            }
+        } else if !placement.south_walls.is_empty() || !placement.east_walls.is_empty() {
+            record.evidence.push(
+                "SLUS_004.22@0x801534B4,0x80154390,0x801543E4:signed-height-neighbors".into(),
+            );
+        }
+        if let Some(span) = view.coordinate_read {
             let kind = if span.size == 8 {
                 "surface-coordinate-pair"
             } else {
@@ -434,9 +964,15 @@ pub(crate) fn area_records(
             };
             let coordinates = builder.add(kind, span.offset, span.size, id.clone())?;
             builder.records.get_mut(&coordinates).unwrap().pack = "preservation-only".into();
-            builder.edge(&id, "surface-coordinates", coordinates, "the original packed word selects these coordinate bytes; this is a read span, not a writable table allocation".into());
+            builder.edge(
+                &id,
+                "surface-coordinates",
+                coordinates,
+                "Read-only coordinate span".into(),
+            );
         }
     }
+    crate::environment::controls(&mut builder, source)?;
     Ok(builder.finish())
 }
 
@@ -474,11 +1010,26 @@ pub(crate) fn save_icon_records(
             .push(format!("save-header/frame-{slot}"));
     }
     for record in builder.records.values_mut() {
+        let frame = info
+            .frame_offsets
+            .iter()
+            .position(|&offset| offset == record.offset);
+        record.binding = Some(Box::new(Binding::SaveHeader {
+            mode: 0x13,
+            header_offset: frame.map_or(0x60, |slot| 0x80 + slot * 128),
+            frame: frame.map(|i| i as u8),
+        }));
         record
-            .dependencies
-            .retain(|edge| !(edge.kind == "palette" && edge.target.is_none()));
-        record.dependencies.push(Dependency { kind: "save-header-consumer".into(), target: None, status: "unresolved".into(),
-            reason: "source copies do not establish BIOS frame timing, original loading or edited display".into() });
+            .evidence
+            .push("BIN/ETC/SHOP.EMI#0@0x801D69FC,0x801D6A08:block-count-1-mode-0x13".into());
+        record.dependencies.push(Dependency {
+            kind: "save-header-consumer".into(),
+            target: None,
+            status: "unresolved".into(),
+            reason:
+                "The 0x13 producer copies three frames. BIOS display timing remains unresolved."
+                    .into(),
+        });
     }
     Ok(builder.finish())
 }

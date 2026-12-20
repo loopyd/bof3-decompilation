@@ -131,9 +131,10 @@ enum Command {
 }
 
 fn print_json(value: &impl serde::Serialize) -> Result<()> {
-    let mut stdout = io::stdout().lock();
-    serde_json::to_writer_pretty(&mut stdout, value)?;
+    let mut stdout = io::BufWriter::new(io::stdout().lock());
+    serde_json::to_writer(&mut stdout, value)?;
     writeln!(stdout)?;
+    stdout.flush()?;
     Ok(())
 }
 
@@ -181,7 +182,7 @@ fn run(cli: Cli) -> Result<bool> {
                 package::unpack(&sources::qualify(&input, source.as_deref())?, &output)?
             };
             print_json(
-                &serde_json::json!({"schema": manifest.schema, "output": output, "files": manifest.snapshots.len(), "resources": manifest.exports.len(), "full_support": false}),
+                &serde_json::json!({"schema": manifest.schema, "output": output, "files": manifest.snapshots.len(), "resources": manifest.exports.len(), "full_support": catalog::coverage(&manifest.index)["full_support"]}),
             )?;
         }
         Command::Pack { input, output, .. } => {
@@ -265,8 +266,9 @@ fn run(cli: Cli) -> Result<bool> {
             ..
         } => {
             let index = catalog::build(&sources::qualify(&input, source.as_deref())?)?;
-            print_json(&catalog::coverage(&index))?;
-            return Ok(!strict);
+            let coverage = catalog::coverage(&index);
+            print_json(&coverage)?;
+            return Ok(!strict || coverage["full_support"] == true);
         }
         Command::Verify {
             input,
@@ -283,7 +285,7 @@ fn run(cli: Cli) -> Result<bool> {
                 )?)?
             };
             print_json(&report)?;
-            return Ok(false);
+            return Ok(report["complete"] == true);
         }
     }
     Ok(true)

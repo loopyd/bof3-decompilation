@@ -20,7 +20,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v10";
+pub const SCHEMA: &str = "bof3.textures-package/v11";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -52,6 +52,7 @@ pub struct Export {
     pub animation: Option<String>,
     pub surface: Option<String>,
     pub definitions: Option<String>,
+    pub objects: Option<String>,
     pub sprite: Option<String>,
     pub selections: Option<String>,
     pub bank_images: Vec<BankImage>,
@@ -117,6 +118,7 @@ fn exports(index: &Index) -> Result<Vec<Export>> {
                     .map(|_| format!("{directory}/animation.json")),
                 surface: resource.area_surface.as_ref().map(|_| format!("{directory}/surface.json")),
                 definitions: resource.sprite_definitions.as_ref().map(|_| format!("{directory}/definitions.json")),
+                objects: (!resource.object_quads.is_empty()).then(|| format!("{directory}/objects.json")),
                 sprite: resource
                     .sprite_bank
                     .as_ref()
@@ -152,6 +154,8 @@ fn exports(index: &Index) -> Result<Vec<Export>> {
                     "embedded 16-word palette copied to save header +0x60; PNG colors retain original words, edited words are imported separately"
                 } else if resource.palette_upload.is_some() {
                     "palette-word source; draw CLUT selection and texture uses are unresolved"
+                } else if resource.sprite_bank.is_some() {
+                    "edit stored palette words in sprite.json. Captured display palettes in the catalog are read-only"
                 } else {
                     "unresolved; PNG palettes are diagnostic grayscale, not game CLUTs"
                 }
@@ -404,6 +408,12 @@ fn export_source(
         if let Some(member) = &export.surface {
             stage.write(member, &serde_json::to_vec_pretty(&area::decode(raw)?)?)?;
         }
+        if let Some(member) = &export.objects {
+            stage.write(
+                member,
+                &serde_json::to_vec_pretty(&crate::object::decode(resource, raw)?)?,
+            )?;
+        }
         if let Some(member) = &export.definitions {
             stage.write(
                 member,
@@ -460,10 +470,10 @@ fn export_source(
 }
 
 fn publish_package(stage: Stage, manifest: &Manifest) -> Result<()> {
-    stage.write("manifest.json", &serde_json::to_vec_pretty(&manifest)?)?;
+    stage.write("manifest.json", &bounded_json(&manifest)?)?;
     stage.write(
         "coverage.json",
-        &serde_json::to_vec_pretty(&catalog::coverage(&manifest.index))?,
+        &serde_json::to_vec(&catalog::coverage(&manifest.index))?,
     )?;
     stage.publish()
 }
@@ -512,6 +522,18 @@ pub fn unpack_output(root: &Path, package_root: &Path, destination: &Path) -> Re
     manifest.baselines = baselines;
     publish_package(stage, &manifest)?;
     Ok(manifest)
+}
+
+fn captured_palettes(index: &Index) -> impl Iterator<Item = (&str, &crate::record::Binding)> {
+    index
+        .records
+        .iter()
+        .filter_map(|record| match record.binding.as_deref() {
+            Some(binding @ crate::record::Binding::CapturedPalette { .. }) => {
+                Some((record.id.as_str(), binding))
+            }
+            _ => None,
+        })
 }
 
 pub fn load(root: &Path) -> Result<Manifest> {
@@ -576,6 +598,11 @@ pub fn load(root: &Path) -> Result<Manifest> {
         Ok(bytes)
     })?;
     if index != manifest.index {
+        if !captured_palettes(&index).eq(captured_palettes(&manifest.index)) {
+            return Err(Error::Invalid(
+                "captured display palette has no verified source binding for edits. Restore the capture and edit stored palette words in sprite.json".into(),
+            ));
+        }
         return Err(Error::Invalid(
             "package catalog differs from original snapshot interpretation".into(),
         ));
@@ -620,6 +647,12 @@ fn validate_resource_edit(resource: &Resource, original: &[u8], edited: &[u8]) -
         resident::encode(original, &resident::decode(edited)?)?
     } else if resource.area_surface.is_some() {
         area::encode(original, &area::decode(edited)?)?
+    } else if !resource.object_quads.is_empty() {
+        crate::object::encode(
+            resource,
+            original,
+            &crate::object::decode(resource, edited)?,
+        )?
     } else if resource.sprite_definitions.is_some() {
         sprite_definition::encode(original, &sprite_definition::decode(edited)?)?
     } else if resource.sprite_bank.is_some() {
@@ -900,24 +933,35 @@ pub fn frame(
         .iter()
         .map(|(_, resource)| frame_bytes(resource, &archives[&resource.source].output))
         .collect::<Result<Vec<_>>>()?;
-    let (frame, decoded_bank_sha256) = match &context {
-        preview::FrameContext::SpriteBank(binding) => {
-            let decoded = bank_bytes(resource, payloads[0])?;
-            (
-                preview::sprite_frame(&decoded, binding)?,
-                Some(sha256_hex(&decoded)),
-            )
-        }
-        preview::FrameContext::Resident(binding) => (
-            preview::resident_frame(
-                payloads[0],
-                binding,
-                (resources[1].1.upload.as_ref().unwrap(), payloads[1]),
-                (resources[2].1.palette_upload.as_ref().unwrap(), payloads[2]),
-            )?,
-            None,
-        ),
-    };
+    let (frame, decoded_bank_sha256) =
+        match &context {
+            preview::FrameContext::SpriteBank(binding) => {
+                let decoded = bank_bytes(resource, payloads[0])?;
+                (
+                    preview::sprite_frame(&decoded, binding)?,
+                    Some(sha256_hex(&decoded)),
+                )
+            }
+            preview::FrameContext::Resident(binding) => (
+                preview::resident_frame(
+                    payloads[0],
+                    binding,
+                    (
+                        resources[1].1.load_argument.ok_or_else(|| {
+                            Error::Invalid("texture lacks a load argument".into())
+                        })?,
+                        payloads[1],
+                    ),
+                    (
+                        resources[2].1.load_argument.ok_or_else(|| {
+                            Error::Invalid("palette lacks a load argument".into())
+                        })?,
+                        payloads[2],
+                    ),
+                )?,
+                None,
+            ),
+        };
     let png = png::encode_words(&frame.image)?;
     let words: Vec<_> = frame
         .image
@@ -960,18 +1004,29 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
         .map(|resource| {
             (
                 resource.id.as_str(),
-                (resource.dependencies.as_slice(), resource.uses.as_slice()),
+                (
+                    resource.dependencies.as_slice(),
+                    resource.uses.as_slice(),
+                    None,
+                ),
             )
         })
         .chain(index.records.iter().map(|record| {
             (
                 record.id.as_str(),
-                (record.dependencies.as_slice(), record.uses.as_slice()),
+                (
+                    record.dependencies.as_slice(),
+                    record.uses.as_slice(),
+                    Some(record.parent.as_str()),
+                ),
             )
         }))
         .collect();
     let mut dependents: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-    for (&resource, (dependencies, _)) in &nodes {
+    for (&resource, (dependencies, _, parent)) in &nodes {
+        if let Some(parent) = parent {
+            dependents.entry(parent).or_default().insert(resource);
+        }
         for edge in *dependencies {
             if let Some(target) = edge.target.as_deref() {
                 dependents.entry(target).or_default().insert(resource);
@@ -995,11 +1050,20 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
     let mut complete = true;
     let mut impact = Vec::with_capacity(affected.len());
     for resource in affected {
-        let (dependencies, uses) = nodes.get(resource).ok_or_else(|| {
+        let (dependencies, uses, parent) = nodes.get(resource).ok_or_else(|| {
             Error::Invalid(format!(
                 "edited resource {resource} is missing from the catalog"
             ))
         })?;
+        let mut dependencies = dependencies.to_vec();
+        if let Some(parent) = parent {
+            dependencies.push(Dependency {
+                kind: "source".into(),
+                target: Some((*parent).into()),
+                status: "verified".into(),
+                reason: "Physical parent".into(),
+            });
+        }
         complete &= dependencies.iter().all(|edge| {
             edge.status == "verified"
                 && edge
@@ -1013,7 +1077,7 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
         impact.push(ResourceImpact {
             resource: resource.into(),
             uses,
-            dependencies: dependencies.to_vec(),
+            dependencies,
         });
     }
     Ok((impact, complete))
@@ -1092,11 +1156,12 @@ pub(crate) fn reconstruct(
         if (resource.bank.is_some()
             || resource.sprite_bank.is_some()
             || resource.sprite_definitions.is_some()
+            || !resource.object_quads.is_empty()
             || resource.area_surface.is_some())
             && imported_raw != raw
         {
             return Err(Error::Invalid(format!(
-                "{}: raw bank view is read-only; use its qualified editable views",
+                "{}: raw view is read-only; use its qualified editable views",
                 export.raw
             )));
         }
@@ -1116,6 +1181,14 @@ pub(crate) fn reconstruct(
             let document: area::Document =
                 serde_json::from_slice(&read_member(root, member, 16 * 1024 * 1024)?)?;
             edit.add(member, area::encode(original_raw, &document)?)?;
+        }
+        if let Some(member) = &export.objects {
+            let document: crate::object::Document =
+                serde_json::from_slice(&read_member(root, member, 1024 * 1024)?)?;
+            edit.add(
+                member,
+                crate::object::encode(resource, original_raw, &document)?,
+            )?;
         }
         if let Some(member) = &export.definitions {
             let document: sprite_definition::Document =
@@ -1204,6 +1277,18 @@ pub(crate) fn reconstruct(
                 resource.id
             )));
         }
+        if !resource.object_quads.is_empty()
+            && crate::object::encode(
+                resource,
+                original_raw,
+                &crate::object::decode(resource, &bytes)?,
+            )? != bytes
+        {
+            return Err(Error::Invalid(format!(
+                "{}: edit exceeds the original object quads",
+                resource.id
+            )));
+        }
         if resource.sprite_definitions.is_some()
             && sprite_definition::encode(original_raw, &sprite_definition::decode(&bytes)?)?
                 != bytes
@@ -1227,6 +1312,7 @@ pub(crate) fn reconstruct(
                 && resource.resident_animation.is_none()
                 && resource.area_surface.is_none()
                 && resource.sprite_definitions.is_none()
+                && resource.object_quads.is_empty()
                 && resource.sprite_bank.is_none()
                 && resource.save_icon.is_none()
             {
@@ -1495,8 +1581,18 @@ impl Drop for Stage {
 
 pub fn publish_json(destination: &Path, input: &Path, value: &impl Serialize) -> Result<()> {
     let stage = Stage::new(destination, input)?;
-    stage.write("document.json", &serde_json::to_vec_pretty(value)?)?;
+    stage.write("document.json", &bounded_json(value)?)?;
     stage.publish_file("document.json")
+}
+
+fn bounded_json(value: &impl Serialize) -> Result<Vec<u8>> {
+    let bytes = serde_json::to_vec(value)?;
+    if bytes.len() as u64 > catalog::MAX_INDEX_BYTES {
+        return Err(Error::Invalid(
+            "serialized document exceeds catalog size limit".into(),
+        ));
+    }
+    Ok(bytes)
 }
 
 /// Package authored build inputs. Archive publication never replaces a file.
@@ -1524,16 +1620,22 @@ pub fn source_package(root: &Path, destination: &Path) -> Result<usize> {
         }
         collect_rust(&root, &relative.join("src"), &mut members)?;
         if name == "bof3-textures" {
-            members.push(relative.join("docs/bank-image-edit.md"));
-            members.push(relative.join("docs/composition.md"));
-            members.push(relative.join("docs/selection.md"));
-            members.push(relative.join("docs/source-paths.md"));
-            members.push(relative.join("docs/catalog.md"));
-            members.push(relative.join("docs/glyph-edit.md"));
-            members.push(relative.join("docs/palette-edit.md"));
-            members.push(relative.join("docs/terrain-edit.md"));
-            members.push(relative.join("docs/reopen-edits.md"));
-            for file in ["LICENSE", "mise.toml", "rust-toolchain.toml"] {
+            for file in [
+                "LICENSE",
+                "mise.toml",
+                "rust-toolchain.toml",
+                "docs/bank-image-edit.md",
+                "docs/byte-ranges.md",
+                "docs/catalog.md",
+                "docs/composition.md",
+                "docs/glyph-edit.md",
+                "docs/graphics.md",
+                "docs/palette-edit.md",
+                "docs/reopen-edits.md",
+                "docs/selection.md",
+                "docs/source-paths.md",
+                "docs/terrain-edit.md",
+            ] {
                 members.push(relative.join(file));
             }
         }

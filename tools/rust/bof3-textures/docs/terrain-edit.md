@@ -78,3 +78,53 @@ The pack report lists known dependencies; it does not enumerate every runtime us
 Byte reconstruction does not prove visible color, palette sampling, geometry,
 or complete terrain coverage. Verify those properties separately through a
 bounded run with matching edited-media provenance.
+
+## Select a surface
+
+The `surface` export in the manifest points to a `bof3.area-surface/v2`
+document. Look up the `surface-word` record by its entry offset. The
+`placement` lists identify the grid cells that share the same four bytes.
+For a grid index `i`, the column is `i % width` and the row is
+`i / width` rounded down.
+
+The tool compares signed corner heights with the neighboring row and
+column to identify south and east walls. A wall can follow a floor or
+another wall in the source. A `feature` carries a separate anchor,
+condition and geometry range. Keep the placement, anchors, grid, heights
+and geometry unchanged.
+
+Edit a record's `word` to change its packed surface selection. The
+[surface decoder](../src/area.rs) resolves the UV corners, page alternatives
+and CLUT. Some words select a 16×16 tile directly. Others reference four
+or eight coordinate bytes. Edits must keep coordinate reads within the
+originally selected ranges. The packer checks the resulting references
+and rejects changes to protected data or to the set of selected records.
+
+## Retime a transfer
+
+Match a `timings` entry in `surface.json` to an `environment-control`
+record by its offset. Change only the `ticks` values. Each value is a
+byte. Keep the ticks strictly increasing and retain the frame count.
+
+| Control | First tick | Last tick |
+| --- | --- | --- |
+| `0x80` palette copy | At least 1 | Period |
+| `0x82` VRAM copy | At least 0 | Period minus 1 |
+
+The source and destination rectangles and period stay fixed. Check all
+consumers of the destination, including surfaces that use it later.
+Controls that generate pixels or change a flag have no editable tick
+array. Code-driven scrolling also depends on the live controller state.
+
+## Edit a mesh quad
+
+Follow the `object-placement` record through the mesh to its quad IDs.
+The manifest's `objects` path identifies `objects.json` in the source
+entry, which can differ from the placement entry. Each physical 40-byte
+quad appears once, including quads shared by several meshes.
+
+Use `palette` values 0 through 15 for the subpalette in row 483. The
+four `vertices` and the `normal` are triples of signed 16-bit components.
+Each `uv` pair contains two unsigned bytes. Preserve the quad count,
+order and offsets. Check every placement after packing. Vertex changes
+can affect culling and lighting even if the texture bytes are identical.

@@ -65,7 +65,7 @@ impl DrawContext {
 }
 
 /// Original helper at 0x8014CE78, including its mode>=4 shared path.
-fn clut(flags: u8, selector: u8, mode: u8) -> u16 {
+pub(crate) fn clut(flags: u8, selector: u8, mode: u8) -> u16 {
     let base = if flags & 4 == 0 { 480 } else { 496 };
     let selector = u16::from(selector);
     let (row, column) = match mode {

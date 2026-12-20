@@ -1,22 +1,19 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v9`. Its `resources` array contains
-physical files and EMI entries. Its `records` array contains images, palettes,
-animation program metadata and cells in validated sprite roots, programs and
-cells in validated resident banks, and the qualified save-icon frames and palette.
-Area payloads additionally expose directly selected packed words and their
-coordinate-read spans. Qualified `0x800E3800` payloads additionally expose
-eight-byte `sprite-definition` records. Other internal layouts remain unresolved.
+The index schema is `bof3.textures-index/v10`. Its `resources` array contains
+original files and EMI entries. Its `records` array addresses logical views
+inside those sources. Use [Find and edit graphics](graphics.md) for category
+and dependency queries. The `binding.kind` field on a record with a binding
+identifies the interpretation of its fields.
 
-Qualified three-root `PL` banks expose `animation-selection` records for
-selectors 0 through 7 in each root. Original GAME route code masks one update
-path to this range. Each triple must fit its root and select valid image and
-program records. Image and animation edges describe those structural references.
-The conditional `selector-domain` edge retains the actor, root, saved-register
-and copy-buffer assumptions. It does not establish which slots execute.
-Query these records with `--records --kind animation-selection`. Their package's
-`selections.json` permits mirror-byte edits only. Other selection bytes remain
-opaque.
+## Actors and selection tables
+
+Query `--records --kind animation-selection` to see the qualified field,
+naming and battle slots. Each triple selects an image, a program and a raw
+mirror flag. The tool checks references against the selected root. The
+`selector-domain` dependency describes the conditions at the caller.
+[Selection rules](selection.md) explain which slots each family exports
+in `selections.json`. Only the mirror byte is editable there.
 
 The captured original `BIN/PLCHAR/PL27A.EMI#3` root `2`, selector `5` remains
 separately identified by its incoming-context evidence. Its triple at decoded
@@ -28,11 +25,22 @@ claiming that entity state was observed.
 
 Qualified three-root `PL` banks and their records have category
 `field-character`. The parent's `stream_request.party_records` lists each
-`root`, `selector_id`, `record_index` and `default_name`. The original EXE table
-at `0x80181B10` maps IDs 0 through 10 to records
-`[0,1,2,3,4,5,6,0,1,0,7]`. Their original five-byte defaults are Ryu, Nina,
-Garr, Teepo, Rei, Momo, Peco and Whelp. A repeated name does not identify an
-age or transformation.
+`root`, `selector_id`, `record_index`, `default_name` and `visual_variant`.
+The EXE table at `0x80181B10` maps IDs 0 through 10 to records
+`[0,1,2,3,4,5,6,0,1,0,7]`. Their five-byte defaults are Ryu, Nina, Garr,
+Teepo, Rei, Momo, Peco and Whelp. The visual variant is an inference from
+the source art and equal root bytes. A repeated name alone cannot establish
+the age or form of a figure.
+
+The high-bit branch at `0x8014D6F4` switches to a list of resident
+actions. Each `party-action` is a four-byte executable record with a
+little-endian sprite ID, a program selector and a mirror byte.
+`party_slots` lists candidate [hint, root] pairs from `0x80181B34`.
+Entity flag `0x02` can reuse the saved identifier at offset `0x64`.
+The pointer table at `0x80181C7C` selects the list. The low seven bits
+of the command index its rows. Table spans delimit the records in the
+catalog. They do not prove which commands the original caller can send.
+All-zero rows remain unresolved.
 
 GAME entry 0 routine `0x801C1400` calls the root initializer with an identifier,
 then reloads the identifier and copies the mapped `0xA4`-byte mutable record
@@ -47,10 +55,9 @@ Query `--category field-character --dependency party-record` for these banks,
 or add `--records` for their stored images, palettes, programs and cells.
 Record edges refer to their physical parent; the parent retains the GAME,
 EXE and default-name dependencies. Missing source captures remain unresolved.
-Captured consumers retain partial status because current records, selected
-roots, execution and rendering are unobserved. The field mapping does not
-qualify `BPLD` or `BPLU` battle uses, NPCs, masters, fairies, ages, actions or
-directions. Those request families have `party_records: null`.
+The field consumer establishes a conditional association. Use `battle_request`
+for BPLCHAR loads. Use `area-actor`, `encounter-formation` and
+`encounter-figure` for local actors, formation rows and battle templates.
 
 Each `sprite-definition-table` resource has `sprite_definitions` metadata with
 `definitions` and `tail_bytes` counts. Its storage is
@@ -58,40 +65,65 @@ Each `sprite-definition-table` resource has `sprite_definitions` metadata with
 four-byte header; only its first byte is interpreted. Each record retains its
 entry-payload offset and ID, CLUT selector, opaque byte, page, V base, depth byte
 and group. The original `SLUS_004.22@0x8014DD3C` lookup selects the first matching
-ID, so duplicate IDs remain distinct ordered records. Record uses identify their
-table slot, ID and group without assigning an active entity or game category.
+ID. Duplicate IDs remain distinct ordered records. `first_match` marks the
+record the normal lookup can select. `reset_clut` assumes reset flags.
 
 The original initializer at `0x8014EBB8` stores definition base `0x800E3804` and
-resident base `0x800D3800`. These initial values do not establish current RAM
-producers or runtime selection for every archive. The physical tables retain
-unresolved `texture-source`, `palette`, `entity-selection` and `resident-base`
-dependencies. Their four editable draw-state bytes do not establish complete
-texel, CLUT, direction or loading associations. Verification retains
-`partial-sprite-definitions`; IDs, groups and opaque bytes are immutable.
+resident base `0x800D3800`. The page origin, V base and palette start resolve
+to local uploads when their ranges contain those coordinates. Later writes,
+page corrections and actor state can change the draw. The raw ID, group and
+opaque byte are immutable.
+
+The US `sprite-lookup` records locate the four-byte instruction that
+sets the sprite ID. The `call` field identifies the corresponding call
+to `0x8014DD3C`. The instruction can occur in a delay slot. An empty
+`selectors` list leaves the program choice open. An area callback uses
+that area's local table. For shared GAME code, each link is conditional
+on the indicated area and state. The branch at `0x8019DFEC` uses the
+nine-byte list at `0x801C818C` to choose between IDs 530 and 27.
+
+For a supported resident definition, `artwork_sha256` compares the
+original group bytes, index mode, index plane of each part and the
+referenced palette words under reset flags. The comparison uses the
+8-bit area sheet starting at VRAM word (448, 0) and colors staged at
+(0, 496). Wrapping rectangles and out-of-range colors have no such
+comparison. The hash does not describe a rendered frame.
+
+The full index can identify a role from a matching first-choice sprite
+ID and artwork in another area. Check the cited request in `evidence`.
+The `local-draw` dependency remains unresolved until a local use is known.
+Equal copies have separate locators. Editing one leaves the others intact.
 
 `resident-group` records contain only the group's immutable 16-bit relative
 program-offset table. Repeated group pointers produce one record with all
-`group-slot-N` uses. Verified `animation` edges identify its programs, including
-unresolved program spans; each program has a structural `resident-group` edge
-back to the table. These edges describe stored references, not valid runtime
-selectors or execution.
+`group-slot-N` uses. Verified `animation` edges identify the program offsets.
+Each program has a structural `resident-group` edge back to the table.
+Check the program's `decode` field before advancing frames. A pointer alone
+does not establish selector validity or execution.
 
 A sprite definition has a conditional `resident-group` edge when its archive
 contains exactly one decoded `0x800D3800` resident source and its group byte is
 in range. The target group's `uses` lists the referring definitions. The edge
 requires the matching sources to be loaded, active pointers `0x800E3804` and
-`0x800D3800`, stable entity state, and flag `0x24` bit zero clear. It does not
-remove unresolved base, texture, palette or entity-selection dependencies.
-Missing, ambiguous or out-of-range groups retain an unresolved edge.
+`0x800D3800`, stable entity state, and flag `0x24` bit zero clear. Check the
+linked texture and palette candidates against the active upload. An absent,
+ambiguous or out-of-range group leaves the edge unresolved.
 Definitions can share a group. The final entity byte at `0x4B` independently
 selects a program, so definition order does not identify programs or directions.
 
-`area_surface` reports width, height, cell count, unique selected words and
-coordinate-read spans. `surface-word` records have four entry-payload bytes.
-`surface-coordinate` and `surface-coordinate-pair` records retain four- and
-eight-byte reads, including overlapping views, as preservation-only records.
-These reads are not complete table allocations. Cell ID zero selects no record;
-unselected words, gaps and tails are not promoted to decoded geometry.
+## Terrain and object records
+
+`area_surface` reports dimensions, grid size, unique selected words and
+coordinate-read spans. `surface-word` records contain four entry-payload
+bytes. Their placement identifies grid cells, neighbor walls and feature
+references. `surface-coordinate` and `surface-coordinate-pair` retain
+four- and eight-byte reads, including overlaps. Unselected words, gaps and
+tails remain outside the editable surface records.
+
+An `object-placement` links an initializer to an `object-mesh` and its
+`object-quad` records. Equal offsets share one editable quad, even across
+meshes. Later movement, lighting, culling and depth order need runtime
+state. See [terrain and object edits](terrain-edit.md).
 
 For qualified area archives, `area_surface.request` contains the original
 16-bit `index`, request `slot` and disc `lba`. The selected original-disc extents
@@ -155,15 +187,16 @@ shared uses, other palette-row differences and general surface dependencies
 stay unresolved. See the [terrain edit guide](terrain-edit.md) for the supported
 combined edit.
 
-Resident metadata reports `decoded_programs` and `unresolved_programs` per
-physical resource, counting unique program offsets. Partial banks retain
-`animation-program` records for unresolved spans with `decode: unresolved-program`
-and `pack: preservation-only`. Their original byte extents and refusal reasons
-stay queryable through `animation-reference` dependencies. Decoded records keep
-their structural references; `shared-program-impact` remains unresolved when
-other programs have unknown RAM dependencies. Coverage sums these counts across
-physical resources, including distinct original copies. It does not deduplicate
-separate shipped locations or establish consumer reachability.
+Resident metadata counts unique offsets per physical resource in
+`decoded_programs`, `initial_frame_programs` and `unresolved_programs`.
+For `initial-frame-verified`, the consumer reads the first cell without
+advancing the program. Edit its geometry through the cell document. Leave
+the selector, step pairs and unused operand intact.
+
+An unresolved span has `decode: unresolved-program` and
+`pack: preservation-only`. Inspect its `animation-reference` reason before
+editing neighboring data. Unknown RAM references can also leave
+`shared-program-impact` unresolved. Coverage counts each shipped copy.
 
 Qualified original US EMI types 6, 7, 8 and 10 have the physical kind
 `audio-owned-container`, with storage `vab-header`, `vab-body`,
@@ -179,7 +212,7 @@ is sound data or graphics-free. It does not establish bank pairing, loading,
 runtime residency, or SFX and vocal roles. The original type-8 handler at
 `0x801629F0` selects the audio slot's auxiliary destination. This establishes
 ownership without identifying all auxiliary bytes as ADSR data. Archive gaps
-and media streams retain their separate unresolved dispositions.
+and media streams retain separate ownership and coverage entries.
 
 Use `query INDEX --kind audio-owned-container` to inspect these resources.
 Coverage reports their container count and declared payload bytes separately;
@@ -190,10 +223,16 @@ editing.
 Use `query INDEX --records --kind animation-program` to find program records.
 Omit `--records` to query physical resources. Both scopes support `--source`,
 `--asset`, `--category`, `--storage`, `--kind`, `--palette`, `--animation`,
-`--dependency` and `--evidence`. Source matches substrings; other values match
-exactly. `--animation ID` matches the named program and its referenced cells.
-`--palette ID` matches the palette itself and any verified palette references.
-An unresolved draw CLUT does not create such a reference.
+`--dependency` and `--evidence`. Source matches substrings. Other filters
+require exact values. Use `--dependency source` to select records with a
+physical parent or pass the parent ID to select that parent's records. The
+`parent` field stores this source relationship. Dependency queries also match
+edge kinds and target IDs.
+
+`--animation ID` matches the named program and references to it.
+`--palette ID` matches the palette and records or resources that refer to it.
+A conditional link marks a possible draw source. Inspect its conditions and
+check upload order. An unresolved CLUT without a target cannot match an ID.
 
 `query INDEX --dependency glyph-layout` finds the conditional 8x12 glyph mapping
 for `FIRST.EMI` entry 3. The edge targets the original executable. It is
@@ -229,9 +268,11 @@ the physical resource, and `coordinate_source_sha256` binds the full byte array
 that owns the offset. `sha256` binds the exact record bytes.
 
 `decoded-bank` offsets address the decompressed bank, including its root table.
-They are not archive offsets. `entry-payload` offsets address the qualified raw
-bank, resident-bank or save-icon payload. The parent retains the archive offset
-and physical source hash.
+`file` offsets start at byte zero of the full original file, including
+the executable's 2048-byte header. For SLUS, subtract `0x80096800` from
+a loaded table address and add 2048 to obtain its file offset.
+`entry-payload` offsets start at the original payload. Use the parent to
+identify the file, original extent and hash.
 Image extents include only consumed header and stream bytes. Palette extents
 contain 64 bytes in sprite roots and 32 bytes in save-icon sources. Decoded program extents contain the header, steps and cell-offset table.
 Unresolved program extents include the entire immutable allocation up to the next
@@ -239,16 +280,15 @@ distinct program or group boundary.
 Cell extents contain the count byte and five bytes per part. Allocation tails
 remain opaque.
 
-Program-to-cell dependencies are verified structural table references. Cell-to-program
-dependencies let a cell identify the programs that reference it. These
-edges do not establish execution, selection domains, image residency, draw CLUTs,
-texture pages or upload order. Selection tails outside the qualified field-route
-slots remain opaque.
-The save-icon frame-to-palette references follow the original header producer.
-A palette query returns the palette and its three source frames. Each original
-archive copy retains its own IDs. These source relationships do not establish
-BIOS timing or edited display. Record edits remain subject to the parent
-package's supported edit rules.
+Program and cell links describe structural references in both directions.
+Where a first matching definition or a selection identifies a source, the
+catalog carries candidate texture and palette links through the group,
+program and cell. The active selector and upload order determine what the
+game draws. The selection tail outside the exported slots remains opaque.
+Save-icon frame-to-palette references follow the original
+header producer. Each archive copy retains its own IDs. A directory reader
+can display the stored frames without establishing BIOS timing. Record
+edits follow the parent package's supported edit rules.
 
 The separate [`bof3.texture-ranges/v1` protocol](byte-ranges.md) supplies reviewed
 physical fields to consumers such as the text tool. Logical record extents do
@@ -256,22 +296,26 @@ not automatically qualify physical bytes. Consumers validate source, entry and
 payload identities, evidence and bounds, and include the owner identity in
 their retained-index fingerprints. See the [ranges commands](../README.md#qualified-byte-ranges).
 
-Coverage schema `bof3.textures-coverage/v3` reports physical resources separately
-from logical records and their kinds. Each category has `physical_resources`
-and `logical_records`, sorted and deduplicated by ID, with
-`physical_resource_count` and `logical_record_count` respectively. Each member
-retains its source, entry, extent, hash, evidence status, evidence references and
-dependencies. Physical members retain their findings; logical members retain
-their parent, coordinate space and coordinate-source hash. The release and
-qualified inventory remain identified by the coverage report.
+## Coverage
 
-These lists expose existing catalog assignments. Structural record evidence does
-not prove category enumeration or consumer coverage. Category dispositions remain
-`unresolved`, including categories with no members; an empty list does not prove
-absence. Logical extents may overlap, so their sizes must not be added to physical
-source bytes. Strict coverage still fails while logical enumeration, game roles,
-consumer bindings or runtime acceptance remain incomplete. Old indexes and
-packages must be regenerated with the current executable.
+`bof3.textures-coverage/v4` separates physical files and entries from logical
+views. Each category lists sorted unique IDs in `physical_resources` and
+`logical_records` with corresponding counts. Look up an ID in
+`physical.ranges` or `logical.ranges` for the source extent, hash and evidence.
+Query the index for the associated dependencies and uses. Overlapping logical
+records do not add to the physical byte count.
+
+The disposition is `present` for a category with identified members, `unknown`
+for an empty category and `unresolved` for `unclassified-graphics`. An empty
+filter result cannot prove absence. For a complete input,
+`physical.regional_screen_check` reports the narrower US inventory comparison
+with the European `WARNING.EMI` layout.
+
+Inspect `blockers`, `unresolved_dependencies` and `runtime.consumer_families`
+before relying on an edit. Each `runtime.observations` item names an original
+and edited payload, archive hashes and a bounded consumer check. Strict
+coverage fails while any required evidence remains incomplete. Regenerate
+older indexes and packages with the current executable.
 
 Catalog files and package manifests have a 512 MiB read limit. Each original
 source file keeps its separate 128 MiB limit. Readers refuse files above these limits and reads whose size changes. The larger document limit allows the full corpus to retain

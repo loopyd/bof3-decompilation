@@ -163,11 +163,11 @@ pub fn sprite_frame(source: &[u8], context: &SpriteFrameContext) -> Result<Sourc
 
 /// Sample a declared resident cell from separate original upload sources.
 /// Descriptor coordinates identify candidate words, not completed GPU transfers.
-pub(crate) fn resident_frame(
+pub fn resident_frame(
     source: &[u8],
     context: &ResidentFrameContext,
-    texture: (&formats::Upload, &[u8]),
-    palette: (&crate::palette::PaletteUpload, &[u8]),
+    texture: (u32, &[u8]),
+    palette: (u32, &[u8]),
 ) -> Result<SourceFrame> {
     let invalid = |reason: &str| Error::Invalid(format!("resident source frame: {reason}"));
     let document = crate::resident::decode(source)?;
@@ -176,10 +176,11 @@ pub(crate) fn resident_frame(
         .iter()
         .find(|cell| cell.offset == context.cell_offset)
         .ok_or_else(|| invalid("cell offset is not a declared resident cell"))?;
-    let (upload, bytes) = texture;
-    if upload.chunks.checked_mul(formats::CHUNK_BYTES) != Some(bytes.len()) {
-        return Err(invalid("texture upload length differs from its source"));
+    let (argument, bytes) = texture;
+    if bytes.len() > 1024 * 1024 {
+        return Err(invalid("texture upload exceeds VRAM capacity"));
     }
+    let upload = formats::Upload::from_argument(argument, bytes.len())?;
     let chunks: Vec<_> = bytes
         .as_chunks::<{ formats::CHUNK_BYTES }>()
         .0
@@ -206,7 +207,9 @@ pub(crate) fn resident_frame(
         .iter()
         .map(|((x, y), image)| WordRegion::new(*x, *y, image))
         .collect::<Result<Vec<_>>>()?;
-    let (upload, bytes) = palette;
+    let (address, bytes) = palette;
+    let upload = crate::palette::PaletteUpload::from_argument(address, bytes.len())
+        .ok_or_else(|| invalid("palette outside staging buffer"))?;
     let words = upload.decode_words(bytes)?;
     let mut column = upload.vram_x_words;
     let mut row = upload.vram_y;

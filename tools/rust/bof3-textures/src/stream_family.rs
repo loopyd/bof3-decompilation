@@ -8,7 +8,6 @@ use crate::{
 };
 
 /// The default save record selected by an original field-party identifier.
-/// This does not identify an age, action, direction or current mutable name.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct PartyRecord {
@@ -16,6 +15,28 @@ pub struct PartyRecord {
     pub selector_id: u8,
     pub record_index: u8,
     pub default_name: String,
+    pub visual_variant: String,
+}
+
+pub(crate) fn party_record(root: usize, ids: [u8; 3]) -> PartyRecord {
+    let selector_id = ids[root];
+    let record_index = PARTY_RECORDS[usize::from(selector_id)];
+    let visual_variant = match selector_id {
+        0 | 1 => "child",
+        4 if ids.contains(&3) => "early-purple-outfit",
+        4 => "later-brown-outfit",
+        7 | 8 => "adult",
+        9 => "child-wrapped",
+        10 => "whelp",
+        _ => "standard",
+    };
+    PartyRecord {
+        root: root as u8,
+        selector_id,
+        record_index,
+        default_name: DEFAULT_NAMES[usize::from(record_index)].into(),
+        visual_variant: visual_variant.into(),
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -41,7 +62,7 @@ struct Family {
     lbas: [u32; 19],
 }
 
-const SELECTORS: [[u8; 3]; 19] = [
+pub(crate) const SELECTORS: [[u8; 3]; 19] = [
     [0, 1, 2],
     [0, 1, 5],
     [0, 1, 6],
@@ -148,6 +169,32 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
                 if has_exe { "The original EXE is captured." } else { "The original EXE is not captured in this input." },
             ),
         });
+        if request.family != 0 {
+            if resource.battle_request.is_some() {
+                request.party_records = Some(std::array::from_fn(|root| {
+                    party_record(root, request.selector_ids)
+                }));
+                let (condition, site) = if request.family == 1 {
+                    ("clear", "0x80197BB8")
+                } else {
+                    ("set", "0x80197BA8")
+                };
+                resource.evidence.push(format!(
+                    "GAME#0@0x80197B84,{site},0x80197BC0:encounter-party-bank"
+                ));
+                resource.dependencies.push(Dependency {
+                    kind: "encounter-load".into(),
+                    target: Some(game.clone()),
+                    status: if has_game { "conditional" } else { "unresolved" }.into(),
+                    reason: format!(
+                        "If the encounter requests a bank and bit 1 of 0x801462EC is {condition}, GAME passes 0x80145024 masked with 0x7F to family {}. Hint {} requests slot {}.",
+                        request.family, request.index, request.slot
+                    ),
+                });
+            }
+            resource.stream_request = Some(request);
+            continue;
+        }
         resource.dependencies.push(Dependency {
             kind: "root-selection".into(),
             target: Some(game.clone()),
@@ -201,21 +248,13 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
             status: "unresolved".into(),
             reason: "The header declares destination 0x8003b800. Type-0 and type-1 writes can share it; transfer order, overwrites and active draw-time bytes are not established by a request.".into(),
         });
-        if request.family == 0
-            && resource
-                .sprite_bank
-                .as_ref()
-                .is_some_and(|bank| bank.roots == 3)
+        if resource
+            .sprite_bank
+            .as_ref()
+            .is_some_and(|bank| bank.roots == 3)
         {
             request.party_records = Some(std::array::from_fn(|root| {
-                let selector_id = request.selector_ids[root];
-                let record_index = PARTY_RECORDS[usize::from(selector_id)];
-                PartyRecord {
-                    root: root as u8,
-                    selector_id,
-                    record_index,
-                    default_name: DEFAULT_NAMES[usize::from(record_index)].into(),
-                }
+                party_record(root, request.selector_ids)
             }));
             resource.categories = vec!["field-character".into()];
             resource.evidence.extend([
@@ -223,10 +262,11 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
                 "SLUS_004.22@0x80181B10:identifier-to-party-record".into(),
                 "BIN/ETC/START.EMI#8@0x801D15C0:default-record-initializer".into(),
                 "BIN/ETC/STATUS.EMI#0@0x801D15C0:identical-default-record-initializer".into(),
+                "US PL roots: visual_variant inferred from matching root bytes and selector-zero, palette-zero source frames".into(),
             ]);
             for edge in &mut resource.dependencies {
                 if edge.kind == "game-role" {
-                    edge.reason = "The field-party record use is qualified. Age and form labels, actions, directions and complete consumer uses remain unresolved.".into();
+                    edge.reason = "Field-party records and conditional routes are qualified. Visual variants describe original artwork. Current state and other actions remain unresolved.".into();
                 }
             }
             resource.dependencies.push(Dependency {
@@ -252,7 +292,8 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
                     kind: "party-record".into(),
                     target: Some(resource.id.clone()),
                     status: "conditional".into(),
-                    reason: "The parent bank's party_records maps root ordinals to field-party default records. This stored record belongs to that bank; the mapping does not establish its active root, action, direction, execution or appearance.".into(),
+                    reason: "Parent party_records label root ordinals by default record and visual variant."
+                        .into(),
                 });
             }
         }
@@ -310,7 +351,14 @@ fn annotate_entry_order(resources: &mut [Resource], has_exe: bool) {
                 "SLUS_004.22@0x80162C14:entry-copy-destination".into(),
             ]);
         }
-        resources[clear_index].uses.push(bank);
+        let prefix = &mut resources[clear_index];
+        prefix.kind = "battle-bank-prefix".into();
+        prefix.storage = "zero-filled-transfer".into();
+        prefix.decode = "zero-fill-verified".into();
+        prefix.evidence_status = "consumer-qualified".into();
+        prefix.categories = vec!["battle-character".into()];
+        prefix.findings = vec!["The later bank targets the same RAM. Prefix bytes are fixed and do not establish a separate texture.".into()];
+        prefix.uses.push(bank);
         resources[bank_index].dependencies.push(Dependency {
             kind: "entry-order".into(),
             target: Some(clear),

@@ -1,5 +1,5 @@
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
 };
 
@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v9";
+pub const SCHEMA: &str = "bof3.textures-index/v10";
 pub const MAX_INDEX_BYTES: u64 = 512 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -56,6 +56,10 @@ pub fn categories() -> Vec<Category> {
             "Textured battle, spell, and field effects",
         ),
         ("font", "Glyphs, digits, and symbols"),
+        (
+            "procedural-effect",
+            "Untextured effect primitives produced by game code",
+        ),
         (
             "interface",
             "Windows, icons, cursors, labels, and HUD graphics",
@@ -117,9 +121,13 @@ pub struct Resource {
     pub bank: Option<bank::Info>,
     pub sprite_bank: Option<sprite_bank::Info>,
     pub stream_request: Option<stream_family::Request>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub battle_request: Option<crate::battle::Request>,
     pub resident_animation: Option<resident::Info>,
     pub area_surface: Option<area::Info>,
     pub sprite_definitions: Option<sprite_definition::Info>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub object_quads: Vec<usize>,
     pub save_icon: Option<save_icon::Info>,
     pub findings: Vec<String>,
 }
@@ -160,13 +168,29 @@ pub fn interpretation_hash() -> String {
             include_str!("animation.rs"),
             include_str!("resident.rs"),
             include_str!("area.rs"),
+            include_str!("artwork.rs"),
             include_str!("cell.rs"),
             include_str!("sprite_bank.rs"),
             include_str!("sprite_definition.rs"),
             include_str!("stream_family.rs"),
             include_str!("aliases.rs"),
             include_str!("interface.rs"),
+            include_str!("atlas.rs"),
+            include_str!("minigame.rs"),
+            include_str!("screen.rs"),
             include_str!("field.rs"),
+            include_str!("scene.rs"),
+            include_str!("object.rs"),
+            include_str!("controller.rs"),
+            include_str!("lookup.rs"),
+            include_str!("encounter.rs"),
+            include_str!("battle.rs"),
+            include_str!("boss.rs"),
+            include_str!("effects.rs"),
+            include_str!("coverage.rs"),
+            include_str!("runtime.rs"),
+            include_str!("environment.rs"),
+            include_str!("world.rs"),
             include_str!("media.rs"),
             include_str!("save_icon.rs"),
             include_str!("ranges/mod.rs"),
@@ -189,6 +213,7 @@ fn annotate_sprite(resource: &mut Resource, document: &sprite_bank::Document, st
     resource.decode = "images-palettes-programs-and-cells-verified".into();
     resource.pack = "fixed-record-edits-verified".into();
     resource.sprite_bank = Some(document.info());
+    resource.battle_request = crate::battle::request(resource);
     if document.roots.len() == 3 {
         resource
             .evidence
@@ -254,6 +279,8 @@ pub fn build_from(
             )));
         }
         if let Some(count) = file.emi_entries {
+            let first_resource = resources.len();
+            let first_record = records.len();
             let image = ArchiveImage::from_bytes(bytes)?;
             if image.version() != 1 || image.entries().len() != count {
                 return Err(Error::Invalid(format!(
@@ -286,9 +313,11 @@ pub fn build_from(
                     bank: None,
                     sprite_bank: None,
                     stream_request: None,
+                    battle_request: None,
                     resident_animation: None,
                     area_surface: None,
                     sprite_definitions: None,
+                    object_quads: Vec::new(),
                     save_icon: None,
                     findings: vec!["logical records and consumers have not been enumerated".into()],
                 };
@@ -384,9 +413,9 @@ pub fn build_from(
                         )));
                     }
                     resource.kind = "area-surface-metadata".into();
-                    resource.categories = vec!["unclassified-graphics".into()];
+                    resource.categories = vec!["area-terrain".into()];
                     resource.storage = "area-cell-packed-words".into();
-                    resource.decode = "direct-cell-coordinate-fields-verified".into();
+                    resource.decode = "grid-and-feature-coordinate-fields-verified".into();
                     resource.pack = "selected-packed-word-edits-verified".into();
                     resource.evidence_status = "consumer-qualified".into();
                     resource.evidence.extend([
@@ -405,7 +434,7 @@ pub fn build_from(
                         ),
                         (
                             "surface-consumers",
-                            "direct cells do not enumerate sequential records, complete table allocations, vertices or all runtime uses",
+                            "wall allocation, feature visibility, other mesh paths and runtime uses remain conditional",
                         ),
                     ] {
                         resource.dependencies.push(Dependency {
@@ -415,7 +444,7 @@ pub fn build_from(
                             reason: reason.into(),
                         });
                     }
-                    resource.findings = vec!["only original nonzero cell-selected packed words are editable; headers, cell IDs, coordinate tables and unclaimed bytes remain immutable".into()];
+                    resource.findings = vec!["Only selected floor, wall and feature texture words and bounded transfer ticks are editable. Heights, vertices, anchors, coordinates and unclaimed bytes stay immutable.".into()];
                     resource.area_surface = Some(document.info(payload)?);
                     records.extend(record::area_records(&resource, payload, &document)?);
                 }
@@ -431,7 +460,7 @@ pub fn build_from(
                         )));
                     }
                     resource.kind = "save-icon-source".into();
-                    resource.categories = vec!["save-icon".into(), "unclassified-graphics".into()];
+                    resource.categories = vec!["save-icon".into()];
                     resource.storage = "embedded-4bit-save-icons".into();
                     resource.decode = "three-index-planes-and-palette-verified".into();
                     resource.pack = "fixed-image-ranges-verified".into();
@@ -451,7 +480,7 @@ pub fn build_from(
                     resource.dependencies.push(Dependency {
                         kind: "save-header-consumer".into(), target: None,
                         status: "unresolved".into(),
-                        reason: "generated original save header, physical source loading, BIOS animation timing and edited display have not been observed".into(),
+                        reason: "Host-directed producer calls and memory-card icon decoding leave natural save flow and BIOS animation timing unresolved.".into(),
                     });
                     resource
                         .uses
@@ -507,8 +536,11 @@ pub fn build_from(
                 } else {
                     None
                 };
+                let effect_bank = crate::effects::is_bank(&resource);
                 if entry.file_type == 0
-                    && (entry.ram_ptr == 0x800d_3800 || battle_resident_consumer.is_some())
+                    && (entry.ram_ptr == 0x800d_3800
+                        || battle_resident_consumer.is_some()
+                        || effect_bank)
                 {
                     match resident::decode(payload) {
                         Ok(document) => {
@@ -516,16 +548,20 @@ pub fn build_from(
                             resource.categories = vec!["unclassified-graphics".into()];
                             resource.storage = "us-resident-animation".into();
                             let info = document.info();
-                            resource.decode = if info.unresolved_programs == 0 {
-                                "forward-programs-and-cell-records-verified"
-                            } else {
+                            resource.decode = if info.unresolved_programs != 0 {
                                 "partial-forward-programs-and-cell-records"
+                            } else if info.initial_frame_programs != 0 {
+                                "forward-programs-static-selectors-and-cells-verified"
+                            } else {
+                                "forward-programs-and-cell-records-verified"
                             }
                             .into();
-                            resource.pack = if info.unresolved_programs == 0 {
-                                "forward-steps-and-cell-records-verified"
-                            } else {
+                            resource.pack = if info.unresolved_programs != 0 {
                                 "decoded-programs-and-cell-records-only"
+                            } else if info.initial_frame_programs != 0 {
+                                "playable-steps-and-menu-cells-verified"
+                            } else {
+                                "forward-steps-and-cell-records-verified"
                             }
                             .into();
                             resource.resident_animation = Some(info);
@@ -551,9 +587,11 @@ pub fn build_from(
                                 "SLUS_004.22@0x8017F53C:cell-dimensions".into(),
                             ]);
                             if let Some(consumer) = battle_resident_consumer {
-                                resource.evidence.push("emi/battle/battle/03@0x801E6C84:conditional-F0800-base-dispatch-and-constant-D3800-write-after-return".into());
-                                resource.dependencies.push(Dependency { kind: "consumer-selection".into(), target: Some(consumer), status: "unresolved".into(),
-                                    reason: "the original common code conditionally writes 0x800F0800 to 0x801459F0 around a callback; callback selection, path reachability and use by the resident renderer remain unproved".into() });
+                                resource.evidence.push("0x801E6758,0x801E6CE4,0x800AD2A8,0x800AD6D8:install-0x800F0800".into());
+                                resource.dependencies.push(Dependency { kind: "consumer-selection".into(), target: Some(consumer), status: "conditional".into(),
+                                    reason: "The battle callbacks install this resident base and then write 0x800D3800. Group, animation and draw state depend on the selected callback.".into() });
+                            } else if effect_bank {
+                                crate::effects::bank(&mut resource);
                             } else {
                                 resource.evidence.push(
                                     "SLUS_004.22@0x8014EBB8:resident-base-initialization".into(),
@@ -737,8 +775,23 @@ pub fn build_from(
                         });
                     }
                 }
+                crate::media::text(&mut resource);
+                crate::media::map_tables(&mut resource);
+                records.extend(crate::effects::dispatch(&mut resource, payload)?);
+                records.extend(crate::effects::primitives(&mut resource, payload)?);
+                records.extend(crate::boss::tables(&mut resource, payload)?);
+                records.extend(crate::lookup::records(&mut resource, payload)?);
+                records.extend(crate::atlas::records(&mut resource, payload)?);
+                records.extend(crate::minigame::records(&mut resource, payload)?);
+                records.extend(crate::screen::records(&mut resource, payload)?);
                 resources.push(resource);
             }
+            let added = crate::scene::annotate(
+                &image,
+                &mut resources[first_resource..],
+                &mut records[first_record..],
+            )?;
+            records.extend(added);
         } else {
             let findings = vec![
                 "embedded, generated, or media-owned graphics disposition is unresolved".into(),
@@ -766,18 +819,27 @@ pub fn build_from(
                 bank: None,
                 sprite_bank: None,
                 stream_request: None,
+                battle_request: None,
                 resident_animation: None,
                 area_surface: None,
                 sprite_definitions: None,
+                object_quads: Vec::new(),
                 save_icon: None,
                 findings,
             };
             crate::media::annotate(&mut resource);
+            records.extend(crate::lookup::party_actions(&mut resource, &bytes)?);
             resources.push(resource);
         }
     }
     crate::interface::annotate(&mut resources)?;
+    crate::atlas::associate(&mut resources, &mut records)?;
+    crate::minigame::associate(&mut resources, &mut records);
+    crate::screen::associate(&mut resources, &mut records)?;
     stream_family::annotate(&mut resources, &mut records);
+    crate::battle::annotate(&mut resources, &mut records);
+    crate::effects::annotate(&mut resources, &mut records);
+    crate::boss::associate(&mut resources, &mut records)?;
     annotate_area_requests(&mut resources);
     annotate_definition_groups(
         &mut resources,
@@ -798,6 +860,79 @@ pub fn build_from(
         resources,
         records,
     })
+}
+
+fn annotate_draw_sources(records: &mut [Record], slots: &BTreeMap<String, usize>) {
+    let mut sources = vec![BTreeSet::new(); records.len()];
+    for (slot, r) in records.iter().enumerate() {
+        let links: &[&str] = match r.binding.as_deref() {
+            Some(record::Binding::SpriteDefinition {
+                first_match: true, ..
+            }) => &["resident-group"],
+            Some(
+                record::Binding::FieldSelection { .. } | record::Binding::BattleSelection { .. },
+            ) => &["animation", "image"],
+            Some(record::Binding::BattleResident { .. }) => {
+                sources[slot].insert(slot);
+                continue;
+            }
+            _ => continue,
+        };
+        for edge in &r.dependencies {
+            if links.contains(&edge.kind.as_str())
+                && let Some(index) = edge.target.as_ref().and_then(|id| slots.get(id))
+            {
+                sources[*index].insert(slot);
+            }
+        }
+    }
+    for kind in ["resident-group", "animation-program"] {
+        for (slot, r) in records.iter().enumerate() {
+            if r.kind != kind || sources[slot].is_empty() {
+                continue;
+            }
+            let selectors = sources[slot].clone();
+            for edge in &r.dependencies {
+                if matches!(edge.kind.as_str(), "animation" | "cell" | "metadata-cell")
+                    && let Some(index) = edge.target.as_ref().and_then(|id| slots.get(id))
+                {
+                    sources[*index].extend(&selectors);
+                }
+            }
+        }
+    }
+    for (slot, selectors) in sources.into_iter().enumerate() {
+        if selectors.is_empty() || selectors.contains(&slot) {
+            continue;
+        }
+        let mut inputs = BTreeSet::new();
+        for selector in selectors {
+            for edge in &records[selector].dependencies {
+                let kind = match edge.kind.as_str() {
+                    "palette" => "palette",
+                    "texture-source" | "image" => "texture-source",
+                    _ => continue,
+                };
+                if let Some(id) = &edge.target
+                    && id != &records[slot].id
+                {
+                    inputs.insert((kind, id.clone()));
+                }
+            }
+        }
+        let record = &mut records[slot];
+        for (kind, id) in inputs {
+            record
+                .dependencies
+                .retain(|edge| edge.target.is_some() || edge.kind != kind);
+            crate::scene::link(
+                record,
+                kind,
+                Some(id),
+                "Only under the linked draw selection and matching upload.".into(),
+            );
+        }
+    }
 }
 
 fn annotate_definition_groups(
@@ -841,6 +976,20 @@ fn annotate_definition_groups(
                     )
                 })?;
                 records[target_slot].uses.push(definition.clone());
+                if matches!(
+                    records[slot].binding.as_deref(),
+                    Some(record::Binding::SpriteDefinition {
+                        first_match: true,
+                        ..
+                    })
+                ) {
+                    crate::scene::link(
+                        &mut records[target_slot],
+                        "sprite-definition",
+                        Some(definition.clone()),
+                        "This first-match definition addresses the group under the normal AREA base. Its page and reset CLUT are candidates for each referenced program and cell.".into(),
+                    );
+                }
                 resources[resource_slots[resident]]
                     .uses
                     .push(definition.clone());
@@ -868,6 +1017,17 @@ fn annotate_definition_groups(
             });
         }
     }
+    let requests = crate::lookup::associate(records, &record_slots);
+    crate::scene::propagate_requests(
+        resources,
+        records,
+        &requests,
+        &resource_slots,
+        &record_slots,
+    )?;
+    let copies = crate::artwork::associate(resources, records, &resource_slots, &record_slots);
+    crate::scene::propagate_requests(resources, records, &copies, &resource_slots, &record_slots)?;
+    annotate_draw_sources(records, &record_slots);
     for resource in resources {
         resource.uses.sort();
         resource.uses.dedup();
@@ -995,6 +1155,7 @@ pub struct Filter<'a> {
 
 pub struct QueryFields<'a> {
     pub(crate) id: &'a str,
+    pub(crate) parent: Option<&'a str>,
     pub(crate) source: &'a str,
     pub(crate) categories: &'a [String],
     pub(crate) storage: &'a str,
@@ -1013,6 +1174,7 @@ impl Queryable for Resource {
     fn query_fields(&self) -> QueryFields<'_> {
         QueryFields {
             id: &self.id,
+            parent: None,
             source: &self.source,
             categories: &self.categories,
             storage: &self.storage,
@@ -1049,9 +1211,12 @@ impl Filter<'_> {
                 .is_none_or(|value| resource.evidence_status == value)
             && self.dependency.is_none_or(|value| {
                 resource
-                    .dependencies
-                    .iter()
-                    .any(|edge| edge.kind == value || edge.target.as_deref() == Some(value))
+                    .parent
+                    .is_some_and(|parent| value == "source" || value == parent)
+                    || resource
+                        .dependencies
+                        .iter()
+                        .any(|edge| edge.kind == value || edge.target.as_deref() == Some(value))
             })
             && self.palette.is_none_or(|value| {
                 (resource.is_palette && resource.id == value) || has_reference("palette", value)
@@ -1062,101 +1227,4 @@ impl Filter<'_> {
     }
 }
 
-fn category_coverage(index: &Index, category: &Category) -> serde_json::Value {
-    let physical_resources: BTreeMap<_, _> = index
-        .resources
-        .iter()
-        .filter(|resource| resource.categories.contains(&category.id))
-        .map(|resource| {
-            (
-                &resource.id,
-                serde_json::json!({
-                    "id": resource.id,
-                    "source": resource.source,
-                    "entry": resource.entry,
-                    "offset": resource.offset,
-                    "size": resource.size,
-                    "sha256": resource.sha256,
-                    "evidence_status": resource.evidence_status,
-                    "evidence": resource.evidence,
-                    "findings": resource.findings,
-                    "dependencies": resource.dependencies,
-                }),
-            )
-        })
-        .collect();
-    let logical_records: BTreeMap<_, _> = index
-        .records
-        .iter()
-        .filter(|record| record.categories.contains(&category.id))
-        .map(|record| {
-            (
-                &record.id,
-                serde_json::json!({
-                    "id": record.id,
-                    "parent": record.parent,
-                    "source": record.source,
-                    "entry": record.entry,
-                    "coordinate_space": record.coordinate_space,
-                    "coordinate_source_sha256": record.coordinate_source_sha256,
-                    "offset": record.offset,
-                    "size": record.size,
-                    "sha256": record.sha256,
-                    "evidence_status": record.evidence_status,
-                    "evidence": record.evidence,
-                    "dependencies": record.dependencies,
-                }),
-            )
-        })
-        .collect();
-    serde_json::json!({
-        "id": category.id,
-        "disposition": "unresolved",
-        "physical_resource_count": physical_resources.len(),
-        "logical_record_count": logical_records.len(),
-        "physical_resources": physical_resources.into_values().collect::<Vec<_>>(),
-        "logical_records": logical_records.into_values().collect::<Vec<_>>(),
-    })
-}
-
-pub fn coverage(index: &Index) -> serde_json::Value {
-    let raw = index
-        .resources
-        .iter()
-        .filter(|resource| resource.upload.is_some())
-        .count();
-    let record_kinds = ["bank-image", "palette-record", "animation-program", "sprite-cell", "save-icon-frame"].into_iter().map(|kind| serde_json::json!({"kind": kind, "records": index.records.iter().filter(|record| record.kind == kind).count()})).collect::<Vec<_>>();
-    let blockers = vec![
-        "logical resource and consumer enumeration is incomplete",
-        "category mappings and dependencies are unresolved",
-        "edited and runtime acceptance remains incomplete",
-    ];
-    serde_json::json!({
-        "schema": "bof3.textures-coverage/v3", "release": index.release,
-        "full_support": false,
-        "physical": {"resources": index.resources.len(), "files": index.files.len(), "emi_entries": index.files.iter().filter_map(|file| file.emi_entries).sum::<usize>(),
-            "qualified_original_corpus": index.is_tree,
-            "inventory_matches_qualification": true,
-            "inventory_sha256": index.inventory_sha256},
-        "logical": {"complete": false, "records": index.records.len(),
-            "audio_owned_containers": index.resources.iter().filter(|resource| resource.kind == "audio-owned-container").count(),
-            "audio_owned_container_bytes": index.resources.iter().filter(|resource| resource.kind == "audio-owned-container").map(|resource| resource.size).sum::<u64>(),
-            "record_kinds": record_kinds,
-            "record_byte_accounting": "logical extents can overlap; physical bytes are counted only by the input inventory",
-            "raw_uploads": raw,
-            "palette_banks": index.resources.iter().filter(|resource| resource.palette_upload.is_some()).count(),
-            "decoded_compressed_banks": index.resources.iter().filter(|resource| resource.bank.is_some()).count(),
-            "sprite_banks": index.resources.iter().filter(|resource| resource.sprite_bank.is_some()).count(),
-            "resident_animation_banks": index.resources.iter().filter(|resource| resource.resident_animation.is_some()).count(),
-            "area_surface_sources": index.resources.iter().filter(|resource| resource.area_surface.is_some()).count(),
-            "decoded_resident_programs": index.resources.iter().filter_map(|resource| resource.resident_animation.as_ref()).map(|info| info.decoded_programs).sum::<usize>(),
-            "unresolved_resident_programs": index.resources.iter().filter_map(|resource| resource.resident_animation.as_ref()).map(|info| info.unresolved_programs).sum::<usize>(),
-            "save_icon_sources": index.resources.iter().filter(|resource| resource.save_icon.is_some()).count(),
-            "unresolved_resources": index.resources.iter().filter(|resource| !resource.findings.is_empty()).map(|resource| &resource.id).collect::<Vec<_>>()},
-        "categories": index.categories.iter().map(|category| category_coverage(index, category)).collect::<Vec<_>>(),
-        "unresolved_dependencies": index.resources.iter().flat_map(|resource| resource.dependencies.iter().filter(|edge| edge.status != "verified").map(|edge| serde_json::json!({"resource": resource.id, "dependency": edge})))
-            .chain(index.records.iter().flat_map(|record| record.dependencies.iter().filter(|edge| edge.status != "verified").map(|edge| serde_json::json!({"resource": record.id, "dependency": edge})))).collect::<Vec<_>>(),
-        "runtime": {"status": "unobserved", "consumer_families": []},
-        "blockers": blockers
-    })
-}
+pub use crate::coverage::coverage;

@@ -41,6 +41,35 @@ pub struct Cell {
     pub parts: Vec<Part>,
 }
 
+pub(crate) fn decode_cell(source: &[u8], offset: usize, end: usize) -> Result<Cell> {
+    let bytes = source
+        .get(offset..end)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| invalid("cell lies outside its source"))?;
+    let count = usize::from(bytes[0]);
+    let record_end = 1 + count * 5;
+    if record_end > bytes.len() {
+        return Err(invalid(&format!(
+            "cell at byte {offset} has {count} parts beyond its extent"
+        )));
+    }
+    let parts = bytes[1..record_end]
+        .as_chunks::<5>()
+        .0
+        .iter()
+        .map(|bytes| Part {
+            size_code: bytes[0] & 15,
+            horizontal_flip: bytes[0] & 0x80 != 0,
+            opaque_flags: bytes[0] & 0x70,
+            x: bytes[1] as i8,
+            y: bytes[2] as i8,
+            u: bytes[3],
+            v: bytes[4],
+        })
+        .collect();
+    Ok(Cell { offset, end, parts })
+}
+
 pub(crate) fn decode_cells(
     source: &[u8],
     offset: usize,
@@ -49,6 +78,7 @@ pub(crate) fn decode_cells(
     cells: &mut BTreeMap<usize, Cell>,
 ) -> Result<()> {
     let table = offset + 2 + program.steps().len() * 2;
+    let metadata_end = table + program.cell_offsets().len() * 2;
     let starts: BTreeSet<_> = program
         .cell_offsets()
         .iter()
@@ -57,6 +87,7 @@ pub(crate) fn decode_cells(
             program
                 .metadata_cells()
                 .iter()
+                .filter(|alias| alias.cell_offset < metadata_end)
                 .map(|alias| alias.cell_offset),
         )
         .collect();
@@ -68,28 +99,28 @@ pub(crate) fn decode_cells(
             }
             continue;
         }
-        let count = usize::from(source[offset]);
-        let record_end = offset + 1 + count * 5;
-        if record_end > end {
-            return Err(invalid(&format!(
-                "cell at byte {offset} has {count} parts beyond its extent"
-            )));
+        cells.insert(offset, decode_cell(source, offset, end)?);
+    }
+    for alias in program
+        .metadata_cells()
+        .iter()
+        .filter(|alias| alias.cell_offset >= metadata_end)
+    {
+        let address = alias.cell_offset;
+        if !cells.range(..address).next_back().is_some_and(|(_, cell)| {
+            address < cell.offset + 1 + cell.parts.len() * 5 && address < cell.end
+        }) || alias.part_count != 0
+        {
+            return Err(invalid("zero-part alias is outside its declared host cell"));
         }
-        let parts = source[offset + 1..record_end]
-            .as_chunks::<5>()
-            .0
-            .iter()
-            .map(|bytes| Part {
-                size_code: bytes[0] & 15,
-                horizontal_flip: bytes[0] & 0x80 != 0,
-                opaque_flags: bytes[0] & 0x70,
-                x: bytes[1] as i8,
-                y: bytes[2] as i8,
-                u: bytes[3],
-                v: bytes[4],
-            })
-            .collect();
-        cells.insert(offset, Cell { offset, end, parts });
+        cells.insert(
+            address,
+            Cell {
+                offset: address,
+                end: address + 1,
+                parts: Vec::new(),
+            },
+        );
     }
     Ok(())
 }
