@@ -24,6 +24,8 @@ def run(args: argparse.Namespace) -> int:
         )
         for row in result["records"]:
             emit_json(row)
+        for family in result.get("invocation_families", ()):
+            emit_json(family)
         if "profiles" in result:
             emit_text("profiles=" + json.dumps(result["profiles"], sort_keys=True))
         if "consumers" in result:

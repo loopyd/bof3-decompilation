@@ -20,6 +20,7 @@ from harness.domain.inspection import InspectionScope
 from harness.domain.layout import parse_splat_layout
 from harness.domain.manifests import load_target_manifests
 from harness.domain.registry import resolve_function
+from .families import InvocationFamilies
 from .opportunities import relationship_rows
 
 
@@ -66,10 +67,10 @@ def list_report(root: Path, target: str, *, limit: int | None = None) -> dict:
     target = _target(root, target)
     if limit is not None and limit < 1:
         raise ValueError("listing requires a positive limit")
-    result = metadata.report(root, target, check=False)
+    result = metadata.report(root, target, check=False, measurement_limit=limit)
     result["operation"] = "combiner"
     profiles, findings = _profiles(root, result["records"])
-    facts = {}
+    families = InvocationFamilies(root, target)
     try:
         facts = relationship_rows(root, target)
         manifest = load_target_manifests(root)[target]
@@ -82,6 +83,7 @@ def list_report(root: Path, target: str, *, limit: int | None = None) -> dict:
             row["relationships"] = facts.get(address)
             boundary = boundaries.get(address)
             row["reviewed_size"] = boundary.virtual_size if boundary else None
+            families.add(row, boundary)
             if address is not None and address not in facts:
                 findings.append(
                     {
@@ -95,6 +97,10 @@ def list_report(root: Path, target: str, *, limit: int | None = None) -> dict:
         findings.append(
             {"status": "unavailable", "code": "relationships", "message": str(error)}
         )
+    groups = families.rows()
+    result["family_total"] = len(groups)
+    result["invocation_families"] = groups[:limit]
+    result["families_truncated"] = len(groups[:limit]) != len(groups)
     result["records"] = (
         result["records"] if limit is None else result["records"][:limit]
     )
@@ -111,7 +117,9 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
     root = root.resolve()
     target = _target(root, target)
     selected = InspectionScope(target=target).select(selectors)
-    scope = metadata.report(root, target, check=False, selectors=selectors)
+    scope = metadata.report(
+        root, target, check=False, selectors=selectors, measurement_limit=0
+    )
     consumers = set(selectors)
     findings = []
     if selected:

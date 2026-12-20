@@ -31,7 +31,7 @@ def relationship_rows(root: Path, target: str) -> dict[int, dict]:
             }
             for identity, address, source in functions
         }
-        for caller, callee, site in connection.ordered_call_rows():
+        for caller, callee, site in connection.target_call_rows(target):
             if caller in by_id:
                 facts[by_id[caller]]["callees"].append(
                     {"function": callee, "callsite": f"0x{site:08X}"}
@@ -50,6 +50,10 @@ def relationship_rows(root: Path, target: str) -> dict[int, dict]:
                             "name",
                             "source_path",
                             "source_line",
+                            "classification",
+                            "arguments",
+                            "generated",
+                            "use_context",
                         )
                     }
                 )

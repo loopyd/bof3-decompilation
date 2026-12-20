@@ -1000,11 +1000,14 @@ class ReverseIndexRepository(
             )
         ]
 
-    def ordered_call_rows(self) -> list[tuple[str, str, int]]:
+    def target_call_rows(self, target: str) -> list[tuple[str, str, int]]:
         return [
             (row["caller"], row["callee"], row["callsite"])
             for row in self.rows(
-                "SELECT caller,callee,callsite FROM calls ORDER BY caller,callee,callsite"
+                "WITH owned AS (SELECT id FROM functions WHERE target_id = ?) "
+                "SELECT caller,callee,callsite FROM calls "
+                "WHERE caller IN owned OR callee IN owned ORDER BY caller,callee,callsite",
+                (target,),
             )
         ]
 

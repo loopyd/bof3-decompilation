@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -17,6 +17,7 @@ from harness.domain.tags import SOURCE_TAG_RE, parse_behavior_tag, parse_progres
 from harness.common.io import repo_layout
 from harness.match._asm_resolve import object_path_for_source
 from harness.match.asm_diff import run_asm_diff_one
+from harness.match.grouped import compare_selected_members
 from harness.match.status_cache import MatchStatusCache, target_fingerprint
 from harness.repository.paths import status_cache_path
 
@@ -180,11 +181,54 @@ def _precompile(
         return
 
 
+def _compare_units(
+    root: Path,
+    manifest: TargetManifest,
+    records: list[dict],
+    boundaries: dict[int, SplatBoundary],
+) -> None:
+    units = defaultdict(list)
+    for record in records:
+        units[record["source"]].append(record)
+    ordinary = [unit[0] for unit in units.values() if len(unit) == 1]
+    _precompile(root, manifest, ordinary, boundaries)
+    for source, unit in units.items():
+        if len(unit) == 1:
+            _compare(root, manifest, unit[0], boundaries)
+            continue
+        try:
+            if any(row["findings"] or row["address"] is None for row in unit):
+                raise ValueError("group contains invalid member metadata")
+            requests = [
+                _request_for_source(
+                    root, root / source, int(row["address"], 16), manifest
+                )
+                for row in unit
+            ]
+            results = compare_selected_members(requests, layout=repo_layout(root))
+            if set(results) != {request.address for request in requests}:
+                raise ValueError("incomplete grouped comparison")
+        except ProcessCleanupError:
+            raise
+        except (OSError, RuntimeError, ValueError) as error:
+            for record in unit:
+                record["measurement"] = {"state": "unavailable", "reason": str(error)}
+                record["findings"].append(
+                    _finding(record, "native", str(error), unavailable=True)
+                )
+            continue
+        for record in unit:
+            _compare(
+                root, manifest, record, boundaries, results[int(record["address"], 16)]
+            )
+
+
 def _compare(
     root: Path,
     manifest: TargetManifest,
     record: dict,
     boundaries: dict[int, SplatBoundary],
+    result: dict | None = None,
 ) -> None:
     if record["findings"] or record["address"] is None:
         return
@@ -208,8 +252,11 @@ def _compare(
         )
         return
     try:
-        request = _request_for_source(root, root / record["source"], address, manifest)
-        result = run_asm_diff_one(request, layout=repo_layout(root))
+        if result is None:
+            request = _request_for_source(
+                root, root / record["source"], address, manifest
+            )
+            result = run_asm_diff_one(request, layout=repo_layout(root))
     except ProcessCleanupError:
         raise
     except (OSError, RuntimeError, ValueError) as error:
@@ -265,6 +312,7 @@ def report(
     check: bool = False,
     selectors: tuple[str, ...] = (),
     limit: int | None = None,
+    measurement_limit: int | None = None,
     manifests: dict[str, TargetManifest] | None = None,
 ) -> dict:
     """Require a target and retain full findings even when presentation is limited."""
@@ -323,9 +371,7 @@ def report(
             if len(boundaries) != len(layout.boundaries):
                 raise ValueError("reviewed layout has duplicate boundary addresses")
             before = target_fingerprint(root, manifest)
-            _precompile(root, manifest, records, boundaries)
-            for record in records:
-                _compare(root, manifest, record, boundaries)
+            _compare_units(root, manifest, records, boundaries)
             changed = target_fingerprint(root, manifest) != before
             for record in records:
                 if changed:
@@ -362,7 +408,12 @@ def report(
                 )
                 record["measurement"] = {"state": "unavailable", "reason": str(error)}
     else:
-        _cached(root, manifest, records, limit)
+        _cached(
+            root,
+            manifest,
+            records,
+            limit if measurement_limit is None else measurement_limit,
+        )
     findings = operation_findings + [
         finding for row in records for finding in row["findings"]
     ]

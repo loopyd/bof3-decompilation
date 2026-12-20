@@ -254,12 +254,30 @@ def _compare_data(
 
 def compare_selected_member(request: AsmDiffRequest, *, layout: RepoLayout) -> dict:
     """Compare the complete current group before reporting its selected member."""
+    return compare_selected_members([request], layout=layout)[request.address]
+
+
+def compare_selected_members(
+    requests: list[AsmDiffRequest], *, layout: RepoLayout
+) -> dict[int, dict]:
+    """Render multiple member diagnostics under one live compilation and guard set."""
+    if not requests:
+        raise ValueError("grouped comparison requires a member")
+    request = requests[0]
     root = layout.root.resolve(strict=True)
     source = request.source_path.expanduser().resolve(strict=True)
-    if type(request.address) is not int:
-        raise ValueError(
-            "grouped native comparison requires an explicit member address"
-        )
+    for item in requests:
+        if type(item.address) is not int:
+            raise ValueError(
+                "grouped native comparison requires an explicit member address"
+            )
+        if (
+            item.source_path.expanduser().resolve(strict=True) != source
+            or item.output_root != request.output_root
+        ):
+            raise ValueError("grouped comparison requires one source and output root")
+    if len({item.address for item in requests}) != len(requests):
+        raise ValueError("duplicate grouped comparison selector")
     output_root = (request.output_root or layout.out_dir / "matching").absolute()
     if (
         not output_root.is_relative_to(root / OUT_ROOT)
@@ -276,9 +294,9 @@ def compare_selected_member(request: AsmDiffRequest, *, layout: RepoLayout) -> d
             source.relative_to(root).as_posix(),
             (output_dir / "group.o").relative_to(root).as_posix(),
             2 * 1024 * 1024,
-            request=request,
+            requests=requests,
         )
-        return comparison.report
+        return {int(address): payload for address, payload in comparison.report.items()}
 
 
 def _select_request(root: Path, request: AsmDiffRequest, members: dict) -> dict:
@@ -328,8 +346,9 @@ def _select_request(root: Path, request: AsmDiffRequest, members: dict) -> dict:
     return member
 
 
-def _render_selected(root, request, member, result, output, linked, execution):
-    output_dir = output.parent
+def _render_selected(
+    root, request, member, result, output, linked, execution, output_dir
+):
     if len(json.dumps(result, indent=2, sort_keys=True).encode()) > 4 * 1024 * 1024:
         raise ValueError("grouped comparison report exceeds its byte bound")
 
@@ -454,7 +473,7 @@ def _render_selected(root, request, member, result, output, linked, execution):
     return payload
 
 
-def _compare_members(root, source, output_name, output_limit, *, request=None):
+def _compare_members(root, source, output_name, output_limit, *, requests=()):
     if (
         relative(source) != source
         or not source.startswith(BOF3_SOURCE_PREFIX)
@@ -535,7 +554,7 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
         for path, content in includes.content.items():
             if not path.is_relative_to(root / "toolchains"):
                 validate_matching_text(content.decode("utf-8"))
-        selected = None if request is None else _select_request(root, request, members)
+        selected = [(item, _select_request(root, item, members)) for item in requests]
 
         def guard():
             require_writer(root)
@@ -685,13 +704,17 @@ def _compare_members(root, source, output_name, output_limit, *, request=None):
             "write_authorized": False,
         }
         try:
-            report = (
-                result
-                if request is None
-                else _render_selected(
-                    root, request, selected, result, output, linked, execution
-                )
-            )
+            report = result
+            if selected:
+                report = {}
+                for item, member in selected:
+                    directory = output.parent
+                    if len(selected) > 1:
+                        directory = directory / f"member-{item.address:08x}"
+                        directory.mkdir()
+                    report[str(item.address)] = _render_selected(
+                        root, item, member, result, output, linked, execution, directory
+                    )
             return NativeComparison(report, tuple(emitted) if exact else ())
         finally:
             guard()
