@@ -19,7 +19,7 @@ from .releases import (
     archive_path_looks_valid,
     archive_stem,
     extract_archive,
-    sync_archive_into_store,
+    ArchiveStore,
 )
 
 
@@ -66,6 +66,7 @@ def resolve_bof3_archive(
     archive_url: str | None = None,
     force: bool = False,
 ) -> Path:
+    store = ArchiveStore(directory=archive_cache_root)
     if archive is not None:
         resolved_archive = discover_disc_archive(
             archive,
@@ -74,11 +75,7 @@ def resolve_bof3_archive(
         )
         if resolved_archive is None:
             raise FileNotFoundError(f"missing BOF3 archive: {archive}")
-        return sync_archive_into_store(
-            resolved_archive,
-            archive_cache_root / resolved_archive.name,
-            force=force,
-        )
+        return store.store(resolved_archive, force=force)
 
     if archive_url is not None:
         archive_name = Path(urllib.parse.urlparse(archive_url).path).name
@@ -87,9 +84,7 @@ def resolve_bof3_archive(
         downloaded = download_file(
             archive_url, downloads_root / archive_name, force=force
         )
-        return sync_archive_into_store(
-            downloaded, archive_cache_root / archive_name, force=force
-        )
+        return store.store(downloaded, force=force)
 
     resolved_archive = discover_disc_archive(
         inputs_root=inputs_root, archive_cache_root=archive_cache_root
@@ -98,11 +93,7 @@ def resolve_bof3_archive(
         raise FileNotFoundError(
             "missing BOF3 archive; pass --archive or use `toolchain disc import` to download, cache, and stage it via the optional private-assets workspace"
         )
-    return sync_archive_into_store(
-        resolved_archive,
-        archive_cache_root / resolved_archive.name,
-        force=force,
-    )
+    return store.store(resolved_archive, force=force)
 
 
 def parse_cue_bin_paths(cue_path: Path) -> list[Path]:

@@ -12,7 +12,7 @@ from .helpers import (
 from .releases import (
     archive_stem,
     extract_archive,
-    sync_archive_into_store,
+    ArchiveStore,
 )
 
 from .psyq_discovery import (
@@ -111,10 +111,8 @@ def import_psyq_sdk(
             raise FileNotFoundError(
                 f"missing PsyQ {psyq_version} source archive: {archive}"
             )
-        source_archive = sync_archive_into_store(
-            resolved_archive,
-            archive_store / resolved_archive.name,
-            force=force,
+        source_archive = ArchiveStore(directory=archive_store).store(
+            resolved_archive, force=force
         )
     elif archive_url is not None:
         archive_name = Path(urllib.parse.urlparse(archive_url).path).name

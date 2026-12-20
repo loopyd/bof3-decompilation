@@ -11,6 +11,8 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
+from harness.common.models import FrozenHarnessModel
+
 SUPPORTED_ARCHIVE_SUFFIXES = (".7z", ".zip", ".tar.gz", ".tgz")
 
 
@@ -34,13 +36,35 @@ def archive_stem(path: Path) -> str:
     return path.stem
 
 
-def sync_archive_into_store(source: Path, dest: Path, *, force: bool) -> Path:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if source.resolve() == dest.resolve():
-        return dest
-    if force or not dest.exists():
-        shutil.copy2(source, dest)
-    return dest
+class ArchiveStore(FrozenHarnessModel):
+    """Publish complete archive copies without writing through existing links."""
+
+    directory: Path
+
+    def store(self, source: Path, *, force: bool) -> Path:
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"not a regular archive: {source}")
+        self.directory.mkdir(parents=True, exist_ok=True)
+        destination = self.directory / source.name
+        if destination.is_symlink() or (
+            destination.exists()
+            and (not destination.is_file() or destination.stat().st_nlink != 1)
+        ):
+            raise ValueError(f"unsafe archive destination: {destination}")
+        if source.resolve() == destination.resolve() or (
+            destination.exists() and not force
+        ):
+            return destination
+        with tempfile.TemporaryDirectory(
+            dir=self.directory, prefix=".archive-"
+        ) as directory:
+            staged = Path(directory) / source.name
+            shutil.copyfile(source, staged)
+            if force:
+                staged.replace(destination)
+            else:
+                os.link(staged, destination)
+        return destination
 
 
 def _validate_member_name(name: str) -> None:
@@ -141,8 +165,6 @@ def extract_archive(archive_path: Path, dest: Path) -> None:
         else:
             _extract_7z(archive_path, staging)
         _reject_extracted_links(staging)
-        if dest.exists():
-            dest.rmdir()
         os.replace(staging, dest)
     except (
         OSError,
