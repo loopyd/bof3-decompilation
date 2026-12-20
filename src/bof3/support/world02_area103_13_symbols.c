@@ -1,4 +1,7 @@
 #include "bof3/symbols.h"
+WEAK_SYMBOL_AT(mathSineFixed, 0x801782fc);
+WEAK_SYMBOL_AT(mathCosineFixed, 0x801783c8);
+WEAK_SYMBOL_AT(seedTrianglePrimitive, 0x8017a97c);
 WEAK_SYMBOL_AT(armDualCue, 0x801f2c48);
 WEAK_SYMBOL_AT(seedTimedVectorCue, 0x801f3718);
 WEAK_SYMBOL_AT(tickPhaseCountdown, 0x801f3860);

@@ -1,4 +1,5 @@
 appendRenderPrim = 0x8014E5A0;
+stampPrimitiveHeader = 0x8017AA94;
 stateClearWorkHead = 0x80196070;
 resolveFrontSelection = 0x8019FA28;
 findPendingWorldRecord = 0x801A7AD8;

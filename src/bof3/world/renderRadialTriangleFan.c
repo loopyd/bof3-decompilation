@@ -32,7 +32,6 @@ s32 mathSineFixed(s32 arg0);
  * as a POLY_G3 before this body fills its three vertices. */
 void seedTrianglePrimitive(void* arg0);
 
-void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F352C
  * @behavior Draws a semi-transparent Gouraud triangle fan around the projection

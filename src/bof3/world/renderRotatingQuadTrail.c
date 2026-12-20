@@ -28,8 +28,6 @@ s32 func_80178818(void* arg0, void* arg1);
  * vector value handed as arg0. */
 s32 func_801786E8(s32 arg0);
 
-void appendRenderPrim(u8 arg0, u8 arg1);
-
 /* @source 0x801F2FB8
  * @behavior Draws a 32-pass rotating quad trail from one 0x4BC-byte record of
  *           the rotating-quad table at 0x800E4800. It reads the record angle at

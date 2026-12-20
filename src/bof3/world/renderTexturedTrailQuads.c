@@ -28,7 +28,6 @@ void func_801AFF04(const void* arg0, void* arg1);
 s32 mathCosineFixed(s32 arg0);
 s32 mathSineFixed(s32 arg0);
 
-void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F38DC
  * @behavior Draws a textured quad trail around the position stored in the work

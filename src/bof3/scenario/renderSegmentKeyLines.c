@@ -5,7 +5,6 @@
 void func_801AFE18(void);
 void func_801AFF04(const void* arg0, void* arg1);
 void stampPrimitiveHeader(void* arg0);
-void appendRenderPrim(u8 arg0, u8 arg1);
 
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern s32 D_801FA2C0[][8]; /* @source 0x801FA2C0 @kind table */

@@ -22,7 +22,6 @@ void renderRadialTriangleFan(const void* origin, s16 extent, u8 centre_colour,
  * one 0x4BC-byte record of the rotating-quad table at 0x800E4800. */
 void renderRotatingQuadTrail(u8* record);
 
-void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* @source 0x801F2E5C
  * @behavior Second per-frame drawer for the three 0x4BC-byte records of the
