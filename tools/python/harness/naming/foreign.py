@@ -984,7 +984,8 @@ def verify_combined_edit(
                 f"DAT_{address:08x}",
             )
         )
-    spellings = peer_labels.union(*by_address.values())
+    explicit_spellings = set().union(*by_address.values())
+    spellings = peer_labels | explicit_spellings
     if spellings:
         from harness.domain.symbols import load_target_bindings
         from harness.match.members import unchanged_resident_binding
@@ -1030,7 +1031,11 @@ def verify_combined_edit(
                     read_file=lambda path: post(path.relative_to(root).as_posix()),
                     manifests=post_manifests,
                 )
-                owner_bindings[owner] = planned_bindings
+                owner_bindings[owner] = {
+                    name: address
+                    for name, address in bindings.items()
+                    if planned_bindings.get(name) == address
+                }
                 # An existing destination name can label a different local table.
                 # Keep both native phases accountable to that owner's address.
                 for name, supplier_address in destinations.items():
@@ -1489,18 +1494,17 @@ def verify_combined_edit(
                         candidates = [
                             a for a, labels in by_address.items() if binding in labels
                         ]
-                        if len(candidates) == 1:
+                        own = owner_bindings.get(owner, {}).get(binding)
+                        if (
+                            len(candidates) == 1
+                            and own is not None
+                            and own not in addresses
+                            and binding not in explicit_spellings
+                        ):
+                            address = own
+                        elif len(candidates) == 1:
                             address = candidates[0]
-                        elif not candidates:
-                            own = owner_bindings.get(owner, {}).get(binding)
-                            if own is None:
-                                raise ValueError(
-                                    f"ambiguous data consumer: {owner} {source} {binding}"
-                                )
-                            # The owner's own symbol map binds this peer-label
-                            # spelling to a different address — a tracked weak
-                            # binding or spelling collision, not a consumer of
-                            # the edited address. Hold it to its own binding.
+                        elif not candidates and own is not None:
                             address = own
                         else:
                             raise ValueError(
