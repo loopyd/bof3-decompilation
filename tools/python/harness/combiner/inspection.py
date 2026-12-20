@@ -14,7 +14,7 @@ from harness.build.compiler import (
 )
 from harness.common.files import read_file
 from harness.decomp import metadata
-from harness.familiars.consumers import identifier_consumers
+from harness.familiars.consumers import SourceScan
 from harness.domain.ids import normalize_target_id
 from harness.domain.inspection import InspectionScope
 from harness.domain.layout import parse_splat_layout
@@ -128,7 +128,9 @@ def check_report(root: Path, target: str, selectors: tuple[str, ...] = ()) -> di
                             f"unresolved compiled symbol: {row['selector']}"
                         )
                     names.add(resolved.compiled_symbol)
-            discovered, coverage = identifier_consumers(root, target, names)
+            discovered, coverage = SourceScan(root, manifests=manifests).consumers(
+                target, names
+            )
             consumers.update(discovered)
             findings.extend(coverage)
         except (OSError, UnicodeError, RuntimeError, ValueError) as error:

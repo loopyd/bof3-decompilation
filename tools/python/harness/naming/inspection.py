@@ -9,7 +9,7 @@ import re
 from harness.common.lease import wait_for_writer
 from harness.common.paths import format_relative_path
 from harness.decomp import metadata
-from harness.familiars.consumers import SourceScan, identifier_consumers
+from harness.familiars.consumers import SourceScan
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.domain.ids import normalize_target_id
 from harness.domain.inspection import InspectionScope, ListingScope
@@ -72,7 +72,7 @@ def check_batch(
     """
     root = root.resolve()
     manifests = load_target_manifests(root)
-    scan = SourceScan(root)
+    scan = SourceScan(root, manifests=manifests)
     tokens = token_index(manifests)
     reports = []
     with wait_for_writer() if wait_for_lease else nullcontext():
@@ -198,9 +198,9 @@ def check_report(
     try:
         names = set()
         names.update(selection_names(root, target, selected, manifests))
-        discovered, coverage_findings = identifier_consumers(
-            root, target, names, manifests=manifests, scan=scan
-        )
+        if scan is None:
+            scan = SourceScan(root, manifests=manifests)
+        discovered, coverage_findings = scan.consumers(target, names)
         consumers.update(discovered)
     except (OSError, UnicodeError, RuntimeError, ValueError) as error:
         coverage_findings.append(

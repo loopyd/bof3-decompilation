@@ -3056,16 +3056,18 @@ def _unrelated_foreign_finding(root, finding, discovery_inputs, initial, spellin
 def _check_local_selection(root, views, manifests):
     """Refuse missing selectors early. Full discovery still verifies every input."""
     from harness.naming.inspection import selection_names
-    from harness.familiars.consumers import identifier_consumers
+    from harness.familiars.consumers import SourceScan
 
     for name, view in views.items():
         if not view["selectors"]:
             continue
         chosen = {parse_function_id(value) for value in view["selectors"]}
         spellings = set(selection_names(root, name, chosen, manifests))
-        local, _ = identifier_consumers(
-            root, name, spellings, manifests={name: manifests[name]}
+        local, findings = SourceScan(root, manifests={name: manifests[name]}).consumers(
+            name, spellings
         )
+        if findings:
+            raise ValueError(f"preservation consumer coverage incomplete: {findings}")
         missing = {parse_function_id(value) for value in local} - chosen
         if missing:
             raise ValueError(

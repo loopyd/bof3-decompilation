@@ -14,7 +14,7 @@ from harness.domain.claims import (
 from harness.domain.ids import FunctionId, TargetId, parse_function_id
 from harness.domain.tags import parse_declaration_source_tag
 
-from .consumers import SourceScan, identifier_consumers
+from .consumers import SourceScan
 from .model import Endpoint, Relationship
 from .resolution import Facts, read_facts
 
@@ -117,13 +117,12 @@ def _symbol_facts(facts: Facts, identity: FunctionId) -> tuple[Relationship, ...
     if node:
         scan = SourceScan(
             facts.root,
+            manifests=facts.manifests,
             read_source=lambda path: facts.file(
                 format_relative_path(facts.root, path), "lexical-consumer-input"
             )[0].decode(),
         )
-        consumers, findings = identifier_consumers(
-            facts.root, target, set(node), manifests=facts.manifests, scan=scan
-        )
+        consumers, findings = scan.consumers(target, set(node))
         members = {
             address: format_relative_path(facts.root, path) for path, address in paths
         }

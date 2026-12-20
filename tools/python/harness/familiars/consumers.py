@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from harness.common.paths import TARGETS_ROOT, TARGET_SYMBOLS_NAME
-
-from collections.abc import Callable
+from collections import defaultdict
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from harness.common.lexicon import c_identifiers, mask_c_text
@@ -12,126 +11,126 @@ from harness.domain.claims import manifest_source_paths
 from harness.domain.functions import collect_lift_metadata
 from harness.domain.includes import local_include_files, parse_literal_includes
 from harness.domain.manifests import TargetManifest, load_target_manifests
+from harness.domain.symbols import map_path
 
 
 class SourceScan:
-    """One repository pass over claimed sources, shared by separate checks.
-
-    A whole-repository sweep reads and tokenizes every lifted source once per
-    target, so a batch hands one scan to all of its targets.
-    """
+    """One input generation shared by all selector checks in a batch."""
 
     def __init__(
-        self, root: Path, *, read_source: Callable[[Path], str] | None = None
+        self,
+        root: Path,
+        *,
+        manifests: Mapping[str, TargetManifest] | None = None,
+        read_source: Callable[[Path], str] | None = None,
+        include_dependencies: bool = False,
     ) -> None:
         self._root = root
         self._read_source = read_source
+        self._text: dict[Path, str] = {}
         self._tokens: dict[Path, set[str]] = {}
         self._owned: dict[str, set[str]] = {}
+        self._mentions: dict[str, set[tuple[str, Path]]] = defaultdict(set)
+        self._errors: dict[tuple[str, Path], str] = {}
+        self._addresses: dict[Path, tuple[int, ...]] = {}
+        if manifests is None:
+            manifests = load_target_manifests(root)
+        for owner, manifest in sorted(manifests.items()):
+            for source in manifest_source_paths(root, manifest):
+                if source.suffix != ".c":
+                    continue
+                try:
+                    self._index(owner, source, include_dependencies)
+                except (OSError, UnicodeError, ValueError) as error:
+                    self._errors[owner, source] = str(error)
 
-    def text(self, path: Path) -> str:
-        return (
-            self._read_source(path)
-            if self._read_source is not None
-            else path.read_text(encoding="utf-8")
-        )
+    def _index(self, owner: str, source: Path, include_dependencies: bool) -> None:
+        names = self._identifiers(source)
+        if include_dependencies:
+            names = names.copy()
+            for path in local_include_files(
+                self._root,
+                [source],
+                include_angle=True,
+                strict=True,
+                require_literal=True,
+                read_source=self._read,
+            ):
+                names.update(self._identifiers(path))
+        location = (owner, source)
+        for name in names:
+            self._mentions[name].add(location)
 
-    def tokens(self, path: Path) -> set[str]:
-        """Tokenize one source once; a malformed literal include still fails here."""
+    def _read(self, path: Path) -> str:
+        if path not in self._text:
+            self._text[path] = (
+                self._read_source(path)
+                if self._read_source
+                else path.read_text(encoding="utf-8")
+            )
+        return self._text[path]
+
+    def _identifiers(self, path: Path) -> set[str]:
         if path not in self._tokens:
-            body = self.text(path)
+            body = self._read(path)
             parse_literal_includes(body, source=str(path))
             self._tokens[path] = c_identifiers(body)
         return self._tokens[path]
 
-    def owned_names(self, owner: str) -> set[str]:
-        """Names the target defines itself; its own definitions are not consumers."""
+    def _owned_names(self, owner: str) -> set[str]:
         if owner not in self._owned:
-            path = self._root / TARGETS_ROOT / owner / TARGET_SYMBOLS_NAME
-            names_here: set[str] = set()
+            path = map_path(self._root, owner)
+            names: set[str] = set()
             if path.is_file():
-                for line in self.text(path).splitlines():
+                for line in self._read(path).splitlines():
                     name, _, address = line.partition("=")
                     if address.strip():
-                        names_here.add(name.strip())
-            self._owned[owner] = names_here
+                        names.add(name.strip())
+            self._owned[owner] = names
         return self._owned[owner]
 
-
-def identifier_consumers(
-    root: Path,
-    target: str,
-    names: set[str],
-    *,
-    include_dependencies: bool = False,
-    manifests: dict[str, TargetManifest] | None = None,
-    scan: SourceScan | None = None,
-) -> tuple[set[str], list[dict]]:
-    """Return local selectors and explicit foreign/unresolved coverage findings.
-
-    When requested, header mentions include every translation unit that includes
-    that header. References are leads; no cross-target ownership is inferred.
-    """
-    selectors: set[str] = set()
-    findings: list[dict] = []
-    current = SourceScan(root) if scan is None else scan
-
-    for owner, manifest in sorted(
-        (load_target_manifests(root) if manifests is None else manifests).items()
-    ):
-        for source in manifest_source_paths(root, manifest):
-            if source.suffix != ".c":
-                continue
+    def consumers(self, target: str, names: set[str]) -> tuple[set[str], list[dict]]:
+        """Return all local selectors and explicit unresolved or foreign coverage."""
+        matches = defaultdict(set)
+        for name in names:
+            for location in self._mentions.get(name, ()):
+                matches[location].add(name)
+        selectors = set()
+        findings = []
+        for owner, source in sorted(matches.keys() | self._errors.keys()):
+            relative = source.relative_to(self._root).as_posix()
             try:
-                source_names = current.tokens(source)
-                dependencies = (
-                    local_include_files(
-                        root,
-                        [source],
-                        include_angle=True,
-                        strict=True,
-                        require_literal=True,
-                        read_source=current.text,
+                if (owner, source) in self._errors:
+                    raise ValueError(self._errors[owner, source])
+                if source not in self._addresses:
+                    self._addresses[source] = tuple(
+                        collect_lift_metadata(self._read(source))
                     )
-                    if include_dependencies
-                    else []
-                )
-                matched = names & source_names
-                for path in dependencies:
-                    matched.update(names & current.tokens(path))
-                if not matched:
-                    continue
-                body = current.text(source)
-                addresses = collect_lift_metadata(body)
+                addresses = self._addresses[source]
                 if owner != target:
-                    # A duplicated function carries the same name in several
-                    # targets; where the other target defines that name itself,
-                    # the mention is its own definition rather than our consumer.
-                    if matched and matched <= current.owned_names(owner):
+                    if matches[owner, source] <= self._owned_names(owner):
                         continue
                     findings.append(
                         {
                             "status": "unavailable",
                             "code": "foreign_consumers",
                             "target": owner,
-                            "source": source.relative_to(root).as_posix(),
+                            "source": relative,
                             "message": "possible cross-target consumer requires an explicit target check",
                         }
                     )
-                elif not addresses and "{" not in mask_c_text(body):
-                    continue
-                elif not addresses:
+                elif addresses:
+                    selectors.update(
+                        f"{owner}@0x{address:08X}" for address in addresses
+                    )
+                elif "{" in mask_c_text(self._read(source)):
                     findings.append(
                         {
                             "status": "unavailable",
                             "code": "unresolved_consumer",
-                            "source": source.relative_to(root).as_posix(),
+                            "source": relative,
                             "message": "referencing translation unit has no authored function identity",
                         }
-                    )
-                else:
-                    selectors.update(
-                        f"{owner}@0x{address:08X}" for address in addresses
                     )
             except (OSError, UnicodeError, ValueError) as error:
                 findings.append(
@@ -139,8 +138,8 @@ def identifier_consumers(
                         "status": "unavailable",
                         "code": "consumer_inputs",
                         "target": owner,
-                        "source": source.relative_to(root).as_posix(),
+                        "source": relative,
                         "message": str(error),
                     }
                 )
-    return selectors, findings
+        return selectors, findings

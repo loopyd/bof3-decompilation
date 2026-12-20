@@ -37,7 +37,7 @@ from harness.common.paths import (
 )
 from harness.common.stages import stage as _stage
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
-from harness.familiars.consumers import identifier_consumers
+from harness.familiars.consumers import SourceScan
 from harness.familiars.propagation import caller_spellings, foreign_supplier_errors
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.domain.layout import parse_splat_layout
@@ -588,8 +588,8 @@ def _collect_owned_raw_alias(plan: RenamePlan, root: Path, manifest) -> None:
         if path not in plan.files:
             plan.files.append(path)
     if plan.owned_aliases:
-        callers, findings = identifier_consumers(
-            root, plan.target, set(plan.owned_aliases), manifests=plan.manifests
+        callers, findings = SourceScan(root, manifests=plan.manifests).consumers(
+            plan.target, set(plan.owned_aliases)
         )
         if findings or not callers:
             plan.refuse(
@@ -3772,8 +3772,8 @@ def _write(
                 after.rename(before)
     alias_proofs = []
     if forward and plan.owned_aliases:
-        callers, findings = identifier_consumers(
-            plan.root, plan.target, set(plan.owned_aliases), manifests=plan.manifests
+        callers, findings = SourceScan(plan.root, manifests=plan.manifests).consumers(
+            plan.target, set(plan.owned_aliases)
         )
         if findings or sorted(callers) != plan.alias_consumers:
             raise ValueError(f"raw alias consumer coverage changed: {findings}")
