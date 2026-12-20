@@ -3,6 +3,8 @@
 WEAK_SYMBOL_AT(dispatchShopUiState, 0x801D0EA0);
 WEAK_SYMBOL_AT(upperOptionLabelStrings, 0x801D0E58);
 WEAK_SYMBOL_AT(brightenGreenWrapPrimitives, 0x801D0E5C);
+WEAK_SYMBOL_AT(drawEncodedTextAt, 0x8014F800);
+WEAK_SYMBOL_AT(drawSpriteRecordTable, 0x801AF390);
 WEAK_SYMBOL_AT(drawTextBufferAt, 0x8014FF0C);
 WEAK_SYMBOL_AT(resolveTextHandle, 0x801502D0);
 WEAK_SYMBOL_AT(drawIconSpriteAt, 0x801644D8);

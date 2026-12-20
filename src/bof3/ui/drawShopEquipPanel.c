@@ -1,5 +1,9 @@
-#include "bof3/core/slus_internal.h"
 #include "bof3/ui/shop00_internal.h"
+#include "data/equipment.h"
+
+extern const WeaponObject WEAPON_OBJECTS[];
+extern const ArmorObject ARMOR_OBJECTS[];
+extern const AccessoryObject ACCESSORY_OBJECTS[];
 
 /* @source 0x801D8A0C
  * @behavior shop equipment panel reached from the panel state dispatcher

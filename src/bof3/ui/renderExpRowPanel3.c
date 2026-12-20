@@ -1,4 +1,3 @@
-#include "bof3/core/slus_internal.h"
 #include "bof3/ui/shop00_internal.h"
 
 /* Sprite-record stream of this EMI payload, at payload byte 0x14A80: the
