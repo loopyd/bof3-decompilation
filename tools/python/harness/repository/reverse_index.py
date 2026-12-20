@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from harness.repository.core import SqliteRepository
@@ -891,17 +891,29 @@ class ReverseIndexRepository(
 
     # Decomp status and coverage ----------------------------------------
 
-    def function_count(self, target: str) -> int:
-        rows = self.query(select(Function.id).where(Function.target_id == target))
-        return len(rows)
-
-    def contains_data_functions(self, target: str) -> list[tuple[int, str]]:
-        rows = self.query(
-            select(Function.address, Function.name).where(
-                Function.target_id == target, Function.contains_data != 0
-            )
-        )
-        return [(int(row["address"]), str(row["name"])) for row in rows]
+    def function_coverage(
+        self, targets: Iterable[str]
+    ) -> tuple[dict[str, int], dict[str, list[tuple[int, str]]]]:
+        counts = dict.fromkeys(targets, 0)
+        flagged: dict[str, list[tuple[int, str]]] = {target: [] for target in counts}
+        ordered = list(counts)
+        for start in range(0, len(ordered), 500):
+            scope = Function.target_id.in_(ordered[start : start + 500])
+            for row in self.query(
+                select(Function.target_id, func.count().label("total"))
+                .where(scope)
+                .group_by(Function.target_id)
+            ):
+                counts[row["target_id"]] = row["total"]
+            for row in self.query(
+                select(Function.target_id, Function.address, Function.name).where(
+                    scope, Function.contains_data != 0
+                )
+            ):
+                flagged[row["target_id"]].append(
+                    (int(row["address"]), str(row["name"]))
+                )
+        return counts, flagged
 
     def coverage_target_locators(self) -> list[tuple[str, str]]:
         return [

@@ -7,9 +7,11 @@ import re
 import stat
 import subprocess
 import time
+from bisect import bisect_left
 from collections import Counter, defaultdict
-from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
+
+from harness.common.models import HarnessRecord, dataclass
 
 DAY = 86400
 DUMP_SUFFIXES = {
@@ -114,10 +116,41 @@ def git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
     return result
 
 
-def tracked_paths(root: Path) -> frozenset[str]:
-    indexed = git(root, "ls-files", "-z").stdout
-    committed = git(root, "ls-tree", "-rz", "--name-only", "HEAD").stdout
-    return frozenset((indexed + committed).split("\0")) - {""}
+class TrackedPaths:
+    """One assessment's ordered paths, plus an independent live mutation guard."""
+
+    def __init__(self, root: Path) -> None:
+        indexed = git(root, "ls-files", "-z").stdout
+        committed = git(root, "ls-tree", "-rz", "--name-only", "HEAD").stdout
+        self.paths = sorted(set((indexed + committed).split("\0")) - {""})
+
+    def protects(self, name: str) -> bool:
+        index = bisect_left(self.paths, name)
+        if index < len(self.paths) and self.paths[index] == name:
+            return True
+        prefix = name + "/"
+        index = bisect_left(self.paths, prefix, lo=index)
+        return index < len(self.paths) and self.paths[index].startswith(prefix)
+
+    @staticmethod
+    def protects_now(root: Path, name: str) -> bool:
+        if not name or name.startswith("/") or ".." in Path(name).parts:
+            raise ValueError("invalid cleanup candidate path")
+        indexed = git(root, "--literal-pathspecs", "ls-files", "-z", "--", name)
+        if indexed.stdout:
+            return True
+        return bool(
+            git(
+                root,
+                "--literal-pathspecs",
+                "ls-tree",
+                "-rz",
+                "--name-only",
+                "HEAD",
+                "--",
+                name,
+            ).stdout
+        )
 
 
 def read_activity(root: Path) -> Activity:
@@ -281,7 +314,7 @@ def assess(
     if git(root, "rev-parse", "--show-toplevel").stdout.strip() != str(root):
         raise ValueError("Cleanup requires a Git checkout root")
     now = time.time() if now is None else now
-    tracked = tracked_paths(root)
+    tracked = TrackedPaths(root)
     activity = read_activity(root)
     operations: list[Operation] = []
     skipped: list[Skip] = []
@@ -292,7 +325,7 @@ def assess(
     ) -> None:
         name = path.relative_to(root).as_posix()
         try:
-            if any(p == name or p.startswith(name + "/") for p in tracked):
+            if tracked.protects(name):
                 raise ValueError("indexed or committed path")
             if (
                 category not in {"dump", "worktree", "pycache"}
@@ -406,12 +439,13 @@ def assess(
             except (ValueError, OSError) as error:
                 skipped.append(Skip(str(path), str(error)))
     unique = []
+    selected = set()
     for operation in sorted(
         operations, key=lambda op: (len(Path(op.path).parts), op.path)
     ):
-        if not any(
-            Path(operation.path).is_relative_to(parent.path) for parent in unique
-        ):
+        path = Path(operation.path)
+        if path not in selected and selected.isdisjoint(path.parents):
+            selected.add(path)
             unique.append(operation)
     return Plan(
         root,

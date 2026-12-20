@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter, defaultdict
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -76,19 +77,70 @@ def index_coverage(
 
     from ..analysis.index import connect_status
 
-    connection = connect_status(root)
-    try:
-        counts: dict[str, int] = {}
-        contains_data: dict[str, list[dict[str, str]]] = {}
-        for target, _manifest in manifests:
-            counts[target] = connection.function_count(target)
-            contains_data[target] = [
-                {"address": f"0x{address:08X}", "name": name}
-                for address, name in connection.contains_data_functions(target)
-            ]
-        return counts, contains_data
-    finally:
-        connection.close()
+    with connect_status(root) as connection:
+        counts, flagged = connection.function_coverage(
+            target for target, _ in manifests
+        )
+    return counts, {
+        target: [
+            {"address": f"0x{address:08X}", "name": name} for address, name in rows
+        ]
+        for target, rows in flagged.items()
+    }
+
+
+class StatusReport:
+    """Combine one ordered lift sample with optional fresh index coverage."""
+
+    def __init__(self, root: Path, manifests: list[tuple[str, TargetManifest]]) -> None:
+        self.targets = [target for target, _ in manifests]
+        self.error: str | None = None
+        try:
+            self.coverage, self.flagged = index_coverage(root, manifests)
+        except (FileNotFoundError, ValueError, sqlite3.DatabaseError) as exc:
+            self.coverage, self.flagged = {}, {}
+            self.error = str(exc)
+
+    def render(
+        self, records: list[dict[str, Any]], *, metadata: bool
+    ) -> dict[str, Any]:
+        groups = defaultdict(list)
+        for record in records:
+            groups[record["target"]].append(record)
+        statuses = (
+            {"valid": "uncompared", "invalid": "invalid"}
+            if metadata
+            else {"exact": "exact", "partial": "partial", "invalid": "invalid"}
+        )
+        totals = dict.fromkeys(statuses, 0)
+        targets = []
+        for target in self.targets:
+            functions = groups[target]
+            observed = Counter(row["status"] for row in functions)
+            counts = {label: observed[key] for label, key in statuses.items()}
+            for label, count in counts.items():
+                totals[label] += count
+            targets.append(
+                {
+                    "target": target,
+                    "lifts": {**counts, "total": len(functions)},
+                    "indexed_functions": self.coverage.get(target),
+                    "contains_data": self.flagged.get(target, []),
+                    "coverage_error": self.error,
+                    "functions": functions,
+                }
+            )
+        return {
+            "schema": "bof3.decomp-status/v1",
+            **({"mode": "metadata"} if metadata else {}),
+            "targets": targets,
+            "lifts": {**totals, "total": len(records)},
+            "indexed_functions": sum(self.coverage.values())
+            if self.error is None
+            else None,
+            "contains_data": [row for rows in self.flagged.values() for row in rows],
+            "coverage_error": self.error,
+        }
 
 
 def build_report(
@@ -110,42 +162,7 @@ def build_report(
     finally:
         if cache is not None:
             cache.close()
-    try:
-        coverage, contains_data = index_coverage(root, manifests)
-        coverage_error: str | None = None
-    except (FileNotFoundError, ValueError) as exc:
-        coverage = {}
-        contains_data = {}
-        coverage_error = str(exc)
-
-    targets: list[dict[str, Any]] = []
-    totals = {"exact": 0, "partial": 0, "invalid": 0}
-    for target, _ in manifests:
-        functions = [record for record in records if record["target"] == target]
-        counts = {
-            status: sum(row["status"] == status for row in functions)
-            for status in totals
-        }
-        for status, count in counts.items():
-            totals[status] += count
-        targets.append(
-            {
-                "target": target,
-                "lifts": {**counts, "total": len(functions)},
-                "indexed_functions": coverage.get(target),
-                "contains_data": contains_data.get(target, []),
-                "coverage_error": coverage_error,
-                "functions": functions,
-            }
-        )
-    return {
-        "schema": "bof3.decomp-status/v1",
-        "targets": targets,
-        "lifts": {**totals, "total": len(records)},
-        "indexed_functions": sum(coverage.values()) if coverage_error is None else None,
-        "contains_data": [row for rows in contains_data.values() for row in rows],
-        "coverage_error": coverage_error,
-    }
+    return StatusReport(root, manifests).render(records, metadata=False)
 
 
 def _metadata_record(item: tuple) -> dict[str, Any]:
@@ -185,43 +202,7 @@ def build_metadata_report(root: Path, target_ids: Iterable[str] = ()) -> dict[st
     for items in worklist.values():
         records.extend(_metadata_record(item) for item in items)
     records.sort(key=lambda record: (record["target"], record["source"]))
-    try:
-        coverage, contains_data = index_coverage(root, manifests)
-        coverage_error: str | None = None
-    except (FileNotFoundError, ValueError) as exc:
-        coverage = {}
-        contains_data = {}
-        coverage_error = str(exc)
-
-    targets: list[dict[str, Any]] = []
-    valid = invalid = 0
-    for target, _ in manifests:
-        functions = [record for record in records if record["target"] == target]
-        counts = {
-            "valid": sum(row["status"] == "uncompared" for row in functions),
-            "invalid": sum(row["status"] == "invalid" for row in functions),
-        }
-        valid += counts["valid"]
-        invalid += counts["invalid"]
-        targets.append(
-            {
-                "target": target,
-                "lifts": {**counts, "total": len(functions)},
-                "indexed_functions": coverage.get(target),
-                "contains_data": contains_data.get(target, []),
-                "coverage_error": coverage_error,
-                "functions": functions,
-            }
-        )
-    return {
-        "schema": "bof3.decomp-status/v1",
-        "mode": "metadata",
-        "targets": targets,
-        "lifts": {"valid": valid, "invalid": invalid, "total": len(records)},
-        "indexed_functions": sum(coverage.values()) if coverage_error is None else None,
-        "contains_data": [row for rows in contains_data.values() for row in rows],
-        "coverage_error": coverage_error,
-    }
+    return StatusReport(root, manifests).render(records, metadata=True)
 
 
 def render_text(report: dict[str, Any], detail: str = "full") -> str:

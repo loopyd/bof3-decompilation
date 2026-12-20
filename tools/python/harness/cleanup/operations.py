@@ -67,10 +67,7 @@ def revalidate(plan: Plan, operation: Operation, completed: list[Operation]) -> 
     root = plan.root
     if git(root, "rev-parse", "HEAD").stdout.strip() != plan.head:
         raise ValueError("Git HEAD changed since assessment")
-    if any(
-        name == operation.path or name.startswith(operation.path + "/")
-        for name in inventory.tracked_paths(root)
-    ):
+    if inventory.TrackedPaths.protects_now(root, operation.path):
         raise ValueError(f"Cleanup path is now indexed or committed: {operation.path}")
     removed_links = Counter(
         (entry.device, entry.inode)
