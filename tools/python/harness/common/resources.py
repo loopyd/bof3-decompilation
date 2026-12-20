@@ -71,17 +71,20 @@ def target_compile_limits(sizes: dict[str, int]) -> tuple[int, dict[str, int]]:
     # Each simultaneous PRE/POST view adds its own watchers to the nested
     # compiler watches. Keep their combined fan-out below the tested ceiling.
     budget = min(9, compile_jobs(sum(max(1, n) for n in sizes.values())))
-    # A wider worker pool shrinks each view's compiler share below the
-    # largest owner's selector count and leaves that straggler behind; four
-    # concurrent views measured faster on the 75-owner fan-out. Each sandbox
-    # holds its own file watches beyond those of the compiler.
-    workers = min(4, len(sizes), budget)
-    # Reserve a share for later targets even after the largest one finishes.
+    # Small views spend most of their time starting isolated workers. Reserve
+    # one compiler per view, then give spare capacity to the largest owners.
+    small = sum(size <= 1 for size in sizes.values())
+    workers = min(
+        6 if small >= 12 and small * 2 >= len(sizes) else 4, len(sizes), budget
+    )
     share, extra = divmod(budget, workers)
     limits = {key: max(1, min(size, share)) for key, size in sizes.items()}
-    for key in sorted(sizes, key=sizes.get, reverse=True)[:extra]:
-        if sizes[key] > share:
-            limits[key] += 1
+    for key in sorted(sizes, key=sizes.get, reverse=True):
+        if not extra:
+            break
+        increase = min(extra, max(0, min(3, sizes[key]) - limits[key]))
+        limits[key] += increase
+        extra -= increase
     return workers, limits
 
 
