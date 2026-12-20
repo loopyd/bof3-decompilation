@@ -57,12 +57,13 @@ def run_check(args: argparse.Namespace) -> int:
     from harness.naming.map_checks import symbol_findings
 
     root = _root(args)
-    targets = _targets(root, args.target)
-    errors = (
-        symbol_findings(root)
+    manifests = load_target_manifests(root)
+    target = (
+        None
         if args.target is None
-        else [error for target in targets for error in symbol_findings(root, target)]
+        else _targets(root, args.target, manifests=manifests)[0]
     )
+    errors = symbol_findings(root, target, manifests=manifests)
     if errors:
         raise ValueError("; ".join(errors))
     emit_text("symbol maps: OK")
@@ -71,9 +72,12 @@ def run_check(args: argparse.Namespace) -> int:
 
 def run_bindings(args: argparse.Namespace) -> int:
     root = _root(args)
-    for target in _targets(root, args.target):
+    manifests = load_target_manifests(root)
+    for target in _targets(root, args.target, manifests=manifests):
         output = root / OUT_ROOT / "bindings" / target / "symbols.c"
-        content = weak_bindings_c(load_target_symbols(root, target))
+        content = weak_bindings_c(
+            load_target_symbols(root, target, manifests=manifests)
+        )
         if args.write:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(content, encoding="utf-8")

@@ -1623,7 +1623,7 @@ def is_external_field(manifest, address, read):
 
 
 def capture_data_binding(
-    root: Path, manifest, address: int, spelling: str, read_input
+    root: Path, manifest, address: int, spelling: str, read_input, *, manifests=None
 ) -> dict:
     """Require finite reviewed storage, an explicit map row, and a current binding."""
     name = map_path(root, manifest.id.value).relative_to(root).as_posix()
@@ -1639,6 +1639,7 @@ def capture_data_binding(
         root,
         manifest,
         read_file=lambda path: read_input(path.relative_to(root).as_posix()),
+        manifests=manifests,
     )
     if len(selected) != 1 or bindings.get(selected[0].canonical_name) != address:
         raise ValueError(f"data spelling is not a reviewed target binding: {spelling}")
@@ -1656,7 +1657,14 @@ def capture_data_binding(
         manifest, address, read_input
     ):
         return resident_scalar_binding(
-            root, manifest, layout, selected[0], rows, bindings, read_input
+            root,
+            manifest,
+            layout,
+            selected[0],
+            rows,
+            bindings,
+            read_input,
+            manifests=manifests,
         )
     if (
         boundary is None

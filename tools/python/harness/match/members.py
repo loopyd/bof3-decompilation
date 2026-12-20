@@ -95,11 +95,18 @@ def resident_declaration(text, declaration, name):
     return None
 
 
-def resident_image(root, address, read):
+def resident_image(root, address, read, *, manifests=None):
     """Find the unique executable payload covering an imported address."""
     images = []
-    for path in sorted((root / TARGETS_ROOT).rglob(TARGET_MANIFEST_NAME)):
-        target = _parse_manifest(path, read(path.relative_to(root).as_posix()))
+    targets = (
+        manifests.values()
+        if manifests is not None
+        else (
+            _parse_manifest(path, read(path.relative_to(root).as_posix()))
+            for path in sorted((root / TARGETS_ROOT).rglob(TARGET_MANIFEST_NAME))
+        )
+    )
+    for target in targets:
         if target.kind != "executable" or address < target.load_address:
             continue
         binary = read(target.binary)
@@ -137,7 +144,9 @@ def _resident_widths(binary, offset):
     return widths
 
 
-def resident_scalar_binding(root, manifest, layout, row, rows, bindings, read):
+def resident_scalar_binding(
+    root, manifest, layout, row, rows, bindings, read, *, manifests=None
+):
     import hashlib
     from harness.common.lexicon import c_identifiers, mask_c_text
     from harness.domain.mips import data_references
@@ -145,7 +154,7 @@ def resident_scalar_binding(root, manifest, layout, row, rows, bindings, read):
 
     owner = manifest.id.value
     address, name = row.address, row.name
-    supplier, exe, payload = resident_image(root, address, read)
+    supplier, exe, payload = resident_image(root, address, read, manifests=manifests)
     resident = supplier.id == manifest.id
     digest = hashlib.sha256(exe).hexdigest()
     widths = set()

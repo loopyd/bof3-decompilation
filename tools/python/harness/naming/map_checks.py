@@ -207,10 +207,12 @@ def symbol_findings(
     def resident_digest(address, name):
         from harness.match.members import resident_image
 
-        supplier, _, _ = resident_image(root, address, read_input)
+        supplier, _, _ = resident_image(root, address, read_input, manifests=manifests)
         if supplier.id.value not in manifests:
             return None
-        storage = capture_data_binding(root, supplier, address, name, read_input)
+        storage = capture_data_binding(
+            root, supplier, address, name, read_input, manifests=manifests
+        )
         return storage["original_sha256"] if storage.get("scalar_export") else None
 
     errors: list[str] = []
@@ -233,11 +235,12 @@ def symbol_findings(
         composed = load_target_symbols(
             root, target, psyq_space=manifest.psyq_space, manifests=manifests
         )
+        sdk = _sdk_symbols(root, manifest, manifests)
         errors.extend(
             duplicate_name_findings(
                 {
                     "shared": load_map(shared_map_path(root)),
-                    "sdk": _sdk_symbols(root, manifest, manifests),
+                    "sdk": sdk,
                     "local": symbols,
                 }
             )
@@ -307,10 +310,10 @@ def symbol_findings(
                         f"binding/map drift: {binding.relative_to(root)} "
                         f"has {name} at 0x{address:08X}"
                     )
-        top_text = ""
+        support_texts = {}
         for top_level in lenient_files:
             text = top_level.read_text(encoding="utf-8")
-            top_text += text + "\n"
+            support_texts[top_level] = text
             for name, address in parse_weak_symbol_bindings(text).items():
                 if address not in by_address:
                     errors.append(
@@ -330,11 +333,12 @@ def symbol_findings(
         # matching @source tag, a tagged header declaration, or a matching
         # WEAK_SYMBOL_AT binding. A retained string needs its own Splat
         # boundary and a reference in the original image.
-        sdk_names = {symbol.canonical_name for symbol in _sdk_symbols(root, manifest, manifests)}
+        sdk_names = {symbol.canonical_name for symbol in sdk}
         header = source_dir / "internal.h"
         header_text = header.read_text(encoding="utf-8") if header.is_file() else ""
-        owned = symbols
-        for symbol in owned:
+        weak = parse_weak_symbol_bindings("\n".join(support_texts.values()))
+        declaration_texts = None
+        for symbol in symbols:
             name = symbol.canonical_name
             if RAW_SYMBOL_NAME_RE.fullmatch(name) or name in sdk_names:
                 continue
@@ -346,31 +350,41 @@ def symbol_findings(
 
                 try:
                     storage = capture_data_binding(
-                        root, manifest, symbol.address, name, read_input
+                        root,
+                        manifest,
+                        symbol.address,
+                        name,
+                        read_input,
+                        manifests=manifests,
                     )
                     if retained_string_sites(manifest, storage, name, read_input):
                         continue
                 except (OSError, ValueError) as exc:
                     errors.append(f"unverified retained string {name}: {exc}")
                     continue
-            declared = parse_declaration_source_tag(header_text, name)
-            if declared != symbol.address:
+            if (
+                weak.get(name) == symbol.address
+                or parse_declaration_source_tag(header_text, name) == symbol.address
+            ):
+                continue
+            if declaration_texts is None:
                 sources = manifest_header_paths(root, manifest) + sorted(
                     path
                     for path in manifest_source_paths(root, manifest)
                     if path.suffix == ".c"
                 )
-                for source in sources:
-                    if source == header:
-                        continue
-                    declared = parse_declaration_source_tag(
-                        source.read_text(encoding="utf-8"), name
-                    )
-                    if declared == symbol.address:
-                        break
-            if declared == symbol.address:
-                continue
-            if parse_weak_symbol_bindings(top_text).get(name) == symbol.address:
+                declaration_texts = [
+                    support_texts[source]
+                    if source in support_texts
+                    else source.read_text(encoding="utf-8")
+                    for source in sources
+                    if source != header
+                ]
+            if any(
+                name in text
+                and parse_declaration_source_tag(text, name) == symbol.address
+                for text in declaration_texts
+            ):
                 continue
             if manifest.kind == "emi" and resident_scalar(
                 manifest, symbol.address, read_input
@@ -378,7 +392,12 @@ def symbol_findings(
                 try:
                     if digest := resident_digest(symbol.address, name):
                         storage = capture_data_binding(
-                            root, manifest, symbol.address, name, read_input
+                            root,
+                            manifest,
+                            symbol.address,
+                            name,
+                            read_input,
+                            manifests=manifests,
                         )
                         if (
                             storage.get("map_only")
