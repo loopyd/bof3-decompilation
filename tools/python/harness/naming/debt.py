@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 
-from harness.domain.symbols import map_path
+from harness.domain.symbols import load_map, map_path
 from harness.naming.schema import ADDRESS_RE, size_words, is_raw_name, position_spelling
 from harness.domain.layout import parse_asm_directory, parse_splat_layout
 import yaml
@@ -152,6 +152,24 @@ def collect_naming_debt(
         frozenset(collect_size_word_debt(root, manifests)),
         address_names,
     )
+
+
+def shared_symbol_debt(root: Path) -> dict[str, list[str]]:
+    """List shared spellings once without inferring a target owner from an address."""
+    rows: dict[str, list[str]] = {}
+    for symbol in load_map(shared_symbols_path(root)):
+        name = symbol.canonical_name
+        kind = classify_raw_symbol(name)
+        if kind:
+            category = (
+                "shared_raw_functions" if kind == "function" else "shared_raw_data"
+            )
+        elif ADDRESS_RE.search(name):
+            category = "shared_address_names"
+        else:
+            continue
+        rows.setdefault(category, []).append(f"shared:{name}")
+    return {key: sorted(values) for key, values in rows.items()}
 
 
 def collect_symbol_debt(

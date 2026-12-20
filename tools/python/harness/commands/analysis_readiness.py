@@ -12,7 +12,7 @@ from ..analysis.index import connect
 from ..analysis.project import status as project_status
 from ..domain.ids import normalize_target_id
 from ..domain.manifests import TargetManifest, load_target_manifests
-from harness.naming.debt import collect_naming_debt
+from harness.naming.debt import collect_naming_debt, shared_symbol_debt
 
 
 def _summaries(
@@ -39,6 +39,8 @@ def _summaries(
                 ]
                 for key, rows in debt_rows.items()
             }
+        if target is None:
+            debt_rows.update(shared_symbol_debt(root))
         naming = {
             "inventory_count": len(set().union(*debt_rows.values())),
             "debt": {key: len(value) for key, value in debt_rows.items()},
