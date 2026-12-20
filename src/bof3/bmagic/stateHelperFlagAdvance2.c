@@ -17,9 +17,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address through
- * the row record801EB4E0 = 0x801EB4E0, so the name needs no target-map row, and the
+ * the row D_801EB4E0 = 0x801EB4E0, so the name needs no target-map row, and the
  * record is touched one byte at a time. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EEF38
  * @behavior Work byte 1 state 1 of this overlay: entry 1 of the three-word
@@ -57,7 +57,7 @@ void stateHelperFlagAdvance(
     void) {
   if (g_battle_work[0xB] == 0) {
     func_800AEF98(4, 0);
-    record801EB4E0[0] &= 0xBF;
+    D_801EB4E0[0] &= 0xBF;
     g_battle_work[1]++;
   }
 }
