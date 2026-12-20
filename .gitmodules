@@ -37,3 +37,6 @@
 [submodule "third_party/pcsx-redux-agentic"]
 	path = third_party/pcsx-redux-agentic
 	url = https://github.com/loopyd/pcsx-redux-agentic.git
+[submodule "web/site"]
+	path = web/site
+	url = https://github.com/loopyd/bof3-decomp-web.git
