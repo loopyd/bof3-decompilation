@@ -153,9 +153,9 @@ def _verify_wrappers(root: Path, source: Path) -> str:
 
 @register_check("textures", TASKS)
 def _textures(root: Path) -> str:
-    from .textures import diagnose
+    from harness.toolchain.media import MediaBuilder
 
-    return diagnose(repo_layout(root))
+    return MediaBuilder(repo_layout(root)).diagnose_textures()
 
 
 @register_check("audio", TASKS)

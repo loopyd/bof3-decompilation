@@ -11,9 +11,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from harness.commands.audio import build_binary as build_audio
-from harness.commands.text import _binary as build_text
-from harness.commands.textures import build_binary as build_textures
+from harness.toolchain.media import MediaBuilder
 from harness.domain.psx import binary_offset_for
 from harness.common.io import repo_layout
 from harness.common.logging import emit_text
@@ -40,9 +38,10 @@ class AssetCatalogs:
         self.root = root
         self.media_root = media_root
         layout = repo_layout(root)
-        self.text = build_text(layout)
-        self.audio = build_audio(root)
-        self.textures = build_textures(layout)
+        builder = MediaBuilder(layout)
+        self.text = builder.text()
+        self.audio = builder.audio()
+        self.textures = builder.textures()
         if not self.text or not self.audio:
             raise ValueError(
                 "pages requires current BOF3 text, audio and texture tools"

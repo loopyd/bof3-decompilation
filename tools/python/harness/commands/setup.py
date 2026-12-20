@@ -29,6 +29,7 @@ from ..emi.catalog_bootstrap import materialize_reviewed_targets
 from ..emi.operations import ArchiveTransfer
 from ..common.io import RepoLayout, repo_layout
 from ..toolchain import managed_lifecycle
+from ..toolchain.media import MediaBuilder
 from ..toolchain.bios import BiosToolchain
 from ..toolchain.disc import DiscToolchain, find_disc_set
 from ..toolchain.gcc_variants import check_host_compatible, load_variants
@@ -98,14 +99,11 @@ def _build_local_tools(layout: RepoLayout) -> None:
             cwd=root,
             quiet=True,
         )
-    from .audio import build_binary as build_audio
-
-    if build_audio(layout.root) is None:
+    media = MediaBuilder(layout)
+    if media.audio() is None:
         raise RuntimeError("owned audio host and guest driver build failed")
 
-    from .textures import build_binary
-
-    build_binary(layout)
+    media.textures()
 
 
 def _extract_and_materialize(root: Path, cue: Path, *, force: bool) -> None:
@@ -306,15 +304,11 @@ def _managed_component(state: SetupState) -> str:
 
 
 def _textures(state: SetupState) -> str:
-    from .textures import build_binary
-
-    return str(build_binary(state.layout))
+    return str(MediaBuilder(state.layout).textures())
 
 
 def _audio(state: SetupState) -> str:
-    from .audio import build_binary
-
-    binary = build_binary(state.layout.root)
+    binary = MediaBuilder(state.layout).audio()
     if binary is None:
         raise RuntimeError("owned audio host and guest driver build failed")
     return str(binary)

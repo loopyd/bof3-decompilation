@@ -14,6 +14,7 @@ import pytest
 
 from harness import cli
 from harness.commands import audio
+from harness.toolchain import media
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -30,7 +31,7 @@ def prepare(tmp_path, monkeypatch):
     layout = SimpleNamespace(root=root, bof3_audio_src=root / "tools/rust/bof3-audio")
     monkeypatch.setattr(audio, "repo_layout", lambda root=None: layout)
     monkeypatch.setattr(
-        audio.shutil,
+        media.shutil,
         "which",
         lambda name: f"/tools/{name}" if name in {"mise", "make"} else None,
     )
@@ -52,7 +53,7 @@ def prepare(tmp_path, monkeypatch):
             output.touch()
         return subprocess.CompletedProcess(command, 0, "", "compiler progress")
 
-    monkeypatch.setattr(audio.subprocess, "run", build)
+    monkeypatch.setattr(media.subprocess, "run", build)
     monkeypatch.setattr(
         audio, "exec_tool", lambda path, args: launches.append((path, args))
     )
@@ -117,7 +118,7 @@ def test_build_always_checks_cargo_inputs_and_can_optionally_execute(
 
 def test_missing_cargo_does_not_launch_stale_binary(tmp_path, monkeypatch, capsys):
     _, calls, launches = prepare(tmp_path, monkeypatch)
-    monkeypatch.setattr(audio.shutil, "which", lambda name: None)
+    monkeypatch.setattr(media.shutil, "which", lambda name: None)
     assert audio.build_main([]) == 2
     assert "mise" in capsys.readouterr().err
     assert not calls and not launches
@@ -127,9 +128,9 @@ def test_failed_build_does_not_launch_stale_binary(tmp_path, monkeypatch, capsys
     _, _, launches = prepare(tmp_path, monkeypatch)
     audio.build_main([])
     capsys.readouterr()
-    build = audio.subprocess.run
+    build = media.subprocess.run
     monkeypatch.setattr(
-        audio.subprocess,
+        media.subprocess,
         "run",
         lambda command, **kwargs: subprocess.CompletedProcess(
             command, 1, "build output\n", "build error\n"
@@ -148,7 +149,7 @@ def test_failed_build_does_not_launch_stale_binary(tmp_path, monkeypatch, capsys
             command, 1, "driver output\n", "driver error\n"
         )
 
-    monkeypatch.setattr(audio.subprocess, "run", failed_driver)
+    monkeypatch.setattr(media.subprocess, "run", failed_driver)
     assert audio.build_main(["index", "--help"]) == 2
     captured = capsys.readouterr()
     assert captured.out == "driver output\n"

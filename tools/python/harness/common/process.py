@@ -644,7 +644,9 @@ if __name__ == "__main__":
     os._exit(return_code)
 
 
-def exec_tool(executable: str, argv: Sequence[str]) -> int:
+def exec_tool(
+    executable: str, argv: Sequence[str], *, env: Mapping[str, str] | None = None
+) -> int:
     """Run one tool and forward its captured streams through Python output.
 
     Running through captured subprocess output keeps JSON pipe callers in one
@@ -652,7 +654,9 @@ def exec_tool(executable: str, argv: Sequence[str]) -> int:
     interactive CLI output keeps the child's bytes and exit status.
     """
     try:
-        result = subprocess.run([executable, *argv], capture_output=True, check=False)
+        result = subprocess.run(
+            [executable, *argv], capture_output=True, check=False, env=env
+        )
     except OSError as error:
         status = 127 if error.errno == errno.ENOENT else 126
         emit_error(f"{executable}: {error.strerror}")
