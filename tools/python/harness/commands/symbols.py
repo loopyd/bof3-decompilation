@@ -25,7 +25,7 @@ from ..domain.symbols import (
     weak_bindings_c,
     write_map,
 )
-from .symbols_psyq import (
+from ..analysis.psyq.cli import (
     _root,
     _targets,
     run_import_psyq,

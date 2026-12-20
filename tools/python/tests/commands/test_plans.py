@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from harness.commands import _plans
+from harness.domain import plan_documents as _plans
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -343,8 +343,8 @@ def test_invalid_hashes(tmp_path, value):
 def test_one_way_ownership_including_lazy_imports():
     import ast
 
-    directory = ROOT / "tools/python/harness/commands"
-    for name in ["plans", "_plans"]:
+    directory = ROOT / "tools/python/harness"
+    for name in ["commands/plans", "domain/plan_documents"]:
         tree = ast.parse((directory / f"{name}.py").read_text())
         imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
         assert not any(

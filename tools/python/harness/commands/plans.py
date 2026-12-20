@@ -9,7 +9,7 @@ from pathlib import Path
 from harness.common.cli import add_root_argument, resolved_root, run_main
 from harness.common.logging import emit_text
 
-from . import _plans
+from harness.domain import plan_documents
 
 
 class Once(argparse.Action):
@@ -24,14 +24,16 @@ class Once(argparse.Action):
 
 
 def dispatch(args: argparse.Namespace) -> int:
-    _plans.check_path(args.root)
+    plan_documents.check_path(args.root)
     root = resolved_root(args)
     try:
         if args.command == "consolidate":
-            return _plans.consolidate(root, args.review, args.apply, args.backup_dir)
-        sources = _plans.inventory(root)
+            return plan_documents.consolidate(
+                root, args.review, args.apply, args.backup_dir
+            )
+        sources = plan_documents.inventory(root)
         plans = {
-            name: _plans.parse_plan(raw.decode("utf-8"))
+            name: plan_documents.parse_plan(raw.decode("utf-8"))
             for name, raw in sources.items()
         }
         if args.command == "list":
@@ -43,7 +45,7 @@ def dispatch(args: argparse.Namespace) -> int:
                         state: sum(
                             i.phase == phase and i.state == state for i in plan.items
                         )
-                        for state in _plans.STATES
+                        for state in plan_documents.STATES
                     }
                     for kind, phase in (("phases", True), ("steps", False))
                 }
@@ -56,7 +58,7 @@ def dispatch(args: argparse.Namespace) -> int:
                         "status requires exactly one plan or an explicit filename"
                     )
                 selected = next(iter(plans))
-            _plans.plan_name(selected)
+            plan_documents.plan_name(selected)
             if selected not in plans:
                 raise ValueError(f"plan not found: {selected}")
             emit_text(selected)

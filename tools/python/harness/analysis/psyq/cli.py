@@ -12,9 +12,9 @@ from pathlib import Path
 from harness.common.cli import resolved_root
 from harness.common.logging import emit_text
 
-from ..domain.ids import normalize_target_id, parse_function_id
-from ..domain.manifests import load_target_manifests
-from ..analysis.psyq.bindings import PsyqBindings
+from harness.domain.ids import normalize_target_id, parse_function_id
+from harness.domain.manifests import load_target_manifests
+from .bindings import PsyqBindings
 
 _root = resolved_root
 

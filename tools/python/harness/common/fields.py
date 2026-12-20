@@ -174,7 +174,7 @@ def _example_fields(parser: argparse.ArgumentParser) -> dict[str, str]:
 
 def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
     if parser is None:
-        from harness.commands.fallback_examples import EXAMPLE_ARGUMENTS
+        from harness.common.examples import EXAMPLE_ARGUMENTS
 
         args = list(EXAMPLE_ARGUMENTS.get(node, [])) or ["--help"]
         fields = {"arguments": args}

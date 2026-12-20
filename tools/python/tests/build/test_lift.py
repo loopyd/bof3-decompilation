@@ -8,8 +8,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from harness.commands import _lift_m2c, lift
-from harness.commands._lift_m2c import run_m2c
+from harness.commands import lift
+from harness.match import m2c
+from harness.match.m2c import run_m2c
 from harness.domain import selectors
 from harness.match.measurement import NativeMeasurement
 from harness.domain.symbols import load_target_symbols, weak_bindings_c
@@ -197,7 +198,7 @@ def _m2c_stubs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _target(tmp_path, sources=("src/exe/logo/func_801CE758.c",))
     monkeypatch.setattr(lift, "repo_layout", lambda: _layout(tmp_path))
     monkeypatch.setattr(selectors, "repo_layout", lambda: _layout(tmp_path))
-    monkeypatch.setattr(_lift_m2c, "repo_layout", lambda: _layout(tmp_path))
+    monkeypatch.setattr(m2c, "repo_layout", lambda: _layout(tmp_path))
     monkeypatch.setattr(m2c_toolchain, "repo_layout", lambda: _layout(tmp_path))
     assembly = tmp_path / "out" / "splat" / "exe" / "logo" / "asm" / "func_801CE758.s"
     assembly.parent.mkdir(parents=True)

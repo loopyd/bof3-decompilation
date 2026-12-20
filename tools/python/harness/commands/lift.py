@@ -21,12 +21,12 @@ from ..domain.ids import FUNCTION_ID_HELP
 from ..common.io import repo_layout
 from ..match.measurement import NativeMeasurement
 from ..common.output import add_detail_argument, resolve_detail
-from ._asm_diff_output import (
+from ..match.output import (
     format_asm_diff_llm,
     format_asm_diff_summary,
     format_asm_side_by_side,
 )
-from ._lift_m2c import run_m2c, run_m2ctx
+from ..match.m2c import run_m2c, run_m2ctx
 
 
 def _print_match(

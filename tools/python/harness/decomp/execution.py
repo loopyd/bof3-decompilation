@@ -7,7 +7,8 @@ import shutil
 import os
 import sys
 
-from harness.common.inputs import file_state, input_state
+from harness.build.closure import input_state
+from harness.common.inputs import file_state
 from harness.common.digests import digest
 from harness.common.git import git_index_backup
 from harness.common.io import repo_layout
