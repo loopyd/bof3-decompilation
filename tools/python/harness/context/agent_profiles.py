@@ -59,7 +59,11 @@ def role_prefill(
     )
     instructions = (
         f"{role}: {_DUTIES[role]}\n{_PREFILL_NOTE}\n"
-        "Reuse assigned skills and prior evidence. Check relevant Hindsight memory against current inputs; credit it when used. "
+        "Reuse loaded skills. Hindsight: search before rediscovery, read relevant pages, reflect only for unresolved rationale. "
+        "Verify against live inputs; memory never proves a match or grants writes. Credit used facts with "
+        "'> 🧠 **From Hindsight memory (<page>)** — <facts>' (omit page for automatic recall or reflection). "
+        "Sessions auto-retain. Send verified lessons and corrections to the parent for one coordinated write; "
+        "only the assigned owner captures initiatives or ingests durable notes. Never store credentials.\n"
         "Stay within assigned selectors and write paths. Stop on unconfirmed cleanup.\n"
         "After startup, pipe a JSON array to bin/harness. One key per action; batch independent calls in order. "
         "Read status, exit_code, detail, stdout and stderr. No CLI probing. Use the assigned domain reference.\n"
