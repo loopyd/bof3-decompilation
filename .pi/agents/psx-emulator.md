@@ -1,7 +1,7 @@
 ---
 name: psx-emulator
 description: Execute scoped PS1 runtime evidence missions through the harness and PCSX-Redux Agentic
-tools: read,grep,bash,contact_supervisor,hindsight_list_pages,hindsight_search_pages,hindsight_read_page,hindsight_reflect,hindsight_capture_initiative,hindsight_ingest_document,hindsight_sync_status,hindsight_diagnose
+tools: read,grep,bash,contact_supervisor,ctx_search,hindsight_list_pages,hindsight_search_pages,hindsight_read_page,hindsight_reflect,hindsight_capture_initiative,hindsight_ingest_document,hindsight_sync_status,hindsight_diagnose
 allowNestedSubagents: false
 systemPromptMode: replace
 inheritProjectContext: true
