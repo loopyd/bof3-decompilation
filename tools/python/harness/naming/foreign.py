@@ -32,6 +32,7 @@ from .assembly import extern_declaration_address
 from .combined import CombinedEdit, Replacement, load_planned_manifests
 from .mounts import shared_mounts
 from .preservation import (
+    UnresolvedCapture,
     discover_prospective_headers,
     guard_prospective_programs,
     preprocess_prospective_sources,
@@ -667,20 +668,33 @@ def prepare_foreign_edit(
 def _verify_views(owners, verify):
     """Keep each sandbox pair together and report results in target order."""
     jobs, limits = target_compile_limits(owners)
-    if jobs == 1:
-        return {owner: verify(owner, limits[owner]) for owner in owners}
 
-    # Each worker rechecks the caller's writer lease. Join before publication
-    # or error propagation so no sandbox can outlive the transaction.
-    pool = ThreadPoolExecutor(max_workers=jobs)
-    try:
-        pending = {
-            owner: pool.submit(copy_context().run, verify, owner, limits[owner])
-            for owner in owners
-        }
-        return {owner: future.result() for owner, future in pending.items()}
-    finally:
-        pool.shutdown(wait=True, cancel_futures=True)
+    def inspect(owner):
+        try:
+            return verify(owner, limits[owner])
+        except UnresolvedCapture as error:
+            return error
+
+    if jobs == 1:
+        results = {owner: inspect(owner) for owner in owners}
+    else:
+        pool = ThreadPoolExecutor(max_workers=jobs)
+        try:
+            pending = {
+                owner: pool.submit(copy_context().run, inspect, owner)
+                for owner in owners
+            }
+            results = {owner: future.result() for owner, future in pending.items()}
+        finally:
+            pool.shutdown(wait=True, cancel_futures=True)
+    failures = [
+        f"{owner}: {result}"
+        for owner, result in results.items()
+        if isinstance(result, UnresolvedCapture)
+    ]
+    if failures:
+        raise UnresolvedCapture("; ".join(failures))
+    return results
 
 
 def _moved_table_reader(planned, source, claim, renames):

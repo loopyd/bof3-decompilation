@@ -812,6 +812,10 @@ def _sandbox(root, stack):
     )
 
 
+class UnresolvedCapture(ValueError):
+    """A completed, isolated native view failed on unresolved link references."""
+
+
 def _namespace(root, directory, overrides, view_scope, label, launcher):
     executable = launcher["path"]
     if _digest(_read(Path(executable))) != launcher["sha256"]:
@@ -896,9 +900,18 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
     (view / "stdout.log").write_text(outcome["stdout"])
     (view / "stderr.log").write_text(outcome["stderr"])
     if outcome["failure"] or outcome["exit_code"] != 0:
-        raise ValueError(
+        message = (
             f"preservation {label} native capture failed; see {view / 'stderr.log'}"
         )
+        if (
+            not outcome["failure"]
+            and outcome["exit_code"] == 1
+            and label == "pre"
+            and "RuntimeError: link failed:" in outcome["stderr"]
+            and "undefined reference to" in outcome["stderr"]
+        ):
+            raise UnresolvedCapture(message)
+        raise ValueError(message)
     if _digest(_read(Path(executable))) != launcher["sha256"]:
         raise ValueError("preservation sandbox launcher changed during capture")
     return _json(workspace / "out/preservation-result.json")
