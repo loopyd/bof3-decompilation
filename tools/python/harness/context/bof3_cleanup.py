@@ -16,7 +16,7 @@ from .base import (
     ContextRequest,
     ContextSection,
     SelectedSkill,
-    _context_profile,
+    PROFILES,
 )
 from .common import BOF3_PATHS, selector_sections, target_audit_sections
 
@@ -328,7 +328,7 @@ def cleanup_sections(
     return sections
 
 
-@_context_profile(
+@PROFILES.register(
     "cleanup",
     paths=BOF3_PATHS,
     accepts_selector=True,

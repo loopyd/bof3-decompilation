@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import ContextRequest, ContextSection, _context_profile
+from .base import PROFILES, ContextRequest, ContextSection
 from .common import (
     BOF3_PATHS,
     contract_sections,
@@ -29,7 +29,7 @@ def _review_sections(request: ContextRequest) -> list[ContextSection]:
     )
 
 
-@_context_profile(
+@PROFILES.register(
     "bof3-lifter",
     paths=(
         *BOF3_PATHS,
@@ -46,7 +46,7 @@ def lifter_context(request: ContextRequest) -> list[ContextSection]:
     return _reverse_sections(request)
 
 
-@_context_profile(
+@PROFILES.register(
     "bof3-reviewer",
     paths=(
         *BOF3_PATHS,
@@ -64,7 +64,7 @@ def reviewer_context(request: ContextRequest) -> list[ContextSection]:
     return _review_sections(request)
 
 
-@_context_profile(
+@PROFILES.register(
     "bof3-cleaner",
     paths=(
         "AGENTS.md",
@@ -83,7 +83,7 @@ def cleaner_context(request: ContextRequest) -> list[ContextSection]:
     return roster_sections(request.root)
 
 
-@_context_profile(
+@PROFILES.register(
     "bof3-macro",
     paths=(
         "AGENTS.md",
@@ -104,7 +104,7 @@ def macro_context(request: ContextRequest) -> list[ContextSection]:
     return roster_sections(request.root)
 
 
-@_context_profile(
+@PROFILES.register(
     "bof3-namer",
     paths=(
         "AGENTS.md",
@@ -123,7 +123,7 @@ def namer_context(request: ContextRequest) -> list[ContextSection]:
     return roster_sections(request.root)
 
 
-@_context_profile(
+@PROFILES.register(
     "psx-emulator",
     paths=("AGENTS.md",),
     stable_paths=("AGENTS.md",),

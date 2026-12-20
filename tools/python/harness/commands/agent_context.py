@@ -8,7 +8,7 @@ from pathlib import Path
 from harness.common.cli import add_root_argument, run_main
 from harness.common.logging import emit_text
 
-from ..context.base import profile_names, render_context
+from ..context.base import PROFILES, render_context
 from ..context.bof3_cleanup import parse_cleanup_request
 from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 
@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="bin/harness agent context", description=__doc__
     )
     parser.add_argument(
-        "role", nargs="?", default="agents", choices=sorted(profile_names())
+        "role", nargs="?", default="agents", choices=sorted(PROFILES.names())
     )
     parser.add_argument(
         "scope",

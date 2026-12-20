@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from harness.common.models import HarnessRecord, dataclass
 from importlib import import_module
 from pathlib import Path
+from threading import RLock
 from typing import TYPE_CHECKING
+
+from harness.common.models import HarnessRecord, dataclass
 
 from ..domain.ids import FunctionId
 
@@ -105,7 +107,6 @@ class ContextProfile(HarnessRecord):
     handler: ContextHandler
 
 
-_PROFILES: dict[str, ContextProfile] = {}
 _MODULES = (
     ("profiles", "agents"),
     ("profiles", "reverse"),
@@ -125,70 +126,63 @@ _MODULES = (
     ("agent_profiles", "bof3-reviewer"),
     ("agent_profiles", "psx-emulator"),
 )
-_LOADED = False
 
 
-def _add_profile(profiles: dict[str, ContextProfile], profile: ContextProfile) -> None:
-    """Add one profile to an isolated registry."""
+class ProfileRegistry:
+    """Discover role names without importing unrelated renderers."""
 
-    if profile.name in profiles:
-        raise ValueError(f"duplicate agent context profile: {profile.name}")
-    profiles[profile.name] = profile
+    def __init__(self, modules: Iterable[tuple[str, str]]) -> None:
+        self._modules = {name: module for module, name in modules}
+        self._profiles: dict[str, ContextProfile] = {}
+        self._lock = RLock()
 
-
-def _context_profile(
-    name: str,
-    *,
-    paths: Iterable[str] = (),
-    accepts_selector: bool = False,
-    accepts_target: bool = False,
-    stable_paths: Iterable[str] | None = None,
-) -> Callable[[ContextHandler], ContextHandler]:
-    """Register one profile without performing repository I/O."""
-
-    def register(handler: ContextHandler) -> ContextHandler:
-        _add_profile(
-            _PROFILES,
-            ContextProfile(
+    def register(
+        self,
+        name: str,
+        *,
+        paths: Iterable[str] = (),
+        accepts_selector: bool = False,
+        accepts_target: bool = False,
+        stable_paths: Iterable[str] | None = None,
+    ) -> Callable[[ContextHandler], ContextHandler]:
+        def bind(handler: ContextHandler) -> ContextHandler:
+            profile = ContextProfile(
                 name=name,
                 paths=tuple(dict.fromkeys(paths)),
                 accepts_selector=accepts_selector,
                 accepts_target=accepts_target,
-                stable_paths=(
-                    None if stable_paths is None else tuple(dict.fromkeys(stable_paths))
-                ),
+                stable_paths=None
+                if stable_paths is None
+                else tuple(dict.fromkeys(stable_paths)),
                 handler=handler,
-            ),
-        )
-        return handler
+            )
+            with self._lock:
+                if name in self._profiles:
+                    raise ValueError(f"duplicate agent context profile: {name}")
+                self._profiles[name] = profile
+            return handler
 
-    return register
+        return bind
+
+    def names(self) -> tuple[str, ...]:
+        with self._lock:
+            return (
+                *self._modules,
+                *(name for name in self._profiles if name not in self._modules),
+            )
+
+    def resolve(self, name: str) -> ContextProfile:
+        module = self._modules.get(name)
+        if module is not None:
+            import_module(f"{__package__}.{module}")
+        with self._lock:
+            try:
+                return self._profiles[name]
+            except KeyError as error:
+                raise ValueError(f"unknown agent context profile: {name}") from error
 
 
-def _load_profiles() -> None:
-    global _LOADED
-    if _LOADED:
-        return
-    for module, _name in _MODULES:
-        import_module(f"{__package__}.{module}")
-    _LOADED = True
-
-
-def profile_names() -> tuple[str, ...]:
-    """Return built-ins in fixed order, independent of legal prior imports."""
-
-    _load_profiles()
-    builtins = tuple(name for _module, name in _MODULES)
-    known = set(builtins)
-    return (*builtins, *(name for name in _PROFILES if name not in known))
-
-
-def _profile(name: str) -> ContextProfile:
-    _load_profiles()
-    try:
-        return _PROFILES[name]
-    except KeyError as error:
-        raise ValueError(f"unknown agent context profile: {name}") from error
+PROFILES = ProfileRegistry(_MODULES)
 
 
 def _validate(profile: ContextProfile, request: ContextRequest) -> None:
@@ -245,7 +239,7 @@ def render_context(
 ) -> str:
     """Render one deterministic, read-only role prefill."""
 
-    profile = _profile(role)
+    profile = PROFILES.resolve(role)
     request = ContextRequest(root.resolve(), role, selector, target, mode, cleanup)
     _validate(profile, request)
     sections = _required_sections(profile, request)

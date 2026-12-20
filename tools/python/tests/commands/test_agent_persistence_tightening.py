@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from harness.commands import agent_context
 from harness.repository.memory import InMemoryCache
-from harness.context.base import ContextRequest, profile_names, render_context
+from harness.context.base import PROFILES, ContextRequest, render_context
 from harness.repository.core import SqliteRepository
 from harness.repository.schemas import schema_for
 from harness.repository.status_cache import StatusCacheRepository
@@ -137,7 +137,7 @@ def test_execute_many_bulk_path_meets_budget() -> None:
 
 def test_agents_start_with_context_instruction_and_resolve_profiles() -> None:
     root = Path(__file__).resolve().parents[4]
-    names = profile_names()
+    names = PROFILES.names()
     for path in sorted((root / ".pi" / "agents").glob("*.md")):
         name = path.stem
         assert name in names
