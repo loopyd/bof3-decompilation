@@ -485,7 +485,7 @@ const macroBrief = (lane, liftText, liftModel) => [
   `   ${gatePipe(lane)} must PASS at 100% with identical`,
   `   bytes. A regression means restoring the previous body, re-gating, and reporting blocked.`,
   `5. Never create a macro, never edit a shared definition, never extract across targets, and never`,
-  `   rename anything — the naming stage runs after you on the merged body.`,
+  `   rename anything. This invocation-only handoff is not the post-lift family extraction stage.`,
   `6. A repeated shape with no macro owner is a candidate: report its members, measured shape and`,
   `   targets. The harvest owns it; you do not apply it.`,
   `7. Do not touch include/ outside the invocation, caches or Git. Shared config files may be edited when boundary, residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.`,

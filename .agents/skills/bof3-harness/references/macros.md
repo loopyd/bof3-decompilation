@@ -2,7 +2,9 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
-macro facts and native consumer checks.
+Whole-function cutoff: ≥90%. Review [selection](../../bof3-macros/references/selection.md) before extraction. Similarity is not native proof.
+
+inspect definitions and uses; byte-repeats reports whole-function similarity and ordinal_stems alongside blocks. Check consumers separately from native gates.
 
 Owner: `harness.macros.cli` entry `main` kind `passthrough`.
 

@@ -108,9 +108,7 @@ lists and malformed entries fail before launch. Dispatch uses Pi Subagents'
 
 A fresh lane starts on the first rung. A lane marked `kind: "partial"` starts on the
 strongest rung because the cheap rung already produced its residual. Each later rung
-receives the previous rung's report and attacks the named residual. A 100% gate PASS ends
-the lane and goes to the macro handoff, then to the naming transaction; the reviewer fires
-when the whole ladder ended non-exact, and repair then runs on the strongest rung. Each rung returns a compact `ledger` of the
+receives the previous rung's report and attacks the named residual. A 100% gate PASS ends the lift rung. Follow the parent’s stage order. A non-exact ladder needs review and repair on the strongest rung. Independent review requirements still apply to exact work. Each rung returns a compact `ledger` of the
 shapes it measured, and the next rung, review and repair all inherit it. The ledger is
 knowledge, not a spent budget: every shape on it is closed, and the receiving rung has
 its own attempt allowance for shapes that are not. That is what stops an elevated
@@ -224,15 +222,11 @@ closure.
 
 ## Macro handoff
 
-An exact body goes to a macro stage before it is named, because a merge changes the form
-the name is written in. The stage reads
-[$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros) and
-[$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros), and applies an existing macro's invocation
-only when the emitted instructions, index width, cell identities and statement order
-match an exact user of that macro.
+For a staged campaign, close naming and lifting first. Parent refreshes stale inputs, then assigns `bof3-macro` a [reuse or extraction route](../../bof3-macros/SKILL.md). Use the inclusive 90% search and ordinal siblings for discovery only. Require independent review and full native evidence before `bof3-cleaner` combines approved families with [the combiner](../../bof3-combiner/SKILL.md).
+
+An invocation-only handoff applies an existing macro only when emitted instructions, index width, cell identities and statement order match an exact user.
 
 Outcomes are `applied`, `no-match`, `candidate` and `blocked`. `applied` re-gates every
-affected selector at 100% and needs the reviewer's acceptance before naming runs; a
+affected selector at 100% and needs the reviewer's acceptance; a
 `blocked` stage stops the lane. A repeated shape with no macro owner is a `candidate`:
-record its members, measured shape and targets and leave it to the parent. The stage never
-creates a macro, edits a shared definition or extracts across targets.
+send members, measured shape and targets to the parent for resolution. Invocation-only lanes never create macros, edit shared definitions or extract across targets.

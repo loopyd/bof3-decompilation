@@ -78,6 +78,15 @@ def _node(domain: str, action_name: str | None, action, level: int) -> str:
     node = f"{domain} {action_name}" if action_name else domain
     parser = common_fields.parser_for(domain, action_name, action)
     lines: list[str] = []
+    if node == "macros":
+        from harness.macros.similarity import SIMILARITY_PERCENT
+
+        lines.extend(
+            [
+                f"Whole-function cutoff: ≥{SIMILARITY_PERCENT}%. Review [selection](../../bof3-macros/references/selection.md) before extraction. Similarity is not native proof.",
+                "",
+            ]
+        )
     if action_name is not None:
         lines.extend([f"{'#' * level} {heading}", ""])
     lines.extend(

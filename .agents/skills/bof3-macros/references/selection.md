@@ -1,57 +1,25 @@
 # Macro selection
 
-Use [$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros) to inspect definitions, lexical
-uses, repeated C tokens/statements or normalized original-byte intervals. Help
-lists current kinds. Byte-repeat listings order candidates by descending
-instruction count, descending disjoint member count, then candidate ID before
-applying a limit. A limit changes presentation only. A stale index requires an
-explicit parent refresh at a safe serial checkpoint; listing never refreshes it,
-and a lane never runs `analysis index`, `analysis rz-project analyze`, or edits
-caches. After lift-lane edits make the target snapshot/index stale, `macros
-list`/`check` fail closed: use read-only
-`bin/harness analysis query --allow-stale --json --limit 40 macros --target
-TARGET` and `macro-uses` plus header/source inspection (and bounded `duplicates`
-queries when needed). If no existing target-visible definition can emit the
-supplied bodies, return `macro:"no-match"` with the stale-check limitation in the
-evidence and report any repeated candidate. Ask the supervisor only when
-stale-index evidence finds a plausible existing match whose mechanical `macros
-check` cannot run or the evidence is ambiguous; never apply an unverified match.
+## Search and calibration
 
-Prefer coherent operations with meaningful parameters, clear calls, reduced
-repetition and maintainable definitions. Inspect C89, original instructions and
-existing macros before selecting. Incidental similarity is insufficient. Preserve
-useful abstractions and generated bindings. Macro similarity uses Familiars
-indexed call facts. Check candidate bindings with [$bof3-harness `analysis query`](../../bof3-harness/references/analysis.md#query) when the scope permits it. An unresolved edge or lexical
-use is a lead, not proof of expansion or authority to edit.
+Reuse the parent’s fresh ranked pool. Otherwise substitute the assigned target and request [macro facts](../../bof3-harness/references/macros.md#macros) once:
 
-Bind N before a bounded review. Reconcile the full pool total, the limit and
-overlapping intervals. Count disjoint uses rather than overlapping windows.
-Review the largest leads first, then select the useful operation
-with the largest net source reduction, counting its definition and invocations.
-Record remaining batches; listing or rejection earns no extraction credit.
+```sh
+printf '%s\n' '[{"macros":{"command":"list","target":"TARGET","kind":"byte-repeats","limit":40,"json":true}}]' | bin/harness
+```
 
-For template extraction, require at least three useful disjoint uses. Two
-identical or near-identical members stay a lead, not an extraction: the third
-use has to pay for the definition, its parameters and the extra indirection.
-Two members only qualify when one definition also serves an existing use in
-another target, and that shared consumer is checked too. Frozen
-campaigns retain their selected members, instruction floor, ordering, budgets,
-prior failures and unfinished duties. Current lexical repetition can appear with
-fewer occurrences; that is a lead, not extraction acceptance. Native instruction
-repeats retain opcode/register fields and branch displacements, parameterizing
-only explicit immediate/address fields. Compare member byte hashes before
-claiming identical original bytes. A normalized match does not prove C
-equivalence, source mapping, liveness or safe transfer/delay-slot context.
+Check `ActionOutput` before decoding `stdout`. `byte-repeats` includes whole functions and repeated blocks. Bind top N before review. Rank by descending instruction count, descending disjoint members, then ID. A limit affects presentation only. Reconcile `total`, `truncated`, overlaps and remaining batches. Batch `definitions` and `uses` for the chosen family. Use `repetitions` for lexical leads.
 
-Review each proposed argument and every current use for evaluation count, side
-effects, integer promotions and conversions, precedence, lvalue behavior,
-volatility, aliasing and control flow. Resolve each hazard with evidence or an
-explicit reason it does not apply. Byte equality alone cannot establish future
-argument safety or readability. Keep fixed-address bindings, pointer-cell and
-pointee qualifiers and actual register/frame effects intact.
+Whole functions require matching reviewed/analyzer bounds and hashes, at least three instructions, no trivial or embedded-data classification, identical normalized words, CFG metrics, call positions/kinds and access positions/kinds/opcodes. Preserve registers, opcode, funct and branch displacements. A varying immediate or address costs one point per distinct instruction across the family. Score = `100 × (4N − varying positions) / (4N)` for N instructions. Admit **≥90%** before rounding. Equivalent local jumps preserve their relative destination and cost nothing. Inspect `local_jump_relocations`, `immediate_deltas` and each member’s call and data destinations. Even 100% similarity does not prove byte identity. Blocks have a separate instruction floor.
 
-Lexical use names do not prove expansion binding. Inspect include order,
-conditional definitions, `#undef`, token pasting, computed names and unindexed
-inputs with the actual preprocessor and source context. Resolve unknown bindings
-before editing. Preserve shared ownership and target-local addresses, maps,
-wrappers and declarations. Shared bodies must be address-free.
+Use `ordinal_stems` to compare numbered source siblings with unnumbered peers. Digits may encode constants. Check `initUiBundleSlot2`/`initUiBundleSlot4`, non-ordinal transforms and EMI dispatchers against unrelated lookalikes. Measure misses and false positives around 90%. Names neither change the cutoff nor prove equivalence or license ordinals.
+
+A stale index blocks extraction. Only the parent refreshes snapshots and index at a safe serial checkpoint. For invocation-only handoff follow [stale evidence rules](existing-abstractions.md#lane-handoff). Never mutate caches or apply an unverified match.
+
+## Eligibility
+
+Inspect complete C89 bodies, original instructions and existing definitions. Prefer a coherent operation with clear parameters, readable calls and the largest useful net source reduction including definition cost. Preserve useful abstractions and generated bindings. Require at least three useful disjoint uses. Two members qualify only with a checked third use of the same definition in another target. Cross-target reports never authorize shared edits. Preserve frozen membership, instruction floors, ordering, budgets, failures and unfinished duties. Listings and rejections earn no extraction credit.
+
+Familiars indexed calls and lexical references are leads. Use [analysis query](../../bof3-harness/references/analysis.md#query) for permitted binding checks. Resolve unresolved edges, include order, conditional definitions, `#undef`, token pasting, computed names and unindexed inputs through the actual preprocessor and source before editing. Keep shared bodies address-free and preserve local maps, addresses, wrappers, declarations and ownership.
+
+Check evaluation counts, side effects, integer promotions and conversions, precedence, lvalues, scope, lifetime, aliasing, pointer-cell and pointee qualifiers, volatility, register/frame effects and control flow including delay slots. Resolve each hazard with evidence or explain why it cannot apply. Compare original hashes before claiming byte identity. Neither normalization nor byte equality proves C equivalence, safe argument use, source mapping, liveness or readability.

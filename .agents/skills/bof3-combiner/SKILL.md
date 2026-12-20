@@ -35,6 +35,14 @@ Combine or clean up BOF3 source files with meaningful grouping, direct claim and
 6. Obtain independent review of grouping value, scope, behavior, ABI, ranges, profiles, bindings, and checks. After the live gate, record progress only through [metadata maintenance](../bof3-re/references/metadata.md), then recheck edited records.
 7. After failure, confirm writer termination, keep applied batches, fix the cause, and restore only when explicitly authorized. Uncertain cleanup stops mutation; retain PRE/POST, evidence, and real handles. Preserve campaign membership, attempt limits, and unfinished duties.
 
+## Macro families
+
+After naming, lifting and macro review, use `bof3-cleaner` for authorized grouping and `bof3-reviewer` for independent checks. Reuse the supplied pool or pipe `[{"combiner":{"command":"list","target":"TARGET","limit":10,"json":true}}]` to `bin/harness`. Inspect `invocation_families`, `family_total` and `families_truncated` separately from record truncation. A family is a lead, never approval.
+
+Partition by target, bound definition and effective compiler profile. Verify every `source_members` entry, including siblings outside the family. Check `variant_candidates` against the definition and original accesses. Follow `src/bof3/battle/battle03DispatchTables.c`: one cohesive file per compatible family, one metadata block per standalone invocation, named variant enumerators, separate shapes for different control flow. Preserve order and placement. Keep incompatible groups separate. Do not rewrite an `already_grouped` family without a concrete improvement.
+
+Pipe `[{"combiner":{"command":"check","target":"TARGET","selectors":["SELECTOR"],"json":true}}]` with the full selector set. One guarded compilation compares all members of a grouped unit. Check every affected consumer and reviewed data section, then run the scoped native gate. Send verified corrections to the parent for skill and Hindsight updates.
+
 ## Obligations
 
 A target-wide check reports mechanical facts only because the alternative compares every record in the target. Separate scoped success from campaign completion. Preserve spellings and order unless independently justified; check static-name collisions, visibility, include order, initialization, aliasing, and volatile behavior. Never silently drop path-specific settings; record conflicting profiles explicitly. Preserve partial-result constraints and campaign membership. No transaction, ranking, or recovery script is required.

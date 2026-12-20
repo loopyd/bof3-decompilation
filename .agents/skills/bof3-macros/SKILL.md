@@ -11,7 +11,7 @@ metadata:
 
 # BOF3 macros
 
-Find, apply, or review useful BOF3 macro extractions with direct edits and complete native consumer checks.
+Use `bof3-macro` for one explicit route. A lift handoff can reuse an existing definition only. A parent-authorized family lane may extract a new template after naming and lifting. Discovery is read-only. Combining belongs to `bof3-cleaner` with `bof3-combiner`.
 
 ## Task delegation
 
@@ -26,8 +26,8 @@ Find, apply, or review useful BOF3 macro extractions with direct edits and compl
 
 ## Workflow
 
-1. Bind target, functions, paths, and mission bounds. Inspect [$bof3-harness `macros`](../bof3-harness/references/macros.md#macros) facts and existing definitions. Read [selection](references/selection.md) before choosing an extraction; justify no-ops and retain rejection/deferral/failure reasons in the owning task. Lift-lane edits make the target Rizin snapshot/reverse index stale until the parent serial refresh: never refresh or edit caches in a lane; use read-only `analysis query --allow-stale macros`/`macro-uses` plus source/header inspection per [selection](references/selection.md) and [lane handoff](references/existing-abstractions.md#lane-handoff).
+1. Bind target, members, paths and mission bounds. Reuse startup and supplied evidence. Pipe JSON to `bin/harness` per [$bof3-harness `macros`](../bof3-harness/references/macros.md#macros). Read [selection](references/selection.md) for the inclusive 90% search, ordinal calibration and stale-index limits. Never refresh or edit caches in a lane.
 2. Explain the useful operation, meaningful parameters, and clearer call sites. Inspect every selected member. Require the instruction floor/top-N, at least three uses, size-first ranking, and human value.
 3. Read [application](references/application.md) and [editing recovery](../bof3-re/references/editing-recovery.md) before edits. Edit authorized source, headers, and manifests directly.
 4. Review parameter mapping, every use site, evaluation count, side effects, precedence, conversions, aliasing, volatility, and all consumers. Run [$bof3-harness `macros`](../bof3-harness/references/macros.md#macros) for mechanical facts when the index is fresh, then one [$bof3-harness `lift gate`](../bof3-harness/references/lift.md#gate) per affected target covering every affected selector. A stale-index no-match stays source-only with the limitation recorded; never apply an unverified match. Obtain independent review; missing coverage blocks acceptance.
-5. Report scope, edits or no-op rationale, checks, review, and remaining obligations. Preserve frozen campaign membership and attempt limits; one extraction does not close a campaign.
+5. Return compact scope, parameter mapping, edits or no-op reason, consumer gates, review and outstanding obligations. Preserve frozen membership, attempt limits and failure evidence. Send verified lessons and corrections to the parent for one Hindsight and skill update. One extraction never closes a campaign.

@@ -217,7 +217,7 @@ DOMAINS: Mapping[str, Domain] = {
         task_delegation="source grouping, membership and native checks",
         actions={},
         passthrough=Action(
-            "source membership, relationships and native checks",
+            "list invocation_families by target, definition and compiler profile; review variant_candidates and source_members; check native consumers with explicit selectors",
             "harness.combiner.cli",
             kind="passthrough",
         ),
@@ -311,7 +311,7 @@ DOMAINS: Mapping[str, Domain] = {
         task_delegation="macro facts, templates and consumer checks",
         actions={},
         passthrough=Action(
-            "macro facts and native consumer checks",
+            "inspect definitions and uses; byte-repeats reports whole-function similarity and ordinal_stems alongside blocks. Check consumers separately from native gates",
             "harness.macros.cli",
             kind="passthrough",
         ),

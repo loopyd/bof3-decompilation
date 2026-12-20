@@ -2,7 +2,7 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
-source membership, relationships and native checks.
+list invocation_families by target, definition and compiler profile; review variant_candidates and source_members; check native consumers with explicit selectors.
 
 Owner: `harness.combiner.cli` entry `main` kind `passthrough`.
 

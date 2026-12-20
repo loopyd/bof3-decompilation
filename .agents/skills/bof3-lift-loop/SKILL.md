@@ -36,7 +36,7 @@ Run or resume bounded BOF3 lift, naming, type, macro, and cleanup campaigns in t
 4. Review. A distinct reviewer checks changed content, original instructions, calls, representation, and scoped checks. Parent resolves unavailable native checks; a serial batch gate closes all lanes.
 5. **Name.** `$bof3-naming` handles evidence-backed identities, rename lanes, relocation, and cosmetics. Preserve ABI, storage, and address identity; selected success never replaces unfiltered completion or approval.
 6. **Types.** `$bof3-types` proves widths, signedness, fields, layout, and ownership. Unknown does not justify a no-op.
-7. **Macros.** `$bof3-macros` requires the instruction floor/top-N, three uses minimum, size-first ranking, and human value. Account every extracted, rejected, or deferred outcome.
+7. **Macros.** After naming and lifting, use `$bof3-macros` for the 90% search and ordinal calibration. Require instruction floor/top-N, three disjoint uses, size-first ranking and human value. Distinguish reuse from extraction. Account for every lead; pass approved families to `$bof3-combiner` for enumerated invocations and complete native checks.
 8. Finalize. Independent combined-source review, native/domain gates, and current envelopes. Record reusable before/after evidence in references, not source annotations.
 9. Account/continue. Accept only verified scope. Preserve pins, refresh affected snapshots/index at safe checkpoints, requery consumers, commit owned accepted work, and never push.
 

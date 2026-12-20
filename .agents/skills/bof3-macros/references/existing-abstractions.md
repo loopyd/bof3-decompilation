@@ -14,16 +14,18 @@ owning task, without manufacturing a replacement abstraction or accounting ledge
 
 ## Lane handoff
 
-A lift lane hands an exact body here before it is named, because a merge changes
-the form the name is written in: the identifier becomes the invocation's
-function argument and one invocation can emit a different symbol set.
+An invocation-only handoff checks an exact body against a target-visible definition. Preserve the reviewed symbol as the invocation's function argument and verify the complete emitted symbol set. This route never authorizes new extraction. In the staged campaign, finish naming and lifting before macro resolution.
 
 Decide from [$bof3-harness `macros`](../../bof3-harness/references/macros.md#macros)
 when the reverse index is fresh. After lift-lane edits target config/source/Splat/
 symbols are stale, so `macros list`/`check` fail closed until parent refresh; never
-refresh or edit caches in the lane. Use read-only
-`bin/harness analysis query --allow-stale --json --limit 40 macros --target
-TARGET` and `macro-uses` with source/header inspection for a source-only decision;
+refresh or edit caches in the lane. For source-only leads, substitute the assigned target:
+
+```sh
+printf '%s\n' '[{"analysis query":{"command":"macros","allow_stale":true,"target":"TARGET","limit":40,"json":true}},{"analysis query":{"command":"macro-uses","allow_stale":true,"target":"TARGET","limit":40,"json":true}}]' | bin/harness
+```
+
+Inspect source and headers. Use bounded `duplicates` queries only for named gaps;
 record the stale-check limitation and return `no-match` plus any candidate when no
 existing definition emits the bodies. Ask the parent only for a plausible existing
 match that needs a refreshed mechanical check or ambiguous evidence. A match
