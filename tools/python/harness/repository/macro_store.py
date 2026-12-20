@@ -36,123 +36,28 @@ class MacroRepositoryMixin:
             )
         ]
 
-    def insert_macro_definition_ignore(
-        self,
-        *,
-        definition_id: str,
-        owner: str,
-        name: str,
-        source_path: str,
-        source_line: int,
-        parameters: str,
-        body: str,
-        conditional_context: str,
-        classification: str,
-        provenance: str,
-        restrictions: str,
-        generated: int,
-        candidate_status: str,
-        source_sha256: str,
-        diagnostic: str | None,
-    ) -> None:
+    def insert_macro_rows(self, *, fingerprints, definitions, templates, uses) -> None:
+        """Validate and insert one target's macro facts in dependency order."""
         from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-
-        from harness.repository.models import MacroDefinition
-
-        validated = self.validated(
+        from harness.repository.models import (
             MacroDefinition,
-            {
-                "id": definition_id,
-                "owner_target": owner,
-                "name": name,
-                "source_path": source_path,
-                "source_line": source_line,
-                "parameters": parameters,
-                "body": body,
-                "conditional_context": conditional_context,
-                "classification": classification,
-                "provenance": provenance,
-                "restrictions": restrictions,
-                "generated": generated,
-                "candidate_status": candidate_status,
-                "source_sha256": source_sha256,
-                "diagnostic": diagnostic,
-            },
-        )
-        statement = sqlite_insert(MacroDefinition).values(**validated)
-        self.write(statement.on_conflict_do_nothing())
-
-    def insert_macro_template_ignore(
-        self,
-        *,
-        definition_id: str,
-        owner: str,
-        source_path: str,
-        name: str,
-        template_kind: str,
-        wrapper_contract: str,
-        source_sha256: str,
-    ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-
-        from harness.repository.models import MacroTemplate
-
-        validated = self.validated(
+            MacroInputFingerprint,
             MacroTemplate,
-            {
-                "definition_id": definition_id,
-                "owner_target": owner,
-                "source_path": source_path,
-                "name": name,
-                "template_kind": template_kind,
-                "wrapper_contract": wrapper_contract,
-                "source_sha256": source_sha256,
-            },
-        )
-        statement = sqlite_insert(MacroTemplate).values(**validated)
-        self.write(statement.on_conflict_do_nothing())
-
-    def insert_macro_use_ignore(
-        self,
-        *,
-        target: str,
-        definition_id: str,
-        name: str,
-        source_path: str,
-        source_line: int,
-        source_column: int,
-        arguments: str | None,
-        conditional_context: str,
-        use_context: str,
-        function_id: str | None,
-        generated: int,
-        candidate_status: str,
-        restrictions: str,
-    ) -> None:
-        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-
-        from harness.repository.models import MacroUse
-
-        validated = self.validated(
             MacroUse,
-            {
-                "target_id": target,
-                "definition_id": definition_id,
-                "name": name,
-                "source_path": source_path,
-                "source_line": source_line,
-                "source_column": source_column,
-                "arguments": arguments,
-                "conditional_context": conditional_context,
-                "use_context": use_context,
-                "function_id": function_id,
-                "generated": generated,
-                "candidate_status": candidate_status,
-                "restrictions": restrictions,
-            },
         )
-        statement = sqlite_insert(MacroUse).values(**validated)
-        self.write(statement.on_conflict_do_nothing())
+
+        for model, rows in (
+            (MacroInputFingerprint, fingerprints),
+            (MacroDefinition, definitions),
+            (MacroTemplate, templates),
+            (MacroUse, uses),
+        ):
+            if rows:
+                statement = sqlite_insert(model.__table__).on_conflict_do_nothing()
+                self.execute_many(
+                    statement,
+                    [row.model_dump() for row in self.validated_many(model, rows)],
+                )
 
     # Query payload rows -------------------------------------------------
 

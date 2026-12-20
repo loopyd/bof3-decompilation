@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 
 from harness.common.lexicon import iter_c_lexemes
+from harness.repository.memory import InMemoryCache
 
 SOURCE_TAG_RE = re.compile(r"@source\s+(?:0x)?([0-9A-Fa-f]{8})\b")
 BEHAVIOR_TAG_RE = re.compile(r"@behavior (?:UNKNOWN: .+|[^\n]+)")
@@ -383,13 +384,15 @@ def _attached_comment_start(lines: list[str], declaration_index: int) -> int:
 
 def _kind_tags_by_line(text: str) -> dict[int, list[str]]:
     tags: dict[int, list[str]] = {}
+    cursor = line = 0
     for comment in _COMMENT_RE.finditer(text):
         body = comment.group(0)
         occurrences = len(re.findall(r"@kind\b", body))
         matches = KIND_TAG_RE.findall(body)
         if occurrences != len(matches):
             raise ValueError("malformed @kind tag")
-        line = text.count("\n", 0, comment.start())
+        line += text.count("\n", cursor, comment.start())
+        cursor = comment.start()
         for value in matches:
             value = value.lower()
             if value not in DECLARATION_KINDS:
@@ -401,67 +404,74 @@ def _kind_tags_by_line(text: str) -> dict[int, list[str]]:
     return tags
 
 
-def parse_declaration_kind_tag(text: str, name: str) -> str | None:
-    """Return the validated ``@kind`` attached to ``name``'s declaration.
+class DeclarationKinds:
+    """Validate attachment once per content generation, then resolve names locally."""
 
-    A header can contain hundreds of unrelated declarations.  Validate every
-    comment tag once, but associate only the nearest uninterrupted comment
-    block (plus a trailing declaration-line comment) with the requested name.
-    """
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.lines = text.splitlines()
+        self.tags = _kind_tags_by_line(text)
+        self.attached: dict[int, str] = {}
+        self.occurrences: dict[str, list[int]] = {}
+        self.conflict = False
+        for index, line in enumerate(self.lines):
+            code = _COMMENT_RE.sub("", line)
+            for identifier in set(re.findall(r"\b\w+\b", code)):
+                self.occurrences.setdefault(identifier, []).append(index)
+            if _classify_declaration_line(line) is None:
+                continue
+            start = _attached_comment_start(self.lines, index)
+            candidates = [i for i in range(start, index + 1) if i in self.tags]
+            origins = [i for i in candidates if "@source" in self.lines[i]]
+            if len(origins) > 1:
+                candidates = [origins[-1], index]
+            values = {value for i in candidates for value in self.tags.get(i, ())}
+            if len(values) > 1:
+                self.conflict = True
+            elif values:
+                self.attached[index] = values.pop()
 
-    lines = text.splitlines()
-    declaration_indexes = [
-        index
-        for index, line in enumerate(lines)
-        if _classify_declaration_line(line, name) is not None
-    ]
-    tags = _kind_tags_by_line(text)
-    attached = False
-    values: list[str] = []
-    for index, line in enumerate(lines):
-        if _classify_declaration_line(line) is None:
-            continue
-        start = _attached_comment_start(lines, index)
-        candidate_lines = [
-            line_index for line_index in range(start, index + 1) if tags.get(line_index)
-        ]
-        source_lines = [
-            line_index
-            for line_index in candidate_lines
-            if "@source" in lines[line_index]
-        ]
-        if len(source_lines) > 1:
-            candidate_lines = [max(source_lines), index]
-        declaration_values = [
-            value
-            for line_index in candidate_lines
-            for value in tags.get(line_index, [])
-        ]
-        if len(set(declaration_values)) > 1:
+    def resolve(self, name: str) -> str | None:
+        if self.conflict:
             raise ValueError(f"conflicting @kind tags for {name}")
-        attached |= bool(declaration_values)
-        if index in declaration_indexes:
-            values.extend(declaration_values)
-    if not attached and len(tags) == 1 and declaration_indexes:
-        tag_line = next(iter(tags))
-        if tag_line < declaration_indexes[0] and any(
-            not line.strip() for line in lines[tag_line + 1 : declaration_indexes[0]]
-        ):
-            raise ValueError(f"free-floating @kind tag for {name}")
-    if len(set(values)) > 1:
-        raise ValueError(f"conflicting @kind tags for {name}")
-    if "function" in values:
-        from harness.domain.c_context import declaration_records
+        indexes = [
+            i
+            for i in self.occurrences.get(name, ())
+            if _classify_declaration_line(self.lines[i], name) is not None
+        ]
+        if not self.attached and len(self.tags) == 1 and indexes:
+            tag = next(iter(self.tags))
+            if tag < indexes[0] and any(
+                not line.strip() for line in self.lines[tag + 1 : indexes[0]]
+            ):
+                raise ValueError(f"free-floating @kind tag for {name}")
+        values = {self.attached[i] for i in indexes if i in self.attached}
+        if len(values) > 1:
+            raise ValueError(f"conflicting @kind tags for {name}")
+        if "function" in values:
+            from harness.domain.c_context import declaration_records
 
-        rows = [row for row in declaration_records(text) if name in row.names]
-        if (
-            len(rows) != 1
-            or rows[0].diagnostic
-            or len(rows[0].declarators) != 1
-            or rows[0].declarators[0].kind != "prototype"
-        ):
-            raise ValueError(f"@kind function requires a unique prototype for {name}")
-    return values[0] if values else None
+            rows = [row for row in declaration_records(self.text) if name in row.names]
+            if (
+                len(rows) != 1
+                or rows[0].diagnostic
+                or len(rows[0].declarators) != 1
+                or rows[0].declarators[0].kind != "prototype"
+            ):
+                raise ValueError(
+                    f"@kind function requires a unique prototype for {name}"
+                )
+        return next(iter(values), None)
+
+
+_KINDS = InMemoryCache("domain.declaration_kinds", maxsize=32)
+
+
+def parse_declaration_kind_tag(text: str, name: str) -> str | None:
+    """Return the validated kind attached to a declaration in this exact text."""
+    if len(text) > 256 * 1024:
+        return DeclarationKinds(text).resolve(name)
+    return _KINDS.get_or_load(text, lambda: DeclarationKinds(text)).resolve(name)
 
 
 def parse_declaration_source_tag(text: str, name: str) -> int | None:

@@ -139,15 +139,12 @@ def _definition_id(owner: str, source_path: str, line: int, name: str) -> str:
     return f"{owner}:{source_path}:{line}:{name}"
 
 
-def _insert_definition(
-    repository,
-    root: Path,
+def _definition_row(
+    source_path: str,
     row: MacroInput,
     definition: Any,
-    *,
-    digest_file=file_sha256,
-) -> str:
-    source_path = format_relative_path(root, row.path)
+    source_sha256: str,
+) -> dict:
     definition_id = _definition_id(
         row.owner, source_path, definition.source_line, definition.name
     )
@@ -156,9 +153,9 @@ def _insert_definition(
     if row.generated_psyq and "generator_owned" not in restrictions:
         restrictions.append("generator_owned")
     candidate_status = "noncandidate" if generated else "existing"
-    repository.insert_macro_definition_ignore(
-        definition_id=definition_id,
-        owner=row.owner,
+    return dict(
+        id=definition_id,
+        owner_target=row.owner,
         name=definition.name,
         source_path=source_path,
         source_line=definition.source_line,
@@ -170,23 +167,21 @@ def _insert_definition(
         restrictions=json.dumps(restrictions),
         generated=int(generated),
         candidate_status=candidate_status,
-        source_sha256=digest_file(row.path),
+        source_sha256=source_sha256,
         diagnostic=definition.diagnostic,
     )
-    return definition_id
 
 
-def _insert_template(
-    repository,
+def _template_row(
     definition_id: str,
     owner: str,
     source_path: str,
     name: str,
     source_sha256: str,
-) -> None:
-    repository.insert_macro_template_ignore(
+) -> dict:
+    return dict(
         definition_id=definition_id,
-        owner=owner,
+        owner_target=owner,
         source_path=source_path,
         name=name,
         template_kind=(
@@ -211,41 +206,54 @@ def insert_macro_registry(
     """Populate definitions, templates, uses, and fingerprints for one target."""
 
     inputs = macro_inputs(root, target, manifest) if inputs is None else inputs
-    digest_file = file_sha256 if files is None else files.digest
-    texts = {
-        row.path: row.path.read_text(encoding="utf-8", errors="replace")
-        if files is None
-        else files.text(row.path, errors="replace")
-        for row in inputs
-    }
+    texts = {}
     functions_by_source = {}
     for source, address, identity in repository.macro_functions_by_source(target):
         functions_by_source.setdefault(root / source, []).append((identity, address))
     metadata = {}
+    fingerprints, definition_rows, templates, uses = [], [], [], []
     definitions: dict[str, list[str]] = {}
     definition_names: set[str] = set()
     for row in inputs:
         source_path = format_relative_path(root, row.path)
-        repository.insert_macro_input_fingerprint(
-            target, source_path, digest_file(row.path), row.provenance, row.owner
-        )
-        text = texts[row.path]
-        for definition in parse_macro_definitions(text, source=row.path):
-            definition_id = _insert_definition(
-                repository, root, row, definition, digest_file=digest_file
+        if files is None:
+            data = row.path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            text = (
+                data.decode("utf-8", errors="replace")
+                .replace("\r\n", "\n")
+                .replace("\r", "\n")
             )
+        else:
+            digest = files.digest(row.path)
+            text = files.text(row.path, errors="replace")
+        texts[row.path] = text
+        fingerprints.append(
+            dict(
+                target_id=target,
+                source_path=source_path,
+                sha256=digest,
+                input_kind=row.provenance,
+                owner_target=row.owner,
+            )
+        )
+        for definition in parse_macro_definitions(text, source=row.path):
+            record = _definition_row(source_path, row, definition, digest)
+            definition_rows.append(record)
+            definition_id = record["id"]
             metadata[definition_id] = (
                 row.generated_psyq or definition.generated,
                 definition.restrictions,
             )
             if definition.classification == "body_emitting_template":
-                _insert_template(
-                    repository,
-                    definition_id,
-                    row.owner,
-                    format_relative_path(root, row.path),
-                    definition.name,
-                    digest_file(row.path),
+                templates.append(
+                    _template_row(
+                        definition_id,
+                        row.owner,
+                        source_path,
+                        definition.name,
+                        record["source_sha256"],
+                    )
                 )
             definitions.setdefault(definition.name, []).append(definition_id)
             definitions[definition.name] = sorted(set(definitions[definition.name]))
@@ -296,21 +304,29 @@ def insert_macro_registry(
                 restrictions = list(constraints)
                 if generated and "generator_owned" not in restrictions:
                     restrictions.append("generator_owned")
-                repository.insert_macro_use_ignore(
-                    target=target,
-                    definition_id=definition_id,
-                    name=use.name,
-                    source_path=source_path,
-                    source_line=use.source_line,
-                    source_column=use.source_column,
-                    arguments=use.arguments,
-                    conditional_context=json.dumps(use.conditions),
-                    use_context=use.context,
-                    function_id=use_function,
-                    generated=int(generated),
-                    candidate_status="noncandidate" if generated else "existing",
-                    restrictions=json.dumps(restrictions),
+                uses.append(
+                    dict(
+                        target_id=target,
+                        definition_id=definition_id,
+                        name=use.name,
+                        source_path=source_path,
+                        source_line=use.source_line,
+                        source_column=use.source_column,
+                        arguments=use.arguments,
+                        conditional_context=json.dumps(use.conditions),
+                        use_context=use.context,
+                        function_id=use_function,
+                        generated=int(generated),
+                        candidate_status="noncandidate" if generated else "existing",
+                        restrictions=json.dumps(restrictions),
+                    )
                 )
+    repository.insert_macro_rows(
+        fingerprints=fingerprints,
+        definitions=definition_rows,
+        templates=templates,
+        uses=uses,
+    )
 
 
 __all__ = [

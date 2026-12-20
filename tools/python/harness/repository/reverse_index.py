@@ -21,7 +21,6 @@ from harness.repository.models import (
     DuplicateMember,
     Function,
     FunctionCandidate,
-    MacroInputFingerprint,
     MetadataRow,
     SelectedMapFingerprint,
     SourceFingerprint,
@@ -155,27 +154,6 @@ class ReverseIndexRepository(
         ]
         if values:
             self.write_models(SourceFingerprint, values)
-
-    def insert_macro_input_fingerprint(
-        self,
-        target: str,
-        source_path: str,
-        sha256: str,
-        input_kind: str,
-        owner_target: str,
-    ) -> None:
-        validated = self.validated(
-            MacroInputFingerprint,
-            {
-                "target_id": target,
-                "source_path": source_path,
-                "sha256": sha256,
-                "input_kind": input_kind,
-                "owner_target": owner_target,
-            },
-        )
-        statement = sqlite_insert(MacroInputFingerprint).values(**validated)
-        self.write(statement.on_conflict_do_nothing())
 
     # Functions, calls, references --------------------------------------
 
