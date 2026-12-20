@@ -10,7 +10,7 @@ from typing import Any
 
 from harness.common.paths import format_relative_path
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
-from harness.domain.includes import local_include_files
+from harness.domain.includes import IncludeResolution, local_include_files
 from harness.domain.functions import parse_function_records
 from harness.domain.tags import count_function_metadata
 from harness.common.io import file_sha256
@@ -36,6 +36,7 @@ def macro_inputs(
     header_paths: tuple[Path, ...] | None = None,
     read_source=None,
     validate_paths: bool = True,
+    resolution: IncludeResolution | None = None,
 ) -> list[MacroInput]:
     """Follow local includes from this target’s claimed sources and headers."""
 
@@ -65,6 +66,7 @@ def macro_inputs(
         include_angle=True,
         read_source=read_source,
         strict=True,
+        resolution=resolution,
     )
     rows.extend(
         MacroInput(path, "__shared__", "sanctioned_helper")

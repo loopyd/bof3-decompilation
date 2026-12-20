@@ -192,6 +192,9 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
         macro_inputs,
     )
 
+    from .includes import IncludeResolution
+
+    resolution = IncludeResolution()
     macro_sources = {
         target: tuple(
             macro_inputs(
@@ -204,10 +207,12 @@ def load_repository_layout(root: Path) -> RepositoryLayout:
                     format_relative_path(root, path)
                 ).decode("utf-8"),
                 validate_paths=False,
+                resolution=resolution,
             )
         )
         for target, manifest in manifests.items()
     }
+    resolution.verify()
     paths = {root / SCALAR_HEADER_RELATIVE}
     paths.update(row.path for rows in macro_sources.values() for row in rows)
     optional_paths = {root / SHARED_SYMBOLS_RELATIVE}

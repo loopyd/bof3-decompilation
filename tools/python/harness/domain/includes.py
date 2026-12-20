@@ -120,6 +120,23 @@ def _parse_directives(text: str, source: str) -> tuple[tuple[str, bool], ...]:
     return tuple(result)
 
 
+class IncludeResolution:
+    """Share canonical search paths only within a single input capture."""
+
+    def __init__(self) -> None:
+        self._paths: dict[Path, Path] = {}
+
+    def resolve(self, path: Path) -> Path:
+        if path not in self._paths:
+            self._paths[path] = path.resolve()
+        return self._paths[path]
+
+    def verify(self) -> None:
+        for path, resolved in self._paths.items():
+            if path.resolve() != resolved:
+                raise ValueError(f"include search path changed during capture: {path}")
+
+
 def local_include_files(
     root: Path,
     seeds: list[Path],
@@ -131,6 +148,7 @@ def local_include_files(
     require_literal: bool = False,
     read_source: Callable[[Path], str] | None = None,
     completed: set[Path] | None = None,
+    resolution: IncludeResolution | None = None,
 ) -> list[Path]:
     """Follow literal includes once per file, retaining repository containment.
 
@@ -145,12 +163,7 @@ def local_include_files(
     # visited set cheap; building Path parents for every candidate dominated
     # whole-tree validation.
     base = root.as_posix().rstrip("/") + "/"
-    resolved_paths: dict[Path, Path] = {}
-
-    def resolve(path: Path) -> Path:
-        if path not in resolved_paths:
-            resolved_paths[path] = path.resolve()
-        return resolved_paths[path]
+    resolve = (resolution or IncludeResolution()).resolve
 
     found: list[Path] = []
     pending = list(seeds)

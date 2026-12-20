@@ -105,7 +105,8 @@ def readiness(
     if unknown:
         raise ValueError(f"unknown target: {unknown[0]}")
     snapshots = [
-        project_status(root, item, manifest=manifests[item]) for item in targets
+        project_status(root, item, manifest=manifests[item], manifests=manifests)
+        for item in targets
     ]
     try:
         summaries = _summaries(root, manifests, targets, detail)

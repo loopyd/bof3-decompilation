@@ -20,15 +20,15 @@ def test_readiness_reuses_loaded_manifests(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(
         analysis_readiness,
         "project_status",
-        lambda _root, _target, *, manifest=None: (
-            calls.append(manifest) or {"fresh": True}
+        lambda _root, _target, *, manifest=None, manifests=None: (
+            calls.append((manifest, manifests[_target])) or {"fresh": True}
         ),
     )
     monkeypatch.setattr(analysis_readiness, "_summaries", lambda *_args: [])
 
     analysis_readiness.readiness(tmp_path, "exe/test", False)
 
-    assert calls == [manifest]
+    assert calls == [(manifest, manifest)]
 
 
 def test_symbols_composes_maps_without_reloading_manifests(
