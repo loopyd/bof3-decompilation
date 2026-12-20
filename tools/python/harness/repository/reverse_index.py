@@ -951,6 +951,17 @@ class ReverseIndexRepository(
             for row in self.rows("SELECT target_id, address, name FROM symbols")
         ]
 
+    def export_api_functions(self) -> list[dict[str, Any]]:
+        return self.rows(
+            "SELECT f.target_id AS target, f.address, "
+            "COALESCE(f.compiled_symbol, s.name, f.name) AS name, "
+            "COALESCE(f.reviewed_size, f.size) AS size, f.lift_status AS status, "
+            "f.reviewed, f.instruction_count AS instructions "
+            "FROM functions f LEFT JOIN symbols s "
+            "ON s.target_id = f.target_id AND s.address = f.address "
+            "ORDER BY f.target_id, f.address"
+        )
+
     def export_function_spans(self, target: str) -> list[tuple[Any, ...]]:
         rows = self.rows(
             "SELECT address, size, reviewed_size, lift_status, source FROM functions "

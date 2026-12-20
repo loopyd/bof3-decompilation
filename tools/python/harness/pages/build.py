@@ -63,7 +63,11 @@ def build_site(
         ):
             raise ValueError("invalid publication revision or input digest")
         with gzip.open(root / "web/public-status.json.gz", "rb") as stream:
-            payload = json.loads(stream.read(32 * 1024 * 1024 + 1))
+            limit = 32 * 1024 * 1024
+            raw = stream.read(limit + 1)
+            if len(raw) > limit:
+                raise ValueError("oversized public export")
+            payload = json.loads(raw)
         if payload["inputs"] != public_inputs:
             raise ValueError(
                 "stale public export: refresh with pages export from the source commit"
@@ -71,6 +75,17 @@ def build_site(
         snapshot = payload["snapshot"]
         if snapshot["schema"] != "bof3.decomp-status/v3" or not snapshot["targets"]:
             raise ValueError("invalid public snapshot")
+        api = payload["api"]
+        if (
+            api["schema"] != "bof3.api/v1"
+            or api["revision"] != snapshot["revision"]
+            or len(api["functions"]) != snapshot["counts"]["total"]
+        ):
+            raise ValueError("API catalog does not match the public snapshot")
+        api["revision"] = revision
+        (output / "api.json").write_text(
+            json.dumps(api, separators=(",", ":")) + "\n", encoding="utf-8"
+        )
         snapshot["revision"] = revision
         (output / "status.json").write_text(
             json.dumps(snapshot, separators=(",", ":")) + "\n", encoding="utf-8"

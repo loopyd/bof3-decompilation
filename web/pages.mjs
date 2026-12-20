@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const revision = git('rev-parse', 'HEAD');
 const site = resolve('out/pages/site');
-const files = ['.nojekyll', 'app.js', 'binary-map.js', 'bof3-logo.webp', 'index.html', 'status.json', 'style.css'];
+const files = ['.nojekyll', 'api.json', 'app.js', 'binary-map.js', 'bof3-logo.webp', 'index.html', 'status.json', 'style.css'];
 const sha = data => createHash('sha256').update(data).digest('hex');
 const read = name => readFileSync(`${site}/${name}`);
 const branch = 'refs/heads/gh-pages';
@@ -38,6 +38,21 @@ function verify() {
   }
   const status = JSON.parse(read('status.json'));
   assert.equal(status.revision, revision);
+  const api = JSON.parse(read('api.json'));
+  assert.equal(api.schema, 'bof3.api/v1');
+  assert.equal(api.revision, revision);
+  assert.equal(api.functions.length, status.counts.total);
+  const seen = new Set();
+  const totals = new Map(status.targets.map(t => [t.id, t.total]));
+  for (const fn of api.functions) {
+    assert.deepEqual(Object.keys(fn).sort(), ['address', 'instructions', 'name', 'reviewed', 'size', 'status', 'target']);
+    assert(totals.get(fn.target) > 0 && Number.isSafeInteger(fn.address) && fn.address >= 0 && fn.address <= 0xffffffff);
+    assert(typeof fn.name === 'string' && fn.name && !fn.name.includes('/'));
+    const id = `${fn.target}@${fn.address}`;
+    assert(!seen.has(id), id);
+    seen.add(id);
+    totals.set(fn.target, totals.get(fn.target) - 1);
+  }
   createRequire(import.meta.url)('./app.js').validateSnapshot(status);
   const manifests = git('ls-tree', '-r', '--name-only', revision, '--', 'config/targets').split('\n')
     .filter(path => path.endsWith('/target.toml')).map(path => path.slice(15, -12));

@@ -88,6 +88,7 @@ def export_public(root: Path, revision: str, output: Path) -> None:
         payload = {
             "inputs": hashlib.sha256(inputs.encode()).hexdigest(),
             "snapshot": snapshot,
+            "api": json.loads((site / "api.json").read_bytes()),
         }
         with output.open("xb") as stream:
             stream.write(

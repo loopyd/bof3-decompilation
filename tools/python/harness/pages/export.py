@@ -144,6 +144,7 @@ def write_snapshot(
     manifests = load_target_manifests(root)
     with closing(connect_status(root)) as connection:
         targets = collect_targets(root, connection)
+        functions = connection.export_api_functions()
         for target in targets:
             target["binary"] = target_binary(
                 root, manifests[target["id"]], connection, catalogs
@@ -165,5 +166,11 @@ def write_snapshot(
         "counts": counts,
         "targets": targets,
     }
+    if len(functions) != counts["total"]:
+        raise ValueError("function catalog differs from dashboard inventory")
+    api = {"schema": "bof3.api/v1", "revision": revision, "functions": functions}
+    output.with_name("api.json").write_text(
+        json.dumps(api, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
     output.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
     return snapshot
