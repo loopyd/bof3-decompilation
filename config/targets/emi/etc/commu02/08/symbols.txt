@@ -1,4 +1,5 @@
 appendRenderPrim = 0x8014E5A0;
+fillFlatRectangle = 0x801AEBA0;
 rightAlignedDecimalFormat = 0x801D0C04;
 renderWideMarkerTriangle = 0x801D269C;
 pickValueThroughBound = 0x801D2750;

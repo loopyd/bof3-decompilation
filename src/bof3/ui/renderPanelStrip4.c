@@ -4,10 +4,6 @@
 /* Graphics-type query of the running executable. */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */
 
-/* Primitive append helper of the resident executable. */
-extern void appendRenderPrim(s32 ot_index,
-                             s32 packet_size); /* @source 0x8014E5A0 */
-
 /* Flat-rectangle emitter of the resident executable. */
 extern void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3,
                           s32 arg4); /* @source 0x801AEBA0 */
