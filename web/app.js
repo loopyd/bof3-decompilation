@@ -271,4 +271,5 @@ async function initialize() {
   }
 }
 
-initialize();
+if (typeof document === "undefined") module.exports = { validateSnapshot };
+else initialize();

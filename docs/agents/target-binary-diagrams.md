@@ -88,8 +88,8 @@ Byte colors do not change function counts or establish runtime behavior.
 
 ## Snapshot and publication
 
-`bin/harness pages build --help` describes local builds; `pages preview --help`
-describes exact-commit previews. Builds require original media under
+[Website deployment](../../web/README.md) builds from a reviewed public export.
+Local `pages preview` and `pages export` require original media under
 `out/extracted/`, target binaries, the fresh reverse index and installed native
 toolchains. Text, audio and texture tools are built from the publication checkout.
 Each source is indexed/queried once per build, and its bytes are checked against
@@ -102,7 +102,7 @@ category IDs, labels and colors. Each target's `binary` contains `size`, `sha256
 `source` (`id`, original source `sha256`, archive `offset`) and ordered `spans`.
 Every span has half-open `start`/`end` file offsets, a `category` and evidence
 `detail`. Spans partition exactly `[0, size)`.
-Header and decoded text spans also carry a bounded `preview` string. Decoded
+Local header and decoded text spans also carry a bounded `preview` string. Decoded
 rows retain their physical byte ranges; text-bank metadata remains separate.
 Code spans carry `functions` with indexed `address`, `status` and a `source` URL
 for valid exact or partial lifts. Unlifted and invalid records use a null source.
@@ -112,7 +112,6 @@ then unknown. Physical asset records can refine their enclosing container.
 Conflicts at the same priority are unknown.
 The browser rejects old schemas, invalid categories, gaps and overlaps.
 
-Publication includes classification metadata, bounded header/text previews and
-static page assets. Full source media, decoded asset files, catalogs and absolute
+Publication includes classification metadata and static assets but omits previews. Full source media, decoded asset files, catalogs and absolute
 host paths stay outside the public output. Source URLs point to C files on `main`
 and their function declaration lines.

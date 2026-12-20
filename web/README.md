@@ -1,40 +1,50 @@
 # Publish decompilation progress
 
-Install the repository's main-push hook once per clone.
+Set **Settings → Pages → Source** to **GitHub Actions**. Push to `main` or select
+**Actions → Publish decompilation progress → Run workflow** on `main`.
+The workflow builds the site, fast-forwards `gh-pages` with the verified files,
+then deploys the same artifact. Only the publish job can write repository contents.
+The deployment job uses the `github-pages` environment. Other branches cannot deploy.
+
+## Build from a clean checkout
+
+Use Linux, Docker, Git and Node.js 22 or later. Run from the repository root with
+`out/pages/site` absent:
 
 ```sh
-bin/harness pages install-hook
+node web/pages.mjs build
+python3 -m http.server 8000 --directory out/pages/site
 ```
 
-The installer preserves existing hook configuration by refusing to replace it.
-The hook needs the repository Python environment, installed Rizin and PsyQo
-toolchains, Rust toolchains for the BOF3 text/audio/texture tools, local target
-binaries and original media under `out/extracted/`. Prepare these with the
-repository's normal setup before pushing.
+Open `http://localhost:8000`. The website image installs the Python dependencies
+from `uv.lock`. The network-disabled build runs `bin/harness pages build` via
+JSON stdin. The verifier checks the revision, target inventory, dashboard schema,
+asset hashes and links under `/bof3-decompilation/`.
 
-Push main normally. The hook builds from the exact commit being pushed in a
-temporary worktree, refreshes stale snapshots, rebuilds and validates the reverse
-index, and pushes the generated page to `gh-pages`. It does not consume unrelated
-working-tree edits. Other branch pushes and main deletions do not publish pages.
+## Refresh the public input
 
-The GitHub Actions Pages workflow deploys that branch after GitHub accepts the
-matching main commit. Enable GitHub Actions as the Pages publishing source in
-repository settings. A failed main push can leave the prepared branch ahead of
-main, but that revision does not deploy. Publication failures block the main push.
-Resolve the reported error and retry. Concurrent branch updates fail without
-force-pushing.
-
-To build a local preview from a committed revision, run these commands from the
-repository root.
+After committing changes to `config`, `include`, `src`, `tools/python/harness`,
+`tools/rust`, `pyproject.toml` or `uv.lock`, refresh the export before pushing.
+Use a trusted local checkout with the repository Python environment, Rizin,
+PsyQo, Rust, original media in `out/extracted/` and prepared target binaries.
+The export rebuilds the index from the committed revision in a temporary worktree.
+It excludes header bytes and decoded text previews. Review the export before
+replacing the tracked file. The output path must be new.
 
 ```sh
-bin/harness pages preview --revision HEAD --output out/pages-preview
-python3 -m http.server 8000 --directory out/pages-preview
+printf '%s\n' '[{"pages":{"command":"export","revision":"HEAD","output":"out/public-status.json.gz"}}]' | bin/harness
+gzip -dc out/public-status.json.gz | jq '.snapshot | {revision, counts}'
+mv out/public-status.json.gz web/public-status.json.gz
+git add -- web/public-status.json.gz
+git commit -m 'Refresh public progress data'
 ```
 
-Open `http://localhost:8000`. To prepare a matching snapshot after an interrupted
-push, use `bin/harness pages publish --revision HEAD --remote origin`, then rerun
-the Pages workflow on main. Publishing the branch alone does not deploy it.
+CI checks the source tree fingerprint, then sets the deployed revision to the
+publishing commit. Website-only commits reuse the export. If inputs are stale,
+refresh them rather than relabeling an old snapshot. A failed build leaves the
+branch and live site untouched. If deployment fails after publication, rerun on
+the current `main` revision. To roll back, revert the source change and restore
+or regenerate its matching export. Never force-push the public branch.
 
 The dashboard counts indexed functions within each target. Completed maps to
 `exact`; partial maps to `partial`; unlifted includes `unlifted` and `invalid`.
@@ -66,6 +76,3 @@ runtime font or script dependencies.
 Tap an EMI family heading, or focus it and press Enter or Space, to collapse or
 expand its cards. Families start expanded and keep their selected state when you
 change filters or tabs until the page reloads.
-
-To disable the hook, remove this clone's local `core.hooksPath` setting if its value
-is `.githooks`. This leaves the existing public page and branch history intact.

@@ -1,0 +1,12 @@
+**
+!pyproject.toml
+!uv.lock
+!bin/harness
+!bin/python-env
+!tools/python/harness/**/*.py
+!web/index.html
+!web/style.css
+!web/app.js
+!web/binary-map.js
+!web/bof3-logo.webp
+!web/public-status.json.gz
