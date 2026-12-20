@@ -114,28 +114,39 @@ def _cached(
         return
     members = Counter(row["source"] for row in records)
     displayed = records if limit is None else records[:limit]
+    requested = {
+        (row["source"], int(row["address"], 16))
+        for row in displayed
+        if row["address"] is not None
+    }
+    if not requested:
+        return
     try:
         with closing(MatchStatusCache(root, read_only=True)) as cache:
+            summaries = cache.observations(manifest.id.value, requested)
+            if not summaries:
+                return
             key = target_fingerprint(root, manifest)
             for record in displayed:
                 if record["address"] is None:
                     continue
-                # Grouped comparisons deliberately have no reusable cache evidence.
-                grouped = members[record["source"]] > 1
+                source = record["source"]
+                summary = summaries.get((source, int(record["address"], 16)))
+                if summary is None:
+                    continue
+                stored, result = summary
+                if result is None:
+                    record["measurement"] = {"state": "stale"}
+                    continue
                 fingerprint = (
-                    "" if grouped else cache.fingerprint(root / record["source"], key)
+                    cache.fingerprint(root / source, key)
+                    if members[source] == 1
+                    else ""
                 )
-                state, result = cache.observation(
-                    record["target"],
-                    record["source"],
-                    int(record["address"], 16),
-                    fingerprint,
+                state = (
+                    "fresh_cached" if fingerprint and fingerprint == stored else "stale"
                 )
-                record["measurement"] = (
-                    {"state": state}
-                    if result is None
-                    else _measurement(result, state=state)
-                )
+                record["measurement"] = _measurement(result, state=state)
             cache.validate()
             if target_fingerprint(root, manifest) != key:
                 raise ValueError("target inputs changed during metadata listing")

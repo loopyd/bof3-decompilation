@@ -13,6 +13,7 @@ import sys
 
 from harness.build.compilation import configured_command
 from harness.build.compiler import COMPILER_INPUTS
+from harness.build.dispatch import inspect_compiler
 from harness.build.invocation import Invocation, Stage
 
 from harness.build.programs import ProgramSnapshot, describe_inputs
@@ -84,15 +85,32 @@ def _inspection(root: Path, source: Path) -> dict:
     arguments, environment = configured_command(
         root, source, output, allow_grouped=True
     )
-    result = run_bounded(
-        root,
-        [arguments[0], "--bof3-inspect", *arguments[1:]],
-        env=environment,
-        output_limit=1 << 20,
-    )
-    if result["failure"] or result["exit_code"] != 0:
-        raise ValueError(f"configured compiler inspection failed for {source}")
-    value = json.loads(result["stdout"], object_pairs_hook=unique_object)
+    interpreter = str(root / ".venv/bin/python")
+    if (
+        Path.cwd() == root
+        and sys.executable == interpreter
+        and sys.flags.safe_path
+        and environment == dict(os.environ)
+        and environment.get("PYTHON") == interpreter
+        and (environment.get("PSX_PYTHON") or interpreter) == interpreter
+        and environment.get("PYTHONPATH") == str(root / "tools/python")
+        and Path(arguments[0]) == root / "bin/cc"
+        and Path(__file__).resolve().parents[4] == root
+    ):
+        raw = json.dumps(inspect_compiler(root, arguments[1:]))
+        if len(raw.encode()) > 1 << 20:
+            raise ValueError(f"compiler inspection exceeds output limit: {source}")
+    else:
+        result = run_bounded(
+            root,
+            [arguments[0], "--bof3-inspect", *arguments[1:]],
+            env=environment,
+            output_limit=1 << 20,
+        )
+        if result["failure"] or result["exit_code"] != 0:
+            raise ValueError(f"configured compiler inspection failed for {source}")
+        raw = result["stdout"]
+    value = json.loads(raw, object_pairs_hook=unique_object)
     if (
         not isinstance(value, dict)
         or set(value) != {"schema", "interpreter", "recipe", "program_inputs"}
@@ -156,6 +174,7 @@ class StatusPrograms:
         try:
             self.helpers = _helper_inputs(root)
             self.common = self._capture(_comparison_inputs(root))
+            self._tool_key = digest({"helpers": self.helpers, "common": self.common})
             self.validate()
         except BaseException:
             self.close()
@@ -184,13 +203,16 @@ class StatusPrograms:
         output = (
             self.root / BUILD_ROOT / source.relative_to(self.root).with_suffix(".o")
         )
-        arguments, _ = configured_command(self.root, source, output, allow_grouped=True)
+        arguments, environment = configured_command(
+            self.root, source, output, allow_grouped=True
+        )
         key = digest(
             {
                 "source": source.relative_to(self.root).as_posix(),
                 "source_sha256": file_sha256(source),
                 "arguments": arguments,
-                "tools": digest({"helpers": self.helpers, "common": self.common}),
+                "tools": self._tool_key,
+                "environment": digest(environment),
             }
         )
         cached = (

@@ -178,35 +178,42 @@ class StatusCacheRepository(SqliteRepository):
             return None
         return record
 
-    def observation(
-        self, target: str, source: str, address: int, fingerprint: str
-    ) -> tuple[str, dict[str, Any] | None]:
-        """Distinguish missing and stale summaries without treating either as proof."""
-        expected = _validate_identity(target, source, address)
-        rows = self.query(
-            select(CacheResult.fingerprint, CacheResult.record).where(
-                CacheResult.target == target,
-                CacheResult.source == source,
-                CacheResult.address == address,
+    def observations(
+        self, target: str, members: set[tuple[str, int]]
+    ) -> dict[tuple[str, int], tuple[str, dict | None]]:
+        """Fetch requested summaries before paying for live tool fingerprints."""
+        result = {}
+        for source, address in members:
+            _validate_identity(target, source, address)
+        sources = sorted({source for source, _ in members})
+        for start in range(0, len(sources), 500):
+            rows = self.query(
+                select(
+                    CacheResult.source,
+                    CacheResult.address,
+                    CacheResult.fingerprint,
+                    CacheResult.record,
+                ).where(
+                    CacheResult.target == target,
+                    CacheResult.source.in_(sources[start : start + 500]),
+                )
             )
-        )
-        if not rows:
-            return "absent", None
-        stored_fingerprint = rows[0]["fingerprint"]
-        try:
-            record = json.loads(rows[0]["record"])
-        except (ValueError, TypeError):
-            return "stale", None
-        if not isinstance(record, dict) or any(
-            record.get(name) != value for name, value in expected.items()
-        ):
-            return "stale", None
-        state = (
-            "fresh_cached"
-            if fingerprint and stored_fingerprint == fingerprint
-            else "stale"
-        )
-        return state, record
+            for row in rows:
+                key = row["source"], row["address"]
+                if key not in members:
+                    continue
+                expected = _validate_identity(target, *key)
+                try:
+                    record = json.loads(row["record"])
+                except (ValueError, TypeError):
+                    record = None
+                if not isinstance(record, dict) or any(
+                    record.get(k) != v for k, v in expected.items()
+                ):
+                    result[key] = ("", None)
+                else:
+                    result[key] = (row["fingerprint"], record)
+        return result
 
     def put(
         self,

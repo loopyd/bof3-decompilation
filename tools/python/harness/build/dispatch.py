@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,7 +19,7 @@ from harness.build.compiler import (
     select_configured_compiler,
 )
 from harness.build.invocation import Invocation, plan_dispatch, plan_invocation
-from harness.build.programs import ProgramSnapshot
+from harness.build.programs import ProgramSnapshot, describe_inputs
 from harness.common.digests import json_sha256
 from harness.build.compiler import select_compiler
 from harness.common.files import read_file
@@ -32,7 +33,7 @@ from harness.common.paths import (
     compiler_flags_path,
     compiler_variants_path,
 )
-from harness.domain.tags import count_function_metadata
+from harness.domain.tags import count_function_metadata, require_single_function
 
 _LIMIT = 16 * 1024 * 1024
 _ENVIRONMENT = (
@@ -242,6 +243,21 @@ def plan_compiler(root, arguments, operands, grouped, cwd, *, configured=False):
         environment=dict(os.environ),
     )
     return compiler, executable, metadata_paths, invocation
+
+
+def inspect_compiler(root: Path, arguments: list[str]) -> dict:
+    """Describe the current ordinary compiler recipe without running its stages."""
+    operands = inspect_arguments(arguments)
+    if len(operands.sources) != 1 or operands.output is None:
+        raise ValueError("compiler inspection requires one ordinary source and output")
+    require_single_function(operands.source_text(operands.sources[0]))
+    _, _, _, invocation = plan_compiler(root, arguments, operands, [], Path.cwd())
+    return {
+        "schema": "bof3.compiler-inspection/v1",
+        "interpreter": sys.executable,
+        "recipe": invocation.describe(),
+        "program_inputs": describe_inputs(invocation),
+    }
 
 
 def prepare_configured_dispatch(root: Path, source: Path, output: Path) -> Dispatch:
