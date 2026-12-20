@@ -99,6 +99,7 @@ impl Program {
         let (remaining, cell) = self.fetch(step)?;
         Ok(Playback {
             program: self,
+            step,
             cursor: step + 1,
             remaining,
             cell,
@@ -245,6 +246,17 @@ pub fn encode_steps(source: &[u8], offset: usize, end: usize, steps: &[Step]) ->
             "animation edit changes a token's forward control role".into(),
         ));
     }
+    let declared = original.cell_offsets.len();
+    for (raw, replacement) in original.steps.iter().zip(steps) {
+        if replacement.duration >= 0x80
+            && replacement.operand != raw.operand
+            && usize::from(replacement.operand) >= declared
+        {
+            return Err(Error::Codec(
+                "jump edit introduces an undeclared direct cell read".into(),
+            ));
+        }
+    }
     let mut output = source.to_vec();
     for (index, step) in steps.iter().enumerate() {
         let position = original.offset + 2 + index * 2;
@@ -277,9 +289,58 @@ pub struct Advance {
     pub stopped: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Frame {
+    pub step: usize,
+    pub cell_offset: usize,
+    pub ticks: u16,
+    pub cursor: usize,
+    pub boundary: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Trace {
+    pub frames: Vec<Frame>,
+    pub repeat_from: Option<usize>,
+}
+
+impl Program {
+    pub fn trace(&self, start: usize, mode: PlaybackMode) -> Result<Trace> {
+        let mut state = self.start(start)?;
+        let mut seen = std::collections::BTreeMap::new();
+        let mut frames = Vec::new();
+        loop {
+            if let Some(first) = seen.insert((state.cursor, state.step), frames.len()) {
+                return Ok(Trace {
+                    frames,
+                    repeat_from: Some(first),
+                });
+            }
+            let ticks = u16::from(state.remaining.wrapping_sub(1)) + 1;
+            let (step, cell_offset, cursor) = (state.step, state.cell, state.cursor());
+            state.remaining = 1;
+            let event = state.advance(mode)?;
+            frames.push(Frame {
+                step,
+                cell_offset,
+                ticks,
+                cursor,
+                boundary: event.boundary,
+            });
+            if event.stopped {
+                return Ok(Trace {
+                    frames,
+                    repeat_from: None,
+                });
+            }
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Playback<'a> {
     program: &'a Program,
+    step: usize,
     cursor: usize,
     remaining: u8,
     cell: usize,
@@ -354,6 +415,7 @@ impl Playback<'_> {
         let (remaining, cell) = self.program.fetch(target)?;
         self.remaining = remaining;
         self.cell = cell;
+        self.step = target;
         self.cursor = next_cursor;
         Ok(Advance {
             refreshed: true,

@@ -9,7 +9,7 @@ use crate::{
     cell::{self, Cell},
 };
 
-pub const SCHEMA: &str = "bof3.resident-animation/v4";
+pub const SCHEMA: &str = "bof3.resident-animation/v5";
 const MAX_PROGRAMS: usize = 65_536;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -19,7 +19,7 @@ pub struct Info {
     pub program_indices: usize,
     pub unique_programs: usize,
     pub decoded_programs: usize,
-    pub initial_frame_programs: usize,
+    pub menu_symbols: usize,
     pub unresolved_programs: usize,
     pub cells: usize,
     pub parts: usize,
@@ -37,7 +37,7 @@ pub struct Sequence {
 #[serde(tag = "status", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Program {
     Decoded(Sequence),
-    InitialFrame {
+    MenuSymbol {
         offset: usize,
         end: usize,
         cell_offset: usize,
@@ -51,25 +51,66 @@ pub enum Program {
     },
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "consumer", rename_all = "kebab-case")]
+pub enum Display {
+    Menu { cell_offset: usize },
+    Playback(animation::Trace),
+}
+
 impl Program {
+    pub fn display(
+        &self,
+        source: &[u8],
+        cursor: u16,
+        mode: animation::PlaybackMode,
+    ) -> Result<Display> {
+        if cursor & 1 != 0 {
+            return Err(invalid("initial cursor must start at a token pair"));
+        }
+        if let Self::MenuSymbol {
+            offset,
+            cell_offset,
+            ..
+        } = self
+        {
+            if cursor != 0
+                || source.get(*offset..*cell_offset) != Some(&[1, 2, 1, 0, 1, 1, 2, 0][..])
+            {
+                return Err(invalid("invalid static menu selection"));
+            }
+            return Ok(Display::Menu {
+                cell_offset: *cell_offset,
+            });
+        }
+        let s = self.sequence()?;
+        let program = animation::decode(source, s.offset, s.end)?;
+        if program.steps() != s.steps {
+            return Err(invalid("resident sequence disagrees with bytes"));
+        }
+        Ok(Display::Playback(
+            program.trace(usize::from(cursor / 2), mode)?,
+        ))
+    }
+
     pub fn offset(&self) -> usize {
         match self {
             Self::Decoded(sequence) => sequence.offset,
-            Self::InitialFrame { offset, .. } | Self::Unresolved { offset, .. } => *offset,
+            Self::MenuSymbol { offset, .. } | Self::Unresolved { offset, .. } => *offset,
         }
     }
 
     pub fn end(&self) -> usize {
         match self {
             Self::Decoded(sequence) => sequence.end,
-            Self::InitialFrame { end, .. } | Self::Unresolved { end, .. } => *end,
+            Self::MenuSymbol { end, .. } | Self::Unresolved { end, .. } => *end,
         }
     }
 
     pub fn sequence(&self) -> Result<&Sequence> {
         match self {
             Self::Decoded(sequence) => Ok(sequence),
-            Self::InitialFrame { .. } => Err(invalid(
+            Self::MenuSymbol { .. } => Err(invalid(
                 "the menu queues only the initial cell, without advancing the program",
             )),
             Self::Unresolved { offset, reason, .. } => Err(invalid(&format!(
@@ -96,6 +137,25 @@ pub struct Document {
 }
 
 impl Document {
+    pub(crate) fn reverse_limits(&self, source: &[u8]) -> Result<usize> {
+        let mut direct = BTreeSet::new();
+        for p in self.groups.iter().flat_map(|g| &g.programs) {
+            if let Program::Decoded(seq) = p {
+                let cells = *source
+                    .get(seq.offset)
+                    .ok_or_else(|| invalid("missing program header"))?;
+                if seq
+                    .steps
+                    .iter()
+                    .any(|s| s.duration >= 128 && s.operand >= cells)
+                {
+                    direct.insert(seq.offset);
+                }
+            }
+        }
+        Ok(direct.len())
+    }
+
     pub fn info(&self) -> Info {
         Info {
             groups: self.groups.len(),
@@ -116,11 +176,11 @@ impl Document {
                 })
                 .collect::<BTreeSet<_>>()
                 .len(),
-            initial_frame_programs: self
+            menu_symbols: self
                 .groups
                 .iter()
                 .flat_map(|group| &group.programs)
-                .filter(|p| matches!(p, Program::InitialFrame { .. }))
+                .filter(|p| matches!(p, Program::MenuSymbol { .. }))
                 .map(Program::offset)
                 .collect::<BTreeSet<_>>()
                 .len(),
@@ -235,7 +295,6 @@ pub fn decode(source: &[u8]) -> Result<Document> {
             && end == source.len()
             && offsets.len() > 1
             && offsets.last() == Some(&end)
-            && offsets.windows(2).all(|pair| pair[0] < pair[1])
         {
             offsets.pop()
         } else {
@@ -252,14 +311,15 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         for (slot, offset) in offsets.into_iter().enumerate() {
             let end = extent(offset, &starts, end);
             if groups.len() == 2
-                && matches!((slot, offset, end), (18, 3664, 3678) | (19, 3678, 3692))
+                && matches!(slot, 18 | 19)
+                && matches!((offset, end), (3664, 3678) | (3678, 3692))
                 && source.len() == 3692
                 && source[..12] == [12, 0, 0, 0, 0, 7, 0, 0, 176, 10, 0, 0]
                 && source[offset..offset + 9] == [1, 2, 1, 0, 1, 1, 2, 0, 1]
             {
                 let cell_offset = offset + 8;
                 cells.insert(cell_offset, cell::decode_cell(source, cell_offset, end)?);
-                programs.push(Program::InitialFrame {
+                programs.push(Program::MenuSymbol {
                     offset,
                     end,
                     cell_offset,
@@ -337,6 +397,8 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
         return Err(invalid("edit changes the schema or group allocation"));
     }
     let mut edits = crate::aliases::Aliases::new();
+    let mut output = source.to_vec();
+    let mut tables = BTreeMap::new();
     for (group_index, (group, raw)) in edited.groups.iter().zip(&original.groups).enumerate() {
         if group.offset != raw.offset
             || group.terminal_offset != raw.terminal_offset
@@ -344,15 +406,47 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
         {
             return Err(invalid("edit changes a group or program table"));
         }
-        for (program_index, (program, raw)) in group.programs.iter().zip(&raw.programs).enumerate()
+        let mut available: BTreeMap<_, Vec<_>> = BTreeMap::new();
+        for p in &raw.programs {
+            available.entry(p.offset()).or_default().push(p);
+        }
+        for (program_index, (program, slot)) in group.programs.iter().zip(&raw.programs).enumerate()
         {
-            if program.offset() != raw.offset() || program.end() != raw.end() {
+            let raw = available
+                .get_mut(&program.offset())
+                .and_then(Vec::pop)
+                .ok_or_else(|| invalid("use a permutation of programs from the same group"))?;
+            if program.offset() != slot.offset() {
+                let compatible = match (slot, raw) {
+                    (Program::Decoded(a), Program::Decoded(b)) => a.steps.len() == b.steps.len(),
+                    (Program::MenuSymbol { .. }, Program::MenuSymbol { .. }) => true,
+                    _ => false,
+                };
+                if program_index == 0 || !compatible {
+                    return Err(invalid(
+                        "keep slot zero fixed and swap only equal-length sequences or menu symbols",
+                    ));
+                }
+            }
+            let relative = u16::try_from(raw.offset() - group.offset)
+                .map_err(|_| invalid("program exceeds relative offset range"))?
+                .to_le_bytes();
+            let at = group.offset + 2 * program_index;
+            if tables
+                .insert(at, relative)
+                .is_some_and(|other| other != relative)
+            {
+                return Err(Error::Conflict(format!(
+                    "resident selector aliases disagree at byte {at}"
+                )));
+            }
+            if program.end() != raw.end() {
                 return Err(invalid("edit changes a program allocation"));
             }
             let (Program::Decoded(program), Program::Decoded(raw)) = (program, raw) else {
                 if program != raw {
                     return Err(invalid(
-                        "initial-frame selectors and unresolved program metadata are read-only",
+                        "menu symbols and unresolved program metadata are immutable",
                     ));
                 }
                 continue;
@@ -368,7 +462,9 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
         }
     }
     let edits = edits.finish("resident program")?;
-    let mut output = source.to_vec();
+    for (at, value) in tables {
+        output[at..at + 2].copy_from_slice(&value);
+    }
     cell::encode_cells(&mut output, &original.cells, &edited.cells)?;
     for program in edits.values() {
         let encoded = animation::encode_steps(source, program.offset, program.end, &program.steps)?;
@@ -380,7 +476,7 @@ pub fn encode(source: &[u8], edited: &Document) -> Result<Vec<u8>> {
         match program {
             Program::Decoded(sequence) => animation::decode(source, sequence.offset, sequence.end)?
                 .validate_preserved(source, &output)?,
-            Program::InitialFrame {
+            Program::MenuSymbol {
                 offset,
                 cell_offset,
                 ..

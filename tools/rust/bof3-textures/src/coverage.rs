@@ -333,7 +333,7 @@ pub fn coverage(index: &Index) -> Value {
             "resident_animation_banks":index.resources.iter().filter(|r|r.resident_animation.is_some()).count(),
             "area_surface_sources":index.resources.iter().filter(|r|r.area_surface.is_some()).count(),
             "decoded_resident_programs":index.resources.iter().filter_map(|r|r.resident_animation.as_ref()).map(|i|i.decoded_programs).sum::<usize>(),
-            "resident_initial_frames":index.resources.iter().filter_map(|r|r.resident_animation.as_ref()).map(|i|i.initial_frame_programs).sum::<usize>(),
+            "resident_menu_symbols":index.resources.iter().filter_map(|r|r.resident_animation.as_ref()).map(|i|i.menu_symbols).sum::<usize>(),
             "unresolved_resident_programs":index.resources.iter().filter_map(|r|r.resident_animation.as_ref()).map(|i|i.unresolved_programs).sum::<usize>(),
             "save_icon_sources":index.resources.iter().filter(|r|r.save_icon.is_some()).count(),
             "unknown_sources":issues.unknown,"capture_only":issues.capture,"unclassified":issues.unclassified,

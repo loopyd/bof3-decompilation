@@ -1,5 +1,4 @@
 //! Three-root banks and standalone roots with the same relative sections.
-//! Selection tails remain opaque outside explicitly qualified slots.
 use crate::cell;
 use crate::{Error, Result, animation, bank_image};
 use serde::{Deserialize, Serialize};
@@ -64,7 +63,7 @@ pub struct Selection {
     pub mirror_flag: u8,
 }
 
-/// One caller-qualified slot whose stored mirror byte may change.
+/// One caller-qualified image, program and mirror triple.
 /// Root, selector and image-skip state have the same prerequisites as `select`.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -72,10 +71,12 @@ pub struct SelectionEdit {
     pub root: usize,
     pub selector: u8,
     pub skip_image: bool,
+    pub image_index: u8,
+    pub program_index: u8,
     pub mirror_flag: u8,
 }
 
-pub const SELECTION_SCHEMA: &str = "bof3.sprite-selections/v1";
+pub const SELECTION_SCHEMA: &str = "bof3.sprite-selections/v2";
 
 /// Package-selected slots. The package owner validates their physical binding.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -335,30 +336,63 @@ pub(crate) fn select_from(
     })
 }
 
-/// Encode mirror bytes for explicit caller-qualified slots, without inferring a
-/// selector domain. Image/program indices and every other source byte stay intact.
-/// Changed aliases must agree; unchanged views do not override an edit.
+/// Select an existing image and program pair without moving its root or cursor.
 pub fn encode_selections(source: &[u8], edits: &[SelectionEdit]) -> Result<Vec<u8>> {
     let document = decode(source)?;
     if edits.len() > document.roots.len() * 256 {
         return Err(invalid("too many explicit selection edits"));
     }
-    let mut mirrors = crate::aliases::Aliases::new();
+    let mut changes = BTreeMap::new();
     for edit in edits {
         let root = root_at(&document, edit.root)?;
-        let selected = select_from(source, root, edit.selector, edit.skip_image)?;
-        if edit.mirror_flag != selected.mirror_flag {
-            mirrors.add(
-                selected.triple_offset + 2,
-                &edit.mirror_flag,
-                format!("root-{}/selection-{}", edit.root, edit.selector),
-            );
+        let old = select_from(source, root, edit.selector, edit.skip_image)?;
+        if edit.mirror_flag > 1 && edit.mirror_flag != old.mirror_flag {
+            return Err(invalid(
+                "use mirror zero or one, or preserve the original flag",
+            ));
+        }
+        if edit.skip_image && edit.image_index != old.image_index {
+            return Err(invalid("preserve skipped image byte"));
+        }
+        let paired = (root.selection_offset..root.end)
+            .step_by(3)
+            .take(256)
+            .any(|at| {
+                let Some(pair) = source.get(at..at + 2) else {
+                    return false;
+                };
+                at + 3 <= root.end && pair == [edit.image_index, edit.program_index]
+            });
+        let program = root
+            .programs
+            .get(usize::from(edit.program_index))
+            .ok_or_else(|| invalid("program index outside root"))?;
+        if !edit.skip_image && (!paired || usize::from(edit.image_index) >= root.images.len()) {
+            return Err(invalid(
+                "select an original image and program pair from this root",
+            ));
+        }
+        if program.steps.len() < old.program.steps.len() && edit.program_index != old.program_index
+        {
+            return Err(invalid(
+                "replacement removes original initial cursor positions",
+            ));
+        }
+        let triple = [edit.image_index, edit.program_index, edit.mirror_flag];
+        if source[old.triple_offset..old.triple_offset + 3] != triple
+            && changes
+                .insert(old.triple_offset, triple)
+                .is_some_and(|v| v != triple)
+        {
+            return Err(Error::Conflict(format!(
+                "conflicting selection triples at byte {}",
+                old.triple_offset
+            )));
         }
     }
-    let mirrors = mirrors.finish("sprite selection")?;
     let mut output = source.to_vec();
-    for (offset, value) in mirrors {
-        output[offset] = *value;
+    for (offset, triple) in changes {
+        output[offset..offset + 3].copy_from_slice(&triple);
     }
     Ok(output)
 }

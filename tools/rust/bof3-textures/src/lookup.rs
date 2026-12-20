@@ -211,6 +211,7 @@ pub(crate) fn party_actions(parent: &mut Resource, file: &[u8]) -> Result<Vec<Re
     let hints = crate::stream_family::SELECTORS;
     if file.get(0x18..0x1c) != Some(0x80096800u32.to_le_bytes().as_slice())
         || file.get(0xebb34..0xebb34 + hints.len() * 3) != Some(hints.as_flattened())
+        || file.get(0xebb10..0xebb1b) != Some(crate::stream_family::PARTY_RECORDS.as_slice())
     {
         return Err(invalid(0x80181b34));
     }
@@ -230,6 +231,10 @@ pub(crate) fn party_actions(parent: &mut Resource, file: &[u8]) -> Result<Vec<Re
         offsets.push(offset);
     }
     offsets.push(TABLE);
+    if offsets.first() != Some(&START) {
+        return Err(invalid(0x80181bdc));
+    }
+    parent.graphics.party_lists = offsets.clone();
     tag(&mut parent.categories, "field-character");
     let mut builder = Builder::new(parent, file, CoordinateSpace::File);
     for (selector_id, pair) in offsets.windows(2).enumerate() {
@@ -255,8 +260,13 @@ pub(crate) fn party_actions(parent: &mut Resource, file: &[u8]) -> Result<Vec<Re
                 format!("identifier-{selector_id}/command-0x{command:02X}"),
             )?;
             let record = builder.record_mut(&id);
-            record.pack = "preservation-only".into();
-            record.evidence_status = "conditional".into();
+            record.pack = if sprite_id == 0 {
+                "zero-action-preservation-verified"
+            } else {
+                "parent-package-controls-edits"
+            }
+            .into();
+            record.evidence_status = "consumer-qualified".into();
             record.categories = vec!["field-character".into()];
             record.evidence.push(format!(
                 "SLUS_004.22@0x80181B34,0x80181C7C:identifier-{selector_id}/word-0x{:08X}",
@@ -273,18 +283,9 @@ pub(crate) fn party_actions(parent: &mut Resource, file: &[u8]) -> Result<Vec<Re
             link(
                 record,
                 "party-state",
-                None,
-                "High-bit request at 0x8014D6F4. The hint at 0x80145024 and entity root identify the list unless entity flag 2 reuses the saved identifier at +0x64. Pointer spans do not prove reachable commands.".into(),
+                Some(parent.id.clone()),
+                "0x8014D6F4 selects the list by hint and root on entry, saves the identifier and V, then reuses +0x64 while flag 2 holds. A low command restores the stream root.".into(),
             );
-            if sprite_id == 0 {
-                link(
-                    record,
-                    "sprite-definition",
-                    None,
-                    "All-zero list word. Activation as a sprite request has not been established."
-                        .into(),
-                );
-            }
         }
     }
     Ok(builder.finish())
@@ -333,7 +334,7 @@ pub(crate) fn associate(records: &mut [Record], slots: &BTreeMap<String, usize>)
             }) => (*sprite_id, selectors.as_slice()),
             Some(Binding::PartyAction {
                 sprite_id, program, ..
-            }) if *sprite_id != 0 => (*sprite_id, std::slice::from_ref(program)),
+            }) => (*sprite_id, std::slice::from_ref(program)),
             _ => continue,
         };
         let local = area::source_request(&record.source);

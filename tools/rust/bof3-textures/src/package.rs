@@ -20,7 +20,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v12";
+pub const SCHEMA: &str = "bof3.textures-package/v13";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -308,7 +308,7 @@ fn import_bank(
     let mut intended = sprite_bank::encode_images(&decoded, &document, &edits)?;
     if let Some(member) = &export.selections {
         let selections: sprite_bank::Selections =
-            serde_json::from_slice(&read_member(root, member, 65536)?)?;
+            serde_json::from_slice(&read_member(root, member, 256 * 1024)?)?;
         let mut bound = field::selections(resource, &decoded)?;
         if selections.schema != sprite_bank::SELECTION_SCHEMA
             || selections.slots.len() != bound.len()
@@ -319,6 +319,8 @@ fn import_bank(
         }
         for (slot, original) in bound.iter_mut().zip(&selections.slots) {
             slot.mirror_flag = original.mirror_flag;
+            slot.image_index = original.image_index;
+            slot.program_index = original.program_index;
             if slot != original {
                 return Err(Error::Invalid(format!(
                     "{member}: preserve bound root, selector and image-skip state"
@@ -732,9 +734,18 @@ fn validate_baseline(
         return Ok(());
     }
     if source.emi_entries.is_none() {
-        return Err(Error::Invalid(
-            "non-archive baseline edits are unresolved".into(),
-        ));
+        let file = index
+            .resources
+            .iter()
+            .find(|r| {
+                r.source == source.path
+                    && r.entry.is_none()
+                    && r.offset == 0
+                    && r.size == source.size
+                    && !r.graphics.is_empty()
+            })
+            .ok_or_else(|| Error::Invalid("file has no qualified graphics fields".into()))?;
+        return validate_resource_edit(file, original, baseline);
     }
     let archive = ArchiveImage::from_bytes(original.to_vec())?;
     let actual = ArchiveImage::from_bytes(baseline.to_vec())?;
@@ -802,7 +813,7 @@ pub fn pack(root: &Path, destination: &Path) -> Result<PackReport> {
         stage.write(&source.path, &reconstructed.output)?;
         reports.push(reconstructed.report);
     }
-    let edited = reports.iter().any(|file| !file.edited_entries.is_empty());
+    let edited = reports.iter().any(|file| !file.edited_resources.is_empty());
     let (potential_impact, impact_complete) = edit_impact(&manifest.index, &reports)?;
     let report = PackReport {
         schema: "bof3.textures-pack-report/v2".into(),
@@ -1134,6 +1145,7 @@ pub(crate) fn reconstruct(
         )));
     }
     let mut replacements: Vec<(usize, Vec<u8>)> = Vec::new();
+    let mut file_edit = None;
     let mut edited_resources = Vec::new();
     let mut edited_entries = Vec::new();
     for (resource, export) in manifest
@@ -1287,7 +1299,7 @@ pub(crate) fn reconstruct(
             && resident::encode(raw, &resident::decode(&bytes)?)? != bytes
         {
             return Err(Error::Invalid(format!(
-                "{}: resident edits must preserve all bytes outside existing step pairs and qualified cell records",
+                "{}: resident edits must preserve bytes outside qualified selectors, step pairs and cell records",
                 resource.id
             )));
         }
@@ -1329,11 +1341,9 @@ pub(crate) fn reconstruct(
             )));
         }
         if bytes != original_raw {
-            edited_entries.push(
-                resource
-                    .entry
-                    .ok_or_else(|| Error::Invalid("non-archive edit is unresolved".into()))?,
-            );
+            if let Some(slot) = resource.entry {
+                edited_entries.push(slot);
+            }
             edited_resources.push(resource.id.clone());
         }
         if bytes != raw {
@@ -1351,10 +1361,15 @@ pub(crate) fn reconstruct(
                     resource.id
                 )));
             }
-            let entry = resource
-                .entry
-                .ok_or_else(|| Error::Invalid("non-archive edit is unresolved".into()))?;
-            replacements.push((entry, bytes));
+            if let Some(slot) = resource.entry {
+                replacements.push((slot, bytes));
+            } else if source.emi_entries.is_some()
+                || resource.offset != 0
+                || source.size != resource.size
+                || file_edit.replace(bytes).is_some()
+            {
+                return Err(Error::Invalid("unexpected or overlapping file edit".into()));
+            }
         }
     }
     let output = if source.emi_entries.is_some() {
@@ -1375,7 +1390,7 @@ pub(crate) fn reconstruct(
         verify_unrelated(&archive, &output, &replacements)?;
         output.bytes().to_vec()
     } else {
-        baseline_bytes
+        file_edit.unwrap_or(baseline_bytes)
     };
     validate_baseline(&manifest.index, source, &original, &output)?;
     let report = PackedFile {

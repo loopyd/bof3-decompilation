@@ -50,8 +50,8 @@ pub struct Request {
     pub party_records: Option<[PartyRecord; 3]>,
 }
 
-const PARTY_RECORDS: [u8; 11] = [0, 1, 2, 3, 4, 5, 6, 0, 1, 0, 7];
-const DEFAULT_NAMES: [&str; 8] = [
+pub(crate) const PARTY_RECORDS: [u8; 11] = [0, 1, 2, 3, 4, 5, 6, 0, 1, 0, 7];
+pub(crate) const DEFAULT_NAMES: [&str; 8] = [
     "Ryu", "Nina", "Garr", "Teepo", "Rei", "Momo", "Peco", "Whelp",
 ];
 
@@ -197,58 +197,55 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
             resource.stream_request = Some(request);
             continue;
         }
-        resource.dependencies.push(Dependency {
-            kind: "root-selection".into(),
-            target: Some(game.clone()),
-            status: if has_game { "partial" } else { "unresolved" }.into(),
-            reason: format!(
-                "For this requested index, the original hint selects identifiers {:?}; a matching argument selects root ordinal 0/1/2 at 0x8003b800. {} Current argument, bank residency and the unchecked no-match ordinal 3 remain unresolved.",
-                request.selector_ids,
-                if has_game { "The GAME entry 0 consumer is captured." } else { "The GAME entry 0 consumer is not captured in this input." },
-            ),
-        });
         resource.evidence.extend([
             "BIN/ETC/GAME.EMI#0@0x801C1254:root-draw-context-initialization".into(),
             "SLUS_004.22@0x80166C48:selected-root-palette-zero-copy".into(),
             "SLUS_004.22@0x8014E22C:conditional-palette-block-upload".into(),
             "SLUS_004.22@0x8014CE78:draw-clut-selection".into(),
         ]);
-        for (kind, target, captured, reason) in [
+        for (kind, target, present, reason) in [
+            (
+                "root-selection",
+                &game,
+                has_game && has_exe,
+                "The low seven hint bits choose three identifiers. Use the first equal byte. A miss reads ordinal three (the first root's header word 16), outside the root table and ineligible for editing.",
+            ),
             (
                 "draw-clut",
                 &game,
-                has_game,
-                "For a matched root and explicit initialization slot s in 0..7, GAME sets entity flags=1, page=5, V base=(80*s)&255, selector=0x78+s and mode=2. The draw helper selects CLUT (495<<6)|(2*s). The initializer accepts an unchecked byte slot; this bounded relationship does not establish the gameplay slot domain or a current entity.",
+                has_game && has_exe,
+                "Slot s=0..2 selects page 5, V=80*s, selector 120+s and mode 2, yielding CLUT (495<<6)|(2*s).",
             ),
             (
                 "palette-stage",
                 &exe,
                 has_exe,
-                "The initializer copies palette zero of the selected root, exactly 32 words, to RAM 0x80035600+64*s and its +0x4000 mirror, and marks the palette upload pending. For s in 0..7, the conditional (0,480,256,32) upload from 0x80037800 places those words at row 495, columns 32*s..32*s+31. This covers only indices 0..31; selected root, execution, neighboring colors and intervening overwrites remain unresolved.",
+                "On initialization copy 32 words from root palette zero to 0x80035600+64*s and the +0x4000 mirror. A dirty upload at (0,480) replaces row 495 from column 32*s. A bypass keeps the last writer.",
             ),
             (
                 "image-stage",
                 &exe,
                 has_exe,
-                "For the initialized entity, 0x8014DC08 queues the selected root image at VRAM x=320 words, y=(80*s)&255 unless entity byte zero has mask 0x02 set. The consumer 0x8014E6D0 uses the queued dimensions and codec. The base eight-bit texture page is 0x85 before blend bits and part-specific correction; image selection, completed upload and draw-time residency remain unobserved.",
+                "Queue the selected image at (320,80*s) unless entity[0]&2. A skipped image retains the previous pixels while the program and mirror still change. An identical selector at 0x8014D8D4 skips both.",
             ),
         ] {
             resource.dependencies.push(Dependency {
                 kind: kind.into(),
                 target: Some(target.clone()),
-                status: if captured { "partial" } else { "unresolved" }.into(),
-                reason: if captured {
-                    reason.into()
+                status: if present && selected {
+                    "verified"
                 } else {
-                    format!("{reason} The required consumer source is not captured.")
-                },
+                    "unresolved"
+                }
+                .into(),
+                reason: reason.into(),
             });
         }
         resource.dependencies.push(Dependency {
             kind: "resident-base".into(),
             target: None,
             status: "unresolved".into(),
-            reason: "The header declares destination 0x8003b800. Type-0 and type-1 writes can share it; transfer order, overwrites and active draw-time bytes are not established by a request.".into(),
+            reason: "Requires the last completed transfer to 0x8003B800.".into(),
         });
         if resource
             .sprite_bank
@@ -268,20 +265,20 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
             ]);
             for edge in &mut resource.dependencies {
                 if edge.kind == "game-role" {
-                    edge.reason = "Field-party records and conditional routes are qualified. Visual variants describe original artwork. Current state and other actions remain unresolved.".into();
+                    edge.reason = "Field-party roots follow the selector hint and saved identifier. The visual variant labels the original artwork.".into();
                 }
             }
             resource.dependencies.push(Dependency {
                 kind: "party-record".into(),
                 target: Some(game.clone()),
-                status: if has_game && has_exe { "partial" } else { "unresolved" }.into(),
-                reason: "GAME 0x801C14B8 passes an identifier to the root initializer. After the call, 0x801C14E8 reloads it and uses EXE 0x80181B10 to copy 0xA4 bytes from 0x80144968 + record_index*0xA4 to entity+0x74. Linking the two identifier reads requires stable table bytes and preserved saved registers. Current identifiers, scratch pointers, records and execution are unobserved.".into(),
+                status: if has_game && has_exe && selected { "verified" } else { "unresolved" }.into(),
+                reason: "Clear the three actors unless mode equals 6. Skip setup if the enable word is zero. For each enabled slot, 0x801C14B8 uses 0x80144F5A+3*row+slot. 0x801C14E8 reloads that byte and copies 0xA4 bytes from 0x80144968+0xA4*record to entity+0x74 via 0x80181B10.".into(),
             });
             for (target, captured) in defaults.iter().zip(has_defaults) {
                 resource.dependencies.push(Dependency {
                     kind: "default-name".into(),
                     target: Some(target.clone()),
-                    status: if captured && has_exe { "partial" } else { "unresolved" }.into(),
+                    status: if captured && has_exe { "verified" } else { "unresolved" }.into(),
                     reason: "The identical START/STATUS initializer copies default records 0..6 from 0x801EB514 at stride 0xA4 to 0x80144968. It separately copies source record 7 from 0x801EB990 to the slot selected by EXE byte 0x80181B1A. The five-byte default names label records, not age variants, actions, mutable names or observed actors.".into(),
                 });
             }
@@ -293,7 +290,7 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
                 record.dependencies.push(Dependency {
                     kind: "party-record".into(),
                     target: Some(resource.id.clone()),
-                    status: "conditional".into(),
+                    status: "verified".into(),
                     reason: "Parent party_records label root ordinals by default record and visual variant."
                         .into(),
                 });

@@ -310,6 +310,14 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
             "SLUS_004.22@0x8014EBE4:initial-program-base".into(),
             "SLUS_004.22@0x8014D85C:resident-or-stream-branch".into(),
         ]);
+        if let Some(edge) = r
+            .dependencies
+            .iter_mut()
+            .find(|d| d.kind == "reverse-animation")
+        {
+            edge.target = Some(target.clone());
+            edge.status = "verified".into();
+        }
         let dependency = Dependency {
             kind: "resident-base".into(),
             target: Some(target),

@@ -40,40 +40,35 @@ not choose a palette, submit image uploads, establish residency or render a
 frame. Conditional image selection cannot be treated as an unconditional bank
 or image dependency.
 
-### Stored mirror edits
+### Edit a selection
 
-The `sprite_bank::encode_selections` library function accepts decoded bank bytes
-and explicit `SelectionEdit` values. Each value supplies `root`, `selector`,
-`skip_image` and the desired raw `mirror_flag`. The caller must qualify the slot
-and image-skip condition just as for `select`. An in-bounds triple does not prove
-that its selector is valid for a game consumer.
+Read `selections.json` from the manifest. Each `bof3.sprite-selections/v2`
+slot stores the root, selector, image-skip state, image index, program
+index and mirror flag. Keep the first three fields, order and row count.
+The package checks the image-enabled path even when a live actor could
+skip the upload.
 
-The encoder validates each selected image and program through the same lookup.
-The image-skip branch leaves the image index opaque. Only byte two of a selected
-triple can change. The image and program indices, unselected tail bytes and all
-other bank bytes remain unchanged. Zero disables horizontal mirroring; nonzero
-values enable it in the qualified original consumer.
+Use an existing pair of `image_index` and `program_index` from the same
+root. The replacement must have at least as many steps as the original
+so an initial cursor still fits. Set `mirror_flag` to zero or one, or
+preserve the original value. SLUS at `0x8014C720` tests for zero, so the
+stored value 2 also enables mirroring. Changed aliases must agree on all
+three bytes. Unchanged aliases leave the edit intact.
 
-Changed views of one physical mirror byte must agree. An unchanged view does not
-override an edit. The encoder bounds the edit list to 256 times the number of
-decoded roots. It rejects missing roots, invalid references and conflicting
-edits. It does not infer direction names, discover selectors, establish an
-active entity or publish a package. The package's `sprite.json` still keeps
-selection tails read-only. Separately qualified slots use `selections.json`.
+The library function `sprite_bank::encode_selections` checks explicit
+`SelectionEdit` rows. With `skip_image=true`, preserve the image byte.
+The catalog also lists stored rows outside the proven callers, including
+complete zero triples. Those rows remain fixed in packages.
 
-### Pack mirror slots
-
-The `bof3.sprite-selections/v1` document lists the slots qualified for the
-bank. Use the manifest to find `selections.json`. Each exported slot has
-`skip_image=false` so the tool can check the image and program references
-together. The live actor can still skip the upload. Edit only `mirror_flag`.
-Keep the other fields and the list length unchanged.
-
-| Caller | Exported selectors | Conditions |
+| Caller | Editable selectors | Conditions |
 | --- | --- | --- |
 | PL route update | 0 through 7 | GAME masks the updated direction. |
 | PL direction | 8 through 15 | GAME adds eight to a direction in 0 through 7. |
-| PLP paired direction | `0x42` through `0x45` | The controller computes `0x42 + trunc((direction-1)/2)` for roots whose selector ID is below 9. |
+| PLP action | 64 and 65 | ID 0 reads the action byte. Other enabled roles use a fixed call with a selectable alternative. |
+| PLP paired direction | 66 through 69 | IDs 0, 3, 6 and 7 add the signed quotient (direction − 1) / 2, truncated toward zero. |
+| PLP half direction | 66 through 69 | IDs 1, 5 and 8 shift right by one. |
+| PLP alternate direction | 70 through 73 | IDs 0 and 7 add the same signed quotient. |
+| PLP saved action | 80 and 82 | ID 0 starts 80 at byte cursor 2 and 82 at zero. |
 | START naming figure | 8 through 15 | Only root zero feeds the rotating preview. |
 | Battle facing | 4 through 7 | Slots 576 through 579 use 0 through 3 instead. Transformed party roots for ID 4 can also use 0 through 3. |
 | Battle status | 24 through 31 and, where present, 48 through 51 | The first two blocks depend on status and actor state. The last requires space for 52 triples. Slots 576 through 579 skip these blocks. |
@@ -81,6 +76,22 @@ Keep the other fields and the list length unchanged.
 A four-entry battle block uses the facing as its low two bits. See
 `binding` on the `animation-selection` record for the root, selector and
 candidate palette slots. Later status calls can override the initial request.
+
+#### Controller and executable fields
+
+Unpack the original PLP archive and edit `party_calls` in `graphics.json`.
+Each entry identifies an instruction by byte offset and selects 64 or 65.
+Keep the offset and call order. GAME uses one of two dispatcher lists
+at `0x801CD1D8` and `0x801CD164`. The selected controller dispatches on the
+actor's root and state. Disabled roles clear actor byte `0x12B`.
+
+For a high-bit action, unpack the original `SLUS_004.22` executable.
+In `graphics.json`, choose a program already listed for the same
+identifier and sprite, or change its mirror flag. Preserve the sprite
+ID, command, list position and all-zero rows. The matching AREA
+definition supplies the page, group and CLUT. A failed lookup keeps
+the previous group, page and palette.
+
 
 #### Field route conditions
 
@@ -163,19 +174,26 @@ resident layout before selecting a program.
 
 The group offset is relative to the resident base. Each 16-bit program
 offset is relative to its group. Repeated offsets retain the original alias.
-The `bof3.resident-animation/v4` document distinguishes three cases.
+The `bof3.resident-animation/v5` document distinguishes three cases.
 
 - `decoded` supplies a bounded sequence with the original step pairs.
-- `initial-frame` supplies the first step, the cell offset and an unused
+- `menu-symbol` supplies the first step, the cell offset and an unused
   pair. In battle group 2 the confirmation callbacks initialize selector
   18 or 19 and queue the cell. They never advance to the second pair,
-  which would address a cell beyond the table. Edit the cell only.
+  which would address a cell beyond the table. Edit the cell or swap the two symbols.
 - `unresolved` retains the reason and the entire read-only program span.
 
 `resident::select` returns a `Program` for the first two cases. Calling
-`sequence()` on an initial frame returns an error. Missing selectors and
+`sequence()` on a static symbol returns an error. Missing selectors and
 unresolved programs fail selection. Other decoded slots remain usable.
-Selection does not initialize or advance the game's playback state.
+Pass the program, source bytes, even byte cursor and playback mode to
+`Program::display`. It returns the queued cell for a static symbol or
+the ordered trace through a stop or repeated cursor and step.
+Keep slot zero fixed. Move whole program objects between other slots
+of a group only when the step counts match. Preserve each physical
+offset's multiplicity. Changing one aliased step list changes every user.
+A jump edit must select a valid target without introducing an
+undeclared direct cell read.
 
 The caller must establish the active resident base and entity together. Table
 membership does not assign an action, game direction, playback mode, image or

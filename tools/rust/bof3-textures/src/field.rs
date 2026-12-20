@@ -113,9 +113,15 @@ pub(crate) fn observed_selection(resource: &Resource, slot: &SelectionEdit) -> b
         && !slot.skip_image
 }
 
-/// Conditional GAME route slots, with a separately captured PL27A context.
-/// The image-enabled view validates references without asserting entity state.
 pub(crate) fn selections(resource: &Resource, decoded: &[u8]) -> Result<Vec<SelectionEdit>> {
+    let mut result = catalog_slots(resource, decoded)?;
+    if resource.battle_request.is_none() {
+        result.retain(|slot| selector_domain(resource, slot).0 != "stored");
+    }
+    Ok(result)
+}
+
+pub(crate) fn catalog_slots(resource: &Resource, decoded: &[u8]) -> Result<Vec<SelectionEdit>> {
     if let Some(request) = &resource.battle_request {
         return crate::battle::selections(decoded, request);
     }
@@ -128,48 +134,23 @@ pub(crate) fn selections(resource: &Resource, decoded: &[u8]) -> Result<Vec<Sele
             "field selection bank must have three roots".into(),
         ));
     }
-    if naming(resource) {
-        return (8..16)
-            .map(|selector| {
-                let selected =
-                    sprite_bank::select_from(decoded, &document.roots[0], selector, false)?;
-                Ok(SelectionEdit {
-                    root: 0,
-                    selector,
-                    skip_image: false,
-                    mirror_flag: selected.mirror_flag,
-                })
-            })
-            .collect();
-    }
-    let request = stream_family::request(&resource.source)
-        .ok_or_else(|| Error::Invalid("missing field selector table".into()))?;
-    let mut slots = Vec::with_capacity(60);
-    for (root, record) in document.roots.iter().enumerate() {
-        let end = if request.selector_ids[root] < 9 {
-            0x46
-        } else {
-            0x42
-        };
-        for selector in (0..16).chain(0x42..end) {
-            let selected = sprite_bank::select_from(decoded, record, selector, false)?;
-            let slot = SelectionEdit {
+    let mut slots = Vec::new();
+    for (root, row) in document.roots.iter().enumerate() {
+        let bytes = row.end - row.selection_offset;
+        if !bytes.is_multiple_of(3) || bytes / 3 > 128 {
+            return Err(Error::Invalid("field selector table extent".into()));
+        }
+        for i in 0..bytes / 3 {
+            let selector = i as u8;
+            let selected = sprite_bank::select_from(decoded, row, selector, false)?;
+            slots.push(SelectionEdit {
                 root,
                 selector,
                 skip_image: false,
+                image_index: selected.image_index,
+                program_index: selected.program_index,
                 mirror_flag: selected.mirror_flag,
-            };
-            if observed_selection(resource, &slot)
-                && (decoded.len() != 310136
-                    || selected.triple_offset != 310043
-                    || selected.image_index != 0
-                    || selected.program_index != 1)
-            {
-                return Err(Error::Invalid(
-                    "PL27A qualified selection binding differs".into(),
-                ));
-            }
-            slots.push(slot);
+            });
         }
     }
     Ok(slots)
@@ -179,39 +160,98 @@ pub(crate) fn selector_domain(
     parent: &Resource,
     slot: &SelectionEdit,
 ) -> (String, String, String, Vec<u8>) {
+    let stored = || {
+        ("stored".into(),"SLUS_004.22@0x8014DC08:bounded-triple".into(),
+        "Stored triple, including zero rows. Only a matching byte selector on this root reads it.".into(),vec![])
+    };
     if naming(parent) {
-        return (
-            "name-entry".into(),
-            "START#8@0x801E3F0C,0x801E3FB8,0x801E7134:root-zero-preview".into(),
-            "Party table row zero selects root zero. The preview starts at direction 4 and advances modulo 8 every ten updates. Its anchor is (266,81).".into(),
-            vec![slot.selector - 8],
-        );
+        if slot.root == 0 && (8..16).contains(&slot.selector) {
+            return (
+                "name-entry".into(),
+                "START#8@0x801E3F0C,0x801E3FB8,0x801E7134:root-zero-preview".into(),
+                "Direction plus eight. Starts at four, advances modulo eight every ten updates."
+                    .into(),
+                vec![slot.selector - 8],
+            );
+        }
+        return stored();
     }
     let request = stream_family::request(&parent.source).unwrap();
-    let calls = [
-        0xea38, 0xea38, 0xea38, 0xea38, 0xea38, 0xea38, 0xea38, 0xf380, 0xf760, 0xef6c, 0xf164,
-        0xf164, 0xe764, 0xf184, 0xe990, 0xeb88, 0xed70, 0xef68, 0xe774,
-    ];
-    match slot.selector {
+    let id = request.selector_ids[slot.root];
+    use crate::party::Motion;
+    let plp = || {
+        format!(
+            "{}#0:role-{id}",
+            parent.source.replace("/PLCHAR/PL", "/PLCHAR/PLP")
+        )
+    };
+    let (name, site, rule, motion) = match slot.selector {
         0..=7 => (
-            "route".into(),
-            "BIN/ETC/GAME.EMI#0@0x801BEFA0:conditional-route-selector-mask-7".into(),
-            "GAME masks the route selector to 0..7 before 0x8014D664. Requires stable actor, scratch, stack and saved registers and a non-aliasing 0xA00-byte copy to 0x800F0800+0xA00*entity[5].".into(),
-            vec![slot.selector],
+            "route",
+            "GAME#0@0x801BEFA0:mask-7".into(),
+            "Masked direction. Direct route copies 0xA00 bytes to 0x800F0800 + 0xA00 * entity[5].",
+            Motion::Direction,
         ),
         8..=15 => (
-            "direction-plus-eight".into(),
-            "BIN/ETC/GAME.EMI#0@0x801C4DD0,0x801C542C:direction-plus-eight".into(),
-            "For direction byte +8 in 0..7 GAME adds eight, masks to a byte and calls 0x8014D8D4. Requires a changed selector and the bank path through 0x8014D6B8.".into(),
-            vec![slot.selector-8],
+            "direction-plus-eight",
+            "GAME#0@0x801C4DD0,0x801C542C:direction-plus-eight".into(),
+            "Direction plus eight. An unchanged selector keeps the previous state.",
+            Motion::Walking,
         ),
-        _ => (
-            "paired-direction".into(),
-            format!("{}#0@0x801C{:04X}:paired-direction", parent.source.replace("/PLCHAR/PL", "/PLCHAR/PLP"), calls[usize::from(request.index)]),
-            "The matching PLP overlay calls 0x8014D8D4 with 0x42 + trunc((direction-1)/2). Requires that actor, controller, changed selector and the installed bank path. Short roots do not supply these slots.".into(),
-            (0..8u8).filter(|&direction| (i16::from(direction)-1)/2+0x42 == i16::from(slot.selector)).collect(),
-        )
-    }
+        64 | 65 if matches!(id, 0..=8) => {
+            let original = if matches!(id, 2 | 3 | 8) { 65 } else { 64 };
+            let (name, rule) = if id == 0 {
+                (
+                    "saved-action",
+                    "Controller reads the selected action byte with cursor zero.",
+                )
+            } else if slot.selector == original {
+                ("fixed-action", "Immediate at the role's selector call.")
+            } else {
+                (
+                    "alternate-action",
+                    "Available to the same role by editing its fixed call.",
+                )
+            };
+            return (name.into(), plp(), rule.into(), vec![]);
+        }
+        66..=69 if matches!(id, 0 | 3 | 6 | 7) => (
+            "paired-direction",
+            plp(),
+            "66 + trunc((direction - 1) / 2).",
+            Motion::Paired,
+        ),
+        66..=69 if matches!(id, 1 | 5 | 8) => (
+            "half-direction",
+            plp(),
+            "66 + (direction >> 1).",
+            Motion::Half,
+        ),
+        70..=73 if matches!(id, 0 | 7) => (
+            "alternate-direction",
+            plp(),
+            "70 + trunc((direction - 1) / 2).",
+            Motion::Alternate,
+        ),
+        80 | 82 if id == 0 => {
+            return (
+                "saved-action".into(),
+                plp(),
+                "Read entity[4]. 0x50 starts at byte cursor 2. Other selections start at zero."
+                    .into(),
+                vec![],
+            );
+        }
+        _ => return stored(),
+    };
+    (
+        name.into(),
+        site,
+        rule.into(),
+        (0..8)
+            .filter(|&v| motion.selector(v).ok() == Some(slot.selector))
+            .collect(),
+    )
 }
 
 const AREA024: &str = "BIN/WORLD00/AREA024.EMI";
@@ -230,15 +270,17 @@ fn resource(resources: &[Resource], entry: usize, hash: &str) -> Option<usize> {
 pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
     if let Some(bank) = resources.iter_mut().find(|r| naming(r)) {
         crate::scene::tag(&mut bank.categories, "interface");
-        bank.dependencies.retain(|d| d.kind != "game-role");
-        bank.findings.push("The naming preview consumes root zero. The roles of the other stored roots are unresolved.".into());
+        bank.dependencies.push(Dependency {
+            kind: "resident-base".into(),
+            target: None,
+            status: "unresolved".into(),
+            reason: "Requires the completed name-entry bank transfer.".into(),
+        });
+        bank.findings.push("The naming preview uses root zero. START waits for the replacement party bank before entering GAME. Roots one and two are stored outside the preview selection.".into());
         bank.evidence
             .push("START#8@0x801E3F0C:0x80145E90-entity-at-0x8003B80C".into());
         bank.uses.push("interface/name-entry".into());
-        for record in records
-            .iter_mut()
-            .filter(|r| r.parent == bank.id && r.offset < 59264)
-        {
+        for record in records.iter_mut().filter(|r| r.parent == bank.id) {
             crate::scene::tag(&mut record.categories, "interface");
         }
     }
@@ -257,13 +299,25 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) -> Re
         let r = &mut resources[index];
         r.kind = "field-party-controller".into();
         r.storage = "field-code-and-tables".into();
-        r.decode = "partial-party-selection".into();
+        r.decode = "party-dispatch-verified".into();
+        let controller = r
+            .graphics
+            .party_controller
+            .as_ref()
+            .ok_or_else(|| Error::Invalid("missing field controller dispatch".into()))?;
+        r.pack = if controller.fixed_calls.is_empty() {
+            "dispatcher-preservation-verified"
+        } else {
+            "fixed-action-edits-verified"
+        }
+        .into();
         r.categories = vec!["field-character".into()];
         r.evidence.extend([
             "SLUS_004.22@0x80182444:PLP-disc-table".into(),
+            "GAME#0@0x801B2C78,0x801BD508,0x801B36B0,0x801CD1D8,0x801CD164:controller-calls".into(),
             "SLUS_004.22@0x8014D8D4:selector-change".into(),
         ]);
-        r.findings = vec!["Only the matched selector family is identified. Active controller state and other code paths are conditional.".into()];
+        r.findings = vec!["Each GAME entry point dispatches by entity halfword +0x2C. Enabled roles index callbacks by entity byte 2. Disabled roles clear +0x12B.".into()];
         r.dependencies.push(Dependency{
             kind: "party-bank".into(),
             status: if bank.is_some() { "conditional" } else { "unresolved" }.into(),

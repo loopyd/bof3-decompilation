@@ -67,7 +67,7 @@ pub fn qualify(path: &Path, source: Option<&str>) -> Result<Input> {
     if path.is_dir() {
         if source.is_some() {
             return Err(Error::Invalid(
-                "--source applies only to an individual EMI".into(),
+                "--source applies only to an individual input file".into(),
             ));
         }
         check_inventory(&path, &known.files)?;
@@ -86,7 +86,7 @@ pub fn qualify(path: &Path, source: Option<&str>) -> Result<Input> {
         .files
         .into_iter()
         .filter(|file| {
-            file.emi_entries.is_some()
+            (file.emi_entries.is_some() || file.path == RELEASE)
                 && file.sha256 == hash
                 && source.is_none_or(|name| name == file.path)
         })
@@ -95,7 +95,7 @@ pub fn qualify(path: &Path, source: Option<&str>) -> Result<Input> {
         [file] => file.clone(),
         [] => {
             return Err(Error::UnsupportedRelease(format!(
-                "{} is not a qualified original US EMI (sha256 {hash}); use the original SLUS_004.22 corpus or a bound export package",
+                "{} is not a qualified original US archive or executable (sha256 {hash}). Supply the original SLUS_004.22 corpus or a bound export package.",
                 path.display()
             )));
         }

@@ -458,6 +458,8 @@ pub(crate) fn selections(decoded: &[u8], request: &Request) -> Result<Vec<Select
                     root,
                     selector,
                     skip_image: false,
+                    image_index: selected.image_index,
+                    program_index: selected.program_index,
                     mirror_flag: selected.mirror_flag,
                 });
             }

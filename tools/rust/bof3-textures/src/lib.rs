@@ -33,6 +33,7 @@ pub mod object;
 pub mod package;
 pub mod packed;
 pub mod palette;
+pub mod party;
 pub mod png;
 pub mod preview;
 pub mod ranges;

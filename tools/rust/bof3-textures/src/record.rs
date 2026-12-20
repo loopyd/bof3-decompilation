@@ -289,7 +289,7 @@ pub enum Binding {
     FieldSelection {
         root: usize,
         root_sha256: String,
-        party_id: u8,
+        party_id: Option<u8>,
         selector: u8,
         action: String,
         directions: Vec<u8>,
@@ -586,7 +586,8 @@ impl<'a> Builder<'a> {
                 &cell_id,
                 "animation-metadata",
                 program_id.clone(),
-                "The zero count overlaps immutable program data. Execution and rendering are unresolved.".into(),
+                "The zero count overlaps immutable program data. The consumer emits no parts."
+                    .into(),
             );
             self.edge(
                 &cell_id,
@@ -664,7 +665,7 @@ pub(crate) fn sprite_records(
         }
     }
     let mut hashes = BTreeMap::new();
-    for slot in crate::field::selections(parent, source)? {
+    for slot in crate::field::catalog_slots(parent, source)? {
         let root = document
             .roots
             .get(slot.root)
@@ -756,13 +757,18 @@ pub(crate) fn sprite_records(
             let (action, evidence, reason, directions) =
                 crate::field::selector_domain(parent, &slot);
             let party_id = if crate::field::naming(parent) {
-                0
+                (slot.root == 0).then_some(0)
             } else {
-                crate::stream_family::request(&parent.source)
-                    .ok_or_else(|| Error::Invalid("missing field party selector".into()))?
-                    .selector_ids[slot.root]
+                Some(
+                    crate::stream_family::request(&parent.source)
+                        .ok_or_else(|| Error::Invalid("missing field party selector".into()))?
+                        .selector_ids[slot.root],
+                )
             };
             let record = builder.records.get_mut(&id).unwrap();
+            if action == "stored" {
+                record.pack = "stored-triple-preservation-verified".into();
+            }
             record.binding = Some(Box::new(Binding::FieldSelection {
                 root: slot.root,
                 root_sha256,
@@ -786,6 +792,15 @@ pub(crate) fn sprite_records(
                 reason,
             });
             if crate::field::observed_selection(parent, &slot) {
+                if source.len() != 310136
+                    || selected.triple_offset != 310043
+                    || slot.image_index != 0
+                    || slot.program_index != 1
+                {
+                    return Err(Error::Invalid(
+                        "PL27A original route binding differs".into(),
+                    ));
+                }
                 record.evidence.push(
                     "SLUS_004.22@0x8014DC14:observed-incoming-selector-5-root-2-image-enabled"
                         .into(),
@@ -848,7 +863,6 @@ pub(crate) fn resident_records(
             format!("group-slot-{group_slot}"),
         )?;
         let table = builder.record_mut(&group_id);
-        table.pack = "preservation-only".into();
         table.binding = Some(Box::new(Binding::ResidentGroup {
             program_offsets: group
                 .programs
@@ -862,7 +876,7 @@ pub(crate) fn resident_records(
                 resident::Program::Decoded(sequence) => {
                     builder.program(sequence.offset, sequence.end, usage)?
                 }
-                resident::Program::InitialFrame {
+                resident::Program::MenuSymbol {
                     offset,
                     cell_offset,
                     ..
@@ -870,9 +884,8 @@ pub(crate) fn resident_records(
                     let id =
                         builder.add("animation-program", *offset, cell_offset - offset, usage)?;
                     let record = builder.record_mut(&id);
-                    record.decode = "initial-frame-verified".into();
-                    record.pack = "preservation-only".into();
-                    record.evidence.push("BATTLE#15@0x800AD7E8,0x800AD8E0,0x800AD8FC:initialize group 2 selectors 19 and 18. The queue calls at 0x800AD7F0 and 0x800AD8C0 do not advance the cursor. The second pair would read outside the declared table.".into());
+                    record.decode = "menu-symbol-verified".into();
+                    record.evidence.push("BATTLE#15@0x800AD7E8,0x800AD8E0,0x800AD8FC:initialize group 2 selectors 19 and 18. The queue calls at 0x800AD7F0 and 0x800AD8C0 do not advance the cursor. The preserved second pair would read outside the declared table.".into());
                     let cell_id = builder.id("sprite-cell", *cell_offset);
                     builder.edge(
                         &id,
@@ -915,8 +928,7 @@ pub(crate) fn resident_records(
                 &program_id,
                 "resident-group",
                 group_id.clone(),
-                "this immutable group table references the program; execution is not inferred"
-                    .into(),
+                "group selector resolves this offset before the first fetch".into(),
             );
         }
     }

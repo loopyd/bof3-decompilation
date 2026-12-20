@@ -17,8 +17,8 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v11";
-pub const MAX_INDEX_BYTES: u64 = 512 * 1024 * 1024;
+pub const SCHEMA: &str = "bof3.textures-index/v12";
+pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -163,6 +163,7 @@ pub fn interpretation_hash() -> String {
             include_str!("record.rs"),
             include_str!("formats.rs"),
             include_str!("graphics.rs"),
+            include_str!("party.rs"),
             include_str!("package.rs"),
             include_str!("png.rs"),
             include_str!("preview.rs"),
@@ -275,6 +276,7 @@ pub fn build_from(
     let mut records = Vec::new();
     let mut definition_groups = BTreeMap::new();
     let mut resident_groups = BTreeMap::new();
+    let mut party_dispatch = None;
     let mut executable = None;
     let qualification = sources::qualification()?;
     if input.is_tree && input.files != qualification.files {
@@ -571,7 +573,7 @@ pub fn build_from(
                             let info = document.info();
                             resource.decode = if info.unresolved_programs != 0 {
                                 "partial-forward-programs-and-cell-records"
-                            } else if info.initial_frame_programs != 0 {
+                            } else if info.menu_symbols != 0 {
                                 "forward-programs-static-selectors-and-cells-verified"
                             } else {
                                 "forward-programs-and-cell-records-verified"
@@ -579,7 +581,7 @@ pub fn build_from(
                             .into();
                             resource.pack = if info.unresolved_programs != 0 {
                                 "decoded-programs-and-cell-records-only"
-                            } else if info.initial_frame_programs != 0 {
+                            } else if info.menu_symbols != 0 {
                                 "playable-steps-and-menu-cells-verified"
                             } else {
                                 "forward-steps-and-cell-records-verified"
@@ -630,12 +632,21 @@ pub fn build_from(
                                         reason: format!("program bytes {offset}..{end} are immutable and unresolved: {reason}") });
                                 }
                             }
-                            for kind in ["texture-source", "palette", "reverse-animation"] {
+                            resource.evidence.push(
+                                "SLUS_004.22@0x8014DA24,0x8014DB98:reverse-and-direct-read".into(),
+                            );
+                            let limits = document.reverse_limits(payload)?;
+                            resource.dependencies.push(Dependency{
+                                kind:"reverse-animation".into(),target:None,status:"conditional".into(),
+                                reason:format!("No reverse caller identified. Direct reverse decrements by two, wraps from zero and treats high tokens as ordinary. {limits} sequences would read an undeclared cell. Reject these fetches.")
+                            });
+                            for kind in ["texture-source", "palette"] {
                                 resource.dependencies.push(Dependency {
                                     kind: kind.into(),
                                     target: None,
                                     status: "unresolved".into(),
-                                    reason: "image, CLUT, reverse playback and game-role bindings require separate qualification".into(),
+                                    reason: "Bind uploaded words and palette to the selected draw."
+                                        .into(),
                                 });
                             }
                         }
@@ -801,6 +812,7 @@ pub fn build_from(
                 records.extend(crate::effects::dispatch(&mut resource, payload)?);
                 records.extend(crate::effects::primitives(&mut resource, payload)?);
                 records.extend(crate::boss::tables(&mut resource, payload)?);
+                crate::party::read(&mut resource, payload, &mut party_dispatch)?;
                 records.extend(crate::lookup::records(&mut resource, payload)?);
                 records.extend(crate::atlas::records(&mut resource, payload)?);
                 records.extend(crate::minigame::records(&mut resource, payload)?);
@@ -879,6 +891,7 @@ pub fn build_from(
     crate::field::annotate(&mut resources, &mut records)?;
     if input.is_tree {
         crate::residency::associate(&mut resources, &mut records)?;
+        crate::party::associate(&mut resources, &mut records, party_dispatch)?;
         crate::vram::associate(&mut resources)?;
         crate::scene::qualify_surfaces(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;

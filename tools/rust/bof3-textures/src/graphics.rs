@@ -1,7 +1,7 @@
 use crate::{Error, Result, catalog::Resource, object};
 use serde::{Deserialize, Serialize};
 
-const SCHEMA: &str = "bof3.graphics/v1";
+const SCHEMA: &str = "bof3.graphics/v2";
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -16,6 +16,10 @@ pub struct Layout {
     pub fade_table: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub marker_table: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub party_controller: Option<crate::party::Controller>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub party_lists: Vec<usize>,
 }
 
 impl Layout {
@@ -25,6 +29,8 @@ impl Layout {
             && self.quads.is_empty()
             && self.fade_table.is_none()
             && self.marker_table.is_none()
+            && self.party_controller.is_none()
+            && self.party_lists.is_empty()
     }
 }
 
@@ -42,12 +48,23 @@ pub struct Document {
     pub fade_table: Option<[[i8; 3]; 16]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub markers: Vec<crate::world::Marker>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub party_calls: Vec<crate::party::FixedCall>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub party_actions: Vec<crate::party::Action>,
 }
 
 pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     let layout = &resource.graphics;
     Ok(Document {
         schema: SCHEMA.into(),
+        party_actions: crate::party::actions(&layout.party_lists, bytes)?,
+        party_calls: layout
+            .party_controller
+            .as_ref()
+            .map(|c| c.calls(bytes))
+            .transpose()?
+            .unwrap_or_default(),
         placements: layout
             .placements
             .iter()
@@ -74,6 +91,15 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
 
 pub fn encode(resource: &Resource, original: &[u8], document: &Document) -> Result<Vec<u8>> {
     let mut bytes = original.to_vec();
+    crate::party::write_actions(
+        &resource.graphics.party_lists,
+        original,
+        &document.party_actions,
+        &mut bytes,
+    )?;
+    if let Some(c) = &resource.graphics.party_controller {
+        c.write(&mut bytes, &document.party_calls)?;
+    }
     object::write(resource, original, document, &mut bytes)?;
     crate::world::write(
         &mut bytes,

@@ -1,6 +1,6 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v11`. Its `resources` array contains
+The index schema is `bof3.textures-index/v12`. Its `resources` array contains
 original files and EMI entries. Its `records` array addresses logical views
 inside those sources. Use [Find and edit graphics](graphics.md) for category
 and dependency queries. The `binding.kind` field on a record with a binding
@@ -49,7 +49,7 @@ naming and battle slots. Each triple selects an image, a program and a raw
 mirror flag. The tool checks references against the selected root. The
 `selector-domain` dependency describes the conditions at the caller.
 [Selection rules](selection.md) explain which slots each family exports
-in `selections.json`. Only the mirror byte is editable there.
+in `selections.json`. Edit the mirror flag or select an existing image and program pair.
 
 The captured original `BIN/PLCHAR/PL27A.EMI#3` root `2`, selector `5` remains
 separately identified by its incoming-context evidence. Its triple at decoded
@@ -76,10 +76,13 @@ Entity flag `0x02` can reuse the saved identifier at offset `0x64`.
 The pointer table at `0x80181C7C` selects the list. The low seven bits
 of the command index its rows. Table spans delimit the records in the
 catalog. They do not prove which commands the original caller can send.
-All-zero rows remain unresolved.
+An all-zero row still searches for ID zero. AREA125 has that ID. A failed
+lookup keeps the actor's previous group, page and palette.
 
 GAME entry 0 routine `0x801C1400` calls the root initializer with an identifier,
-then reloads the identifier and copies the mapped `0xA4`-byte mutable record
+read from `0x80144F5A + 3*row + slot`. Mode 6 reuses actors, other modes
+clear the three slots. A zero enable word skips setup. For an enabled
+slot, GAME reloads the identifier and copies the mapped `0xA4`-byte mutable record
 from `0x80144968` to entity offset `0x74`. Combining the identifier reads
 requires stable table bytes and saved-register preservation across the call.
 The START entry 8 and STATUS entry 0 initializer at `0x801D15C0` copies default
@@ -138,7 +141,7 @@ ID and artwork in another area. Check the cited request in `evidence`.
 The `local-draw` dependency remains unresolved until a local use is known.
 Equal copies have separate locators. Editing one leaves the others intact.
 
-`resident-group` records contain only the group's immutable 16-bit relative
+`resident-group` records contain only the group's 16-bit relative
 program-offset table. Repeated group pointers produce one record with all
 `group-slot-N` uses. Verified `animation` edges identify the program offsets.
 Each program has a structural `resident-group` edge back to the table.
@@ -270,10 +273,10 @@ and palette changes' contributions. See the [terrain edit guide](terrain-edit.md
 for the combined edit.
 
 Resident metadata counts unique offsets per physical resource in
-`decoded_programs`, `initial_frame_programs` and `unresolved_programs`.
-For `initial-frame-verified`, the consumer reads the first cell without
-advancing the program. Edit its geometry through the cell document. Leave
-the selector, step pairs and unused operand intact.
+`decoded_programs`, `menu_symbols` and `unresolved_programs`.
+For `menu-symbol-verified`, the consumer reads the first cell without
+advancing the program. Edit its geometry through the cell document. Swap the
+two selectors as a pair or keep them in place. Preserve both steps.
 
 An unresolved span has `decode: unresolved-program` and
 `pack: preservation-only`. Inspect its `animation-reference` reason before
@@ -417,6 +420,6 @@ original and edited payloads, archive hashes and conditions for each consumer
 check. Missing observations have no effect on strict coverage or verification.
 Regenerate older indexes and packages with the current executable.
 
-Catalog files and package manifests have a 512 MiB read limit. Each original
+Catalog files and package manifests have a 768 MiB read limit. Each original
 source file keeps its separate 128 MiB limit. Readers refuse files above these limits and reads whose size changes. The larger document limit allows the full corpus to retain
 individual records without changing source-file limits.

@@ -137,9 +137,9 @@ resident graphics across the transition.
 
 In the battle resident bank at `0x800f0800`, group 0 supplies strike
 animations, group 1 supplies symbols and group 2 supplies dragon menu
-stones. The confirmation symbols use `initial-frame` selectors 18 and 19.
-Edit the referenced cell in `animation.json`. The selector and unused pair
-are read-only. The stones use the 8-bit sheet in BATL_DRA entry 0 with
+stones. The confirmation symbols use `menu-symbol` selectors 18 and 19.
+Edit the referenced cell in `animation.json`. The symbols can trade positions.
+Keep both pairs fixed. The stones use the 8-bit sheet in BATL_DRA entry 0 with
 palette entry 1.
 
 For the Data and Best lists, follow `dragon-icon`. The draw calls at
