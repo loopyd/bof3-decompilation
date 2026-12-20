@@ -1,5 +1,7 @@
 ---
 name: bof3-reviewer
+model: ninerouter/gpt-combo
+thinking: xhigh
 description: Independently verify BOF3 lifts, identity transactions and their project contracts
 tools: read,grep,bash,contact_supervisor,hindsight_list_pages,hindsight_search_pages,hindsight_read_page,hindsight_reflect,hindsight_capture_initiative,hindsight_ingest_document,hindsight_sync_status,hindsight_diagnose
 allowNestedSubagents: false

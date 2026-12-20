@@ -5,8 +5,8 @@
   "oracle": {
     "enabled": true,
     "provider": "ninerouter",
-    "model": "qwen-combo",
-    "thinkingLevel": "medium",
+    "model": "gpt-combo",
+    "thinkingLevel": "xhigh",
     "projectResources": true,
     "maxFailedAttemptsPerBlocker": 3
   },

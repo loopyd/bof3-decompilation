@@ -1087,7 +1087,6 @@ const macroReviewStage = (lane, liftText, liftModel, liftRung, macroText) => {
   return runStage(key, {
     label: `Review macro merge ${lane.key} (${lane.target})`,
     agent: "bof3-reviewer",
-    model: laneLastModel(lane),
     ...(lane.cwd ? { cwd: lane.cwd } : {}),
     output: false,
     task: macroReviewBrief(lane, liftText, macroText),
@@ -1170,7 +1169,6 @@ const reviewOnce = (lane, proposedText, round, triedRepairs) => {
   return runStage(reviewKey, {
     label: `Review ${lane.key} non-exact lift`,
     agent: "bof3-reviewer",
-    model: laneLastModel(lane),
     ...(lane.cwd ? { cwd: lane.cwd } : {}),
     output: false,
     task: reviewBrief(lane, proposedText),
