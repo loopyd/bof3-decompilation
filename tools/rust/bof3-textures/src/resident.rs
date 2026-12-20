@@ -15,6 +15,8 @@ const MAX_PROGRAMS: usize = 65_536;
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Info {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub preserved: Vec<crate::area::Span>,
     pub groups: usize,
     pub program_indices: usize,
     pub unique_programs: usize,
@@ -136,6 +138,103 @@ pub struct Document {
     pub cells: Vec<Cell>,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Startup {
+    RetainedGroup,
+    Unchecked {
+        lookup: usize,
+        destination: usize,
+        first_pair: Option<[u8; 2]>,
+        reference: Option<usize>,
+        cell: Option<usize>,
+    },
+}
+
+impl Startup {
+    pub(crate) fn read(bank: &[u8], lookup: usize, destination: usize) -> Result<Self> {
+        let mut reference = None;
+        let mut cell = None;
+        let mut first_pair = None;
+        if destination < bank.len() {
+            let b = crate::area::bytes(bank, destination, 4)?;
+            let table = destination + 2 + 2 * usize::from(b[1]);
+            let position = table + 2 * usize::from(b[3]);
+            reference = Some(position);
+            first_pair = Some([b[2], b[3]]);
+            if position < bank.len() {
+                cell = Some(table + crate::area::half(bank, position)?);
+            }
+        }
+        Ok(Self::Unchecked {
+            lookup,
+            destination,
+            first_pair,
+            reference,
+            cell,
+        })
+    }
+
+    pub(crate) fn description(&self) -> String {
+        let Self::Unchecked {
+            destination,
+            reference,
+            cell,
+            ..
+        } = self
+        else {
+            return "Retained group.".into();
+        };
+        match (reference, cell) {
+            (Some(p), Some(c)) => format!(
+                "The temporary header at {destination:#x} reads a halfword at {p:#x} and computes cell address {:#010x}.",
+                0x800d3800usize + c
+            ),
+            _ => format!(
+                "The computed read at {:#010x} is beyond this payload. Type 0 leaves those RAM bytes unchanged.",
+                0x800d3800usize + reference.unwrap_or(*destination)
+            ),
+        }
+    }
+}
+
+impl Info {
+    pub(crate) fn retain(&mut self, read: &Startup) {
+        if let Startup::Unchecked {
+            lookup,
+            destination,
+            first_pair,
+            reference,
+            cell,
+        } = read
+        {
+            let mut retain = |offset, size| self.preserved.push(crate::area::Span { offset, size });
+            retain(*lookup, 2);
+            if first_pair.is_some() {
+                retain(*destination + 1, 3);
+            }
+            if let (Some(at), Some(_)) = (reference, cell) {
+                retain(*at, 2);
+            }
+            self.preserved.sort();
+            self.preserved.dedup();
+        }
+    }
+
+    pub(crate) fn check_reads(&self, source: &[u8], edited: &[u8]) -> Result<()> {
+        for span in &self.preserved {
+            if crate::area::bytes(source, span.offset, span.size)?
+                != crate::area::bytes(edited, span.offset, span.size)?
+            {
+                return Err(invalid(
+                    "edit changes bytes shared with an unchecked initial selector",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
 impl Document {
     pub(crate) fn reverse_limits(&self, source: &[u8]) -> Result<usize> {
         let mut direct = BTreeSet::new();
@@ -158,6 +257,7 @@ impl Document {
 
     pub fn info(&self) -> Info {
         Info {
+            preserved: Vec::new(),
             groups: self.groups.len(),
             program_indices: self.groups.iter().map(|group| group.programs.len()).sum(),
             unique_programs: self

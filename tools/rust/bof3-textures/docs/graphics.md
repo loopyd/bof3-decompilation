@@ -50,19 +50,53 @@ The character identifier and command select a sprite ID, program and mirror
 flag. Follow the linked area definitions and programs. These actions can
 draw from the active area instead of the ordinary character bank.
 
-For an NPC, start with `area-actor`. Check its script guards, sprite ID and
-possible program selectors. Follow the definition to the resident group,
-then the program to the cell. The definition supplies a candidate page, V
-base and CLUT. Check the actual draw before treating that combination as
-active. Some master identifications are inferred. Fairy and village
-resources also depend on the facility request.
+For an NPC, start with `area-actor`. Follow its guard, ID, definition,
+resident group and program to the cell. Check `startup` for a failed
+lookup or an initial read outside the group table. Hidden actors can
+read state without submitting a packet. Replacing bytes that alias an
+initial read can invalidate another actor and causes packing to fail.
 
-Some controllers select a sprite in native code. Follow `sprite-lookup`
-to the first matching definition in the active area. The lookup's
-`condition` identifies the branch or selector source. In AREA016, for
-example, controller 14 requests ID 517 and initializes program 0.
+For a master, follow `master-interaction` from the local dialogue
+directory to the actor, placement or controller. A hidden trigger can
+share the interaction with a separate visual effect. For a fairy,
+check the local definition and the active village facility. For party
+members initialized by a field script, `area-party` identifies the
+character, slot and direction within the installed party row.
+
+Follow `sprite-lookup` to the first matching definition in the active
+area. The lookup's `condition` identifies the branch or selector source.
+In AREA016, controller 14 requests ID 517 and initializes program 0.
 Shared GAME calls can target definitions in many areas. Index the full
-corpus to see them together.
+corpus to see their successful and failed searches together.
+
+### Edit an AREA selection
+
+Find the entry's `graphics` export in the manifest. For AREA001, inspect
+the allowed values and current selections with these commands.
+
+```sh
+pkg=out/textures/area001-edit
+"$tex" unpack out/extracted/BIN/WORLD00/AREA001.EMI --output "$pkg"
+jq '.index.resources[13].graphics.choices[] | select(.offset == 631)' "$pkg/manifest.json"
+jq '.selections[] | select(.offset == 631)' "$pkg/resources/00013/graphics.json"
+```
+
+Change only `value` in the matching row of `graphics.json`. For example,
+direction 5 at byte 631 selects mirrored program 1. Keep the field, offset
+and order. Reopen the packed output and compare both facings against a
+neighboring actor. See [reopen packed edits](reopen-edits.md).
+
+| Field | Effect |
+| --- | --- |
+| `actor-direction` | Select a direction pair from GAME. |
+| `actor-program`, `actor-mirror` | Change the program nibble or mirror bit on a direct request. |
+| `controller-sprite`, `controller-mesh` | Set the argument for controller 23 or 48. |
+| `sprite-lookup` | Change the ID in an immediate. Choices preserve both executable attributes and enough program slots. |
+| `lookup-program`, `lookup-mirror` | Change a regional arrival or direction row while preserving its key. |
+| `attachment-program` | Change the local attachment program while retaining its host. |
+| `ring-u`, `ring-v` | Move the sampling center of an AREA143 wall ring. |
+
+### Terrain and props
 
 Use `area-terrain` for field and battle surfaces. `surface-word` records
 identify floor, wall and feature uses. For a prop, follow `object-placement`

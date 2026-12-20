@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v12";
+pub const SCHEMA: &str = "bof3.textures-index/v13";
 pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -47,6 +47,10 @@ pub fn categories() -> Vec<Category> {
         ),
         ("world-map", "World terrain, overlays, and location markers"),
         ("object-decoration", "Props and sprite or mesh decorations"),
+        (
+            "field-control",
+            "AREA initialization, entity dispatch and field state changes",
+        ),
         (
             "animated-environment",
             "Environment uploads, scrolling, and palette changes",
@@ -94,6 +98,17 @@ pub struct Dependency {
     pub target: Option<String>,
     pub status: String,
     pub reason: String,
+}
+
+impl Dependency {
+    pub(crate) fn verified(kind: &str, id: &str, reason: &str) -> Self {
+        Self {
+            kind: kind.into(),
+            target: Some(id.into()),
+            status: "verified".into(),
+            reason: reason.into(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -164,6 +179,8 @@ pub fn interpretation_hash() -> String {
             include_str!("formats.rs"),
             include_str!("graphics.rs"),
             include_str!("party.rs"),
+            include_str!("actors.rs"),
+            include_str!("masters.rs"),
             include_str!("package.rs"),
             include_str!("png.rs"),
             include_str!("preview.rs"),
@@ -192,6 +209,7 @@ pub fn interpretation_hash() -> String {
             include_str!("scene.rs"),
             include_str!("object.rs"),
             include_str!("controller.rs"),
+            include_str!("dispatch.rs"),
             include_str!("lookup.rs"),
             include_str!("encounter.rs"),
             include_str!("battle.rs"),
@@ -277,6 +295,7 @@ pub fn build_from(
     let mut definition_groups = BTreeMap::new();
     let mut resident_groups = BTreeMap::new();
     let mut party_dispatch = None;
+    let mut shared = crate::controller::Shared::default();
     let mut executable = None;
     let qualification = sources::qualification()?;
     if input.is_tree && input.files != qualification.files {
@@ -817,6 +836,9 @@ pub fn build_from(
                 records.extend(crate::atlas::records(&mut resource, payload)?);
                 records.extend(crate::minigame::records(&mut resource, payload)?);
                 records.extend(crate::screen::records(&mut resource, payload)?);
+                if input.is_tree {
+                    shared.read(&resource, payload)?;
+                }
                 resources.push(resource);
             }
             let added = crate::scene::annotate(
@@ -892,6 +914,8 @@ pub fn build_from(
     if input.is_tree {
         crate::residency::associate(&mut resources, &mut records)?;
         crate::party::associate(&mut resources, &mut records, party_dispatch)?;
+        crate::actors::associate(&mut resources, &mut records)?;
+        shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;
         crate::scene::qualify_surfaces(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
@@ -969,6 +993,14 @@ fn annotate_draw_sources(records: &mut [Record], slots: &BTreeMap<String, usize>
             }
         }
         let record = &mut records[slot];
+        if record.size == 1
+            && record
+                .dependencies
+                .iter()
+                .any(|d| d.kind == "metadata-lookup")
+        {
+            continue;
+        }
         for (kind, id) in inputs {
             record
                 .dependencies
@@ -1065,7 +1097,7 @@ fn annotate_definition_groups(
             });
         }
     }
-    let requests = crate::lookup::associate(records, &record_slots);
+    let requests = crate::lookup::associate(records, &record_slots)?;
     crate::scene::propagate_requests(
         resources,
         records,
@@ -1075,6 +1107,8 @@ fn annotate_definition_groups(
     )?;
     let copies = crate::artwork::associate(resources, records, &resource_slots, &record_slots);
     crate::scene::propagate_requests(resources, records, &copies, &resource_slots, &record_slots)?;
+    let local = crate::actors::classify(resources, records, &resource_slots);
+    crate::scene::propagate_requests(resources, records, &local, &resource_slots, &record_slots)?;
     annotate_draw_sources(records, &record_slots);
     for resource in resources {
         resource.uses.sort();

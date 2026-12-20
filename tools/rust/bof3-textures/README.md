@@ -132,7 +132,7 @@ See [byte ranges](docs/byte-ranges.md) for coordinates, qualification and limits
 
 ## Catalog
 
-The index schema is `bof3.textures-index/v12`. A resource ID combines release,
+The index schema is `bof3.textures-index/v13`. A resource ID combines release,
 original path, and EMI slot or file locator. Equal hashes retain distinct original
 locations. Each physical resource has its byte offset, size, hash, kind, game categories,
 storage, decode and pack status, evidence, dependencies, known uses, and findings.
@@ -252,7 +252,7 @@ AREA024 index patch and its conditional palette source, with byte verification.
 [Edit a compressed sprite image](docs/bank-image-edit.md) covers a mode-2 index
 plane, a stored palette word, compression limits, and re-export.
 
-The manifest schema is `bof3.textures-package/v13`. The package includes qualified
+The manifest schema is `bof3.textures-package/v14`. The package includes qualified
 original snapshots, validated baseline snapshots, raw resources, its bound catalog,
 and coverage. A new original export uses the original snapshots as its baselines. A
 qualified raw upload also has `words.json` and indexed `indices-4.png` and
@@ -470,9 +470,11 @@ graph-type branches. The full catalog checks the texture and palette
 owners across both encodings. Later writes, camera placement and geometry
 can affect which pixels reach the display.
 
-The manifest's `graphics` path points to a `bof3.graphics/v2` document.
+The manifest's `graphics` path points to a `bof3.graphics/v3` document.
 Edit the available arrays in `graphics.json` and preserve offsets, order
-and record counts. AREA entries can hold object placements, mesh lists,
+and record counts. The [actor and controller guide](docs/graphics.md#edit-an-area-selection)
+explains the allowed values for each `selections` row.
+AREA entries can hold object placements, mesh lists,
 shared quads, world markers and the AREA189 fade table. Geometry may live
 in a different entry from the placement. Follow [terrain and object
 edits](docs/terrain-edit.md#edit-a-mesh-quad) to check linked uses.

@@ -1,5 +1,6 @@
 //! Qualified BOF3 graphics sources, reversible formats, and asset packages.
 
+mod actors;
 mod aliases;
 pub mod animation;
 pub mod area;
@@ -16,6 +17,7 @@ mod controller;
 mod coverage;
 pub mod decoration;
 pub mod digest;
+pub mod dispatch;
 mod effects;
 mod encounter;
 pub mod environment;
@@ -27,6 +29,7 @@ mod interface;
 pub mod loader;
 mod lookup;
 pub mod lzss;
+mod masters;
 mod media;
 mod minigame;
 pub mod object;

@@ -1,11 +1,95 @@
 use crate::{Error, Result, catalog::Resource, object};
 use serde::{Deserialize, Serialize};
 
-const SCHEMA: &str = "bof3.graphics/v2";
+const SCHEMA: &str = "bof3.graphics/v3";
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum Field {
+    ActorProgram,
+    ActorDirection,
+    ActorMirror,
+    ControllerSprite,
+    ControllerMesh,
+    SpriteLookup,
+    LookupProgram,
+    LookupMirror,
+    AttachmentProgram,
+    RingU,
+    RingV,
+}
+
+impl Field {
+    fn encoding(self) -> (usize, u16, u32) {
+        match self {
+            Self::ActorProgram | Self::ActorDirection => (1, 15, 0),
+            Self::ActorMirror => (1, 16, 4),
+            Self::SpriteLookup => (2, u16::MAX, 0),
+            _ => (1, 255, 0),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Choice {
+    pub offset: usize,
+    pub field: Field,
+    pub allowed: Vec<u16>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Selection {
+    pub offset: usize,
+    pub field: Field,
+    pub value: u16,
+}
+
+impl Choice {
+    fn read(&self, bytes: &[u8]) -> Result<Selection> {
+        let (width, mask, shift) = self.field.encoding();
+        let b = crate::area::bytes(bytes, self.offset, width)?;
+        let value =
+            (u16::from_le_bytes([b[0], b.get(1).copied().unwrap_or_default()]) & mask) >> shift;
+        if !self.allowed.contains(&value) {
+            return Err(Error::Invalid(format!(
+                "unqualified {:?} value {value} at byte {}",
+                self.field, self.offset
+            )));
+        }
+        Ok(Selection {
+            offset: self.offset,
+            field: self.field,
+            value,
+        })
+    }
+    fn write(&self, bytes: &mut [u8], edit: Selection) -> Result<()> {
+        let old = self.read(bytes)?;
+        let (width, mask, shift) = self.field.encoding();
+        if edit.offset != old.offset
+            || edit.field != old.field
+            || !self.allowed.contains(&edit.value)
+            || edit.value > mask >> shift
+        {
+            return Err(Error::Invalid(format!(
+                "preserve the {:?} location and choose a listed value at byte {}",
+                self.field, self.offset
+            )));
+        }
+        let delta = ((old.value ^ edit.value) << shift).to_le_bytes();
+        for i in 0..width {
+            bytes[self.offset + i] ^= delta[i];
+        }
+        Ok(())
+    }
+}
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Layout {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<Choice>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub placements: Vec<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -23,8 +107,27 @@ pub struct Layout {
 }
 
 impl Layout {
+    pub(crate) fn choice(
+        &mut self,
+        offset: usize,
+        field: Field,
+        allowed: impl IntoIterator<Item = u16>,
+    ) {
+        let mut allowed: Vec<_> = allowed.into_iter().collect();
+        allowed.sort_unstable();
+        allowed.dedup();
+        if allowed.len() > 1 {
+            self.choices.push(Choice {
+                offset,
+                field,
+                allowed,
+            });
+        }
+    }
+
     pub fn is_empty(&self) -> bool {
-        self.placements.is_empty()
+        self.choices.is_empty()
+            && self.placements.is_empty()
             && self.meshes.is_empty()
             && self.quads.is_empty()
             && self.fade_table.is_none()
@@ -38,6 +141,8 @@ impl Layout {
 #[serde(deny_unknown_fields)]
 pub struct Document {
     pub schema: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub selections: Vec<Selection>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub placements: Vec<object::Placement>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -58,6 +163,11 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     let layout = &resource.graphics;
     Ok(Document {
         schema: SCHEMA.into(),
+        selections: layout
+            .choices
+            .iter()
+            .map(|c| c.read(bytes))
+            .collect::<Result<_>>()?,
         party_actions: crate::party::actions(&layout.party_lists, bytes)?,
         party_calls: layout
             .party_controller
@@ -91,6 +201,12 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
 
 pub fn encode(resource: &Resource, original: &[u8], document: &Document) -> Result<Vec<u8>> {
     let mut bytes = original.to_vec();
+    if resource.graphics.choices.len() != document.selections.len() {
+        return Err(Error::Invalid("preserve selection count".into()));
+    }
+    for (choice, edit) in resource.graphics.choices.iter().zip(&document.selections) {
+        choice.write(&mut bytes, *edit)?;
+    }
     crate::party::write_actions(
         &resource.graphics.party_lists,
         original,

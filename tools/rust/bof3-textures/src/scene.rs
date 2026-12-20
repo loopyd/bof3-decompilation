@@ -10,7 +10,7 @@ use crate::{
     resident, sprite_definition,
 };
 
-const DIRECTORIES: [u16; 200] = [
+pub(crate) const DIRECTORIES: [u16; 200] = [
     0x13f8, 0x15d0, 0xe84, 0x740, 0xd88, 0xe90, 0x610, 0x9b0, 0x27ac, 0xa08, 0x9e8, 0x4b0, 0x378,
     0x1700, 0xa7c, 0x14ac, 0x2380, 0x254, 0x4e8, 0x63c, 0x1d8, 0x770, 0xc30, 0xad4, 0x2ebc, 0xd8c,
     0x2098, 0x2120, 0x11bc, 0x1d4, 0x3c, 0x624, 0x1cbc, 0x2260, 0xd10, 0x2c8, 0x6c0, 0x1e68,
@@ -30,7 +30,7 @@ const DIRECTORIES: [u16; 200] = [
     0x288c,
 ];
 const LENGTHS: [usize; 15] = [17, 16, 19, 18, 17, 18, 16, 17, 12, 13, 14, 14, 2, 4, 7];
-const DIRECTIONS: [(u8, bool); 16] = [
+pub(crate) const DIRECTIONS: [(u8, bool); 16] = [
     (4, false),
     (3, false),
     (2, false),
@@ -172,7 +172,7 @@ fn operations(source: &[u8], area: u16) -> Result<Vec<Operation<'_>>> {
         let data = script
             .get(offset..offset + size)
             .ok_or_else(|| invalid("truncated operation"))?;
-        if matches!(op>>4,0..=5|7..=11|14) {
+        if matches!(op >> 4, 0..=11 | 14) {
             result.push(Operation {
                 offset,
                 data,
@@ -184,7 +184,7 @@ fn operations(source: &[u8], area: u16) -> Result<Vec<Operation<'_>>> {
     Ok(result)
 }
 
-fn selection(data: &[u8]) -> (u8, Vec<u8>, Option<bool>) {
+pub(crate) fn selection(data: &[u8]) -> (u8, Vec<u8>, Option<bool>) {
     let handler = data[0] >> 4;
     let arg = data[0] & 15;
     let flags = data[match handler {
@@ -193,7 +193,14 @@ fn selection(data: &[u8]) -> (u8, Vec<u8>, Option<bool>) {
         _ => 11,
     }];
     let (selectors, mirror) = if handler == 9 {
-        (vec![0, 1], None)
+        (
+            if data[12] & 1 == 0 {
+                vec![0, 1]
+            } else {
+                vec![0]
+            },
+            Some(flags & 16 != 0),
+        )
     } else if handler == 8 || flags & 8 != 0 {
         (vec![arg], Some(flags & 16 != 0))
     } else {
@@ -204,9 +211,9 @@ fn selection(data: &[u8]) -> (u8, Vec<u8>, Option<bool>) {
 }
 
 pub(crate) struct Cast {
-    table: usize,
+    pub table: usize,
     pub bank: usize,
-    definitions: sprite_definition::Document,
+    pub definitions: sprite_definition::Document,
     pub resident: resident::Document,
 }
 
@@ -423,8 +430,8 @@ pub(crate) fn annotate(
         "BIN/ETC/GAME.EMI#0@0x8019FD70:initialization-pointer".into(),
         "BIN/ETC/GAME.EMI#0@0x801A3F3C,0x801A4400,0x801C8444:control-and-lengths".into(),
     ]);
-    parent.findings = vec!["Scans stored actor requests on all branches. Conditions, allocation, other scripts and execution remain unresolved.".into()];
-    crate::field::master_area(request.index, parent);
+    parent.findings = vec!["Traverse both flag branches and each switch case. A failed guard skips its block. Actor allocation stops at slot 30. A full controller list returns 255 without creating an entity.".into()];
+    crate::masters::configure(request.index, parent, source)?;
     if request.index == 189 {
         if crate::digest::sha256_hex(area::bytes(source, 0xe64, 0x1f0)?)
             != "0d995c8640e29a9cfc1e75267eebca5571aecd3d9a595f69382a88e7f3a7081a"
@@ -457,6 +464,10 @@ pub(crate) fn annotate(
     }
     for actor in operations {
         let handler = actor.data[0] >> 4;
+        if handler == 6 {
+            crate::actors::party(&mut builder, request.index, actor)?;
+            continue;
+        }
         if matches!(handler, 10 | 11) {
             continue;
         }
@@ -495,10 +506,18 @@ pub(crate) fn annotate(
             .into(),
         ]);
         let (definition, clut) = cast.associate(resources, record, sprite_id, &selectors);
-        let role_candidate =
-            crate::field::role_candidate(request.index, sprite_id, actor.data, record);
+        let startup = crate::actors::initial(
+            &cast,
+            image.entry(bank)?,
+            resources,
+            record,
+            source,
+            &selectors,
+        )?;
+        let role = crate::masters::fairy(request.index, sprite_id, record);
         record.binding = Some(Box::new(Binding::AreaActor {
-            role_candidate,
+            role,
+            startup,
             area: request.index,
             handler,
             battle_position: (handler == 7).then(|| actor.data[16]),
@@ -514,6 +533,20 @@ pub(crate) fn annotate(
         }));
     }
     let mut result = builder.finish();
+    let info = resources[bank]
+        .resident_animation
+        .as_mut()
+        .ok_or_else(|| invalid("missing animation metadata"))?;
+    for actor in &result {
+        if let Some(Binding::AreaActor {
+            startup: Some(read),
+            ..
+        }) = actor.binding.as_deref()
+        {
+            info.retain(read);
+        }
+    }
+    crate::actors::choices(resources, script, &cast, records, &mut result, source)?;
     for r in &result {
         for target in r
             .dependencies
@@ -546,6 +579,20 @@ pub(crate) fn annotate(
     )?;
     result.extend(formations);
     result.extend(objects);
+    crate::masters::bind(
+        &resources[script],
+        request.index,
+        usize::from(DIRECTORIES[usize::from(request.index)]),
+        source,
+        resources,
+        &mut result,
+    )?;
+    resources[script].dependencies.extend(result.iter().filter(|r| r.kind == "master-interaction").map(|r| Dependency {
+        kind: "master-appearance".into(),
+        target: Some(r.id.clone()),
+        status: "verified".into(),
+        reason: "The local dialogue directory selects this interaction. Follow its guard and actor, placement or controller for the visible source.".into(),
+    }));
     result.extend(crate::world::markers(
         request.index,
         script,

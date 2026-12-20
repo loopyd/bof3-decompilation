@@ -850,3 +850,56 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
     }
     Ok(())
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WallQuad {
+    pub page: u16,
+    pub clut: u16,
+    pub uv: [[u8; 2]; 4],
+    pub vertices: [[i16; 3]; 4],
+}
+
+fn wave(phase: usize) -> i32 {
+    let quarter = [0, 799, 1567, 2276, 2896, 3406, 3784, 4017, 4096];
+    let v = quarter[if phase & 8 == 0 {
+        phase & 7
+    } else {
+        8 - (phase & 7)
+    }];
+    if phase & 16 == 0 { v } else { -v }
+}
+
+pub fn wall_rings(centers: [[u8; 2]; 2], frame: usize) -> Vec<WallQuad> {
+    let (step, count) = match frame {
+        0..36 => (frame + 1, 1),
+        36..100 => (frame - 35, 8),
+        _ => return Vec::new(),
+    };
+    let radius = |k: usize| (8 * step).saturating_sub(32 * k).min(256) as i32;
+    let mut quads = Vec::with_capacity(count * 32);
+    for strip in 0..count {
+        let side = 1 - strip % 2;
+        let center = centers[side];
+        for sector in 0..32 {
+            let deltas: [[i32; 2]; 4] = std::array::from_fn(|i| {
+                let phase = sector + (i & 1);
+                let size = radius(strip + (i >> 1));
+                [wave(phase) * size, wave(phase + 8) * size]
+            });
+            quads.push(WallQuad {
+                page: 0x95 + 2 * side as u16,
+                clut: 0x7940,
+                uv: deltas
+                    .map(|d| std::array::from_fn(|k| center[k].wrapping_add((d[k] >> 16) as u8))),
+                vertices: deltas.map(|[u, v]| {
+                    [
+                        -0x3a40,
+                        -0x2f40 - (u >> 13) as i16,
+                        -0x3c0 + (v >> 13) as i16,
+                    ]
+                }),
+            });
+        }
+    }
+    quads
+}

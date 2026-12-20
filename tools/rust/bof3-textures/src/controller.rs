@@ -1,11 +1,13 @@
 use crate::{
     Error, Result, area,
-    catalog::Resource,
+    catalog::{Dependency, Resource},
     digest::sha256_hex,
+    dispatch::Code,
     record::{Binding, Builder, Record},
     scene::{Operation, link, tag},
 };
 use emi_ex_v2::image::ArchiveImage;
+use std::collections::BTreeMap;
 
 const SECONDARY: [u32; 105] = [
     0x8019f9d0, 0x801f7d04, 0x8019a370, 0x8019a370, 0x801f3120, 0x801f4cdc, 0x801f2c04, 0x801f2c04,
@@ -87,6 +89,14 @@ fn callback(area: u16, selector: u8, argument: u8) -> Option<u32> {
         22 => regional(area, 2),
         88 => regional(area, 3),
         92 => Some(if area == 104 { 0x801f53d4 } else { 0x801f5918 }),
+        112 => Some(match area {
+            49 => 0x801f2dcc,
+            117 => 0x801f41d8,
+            118 => 0x801f4cd0,
+            169 => 0x801f3628,
+            171 => 0x801f3868,
+            _ => return None,
+        }),
         24 if matches!(argument, 2 | 3) => regional(area, 4),
         24 => SECONDARY.get(usize::from(argument)).copied(),
         _ => None,
@@ -244,8 +254,38 @@ pub(crate) fn add(
             .push("BIN/ETC/GAME.EMI#0@0x8019F98C,0x801C81DC:secondary-dispatch".into());
     }
     let address = callback.unwrap_or(handler);
+    if scenario(area, selector, argument).is_some() {
+        let script = owner(resources, 0x801f2c00).ok_or_else(invalid)?;
+        let source = image.entry(script)?;
+        let guard = |n: usize, bytes: &[u8]| {
+            op.guards
+                .get(n)
+                .is_some_and(|&p| source.get(p..).is_some_and(|v| v.starts_with(bytes)))
+        };
+        let valid = match area {
+            23 => guard(0, &[0xf0, 0, 1]),
+            131 | 132 => guard(0, &[0xf4, 0]) && guard(1, &[0xf6, 11]),
+            _ => false,
+        };
+        if !valid {
+            return Err(invalid());
+        }
+        record.evidence.push(
+            "BIN/ETC/GAME.EMI#0@0x801A4194,0x801A458C:SLUS-0x8015B61C-tests-0x80146870".into(),
+        );
+    }
+    let mut calls = None;
     if address >= 0x801d0c00 || callback.is_some() {
-        let target = owner(resources, address).map(|i| resources[i].id.clone());
+        let mut target = None;
+        if let Some(index) = owner(resources, address) {
+            let resource = &resources[index];
+            let code = Code::new(
+                resource.load_argument.ok_or_else(invalid)?,
+                image.entry(index)?,
+            )?;
+            calls = Some(code.calls(address)?);
+            target = Some(resource.id.clone());
+        }
         link(
             record,
             "controller-code",
@@ -318,8 +358,297 @@ pub(crate) fn add(
         guards: op.guards,
         handler,
         callback,
+        calls,
         step_q16,
         surfaces,
     }));
     Ok(())
+}
+
+fn scenario(area: u16, selector: u8, argument: u8) -> Option<u16> {
+    match (area, selector, argument) {
+        (23, 24, 1) => Some(1),
+        (131 | 132, 177, 0) => Some(11),
+        _ => None,
+    }
+}
+
+fn dispatch(
+    game: &Code<'_>,
+    area: u16,
+    selector: u8,
+    argument: u8,
+    handler: u32,
+    entry: u32,
+) -> Result<String> {
+    let row = 0x801c7c70 + 4 * u32::from(selector);
+    if game.word(row)? != handler {
+        return Err(invalid());
+    }
+    let mut reason = format!(
+        "GAME 0x8019617C returns 255 on a full list and skips installation. Otherwise slot * 116 receives the argument at +11. Table {row:#010x} selects {handler:#010x}."
+    );
+    if selector == 24 {
+        let second = 0x801c81dc + 4 * u32::from(argument);
+        if game.word(0x801c81dc)? != 0x8019f9d0
+            || game.word(second)? != *SECONDARY.get(usize::from(argument)).ok_or_else(invalid)?
+        {
+            return Err(invalid());
+        }
+        reason.push_str(&format!(" State zero copies +11 to +1 and clears +2. Secondary row {second:#010x} is used on the next dispatch."));
+    }
+    let region = match (selector, argument) {
+        (0, _) => Some(0),
+        (14, _) => Some(1),
+        (22, _) => Some(2),
+        (88, _) => Some(3),
+        (24, 2 | 3) => Some(4),
+        _ => None,
+    };
+    if let Some(slot) = region {
+        let mut found = None;
+        for i in 0..11 {
+            let p = 0x801c7f5c + 28 * i;
+            if game.word(p + 24)? == u32::from(area) && found.replace(p + 4 * slot).is_some() {
+                return Err(invalid());
+            }
+        }
+        let p = found.ok_or_else(invalid)?;
+        if game.word(p)? != entry {
+            return Err(invalid());
+        }
+        reason.push_str(&format!(" Area {area} selects regional pointer {p:#010x}."));
+    }
+    if selector == 112 {
+        let p = match area {
+            49 => 0x8019f86c,
+            117 => 0x8019f884,
+            118 => 0x8019f89c,
+            169 => 0x8019f8b4,
+            171 => 0x8019f8cc,
+            _ => return Err(invalid()),
+        };
+        if game.word(p)? != 0x0c000000 | ((entry >> 2) & 0x3ffffff) {
+            return Err(invalid());
+        }
+        reason.push_str(" Bit 0x400 at 0x8014625A bypasses the regional callback and party mask.");
+    }
+    Ok(reason)
+}
+
+#[derive(Default)]
+pub(crate) struct Shared {
+    overlays: BTreeMap<u16, (String, Vec<u8>)>,
+}
+
+impl Shared {
+    pub fn read(&mut self, r: &Resource, payload: &[u8]) -> Result<()> {
+        if r.entry != Some(0) {
+            return Ok(());
+        }
+        let (slot, base) = match r.source.as_str() {
+            "BIN/ETC/GAME.EMI" => (610, 0x80195800),
+            "BIN/SCENARIO/SCENA01.EMI" => (662, 0x801f6c00),
+            "BIN/SCENARIO/SCENA11.EMI" => (672, 0x801f6c00),
+            _ => return Ok(()),
+        };
+        if r.load_argument != Some(base)
+            || self
+                .overlays
+                .insert(slot, (r.id.clone(), payload.to_vec()))
+                .is_some()
+        {
+            return Err(invalid());
+        }
+        Ok(())
+    }
+
+    pub fn qualify(self, resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
+        let mut owners = BTreeMap::new();
+        for (i, r) in resources.iter().enumerate() {
+            if r.emi_type == Some(0)
+                && let Some(t) = &r.transfer
+                && let crate::loader::Destination::Ram { address, bytes } = t.destination
+            {
+                owners.insert(r.id.clone(), (i, t.slot, address, bytes));
+            }
+        }
+        let (game_id, bytes) = self.overlays.get(&610).ok_or_else(invalid)?;
+        let game = Code::new(0x80195800, bytes)?;
+        for (pair, (program, mirror)) in area::bytes(bytes, 0x801c839c - 0x80195800, 32)?
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .zip(crate::scene::DIRECTIONS)
+        {
+            if *pair != [program, u8::from(mirror)] {
+                return Err(invalid());
+            }
+        }
+        let mut lookups = BTreeMap::new();
+        for r in records.iter() {
+            if let Some(Binding::SpriteLookup { call, .. }) = r.binding.as_deref() {
+                lookups
+                    .entry((r.parent.clone(), *call))
+                    .or_insert_with(Vec::new)
+                    .push(r.id.clone());
+            }
+        }
+        for r in records {
+            let Some(Binding::AreaController {
+                area,
+                selector,
+                argument,
+                handler,
+                callback,
+                calls,
+                ..
+            }) = r.binding.as_deref_mut()
+            else {
+                continue;
+            };
+            let (area, selector, argument) = (*area, *selector, *argument);
+            let entry = callback.unwrap_or(*handler);
+            let dispatch = dispatch(&game, area, selector, argument, *handler, entry)?;
+            r.dependencies.push(Dependency::verified(
+                "controller-dispatch",
+                game_id,
+                &dispatch,
+            ));
+            let request = area::source_request(&r.source).ok_or_else(invalid)?;
+            if request.index != area {
+                return Err(invalid());
+            }
+            let code = r
+                .dependencies
+                .iter()
+                .position(|d| d.kind == "controller-code");
+            let (id, slot, condition) = if let Some(n) = scenario(area, selector, argument) {
+                let (id, bytes) = self.overlays.get(&(661 + n)).ok_or_else(invalid)?;
+                *calls = Some(Code::new(0x801f6c00, bytes)?.calls(entry)?);
+                (
+                    id.clone(),
+                    661 + n,
+                    "After the 0x80146870 guard and completion of the scenario transfer at GAME 0x801A778C.",
+                )
+            } else if matches!(selector, 23 | 48) {
+                *calls = Some(game.calls_in(entry, 0x8019a194..0x801a0000)?);
+                (
+                    game_id.clone(),
+                    610,
+                    "GAME handles the argument in the allocated entity.",
+                )
+            } else {
+                let id = code
+                    .and_then(|i| r.dependencies[i].target.clone())
+                    .ok_or_else(invalid)?;
+                (
+                    id,
+                    request.slot,
+                    "With the selected AREA transfer complete and its overlay still active.",
+                )
+            };
+            let &(owner, loaded, base, len) = owners.get(&id).ok_or_else(invalid)?;
+            if slot != loaded || entry < base || (entry - base) + 4 > len {
+                return Err(invalid());
+            }
+            let edge = Dependency::verified(
+                "controller-code",
+                &id,
+                &format!("Entry {entry:#010x}. {condition}"),
+            );
+            if let Some(i) = code {
+                r.dependencies[i] = edge
+            } else {
+                r.dependencies.push(edge)
+            }
+            let calls = calls.as_ref().ok_or_else(invalid)?;
+            let mut packets = std::collections::BTreeSet::new();
+            for &crate::dispatch::DirectCall { site: pc, target } in &calls.external {
+                if let Some(op) = crate::effects::opcode(target) {
+                    packets.insert(op);
+                    tag(
+                        &mut r.categories,
+                        if op & 4 != 0 && op < 0x80 && !(0x40..0x60).contains(&op) {
+                            "textured-effect"
+                        } else {
+                            "procedural-effect"
+                        },
+                    );
+                }
+                if target == 0x8014dd3c
+                    && let Some(ids) = lookups.get(&(id.clone(), pc))
+                {
+                    for lookup in ids {
+                        if let Some(dep) = r.dependencies.iter_mut().find(|d| {
+                            d.kind == "sprite-lookup" && d.target.as_ref() == Some(lookup)
+                        }) {
+                            dep.status = "verified".into();
+                        } else {
+                            r.dependencies.push(Dependency::verified("sprite-lookup",lookup,&format!("The controller reaches the definition search at {pc:#010x} on this branch.")));
+                        }
+                    }
+                }
+            }
+            let reaches = |address| calls.external.iter().any(|c| c.target == address);
+            if reaches(0x8014dd3c) || selector == 112 {
+                tag(&mut r.categories, "object-decoration");
+            }
+            if reaches(0x80155560) {
+                tag(&mut r.categories, "area-terrain");
+            }
+            if reaches(0x8017abdc) {
+                r.dependencies.push(Dependency{kind:"page-writer".into(),target:None,status:"unresolved".into(),reason:"The controller submits a VRAM copy. Check both rectangles and the intervening writes before sampling.".into()});
+            }
+            if packets
+                .iter()
+                .any(|p| matches!(p, 0x24 | 0x2c | 0x34 | 0x3c | 0x64 | 0x74 | 0x7c))
+                && !matches!(selector, 48 | 88 | 92)
+                && !(selector == 24 && matches!(argument, 2 | 3))
+                && !matches!((area, selector, argument), (143, 24, 69))
+            {
+                r.dependencies.push(Dependency{kind:"controller-sampling".into(),target:None,status:"unresolved".into(),reason:"The reachable textured primitives require their source words, page and palette at submission.".into()});
+            }
+            if reaches(0x8017abdc)
+                || reaches(0x80166c48)
+                || reaches(0x80166cb0)
+                || matches!(
+                    (area, selector, argument),
+                    (49, 24, 20) | (77, 24, 5 | 31) | (198, 24, 101)
+                )
+            {
+                tag(&mut r.categories, "animated-environment");
+            }
+            if let Some(edge) = r
+                .dependencies
+                .iter_mut()
+                .find(|d| d.kind == "controller-draw")
+            {
+                let reason = if packets.is_empty() {
+                    "No direct primitive constructor in this callback. The linked code records its state writes and external calls.".to_owned()
+                } else {
+                    format!(
+                        "Reachable GPU opcodes {packets:02X?} under the recorded branches. A rejected initializer submits no packet."
+                    )
+                };
+                *edge = Dependency::verified("controller-draw", &id, &reason);
+            }
+            if r.categories.iter().any(|c| c == "unclassified-graphics") {
+                tag(&mut r.categories, "field-control")
+            }
+            r.evidence_status = "consumer-qualified".into();
+            for category in &r.categories {
+                tag(&mut resources[owner].categories, category);
+            }
+            resources[owner].uses.push(r.id.clone());
+        }
+        for r in resources {
+            if r.kind == "area-initializer" {
+                tag(&mut r.categories, "field-control");
+            }
+            r.uses.sort();
+            r.uses.dedup();
+        }
+        Ok(())
+    }
 }

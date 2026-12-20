@@ -301,7 +301,7 @@ fn primitive_source(
     }
 }
 
-fn opcode(constructor: u32) -> Option<u8> {
+pub(crate) fn opcode(constructor: u32) -> Option<u8> {
     Some(match constructor {
         0x8017a954 => 0x20,
         0x8017a968 => 0x24,

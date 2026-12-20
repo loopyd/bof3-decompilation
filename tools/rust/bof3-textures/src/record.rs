@@ -86,6 +86,10 @@ pub enum Binding {
         sprite_id: u16,
         selectors: Vec<u8>,
         condition: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        rows: Vec<LookupRow>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        no_match: Vec<u16>,
     },
     SpriteDefinition {
         definition: sprite_definition::Definition,
@@ -189,6 +193,8 @@ pub enum Binding {
         guards: Vec<usize>,
         handler: u32,
         callback: Option<u32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        calls: Option<crate::dispatch::Calls>,
         step_q16: Option<u32>,
         surfaces: Vec<(u32, area::View)>,
     },
@@ -271,11 +277,28 @@ pub enum Binding {
         alternate_page: u16,
         clut: u16,
     },
+    AreaParty {
+        area: u16,
+        identifier: u8,
+        slot: u8,
+        selector: u8,
+        flags: u8,
+        guards: Vec<usize>,
+    },
+    MasterInteraction {
+        index: u8,
+        name: String,
+        interaction: u16,
+        selector: u8,
+        callback: u32,
+    },
     AreaActor {
         area: u16,
         handler: u8,
         battle_position: Option<u8>,
-        role_candidate: Option<String>,
+        role: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        startup: Option<crate::resident::Startup>,
         sprite_id: u16,
         argument: u8,
         flags: u8,
@@ -295,6 +318,15 @@ pub enum Binding {
         directions: Vec<u8>,
         mirror_flag: u8,
     },
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct LookupRow {
+    pub input: u16,
+    pub offset: usize,
+    pub program: u8,
+    pub mirror: Option<bool>,
 }
 
 impl CoordinateSpace {
@@ -443,7 +475,11 @@ impl<'a> Builder<'a> {
             "hud-label" => "0x801D9804,0x801D98CC,0x801E5E14:selectors-0-to-2".into(),
             "glyph-8x12" => "SLUS_004.22@0x8014FA58:ordinary-character".into(),
             "glyph-extended" => "SLUS_004.22@0x8014F84C:control-15-operand".into(),
+            "master-interaction" => {
+                "GAME#0@0x801A72E8,0x801A7878,0x801A86D4:master-menu-dispatch".into()
+            }
             "area-actor" => "BIN/ETC/GAME.EMI#0@0x801A4BF8:area-initializer-dispatch".into(),
+            "area-party" => "BIN/ETC/GAME.EMI#0@0x801A660C,0x801A6890:party-member-in-area".into(),
             "world-marker" => "SLUS_004.22@0x8014E5A0:marker-sprite-packet".into(),
             "area-setup" => "SLUS_004.22@0x80157F98:area-setup-dispatch".into(),
             "area-switch" => "SLUS_004.22@0x801576FC:condition-and-replacement".into(),
@@ -572,6 +608,17 @@ impl<'a> Builder<'a> {
             let cell = self.records.get_mut(&cell_id).ok_or_else(|| {
                 Error::Invalid("metadata alias selects a missing source-bound cell".into())
             })?;
+            if cell.size != 1 || self.source.get(cell.offset) != Some(&0) {
+                return Err(Error::Invalid("nonempty metadata cell".into()));
+            }
+            cell.pack = "fixed-metadata-cell-verified".into();
+            for dep in cell.dependencies.iter_mut().filter(|d| d.kind == "palette") {
+                *dep = Dependency::verified(
+                    "palette",
+                    &self.parent.id,
+                    "Zero parts. The shared program byte contributes no indexed samples even if a CLUT was selected.",
+                );
+            }
             cell.evidence.push(format!(
                 "SLUS_004.22@0x8014DBFC:u16 lookup at byte {} stores {}. Zero part count at byte {}. Setup at 0x8014C6FC precedes the zero-part branch.",
                 alias.lookup_offset, alias.relative_offset, alias.cell_offset

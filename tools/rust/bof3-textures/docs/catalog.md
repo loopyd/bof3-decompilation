@@ -1,6 +1,6 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v12`. Its `resources` array contains
+The index schema is `bof3.textures-index/v13`. Its `resources` array contains
 original files and EMI entries. Its `records` array addresses logical views
 inside those sources. Use [Find and edit graphics](graphics.md) for category
 and dependency queries. The `binding.kind` field on a record with a binding
@@ -121,13 +121,26 @@ to local uploads when their ranges contain those coordinates. Later writes,
 page corrections and actor state can change the draw. The raw ID, group and
 opaque byte are immutable.
 
-The US `sprite-lookup` records locate the four-byte instruction that
-sets the sprite ID. The `call` field identifies the corresponding call
-to `0x8014DD3C`. The instruction can occur in a delay slot. An empty
-`selectors` list leaves the program choice open. An area callback uses
-that area's local table. For shared GAME code, each link is conditional
-on the indicated area and state. The branch at `0x8019DFEC` uses the
-nine-byte list at `0x801C818C` to choose between IDs 530 and 27.
+A `sprite-lookup` record identifies the instruction that sets the ID or
+the eight-byte attachment row in AREA198. The `call` field identifies
+the call to `0x8014DD3C`. An immediate may occupy a delay slot. Follow
+`rows` for input values, program offsets and optional mirror flags.
+The offset points to the selector byte within the entry. The branch at
+`0x8019DFEC` uses the list at `0x801C818C` to choose ID 530 or 27.
+In a complete index, `no_match` lists the AREA tables in the branch
+domain where the search would leave draw fields unchanged. It does
+not assert that the caller runs in every listed area.
+
+An `area-controller` has a primary handler and can have a secondary or
+regional callback. In the complete index, `controller-dispatch` identifies
+the GAME table and `controller-code` identifies the archive supplying the
+entry address. Under `calls`, each `tables` item gives the indirect jump
+site, entry-relative table offset and ordered targets. Each `external`
+item gives a direct call or jump site and its destination outside the
+local code walk. Conditional branches contribute both paths. The
+dispatcher can skip the operation if a guard fails or no slot is free.
+A verified code link alone establishes neither packet submission nor
+the last writer of a sampled pixel.
 
 For a supported resident definition, `artwork_sha256` compares the
 original group bytes, index mode, index plane of each part and the
@@ -138,8 +151,9 @@ comparison. The hash does not describe a rendered frame.
 
 The full index can identify a role from a matching first-choice sprite
 ID and artwork in another area. Check the cited request in `evidence`.
-The `local-draw` dependency remains unresolved until a local use is known.
-Equal copies have separate locators. Editing one leaves the others intact.
+The `local-draw` dependency identifies the first-match rule for that
+area. A matching script or entity request is still required. Later rows
+with the same ID stay stored. Editing one copy leaves the others intact.
 
 `resident-group` records contain only the group's 16-bit relative
 program-offset table. Repeated group pointers produce one record with all
@@ -148,12 +162,13 @@ Each program has a structural `resident-group` edge back to the table.
 Check the program's `decode` field before advancing frames. A pointer alone
 does not establish selector validity or execution.
 
-A sprite definition has a conditional `resident-group` edge when its archive
+A sprite definition has a `resident-group` edge when its archive
 contains exactly one decoded `0x800D3800` resident source and its group byte is
 in range. The target group's `uses` lists the referring definitions. The edge
 requires the matching sources to be loaded, active pointers `0x800E3804` and
 `0x800D3800`, stable entity state, and flag `0x24` bit zero clear. Check the
-linked texture and palette candidates against the active upload. An absent,
+linked texture and palette against the active upload. The complete tree
+checks the normal resident base and staged palette. An absent,
 ambiguous or out-of-range group leaves the edge unresolved.
 Definitions can share a group. The final entity byte at `0x4B` independently
 selects a program, so definition order does not identify programs or directions.
