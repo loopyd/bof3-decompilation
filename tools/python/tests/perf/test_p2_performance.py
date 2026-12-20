@@ -26,13 +26,11 @@ def test_engine_identity_cache_invalidates_on_executable_generation(
         "_probe_capabilities",
         lambda path: {"mips32_little_endian": True, "json": True},
     )
-    engine._verified_engine.cache_clear()
-    stat = executable.stat()
-    first = engine._verified_engine(executable, stat.st_mtime_ns, stat.st_size)
-    second = engine._verified_engine(executable, stat.st_mtime_ns, stat.st_size)
+    engine._ENGINES.clear()
+    first = engine._verified_engine(executable)
+    second = engine._verified_engine(executable)
     executable.write_text("generation-two")
-    stat = executable.stat()
-    third = engine._verified_engine(executable, stat.st_mtime_ns, stat.st_size)
+    third = engine._verified_engine(executable)
     assert first is second
     assert third is not first
     assert len(calls) == 2

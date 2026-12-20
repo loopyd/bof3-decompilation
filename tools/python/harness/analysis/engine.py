@@ -6,14 +6,16 @@ import hashlib
 import json
 import subprocess
 from harness.common.models import HarnessRecord, dataclass
-from functools import lru_cache
+from types import MappingProxyType
+from collections.abc import Mapping
+from harness.repository.memory import InMemoryCache
 from pathlib import Path
 from typing import Any, Iterable
 
 from harness.common.process import run_analyzer
 
 from ..domain.mips import static_jals
-from ..common.io import repo_layout
+from ..common.io import file_sha256, repo_layout
 from .snapshot import (
     SNAPSHOT_SCHEMA,
     AnalysisSnapshot,
@@ -31,7 +33,12 @@ class EngineIdentity(HarnessRecord):
     name: str
     executable: Path
     version: str
-    capabilities: dict[str, bool]
+    capabilities: Mapping[str, bool]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "capabilities", MappingProxyType(dict(self.capabilities))
+        )
 
 
 _REQUIRED_CAPABILITIES = {
@@ -115,11 +122,24 @@ def _probe_capabilities(executable: Path) -> dict[str, bool]:
     return capabilities
 
 
-@lru_cache(maxsize=4)
-def _verified_engine(executable: Path, mtime_ns: int, size: int) -> EngineIdentity:
-    """Verify one executable generation and cache its immutable identity."""
+_ENGINES = InMemoryCache("analysis.rizin", maxsize=4)
 
-    del mtime_ns, size
+
+def _generation(executable: Path) -> tuple[int, int, int, int, int, str]:
+    stat = executable.stat()
+    return (
+        stat.st_dev,
+        stat.st_ino,
+        stat.st_size,
+        stat.st_mtime_ns,
+        stat.st_ctime_ns,
+        file_sha256(executable),
+    )
+
+
+def _probe_identity(
+    executable: Path, generation: tuple[int, int, int, int, int, str]
+) -> EngineIdentity:
     version = _get_version(executable)
     capabilities = _probe_capabilities(executable)
     missing = [
@@ -131,12 +151,26 @@ def _verified_engine(executable: Path, mtime_ns: int, size: int) -> EngineIdenti
         raise RuntimeError(
             f"rizin lacks required capabilities: {', '.join(sorted(missing))}"
         )
+    if _generation(executable) != generation:
+        raise RuntimeError("rizin changed during capability verification")
     return EngineIdentity(
         name="rizin",
         executable=executable,
         version=version,
         capabilities=capabilities,
     )
+
+
+def _verified_engine(executable: Path) -> EngineIdentity:
+    generation = _generation(executable)
+    identity = _ENGINES.get_or_load(
+        executable,
+        lambda: _probe_identity(executable, generation),
+        fingerprint=generation,
+    )
+    if _generation(executable) != generation:
+        raise RuntimeError("rizin changed during identity lookup")
+    return identity
 
 
 def find_engine(name: str = "rizin", *, root: Path | None = None) -> EngineIdentity:
@@ -149,8 +183,7 @@ def find_engine(name: str = "rizin", *, root: Path | None = None) -> EngineIdent
         raise FileNotFoundError(
             f"missing project Rizin: {executable}; run `just setup`"
         )
-    stat = executable.stat()
-    return _verified_engine(executable, stat.st_mtime_ns, stat.st_size)
+    return _verified_engine(executable)
 
 
 def _run_analysis(
@@ -386,7 +419,7 @@ def doctor() -> dict[str, Any]:
             "available": True,
             "path": str(identity.executable),
             "version": identity.version,
-            "capabilities": identity.capabilities,
+            "capabilities": dict(identity.capabilities),
         }
     except (FileNotFoundError, RuntimeError) as error:
         return {
