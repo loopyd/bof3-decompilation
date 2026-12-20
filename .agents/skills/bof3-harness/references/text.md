@@ -164,7 +164,7 @@ Fields:
 Request:
 
 ```json
-[{"text vocabulary":{"arguments":["--help"]}}]
+[{"text vocabulary":{"arguments":[]}}]
 ```
 
 ## readability
@@ -209,7 +209,7 @@ Fields:
 Request:
 
 ```json
-[{"text verify":{"arguments":["--help"]}}]
+[{"text verify":{"arguments":[]}}]
 ```
 
 ## map
@@ -224,7 +224,7 @@ Fields:
 Request:
 
 ```json
-[{"text map":{"arguments":["--help"]}}]
+[{"text map":{"arguments":[]}}]
 ```
 
 ## build-index
@@ -239,7 +239,7 @@ Fields:
 Request:
 
 ```json
-[{"text build-index":{"arguments":["--help"]}}]
+[{"text build-index":{"arguments":[]}}]
 ```
 
 ## search

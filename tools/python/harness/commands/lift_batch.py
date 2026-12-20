@@ -12,13 +12,12 @@ Lanes come out as ``{key, target, refs}``, ready for
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from harness.analysis.candidates import select_lanes
-from harness.common.config import ActionInput, ActionOutput
+from harness.common.cli import run_main
+from harness.common.config import ActionInput
+from harness.common.paths import repository_root
 from harness.common.logging import emit_json, emit_text
-
-_ROOT = Path(__file__).resolve().parents[4]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,16 +38,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="selector to skip; repeat for several",
     )
     parser.add_argument("--json", action="store_true")
+    parser.set_defaults(handler=run)
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    action_input = ActionInput.model_validate(vars(args))
-
+def run(action_input: ActionInput) -> int:
     lanes, skipped = select_lanes(
-        _ROOT,
+        repository_root(),
         limit=action_input.limit,
         pool=action_input.pool,
         exclude=set(action_input.exclude),
@@ -61,8 +57,11 @@ def main(argv: list[str] | None = None) -> int:
         for row in skipped:
             emit_text(f"skipped {row['selector']}: {row['reason']}")
         emit_text(f"{len(lanes)} lane(s)")
-    code = 0 if lanes else 1
-    return ActionOutput(exit_code=code, status="ok" if not code else "error").exit_code
+    return 0 if lanes else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_main(build_parser, argv)
 
 
 if __name__ == "__main__":

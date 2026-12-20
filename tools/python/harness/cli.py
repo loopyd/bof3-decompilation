@@ -4,7 +4,7 @@ Dispatch is owned by the Pydantic ``CommandRegistry`` / ``CommandNode``
 framework ported from easyllama: each domain and action is a registered
 ``CommandNode`` handler, argparse parses the recursive tree, and handlers
 forward the untouched trailing argv to owner policy modules.  JSON stdin pipe
-control validates one ActionInput request and emits one ActionOutput response.
+control validates ordered requests and emits one ActionOutput per dispatched item.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from threading import RLock
 from .common.command import CommandNode, CommandRegistry
 from .common.dispatch import Action, Argv, Domain
 from .common.logging import emit_error, emit_text, LOG
+from .common.process import ProcessCleanupError
 from .registry import COMMANDS, DOMAINS, CommandCatalog
 
 
@@ -201,8 +202,10 @@ class ActionCapture:
         finally:
             os.close(saved)
 
-    def run(self, argv: list[str]):
+    def run(self, action: Action, argv: list[str]):
         from harness.common.config import ActionOutput
+
+        detail = None
 
         with (
             tempfile.TemporaryFile(
@@ -222,18 +225,28 @@ class ActionCapture:
                 LOG.isolated(),
             ):
                 try:
-                    code = int(_dispatch(argv))
+                    LOG.configure()
+                    code = int(action.run(argv))
                 except KeyboardInterrupt:
                     code = 130
+                    detail = "interrupted"
+                except ProcessCleanupError as error:
+                    code = 2
+                    detail = "process cleanup unconfirmed"
+                    stderr.write(f"error: {error}\n")
                 except SystemExit as error:
-                    code = int(error.code) if isinstance(error.code, int) else 2
+                    code = 0 if error.code is None else error.code
+                    if not isinstance(code, int):
+                        stderr.write(f"{code}\n")
+                        code = 2
                 except Exception as error:
                     code = 2
                     stderr.write(f"error: {error}\n")
             stdout.seek(0)
             stderr.seek(0)
             return ActionOutput(
-                exit_code=code,
+                detail=detail,
+                exit_code=128 - code if code < 0 else code,
                 status="ok" if code == 0 else "error",
                 stdout=stdout.read(),
                 stderr=stderr.read(),
@@ -245,39 +258,51 @@ _DISPATCH_LOCK = RLock()
 
 def _run_json_pipe(payload: str) -> int:
     from harness.common import fields as common_fields
+    from harness.common.config import ActionBatch, ActionOutput
+    from harness.common.io import unique_object
 
     try:
         if not payload.strip():
             raise ValueError("empty JSON stdin request")
-        request = json.loads(payload)
-    except Exception as error:
+        request = ActionBatch.model_validate(
+            json.loads(payload, object_pairs_hook=unique_object)
+        )
+    except (ValueError, RecursionError) as error:
         return _batch_error(str(error))
-    if not isinstance(request, list) or not request:
-        return _batch_error("batch request must be a non-empty JSON array")
     entries = []
-    for item in request:
-        if not isinstance(item, dict) or len(item) != 1:
-            return _batch_error("each batch entry must be a single-key object")
-        node, values = next(iter(item.items()))
-        if not isinstance(node, str) or not isinstance(values, dict):
-            return _batch_error("batch entry must map a node string to a field object")
-        if not all(isinstance(key, str) for key in values):
-            return _batch_error("batch field names must be strings")
+    parsers = {}
+    for item in request.root:
+        node, values = next(iter(item.root.items()))
         try:
-            domain_name, action_name, action = COMMANDS.resolve(node.split())
-        except ValueError as error:
-            return _batch_error(str(error))
-        parser = common_fields.parser_for(domain_name, action_name, action)
-        try:
-            argv = common_fields.argv_from_fields(parser, node, values)
-        except (TypeError, ValueError) as error:
+            domain, name, action = COMMANDS.resolve(node.split())
+            if node not in parsers:
+                parsers[node] = common_fields.parser_for(domain, name, action)
+            argv = common_fields.argv_from_fields(parsers[node], node, values)
+        except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
             return _batch_error(f"{node}: {error}")
-        entries.append(([domain_name] + ([action_name] if action_name else []), argv))
+        entries.append((action, [name, *argv] if name else argv))
     outputs = []
     overall = 0
     capture = ActionCapture()
-    for words, argv in entries:
-        output = capture.run([*words, *argv])
+    stopped = None
+    for action, argv in entries:
+        if stopped is not None:
+            output = ActionOutput(
+                exit_code=stopped.exit_code,
+                status="error",
+                detail="not run after interruption"
+                if stopped.exit_code == 130
+                else "not run after unconfirmed process cleanup",
+                stdout="",
+                stderr="",
+            )
+        else:
+            output = capture.run(action, argv)
+            if (
+                output.exit_code == 130
+                or output.detail == "process cleanup unconfirmed"
+            ):
+                stopped = output
         outputs.append(output)
         if output.exit_code and overall == 0:
             overall = output.exit_code
@@ -294,9 +319,9 @@ def main(argv: Argv | None = None) -> int:
 
 def _invoke(argv: Argv | None) -> int:
     raw = sys.argv[1:] if argv is None else list(argv)
-    explicit_pipe = "--json-stdin" in raw
-    if explicit_pipe:
-        raw = [word for word in raw if word != "--json-stdin"]
+    explicit_pipe = raw[:1] == ["--json-stdin"]
+    if explicit_pipe and len(raw) != 1:
+        return _batch_error("--json-stdin cannot be combined with command arguments")
     if explicit_pipe or (not raw and not sys.stdin.isatty()):
         payload = sys.stdin.read()
         if explicit_pipe or payload.strip():

@@ -9,13 +9,12 @@ that loop for up to 8 rows on every mission.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from harness.analysis.candidates import candidate_address, surviving_rows
-from harness.common.config import ActionInput, ActionOutput
+from harness.common.cli import run_main
+from harness.common.config import ActionInput
+from harness.common.paths import repository_root
 from harness.common.logging import emit_json, emit_text
-
-_ROOT = Path(__file__).resolve().parents[4]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,16 +27,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="initial rows to screen; the pool doubles while nothing survives",
     )
     parser.add_argument("--json", action="store_true")
+    parser.set_defaults(handler=run)
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    action_input = ActionInput.model_validate(vars(args))
-
+def run(action_input: ActionInput) -> int:
     survivors, _screened = surviving_rows(
-        _ROOT, action_input.target, action_input.limit
+        repository_root(), action_input.target, action_input.limit
     )
     if not survivors:
         if action_input.json:
@@ -47,12 +43,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{action_input.target}: no candidate survived "
                 "the claimed + div/break screen"
             )
-        return ActionOutput(exit_code=1, status="error").exit_code
+        return 1
     best = survivors[0]
     address = candidate_address(best)
     if action_input.json:
         emit_json(best, indent=2)
-        return ActionOutput(exit_code=0, status="ok").exit_code
+        return 0
     emit_text(
         f"{best['target']}@{address:#010x}"
         f"  insns={best['instruction_count']} size={best['size']}"
@@ -62,7 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     emit_text(
         f"bin/harness lift gate {best['target']}@{address:#010x} {best['target']}"
     )
-    return ActionOutput(exit_code=0, status="ok").exit_code
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    return run_main(build_parser, argv)
 
 
 if __name__ == "__main__":

@@ -9,13 +9,11 @@ build the texture component.
 Owner: `harness.commands.textures` entry `build_main` kind `label`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
 
 Request:
 
 ```json
-[{"textures build":{"operation":"categories","arguments":"value"}}]
+[{"textures build":{}}]
 ```
 
 ## categories
@@ -25,13 +23,12 @@ list graphics categories.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures categories":{"operation":"categories","arguments":"value"}}]
+[{"textures categories":{"arguments":["--json"]}}]
 ```
 
 ## ranges
@@ -41,13 +38,12 @@ report qualified physical graphics fields.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures ranges":{"operation":"categories","arguments":"value"}}]
+[{"textures ranges":{"arguments":["--identity","--json"]}}]
 ```
 
 ## index
@@ -57,13 +53,12 @@ index original US graphics.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures index":{"operation":"categories","arguments":"value"}}]
+[{"textures index":{"arguments":["out/extracted","--output","out/textures/index.json"]}}]
 ```
 
 ## query
@@ -73,13 +68,12 @@ query a fresh graphics catalog.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures query":{"operation":"categories","arguments":"value"}}]
+[{"textures query":{"arguments":["out/textures/index.json","--category","unclassified-graphics","--json"]}}]
 ```
 
 ## unpack
@@ -89,13 +83,12 @@ export a self-contained editable asset package.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures unpack":{"operation":"categories","arguments":"value"}}]
+[{"textures unpack":{"arguments":["out/extracted/BIN/BATTLE/BATL_DRA.EMI","--output","out/textures/dragon-upload"]}}]
 ```
 
 ## pack
@@ -105,13 +98,12 @@ reconstruct archives from an asset package.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures pack":{"operation":"categories","arguments":"value"}}]
+[{"textures pack":{"arguments":["out/textures/dragon-upload","--output","out/textures/packed","--json"]}}]
 ```
 
 ## frame
@@ -121,13 +113,12 @@ publish a rectangle source-frame derivative.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures frame":{"operation":"categories","arguments":"value"}}]
+[{"textures frame":{"arguments":["out/textures/dragon-upload","--asset","RESOURCE_ID","--context","out/textures/context.json","--output","out/textures/frame"]}}]
 ```
 
 ## verify
@@ -137,13 +128,12 @@ report independent graphics verification properties.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures verify":{"operation":"categories","arguments":"value"}}]
+[{"textures verify":{"arguments":["out/extracted","--json"]}}]
 ```
 
 ## coverage
@@ -153,13 +143,12 @@ report complete-source and logical graphics coverage.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures coverage":{"operation":"categories","arguments":"value"}}]
+[{"textures coverage":{"arguments":["out/extracted","--strict","--json"]}}]
 ```
 
 ## package
@@ -169,11 +158,10 @@ export Rust sources and build instructions.
 Owner: `harness.commands.textures` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=categories,index,query,unpack,pack,frame,verify,coverage,ranges,package)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"textures package":{"operation":"categories","arguments":"value"}}]
+[{"textures package":{"arguments":["out/textures/bof3-textures-source.zip"]}}]
 ```

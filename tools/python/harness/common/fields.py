@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import math
 import pathlib
 
 _SKIP_DEST = {"help", "example", "root"}
@@ -30,11 +31,15 @@ def parser_for(domain: str, action_name: str | None, action):
     module = importlib.import_module(action.module)
     if action.module == "harness.commands.agent":
         return importlib.import_module("harness.commands.agent_context").build_parser()
-    if action.module == "harness.commands.audio":
-        if action.entry == "build_main":
-            return module.build_command_parser()
-        if action.entry == "package_main":
-            return module.package_parser()
+    if action.entry == "build_main":
+        return module.build_command_parser()
+    if action.entry == "package_main":
+        return module.package_parser()
+    if action.kind == "fixed" or action.module in {
+        "harness.commands.audio",
+        "harness.commands.textures",
+    }:
+        return None
     if action.module == "harness.commands.lift":
         return module.build_parser(action_name)
     if action.module == "harness.commands.text":
@@ -161,7 +166,11 @@ def _example_fields(parser: argparse.ArgumentParser) -> dict[str, str]:
         or (not action.option_strings and action.nargs not in ("?", "*"))
     ]
     selected = required or actions[:1]
-    result = {action.dest: _sample(action) for action in selected}
+    result = {
+        action.dest: _sample(action)
+        for action in selected
+        if action.nargs != argparse.REMAINDER
+    }
     subparsers = next(
         (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)),
         None,
@@ -176,17 +185,30 @@ def example_json(node: str, parser: argparse.ArgumentParser | None) -> str:
     if parser is None:
         from harness.common.examples import EXAMPLE_ARGUMENTS
 
-        args = list(EXAMPLE_ARGUMENTS.get(node, [])) or ["--help"]
-        fields = {"arguments": args}
+        fields = {"arguments": EXAMPLE_ARGUMENTS[node]}
     else:
         fields = _example_fields(parser)
     return json.dumps([{node: fields}], separators=(",", ":"))
 
 
 def _truth(value) -> bool:
-    if isinstance(value, str):
-        return value.strip().lower() not in {"false", "0", "no", "off", ""}
-    return bool(value)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.lower() in {"true", "false"}:
+        return value.lower() == "true"
+    raise ValueError("flag value must be true or false")
+
+
+def _scalar(value, name: str) -> str:
+    if (
+        type(value) not in (str, int, float)
+        or isinstance(value, float)
+        and not math.isfinite(value)
+    ):
+        raise ValueError(f"{name} requires a finite number or string")
+    if isinstance(value, str) and "\x00" in value:
+        raise ValueError(f"invalid NUL in {name}")
+    return str(value)
 
 
 def _option(action) -> str:
@@ -197,60 +219,77 @@ def _option(action) -> str:
 def _field_argv(parser: argparse.ArgumentParser, fields: dict) -> list[str]:
     remaining = dict(fields)
     argv: list[str] = []
+    positional: list[str] = []
     subparsers = next(
-        (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)),
-        None,
+        (a for a in parser._actions if isinstance(a, argparse._SubParsersAction)), None
     )
+    child = None
     if subparsers is not None:
-        choice = None
-        for key in (subparsers.dest, "command", "subcommand", "action"):
-            value = remaining.pop(key, None)
-            if value in subparsers.choices:
-                choice = str(value)
-                break
-        if choice is not None:
-            argv.append(choice)
-            return argv + _field_argv(subparsers.choices[choice], remaining)
-    by_dest = {action.dest: action for action in _actions(parser)}
-    positionals = []
-    for key, value in remaining.items():
-        action = by_dest.get(key)
-        if action is not None and action.option_strings:
+        choice = remaining.pop("command", None)
+        if not isinstance(choice, str) or choice not in subparsers.choices:
+            raise ValueError(f"command must be one of {', '.join(subparsers.choices)}")
+        child = subparsers.choices[choice]
+    actions = [
+        a
+        for a in parser._actions
+        if not isinstance(a, argparse._SubParsersAction)
+        and a.dest not in {"help", "example", argparse.SUPPRESS}
+    ]
+    omitted_position = None
+    for action in actions:
+        key = action.dest
+        if key not in remaining:
+            if not action.option_strings and omitted_position is None:
+                omitted_position = key
+            continue
+        value = remaining.pop(key)
+        if action.nargs == 0:
+            enabled = _truth(value)
+            for candidate in actions:
+                if (
+                    candidate.dest == key
+                    and (not isinstance(candidate, argparse._StoreFalseAction))
+                    == enabled
+                ):
+                    argv.append(_option(candidate))
+                    break
+            continue
+        repeated = isinstance(action, argparse._AppendAction)
+        multiple = action.nargs in ("*", "+", argparse.REMAINDER) or isinstance(
+            action.nargs, int
+        )
+        if isinstance(value, list) and not (repeated or multiple):
+            raise ValueError(f"{key} requires a single value")
+        values = [
+            _scalar(item, key)
+            for item in (value if isinstance(value, list) else [value])
+        ]
+        if action.nargs == argparse.REMAINDER and not isinstance(value, list):
+            raise ValueError(f"{key} requires a list of arguments")
+        if isinstance(action.nargs, int) and len(values) != action.nargs:
+            raise ValueError(f"{key} requires {action.nargs} values")
+        if action.option_strings:
             flag = _option(action)
-            if action.nargs == 0 or isinstance(
-                action, (argparse._StoreTrueAction, argparse._StoreFalseAction)
-            ):
-                const = getattr(action, "const", True)
-                if _truth(value) == bool(const):
-                    argv.append(flag)
-            elif isinstance(value, list):
-                if action.__class__.__name__ == "_AppendAction":
-                    for item in value:
-                        argv.extend([flag, str(item)])
-                else:
-                    argv.append(flag)
-                    argv.extend(str(item) for item in value)
-            else:
-                argv.extend([flag, str(value)])
-        elif action is not None:
-            positionals.append((action, value))
+            for item in values:
+                argv.append(f"{flag}={item}")
         else:
-            flag = "--" + key.replace("_", "-")
-            if isinstance(value, bool) or (
-                isinstance(value, str) and value.lower() in {"true", "false"}
+            if values and omitted_position is not None:
+                raise ValueError(
+                    f"{key} requires preceding positional field {omitted_position}"
+                )
+            if action.nargs != argparse.REMAINDER and any(
+                item.startswith("-")
+                and item != "-"
+                and not parser._negative_number_matcher.match(item)
+                for item in values
             ):
-                if _truth(value):
-                    argv.append(flag)
-            elif isinstance(value, list):
-                for item in value:
-                    argv.extend([flag, str(item)])
-            elif value is not None:
-                argv.extend([flag, str(value)])
-    for action, value in positionals:
-        if isinstance(value, list):
-            argv.extend(str(item) for item in value)
-        else:
-            argv.append(str(value))
+                raise ValueError(f"{key} cannot contain option tokens")
+            positional.extend(values)
+    argv.extend(positional)
+    if child is not None:
+        return [*argv, choice, *_field_argv(child, remaining)]
+    if remaining:
+        raise ValueError(f"unknown field(s): {', '.join(sorted(remaining))}")
     return argv
 
 
@@ -259,20 +298,11 @@ def argv_from_fields(
 ) -> list[str]:
     if parser is not None:
         return _field_argv(parser, fields)
-    argv = []
-    for key, value in fields.items():
-        if key == "arguments" and isinstance(value, list):
-            argv.extend(str(item) for item in value)
-            continue
-        flag = "--" + key.replace("_", "-")
-        if isinstance(value, bool) or (
-            isinstance(value, str) and value.lower() in {"true", "false"}
-        ):
-            if _truth(value):
-                argv.append(flag)
-        elif isinstance(value, list):
-            for item in value:
-                argv.extend([flag, str(item)])
-        elif value is not None:
-            argv.extend([flag, str(value)])
-    return argv
+    arguments = fields.get("arguments", [])
+    if (
+        fields.keys() - {"arguments"}
+        or not isinstance(arguments, list)
+        or not all(isinstance(item, str) for item in arguments)
+    ):
+        raise ValueError(f"{node} accepts only arguments: list[str]")
+    return [_scalar(item, "arguments") for item in arguments]

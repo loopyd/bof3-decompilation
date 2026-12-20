@@ -14,7 +14,7 @@ Fields:
 Request:
 
 ```json
-[{"audio build":{"arguments":"value"}}]
+[{"audio build":{}}]
 ```
 
 ## package
@@ -39,13 +39,12 @@ run Rust audio index.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio index":{"operation":"index","arguments":"value"}}]
+[{"audio index":{"arguments":["--mode","music","--disc-root","out/extracted","--json"]}}]
 ```
 
 ## query
@@ -55,13 +54,12 @@ run Rust audio query.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio query":{"operation":"index","arguments":"value"}}]
+[{"audio query":{"arguments":["--mode","music","--disc-root","out/extracted","--cue","0","--driver","out/audio/driver","--json"]}}]
 ```
 
 ## map
@@ -71,13 +69,12 @@ run Rust audio map.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio map":{"operation":"index","arguments":"value"}}]
+[{"audio map":{"arguments":["--mode","music","--disc-root","out/extracted","--driver","out/audio/driver","--json"]}}]
 ```
 
 ## extract
@@ -87,13 +84,12 @@ run Rust audio extract.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio extract":{"operation":"index","arguments":"value"}}]
+[{"audio extract":{"arguments":["--mode","audio","--kind","bank","--disc-root","out/extracted","--driver","out/audio/driver","--output","out/audio-banks","--json"]}}]
 ```
 
 ## render
@@ -103,13 +99,12 @@ run Rust audio render.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio render":{"operation":"index","arguments":"value"}}]
+[{"audio render":{"arguments":["--mode","music","--engine","psx","--archive","out/extracted/BIN/BGM/BGM000.EMI","--driver","out/audio/driver","--sequence","0","--loops","2","--tail","2","--output","out/music-render","--json"]}}]
 ```
 
 ## pack
@@ -119,13 +114,12 @@ run Rust audio pack.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio pack":{"operation":"index","arguments":"value"}}]
+[{"audio pack":{"arguments":["--mode","audio","--input","out/audio-banks","--output","out/audio-packed","--json"]}}]
 ```
 
 ## compile
@@ -135,13 +129,12 @@ run Rust audio compile.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio compile":{"operation":"index","arguments":"value"}}]
+[{"audio compile":{"arguments":["--mode","music","--disc-root","out/extracted","--output","out/music-player","--json"]}}]
 ```
 
 ## verify
@@ -151,11 +144,10 @@ run Rust audio verify.
 Owner: `harness.commands.audio` entry `main` kind `passthrough`.
 
 Fields:
-- `operation` (str, required, choices=index,query,map,extract,render,pack,compile,verify)
-- `arguments` (str, required)
+- `arguments` (list[str], forwarded CLI arguments)
 
 Request:
 
 ```json
-[{"audio verify":{"operation":"index","arguments":"value"}}]
+[{"audio verify":{"arguments":["--mode","audio","--disc-root","out/extracted","--json"]}}]
 ```

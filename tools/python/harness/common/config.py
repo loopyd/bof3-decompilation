@@ -16,7 +16,7 @@ from __future__ import annotations
 import warnings
 from typing import Any, Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, RootModel, model_validator
 
 from harness.common.models import FrozenHarnessModel, HarnessModel
 
@@ -39,6 +39,20 @@ class ActionInput(HarnessModel):
     model_config = ConfigDict(extra="allow", validate_assignment=True)
 
     json: bool = False
+
+
+class ActionRequest(RootModel[dict[str, dict[str, Any]]]):
+    """A single registry node and its parser-defined fields."""
+
+    @model_validator(mode="after")
+    def single_node(self) -> ActionRequest:
+        if len(self.root) != 1:
+            raise ValueError("each batch entry must be a single-key object")
+        return self
+
+
+class ActionBatch(RootModel[list[ActionRequest]]):
+    root: list[ActionRequest] = Field(min_length=1)
 
 
 class ActionOutput(FrozenHarnessModel):

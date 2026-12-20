@@ -13,9 +13,8 @@ import sys
 from pathlib import Path
 
 from harness.domain.selectors import resolve_function_selector
-from harness.common.process import ProcessCleanupError
-from harness.common.config import ActionInput, ActionOutput
-from harness.common.logging import emit_error, emit_json, emit_text
+from harness.common.cli import run_main
+from harness.common.logging import emit_json, emit_text
 
 from ..domain.ids import FUNCTION_ID_HELP
 from ..common.io import repo_layout
@@ -226,24 +225,16 @@ def main(argv: list[str] | None = None) -> int:
     if not args:
         raise SystemExit("bin/harness lift: action is required")
     command, *arguments = args
-    parser = build_parser(command)
-    args = parser.parse_args(arguments)
-    if not getattr(args, "function", None):
-        parser.error(f"{FUNCTION_ID_HELP} is required")
-    if command == "promote" and not args.candidate:
-        parser.error("candidate.c is required")
-    action_input = ActionInput.model_validate(
-        {
-            key: value
-            for key, value in vars(args).items()
-            if key not in {"handler", "argument_validator"}
-        }
-    )
-    try:
-        code = args.handler(action_input)
-    except ProcessCleanupError:
-        raise
-    except (FileNotFoundError, RuntimeError, ValueError) as exc:
-        emit_error(f"error: {exc}")
-        return 2
-    return ActionOutput(exit_code=code, status="ok" if not code else "error").exit_code
+
+    def parser_for_command():
+        parser = build_parser(command)
+        parser.set_defaults(argument_validator=validate)
+        return parser
+
+    def validate(parser, fields):
+        if not fields.function:
+            parser.error(f"{FUNCTION_ID_HELP} is required")
+        if command == "promote" and not fields.candidate:
+            parser.error("candidate.c is required")
+
+    return run_main(parser_for_command, arguments)
