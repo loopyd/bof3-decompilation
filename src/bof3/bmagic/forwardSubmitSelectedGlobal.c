@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind table */
 extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
@@ -24,7 +24,7 @@ extern void completeBattlerTarget(u8 index); /* @source 0x800AF814 @kind functio
  * @residual none
  */
 void forwardSubmitSelectedGlobal(void) {
-  if (record801EB4E0[0xB] < 8u) {
+  if (D_801EB4E0[0xB] < 8u) {
     if (D_80146384 & 0x40) {
       markBattlerTargetReady((u8)(g_battle_work[3] + 3));
       submitBattleRecord(enemyReserveRecordsTable + g_battle_work[3] * 0x118u);

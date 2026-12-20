@@ -6,7 +6,7 @@
  * lifts read the same record through this pointer
  * (stateCopyTripletClear
  * copies its words 0x34/0x38/0x3C into the work object behind 0x1F800044). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers and bound at 0x1F800044 by this target's map. It is a named cell
@@ -34,7 +34,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * @residual none
  */
 void stateAdvanceGlobalSubstep(void) {
-  if (record801EB4E0[0xB] & 0x80) {
+  if (D_801EB4E0[0xB] & 0x80) {
     g_battle_work[2]++;
   }
 }

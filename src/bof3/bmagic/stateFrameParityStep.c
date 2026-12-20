@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * needed. The exact lift
  * stateCountdownClearWork
  * decrements the same record byte 0xB on the same countdown reaching zero. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared per-frame counter in main RAM, outside this overlay's image. The
  * shared map owns the address (config/targets/shared/symbols.txt) and Splat
@@ -71,7 +71,7 @@ void stateFrameParityStep(void) {
   }
 
   if (g_battle_work[0x09] == 1) {
-    record801EB4E0[0x0B]--;
+    D_801EB4E0[0x0B]--;
     g_battle_work[0x00] = 0;
     g_battle_work[0x01] = 0;
     g_battle_work[0x02] = 0;

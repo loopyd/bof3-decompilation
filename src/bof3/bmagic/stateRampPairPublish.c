@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * stateFrameParityStep
  * and stateAdvanceGlobalSubstep
  * read and test the same record byte 0xB through this pointer. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF6A4
  * @behavior Per-frame handler of the scratchpad work object, named only by the
@@ -62,7 +62,7 @@ void stateRampPairPublish(void) {
   g_battle_work[0x0A]++;
 
   if (g_battle_work[0x09] == 0x19) {
-    record801EB4E0[0x0B] |= 0x80;
+    D_801EB4E0[0x0B] |= 0x80;
     g_battle_work[0x02]++;
   }
 }

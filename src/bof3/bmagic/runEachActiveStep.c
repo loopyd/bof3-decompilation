@@ -30,7 +30,7 @@ extern u8 D_801EFF68[]; /* @source 0x801EFF68 @kind data */
  * outside this overlay image and already bound by the generated
  * undefined_syms_auto.txt row. The sweep saves the cell, publishes the record's
  * own work pointer into it and restores it once the record's step returns. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* The overlay header's code-pointer run at 0x801EEC04: this payload's words
  * 0x801EED30, 0x801EEE78, 0x801EEEDC, 0x801EF008, 0x801EF080, 0x801EF338,
@@ -99,12 +99,12 @@ void runEachActiveStep(void) {
     if (D_801EFEF4[offset] & 1) {
       record = &D_801EFEF4[offset];
       savedWork = g_battle_work;
-      savedRecord = record801EB4E0;
+      savedRecord = D_801EB4E0;
       recordWork = *(u8 **)&D_801EFF68[offset];
       g_battle_work = record;
-      record801EB4E0 = recordWork;
+      D_801EB4E0 = recordWork;
       callWorkStepTable();
-      record801EB4E0 = savedRecord;
+      D_801EB4E0 = savedRecord;
       g_battle_work = savedWork;
     }
   }

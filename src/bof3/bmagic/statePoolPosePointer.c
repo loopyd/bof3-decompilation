@@ -22,7 +22,7 @@ extern u8 D_801F0FD4[]; /* @source 0x801F0FD4 @kind data */
  * stateSeedBattlePosition
  * copies the same record byte 0x08 and the same record word triplet into the
  * work object, so this is a repeat of an established copy. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target map
  * row g_battle_work as the other exact lifts of this target declare it. A
@@ -113,8 +113,8 @@ void statePoolPosePointer(
     D_801F0FD4[index] = 0;
   }
 
-  g_battle_work[8] = record801EB4E0[8];
-  record = record801EB4E0;
+  g_battle_work[8] = D_801EB4E0[8];
+  record = D_801EB4E0;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

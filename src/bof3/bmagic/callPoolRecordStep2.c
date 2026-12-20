@@ -7,11 +7,11 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared work-object pointer cell at 0x801EB4E0. It sits outside this overlay
- * image, which the generated undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0
+ * image, which the generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0
  * already names, so the name needs no target-map row. The sweep below saves the
  * cell, publishes the record's own work pointer into it and restores it after
  * the record's step handler returns. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* The record pool's word 0x74 slot: 0x801F08D4 + 0x74, at the same 0x78 stride as
  * the flags byte. stateSeedRecordSlots stores the scratchpad work object there when it
@@ -81,12 +81,12 @@ void callPoolRecordStep(
     if (stateRecordFlags3[offset] & 1) {
       record = &stateRecordFlags3[offset];
       saved_work = g_battle_work;
-      saved_pointer = record801EB4E0;
+      saved_pointer = D_801EB4E0;
       record_work = *(u8 **)((u8 *)D_801F0948 + offset);
       g_battle_work = record;
-      record801EB4E0 = record_work;
+      D_801EB4E0 = record_work;
       callWorkStepTable();
-      record801EB4E0 = saved_pointer;
+      D_801EB4E0 = saved_pointer;
       g_battle_work = saved_work;
     }
   }

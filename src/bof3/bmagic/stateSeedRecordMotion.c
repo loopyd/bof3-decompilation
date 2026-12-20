@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM outside this overlay image,
  * bound by the generated undefined-symbol map. Byte 8 and words 0x34, 0x38 and
  * 0x3C are copied into the work object. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 
 /* Phase table of this overlay at 0x801EFC50, four words (0x200, 0xE00, 0xA00,
  * 0x600), selected by work byte 8. The original reaches it through its own
@@ -77,8 +77,8 @@ void stateSeedRecordMotion(void) {
   s32 sample;
 
   if (--g_battle_work[9] == 0) {
-    g_battle_work[8] = record801EB4E0[8];
-    source = record801EB4E0;
+    g_battle_work[8] = D_801EB4E0[8];
+    source = D_801EB4E0;
     work = g_battle_work;
     *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);
