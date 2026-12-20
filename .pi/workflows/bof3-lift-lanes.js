@@ -236,6 +236,11 @@ const resultContract = (lane) =>
     `actually measured, including the ones you reverted.`,
   ].join("\n");
 
+const contextPipe = (fields) => {
+  const payload = JSON.stringify([{ context: fields }]).replaceAll("'", "'\\''");
+  return `printf '%s\\n' '${payload}' | bin/harness`;
+};
+
 const liftBrief = (lane) =>
   [
     `BOF3 lift+naming lane '${lane.key}' — target '${lane.target}'.`,
@@ -253,14 +258,9 @@ const liftBrief = (lane) =>
     `of silently substituting candidates; the parent selects any follow-up lane.`,
     ``,
     `After the base-context prefill, per selector:`,
-    `1. Run this selector-context command once, redirecting its stdout to that file:`,
-    `     bin/harness agent context reverse '${lane.refs[0]}' > out/lift-context-${lane.key}.md`,
-    `   The argument is the full BIN ref, never the bare target id: the CLI rejects`,
-    `   that without emitting any skill output. That rejection is pre-authorized for exactly`,
-    `   one corrected retry with the full ref, then reuse its brief and`,
-    `   declarations. The redirect is mandatory: the runtime rewrites large stdout, so a`,
-    `   direct run leaves you blind. Read the file in bounded slices (200 lines at a time) instead of`,
-    `   re-running the command. Read`,
+    `1. For missing selector evidence only, use the full ref, never a bare target. Example:`,
+    `   ${contextPipe({ role: "bof3-lifter", scope: [lane.refs[0]] })}`,
+    `   Check ActionOutput; reuse stdout without rerunning. Inspect`,
     `   out/splat/${lane.target}/asm/ and original bytes at out/binaries/${lane.target}.bin`,
     `   (offset = addr - manifest load_address). Use m2c/m2ctx only for a named missing shape/declaration,`,
     `   not as a mandatory pair; a decompiler guess is not evidence. Search target-owned paths and include/`,
@@ -399,13 +399,8 @@ const partialBrief = (lane, model) =>
     `Do NOT touch another target, the index, caches,`,
     `config/symbol-naming-baseline.json, or Git. Shared config files may be edited when boundary, residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.`,
     ``,
-    `After the base-context prefill, start with this selector-context command once, quotes included:`,
-    `  bin/harness agent context reverse '${lane.refs[0]}' > out/lift-context-${lane.key}.md`,
-    `The argument is the full BIN ref above, never a bare target id: the CLI rejects that`,
-    `and emits no skill output.`,
-    `Pre-authorized: if that call is rejected for a malformed ref (a bare target id is the`,
-    `common slip), run it ONCE more with the ref above spelled in full. Two calls maximum;`,
-    `the corrected call is the single required prefill and never needs a supervisor round-trip.`,
+    `For missing selector evidence only: ${contextPipe({ role: "bof3-lifter", scope: [lane.refs[0]] })}`,
+    `Check ActionOutput and reuse stdout. Never repeat startup.`,
     `Then read the current source and its @status/@match/@residual block, and take the live`,
     `diff with 'bin/harness lift gate --target ${lane.target} <REF> [<REF> ...]'.`,
     `Keep the owning compiler and flags fixed. The ladder is exhausted after this rung, so`,
@@ -440,8 +435,8 @@ const namingDebtBrief = (lane, model) =>
     `your report out/lift-batches/${lane.key}-${lane.target.replace(/^emi\//, "").replace(/\//g, "-")}-${String(lane.refs[0] || "").split("@")[1] || "unaddressed"}.md.`,
     `Shared config files may be edited when boundary, residency, compiler-flag, or naming-gap evidence requires it; report every shared-config change.`,
     ``,
-    `After the base-context prefill, use this naming-lane evidence command as specified by the playbook:`,
-    `bin/harness agent context cleanup naming-lane ${lane.target} ${lane.refs.join(" ")} ${lane.namingLeads.map((ref) => `--lead ${ref}`).join(" ")} > out/lift-batches/${lane.key}-naming-context.md`,
+    `Reuse the naming packet. If missing or stale, check ActionOutput and use stdout from:`,
+    contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs], lead: lane.namingLeads }),
     `Use the packet's selected playbook and rules; return their complete lane JSON.`,
     lane.note ? "Parent note for this lane:" : "",
     lane.note || "",
@@ -458,8 +453,8 @@ const namingBrief = (lane, liftText, liftModel) =>
     `Read .agents/skills/bof3-naming/references/lane-playbook.md for operating steps`,
     `and .agents/skills/bof3-naming/references/rules.md for binding rules.`,
     `Write scope: the supplied selectors' target-owned spelling paths, plus shared config required for boundary, residency, compiler-flag, or naming-gap fixes; report shared-config changes.`,
-    `After the base-context prefill, use this naming-lane evidence command as specified by the playbook:`,
-    `bin/harness agent context cleanup naming-lane ${lane.target} ${lane.refs.join(" ")} ${lane.namingLeads.map((ref) => `--lead ${ref}`).join(" ")} > out/lift-batches/${lane.key}-naming-context.md`,
+    `Reuse the naming packet. If missing or stale, check ActionOutput and use stdout from:`,
+    contextPipe({ role: "cleanup", scope: ["naming-lane", lane.target, ...lane.refs], lead: lane.namingLeads }),
     `Use the packet's selected references and return their complete lane JSON.`,
     ``,
     `Exact lift to name:`,
@@ -924,14 +919,12 @@ const stageSkills = {
   "bof3-reviewer": "bof3-lift-loop, bof3-harness, bof3-re, bof3-naming, bof3-macros",
 };
 
-const stagePreamble = (key, request) => {
+const stagePreamble = (request) => {
   const role = String(request.agent || "bof3-lifter");
   const skills = stageSkills[role] || "bof3-lift-loop, bof3-harness";
-  const output = `out/lift-batches/${String(key).replaceAll("/", "-")}-base-context.md`;
   return [
-    `Before any other command or file inspection:`,
-    `- Read the assigned skills (${skills}); start with .agents/skills/bof3-lift-loop/SKILL.md and its references/lane-protocol.md routing.`,
-    `- Run \`mkdir -p out/lift-batches && bin/harness agent context ${role} > ${output}\` once, read the prefill in bounded slices, and reuse it. Do not skip this base-context prefill or replace it with ad-hoc discovery.`,
+    `- Use assigned skills (${skills}); reuse loaded text and lane routing.`,
+    `- Run \`bin/harness context ${role}\` once before discovery unless already prefilled for this assignment. Then pipe JSON to bin/harness only; no CLI probing.`,
     `- Follow AGENTS.md and the assigned skill contracts; the stage checklist below supplements them and cannot override them.`,
     ``,
     String(request.task || ""),
@@ -942,7 +935,7 @@ const runStage = (key, request) => {
   const stage = checkpoint.stages[key];
   if (stage?.status === "complete") return Promise.resolve(stage.result);
   if (stage?.status === "failed") return Promise.reject(new Error(stage.error));
-  queuedStages.set(key, { ...request, task: stagePreamble(key, request) });
+  queuedStages.set(key, { ...request, task: stagePreamble(request) });
   return Promise.reject(new Error(`Stage ${key} awaits the next wave`));
 };
 

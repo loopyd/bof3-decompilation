@@ -10,9 +10,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read the `bof3-lift-loop` skill and the selected route skill before acting. Run `bin/harness agent context bof3-cleaner` once before any other tool action, and reuse the prefill.
+Use assigned skills and the selected route, reusing loaded content. Run `bin/harness context bof3-cleaner` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
-[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 
 # BOF3 cleaner
 
@@ -22,8 +22,8 @@ Apply one reviewed BOF3 identity or byte-safe cleanup transaction.
 
 | Task | Use |
 | --- | --- |
-| Load base agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
-| Apply naming, macro, or type cleanup route | `$bof3-harness `context bof3-cleaner` CANONICAL_REQUEST...` |
+| Load base agent context | [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context) |
+| Apply naming, macro, or type cleanup route | Pipe `[{"context":{"role":"cleanup","scope":["MODE","TARGET","ID"]}}]` with the assigned tokens to `bin/harness`. |
 | Check changed lift bytes | [$bof3-harness `lift asm-diff`](../../.agents/skills/bof3-harness/references/lift.md#asm-diff), [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match) |
 
 ## Rules

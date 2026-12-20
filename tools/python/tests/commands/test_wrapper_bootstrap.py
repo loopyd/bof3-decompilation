@@ -322,7 +322,6 @@ def test_safe_path_blocks_caller_cwd_python_packages(tmp_path: Path) -> None:
         )
     result = run_command(
         str(ROOT / "bin/harness"),
-        "agent",
         "context",
         "worker",
         env=clean_env(),
@@ -406,7 +405,7 @@ def test_agent_context_system_fallback_and_isolation_modes(tmp_path: Path) -> No
     env.pop("PSX_PYTHON", None)
     env["PATH"] = f"{python_dir}:{env['PATH']}"
     result = run_command(
-        str(repo / "bin/harness"), "agent", "context", "worker", env=env, cwd=tmp_path
+        str(repo / "bin/harness"), "context", "worker", env=env, cwd=tmp_path
     )
     assert result.returncode == 0, result.stderr
     assert "context prefill contract" in result.stdout
@@ -421,13 +420,12 @@ def test_agent_context_system_fallback_and_isolation_modes(tmp_path: Path) -> No
     )
     fake.chmod(0o755)
     for args, expected in (
-        (("worker",), ["-S", "-m", "harness.cli", "agent", "context", "worker"]),
+        (("worker",), ["-S", "-m", "harness.cli", "context", "worker"]),
         (
             ("worker", "--mode=compatibility"),
             [
                 "-m",
                 "harness.cli",
-                "agent",
                 "context",
                 "worker",
                 "--mode=compatibility",
@@ -436,7 +434,6 @@ def test_agent_context_system_fallback_and_isolation_modes(tmp_path: Path) -> No
     ):
         result = run_command(
             str(ROOT / "bin/harness"),
-            "agent",
             "context",
             *args,
             env=clean_env() | {"PSX_PYTHON": str(fake)},

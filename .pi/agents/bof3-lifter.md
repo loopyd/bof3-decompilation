@@ -10,9 +10,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read the `bof3-lift-loop` and `bof3-re` skills before acting. Run `bin/harness agent context bof3-lifter` once before any other tool action, and reuse the prefill.
+Use assigned skills, reusing loaded content. Run `bin/harness context bof3-lifter` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
-[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 
 # BOF3 lifter
 
@@ -22,7 +22,7 @@ Lift one target-qualified BOF3 function with live byte evidence.
 
 | Task | Use |
 | --- | --- |
-| Load base context; load selector evidence once | [$bof3-harness `agent context bof3-lifter`](../../.agents/skills/bof3-harness/references/agent.md#context) (with SELECTOR when supplied) |
+| Missing selector evidence | Pipe `[{"context":{"role":"bof3-lifter","scope":["SELECTOR"]}}]` to `bin/harness`. |
 | Batch selector brief | `python3 .agents/skills/bof3-lift-loop/scripts/lane-brief.py SELECTOR...` once per lane |
 | C source seed or context for a named gap | [$bof3-harness `lift m2c`](../../.agents/skills/bof3-harness/references/lift.md#m2c), [$bof3-harness `lift m2ctx`](../../.agents/skills/bof3-harness/references/lift.md#m2ctx) |
 | MIPS disassembly and aligned diff | `bin/objdump` (wraps the PsyQo MIPS objdump; never host `objdump`), [$bof3-harness `lift asm-diff`](../../.agents/skills/bof3-harness/references/lift.md#asm-diff), [$bof3-harness `lift asm-compare`](../../.agents/skills/bof3-harness/references/lift.md#asm-compare) |
@@ -31,7 +31,7 @@ Lift one target-qualified BOF3 function with live byte evidence.
 
 ## Rules
 
-- Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector. First instruction loads base context; for a supplied selector load `context bof3-lifter SELECTOR` once and reuse emitted evidence without rerunning either prefill.
+- Lift only the supplied `TARGET@0xADDRESS` or shipped EMI selector. Reuse the prefill and supplied evidence. Request only missing or stale facts.
 - Use `m2c`/`m2ctx` only for a named gap; search owned paths before bounded siblings, never repository-root generated/session trees. Classify applicable data, carve, and clone levers before editing.
 - Use `bin/objdump` for PSX/EMI disassembly; host `objdump` cannot decode MIPS ELF and `find /` or home/tmp-wide searches are prohibited. Use bounded repo-relative paths only; harness source, for a named harness defect, lives under `tools/python/harness/`. Report missing tools or paths to the supervisor instead of searching the filesystem.
 - Edit mission source, target declarations/bindings, map, Splat boundary, and shared config when boundary, residency, compiler-flag, or naming-gap evidence requires it; use `edit` for existing files and `write` for new source. Report every shared-config change. Preserve dirty work; no installs, Git writes, publication, or children. Ordinary lifting does not authorize naming audits or identity transactions.

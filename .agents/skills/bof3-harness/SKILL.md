@@ -35,12 +35,12 @@ Use this skill for JSON `ActionInput` and `ActionOutput` calls to active harness
 
 | Domain | Task delegation | Nodes |
 | --- | --- | --- |
-| `agent` | worker context prefetch and delegation routing | [context](references/agent.md#context) |
 | `analysis` | cross-target analysis, queries and leaf inspection | [index](references/analysis.md#index), [query](references/analysis.md#query), [readiness](references/analysis.md#readiness), [boundary](references/analysis.md#boundary), [scan](references/analysis.md#scan), [data-labels](references/analysis.md#data-labels), [data-candidates](references/analysis.md#data-candidates), [carve](references/analysis.md#carve), [scratchpad](references/analysis.md#scratchpad), [rz-project](references/analysis.md#rz-project), [rizin](references/analysis.md#rizin), [spimdisasm](references/analysis.md#spimdisasm), [machinecode](references/analysis.md#machinecode) |
 | `audio` | audio toolchain build and operation dispatch | [build](references/audio.md#build), [package](references/audio.md#package), [index](references/audio.md#index), [query](references/audio.md#query), [map](references/audio.md#map), [extract](references/audio.md#extract), [render](references/audio.md#render), [pack](references/audio.md#pack), [compile](references/audio.md#compile), [verify](references/audio.md#verify) |
 | `build` | compilation, payloads, variants, object inspection and prelude | [build](references/build.md#build), [payload](references/build.md#payload), [variants](references/build.md#variants), [object](references/build.md#object), [prelude](references/build.md#prelude) |
 | `cleanup` | repository output cleanup and workspace hygiene | [cleanup](references/cleanup.md#cleanup) |
 | `combiner` | source grouping, membership and native checks | [combiner](references/combiner.md#combiner) |
+| `context` | one role prefill and targeted evidence refill | [context](references/context.md#context) |
 | `decomp` | decompilation diagnosis and audit | [diagnose](references/decomp.md#diagnose), [audit](references/decomp.md#audit) |
 | `doctor` | environment and prerequisite diagnostics | [doctor](references/doctor.md#doctor) |
 | `emi` | EMI target and archive operations | [target](references/emi.md#target), [archive](references/emi.md#archive) |

@@ -1,4 +1,4 @@
-"""``bin/harness agent context``: isolated bounded context emission.
+"""``bin/harness context``: isolated bounded context emission.
 
 The stable contract renders context in a site-isolated interpreter (``-S``),
 while the bounded legacy-compatible mode needs the ambient interpreter.  The
@@ -8,22 +8,31 @@ the matching isolation instead of forwarding to the shared dispatcher.
 
 from __future__ import annotations
 
+import os
 import sys
+from pathlib import Path
 
 from harness.common.process import exec_tool
 
 _ISOLATED = "-S"
-_COMPATIBILITY_TOKENS = {"--mode=compatibility", "compatibility"}
 
 
 def main(argv: list[str] | None = None) -> int:
+    from harness.context.cli import build_parser, main as render
+
     args = list(argv or [])
-    compatibility = any(token in _COMPATIBILITY_TOKENS for token in args)
-    command: list[str] = []
-    # Naming packets use the canonical YAML layout parser from the installed
-    # harness environment; other stable profiles retain the -S bootstrap path.
-    naming_lane = args[:2] == ["cleanup", "naming-lane"]
-    if not compatibility and not naming_lane:
-        command.append(_ISOLATED)
-    command += ["-m", "harness.commands.agent_context", *args]
-    return exec_tool(sys.executable, command)
+    parsed = build_parser().parse_args(args)
+    naming_lane = parsed.role in {"cleanup", "bof3-cleaner"} and parsed.scope[:1] == [
+        "naming-lane"
+    ]
+    isolated = parsed.mode == "stable" and not naming_lane
+    if isolated and sys.flags.no_site:
+        return render(args)
+    command = [_ISOLATED] if isolated else []
+    command += ["-m", "harness.context.cli", *args]
+    environment = {
+        **os.environ,
+        "PYTHONPATH": str(Path(__file__).resolve().parents[2]),
+        "PYTHONSAFEPATH": "1",
+    }
+    return exec_tool(sys.executable, command, env=environment)

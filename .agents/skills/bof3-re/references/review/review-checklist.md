@@ -1,8 +1,6 @@
 # Review checklist
 
-Review one assigned exact/non-exact selector. [$bof3-harness `agent context`](../../../bof3-harness/references/agent.md#context)
-preloads this file, `sharing-nonmatches.md` and tracked evidence once. Canonical
-lanes skip exact-PASS reviewers; apply this checklist to assigned reviews.
+Review the assigned exact or non-exact selector. Reuse the startup [role prefill](../../../bof3-harness/references/context.md#context). Request this checklist, `sharing-nonmatches.md` or selector evidence via JSON stdin only when missing or stale. Follow the assigned review scope.
 
 ## Scope rules
 

@@ -6,14 +6,10 @@ from collections.abc import Callable, Iterable
 from importlib import import_module
 from pathlib import Path
 from threading import RLock
-from typing import TYPE_CHECKING
 
 from harness.common.models import HarnessRecord, dataclass
 
 from ..domain.ids import FunctionId
-
-if TYPE_CHECKING:
-    pass
 
 
 _PREFILL_NOTE = (
@@ -171,6 +167,9 @@ class ProfileRegistry:
                 *(name for name in self._profiles if name not in self._modules),
             )
 
+    def is_project_role(self, name: str) -> bool:
+        return self._modules.get(name) == "agent_profiles"
+
     def resolve(self, name: str) -> ContextProfile:
         module = self._modules.get(name)
         if module is not None:
@@ -236,12 +235,19 @@ def render_context(
     target: str | None = None,
     mode: str = "stable",
     cleanup: CleanupRequest | None = None,
+    section: str | None = None,
 ) -> str:
     """Render one deterministic, read-only role prefill."""
 
     profile = PROFILES.resolve(role)
     request = ContextRequest(root.resolve(), role, selector, target, mode, cleanup)
     _validate(profile, request)
+    if mode == "stable" and PROFILES.is_project_role(role):
+        from .agent_profiles import role_prefill
+
+        return role_prefill(profile, request, section)
+    if section is not None:
+        raise ValueError("section refill requires a project agent role")
     sections = _required_sections(profile, request)
     if mode == "stable":
         sections.append(

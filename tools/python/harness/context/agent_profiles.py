@@ -2,31 +2,71 @@
 
 from __future__ import annotations
 
-from .base import PROFILES, ContextRequest, ContextSection
+import json
+
+from .base import (
+    PROFILES,
+    ContextProfile,
+    ContextRequest,
+    ContextSection,
+    _PREFILL_NOTE,
+)
 from .common import (
     BOF3_PATHS,
-    contract_sections,
     roster_sections,
     selector_sections,
 )
 
 
-def _reverse_sections(request: ContextRequest) -> list[ContextSection]:
-    sections = selector_sections(request.root, request.function, request.mode)
-    return (
-        [*contract_sections(request.root, "reverse"), *sections]
-        if request.mode == "stable"
-        else sections
-    )
+_DUTIES = {
+    "bof3-lifter": "Lift the assigned selector only. Check original instructions, ABI, metadata and live bytes.",
+    "bof3-reviewer": "Independently review the supplied evidence, source, consumers and live gates. Do not edit.",
+    "bof3-cleaner": "Follow the assigned cleanup route. Verify all members, compiler profiles and consumer coverage.",
+    "bof3-namer": "Prove target-specific identity and ownership. Preserve ABI, typed aliases and native images.",
+    "bof3-macro": "Review complete members, parameter mapping, evaluation and all native consumers. Similarity alone grants no edit.",
+    "psx-emulator": "Use only the assigned runtime mission, inputs and bounds. Distinguish observations from inference.",
+}
 
 
-def _review_sections(request: ContextRequest) -> list[ContextSection]:
-    sections = selector_sections(request.root, request.function, request.mode)
-    return (
-        [*contract_sections(request.root, "review"), *sections]
-        if request.mode == "stable"
-        else sections
+def role_prefill(
+    profile: ContextProfile, request: ContextRequest, section: str | None
+) -> str:
+    role = profile.name
+    paths = tuple(dict.fromkeys((*profile.paths, *(profile.stable_paths or ()))))
+    if section is not None:
+        if section not in paths or request.function or request.cleanup:
+            raise ValueError(f"unknown or incompatible reference for {role}: {section}")
+        path = request.root / section
+        if (
+            not path.resolve(strict=True).is_relative_to(request.root)
+            or not path.is_file()
+        ):
+            raise ValueError(f"unowned context reference: {section}")
+        return (
+            ContextSection(section, path.read_text(encoding="utf-8")).render().lstrip()
+        )
+    if request.function is not None or request.cleanup is not None:
+        return "".join(part.render() for part in profile.handler(request)).lstrip()
+    missing = [name for name in paths if not (request.root / name).is_file()]
+    if missing:
+        raise ValueError(f"missing required context: {', '.join(missing)}")
+    reference = next(
+        (path for path in profile.stable_paths or () if "/references/" in path),
+        paths[-1],
     )
+    example = json.dumps(
+        [{"context": {"role": role, "section": reference}}], separators=(",", ":")
+    )
+    instructions = (
+        f"{role}: {_DUTIES[role]}\n{_PREFILL_NOTE}\n"
+        "Reuse assigned skills and prior evidence. Check relevant Hindsight memory against current inputs; credit it when used. "
+        "Stay within assigned selectors and write paths. Stop on unconfirmed cleanup.\n"
+        "After startup, pipe a JSON array to bin/harness. One key per action; batch independent calls in order. "
+        "Read status, exit_code, detail, stdout and stderr. No CLI probing. Use the assigned domain reference.\n"
+        f"Refill only a missing or stale section, e.g. printf '%s\\n' '{example}' | bin/harness\n"
+        "Available references (not preloaded):\n" + "\n".join(paths) + "\n"
+    )
+    return ContextSection("context prefill contract", instructions).render().lstrip()
 
 
 @PROFILES.register(
@@ -43,7 +83,7 @@ def _review_sections(request: ContextRequest) -> list[ContextSection]:
     ),
 )
 def lifter_context(request: ContextRequest) -> list[ContextSection]:
-    return _reverse_sections(request)
+    return selector_sections(request.root, request.function, request.mode)
 
 
 @PROFILES.register(
@@ -61,7 +101,7 @@ def lifter_context(request: ContextRequest) -> list[ContextSection]:
     ),
 )
 def reviewer_context(request: ContextRequest) -> list[ContextSection]:
-    return _review_sections(request)
+    return selector_sections(request.root, request.function, request.mode)
 
 
 @PROFILES.register(
@@ -126,7 +166,7 @@ def namer_context(request: ContextRequest) -> list[ContextSection]:
 @PROFILES.register(
     "psx-emulator",
     paths=("AGENTS.md",),
-    stable_paths=("AGENTS.md",),
+    stable_paths=(".agents/skills/psx-emulator/SKILL.md",),
 )
 def emulator_context(request: ContextRequest) -> list[ContextSection]:
     sections = []

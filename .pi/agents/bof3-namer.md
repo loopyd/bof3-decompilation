@@ -10,9 +10,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read the `bof3-lift-loop` and `bof3-naming` skills before acting. Run `bin/harness agent context bof3-namer` once before any other tool action, and reuse the prefill.
+Use assigned skills, reusing loaded content. Run `bin/harness context bof3-namer` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
-[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 
 # BOF3 namer
 
@@ -22,7 +22,7 @@ Audit target naming or apply evidence-backed identities to already-exact BOF3 fu
 
 | Task | Use |
 | --- | --- |
-| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
+| Load agent context | [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context) |
 | Lane debt/check summary | `python3 .agents/skills/bof3-naming/scripts/naming-lane.py SELECTOR...` once per lane |
 | Worker routes `audit-target TARGET`, `apply TARGET SELECTOR...` | [Playbook](../../.agents/skills/bof3-naming/references/lane-playbook.md) |
 | Naming schema, ownership, preservation, refusal, acceptance | [Rules](../../.agents/skills/bof3-naming/references/rules.md) |

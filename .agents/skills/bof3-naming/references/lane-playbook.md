@@ -20,8 +20,8 @@ Read [rules](rules.md) before evidence or edits, plus the shared
 
 | Request | First repository command and next step |
 | --- | --- |
-| Worker `audit-target TARGET` | Run [$bof3-harness `agent context`](../../bof3-harness/references/agent.md#context) once, then follow [audit](#audit-and-investigate). |
-| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Run [$bof3-harness `agent context`](../../bof3-harness/references/agent.md#context) once, then follow [exact lane](#apply-an-already-exact-lane). |
+| Worker `audit-target TARGET` | Reuse the [role prefill](../../bof3-harness/references/context.md#context), then follow [audit](#audit-and-investigate). |
+| Worker `apply TARGET SELECTOR...`, or an already-exact naming lane | Reuse the [role prefill](../../bof3-harness/references/context.md#context), then follow [exact lane](#apply-an-already-exact-lane). |
 | Direct naming investigation | Run [$bof3-harness `naming`](../../bof3-harness/references/naming.md#naming), then follow [investigation](#audit-and-investigate). |
 | Authorized symbol, type-name or repair transaction | Use its canonical cleanup request, then [rename identities](#rename-identities). Representation changes belong to types. |
 | Argument or local rename | Follow [arguments and locals](#arguments-and-locals). |
@@ -71,7 +71,7 @@ refresh request.
    canonical sibling as `--lead SELECTOR`; the workflow field is `namingLeads`.
    Save the packet to the caller's new path, for example:
 
-   Use [$bof3-harness `agent context`](../../bof3-harness/references/agent.md#context).
+   Request missing [naming evidence](../../bof3-harness/references/context.md#context) via JSON stdin.
 
 2. Read the packet once in bounded sections. It supplies selected sources,
    ownership/member facts, own-byte words, direct references, shape pairs and

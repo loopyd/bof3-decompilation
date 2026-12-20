@@ -78,10 +78,10 @@ macro, naming and combiner owners retain their [rollback and recovery gates](har
 Check-only revalidation grants no source-restoration authority.
 
 ```sh
-bin/harness agent context cleanup macro-opportunity TARGET ID
-bin/harness agent context cleanup combiner-opportunity TARGET ID
-bin/harness agent context cleanup type-opportunity TARGET ID
-bin/harness agent context cleanup naming-opportunity TARGET ID
+printf '%s\n' '[{"context":{"role":"cleanup","scope":["macro-opportunity","TARGET","ID"]}}]' | bin/harness
+printf '%s\n' '[{"context":{"role":"cleanup","scope":["combiner-opportunity","TARGET","ID"]}}]' | bin/harness
+printf '%s\n' '[{"context":{"role":"cleanup","scope":["type-opportunity","TARGET","ID"]}}]' | bin/harness
+printf '%s\n' '[{"context":{"role":"cleanup","scope":["naming-opportunity","TARGET","ID"]}}]' | bin/harness
 ```
 
 Each read-only prefill retains one opaque owner ID and selects its macro, type, naming or
@@ -552,7 +552,7 @@ not establish an end-to-end status speedup.
 | `bin/harness lift sweep` | measure clean-C candidate shapes in one call | terminal table |
 | `bin/harness lift next` | rank the next lift candidate | terminal or `--json` |
 | `bin/harness lift campaign` | lift campaign bookkeeping | `out/reviews/lift-campaign/` |
-| `bin/harness agent context` | assemble bounded agent mission context | terminal |
+| `bin/harness context <role>` | load role context once before discovery | terminal |
 | `bin/harness decomp diagnose` / `audit` | parent lift diagnosis and retained candidate audit | retained evidence |
 | `bin/harness audio build` / `package` | Cargo release build / Rust source package | `out/audio/release/bof3-audio` / `out/bof3-audio-source.zip` |
 | `bin/harness audio index` / `query` / `map` / `extract` / `render` / `pack` / `verify` | invoke Rust audio operations; native `--help` describes supported inputs | selected output location |

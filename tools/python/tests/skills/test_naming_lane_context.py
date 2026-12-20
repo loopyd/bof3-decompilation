@@ -119,12 +119,12 @@ def test_naming_route_uses_installed_layout_parser_without_changing_other_profil
 
     commands = []
     monkeypatch.setattr(
-        agent, "exec_tool", lambda executable, args: commands.append(args)
+        agent, "exec_tool", lambda executable, args, *, env: commands.append(args)
     )
     agent.main(["cleanup", "naming-lane", TARGET, f"{TARGET}@0x80100004"])
     agent.main(["worker"])
-    assert commands[0][:2] == ["-m", "harness.commands.agent_context"]
-    assert commands[1][:3] == ["-S", "-m", "harness.commands.agent_context"]
+    assert commands[0][:2] == ["-m", "harness.context.cli"]
+    assert commands[1][:3] == ["-S", "-m", "harness.context.cli"]
 
 
 def test_packet_rejects_payload_identity_mismatch(tmp_path):

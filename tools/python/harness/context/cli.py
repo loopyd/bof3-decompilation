@@ -14,9 +14,7 @@ from ..domain.ids import FUNCTION_ID_HELP, parse_function_id
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="bin/harness agent context", description=__doc__
-    )
+    parser = argparse.ArgumentParser(prog="bin/harness context", description=__doc__)
     parser.add_argument(
         "role", nargs="?", default="agents", choices=sorted(PROFILES.names())
     )
@@ -25,6 +23,10 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="*",
         metavar="SCOPE",
         help=f"cleanup request tokens or {FUNCTION_ID_HELP}",
+    )
+    parser.add_argument(
+        "--section",
+        help="one role reference path to refill instead of repeating startup",
     )
     parser.add_argument(
         "--lead",
@@ -61,6 +63,10 @@ def _validate_arguments(
 ) -> None:
     args.function = None
     args.cleanup = None
+    if args.section is not None and (
+        args.scope or args.mode != "stable" or args.rename_to or args.lead
+    ):
+        parser.error("section refill requires a stable role without task arguments")
     if args.rename_to is not None:
         args.scope.extend(("->", args.rename_to[0]))
     if args.lead:
@@ -92,9 +98,6 @@ def _validate_arguments(
                 )
             except ValueError as error:
                 parser.error(str(error))
-        return
-    if _documented_placeholder(args.role, args.scope):
-        args.documented_placeholder = True
         return
     if args.rename_to is not None:
         parser.error("-> transport requires cleanup symbol or type mode")
@@ -155,6 +158,7 @@ def _run(args: argparse.Namespace) -> int:
             target=args.target_compatibility,
             mode=args.mode,
             cleanup=args.cleanup,
+            section=args.section,
         ),
         end="",
     )
@@ -194,14 +198,14 @@ def _documented_placeholder_usage(role: str) -> str:
             "naming-opportunity TARGET ID",
             "combiner-opportunity TARGET ID",
         ),
-        "reverse": ("bin/harness agent context reverse TARGET@0xADDRESS",),
-        "review": ("bin/harness agent context review TARGET@0xADDRESS",),
+        "reverse": ("bin/harness context reverse TARGET@0xADDRESS",),
+        "review": ("bin/harness context review TARGET@0xADDRESS",),
     }[role]
     lines = [
         "===== context prefill contract =====",
         "This invocation is a documented placeholder quoted verbatim from the .pi",
-        "agent files (bin/harness agent context cleanup CANONICAL_REQUEST... or",
-        "bin/harness agent context reverse|review SELECTOR). It is a documentation",
+        "agent files (bin/harness context cleanup CANONICAL_REQUEST... or",
+        "bin/harness context reverse|review SELECTOR). It is a documentation",
         "self-check, not a request: nothing was parsed and no target context is",
         "emitted. The owning agent substitutes one real canonical invocation:",
     ]

@@ -10,7 +10,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from harness.commands import agent_context
+from harness.context import cli as agent_context
 from harness.repository.memory import InMemoryCache
 from harness.context.base import PROFILES, ContextRequest, render_context
 from harness.repository.core import SqliteRepository
@@ -145,13 +145,13 @@ def test_agents_start_with_context_instruction_and_resolve_profiles() -> None:
         frontmatter = yaml.safe_load(text.split("---", 2)[1])
         assert frontmatter["name"] == name
         body = text.split("---", 2)[2].strip().splitlines()
-        assert body[0].startswith("Read the ")
-        assert f"bin/harness agent context {name}" in body[0]
-        assert "[$bof3-harness `agent context`]" in body[2]
+        assert body[0].startswith("Use assigned skills")
+        assert f"bin/harness context {name}` once before discovery" in body[0]
+        assert "[$bof3-harness `context`]" in body[2]
         assert "## Routing" in text or "| Task |" in text
         assert "bof3-harness/references" in text
         assert "\\`" not in text
-        assert "agent context" in text
+        assert "references/context.md#context" in text
         rendered = render_context(root, name)
         assert rendered.strip()
     assert agent_context.main(["bof3-cleaner"]) == 0

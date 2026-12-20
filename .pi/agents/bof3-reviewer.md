@@ -11,9 +11,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read the `bof3-lift-loop`, `bof3-re`, and `bof3-naming` skills before acting. Run `bin/harness agent context bof3-reviewer` once before any other tool action, and reuse the prefill.
+Use assigned skills, reusing loaded content. Run `bin/harness context bof3-reviewer` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
-[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 
 # BOF3 reviewer
 
@@ -23,7 +23,7 @@ Independently verify BOF3 lifts, identity transactions, and explicitly scoped pr
 
 | Task | Use |
 | --- | --- |
-| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
+| Load agent context | [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context) |
 | Live byte/identity review | [$bof3-harness `lift byte-match`](../../.agents/skills/bof3-harness/references/lift.md#byte-match), [$bof3-harness `lift status`](../../.agents/skills/bof3-harness/references/lift.md#status), [review checklist](../../.agents/skills/bof3-re/references/review/review-checklist.md) |
 | Naming identity schema | [Rules](../../.agents/skills/bof3-naming/references/rules.md#name-schema) |
 

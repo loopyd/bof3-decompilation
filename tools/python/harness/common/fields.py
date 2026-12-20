@@ -30,7 +30,7 @@ def _narrow(parser, action_name: str | None, action):
 def parser_for(domain: str, action_name: str | None, action):
     module = importlib.import_module(action.module)
     if action.module == "harness.commands.agent":
-        return importlib.import_module("harness.commands.agent_context").build_parser()
+        return importlib.import_module("harness.context.cli").build_parser()
     if action.entry == "build_main":
         return module.build_command_parser()
     if action.entry == "package_main":

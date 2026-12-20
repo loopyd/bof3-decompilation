@@ -20,7 +20,7 @@ HARNESS = "bin/harness"
 #: (``cc``, ``as``, ``ld``, ``ar``, ``nm``, ``objcopy``, ``objdump``,
 #: ``ranlib``, ``strip``, ``maspsx``, ``python-env``) are deliberately absent.
 TOOL_TOKENS: dict[str, tuple[str, ...]] = {
-    "agent-context": ("agent", "context"),
+    "agent-context": ("context",),
     "analysis-readiness": ("analysis", "readiness"),
     "asm-diff": ("lift", "asm-diff"),
     "asm-compare": ("lift", "asm-compare"),

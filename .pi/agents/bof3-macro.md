@@ -10,9 +10,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read the `bof3-lift-loop` and `bof3-macros` skills before acting. Run `bin/harness agent context bof3-macro` once before any other tool action, and reuse the prefill.
+Use assigned skills, reusing loaded content. Run `bin/harness context bof3-macro` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
-[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 
 # BOF3 macro
 
@@ -22,7 +22,7 @@ Merge one exact BOF3 lift into an existing macro, or report the measured candida
 
 | Task | Use |
 | --- | --- |
-| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
+| Load agent context | [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context) |
 | Inspect macro definitions and uses | [$bof3-harness `macros`](../../.agents/skills/bof3-harness/references/macros.md#macros) |
 | Stale index after lane edits | [Query fallback](../../.agents/skills/bof3-harness/references/analysis.md#query); [lane handoff](../../.agents/skills/bof3-macros/references/existing-abstractions.md#lane-handoff) |
 | Prove merged body | [$bof3-harness `lift gate`](../../.agents/skills/bof3-harness/references/lift.md#gate), [macro skill](../../.agents/skills/bof3-macros/SKILL.md) |

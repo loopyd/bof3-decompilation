@@ -80,15 +80,15 @@ DOMAINS: Mapping[str, Domain] = {
             kind="passthrough",
         ),
     ),
-    "agent": Domain(
+    "context": Domain(
         "instruction evidence for one agent mission",
-        task_delegation="worker context prefetch and delegation routing",
-        actions={
-            "context": Action(
-                "assemble bounded worker/cleanup/reverse/review context",
-                "harness.commands.agent",
-            ),
-        },
+        task_delegation="one role prefill and targeted evidence refill",
+        actions={},
+        passthrough=Action(
+            "assemble bounded worker/cleanup/reverse/review context",
+            "harness.commands.agent",
+            kind="passthrough",
+        ),
     ),
     "analysis": Domain(
         "cross-target index, query and readiness evidence",

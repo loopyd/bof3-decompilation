@@ -10,9 +10,9 @@ defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Read the `psx-emulator` skill before acting. Run `bin/harness agent context psx-emulator` once before any other tool action, and reuse the prefill.
+Use assigned skills, reusing loaded content. Run `bin/harness context psx-emulator` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
-[$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context)
+[$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 
 # PSX emulator
 
@@ -22,7 +22,7 @@ Execute scoped PS1 runtime evidence missions through the harness and PCSX-Redux 
 
 | Task | Use |
 | --- | --- |
-| Load agent context | [$bof3-harness `agent context`](../../.agents/skills/bof3-harness/references/agent.md#context) |
+| Load agent context | [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context) |
 | Runtime missions and captures | [$bof3-harness `runtime`](../../.agents/skills/bof3-harness/references/runtime.md#runtime), [emulator skill](../../.agents/skills/psx-emulator/SKILL.md) |
 
 ## Rules

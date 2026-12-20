@@ -123,7 +123,7 @@ The read-only cleanup context router selects the skill for one canonical request
 | `macro-opportunity TARGET ID` | `bof3-macros` |
 | `combiner-opportunity TARGET ID` | `bof3-combiner` |
 
-Pass one form to `bin/harness agent context cleanup`. The router validates a known
+Run `bin/harness context <role>` once at startup. For cleanup evidence, pipe `[{"context":{"role":"cleanup","scope":["MODE","TARGET","ID"]}}]` to `bin/harness`, replacing `scope` with the required tokens. The router validates a known
 target and printable opaque ID, retains that ID and loads the selected skill.
 It neither queries opportunities nor grants edit authority. The skill must check
 candidate existence, membership, freshness and the caller's scope. Canonical

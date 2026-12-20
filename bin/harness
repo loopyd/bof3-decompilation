@@ -22,7 +22,7 @@ missing_status=2
 missing_hint=''
 isolated=''
 case "$domain $action" in
-    "agent context")
+    "context "*)
         policy=agent
         isolated=-S
         ;;
@@ -89,7 +89,7 @@ case "$policy" in
         ;;
 esac
 
-if [ "$domain $action" = "agent context" ]; then
+if [ "$domain" = "context" ]; then
     # The bounded compatibility mode needs the ambient interpreter; the stable
     # default stays site-isolated. Both require a stdlib-only-capable Python.
     for arg in "$@"; do
