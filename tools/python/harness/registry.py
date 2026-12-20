@@ -35,7 +35,7 @@ DOMAINS: Mapping[str, Domain] = {
         task_delegation="progress page export and publishing",
         actions={},
         passthrough=Action(
-            "build progress pages or install the main-push hook",
+            "build progress pages or export reviewed public data",
             "harness.pages.cli",
             kind="passthrough",
         ),

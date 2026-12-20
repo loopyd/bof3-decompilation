@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
+import json
+import re
 import shutil
 from pathlib import Path
 
@@ -42,12 +45,36 @@ def prepare_index(root: Path, cache: Path) -> None:
 
 
 def build_site(
-    root: Path, output: Path, revision: str, cache: Path | None = None
+    root: Path,
+    output: Path,
+    revision: str,
+    cache: Path | None = None,
+    *,
+    public_inputs: str | None = None,
 ) -> None:
     if cache is not None:
         prepare_index(root, cache)
     output.mkdir(parents=True, exist_ok=True)
-    write_snapshot(root, output / "status.json", revision, media_root=cache)
+    if public_inputs is None:
+        write_snapshot(root, output / "status.json", revision, media_root=cache)
+    else:
+        if not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(
+            r"[0-9a-f]{64}", public_inputs
+        ):
+            raise ValueError("invalid publication revision or input digest")
+        with gzip.open(root / "web/public-status.json.gz", "rb") as stream:
+            payload = json.loads(stream.read(32 * 1024 * 1024 + 1))
+        if payload["inputs"] != public_inputs:
+            raise ValueError(
+                "stale public export: refresh with pages export from the source commit"
+            )
+        snapshot = payload["snapshot"]
+        if snapshot["schema"] != "bof3.decomp-status/v3" or not snapshot["targets"]:
+            raise ValueError("invalid public snapshot")
+        snapshot["revision"] = revision
+        (output / "status.json").write_text(
+            json.dumps(snapshot, separators=(",", ":")) + "\n", encoding="utf-8"
+        )
     for name in ASSETS:
         shutil.copyfile(root / "web" / name, output / name)
     index = output / "index.html"

@@ -2,28 +2,24 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
-build progress pages or install the main-push hook.
+build progress pages or export reviewed public data.
 
 Owner: `harness.pages.cli` entry `main` kind `passthrough`.
 
 Fields:
-- `command` (str, required, choices=build,preview,publish,pre-push,install-hook)
+- `command` (str, required, choices=build,preview,export)
 Subcommands:
 - `build`:
   - `revision` (str, required)
   - `output` (Path, required)
   - `cache` (Path)
+  - `public_inputs` (str)
 - `preview`:
   - `revision` (str, required)
   - `output` (Path, required)
-- `publish`:
+- `export`:
   - `revision` (str, required)
-  - `remote` (str, default='origin')
-- `pre-push`:
-  - `remote` (str, required)
-  - `url` (str, required)
-- `install-hook`:
-  - no fields
+  - `output` (Path, required)
 
 Request:
 

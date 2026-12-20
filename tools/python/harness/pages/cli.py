@@ -1,49 +1,47 @@
-"""Command-line interface for progress pages and the main-push hook."""
+"""Build progress pages or prepare a public export from local media."""
 
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
 from harness.pages.build import build_site
-from harness.pages.publish import PagesPublisher, build_revision, install_hook
+from harness.pages.publish import build_revision, export_public
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness pages")
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("build", "preview", "publish", "pre-push", "install-hook"):
+    for action in ("build", "preview", "export"):
         command = commands.add_parser(action)
         add_root_argument(command)
         command.set_defaults(handler=run)
-        if action in {"build", "preview", "publish"}:
-            command.add_argument("--revision", required=True, help="source commit")
-        if action in {"build", "preview"}:
-            command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--revision", required=True, help="source commit")
+        command.add_argument("--output", type=Path, required=True)
         if action == "build":
-            command.add_argument("--cache", type=Path)
-        if action == "publish":
-            command.add_argument("--remote", default="origin")
-        if action == "pre-push":
-            command.add_argument("remote")
-            command.add_argument("url")
+            inputs = command.add_mutually_exclusive_group()
+            inputs.add_argument("--cache", type=Path)
+            inputs.add_argument(
+                "--public-inputs", help="expected public export input digest"
+            )
     return parser
 
 
 def run(args) -> int:
     root = args.root.resolve()
-    if args.action == "install-hook":
-        install_hook(root)
-    elif args.action == "pre-push":
-        PagesPublisher(root=root, remote=args.remote).pre_push(sys.stdin)
-    elif args.action == "publish":
-        PagesPublisher(root=root, remote=args.remote).publish(args.revision)
-    elif args.action == "preview":
+    if args.action == "preview":
         build_revision(root, args.revision, args.output)
-    elif args.action == "build":
-        build_site(root, args.output, args.revision, args.cache)
+    elif args.action == "export":
+        export_public(root, args.revision, args.output)
+    else:
+        build_site(
+            root,
+            args.output,
+            args.revision,
+            args.cache,
+            public_inputs=args.public_inputs,
+        )
     return 0
 
 
