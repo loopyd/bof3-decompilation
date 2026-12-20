@@ -123,7 +123,9 @@ def _worker(request_path: Path) -> None:
     from harness.decomp.metadata import _claims
     from harness.domain.manifests import load_manifest_generation
     from harness.domain.registry import resolve_target_functions
-    from harness.match.asm_diff import match_target_source
+    from harness.common.io import repo_layout
+    from harness.match.asm_diff import AsmDiffRequest, run_asm_diff_one
+    from harness.match.grouped import compare_selected_members
     from harness.match.status_programs import StatusPrograms
     from harness.domain.functions import parse_function_records
     from harness.domain.tags import MATCH_TAG_RE, RESIDUAL_TAG_RE, STATUS_TAG_RE
@@ -213,6 +215,7 @@ def _worker(request_path: Path) -> None:
                     row["address"],
                     row["spelling"],
                     read_storage,
+                    manifests=manifests,
                 )
                 storage = data_bindings[key]
                 if storage.get("kind") == "textbin":
@@ -233,7 +236,6 @@ def _worker(request_path: Path) -> None:
                         )
         if request.get("prospective") and companions:
             from harness.build.support import compile_support
-            from harness.common.io import repo_layout
             from harness.match.support import capture_support_image
 
             for row in companions:
@@ -365,19 +367,41 @@ def _worker(request_path: Path) -> None:
                 raise ValueError(
                     f"preservation compilation failed for {path}: {reason}"
                 )
+        layout = repo_layout(root)
+        grouped_requests = {}
+        payloads = {}
         for function, resolved, source, member_inputs, claims, authored in members:
-            payload = match_target_source(
-                root,
-                manifest,
-                function.address,
-                resolved.source,
+            grouped = len(member_inputs["functions"]) > 1
+            comparison = AsmDiffRequest(
+                source_path=resolved.source,
+                address=function.address,
+                binary_path=root / manifest.binary,
+                load_address=manifest.load_address,
+                output_root=root / "out/asm-diff",
+                canonical_bindings=member_inputs["bindings"],
+                section_placements=manifest.section_placements.get(
+                    function.address, ()
+                ),
+                manifests={manifest.id.value: manifest},
+                diagnostics=True,
                 image_evidence=True,
                 preserve_partial_table=bool(
                     authored.status == "partial"
                     and source not in request.get("changed_sources", ())
-                    and len(member_inputs["functions"]) == 1
+                    and not grouped
                 ),
             )
+            if grouped:
+                grouped_requests.setdefault(source, []).append(comparison)
+            else:
+                payloads[function.address] = run_asm_diff_one(comparison, layout=layout)
+        for requests in grouped_requests.values():
+            compared = compare_selected_members(requests, layout=layout)
+            if set(compared) != {item.address for item in requests}:
+                raise ValueError("incomplete preservation group comparison")
+            payloads.update(compared)
+        for function, resolved, source, member_inputs, claims, authored in members:
+            payload = payloads[function.address]
             if resolved.source in logs:
                 log = Path(payload["outputs"]["build_log"])
                 if not log.exists():
@@ -443,7 +467,6 @@ def _worker(request_path: Path) -> None:
                         )
             if checks:
                 from dataclasses import asdict
-                from harness.common.io import repo_layout
                 from harness.match.callsites import prove_callsites
 
                 original = next(
