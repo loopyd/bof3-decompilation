@@ -104,7 +104,7 @@ def list_report(
     try:
         path = map_path(root, target)
         symbols = load_map(path)
-        functions, data = collect_symbol_debt(root, {target: manifest})
+        functions, data, embedded = collect_symbol_debt(root, {target: manifest})
         lines = {
             match.group(): number
             for number, text in enumerate(path.read_text().splitlines(), 1)
@@ -123,6 +123,8 @@ def list_report(
                     tokens_by_target=tokens_by_target,
                     kind=debt_kind,
                 )
+                if key in embedded:
+                    debt_kind = "address"
                 if debt_kind is None and not report.passed:
                     debt_kind = "schema"
                 if kind == "debt" and debt_kind is None and not size_words(symbol.name):
@@ -285,7 +287,7 @@ def _schema_findings(
     """Report every semantic name that breaks the naming grammar."""
     tokens_by_target = token_index(manifests) if tokens is None else tokens
     try:
-        functions, data = collect_symbol_debt(root, {target: manifest})
+        functions, data, _ = collect_symbol_debt(root, {target: manifest})
     except (OSError, ValueError):
         functions, data = set(), set()
     findings = []

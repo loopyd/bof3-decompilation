@@ -40,8 +40,7 @@ def _summaries(
                 for key, rows in debt_rows.items()
             }
         naming = {
-            "inventory_count": len(debt_rows.get("raw_functions", ()))
-            + len(debt_rows.get("raw_data", ())),
+            "inventory_count": len(set().union(*debt_rows.values())),
             "debt": {key: len(value) for key, value in debt_rows.items()},
         }
         if detail:

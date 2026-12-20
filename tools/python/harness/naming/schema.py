@@ -15,7 +15,9 @@ MAX_TOKENS = 4
 MAX_LENGTH = 48
 
 RAW_NAME_RE = re.compile(r"^(?:func|D)_[0-9A-F]{8}$")
-ADDRESS_SUFFIX_RE = re.compile(r"_[0-9A-F]{8}$")
+ADDRESS_RE = re.compile(
+    r"_[0-9a-f]{8}$|_?(?:0x)?(?:80[01]|1f8)[0-9a-f]{5}", re.IGNORECASE
+)
 TOKEN_RE = re.compile(r"[A-Z]+(?=[A-Z][a-z]|$)|[A-Z]?[a-z]+[0-9]*|[0-9]+")
 
 DENIED_CATEGORIES = frozenset({"func", "helper", "sub", "temp", "misc", "unknown"})
@@ -209,7 +211,7 @@ def name_report(
     skipped for an unresolved kind rather than guessed.
     """
     # The address tail is an identity claim, not part of the description.
-    tokens = name_tokens(ADDRESS_SUFFIX_RE.sub("", name))
+    tokens = name_tokens(ADDRESS_RE.sub("", name))
 
     found = set()
     # Underscore spellings are the data/API style; camelCase is the lift style.
@@ -231,7 +233,7 @@ def name_report(
             for token in tokens
         ):
             found.add("roman")
-    if ADDRESS_SUFFIX_RE.search(name):
+    if ADDRESS_RE.search(name):
         found.add("address")
     if any(
         token != "Scenario" and token.startswith(ARTIFACT_ROOTS) for token in tokens
@@ -256,7 +258,7 @@ def position_spelling(name: str) -> str | None:
     Only the ordinal and Roman rules apply: a filename has its own grammar, but a
     name that spells a position is refused wherever it appears.
     """
-    tokens = name_tokens(ADDRESS_SUFFIX_RE.sub("", name))
+    tokens = name_tokens(ADDRESS_RE.sub("", name))
     if any(token.casefold() in NUMBER_WORDS for token in tokens):
         return "ordinal"
     if any(

@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import time
+from uuid import uuid4
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
@@ -292,6 +293,10 @@ def run_operation(args: argparse.Namespace) -> int:
             # result for later preservation checks.
             try:
                 stage_start = time.monotonic()
+                if bundle.is_symlink():
+                    raise ValueError("refusing a symlinked naming capture")
+                if bundle.is_dir():
+                    bundle = bundle.with_name(f"{bundle.name}.retry-{uuid4().hex}")
                 capture = capture_pre(args.root, bundle, result)
                 timings["pre_capture"] = round(time.monotonic() - stage_start, 3)
             except (OSError, ValueError, KeyError, TypeError) as error:
@@ -315,10 +320,9 @@ def run_operation(args: argparse.Namespace) -> int:
             timings["stages"] = stage_timings()
             result["pre_capture"] = capture
             result["timings"] = timings
-            (bundle / "result.json").write_text(
-                json.dumps(result, indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
+            with (bundle / "result.json").open("x", encoding="utf-8") as receipt:
+                json.dump(result, receipt, indent=2, sort_keys=True)
+                receipt.write("\n")
         else:
             result["timings"] = timings
         if "members" in result:

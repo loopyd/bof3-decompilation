@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 from harness.domain.symbols import map_path
-from harness.naming.schema import size_words, is_raw_name, position_spelling
+from harness.naming.schema import ADDRESS_RE, size_words, is_raw_name, position_spelling
 from harness.domain.layout import parse_asm_directory, parse_splat_layout
 import yaml
 from harness.domain.manifests import TargetManifest
@@ -29,8 +29,6 @@ _MAP_ROW = re.compile(
 # no address suffix and no underscore. Identity lives in the map row, the Splat
 # row and the metadata, so an address in the name is debt, not identity.
 _SEMANTIC_FILE = re.compile(r"[a-z][A-Za-z0-9]*\.c")
-# A spelling that carries its own address, raw or semantic, is not a name.
-_ADDRESS_SUFFIX = re.compile(r"_[0-9A-F]{8}$")
 
 
 @dataclass(frozen=True)
@@ -43,6 +41,7 @@ class NamingDebt(HarnessRecord):
     # it carries no licence at all, so it keeps its own category.
     ordinal_names: frozenset[str] = frozenset()
     size_word_symbols: frozenset[str] = frozenset()
+    address_names: frozenset[str] = frozenset()
 
     def to_rows(self) -> dict[str, list[str]]:
         return {
@@ -52,6 +51,7 @@ class NamingDebt(HarnessRecord):
             "raw_data": sorted(self.raw_data),
             "ordinal_names": sorted(self.ordinal_names),
             "size_word_symbols": sorted(self.size_word_symbols),
+            "address_names": sorted(self.address_names),
         }
 
 
@@ -116,6 +116,7 @@ def source_file_debt(
         support = support_files(root, manifests)
     if path not in support and (
         not _SEMANTIC_FILE.fullmatch(path.name)
+        or ADDRESS_RE.search(path.stem)
         or position_spelling(path.stem) is not None
         or size_words(path.stem)
     ):
@@ -140,7 +141,7 @@ def collect_naming_debt(
         elif kind == "invalid_semantic_file":
             invalid_semantic_files.add(path.relative_to(root).as_posix())
 
-    raw_functions, raw_data = collect_symbol_debt(root, manifests)
+    raw_functions, raw_data, address_names = collect_symbol_debt(root, manifests)
     ordinal_names = collect_ordinal_debt(root, manifests)
     return NamingDebt(
         frozenset(raw_function_files),
@@ -149,13 +150,16 @@ def collect_naming_debt(
         raw_data,
         frozenset(ordinal_names),
         frozenset(collect_size_word_debt(root, manifests)),
+        address_names,
     )
 
 
 def collect_symbol_debt(
-    root: Path, manifests: dict[str, TargetManifest]
-) -> tuple[frozenset[str], frozenset[str]]:
-    """Collect raw map spellings without scanning authored source filenames."""
+    root: Path,
+    manifests: dict[str, TargetManifest],
+) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+    """Keep embedded addresses separate from proven function and data debt."""
+    address_names: set[str] = set()
     raw_functions: set[str] = set()
     raw_data: set[str] = set()
     for target in sorted(manifests):
@@ -169,10 +173,9 @@ def collect_symbol_debt(
             row = f"{target}:{name}"
             kind = classify_raw_symbol(name)
             if kind is None:
-                if _ADDRESS_SUFFIX.search(name):
-                    kind = "function"
-                else:
-                    continue
+                if ADDRESS_RE.search(name):
+                    address_names.add(row)
+                continue
             # Evidence beats spelling.  A raw row whose own Splat listing proves
             # the other kind is booked under the proven kind, so data ranges stop
             # being routed and counted as function naming debt (and vice versa).
@@ -193,7 +196,7 @@ def collect_symbol_debt(
             else:
                 raw_data.add(row)
 
-    return frozenset(raw_functions), frozenset(raw_data)
+    return frozenset(raw_functions), frozenset(raw_data), frozenset(address_names)
 
 
 def collect_size_word_debt(
