@@ -1317,6 +1317,7 @@ def verify_combined_edit(
     checked = set()
     declarations = defaultdict(set)
     header_declarations = defaultdict(dict)
+    incidental_headers = set()
     # Repeated header expansions revisit all names in a batch for each source.
     header_binding = lru_cache(maxsize=128)(_header_binding_address)
     verified_aliases = set()
@@ -1410,6 +1411,19 @@ def verify_combined_edit(
                     address = edited.get((phase, owner, binding))
                     site = unused_header_site(unit, binding)
                     peer = independent.get((owner, binding))
+                    if (
+                        site
+                        and address is None
+                        and peer is None
+                        and binding not in explicit_spellings
+                        and owner_bindings.get(owner, {}).get(binding) in addresses
+                    ):
+                        own = owner_bindings[owner][binding]
+                        if [
+                            a for a, labels in by_address.items() if binding in labels
+                        ] == [own]:
+                            peer = own
+                            incidental_headers.add((owner, own, original, *site))
                     if site and (address is not None or peer is not None):
                         header, line = site
                         if address is None:
@@ -1423,7 +1437,8 @@ def verify_combined_edit(
                                 )
                             if not content or state != headers["inputs"].get(header):
                                 raise ValueError(f"unverified peer header: {header}")
-                            checked.add((phase, owner, binding))
+                            if (owner, binding) in independent:
+                                checked.add((phase, owner, binding))
                         else:
                             inputs = planned.before if phase == "pre" else planned.after
                             if header not in headers["headers"] or not inputs.get(
@@ -1531,6 +1546,16 @@ def verify_combined_edit(
     for (owner, address, source, header, line), phases in header_declarations.items():
         if phases.keys() != {"pre", "post"}:
             raise ValueError(f"unpaired header declaration: {source} {header}:{line}")
+        if (owner, address, source, header, line) in incidental_headers and (
+            phases["pre"] != phases["post"]
+            or any(
+                (phase, owner, name, address) not in required
+                for phase, name in phases.items()
+            )
+        ):
+            raise ValueError(
+                f"unverified incidental declaration: {owner} {header}:{line}"
+            )
         if all(
             (phase, owner, name, address) not in required
             for phase, name in phases.items()
@@ -1755,6 +1780,7 @@ def verify_combined_edit(
                 raise ValueError(
                     f"local function alias lacks native proof: {source} {binding}"
                 )
+    missing_bindings = []
     for phase, owner, source, spelling, address in obligations:
         bindings = (
             proofs.get(owner, {})
@@ -1763,9 +1789,22 @@ def verify_combined_edit(
             .get(source, {})
         )
         if bindings.get(spelling) != address:
-            raise ValueError(
+            if (
+                spelling not in bindings
+                and spelling not in explicit_spellings
+                and source not in planned.before
+                and owner_bindings.get(owner, {}).get(spelling) == address
+                and (source, spelling, address) in proofs[owner]["exact_definitions"]
+            ):
+                continue
+            missing_bindings.append(
                 f"{phase} data consumer has no verified runtime or export binding: {owner} {source} {spelling} at 0x{address:08X}"
             )
+    if missing_bindings:
+        raise ValueError(
+            "; ".join(sorted(set(missing_bindings))[:12])
+            + f" ({len(missing_bindings)} findings)"
+        )
     _stage("verify_post", stage_start)
     proof = ProspectiveForeignEdit(
         planned.before,

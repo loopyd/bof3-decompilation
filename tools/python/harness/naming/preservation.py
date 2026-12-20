@@ -2997,8 +2997,27 @@ def verify_prospective_view(
             raise ValueError(
                 "prospective checkout changed before preservation completed"
             )
+
+        def exact_definitions(view):
+            definitions = set()
+            for row in view["records"]:
+                payload = row["payload"]
+                if not payload["exact_match"]:
+                    continue
+                address = int(payload["address"], 16)
+                if row["selector"] != f"{target}@{address:08x}":
+                    raise ValueError(
+                        "native definition identity differs from its selector"
+                    )
+                source = Path(payload["source"]).relative_to(root).as_posix()
+                definitions.add((source, payload["function"], address))
+            return definitions
+
         return {
             "records": outcomes,
+            "exact_definitions": sorted(
+                exact_definitions(pre) & exact_definitions(post)
+            ),
             "support_images": support,
             "data_bindings": data,
             "retained_references": {
