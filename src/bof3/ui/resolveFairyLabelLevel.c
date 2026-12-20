@@ -30,7 +30,7 @@ void resolveFairyLabelLevel(void) {
     if (level == 0) {
       fairyProgress[0] = 2;
     } else {
-      fairyProgress += 1;
+      fairyProgressScalarState += 1;
     }
   } else {
     name = getEquipRecordBase(state & 0xF,

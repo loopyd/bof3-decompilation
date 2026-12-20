@@ -15,5 +15,5 @@ extern void initFamilyStreamSlot(u8 index, u8 family); /* @source 0x8016728C */
 void requestStreamSlotProgress(void) {
   emiLoaderState = 0x20;
   initFamilyStreamSlot(D_80145024 & 0x7F, 0);
-  fairyProgress += 1;
+  fairyProgressScalarState += 1;
 }

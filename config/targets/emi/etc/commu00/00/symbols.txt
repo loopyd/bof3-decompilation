@@ -40,6 +40,7 @@ areaStatusCode = 0x801490A8;
 itemNameStrings = 0x801490D8;
 itemNameTerminator = 0x801490E4;
 applyMainLookupRecord = 0x8014DD3C;
+startFrontendAction = 0x80150224;
 sampleMapHeight = 0x8015477C;
 testSharedFlagBit = 0x8015B5D4;
 selectRouteResource = 0x8015BAC4;

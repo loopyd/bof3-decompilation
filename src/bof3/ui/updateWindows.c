@@ -48,8 +48,8 @@ void updateWindows(void) {
   }
 
   if (GAME_FRONT_WINDOW_PHASE != 0u) {
-    drawPromptPanels(secondary_active, GAME_FRONT_WINDOW_ALPHA_SECONDARY);
-    drawLabelGroup(26, 24, secondary_active, GAME_FRONT_WINDOW_ALPHA_SECONDARY);
-    drawLabelGroups(-6, 28, primary_active, GAME_FRONT_WINDOW_ALPHA_PRIMARY);
+    drawPromptPanels(secondary_active, GAME_FRONT_WINDOW_ALPHA_SECONDARY_LOW);
+    drawLabelGroup(26, 24, secondary_active, GAME_FRONT_WINDOW_ALPHA_SECONDARY_LOW);
+    drawLabelGroups(-6, 28, primary_active, GAME_FRONT_WINDOW_ALPHA_PRIMARY_LOW);
   }
 }

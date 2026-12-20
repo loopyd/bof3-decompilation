@@ -101,7 +101,7 @@ extern u8           fairyProgress[1];
  * scalar, which folds each access at the symbol address instead of
  * materializing the array base into a register.
  */
-extern u8           fairyProgress;
+extern u8           fairyProgressScalarState;
 /* @source 0x801448ED @kind bss: fairy slot index byte; indexes the slot handler table. */
 extern u8           fairySlotIndex;
 /* @source 0x801448F2 @kind unknown: byte stored as 1 once the commu00 mode-0x17 UI
