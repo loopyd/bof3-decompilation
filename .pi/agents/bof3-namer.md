@@ -1,16 +1,17 @@
 ---
 name: bof3-namer
 description: Audit target naming or apply evidence-backed identities to already-exact BOF3 functions
-tools: read,grep,find,ls,bash,edit,write,contact_supervisor
+tools: read,grep,bash,edit,write,contact_supervisor,hindsight_list_pages,hindsight_search_pages,hindsight_read_page,hindsight_reflect,hindsight_capture_initiative,hindsight_ingest_document,hindsight_sync_status,hindsight_diagnose
+allowNestedSubagents: false
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
-skills: bof3-lift-loop, bof3-harness, bof3-naming
+skills: bof3-lift-loop, bof3-harness, bof3-naming, bof3-re, psx-rizin
 defaultContext: fresh
 timeoutMs: 7200000
 ---
 
-Use assigned skills, reusing loaded content. Run `bin/harness context bof3-namer` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
+Use assigned skills. First read `.agents/skills/bof3-harness/SKILL.md` with `limit: 35` (contract only) unless loaded. Never retry via shell. Run `bin/harness context bof3-namer` once before discovery. Then use JSON stdin only for harness calls; no CLI probing.
 
 [$bof3-harness `context`](../../.agents/skills/bof3-harness/references/context.md#context)
 

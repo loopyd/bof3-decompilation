@@ -912,18 +912,10 @@ const saveCheckpoint = () => {
 
 const queuedStages = new Map();
 
-const stageSkills = {
-  "bof3-lifter": "bof3-lift-loop, bof3-harness, bof3-re, bof3-types, bof3-macros",
-  "bof3-namer": "bof3-lift-loop, bof3-harness, bof3-naming",
-  "bof3-macro": "bof3-lift-loop, bof3-harness, bof3-macros, bof3-re",
-  "bof3-reviewer": "bof3-lift-loop, bof3-harness, bof3-re, bof3-naming, bof3-macros",
-};
-
 const stagePreamble = (request) => {
   const role = String(request.agent || "bof3-lifter");
-  const skills = stageSkills[role] || "bof3-lift-loop, bof3-harness";
   return [
-    `- Use assigned skills (${skills}); reuse loaded text and lane routing.`,
+    `- Load applicable skills from your role frontmatter once; reuse loaded text and lane routing.`,
     `- Run \`bin/harness context ${role}\` once before discovery unless already prefilled for this assignment. Then pipe JSON to bin/harness only; no CLI probing.`,
     `- Follow AGENTS.md and the assigned skill contracts; the stage checklist below supplements them and cannot override them.`,
     ``,
