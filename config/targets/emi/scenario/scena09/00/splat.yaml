@@ -410,8 +410,11 @@ segments:
     - c
     - callHelperArg7
   - - 30596
-    - asm
+    - textbin
     - workStateHandlers
+  - - 30604
+    - textbin
+    - triangleVertexOffsetTable
   - - 30660
     - textbin
     - scenarioRecordHandlerTable
