@@ -24,7 +24,7 @@ def run(args: argparse.Namespace) -> int:
     manifest = load_target_manifests(layout.root).get(function.target.value)
     if manifest is None:
         raise ValueError(f"unknown target: {function.target.value}")
-    from harness.common.cli import resolve_function_selector
+    from harness.domain.selectors import resolve_function_selector
 
     _, _, source = resolve_function_selector(args.function)
     if source is None or not source.is_file():

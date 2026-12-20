@@ -17,7 +17,7 @@ from unittest.mock import patch
 import pytest
 from harness.analysis.engine import EngineIdentity, build_snapshot
 from harness.commands import permute
-from harness.common import cli as _common
+from harness.domain import selectors
 from harness.domain.ids import parse_function_id
 from harness.domain.layout import parse_splat_layout
 from harness.domain.registry import resolve_function
@@ -635,9 +635,9 @@ def test_lift_m2c_resolve_function_renamed_source(
     source_dir.mkdir(parents=True, exist_ok=True)
     renamed = source_dir / "initSelectionState.c"
     renamed.write_text("/* @source 0x801CE758 @behavior x */\n", encoding="utf-8")
-    monkeypatch.setattr(_common, "repo_layout", lambda: _layout(tmp_path))
+    monkeypatch.setattr(selectors, "repo_layout", lambda: _layout(tmp_path))
 
-    function, manifest, source = _common.resolve_function_selector(
+    function, manifest, source = selectors.resolve_function_selector(
         "exe/logo@0x801CE758"
     )
 
@@ -651,9 +651,9 @@ def test_lift_m2c_resolve_function_missing_source_is_none(
 ) -> None:
     _target(tmp_path)
     (tmp_path / "src" / "exe" / "logo").mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(_common, "repo_layout", lambda: _layout(tmp_path))
+    monkeypatch.setattr(selectors, "repo_layout", lambda: _layout(tmp_path))
 
-    _function, _manifest, source = _common.resolve_function_selector(
+    _function, _manifest, source = selectors.resolve_function_selector(
         "exe/logo@0x801CE758"
     )
 

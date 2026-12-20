@@ -293,7 +293,7 @@ def _resolve_and_run(args: argparse.Namespace) -> int:
         raise ValueError("TARGET@0xADDRESS is required")
     raw_source = str(args.source)
     if "@" in raw_source:
-        from harness.common.cli import resolve_function_selector
+        from harness.domain.selectors import resolve_function_selector
 
         function_id, _, args.source = resolve_function_selector(raw_source)
         if args.source is None:

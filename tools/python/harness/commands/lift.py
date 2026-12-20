@@ -12,17 +12,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from harness.common.cli import resolve_function_selector
+from harness.domain.selectors import resolve_function_selector
 from harness.common.process import ProcessCleanupError
 from harness.common.config import ActionInput, ActionOutput
 from harness.common.logging import emit_error, emit_json, emit_text
 
-from ..domain.ids import FUNCTION_ID_HELP, FunctionId
-from ..domain.manifests import TargetManifest
-from ..domain.tags import count_function_metadata
+from ..domain.ids import FUNCTION_ID_HELP
 from ..common.io import repo_layout
-from ..match.asm_diff import match_target_source
-from ..match.bundle import write_bundle
+from ..match.measurement import NativeMeasurement
 from ..common.output import add_detail_argument, resolve_detail
 from ._asm_diff_output import (
     format_asm_diff_llm,
@@ -30,40 +27,6 @@ from ._asm_diff_output import (
     format_asm_side_by_side,
 )
 from ._lift_m2c import run_m2c, run_m2ctx
-
-
-def _run_match(
-    function: FunctionId,
-    manifest: TargetManifest,
-    source: Path,
-    *,
-    diagnostics: bool,
-    image_evidence: bool = False,
-) -> dict[str, object]:
-    root = repo_layout().root
-    grouped = count_function_metadata(source.read_text(encoding="utf-8")) > 1
-    if grouped and image_evidence:
-        raise ValueError(
-            "function-image evidence requires an ordinary single-function source"
-        )
-    payload = match_target_source(
-        root,
-        manifest,
-        function.address,
-        source,
-        diagnostics=diagnostics,
-        image_evidence=image_evidence,
-    )
-    if diagnostics:
-        write_bundle(
-            root,
-            payload,
-            target=function.target.value,
-            directory=Path(payload["outputs"]["directory"]) / "asm-differ"
-            if grouped
-            else None,
-        )
-    return payload
 
 
 def _print_match(
@@ -133,24 +96,22 @@ def _print_match(
     return 0 if exact else 1
 
 
-def _require_lifted_source(function: FunctionId, source: Path | None) -> Path:
+def _measurement(selector: str) -> NativeMeasurement:
+    function, manifest, source = resolve_function_selector(selector)
     if source is None or not source.is_file():
         raise FileNotFoundError(
             f"lifted source does not exist for {function.target.value}@0x{function.address:08X}; "
             "generate and review it (a lift source must carry '@source' and "
             "'@behavior' metadata)"
         )
-    return source
+    return NativeMeasurement(
+        root=repo_layout().root, function=function, manifest=manifest, source=source
+    )
 
 
 def run_asm_diff(args: argparse.Namespace) -> int:
-    function, manifest, source = resolve_function_selector(args.function)
-    source = _require_lifted_source(function, source)
     return _print_match(
-        _run_match(
-            function,
-            manifest,
-            source,
+        _measurement(args.function).run(
             diagnostics=True,
             image_evidence=getattr(args, "image_evidence", False),
         ),
@@ -161,9 +122,7 @@ def run_asm_diff(args: argparse.Namespace) -> int:
 
 
 def run_asm_compare(args: argparse.Namespace) -> int:
-    function, manifest, source = resolve_function_selector(args.function)
-    source = _require_lifted_source(function, source)
-    payload = _run_match(function, manifest, source, diagnostics=True)
+    payload = _measurement(args.function).run(diagnostics=True)
     emit_text(
         format_asm_side_by_side(payload, root=repo_layout().root, context=args.context)
     )
@@ -171,13 +130,8 @@ def run_asm_compare(args: argparse.Namespace) -> int:
 
 
 def run_byte_match(args: argparse.Namespace) -> int:
-    function, manifest, source = resolve_function_selector(args.function)
-    source = _require_lifted_source(function, source)
     return _print_match(
-        _run_match(
-            function,
-            manifest,
-            source,
+        _measurement(args.function).run(
             diagnostics=False,
             image_evidence=getattr(args, "image_evidence", False),
         ),
@@ -187,8 +141,8 @@ def run_byte_match(args: argparse.Namespace) -> int:
 
 
 def run_promote(args: argparse.Namespace) -> int:
-    function, manifest, source = resolve_function_selector(args.function)
-    source = _require_lifted_source(function, source)
+    measurement = _measurement(args.function)
+    source = measurement.source
     candidate = Path(args.candidate).resolve()
     if not candidate.is_file():
         raise FileNotFoundError(f"candidate source does not exist: {candidate}")
@@ -209,7 +163,7 @@ def run_promote(args: argparse.Namespace) -> int:
         raise RuntimeError(
             f"candidate is not clang-format clean: {format_check.stderr}"
         )
-    payload = _run_match(function, manifest, source, diagnostics=True)
+    payload = measurement.run(diagnostics=True)
     result = _print_match(
         payload, json_output=args.json, bytes_only=False, detail=args.detail
     )

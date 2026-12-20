@@ -190,7 +190,7 @@ def test_no_semantic_name_collisions() -> None:
         "AnalysisSnapshot": {HARNESS / "analysis" / "snapshot.py"},
         "RizinProjectSpec": {HARNESS / "analysis" / "project.py"},
         "MatchStatusCache": {HARNESS / "match" / "status_cache.py"},
-        "resolve_function_selector": {HARNESS / "common" / "cli.py"},
+        "resolve_function_selector": {HARNESS / "domain" / "selectors.py"},
     }
     definitions: dict[str, set[Path]] = {}
     for path in HARNESS.rglob("*.py"):

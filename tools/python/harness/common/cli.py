@@ -10,8 +10,6 @@ from pathlib import Path
 from typing import Any, Callable, Generic, TypeVar
 
 from harness.common.process import ProcessCleanupError
-from harness.domain.ids import FunctionId
-from harness.domain.manifests import TargetManifest, load_target_manifests
 from harness.common.io import repo_layout
 from harness.common.logging import emit_error, emit_text
 
@@ -55,34 +53,6 @@ def register_check(
         return run
 
     return register
-
-
-def resolve_function_selector(
-    value: str,
-) -> tuple[FunctionId, TargetManifest, Path | None]:
-    """Return one known target and its authored source path, or None.
-
-    Facts come from the domain registry; this tuple shape is kept for
-    command ergonomics.  No path is fabricated for a missing source; callers
-    report the explicit absence.
-    """
-
-    return resolve_function_selectors([value])[0]
-
-
-def resolve_function_selectors(
-    values: Sequence[str],
-) -> list[tuple[FunctionId, TargetManifest, Path | None]]:
-    """Resolve one ordered group against a single current manifest inventory."""
-    from harness.domain.registry import resolve_function
-
-    root = repo_layout().root
-    manifests = load_target_manifests(root) if len(values) > 1 else None
-    results = []
-    for value in values:
-        resolved = resolve_function(root, value, manifests=manifests)
-        results.append((resolved.id, resolved.manifest, resolved.source))
-    return results
 
 
 def add_root_argument(

@@ -11,7 +11,7 @@ import argparse
 import re
 from pathlib import Path
 
-from harness.common.cli import resolve_function_selector
+from harness.domain.selectors import resolve_function_selector
 from harness.common.logging import emit_error, emit_json, emit_text
 
 from ..common.io import repo_layout

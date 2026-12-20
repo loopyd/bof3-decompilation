@@ -523,7 +523,7 @@ def test_run_concurrent_lock_raises(
 def test_main_resolves_target_address(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """TARGET@0xADDRESS is resolved through lift.resolve_function_selector and passed to run."""
+    """TARGET@0xADDRESS is resolved through the domain selector and passed to run."""
     _stub_tools(tmp_path)
     src = tmp_path / "src" / "exe" / "logo" / "func_801CE758.c"
     src.parent.mkdir(parents=True)
@@ -540,7 +540,7 @@ def test_main_resolves_target_address(
     )
 
     monkeypatch.setattr(
-        "harness.common.cli.resolve_function_selector",
+        "harness.domain.selectors.resolve_function_selector",
         lambda raw: (mock_id, mock_id.target, src),
     )
     monkeypatch.setattr(permute.fcntl, "flock", lambda fd, op: None)

@@ -13,10 +13,8 @@ import subprocess
 import time
 from pathlib import Path
 
-from harness.common.cli import (
-    resolve_function_selectors,
-    run_main,
-)
+from harness.common.cli import run_main
+from harness.domain.selectors import resolve_function_selectors
 from harness.common.process import ProcessCleanupError
 from harness.domain.ids import normalize_target_id, parse_function_id
 from harness.common.io import repo_layout
@@ -120,7 +118,7 @@ def _measure_native(selector: str, resolved) -> tuple[int, str, str]:
     second native pass.
     """
 
-    from harness.commands.lift import _run_match
+    from harness.match.measurement import NativeMeasurement
 
     function, manifest, source = resolved
     if source is None:
@@ -134,7 +132,12 @@ def _measure_native(selector: str, resolved) -> tuple[int, str, str]:
     failures = set()
     while True:
         try:
-            payload = _run_match(function, manifest, source, diagnostics=True)
+            payload = NativeMeasurement(
+                root=repo_layout().root,
+                function=function,
+                manifest=manifest,
+                source=source,
+            ).run(diagnostics=True)
         except ProcessCleanupError:
             raise
         except (OSError, RuntimeError, ValueError) as error:

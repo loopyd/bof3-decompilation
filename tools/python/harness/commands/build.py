@@ -7,7 +7,8 @@ from harness.common.paths import BUILD_ROOT, SOURCE_ROOT
 import argparse
 import shutil
 
-from harness.common.cli import resolve_function_selector, run_main
+from harness.common.cli import run_main
+from harness.domain.selectors import resolve_function_selector
 from harness.common.logging import emit_error, emit_text
 
 from ..build.operations import (
