@@ -112,8 +112,7 @@ Know what each gate covers before trusting it. [$bof3-harness `lift gate`](../..
 map check, splat, one native measurement per selector and a comparison of the
 declared `@status`/`@match` with that measurement: an exact claim that is not exact,
 a partial claim that measures exact, or a percentage off by more than 0.05 fails the
-gate. Grouped sources and an `@source` naming another selector report the claim as
-not compared. `source validate` checks claim shape and the linked diff without
+gate. Grouped selectors share one guarded compilation. The gate checks progress by member address and rejects missing or mismatched `@source`. `source validate` checks claim shape and the linked diff without
 compiling. Splat rejects a symbol name that two map layers define, even at one
 address, while `composed_map_findings` allows same-address override; the symbol
 check rejects the repeat too, because a map the harness accepts must also build.

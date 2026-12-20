@@ -457,11 +457,15 @@ def _object_key(root: Path, object_path: Path) -> str:
 def _run_grouped_misses(
     root: Path, items: list[_WorkItem], diff_runner: DiffRunner
 ) -> list[_Record]:
-    records = []
-    membership: dict[Path, set[int]] = {}
-    for _, source, address, _, _, _ in items:
-        membership.setdefault(source, set()).add(address)
-    for target, source, address, source_name, key, queued_manifest in items:
+    from harness.match.asm_diff import run_asm_diff_one
+    from harness.match.grouped import compare_selected_members
+
+    units: dict[Path, list[_WorkItem]] = {}
+    for item in items:
+        units.setdefault(item[1], []).append(item)
+    records = {}
+    for source, unit in units.items():
+        target, _, _, source_name, key, queued_manifest = unit[0]
         try:
             manifests = load_target_manifests(root)
             current = manifests.get(target)
@@ -476,34 +480,50 @@ def _run_grouped_misses(
             _validate_grouped_source(
                 root, source, current, attached, layout, expected, manifests
             )
+            addresses = [item[2] for item in unit]
             if (
                 len(attached) < 2
-                or {row.address for row in attached} != membership[source]
+                or len(attached) != len(unit)
+                or {row.address for row in attached} != set(addresses)
+                or any(item[0] != target or item[3:] != unit[0][3:] for item in unit)
             ):
                 raise ValueError("grouped worklist omits or changes an attached member")
-            request = _request_for_source(root, source, address, current)
-            result = diff_runner(request)
+            requests = [
+                _request_for_source(root, source, address, current)
+                for address in addresses
+            ]
+            if diff_runner is run_asm_diff_one:
+                results = compare_selected_members(requests, layout=repo_layout(root))
+            else:
+                results = {
+                    request.address: diff_runner(request) for request in requests
+                }
+            if set(results) != set(addresses):
+                raise ValueError("grouped comparison omitted a member")
             manifests = load_target_manifests(root)
             if (
                 _grouped_fingerprint(root, source, current, manifests) != key
                 or manifests.get(target) != queued_manifest
             ):
                 raise ValueError("grouped reviewed inputs changed during comparison")
-            records.append(
-                _batch_result(root, target, source, address, source_name, result)
-            )
+            for address in addresses:
+                records[source, address] = _batch_result(
+                    root, target, source, address, source_name, results[address]
+                )
         except ProcessCleanupError:
             raise
         except (OSError, RuntimeError, ValueError) as error:
-            records.append(
-                _invalid_record(root, target, source, _failure_detail(error), address)
-            )
+            for item in unit:
+                records[source, item[2]] = _invalid_record(
+                    root, target, source, _failure_detail(error), item[2]
+                )
+    if not units:
+        return []
     drift = {}
-    for target, source, _, _, key, queued_manifest in items:
-        if source in drift:
-            continue
+    manifests = load_target_manifests(root)
+    for source, unit in units.items():
+        target, _, _, _, key, queued_manifest = unit[0]
         try:
-            manifests = load_target_manifests(root)
             if (
                 _grouped_fingerprint(root, source, queued_manifest, manifests) != key
                 or manifests.get(target) != queued_manifest
@@ -516,8 +536,8 @@ def _run_grouped_misses(
     return [
         _invalid_record(root, target, source, drift[source], address)
         if source in drift
-        else record
-        for (target, source, address, _, _, _), record in zip(items, records)
+        else records[source, address]
+        for target, source, address, _, _, _ in items
     ]
 
 

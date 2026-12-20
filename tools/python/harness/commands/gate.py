@@ -110,34 +110,23 @@ def _evidence_line(payload: dict) -> str:
     )
 
 
-def _measure_native(selector: str, resolved) -> tuple[int, str, str]:
-    """One in-process native measurement yielding both the diff and byte match.
-
-    Returns ``(returncode, output_text, byte_status)`` where ``byte_status`` is
-    ``MATCH`` or ``DIFFER`` so the caller can report the byte-match gate without a
-    second native pass.
-    """
-
+def _measure_unit(unit) -> dict[int, tuple[int, str, str]]:
+    """Measure one unit, preserving the selector order in the caller's report."""
     from harness.match.measurement import NativeMeasurement
 
-    function, manifest, source = resolved
-    if source is None:
-        return (
-            1,
-            f"error: no authored source for {selector} (lifted source does not exist)\n",
-            "N/A",
-        )
+    function, manifest, source = unit[0]
+    functions = list(dict.fromkeys(row[0] for row in unit))
 
     attempt = 1
     failures = set()
     while True:
         try:
-            payload = NativeMeasurement(
+            results = NativeMeasurement(
                 root=repo_layout().root,
                 function=function,
                 manifest=manifest,
                 source=source,
-            ).run(diagnostics=True)
+            ).measure_unit(functions)
         except ProcessCleanupError:
             raise
         except (OSError, RuntimeError, ValueError) as error:
@@ -152,44 +141,41 @@ def _measure_native(selector: str, resolved) -> tuple[int, str, str]:
                 attempt += 1
                 time.sleep(3)
                 continue
-            return 1, f"error: {text}\n", "N/A"
+            return {item.address: (1, f"error: {text}\n", "N/A") for item in functions}
+        break
+    from harness.domain.functions import collect_lift_metadata
+
+    reports = {}
+    try:
+        claims = collect_lift_metadata(source.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return {item.address: (1, f"metadata: {error}\n", "N/A") for item in functions}
+    for function in functions:
+        payload = results[function.address]
         byte_status = "MATCH" if payload.get("byte_match") else "DIFFER"
         status = "MATCH" if payload.get("exact_match") else "DIFF"
         line = f"{status} {function.value} {_evidence_line(payload)}\n"
-        note, metadata_rc = _metadata_findings(source, function.address, payload)
+        note, metadata_rc = _metadata_findings(claims.get(function.address), payload)
         native_rc = 0 if payload.get("exact_match") else 1
-        return (native_rc or metadata_rc), line + note, byte_status
+        reports[function.address] = (native_rc or metadata_rc), line + note, byte_status
+    return reports
 
 
 _METADATA_MATCH_TOLERANCE = 0.05
 
 
-def _metadata_findings(source: Path, address: int, payload: dict) -> tuple[str, int]:
-    """Compare the declared progress tags with the measurement just taken.
+def _metadata_findings(text: str | None, payload: dict) -> tuple[str, int]:
+    """Check the selected member's attached progress against its live measurement."""
+    from harness.domain.tags import parse_progress_tags
 
-    Returns one report line and a return code: 1 when the declaration contradicts
-    the measurement, 0 when it agrees or cannot be attributed to this selector.
-    """
-
-    from harness.domain.tags import parse_progress_tags, parse_source_tag
-
-    text = source.read_text(encoding="utf-8")
+    if text is None:
+        return "metadata: no attached @source for this selector\n", 1
     try:
-        declared_address = parse_source_tag(text)
         progress = parse_progress_tags(text)
     except ValueError as error:
-        message = str(error)
-        if "multiple function metadata blocks" in message:
-            return f"metadata: not compared ({message})\n", 0
-        return f"metadata: {message}\n", 1
+        return f"metadata: {error}\n", 1
     if progress is None:
         return "metadata: no @status/@match/@residual declared\n", 0
-    if declared_address is not None and declared_address != address:
-        return (
-            "metadata: not compared (@source 0x"
-            f"{declared_address:08X} does not name this selector)\n",
-            0,
-        )
 
     declared_status, declared_match, _residual = progress
     measured_exact = bool(payload["exact_match"])
@@ -334,9 +320,15 @@ def _run(args: argparse.Namespace) -> int:
     current = resolve_function_selectors(selectors)
     if current != resolved:
         raise ValueError("selector membership changed during target metadata checks")
-    for selector, member in zip(selectors, current, strict=True):
+    units = {}
+    for member in current:
+        units.setdefault(member[2], []).append(member)
+    reports = {}
+    for selector, (function, _, source) in zip(selectors, current, strict=True):
         emit_text(f"== asm-diff {selector} ==")
-        native_rc, output, byte_status = _measure_native(selector, member)
+        if source not in reports:
+            reports[source] = _measure_unit(units[source])
+        native_rc, output, byte_status = reports[source][function.address]
         emit_text(output.rstrip())
         emit_text(f"== byte-match {selector} ==\n{byte_status} (single measurement)")
         if native_rc:
