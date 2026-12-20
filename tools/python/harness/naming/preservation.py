@@ -850,9 +850,9 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
         str(root),
     ]
     # Keep build outputs and receipt quarantine on one mount so atomic retention
-    # can rename between them. Other repository roots remain read-only bindings.
+    # can rename between them. Never mount transient AWS credential state.
     for child in sorted(root.iterdir()):
-        if child.name not in ("build", "out"):
+        if child.name not in ("build", "out", ".aws"):
             command.extend(("--ro-bind", str(child), str(child)))
     for name in ("binaries", "catalog", "index"):
         child = root / OUT_ROOT / name
