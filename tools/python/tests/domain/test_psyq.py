@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import zipfile
 
-from harness.commands.setup import _staged_psyq_member
+from harness.toolchain.requirements import staged_psyq_member
 from harness.commands.symbols import main as symbols_main
 from harness.analysis.psyq.signature_calls import PsyqSignatureCalls
 from harness.analysis.psyq.signatures import PsyqSignatures
@@ -24,8 +24,8 @@ def test_staged_psyq_member_resolves_converted_obj_name(tmp_path: Path) -> None:
     converted.parent.mkdir(parents=True)
     converted.touch()
 
-    assert _staged_psyq_member(tmp_path, "psyq/4.7/libsnd/VM_NOWOF.OBJ") == converted
-    assert _staged_psyq_member(tmp_path, "psyq/4.7/libcard/END.OBJ") == (
+    assert staged_psyq_member(tmp_path, "psyq/4.7/libsnd/VM_NOWOF.OBJ") == converted
+    assert staged_psyq_member(tmp_path, "psyq/4.7/libcard/END.OBJ") == (
         tmp_path / "toolchains/psyq/4.7/libcard/END.OBJ"
     )
 

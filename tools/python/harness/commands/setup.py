@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-from harness.common.paths import OUT_ROOT, TARGETS_ROOT, TARGET_MANIFEST_NAME
+from harness.common.paths import OUT_ROOT
 
 import argparse
-import contextlib
-import io
 import subprocess
 import tempfile
 import tomllib
@@ -24,8 +22,8 @@ from harness.common.cli import (
 from harness.common.logging import emit_text
 
 from ..domain.manifests import load_target_manifests
-from ..emi.catalog import load_catalog
-from ..emi.catalog_bootstrap import materialize_reviewed_targets
+from ..build.database import CompilationDatabase
+from ..build.images import TargetImages
 from ..emi.operations import ArchiveTransfer
 from ..common.io import RepoLayout, repo_layout
 from ..toolchain import managed_lifecycle
@@ -35,19 +33,7 @@ from ..toolchain.disc import DiscToolchain, find_disc_set
 from ..toolchain.gcc_variants import check_host_compatible, load_variants
 from ..toolchain.psyq import PsyqToolchain
 from ..toolchain.pcsx import PcsxReduxToolchain
-from .binaries import materialize_executables
-from .compile_commands import run as write_compile_commands
-
-REQUIRED_TOOLS = (
-    "bin/as",
-    "bin/ld",
-    "bin/ar",
-    "bin/nm",
-    "bin/objcopy",
-    "bin/objdump",
-    "bin/ranlib",
-    "bin/strip",
-)
+from ..toolchain.requirements import REQUIRED_TOOLS, psyq_members
 
 
 @dataclass
@@ -128,28 +114,7 @@ def _extract_and_materialize(root: Path, cue: Path, *, force: bool) -> None:
         extracted_dir=root / OUT_ROOT / "extracted",
         raw_emi_dir=root / OUT_ROOT / "extracted",
     ).unpack()
-    materialize_executables(root, force=force)
-    materialize_reviewed_targets(root=root, catalog=load_catalog(root))
-
-
-def _staged_psyq_member(root: Path, member: str) -> Path:
-    path = root / "toolchains" / member
-    if path.is_file() or path.suffix.upper() != ".OBJ":
-        return path
-    converted = path.with_name(path.stem.lower() + ".o")
-    return converted if converted.is_file() else path
-
-
-def _psyq_47_members(root: Path) -> list[Path]:
-    members: set[Path] = set()
-    for manifest in (root / TARGETS_ROOT).rglob(TARGET_MANIFEST_NAME):
-        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-        for library in data.get("psyq", {}).get("libraries", {}).values():
-            for member in library.get("members", []):
-                path = Path(member)
-                if path.parts[:2] == ("psyq", "4.7"):
-                    members.add(_staged_psyq_member(root, member))
-    return sorted(members)
+    TargetImages(root=root.resolve(), force=force).materialize()
 
 
 def verify_setup(root: Path) -> None:
@@ -181,16 +146,17 @@ def verify_setup(root: Path) -> None:
     cue, tracks = find_disc_set(layout.external_inputs_dir)
     if not tracks or not all(track.is_file() for track in tracks):
         raise FileNotFoundError(f"incomplete BIN/CUE set: {cue}")
+    manifests = load_target_manifests(root)
     missing_images = [
         str(manifest.binary)
-        for manifest in load_target_manifests(root).values()
+        for manifest in manifests.values()
         if not (root / manifest.binary).is_file()
     ]
     if missing_images:
         raise FileNotFoundError("missing target images: " + ", ".join(missing_images))
     missing_members = [
         str(path.relative_to(root))
-        for path in _psyq_47_members(root)
+        for path in psyq_members(root, manifests.values())
         if not path.is_file()
     ]
     if missing_members:
@@ -266,9 +232,7 @@ def _tools(state: SetupState) -> str:
 
 @register_check("compile commands", TASKS)
 def _compile_commands(state: SetupState) -> str:
-    with contextlib.redirect_stdout(io.StringIO()):
-        write_compile_commands(argparse.Namespace(root=state.root))
-    return "compile_commands.json"
+    return CompilationDatabase(state.layout).write().name
 
 
 @register_check("target images", TASKS)

@@ -28,7 +28,7 @@ from ..toolchain.disc import DiscToolchain
 from ..toolchain.psyq import PsyqToolchain
 from ..toolchain.pcsx import PcsxReduxToolchain
 from ..toolchain.sdl import SdlToolchain
-from .setup import REQUIRED_TOOLS, _psyq_47_members
+from ..toolchain.requirements import REQUIRED_TOOLS, psyq_members
 
 TASKS: list[Check[Path]] = []
 
@@ -66,7 +66,7 @@ def _toolchain(root: Path) -> str:
 def _psyq(root: Path) -> str:
     layout = repo_layout(root)
     PsyqToolchain(layout).verify()
-    members = _psyq_47_members(root)
+    members = psyq_members(root, load_target_manifests(root).values())
     _require(root, tuple(members))
     return f"headers, libraries, {len(members)} reviewed members"
 
