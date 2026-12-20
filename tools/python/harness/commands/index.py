@@ -38,9 +38,9 @@ def run(args: argparse.Namespace) -> int:
     remaining = [
         target
         for target in stale
-        if not status(
-            root, target, manifest=manifests[target], manifests=manifests
-        )["fresh"]
+        if not status(root, target, manifest=manifests[target], manifests=manifests)[
+            "fresh"
+        ]
     ]
     if remaining:
         raise ValueError(

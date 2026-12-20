@@ -375,9 +375,7 @@ def select_configured_compiler(root: Path, compiler_id: str | None) -> Path:
     layout = repo_layout(root)
     if compiler_id is None:
         return layout.gcc272_psx_root / "gcc"
-    catalog = read_file(
-        root, COMPILER_VARIANTS_RELATIVE, max_bytes=16 * 1024 * 1024
-    )
+    catalog = read_file(root, COMPILER_VARIANTS_RELATIVE, max_bytes=16 * 1024 * 1024)
     variant = select_variant(parse_variants(catalog.decode("utf-8")), compiler_id)
     check_host_compatible(variant.host)
     return variant.install_path(layout) / variant.executable_relpath

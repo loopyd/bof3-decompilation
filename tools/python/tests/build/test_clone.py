@@ -15,7 +15,7 @@ from harness.match.clone import (
     wire_symbols_text,
 )
 
-REPRESENTATIVE = '''#include "bof3/bof3.h"
+REPRESENTATIVE = """#include "bof3/bof3.h"
 
 /* @source 0x801AAAAA
  * @behavior clears a shared work byte.
@@ -27,7 +27,7 @@ void clearSharedWorkCells(void) {
   D_80143FC8[0] = 0;
   helperThing();
 }
-'''
+"""
 
 SYMBOLS = {
     "clearSharedWorkCells": 0x801AAAAA,
@@ -109,9 +109,7 @@ def test_generate_clone_source_declines_unresolved_external() -> None:
 
 def test_generate_clone_source_requires_a_source_tag() -> None:
     with pytest.raises(CloneUnsupported, match="@source"):
-        generate_clone_source(
-            "void f(void) {\n}\n", clone_address=0x801F0A28
-        )
+        generate_clone_source("void f(void) {\n}\n", clone_address=0x801F0A28)
 
 
 def test_generate_clone_source_rejects_a_non_identifier_name() -> None:
@@ -135,7 +133,9 @@ def test_wire_splat_text_requires_exactly_one_matching_row() -> None:
 
 def test_wire_symbols_text_renames_the_row() -> None:
     assert (
-        wire_symbols_text("func_801D3978 = 0x801D3978;\n", 0x801D3978, "clearQueuedSlot")
+        wire_symbols_text(
+            "func_801D3978 = 0x801D3978;\n", 0x801D3978, "clearQueuedSlot"
+        )
         == "clearQueuedSlot = 0x801D3978;\n"
     )
 
@@ -154,7 +154,7 @@ def test_wire_manifest_text_prefers_a_nonempty_sources_list() -> None:
 def test_wire_manifest_text_falls_back_to_support_sources() -> None:
     text = 'sources = []\nsupport_sources = [\n    "a.c",\n]\n'
     out = wire_manifest_text(text, "src/bof3/battle/x.c")
-    assert 'sources = []' in out
+    assert "sources = []" in out
     assert 'support_sources = [\n    "src/bof3/battle/x.c",' in out
 
 
@@ -216,7 +216,16 @@ def test_apply_restores_every_wired_file_on_gate_failure(tmp_path, monkeypatch) 
     )
     report: dict = {}
     assert (
-        cli._apply(tmp_path, representative, target, _Manifest(), 0x80000010, plan, report, args)
+        cli._apply(
+            tmp_path,
+            representative,
+            target,
+            _Manifest(),
+            0x80000010,
+            plan,
+            report,
+            args,
+        )
         == 1
     )
     assert report["status"] == "reverted"
@@ -270,10 +279,19 @@ def test_apply_keeps_the_wiring_when_the_gate_passes(tmp_path, monkeypatch) -> N
     )
     report: dict = {}
     assert (
-        cli._apply(tmp_path, representative, target, _Manifest(), 0x80000010, plan, report, args)
+        cli._apply(
+            tmp_path,
+            representative,
+            target,
+            _Manifest(),
+            0x80000010,
+            plan,
+            report,
+            args,
+        )
         == 0
     )
     assert report["status"] == "exact"
     assert "func_80000010 = 0x80000010;" in (config / "symbols.txt").read_text()
     assert (representative.parent / "func_80000010.c").is_file()
-    assert 'src/bof3/x/func_80000010.c' in (config / "target.toml").read_text()
+    assert "src/bof3/x/func_80000010.c" in (config / "target.toml").read_text()

@@ -129,9 +129,7 @@ def collect_naming_debt(
     for path in paths:
         if claimed_only and not path.is_file():
             continue
-        kind = source_file_debt(
-            root, path, manifests, support_parents=support_parents
-        )
+        kind = source_file_debt(root, path, manifests, support_parents=support_parents)
         if kind == "raw_function_file":
             raw_function_files.add(path.relative_to(root).as_posix())
         elif kind == "invalid_semantic_file":
@@ -160,9 +158,7 @@ def collect_symbol_debt(
         if not path.is_file():
             continue
         splat = root / manifests[target].splat
-        asm_directory = (
-            parse_asm_directory(root, splat) if splat.is_file() else None
-        )
+        asm_directory = parse_asm_directory(root, splat) if splat.is_file() else None
         for match in _MAP_ROW.finditer(path.read_text(encoding="utf-8")):
             name = match.group("name")
             row = f"{target}:{name}"
@@ -179,9 +175,7 @@ def collect_symbol_debt(
             # naming/data owners; this only stops the kind from being inherited
             # from a name that the target's own artifact contradicts.
             proven = (
-                boundary_kind_evidence(
-                    root, target, name, asm_directory=asm_directory
-                )
+                boundary_kind_evidence(root, target, name, asm_directory=asm_directory)
                 if asm_directory is not None
                 else None
             )

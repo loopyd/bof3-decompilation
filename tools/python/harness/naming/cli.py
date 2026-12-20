@@ -303,9 +303,7 @@ def run_operation(args: argparse.Namespace) -> int:
                     suffix = 1
                     while failed.exists():
                         suffix += 1
-                        failed = bundle.with_name(
-                            f"{bundle.name}.lease-busy-{suffix}"
-                        )
+                        failed = bundle.with_name(f"{bundle.name}.lease-busy-{suffix}")
                     bundle.rename(failed)
                 raise
             timings["apply"] = round(time.monotonic() - stage_start, 3)
