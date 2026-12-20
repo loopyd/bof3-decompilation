@@ -25,17 +25,18 @@ def sccs(nodes: list[str], edges: dict[str, set[str]]) -> list[list[str]]:
     for root in sorted(nodes):
         if root in visited:
             continue
-        visited.add(root)
         stack = [(root, False)]
         while stack:
             node, finished = stack.pop()
             if finished:
                 order.append(node)
                 continue
+            if node in visited:
+                continue
+            visited.add(node)
             stack.append((node, True))
             for callee in sorted(edges.get(node, ()), reverse=True):
                 if callee not in visited:
-                    visited.add(callee)
                     stack.append((callee, False))
     assigned: set[str] = set()
     result: list[list[str]] = []

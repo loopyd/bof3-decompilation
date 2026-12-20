@@ -128,6 +128,8 @@ def candidate_exclusion(root: Path, row: dict[str, Any], *, context=None) -> str
         return "not_reviewed_code_boundary"
     offset = address - manifest.load_address
     size = row["size"]
+    if offset < 0 or size < 0 or offset + size > image_size:
+        return "boundary_outside_binary"
     with binary.open("rb") as handle:
         handle.seek(offset)
         payload = handle.read(size)
@@ -171,6 +173,7 @@ def priority_rows(
     unlifted: bool = False,
     function: str | None = None,
     root: Path | None = None,
+    manifests: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     def cost(row: dict[str, Any], name: str) -> int:
         value = row[name]
@@ -178,7 +181,8 @@ def priority_rows(
 
     payload = function_metrics(connection, target)
     if root is not None:
-        manifests = load_target_manifests(root)
+        if manifests is None:
+            manifests = load_target_manifests(root)
         sdk_cache: dict[str, frozenset[int]] = {}
         contexts = {
             owner: load_candidate_context(

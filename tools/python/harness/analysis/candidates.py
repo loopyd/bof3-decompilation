@@ -1,54 +1,29 @@
-"""Screened lift candidates for one target or a cross-target batch.
-
-Ranking and screening are analysis facts, not command policy, so the commands
-that expose them stay thin adapters. A candidate survives when its address is
-unclaimed, its original bytes carry no ``div``/``break`` trap, its head is not an
-in-payload pointer run, and the SDK map does not already own the address.
-"""
+"""Screen ranked candidates against current target claims and original payloads."""
 
 from __future__ import annotations
 
-from harness.common.paths import OUT_ROOT, TARGETS_ROOT, TARGET_MANIFEST_NAME
-
-import json
-import re
-import subprocess
 from pathlib import Path
+from struct import iter_unpack
 
-from harness.common.commands import command_at
+from harness.analysis.index import connect
+from harness.analysis.priority import priority_rows
 from harness.domain.claims import collect_manifest_source_addresses
-from harness.domain.registry import lookup_target_manifest
-from harness.common.logging import emit_error
+from harness.domain.ids import normalize_target_id
+from harness.domain.manifests import load_target_manifests
 from harness.domain.sdk_map import load_sdk_map, sdk_map_path
 
-_DIV_FUNCTS = {0x1A, 0x1B}
-_BREAK_FUNCT = 0x0D
+_TRAPS = {0x1A, 0x1B, 0x0D}
 _MAX_SCREEN_POOL = 512
 _HEAD_WORDS = 7
 _HEAD_POINTERS = 3
 
 
-def load_address(root: Path, target: str) -> int | None:
-    """Read the target's configured load address without a full manifest parse."""
-    manifest = root / TARGETS_ROOT / target / TARGET_MANIFEST_NAME
-    if not manifest.is_file():
-        return None
-    match = re.search(
-        r"^\s*load_address\s*=\s*(0x[0-9A-Fa-f]+|\d+)",
-        manifest.read_text(encoding="utf-8"),
-        re.MULTILINE,
-    )
-    return None if match is None else int(match.group(1), 0)
-
-
 def has_trap(payload: bytes) -> bool:
-    for offset in range(0, len(payload) - 3, 4):
-        word = int.from_bytes(payload[offset : offset + 4], "little")
-        opcode = word >> 26
-        funct = word & 0x3F
-        if opcode == 0 and (funct in _DIV_FUNCTS or funct == _BREAK_FUNCT):
-            return True
-    return False
+    aligned = payload[: len(payload) // 4 * 4]
+    return any(
+        word >> 26 == 0 and word & 0x3F in _TRAPS
+        for (word,) in iter_unpack("<I", aligned)
+    )
 
 
 def candidate_address(row: dict) -> int:
@@ -56,165 +31,119 @@ def candidate_address(row: dict) -> int:
     return value if isinstance(value, int) else int(value, 0)
 
 
-def claimed_addresses(root: Path, target: str) -> set[int]:
-    """Read current function claims owned by this target, not other overlays."""
-    manifest = lookup_target_manifest(root, target)
-    if manifest is None:
-        raise ValueError(f"unknown target: {target}")
-    return {address for _, address in collect_manifest_source_addresses(root, manifest)}
+class CandidatePool:
+    """Share a validated manifest generation and repository across a selection."""
 
+    def __init__(self, root: Path, manifests, repository) -> None:
+        self.root = root
+        self.manifests = manifests
+        self.repository = repository
 
-def drop_claimed(rows: list[dict], claimed: set[int]) -> list[dict]:
-    if not claimed:
-        return rows
-    return [row for row in rows if candidate_address(row) not in claimed]
+    def ranked(self, target: str | None, limit: int) -> list[dict]:
+        return priority_rows(
+            self.repository,
+            target=target,
+            command="quick-wins",
+            limit=limit,
+            unlifted=True,
+            root=self.root,
+            manifests=self.manifests,
+        )
 
+    def screen(self, target: str, limit: int) -> tuple[list[dict], int]:
+        if target not in self.manifests or not self.repository.known_target(target):
+            raise ValueError(f"unknown target: {target}")
+        manifest = self.manifests[target]
+        claimed = {
+            address
+            for _, address in collect_manifest_source_addresses(self.root, manifest)
+        }
+        rows = self.ranked(target, _MAX_SCREEN_POOL)
+        if not rows:
+            return [], 0
+        data = (self.root / manifest.binary).read_bytes()
+        survivors = []
+        scanned = 0
+        requested = min(max(1, limit), _MAX_SCREEN_POOL)
+        while True:
+            for row in rows[scanned:requested]:
+                address = candidate_address(row)
+                if address in claimed:
+                    continue
+                offset = address - manifest.load_address
+                end = offset + row["size"]
+                if offset < 0 or end > len(data) or end <= offset:
+                    raise ValueError(f"candidate outside payload: {row['id']}")
+                if not has_trap(data[offset:end]):
+                    survivors.append({**row, "trap_screened": True})
+            scanned = min(requested, len(rows))
+            if survivors or scanned == len(rows):
+                return survivors, scanned
+            requested = min(requested * 2, _MAX_SCREEN_POOL)
 
-def trap_screen(root: Path, rows: list[dict]) -> list[dict]:
-    survivors: list[dict] = []
-    load_cache: dict[str, int | None] = {}
-    for row in rows:
-        target = row["target"]
-        if target not in load_cache:
-            load_cache[target] = load_address(root, target)
-        load = load_cache[target]
-        binary = root / OUT_ROOT / "binaries" / f"{target}.bin"
-        if load is None or not binary.is_file():
-            survivors.append({**row, "trap_screened": False})
-            continue
-        offset = candidate_address(row) - load
-        data = binary.read_bytes()
-        if offset < 0 or offset + row["size"] > len(data):
-            survivors.append({**row, "trap_screened": False})
-            continue
-        if has_trap(data[offset : offset + row["size"]]):
-            continue
-        survivors.append({**row, "trap_screened": True})
-    return survivors
+    def is_data_head(self, target: str, address: int) -> bool:
+        manifest = self.manifests[target]
+        path = self.root / manifest.binary
+        load = manifest.load_address
+        offset = address - load
+        size = path.stat().st_size
+        if offset < 0 or offset + 4 * _HEAD_WORDS > size:
+            return False
+        with path.open("rb") as stream:
+            stream.seek(offset)
+            head = stream.read(4 * _HEAD_WORDS)
+        if len(head) != 4 * _HEAD_WORDS:
+            raise ValueError(f"candidate payload changed: {target}")
+        return (
+            sum(load <= word < load + size for (word,) in iter_unpack("<I", head))
+            >= _HEAD_POINTERS
+        )
 
-
-def _ranked_rows(root: Path, target: str, limit: int) -> list[dict]:
-    result = subprocess.run(
-        command_at(
-            root,
-            "rev-query",
-            "--allow-stale",
-            "--json",
-            "quick-wins",
-            "--target",
-            target,
-            "--unlifted",
-            "--limit",
-            str(limit),
-        ),
-        cwd=root,
-        text=True,
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        emit_error(result.stdout + result.stderr, end="")
-        raise SystemExit(result.returncode)
-    return json.loads(result.stdout)
+    def lanes(
+        self, limit: int, pool: int, exclude: set[str]
+    ) -> tuple[list[dict], list[dict]]:
+        excluded = {value.lower() for value in exclude}
+        sdk = {symbol.address for symbol in load_sdk_map(sdk_map_path(self.root))}
+        lanes, skipped = [], []
+        for target in dict.fromkeys(row["target"] for row in self.ranked(None, pool)):
+            if len(lanes) >= limit:
+                break
+            survivors, _ = self.screen(target, 12)
+            for row in survivors:
+                address = candidate_address(row)
+                selector = f"{target}@{address:#010x}"
+                if selector.lower() in excluded:
+                    reason = "excluded"
+                elif address in sdk:
+                    reason = "sdk_address"
+                elif self.is_data_head(target, address):
+                    reason = "data_head"
+                else:
+                    lanes.append(
+                        {
+                            "key": target.replace("/", "_"),
+                            "target": target,
+                            "refs": [selector],
+                        }
+                    )
+                    break
+                skipped.append({"selector": selector, "reason": reason})
+        return lanes, skipped
 
 
 def surviving_rows(root: Path, target: str, limit: int) -> tuple[list[dict], int]:
-    """Return screened rows, widening the ranked pool while nothing survives.
-
-    The ranking limit is applied before the claimed/trap screen, so a fixed pool
-    reports no candidate whenever the top rows all fail it. Widening doubles the
-    pool until a row survives or the ranking is exhausted.
-    """
-    requested = max(1, limit)
-    claimed = claimed_addresses(root, target)
-    while True:
-        rows = _ranked_rows(root, target, requested)
-        survivors = trap_screen(root, drop_claimed(rows, claimed))
-        if survivors or len(rows) < requested or requested >= _MAX_SCREEN_POOL:
-            return survivors, len(rows)
-        requested = min(requested * 2, _MAX_SCREEN_POOL)
-
-
-def targets(root: Path, limit: int) -> list[str]:
-    """Return distinct unlifted targets in quick-wins rank order."""
-    result = subprocess.run(
-        command_at(
-            root,
-            "rev-query",
-            "quick-wins",
-            "--unlifted",
-            "--detail",
-            "minimal",
-            "--limit",
-            str(limit),
-            "--json",
-        ),
-        cwd=root,
-        text=True,
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        emit_error(result.stdout + result.stderr, end="")
-        raise SystemExit(result.returncode)
-    ordered: list[str] = []
-    for row in json.loads(result.stdout):
-        target = row["id"].split("@")[0]
-        if target not in ordered:
-            ordered.append(target)
-    return ordered
-
-
-def sdk_addresses(root: Path) -> set[int]:
-    """Addresses the combined SDK map assigns inside any target image."""
-    return {symbol.address for symbol in load_sdk_map(sdk_map_path(root))}
-
-
-def is_data_head(root: Path, target: str, address: int) -> bool:
-    """True when the candidate opens with a run of in-payload pointers."""
-    load = load_address(root, target)
-    binary = root / OUT_ROOT / "binaries" / f"{target}.bin"
-    if load is None or not binary.is_file():
-        return False
-    data = binary.read_bytes()
-    offset = address - load
-    if offset < 0 or offset + 4 * _HEAD_WORDS > len(data):
-        return False
-    words = [
-        int.from_bytes(data[offset + 4 * index : offset + 4 * index + 4], "little")
-        for index in range(_HEAD_WORDS)
-    ]
-    return sum(1 for word in words if load <= word < load + len(data)) >= _HEAD_POINTERS
+    manifests = load_target_manifests(root)
+    with connect(root, allow_stale=True) as repository:
+        return CandidatePool(root, manifests, repository).screen(
+            normalize_target_id(target).value, limit
+        )
 
 
 def select_lanes(
     root: Path, *, limit: int, pool: int, exclude: set[str]
 ) -> tuple[list[dict], list[dict]]:
-    """Return disjoint lanes plus the candidates a screen rejected."""
-    excluded = {value.lower() for value in exclude}
-    sdk = sdk_addresses(root)
-    lanes: list[dict] = []
-    skipped: list[dict] = []
-    for target in targets(root, pool):
-        if len(lanes) >= limit:
-            break
-        survivors, _screened = surviving_rows(root, target, 12)
-        if not survivors:
-            continue
-        address = candidate_address(survivors[0])
-        selector = f"{target}@{address:#010x}"
-        if selector.lower() in excluded:
-            skipped.append({"selector": selector, "reason": "excluded"})
-            continue
-        if address in sdk:
-            skipped.append({"selector": selector, "reason": "sdk_address"})
-            continue
-        if is_data_head(root, target, address):
-            skipped.append({"selector": selector, "reason": "data_head"})
-            continue
-        lanes.append(
-            {
-                "key": target.replace("/", "_"),
-                "target": target,
-                "refs": [selector],
-            }
-        )
-    return lanes, skipped
+    if limit < 1 or pool < 1:
+        raise ValueError("lane limit and pool must be positive")
+    manifests = load_target_manifests(root)
+    with connect(root, manifests=manifests) as repository:
+        return CandidatePool(root, manifests, repository).lanes(limit, pool, exclude)
