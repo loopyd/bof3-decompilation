@@ -6,7 +6,7 @@ use crate::{
     scene::tag,
 };
 
-const FAIRY: &str = "27e06df900c8809cc941f2086f0126cff1c951039ad6e63d6e3c21c6fd708f7a";
+pub(crate) const FAIRY: &str = "27e06df900c8809cc941f2086f0126cff1c951039ad6e63d6e3c21c6fd708f7a";
 const GAMES: &str = "c3b427f7db75b5cef294fd5f3e9adca9e1a6cb4657a440a4c6730c8be2a9070c";
 
 fn site(source: &str) -> Option<(&'static str, &'static str)> {
@@ -32,10 +32,13 @@ fn site(source: &str) -> Option<(&'static str, &'static str)> {
 }
 
 pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
+    if parent.source == "BIN/ETC/GAME.EMI" && parent.entry == Some(0) {
+        crate::facility::check_game(source)?;
+    }
     if parent.sha256 == FAIRY {
         parent.kind = "village-logic".into();
         parent.storage = "field-code-and-tables".into();
-        parent.decode = "partial-facility-requests".into();
+        crate::facility::manager(parent, source)?;
         parent.evidence.push(
             "0x801F1EB8,0x801F1EE4:0x801448ED-equals-3-requests-COMMU02B-otherwise-COMMU02".into(),
         );
@@ -85,6 +88,17 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
         }
         return Ok(b.finish());
     }
+    if parent.emi_type == Some(0) {
+        if parent.source.starts_with("BIN/ETC/COMMU") {
+            return crate::facility::records(parent, source);
+        }
+        if matches!(
+            area::source_request(&parent.source).map(|r| r.index),
+            Some(30 | 89 | 129)
+        ) {
+            return crate::fishing::records(parent, source);
+        }
+    }
     Ok(Vec::new())
 }
 
@@ -102,19 +116,7 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) {
             continue;
         }
         if r.kind == "unresolved-entry" {
-            match r.load_argument {
-                Some(0x801d0c00) => r.kind = "minigame-logic".into(),
-                Some(0x800f5000) if role == "fishing" => {
-                    r.kind = "fishing-auxiliary".into();
-                    r.evidence.push(
-                        "0x801D89A0,0x801E0C28:direct-calls-to-0x800F7094-and-0x800F500C".into(),
-                    );
-                }
-                _ => continue,
-            }
-            r.storage = "minigame-code-and-tables".into();
-            r.decode = "partial-minigame-dispatch".into();
-            r.findings = vec!["The overlay contains executable logic. Draw call coverage and runtime state remain incomplete.".into()];
+            continue;
         }
         tag(&mut r.categories, "minigame");
         r.evidence.push(evidence.into());

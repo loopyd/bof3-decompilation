@@ -57,6 +57,17 @@ pub enum Field {
     PortraitV,
     PortraitPalette,
     PortraitRow,
+    PanelU,
+    PanelV,
+    PanelWidth,
+    PanelHeight,
+    PanelPalette,
+    PanelRow,
+    PanelTile,
+    FishingWidth,
+    FishingHeight,
+    FishingRow,
+    FishingPage,
 }
 
 impl Field {
@@ -64,7 +75,11 @@ impl Field {
         match self {
             Self::ActorProgram | Self::ActorDirection | Self::SceneClut => (1, 15, 0),
             Self::ActorMirror => (1, 16, 4),
-            Self::PortraitPalette => (1, 0xf0, 4),
+            Self::PortraitPalette | Self::PanelPalette => (1, 0xf0, 4),
+            Self::PanelTile => (1, 31, 0),
+            Self::FishingWidth | Self::FishingHeight | Self::FishingRow | Self::FishingPage => {
+                (2, u16::MAX, 0)
+            }
             Self::MaskRed => (2, 31, 0),
             Self::MaskGreen => (2, 31 << 5, 5),
             Self::MaskBlue => (2, 31 << 10, 10),
@@ -207,6 +222,8 @@ pub struct Document {
 
 pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     crate::hud::validate(resource, bytes)?;
+    crate::facility::validate(resource, bytes)?;
+    crate::fishing::validate(resource, bytes)?;
     let layout = &resource.graphics;
     Ok(Document {
         schema: SCHEMA.into(),

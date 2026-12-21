@@ -449,8 +449,25 @@ Other menus supply the page in entry 1 and rows 481 and 482 in entries
 3 and 4. SISYOU restores only row 482. Trace the last active row 481
 before editing colors for selectors 6, 8 or 11 there.
 
-Minigame queries include area graphics and separately requested facilities.
-Check the facility and mode as well as the map. In the casino, the
+Use `facility::manager_source` to distinguish the resident manager in
+AREA175–185 from the COMMU00 reload. Follow `facility::step` through
+the request, transfer poll and palette stage before entering a facility.
+A wait, a return to mode 6 or a skipped transfer leaves the old pages
+in place. Music and labels keep the incoming page at (896,256). Edit
+job icons, window pieces, the music meter or queue pieces through
+`graphics.json` in the selected logic entry. A repeated fill shares one
+selector across four columns.
+
+In AREA030, AREA089 and AREA129, edit fishing sprites, cursor phases and
+strips in entry 4. Entry 5 selects the scrolling backdrop palette.
+`fishing::catch` uses sprite 2 as stored only for catch 255. Identified
+fish supply their own coordinates and colors. For sprite 13, apply
+`fishing::bowl_copy` to VRAM when the layer 5 move runs on entry.
+The bowl shows a direct-color crop of the selected framebuffer. Later
+frames reuse that copy. Keep indexed pieces on page 0x1d below the
+copied region, starting at V 120.
+
+In the casino, the
 `casino-card`, `casino-back` and `casino-panel` records identify different
 sheet regions. Check card faces, backs and both wager panels after a deal.
 
