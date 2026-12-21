@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161CD0 @kind function */
+
 /* Shared scenario progress byte of the main-executable data segment, owned by
  * the shared symbol map.
  * @source 0x80146864 @kind unknown
@@ -102,7 +104,7 @@ extern u16 D_8014932C;
 /* Shared status byte set to 1 by substate 2.
  * @source 0x8014933B @kind unknown
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared flag bytes cleared by substates 16 and 21.
  * @source 0x80143F1D @kind unknown
@@ -118,8 +120,8 @@ extern u8 scratchpadTypeFlagsTable;
 
 void func_80153DE8(void);
 void func_80154FD8(u32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_80161B24(u8 selection_id, s32 cue_level, s32 cue_shape);
 void func_80161BBC(u32 slot_id);
@@ -161,7 +163,7 @@ void addSignedTableStep(void);
  *           substate 21 arms 0x16. The progress gates run the requests the
  *           other way: substate 1 waits for D_80146864 == 0xC before
  *           triggerFrontendSelectionCue(frontSelectionState, 0x64, 8) and queueFrontendCue(0x204);
- *           substate 2 waits for 0xF before setting modeAt8014933 = 1 and arming
+ *           substate 2 waits for 0xF before setting overlayDrawMode = 1 and arming
  *           the countdown to 0x60; substate 6 waits for 0x11 before clearing
  *           D_8014832E; substate 14 waits for 0x22 and substate 15 for 0x23;
  *           substate 17 waits for 2 before func_8015D4F8(0, 1, 0x6E, 0x10);
@@ -249,7 +251,7 @@ void runSubstateController(void) {
         break;
       }
 
-      modeAt8014933 = 1u;
+      overlayDrawMode = 1u;
       D_80146876 = 0x60u;
       D_80146875 = 3u;
       break;

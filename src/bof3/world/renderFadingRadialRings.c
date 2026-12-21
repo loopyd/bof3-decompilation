@@ -8,7 +8,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Shared overlay state byte. This step runs only while it is nonzero and
  * clears it once the final ring shade reaches zero. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared frame counter whose low nibble scaled by sixteen sets the ring-mark
  * phase offsets. */
@@ -26,10 +26,14 @@ extern s16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
 extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
 
 /* Shared primitive helpers and primitive linker. */
+/* @source 0x80155A08 */
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+/* @source 0x8017AA30 */
 void prepareCursorPrimitive(void *arg0);
 void func_8017AA80(void *arg0);
+/* @source 0x801782FC */
 s32 mathSineFixed(s32 arg0);
+/* @source 0x801783C8 */
 s32 mathCosineFixed(s32 arg0);
 s32 GetGraphType(void);
 
@@ -84,7 +88,7 @@ void renderFadingRadialRings(void) {
   long projected;
   long flags;
 
-  if (modeAt8014933 == 0) {
+  if (overlayDrawMode == 0) {
     return;
   }
   scratchpadVectors.vx =
@@ -172,6 +176,6 @@ void renderFadingRadialRings(void) {
   linkGridPrimitive(*(s32 *)(scratchpadWorkPointer + 0x34),
                 *(s32 *)(scratchpadWorkPointer + 0x38), 2, 0xC);
   if (shade == 0) {
-    modeAt8014933 = 0;
+    overlayDrawMode = 0;
   }
 }

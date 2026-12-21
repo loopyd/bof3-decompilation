@@ -11,24 +11,24 @@ extern u8 D_80143BB0;
  * table base never becomes a hoisted register and every store re-forms its own
  * address from the scaled record index. The generated undefined_syms_auto.txt
  * rows bind these names. The record stride the index scales by is 0x74. */
-extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind data */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind data */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 @kind data */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C @kind data */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 @kind data */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 @kind data */
 
 /* Shared front-end selector halfword and the three words the later arms seed
  * around the shared distance helper: the two context words, the halfword it
  * answers into, and the two sub-state gate bytes the front selector seeds. */
-extern u32 viewOriginXState;
+extern u32 viewOriginXState; /* @source 0x80143F7C @kind data */
 extern u32 D_80143F80;
 extern u16 D_80143F86;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 
 /* Front-selection id the front-end cue helpers take as their first argument. */
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 
 /* Shared flag word and state bytes: the flag word the bit-set helper receives,
  * the primary state byte every clearing arm resets, the sub-state byte this
@@ -41,7 +41,7 @@ extern u16 D_80146876;
 /* Shared effect-bank byte the front-end arms clear and re-arm, and the shared
  * gate halfword the two late arms wait on. */
 extern u8 D_8014832E;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind data */
 
 /* Shared record angle halfword the claimed front-end record takes as its +0x68
  * word, and the record angle pair the late arm seeds. */
@@ -51,10 +51,10 @@ extern s16 D_801492DC;
 
 /* Shared context words the mode arm seeds, then hands to the distance helper,
  * plus the halfword it strides by 0x800 and the byte flag it sets and clears. */
-extern u32 renderPairXState;
+extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C;
 extern u16 D_80149338;
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
 
 /* Overlay-local front-end record selector: the id the shared allocator answers
  * and the arms scale into the record table. */
@@ -64,19 +64,19 @@ extern u8 D_801FBFEC;
 extern u8 g_ScenarioProgress;
 
 /* Shared front-end record release helper at 0x8014ECAC. */
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC @kind function */
 /* Shared front-end action queue helper at 0x80150224. */
 void startFrontendAction(u32 action);
 /* Shared main-executable helper at 0x80153DE8; role not established. */
 void func_80153DE8(void);
 /* Shared distance helper at 0x8015477C; it answers a signed word. */
-s32 sampleMapHeight(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C @kind function */
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void setSharedFlagBit(u32 flags, s32 bit);
+void setSharedFlagBit(u32 flags, s32 bit); /* @source 0x8015B580 @kind function */
 /* Shared overlay release helper at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
 /* Shared front-end startup helper at 0x8015C088. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 @kind function */
 /* Shared main-executable helper at 0x801661C4; role not established. */
 void func_801661C4(s32 arg0);
 /* Shared front-selector context seeder at 0x8019FA28. */
@@ -86,7 +86,7 @@ void func_801661C4(s32 arg0);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 /* Shared free front-end record selector at 0x8019601C; 0xFF means none. */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C @kind function */
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared main-executable helper at 0x801C601C; role not established. */
@@ -116,7 +116,7 @@ void func_801C601C(s32 arg0);
  * D_80149338 by 0x800, seeds the countdown D_80146876 with 0x80 and advances to
  * 1; sub-state 2 seeds that countdown with 0x20 and advances to 3. Sub-states 1
  * and 3 decrement the countdown through its own address and, at zero, store 1
- * or 0 into the shared byte modeAt8014933 and advance to 2 or 4. Sub-state 1
+ * or 0 into the shared byte overlayDrawMode and advance to 2 or 4. Sub-state 1
  * lowers D_80149338 by 0x800; sub-state 3 raises it by 0x800. Sub-state 4, once the progress byte reads zero, raises D_80149338 by
  * 0x800, sets bit 7 of D_8014686C through setSharedFlagBit and clears both state
  * bytes. Sub-state 5 runs the shared release helper releaseFrontendOverlay and
@@ -194,7 +194,7 @@ void statePrimary3Substeps(void) {
     if (*countdown != 0) {
       break;
     }
-    modeAt8014933 = 1;
+    overlayDrawMode = 1;
     D_80146875 = 2;
     D_80149338 = D_80149338 - 0x800;
     break;
@@ -227,7 +227,7 @@ void statePrimary3Substeps(void) {
     if (*countdown != 0) {
       break;
     }
-    modeAt8014933 = 0;
+    overlayDrawMode = 0;
     D_80146875 = 4;
     D_80149338 = D_80149338 + 0x800;
     break;

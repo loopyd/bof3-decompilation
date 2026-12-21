@@ -21,7 +21,9 @@ extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* Shared phase samplers reached through this payload's generated
  * undefined_funcs_auto.txt rows; both return a 12-bit fixed-point sample. */
+/* @source 0x801782FC */
 s32 mathSineFixed(s32 arg0);
+/* @source 0x801783C8 */
 s32 mathCosineFixed(s32 arg0);
 
 /* Graphic-type query feeding the draw-mode texture page argument. */
@@ -31,6 +33,7 @@ s32 GetGraphType(void);
  * ordering-table words, tags it with the passed kind and advances the cursor by
  * the passed size class, which is why this body links one 0xC-byte packet once
  * per call and then one 0x1C-byte packet per wedge. */
+/* @source 0x80155A08 */
 void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801F2ED4

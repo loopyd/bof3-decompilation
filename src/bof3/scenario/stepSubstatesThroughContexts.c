@@ -59,7 +59,7 @@ extern u8 D_80146875;
 /* Shared main-RAM byte of the main executable, set to 1 by the first field-slot
  * arm before it queries the slot source.
  * @source 0x8014933B @kind unknown */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared halfword of the main executable copied into the slot record's word at
  * offset 0x68 by the first field-slot arm.
@@ -74,8 +74,7 @@ extern u8 scratchpadTypeFlagsTable[];
 
 /* One 0x74-byte field record of the shared main-RAM run this walker fills in
  * from the slot query: the first field-slot arm stores the 0..0xFE record index
- * this way and the second one repeats the two leading stores for its own slot.
- * @kind struct */
+ * this way and the second one repeats the two leading stores for its own slot. */
 typedef struct {
   u8 unk_00;        /* 0x00 slot active byte, stored as 1 */
   u8 unk_01[4];     /* 0x01 */
@@ -212,7 +211,7 @@ void stepSubstatesThroughContexts(void) {
     break;
   }
   case 3:
-    modeAt8014933 = 1;
+    overlayDrawMode = 1;
     scratchpadTypeFlagsTable[0] = findFreeRecord();
     if ((scratchpadTypeFlagsTable[0] & 0xFF) == 0xFF) {
       break;

@@ -3,7 +3,7 @@
 /* Shared overlay state byte of the main executable, outside this overlay's
  * payload. Splat binds it through this target's generated undefined-syms map,
  * so no target-map row is needed. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Work record published through the scratchpad pointer cell 0x1F800044. The
  * target map already binds that cell, so this source reuses its name. */
@@ -36,7 +36,7 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 void stateWorkSharedSet(void) {
   u8* work;
 
-  if (modeAt8014933 != 0) {
+  if (overlayDrawMode != 0) {
     work = scratchpadWorkRecord;
     work[2] += 1;
   }

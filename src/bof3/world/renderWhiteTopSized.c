@@ -5,7 +5,7 @@
 extern s32 GetGraphType(void);
 
 extern u8 D_8014832E;   /* @source 0x8014832E @kind data */
-extern u8 modeAt8014933;   /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode;   /* @source 0x8014933B @kind data */
 extern u8 D_801F68B8[]; /* @source 0x801F68B8 @kind data */
 
 /* @source 0x801F6390
@@ -61,7 +61,7 @@ void renderWhiteTopSized(
   u32 state;
   s32 tpage;
 
-  if (modeAt8014933 == 0u || modeAt8014933 > 2u || (D_8014832E & 4u) == 0u) {
+  if (overlayDrawMode == 0u || overlayDrawMode > 2u || (D_8014832E & 4u) == 0u) {
     return;
   }
   if (GetGraphType() == 1) {
@@ -77,7 +77,7 @@ void renderWhiteTopSized(
   prim = (POLY_G4*)g_PrimCursor;
   SetPolyG4(prim);
   SetSemiTrans(prim, 0);
-  state = modeAt8014933;
+  state = overlayDrawMode;
   prim->x0 = 0;
   prim->y0 = 0;
   prim->x1 = 0x140;

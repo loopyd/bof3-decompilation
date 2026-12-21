@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
+
 /* Shared sub-state byte at 0x80146875: this body switches on it and every arm
  * that advances the sequence stores it.
  * @source 0x80146875 @kind unknown */
@@ -36,7 +38,7 @@ extern u32 D_8014686C;
 /* Shared effect-cue byte at 0x8014933B: the arms before a flag-set and cue
  * arm it to 1 through 4.
  * @source 0x8014933B @kind unknown */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared effect-bank byte at 0x8014832E: the gate arms clear it, the cue arms
  * arm it to 0x1F.
@@ -153,7 +155,7 @@ extern u32 func_80163EA0(void);
  * advances, 0x15, 0x16 and 0x17 wait for progress 1, 2 and 0x0F before seeding
  * the contexts (0x75, 0x38000, 0x158000, 0x84), (0x75, 0x560000, 0x2E0000,
  * 0x85), (0x75, 0x38000, 0x150000, 0x86) and advancing to 0x16, 0x17 and
- * 0x18, 0x18 clears the progress byte, arms the effect-cue byte modeAt8014933
+ * 0x18, 0x18 clears the progress byte, arms the effect-cue byte overlayDrawMode
  * (0x8014933B) to 1 and sets flag bit 0x0C, 0x19 waits for progress 1 and then
  * clears the progress byte and seeds (0x75, 0x560000, 0x2E0000, 0x87), and
  * 0x1A releases the overlay and clears the three character bytes once progress
@@ -331,7 +333,7 @@ void runPrimaryState6Sequence(void) {
     break;
 
   case 0x18:
-    modeAt8014933 = 1u;
+    overlayDrawMode = 1u;
     setSharedFlagBit(D_8014686C, 0x0C);
     D_80146875 = 0x19u;
     break;
@@ -423,7 +425,7 @@ void runPrimaryState6Sequence(void) {
     if (frontModeGateState != 0u) {
       break;
     }
-    modeAt8014933 = 2u;
+    overlayDrawMode = 2u;
     setSharedFlagBit(D_8014686C, 0x0D);
     D_80146875 = 0x24u;
     break;
@@ -516,7 +518,7 @@ void runPrimaryState6Sequence(void) {
     if (frontModeGateState != 0u) {
       break;
     }
-    modeAt8014933 = 3u;
+    overlayDrawMode = 3u;
     setSharedFlagBit(D_8014686C, 0x0F);
     D_80146875 = 0x2Eu;
     break;
@@ -600,7 +602,7 @@ void runPrimaryState6Sequence(void) {
     if (frontModeGateState != 0u) {
       break;
     }
-    modeAt8014933 = 4u;
+    overlayDrawMode = 4u;
     setSharedFlagBit(D_8014686C, 0x11);
     setSharedFlagBit(D_8014686C, 0x1D);
     D_80146875 = 0x39u;

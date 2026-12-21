@@ -1,4 +1,8 @@
+recordTable = 0x80143FC8;
 areaStepCounter = 0x8014932A;
+overlayDrawMode = 0x8014933B;
+activateCellPrimitives = 0x8015507C;
+findFreeRecord = 0x8019601C;
 callWorkStepTable = 0x801F2C30;
 noopHandler = 0x801F2C74;
 callWorkStepTable2 = 0x801F2C7C;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 scratchpadTypeFlagsTable;
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind data */
 extern u8 frontEntryHandlerState[];
 extern u8 frontEntryValueTable[];
 extern u8 entryOriginXTable[];
@@ -22,9 +22,9 @@ extern u8 D_801FEA6C; /* @source 0x801FEA6C @kind data */
 extern u8 g_ScenarioProgress;
 
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
-s32 findFreeRecord(void);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
+s32 findFreeRecord(void); /* @source 0x8019601C @kind function */
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);

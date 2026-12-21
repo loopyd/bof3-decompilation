@@ -1,5 +1,14 @@
+scratchpadVectors = 0x1F800014;
+scratchpadEdgeYState = 0x1F800016;
+scratchpadEdgeZState = 0x1F800018;
+projectedScreenPairState = 0x1F800034;
 scratchpadWorkPointer = 0x1F800044;
 paletteStageSerial = 0x80145988;
+overlayDrawMode = 0x8014933B;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+prepareCursorPrimitive = 0x8017AA30;
 chooseStatusByMode = 0x801F2C04;
 setHandlerIndex3Gate = 0x801F2C84;
 setHandlerIndex5Gate = 0x801F2CB4;

@@ -26,6 +26,7 @@ extern u8 D_801F4DBC[];
 /* Shared flag tester of the main executable, outside this payload: this
  * target's generated undefined_funcs_auto.txt binds the address, so the raw
  * name stays and no map row is owed. */
+/* @source 0x8015B5D4 */
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* In-payload run emitter of this target at 0x801F4300. */

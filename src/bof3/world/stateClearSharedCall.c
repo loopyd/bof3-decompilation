@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
 
 void queueFrontendCue(u16 cue);
 
@@ -14,6 +14,6 @@ void queueFrontendCue(u16 cue);
  * @residual none
  */
 void stateClearSharedCall(void) {
-  modeAt8014933 = 0;
+  overlayDrawMode = 0;
   queueFrontendCue(0x202);
 }

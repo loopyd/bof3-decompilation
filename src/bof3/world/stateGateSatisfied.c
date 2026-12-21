@@ -11,10 +11,10 @@ extern u8* D_1F800044;
 
 /* Shared state byte the record halfword value 1 of this overlay waits on. The
  * body reads it with `lbu` and compares it against the immediate 1, so it is
- * an unsigned byte: `lbu v1,modeAt8014933`, `addiu v0,zero,1`, `beq v1,v0`.
+ * an unsigned byte: `lbu v1,overlayDrawMode`, `addiu v0,zero,1`, `beq v1,v0`.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Main-RAM flag bank words of the two gate arms. Each arm materialises its own
  * word with `lui`/`addiu`, so word 0x80144EF8 (bit 0x14) and word 0x80144F28
@@ -30,6 +30,7 @@ extern u8 exeFlagBank;
  * passes the flag-bank word and the bit index and a non-zero answer reports the
  * flag as set; this target's generated undefined_funcs_auto.txt binds the
  * address, so the raw `func_` name stays and no map row is owed. */
+/* @source 0x8015B5D4 */
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801F2F14
@@ -63,7 +64,7 @@ void stateGateSatisfied(void) {
       }
       break;
     case 1:
-      if (modeAt8014933 == 1) {
+      if (overlayDrawMode == 1) {
         D_1F800044[2]++;
       }
       break;

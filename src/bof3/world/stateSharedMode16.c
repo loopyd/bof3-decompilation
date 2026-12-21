@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
 
 /* @source 0x801F4480
  * @behavior Overlay setter: writes the constant 0x10 to the byte at 0x8014933B.
@@ -9,5 +9,5 @@ extern u8 modeAt8014933;
  * @residual none
  */
 void stateSharedMode16(void) {
-  modeAt8014933 = 0x10;
+  overlayDrawMode = 0x10;
 }

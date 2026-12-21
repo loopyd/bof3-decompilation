@@ -11,8 +11,9 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared main-RAM byte this body raises to 1 on its first frame. No reviewed
  * record of this target or of the shared map names the role of the cell, so
  * the binding keeps the raw address placeholder. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
+/* @source 0x8015507C */
 void activateCellPrimitives(s32 arg0, s32 arg1);
 void func_801AFE18(void* arg0);
 s32 stepWorkTableCountdowns(void);
@@ -81,7 +82,7 @@ void stateStepWorkBanks(
   s32 active;
 
   if (D_1F800044[2] == 0) {
-    modeAt8014933 = 1;
+    overlayDrawMode = 1;
     activateCellPrimitives(2, 0x77);
     work = D_1F800044;
     work[2] = work[2] + 1;

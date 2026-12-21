@@ -1,5 +1,8 @@
 scratchpadWorkPointer = 0x1F800044;
+overlayDrawMode = 0x8014933B;
 advanceFrontWorkSequence = 0x8014D978;
+activateCellPrimitives = 0x8015507C;
+queueFrontendCue = 0x8015DF18;
 readMapCellCode = 0x80166CB0;
 scaleEntityView = 0x801C2710;
 dispatchStateStep = 0x801F2C5C;

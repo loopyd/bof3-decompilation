@@ -11,6 +11,7 @@ scenarioWindowState = 0x80146865;
 selectedWorkRecordTable = 0x80147A58;
 basePointYState = 0x80147B28;
 renderPairXState = 0x80149308;
+overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
 sampleMapHeight = 0x8015477C;
 activateCellPrimitives = 0x8015507C;

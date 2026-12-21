@@ -1,4 +1,5 @@
 scratchpadWorkPointer = 0x1F800044;
+overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
 callOverlayLayerTrail = 0x801F2C04;
 stateGateFieldUpdate = 0x801F2C50;

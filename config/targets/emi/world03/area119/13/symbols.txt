@@ -1,8 +1,17 @@
 scratchpadWorkRecord = 0x1F800044;
+recordTable = 0x80143FC8;
+entryStateTable = 0x80143FC9;
+frontEntryHandlerState = 0x80143FCD;
+effectGridXCoordinates = 0x80143FFC;
+effectGridYCoordinates = 0x80144000;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
 areaStepCounter = 0x8014932A;
+overlayDrawMode = 0x8014933B;
 setSharedFlagBit = 0x8015B580;
 clearSharedFlagBit = 0x8015B5A8;
 queueFrontendCue = 0x8015DF18;
+findFreeRecord = 0x8019601C;
 stateClearWorkHead = 0x80196070;
 callStateTable45World = 0x801F2C04;
 stateCountdownSeedRandom = 0x801F2C48;

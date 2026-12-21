@@ -1,4 +1,9 @@
 scratchpadWorkPointer = 0x1F800044;
+stampRowStride = 0x80104000;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+stampMapBase = 0x8014931C;
+overlayDrawMode = 0x8014933B;
 advanceFrontWorkSequence = 0x8014D978;
 dispatchSoundCue = 0x8015DF18;
 scaleEntityView = 0x801C2710;

@@ -84,19 +84,19 @@ extern u16 D_8014932C;
 /* Shared selector byte the 0x96 arm publishes 1 in.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 @kind function */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 @kind function */
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void averagePaletteChannels(void);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 @kind function */
 void func_801C1E3C(s32 arg0);
 s32 sampleMapHeight(s32 x, s32 y);
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
 void func_80153DE8(void);
 void func_801F4584(void);
 void dispatchSceneHandler(s32 arg0);
@@ -134,7 +134,7 @@ void dispatchSceneHandler(s32 arg0);
  * 0x1D8000, 0x25). Event 0x93, when flag 0x35 is clear, sets flag 0x35.
  * Event 0x96, when flag 0xA is clear, runs dispatchSceneHandler(1) and
  * func_801BE1B0(0) at D_80143F03 reading 0, then publishes 3 in D_80143F03 and
- * 1 in modeAt8014933; otherwise, when flag 0xB is clear and D_80143F03 reads 0,
+ * 1 in overlayDrawMode; otherwise, when flag 0xB is clear and D_80143F03 reads 0,
  * it runs dispatchSceneHandler(2), func_801BE1B0(2), clears D_8014832E and
  * seeds D_80146876 with 0x3C. Event 0xAC, when D_80143F03 reads 0, tests the
  * flags in order: with flag 0x12 clear it stores -0x2AA and 6 in D_801492D8
@@ -287,7 +287,7 @@ void advanceScenarioStateEvents(void) {
         func_801BE1B0(0);
       }
       D_80143F03 = 3;
-      modeAt8014933 = 1;
+      overlayDrawMode = 1;
     } else if (testSharedFlagBit(D_8014686C, 0xB) == 0) {
       if (D_80143F03 == 0) {
         dispatchSceneHandler(2);

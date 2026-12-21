@@ -10,7 +10,7 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 
 /* Shared overlay state byte of the main executable, outside this overlay's
  * payload. This step only reads it, so it is bound with a plain byte extern. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F3170
  * @behavior Overlay step handler: when the shared overlay state byte at
@@ -35,7 +35,7 @@ void stateCameraOutsideFixed(
     void) {
   u8* work;
 
-  if (modeAt8014933 != 0) {
+  if (overlayDrawMode != 0) {
     return;
   }
   if (abs(sharedPositionXState - 0x428000) > 0x18000 ||

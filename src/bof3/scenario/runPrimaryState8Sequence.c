@@ -57,7 +57,7 @@ extern u8 D_80146867;
 /* Shared effect-cue byte at 0x8014933B: sub-states 0x14 and 0x1F arm it to 3
  * and sub-state 0x23 clears it.
  * @source 0x8014933B @kind unknown */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared effect halfword at 0x8014932E: sub-state 0x26 arms it to 0x20.
  * @source 0x8014932E @kind unknown */
@@ -185,13 +185,13 @@ extern void func_801C7A54(s32 arg0);
  * releaseFrontendOverlay, clears the shared character bytes scenarioWindowState, D_80146866 and
  * D_80146867 and resets the sub-state and primary state bytes. Sub-state 0x14
  * queues cue 0x206 through queueFrontendCue, arms the shared effect-cue byte
- * modeAt8014933 to 3, runs func_801BE1B0(2) and advances to 0x15, and sub-state
+ * overlayDrawMode to 3, runs func_801BE1B0(2) and advances to 0x15, and sub-state
  * 0x15 resets the state once the progress byte reads 1. Sub-state 0x1E advances
  * to 0x1F and requests front selector context seed 0x77 with the context words
  * 0x98000 and 0x348000 and kind 0x83 through resolveFrontSelection. Sub-state 0x1F
  * sets bit 3 of the shared mode halfword D_80146258 (0x80146258, read with
  * lhu), runs setFrontLocalMode(1), arms the effect bank byte D_8014832E
- * (0x8014832E) to 0x1F, queues cue 0x207, arms modeAt8014933 to 3 and advances to
+ * (0x8014832E) to 0x1F, queues cue 0x207, arms overlayDrawMode to 3 and advances to
  * 0x20. Sub-state 0x20, while the shared gate halfword frontModeGateState (0x80143C40,
  * read with lhu) is zero, runs func_801BFE34(0x118000, 0x348000, 0x35), stores
  * 2 into the progress byte and advances to 0x21. Sub-state 0x21, once the
@@ -208,7 +208,7 @@ extern void func_801C7A54(s32 arg0);
  * for every party slot that reads 2, 0x2F for every slot that reads 4, 0x2E for
  * every slot that reads 8 and 0x2D for every slot that reads 5, then arms the
  * phase byte to 2 and advances to 0x23. Sub-state 0x23, once the progress byte
- * reads 7, clears modeAt8014933, queues cue 0x208 and advances to 0x24. Sub-state
+ * reads 7, clears overlayDrawMode, queues cue 0x208 and advances to 0x24. Sub-state
  * 0x24, once the progress byte reads 0x0A, clears that byte through one address
  * taken into a local pointer, runs func_801BFE34(0xD8000, 0x348000, 0x35) and
  * func_801C7A54(0x35) and advances to 0x25. Sub-state 0x26 copies the
@@ -302,7 +302,7 @@ void runPrimaryState8Sequence(void) {
     return;
   case 0x14:
     queueFrontendCue(0x206);
-    modeAt8014933 = 3u;
+    overlayDrawMode = 3u;
     func_801BE1B0(2u);
     D_80146875 = 0x15u;
     return;
@@ -325,7 +325,7 @@ void runPrimaryState8Sequence(void) {
     setFrontLocalMode(1u);
     D_8014832E = 0x1Fu;
     queueFrontendCue(0x207);
-    modeAt8014933 = 3u;
+    overlayDrawMode = 3u;
     D_80146875 = 0x20u;
     return;
   case 0x20:
@@ -400,7 +400,7 @@ void runPrimaryState8Sequence(void) {
     if (g_ScenarioProgress != 7u) {
       return;
     }
-    modeAt8014933 = 0u;
+    overlayDrawMode = 0u;
     queueFrontendCue(0x208);
     D_80146875 = 0x24u;
     return;

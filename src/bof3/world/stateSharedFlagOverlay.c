@@ -1,8 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u8 exeFlagBank;
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
 
+/* @source 0x8015B5A8 */
 void clearSharedFlagBit(void* flag_bank, u8 bit_index);
 
 /* @source 0x801F39A4
@@ -30,5 +31,5 @@ void clearSharedFlagBit(void* flag_bank, u8 bit_index);
  */
 void stateSharedFlagOverlay(void) {
   clearSharedFlagBit(&exeFlagBank, 0x46);
-  modeAt8014933 = 0;
+  overlayDrawMode = 0;
 }

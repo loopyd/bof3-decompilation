@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 extern u8* workObjectPointer; /* @source 0x1F800044 @kind unknown */
 void renderFullScreenGradient(s32 red, s32 green, s32 blue);
 void renderFullScreenTint(void);
@@ -20,7 +20,7 @@ void stateWorkDraw(void) {
   s32 value;
   s32 blue;
 
-  switch (modeAt8014933) {
+  switch (overlayDrawMode) {
   case 1:
     FIELD_REF(s16, workObjectPointer, 0x2E) = 0;
     renderFullScreenGradient(64, 90, 255);

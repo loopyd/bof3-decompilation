@@ -4,6 +4,7 @@ sharedPositionXState = 0x80145EC4;
 sharedPositionYState = 0x80145EC8;
 sharedPositionDepthState = 0x80145ECC;
 publishedWorkRecordState = 0x80146250;
+overlayDrawMode = 0x8014933B;
 queueUnprojectedActiveWork = 0x8014D4E0;
 advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;

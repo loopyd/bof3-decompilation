@@ -55,7 +55,7 @@ extern u16 D_8014932C;
 /* Shared mode byte the two progress-gated arms publish 1, 2 and 3 in.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared record flag bytes the first arm and the tick-reset arm raise.
  * @source 0x80146158 @kind data
@@ -131,15 +131,15 @@ extern u8 D_801FC4C0;
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
 void startFrontendAction(s32 action_id);
 void func_801BE1B0(u32 arg0);
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC @kind function */
 void queueFrontendCue(u16 cue);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
 u8 findFreeRecord(void);
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 @kind function */
 void signedTableStepScaled(
     u8 amount);
 
@@ -163,16 +163,16 @@ void signedTableStepScaled(
  *           func_801BFE34, raises the same three record flags and advances to
  *           2; both branches then publish mode 2 in D_80149333. Sub-states 2, 4
  *           and 6 test the progress byte against 4, 6 and 8: at 4 they publish
- *           1 in modeAt8014933, queue cue 0x202 through queueFrontendCue, seed the
+ *           1 in overlayDrawMode, queue cue 0x202 through queueFrontendCue, seed the
  *           tick halfword with 0x1E and advance to 3; at 6 they queue the same
- *           cue, seed 0x3C and advance to 5; at 8 they publish 3 in modeAt8014933,
+ *           cue, seed 0x3C and advance to 5; at 8 they publish 3 in overlayDrawMode,
  *           queue cue 0x200, seed 0xD2 and advance to 7. Sub-states 3 and 5 are
  *           the countdown ends of those steps: while the tick halfword still
  *           reads nonzero they tick it and run the overlay step handler
  *           signedTableStepScaled
  *           with the per-tick scale 4, and at zero the 3 arm advances to 4 and
  *           increments the progress byte while the 5 arm publishes 2 in
- *           modeAt8014933, advances to 6 and increments the progress byte.
+ *           overlayDrawMode, advances to 6 and increments the progress byte.
  *           Sub-state 7 ticks the halfword down, runs the same step handler,
  *           publishes 1900 * tick / 180 in D_8014932C while the tick is at most
  *           0xB4 and mode 2 in D_80149333 afterwards, and at zero clears
@@ -296,7 +296,7 @@ void statePrimary2Steps(void) {
     if (g_ScenarioProgress != 4) {
       return;
     }
-    modeAt8014933 = 1;
+    overlayDrawMode = 1;
     queueFrontendCue(0x202);
     D_80146876 = 0x1E;
     D_80146875 = 3;
@@ -334,7 +334,7 @@ void statePrimary2Steps(void) {
           4);
       return;
     }
-    modeAt8014933 = 2;
+    overlayDrawMode = 2;
     progress = &g_ScenarioProgress;
     D_80146875 = 6;
     (*progress)++;
@@ -344,7 +344,7 @@ void statePrimary2Steps(void) {
     if (g_ScenarioProgress != 8) {
       return;
     }
-    modeAt8014933 = 3;
+    overlayDrawMode = 3;
     queueFrontendCue(0x200);
     D_80146876 = 0xD2;
     D_80146875 = 7;

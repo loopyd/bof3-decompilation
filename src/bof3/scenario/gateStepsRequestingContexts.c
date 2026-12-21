@@ -6,7 +6,7 @@
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 void func_801C16B8(void);
 
@@ -23,7 +23,7 @@ void func_801C16B8(void);
  * 0x83), stores 0xFF in D_80143F1D and D_80143F1F and advances to 2, then falls
  * through to sub-state 2, which at progress byte 2 seeds
  * resolveFrontSelection(0x35, 0x138000, 0x180000, 0x84) and advances to 3. Sub-state 3,
- * at progress byte 6, raises the shared byte modeAt8014933 to 1 and advances to 4.
+ * at progress byte 6, raises the shared byte overlayDrawMode to 1 and advances to 4.
  * Sub-state 4, at progress byte 8, runs func_801C16B8, setSharedFlagBit with the
  * shared word D_8014686C and 7, resolveFrontSelection(0x73, 0x1B0000, 0x210000, 3) and
  * releaseFrontendOverlay, clears flag bit 3 of the mode halfword D_80146258, and returns
@@ -83,7 +83,7 @@ void gateStepsRequestingContexts(void) {
 
     case 3:
         if (*(u8 *)&g_ScenarioProgress == 6u) {
-            modeAt8014933 = 1u;
+            overlayDrawMode = 1u;
             *state = 4u;
         }
         break;

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F3B40
  * @behavior Overlay step handler: when the shared overlay state byte at
@@ -28,7 +28,7 @@ void armCountdownClearShared(void) {
   u8** slots;
   u8 value;
 
-  if (modeAt8014933 != 0) {
+  if (overlayDrawMode != 0) {
     slots = SPAD_PTR_TABLE(u8);
     value = 1;
     slots[0x11][0x09] = value;

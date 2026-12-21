@@ -4,7 +4,7 @@
  * trail reset at 0x801F2E14 clears it, the entry hook at 0x801F2DE8 arms it to
  * 1 and the step handler at 0x801F2C50 arms it to 4. This body reads it once
  * and takes it as the unchecked index of the overlay handler run. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Handler run of this overlay: the first seven words of the pointer data the
  * reviewed Splat layout places at payload offset 0x18B8 are the overlay step
@@ -46,7 +46,7 @@ extern void renderTexturedQuadPasses(void);
  */
 void callOverlayLayerTrail(
     void) {
-  stateLayerHandlerTable[modeAt8014933]();
+  stateLayerHandlerTable[overlayDrawMode]();
   renderPairsAdvancedClock();
   renderTexturedQuadPasses();
 }

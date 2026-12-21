@@ -16,7 +16,7 @@ extern u8 D_80149333;
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end mode setter at 0x8014ECAC. */
-void setFrontLocalMode(u16 local_mode);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
 /* Shared front-end action starter at 0x80150224. */
 void startFrontendAction(u32 arg0);
 /* Shared cue dispatcher at 0x80154FD8. */

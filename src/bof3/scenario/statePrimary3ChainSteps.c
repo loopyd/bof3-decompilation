@@ -83,7 +83,7 @@ extern u16 D_8014932C;
 extern u8 D_80149333;
 /* @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and byte 5 the 2 arm seeds.
@@ -98,14 +98,14 @@ extern u8 frontEntryHandlerState[];
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
 void func_80161FDC(u32 slot_id);
 u8 func_801BE1B0(u32 arg0);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
-void startFrontendAction(s32 action_id);
-void setFrontLocalMode(u16 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 @kind function */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
+void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC @kind function */
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 s32 func_80162D00(void);
 void seedRaisedDistanceRecord(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -161,7 +161,7 @@ void statePrimary3ChainSteps(void) {
     if (--*counter != 0) {
       return;
     }
-    modeAt8014933 = 2;
+    overlayDrawMode = 2;
     D_80146875 = 4;
     return;
   }
@@ -231,7 +231,7 @@ void statePrimary3ChainSteps(void) {
   }
   case 0xF:
     releaseFrontendOverlay();
-    modeAt8014933 = 2;
+    overlayDrawMode = 2;
     setSharedFlagBit(D_8014686C, 1);
     func_801BE1B0(9);
     D_80146874 = 0;

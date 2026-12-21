@@ -3,7 +3,7 @@
 /* Shared overlay state byte at 0x8014933B, bound by this target's map. The
  * overlay setter 0x801F4118 writes 1 here while this state-3 branch tests it
  * directly. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Scratchpad work-record pointer cell at 0x1F800044. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
@@ -33,7 +33,7 @@ void emitMoveOffsetHalf(void);
  * @residual none
  */
 void stateResetCounterEmit(void) {
-  if (modeAt8014933 == 3) {
+  if (overlayDrawMode == 3) {
     D_1F800044[9] = 0;
     D_1F800044[2]++;
   }

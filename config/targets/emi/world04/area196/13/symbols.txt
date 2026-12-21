@@ -1,5 +1,6 @@
-modeAt8014933 = 0x8014933B;
+overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
+mathCosineFixed = 0x801783C8;
 stateClearWorkHead = 0x80196070;
 dispatchStateStep = 0x801F2C04;
 clearCountersAdvance = 0x801F2C48;

@@ -1,8 +1,13 @@
 scratchpadWorkPointer = 0x1F800044;
+recordTable = 0x80143FC8;
+entryStateTable = 0x80143FC9;
+frontEntryHandlerState = 0x80143FCD;
+overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
 seedTrianglePrimitive = 0x8017A97C;
+findFreeRecord = 0x8019601C;
 stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 armDualCue = 0x801F2C48;

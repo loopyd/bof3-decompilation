@@ -104,7 +104,7 @@ void dispatchSceneHandler(s32 arg0);
 void func_801BE1B0(s32 arg0);
 void func_801C601C(s32 arg0);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
 
 /* @source 0x801F817C
  * @behavior Per-frame state-1 handler of this overlay's three-word progress

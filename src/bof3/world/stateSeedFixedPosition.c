@@ -6,7 +6,7 @@
  * binds the address already.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Front-end entry table of the main executable at 0x80143FC8: 0x74-byte rows
  * whose byte 0 is the occupancy flag and whose byte 5 is the handler selector
@@ -79,7 +79,7 @@ void stateSeedFixedPosition(
   u8* record;
   u8 index;
 
-  modeAt8014933 = 1;
+  overlayDrawMode = 1;
   activateCellPrimitives(0x4A, 0x2F);
   index = findFreeRecord();
   if (index != 0xFF) {

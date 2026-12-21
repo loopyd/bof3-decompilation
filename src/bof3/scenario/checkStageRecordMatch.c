@@ -31,7 +31,7 @@ extern u8 scratchpadTypeFlagsTable[];
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void startFrontendSession(void);
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 0x8015DF18 @kind function */
 
 s32 queueFrontEndPrimary(s32 arg0);
 

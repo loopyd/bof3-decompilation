@@ -3,7 +3,7 @@
 /* Shared overlay state byte of the main executable: the trail reset this body
  * calls clears it and this body arms it to 1. */
 /* @source 0x8014933B @kind data */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* The trail reset this overlay entry runs before arming the state byte. */
 extern void
@@ -23,5 +23,5 @@ setupColumnsPushCursors(void);
  */
 void audioLayerTrailOverlay(void) {
   setupColumnsPushCursors();
-  modeAt8014933 = 1;
+  overlayDrawMode = 1;
 }

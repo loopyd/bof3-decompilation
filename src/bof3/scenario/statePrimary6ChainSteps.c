@@ -1,5 +1,7 @@
 #include "bof3/bof3.h"
 
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
+
 /* Shared scenario progress byte the progress-gated arms compare against 1, 2,
  * 3, 5, 7, 8, 9, 0xB, 0xD, 0xE, 0xF, 0x15 and 0x31, that five arms increment,
  * that the 0x26 and 0x2B arms clear and that the 0xF arm clears.
@@ -93,7 +95,7 @@ extern u8 D_80143F1F;
 extern s16 D_8014932C; /* @source 0x8014932C @kind data */
 
 /* Shared status byte the 0x2A arm publishes 2 in. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared 0x74-byte field-record table: the object byte findFreeRecord answers
  * selects the row whose occupancy byte and byte 5 colour the 2, 7, 0xB, 0x10,
@@ -120,7 +122,7 @@ void startFrontendAction(s32 action_id);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 @kind function */
 void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
 void func_801C7A54(s32 arg0);
 void func_801A78F8(void);
@@ -561,7 +563,7 @@ void statePrimary6ChainSteps(void) {
     if (g_ScenarioProgress != 1) {
       break;
     }
-    modeAt8014933 = 2;
+    overlayDrawMode = 2;
     D_80146875 = 0x2B;
     break;
   case 0x2B: {

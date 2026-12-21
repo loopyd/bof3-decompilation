@@ -8,7 +8,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared overlay state byte at 0x8014933B, bound by this target's map. This
  * panel layer drawer returns immediately while the byte is zero and draws
  * both translucent layer passes otherwise. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared primitive cursor published by the main executable; the pointer is
  * read and republished for every primitive this body emits. */
@@ -25,6 +25,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Shared fixed-point cosine sampler at 0x801783C8, used by the second half
  * size branch. */
+/* @source 0x801783C8 */
 s32 mathCosineFixed(s32 arg0);
 
 /* Shared graphic-type query used for the texture page selection. */
@@ -83,7 +84,7 @@ void renderOverlayPanelLayers(void) {
   s32 h;
   s32 i;
 
-  if (modeAt8014933 == 0) {
+  if (overlayDrawMode == 0) {
     return;
   }
   values[0] = (0x80 - abs(0x80 - D_1F800044[9])) >> 1;

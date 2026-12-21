@@ -2,8 +2,9 @@
 
 extern s8 D_801490C7; /* @source 0x801490C7 @kind unknown */
 extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
+/* @source 0x80166140 */
 u32 querySharedSelector(u32 arg0);
 
 /* @source 0x801F48B4
@@ -57,7 +58,7 @@ void setStatusOverlayFlag(
   if (D_801490C7 == 0) {
     if (querySharedSelector(0xD) != 0) {
       D_801490A8 = 6;
-      modeAt8014933 |= 2;
+      overlayDrawMode |= 2;
     } else {
       D_801490A8 = 7;
     }

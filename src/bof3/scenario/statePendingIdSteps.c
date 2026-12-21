@@ -102,7 +102,7 @@ extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
 extern void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Shared flag clearer of the shared EXE image. */
-extern void clearSharedFlagBit(u32 arg0, s32 arg1);
+extern void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 @kind function */
 
 /* Shared front-end handler runner of the shared EXE image, and the two shared
  * scenario handler dispatchers that run one handler of the active scenario's

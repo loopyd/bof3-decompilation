@@ -6,7 +6,7 @@ extern u32 D_8014686C;
  * stride local work records based at 0x80145E90, so this reads record 0. */
 extern u8 workRecordField79Table;
 /* @source 0x8014933B @kind unknown */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
 
@@ -26,7 +26,7 @@ s32 testSharedFlagBit(u32 arg0, s32 arg1);
  * helper startFrontendSession, arms the shared sub-state byte D_80146875 with 2, 3 or
  * 6 for wait 0x0D, 0x10 or 0x0F respectively, answers 1 and requests primary
  * scene state 6 through the shared state byte D_80146874. When all three waits
- * are still running it instead raises the shared byte modeAt8014933 to 3 and
+ * are still running it instead raises the shared byte overlayDrawMode to 3 and
  * answers 1 without touching D_80146874, so that arm leaves the primary scene
  * state unchanged. When the party byte holds anything other than 5 no wait is
  * taken at all: it runs startFrontendSession, arms sub-state 0 and requests primary
@@ -59,7 +59,7 @@ s32 waitPartyProbeShared(void) {
       SCENA09_START_AND_REQUEST_STATE6(6);
       return 1;
     }
-    modeAt8014933 = 3;
+    overlayDrawMode = 3;
     return 1;
   }
   SCENA09_START_AND_REQUEST_STATE6(0);

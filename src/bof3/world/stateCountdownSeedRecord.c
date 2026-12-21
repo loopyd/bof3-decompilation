@@ -5,7 +5,7 @@ extern int rand(void);
 /* Shared overlay state byte of the main executable, outside this overlay's
  * payload. Splat binds it through this target's generated undefined-syms map,
  * so no target-map row is needed. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Work record published through the scratchpad pointer cell 0x1F800044. The
  * target map already binds that cell, so this source reuses its name. */
@@ -45,7 +45,7 @@ extern Area11913PositionPair D_801F4614[]; /* @source 0x801F4614 @kind table */
  * @behavior Second entry of the two-entry byte-2 handler table at 0x801F460C,
  *           which the dispatcher callStateTable460World indexes with the work
  *           record state byte at offset 0x02. When the shared overlay state
- *           byte modeAt8014933 reads zero it calls the shared work-area reset
+ *           byte overlayDrawMode reads zero it calls the shared work-area reset
  *           helper stateClearWorkHead; otherwise it decrements the work
  *           record countdown byte at offset 0x09 through the scratchpad pointer
  *           cell 0x1F800044. Once that countdown reads zero it claims a record
@@ -79,7 +79,7 @@ void stateCountdownSeedRecord(void) {
   u8 index;
   u32 row;
 
-  if (modeAt8014933 == 0) {
+  if (overlayDrawMode == 0) {
     stateClearWorkHead();
     return;
   }

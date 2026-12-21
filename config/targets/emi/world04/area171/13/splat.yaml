@@ -106,7 +106,7 @@ segments:
     - c
     - stateSharedRequestQueue
     - '@source: src/bof3/world/stateSharedRequestQueue.c'
-    - '@behavior: Overlay handler entered by the overlay loader, since no jal and no table word of this payload names 0x801F3F24; sets the shared overlay state byte modeAt8014933 to 1, passes the pair 0x1C and 0x4A to the shared request helper activateCellPrimitives, then queues the fixed sound cue 0x109 through the shared cue dispatcher queueFrontendCue. Takes no arguments and returns nothing.'
+    - '@behavior: Overlay handler entered by the overlay loader, since no jal and no table word of this payload names 0x801F3F24; sets the shared overlay state byte overlayDrawMode to 1, passes the pair 0x1C and 0x4A to the shared request helper activateCellPrimitives, then queues the fixed sound cue 0x109 through the shared cue dispatcher queueFrontendCue. Takes no arguments and returns nothing.'
   - - 4956
     - textbin
     - workStateHandlers

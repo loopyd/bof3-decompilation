@@ -29,7 +29,7 @@ extern u32 sharedPositionXState;
  * publishes mode 1 in it and the timer arms publish mode 2.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared frame counter halfword of the main executable: the timer arms count
  * it down and the opening arm clears it.
@@ -219,14 +219,14 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * g_ScenarioProgress (0x80146864), clears D_80146867 (0x80146867), stores 0x7F
  * in D_8014900F (0x8014900F), clears D_80148FDF (0x80148FDF), opens window 6
  * through func_801BE1B0 (0x801BE1B0), runs func_801C601C (0x801C601C) with 0
- * and publishes mode 1 in modeAt8014933 (0x8014933B).
+ * and publishes mode 1 in overlayDrawMode (0x8014933B).
  *
  * Sub-state 1 returns unless g_ScenarioProgress reads 3 and the position wait
  * helper func_8015BBA4 (0x8015BBA4) answers zero for (-0x5A, -2); otherwise it
  * advances to 2. Sub-state 2 increments D_80146876 and returns while it stays
  * below 0x6E; at the bound it stores 5 in g_ScenarioProgress, clears D_80146876
  * and advances to 3, dispatches sound cue 0x200 through queueFrontendCue
- * (0x8015DF18) and publishes mode 2 in modeAt8014933. Sub-state 3 counts
+ * (0x8015DF18) and publishes mode 2 in overlayDrawMode. Sub-state 3 counts
  * D_80146876 against 0xB4, then dispatches sound cue 0x207, clears the counter,
  * stores 8 in g_ScenarioProgress and advances to 4. Sub-state 4 advances to 5
  * once func_8015BBA4 answers zero for (-0x3C, 2). Sub-state 5 counts D_80146876
@@ -298,7 +298,7 @@ void runStageTimerSelector(void) {
       D_80148FDF = 0;
       func_801BE1B0(6);
       func_801C601C(0);
-      modeAt8014933 = 1;
+      overlayDrawMode = 1;
     }
     if (sharedScrollXState == 0x1C && sharedScrollYState < 0x24) {
       startFrontendSession();
@@ -310,7 +310,7 @@ void runStageTimerSelector(void) {
       D_80148FDF = 0;
       func_801BE1B0(6);
       func_801C601C(0);
-      modeAt8014933 = 1;
+      overlayDrawMode = 1;
     }
     break;
   case 1:
@@ -333,7 +333,7 @@ void runStageTimerSelector(void) {
     *counter = 0;
     D_80146875 = 3;
     queueFrontendCue(0x200);
-    modeAt8014933 = 2;
+    overlayDrawMode = 2;
     break;
   }
   case 3: {

@@ -71,7 +71,7 @@ extern u8 scratchpadTypeFlagsTable;
 /* Shared effect cue byte state 6 arms.
  * @source 0x8014933B @kind unknown
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 /* Signed source halfwords the row arms copy into the claimed row fields +0x68
  * and +0x6C.
  * @source 0x801492DA @kind unknown
@@ -80,20 +80,20 @@ extern s16 D_801492DA;
 /* @source 0x801492DC @kind unknown */
 extern s16 D_801492DC;
 
-void setFrontLocalMode(u16 local_mode);
-void startFrontendAction(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 @kind function */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
 void func_8015D404(u32 arg0, s32 arg1);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void queueFrontendCue(u32 arg0);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 @kind function */
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 @kind function */
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
 
 /* @source 0x801FBD88
  * @behavior Word 15 (0-based) of the 18-word primary state table at
@@ -111,7 +111,7 @@ u8 findFreeRecord(void);
  *           phase byte reads 2, claims one front-end record through
  *           findFreeRecord and, unless the claim reads 0xFF, writes 1 to byte 0
  *           and 0x4B to byte +5 of the 0x74-byte row the claim selects, then
- *           runs func_801BE1B0 mode 6, arms the effect cue byte modeAt8014933 to
+ *           runs func_801BE1B0 mode 6, arms the effect cue byte overlayDrawMode to
  *           1, publishes the shared flag bank 0x80144F28 through setSharedFlagBit
  *           mode 7, queues cues 0x207 and 0x201 and arms secondary state 9;
  *           state 9, at progress 0x29, runs setFrontLocalMode mode 0x0F and arms
@@ -198,7 +198,7 @@ void runPrimaryState15Phases(
       }
 
       func_801BE1B0(6u);
-      modeAt8014933 = 1u;
+      overlayDrawMode = 1u;
       setSharedFlagBit((u32)&exeFlagBank, 7);
       queueFrontendCue(0x207);
       queueFrontendCue(0x201);

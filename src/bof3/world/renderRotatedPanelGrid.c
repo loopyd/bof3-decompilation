@@ -56,6 +56,7 @@ void func_8017A9E0(POLY_GT4* arg0);
 /* Shared fixed-point rotator pair: mathSineFixed returns the sine sample and
  * mathCosineFixed the cosine sample of a 12-bit phase. */
 s32 mathSineFixed(s32 arg0);
+/* @source 0x801783C8 */
 s32 mathCosineFixed(s32 arg0);
 
 /* Shared primitive linker at 0x80155A08: takes the work record projection

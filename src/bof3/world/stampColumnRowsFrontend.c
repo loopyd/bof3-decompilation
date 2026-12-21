@@ -8,7 +8,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 /* Shared state byte and resident map base pointer of the main executable. Both
  * lie outside this overlay's payload and are D_<ADDRESS> names, so the
  * generated undefined-syms map binds them and no target-map row is needed. */
-extern u8 modeAt8014933;  /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode;  /* @source 0x8014933B @kind data */
 extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* Front-end phase byte of the main executable; the cue below only fires while
@@ -54,7 +54,7 @@ void stampColumnRowsFrontend(
     void) {
   u8* stride;
 
-  if (modeAt8014933 == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
+  if (overlayDrawMode == FIELD_REF(u8, scratchpadWorkPointer, 0x0A)) {
     if (D_80143BB0 == 0) {
       dispatchSoundCue(0x200);
     }

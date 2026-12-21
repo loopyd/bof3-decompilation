@@ -128,7 +128,7 @@ segments:
     - c
     - stateCountdownSeedRecord
     - '@source: src/bof3/world/stateCountdownSeedRecord.c'
-    - '@behavior: Second entry of the byte-2 handler table at 0x801F460C: calls stateClearWorkHead when modeAt8014933 is zero; otherwise decrements work byte 0x09 and, when it reads zero, claims a 0x74-byte record of 0x80143FC8 through findFreeRecord, seeds its fields, copies the position pair D_801F4614[work byte 0x0B] shifted left twelve into record words 0x34 and 0x38, rearms work byte 0x09 with (rand() & 0xF) + 0x14 and advances work byte 0x0B modulo 8.'
+    - '@behavior: Second entry of the byte-2 handler table at 0x801F460C: calls stateClearWorkHead when overlayDrawMode is zero; otherwise decrements work byte 0x09 and, when it reads zero, claims a 0x74-byte record of 0x80143FC8 through findFreeRecord, seeds its fields, copies the position pair D_801F4614[work byte 0x0B] shifted left twelve into record words 0x34 and 0x38, rearms work byte 0x09 with (rand() & 0xF) + 0x14 and advances work byte 0x0B modulo 8.'
   - - 4360
     - c
     - callStateTable4634World

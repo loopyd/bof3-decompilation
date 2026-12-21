@@ -62,7 +62,7 @@ extern u8 D_80149332;
 /* Shared state byte the 0x32 arm sets to 1.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared pad halfword the 0x0C arm tests after its countdown is below 0x1C2.
  * @source 0x80145AA8 @kind data
@@ -88,10 +88,14 @@ extern u8 D_801F4DB2[];
 /* Shared front-end and flag helpers of the main executable, outside this
  * payload; this target's generated undefined_funcs_auto.txt binds their
  * addresses, so the raw names stay and no map row is owed. */
+/* @source 0x8015C058 */
 void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
+/* @source 0x80150224 */
 void startFrontendAction(s32 action_id);
+/* @source 0x8015B580 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
+/* @source 0x8015B5D4 */
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void func_801C601C(u32 arg0);
 
@@ -133,7 +137,7 @@ void queueMarkerRun(u8* record, u8 mode);
  *           zero. State 0x28 mirrors state 0x1E against flag 0x7C with the runs
  *           at 0x801F4DB2, the same 0x3C countdown and state 0x29, and the same
  *           0x14 fallback. State 0x32, while g_ScenarioProgress reads 1, stores
- *           1 into modeAt8014933, 0x3C into the countdown and 0x33 into the state
+ *           1 into overlayDrawMode, 0x3C into the countdown and 0x33 into the state
  *           byte. State 0x33 decrements the countdown and, at zero, clears
  *           uiMode and fairyProgress and increments g_ScenarioProgress. Every
  *           other value returns untouched. No image word of this target holds
@@ -304,7 +308,7 @@ void stateProgressScript(
     break;
   case 50:
     if (g_ScenarioProgress == 1) {
-      modeAt8014933 = 1;
+      overlayDrawMode = 1;
       frontendCountdownState = 0x3C;
       fairyProgress = 0x33;
     }

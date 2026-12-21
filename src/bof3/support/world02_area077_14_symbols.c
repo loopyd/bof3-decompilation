@@ -20,4 +20,4 @@ WEAK_SYMBOL_AT(stepVertexTwistDraw, 0x801f3d24);
 WEAK_SYMBOL_AT(seedEffectEntryTable, 0x801f3e48);
 WEAK_SYMBOL_AT(renderVertexRibbon, 0x801f43c8);
 WEAK_SYMBOL_AT(stateHandlerData, 0x801f63c8);
-WEAK_SYMBOL_AT(modeAt8014933, 0x8014933b);
+WEAK_SYMBOL_AT(overlayDrawMode, 0x8014933b);

@@ -11,7 +11,7 @@ extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 
 /* Shared overlay state byte of the main executable, written with the final
  * table byte. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* This overlay's own data blob at 0x801F2E90: the three packed flag cells sit
  * at its head, followed by the halfword table at 0x801F2E92 and the state code
@@ -64,5 +64,5 @@ void applyFlagTripleMap(void) {
       }
     }
   }
-  modeAt8014933 = D_801F2E9F[D_1F800044[2]];
+  overlayDrawMode = D_801F2E9F[D_1F800044[2]];
 }

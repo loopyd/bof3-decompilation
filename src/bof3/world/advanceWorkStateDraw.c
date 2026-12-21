@@ -11,7 +11,7 @@ extern u8* D_1F800044;
  * declare the same word and this overlay's own map binds no name for it.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* This overlay's cell-quad draw. Its argument is a per-call displacement that
  * shifts every cell edge and the third quad's slip, so the zero passed here
@@ -40,7 +40,7 @@ extern void renderTexturedQuadsShifted(
  */
 void advanceWorkStateDraw(
     void) {
-  if (modeAt8014933 == 1) {
+  if (overlayDrawMode == 1) {
     D_1F800044[2]++;
     renderTexturedQuadsShifted(0);
   }

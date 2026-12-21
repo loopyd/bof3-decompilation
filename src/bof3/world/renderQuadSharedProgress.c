@@ -11,7 +11,7 @@ extern u8 g_ScenarioProgress;
  * sibling handler 0x801F4128 clears it when the progress byte reads 0x1C.
  * Splat resolves the address through this target's generated undefined-symbol
  * map, which the still-unlifted sibling 0x801F4128 references. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Scratch work record pointer cell 0x1F800044, named through this target's map
  * instead of the fixed-address accessor: the original re-materialises the cell
@@ -71,7 +71,7 @@ void renderQuadSharedProgress(void) {
   if (work[9] < 0x6D) {
     return;
   }
-  modeAt8014933 = 1;
+  overlayDrawMode = 1;
   *progress = 0xF;
   work[2]++;
 }

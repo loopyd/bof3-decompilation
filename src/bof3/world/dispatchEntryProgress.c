@@ -28,7 +28,7 @@ extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 /* Shared gate halfword the mode-31 arm waits on and shared overlay state byte
  * it arms with 0x20. */
 extern u16 frontModeGateState; /* @source 0x80143C40 @kind data */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared services of the main executable, outside this payload. */
 extern void func_801BE1B0(u32 arg0); /* @source 0x801BE1B0 */
@@ -74,7 +74,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           D_80143F03 reads zero, set flag 0x4A of the shared bank and
  *           advance to 0xC. Progress 30 stores 0x1F into fairyProgress. Progress
  *           31 waits for the shared gate halfword frontModeGateState to clear and then
- *           stores 0x20 into modeAt8014933, 0x1E into frontendCountdownState and 0x20 into
+ *           stores 0x20 into overlayDrawMode, 0x1E into frontendCountdownState and 0x20 into
  *           fairyProgress. Progress 32 ticks the halfword countdown frontendCountdownState
  *           and, at zero, runs releaseFrontendOverlay, sets flag 0x90 of the bank
  *           reached 0x63A bytes past that halfword through setSharedFlagBit,
@@ -212,7 +212,7 @@ void dispatchEntryProgress(
     if (frontModeGateState != 0) {
       break;
     }
-    modeAt8014933 = 0x20;
+    overlayDrawMode = 0x20;
     frontendCountdownState = 0x1E;
     fairyProgress = 0x20;
     break;

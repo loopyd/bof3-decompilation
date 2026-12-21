@@ -1,9 +1,9 @@
 #include "bof3/scenario/scena11_state.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 @kind data */
 extern u32 D_8014686C;
 extern u8 D_8014832E;
 /* The 0x74-byte row at recordTable is seeded through one extern base per field
@@ -11,34 +11,34 @@ extern u8 D_8014832E;
  * single struct base lets the compiler fold the trailing stores into one
  * base+offset chain. Same spelling as the exact scena00 and scena16 row
  * seeders. */
-extern u8 recordTable[];
-extern u8 entryStateTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 frontEntryStepTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 @kind data */
+extern u8 entryStateTable[]; /* @source 0x80143FC9 @kind data */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind data */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 @kind data */
+extern u8 frontEntryStepTable[]; /* @source 0x80143FD4 @kind data */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C @kind data */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 @kind data */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 @kind data */
 extern s16 D_801492DA;
-extern u32 renderPairXState;
+extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C;
 extern u16 D_8014932C;
 extern u16 D_8014932E;
 extern u8 D_80149332;
 extern u8 D_80149333;
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
 
 /* Shared front-end action starter at 0x80150224. */
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 @kind function */
 /* Shared screen-position request at 0x8015507C. */
-void activateCellPrimitives(s16 x, s16 y);
+void activateCellPrimitives(s16 x, s16 y); /* @source 0x8015507C @kind function */
 /* Shared scenario flag-word helper at 0x8015B580. */
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
 /* Shared overlay release helper at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
 /* Shared front-end record allocator at 0x8019601C; answers 0xFF when none is
  * free. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C @kind function */
 /* Shared front selection/context request at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -76,7 +76,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * D_8014932E; sub-state 14 also dispatches cue 0x200, runs func_801C601C(1),
  * stores 2 in D_80149333, lowers D_8014932C by 0x780, and after its first claim
  * requests the screen position activateCellPrimitives(0x53, 0x1B) and claims a second
- * record, then stores 0x23 in modeAt8014933. Sub-states 6, 14, 18, 20 and 21
+ * record, then stores 0x23 in overlayDrawMode. Sub-states 6, 14, 18, 20 and 21
  * republish the index they claimed into D_80146867, sub-state 14 after its
  * first claim, while sub-states 1, 3 and 8 advance with only their sub-state
  * byte.
@@ -310,7 +310,7 @@ void statePrimary8Stages(void) {
         entryStateTable[(u32)*scratch * 0x74u] = 0x5fu;
       }
 
-      modeAt8014933 = 0x23u;
+      overlayDrawMode = 0x23u;
       break;
     }
 

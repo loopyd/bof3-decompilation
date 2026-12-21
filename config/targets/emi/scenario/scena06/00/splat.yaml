@@ -582,7 +582,7 @@ segments:
       unless the phase byte reads 2, claims one front-end record through
       findFreeRecord and, unless the claim reads 0xFF, writes 1 to byte 0 and
       0x4B to byte +5 of the 0x74-byte row the claim selects, then runs
-      func_801BE1B0 mode 6, arms the effect cue byte modeAt8014933 to 1, publishes
+      func_801BE1B0 mode 6, arms the effect cue byte overlayDrawMode to 1, publishes
       the shared flag bank 0x80144F28 through setSharedFlagBit mode 7, queues cues
       0x207 and 0x201 and arms secondary state 9; state 9, at progress 0x29,
       runs setFrontLocalMode mode 0x0F and arms secondary state 0x0A; states 0x0A

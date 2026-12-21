@@ -1,5 +1,15 @@
+scratchpadTypeFlagsTable = 0x1F800000;
 scratchpadWorkPointer = 0x1F800044;
+frontModeGateState = 0x80143C40;
+recordTable = 0x80143FC8;
+scenarioWindowState = 0x80146865;
+overlayDrawMode = 0x8014933B;
 yieldCallbackSlotScheduler = 0x8014B87C;
+setFrontLocalMode = 0x8014ECAC;
+setSharedFlagBit = 0x8015B580;
+releaseFrontendOverlay = 0x8015C058;
+queueFrontendCue = 0x8015DF18;
+findFreeRecord = 0x8019601C;
 stateClearWorkHead = 0x80196070;
 resolveFrontSelection = 0x8019FA28;
 findPendingWorldRecord = 0x801A7AD8;

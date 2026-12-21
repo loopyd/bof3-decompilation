@@ -36,7 +36,7 @@ s32 testSharedFlagBit(u32 arg0, s32 arg1);
  * waitRequestPrimaryShared
  * (0x801FD6F8) through the third wait probe and differs from it only from
  * there on, in the sub-state constant of that arm and in the still-running arm
- * that sibling spends on the shared byte modeAt8014933. No shipped EMI payload
+ * that sibling spends on the shared byte overlayDrawMode. No shipped EMI payload
  * under out/binaries holds a byte-identical copy of this 0x110-byte span, so
  * no clone candidate exists; the neighbouring table words keep only the
  * wait-then-request shape, which is shape evidence and not clone proof.

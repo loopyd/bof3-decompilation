@@ -14,7 +14,7 @@ extern u8* scratchpadWorkPointer;
  * value no other lifted body stores.
  * @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Front-end record table of the shared main executable: 20 rows of 0x74 bytes
  * based at 0x80143FC8, whose byte 0 is the occupancy flag and whose byte 5 is
@@ -50,6 +50,7 @@ extern u32 D_80143E6C;
 /* Front-end record allocator of the main executable: returns the index of a
  * free row of the 0x74-byte table at 0x80143FC8, or 0xFF when no row is free.
  * This body does not test the full-table value and seeds the row regardless. */
+/* @source 0x8019601C */
 extern u8 findFreeRecord(void);
 
 void submitIndexedBlockCopy(u32 variant);
@@ -106,7 +107,7 @@ void stateSeedFrontendRecord(
   if (g_ScenarioProgress == 0xC) {
     work = scratchpadWorkPointer;
     work[2]++;
-    modeAt8014933 = 0x23;
+    overlayDrawMode = 0x23;
     index = findFreeRecord();
     offset = (u32)index * 0x74u;
     recordTable[offset] = 1u;

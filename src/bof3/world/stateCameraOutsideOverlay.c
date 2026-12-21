@@ -2,7 +2,7 @@
 
 extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
 extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
-extern u8 modeAt8014933;  /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode;  /* @source 0x8014933B @kind data */
 
 /* @source 0x801F31BC @kind function */
 extern void renderSignedScaleQuads(void);
@@ -11,7 +11,7 @@ extern void renderSignedScaleQuads(void);
  * @behavior Entry 3 of the state-byte-2 handler run based at 0x801F4AB0 of
  *           this payload, whose dispatcher is 0x801F3764. Returns straight to
  *           the payload render helper 0x801F31BC while the shared overlay
- *           state byte modeAt8014933 holds 0x20. On every other value it reads
+ *           state byte overlayDrawMode holds 0x20. On every other value it reads
  *           the scratchpad work record through the pointer cell 0x1F800044
  *           once and advances work byte +2 at most once per run: the record
  *           halfword +0x36 and the shared camera word sharedPositionXState are compared
@@ -72,7 +72,7 @@ void stateCameraOutsideOverlay(
   s32 base;
   s32 limit;
 
-  if (modeAt8014933 != 0x20) {
+  if (overlayDrawMode != 0x20) {
     work = SPAD_ADDR(u8, 0x44u);
     work = *(u8**)work;
     limit = 0x20000;

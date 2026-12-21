@@ -1,3 +1,5 @@
+overlayDrawMode = 0x8014933B;
+activateCellPrimitives = 0x8015507C;
 stateClearWorkHead = 0x80196070;
 resolveFrontSelection = 0x8019FA28;
 dispatchInitStep = 0x801F2C04;

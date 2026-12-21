@@ -38,7 +38,7 @@ extern u16 D_8014932C;
 extern u8 D_80149333; /* @source 0x80149333 @kind data */
 /* @source 0x8014933B @kind data
  */
-extern u8 modeAt8014933;
+extern u8 overlayDrawMode;
 
 /* Shared position halfwords the move arm hands to claimSignedVectorRecord.
  * @source 0x801492D8 @kind data
@@ -84,7 +84,7 @@ void setSharedFlagBit(u32 arg0, s32 arg1);
 void selectStageRecordAndInitState(s32 arg0);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u32 arg5);
 void func_80161BBC(s32 arg0);
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 @kind function */
 void seedRaisedDistanceRecord(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 /* @source 0x801F9CFC
@@ -119,7 +119,7 @@ void stateStageGateChain(void) {
   if (D_80143F00 == 0x95) {
     if (testSharedFlagBit(D_8014686C, 0x16) != 0) {
       D_80147ACF = 2;
-      modeAt8014933 = 2;
+      overlayDrawMode = 2;
       D_8014932C = 0xD00;
       D_80147A8C += 0xC0000;
       D_80147AD6 = 0;

@@ -5,7 +5,10 @@
 s32 GetGraphType(void);
 
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
+
+/* @source 0x8014E5A0 */
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size);
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
@@ -61,7 +64,7 @@ void renderBlueGradientQuad(void) {
   POLY_G4* prim;
   s32 tpage;
 
-  if (modeAt8014933 == 0u) {
+  if (overlayDrawMode == 0u) {
     stateClearWorkHead();
   }
   if ((D_8014832E & 4u) == 0u) {

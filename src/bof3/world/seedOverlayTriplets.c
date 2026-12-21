@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 extern u8 D_801F54D0; /* @source 0x801F54D0 @kind data */
 extern u8 D_801F54D1; /* @source 0x801F54D1 @kind data */
 extern u8 D_801F54D2; /* @source 0x801F54D2 @kind data */
@@ -33,7 +33,7 @@ void seedOverlayTriplets(void) {
   u8* work;
 
   work = SPAD_PTR_SLOT(u8, 0x44);
-  modeAt8014933 = 0;
+  overlayDrawMode = 0;
   *(s32*)(work + 0x34) = 0x54;
   *(s32*)(work + 0x38) = 0;
   *(s32*)(work + 0x3C) = 0;

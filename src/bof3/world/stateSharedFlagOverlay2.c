@@ -7,7 +7,7 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 /* Shared overlay state byte of the main executable, outside this overlay's
  * payload. The exact neighbour stateSharedMode2, entry 5 of the
  * handler table below, writes 2 to it; this entry 6 clears it. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared bit clear helper of the main executable, outside this overlay's
  * payload: clears the bit its second argument selects in the bank its first
@@ -21,7 +21,7 @@ extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015
  *           publishes this span. Clears bit 0x46 of the shared main-RAM flag
  *           bank exeFlagBank through the shared bit clear helper clearSharedFlagBit
  *           and then stores zero into the shared overlay state byte
- *           modeAt8014933. Takes no arguments and returns nothing; the 0x18-byte
+ *           overlayDrawMode. Takes no arguments and returns nothing; the 0x18-byte
  *           frame holds only $ra at +0x10, and no jal in this payload reaches
  *           the span, so its argument roles stay structural and none are
  *           taken.
@@ -43,5 +43,5 @@ extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015
  */
 void stateSharedFlagOverlay(void) {
   clearSharedFlagBit(&exeFlagBank, 0x46);
-  modeAt8014933 = 0;
+  overlayDrawMode = 0;
 }

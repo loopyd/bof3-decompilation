@@ -1,3 +1,5 @@
+stampMapBase = 0x8014931C;
+overlayDrawMode = 0x8014933B;
 applyFlagTripleMap = 0x801F2C04;
 packFlagTripleOffset = 0x801F2D04;
 matchFlagGroupCue = 0x801F2D78;

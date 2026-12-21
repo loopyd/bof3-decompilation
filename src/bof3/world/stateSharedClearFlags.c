@@ -9,7 +9,7 @@ extern u8 g_ScenarioProgress;
 /* Shared overlay state byte at 0x8014933B, the byte the previous handler
  * 0x801F405C raises to 1 and this step clears again. The store re-materialises
  * `$at` for its own `lui`/`sb` pair. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared work-flag reset helper at 0x80196070, the address mapped as
  * clearWorkFlags in emi/etc/game/00. It sits outside this overlay's payload, so
@@ -43,7 +43,7 @@ extern void stateClearWorkHead(void);
  */
 void stateSharedClearFlags(void) {
   if (g_ScenarioProgress == 0x1C) {
-    modeAt8014933 = 0;
+    overlayDrawMode = 0;
     stateClearWorkHead();
   }
 }

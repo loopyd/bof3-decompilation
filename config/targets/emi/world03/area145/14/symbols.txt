@@ -1,6 +1,7 @@
 frontSelection = 0x80145029;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
+overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
 stateClearWorkHead = 0x80196070;
 resolveFrontSelection = 0x8019FA28;

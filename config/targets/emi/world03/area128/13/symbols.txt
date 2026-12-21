@@ -1,6 +1,11 @@
+scratchpadVectors = 0x1F800014;
 workRecordPointerState = 0x80148208;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
+overlayDrawMode = 0x8014933B;
+appendRenderPrim = 0x8014E5A0;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 resolveFrontSelection = 0x8019FA28;
 renderIndexedRibbonQuads = 0x801F2C04;
 stateStatusProgressGate = 0x801F2F84;

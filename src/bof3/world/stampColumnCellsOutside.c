@@ -18,7 +18,7 @@ extern u32 stampMapBase; /* @source 0x8014931C @kind unknown */
 extern u8 stampRowStride;  /* @source 0x80104000 @kind unknown */
 
 /* Shared overlay state byte of the main executable. This step only reads it. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* @source 0x801F3FD0
  * @behavior Byte-2 state handler that the overlay's second byte-2 dispatch
@@ -64,7 +64,7 @@ void stampColumnCellsOutside(
   work = SPAD_ADDR(u8, 0x44u);
   work = *(u8**)work;
   limit = 0x20000;
-  if (modeAt8014933 == FIELD_REF(u8, work, 0x0A)) {
+  if (overlayDrawMode == FIELD_REF(u8, work, 0x0A)) {
     goto draw;
   }
 

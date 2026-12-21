@@ -25,14 +25,18 @@ extern u8 D_801F334C[]; /* @source 0x801F334C @kind table */
 extern u8 D_801F3352[]; /* @source 0x801F3352 @kind data */
 extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind data */
 extern s16 D_801492DC; /* @source 0x801492DC @kind data */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
+/* @source 0x8014E5A0 */
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size);
 extern s32 GetGraphType(void);
+/* @source 0x801782FC */
 extern s32 mathSineFixed(s32 arg0);
+/* @source 0x801783C8 */
 extern s32 mathCosineFixed(s32 arg0);
 
 /* @source 0x801F2C04
- * @behavior Arms the shared overlay state byte modeAt8014933 to 1, brackets the
+ * @behavior Arms the shared overlay state byte overlayDrawMode to 1, brackets the
  *           draw with two draw-mode packets chosen by double GetGraphType
  *           probes, and between them emits six semi-transparent Gouraud quads
  *           from the overlay's two ribbon tables. The opening mode is 0x2A5 for
@@ -69,7 +73,7 @@ void renderIndexedRibbonQuads(void) {
   long depth;
   long flag;
 
-  modeAt8014933 = 1;
+  overlayDrawMode = 1;
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     graph = 0x2A5;
   } else {

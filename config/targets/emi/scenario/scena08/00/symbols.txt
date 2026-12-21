@@ -1,8 +1,13 @@
 workObjectPointer = 0x1F800044;
 trailSizeInput = 0x800E4C1E;
+recordTable = 0x80143FC8;
 progressEntryState = 0x80144EC8;
+overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
+setSharedFlagBit = 0x8015B580;
+releaseFrontendOverlay = 0x8015C058;
 dispatchSoundCue = 0x8015DF18;
+findFreeRecord = 0x8019601C;
 stateClearWorkHead = 0x80196070;
 resolveFrontSelection = 0x8019FA28;
 applyLevelGrowth = 0x801ADDD4;

@@ -6,7 +6,7 @@
  * cue, and the world04/area167/13, world04/area196/13, world03/area148/13 and
  * world02/area077/14 target maps all bind this address under this spelling; this
  * target's generated undefined-syms map binds it too, so no row is added here. */
-extern u8 modeAt8014933; /* @source 0x8014933B @kind data */
+extern u8 overlayDrawMode; /* @source 0x8014933B @kind data */
 
 /* Shared request helper of the main executable, outside this overlay's payload
  * and reached only through this body. Its role is unresolved: the exact lifts
@@ -24,7 +24,7 @@ extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 /* @source 0x801F3F24
  * @behavior Overlay handler with no caller in this payload: no jal and no table
  *           word of this overlay names it, so the overlay loader enters it. It
- *           sets the shared overlay state byte modeAt8014933 to 1, passes the pair
+ *           sets the shared overlay state byte overlayDrawMode to 1, passes the pair
  *           0x1C and 0x4A to the shared request helper activateCellPrimitives, and then
  *           queues the fixed sound cue 0x109 through the shared cue dispatcher
  *           queueFrontendCue. The 0x18-byte frame holds only $ra at 0x10 across the
@@ -37,7 +37,7 @@ extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
  */
 void stateSharedRequestQueue(
     void) {
-  modeAt8014933 = 1;
+  overlayDrawMode = 1;
   activateCellPrimitives(0x1C, 0x4A);
   queueFrontendCue(0x109);
 }
