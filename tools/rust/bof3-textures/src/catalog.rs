@@ -79,6 +79,10 @@ pub fn categories() -> Vec<Category> {
         ),
         ("save-icon", "Memory-card icon frames and palettes"),
         (
+            "area-test",
+            "Map test IDs, coordinate pairs and fixed-width labels",
+        ),
+        (
             "unclassified-graphics",
             "Graphics whose game role is unresolved",
         ),
@@ -890,7 +894,7 @@ pub fn build_from(
                     }
                 }
                 crate::media::text(&mut resource);
-                crate::media::map_tables(&mut resource);
+                records.extend(crate::media::map_tables(&mut resource, payload)?);
                 records.extend(crate::effects::dispatch(&mut resource, payload)?);
                 if resource.kind == "battle-logic" && form_table.is_none() {
                     form_table = Some(crate::battle_load::Forms::read(payload)?);
@@ -1011,6 +1015,7 @@ pub fn build_from(
         crate::title::qualify(&mut resources, &mut records)?;
         crate::loss::qualify(&mut resources, &mut records)?;
         crate::ending::qualify(&mut resources, &mut records)?;
+        crate::media::qualify_map_tables(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),

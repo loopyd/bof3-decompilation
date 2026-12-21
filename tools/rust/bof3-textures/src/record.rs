@@ -70,6 +70,11 @@ pub struct SurfaceRead {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Binding {
+    TestArea {
+        area: u16,
+        position: [u8; 2],
+        label: [u8; 10],
+    },
     CapturedPalette {
         mission: String,
         state_sha256: String,
@@ -486,6 +491,9 @@ impl<'a> Builder<'a> {
             return Ok(id);
         }
         let consumer = match kind {
+            "area-test-pair" | "area-test-label" => {
+                "MTEST#0/RTEST#1@0x801D0C04,0x801D0D94:parallel-pairs-and-labels".into()
+            }
             "object-mesh" => {
                 "SLUS_004.22@0x8015AC8C,0x8015AD78,0x8015AE88:quad-list-and-page".into()
             }
