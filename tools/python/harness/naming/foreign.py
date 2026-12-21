@@ -783,6 +783,18 @@ def verify_data_expansion(path, pre, post, old, new):
         raise ValueError(f"data expansion changed: {path}")
 
 
+def binding_group(plans):
+    """Shared labels require one definition and explicit import maps."""
+    return bool(plans) and all(
+        p.address is not None
+        and len(p.group) > 1
+        and p.group
+        == {q.target for q in plans if q.address == p.address and q.new == p.new}
+        and sum(bool(q.source) for q in plans if q.address == p.address) == 1
+        for p in plans
+    )
+
+
 def combined_calls(views):
     """Keep every destination even when several groups share a caller."""
     bindings = {}
@@ -1016,6 +1028,18 @@ def verify_combined_edit(
     data_intents = [row for rows in data_rows.values() for row in rows]
     from harness.domain.psx import scratchpad_word
 
+    string_anchor = census.get("string_anchor")
+    if string_anchor:
+        anchor_owner, anchor_source, anchor_address, anchor_name = string_anchor
+        if (
+            edits
+            or aliases
+            or planned.moves
+            or anchor_source in planned.before
+            or anchor_owner in data_rows
+            or set(names) != set(data_rows)
+        ):
+            raise ValueError("independent strings require a standalone group")
     word_views = census.get("word_views", False)
     scratch = any(scratchpad_word(row["address"]) for row in data_intents)
     grouped_debt = scratch and any(
@@ -1204,7 +1228,7 @@ def verify_combined_edit(
                             f"unverified destination storage: {owner} {name}"
                         )
                     independent[owner, name] = address
-                if scratch or isolated_fields or word_views:
+                if scratch or isolated_fields or word_views or string_anchor:
                     expected = dict(bindings)
                     for row in data_rows.get(owner, ()):
                         if (
@@ -1292,13 +1316,13 @@ def verify_combined_edit(
             planned.before,
             planned.after,
             data_spellings=spellings | prototype_names,
-            data_addresses=addresses if word_views else (),
+            data_addresses=addresses if word_views or string_anchor else (),
             inspection=census["inspection"],
         )
         _stage("header_discovery", stage_start)
         if headers["inventory"] != inventory:
             raise ValueError("header discovery and foreign census inventories differ")
-        if scratch or isolated_fields or word_views:
+        if scratch or isolated_fields or word_views or string_anchor:
             pre, post = (headers["census"][phase] for phase in ("pre", "post"))
             if pre.keys() != post.keys():
                 raise ValueError("data consumer inventory changed")
@@ -1456,7 +1480,7 @@ def verify_combined_edit(
                     | set(unit["dependency_mentions"])
                 )
                 expanded = set(unit["expanded_mentions"])
-                if word_views:
+                if word_views or string_anchor:
                     from harness.domain.symbols import resolve_address_symbol
 
                     for label in (direct | expanded) - spellings:
@@ -1466,6 +1490,20 @@ def verify_combined_edit(
                 if not (direct | expanded) & spellings:
                     continue
                 owner = unit["target"]
+                if string_anchor and owner not in data_rows:
+                    if (
+                        owner != anchor_owner
+                        or source != anchor_source
+                        or pre[source] != post[source]
+                        or (direct | expanded) & spellings != {anchor_name}
+                        or unit["dependency_mentions"]
+                        or anchor_name not in unit["assembly_mentions"]
+                        or owner_bindings[owner].get(anchor_name) != anchor_address
+                    ):
+                        raise ValueError(
+                            f"unverified string anchor reference: {source}"
+                        )
+                    continue
                 if word_views and owner not in data_rows:
                     raise ValueError(f"unreviewed word reference: {owner} {source}")
                 if (scratch or isolated_fields) and owner not in data_rows:
@@ -1777,6 +1815,7 @@ def verify_combined_edit(
             support_sources=support_sources.get(owner, ()),
             data_rows=data_rows.get(owner, ()),
             word_views=word_views,
+            string_views=bool(string_anchor and owner in data_rows),
             data_census=bool(spellings)
             or owner in pointer_owners
             or owner in prototype_owners,
@@ -1815,6 +1854,13 @@ def verify_combined_edit(
         _stage("verify_views", stage_start)
     stage_start = time.monotonic()
     proofs = {owner: verified[owner] for owner in sorted(verified)}
+    if string_anchor and not any(
+        row["selector"] == f"{anchor_owner}@{anchor_address:08x}"
+        and row["outcome"] == "exact"
+        and row["metadata_equal"]
+        for row in proofs.get(anchor_owner, {}).get("records", ())
+    ):
+        raise ValueError("missing exact native string anchor proof")
     for source, owner, _, _, old, new in prototypes:
         for phase, imports in proofs[owner]["data_consumers"].items():
             if source not in imports or {old, new}.intersection(imports[source]):

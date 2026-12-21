@@ -227,6 +227,18 @@ def _capture_view(root, request, generation):
                 key = f"0x{row['address']:08X}"
                 if key in data_bindings:
                     raise ValueError("prospective data proof repeats a storage address")
+                if request.get("string_views"):
+                    from harness.match.string_views import capture_string_view
+
+                    data_bindings[key] = capture_string_view(
+                        root,
+                        manifest,
+                        row["address"],
+                        row["spelling"],
+                        read_storage,
+                        manifests,
+                    )
+                    continue
                 data_bindings[key] = capture_data_binding(
                     root,
                     manifest,
@@ -475,7 +487,7 @@ def _capture_view(root, request, generation):
                         )
                     },
                 )
-                if request.get("word_views"):
+                if request.get("word_views") or request.get("string_views"):
                     for row in request["data_rows"]:
                         view = data_bindings[f"0x{row['address']:08X}"]
                         expected = view["consumers"].get(source) == function.address
@@ -484,6 +496,18 @@ def _capture_view(root, request, generation):
                             or imports.get(row["spelling"]) != row["address"]
                         ):
                             raise ValueError(f"unverified word relocation: {function}")
+                        if expected and request.get("string_views"):
+                            from harness.domain.mips import data_references
+
+                            accesses = [
+                                op
+                                for _, dest, _, op in data_references(compiled)
+                                if dest == row["address"]
+                            ]
+                            if not accesses or set(accesses) != {"addiu"}:
+                                raise ValueError(
+                                    f"unverified linked string address: {function}"
+                                )
                         if not expected and row["spelling"] in imports:
                             raise ValueError(f"unexpected word relocation: {function}")
                 if imports and not payload["exact_match"]:

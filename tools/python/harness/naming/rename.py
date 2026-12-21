@@ -1281,6 +1281,10 @@ def _batch_plans(root, singles, groups):
             lambda path: (root / path).read_bytes(),
         ):
             image_groups[old] = frozenset((left, right))
+    from harness.match.string_views import preview_strings
+
+    if not groups:
+        table_groups.update(preview_strings(root, manifests, singles, census))
     plans = [
         _resolve(
             root,
@@ -2898,18 +2902,6 @@ def _verify_destination_mentions(root, plan, view):
             )
 
 
-def _binding_group(plans):
-    """Shared labels require one definition and explicit import maps."""
-    return bool(plans) and all(
-        p.address is not None
-        and len(p.group) > 1
-        and p.group
-        == {q.target for q in plans if q.address == p.address and q.new == p.new}
-        and sum(bool(q.source) for q in plans if q.address == p.address) == 1
-        for p in plans
-    )
-
-
 def _coordinated_census(root, plans, planned):
     definitions = {(p.target, p.address, p.old): (p.new,) for p in plans if p.source}
     scanned = scan_rename_transaction(
@@ -3115,7 +3107,9 @@ def _guarded_route(root, plans, *, resolve=None, reviewed=None):
             for name, owners in entries.items()
             if len(owners) > 1 and len(set(owners.values())) == len(owners)
         }
-    coordinated = _binding_group(plans)
+    from .foreign import binding_group
+
+    coordinated = binding_group(plans)
     if coordinated:
         if (
             not reviewed

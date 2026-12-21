@@ -242,7 +242,7 @@ def verify_field_consumers(phase, target, binding, storage):
         if r["payload"]["function_image"]["current_sha256"]
         == r["payload"]["function_image"]["original_sha256"]
         or (
-            storage["kind"] in {"resident-scalar", "word-view"}
+            storage["kind"] in {"resident-scalar", "word-view", "string-view"}
             and phase["retained_references"]
             .get(r["selector"], {})
             .get(binding, {})

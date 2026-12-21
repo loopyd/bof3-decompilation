@@ -78,6 +78,7 @@ _CHECKER_INPUTS = (
     "tools/python/harness/domain/sources.py",
     "tools/python/harness/match/storage.py",
     "tools/python/harness/match/word_views.py",
+    "tools/python/harness/match/string_views.py",
     "tools/python/harness/familiars/calls.py",
     "tools/python/harness/domain/psx.py",
     "tools/python/harness/macros/facts.py",
@@ -1135,6 +1136,18 @@ def scan_rename_transaction(
         )
         if word_views:
             verify_word_group(scopes, groups or {}, anchors, coordinated)
+        from harness.match.string_views import guarded_strings
+
+        string_anchor = guarded_strings(
+            root,
+            manifests,
+            scopes,
+            anchors,
+            destination_spellings,
+            groups or {},
+            maps,
+            read_field,
+        )
         word_storage = {}
         isolated_fields = all(
             name == f"D_{address:08X}"
@@ -1990,7 +2003,7 @@ def scan_rename_transaction(
         local_aliases = {}
         local_data = (
             {}
-            if word_views
+            if word_views or string_anchor
             else resolve_data_peers(
                 root,
                 manifests,
@@ -2251,7 +2264,7 @@ def scan_rename_transaction(
             owner = owners[source]
             if owner != scope[0] and scope in data_scopes and scratchpad_word(scope[1]):
                 return False
-            if (isolated_fields or word_views) and owner != scope[0]:
+            if (isolated_fields or word_views or string_anchor) and owner != scope[0]:
                 # The paired census must prove that every other unit is unchanged.
                 return False
             # Both edits must independently prove their own retained boundary,
@@ -2409,7 +2422,7 @@ def scan_rename_transaction(
                 continue
             for source, unit in units.items():
                 owner = owners[source]
-                if word_views and owner != supplier:
+                if (word_views or string_anchor) and owner != supplier:
                     continue
                 for name in candidates.intersection(
                     chain(unit["mentions"], unit["expanded_mentions"])
@@ -2601,6 +2614,7 @@ def scan_rename_transaction(
                 "local_data": local_data.get(scope, {}),
                 "isolated_fields": isolated_fields,
                 "word_views": word_views,
+                "string_anchor": string_anchor,
                 "local_aliases": local_aliases.get(scope, {}),
                 "scope": scope,
                 "spellings": sorted(aliases),
@@ -2773,6 +2787,7 @@ def prospective_view(
     support_sources=(),
     data_rows=(),
     word_views=False,
+    string_views=False,
     data_census=False,
     peer_imports=None,
     declaration_only=(),
@@ -2868,6 +2883,7 @@ def prospective_view(
                 raise ValueError("invalid prospective callsite scope")
             scope["callsites"] = callsites
         scope["word_views"] = word_views
+        scope["string_views"] = string_views
         scope["data_rows"] = [
             {"address": row["address"], "spelling": row["old"]} for row in data_rows
         ]
@@ -2911,6 +2927,7 @@ def prospective_view(
             moves.get(name, name) for name in support_sources
         )
         scope["word_views"] = word_views
+        scope["string_views"] = string_views
         scope["data_rows"] = [
             {"address": row["address"], "spelling": row["new"]} for row in data_rows
         ]
