@@ -50,6 +50,8 @@ pub enum Field {
     HudSide,
     HudAdvance,
     HudLabel,
+    IconPalette,
+    CommandIcon,
     DragonIcon,
     DragonWidth,
     DragonHeight,
@@ -87,6 +89,7 @@ impl Field {
             Self::ActorMirror => (1, 16, 4),
             Self::PortraitPalette | Self::PanelPalette => (1, 0xf0, 4),
             Self::PanelTile => (1, 31, 0),
+            Self::IconPalette => (1, 0x3f, 0),
             Self::ScreenX
             | Self::ScreenY
             | Self::ScreenWidth

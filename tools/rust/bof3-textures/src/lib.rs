@@ -15,6 +15,7 @@ mod boss;
 pub mod casino;
 pub mod catalog;
 pub mod cell;
+pub mod command_icon;
 pub mod composition;
 mod controller;
 pub mod controller_copy;

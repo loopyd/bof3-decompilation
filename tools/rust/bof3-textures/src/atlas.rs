@@ -189,14 +189,18 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
     if parent.sha256 == crate::battle_resident::COMMON
         || parent.sha256 == crate::battle_resident::MENU
     {
-        return crate::hud::records(parent, source);
+        let mut records = crate::hud::records(parent, source)?;
+        records.extend(crate::command_icon::records(parent, source)?);
+        return Ok(records);
     }
     if parent.load_argument != Some(0x801d0c00) {
         let mut records = crate::font::glyphs(parent, source)?;
         records.extend(sprites(parent, source)?);
         return Ok(records);
     }
-    crate::portrait::records(parent, source)
+    let mut records = crate::portrait::records(parent, source)?;
+    records.extend(crate::command_icon::records(parent, source)?);
+    Ok(records)
 }
 fn target(
     record: &mut Record,

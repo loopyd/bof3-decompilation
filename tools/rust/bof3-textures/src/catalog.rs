@@ -237,6 +237,7 @@ pub fn interpretation_hash() -> String {
             include_str!("ending.rs"),
             include_str!("title.rs"),
             include_str!("hud.rs"),
+            include_str!("command_icon.rs"),
             include_str!("portrait.rs"),
             include_str!("casino.rs"),
             include_str!("fishing.rs"),
@@ -961,6 +962,7 @@ pub fn build_from(
             };
             crate::streams::annotate(&mut resource, &bytes)?;
             records.extend(crate::lookup::party_actions(&mut resource, &bytes)?);
+            records.extend(crate::command_icon::records(&mut resource, &bytes)?);
             if input.is_tree && file.path == sources::RELEASE {
                 executable = Some(bytes);
             }
@@ -996,6 +998,7 @@ pub fn build_from(
         shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;
         crate::hud::qualify(&mut resources, &mut records)?;
+        crate::command_icon::qualify(&mut resources, &mut records)?;
         crate::battle_resident::associate(&mut resources, &mut records)?;
         crate::effect_dispatch::associate(&mut resources, &mut records)?;
         crate::effect_resident::associate(&mut resources, &mut records)?;
