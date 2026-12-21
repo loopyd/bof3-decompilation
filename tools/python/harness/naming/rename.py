@@ -3680,6 +3680,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
             for owner in {plan.target for plan in plans if plan.weak_origin}
         },
         data_rows=data_rows,
+        groups={plan.target: plan.group for plan in plans},
         retained_references=retained_references,
         prototypes=[
             (source, *site)

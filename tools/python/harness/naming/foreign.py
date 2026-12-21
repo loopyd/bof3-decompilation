@@ -774,6 +774,28 @@ def verify_data_expansion(path, pre, post, old, new):
         raise ValueError(f"data expansion changed: {path}")
 
 
+def _grouped_pointer_debt(rows, names, groups):
+    from .schema import ADDRESS_RE
+
+    if len(rows) < 2 or any(len(entries) != 1 for entries in rows.values()):
+        return False
+    first = next(iter(rows.values()))[0]
+    old, new = first["old"], first["new"]
+    suffix = ADDRESS_RE.search(old)
+    return (
+        suffix is not None
+        and suffix.start() > 0
+        and suffix.group() == f"{first['address']:08X}"
+        and suffix.end() == len(old)
+        and all(
+            groups.get(owner) == rows.keys()
+            and entries[0] == first
+            and names.get(owner) == [(old, new)]
+            for owner, entries in rows.items()
+        )
+    )
+
+
 def verify_combined_edit(
     root: Path,
     planned: CombinedEdit,
@@ -785,6 +807,7 @@ def verify_combined_edit(
     census: dict,
     local_data: dict,
     local_aliases: dict,
+    groups: dict[str, frozenset[str]],
     weak_origins: dict[str, list[tuple[str, str, int]]] | None = None,
     support_sources: dict[str, set[str]] | None = None,
     data_rows: dict[str, list[dict]] | None = None,
@@ -961,10 +984,13 @@ def verify_combined_edit(
     from harness.domain.psx import scratchpad_word
 
     scratch = any(scratchpad_word(row["address"]) for row in data_intents)
+    grouped_debt = scratch and any(
+        row["old"] != f"D_{row['address']:08X}" for row in data_intents
+    )
     if scratch and (
         len({row["address"] for row in data_intents}) != 1
         or len({row["new"] for row in data_intents}) != 1
-        or any(row["old"] != f"D_{row['address']:08X}" for row in data_intents)
+        or (grouped_debt and not _grouped_pointer_debt(data_rows, names, groups))
         or edits
         or planned.moves
         or aliases
@@ -972,7 +998,7 @@ def verify_combined_edit(
         or set(names) != set(data_rows)
     ):
         raise ValueError(
-            "scratchpad edits require a single raw pointer across the selected targets"
+            "scratchpad edits require one raw pointer or a complete address-suffixed pointer group"
         )
     isolated_fields = census.get("isolated_fields")
     local_spellings = defaultdict(set)
@@ -1049,6 +1075,12 @@ def verify_combined_edit(
                     ),
                     manifests=facts.manifests,
                 )
+                if (
+                    grouped_debt
+                    and owner not in data_rows
+                    and data_intents[0]["old"] in bindings
+                ):
+                    raise ValueError(f"unreviewed scratchpad pointer owner: {owner}")
                 planned_bindings = load_target_bindings(
                     root,
                     post_manifests[owner],
