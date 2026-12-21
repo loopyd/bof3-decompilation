@@ -108,14 +108,21 @@ class SourceScan:
                     )
                 addresses = self._addresses[source]
                 if owner != target:
-                    if matches[owner, source] <= self._owned_names(owner):
+                    unresolved = matches[owner, source] - self._owned_names(owner)
+                    if not unresolved:
                         continue
                     findings.append(
                         {
                             "status": "unavailable",
                             "code": "foreign_consumers",
+                            "origin": target,
                             "target": owner,
                             "source": relative,
+                            "identifiers": sorted(unresolved),
+                            "selectors": [
+                                f"{owner}@0x{address:08X}"
+                                for address in sorted(addresses)
+                            ],
                             "message": "possible cross-target consumer requires an explicit target check",
                         }
                     )
