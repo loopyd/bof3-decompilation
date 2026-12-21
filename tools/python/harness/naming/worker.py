@@ -396,8 +396,11 @@ def _capture_view(root, request, generation):
         jobs = compile_jobs(len(ordinary), request.get("compiler_limit"))
         programs.observe_sources(inspected_sources, jobs)
         logs = {}
+        produced = {}
         if jobs > 1:
-            failures = compile_objects_parallel(root, ordinary, jobs=jobs, logs=logs)
+            failures = compile_objects_parallel(
+                root, ordinary, jobs=jobs, logs=logs, produced=produced
+            )
             if failures:
                 path, reason = next(iter(failures.items()))
                 raise ValueError(
@@ -431,10 +434,14 @@ def _capture_view(root, request, generation):
                 grouped_requests.setdefault(source, []).append(comparison)
             else:
                 if jobs == 1:
-                    log_text = programs.compile_isolated(resolved.source, generation)
-                    if log_text is not None:
-                        logs[resolved.source] = log_text
-                payload = run_asm_diff_one(comparison, layout=layout)
+                    production = programs.compile_isolated(resolved.source, generation)
+                    if production is not None:
+                        logs[resolved.source], produced[resolved.source] = production
+                payload = run_asm_diff_one(
+                    comparison,
+                    layout=layout,
+                    produced=produced.pop(resolved.source, None),
+                )
                 payloads[function.address] = payload
                 if resolved.source in logs:
                     log = Path(payload["outputs"]["build_log"])

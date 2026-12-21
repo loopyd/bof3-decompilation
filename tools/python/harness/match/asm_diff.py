@@ -6,6 +6,7 @@ from harness.common.paths import OUT_ROOT
 
 from typing import Any
 
+from ..build.compilation import ProducedObject
 from ..domain.manifests import TargetManifest
 from ..domain.symbols import load_target_bindings
 from ..common.io import RepoLayout, repo_layout
@@ -59,6 +60,7 @@ def run_asm_diff_one(
     request: AsmDiffRequest,
     *,
     layout: RepoLayout | None = None,
+    produced: ProducedObject | None = None,
 ) -> dict[str, Any]:
     repo = layout or repo_layout()
     if (
@@ -69,9 +71,14 @@ def run_asm_diff_one(
     ):
         return compare_selected_member(request, layout=repo)
     resolved = _asm_diff_resolve(repo, request, manifests=request.manifests)
-    run_build_object(
-        repo,
-        resolved["source_path"],
-        resolved["output_dir"] / "build.log" if request.diagnostics else None,
-    )
-    return _asm_diff_compare(repo, request, resolved, manifests=request.manifests)
+    source, output = resolved["source_path"], resolved["object_path"]
+    if produced is None:
+        produced = run_build_object(
+            repo,
+            source,
+            resolved["output_dir"] / "build.log" if request.diagnostics else None,
+        )
+    produced.verify(repo.root, source, output)
+    result = _asm_diff_compare(repo, request, resolved, manifests=request.manifests)
+    produced.verify(repo.root, source, output)
+    return result

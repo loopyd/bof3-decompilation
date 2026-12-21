@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-import subprocess
+from unittest.mock import Mock
+
+from harness.build.compilation import ProducedObject
 
 from harness.decomp import preflight as dsp
 from harness.decomp import status as decomp_status
@@ -428,9 +430,9 @@ def test_batch_builds_fresh_misses_once_per_target(tmp_path: Path, monkeypatch) 
     batch_calls: list[list[str]] = []
     compared_roots: list[Path] = []
 
-    def batch(root: Path, targets: list[str]) -> subprocess.CompletedProcess[str]:
+    def batch(root: Path, targets: list[Path]) -> dict[Path, ProducedObject]:
         batch_calls.append(targets)
-        return subprocess.CompletedProcess([], 0, "", "")
+        return {source: Mock(spec=ProducedObject) for source in targets}
 
     def resolve(repo, request, *, manifests=None):
         object_path = request.source_path.with_suffix(".o")
@@ -479,7 +481,7 @@ def test_batch_resolve_failure_falls_back_once(tmp_path: Path, monkeypatch) -> N
     monkeypatch.setattr(
         dsp,
         "compile_sources",
-        lambda root, targets: subprocess.CompletedProcess([], 0, "", ""),
+        lambda root, targets: {source: Mock(spec=ProducedObject) for source in targets},
     )
     monkeypatch.setattr(ds, "index_coverage", lambda _root, _manifests: ({}, {}))
     monkeypatch.setattr(
@@ -519,7 +521,7 @@ def test_batch_stale_object_falls_back_once_without_duplicate_record(
     monkeypatch.setattr(
         dsp,
         "compile_sources",
-        lambda root, targets: subprocess.CompletedProcess([], 0, "", ""),
+        lambda root, targets: {source: Mock(spec=ProducedObject) for source in targets},
     )
     monkeypatch.setattr(
         dsp,
@@ -574,7 +576,7 @@ def test_batch_failure_falls_back_per_source_with_error_attribution(
     monkeypatch.setattr(
         dsp,
         "compile_sources",
-        lambda root, targets: subprocess.CompletedProcess([], 1, "", "build error"),
+        lambda root, targets: {},
     )
     monkeypatch.setattr(ds, "index_coverage", lambda _root, _manifests: ({}, {}))
 
@@ -703,7 +705,7 @@ def test_source_change_invalidates_cache_and_recomputes(
 
     def batch(root, targets):
         batch_calls.append(targets)
-        return subprocess.CompletedProcess([], 0, "", "")
+        return {source: Mock(spec=ProducedObject) for source in targets}
 
     def resolve(repo, req, *, manifests=None):
         obj = req.source_path.with_suffix(".o")
@@ -796,7 +798,7 @@ def test_compile_inputs_invalidate_only_affected_target_then_all_targets(
 
     def batch(root, targets):
         batches.append(targets)
-        return subprocess.CompletedProcess([], 0, "", "")
+        return {source: Mock(spec=ProducedObject) for source in targets}
 
     def resolve(repo, request, *, manifests=None):
         object_path = request.source_path.with_suffix(".o")

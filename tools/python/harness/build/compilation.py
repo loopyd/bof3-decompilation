@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from harness.common.paths import BUILD_ROOT
+from harness.common.digests import json_sha256
+from harness.common.inputs import InputBatch
+from harness.common.models import HarnessRecord, dataclass
 
 import fcntl
 from contextlib import contextmanager
@@ -74,15 +77,56 @@ def _output_lock(output: Path):
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
+def _file_identity(root: Path, path: Path) -> str:
+    with InputBatch(root) as batch:
+        state, content = batch.read(
+            path, max_bytes=64 << 20, include_metadata=True, single_link=True
+        )
+    if not content:
+        raise ValueError(f"missing or empty compiler artifact: {path}")
+    return json_sha256(state)
+
+
+def configured_inputs(root, source, output):
+    arguments, environment = configured_command(root, source, output)
+    return json_sha256([arguments, environment, _file_identity(root, source)])
+
+
+@dataclass(frozen=True)
+class ProducedObject(HarnessRecord):
+    source: Path
+    output: Path
+    inputs: str
+    identity: str
+
+    @classmethod
+    def capture(cls, root, source, output, inputs):
+        if configured_inputs(root, source, output) != inputs:
+            raise ValueError(f"compiler inputs changed: {source}")
+        return cls(source, output, inputs, _file_identity(root, output))
+
+    def verify(self, root, source, output):
+        if self != self.capture(root, source, output, self.inputs):
+            raise ValueError(f"compiler output changed before comparison: {output}")
+
+
 def compile_object(
-    root: Path, source: Path, output: Path
+    root: Path, source: Path, output: Path, *, produced=None
 ) -> subprocess.CompletedProcess[str]:
     """Run the guarded native driver even when an old object already exists."""
-    arguments, environment = configured_command(root, source, output)
     with _output_lock(output):
+        arguments, environment = configured_command(root, source, output)
+        inputs = json_sha256([arguments, environment, _file_identity(root, source)])
+        before = output.lstat() if output.exists() else None
         result = run_bounded(
             root, arguments, env=environment, output_limit=64 * 1024 * 1024
         )
+        if not result["failure"] and result["exit_code"] == 0:
+            if before is not None and os.path.samestat(before, output.lstat()):
+                raise RuntimeError(f"compiler did not publish a fresh object: {output}")
+            proof = ProducedObject.capture(root, source, output, inputs)
+            if produced is not None:
+                produced[source] = proof
     if result["failure"]:
         raise RuntimeError(f"object compiler failed: {result['failure']}")
     completed = subprocess.CompletedProcess(
@@ -91,24 +135,11 @@ def compile_object(
     return completed
 
 
-def compile_sources(
-    root: Path, sources: list[Path]
-) -> subprocess.CompletedProcess[str]:
-    """Produce each ordinary miss and retain per-object failure attribution."""
-    failures = []
-    for source in sources:
-        output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
-        try:
-            result = compile_object(root, source, output)
-            if result.returncode == 0:
-                continue
-            detail = f"{result.stdout or ''}\n{result.stderr or ''}"
-        except ProcessCleanupError:
-            raise
-        except (OSError, RuntimeError, ValueError) as error:
-            detail = str(error)
-        failures.append(f"FAILED: {output}\n{detail}")
-    return subprocess.CompletedProcess([], int(bool(failures)), "\n".join(failures), "")
+def compile_sources(root: Path, sources: list[Path]) -> dict[Path, ProducedObject]:
+    """Return only fresh successes; missing sources require individual diagnosis."""
+    produced = {}
+    compile_objects_parallel(root, sources, jobs=1, produced=produced)
+    return produced
 
 
 def compiler_log(result: subprocess.CompletedProcess[str]) -> str:
@@ -126,6 +157,7 @@ def compile_objects_parallel(
     *,
     jobs: int = 4,
     logs: dict[Path, str] | None = None,
+    produced: dict[Path, ProducedObject] | None = None,
 ) -> dict[Path, str]:
     """Produce several objects through the same guarded driver, concurrently.
 
@@ -139,10 +171,14 @@ def compile_objects_parallel(
     if not unique:
         return {}
 
+    if produced is not None:
+        for source in unique:
+            produced.pop(source, None)
+
     def build(source: Path) -> tuple[Path, str | None, str]:
         output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
         try:
-            result = compile_object(root, source, output)
+            result = compile_object(root, source, output, produced=produced)
         except ProcessCleanupError:
             raise
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:

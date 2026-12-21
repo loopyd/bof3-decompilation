@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 import sqlite3
 
-from harness.build.compilation import compile_objects_parallel
+from harness.build.compilation import ProducedObject, compile_objects_parallel
 from harness.common.process import ProcessCleanupError
 from harness.domain.functions import collect_lift_metadata
 from harness.domain.ids import parse_function_id
@@ -18,7 +18,6 @@ from harness.domain.manifests import TargetManifest
 from harness.domain.symbols import load_target_bindings
 from harness.domain.tags import SOURCE_TAG_RE, parse_behavior_tag, parse_progress_tags
 from harness.common.io import repo_layout
-from harness.match._asm_resolve import object_path_for_source
 from harness.match.asm_diff import run_asm_diff_one
 from harness.match.grouped import compare_selected_members
 from harness.match.status_cache import MatchStatusCache, target_fingerprint
@@ -162,10 +161,9 @@ def _cached(
 
 def _precompile(
     root: Path,
-    manifest: TargetManifest,
     records: list[dict],
     boundaries: dict[int, "SplatBoundary"],
-) -> None:
+) -> dict[Path, ProducedObject]:
     """Build every compared unit once, in parallel, before the per-row comparisons."""
     sources = []
     for record in records:
@@ -178,21 +176,13 @@ def _precompile(
         path = root / record["source"]
         if not path.is_file():
             continue
-        object_path = object_path_for_source(repo_layout(root), path)
-        if (
-            object_path.is_file()
-            and object_path.stat().st_mtime >= path.stat().st_mtime
-        ):
-            # Already built from these exact bytes; the row compares it directly.
-            continue
         sources.append(path)
-    if len(sources) < 2:
-        return
-    try:
-        compile_objects_parallel(root, sources, jobs=min(8, len(sources)))
-    except (OSError, RuntimeError, ValueError):
-        # The per-row comparison reports the real build failure.
-        return
+    produced = {}
+    if len(sources) >= 2:
+        compile_objects_parallel(
+            root, sources, jobs=min(8, len(sources)), produced=produced
+        )
+    return produced
 
 
 def _compare_units(
@@ -210,10 +200,17 @@ def _compare_units(
     for record in records:
         units[record["source"]].append(record)
     ordinary = [unit[0] for unit in units.values() if len(unit) == 1]
-    _precompile(root, manifest, ordinary, boundaries)
+    produced = _precompile(root, ordinary, boundaries)
     for source, unit in units.items():
         if len(unit) == 1:
-            _compare(root, manifest, unit[0], boundaries, bindings)
+            _compare(
+                root,
+                manifest,
+                unit[0],
+                boundaries,
+                bindings,
+                produced=produced.pop(root / source, None),
+            )
             continue
         try:
             if any(row["findings"] or row["address"] is None for row in unit):
@@ -258,6 +255,8 @@ def _compare(
     boundaries: dict[int, SplatBoundary],
     bindings: Callable[[], dict[str, int]],
     result: dict | None = None,
+    *,
+    produced: ProducedObject | None = None,
 ) -> None:
     if record["findings"] or record["address"] is None:
         return
@@ -285,7 +284,9 @@ def _compare(
             request = _request_for_source(
                 root, root / record["source"], address, manifest, bindings=bindings()
             )
-            result = run_asm_diff_one(request, layout=repo_layout(root))
+            result = run_asm_diff_one(
+                request, layout=repo_layout(root), produced=produced
+            )
     except ProcessCleanupError:
         raise
     except (OSError, RuntimeError, ValueError) as error:

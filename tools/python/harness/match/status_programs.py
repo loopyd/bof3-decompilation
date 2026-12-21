@@ -12,7 +12,11 @@ import os
 from pathlib import Path
 import sys
 
-from harness.build.compilation import configured_command
+from harness.build.compilation import (
+    ProducedObject,
+    configured_command,
+    configured_inputs,
+)
 from harness.build.compiler import COMPILER_INPUTS
 from harness.build.dispatch import inspect_compiler
 from harness.build.invocation import Invocation, Stage
@@ -272,7 +276,9 @@ class StatusPrograms:
                     self._capture(next(inspections)["program_inputs"])
                 self.watch.validate()
 
-    def compile_isolated(self, source: Path, generation) -> str | None:
+    def compile_isolated(
+        self, source: Path, generation
+    ) -> tuple[str, ProducedObject] | None:
         """Compile in a single-threaded private worker with the verified bootstrap."""
         from contextlib import redirect_stderr, redirect_stdout
         from threading import active_count
@@ -288,6 +294,7 @@ class StatusPrograms:
             raise ValueError(f"expected a fresh native output: {output}")
         output.parent.mkdir(parents=True, exist_ok=True)
         self.watch.validate()
+        inputs = configured_inputs(self.root, source, output)
         stdout = _CompilerLog()
         stderr = _CompilerLog(stdout)
         with redirect_stdout(stdout), redirect_stderr(stderr):
@@ -298,7 +305,8 @@ class StatusPrograms:
         if status or not output.is_file() or not output.stat().st_size:
             detail = stderr.getvalue().strip() or stdout.getvalue().strip()
             raise ValueError(f"compiler failed for {source}: {detail[-2000:]}")
-        return "\n".join(filter(None, (stdout.getvalue(), stderr.getvalue())))
+        log = "\n".join(filter(None, (stdout.getvalue(), stderr.getvalue())))
+        return log, ProducedObject.capture(self.root, source, output, inputs)
 
     def observe_grouped(self, source: Path) -> None:
         """Hold the configured grouped producer's programs without caching a member."""

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from harness.common.paths import (
-    BUILD_ROOT,
     OUT_ROOT,
     TARGETS_ROOT,
     TARGET_MANIFEST_NAME,
@@ -401,60 +400,6 @@ def _request_for_source(
     )
 
 
-def _failed_objects(root: Path, result: Any) -> set[str]:
-    """Repository-relative object paths the build system reported as ``FAILED``."""
-
-    text = f"{result.stdout or ''}\n{result.stderr or ''}"
-    failed: set[str] = set()
-    for line in text.splitlines():
-        if not line.startswith("FAILED:"):
-            continue
-        for token in line.split()[1:]:
-            token = token.strip("'\"")
-            if not token.endswith(".o"):
-                continue
-            path = Path(token)
-            if path.is_absolute():
-                candidate = path
-            elif token.startswith("build/"):
-                candidate = root / path
-            else:
-                candidate = root / BUILD_ROOT / path
-            try:
-                failed.add(candidate.resolve().relative_to(root.resolve()).as_posix())
-            except (OSError, ValueError):
-                continue
-    return failed
-
-
-def _batch_failed_objects(root: Path, sources: list[Path]) -> set[str] | None:
-    """Compile every ordinary miss and report the objects that failed.
-
-    ``None`` means the outcome cannot be attributed — the batch could not run,
-    or it failed without naming an object — so the caller keeps the
-    conservative per-source path for every item.
-    """
-
-    try:
-        result = compile_sources(root, sources)
-    except ProcessCleanupError:
-        raise
-    except (RuntimeError, ValueError, FileNotFoundError):
-        return None
-    if result.returncode == 0:
-        return set()
-    return _failed_objects(root, result) or None
-
-
-def _object_key(root: Path, object_path: Path) -> str:
-    """Repository-relative key for one built object."""
-
-    try:
-        return object_path.resolve().relative_to(root.resolve()).as_posix()
-    except (OSError, ValueError):
-        return str(object_path)
-
-
 def _run_grouped_misses(
     root: Path, items: list[_WorkItem], diff_runner: DiffRunner
 ) -> list[_Record]:
@@ -578,7 +523,12 @@ def _run_batch_misses(
 
         # Every ordinary miss executes bin/cc. Timestamp-based build edges do
         # not establish freshness after compiler or environment changes.
-        failed_objects = _batch_failed_objects(root, sources)
+        try:
+            produced = compile_sources(root, sources)
+        except ProcessCleanupError:
+            raise
+        except (OSError, RuntimeError, ValueError):
+            produced = {}
 
         try:
             manifests = load_target_manifests(root)
@@ -625,12 +575,7 @@ def _run_batch_misses(
                 request = _request_for_source(root, source, address, current_manifest)
                 resolved = _asm_diff_resolve(repo, request, manifests=manifests)
                 obj = resolved["object_path"]
-                if (
-                    failed_objects is None
-                    or _object_key(root, obj) in failed_objects
-                    or not obj.is_file()
-                    or obj.stat().st_mtime < source.stat().st_mtime
-                ):
+                if source not in produced or not obj.is_file():
                     stale_items.append(item)
                     continue
                 resolved_items.append((item, request, resolved))
@@ -662,7 +607,10 @@ def _run_batch_misses(
         for item, request, resolved in resolved_items:
             _, source, address, source_name, key, _manifest = item
             try:
+                proof = produced[source]
+                proof.verify(root, source, resolved["object_path"])
                 result = _asm_diff_compare(repo, request, resolved, manifests=manifests)
+                proof.verify(root, source, resolved["object_path"])
             except ProcessCleanupError:
                 raise
             except (FileNotFoundError, RuntimeError, ValueError) as exc:
