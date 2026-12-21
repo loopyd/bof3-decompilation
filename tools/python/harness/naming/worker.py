@@ -417,7 +417,17 @@ def _capture_view(root, request, generation):
             if grouped:
                 grouped_requests.setdefault(source, []).append(comparison)
             else:
-                payloads[function.address] = run_asm_diff_one(comparison, layout=layout)
+                if jobs == 1:
+                    log_text = programs.compile_isolated(resolved.source, generation)
+                    if log_text is not None:
+                        logs[resolved.source] = log_text
+                payload = run_asm_diff_one(comparison, layout=layout)
+                payloads[function.address] = payload
+                if resolved.source in logs:
+                    log = Path(payload["outputs"]["build_log"])
+                    content = logs.pop(resolved.source)
+                    if not log.exists():
+                        log.write_text(content, encoding="utf-8")
         for requests in grouped_requests.values():
             compared = compare_selected_members(
                 requests, layout=layout, generation=generation
@@ -427,10 +437,6 @@ def _capture_view(root, request, generation):
             payloads.update(compared)
         for function, resolved, source, member_inputs, claims, authored in members:
             payload = payloads[function.address]
-            if resolved.source in logs:
-                log = Path(payload["outputs"]["build_log"])
-                if not log.exists():
-                    log.write_text(logs.pop(resolved.source), encoding="utf-8")
             if "function_image" not in payload:
                 raise ValueError("native comparison omitted complete function image")
             checks = request.get("callsites", {}).get(str(function))

@@ -238,7 +238,11 @@ def _publish_recorded(
 
 
 def _run(
-    root: Path, arguments: list[str], *, dispatch: Dispatch | None = None
+    root: Path,
+    arguments: list[str],
+    *,
+    dispatch: Dispatch | None = None,
+    generation=None,
 ) -> Execution:
     owns_dispatch = dispatch is None
     if dispatch is not None:
@@ -320,7 +324,7 @@ def _run(
             translated = _execute_stage(invocation.stages[1], temporary, execution)
             unpartitioned = translated
             translated = prepare_translation(
-                root, source, translated, dispatch=dispatch
+                root, source, translated, dispatch=dispatch, generation=generation
             )
             dispatch.validate()
             partitioned = temporary / "partitioned.s"
@@ -382,11 +386,17 @@ def _run(
 
 
 def execute_compiler(
-    root: Path, arguments: list[str], *, dispatch: Dispatch | None = None
+    root: Path,
+    arguments: list[str],
+    *,
+    dispatch: Dispatch | None = None,
+    generation=None,
 ) -> tuple[int, dict | None]:
     """Return checked execution evidence; a supplied dispatch remains caller-owned."""
     try:
-        execution = _run(root.resolve(), arguments, dispatch=dispatch)
+        execution = _run(
+            root.resolve(), arguments, dispatch=dispatch, generation=generation
+        )
         evidence = execution.finish()
         return 0, evidence
     except CompilerFailure as error:

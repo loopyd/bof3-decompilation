@@ -148,6 +148,7 @@ class TargetManifest(HarnessRecord):
 class ManifestGeneration(HarnessRecord):
     """One load's isolated models and immutable validated claim sample."""
 
+    root: Path
     manifests: dict[str, TargetManifest]
     claims: ClaimFiles
 
@@ -674,4 +675,4 @@ def load_manifest_generation(
         cache.store_validation(root, fingerprint, claims.fingerprint)
     if cached is None:
         cache.store_manifests(root, fingerprint, manifests)
-    return ManifestGeneration(manifests, claims)
+    return ManifestGeneration(root, manifests, claims)

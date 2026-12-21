@@ -10,8 +10,10 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
-from pathlib import Path
-from typing import IO, Any
+
+if __name__ != "__main__":
+    from pathlib import Path
+    from typing import IO, Any
 
 from harness.common.children import adopt_children, open_child_exit, reap_children
 
@@ -198,7 +200,7 @@ _SUPERVISOR_ENTRY = (
     "sys.path.insert(0, trusted_root)\n"
     "import runpy\n"
     "runpy.run_module('harness.common.process', run_name='__main__', alter_sys=True)\n",
-    str(Path(__file__).resolve().parents[2]),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
 )
 
 

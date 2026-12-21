@@ -11,7 +11,12 @@ from harness.domain.tags import count_function_metadata, parse_source_tag
 
 
 def prepare_translation(
-    root: Path, source: Path, assembly: str, *, dispatch: Dispatch | None = None
+    root: Path,
+    source: Path,
+    assembly: str,
+    *,
+    dispatch: Dispatch | None = None,
+    generation=None,
 ) -> str:
     """Leave ordinary units intact; partition only completely owned grouped lifts.
 
@@ -20,6 +25,8 @@ def prepare_translation(
     """
 
     root = root.resolve()
+    if generation is not None and generation.root != root:
+        raise ValueError("translation manifest generation belongs to another root")
     source = source.resolve()
     if dispatch is not None:
         if (
@@ -44,7 +51,9 @@ def prepare_translation(
     from harness.domain.sources import compiled_symbol_name, owning_manifest
     from .sections import partition_assembly
 
-    manifests = load_target_manifests(root)
+    manifests = (
+        generation.manifests if generation is not None else load_target_manifests(root)
+    )
     if count == 1:
         manifest = owning_manifest(root, source, manifests=manifests)
         if manifest is not None:

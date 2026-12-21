@@ -6,6 +6,7 @@ from harness.common.paths import BUILD_ROOT
 
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -80,13 +81,35 @@ def _helper_inputs(root: Path) -> dict:
     return result
 
 
-def _inspection(root: Path, source: Path) -> dict:
-    output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
-    arguments, environment = configured_command(
-        root, source, output, allow_grouped=True
-    )
+class _CompilerLog(StringIO):
+    """Bound the retained diagnostic tail even for a noisy compiler."""
+
+    def __init__(self, peer: _CompilerLog | None = None) -> None:
+        super().__init__()
+        self._peer = peer
+        self._written = 0
+
+    def write(self, text: str) -> int:
+        counter = self._peer if self._peer is not None else self
+        counter._written += len(text.encode("utf-8"))
+        if counter._written > 64 * 1024 * 1024:
+            raise ValueError("object compiler failed: output limit")
+        limit = 64 * 1024
+        if self.tell() + len(text) > limit:
+            tail = (self.getvalue() + text[-limit:])[-limit:]
+            self.seek(0)
+            self.truncate()
+            super().write("[earlier compiler output truncated]\n")
+            super().write(tail)
+            return len(text)
+        return super().write(text)
+
+
+def _local_driver(
+    root: Path, arguments: list[str], environment: dict[str, str]
+) -> bool:
     interpreter = str(root / ".venv/bin/python")
-    if (
+    return (
         Path.cwd() == root
         and sys.executable == interpreter
         and sys.flags.safe_path
@@ -96,7 +119,15 @@ def _inspection(root: Path, source: Path) -> dict:
         and environment.get("PYTHONPATH") == str(root / "tools/python")
         and Path(arguments[0]) == root / "bin/cc"
         and Path(__file__).resolve().parents[4] == root
-    ):
+    )
+
+
+def _inspection(root: Path, source: Path) -> dict:
+    output = root / BUILD_ROOT / source.relative_to(root).with_suffix(".o")
+    arguments, environment = configured_command(
+        root, source, output, allow_grouped=True
+    )
+    if _local_driver(root, arguments, environment):
         raw = json.dumps(inspect_compiler(root, arguments[1:]))
         if len(raw.encode()) > 1 << 20:
             raise ValueError(f"compiler inspection exceeds output limit: {source}")
@@ -240,6 +271,34 @@ class StatusPrograms:
                 else:
                     self._capture(next(inspections)["program_inputs"])
                 self.watch.validate()
+
+    def compile_isolated(self, source: Path, generation) -> str | None:
+        """Compile in a single-threaded private worker with the verified bootstrap."""
+        from contextlib import redirect_stderr, redirect_stdout
+        from threading import active_count
+        from harness.build.driver import execute_compiler
+
+        output = (
+            self.root / BUILD_ROOT / source.relative_to(self.root).with_suffix(".o")
+        )
+        arguments, environment = configured_command(self.root, source, output)
+        if active_count() != 1 or not _local_driver(self.root, arguments, environment):
+            return None
+        if output.exists() or output.is_symlink():
+            raise ValueError(f"expected a fresh native output: {output}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        self.watch.validate()
+        stdout = _CompilerLog()
+        stderr = _CompilerLog(stdout)
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            status, _ = execute_compiler(
+                self.root, arguments[1:], generation=generation
+            )
+        self.watch.validate()
+        if status or not output.is_file() or not output.stat().st_size:
+            detail = stderr.getvalue().strip() or stdout.getvalue().strip()
+            raise ValueError(f"compiler failed for {source}: {detail[-2000:]}")
+        return "\n".join(filter(None, (stdout.getvalue(), stderr.getvalue())))
 
     def observe_grouped(self, source: Path) -> None:
         """Hold the configured grouped producer's programs without caching a member."""

@@ -5,7 +5,6 @@ from __future__ import annotations
 import ctypes
 import errno
 import os
-from pathlib import Path
 import signal
 import subprocess
 import time
@@ -18,10 +17,14 @@ def _establish_subreaper():
     return library
 
 
+def _children() -> list[bytes]:
+    with open(f"/proc/self/task/{os.getpid()}/children", "rb") as stream:
+        return stream.read().split()
+
+
 def adopt_children() -> None:
     _establish_subreaper()
-    child_list = Path(f"/proc/self/task/{os.getpid()}/children")
-    if child_list.read_text().strip():
+    if _children():
         raise RuntimeError("process supervisor started with unexpected children")
 
 
@@ -44,9 +47,8 @@ def open_child_exit(process_id: int) -> int | None:
 
 
 def reap_children(child: subprocess.Popen) -> None:
-    child_list = Path(f"/proc/self/task/{os.getpid()}/children")
     while True:
-        children = [int(value) for value in child_list.read_text().split()]
+        children = [int(value) for value in _children()]
         for process_id in children:
             try:
                 os.kill(process_id, signal.SIGKILL)
@@ -62,7 +64,7 @@ def reap_children(child: subprocess.Popen) -> None:
                 break
             if process_id == child.pid:
                 child.returncode = os.waitstatus_to_exitcode(status)
-        if not child_list.read_text().strip():
+        if not _children():
             child.wait()
             return
         time.sleep(0.01)
