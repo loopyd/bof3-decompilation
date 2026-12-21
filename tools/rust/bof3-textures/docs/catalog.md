@@ -26,6 +26,21 @@ The `overwrites` array on a VRAM destination identifies the preceding entry
 and chunk at each replaced position in the archive. Absence of a preceding
 entry means the incoming value depends on earlier loads.
 
+## Embedded area tables
+
+In a full US index, follow `area-directory-pointer` in SLUS to
+`area-directory` in the selected AREA overlay. Each pointer selects
+one 68-byte directory relative to load address 0x801f2c00. The first
+twelve offsets and the four after the control bytes are relative to the
+overlay. Null means the slot has no local target. The object table can
+start at the directory itself when its length is zero.
+
+`embedded::Directory::read` checks the original AREA layout. Its first
+offset selects the initializer. The `command-lengths` dependency points
+to GAME entry 0, where the high nibble of each ordinary command selects
+its byte length. Codes 0xf0 and above have their own control flow.
+Preserve these tables when editing actor and object selections.
+
 ## Resident programs
 
 `residency::Ram` tracks completed transfers by address. `owner` returns a

@@ -243,6 +243,16 @@ pub enum Binding {
         size: [u8; 2],
         cluts: [u16; 8],
     },
+    AreaDirectory {
+        directory: crate::embedded::Directory,
+    },
+    AreaDirectoryPointer {
+        area: u16,
+        address: u32,
+    },
+    AreaCommandLengths {
+        lengths: [u8; 15],
+    },
     PanelCall {
         call: crate::panel::Call,
     },
@@ -618,6 +628,9 @@ impl<'a> Builder<'a> {
             "menu-draw" => "0x801AF2A0,0x801AF270:direct-sprite-selection".into(),
             "panel-window" => "0x801AE3F0:repeating-frame-texture".into(),
             "panel-call" => "0x801AE3F0:frame-submission".into(),
+            "area-directory" => "0x8019FD8C:area-initialization-directory".into(),
+            "area-directory-pointer" => "0x8019FD84:resident-area-dispatch".into(),
+            "area-command-lengths" => "0x801A43E4:area-command-advance".into(),
             "equipment-mask" => "0x80165EC0:panel-character-bit".into(),
             "scroll-call" => "0x801AFA1C:scroll-thumb".into(),
             "row-icon" => "0x801AEA80:FIRST-row-248".into(),

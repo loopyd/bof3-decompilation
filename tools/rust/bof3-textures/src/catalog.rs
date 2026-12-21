@@ -243,6 +243,7 @@ pub fn interpretation_hash() -> String {
             include_str!("menu.rs"),
             include_str!("row_icon.rs"),
             include_str!("panel.rs"),
+            include_str!("embedded.rs"),
             include_str!("fishing.rs"),
             include_str!("facility.rs"),
             include_str!("font.rs"),
@@ -969,6 +970,7 @@ pub fn build_from(
             crate::streams::annotate(&mut resource, &bytes)?;
             records.extend(crate::lookup::party_actions(&mut resource, &bytes)?);
             records.extend(crate::command_icon::records(&mut resource, &bytes)?);
+            records.extend(crate::embedded::pointers(&mut resource, &bytes)?);
             if input.is_tree && file.path == sources::RELEASE {
                 executable = Some(bytes);
             }
@@ -1025,6 +1027,7 @@ pub fn build_from(
         crate::menu::qualify(&mut resources, &mut records)?;
         crate::row_icon::qualify(&mut resources, &mut records)?;
         crate::panel::qualify(&mut resources, &mut records)?;
+        crate::embedded::qualify(&mut resources, &mut records)?;
         crate::media::qualify_map_tables(&mut resources, &mut records)?;
         save_icon::associate(&mut resources, &mut records)?;
     }

@@ -120,8 +120,12 @@ fn game(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record>> {
     tag(&mut parent.categories, "boss");
     parent.kind = "field-logic".into();
     parent.storage = "field-code-and-tables".into();
-    parent.decode = "partial-controller-and-encounter-tables".into();
+    tag(&mut parent.categories, "field-control");
+    parent.decode = "field-dispatch-and-interface-tables-verified".into();
+    parent.pack = "field-graphics-fields-verified".into();
+    parent.findings.push("Edit the qualified sprite lookups, menu rectangles, list entries and icon maps. Preserve the gameplay attributes, command lengths and boss mode selectors. The 40 disc slots precede 0xffff and 152 zero bytes of work storage used at 0x801C61AC and 0x801C6BEC.".into());
     let mut b = Builder::new(parent, bytes, CoordinateSpace::EntryPayload);
+    crate::embedded::lengths(&mut b, bytes)?;
     for mode in 1u8..=55 {
         let offset = MODE_TABLE + 4 * usize::from(mode);
         let formation = bytes[offset + 2];

@@ -448,12 +448,16 @@ fn boot(resource: &mut Resource, data: &[u8]) -> Result<()> {
                 "0x8015012C,0x8014FA58:glyph-consumers".into(),
                 "0x8014EAB4:FIRST-request".into(),
             ]);
-            resource.decode = "partial-consumer-coverage".into();
             resource.findings = vec![BOOT.into(), TITLE.into(), SELECT.into()];
         }
         LOGO => {
             image(data, 0x801ce000, 0x801ce724)?;
             if word(data, 0x801d8bb0 - 0x801cd800)? != 186252
+                || word(data, 0x801eb428 - 0x801cd800)? != 0x1f801040
+                || word(data, 0x801eb42c - 0x801cd800)? != 0x1f801070
+                || bytes(data, 0x801eb430 - 0x801cd800, 0x3d0)?
+                    .iter()
+                    .any(|&v| v != 0)
                 || word(data, 0x801ce750 - 0x801cd800)?
                     != 0x08000000 | ((0x801cedfcu32 >> 2) & 0x03ffffff)
             {

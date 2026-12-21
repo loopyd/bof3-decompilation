@@ -242,6 +242,7 @@ pub struct Document {
 }
 
 pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
+    crate::embedded::validate(resource, bytes)?;
     crate::hud::validate(resource, bytes)?;
     crate::facility::validate(resource, bytes)?;
     crate::casino::validate(resource, bytes)?;

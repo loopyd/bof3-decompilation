@@ -29,7 +29,7 @@ pub(crate) const DIRECTORIES: [u16; 200] = [
     0xf34, 0x9e0, 0x3c48, 0x36ac, 0x18, 0x158c, 0xbc8, 0xdb8, 0x448, 0x120, 0x16b0, 0x1de8, 0x1698,
     0x288c,
 ];
-const LENGTHS: [usize; 15] = [17, 16, 19, 18, 17, 18, 16, 17, 12, 13, 14, 14, 2, 4, 7];
+pub(crate) const LENGTHS: [u8; 15] = [17, 16, 19, 18, 17, 18, 16, 17, 12, 13, 14, 14, 2, 4, 7];
 pub(crate) const DIRECTIONS: [(u8, bool); 16] = [
     (4, false),
     (3, false),
@@ -124,7 +124,7 @@ fn operations(source: &[u8], area: u16) -> Result<Vec<Operation<'_>>> {
             .get(offset)
             .ok_or_else(|| invalid("missing terminator before directory"))?;
         let size = match op {
-            0..=0xef => LENGTHS[usize::from(op >> 4)],
+            0..=0xef => usize::from(LENGTHS[usize::from(op >> 4)]),
             0xf0 | 0xf1 => {
                 flags.push(guards.len());
                 guards.push(offset);
@@ -453,6 +453,7 @@ pub(crate) fn annotate(
         &operations,
     )?;
     let mut builder = Builder::new(&resources[script], source, CoordinateSpace::EntryPayload);
+    crate::embedded::directory(&mut builder, source, request.index)?;
     if let Some(offset) = resources[script].graphics.fade_table {
         let pages = crate::vram::Pages::new(resources)?;
         let a = pages
