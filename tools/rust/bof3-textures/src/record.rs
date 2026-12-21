@@ -124,6 +124,9 @@ pub enum Binding {
         size: [u8; 2],
         selectors: u8,
         advance: u8,
+        pitch: u8,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        label_order: Vec<u8>,
         page: u16,
         palette_row: u16,
     },

@@ -16,7 +16,6 @@ const SPELL_SLOTS: [u8; 141] = [
     144, 145, 146, 150, 151, 154, 156, 157, 158, 159, 161, 162, 166, 167, 168, 169, 172, 173, 213,
     216, 218, 219, 220, 221, 222, 223, 225, 226, 227,
 ];
-const BATTLE_CODE: &str = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140";
 
 pub(crate) fn spell(path: &str) -> Option<u8> {
     path.strip_prefix("BIN/BMAGIC/MAGIC")?
@@ -89,7 +88,7 @@ pub(crate) fn bank(r: &mut Resource) {
 }
 
 pub(crate) fn dispatch(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record>> {
-    if parent.sha256 != BATTLE_CODE || parent.load_argument != Some(0x8009_6800) {
+    if parent.sha256 != crate::battle_resident::MENU || parent.load_argument != Some(0x8009_6800) {
         return Ok(Vec::new());
     }
     use crate::effect_dispatch::{ROWS, Table};

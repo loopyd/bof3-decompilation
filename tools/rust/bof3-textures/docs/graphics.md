@@ -204,6 +204,31 @@ values. Later battle callbacks can change the pose. Follow
 `replacement-of` for classes that reuse a live host's graphics.
 A missing host skips the copy and supplies no new sprite.
 
+### Battle digits, labels and dragon icons
+
+Query `hud-digit-small`, `hud-digit-large` and `hud-label` for the page,
+source rectangles and spacing in each battle archive. Use the record's
+parent to locate `graphics.json`. The battle and boss files have separate
+copies of the draw routines. FIRST entry 3 supplies their shared artwork,
+and entry 8 supplies the palette. Edit every copy where the new layout
+should appear.
+
+| Selection | What an edit changes |
+| --- | --- |
+| `hud-u`, `hud-v` | Move the strip origin. The last selector must still fit in the 256 × 256 atlas. |
+| `hud-width`, `hud-height` | Resize small digits or labels. The fixed horizontal spacing in the source is six pixels for small digits and 24 for labels. |
+| `hud-side` | Resize both dimensions of a large digit. The source spacing stays at eight. |
+| `hud-advance` | Change the horizontal step on screen, including the step for a space. |
+| `hud-label` | Select a label for queued state 1 or 2. The original order is 2 (Guts!), 1 (Max!), 0 (Miss!). The instruction for state 3 always passes zero. |
+
+`hud::Strip::draw` formats small and large values with minimum widths
+of four and three. Small value `0xffff` uses the format byte `0x3a`,
+which selects the question mark. Large value `0xffff` displays 65535.
+`hud::Slot::draw` takes the slot after its phase handler. Scratch flag
+bit zero enables the draw. For state zero, phases below three roll
+digits and later phases show the stored value. States 1 through 3
+select labels and all other states skip the pass.
+
 In the battle resident bank at `0x800f0800`, group 0 supplies strike
 animations, group 1 supplies symbols and group 2 supplies dragon menu
 stones. The confirmation symbols use `menu-symbol` selectors 18 and 19.
@@ -218,6 +243,16 @@ supported selectors, read the remap at `0x800b6d68` to find the 40×24
 rectangle in BATL_DRA entry 2 and its 16-word subpalette in entry 3.
 For example, selector 0 uses rectangle 2 at `(80,0)` and words 32..47.
 Check the other selectors that use the same rectangle before editing.
+
+In the battle logic entry, change a `dragon-icon` selection in
+`graphics.json` to an index from 0 through 13. For example, changing
+byte 132456 from 2 to 7 moves form 0 to (40, 24) and selects words
+112..127. Form 9 still uses index 2. `dragon-width` and `dragon-height`
+crop all list icons in this code copy. They preserve the 40 × 24 grid.
+`hud::list` reads a three-row window of a six-row history or twelve-row
+saved list. The stone menu uses its own page and confirmation state.
+
+### Battle effects
 
 Use `effect-dispatch` to trace a command or grouped key to its handler.
 An empty slot means the action uses resident code. Inspect the disposition

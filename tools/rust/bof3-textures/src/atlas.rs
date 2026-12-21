@@ -102,75 +102,6 @@ fn portraits(parent: &mut Resource, source: &[u8], consumer: u32) -> Result<Vec<
     Ok(b.finish())
 }
 
-fn hud(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
-    tag(&mut parent.categories, "interface");
-    if parent.kind == "unresolved-entry" {
-        parent.kind = "battle-interface".into();
-        parent.decode = "partial-hud-consumers".into();
-    }
-    parent.storage = "battle-code-and-tables".into();
-    parent
-        .evidence
-        .push("0x801D9554,0x801D96DC,0x801D9830:GetTPage-4bpp-960-0".into());
-    parent.findings = vec!["Digit and label consumers use the resident FIRST page. Other draw paths and live selector values require separate evidence.".into()];
-    let mut builder = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-    for (kind, start, end, uv, size, selectors, advance, usage) in [
-        (
-            "hud-digit-small",
-            0x801d94d4u32,
-            0x801d9684,
-            [176, 216],
-            [6, 5],
-            11,
-            5,
-            "Decimal digits and selector 10 for the 0xffff sentinel",
-        ),
-        (
-            "hud-digit-large",
-            0x801d9684,
-            0x801d9804,
-            [176, 208],
-            [8, 8],
-            10,
-            8,
-            "Decimal digits for floating values",
-        ),
-        (
-            "hud-label",
-            0x801d9804,
-            0x801d9900,
-            [104, 208],
-            [24, 8],
-            3,
-            0,
-            "Battle result labels selected at 0x801e5dd4, 0x801e5df4 and 0x801e5e10",
-        ),
-    ] {
-        let id = builder.add(
-            kind,
-            (start - 0x801d0c00) as usize,
-            (end - start) as usize,
-            usage.into(),
-        )?;
-        let record = builder.record_mut(&id);
-        record.categories = vec!["interface".into()];
-        if kind != "hud-label" {
-            tag(&mut record.categories, "font");
-        }
-        record.pack = "preservation-only".into();
-        record.evidence_status = "conditional".into();
-        record.binding = Some(Box::new(Binding::HudStrip {
-            uv,
-            size,
-            selectors,
-            advance,
-            page: 0x0f,
-            palette_row: 480,
-        }));
-    }
-    Ok(builder.finish())
-}
-
 pub(crate) struct Sprite {
     pub(crate) kind: &'static str,
     pub(crate) selector: Option<u8>,
@@ -244,29 +175,6 @@ fn labels(parent: &Resource, source: &[u8]) -> Result<Vec<Record>> {
     Ok(b.finish())
 }
 
-fn dragon_icons(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
-    tag(&mut parent.categories, "interface");
-    let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-    for selector in 0..25u8 {
-        let pos = 0x800b6d68 - 0x80096800 + usize::from(selector);
-        let index = bytes(source, pos, 1)?[0];
-        if index >= 14 {
-            return Err(invalid());
-        }
-        Sprite {
-            kind: "dragon-icon",
-            selector: Some(selector),
-            uv: [40 * (index % 6), 24 * (index / 6)],
-            size: [40, 24],
-            page: 0x3d,
-            clut: 0x7e80 | u16::from(index),
-            consumer: 0x800b1dac,
-        }
-        .add(&mut b, Some((pos, 1)))?;
-    }
-    Ok(b.finish())
-}
-
 fn sprites(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
     if parent.source == "BIN/ETC/FIRST.EMI" && parent.entry == Some(3) {
         let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
@@ -294,9 +202,6 @@ fn sprites(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
     }
     if parent.source == "BIN/ETC/START.EMI" && parent.entry == Some(5) {
         return labels(parent, source);
-    }
-    if parent.sha256 == "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140" {
-        return dragon_icons(parent, source);
     }
     Ok(Vec::new())
 }
@@ -373,13 +278,15 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
             reason: "The result strings depend on the active text renderer, page and CLUT.".into(),
         });
     }
+    if parent.sha256 == crate::battle_resident::COMMON
+        || parent.sha256 == crate::battle_resident::MENU
+    {
+        return crate::hud::records(parent, source);
+    }
     if parent.load_argument != Some(0x801d0c00) {
         let mut records = crate::font::glyphs(parent, source)?;
         records.extend(sprites(parent, source)?);
         return Ok(records);
-    }
-    if parent.sha256 == "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1" {
-        return hud(parent, source);
     }
     let consumer = match parent.source.as_str() {
         "BIN/ETC/BATE.EMI" => 0x801d3518,
@@ -463,12 +370,12 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
                     (
                         3,
                         "texture",
-                        "The four-bit strip advances by its width in UV space. Spaces skip the draw.",
+                        "The four-bit strip uses fixed UV pitch. Spaces skip the draw.",
                     ),
                     (
                         8,
                         "palette",
-                        "CLUT row 480, X = (argument 2 & 255) * 16. Only the first 16 subpalettes lie in this upload.",
+                        "CLUT row 480, X = (argument 2 & 63) * 16. Only the first 16 subpalettes lie in this upload.",
                     ),
                 ] {
                     target(

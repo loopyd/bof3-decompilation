@@ -36,6 +36,7 @@ pub mod font;
 pub mod formats;
 pub mod generated;
 pub mod graphics;
+pub mod hud;
 mod interface;
 pub mod loader;
 mod lookup;

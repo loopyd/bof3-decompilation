@@ -983,6 +983,7 @@ pub fn build_from(
         scenes.qualify(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
         crate::font::qualify(&mut resources, &mut records)?;
+        crate::hud::qualify(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),

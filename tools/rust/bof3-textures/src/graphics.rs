@@ -43,6 +43,16 @@ pub enum Field {
     EncounterSprite,
     RingU,
     RingV,
+    HudU,
+    HudV,
+    HudWidth,
+    HudHeight,
+    HudSide,
+    HudAdvance,
+    HudLabel,
+    DragonIcon,
+    DragonWidth,
+    DragonHeight,
 }
 
 impl Field {
@@ -191,6 +201,7 @@ pub struct Document {
 }
 
 pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
+    crate::hud::validate(resource, bytes)?;
     let layout = &resource.graphics;
     Ok(Document {
         schema: SCHEMA.into(),

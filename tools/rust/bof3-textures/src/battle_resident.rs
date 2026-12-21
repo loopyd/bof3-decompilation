@@ -11,7 +11,7 @@ use crate::{
 
 pub(crate) const BANK: &str = "2cd03f3e11d86c2de1fdcc3b3c996eece1c02c45957f71a94362ac95e8959934";
 pub(crate) const COMMON: &str = "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1";
-const MENU: &str = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140";
+pub(crate) const MENU: &str = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140";
 const STRIKE: [u8; 16] = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 8];
 const COLORS: [u8; 8] = [0, 1, 1, 2, 3, 4, 5, 5];
 const SYMBOL: [u8; 16] = [
