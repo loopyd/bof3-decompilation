@@ -99,5 +99,5 @@ segments:
     - callSharedRoutine
   - - 3472
     - rodata
-    - dispatchHandlerTable801EF990
+    - workStepHandlers
 - - 3476

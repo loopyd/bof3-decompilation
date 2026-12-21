@@ -53,5 +53,5 @@ segments:
     - '@behavior: Overlay record draw routine called at the end of the five byte-2 state handlers of the handler table based at 0x801F3424: chooses draw-mode depth 0x225 or 0x95 from GetGraphType, arms SetDrawMode on g_PrimCursor, links a 0xC-byte draw-mode packet through GpuAppendPrim, fills the scratchpad vector deck at 0x1F800014 from the work record halfwords 0x30, 0x36 and 0x3A published at the scratchpad pointer cell 0x1F800044 under the route byte at 0x08, projects the corners with RotTransPers4, fills the texture state through func_80155560 with (route byte << 21) | 0x0150010F or that value with 0x10000 also set when the route byte is zero, and links a 0x28-byte POLY_FT4 quad through GpuAppendPrim.'
   - - 2084
     - rodata
-    - dispatchHandlerTable801F3424
+    - workStateHandlers
 - - 2356

@@ -18,4 +18,4 @@ decrementActingScriptColor = 0x801EF6EC;
 subtractColorTripletTriplet = 0x801EF7E0;
 addTintCountdownAdvance = 0x801EF8B4;
 callSharedRoutine = 0x801EF970;
-dispatchHandlerTable801EF990 = 0x801EF990;
+workStepHandlers = 0x801EF990;

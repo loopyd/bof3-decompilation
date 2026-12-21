@@ -123,5 +123,5 @@ segments:
     - '@source: src/bof3/bmagic/stateClearWorkHead3.c'
   - - 4608
     - rodata
-    - dispatchHandlerTable801EFE00
+    - workStepHandlers
 - - 12308

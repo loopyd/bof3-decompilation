@@ -12,7 +12,7 @@ typedef struct BmagicMagic05403DispatchTable {
  * The run continues past these four words with the six entries the sibling
  * dispatcher at 0x801EF19C copies.
  */
-extern BmagicMagic05403DispatchTable dispatchHandlerTable801EEC04; /* @source 0x801EEC04 @kind data */
+extern BmagicMagic05403DispatchTable workStepHandlerTable; /* @source 0x801EEC04 @kind data */
 
 /* @source 0x801EEC2C
  * @behavior Dispatches one frame of the overlay work handler from the
@@ -29,6 +29,6 @@ extern BmagicMagic05403DispatchTable dispatchHandlerTable801EEC04; /* @source 0x
 void dispatchWorkStep(void) {
   BmagicMagic05403DispatchTable handlers;
 
-  handlers = dispatchHandlerTable801EEC04;
+  handlers = workStepHandlerTable;
   handlers.handlers[SPAD_PTR_SLOT(u8, 0x44u)[1]]();
 }

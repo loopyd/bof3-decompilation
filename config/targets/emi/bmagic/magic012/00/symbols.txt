@@ -16,4 +16,4 @@ stateSeedMotionRecord = 0x801EF4B8;
 decrementGlobalStateFlush = 0x801EF670;
 stateFrameParityPoint = 0x801EF6A4;
 renderRotatedTexturedPhased = 0x801EF79C;
-dispatchHandlerTable801EFBB0 = 0x801EFBB0;
+workStepHandlers = 0x801EFBB0;

@@ -72,5 +72,5 @@ segments:
     - '@source: src/bof3/bmagic/renderRotatedTexturedPhased.c'
   - - 4016
     - rodata
-    - dispatchHandlerTable801EFBB0
+    - workStepHandlers
 - - 4068

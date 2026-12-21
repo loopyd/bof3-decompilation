@@ -1,6 +1,6 @@
 #include "bof3/emi/dispatchers.h"
 
-extern void (*dispatchHandlerTable801F3424[])(void); /* @source 0x801F3424 @kind data */
+extern void (*workStateHandlers[])(void); /* @source 0x801F3424 @kind data */
 
 /* @source 0x801F2C04
  * @behavior Overlay step dispatch: reads the state byte at +2 of
@@ -12,4 +12,4 @@ extern void (*dispatchHandlerTable801F3424[])(void); /* @source 0x801F3424 @kind
  * @match 100.00
  * @residual none
  */
-EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchStateRun, dispatchHandlerTable801F3424);
+EMI_DEFINE_DISPATCHER(EMI_DISPATCH_WORK_BYTE_2, dispatchStateRun, workStateHandlers);

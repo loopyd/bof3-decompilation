@@ -5,4 +5,4 @@ decrementMinusFfDraw = 0x801F2EF8;
 advanceRecordCoordinateWindow = 0x801F2F54;
 incrementNonNegativeDraw = 0x801F3064;
 renderRecordTexturedQuad = 0x801F30D4;
-dispatchHandlerTable801F3424 = 0x801F3424;
+workStateHandlers = 0x801F3424;
