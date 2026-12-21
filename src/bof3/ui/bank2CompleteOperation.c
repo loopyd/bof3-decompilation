@@ -12,7 +12,7 @@ void bank2CompleteOperation(void) {
   u16* state;
 
   local_ready = checkWorkRecordReadiness();
-  updateWorkAreaRecords();
+  updateWorkRecords();
   runFrameFinalizationServices();
   if (func_80162D00() && local_ready) {
     D_8014932E = 0;

@@ -1183,7 +1183,7 @@ void stepWorldPositionTarget(void);
 void runFrontWorkServices(void);
 void initializeWorkRouteSteps(void);
 s32  stateRoutesInitializeTint(void);
-void updateWorkAreaRecords(void);
+void updateWorkRecords(void);
 void applyRemapRequest(u8 arg0);
 u8   advanceWorkRecordStages(void);
 void updateSelectedWorkPosition(void);

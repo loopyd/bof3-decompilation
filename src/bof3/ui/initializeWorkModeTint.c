@@ -1,6 +1,6 @@
 #include "bof3/ui/game00_internal.h"
 
-extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @behavior Calls submitPositionEffect with the scratch work pointer and arguments 0, 0, 0, 1,
  * then stores its low return byte at workRecordCursorState + 0x93. Sets scratch flag bit

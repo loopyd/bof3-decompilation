@@ -5,6 +5,7 @@
  * @source 0x80196070
  */
 extern void stateClearWorkHead(void);
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @behavior Decrements the scratch work-area countdown byte at 0x09 while it is
  *           nonzero; once the countdown has already reached zero it clears bit

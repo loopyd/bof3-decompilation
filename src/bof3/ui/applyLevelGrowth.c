@@ -12,7 +12,7 @@ typedef struct GameLevelRow {
   u8  growth[6];
 } GameLevelRow;
 
-extern GameLevelRow characterLevelGrowthTable[][99];
+extern GameLevelRow characterLevelGrowthTable[][99]; /* @source 0x801CB8DC */
 
 /* Character record fields of the mutable stat block, addressed through the
  * reviewed 0x80144968 record symbol (stride 0xA4 bytes, selected by the low

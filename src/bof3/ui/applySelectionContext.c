@@ -1,5 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
+extern void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+
 /* @behavior applies the pending front/world selection context, resolves the next
  * entry-0 mode from request flags, then advances to state 2.
  * @source 0x801971E8

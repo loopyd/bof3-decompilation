@@ -1,5 +1,7 @@
 #include "bof3/ui/game00_internal.h"
 
+extern void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+
 /* @behavior advances the world-front state machine, coordinating selection
  * transitions, front effects, and shared scenario updates.
  * @source 0x80197378

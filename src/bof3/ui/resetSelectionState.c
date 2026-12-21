@@ -6,15 +6,15 @@ extern volatile u8  D_80143F1F;
 /* @source 0x80143F49 @kind unknown */
 extern volatile u8  scenarioSubstate;
 extern volatile u8  D_80143F4B;
-extern volatile u16 frontSeedState;
-extern volatile u8  frontKindState;
-extern volatile u32 frontContextAState;
-extern volatile u32 frontContextBState;
+extern volatile u16 frontSeedState; /* @source 0x801448FC */
+extern volatile u8  frontKindState; /* @source 0x801448FF */
+extern volatile u32 frontContextAState; /* @source 0x80144900 */
+extern volatile u32 frontContextBState; /* @source 0x80144904 */
 extern volatile u32 D_80144FC0;
 extern volatile u8  frontSelection;
 extern volatile u8  D_80146256;
 extern volatile u16 D_8014625A;
-extern volatile u8  battleModeState;
+extern volatile u8  battleModeState; /* @source 0x801462EA */
 extern volatile u8  D_80146325;
 extern volatile u8  D_80146880;
 extern volatile u8  D_80146881;

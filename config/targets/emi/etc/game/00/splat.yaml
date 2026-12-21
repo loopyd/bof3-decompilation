@@ -260,7 +260,7 @@ segments:
     - c
     - runFrontWorkServices
     - '@source: src/bof3/ui/runFrontWorkServices.c'
-    - '@behavior: Runs callSubstate, func_8015A7E8, func_80199440, updateWorkAreaRecords, updateWorldSceneFrame, advanceSharedWorkRecords, runWorkRecordServices, stateActiveGameRecords, publishActiveWorkRecord, func_80196C8C, renderPaletteWorkRecords and finishFrameServices in order.'
+    - '@behavior: Runs callSubstate, func_8015A7E8, func_80199440, updateWorkRecords, updateWorldSceneFrame, advanceSharedWorkRecords, runWorkRecordServices, stateActiveGameRecords, publishActiveWorkRecord, func_80196C8C, renderPaletteWorkRecords and finishFrameServices in order.'
   - - 14896
     - asm
     - func_80199230
@@ -841,8 +841,8 @@ segments:
     - callActiveGameKind
   - - 44760
     - c
-    - updateWorkAreaRecords
-    - '@source: src/bof3/ui/updateWorkAreaRecords.c'
+    - updateWorkRecords
+    - '@source: src/bof3/ui/updateWorkRecords.c'
     - '@behavior: Walks the 30 entity work records at workRecordTable with stride 0x98 when world flag 0x400 of D_8014625A is clear, publishing each active record and updating it through its step, tint and palette branches; copies D_80143F22 into D_80146878 at the end.'
   - - 45796
     - asm

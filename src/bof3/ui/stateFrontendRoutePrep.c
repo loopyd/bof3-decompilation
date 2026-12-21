@@ -28,7 +28,7 @@ void stateFrontendRoutePrep(void) {
   u32 base;
 
   ready = stateRoutesInitializeTint();
-  updateWorkAreaRecords();
+  updateWorkRecords();
   runFrameFinalizationServices();
   if (ready) {
     resetLayoutBank(1);

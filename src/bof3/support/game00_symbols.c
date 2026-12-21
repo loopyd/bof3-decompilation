@@ -182,7 +182,7 @@ WEAK_SYMBOL_AT(queryBoundaryTileCodes, 0x801c48fc);
 WEAK_SYMBOL_AT(stepWorkMotionState, 0x801c5474);
 WEAK_SYMBOL_AT(initializeWorkRouteSteps, 0x801bedd0);
 WEAK_SYMBOL_AT(stateRoutesInitializeTint, 0x801bee5c);
-WEAK_SYMBOL_AT(updateWorkAreaRecords, 0x801a06d8);
+WEAK_SYMBOL_AT(updateWorkRecords, 0x801a06d8);
 WEAK_SYMBOL_AT(applyRemapRequest, 0x801b5bdc);
 WEAK_SYMBOL_AT(advanceWorkRecordStages, 0x801bf11c);
 WEAK_SYMBOL_AT(updateSelectedWorkPosition, 0x801bf8e0);

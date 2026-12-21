@@ -11,7 +11,7 @@ void bank2Init(void) {
   u16* state;
 
   initializeWorkRouteSteps();
-  updateWorkAreaRecords();
+  updateWorkRecords();
   runFrameFinalizationServices();
   state = &D_80143B92;
   (*state)++;

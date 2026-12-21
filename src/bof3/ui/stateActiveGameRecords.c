@@ -5,7 +5,7 @@
 
 extern u8   D_8014933E;
 extern void func_8014D290(struct GameWorkArea* arg0);
-extern void updateMeterRecord(struct GameWorkArea* arg0);
+extern void updateMeterRecord(struct GameWorkArea* arg0); /* @source 0x8015A944 */
 
 /* @behavior Walks 30 game-work records of size 0x98 and publishes each record through
  * the scratch work pointer. For records with flag byte 0 bit 0 set and byte

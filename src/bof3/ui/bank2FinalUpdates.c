@@ -12,7 +12,7 @@ void bank2FinalUpdates(void) {
 
   updateSelectedWorkPosition();
   advanceWorkRecordsSequence();
-  updateWorkAreaRecords();
+  updateWorkRecords();
   runFrameFinalizationServices();
   state = &D_80143B92;
   (*state)++;

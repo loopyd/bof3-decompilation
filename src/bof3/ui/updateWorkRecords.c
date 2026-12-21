@@ -13,7 +13,7 @@
  * @residual Best coherent seed: pointer locals and combined guards still
  * differ from the original base-register form.
  */
-void updateWorkAreaRecords(void) {
+void updateWorkRecords(void) {
   struct GameWorkArea* work;
   u8* record;
   u8  value;

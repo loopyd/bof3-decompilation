@@ -224,7 +224,7 @@ sources = [
     "src/bof3/ui/stateTintRaiseCompletes.c",
     "src/bof3/ui/selectSequenceSetFactor.c",
     "src/bof3/ui/runFrontWorkServices.c",
-    "src/bof3/ui/updateWorkAreaRecords.c",
+    "src/bof3/ui/updateWorkRecords.c",
     "src/bof3/ui/stateRollWorkRoute.c",
     "src/bof3/ui/stateReportInactivePhase.c",
     "src/bof3/ui/stateReportInactiveCue.c",

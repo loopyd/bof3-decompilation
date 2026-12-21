@@ -14,7 +14,7 @@ void runFrontWorkServices(void) {
   callSubstate();
   func_8015A7E8();
   func_80199440();
-  updateWorkAreaRecords();
+  updateWorkRecords();
   updateWorldSceneFrame();
   advanceSharedWorkRecords();
   runWorkRecordServices();

@@ -14,10 +14,10 @@ extern u8 D_80144FC4[];
 
 extern void func_801A4AA8(void);
 extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
-extern s16  sampleMapHeight(s32 x, s32 y);
+extern s16  sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 extern void func_801A4990(const volatile u8* data);
 extern void func_801A4BC0(s16 x, s16 y, u32 size);
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 #define ENTITY_SLOT_COUNT 30
 #define ENTITY_SLOT_SIZE  0x98
