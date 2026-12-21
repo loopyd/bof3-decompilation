@@ -543,12 +543,17 @@ to FIRST. These paths have no warning draw. The US inventory lacks
 the European `WARNING.EMI` file and any entry matching its raw 320×240
 layout. See `physical.regional_screen_check` in the coverage report.
 
-START entry 9 and SHOP entry 8 contain separate copies of the save icon
-producer. In each package, edit the three `save-frame-N.png` index planes
-and the 16 palette words in `words.json`. Preserve the PNG dimensions and
-original palette. Check the packed producer and its generated header with
-a disposable memory card. Creating saves, updating directory entries and
-checking BIOS playback belong to the emulator workflow.
+To change the icons written into US saves, edit SHOP entry 8. Change
+the three 16×16 `save-frame-N.png` index planes and the 16 palette words
+in `words.json`. Keep the PNG palette unchanged. The writer uses mode
+`0x13` and copies the palette to header offset `0x60`, followed by
+frames 0, 1 and 2 at `0x80`, `0x100` and `0x180`. Verification reads
+back all four ranges, including bit 15 of each palette word.
+
+START entry 9 has a separate copy. START uses the card routines for
+reads. Loading SHOP replaces that copy in RAM. Edits to START alone
+leave SHOP saves unchanged. Creating saves, updating directory entries
+and checking BIOS playback belong to the emulator workflow.
 
 ## Pack and check an edit
 

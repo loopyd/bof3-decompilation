@@ -46,7 +46,7 @@ fn content(resource: &Resource, bytes: &[u8]) -> Result<Option<Content>> {
         return Ok(Some(Content::Palette(palette.decode_words(bytes)?)));
     }
     if let Some(info) = &resource.save_icon {
-        return Ok(Some(Content::SaveIcon(save_icon::decode(bytes, info)?)));
+        return Ok(Some(Content::SaveIcon(save_icon::handoff(bytes, info)?)));
     }
     if resource.resident_animation.is_some() {
         return Ok(Some(Content::Resident(resident::decode(bytes)?)));

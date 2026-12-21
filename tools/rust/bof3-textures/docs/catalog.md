@@ -427,10 +427,17 @@ Where a first matching definition or a selection identifies a source, the
 catalog carries candidate texture and palette links through the group,
 program and cell. The active selector and upload order determine what the
 game draws. The selection tail outside the exported slots remains opaque.
-Save-icon frame-to-palette references follow the original
-header producer. Each archive copy retains its own IDs. A directory reader
-can display the stored frames without establishing BIOS timing. Record
-edits follow the parent package's supported edit rules.
+Save-icon frames link to the palette in their own entry. Follow
+`save-header-consumer` and `card-write` from SHOP entry 8 to the save
+writer. START entry 9 links to its read path. The header describes frame
+order. BIOS playback timing is outside the catalog.
+
+The `area-test` category covers the fixed IDs and map-test metadata in
+MTEST and RTEST. Each `area-test-pair` links to the ten original bytes
+in its `area-test-label` and to the matching AREA dimensions. A label can
+occupy all ten bytes. AREA186 stores (10, 10) with width 10. Preserve
+that pair exactly. The US request paths have no display use for these
+tables.
 
 The separate [`bof3.texture-ranges/v1` protocol](byte-ranges.md) supplies reviewed
 physical fields to consumers such as the text tool. Logical record extents do

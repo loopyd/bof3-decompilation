@@ -552,7 +552,7 @@ pub fn build_from(
                     && let Some(info) =
                         save_icon::qualify(&file.path, slot, entry.ram_ptr, payload)?
                 {
-                    let images = save_icon::decode(payload, &info)?;
+                    let images = save_icon::handoff(payload, &info)?;
                     if save_icon::encode(payload, &info, &images)? != payload {
                         return Err(Error::Invalid(format!(
                             "{} save-icon inverse mismatch",
@@ -580,11 +580,8 @@ pub fn build_from(
                     resource.dependencies.push(Dependency {
                         kind: "save-header-consumer".into(), target: None,
                         status: "unresolved".into(),
-                        reason: "Host-directed producer calls and memory-card icon decoding leave natural save flow and BIOS animation timing unresolved.".into(),
+                        reason: "Check the supplying archive, header writer and card handoff against the US overlays.".into(),
                     });
-                    resource
-                        .uses
-                        .push("save-header:0x800C1800:mode-0x13".into());
                     resource.save_icon = Some(info);
                     if let Some(info) = resource.save_icon.as_ref() {
                         records.extend(record::save_icon_records(&resource, payload, info)?);
@@ -1016,6 +1013,7 @@ pub fn build_from(
         crate::loss::qualify(&mut resources, &mut records)?;
         crate::ending::qualify(&mut resources, &mut records)?;
         crate::media::qualify_map_tables(&mut resources, &mut records)?;
+        save_icon::associate(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),

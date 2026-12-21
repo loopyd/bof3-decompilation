@@ -1223,7 +1223,7 @@ pub(crate) fn save_icon_records(
             target: None,
             status: "unresolved".into(),
             reason:
-                "The 0x13 producer copies three frames. BIOS display timing remains unresolved."
+                "The US overlay and card owner determine whether this copy supplies the header."
                     .into(),
         });
     }
