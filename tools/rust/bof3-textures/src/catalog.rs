@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v15";
+pub const SCHEMA: &str = "bof3.textures-index/v16";
 pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -213,6 +213,7 @@ pub fn interpretation_hash() -> String {
             include_str!("lookup.rs"),
             include_str!("encounter.rs"),
             include_str!("battle.rs"),
+            include_str!("battle_load.rs"),
             include_str!("battle_resident.rs"),
             include_str!("boss.rs"),
             include_str!("effects.rs"),
@@ -244,7 +245,7 @@ fn annotate_sprite(resource: &mut Resource, document: &sprite_bank::Document, st
     resource.decode = "images-palettes-programs-and-cells-verified".into();
     resource.pack = "fixed-record-edits-verified".into();
     resource.sprite_bank = Some(document.info());
-    resource.battle_request = crate::battle::request(resource);
+    resource.battle_request = crate::battle::request(resource, document);
     if document.roots.len() == 3 {
         resource
             .evidence
@@ -298,6 +299,7 @@ pub fn build_from(
     let mut definition_groups = BTreeMap::new();
     let mut resident_groups = BTreeMap::new();
     let mut party_dispatch = None;
+    let mut form_table = None;
     let mut bosses = crate::boss::Overlays::default();
     let mut shared = crate::controller::Shared::default();
     let mut executable = None;
@@ -842,6 +844,9 @@ pub fn build_from(
                 crate::media::text(&mut resource);
                 crate::media::map_tables(&mut resource);
                 records.extend(crate::effects::dispatch(&mut resource, payload)?);
+                if resource.kind == "battle-logic" && form_table.is_none() {
+                    form_table = Some(crate::battle_load::Forms::read(payload)?);
+                }
                 crate::effect_resident::inspect(&mut resource, payload)?;
                 crate::effect_dispatch::check_boss(&resource, payload)?;
                 records.extend(crate::effects::primitives(&mut resource, payload)?);
@@ -929,6 +934,7 @@ pub fn build_from(
     if input.is_tree {
         crate::residency::associate(&mut resources, &mut records)?;
         crate::party::associate(&mut resources, &mut records, party_dispatch)?;
+        crate::battle_load::associate(&mut resources, &mut records, form_table)?;
         crate::actors::associate(&mut resources, &mut records)?;
         shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;

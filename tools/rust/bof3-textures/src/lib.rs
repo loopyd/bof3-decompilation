@@ -9,6 +9,7 @@ mod atlas;
 pub mod bank;
 pub mod bank_image;
 pub mod battle;
+pub mod battle_load;
 pub mod battle_resident;
 mod boss;
 pub mod catalog;

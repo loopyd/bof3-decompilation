@@ -1,6 +1,6 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v15`. Its `resources` array contains
+The index schema is `bof3.textures-index/v16`. Its `resources` array contains
 original files and EMI entries. Its `records` array addresses logical views
 inside those sources. Use [Find and edit graphics](graphics.md) for category
 and dependency queries. The `binding.kind` field on a record with a binding

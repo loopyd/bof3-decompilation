@@ -162,6 +162,31 @@ impl Stage {
         Ok(())
     }
 
+    pub(crate) fn install_sprite(
+        &mut self,
+        resource: usize,
+        palette: &crate::sprite_bank::Palette,
+        clut: Clut,
+    ) -> Result<()> {
+        let start = position(clut.origin, clut.length)?;
+        if clut.length != palette.words.len() {
+            return Err(bad_stage());
+        }
+        for (i, &value) in palette.words.iter().enumerate() {
+            let color = Color {
+                source: Some(crate::vram::Word {
+                    resource,
+                    offset: palette.offset + i * 2,
+                }),
+                value: Some(value),
+            };
+            self.base[start + i] = color;
+            self.active[start + i] = color;
+        }
+        self.dirty = true;
+        Ok(())
+    }
+
     pub fn stage_all(&mut self) {
         self.base[28 * ROW..].fill(Color {
             source: None,

@@ -45,7 +45,7 @@ The [outer bank decoder](../src/bank.rs) handles qualified type-1 streams
 declaring destination `0x8003B800`. Its original token consumer is
 `SLUS_004.22@0x80164064`. The decoded bank can contain three sprite roots.
 Qualified raw banks bypass this outer decoder, while standalone roots retain
-their payload coordinates and unresolved root-installation dependency.
+their payload coordinates and require an installed header.
 
 Each recognized root supplies image, palette, program and selection sections.
 The original selector at `SLUS_004.22@0x8014DC08` chooses image and program
@@ -65,13 +65,34 @@ writer or prove that a draw supplied its own image.
 For normal battle entry, follow `encounter-load`. When the request runs,
 GAME entry 0 at `0x80197BC0` masks the party byte at `0x80145024` with
 `0x7f`. Bit 1 at `0x801462ec` selects BPLD when clear and BPLU when set.
+Flag `0x10` at `0x80146325` bypasses the encounter request.
 Battle callbacks can replace these banks later.
+
+Pass each RAM transfer to `battle_load::Banks::transfer` in completion
+order. Pending requests and banks skipped by flag `0x20` leave the previous
+state intact. A full party bank installs a 12-byte header at `0x8003B800`
+and three roots. The fixed 16 KiB clear at that address removes the header
+and its bindings. Keep every byte of that clear at zero.
+
+`battle_request.roots` lists the half-open RAM ranges. A standalone write
+invalidates every root it touches, even when it crosses a root boundary.
+It supplies a new root only at an exact header address. Inspect
+`root-overlap` for each matching party and use `Banks::get` to check the
+surviving binding. GAME at `0x801C1254` uses the first matching identifier.
 
 On transformation routes, `hints` lists the party rows that select a bank.
 A null value means the loader takes the first word of the form table
 regardless of the party row. For forms 3, 11 and 13, `MAGIC151` entry 3
 uses this rule at `0x801EF44C`. It still reads the party row to install
 the root at `0x801EF860`, then stages the palette at `0x801EF8A4`.
+
+`battle_load::dragon` returns no binding for a reserved pointer or empty
+slot. `stage_palette` copies 32 words to both staging buffers for selectors
+120 through 124 and marks the palette dirty. A later copy can replace them.
+`restore` returns the requested poses in order. Start at facing plus four,
+then add facing to 24 for status mask `0x2080`, to 48 for `0x0800` and to
+28 when `0x801DB524` returns nonzero. Check each selector against the
+installed root before using it.
 
 ## Encounter selection
 

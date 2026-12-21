@@ -57,8 +57,8 @@ three bytes. Unchanged aliases leave the edit intact.
 
 The library function `sprite_bank::encode_selections` checks explicit
 `SelectionEdit` rows. With `skip_image=true`, preserve the image byte.
-The catalog also lists stored rows outside the proven callers, including
-complete zero triples. Those rows remain fixed in packages.
+Field banks also contain rows outside the known callers. These rows stay
+fixed in packages. Battle banks expose the complete table for each root.
 
 | Caller | Editable selectors | Conditions |
 | --- | --- | --- |
@@ -70,12 +70,16 @@ complete zero triples. Those rows remain fixed in packages.
 | PLP alternate direction | 70 through 73 | IDs 0 and 7 add the same signed quotient. |
 | PLP saved action | 80 and 82 | ID 0 starts 80 at byte cursor 2 and 82 at zero. |
 | START naming figure | 8 through 15 | Only root zero feeds the rotating preview. |
-| Battle facing | 4 through 7 | Slots 576 through 579 use 0 through 3 instead. Transformed party roots for ID 4 can also use 0 through 3. |
-| Battle status | 24 through 31 and, where present, 48 through 51 | The first two blocks depend on status and actor state. The last requires space for 52 triples. Slots 576 through 579 skip these blocks. |
+| Battle action | 0 through the last stored triple | BATTLE at `0x800ADB24` and `0x800ADC5C` skips action 255. Check the direct selector or add facing to the action base as the caller does. See also `0x800AEFDC`. |
+| Battle facing | 4 through 7 | Slots 576 through 579 use 0 through 3 after Rei transforms. |
+| Battle restore | 4 through 7, 24 through 31 and, where present, 48 through 51 | MAGIC131 applies the status poses in order. The last successful selection wins. |
+| Transformation | 56 through 63 | Rei and his temporary copies use the two blocks before replacement. Ryu uses the second block. |
 
 A four-entry battle block uses the facing as its low two bits. See
 `binding` on the `animation-selection` record for the root, selector and
-candidate palette slots. Later status calls can override the initial request.
+candidate palette slots. A battle table contains 48, 56, 64 or 84 triples.
+It ends at the root boundary or at a single `0xFF` followed by zero padding.
+Neither the sentinel nor the padding can supply an image and program pair.
 
 #### Controller and executable fields
 

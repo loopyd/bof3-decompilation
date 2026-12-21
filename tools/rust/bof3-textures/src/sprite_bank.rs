@@ -273,6 +273,21 @@ pub fn decode(source: &[u8]) -> Result<Document> {
     })
 }
 
+pub(crate) fn selection_end(source: &[u8], root: &Root) -> Result<usize> {
+    let tail = &source[root.selection_offset..root.end];
+    if tail.len() <= 256 * 3 {
+        return Ok(root.end);
+    }
+    let bytes = tail[..256 * 3]
+        .iter()
+        .position(|&b| b == 255)
+        .ok_or_else(|| invalid("padded selector table without terminator"))?;
+    if !matches!(bytes, 168 | 192 | 252) {
+        return Err(invalid("invalid selector terminator"));
+    }
+    Ok(root.selection_offset + bytes)
+}
+
 fn root_at(document: &Document, index: usize) -> Result<&Root> {
     document
         .roots
@@ -304,12 +319,12 @@ pub(crate) fn select_from(
     selector: u8,
     skip_image: bool,
 ) -> Result<Selection> {
-    // decode bounds the whole source to 1 MiB and selector to one byte.
+    let table_end = selection_end(source, root)?;
     let triple_offset = root.selection_offset + usize::from(selector) * 3;
     let end = triple_offset + 3;
     let triple = source
         .get(triple_offset..end)
-        .filter(|_| end <= root.end)
+        .filter(|_| end <= table_end)
         .ok_or_else(|| invalid("selected triple exceeds its root extent"))?;
     let image = if skip_image {
         None
@@ -354,15 +369,11 @@ pub fn encode_selections(source: &[u8], edits: &[SelectionEdit]) -> Result<Vec<u
         if edit.skip_image && edit.image_index != old.image_index {
             return Err(invalid("preserve skipped image byte"));
         }
-        let paired = (root.selection_offset..root.end)
-            .step_by(3)
-            .take(256)
-            .any(|at| {
-                let Some(pair) = source.get(at..at + 2) else {
-                    return false;
-                };
-                at + 3 <= root.end && pair == [edit.image_index, edit.program_index]
-            });
+        let paired = source[root.selection_offset..selection_end(source, root)?]
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .any(|row| row[..2] == [edit.image_index, edit.program_index]);
         let program = root
             .programs
             .get(usize::from(edit.program_index))

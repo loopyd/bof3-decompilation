@@ -132,7 +132,7 @@ See [byte ranges](docs/byte-ranges.md) for coordinates, qualification and limits
 
 ## Catalog
 
-The index schema is `bof3.textures-index/v15`. A resource ID combines release,
+The index schema is `bof3.textures-index/v16`. A resource ID combines release,
 original path, and EMI slot or file locator. Equal hashes retain distinct original
 locations. Each physical resource has its byte offset, size, hash, kind, game categories,
 storage, decode and pack status, evidence, dependencies, known uses, and findings.
@@ -203,13 +203,11 @@ bytes support a visual variant. Save data determines the active party.
 Battle banks use `battle_request` for the party, transformation or form route,
 side and disc slot. The field-party default alone cannot select a battle actor.
 
-Use `--dependency stream-request` or `--dependency root-selection` to find these
-records. The edges name the original EXE and GAME entry 0 consumer. They remain
-unresolved when those files are outside the captured input and partial when the
-consumers are captured. A request does not prove that loading finished or that a
-particular root is active. The `resident-base` edge retains those limits. Some
-archives declare both raw and compressed writes to `0x8003b800`; an address match
-does not establish the draw-time contents.
+Use `--dependency stream-request` or `--dependency root-selection` for field
+banks and `--dependency root-overlap` for battle replacements. A request can
+be skipped or still pending at draw time. Follow the [load order](docs/source-paths.md)
+for completed writes, including raw clears and compressed banks at `0x8003B800`.
+Check the surviving root and the last staged palette before rendering.
 
 The `draw-clut`, `palette-stage` and `image-stage` dependencies retain the
 initializer's conditional draw context. For an explicit slot from 0 through 7,
@@ -252,7 +250,7 @@ AREA024 index patch and its conditional palette source, with byte verification.
 [Edit a compressed sprite image](docs/bank-image-edit.md) covers a mode-2 index
 plane, a stored palette word, compression limits, and re-export.
 
-The manifest schema is `bof3.textures-package/v16`. The package includes qualified
+The manifest schema is `bof3.textures-package/v17`. The package includes qualified
 original snapshots, validated baseline snapshots, raw resources, its bound catalog,
 and coverage. A new original export uses the original snapshots as its baselines. A
 qualified raw upload also has `words.json` and indexed `indices-4.png` and
@@ -678,8 +676,9 @@ against a root. `selections.json` uses `bof3.sprite-selections/v2`. Choose an
 existing image and program pair from that root with enough steps to preserve
 its initial cursors. Set `mirror_flag` to 0 or 1, or keep the stored value.
 Preserve the root, selector, image-skip state, slot order and count. Other
-stored triples remain fixed. The naming preview uses only root zero, selectors
-8 through 15. Battle routes use facing, status and transformation blocks.
+field triples remain fixed. The naming preview uses only root zero, selectors
+8 through 15. Battle packages expose all stored action triples up to each
+root's table boundary, including facing, status and transformation blocks.
 
 For PLP calls and high-bit executable actions, edit the corresponding
 `party_calls` or `party_actions` list in `graphics.json`. The catalog

@@ -20,7 +20,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v16";
+pub const SCHEMA: &str = "bof3.textures-package/v17";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -1363,8 +1363,8 @@ pub(crate) fn reconstruct(
                 && resource.save_icon.is_none()
             {
                 return Err(Error::Invalid(format!(
-                    "{} is preservation-only; editable layout is unresolved",
-                    resource.id
+                    "{} has no direct raw edit ({})",
+                    resource.id, resource.pack
                 )));
             }
             if let Some(slot) = resource.entry {

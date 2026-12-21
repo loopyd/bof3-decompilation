@@ -364,6 +364,7 @@ fn annotate_entry_order(resources: &mut [Resource]) {
         prefix.kind = "battle-bank-prefix".into();
         prefix.storage = "zero-filled-transfer".into();
         prefix.decode = "zero-fill-verified".into();
+        prefix.pack = "fixed-bank-clear-verified".into();
         prefix.evidence_status = "consumer-qualified".into();
         prefix.categories = vec!["battle-character".into()];
         prefix.findings = vec!["The later bank targets the same RAM. Prefix bytes are fixed and do not establish a separate texture.".into()];

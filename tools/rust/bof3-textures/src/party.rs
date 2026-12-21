@@ -587,13 +587,28 @@ pub(crate) fn associate(
             _ => None,
         })
         .collect();
-    let mut selected = BTreeSet::new();
     for r in records.iter_mut() {
         qualify_action(r, &slots, &SELECTORS)?;
+    }
+    bind_selections(records, &banks)
+}
+
+pub(crate) fn bind_selections(
+    records: &mut [Record],
+    banks: &BTreeMap<String, String>,
+) -> Result<()> {
+    let mut selected = BTreeSet::new();
+    for r in records.iter_mut() {
         let Some(controller) = banks.get(&r.parent) else {
             continue;
         };
-        let selection = matches!(r.binding.as_deref(), Some(Binding::FieldSelection { .. }));
+        let selection = matches!(
+            r.binding.as_deref(),
+            Some(Binding::FieldSelection { .. } | Binding::BattleSelection { .. })
+        );
+        if selection && r.evidence_status == "conditional" {
+            r.evidence_status = "consumer-qualified".into()
+        }
         for edge in &mut r.dependencies {
             match edge.kind.as_str() {
                 "selector-domain" if selection => {

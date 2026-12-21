@@ -754,11 +754,18 @@ pub(crate) fn sprite_records(
             .clone();
         if let Some(request) = &parent.battle_request {
             let (evidence, rule) = request.palette_rule();
+            let copy =
+                request.casting_base(slot.root) == Some(56) && matches!(slot.selector, 56..=63);
             let palette_slots = if request.form_palette() {
                 root.palettes.len()
+            } else if copy {
+                2
             } else {
                 1
             };
+            if palette_slots > root.palettes.len() {
+                return Err(Error::Invalid("battle palette index outside root".into()));
+            }
             let record = builder.record_mut(&id);
             record.evidence_status = "conditional".into();
             record.binding = Some(Box::new(Binding::BattleSelection {
@@ -770,27 +777,9 @@ pub(crate) fn sprite_records(
                 palette_slots: (0..palette_slots as u8).collect(),
             }));
             record.evidence.push(evidence.into());
-            let condition = match slot.selector & !3 {
-                0 => "Rei transformation facing",
-                4 => "initial facing plus four",
-                24 => "0x801EF544 if status mask 0x2080",
-                28 => "0x801EF5B4 if 0x801DB524 returns nonzero",
-                48 => "0x801EF580 if status mask 0x0800",
-                56 => "Rei's facing plus 56 before loading the transformed bank",
-                60 => "Ryu's facing plus 60 before loading the dragon bank",
-                _ => return Err(Error::Invalid("unknown battle selector".into())),
-            };
-            let extra = match slot.selector & !3 {
-                60 => Some("BIN/BMAGIC/MAGIC151.EMI#3@0x801EEEF0:pre-transformation-facing"),
-                56 => Some("BIN/BMAGIC/MAGIC064.EMI#3@0x801EEDC4:pre-transformation-facing"),
-                24 | 28 | 48 => {
-                    Some("BIN/BMAGIC/MAGIC131.EMI#3@0x801EF508:conditional-status-overrides")
-                }
-                _ => None,
-            };
-            if let Some(evidence) = extra {
-                record.evidence.push(evidence.into());
-            }
+            let (site, condition) =
+                crate::battle::selection_source(request, slot.root, slot.selector);
+            record.evidence.push(site.into());
             crate::scene::link(
                 record,
                 "selector-domain",
@@ -806,7 +795,15 @@ pub(crate) fn sprite_records(
                     builder.record_mut(&id),
                     "palette",
                     Some(target),
-                    rule.into(),
+                    if copy {
+                        format!(
+                            "MAGIC064 before replacement stages palette {} at selector {}. The two white silhouettes use generated words at selector 125.",
+                            usize::from(palette.offset != root.palettes[0].offset),
+                            123 + usize::from(palette.offset != root.palettes[0].offset)
+                        )
+                    } else {
+                        rule.into()
+                    },
                 );
             }
         } else {

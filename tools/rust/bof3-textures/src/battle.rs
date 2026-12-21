@@ -18,6 +18,7 @@ pub struct Request {
     pub slot: u16,
     pub lba: u32,
     pub route: Route,
+    pub roots: Vec<std::ops::Range<u32>>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -199,17 +200,24 @@ fn form_route(slot: u16) -> Option<(Route, u32)> {
     ))
 }
 
-pub(crate) fn request(resource: &Resource) -> Option<Request> {
+pub(crate) fn request(resource: &Resource, document: &sprite_bank::Document) -> Option<Request> {
     let name = resource
         .source
         .strip_prefix("BIN/BPLCHAR/")?
         .strip_suffix(".EMI")?;
-    let roots = resource.sprite_bank.as_ref()?.roots;
+    let roots = document.roots.len();
+    let base = resource.load_argument?;
+    let ranges = document
+        .roots
+        .iter()
+        .map(|r| base + r.offset as u32..base + r.end as u32)
+        .collect();
     if let Some(req) = stream_family::request(&resource.source) {
         return (roots == 3 && resource.load_argument == Some(0x8003_b800)).then(|| Request {
             slot: req.slot,
             lba: req.lba,
             route: party(req.index, req.family - 1, false),
+            roots: ranges,
         });
     }
     let index = EXTRA_BANKS.iter().position(|&(stem, _)| stem == name)?;
@@ -237,6 +245,7 @@ pub(crate) fn request(resource: &Resource) -> Option<Request> {
         Request {
             slot,
             lba: EXTRA_BANKS[index].1,
+            roots: ranges,
             route,
         },
     )
@@ -272,7 +281,7 @@ impl Request {
         matches!(&self.route, Route::Transformation {forms,..} if forms != &[25])
     }
 
-    fn casting_base(&self, root: usize) -> Option<u8> {
+    pub(crate) fn casting_base(&self, root: usize) -> Option<u8> {
         match &self.route {
             Route::Party {
                 roots, transformed, ..
@@ -425,49 +434,89 @@ pub(crate) fn observe_palette(
 
 pub(crate) fn selections(decoded: &[u8], request: &Request) -> Result<Vec<SelectionEdit>> {
     let document = sprite_bank::decode(decoded)?;
+    if request.roots.len() != document.roots.len() {
+        return Err(Error::Invalid("wrong battle root count".into()));
+    }
     let mut edits = Vec::new();
     for (root, row) in document.roots.iter().enumerate() {
-        let mut bases = vec![if matches!(request.slot, 576..=579) {
-            0u8
-        } else {
-            4
-        }];
-        if let Route::Party {
-            transformed: true,
-            roots,
-            ..
-        } = &request.route
-            && roots[root].selector_id == 4
+        let end = sprite_bank::selection_end(decoded, row)?;
+        let size = end - row.selection_offset;
+        if end == row.end && !matches!(size, 144 | 168 | 192)
+            || end != row.end && decoded[end + 1..row.end].iter().any(|&b| b != 0)
         {
-            bases.insert(0, 0);
+            return Err(Error::Invalid(format!(
+                "invalid battle selector extent at slot {} root {root}",
+                request.slot
+            )));
         }
-        if !matches!(request.slot, 576..=579) {
-            bases.extend([24, 28]);
-            if row.end - row.selection_offset >= 52 * 3 {
-                bases.push(48);
+        for selector in 0..(size / 3) as u8 {
+            let selected = sprite_bank::select_from(decoded, row, selector, false)?;
+            if selected.mirror_flag > 1 {
+                return Err(Error::Invalid("invalid battle selection mirror".into()));
             }
-            bases.extend(request.casting_base(root));
-        }
-        for base in bases {
-            for selector in base..base + 4 {
-                let selected = sprite_bank::select_from(decoded, row, selector, false)?;
-                if selected.mirror_flag > 1 {
-                    return Err(Error::Invalid("invalid battle selection mirror".into()));
-                }
-                edits.push(SelectionEdit {
-                    root,
-                    selector,
-                    skip_image: false,
-                    image_index: selected.image_index,
-                    program_index: selected.program_index,
-                    mirror_flag: selected.mirror_flag,
-                });
-            }
+            edits.push(SelectionEdit {
+                root,
+                selector,
+                skip_image: false,
+                image_index: selected.image_index,
+                program_index: selected.program_index,
+                mirror_flag: selected.mirror_flag,
+            });
         }
     }
     Ok(edits)
 }
 
+pub(crate) fn selection_source(
+    request: &Request,
+    root: usize,
+    selector: u8,
+) -> (&'static str, &'static str) {
+    match (selector & !3, request.casting_base(root)) {
+        (56 | 60, Some(56)) => (
+            "MAGIC064 0x801EEDC4,0x801EFAF0,0x801EFCB0,0x801EFE28,0x801EFFD4,0x801F0CD0",
+            "Rei and the four temporary entities use facing plus 56 or 60 before replacement. The copies use selectors 123, 124 and 125 for root palettes 0, 1 and the generated white mask.",
+        ),
+        (60, Some(60)) => (
+            "MAGIC151 0x801EEEF0",
+            "Ryu uses facing plus 60 before replacement.",
+        ),
+        (0, _) if matches!(request.slot, 576..=579) => (
+            "MAGIC064 0x801EF4A0",
+            "Rei uses the facing byte after the transfer completes.",
+        ),
+        (4, _) => (
+            "BATTLE 0x801E8414,0x801E8C54 and MAGIC131 0x801EF508",
+            "Initial pose or restore uses facing plus four.",
+        ),
+        (12, _) => ("BATTLE 0x801DF9E4", "Facing plus 12 when this action runs."),
+        (16, _) => ("BATTLE 0x801DF3A0", "Facing plus 16 when this action runs."),
+        (24, _) => ("MAGIC131 0x801EF544", "Restore with status mask 0x2080."),
+        (28, _) => (
+            "MAGIC131 0x801EF5B4",
+            "Final restore override when 0x801DB524 returns nonzero.",
+        ),
+        (36, _) => ("BATTLE 0x801E1D4C", "Facing plus 36 when this action runs."),
+        (44, _) => ("BATTLE 0x801E182C", "Facing plus 44 when this action runs."),
+        (48, _) => (
+            "MAGIC131 0x801EF580",
+            "Restore with status mask 0x0800 and an installed row covering this selector.",
+        ),
+        (56 | 60 | 64 | 68 | 80, _)
+            if matches!(request.slot, 576..=579)
+                || matches!(&request.route,Route::Party{transformed:true,roots,..} if roots[root].selector_id==4) =>
+        {
+            (
+                "BATTLE 0x800A85D0,0x800A8644,0x800A8798,0x800A89D8,0x800A8CE4",
+                "Facing plus the action block on the transformed root.",
+            )
+        }
+        _ => (
+            "BATTLE 0x800ADB24,0x800ADC5C,0x800AEFDC",
+            "Stored triple. The action byte must select this row, directly or as base plus facing. A 255 action skips selection.",
+        ),
+    }
+}
 fn resident_bindings(resources: &mut [Resource], records: &mut [Record]) {
     use crate::battle_resident::BANK;
     let mut owners = BTreeMap::new();
@@ -805,17 +854,17 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
             target: None,
             reason: "Palette staging covers 32 words. Other selectors, clashes, adjacent colors and the active draw state require separate observations.".into(),
         });
-        parents.insert(resource.id.clone(), resource.categories.clone());
+        parents.insert(resource.id.clone(), (resource.categories.clone(), req));
     }
     for record in records {
-        if let Some(categories) = parents.get(&record.parent) {
+        if let Some((categories, request)) = parents.get(&record.parent) {
             record.categories.clone_from(categories);
             if matches!(
                 record.binding.as_deref(),
                 Some(Binding::BattleSelection {
-                    selector: 60..=63,
+                    selector: 60..=63,root,
                     ..
-                })
+                }) if request.casting_base(*root)==Some(60)
             ) {
                 tag(&mut record.categories, "dragon");
             }

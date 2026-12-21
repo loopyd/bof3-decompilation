@@ -132,9 +132,12 @@ Before a dragon transformation, `MAGIC151` requests facing plus 60 on
 Ryu's current root. After the load it requests facing plus four on the
 replacement root. In `BPLD27A`, the former selectors belong to root 1
 (Ryu). Root 2 (Whelp) ends before selector 60.
-For Rei, `MAGIC064` requests facing plus 56 on his ordinary root, then
-the facing itself on the transformed root. The side and root ordinal
-determine which of the four replacement banks loads.
+For Rei, `MAGIC064` requests facing plus 56 on his ordinary root. Four
+temporary entities use facing plus 56, 56, 60 and 60 with palette selectors
+123, 125, 124 and 125. Slots 123 and 124 take root palettes zero and one.
+Slot 125 holds a generated white mask. After the transfer Rei uses the
+facing itself on the transformed root. The side and root ordinal determine
+which of the four replacement banks loads.
 
 To compare Whelp's stored palette with the observed battle CLUT, run
 
