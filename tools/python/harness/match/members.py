@@ -986,6 +986,7 @@ def local_data_bindings(
                 spelling,
                 destination,
                 read_peer,
+                manifests=manifests,
             )
             if address is not None:
                 peers[owner] = address

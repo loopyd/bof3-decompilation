@@ -7,13 +7,16 @@ list naming facts or check current identities and consumers.
 Owner: `harness.naming.cli` entry `main` kind `passthrough`.
 
 Fields:
-- `command` (str, required, choices=batch,list,check,rename)
+- `command` (str, required, choices=profiles,batch,list,check,rename)
 Subcommands:
+- `profiles`:
+  - `limit` (int, default=10)
 - `batch`:
   - `plan` (str, required)
   - `jobs` (int, default=4)
   - `json` (flag)
   - `output` (Path)
+  - `timings` (flag)
   - `apply` (flag)
   - `capture_pre` (Path)
   - `preview` (Path)

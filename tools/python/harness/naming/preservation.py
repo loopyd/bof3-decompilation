@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import time
+
+from harness.common.stages import stage
 from harness.common.paths import (
     SCRATCHPAD_HEADER_RELATIVE,
     COMPILER_FLAGS_RELATIVE,
@@ -882,6 +885,7 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
         arguments.write(b"\0".join(os.fsencode(value) for value in command[1:]) + b"\0")
         arguments.flush()
         arguments.seek(0)
+        started = time.monotonic()
         outcome = run_bounded(
             root,
             [
@@ -897,6 +901,7 @@ def _namespace(root, directory, overrides, view_scope, label, launcher):
             pass_fds=(arguments.fileno(),),
             output_limit=_LIMIT,
         )
+    stage(f"sandbox_{label}_cumulative", started)
     (view / "stdout.log").write_text(outcome["stdout"])
     (view / "stderr.log").write_text(outcome["stderr"])
     if outcome["failure"] or outcome["exit_code"] != 0:

@@ -35,7 +35,7 @@ from harness.common.paths import (
     TARGET_MANIFEST_NAME,
     TARGET_SYMBOLS_NAME,
 )
-from harness.common.stages import stage as _stage
+from harness.common.stages import stage as _stage, stage_timings
 from harness.domain.claims import manifest_header_paths, manifest_source_paths
 from harness.familiars.consumers import SourceScan
 from harness.familiars.propagation import caller_spellings, foreign_supplier_errors
@@ -891,6 +891,7 @@ def _local_same_spelling(
                     plan.old,
                     plan.address,
                     lambda name: (root / name).read_bytes(),
+                    manifests=load_manifests_for(plan),
                 )
                 is not None
             )
@@ -1336,7 +1337,12 @@ def plan_batch(root: Path, rows: list[dict]) -> dict:
 
 
 def apply_rows(
-    root: Path, rows: list[dict], *, jobs: int = 4, reviewed: dict | None = None
+    root: Path,
+    rows: list[dict],
+    *,
+    jobs: int = 4,
+    reviewed: dict,
+    timings: bool = False,
 ) -> dict:
     """Apply a batch: single rows share one manifest and compile pass, groups stay atomic."""
     root = root.resolve()
@@ -1345,11 +1351,16 @@ def apply_rows(
     def resolve():
         return _batch_plans(root, singles, groups)
 
-    batch_preview = plan_batch(root, rows)
-    if _reviewed_foreign(reviewed) or any(
-        record["foreign"] or record["refused_foreign"]
-        for record in batch_preview["records"]
+    started = time.monotonic()
+    if (
+        not reviewed
+        or not reviewed.get("passed")
+        or reviewed.get("applied")
+        or reviewed.get("refusals")
     ):
+        raise ValueError("batch requires a successful unapplied preview")
+    # Both routes resolve again under the writer lease and compare the reviewed identity.
+    if _reviewed_foreign(reviewed):
         records, transaction = _apply_foreign_transaction(
             root,
             resolve,
@@ -1358,11 +1369,13 @@ def apply_rows(
             dropped=dropped,
             group_start=len(singles),
         )
+        _stage("batch_apply", started)
         return _recorded_result(
             root,
             {
                 "operation": "naming",
                 "action": "batch",
+                **({"timings": stage_timings()} if timings else {}),
                 "applied": transaction is not None,
                 "passed": transaction is not None,
                 "records": records,
@@ -1378,11 +1391,13 @@ def apply_rows(
     records, preservation = _apply_local_transaction(
         root, resolve, reviewed, dropped=dropped, group_start=len(singles)
     )
+    _stage("batch_apply", started)
     return _recorded_result(
         root,
         {
             "operation": "naming",
             "action": "batch",
+            **({"timings": stage_timings()} if timings else {}),
             "applied": bool(records) and all(record["applied"] for record in records),
             "passed": bool(records) and all(record["passed"] for record in records),
             "records": records,

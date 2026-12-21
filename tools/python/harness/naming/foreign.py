@@ -1011,7 +1011,12 @@ def verify_combined_edit(
                     (post_manifests, post),
                 ):
                     if storage != capture_peer_storage(
-                        root, manifests[owner], storage["address"], claim["label"], read
+                        root,
+                        manifests[owner],
+                        storage["address"],
+                        claim["label"],
+                        read,
+                        manifests=manifests,
                     ):
                         raise ValueError(f"peer storage changed: {owner} {name}")
             destinations = {row["new"]: row["address"] for row in data_intents}
@@ -1077,7 +1082,12 @@ def verify_combined_edit(
                         # An unchanged weak export can name its own overlay table
                         # at the same address. Both phases must retain the binding.
                         table = capture_data_binding(
-                            root, manifest, address, name, facts.read
+                            root,
+                            manifest,
+                            address,
+                            name,
+                            facts.read,
+                            manifests=facts.manifests,
                         )
                         if (
                             table["kind"] == "textbin"
@@ -1097,6 +1107,7 @@ def verify_combined_edit(
                         name,
                         supplier_address,
                         facts.read,
+                        manifests=facts.manifests,
                     )
                     if local != address:
                         raise ValueError(
@@ -1153,10 +1164,20 @@ def verify_combined_edit(
                         )
                     continue
                 original = capture_data_binding(
-                    root, facts.manifests[owner], address, spelling, facts.read
+                    root,
+                    facts.manifests[owner],
+                    address,
+                    spelling,
+                    facts.read,
+                    manifests=facts.manifests,
                 )
                 if original != capture_data_binding(
-                    root, post_manifests[owner], address, spelling, post
+                    root,
+                    post_manifests[owner],
+                    address,
+                    spelling,
+                    post,
+                    manifests=post_manifests,
                 ):
                     raise ValueError(f"independent storage changed: {owner} {spelling}")
             merge(relationship, facts.digests())
@@ -1598,7 +1619,12 @@ def verify_combined_edit(
                 for row in data_rows[owner]:
                     if row["address"] in addresses:
                         storage = capture_data_binding(
-                            root, manifest, row["address"], row["old"], facts.read
+                            root,
+                            manifest,
+                            row["address"],
+                            row["old"],
+                            facts.read,
+                            manifests=facts.manifests,
                         )
                         selectors[owner].update(
                             site["selector"]

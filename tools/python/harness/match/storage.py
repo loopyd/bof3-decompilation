@@ -1312,7 +1312,9 @@ def local_alias_claim(
     }
 
 
-def independent_data_address(root, manifest, spelling, supplier_address, read_input):
+def independent_data_address(
+    root, manifest, spelling, supplier_address, read_input, *, manifests=None
+):
     """Resolve a distinct initialized object in the consumer's own mapped image."""
     name = map_path(root, manifest.id.value).relative_to(root).as_posix()
     rows = parse_map(read_input(name).decode(), source=name)
@@ -1320,7 +1322,9 @@ def independent_data_address(root, manifest, spelling, supplier_address, read_in
     if len(local) != 1 or local[0].address == supplier_address or local[0].is_raw:
         return None
     address = local[0].address
-    facts = capture_data_binding(root, manifest, address, spelling, read_input)
+    facts = capture_data_binding(
+        root, manifest, address, spelling, read_input, manifests=manifests
+    )
     if facts["original_sha256"] is None or facts["aliases"] or facts["type"]:
         return None
     return address
@@ -1757,7 +1761,7 @@ def _dispatch_prefix(code, address, selector, *, framed=True):
     return struct.pack(f"<{len(words)}I", *words)
 
 
-def capture_peer_storage(root, manifest, address, label, read_input):
+def capture_peer_storage(root, manifest, address, label, read_input, *, manifests=None):
     """Verify unchanged peer data without making a layout label editable."""
 
     layout = parse_splat_text(
@@ -1771,6 +1775,7 @@ def capture_peer_storage(root, manifest, address, label, read_input):
         root,
         manifest,
         read_file=lambda path: read_input(path.relative_to(root).as_posix()),
+        manifests=manifests,
     )
     if (
         not span
@@ -1779,7 +1784,9 @@ def capture_peer_storage(root, manifest, address, label, read_input):
         or not span.virtual_end
         or any(address <= a < span.virtual_end for a in bindings.values())
     ):
-        return capture_data_binding(root, manifest, address, label, read_input)
+        return capture_data_binding(
+            root, manifest, address, label, read_input, manifests=manifests
+        )
     readers = [
         body
         for body in layout.boundaries

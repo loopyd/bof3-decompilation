@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, func
+from pydantic import FiniteFloat, Field
+from harness.common.models import FrozenHarnessModel
 
 from harness.repository.core import SqliteRepository
 from harness.repository.paths import rename_receipts_path
@@ -31,6 +33,15 @@ def _now() -> str:
 
 def _identifier() -> str:
     return uuid.uuid4().hex
+
+
+class BatchProfile(FrozenHarnessModel):
+    receipt_id: str
+    created_at: str
+    passed: bool
+    applied: bool
+    rows: int = Field(ge=0)
+    timings: dict[str, FiniteFloat]
 
 
 class RenameReceiptRepository(SqliteRepository):
@@ -228,6 +239,32 @@ class RenameReceiptRepository(SqliteRepository):
         return receipts
 
     # Queries ------------------------------------------------------------
+
+    def batch_profiles(self, limit: int) -> list[BatchProfile]:
+        """Project bounded phase data without loading complete native receipts."""
+        if not 1 <= limit <= 100:
+            raise ValueError("profile limit must be between 1 and 100")
+        receipt = RenameReceiptRow
+        statement = (
+            select(
+                receipt.receipt_id,
+                receipt.created_at,
+                receipt.passed,
+                receipt.applied,
+                func.json_array_length(receipt.payload, "$.records").label("rows"),
+                func.json_extract(receipt.payload, "$.timings").label("seconds"),
+            )
+            .where(
+                receipt.action == "batch",
+                func.json_type(receipt.payload, "$.timings") == "object",
+            )
+            .order_by(receipt.created_at.desc(), receipt.receipt_id.desc())
+            .limit(limit)
+        )
+        return [
+            BatchProfile.model_validate({**row, "timings": json.loads(row["seconds"])})
+            for row in self.query(statement)
+        ]
 
     def latest_plan(self, *, target: str, old: str, new: str) -> Any | None:
         found = self.model_records(

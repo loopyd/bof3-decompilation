@@ -12,9 +12,10 @@ from uuid import uuid4
 from pathlib import Path
 
 from harness.common.cli import add_root_argument, run_main
+from harness.common.config import ActionInput
 from harness.common.lease import BUSY_MESSAGE
 from harness.common.resources import cpu_capacity
-from harness.common.stages import stage_timings
+from harness.common.stages import measure_stages, stage, stage_timings
 from harness.common.logging import emit_json, emit_text, get_log
 from .inspection import KINDS, check_batch, check_report, list_report
 from .evidence import capture_pre, preview_identity, verify_pre
@@ -163,7 +164,12 @@ def emit_receipt(args: argparse.Namespace, result: dict) -> None:
     get_log().bind_receipt(getattr(args, "receipt_stream", None)).receipt(result)
 
 
-def run(args: argparse.Namespace) -> int:
+def run(args: ActionInput) -> int:
+    with measure_stages():
+        return _run_with_output(args)
+
+
+def _run_with_output(args: argparse.Namespace) -> int:
     output = getattr(args, "output", None)
     if output is None:
         return run_operation(args)
@@ -194,20 +200,38 @@ def run(args: argparse.Namespace) -> int:
             del args.receipt_stream
 
 
-def run_operation(args: argparse.Namespace) -> int:
+def run_operation(args: ActionInput) -> int:
+    if args.action == "profiles":
+        from harness.repository.paths import rename_receipts_path
+        from harness.repository.rename_store import open_rename_repository
+
+        if not 1 <= args.limit <= 100:
+            raise ValueError("profile limit must be between 1 and 100")
+        rows = []
+        if rename_receipts_path(args.root).is_file():
+            with open_rename_repository(args.root, read_only=True) as repository:
+                rows = repository.batch_profiles(args.limit)
+        emit_json([row.model_dump(mode="json") for row in rows])
+        return 0
     if args.action == "batch":
         if getattr(args, "capture_pre", None) and args.apply:
             raise SystemExit("--capture-pre is only valid for a dry run")
         if getattr(args, "preview", None) and not args.apply:
             raise SystemExit("--preview is only valid with --apply")
         rows = read_plan(args.plan)
+        started = time.monotonic()
         result = plan_batch(args.root, rows)
+        stage("batch_plan", started)
         if args.apply:
             preview, reviewed = require_preview(args, result)
-            result = apply_rows(args.root, rows, jobs=args.jobs, reviewed=reviewed)
+            result = apply_rows(
+                args.root, rows, jobs=args.jobs, reviewed=reviewed, timings=args.timings
+            )
             result["preview"] = preview
         attach_pre_capture(args, result)
-        if args.json:
+        if args.timings and not args.apply:
+            result["timings"] = stage_timings()
+        if args.json or args.timings:
             emit_receipt(args, result)
             return 0 if result["passed"] else 1
         records = result["records"]
@@ -419,6 +443,12 @@ def run_operation(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bin/harness naming")
     actions = parser.add_subparsers(dest="action", required=True)
+    profiles = actions.add_parser(
+        "profiles", help="read recent timed batch apply receipts"
+    )
+    add_root_argument(profiles)
+    profiles.add_argument("--limit", type=int, default=10)
+    profiles.set_defaults(handler=run)
     batch = actions.add_parser("batch")
     add_root_argument(batch)
     batch.add_argument("--plan", required=True, metavar="FILE")
@@ -429,6 +459,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         metavar="NEW_FILE",
         help="save JSON receipt exclusively; existing files are refused before work starts",
+    )
+    batch.add_argument(
+        "--timings",
+        action="store_true",
+        help="include action-local phase seconds in the JSON receipt",
     )
     batch.add_argument("--apply", action="store_true")
     batch.add_argument(
