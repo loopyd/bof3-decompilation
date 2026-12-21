@@ -60,6 +60,14 @@ pub enum PrimitiveSource {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SurfaceRead {
+    pub site: u32,
+    pub constructor: Option<u32>,
+    pub words: Vec<u32>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Binding {
     CapturedPalette {
@@ -213,6 +221,8 @@ pub enum Binding {
         #[serde(skip_serializing_if = "Option::is_none")]
         calls: Option<crate::dispatch::Calls>,
         step_q16: Option<u32>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        surface_reads: Vec<SurfaceRead>,
         surfaces: Vec<(u32, area::View)>,
     },
     Effect {

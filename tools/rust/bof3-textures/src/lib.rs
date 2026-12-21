@@ -17,6 +17,7 @@ pub mod cell;
 pub mod composition;
 mod controller;
 pub mod controller_copy;
+mod controller_surface;
 pub mod controller_texture;
 mod coverage;
 pub mod decoration;

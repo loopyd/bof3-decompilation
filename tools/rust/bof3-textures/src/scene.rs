@@ -433,6 +433,7 @@ pub(crate) fn annotate(
     parent.findings = vec!["Traverse both flag branches and each switch case. A failed guard skips its block. Actor allocation stops at slot 30. A full controller list returns 255 without creating an entity.".into()];
     crate::masters::configure(request.index, parent, source)?;
     crate::controller_copy::inspect(request.index, parent, source)?;
+    crate::controller_surface::inspect(request.index, parent, source)?;
     crate::controller_texture::inspect(request.index, source, resources, script)?;
     let parent = &mut resources[script];
     if request.index == 189 {
@@ -604,7 +605,7 @@ pub(crate) fn annotate(
         resources,
         records,
     )?);
-    scroll_coordinates(
+    controller_coordinates(
         &mut result,
         records,
         &mut resources[terrain],
@@ -613,7 +614,7 @@ pub(crate) fn annotate(
     Ok(result)
 }
 
-fn scroll_coordinates(
+fn controller_coordinates(
     result: &mut Vec<Record>,
     records: &mut [Record],
     parent: &mut Resource,
@@ -622,10 +623,7 @@ fn scroll_coordinates(
     if !result.iter().any(|r| {
         matches!(
             r.binding.as_deref(),
-            Some(Binding::AreaController {
-                step_q16: Some(_),
-                ..
-            })
+            Some(Binding::AreaController { surfaces,.. }) if !surfaces.is_empty()
         )
     }) {
         return Ok(());
@@ -644,12 +642,7 @@ fn scroll_coordinates(
         .map(|r| ((r.offset, r.size), r))
         .collect::<BTreeMap<_, _>>();
     for record in result.iter_mut() {
-        let Some(Binding::AreaController {
-            step_q16: Some(_),
-            surfaces,
-            ..
-        }) = record.binding.as_deref()
-        else {
+        let Some(Binding::AreaController { surfaces, .. }) = record.binding.as_deref() else {
             continue;
         };
         for (word, view) in surfaces {
@@ -680,14 +673,14 @@ fn scroll_coordinates(
     let info = parent
         .area_surface
         .as_mut()
-        .ok_or_else(|| invalid("missing scroll terrain"))?;
+        .ok_or_else(|| invalid("missing controller terrain"))?;
     info.coordinate_spans.extend(extra);
     info.coordinate_spans.sort();
     info.encode(bytes, &info.decode(bytes)?)?;
     Ok(())
 }
 
-fn surface_sources(
+pub(crate) fn surface_sources(
     pages: &crate::vram::Pages,
     page: u16,
     alternate: u16,

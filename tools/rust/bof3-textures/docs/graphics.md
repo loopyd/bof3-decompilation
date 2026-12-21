@@ -95,6 +95,7 @@ neighboring actor. See [reopen packed edits](reopen-edits.md).
 | `lookup-program`, `lookup-mirror` | Change a regional arrival or direction row while preserving its key. |
 | `attachment-program` | Change the local attachment program while retaining its host. |
 | `ring-u`, `ring-v` | Move the sampling center of an AREA143 wall ring. |
+| `surface-index` | Change the low tile index or the table slot that supplies it. Use the listed alternatives for this row. |
 
 ### Terrain and props
 
@@ -111,6 +112,20 @@ timed copies and `area-controller` for code-driven scrolling. The
 [terrain guide](terrain-edit.md) covers transfer sources, ticks, tints
 and shared coordinates. Supply the timer, flags, camera and buffer state
 to replay a particular draw with the Rust `environment` module.
+
+For a terrain draw in a local controller, follow each `surface_reads` site
+to its `words` and look them up in `surfaces`. A missing constructor means
+the call updates existing packets. An empty selection skips a guarded draw.
+The lists include alternatives and repeated reads. Use the site evidence
+for the branch or loop that selects them. For a fade, the UVs and palette
+stay fixed while the intensity changes.
+
+Edit shared corners in the terrain entry's `surface.json`. The initializer's
+`surface-index` choices change which tile a controller uses. AREA106 uses
+the selected slot for both the tile and its intensity rate. AREA173 writes
+new tile indices into the grid before refreshing live packets. Editing a
+grid word changes its initial value. To change a later update, edit the
+corresponding initializer table.
 
 ## Battle and effects
 

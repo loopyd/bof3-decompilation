@@ -36,6 +36,7 @@ pub enum Field {
     StripFrame,
     CopyFrame,
     ControllerClut,
+    SurfaceIndex,
     BandY,
     BadgeU,
     BadgeV,

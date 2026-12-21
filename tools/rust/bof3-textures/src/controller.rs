@@ -309,12 +309,33 @@ pub(crate) fn add(
         tag(&mut record.categories, "world-map");
     }
     let mut surfaces = Vec::new();
+    let mut surface_reads = Vec::new();
     if let Some(calls) = &calls
         && address >= 0x801f2c00
     {
         let index = owner(resources, address).ok_or_else(invalid)?;
         let code = image.entry(index)?;
-        let count = crate::controller_texture::bind(area, code, calls, resources, record)?;
+        let mut count = crate::controller_texture::bind(area, code, calls, resources, record)?;
+        if calls.external.iter().any(|c| c.target == 0x80155560)
+            && !(selector == 24 && matches!(argument, 2 | 3))
+            && !matches!(selector, 48 | 88 | 92)
+            && (area, selector, argument) != (143, 24, 69)
+        {
+            let terrain = resources
+                .iter()
+                .position(|r| r.area_surface.is_some())
+                .ok_or_else(invalid)?;
+            let input = crate::controller_surface::Input {
+                area,
+                code,
+                position: [x, y],
+                argument,
+            };
+            let draws = input.bind(calls, image.entry(terrain)?, resources, record)?;
+            count += draws.count;
+            surfaces = draws.views;
+            surface_reads = draws.reads;
+        }
         let textured = calls
             .external
             .iter()
@@ -325,8 +346,11 @@ pub(crate) fn add(
                 )
             })
             .count();
-        if count > 0 && count == textured {
-            record.dependencies.push(Dependency::verified("controller-sampling",&resources[index].id,"The recorded direct draws have page, palette and window bindings. Their guards and state table select submission."));
+        if count > 0 && count != textured {
+            return Err(invalid());
+        }
+        if count > 0 || !surfaces.is_empty() {
+            record.dependencies.push(Dependency::verified("controller-sampling",&resources[index].id,"The recorded draws and updates have page, palette and UV bindings. A failed guard skips submission. Before drawing, apply the last admitted texture and palette writes."));
         }
     }
     let mut step_q16 = None;
@@ -387,6 +411,7 @@ pub(crate) fn add(
         callback,
         calls,
         step_q16,
+        surface_reads,
         surfaces,
     }));
     Ok(())
@@ -638,6 +663,19 @@ impl Shared {
                     .ok_or_else(invalid)?;
                 tag(&mut texture.categories, "animated-environment");
                 texture.uses.push(r.id.clone());
+            }
+            if (area, selector, argument) == (49, 24, 30) {
+                if base != 0x80117000
+                    || !calls
+                        .external
+                        .iter()
+                        .any(|p| p.site == 0x80117fac && p.target == 0x8017a9b8)
+                {
+                    return Err(invalid());
+                }
+                r.dependencies.push(Dependency::verified("controller-sampling",
+                    &crate::record::entry_id(&id,"effect-primitive",0xfac),
+                    "The callback at 0x80117BF4 reaches the AREA049 packet at 0x80117FAC. Use the linked scene CLUT and window when the flag and allocation guards admit the draw."));
             }
             if packets
                 .iter()
