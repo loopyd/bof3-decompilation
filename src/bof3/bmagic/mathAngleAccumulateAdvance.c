@@ -2,8 +2,8 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
-extern s32 mathSineFixed(s32 angle);
-extern s32 mathCosineFixed(s32 angle);
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801F010C
  * @behavior Handler referenced by the table word at 0x801F0708. Seeds the

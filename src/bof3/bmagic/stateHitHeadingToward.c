@@ -13,7 +13,7 @@ extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
  * binds the address through the encoded symbol name, so no target-map row is
  * needed. This body reads only its words 0x34 and 0x38, the aimed-at position
  * the heading is taken toward. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -132,7 +132,7 @@ void stateHitHeadingToward(
     }
     requestResourceSelector(0x203);
     markBattlerTargetReady(D_80146384);
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     target = D_1F800044;
     heading = func_8017A138(*(s32 *)(record + 0x34) - *(s32 *)(target + 0x34),
                             *(s32 *)(record + 0x38) - *(s32 *)(target + 0x38));

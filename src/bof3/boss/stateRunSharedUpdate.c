@@ -10,7 +10,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * BattleRecordPositionSeedDistanceThenAdvanceStepBossBoss02816_800C2024 reads
  * the same cell for the position pair this overlay passes to the distance
  * helper. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 
 /* Shared main-executable per-frame update helper, bound by this target's
@@ -50,7 +50,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  */
 void stateRunSharedUpdate(
     void) {
-  if ((record801EB4E0[0] & 1) == 0) {
+  if ((battleCurrentLocalWork[0] & 1) == 0) {
     boss028CurrentRecordState[2]++;
   }
   advanceFrontWorkSequence();

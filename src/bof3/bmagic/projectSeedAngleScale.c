@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern s32 D_801F0C68[]; /* @source 0x801F0C68 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
@@ -47,11 +47,11 @@ void projectSeedAngleScale(void) {
     direction = (g_battle_work[0xB] - 2) & 0xF;
     *angle = (u8)direction << 8;
     sample = mathSineFixed(direction << 8);
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + sample * 24;
     sample = mathCosineFixed(*angle);
-    record2 = record801EB4E0;
+    record2 = battleCurrentLocalWork;
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x38) = *(s32 *)(record2 + 0x38) + sample * 24;
     *(s32 *)(work2 + 0x3C) = *(s32 *)(record2 + 0x3C);

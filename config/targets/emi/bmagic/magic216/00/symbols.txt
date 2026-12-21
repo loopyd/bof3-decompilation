@@ -6,6 +6,7 @@ WEAPON_OBJECTS = 0x801C90DC;
 ARMOR_OBJECTS = 0x801C98A4;
 ACCESSORY_OBJECTS = 0x801C9E7C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC10;
 stateSeedWorkBattle = 0x801EEC70;
 stateRollChanceCue = 0x801EECDC;

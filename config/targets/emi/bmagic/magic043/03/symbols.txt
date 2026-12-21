@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
+battleCurrentLocalWork = 0x801EB4E0;
 runEachActiveStep = 0x801EEC18;
 resourceReserveActionSlots = 0x801EED30;
 stateCountdownSubmitEffect = 0x801EEEF0;

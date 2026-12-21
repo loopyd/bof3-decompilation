@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * seedWorkMotionFromBattlerClassThenSetHeadingToward8014638CPublishHalfwordPair
  * AndAdvanceWorkByte2BmagicMagic04403_801EEEFC copies out of the same record, so
  * the record layout is shared and the address is not this target's own. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler byte at 0x80146374 in main RAM, outside this overlay image.
  * An index below 3 selects the party side, the test the exact bmagic sibling
@@ -112,11 +112,11 @@ void decrementRefreshHeadingRearm(void) {
   s32 heading;
 
   if (--g_battle_work[9] == 0) {
-    g_battle_work[8] = record801EB4E0[8];
+    g_battle_work[8] = battleCurrentLocalWork[8];
     func_800AFD9C();
     updateBattleWorkPass();
     work = g_battle_work;
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     *(u16 *)0x1F80000C = *(u16 *)(work + 0x2E);
     *(u16 *)0x1F80000E = *(u16 *)(work + 0x30);
     *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);

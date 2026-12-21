@@ -17,7 +17,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * already bound by the generated undefined_syms_auto.txt. The one load of the
  * cell serves all three reads: its words 0x34 and 0x38 are copied into the slot
  * triplet and its word 0x3C into the slot word at the same offset. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale
  * by. The original reaches each field as `lui $at,%hi(ADDR)` + `addu
@@ -93,7 +93,7 @@ void stateParitySlotSpawn(void) {
         offset = slot * 0x78;
         D_801EC331[offset] = 0;
         D_801EC332[offset] = 0;
-        record = record801EB4E0;
+        record = battleCurrentLocalWork;
         *(u32 *)&slotTargetXTable[offset] = *(u32 *)(record + 0x34);
         *(u32 *)&D_801EC368[offset] = *(u32 *)(record + 0x38);
         record = (u8 *)(*(u32 *)(record + 0x3C));

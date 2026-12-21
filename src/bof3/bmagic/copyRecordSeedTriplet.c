@@ -13,7 +13,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * undefined_syms_auto.txt, so this lift adds no target-map row. The body reads
  * the record twice: once for the byte 0x27 it publishes into the work object, and
  * once for the word triplet 0x34/0x38/0x3C it copies there. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF498
  * @behavior Work byte 2 state 0 of this overlay: entry 0 of the eight-entry work
@@ -46,12 +46,12 @@ void copyRecordSeedTriplet(
   u8 *work2;
   u32 word3C;
 
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   copyByte = D_1F800044;
   copyByte[0x27] = source[0x27];
   seed = D_1F800044;
   seed[0x2B] = 1;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = D_1F800044;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

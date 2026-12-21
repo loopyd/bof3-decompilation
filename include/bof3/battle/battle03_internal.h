@@ -514,7 +514,7 @@ extern u8                            scratchDeltaYTable[]; /* @source 0x80181D99
 extern Battle03FlagRecord            battlerGuardFlagTable[]; /* @source 0x80145FB4 @kind unknown */
 extern u8*                           activeSelectionSlotState; /* @source 0x801EB4D8 @kind unknown */
 extern volatile u8*                  dispatchSlot; /* @source 0x801EB4DC @kind unknown */
-extern volatile Battle03LocalWork*   record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern volatile Battle03LocalWork*   battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern Battle03EightDispatchTable    queuedSlotHandlersTable; /* @source 0x801D0ED4 @kind unknown */
 extern Battle03FiveDispatchTable     queuedEntryHandlersTable; /* @source 0x801D0EF4 @kind table */
 extern u8                           D_801462EC; /* @source 0x801462EC @kind unknown */

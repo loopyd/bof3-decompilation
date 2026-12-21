@@ -7,7 +7,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * keeps its row in the generated undefined-symbol map because the overlay's
  * remaining assembly references the same address. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF0F0
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 once and
@@ -29,8 +29,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void decrementGlobalAdvance(
     void) {
-  if (record801EB4E0[0xB] < 2u) {
-    record801EB4E0[0xB]--;
+  if (battleCurrentLocalWork[0xB] < 2u) {
+    battleCurrentLocalWork[0xB]--;
     g_battle_work[2]++;
   }
 }

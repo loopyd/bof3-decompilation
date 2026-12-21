@@ -158,7 +158,7 @@ WEAK_SYMBOL_AT(battlerWorkIndexCopy, 0x801463CA);
 WEAK_SYMBOL_AT(battleTargetCodeCopy, 0x801463CB);
 WEAK_SYMBOL_AT(selectionKindMaskTable, 0x801CA71C);
 WEAK_SYMBOL_AT(activeSelectionSlotState, 0x801EB4D8);
-WEAK_SYMBOL_AT(record801EB4E0, 0x801EB4E0);
+WEAK_SYMBOL_AT(battleCurrentLocalWork, 0x801EB4E0);
 WEAK_SYMBOL_AT(enemyReserveRecordsTable, 0x801EB630);
 WEAK_SYMBOL_AT(enemyRecordNameTable, 0x801EB6A4);
 WEAK_SYMBOL_AT(enemyXDeltaTable, 0x801EB712);

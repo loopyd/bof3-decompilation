@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work pointer outside this overlay, already resolved by the
  * generated undefined-symbol map. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF410
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 once and
@@ -31,7 +31,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void stateIncrementStepIndex(void) {
-  if (record801EB4E0[0xB] < 2u) {
+  if (battleCurrentLocalWork[0xB] < 2u) {
     g_battle_work[2]++;
   }
 }

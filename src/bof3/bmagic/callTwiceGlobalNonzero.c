@@ -1,7 +1,7 @@
 #include "base/types.h"
 
 extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern void stateClearWorkHead(void); /* @source 0x801F0A28 @kind function */
 
 /* @source 0x801EFCF8
@@ -17,7 +17,7 @@ extern void stateClearWorkHead(void); /* @source 0x801F0A28 @kind function */
 void callTwiceGlobalNonzero(void) {
     stepActiveWorkSequence();
     if (stepActiveWorkSequence() != 0) {
-        u8 *work = record801EB4E0;
+        u8 *work = battleCurrentLocalWork;
 
         work[0xB]--;
         stateClearWorkHead();

@@ -1,4 +1,8 @@
+scratchpadAngleState = 0x1F800004;
 g_battle_work = 0x1F800044;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkState = 0x801EEC04;
 seedLinkedEffectPool = 0x801EED04;
 forwardBattleIdleFlag = 0x801EEE90;

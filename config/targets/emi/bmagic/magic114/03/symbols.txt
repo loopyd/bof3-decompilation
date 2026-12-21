@@ -1,6 +1,10 @@
 g_battle_work = 0x1F800044;
 renderLinkCellPackets = 0x800AF0F8;
+paletteStageSerialState = 0x80145988;
+workRotationMatrix = 0x801492E8;
+requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 callStepDrawEndpoints = 0x801EEC44;
 stateInitWorkTables = 0x801EEDA0;
 incrementCounterAdvanceClear = 0x801EEE84;

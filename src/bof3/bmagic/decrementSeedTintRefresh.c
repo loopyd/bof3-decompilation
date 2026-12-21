@@ -6,7 +6,7 @@
  * record (addWorkColorTripletBy16ThenSetGlobalWorkByteBToFFAndAdvanceWorkByte2
  * WhenChannelIsZeroBmagicMagic02003_801EF7D0 writes its byte 0xB), and its byte
  * 0x27 and words 0x34, 0x38 and 0x3C are the fields this handler copies out. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, spelled the same named cell the exact
  * lifts of this target already use. A named cell symbol lets the assembler fold
@@ -74,10 +74,10 @@ void decrementSeedTintRefresh(void) {
     ((s8 *)D_1F800044)[0x5E] = -((((u8 *)D_1F800044)[0xB] + 1) * 20);
     ((s8 *)D_1F800044)[0x5F] = -((((u8 *)D_1F800044)[0xB] + 1) * 20);
     ((u8 *)D_1F800044)[0x2B] = 0;
-    source = record801EB4E0;
+    source = battleCurrentLocalWork;
     copyByte = D_1F800044;
     copyByte[0x27] = source[0x27];
-    record = (s32 *)record801EB4E0;
+    record = (s32 *)battleCurrentLocalWork;
     copy = (s32 *)D_1F800044;
     copy[13] = record[13];
     copy[14] = record[14];

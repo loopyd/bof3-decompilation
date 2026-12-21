@@ -22,7 +22,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * AdvanceWorkByte2BmagicMagic00603_801EEF28 copies out of the record it reads
  * through 0x8014638C: the record layout is shared and the address is not this
  * target's own. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Overlay-local angular samplers: both take a 12-bit angle argument and return
  * one axis sample in the fixed-point scale this body multiplies by 0xC000 and
@@ -34,8 +34,8 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * declared parameter keeps its address-anchored spelling. The first answers
  * into the word 0x34 axis, the second, re-reading the seeded halfword, into
  * word 0x38. */
-extern s32 mathCosineFixed(s32 angle);
-extern s32 mathSineFixed(s32 angle);
+extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
+extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 
 /* Scratchpad halfword at 0x1F80000A that carries the angle seeded from work
  * byte 0xB. The original builds its address once into $s0 (lui 0x1F80 /
@@ -114,12 +114,12 @@ void mathOffsetWorkPosition(
     cell = &scratchpadCentreXState;
     *cell = angle;
     sample34 = mathCosineFixed((s16)angle);
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     work = g_battle_work;
     *(s32 *)(work + 0x34) =
         *(s32 *)(record + 0x34) + ((sample34 * 0xC000) >> 12);
     sample38 = mathSineFixed(*cell);
-    record2 = record801EB4E0;
+    record2 = battleCurrentLocalWork;
     work2 = g_battle_work;
     *(s32 *)(work2 + 0x38) =
         *(s32 *)(record2 + 0x38) + ((sample38 * 0xC000) >> 12);

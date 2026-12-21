@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchDrawStage = 0x801EEC18;
 setupActionSlotsBands = 0x801EECD4;
 stateCounterRaiseAdvance = 0x801EEE20;

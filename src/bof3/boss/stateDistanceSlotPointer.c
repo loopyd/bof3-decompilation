@@ -10,7 +10,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * Lookup15CRequestResource6CopyBattleRecordPositionSeedDistanceThenAdvanceStep
  * BossBoss02816_800C2024 reads too, with halfword 0x36 here in place of that
  * sibling's word 0x34. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable lookup and resource helpers, bound by this target's
  * generated undefined_funcs_auto.txt rows. The exact sibling named above
@@ -102,7 +102,7 @@ void stateDistanceSlotPointer(
   boss028CurrentRecordState[0x29] = 2;
   applyMainLookupRecord(0x15C);
   selectActiveWorkSequence(4);
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = boss028CurrentRecordState;
   *(u16 *)(work + 0x36) = *(u16 *)(record + 0x36) + 7;
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

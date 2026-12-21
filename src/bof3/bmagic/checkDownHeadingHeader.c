@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *D_8014637C; /* @source 0x8014637C @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
@@ -48,7 +48,7 @@ void checkDownHeadingHeader(void) {
         *(u32 *)(setupWork + 0x10) = 0;
         func_801DD350(setupWork);
         motionWork = g_battle_work;
-        target = record801EB4E0;
+        target = battleCurrentLocalWork;
         *(u32 *)(motionWork + 0x34) = *(u32 *)(source + 0x34) + *(u32 *)(motionWork + 0xC);
         *(u32 *)(motionWork + 0x38) = *(u32 *)(source + 0x38) + *(u32 *)(motionWork + 0x10);
         *(u32 *)(motionWork + 0x3C) = *(u32 *)(source + 0x3C) + 0x1000000;

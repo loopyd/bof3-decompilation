@@ -16,7 +16,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * BmagicMagic00800_801F04DC stores 0xFF there); splat binds the address through
  * this target's generated undefined_syms_auto.txt, so no target-map row is
  * needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F11C4
  * @behavior Entry 4 of the six-entry work-state table at 0x801EEC94
@@ -40,7 +40,7 @@ void subtractColorTripletChannel(void) {
   g_battle_work[0x5E] -= 3;
   g_battle_work[0x5F] -= 3;
   if (((s8*)g_battle_work)[0x5D] == -0x80) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     g_battle_work[2]++;
   }
 }

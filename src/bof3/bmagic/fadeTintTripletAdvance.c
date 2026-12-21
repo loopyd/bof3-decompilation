@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay image and
  * already bound by this target's generated undefined_syms_auto.txt. Only its
  * byte 0xB, the shared record's own countdown, is decremented here. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable helper that releases the queued slot state. It is
  * reached from the saturation arm only and carries no arguments. */
@@ -46,7 +46,7 @@ void fadeTintTripletAdvance(void) {
   work = g_battle_work;
   *(s32 *)(work + 0x40) += 0x1800;
   if (((s8 *)work)[0x5D] == -0x80) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     clearQueuedSlotState();
   }
 }

@@ -18,7 +18,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added here; byte 0 of that
  * record carries the 0x40 flag this body clears. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 
 /* @source 0x801EEF34
  * @behavior Work byte 1 state 1 of this overlay: entry 1 of the three-entry
@@ -44,7 +44,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
 void clearRecordFlagAdvance(void) {
   if (D_1F800044[0xB] == 0) {
     copyBattleBuffer();
-    record801EB4E0[0] &= 0xBF;
+    battleCurrentLocalWork[0] &= 0xBF;
     D_1F800044[1]++;
   }
 }

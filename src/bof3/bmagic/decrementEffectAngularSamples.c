@@ -12,7 +12,7 @@ extern u8 *g_battle_work;
  * through the loaded pointer instead of at the constant address.
  * @source 0x801EB4E0 @kind data
  */
-extern u8 *record801EB4E0;
+extern u8 *battleCurrentLocalWork;
 
 /* Scratchpad word the two angular sample helpers take as their argument. This
  * body publishes the scaled work byte into it and re-reads it for the second
@@ -75,12 +75,12 @@ void decrementEffectAngularSamples(void) {
   *sampleWord = sample;
   sample = mathSineFixed(sample);
   *(s32 *)(g_battle_work + 0x34) =
-      *(s32 *)(record801EB4E0 + 0x34) + ((sample * 5 << 13) >> 12);
+      *(s32 *)(battleCurrentLocalWork + 0x34) + ((sample * 5 << 13) >> 12);
   sample = mathCosineFixed(*sampleWord);
   *(s32 *)(g_battle_work + 0x38) =
-      *(s32 *)(record801EB4E0 + 0x38) + ((sample * 5 << 13) >> 12);
+      *(s32 *)(battleCurrentLocalWork + 0x38) + ((sample * 5 << 13) >> 12);
   work = g_battle_work;
-  ((u16 *)work)[0x1F] = ((u16 *)record801EB4E0)[0x1F] + 0x180;
+  ((u16 *)work)[0x1F] = ((u16 *)battleCurrentLocalWork)[0x1F] + 0x180;
   work[0x25] = 0x1D;
   g_battle_work[0x26] = 0;
   g_battle_work[0x27] = 0xA0;

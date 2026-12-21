@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 extern void func_801DD350(s32 work); /* @source 0x801DD350 */
 
@@ -41,7 +41,7 @@ void stateAxisQuarterTurn(void) {
   *(s32 *)(offset_work + 0xC) = 0xC000;
   *(s32 *)(offset_work + 0x10) = 0;
   func_801DD350((s32)offset_work);
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(work + 0xC);
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(work + 0x10);

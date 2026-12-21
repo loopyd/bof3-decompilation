@@ -12,7 +12,7 @@ extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 /* Shared battle work record pointer cell in main RAM, read for the second
  * helper call only. Splat's generated undefined-syms map already binds the
  * address, so the name needs no target-map row. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name at the
  * address, so the D_ spelling auto-binds with no map row, as it does for the
@@ -90,7 +90,7 @@ void advanceMotionCountdown(void) {
   *(s32 *)(work + 0x44) += 0x1000;
   if (count == 0) {
     record = *recordCell;
-    battle = record801EB4E0;
+    battle = battleCurrentLocalWork;
     copy = D_1F800044;
     record += 0x34;
     *(u32 *)(copy + 0x34) = *(u32 *)record;

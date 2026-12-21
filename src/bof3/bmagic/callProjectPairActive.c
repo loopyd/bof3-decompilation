@@ -39,7 +39,7 @@ extern void (*D_801F0684[])(void); /* @source 0x801F0684 @kind data */
  * the overlay's remaining assembly loads it, and the name is its own
  * D_<address> form, so the binding needs no map row. Both accesses here read a
  * word field of the shared battle work record. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared frame counter in main RAM, outside this overlay's image. The shared
  * map owns the address, and the exact bmagic siblings
@@ -55,13 +55,13 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 /* Shared phase samplers: both take a 12-bit angle and return the sample in the
  * fixed-point scale the products below shift, the same two helpers the exact
  * bmagic siblings call. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared main-executable helper called once the work object is active and its
  * position pair has been projected. Unlifted and unnamed, so it keeps its raw
  * name; this caller passes no arguments and reads no result. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* This overlay's draw routine at 0x801F01A4: it reads the work record words
  * 0x34 and 0x38 this body projects into, links the sprite primitive and emits
@@ -126,11 +126,11 @@ void callProjectPairActive(
     scratchpadTypeFlagsTable = *(s32 *)(g_battle_work + 0xC) + ((sample << 4) >> 12);
     sample = mathCosineFixed(*phase);
     *(s32 *)(g_battle_work + 0x34) =
-        *(s32 *)(record801EB4E0 + 0x34) + ((sample * scratchpadTypeFlagsTable) >> 3);
+        *(s32 *)(battleCurrentLocalWork + 0x34) + ((sample * scratchpadTypeFlagsTable) >> 3);
     sample = mathSineFixed(*phase);
     angle = (D_80143E6C & 0x3F) << 6;
     *(s32 *)(g_battle_work + 0x38) =
-        *(s32 *)(record801EB4E0 + 0x38) + ((sample * scratchpadTypeFlagsTable) >> 3);
+        *(s32 *)(battleCurrentLocalWork + 0x38) + ((sample * scratchpadTypeFlagsTable) >> 3);
     *(s32 *)(g_battle_work + 0x38) += (mathCosineFixed(angle) << 7) >> 3;
     updateBattleWorkPass();
     renderTintedTextureQuad();

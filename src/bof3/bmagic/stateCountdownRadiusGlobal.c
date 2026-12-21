@@ -3,7 +3,7 @@
 void clearQueuedSlotState(void);
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0730
  * @behavior Work-byte-2 handler, entry 4 of the five-entry pointer table at
@@ -26,7 +26,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateCountdownRadiusGlobal(void) {
   g_battle_work[0x0B] += 4;
   if (--g_battle_work[0x09] == 0) {
-    record801EB4E0[0x0B] -= 1;
+    battleCurrentLocalWork[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

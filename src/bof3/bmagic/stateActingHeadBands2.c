@@ -19,7 +19,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * raises bit 0x40 of its byte 0, the role this target's exact sibling
  * callAEF98With4And0ClearRecordFlag40RaiseBattleTargetFlag10AndAdvanceWorkByte1
  * WhenWorkByte9ZeroBmagicMagic15403_801EEFE0 records for the same mask. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable at 0x80146374, outside this
  * overlay's image: party records are indexed 0 to 2 and enemy records by
@@ -169,7 +169,7 @@ void stateActingHeadBands(
     i++;
   } while (i < 0x10);
   paletteStageSerialState = 1;
-  record801EB4E0[0] |= 0x40;
+  battleCurrentLocalWork[0] |= 0x40;
   D_1F800044[0x0B] = 1;
   D_1F800044[9] = 1;
   D_1F800044[1]++;

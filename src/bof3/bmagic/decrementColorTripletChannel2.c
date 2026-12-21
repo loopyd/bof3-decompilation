@@ -6,7 +6,7 @@
  * record (addWorkColorTripletBy16ThenSetGlobalWorkByteBToFFAndAdvanceWorkByte2
  * WhenChannelIsZeroBmagicMagic02003_801EF7D0 writes its byte 0xB), and its words
  * 0x34, 0x38 and 0x3C are the three words this handler copies out. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, spelled the same named cell the exact
  * lifts of this target already use. A named cell symbol lets the assembler fold
@@ -47,7 +47,7 @@ void decrementColorTripletChannel(void) {
 
   work = D_1F800044;
   if (((s8 *)work)[0x5D] == -0x80) {
-    source = (s32 *)record801EB4E0;
+    source = (s32 *)battleCurrentLocalWork;
     target = (s32 *)work;
     target[13] = source[13];
     target[14] = source[14];

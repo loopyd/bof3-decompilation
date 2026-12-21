@@ -1,14 +1,15 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 #include <stdlib.h>
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
-extern s32 mathSineFixed(s32 phase);
-extern s32 mathCosineFixed(s32 phase);
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern s32 GetGraphType(void);
 
 /* @source 0x801EF438

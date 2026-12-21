@@ -1,6 +1,16 @@
 g_battle_work = 0x1F800044;
+raiseBattlerStatusFlag = 0x800A9610;
+updateBattleWorkPass = 0x800AF764;
+paletteStageSerialState = 0x80145988;
+actingBattlerIndexState = 0x80146374;
+battleSourceRecordState = 0x8014638C;
+requestResourceSelector = 0x8015D71C;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
+localPanelRecordTable = 0x801EB6AC;
+slotTargetXTable = 0x801EC364;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchWorkState = 0x801EEC04;
 stateSeedWorkSlots = 0x801EEC5C;
 forwardBattleIdleFlag = 0x801EED90;

@@ -7,7 +7,7 @@
  * BmagicMagic01500_801EFD7C guards on its byte 0xB and
  * decrementMotionCountdownAdjustMotionPairThenDecrementGlobalWorkByteBAndAdvance
  * WorkByte2BmagicMagic01500_801EFE84 decrements it. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -39,7 +39,7 @@ void workColorTripletGlobal(void) {
   D_1F800044[0x5F] += 0x10;
 
   if (((s8 *)D_1F800044)[0x5D] == -0x40) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     D_1F800044[2]++;
   }
 }

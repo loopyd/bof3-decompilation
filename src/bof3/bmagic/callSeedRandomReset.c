@@ -6,7 +6,7 @@
  * and
  * consumeRandomDecay,
  * call it the same way, so the prototype keeps its raw name. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* PsyQ libc random source at 0x8017E3D4, the address the three jal words of
  * this body encode. Each answer is consumed as (rand() & 3) + 1 and stored, so

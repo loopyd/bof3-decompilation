@@ -79,16 +79,16 @@ extern u32 checkSizeWithinRecord(u8 *record, u32 value); /* @source 0x800AF5FC @
 
 /* Shared main-executable resource request helper; the sibling boss and bmagic
  * lifts declare the same prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Per-state handler of the main executable, not lifted; the original passes the
  * battle state byte it selects the record with. */
-extern void markBattlerTargetReady(u8 arg0);
+extern void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
  * before testing it, so the declared return type is the byte it reports. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x800C20CC
  * @behavior Work-step handler at index 3 of this overlay's code-pointer run

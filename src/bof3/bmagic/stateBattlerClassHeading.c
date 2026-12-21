@@ -40,7 +40,7 @@ extern BmagicMagic04403PairRow D_801F0A38[]; /* @source 0x801F0A38 @kind data */
  * BmagicMagic05403_801EF238 and seedWorkObjectFromBattlerRecordWhenBattlerReady
  * AndStateByteNotSixElseFinishWorkByte2BmagicMagic01200_801EF4B8 read the same
  * pointer and the same words 0x08, 0x34, 0x38 and 0x3C through it. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Record pointer at 0x8014638C in main RAM. This lift reads only words 0x34 and
  * 0x38 of the record it points to; its role is not proven, so the name stays
@@ -145,7 +145,7 @@ void stateBattlerClassHeading(void) {
   s32 heading;
 
   source = battleSourceRecordState;
-  g_battle_work[8] = record801EB4E0[8];
+  g_battle_work[8] = battleCurrentLocalWork[8];
   if (actingBattlerIndexState < 3) {
     partyWork = g_battle_work;
     *(u32 *)(partyWork + 0xC) = 0x4000;
@@ -176,7 +176,7 @@ void stateBattlerClassHeading(void) {
   }
 
   func_801DD350(g_battle_work);
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34) + *(u32 *)(work + 0xC);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38) + *(u32 *)(work + 0x10);

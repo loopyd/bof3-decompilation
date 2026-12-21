@@ -25,7 +25,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * 0x38 and halfword 0x3E of that record are the pose the sibling
  * copyDirectionTowardStore
  * publishes the same way, with its biases added. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle record pointer in main RAM whose word 0x74 holds a saved
  * work-object pointer: the exact sibling
@@ -47,7 +47,7 @@ extern u8 paletteStageSerialState; /* @source 0x80145988 @kind data */
  * request helper and keep no result, so its role stays address-anchored here.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is added. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801EED44
  * @behavior Entry stage 0 of this overlay: word 0 of the four-word pointer run
@@ -101,7 +101,7 @@ void statePoolPoseSetting(void) {
         D_801EFA8D[offset] = 0;
         D_801EFA8E[offset] = 0;
     }
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

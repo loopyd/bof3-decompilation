@@ -17,7 +17,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * declares the same u8 return for the same andi 0xff test of the same result.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Helper of the main executable at 0x8015D71C. The bmagic lifts pass it a
  * constant selector (0x100 in seedMotionTintAndChannelFieldsThenAdvanceWorkByte2
@@ -26,7 +26,7 @@ u8 stepActiveWorkSequence(void);
  * AndAdvanceWorkByte2WhenZeroBmagicMagic15103_801EFC68) and declare the same
  * one-argument prototype. Splat binds the address through this target's
  * generated undefined_funcs_auto.txt, so no target-map row is needed. */
-void requestResourceSelector(s32 arg0);
+void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801F047C
  * @behavior Entry 3 (index 3) of the six-entry handler table at 0x801EEC58

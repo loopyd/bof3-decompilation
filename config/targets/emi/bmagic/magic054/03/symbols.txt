@@ -1,5 +1,6 @@
 advanceFrontWorkSequence = 0x8014D978;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 workStepHandlerTable = 0x801EEC04;
 callWorkHandlerTable801 = 0x801EEC14;
 dispatchWorkStep = 0x801EEC2C;

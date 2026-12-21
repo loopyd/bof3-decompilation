@@ -50,7 +50,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * 0x1C and masked to eight bits, which is why the declaration narrows its
  * argument to byte width. Splat binds the address through this target's
  * generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern void selectActiveWorkSequence(u8 resource);
+extern void selectActiveWorkSequence(u8 resource); /* @source 0x8014D6B8 */
 
 /* Shared battle helper of the main executable: it publishes the 0x118-byte enemy
  * work record at 0x801EB2E8 indexed by its first argument as the current enemy

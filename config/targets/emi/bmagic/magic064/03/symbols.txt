@@ -1,6 +1,10 @@
 g_battle_work = 0x1F800044;
+partyWorkRecordTable = 0x80145E90;
+actingBattlerIndexState = 0x80146374;
+stepActiveWorkSequence = 0x8014DAEC;
 submitBattleRecord = 0x80196718;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC7C;
 stateAdvanceDispatch = 0x801EECDC;
 dispatchWorkHandler = 0x801EECFC;

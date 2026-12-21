@@ -23,7 +23,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * BmagicMagic00800_801F1400 declares the same prototype and tests the returned
  * byte. This call site issues the jal and never tests $v0, so the answer is
  * discarded. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 0) and its result discarded,
@@ -37,7 +37,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  * copyRecordPositionPairOnFrameParityElseAddStepPairThenDecrementWorkByte9AndO
  * nZeroInvokeBattleHelpersWhenWorkByteBIsZeroAndAdvanceWorkByte2Bmagic
  * Magic00800_801F1090 declares. */
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* @source 0x801F1804
  * @behavior Entry 1, entry 4 and entry 7 of the ten-entry handler run at

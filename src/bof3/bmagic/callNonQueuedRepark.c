@@ -50,7 +50,7 @@ extern u8 D_801EB631[]; /* @source 0x801EB631 @kind table */
  * ElseWaitWhenRecordByte1IsSixElseClearQueuedSlotOrRunEnemyScriptThenSeedWork
  * Byte9AndAdvanceWorkByte2BmagicMagic00800_801F1474 write through the same
  * declaration. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Byte counter of the shared queued-slot store in main RAM, outside this
  * overlay's image: decremented in place and then used as the index of the three
@@ -87,7 +87,7 @@ u8 checkBattlerInactiveFlag4000(u8 arg0);
 /* Resource request helper of the main executable at 0x8014D6B8, outside this
  * overlay's image. The original completes its single argument with andi 0xFF,
  * so the parameter is byte wide here. */
-void selectActiveWorkSequence(u8 arg0);
+void selectActiveWorkSequence(u8 arg0); /* @source 0x8014D6B8 */
 
 /* Enemy script helper of the main executable at 0x801E257C, outside this
  * overlay's image: it publishes the enemy work record indexed by its first
@@ -228,7 +228,7 @@ void callNonQueuedRepark(void) {
       next++;
     }
   } else {
-    record801EB4E0[0xB] = 0xFF;
+    battleCurrentLocalWork[0xB] = 0xFF;
     work = g_battle_work;
     next = 9;
   }
@@ -243,6 +243,6 @@ tail:
   if ((rand() & 7) != 0) {
     return;
   }
-  record801EB4E0[0xB] = 0xFF;
+  battleCurrentLocalWork[0xB] = 0xFF;
   g_battle_work[2] = 9;
 }

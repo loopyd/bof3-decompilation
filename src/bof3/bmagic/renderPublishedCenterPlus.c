@@ -46,15 +46,15 @@ extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
  * and advances the cursor by the given size, which is why the body re-reads
  * g_PrimCursor at the top of every iteration. This body links a 0xC-byte
  * draw-mode packet and then one 0x1C-byte packet per triangle. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. Each triangle takes the
  * 0x801782FC sample for its x vertices and the 0x801783C8 sample for its y
  * vertices, and the phase steps by 0x200 per triangle, so eight triangles close
  * the 0x1000 circle. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* PsyQ random generator at 0x8017E3D4, bound through this target's generated
  * undefined-funcs row and declared the way the other bmagic sources declare

@@ -8,7 +8,7 @@
  * its byte 0xB, and invokeHelperThenDecrementWorkByte9ThenInvokeBattleHelpers
  * AndAdvanceWorkByte2OnZeroWhenGlobalWorkByteBIs1BmagicMagic01703_801EF5FC
  * reads that byte the same way. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named fixed address, the
  * form the exact siblings of this overlay use, so the assembler folds the
@@ -128,7 +128,7 @@ void advanceWorkPositionTint(void) {
       D_1F800044[9] = lookupParticipantCountdown();
       D_1F800044[2]++;
     } else {
-      record801EB4E0[0xB]--;
+      battleCurrentLocalWork[0xB]--;
       clearQueuedSlotState();
     }
   }

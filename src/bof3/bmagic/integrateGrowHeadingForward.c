@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern u8 D_80146384; /* @source 0x80146384 @kind data */
 extern void func_800AFC98(s32 arg0, s32 arg1); /* @source 0x800AFC98 @kind function */
 extern void requestResourceSelector(s32 selector); /* @source 0x8015D71C @kind function */
@@ -41,7 +41,7 @@ void integrateGrowHeadingForward(void) {
         func_800AFC98(2, 0);
         requestResourceSelector(0x203);
         motion = D_1F800044;
-        record = record801EB4E0;
+        record = battleCurrentLocalWork;
         *(s32 *)(motion + 0x14) = 0x40;
         *(s32 *)(motion + 0x20) = -8;
         heading = func_8017A138(

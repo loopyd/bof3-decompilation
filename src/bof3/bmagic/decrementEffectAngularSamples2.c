@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC @kind function */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 @kind function */
@@ -51,11 +51,11 @@ void decrementEffectAngularSamples(void) {
   *sampleWord = angle << 9;
   sample = mathSineFixed(angle << 9);
   *(s32 *)(g_battle_work + 0x34) =
-      *(s32 *)(record801EB4E0 + 0x34) + sample * 12;
+      *(s32 *)(battleCurrentLocalWork + 0x34) + sample * 12;
   sample = mathCosineFixed(*sampleWord);
   *(s32 *)(g_battle_work + 0x38) =
-      *(s32 *)(record801EB4E0 + 0x38) + sample * 12;
-  tailWord = *(s32 *)(record801EB4E0 + 0x3C);
+      *(s32 *)(battleCurrentLocalWork + 0x38) + sample * 12;
+  tailWord = *(s32 *)(battleCurrentLocalWork + 0x3C);
   work = g_battle_work;
   work[0x25] = 0x1D;
   tail = g_battle_work;

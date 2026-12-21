@@ -1,8 +1,16 @@
 g_battle_work = 0x1F800044;
+paletteStageSerialState = 0x80145988;
+battleModeState = 0x801462EA;
+actingBattlerIndexState = 0x80146374;
 queueUnprojectedActiveWork = 0x8014D4E0;
 advanceFrontWorkSequence = 0x8014D978;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
+enemyReserveRecordsTable = 0x801EB630;
+panelClassCodeTable = 0x801EB720;
+queuedSlotStoreTable = 0x801EC330;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchWorkStep = 0x801EEC1C;
 stateSlotsActingHead = 0x801EEC7C;
 decrementRaiseBattleTarget = 0x801EEEFC;

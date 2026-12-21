@@ -3,7 +3,7 @@
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined-syms map, so no
  * target-map row or WEAK_SYMBOL_AT binding is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFD00
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 once. If that
@@ -20,7 +20,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void incrementGlobalAt842(void) {
-  if (record801EB4E0[0xB] == 0x84) {
+  if (battleCurrentLocalWork[0xB] == 0x84) {
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern void stateClearWorkHead(void); /* @source 0x801F0BF0 @kind function */
 
 /* @source 0x801F068C
@@ -35,7 +35,7 @@ void advanceCopyFieldsExpire(void) {
 
   g_battle_work[9]++;
   g_battle_work[0xA] -= 2;
-  record = (u32 *)record801EB4E0;
+  record = (u32 *)battleCurrentLocalWork;
   work = (u32 *)g_battle_work;
   work[13] = record[13];
   work[14] = record[14];

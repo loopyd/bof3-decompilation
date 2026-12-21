@@ -30,7 +30,7 @@ extern u8 *D_801F17B0; /* @source 0x801F17B0 @kind data */
 /* Shared work pointer cell at 0x801EB4E0, outside this overlay image. The
  * sweep saves the cell, installs the record's own work pointer and restores it
  * once the record's step handler returns. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* The overlay header's nine-word code-pointer run at 0x801EEC04: this payload's
  * 0x801EED38, 0x801EEFA0, 0x801EF048, 0x801EF158, 0x801EF1A0, 0x801EF2D8,
@@ -96,12 +96,12 @@ void bootDriveActiveRecords(void) {
     offset = index * 0x2C;
     if (stateRecordFlags[offset] & 1) {
       record = &stateRecordFlags[offset];
-      savedRecord = D_801EB4E0;
+      savedRecord = battleCurrentLocalWork;
       recordWork = *(u8 **)&stateRecordFlags[offset + 0x28];
       D_801F17B0 = record;
-      D_801EB4E0 = recordWork;
+      battleCurrentLocalWork = recordWork;
       callWorkStepTable();
-      D_801EB4E0 = savedRecord;
+      battleCurrentLocalWork = savedRecord;
     }
   }
 }

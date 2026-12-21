@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
- * This target's generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0
+ * This target's generated undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0
  * binds the address, so the row below carries it and no target-map row is
  * needed. The body reads the record only at byte offset 0x09 through this byte
  * view. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Helper of the shared main executable at 0x801E5988, outside this overlay's
  * image and bound by this target's generated undefined_funcs_auto.txt row. This
@@ -40,6 +40,6 @@ extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
  * @residual none
  */
 void stateCountdownGlobalCall(void) {
-  D_801EB4E0[0x09]--;
+  battleCurrentLocalWork[0x09]--;
   clearQueuedSlotState();
 }

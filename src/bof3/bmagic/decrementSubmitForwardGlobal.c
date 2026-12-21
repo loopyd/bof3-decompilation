@@ -7,7 +7,7 @@ void clearQueuedSlotState(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF154
  * @behavior Decrements unsigned work byte 9 when nonzero, then re-reads the
@@ -31,7 +31,7 @@ void decrementSubmitForwardGlobal(void)
     if (g_battle_work[0xB] == 0x80) {
         submitBattleRecord(battleSourceRecordState);
         completeBattlerTarget(D_80146384);
-        D_801EB4E0[0xB]--;
+        battleCurrentLocalWork[0xB]--;
         clearQueuedSlotState();
     }
 }

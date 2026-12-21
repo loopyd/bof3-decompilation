@@ -7,11 +7,11 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared work-object pointer cell at 0x801EB4E0. It sits outside this overlay
- * image, which the generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0
+ * image, which the generated undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0
  * already names, so the name needs no target-map row. The sweep below saves the
  * cell, publishes the record's own work pointer into it and restores it after
  * the record's step handler returns. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Record pool of this overlay at 0x801F050C: 48 records of stride 0x78, the
  * pool resourceClaimFreeRecord claims from and the
@@ -79,12 +79,12 @@ void callPoolRecordStep(
     if (D_801F050C[offset] & 1) {
       record = &D_801F050C[offset];
       saved_work = g_battle_work;
-      saved_pointer = D_801EB4E0;
+      saved_pointer = battleCurrentLocalWork;
       record_work = *(u8 **)&D_801F050C[offset + 0x74];
       g_battle_work = record;
-      D_801EB4E0 = record_work;
+      battleCurrentLocalWork = record_work;
       callWorkStepTable();
-      D_801EB4E0 = saved_pointer;
+      battleCurrentLocalWork = saved_pointer;
       g_battle_work = saved_work;
     }
   }

@@ -9,7 +9,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * addWorkWord20ToWord14AccumulatePreviousWord14IntoHalfword3EThenSetGlobal
  * WorkByte1To5ClearGlobalWorkByte2AndInvokeHelperWhenHalfword3EAboveDistance
  * Plus1000BossBoss02816_800C1F2C records for the same two offsets. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable lookup and resource helpers, bound by this target's
  * generated undefined_funcs_auto.txt rows. The exact sibling
@@ -75,7 +75,7 @@ void stateApplyCopyDistance(
   boss028CurrentRecordState[0x29] = 5;
   applyMainLookupRecord(0x15C);
   selectActiveWorkSequence(6);
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = boss028CurrentRecordState;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
   z = *(s32 *)(record + 0x38);

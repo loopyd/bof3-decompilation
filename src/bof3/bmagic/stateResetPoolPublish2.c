@@ -26,7 +26,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * and bound by this target's map row. Only its byte 0x8 is read here; the
  * target's other sources declare the cell word-typed and derive the byte view,
  * which is the form kept here. */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot store in main RAM at 0x801EC330 plus the 0x78-byte stride. The
  * original reaches each field through its own flat symbol - `lui $at,%hi(SYM)`,
@@ -116,7 +116,7 @@ void stateResetPoolPublish(
     D_801F1CA2[offset] = 0;
   }
 
-  g_battle_work[8] = ((u8 *)record801EB4E0)[8];
+  g_battle_work[8] = ((u8 *)battleCurrentLocalWork)[8];
   func_800AFD9C();
 
   g_battle_work[0xB] = 0;

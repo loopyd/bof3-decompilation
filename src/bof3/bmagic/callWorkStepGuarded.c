@@ -8,7 +8,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address, so
  * the name needs no map row, and every access here is byte-addressed, so the
  * local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Code pointer table the work-byte-2 step handlers are dispatched from. Its base
  * is word 2 of the 15-entry handler run starting at 0x801F0CA8, which no map row
@@ -46,7 +46,7 @@ extern void stateSelectDrawMode(void); /* @source 0x801EF44C @kind function */
 void callWorkStepGuarded(
     void) {
   D_801F0CB0[g_battle_work[2]]();
-  if (record801EB4E0[0xB] != 0xFF && g_battle_work[2] != 0) {
+  if (battleCurrentLocalWork[0xB] != 0xFF && g_battle_work[2] != 0) {
     stateSelectDrawMode();
   }
 }

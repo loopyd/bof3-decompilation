@@ -15,7 +15,7 @@
  * decrementWorkTintChannel5DByTwoThenDecrementGlobalWorkByteBAndInvokeHelper
  * WhenZeroBmagicMagic15103_801F0CB0 stores through the same record byte 0xB and
  * reaches the same helper. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 void clearQueuedSlotState(void);
 
@@ -58,7 +58,7 @@ void stateRampCountdownGlobal(void) {
     if (slots[0x11][0x0A] == 0) {
         u8 *record;
 
-        record = record801EB4E0;
+        record = battleCurrentLocalWork;
         record[0x0B] -= 1;
         clearQueuedSlotState();
     }

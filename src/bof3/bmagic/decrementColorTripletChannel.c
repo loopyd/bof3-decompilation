@@ -14,7 +14,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * bmagic siblings read the same record through this pointer, and this entry
  * copies its words 0x34, 0x38 and 0x3C. Splat binds the address through this
  * target's generated undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F00C8
  * @behavior Unconditional fade step of the overlay work object: it reads the
@@ -45,7 +45,7 @@ void decrementColorTripletChannel(void) {
 
   work = g_battle_work;
   if (((s8 *)work)[0x5D] == -0x80) {
-    source = (s32 *)record801EB4E0;
+    source = (s32 *)battleCurrentLocalWork;
     target = (s32 *)work;
     target[13] = source[13];
     target[14] = source[14];

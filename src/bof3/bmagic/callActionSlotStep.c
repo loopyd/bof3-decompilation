@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * byte 0xA: the queued action-slot index the record currently holds. The roles
  * beyond what the body does with the byte are not proven, so the address stays
  * address-anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Queued action-slot store based at 0x801EC330 in main RAM, entries of the
  * 0x78-byte stride this body scales the record byte 0xA by. Unlike the field
@@ -32,7 +32,7 @@ extern void func_800AF2B4(u8 *record, u32 mode);
 /* Shared main-executable helper at 0x800AF764. This overlay calls it with no
  * arguments and no result as a step ends; the generated undefined_funcs_auto.txt
  * row for that address binds it. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* This overlay's own draw step at 0x801EF6A0, still an asm row in this target:
  * it selects a draw mode from GetGraphType, installs it on the prim cursor and
@@ -67,7 +67,7 @@ void callActionSlotStep(void) {
   u32 slot;
   u8 countdown;
 
-  slot = record801EB4E0[0xA];
+  slot = battleCurrentLocalWork[0xA];
   func_800AF2B4(&queuedSlotStoreTable[slot * 0x78], 3u);
   updateBattleWorkPass();
   func_801EF6A0();

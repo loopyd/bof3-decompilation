@@ -11,13 +11,13 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * The sibling lift at 0x801F1400 writes the same record's byte 0xB; splat binds
  * the address through this target's generated undefined_syms_auto.txt, so no
  * target-map row is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared readiness helper, outside this overlay's image. It reports a readiness
  * byte, which the sibling lifts at 0x801F117C and 0x801F1400 read as a non-zero
  * ready flag. Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801F1880
  * @behavior Entry 2, entry 5 and entry 8 of the ten-entry handler table at
@@ -48,7 +48,7 @@ u8 stepActiveWorkSequence(void);
 void advanceOnHelperReady(void) {
   if (stepActiveWorkSequence() != 0u) {
     if (g_battle_work[2] == 8) {
-      record801EB4E0[0xB] = 0xFF;
+      battleCurrentLocalWork[0xB] = 0xFF;
     }
     g_battle_work[2]++;
   }

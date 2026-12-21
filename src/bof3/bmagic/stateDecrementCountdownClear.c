@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address, so
  * the name needs no map row, and every access here is byte-addressed, so the
  * local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared readiness helper of the shared main executable, outside this payload;
  * it answers an unsigned byte, which this body calls without a frame of its own
@@ -61,7 +61,7 @@ void stateDecrementCountdownClear(
     g_battle_work[0xA]--;
   }
   if (--g_battle_work[9] == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     stateClearWorkHead();
   }
 }

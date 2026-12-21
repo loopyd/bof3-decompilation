@@ -4,10 +4,10 @@
  * overlays read back; the bmagic lifts read it as the shared battle work
  * record pointer and the battle03 lifts read the same cell as the local work
  * record pointer. Splat binds the address through this target's generated
- * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, which this overlay's
+ * undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0, which this overlay's
  * step handlers at 0x800C1B14 and 0x800C1BF0 reference, so no target-map row
  * is needed. Only the pointer value moves here, so the byte view is enough. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared readiness helper of the main executable. Its exact lifts
  * advanceWorkByte2WhenHelperReadyBmagicMagic00800_801F117C and
@@ -41,7 +41,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  *           frame and indexes with the work record byte 1, so no jal in this
  *           payload reaches this entry. It saves the work pointer published at
  *           the scratchpad pointer cell 0x1F800044, publishes the shared battle
- *           work pointer record801EB4E0 in that cell instead, calls the shared
+ *           work pointer battleCurrentLocalWork in that cell instead, calls the shared
  *           readiness helper at 0x8014DAEC and keeps the helper's byte result
  *           only as a ready test. While the helper reports not ready the
  *           handler writes nothing else; once it reports ready the handler
@@ -71,7 +71,7 @@ void pollBattleReadyRequest(
   u8 *previous;
 
   previous = scratchpadWorkPointer;
-  scratchpadWorkPointer = record801EB4E0;
+  scratchpadWorkPointer = battleCurrentLocalWork;
   if (stepActiveWorkSequence() != 0u) {
     selectActiveWorkSequence(0);
     scratchpadWorkPointer[0x24] &= 0x7Fu;

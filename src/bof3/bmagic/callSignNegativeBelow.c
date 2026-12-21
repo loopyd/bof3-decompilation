@@ -35,7 +35,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * file, so no map row is needed. The sibling lifts of this target declare the
  * same prototype and read the byte it returns; this body calls it for its side
  * effect and discards that byte. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-executable helper, outside every payload. Its role is not
  * established, so the raw address name stays and no map row is needed. This

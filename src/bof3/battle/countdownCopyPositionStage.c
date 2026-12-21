@@ -1,6 +1,6 @@
 #include "bof3/battle/battle15_internal.h"
 
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* @source 0x800AE574
  * @behavior Decrements work byte +0x09 modulo 256. On zero, copies the
@@ -29,7 +29,7 @@ void countdownCopyPositionStage(void)
     counter = entry[9] - 1;
     entry[9] = counter;
     if (counter == 0) {
-        source = (u32 *)record801EB4E0;
+        source = (u32 *)battleCurrentLocalWork;
         destination = (u32 *)g_battle_work;
         destination[13] = source[13];
         destination[14] = source[14];

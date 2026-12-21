@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern void requestResourceSelector(u16 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EFB74
@@ -22,7 +22,7 @@ void decrementCopyTripletRearm(void) {
 
     if (--D_1F800044[9] == 0) {
         requestResourceSelector(0x100);
-        record = record801EB4E0;
+        record = battleCurrentLocalWork;
         work = D_1F800044;
         *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
         *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

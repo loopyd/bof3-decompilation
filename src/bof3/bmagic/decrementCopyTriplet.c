@@ -6,7 +6,7 @@
  * lifts read the same record through this pointer
  * (copyWorkTriplet
  * copies its words 0x34/0x38/0x3C into the same work words). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row. The original re-materialises the base with its own lui $vN,0x1F80 /
@@ -55,7 +55,7 @@ void decrementCopyTriplet(
   s32 *dst;
 
   if (--g_battle_work[9] == 0) {
-    src = (s32 *)record801EB4E0;
+    src = (s32 *)battleCurrentLocalWork;
     dst = (s32 *)g_battle_work;
     dst[13] = src[13];
     dst[14] = src[14];

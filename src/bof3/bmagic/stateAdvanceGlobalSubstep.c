@@ -8,7 +8,7 @@
  * the same byte 0xB, and
  * seedWorkMotionFieldsWhenGlobalWorkByteBIs1BmagicMagic01500_801EFD7C seeds the
  * scratchpad work object behind the same guard). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F03DC
  * @behavior Reads the shared battle work pointer at 0x801EB4E0 and, only when
@@ -27,7 +27,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void stateAdvanceGlobalSubstep(void) {
-  if (record801EB4E0[0xB] & 0x80) {
+  if (battleCurrentLocalWork[0xB] & 0x80) {
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

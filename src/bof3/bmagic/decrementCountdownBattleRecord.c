@@ -8,7 +8,7 @@ void clearQueuedSlotState(void);
  * stateTintFadeCountdown
  * and stateSeedBattleWork
  * reach the same record byte 0xB and the same helper. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F1D60
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once and
@@ -45,7 +45,7 @@ void decrementCountdownBattleRecord(void) {
     if (--work[0x9] == 0) {
         u8 *object;
 
-        object = record801EB4E0;
+        object = battleCurrentLocalWork;
         object[0xB]--;
         clearQueuedSlotState();
     }

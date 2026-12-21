@@ -10,7 +10,7 @@
  */
 void pollReadyInvokeHelper(void) {
   checkLocalReadySequence();
-  if (record801EB4E0->unk_01 == 5) {
+  if (battleCurrentLocalWork->unk_01 == 5) {
     clearQueuedSlotState();
   }
 }

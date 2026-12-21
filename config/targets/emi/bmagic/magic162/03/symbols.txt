@@ -2,6 +2,7 @@ scratchpadAngleState = 0x1F800004;
 g_battle_work = 0x1F800044;
 seedTrianglePrimitive = 0x8017A97C;
 stampPrimitiveHeader = 0x8017AA94;
+battleCurrentLocalWork = 0x801EB4E0;
 bootDriveActiveRecords = 0x801EEC28;
 seedLinkedEffectPool = 0x801EED38;
 stateCountdownSubmitEffect = 0x801EEFA0;

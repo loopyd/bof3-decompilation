@@ -7,7 +7,7 @@
  * _801F0D48 copies its word triplet and byte 0x27, and
  * incrementWorkByte2WhenGlobalWorkByteBIs84BmagicMagic11303_801EF8A4 guards on
  * the same byte 0xB. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -36,7 +36,7 @@ void stateMotionFieldsGlobal(void) {
   u8 *setCountdown;
   u8 *step;
 
-  if (record801EB4E0[0xB] == 1) {
+  if (battleCurrentLocalWork[0xB] == 1) {
     work = D_1F800044;
     *(u32 *)(work + 0x40) = 0x10000u;
     *(u32 *)(work + 0x44) = 0x10000u;

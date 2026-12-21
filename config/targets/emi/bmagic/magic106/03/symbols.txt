@@ -1,6 +1,13 @@
 scratchpadTypeFlagsTable = 0x1F800000;
 scratchpadAngleState = 0x1F800004;
+scratchpadCentreXState = 0x1F80000A;
+scratchpadVectors = 0x1F800014;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 callLocalHandlersActive = 0x801EEC04;
 setupRecordPoolSeed = 0x801EECE4;
 forwardBattleIdleFlag = 0x801EEE80;

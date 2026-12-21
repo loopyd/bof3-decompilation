@@ -8,13 +8,13 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * word, so the return type is the full `s32` at this site. This target's
  * generated undefined_funcs_auto.txt already binds the address, so the callee
  * needs no map row. */
-extern s32 sampleMapHeight(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Main-executable helper at 0x8015D71C, invoked with the selector 0x600. Its
  * answer is dead at this call site - the body reads work byte 9 next - so the
  * declaration carries no return value. Splat binds 0x8015D71C through this
  * target's generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern void requestResourceSelector(s32 arg0);
+extern void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x800C1D90
  * @behavior Per-frame arrival entry of this payload's seven-slot work-state run:

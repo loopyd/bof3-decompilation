@@ -24,9 +24,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle record pointer cell in main RAM, outside this overlay image.
  * Splat binds the address through this target generated undefined_syms_auto.txt
- * row record801EB4E0 = 0x801EB4E0, so no target-map row is needed. This body reads
+ * row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is needed. This body reads
  * only its byte 0x0A and leaves that offset anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Global the overlay step rewrites around a handler call; nothing in this
  * payload reads the two literals back, so the cell keeps its address-anchored
@@ -70,7 +70,7 @@ void callDispatchCountdownService(void) {
   dispatchContextState = 0x800C3800;
   handlers.handlers[g_battle_work[2]]();
   work = g_battle_work;
-  if ((work[0] & 1) != 0 && record801EB4E0[0xA] == 0) {
+  if ((work[0] & 1) != 0 && battleCurrentLocalWork[0xA] == 0) {
     func_8014D290();
   }
   dispatchContextState = 0x800D3800;

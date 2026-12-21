@@ -6,7 +6,7 @@
  * lifts read the same record through this pointer
  * (copyWorkWordTripletAndClearByte9ThenAdvanceWorkByte2BmagicMagic04103_801EF484
  * copies its words 0x34/0x38/0x3C into the same work words). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. It is a named cell symbol, the form the exact siblings use: the symbolic
@@ -37,7 +37,7 @@ void stateCopyRecordTriplet(void) {
   s32 *dst;
 
   g_battle_work[0] &= 0xBF;
-  src = (s32 *)record801EB4E0;
+  src = (s32 *)battleCurrentLocalWork;
   dst = (s32 *)g_battle_work;
   dst[13] = src[13];
   dst[14] = src[14];

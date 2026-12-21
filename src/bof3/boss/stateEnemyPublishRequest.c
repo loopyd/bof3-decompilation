@@ -34,7 +34,7 @@ extern Boss033EnemyWork enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind 
  * pointer word itself, so the declaration is the pointer variable. Splat binds
  * the address through this target's generated undefined_syms_auto.txt, so no
  * target-map row is added here. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell: the battle code publishes the scratch
  * work record here and every access reaches it through this cell. Declared as a
@@ -46,7 +46,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * undefined_funcs_auto row this target already carries because its remaining asm
  * spans call 0x8014D6B8 too. The sibling boss and bmagic lifts declare the same
  * prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Shared main-executable helper 0x801E5988, declared per caller like the bmagic
  * lifts that tail-call it; this caller passes no arguments and uses no result. */
@@ -82,7 +82,7 @@ void stateEnemyPublishRequest(
   u8 *saved;
 
   enemyReserveRecordsTable[actingBattlerIndexState - 3u].unk_00 &= 0xBF;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   saved = scratchpadWorkPointer;
   scratchpadWorkPointer = record;
   selectActiveWorkSequence(0);

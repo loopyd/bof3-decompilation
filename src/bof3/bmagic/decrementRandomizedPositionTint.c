@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
@@ -29,9 +29,9 @@ void decrementRandomizedPositionTint(void) {
         FIELD_REF(s32, g_battle_work, 0x20) = 0x20000;
         scale = (rand() & 15) + 28;
         phase = (g_battle_work[0xB] & 31) << 7;
-        FIELD_REF(s32, g_battle_work, 0x34) = FIELD_REF(s32, record801EB4E0, 0x34) + mathSineFixed(phase) * scale;
-        FIELD_REF(s32, g_battle_work, 0x38) = FIELD_REF(s32, record801EB4E0, 0x38) + mathCosineFixed(phase) * scale;
-        FIELD_REF(s32, g_battle_work, 0x3C) = FIELD_REF(s32, record801EB4E0, 0x3C);
+        FIELD_REF(s32, g_battle_work, 0x34) = FIELD_REF(s32, battleCurrentLocalWork, 0x34) + mathSineFixed(phase) * scale;
+        FIELD_REF(s32, g_battle_work, 0x38) = FIELD_REF(s32, battleCurrentLocalWork, 0x38) + mathCosineFixed(phase) * scale;
+        FIELD_REF(s32, g_battle_work, 0x3C) = FIELD_REF(s32, battleCurrentLocalWork, 0x3C);
         g_battle_work[0x5D] = (rand() & 7) + 5;
         g_battle_work[0x5E] = (rand() & 7) + 5;
         g_battle_work[0x5F] = (rand() & 7) + 5;

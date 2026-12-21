@@ -14,7 +14,7 @@ extern u8 *volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * the flag store, and re-reads the cell after the stores that may alias it.
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable, re-read on every pass because
  * the slot allocator call may write it. Party records are indexed 0 to 2 and
@@ -134,11 +134,11 @@ void stateActingOrdinalStat(
   u8 selector;
   u8 i;
 
-  g_battle_work[8] = record801EB4E0[8];
+  g_battle_work[8] = battleCurrentLocalWork[8];
   work = g_battle_work;
-  *(u32 *)&work[0x34] = *(u32 *)&record801EB4E0[0x34];
-  *(u32 *)&work[0x38] = *(u32 *)&record801EB4E0[0x38];
-  word3C = *(u32 *)&record801EB4E0[0x3C];
+  *(u32 *)&work[0x34] = *(u32 *)&battleCurrentLocalWork[0x34];
+  *(u32 *)&work[0x38] = *(u32 *)&battleCurrentLocalWork[0x38];
+  word3C = *(u32 *)&battleCurrentLocalWork[0x3C];
   work[0xB] = 0;
   work = g_battle_work;
   *(u32 *)&work[0x3C] = word3C;
@@ -172,9 +172,9 @@ void stateActingOrdinalStat(
     *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
     work2[0xB] += 1;
   }
-  g_battle_work[0x27] = (u8)func_800AFB48(record801EB4E0);
-  g_battle_work[0x28] = record801EB4E0[0x28];
-  g_battle_work[0x24] = record801EB4E0[0x24];
+  g_battle_work[0x27] = (u8)func_800AFB48(battleCurrentLocalWork);
+  g_battle_work[0x28] = battleCurrentLocalWork[0x28];
+  g_battle_work[0x24] = battleCurrentLocalWork[0x24];
   func_800AF8F0(g_battle_work);
-  record801EB4E0[0] |= 0x40;
+  battleCurrentLocalWork[0] |= 0x40;
 }

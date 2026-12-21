@@ -25,7 +25,7 @@ extern Boss05516StepTemplate stepTemplates; /* @source 0x800C1804 @kind table */
  * +1 GlobalWorkByte1, and the exact battle lifts of the other overlays spell
  * byte +0xB of the same record GlobalWorkByteB, so this lift uses that
  * vocabulary for the guard byte. */
-extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8* battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Battle halfword this overlay's step helpers use as the index into a step
  * template: the exact sibling lifts raise it, or store 8 into it to end a step
@@ -83,7 +83,7 @@ void copyTemplateRefresh(
   u8* globalWork;
   Boss05516StepTemplate stepTemplate;
 
-  globalWork = record801EB4E0;
+  globalWork = battleCurrentLocalWork;
   stepTemplate = stepTemplates;
   if (globalWork[0xB] != 0) {
     selectActiveWorkSequence(stepTemplate.bytes[D_801463BE]);

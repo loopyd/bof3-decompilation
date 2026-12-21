@@ -14,7 +14,7 @@ u8 selectNextMaskBit(void) {
   u8                 index;
   u8                 selector;
 
-  work = record801EB4E0;
+  work = battleCurrentLocalWork;
   selector = work->unk_05;
   if (selector < 3u) {
     mask = partyWorkRecordTable[selector].unk_80;

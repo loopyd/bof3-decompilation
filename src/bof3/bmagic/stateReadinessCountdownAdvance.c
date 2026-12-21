@@ -18,7 +18,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * invokeHelperAt100AndAdvanceWorkByte2WhenWorkByte9Is10ElseAdd4ToWorkByte9Then
  * DrawAndRunHelperBmagicMagic16103_801EF0E8 declares the same prototype; this
  * call site issues the jal and never tests $v0, so the answer is discarded. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 4) and its result discarded,
@@ -28,7 +28,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
 
 /* Shared helper of the main executable at 0x800A9820, outside this overlay's
  * image: this body forwards the shared battle byte 0x80146384 to it. */
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* @source 0x801EF06C
  * @behavior Entry 1 (index 1) of the five-entry handler run at 0x801EEC10

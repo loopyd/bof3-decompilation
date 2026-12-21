@@ -12,11 +12,11 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined-syms map binds the address because the
  * overlay's remaining assembly handlers load it too, so the name needs no map
  * row and every access here is byte-addressed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Main-executable helper at 0x8015D71C; this overlay passes the selector that
  * re-arms the work-byte-9 countdown. */
-void requestResourceSelector(s32 arg0);
+void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF1D0
  * @behavior Work-byte-1 state 6 handler, entry 6 (word 0x801F0510) of the
@@ -54,7 +54,7 @@ void oscillateUsingDirectionIs(void) {
   } else if ((g_battle_work[0x09] -= 2) == 0) {
     g_battle_work[0x0B] = 1;
   }
-  if (record801EB4E0[0x0B] == 1) {
+  if (battleCurrentLocalWork[0x0B] == 1) {
     requestResourceSelector(0x101);
     g_battle_work[0x09] = 0x10;
     g_battle_work[0x02] += 1;

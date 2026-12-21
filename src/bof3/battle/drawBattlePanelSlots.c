@@ -1,5 +1,7 @@
 #include "bof3/battle/battle15_internal.h"
 
+extern void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 */
+
 /* @behavior Draws the three battle panel slots with their cursor sprites and
  * label records. When the selection byte at 0x801462E5 has both its high bit
  * and the loop slot set, that slot is redrawn with the dedicated cursor label

@@ -5,7 +5,7 @@
  * file, and every access here is byte-addressed, so the local declaration keeps
  * the byte view only. The exact siblings of this target declare it the same
  * way. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named fixed address, the
  * form this target's exact siblings use, so each access group re-materializes
@@ -24,13 +24,13 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * This call site discards the answer, which is why the original issues the jal
  * without any test on $v0. Splat binds the address through this target's
  * generated undefined_funcs_auto file, so no target-map row is needed. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared battle helper of the main executable, outside this overlay's image; it
  * takes the battle target byte zero-extended in one register argument. The
  * exact sibling forwardBattleByteThenRaiseFlag4AndInvokeHelperBmagic
  * Magic01000_801EEF58 declares the same prototype. */
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Shared battle helper of the main executable, outside this overlay's image,
  * unlifted and not semantically named anywhere in the tree, so it keeps its
@@ -84,7 +84,7 @@ void func_800AFC98(s32 arg0, s32 arg1);
  * @residual none
  */
 void callBattleHelpersGlobal(void) {
-  if (record801EB4E0[0xB] == 1) {
+  if (battleCurrentLocalWork[0xB] == 1) {
     stepActiveWorkSequence();
     if (--D_1F800044[9] == 0) {
       markBattlerTargetReady(D_80146384);

@@ -11,9 +11,9 @@ void advanceFlagRecordCounter(void) {
   u8* work;
   u8  selection;
 
-  selection = record801EB4E0->unk_05;
+  selection = battleCurrentLocalWork->unk_05;
   battlerGuardFlagTable[selection].flags_00 |= 0x2000u;
-  record801EB4E0->unk_48 = 2u;
+  battleCurrentLocalWork->unk_48 = 2u;
   work = (u8*)battleWork;
   work[1]++;
 }

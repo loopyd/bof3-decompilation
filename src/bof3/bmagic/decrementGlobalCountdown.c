@@ -11,7 +11,7 @@ extern int rand(void);
  * incrementWorkByte9AndDecrementWorkByteAThenDecrementGlobalWorkByteBAnd
  * InvokeHelperWhenZeroBmagicMagic14503_801EF0A0 decrements the same record byte
  * 0x0B and reaches the same helper. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable helper at 0x801E5988, reached by the 0x0C jal word in
  * this overlay. Its body is outside every payload lifted here, so it keeps its
@@ -71,7 +71,7 @@ void decrementGlobalCountdown(void) {
   /* --slots[0x11][0x0A] keeps the stored byte in the register and tests it
    * truncated (andi 0xFF) instead of reloading the cell a fourth time. */
   if (--slots[0x11][0x0A] == 0) {
-    record801EB4E0[0xB] -= 1;
+    battleCurrentLocalWork[0xB] -= 1;
     clearQueuedSlotState();
   }
 }

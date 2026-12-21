@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * needs no target-map row. Words 0x34 and 0x38 read here are the position pair
  * and halfword 0x3E the record height, so the pointer stays address-anchored at
  * record width. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable resource request helper. The generated
  * undefined_funcs_auto.txt already binds the address, so the address-anchored
@@ -79,7 +79,7 @@ void stateHeaderTintGroup(
   u8 *marker;
   u8 *step;
 
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

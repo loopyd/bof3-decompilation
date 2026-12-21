@@ -2,7 +2,7 @@
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 *D_8014637C; /* @source 0x8014637C @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 */
 extern s32 func_8017A138(s32 x, s32 y); /* @source 0x8017A138 */
 
@@ -42,8 +42,8 @@ void decrementSeedPositionHeading(void) {
         *(s32 *)(position + 0x38) += *(s32 *)(position + 0x10);
         *(s32 *)(position + 0x3C) += 0x800000;
         heading = func_8017A138(
-            *(s32 *)(record801EB4E0 + 0x34) - *(s32 *)(position + 0x34),
-            *(s32 *)(record801EB4E0 + 0x38) - *(s32 *)(position + 0x38));
+            *(s32 *)(battleCurrentLocalWork + 0x34) - *(s32 *)(position + 0x34),
+            *(s32 *)(battleCurrentLocalWork + 0x38) - *(s32 *)(position + 0x38));
         heading_work = D_1F800044;
         heading_work[9] = 0;
         *(s32 *)(heading_work + 0xC) = heading;

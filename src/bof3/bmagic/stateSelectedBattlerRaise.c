@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern u8 actingBattlerIndexState; /* @source 0x80146374 @kind data */
 extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind data */
 extern u8 enemyReserveRecordsTable[]; /* @source 0x801EB630 @kind data */
@@ -48,11 +48,11 @@ void stateSelectedBattlerRaise(void) {
   u32 word3C;
   u8 selector;
 
-  D_1F800044[8] = record801EB4E0[8];
+  D_1F800044[8] = battleCurrentLocalWork[8];
   work = D_1F800044;
-  *(u32 *)&work[0x34] = *(u32 *)&record801EB4E0[0x34];
-  *(u32 *)&work[0x38] = *(u32 *)&record801EB4E0[0x38];
-  word3C = *(u32 *)&record801EB4E0[0x3C];
+  *(u32 *)&work[0x34] = *(u32 *)&battleCurrentLocalWork[0x34];
+  *(u32 *)&work[0x38] = *(u32 *)&battleCurrentLocalWork[0x38];
+  word3C = *(u32 *)&battleCurrentLocalWork[0x3C];
   work[0xB] = 1;
   *(u32 *)&work[0x3C] = word3C;
   slot = claimFreeActionSlot(1, 0x49);
@@ -77,12 +77,12 @@ void stateSelectedBattlerRaise(void) {
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x49;
   D_801EC339[offset] = 0;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
   D_1F800044[0x27] = (u8)func_800AFB48(record);
-  D_1F800044[0x28] = record801EB4E0[0x28];
-  D_1F800044[0x24] = record801EB4E0[0x24];
+  D_1F800044[0x28] = battleCurrentLocalWork[0x28];
+  D_1F800044[0x24] = battleCurrentLocalWork[0x24];
   func_800AF8F0(D_1F800044);
-  record801EB4E0[0] |= 0x40;
+  battleCurrentLocalWork[0] |= 0x40;
   D_1F800044[1]++;
 }

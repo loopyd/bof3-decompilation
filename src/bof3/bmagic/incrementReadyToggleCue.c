@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
 extern void selectActiveWorkSequence(u32 selector); /* @source 0x8014D6B8 @kind function */
@@ -32,7 +32,7 @@ void incrementReadyToggleCue(void) {
         work = g_battle_work;
         work[9]++;
         if (work[9] >= 3) {
-            globalWork = record801EB4E0;
+            globalWork = battleCurrentLocalWork;
             globalWork[0xB]++;
             clearQueuedSlotState();
         } else {

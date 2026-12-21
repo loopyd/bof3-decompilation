@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC14;
 stateSeedActionSlots = 0x801EEC80;
 stateThresholdAdvance = 0x801EEE7C;

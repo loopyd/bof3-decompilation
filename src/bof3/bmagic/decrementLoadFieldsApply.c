@@ -15,7 +15,7 @@ extern u8 *D_801F21F0; /* @source 0x801F21F0 @kind data */
  * triplet at 0x34/0x38/0x3C is the motion state this body copies into the
  * record words at 0x14/0x18/0x1C, and its halfwords at 0x2E/0x30 seed the record
  * halfwords at 0x20/0x22. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Per-entry motion offset pair table at 0x801F05A4. Each entry is two halfwords
  * with a four-byte stride, so the entry address is the base plus the record
@@ -99,11 +99,11 @@ extern int rand(void);
 void decrementLoadFieldsApply(
     void) {
   if (--D_801F21F0[5] == 0) {
-    ((u32 *)D_801F21F0)[5] = ((u32 *)record801EB4E0)[0xD];
-    ((u32 *)D_801F21F0)[6] = ((u32 *)record801EB4E0)[0xE];
-    ((u32 *)D_801F21F0)[7] = ((u32 *)record801EB4E0)[0xF];
-    ((u16 *)D_801F21F0)[0x10] = ((u16 *)record801EB4E0)[0x17];
-    ((u16 *)D_801F21F0)[0x11] = ((u16 *)record801EB4E0)[0x18];
+    ((u32 *)D_801F21F0)[5] = ((u32 *)battleCurrentLocalWork)[0xD];
+    ((u32 *)D_801F21F0)[6] = ((u32 *)battleCurrentLocalWork)[0xE];
+    ((u32 *)D_801F21F0)[7] = ((u32 *)battleCurrentLocalWork)[0xF];
+    ((u16 *)D_801F21F0)[0x10] = ((u16 *)battleCurrentLocalWork)[0x17];
+    ((u16 *)D_801F21F0)[0x11] = ((u16 *)battleCurrentLocalWork)[0x18];
     if (tableMotionDeltaPairs[((u8 *)D_801F21F0)[7] & 0x1F].dx < 0) {
       ((u16 *)D_801F21F0)[0x10] +=
           (u16)tableMotionDeltaPairs[((u8 *)D_801F21F0)[7] & 0x1F].dx - (rand() & 7);

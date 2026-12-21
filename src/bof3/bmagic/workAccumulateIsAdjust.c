@@ -12,7 +12,7 @@ extern u8 *volatile battleSourceRecordState; /* @source 0x8014638C @kind unknown
 
 /* Shared battle work pointer in main RAM. The sibling lifts of this target
  * read its word 0x3C through this same declaration. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, the form this target's other lifts use.
@@ -65,7 +65,7 @@ void workAccumulateIsAdjust(void) {
   *(u32 *)(copy + 0x34) = *(u32 *)(source + 0x34);
   source = battleSourceRecordState;
   *(u32 *)(copy + 0x38) = *(u32 *)(source + 0x38);
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   origin = battleSourceRecordState;
   delta = *(u32 *)(record + 0x3C) - *(u32 *)(origin + 0x3C);
   copy[9] = 0x1F;

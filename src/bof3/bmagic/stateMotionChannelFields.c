@@ -24,11 +24,11 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
  * BmagicMagic04500_801EF4A4 copies its 0x34/0x38 word pair, its 0x3E halfword and
  * its 0x27 byte; decrementMotionCountdownAndSubtractMotionPairThenAdvanceWorkByte2
  * BmagicMagic00800_801F04DC stores 0xFF in its byte 0xB). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Helper of the main executable at 0x8015D71C. The world lifts declare the same
  * one-argument prototype and pass a constant selector. */
-void requestResourceSelector(s32 arg0);
+void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801F05FC
  * @behavior Entry 0 of the five-entry work-state table at 0x801EEC70
@@ -80,12 +80,12 @@ void stateMotionChannelFields(void) {
   words = (u32 *)g_battle_work;
   words[13] = renderPairXState[0];
   words[14] = D_8014930C[0];
-  words[15] = ((u32 *)record801EB4E0)[15];
+  words[15] = ((u32 *)battleCurrentLocalWork)[15];
   ((u8 *)words)[0x48] = 2;
   words[16] = 0x18000u;
   words[17] = 0x28000u;
   tilt = g_battle_work;
-  tilt[0x27] = record801EB4E0[0x27];
+  tilt[0x27] = battleCurrentLocalWork[0x27];
   requestResourceSelector(0x100);
   countdown = g_battle_work;
   countdown[9] = 0x20;

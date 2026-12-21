@@ -46,14 +46,14 @@ extern u8 D_801F0416[]; /* @source 0x801F0416 @kind table */
  * seeded with the profile angle shifted left eight in the entry block and with
  * the pass phase shifted left six in the loop, and the 0x801783C8 sample always
  * feeds the x halfwords while the 0x801782FC sample feeds the y halfwords. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker: links the packet at g_PrimCursor under the ordering
  * table words 0x34 and 0x38 of the work record with the given kind and size.
  * This body links a 0xC-byte packet before and a 0x24-byte POLY_G4 packet after
  * each projection, both with kind 0. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

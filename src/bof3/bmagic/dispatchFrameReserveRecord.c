@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void (*D_801F08E4[])(void); /* @source 0x801F08E4 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 extern u16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 extern u8 D_801F0901[]; /* @source 0x801F0901 @kind data */
@@ -47,10 +47,10 @@ void dispatchFrameReserveRecord(void) {
             slot = resourceReserveFreeRecord9();
             if (slot != 0xFF) {
                 offset = slot * 0x78;
-                record = record801EB4E0;
+                record = battleCurrentLocalWork;
                 D_801F0901[offset] = 1;
                 *(u32 *)&D_801F0974[offset] = (u32)record;
-                recordCount = record801EB4E0;
+                recordCount = battleCurrentLocalWork;
                 *(u16 *)&D_801F092E[offset] = scratchpadWidthState;
                 *(u16 *)&D_801F0930[offset] = scratchpadCentreXState;
                 recordCount[0xB]++;

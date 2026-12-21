@@ -10,6 +10,7 @@ appendRenderPrim = 0x8014E5A0;
 requestResourceSelector = 0x8015D71C;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
+battleCurrentLocalWork = 0x801EB4E0;
 actionSlotPointerTable = 0x801EC3A4;
 dispatchOccupiedRecordStep = 0x801EEC10;
 stateInitRecordPool = 0x801EED18;

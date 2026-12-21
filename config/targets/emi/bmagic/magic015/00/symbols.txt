@@ -1,5 +1,11 @@
+markBattlerTargetReady = 0x800A9820;
 copyBattleBuffer = 0x800AFC54;
+actingBattlerIndexState = 0x80146374;
+battleSourceRecordState = 0x8014638C;
+stepActiveWorkSequence = 0x8014DAEC;
+requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 workHandlerTable = 0x801EEC04;
 alternateSlotHandlers = 0x801EEC14;
 seededSlotHandlers = 0x801EEC24;

@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * own D_<address> form, so the local declaration needs no map row. The halfword
  * 0x3E it supplies is the record field the exact bmagic siblings copy into the
  * work record before projecting it. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared screen matrix composed under the freshly built work record transform.
  * The target's generated undefined_syms_auto.txt owns the address through the
@@ -70,7 +70,7 @@ void renderProjectRecord(
   translation[2] = 0;
   rotation[0] = (s16)(*(s32 *)(work + 0x34) >> 9) - 0x4000;
   rotation[1] = (s16)(*(s32 *)(work + 0x38) >> 9) - 0x4000;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   rotation[2] = (s16)(-*(s16 *)(record + 0x3E) / 2);
   RotTrans((SVECTOR *)rotation, (VECTOR *)object_work.t, &flag);
   RotMatrix((SVECTOR *)translation, (MATRIX *)&object_work);

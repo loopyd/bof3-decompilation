@@ -10,11 +10,11 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Readiness poll helper of the main executable. The battle and bmagic lifts
  * declare the same prototype; the original masks the returned byte with 0xFF
  * before testing it, so the declared return type is the byte it reports. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared main-executable resource request helper; the sibling boss and bmagic
  * lifts declare the same prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1F38
  * @behavior Work-step handler at index 1 of this overlay's code-pointer run

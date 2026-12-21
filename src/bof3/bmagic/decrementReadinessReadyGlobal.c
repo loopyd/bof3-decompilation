@@ -2,14 +2,14 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is
  * needed. The sibling lifts of this target read the same record through this
  * pointer: forwardBattleByteThenRaiseFlag4AndInvokeHelperWhenWorkByteBZero and
  * decrementWorkMotionWord44By1000ThenDecrementGlobalWorkByteBAndInvokeHelper
  * WhenTintChannel5FIsMinus80 decrement its global work byte 0xB exactly as this
  * body does, and decrementGlobalWorkByte9AndAdvanceWorkByte2WhenHelperReady
  * reads the record byte 9 this body counts down. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name there,
  * so the cell is reached through its address-anchored name, the spelling the
@@ -89,6 +89,6 @@ void decrementReadinessReadyGlobal(
   } else {
     return;
   }
-  record801EB4E0[0xB]--;
+  battleCurrentLocalWork[0xB]--;
   D_1F800044[2]++;
 }

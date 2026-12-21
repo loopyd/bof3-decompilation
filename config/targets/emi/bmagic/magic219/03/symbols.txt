@@ -1,5 +1,13 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadAngleState = 0x1F800004;
 g_battle_work = 0x1F800044;
+workRotationMatrix = 0x801492E8;
+selectActiveWorkSequence = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
+stepActiveWorkSequence = 0x8014DAEC;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkState = 0x801EEC14;
 stateResetPoolTables = 0x801EED28;
 stateSeedPoolSlots = 0x801EEE50;

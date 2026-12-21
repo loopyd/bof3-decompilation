@@ -4,7 +4,7 @@
  * target's generated undefined_syms_auto.txt already binds the address, so no
  * target-map row or WEAK_SYMBOL_AT binding is needed; the byte view matches the
  * other bmagic lifts that gate on this record. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0E50
  * @behavior One handler step reached as entry 2 of the four-word handler run
@@ -26,7 +26,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void incrementWorkGlobalWork(void) {
-  if (record801EB4E0[0x2] == 0xA) {
+  if (battleCurrentLocalWork[0x2] == 0xA) {
     SPAD_PTR_SLOT(u8, 0x44u)[2]++;
   }
 }

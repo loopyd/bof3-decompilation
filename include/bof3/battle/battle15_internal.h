@@ -250,7 +250,7 @@ extern u8            D_80145AD4[]; /* @source 0x80145AD4 @kind unknown */
 extern u8*           activeSelectionSlotState; /* @source 0x801EB4D8 @kind unknown */
 /* Pointer cell holding the current local battle-work record; its byte 0x01 is
  * the byte compared with 5 by pollReadyInvokeHelper. */
-extern BattleLocalWork* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern BattleLocalWork* battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8            classSlotValuesTable[]; /* @source 0x801EBEFA @kind unknown */
 extern u8*           battleMessageSlotState; /* @source 0x801EBF08 @kind unknown */
 /* Sixteen-entry UI ring shared with the battle UI overlay: entries stride eight
@@ -495,8 +495,8 @@ void appendRenderPrim(u32 ot_index, u32 primitive_size);
  * coordinate arguments are zero-extended to u16 for drawFramedTexturedPanel and
  * sign-extended to s16 for drawSpriteRecordTable. drawEncodedTextAt stays declared by
  * <gpu/prim.h> (s32, s32, s32, u32, u32). */
-void drawFramedTexturedPanel(u16 arg0, u16 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5);
-void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, s32 arg3);
+void drawFramedTexturedPanel(u16 arg0, u16 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5); /* @source 0x801AE3F0 */
+void drawSpriteRecordTable(s16 arg0, s16 arg1, const u8* arg2, s32 arg3); /* @source 0x801AF390 */
 /* INFERRED: 0x8014E3A0 is reached only from enterSelectionWhenReady, which passes the
  * literal 0x1B in $a0; the callee itself lives outside this target, so the
  * parameter is modelled as an engine action id. Promotion needs the EXE-side
@@ -608,14 +608,14 @@ void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
 
 /* Shared work-record submitter; stateClearStatusBits hands it the battler record base
  * it stages in the scratchpad work cell. */
-void submitBattleRecord(void *arg0);
+void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 /* Status-word consumer called by stateClearStatusBits with the status word it has just
  * stored; the call site loads it with `lhu` and sets no other argument. */
 void func_801DDAB4(u16 status);
 /* Panel box pass called first by drawBattleLocalPanel with the panel origin at
  * +0x04/+0x06 (signed halfwords) and the size bytes at +0x08/+0x09. */
 void func_800B06F4(s16 x, s16 y, u8 width, u8 height);
-void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void *arg3);
+void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void *arg3); /* @source 0x8014FF0C */
 /* SLUS imports with reviewed original ASM bodies and executable callers.
  * The halfword operation uses a signed low-halfword delta and a 999 cap.
  * The byte operation clears sign-bit sums before its 100 cap. Both truncate
@@ -624,8 +624,8 @@ void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void *arg3);
  * return-type questions. Both original bodies produce a return value. */
 void func_801DE94C(s32 arg0, s32 arg1);
 void func_80158E20(void);
-void queueFrontendCue(u16 arg0);
-u32  resolveTextHandle(u32 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
+u32  resolveTextHandle(u32 arg0); /* @source 0x801502D0 */
 void func_801DE8C0(u8 arg0, u8 arg1, u32 arg2);
 u8   queryAvailableBattlerSlot(s32 arg0);
 void clearQueuedSlotState(void);

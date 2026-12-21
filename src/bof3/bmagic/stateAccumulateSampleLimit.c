@@ -20,7 +20,7 @@ extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` product below. */
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* @source 0x801EFA64
  * @behavior Step handler of this overlay's stage walk: the nine-word pointer

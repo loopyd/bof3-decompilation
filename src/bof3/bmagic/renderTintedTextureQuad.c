@@ -36,7 +36,7 @@ extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
  * advances the cursor by that size. This body links one 0xC-byte draw-mode
  * packet before the quad and the finished 0x34-byte polygon after it, both with
  * kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared primitive seed at 0x8017A9E0, sitting in the SDK library slot between
  * SetPolyG4 at 0x8017A9CC and SetSprt8 at 0x8017A9F4. The object this body
@@ -50,8 +50,8 @@ void func_8017A9E0(POLY_GT4 *arg0);
  * fixed-point sample of a 12-bit angle that each corner product shifts right by
  * twelve. This body takes the 0x801782FC sample for every corner x and the
  * 0x801783C8 sample for every corner y. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

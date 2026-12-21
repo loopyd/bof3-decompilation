@@ -1,6 +1,12 @@
 g_battle_work = 0x1F800044;
+completeBattlerTarget = 0x800AF814;
+battleCounterRecordTable = 0x80145BD6;
+battleSourceRecordState = 0x8014638C;
+submitPositionEffect = 0x8019651C;
+submitBattleRecord = 0x80196718;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC34;
 queuePointerTargetKind = 0x801EECA4;
 queueSlotPublishPointer = 0x801EED68;

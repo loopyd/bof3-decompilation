@@ -8,7 +8,7 @@
  * stateMotionFieldsGlobal and
  * decrementMotionCountdownAdjustMotionPairThenDecrementGlobalWorkByteBAnd
  * AdvanceWorkByte2BmagicMagic01500_801EFE84 guard on its byte 0xB. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is how the original re-materializes
@@ -61,7 +61,7 @@ void decrementMotionFieldsIs(void) {
   countdown = work[9] - 1;
   work[9] = countdown;
   if (countdown == 0) {
-    source = record801EB4E0;
+    source = battleCurrentLocalWork;
     copyByte = D_1F800044;
     copyByte[0x27] = source[0x27];
     flag = D_1F800044;

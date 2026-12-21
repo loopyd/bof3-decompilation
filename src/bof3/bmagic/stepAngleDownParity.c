@@ -9,9 +9,9 @@ extern u8 *volatile D_801F05F8; /* @source 0x801F05F8 @kind data */
 
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt row
- * record801EB4E0 = 0x801EB4E0, so no target-map row is needed. Both accesses read a
+ * battleCurrentLocalWork = 0x801EB4E0, so no target-map row is needed. Both accesses read a
  * word field, so the local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared frame counter in main RAM, outside this overlay's image. The shared map
  * owns the address (config/targets/shared/symbols.txt) and the sibling
@@ -21,10 +21,10 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 mathSineFixed(s32 arg0);
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 mathCosineFixed(s32 arg0);
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Clears bytes 0x0 through 0x4 of the work record, one pointer-cell read per
  * store, ending the effect. */
@@ -35,7 +35,7 @@ extern void stateClearRecordHead(void);
  *           within 0x1000 and passes that value to mathSineFixed. It then
  *           re-reads the pointer cell, stores the rotator result multiplied by
  *           the record's signed halfword 0x0C onto the shared battle word at
- *           record801EB4E0 offset 0x34, and stores that sum in the record word at
+ *           battleCurrentLocalWork offset 0x34, and stores that sum in the record word at
  *           offset 0x10. mathCosineFixed receives the record's signed halfword
  *           0x0E, and the third pointer-cell read caches the shared battle word
  *           at offset 0x38, adds byte 0x0A onto the record halfword 0x1A and
@@ -76,10 +76,10 @@ void stepAngleDownParity(void) {
   step = mathSineFixed(angle);
   record2 = D_801F05F8;
   FIELD_REF(u32, record2, 0x10) =
-      FIELD_REF(u32, record801EB4E0, 0x34) + step * (s32)FIELD_REF(s16, record2, 0x0C);
+      FIELD_REF(u32, battleCurrentLocalWork, 0x34) + step * (s32)FIELD_REF(s16, record2, 0x0C);
   step = mathCosineFixed((s32)FIELD_REF(s16, record2, 0x0E));
   record3 = D_801F05F8;
-  position = FIELD_REF(u32, record801EB4E0, 0x38);
+  position = FIELD_REF(u32, battleCurrentLocalWork, 0x38);
   FIELD_REF(u16, record3, 0x1A) += FIELD_REF(u8, record3, 0x0A);
   FIELD_REF(u8, record3, 0x0B)++;
   flag = D_80143E6C & 1;
@@ -88,7 +88,7 @@ void stepAngleDownParity(void) {
   if (flag) {
     record4 = D_801F05F8;
     if (--FIELD_REF(u8, record4, 0x09) == 0) {
-      FIELD_REF(u8, record801EB4E0, 0x0B)--;
+      FIELD_REF(u8, battleCurrentLocalWork, 0x0B)--;
       stateClearRecordHead();
     }
   }

@@ -4,7 +4,7 @@
  * overlay's image; this target's generated undefined_syms_auto.txt already
  * binds the address. Every access here is byte-addressed, so the declaration
  * keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable helpers of this overlay step, called without
  * arguments here. The readiness helper 0x801E3160 is enemyReadyOrHelper2 of
@@ -47,8 +47,8 @@ extern void refreshPositionModeScale(void); /* @source 0x800C3284 */
  */
 void stateEnemyUpdateRefresh(void) {
   if (func_801E3160() != 0) {
-    record801EB4E0[1]++;
-    record801EB4E0[2] = 0;
+    battleCurrentLocalWork[1]++;
+    battleCurrentLocalWork[2] = 0;
     clearQueuedSlotState();
   } else {
     queueUnprojectedActiveWork();

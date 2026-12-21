@@ -1,6 +1,7 @@
 g_battle_work = 0x1F800044;
 renderLinkCellPackets = 0x800AF0F8;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 callLocalEachReserved = 0x801EEC04;
 initializeReservedPool = 0x801EED04;
 stateRaiseFlagInvoke = 0x801EF080;

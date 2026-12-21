@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC @kind function */
 extern void submitBattleRecord(void *work); /* @source 0x80196718 @kind function */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind function */
@@ -31,7 +31,7 @@ void integrateHeadingSubmit(void) {
     u8 *globalWork;
 
     submitBattleRecord(updatedWork);
-    globalWork = record801EB4E0;
+    globalWork = battleCurrentLocalWork;
     globalWork[0xB]--;
     clearQueuedSlotState();
   }

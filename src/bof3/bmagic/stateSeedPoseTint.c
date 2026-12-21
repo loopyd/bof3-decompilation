@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay's
  * image, so Splat binds it through this target's generated auto-symbol row.
  * Only its words 0x34, 0x38 and 0x3C are read here. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad angle halfword at 0x1F800004. The original folds the base once
  * into $s0 and stores work byte 0xB shifted left eight into it at halfword
@@ -79,11 +79,11 @@ void stateSeedPoseTint(void) {
     *angle = (u8)direction << 8;
     sample = mathSineFixed(direction << 8);
     work3 = g_battle_work;
-    *(s32 *)(work3 + 0x34) = *(s32 *)(record801EB4E0 + 0x34) + ((sample << 15) >> 12);
+    *(s32 *)(work3 + 0x34) = *(s32 *)(battleCurrentLocalWork + 0x34) + ((sample << 15) >> 12);
     sample = mathCosineFixed(*angle);
     work4 = g_battle_work;
-    *(s32 *)(work4 + 0x38) = *(s32 *)(record801EB4E0 + 0x38) + ((sample << 15) >> 12);
-    *(s32 *)(work4 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C);
+    *(s32 *)(work4 + 0x38) = *(s32 *)(battleCurrentLocalWork + 0x38) + ((sample << 15) >> 12);
+    *(s32 *)(work4 + 0x3C) = *(s32 *)(battleCurrentLocalWork + 0x3C);
     index = (rand() & 7) * 3;
     g_battle_work[0x5D] = tintSeedTable[index];
     g_battle_work[0x5E] = tintSeedTable[index + 1];

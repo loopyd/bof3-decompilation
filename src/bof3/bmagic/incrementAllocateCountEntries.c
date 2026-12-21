@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_801F049C[]; /* @source 0x801F049C @kind data */
 extern u8 D_801F04A5[]; /* @source 0x801F04A5 @kind data */
 extern u8 D_801F04AF[]; /* @source 0x801F04AF @kind data */
@@ -36,12 +36,12 @@ void incrementAllocateCountEntries(void) {
             slot = resourceReserveEntrySlot();
             if (slot != 0xFF) {
                 offset = slot * 0x78;
-                record = record801EB4E0;
+                record = battleCurrentLocalWork;
                 D_801F04A5[offset] = 0;
                 D_801F04AF[offset] = i;
                 *(u32 *)&D_801F0518[offset] = (u32)record;
                 D_801F04AD[offset] = (rand() & 0xF) + 0x10;
-                recordCount = record801EB4E0;
+                recordCount = battleCurrentLocalWork;
                 recordCount[0xB]++;
             }
         }

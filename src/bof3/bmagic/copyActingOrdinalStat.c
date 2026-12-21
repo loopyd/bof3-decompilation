@@ -16,7 +16,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * the same flag store this overlay's exact lift
  * invokeHelperThenClearRecordFlag40WhenWorkByteBZeroThenAdvanceWorkByte1Bmagic
  * Magic01703_801EEF68 performs with the opposite mask. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable, re-read once per loop pass
  * because the slot allocator call may write it. Party slots are 0, 1 and 2 and
@@ -84,7 +84,7 @@ void func_800AF8F0(u8 *work);
  * incrementWorkByte9To16ThenSeedStepPairFromWorkByteBAddPublishedRecordPosition
  * CopyWord3CSetVerticalStepInvokeHelperAt101RearmByte9AndAdvanceWorkByte2Bmagic
  * Magic01703_801EF300 declares the same prototype. */
-void requestResourceSelector(s32 arg0);
+void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* The 0x74-byte record head this body moves from a battler record into a queued
  * slot entry; the original moves it as one block, 28 words in a four-word loop
@@ -145,10 +145,10 @@ void copyActingOrdinalStat(
   u8 sel;
   u8 i;
 
-  D_1F800044[8] = record801EB4E0[8];
-  *(u32 *)&D_1F800044[0x34] = *(u32 *)&record801EB4E0[0x34];
-  *(u32 *)&D_1F800044[0x38] = *(u32 *)&record801EB4E0[0x38];
-  word3C = *(u32 *)&record801EB4E0[0x3C];
+  D_1F800044[8] = battleCurrentLocalWork[8];
+  *(u32 *)&D_1F800044[0x34] = *(u32 *)&battleCurrentLocalWork[0x34];
+  *(u32 *)&D_1F800044[0x38] = *(u32 *)&battleCurrentLocalWork[0x38];
+  word3C = *(u32 *)&battleCurrentLocalWork[0x3C];
   D_1F800044[0xB] = 0;
   *(u32 *)&D_1F800044[0x3C] = word3C;
   D_1F800044[9] = 0;
@@ -178,10 +178,10 @@ void copyActingOrdinalStat(
     *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
     work2[0xB] += 1;
   }
-  D_1F800044[0x27] = (u8)func_800AFB48(record801EB4E0);
-  D_1F800044[0x28] = record801EB4E0[0x28];
-  D_1F800044[0x24] = record801EB4E0[0x24];
+  D_1F800044[0x27] = (u8)func_800AFB48(battleCurrentLocalWork);
+  D_1F800044[0x28] = battleCurrentLocalWork[0x28];
+  D_1F800044[0x24] = battleCurrentLocalWork[0x24];
   func_800AF8F0(D_1F800044);
-  record801EB4E0[0] |= 0x40;
+  battleCurrentLocalWork[0] |= 0x40;
   requestResourceSelector(0x100);
 }

@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * decrementWorkTintChannel5DByTwoThenDecrementGlobalWorkByteBAndInvokeHelperWhenZero
  * BmagicMagic15103_801F0CB0 decrements the same record byte 0xB and reaches the
  * same helper. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F013C
  * @behavior Per-frame fade step of the overlay work object. The scratchpad
@@ -57,7 +57,7 @@ void decrementTintGlobalIs(void) {
   if (tint == 0) {
     u8 *object;
 
-    object = record801EB4E0;
+    object = battleCurrentLocalWork;
     object[0xB]--;
     clearQueuedSlotState();
   }

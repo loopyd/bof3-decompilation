@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * of the shared battle work record whose byte 0xB this handler decrements. It
  * sits outside this overlay image and this target's generated undefined-syms
  * map already binds the raw address form, so it needs no row in this map. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 
 /* Main-executable helper at 0x801E5988, invoked after the shared record's byte
  * 0xB has been decremented. Outside this payload, so it keeps a raw
@@ -61,7 +61,7 @@ void decrementAfterHelpersGlobal(void) {
     renderTintTexturedQuad();
     PopMatrix();
     if (--g_battle_work[9] == 0) {
-        record801EB4E0[0xB]--;
+        battleCurrentLocalWork[0xB]--;
         clearQueuedSlotState();
     }
 }

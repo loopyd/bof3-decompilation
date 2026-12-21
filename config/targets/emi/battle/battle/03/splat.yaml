@@ -1488,7 +1488,7 @@ segments:
     - c
     - refreshSelectedBattlerSaved
     - '@source: src/bof3/battle/refreshSelectedBattlerSaved.c'
-    - '@behavior: Publishes the work record at record801EB4E0 as the current scratchpad work, requests its resource, submits its selected partyWorkRecordTable record, palette row and positional effect, uploads the palette, clears the counting bit of the selected record and rebuilds the local work bands, then restores the previous work pointer and advances its mode byte.'
+    - '@behavior: Publishes the work record at battleCurrentLocalWork as the current scratchpad work, requests its resource, submits its selected partyWorkRecordTable record, palette row and positional effect, uploads the palette, clears the counting bit of the selected record and rebuilds the local work bands, then restores the previous work pointer and advances its mode byte.'
   - - 93048
     - c
     - stateAdvanceTimerFlag
@@ -1513,7 +1513,7 @@ segments:
     - c
     - audioHintVariantStream
     - '@source: src/bof3/battle/audioHintVariantStream.c'
-    - '@behavior: While bit 0x8000 of the shared battle halfword 0x801462E8 is set, starts the EMI stream slot selected by the shared hint byte 0x80145024 and work byte +0x08 of record801EB4E0, then increments scratchpad work byte +0x01.'
+    - '@behavior: While bit 0x8000 of the shared battle halfword 0x801462E8 is set, starts the EMI stream slot selected by the shared hint byte 0x80145024 and work byte +0x08 of battleCurrentLocalWork, then increments scratchpad work byte +0x01.'
   - - 94004
     - c
     - checkWorkStatusPair

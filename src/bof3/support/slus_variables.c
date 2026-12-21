@@ -264,7 +264,7 @@ WEAK_SYMBOL_AT(voiceKeyStatusTable, 0x8018e140);
 WEAK_SYMBOL_AT(spriteRectTable, 0x801cce84);
 WEAK_SYMBOL_AT(spriteRectTableAlt, 0x801ccf7c);
 WEAK_SYMBOL_AT(capcomStrLba, 0x801d8bb0);
-WEAK_SYMBOL_AT(record801EB4E0, 0x801eb4e0);
+WEAK_SYMBOL_AT(battleCurrentLocalWork, 0x801eb4e0);
 WEAK_SYMBOL_AT(panelEntryCountState, 0x801eb5a8);
 WEAK_SYMBOL_AT(uiRingHead, 0x801ebf04);
 WEAK_SYMBOL_AT(averageBonusState, 0x801ec2ee);

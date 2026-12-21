@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address,
  * so the name needs no map row. This body tests bit 0 of record byte 0 and
  * increments record byte 2; both offsets stay anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared status byte in main RAM that receives the mode constant 2; the same
  * cell the other bmagic and battle lifts publish their mode through. Written
@@ -115,13 +115,13 @@ void callDownStageTimer(
     work[0x0A] = D_801EFADC[stage];
     requestResourceSelector(0x100);
     if (g_battle_work[0x09] == 3) {
-      record801EB4E0[0x02] += 1;
+      battleCurrentLocalWork[0x02] += 1;
       g_battle_work[0x0A] = 0xFF;
     } else {
       g_battle_work[3] = 0;
     }
   }
-  if ((record801EB4E0[0] & 1) == 0) {
+  if ((battleCurrentLocalWork[0] & 1) == 0) {
     u8 *work;
     u8 *phaseWork;
 

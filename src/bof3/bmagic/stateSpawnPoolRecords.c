@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address
  * because the remaining assembly spans load it, so no target-map row is needed;
  * only its word 0x3C is read here. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared halfword channel at 0x801492D8 in the main executable, outside this
  * overlay's payload. The original materialises the address with lui / addiu and
@@ -132,7 +132,7 @@ void stateSpawnPoolRecords(void) {
   words[0x0E] += words[0x04];
   vz = words[0x05] - words[0x08];
   words[0x05] = vz;
-  words[0x0F] = *(s32 *)(record801EB4E0 + 0x3C) + vz;
+  words[0x0F] = *(s32 *)(battleCurrentLocalWork + 0x3C) + vz;
   ((u8 *)words)[0x0B] += 8;
   if (--g_battle_work[0x09] == 0) {
     requestResourceSelector((g_battle_work[0x04] & 1) ? 0x101 : 0x100);

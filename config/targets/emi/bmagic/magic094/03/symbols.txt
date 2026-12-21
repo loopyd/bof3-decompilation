@@ -3,6 +3,7 @@ raiseBattlerStatusFlag = 0x800A9610;
 appendRenderPrim = 0x8014E5A0;
 submitPositionEffect = 0x8019651C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchLocalHandlers = 0x801EEC04;
 stateSeedWorkPosition = 0x801EEC5C;
 copyIntoBattlerForward = 0x801EED60;

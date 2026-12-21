@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind unknown */
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, so the name needs no map row. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF770
  * @behavior Work-byte-1 handler, entry 13 of the sixteen-word handler-pointer
@@ -38,7 +38,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownGlobalStep(void) {
   if (--g_battle_work[0x09] == 0) {
-    record801EB4E0[0x0B]--;
+    battleCurrentLocalWork[0x0B]--;
     clearQueuedSlotState();
   }
 }

@@ -2,11 +2,11 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is
  * needed. The sibling bmagic lifts read the same record through this pointer:
  * seedWorkObjectFromBattleRecordAndAdvanceWorkByte2BmagicMagic04500_801EF4A4
  * copies its word triplet, and the magic086 lifts test its byte 0xB. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name there,
  * so the cell is reached through its address-anchored name and every store
@@ -126,14 +126,14 @@ void decrementSeedHeader(
   if (counter != 0) {
     return;
   }
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   name = D_1F800044;
   name[8] = source[8];
   work = D_1F800044;
   *(u32 *)(work + 0xC) = 0;
   *(u32 *)(work + 0x10) = work[0xB] << 15;
   func_801DD350(work);
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = D_1F800044;
   sourceWord = *(s32 *)(record + 0x34);
   delta = *(s32 *)(work + 0xC);

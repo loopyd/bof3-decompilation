@@ -2,10 +2,10 @@
 
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt
- * row record801EB4E0 = 0x801EB4E0, so no target-map row is needed, and the only
+ * row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is needed, and the only
  * access here is byte-addressed, so the local declaration keeps the byte view
  * only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell bound at 0x1F800044 by this target's map.
  * The original re-materialises the cell for each of the three accesses (lui
@@ -48,7 +48,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * @residual none
  */
 void stateArmStepAdvance(void) {
-  if (record801EB4E0[0xB] < 2u) {
+  if (battleCurrentLocalWork[0xB] < 2u) {
     g_battle_work[0xB] = 1;
     g_battle_work[2]++;
   }

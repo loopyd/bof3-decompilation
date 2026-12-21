@@ -16,7 +16,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 void func_800AF3A0(s32 x, s32 y, s32 z, s32 depth, s32 size);
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 void renderRotatedTexturedPhased(u8 index, s32 mode);
 
 /* @source 0x801EF6A4

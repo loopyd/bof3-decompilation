@@ -14,6 +14,7 @@ seedTrianglePrimitive = 0x8017A97C;
 submitPositionEffect = 0x8019651C;
 submitBattleRecord = 0x80196718;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 callPoolRecordStep = 0x801EEC04;
 resetRecordPoolFlags = 0x801EED04;
 stateRaiseFlagInvoke = 0x801EEE50;

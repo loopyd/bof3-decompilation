@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * already bound by this target's generated undefined_syms_auto.txt. Words 0x34,
  * 0x38 and 0x3C are the record's published position triplet, which the same
  * record pointer supplies to every sibling of this handler family. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable resource helper, reached with resource 0 for the
  * effect's default frame resource. The address is outside this payload and this
@@ -65,7 +65,7 @@ void stateSetupWorkTransform(void) {
 
   if (--g_battle_work[9] == 0) {
     work = g_battle_work;
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     *(s32 *)(work + 0x14) = 0x07800000;
     *(s32 *)(work + 0x20) = 0x600000;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);

@@ -1,6 +1,14 @@
+scratchpadTypeFlagsTable = 0x1F800000;
 g_battle_work = 0x1F800044;
+selectActiveWorkSequence = 0x8014D6B8;
+stepActiveWorkSequence = 0x8014DAEC;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC10;
 resourceReserveActionSlots = 0x801EEC70;
 stateDoubleIntoTriplet = 0x801EEDE0;

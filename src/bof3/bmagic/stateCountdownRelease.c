@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address for
  * the assembly spans that load it, so no target-map row is needed, and every
  * access here is byte-addressed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF914
  * @behavior Third word of the three-word work-byte-2 handler run based at
@@ -49,7 +49,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownRelease(void) {
   if ((g_battle_work[0x09] -= 2) == 0) {
-    record801EB4E0[0x0B] -= 1;
+    battleCurrentLocalWork[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

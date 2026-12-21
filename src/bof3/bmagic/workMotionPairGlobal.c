@@ -11,7 +11,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * keeps its row in the generated undefined-symbol map because the overlay's
  * remaining assembly references the same address. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF64C
  * @behavior Per-frame motion step of the overlay handler that is entry 4 of the
@@ -46,7 +46,7 @@ void workMotionPairGlobal(void) {
   step = g_battle_work;
   step[0xA] -= 2;
   if (g_battle_work[0xA] == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     g_battle_work[0] = 0;
     g_battle_work[1] = 0;
     g_battle_work[2] = 0;

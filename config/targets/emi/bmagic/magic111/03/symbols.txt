@@ -1,5 +1,7 @@
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC1C;
 stateSeedClaimSlots = 0x801EEC7C;
 callForwardBattle = 0x801EEF44;

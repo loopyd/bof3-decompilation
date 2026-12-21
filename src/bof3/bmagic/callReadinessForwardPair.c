@@ -24,7 +24,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind data */
  * BmagicMagic00800_801F1400 declare the same prototype and test the returned
  * byte. This call site issues the jal and never reads $v0, so the answer is
  * discarded. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared helper of the main executable at 0x800A9820, outside this overlay's
  * image: its one argument is forwarded from the shared battle byte 0x80146384,
@@ -32,7 +32,7 @@ u8 stepActiveWorkSequence(void);
  * invokeReadinessHelperThenDecrementWorkByte9ThenInvokeBattleHelpersAndAdvance
  * WorkByte2OnZeroBmagicMagic00800_801F1804 declares. Its effect is not
  * established, so the raw address name stays. */
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 4) and its result discarded,

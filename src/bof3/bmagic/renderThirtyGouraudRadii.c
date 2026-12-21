@@ -5,8 +5,8 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
-extern s32 mathSineFixed(s32 phase);
-extern s32 mathCosineFixed(s32 phase);
+extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 extern s32 GetGraphType(void);
 extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 

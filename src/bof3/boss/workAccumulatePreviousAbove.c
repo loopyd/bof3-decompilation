@@ -7,7 +7,7 @@ extern u8 *boss028CurrentRecordState; /* @source 0x1F800044 @kind data */
  * address, and every access here is byte-addressed, so the declaration keeps
  * the byte view only. The roles of its bytes +1 and +2 are not established, so
  * they stay offset-anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-program helper the whole boss archive family calls: it returns
  * the distance between the fixed-point position pair it takes as (x, z). This
@@ -15,7 +15,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * signed halfword without a sign-extension pair, so the return type is the full
  * `s32` here and the width belongs to this use site. This target's generated
  * undefined_funcs_auto.txt binds the address, so it needs no map row. */
-extern s32 sampleMapHeight(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Shared main-executable helper of this overlay's step, called without
  * arguments. Its role is not established, so it keeps its address-anchored
@@ -96,8 +96,8 @@ void workAccumulatePreviousAbove(
   *(u32 *)(work + 0x14) += *(u32 *)(work + 0x20);
   if (*(s16 *)(work + 0x3E) >
       sampleMapHeight(*(s32 *)(work + 0x34), *(s32 *)(work + 0x38)) + 0x1000) {
-    record801EB4E0[1] = 5;
-    record801EB4E0[2] = 0;
+    battleCurrentLocalWork[1] = 5;
+    battleCurrentLocalWork[2] = 0;
     clearQueuedSlotState();
   }
 }

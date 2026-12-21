@@ -5,7 +5,7 @@
  * `void submitBattleRecord(void* arg0)`, and the exact sibling
  * submitRecordStoreEffectByteBClearWorkByte9SetByteATo2ThenAdvanceWorkByte1BmagicMagic11700_801EEC90
  * calls the same address with the same one-argument shape. */
-void submitBattleRecord(void* arg0);
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the record
  * it is handed and returns the submitted effect byte.
@@ -13,7 +13,7 @@ void submitBattleRecord(void* arg0);
  * `s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)`, and
  * the exact sibling submitRecordStoreEffectByteBClearWorkByte9SetByteATo2Then-
  * AdvanceWorkByte1BmagicMagic11700_801EEC90 passes the same 0/0/0/1 offsets. */
-extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* Battle record published at 0x8014638C, outside this payload (0x801EEC00-
  * 0x801F0BE8) and shared with the other bmagic overlays: this body hands the

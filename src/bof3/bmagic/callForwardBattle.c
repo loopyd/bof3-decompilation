@@ -4,7 +4,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 */
 extern void markBattlerTargetReady(u8 value); /* @source 0x800A9820 */
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 
 /* @source 0x801EEF44
@@ -22,7 +22,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
 void callForwardBattle(void) {
   if (g_battle_work[0xB] == 0) {
     func_800AEF98(4, 0);
-    record801EB4E0[0] &= 0xBF;
+    battleCurrentLocalWork[0] &= 0xBF;
     markBattlerTargetReady(D_80146384);
     g_battle_work[1]++;
   }

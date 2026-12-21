@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * outside this overlay's image. Only byte 8 of the record it points at is read
  * here, after a store that may alias the cell, and the field role stays
  * address-anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Quoted-slot pool at 0x801EC330 in main-executable RAM, whose 0x78-byte stride
  * the allocated slot index scales. The original reaches the copied entry
@@ -155,7 +155,7 @@ void stateBandsActingHead(
   offset = slot * 0x78u;
   published = g_battle_work;
   D_801EC331[offset] = 0;
-  rec = record801EB4E0;
+  rec = battleCurrentLocalWork;
   *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
   D_801EC338[offset] = rec[8];
   g_battle_work[0xB]++;

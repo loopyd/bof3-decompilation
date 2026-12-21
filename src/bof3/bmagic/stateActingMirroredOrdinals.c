@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * the record in three groups: its byte 8 and word triplet 0x34/0x38/0x3C at the
  * head, once per queued slot to hand to the publish call, and once per published
  * byte at the tail, then raises bit 0x40 of record byte 0. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable, re-read once per pass because
  * the slot allocator call may write it. Party slots are 0, 1 and 2 and enemy
@@ -167,11 +167,11 @@ void stateActingMirroredOrdinals(
   u8 sel;
   u8 i;
 
-  D_1F800044[8] = record801EB4E0[8];
+  D_1F800044[8] = battleCurrentLocalWork[8];
   work = D_1F800044;
-  *(u32 *)&work[0x34] = *(u32 *)&record801EB4E0[0x34];
-  *(u32 *)&work[0x38] = *(u32 *)&record801EB4E0[0x38];
-  word3C = *(u32 *)&record801EB4E0[0x3C];
+  *(u32 *)&work[0x34] = *(u32 *)&battleCurrentLocalWork[0x34];
+  *(u32 *)&work[0x38] = *(u32 *)&battleCurrentLocalWork[0x38];
+  word3C = *(u32 *)&battleCurrentLocalWork[0x3C];
   work[0xB] = 0;
   work2 = D_1F800044;
   *(u32 *)&work[0x3C] = word3C;
@@ -222,14 +222,14 @@ void stateActingMirroredOrdinals(
   D_801EC331[offset] = 0;
   D_801EC332[offset] = 0;
   D_801EC335[offset] = 0x2E;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   *(u32 *)&actionSlotPointerTable[offset] = (u32)work;
   D_1F800044[0x27] = (u8)func_800AFB48(record);
-  D_1F800044[0x28] = record801EB4E0[0x28];
-  D_1F800044[0x24] = record801EB4E0[0x24];
+  D_1F800044[0x28] = battleCurrentLocalWork[0x28];
+  D_1F800044[0x24] = battleCurrentLocalWork[0x24];
   func_800AF8F0(D_1F800044);
   if (actingBattlerIndexState < 3) {
     func_800AFC98(2, 0);
   }
-  record801EB4E0[0] |= 0x40;
+  battleCurrentLocalWork[0] |= 0x40;
 }

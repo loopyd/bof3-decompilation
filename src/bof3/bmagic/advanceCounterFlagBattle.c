@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Four encoded addresses read by the work-byte-1 dispatcher. The selector
@@ -37,7 +37,7 @@ void advanceCounterFlagBattle(void)
     value = work[0x0A] + 1;
     work[0x0A] = value;
     if (value == 0x10) {
-        record801EB4E0[0x0B] = 0xFF;
+        battleCurrentLocalWork[0x0B] = 0xFF;
         clearQueuedSlotState();
     }
 }

@@ -5,7 +5,7 @@ extern int rand(void);
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt
  * (the asm handlers still reference it), so no target-map row is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, shared by this overlay's dispatchers and
  * handlers and bound at 0x1F800044 by this target's map. Kept as the named cell
@@ -60,7 +60,7 @@ void decrementSeedTripletRandom(void) {
     countdown = work[9] - 1;
     work[9] = countdown;
     if (countdown == 0) {
-        source = (s32 *)record801EB4E0;
+        source = (s32 *)battleCurrentLocalWork;
         dest = (s32 *)g_battle_work;
         dest[13] = source[13];
         dest[14] = source[14];

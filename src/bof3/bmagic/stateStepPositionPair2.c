@@ -20,7 +20,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
  * Splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is added, and the access here
  * is byte-addressed, so the local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper of the main executable, outside this overlay image; this site
  * leaves the work-object pointer it just stored through in the first argument
@@ -117,7 +117,7 @@ void stateStepPositionPair(void) {
   *(s32 *)(tailWork + 0x34) += *(s32 *)(tailWork + 0xC);
   *(s32 *)(tailWork + 0x38) += *(s32 *)(tailWork + 0x10);
   if (count == 0x30) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     clearQueuedSlotState();
   }
 }

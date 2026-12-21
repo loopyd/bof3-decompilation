@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
  * The word-typed declaration and the derived byte view follow this target's
  * other sources; the target map binds the name. */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F02B0
  * @behavior Entry index 4, the last word, of the five-entry work-byte-2 step
@@ -41,7 +41,7 @@ extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownGlobalStep(void) {
   if (--g_battle_work[0x09] == 0) {
-    ((u8 *)record801EB4E0)[0x0B] -= 1;
+    ((u8 *)battleCurrentLocalWork)[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

@@ -1,6 +1,13 @@
 g_battle_work = 0x1F800044;
+selectActiveWorkSequence = 0x8014D6B8;
+stepActiveWorkSequence = 0x8014DAEC;
+queueFrontendCue = 0x8015DF18;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
+actionSlotSelectorTable = 0x801EC33B;
+slotTargetXTable = 0x801EC364;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchDrawStage = 0x801EEC24;
 forwardBattlePoseGate = 0x801EECE0;
 incrementSlotsCopyPose = 0x801EEE24;

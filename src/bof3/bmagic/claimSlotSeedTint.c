@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * already bound by this target's generated undefined_syms_auto.txt. The body
  * publishes that pointer into the action-slot entry it claims and increments the
  * shared record byte 0xB through a second load of the same cell. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool whose 0x78-byte stride these accesses scale by. The original
  * reaches each field as `lui $at,%hi(ADDR)` + `addu $at,$at,index*0x78` +
@@ -71,9 +71,9 @@ void claimSlotSeedTint(void) {
     slotOffset = slot << 4;
     slotOffset -= slot;
     slotOffset <<= 3;
-    published = record801EB4E0;
+    published = battleCurrentLocalWork;
     D_801EC331[slotOffset] = 3;
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)published;
     record[0xB]++;
     g_battle_work[0] |= 0x20;

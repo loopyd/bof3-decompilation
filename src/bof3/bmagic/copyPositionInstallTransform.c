@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * is its own D_<address> form, so the binding needs no map row. The words 0x34
  * and 0x38 and the halfword 0x3E it supplies are the record fields the exact
  * bmagic siblings copy from this same pointer. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared screen matrix composed under the freshly built work record transform.
  * The target's generated undefined-syms map owns the address through the same
@@ -61,7 +61,7 @@ void copyPositionInstallTransform(
 
   PushMatrix();
 
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   translation[0] = 0;
   translation[1] = 0;

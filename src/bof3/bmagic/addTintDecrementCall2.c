@@ -8,7 +8,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through the generated symbol row, so no target-map
  * row or weak-symbol binding is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper in the main executable; this overlay only calls it. */
 /* @source 0x801E5988 @kind function */
@@ -51,7 +51,7 @@ void addTintDecrementCall(void) {
     D_1F800044[0x5F] += 0x10;
 
     if (((s8 *)D_1F800044)[0x5D] == -0x40) {
-        record801EB4E0[0xB]--;
+        battleCurrentLocalWork[0xB]--;
         clearQueuedSlotState();
     }
 }

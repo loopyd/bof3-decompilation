@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * and words 0x34, 0x38 and 0x3C are copied into the work object. Its role is
  * not proven here, so the name stays address-anchored, as in the exact sibling
  * above. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330 in main RAM: 0x78-byte stride. The original
  * reaches each field through its own flat symbol - `lui $at,%hi(SYM)`,
@@ -91,10 +91,10 @@ void stateSeedActionGroup(void) {
   u32 offset;
   u32 i;
 
-  g_battle_work[8] = record801EB4E0[8];
-  *(u32 *)(g_battle_work + 0x34) = *(u32 *)(record801EB4E0 + 0x34);
-  *(u32 *)(g_battle_work + 0x38) = *(u32 *)(record801EB4E0 + 0x38);
-  *(u32 *)(g_battle_work + 0x3C) = *(u32 *)(record801EB4E0 + 0x3C);
+  g_battle_work[8] = battleCurrentLocalWork[8];
+  *(u32 *)(g_battle_work + 0x34) = *(u32 *)(battleCurrentLocalWork + 0x34);
+  *(u32 *)(g_battle_work + 0x38) = *(u32 *)(battleCurrentLocalWork + 0x38);
+  *(u32 *)(g_battle_work + 0x3C) = *(u32 *)(battleCurrentLocalWork + 0x3C);
   g_battle_work[0xB] = 0;
   g_battle_work[1]++;
   first = func_801E590C(1u, 0x51u) & 0xFFu;

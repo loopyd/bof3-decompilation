@@ -1,6 +1,16 @@
+scratchpadExtentState = 0x1F800006;
+scratchpadWidthState = 0x1F800008;
+scratchpadCentreXState = 0x1F80000A;
+scratchpadCentreYState = 0x1F80000C;
 g_battle_work = 0x1F800044;
 battleKindState = 0x801463C0;
+appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC34;
 setupActionSlotsBands = 0x801EEC94;
 stateIncrementHandlerIndex = 0x801EEEA8;

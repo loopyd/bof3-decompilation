@@ -11,9 +11,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * This target's generated undefined-syms map already binds the address through
- * the row D_801EB4E0 = 0x801EB4E0, so the name needs no target-map row, and the
+ * the row battleCurrentLocalWork = 0x801EB4E0, so the name needs no target-map row, and the
  * record is touched one byte at a time. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF7A0
  * @behavior Subtracts two from the scratchpad work object byte at offset 0xA
@@ -47,7 +47,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
 void stateCountdownDecrementCall(
     void) {
   if ((g_battle_work[0xA] -= 2) == 0) {
-    D_801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     stateClearWorkHead();
   }
 }

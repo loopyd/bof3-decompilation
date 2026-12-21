@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern void func_801DD350(u8 *work); /* @source 0x801DD350 @kind function */
 extern void selectActiveWorkSequence(s32 resource); /* @source 0x8014D6B8 @kind function */
 
@@ -58,7 +58,7 @@ void stateSetupWorkProjection(void) {
   s32 sourceWord;
   s32 delta;
 
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
@@ -77,7 +77,7 @@ void stateSetupWorkProjection(void) {
   delta = *(s32 *)(work3 + 0x10);
   sourceWord = sourceWord + delta;
   *(s32 *)(work3 + 0x38) = sourceWord;
-  *(s32 *)(work3 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C) + *(s32 *)(work3 + 0x14);
+  *(s32 *)(work3 + 0x3C) = *(s32 *)(battleCurrentLocalWork + 0x3C) + *(s32 *)(work3 + 0x14);
   *(s32 *)(work3 + 0xC) = -0x1000;
   *(s32 *)(work3 + 0x10) = 0;
   *(s32 *)(work3 + 0x20) = 0x300000;

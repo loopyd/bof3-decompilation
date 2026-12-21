@@ -6,7 +6,7 @@
  * BmagicMagic15103_801EFD80 read the same cell, and this target's generated
  * undefined_syms_auto.txt binds the address, so no target-map row or
  * WEAK_SYMBOL_AT binding is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map under the name the exact bmagic siblings use. The symbolic address folds
@@ -46,7 +46,7 @@ void stateGuardedCountdownAdvance(void) {
   u8 *work;
   u8 countdown;
 
-  if (record801EB4E0[1] == 3) {
+  if (battleCurrentLocalWork[1] == 3) {
     work = g_battle_work;
     countdown = work[9] - 1;
     work[9] = countdown;

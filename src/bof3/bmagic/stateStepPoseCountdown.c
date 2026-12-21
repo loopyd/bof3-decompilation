@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record pointer in main RAM, outside this overlay's
  * image, so Splat binds it through this target's generated auto-symbol row.
  * Only its byte 0xB is decremented here. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad angle halfword at 0x1F800004. The original folds the base once
  * into $s0 and stores work byte 0xB shifted left seven into it at halfword
@@ -75,7 +75,7 @@ void stateStepPoseCountdown(void) {
         work3[9]++;
     } else {
         if (--work3[0xA] == 0) {
-            record801EB4E0[0xB]--;
+            battleCurrentLocalWork[0xB]--;
             g_battle_work[0] = 0;
             g_battle_work[1] = 0;
             g_battle_work[2] = 0;

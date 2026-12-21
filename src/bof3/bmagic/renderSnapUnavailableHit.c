@@ -26,7 +26,7 @@ extern u16 battleFlagsState; /* @source 0x801462E8 @kind unknown */
  * Magic01200_801EF670 and seedWorkObjectFromBattlerRecordWhenBattlerReadyAnd
  * StateByteNotSixElseFinishWorkByte2BmagicMagic01200_801EF4B8 read the same
  * cell. Bound through this target's generated undefined_syms_auto.txt. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Party and enemy action record arrays in main RAM, outside this overlay's
  * image: the 0x140-byte-stride party records at 0x80145E90 and the
@@ -66,10 +66,10 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 u8 checkBattlerInactiveFlag4000(u8 arg0);
 void func_800AF3A0(s32 x, s32 y, s32 z, s32 depth, s32 size);
 u32 func_800AF66C(u8 *record, u32 size);
-void markBattlerTargetReady(u8 arg0);
-void requestResourceSelector(s32 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
+void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 s32 func_8017A138(s32 x, s32 y);
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 void renderRotatedTexturedPhased(u8 index, s32 mode);
 
 /* @source 0x801EF188
@@ -165,7 +165,7 @@ void renderSnapUnavailableHit(void) {
     *flags |= 0x2000;
     markBattlerTargetReady(g_battle_work[3]);
     requestResourceSelector(0x203);
-    battle = record801EB4E0;
+    battle = battleCurrentLocalWork;
     target = g_battle_work;
     angle = func_8017A138(*(s32 *)(battle + 0x34) - *(s32 *)(target + 0x34),
                           *(s32 *)(battle + 0x38) - *(s32 *)(target + 0x38));

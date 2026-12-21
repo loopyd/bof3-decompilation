@@ -31,7 +31,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * active. Unlifted and unnamed, so it keeps its raw name; this caller passes no
  * arguments and reads no result.
  */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /*
  * This overlay's draw routine at 0x801F0308: copies the GTE matrix to the

@@ -11,7 +11,7 @@ extern int rand(void);
  * record, and the exact copyWorkWordPairAndHalfwordClearBytes9AThenAdvance
  * WorkByte2BmagicMagic10303_801EEF94 measures its word pair 0x34/0x38 and its
  * halfword 0x3E from the parallel record published at 0x8014638C. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Battle target byte in main RAM, outside this overlay's image. Its 0x40 bit
  * separates the enemy group from the party group; the exact sibling
@@ -113,13 +113,13 @@ void stateSeedMotionRecord(void) {
     return;
   }
 
-  g_battle_work[8] = record801EB4E0[8];
+  g_battle_work[8] = battleCurrentLocalWork[8];
   motion = g_battle_work;
   *(u32 *)(motion + 0xC) = 0x10000u;
   *(u32 *)(motion + 0x10) = 0;
   func_801DD350(motion);
 
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34) + *(u32 *)(work + 0xC);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38) + *(u32 *)(work + 0x10);

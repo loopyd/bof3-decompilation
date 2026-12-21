@@ -21,7 +21,7 @@ void markPaletteHighBits(void); /* @source 0x80196B9C */
  * @behavior Handler 3 of the five-entry battle-mode table at 0x801D0F58, which
  *           callModePhaseHandler indexes with scratchpad work byte +0x01. While
  *           the loader is not ready the body returns with no side effect.
- *           Otherwise it publishes the work record at record801EB4E0 as the current
+ *           Otherwise it publishes the work record at battleCurrentLocalWork as the current
  *           scratchpad work, keeps the previous pointer cell value in a saved
  *           local, and names the local work record selected by work byte +0x05
  *           through the pointer cell 0x80146250. It then passes work byte +0x08
@@ -52,7 +52,7 @@ void refreshSelectedBattlerSaved(void) {
   if (func_80162D00() == 0) {
     return;
   }
-  work = record801EB4E0;
+  work = battleCurrentLocalWork;
   saved = D_1F800044;
   D_1F800044 = work;
   publishedWorkRecordState = &partyWorkRecordTable[work->unk_05];

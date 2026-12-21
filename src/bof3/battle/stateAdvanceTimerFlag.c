@@ -13,14 +13,14 @@ void stateAdvanceTimerFlag(void) {
   Battle03LocalWork* work;
   u8 selection;
 
-  record801EB4E0->flags_00 &= 0xBFu;
-  work = record801EB4E0;
+  battleCurrentLocalWork->flags_00 &= 0xBFu;
+  work = battleCurrentLocalWork;
   if (work->unk_40 != 0x10000) {
     work->unk_40 += 0x2000;
     return;
   }
   work->unk_48 = 0;
-  selection = record801EB4E0->unk_05;
+  selection = battleCurrentLocalWork->unk_05;
   battlerGuardFlagTable[selection].flags_00 &= ~0x2000u;
   clearQueuedSlotState();
 }

@@ -1,6 +1,7 @@
 g_battle_work = 0x1F800044;
 checkBattlerInactiveFlag4000 = 0x801DB524;
 claimFreeActionSlot = 0x801E590C;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchActiveSlots = 0x801EEC04;
 statePerEligibleSetting = 0x801EED04;
 stateRaiseFlagInvoke = 0x801EEFB4;

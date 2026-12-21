@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F055C
  * @behavior Decrements unsigned work byte 9 through the scratchpad pointer
@@ -22,8 +22,8 @@ void decrementCopyFieldsRearm(void) {
     u32 value;
 
     if (--g_battle_work[9] == 0) {
-        g_battle_work[8] = record801EB4E0[8];
-        source = (u32 *)record801EB4E0;
+        g_battle_work[8] = battleCurrentLocalWork[8];
+        source = (u32 *)battleCurrentLocalWork;
         work = (u32 *)g_battle_work;
         work[13] = source[13];
         work[14] = source[14];

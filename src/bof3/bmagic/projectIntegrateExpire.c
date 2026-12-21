@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern void stateClearWorkHead(void); /* @source 0x801F0BF0 @kind function */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
@@ -55,7 +55,7 @@ void projectIntegrateExpire(void) {
     ((s8 *)work)[0x5E] = channel - 1;
   }
   if (--g_battle_work[9] == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     stateClearWorkHead();
   }
 }

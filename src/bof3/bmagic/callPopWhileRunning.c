@@ -40,7 +40,7 @@ extern void (*D_801F006C[])(void); /* @source 0x801F006C @kind data */
  * with, and 0xFF is the step-finished value the bmagic family's exact sibling
  * dispatchWorkByte1HandlerThenUpdateAndDrawWhileWorkStepRunningBmagicMagic09403_801EEE4C
  * tests against the same cell. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EEF00
  * @behavior Entry 0 of this overlay's work byte 1 handler table at 0x801F0064,
@@ -65,7 +65,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  *           dispatchWorkByte2HandlerThenDrawAndPopWhenActiveBmagicMagic10603_801EEF24
  *           (dispatch, then the overlay's transform and draw calls, then
  *           PopMatrix). The work byte 0xB != 0xFF gate, the shared
- *           record801EB4E0 cell and the resulting "while the work step runs"
+ *           battleCurrentLocalWork cell and the resulting "while the work step runs"
  *           naming follow the exact
  *           dispatchWorkByte1HandlerThenUpdateAndDrawWhileWorkStepRunningBmagicMagic09403_801EEE4C
  *           of the same bmagic family, which reads the same cell and tests the
@@ -84,7 +84,7 @@ void callPopWhileRunning(
   u8 *record;
 
   D_801F006C[g_battle_work[2]]();
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   if (record[0xB] != 0xFF) {
     renderWorkObjectMatrix();
     renderRecordStep();

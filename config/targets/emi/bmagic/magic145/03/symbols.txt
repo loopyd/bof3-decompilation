@@ -1,4 +1,5 @@
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC10;
 stateInitActionSlots = 0x801EEC70;
 stateIncrementHandlerIndex = 0x801EEDB0;

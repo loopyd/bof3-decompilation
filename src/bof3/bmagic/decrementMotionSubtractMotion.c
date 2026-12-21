@@ -13,7 +13,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * BZeroBmagicMagic15103_801EFDC0) read the same record's byte 0xB; splat binds
  * the address through this target's generated undefined_syms_auto.txt, so no
  * target-map row is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F04DC
  * @behavior Per-frame motion step of the write byte 0x2 state 4 handler of this
@@ -50,7 +50,7 @@ void decrementMotionSubtractMotion(void) {
   *(s32*)(work + 0x40) = word40;
   *(s32*)(work + 0x44) = word44;
   if (counter == 0) {
-    record801EB4E0[0xB] = 0xFF;
+    battleCurrentLocalWork[0xB] = 0xFF;
     g_battle_work[2]++;
   }
 }

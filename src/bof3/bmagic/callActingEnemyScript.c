@@ -5,7 +5,7 @@
  * undefined_syms_auto.txt, so no target-map row is needed. The exact sibling
  * seedWorkWordsAndCopyRecordByte27ClearByte9SetByteATo16ThenAdvanceWorkByte2
  * BmagicMagic00100_801EFBEC copies its byte 0x27 the same way. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 
 /* Scratchpad work-object pointer cell. Declared as a named fixed address so the
  * assembler folds the constant into each access (lui $vN,0x1F80 / lw $vN,68($vN));
@@ -51,7 +51,7 @@ void callActingEnemyScript(void) {
   u8 *step;
 
   statePublishEnemyWork(actingBattlerIndexState, 0xA);
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   work = D_1F800044;
   work[0x27] = source[0x27];
   clearByte9 = D_1F800044;

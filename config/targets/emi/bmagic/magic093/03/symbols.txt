@@ -14,6 +14,7 @@ mathCosineFixed = 0x801783C8;
 seedTrianglePrimitive = 0x8017A97C;
 submitBattleRecord = 0x80196718;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 enemyReserveRecordsTable = 0x801EB630;
 callPoolRecordStep = 0x801EEC04;
 stateSeedRecordSlots = 0x801EED04;

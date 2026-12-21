@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work-record pointer in main RAM, outside this overlay's image.
  * The word-typed declaration and the derived byte view follow this target's
  * other sources; the target map binds the name. */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F058C
  * @behavior Entry index 7 of the eight-word dispatcher code-pointer run at
@@ -55,7 +55,7 @@ void stateFadeTintChannel(void) {
     if (channel == 0) {
         u8 *object;
 
-        object = (u8 *)record801EB4E0;
+        object = (u8 *)battleCurrentLocalWork;
         object[0xB]--;
         clearQueuedSlotState();
     }

@@ -19,10 +19,10 @@ extern u8 stateRecordFlags5[]; /* @source 0x801EF9F8 @kind data */
 extern u8 *D_801F05F8; /* @source 0x801F05F8 @kind data */
 
 /* Shared battle word in main RAM, outside this overlay's image and bound by the
- * generated undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0. The loop saves
+ * generated undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0. The loop saves
  * it, installs the active record's word 0x1C for the handler call and restores
  * it afterwards, so the cell holds a record pointer only across that call. */
-extern u32 D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* This overlay's two work-byte-1 step handlers, both still `asm` rows of this
  * target's Splat. 0x801EECE4 is the begin step: it clears bytes 0x00 through
@@ -72,12 +72,12 @@ void callLocalHandlersActive(void) {
   for (index = 0; index < 0x60; index++) {
     offset = index * 0x20;
     if ((stateRecordFlags5[offset] & 1) != 0) {
-      saved = D_801EB4E0;
+      saved = battleCurrentLocalWork;
       word = *(u32 *)&stateRecordFlags5[offset + 0x1C];
       D_801F05F8 = &stateRecordFlags5[offset];
-      D_801EB4E0 = word;
+      battleCurrentLocalWork = word;
       callWorkStepTable();
-      D_801EB4E0 = saved;
+      battleCurrentLocalWork = saved;
     }
   }
 }

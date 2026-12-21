@@ -6,7 +6,7 @@
  * record through this pointer (copyWorkWordTripletAndClearByte9ThenAdvance
  * WorkByte2BmagicMagic04103_801EF484 copies its word triplet, incrementWork
  * Byte2WhenGlobalWorkByteBIs84BmagicMagic11303_801EF8A4 tests its byte 0xB). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, and the compiler re-reads the cell after a
@@ -16,7 +16,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
 /* Resource request helper of the main executable; the sibling world and ui
  * lifts declare the same prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801EF4A4
  * @behavior Overlay entry seed: reads the shared battle work record through
@@ -59,7 +59,7 @@ void stateObjectBattleRecord(void) {
   u8 *step;
   u16 distance;
 
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   work = D_1F800044;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

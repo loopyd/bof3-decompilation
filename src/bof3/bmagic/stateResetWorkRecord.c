@@ -7,7 +7,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer cell in main RAM at 0x801EB4E0, outside
  * this overlay image and already bound by the generated undefined-syms map. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EEEE4
  * @behavior Per-frame work handler selected by the handler table at
@@ -27,7 +27,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateResetWorkRecord(void) {
   if (--g_battle_work[9] == 0) {
-    u32 *record = (u32 *)record801EB4E0;
+    u32 *record = (u32 *)battleCurrentLocalWork;
     u32 *work = (u32 *)g_battle_work;
 
     work[0xD] = record[0xD];

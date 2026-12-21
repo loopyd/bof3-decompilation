@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, and the name is its own
  * D_<address> form, so the binding needs no map row. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 void stateClearWorkHead(void);
 
@@ -55,7 +55,7 @@ void mathIncrementGlobalClear(void) {
   counter = work[0x0A] - 1;
   work[0x0A] = counter;
   if (counter == 0) {
-    record801EB4E0[0x0B] -= 1;
+    battleCurrentLocalWork[0x0B] -= 1;
     stateClearWorkHead();
   }
 }

@@ -15,6 +15,7 @@ mathCosineFixed = 0x801783C8;
 pushUiRingTriple = 0x801DE8C0;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 enemyActionRecordTable = 0x801EB664;
 actionSlotPointerTable = 0x801EC3A4;
 runEachActiveStep = 0x801EEC28;

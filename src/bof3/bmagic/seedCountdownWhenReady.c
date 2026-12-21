@@ -12,7 +12,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * prototype. The original keeps only the returned byte as the ready test, so
  * the declared return type is that byte. Splat binds the address through this
  * target's generated undefined_funcs_auto.txt, so no target-map row is needed. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EF694
  * @behavior Step handler of this overlay's handler run: the word at

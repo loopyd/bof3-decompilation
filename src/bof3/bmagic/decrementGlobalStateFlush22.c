@@ -2,9 +2,9 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * The target's generated undefined-syms map already binds the address through
- * the row record801EB4E0 = 0x801EB4E0, so the name needs no target-map row, and
+ * the row battleCurrentLocalWork = 0x801EB4E0, so the name needs no target-map row, and
  * the record is read only through the byte view below. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Helper of the main executable; the sibling bmagic lifts declare the same
  * prototype per caller, so no shared header owns it. */
@@ -31,6 +31,6 @@ void clearQueuedSlotState(void);
  * @residual none
  */
 void decrementGlobalStateFlush2(void) {
-  record801EB4E0[0xB]--;
+  battleCurrentLocalWork[0xB]--;
   clearQueuedSlotState();
 }

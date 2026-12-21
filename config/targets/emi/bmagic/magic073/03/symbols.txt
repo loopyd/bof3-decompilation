@@ -1,6 +1,16 @@
+scratchpadAngleState = 0x1F800004;
+scratchpadExtentState = 0x1F800006;
+scratchpadWidthState = 0x1F800008;
+markBattlerTargetReady = 0x800A9820;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
+stampPrimitiveHeader = 0x8017AA94;
 checkBattlerInactiveFlag4000 = 0x801DB524;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkState = 0x801EEC28;
 statePerEligibleOrdinal = 0x801EED18;
 finishWhenGateClear = 0x801EEF50;

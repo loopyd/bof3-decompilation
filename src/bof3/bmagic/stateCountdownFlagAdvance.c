@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * WhenWorkByteBZeroBmagicMagic15103_801EFDC0 read the same cell, and this
  * target's generated undefined_syms_auto.txt already binds the address, so no
  * map row or WEAK_SYMBOL_AT binding is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFD24
  * @behavior Countdown step of the overlay work object: reads the scratchpad
@@ -47,7 +47,7 @@ void stateCountdownFlagAdvance(void) {
     countdown = work[9] - 1;
     work[9] = countdown;
     if (countdown == 0) {
-        record801EB4E0[0xB] = 1;
+        battleCurrentLocalWork[0xB] = 1;
         g_battle_work[2]++;
     }
 }

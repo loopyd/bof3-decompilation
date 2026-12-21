@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 void clearQueuedSlotState(void);
 
 /* Shared no-argument update helper of the main executable, outside this
@@ -32,7 +32,7 @@ extern u8 D_80146384; /* @source 0x80146384 @kind unknown */
  * decrementGlobalWorkByteBThenClearWorkBytesBmagicMagic12303_801EF550 uses, so it
  * keeps this target's address-derived name; the generated undefined-syms map
  * already binds the address. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EFD10
  * @behavior Step handler of the battle work object. This 0x78-byte span is word
@@ -78,7 +78,7 @@ void callForwardBattleGlobal(
     if (work[0xB] == 7) {
       markBattlerTargetReady(D_80146384);
     }
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     clearQueuedSlotState();
   }
 }

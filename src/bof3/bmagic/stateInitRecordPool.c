@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * bound by the generated undefined-symbol map. Byte 8 and words 0x34, 0x38 and
  * 0x3C are copied into the work object, and the cell is re-read between the
  * byte group and the word group because the byte store may alias it. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Record pool of this overlay at 0x801EFC60: 64 records of stride 0x78 that
  * resourceClaimFreeRecord scans. The original reaches each field through its
@@ -113,8 +113,8 @@ void stateInitRecordPool(void) {
     D_801EFC61[offset] = 0;
     D_801EFC62[offset] = 0;
   }
-  g_battle_work[8] = D_801EB4E0[8];
-  source = D_801EB4E0;
+  g_battle_work[8] = battleCurrentLocalWork[8];
+  source = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

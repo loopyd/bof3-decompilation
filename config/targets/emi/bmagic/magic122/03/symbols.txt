@@ -1,5 +1,9 @@
 g_battle_work = 0x1F800044;
+updateBattleWorkPass = 0x800AF764;
+actingBattlerIndexState = 0x80146374;
+requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchLocalHandlers = 0x801EEC04;
 setupActionSlotsBands = 0x801EEC5C;
 forwardBattleRaiseIs = 0x801EEDFC;

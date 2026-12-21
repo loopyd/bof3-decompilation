@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, the cell this target's
  * exact lifts bind as g_battle_work. This body reads the cell once before the
@@ -27,7 +28,7 @@ extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * divide by, the same role the exact bmagic ribbon siblings give it. The
  * address is outside this payload and this target's generated
  * undefined_funcs_auto.txt already binds it. */
-s32 mathSineFixed(s32 angle);
+s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void);

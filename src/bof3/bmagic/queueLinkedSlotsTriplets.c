@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern u8 queuedSlotStoreTable[]; /* @source 0x801EC330 @kind data */
 extern u8 D_801EC331[]; /* @source 0x801EC331 @kind data */
 extern u8 D_801EC339[]; /* @source 0x801EC339 @kind data */
@@ -44,7 +44,7 @@ void queueLinkedSlotsTriplets(void) {
     firstWork = g_battle_work;
     D_801EC331[first] = 0;
     D_801EC339[first] = 0;
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     *(u8 **)&actionSlotPointerTable[first] = firstWork;
     *(u32 *)&slotTargetXTable[first] = *(u32 *)(record + 0x34);
     *(u32 *)&D_801EC368[first] = *(u32 *)(record + 0x38);

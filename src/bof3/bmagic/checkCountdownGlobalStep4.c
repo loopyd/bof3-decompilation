@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address, so
  * the name needs no map row, and every access here is byte-addressed, so the
  * local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper in the main executable, outside this overlay's image. Its
  * generated undefined_funcs_auto.txt row already binds the address, so the
@@ -54,7 +54,7 @@ void checkCountdownGlobalStep(void) {
   u8 *work = g_battle_work;
 
   if (work[0xB] == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     clearQueuedSlotState();
   }
 }

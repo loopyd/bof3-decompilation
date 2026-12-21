@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * needed. The exact lift
  * stateAdvanceGlobalSubstep
  * guards on the same record byte 0xB. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0134
  * @behavior Per-frame handler of the scratchpad work object that only the
@@ -47,7 +47,7 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownClearWork(void) {
   if (--g_battle_work[0x09] == 0) {
-    D_801EB4E0[0x0B]--;
+    battleCurrentLocalWork[0x0B]--;
     g_battle_work[0x00] = 0;
     g_battle_work[0x01] = 0;
     g_battle_work[0x02] = 0;

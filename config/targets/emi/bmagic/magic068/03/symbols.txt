@@ -1,6 +1,10 @@
 g_battle_work = 0x1F800044;
+updateBattleWorkPass = 0x800AF764;
+requestResourceSelector = 0x8015D71C;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchWorkStep = 0x801EEC18;
 copyTripletStorePointer = 0x801EEC88;
 stateGradeRingEmit = 0x801EED50;

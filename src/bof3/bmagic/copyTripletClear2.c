@@ -9,7 +9,7 @@
  * and copyWorkWordTripletClearBytes9AThenAdvanceWorkByte2BmagicMagic10303_801F0344
  * copy from the record they read through their own record-global address; the
  * record layout is shared, the address is this overlay's own. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's map
  * and shared by this overlay's dispatchers and handlers. Declared as a named
@@ -44,7 +44,7 @@ void copyTripletClear2(void) {
   u8 *step;
   u32 value;
 
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

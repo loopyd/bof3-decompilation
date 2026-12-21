@@ -24,7 +24,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * word triplet 0x34, 0x38 and 0x3C of this same cell into the scratchpad work
  * object, so the body repeats an established copy rather than a new role. Splat
  * binds the address through the generated symbol table row of this target. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Enemy work record pointer in main RAM that the main program publishes and the
  * battle overlays read back. Byte 0xF0 of that record is compared here against
@@ -134,8 +134,8 @@ void statePoolPoseHalf(
     D_801EFF3E[offset] = 0;
   }
 
-  g_battle_work[8] = record801EB4E0[8];
-  record = record801EB4E0;
+  g_battle_work[8] = battleCurrentLocalWork[8];
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

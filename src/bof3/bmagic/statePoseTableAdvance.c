@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * for the duration of the update helper call. The generated undefined-syms map
  * already binds the address because the overlay's remaining assembly spans load
  * it, so the name needs no target-map row. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-RAM byte at 0x80145988, stored as 1 through its own lui/sb pair.
  * Other lifted bodies in this tree describe it as a stage serial, but nothing in
@@ -84,7 +84,7 @@ void statePoseTableAdvance(
   clear9 = g_battle_work;
   clear9[9] = 0;
   saved = g_battle_work;
-  g_battle_work = record801EB4E0;
+  g_battle_work = battleCurrentLocalWork;
   advanceFrontWorkSequence();
   g_battle_work = saved;
   saved[1]++;

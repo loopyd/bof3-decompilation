@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
@@ -36,7 +36,7 @@ void stepPositionPairGrow(void) {
     work3 = g_battle_work;
     *(s32 *)(work3 + 0x38) += sample * 4;
     if (--work3[9] == 0) {
-        record801EB4E0[0xB]--;
+        battleCurrentLocalWork[0xB]--;
         stateClearWorkHead();
     }
 }

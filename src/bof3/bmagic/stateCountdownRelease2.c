@@ -13,7 +13,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * decrementWorkTintChannel5DByTwoThenDecrementGlobalWorkByteBAndInvokeHelper
  * WhenZeroBmagicMagic15103_801F0CB0 reads the same record word and decrements
  * the same byte 0xB. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF4BC
  * @behavior Per-call step of the work-object handler this overlay dispatches
@@ -44,7 +44,7 @@ extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  */
 void stateCountdownRelease(void) {
     if ((g_battle_work[9] -= 2) == 0) {
-        record801EB4E0[0xB] -= 1;
+        battleCurrentLocalWork[0xB] -= 1;
         clearQueuedSlotState();
     }
 }

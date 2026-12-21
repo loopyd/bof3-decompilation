@@ -1,4 +1,5 @@
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchRingEffect = 0x801EEC10;
 publishPoseClaimSlots = 0x801EECCC;
 incrementPairAdvance = 0x801EEE3C;

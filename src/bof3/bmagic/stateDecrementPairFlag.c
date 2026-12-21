@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF8EC
  * @behavior Decrements scratchpad work-object byte 9, reloads the work
@@ -26,7 +26,7 @@ void stateDecrementPairFlag(void) {
     workA[0xA]--;
     state = g_battle_work;
     if (state[9] == 0x10) {
-        record801EB4E0[0xB] = 2;
+        battleCurrentLocalWork[0xB] = 2;
         g_battle_work[2]++;
     }
 }

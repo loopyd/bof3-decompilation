@@ -1,3 +1,5 @@
+mathSineFixed = 0x801782FC;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkState = 0x801EEC28;
 statePerEligibleOrdinal = 0x801EED18;
 stateRaiseFlagInvoke = 0x801EEF50;

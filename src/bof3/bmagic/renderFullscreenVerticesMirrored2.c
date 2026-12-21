@@ -9,7 +9,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 /* Shared battle work record of the main executable at 0x801EB4E0. Only byte 8
  * is read here, as the mirror selector; the generated undefined_syms_auto.txt
  * row already binds the address, so no target-map row is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad halfword cell at 0x1F800000. The body takes this cell's address
  * once, which is why the original keeps the full address in a register (lui /
@@ -29,6 +29,7 @@ extern u8 scratchpadParamState; /* @source 0x1F800002 @kind data */
 /* Shared main-executable graph-type query bound by this target's generated
  * support file; it takes no arguments and returns the integer graph type. */
 s32 GetGraphType(void);
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F00C4
  * @behavior Full-screen translucent quad drawer of this overlay, the handler
@@ -96,7 +97,7 @@ void renderFullscreenVerticesMirrored(void) {
   prim = (POLY_G4 *)g_PrimCursor;
   SetPolyG4(prim);
   SetSemiTrans(prim, 1);
-  if (record801EB4E0[8] & 1) {
+  if (battleCurrentLocalWork[8] & 1) {
     prim->x0 = 0;
     prim->y0 = 0;
     prim->x1 = 0x13F;

@@ -2,7 +2,7 @@
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 
@@ -33,7 +33,7 @@ extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
  *           The first gate matched all 74 instructions and 296 bytes on this
  *           transcription; the work pointer cell is bound as g_battle_work,
  *           scratchpad halfword 0x1F800004 as s16 and the shared record
- *           pointer as record801EB4E0, each read at its original reload point.
+ *           pointer as battleCurrentLocalWork, each read at its original reload point.
  * @status exact
  * @match 100.00
  * @residual none
@@ -62,7 +62,7 @@ void advancePositionCountdownClear(void) {
   count = (u8)(work3[0xA] - 1);
   work3[0xA] = count;
   if (count == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     g_battle_work[0] = 0;
     g_battle_work[1] = 0;
     g_battle_work[2] = 0;

@@ -1,6 +1,7 @@
 g_battle_work = 0x1F800044;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC20;
 stateInitSubmitRecords = 0x801EECA4;
 stateCountdownSubmitEffect = 0x801EEEF4;

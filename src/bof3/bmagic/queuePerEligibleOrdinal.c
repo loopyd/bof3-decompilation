@@ -26,7 +26,7 @@ extern u8 enemyStatusFlagsTable[]; /* @source 0x801EB734 @kind data */
  * word it holds is published into the claimed slot at +0x74 and the record byte
  * 0x0B is the counter this body raises once per claimed slot; the cell is read
  * again for that increment, so the byte view below is a second cell read. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale by.
  * The original reaches each field as `lui $at,%hi(ADDR)` + `addu $at,$at,index`
@@ -108,13 +108,13 @@ void queuePerEligibleOrdinal(
            ((*(u32 *)&enemyStatusFlagsTable[offset] & 0x4000u) != 0u))) {
         slot = (u8)claimFreeActionSlot(1u, 0x39u);
         slotOffset = slot * 0x78u;
-        record = record801EB4E0;
+        record = battleCurrentLocalWork;
         D_801EC331[slotOffset] = 2;
         D_801EC334[slotOffset] = created;
         actionSlotSelectorTable[slotOffset] = sel;
         *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)record;
         created++;
-        record801EB4E0[0xB]++;
+        battleCurrentLocalWork[0xB]++;
       }
       sel++;
       index++;
@@ -132,13 +132,13 @@ void queuePerEligibleOrdinal(
          ((*(u32 *)&battlerFlagRecords[offset] & 1u) != 0u))) {
       slot = (u8)claimFreeActionSlot(1u, 0x39u);
       slotOffset = slot * 0x78u;
-      record = record801EB4E0;
+      record = battleCurrentLocalWork;
       D_801EC331[slotOffset] = 2;
       D_801EC334[slotOffset] = created;
       actionSlotSelectorTable[slotOffset] = index;
       *(u32 *)&actionSlotPointerTable[slotOffset] = (u32)record;
       created++;
-      record801EB4E0[0xB]++;
+      battleCurrentLocalWork[0xB]++;
     }
     index++;
   } while (index < 3);

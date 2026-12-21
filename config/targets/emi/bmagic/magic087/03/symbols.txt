@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchActiveSlots = 0x801EEC04;
 stateResetClaimRecords = 0x801EED04;
 forwardBattleIdleFlag = 0x801EF048;

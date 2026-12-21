@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 scratchpadCentreXState; /* @source 0x1F80000A @kind data */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
@@ -35,7 +35,7 @@ void checkDownRandomizePosition(void) {
   s32 request;
 
   if (--g_battle_work[9] == 0) {
-    record = D_801EB4E0;
+    record = battleCurrentLocalWork;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * the remaining assembly spans seedPoolAndCopy, stateRandomNearRelease and func_801EF8F8
  * load it, so the name needs no map row, and the access here is byte-addressed,
  * so the local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF6B4
  * @behavior Entry 6 of the fourteen-word byte-1 handler table based at
@@ -64,7 +64,7 @@ void stateRandomNearBelow(
   value = *(u16 *)(work + 0x30) - 4;
   *(u16 *)(work + 0x30) = value;
   if (value < 0xB2) {
-    record801EB4E0[0x0B]--;
+    battleCurrentLocalWork[0x0B]--;
     g_battle_work[0x02]++;
   }
 }

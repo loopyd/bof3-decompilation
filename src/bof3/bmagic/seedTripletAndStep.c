@@ -3,7 +3,7 @@
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0BCC
  * @behavior Copies the words at 0x80149308 and 0x8014930C to work offsets
@@ -24,7 +24,7 @@ void seedTripletAndStep(void) {
     u8 *step;
 
     work = (u32 *)g_battle_work;
-    source = record801EB4E0;
+    source = battleCurrentLocalWork;
     work[13] = primaryMotionBase[0];
     work[14] = D_8014930C[0];
     work[15] = source[15];

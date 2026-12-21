@@ -5,9 +5,9 @@ extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 s32 GetGraphType(void);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 mathSineFixed(s32 phase);
-s32 mathCosineFixed(s32 phase);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* @source 0x801EF500
  * @behavior Draw sixteen translucent Gouraud quads between two incoming radii

@@ -1,4 +1,6 @@
 g_battle_work = 0x1F800044;
+updateBattleWorkPass = 0x800AF764;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkState = 0x801EEC10;
 statePerEligibleOrdinal = 0x801EED18;
 stateIncrementHandlerIndex = 0x801EEFD0;

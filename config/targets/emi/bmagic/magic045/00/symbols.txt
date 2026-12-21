@@ -1,5 +1,7 @@
+selectActiveWorkSequence = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchLocalHandlers = 0x801EEC04;
 stateSideClaimSlots = 0x801EEC5C;
 stateRaiseFlagInvoke = 0x801EEE58;

@@ -7,7 +7,7 @@
  * Byte2BmagicMagic04500_801EF4A4 copies its 0x34/0x38 words and its 0x3E
  * halfword, incrementWorkByte2WhenGlobalWorkByteBIs84BmagicMagic11303 reads
  * its byte 0xB). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, and the compiler re-reads the cell after a
@@ -40,7 +40,7 @@ void stateSeedWorkRecord(void) {
   u8 *step;
 
   work = D_1F800044;
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   *(u32 *)(work + 0x14) = 0x80;
   *(s32 *)(work + 0x20) = -0x10;
   work[0x27] = source[0x27];

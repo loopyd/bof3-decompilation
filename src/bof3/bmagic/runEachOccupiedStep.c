@@ -32,7 +32,7 @@ extern u8 recordFlagTable[]; /* @source 0x801F03E4 @kind data */
  * already names, so the name needs no target-map row. The sweep saves the cell,
  * publishes the record own work pointer into it and restores it once the record
  * step handler returns. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* This target byte-1 step dispatcher at 0x801EFDB4, which the earlier lift of
  * src/bof3/bmagic/magic01303DispatchTables.c measured exact at 100.00: it reads
@@ -95,12 +95,12 @@ void runEachOccupiedStep(void) {
         if (recordFlagTable[offset] & 1) {
             record = &recordFlagTable[offset];
             savedWork = g_battle_work;
-            savedRecord = D_801EB4E0;
+            savedRecord = battleCurrentLocalWork;
             recordWork = *(u8 **)&recordFlagTable[offset + 0x74];
             g_battle_work = record;
-            D_801EB4E0 = recordWork;
+            battleCurrentLocalWork = recordWork;
             callWorkStepTable();
-            D_801EB4E0 = savedRecord;
+            battleCurrentLocalWork = savedRecord;
             g_battle_work = savedWork;
         }
     }

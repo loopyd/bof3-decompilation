@@ -12,9 +12,9 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * because the remaining assembly spans func_801EEC18 and func_801EF110 reach it
  * through a lui percent-hi / lw percent-lo pair, so the name needs no
  * target-map row. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
-void markBattlerTargetReady(u8 slot);
+void markBattlerTargetReady(u8 slot); /* @source 0x800A9820 */
 void clearQueuedSlotState(void);
 
 /* @source 0x801EF2E4
@@ -53,7 +53,7 @@ void clearQueuedSlotState(void);
 void stateGateCountdownDecrement(void) {
   if (g_battle_work[0x0B] == 0) {
     markBattlerTargetReady(g_battle_work[0x04]);
-    record801EB4E0[0x0B]--;
+    battleCurrentLocalWork[0x0B]--;
     clearQueuedSlotState();
   }
 }

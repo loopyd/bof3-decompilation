@@ -3,9 +3,9 @@
 /* Shared battle work pointer in main RAM, outside this overlay's image. The
  * overlay's remaining assembly still reads the record through the same
  * address, so the generated undefined-symbol map of this target keeps the row
- * record801EB4E0 = 0x801EB4E0 and no target-map row is needed. The record is read
+ * battleCurrentLocalWork = 0x801EB4E0 and no target-map row is needed. The record is read
  * only through the byte view below. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds 0x1F800044 to
  * g_battle_work, and the original re-materialises the address
@@ -42,7 +42,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  */
 void stateGateTintAdvance(
     void) {
-  if (record801EB4E0[0xB] < 3u) {
+  if (battleCurrentLocalWork[0xB] < 3u) {
     g_battle_work[9] = 0;
     g_battle_work[2]++;
   }

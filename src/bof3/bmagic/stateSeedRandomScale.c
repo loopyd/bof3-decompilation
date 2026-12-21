@@ -26,7 +26,7 @@ extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
  * undefined_syms_auto.txt row. Its role is not proven, so the name stays
  * address-anchored. Only the record words 0x34, 0x38 and 0x3C are read, and the
  * second group holds the pointer in one local across both of its reads. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* The overlay rotation pair: arg0 is the signed halfword angle taken from the
  * scratchpad cell and each call returns the projected step for one axis, which
@@ -93,10 +93,10 @@ void stateSeedRandomScale(
   sample = mathSineFixed((s16)(angle << 9));
   work2 = g_battle_work;
   *(s32 *)(work2 + 0x34) =
-      *(s32 *)(record801EB4E0 + 0x34) + sample * *(s32 *)(work2 + 0x0C);
+      *(s32 *)(battleCurrentLocalWork + 0x34) + sample * *(s32 *)(work2 + 0x0C);
   sample = mathCosineFixed(*angle_cell);
   work3 = g_battle_work;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   *(s32 *)(work3 + 0x38) =
       *(s32 *)(record + 0x38) + sample * *(s32 *)(work3 + 0x0C);
   *(s32 *)(work3 + 0x3C) = *(s32 *)(record + 0x3C);

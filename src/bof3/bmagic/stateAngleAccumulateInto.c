@@ -13,10 +13,10 @@
  * declares the same cell the same way. */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 void renderRotatedTexturedPhased(u8 index, s32 mode);
-s32 mathSineFixed(s32 angle);
-s32 mathCosineFixed(s32 angle);
+s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EF3C4
  * @behavior Middle handler of this overlay's three-phase groups, entry 3 of the

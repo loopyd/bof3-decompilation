@@ -22,7 +22,7 @@ extern u8 actingBattlerIndexState[]; /* @source 0x80146374 @kind unknown */
  * sibling publishBattleWorkRecordPointerInvokeUpdateHelperThenForwardBattleByte
  * RaiseFlag4AndInvokeHelperWhenWorkByteBZeroBmagicMagic13803_801EEED8 declares
  * the same cell for the same role. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Party record block of the shared main executable, addressed with a
  * 0x140-byte stride. This body reads the halfwords at stride offsets 0x2E and
@@ -135,7 +135,7 @@ void stateDeltaTablesHeader(
   s32 off;
 
   if (actingBattlerIndexState[0] < 3) {
-    if ((record801EB4E0[9] & 1) != 0) {
+    if ((battleCurrentLocalWork[9] & 1) != 0) {
       index = actingBattlerIndexState[0] * 0x140;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x28;
@@ -151,7 +151,7 @@ void stateDeltaTablesHeader(
       target = *(s16 *)(recordPosYTable + index);
     }
   } else {
-    if ((record801EB4E0[9] & 1) != 0) {
+    if ((battleCurrentLocalWork[9] & 1) != 0) {
       index = (actingBattlerIndexState[0] - 3) * 0x118;
       work = g_battle_work;
       off = *(s16 *)(work + 0x2E) - 0x28;

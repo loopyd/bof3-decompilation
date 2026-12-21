@@ -15,7 +15,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * no target-map row is needed. The exact sibling
  * stateSeedBattleWork
  * stores through the same record byte 0xB and reaches the same helper. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F0CB0
  * @behavior Reads the scratchpad work-object pointer cell at 0x1F800044 once,
@@ -50,7 +50,7 @@ void stateTintFadeCountdown(void) {
     if (channel == 0) {
         u8 *object;
 
-        object = record801EB4E0;
+        object = battleCurrentLocalWork;
         object[0xB]--;
         clearQueuedSlotState();
     }

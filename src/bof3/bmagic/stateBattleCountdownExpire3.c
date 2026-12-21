@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* @source 0x801EFCE4
@@ -23,7 +23,7 @@ void stateBattleCountdownExpire(void)
 
     slots[0x11][0x09] += 1;
     if (--slots[0x11][0x0A] == 0) {
-        record801EB4E0[0x0B] -= 1;
+        battleCurrentLocalWork[0x0B] -= 1;
         clearQueuedSlotState();
     }
 }

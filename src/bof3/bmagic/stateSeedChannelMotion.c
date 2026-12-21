@@ -19,7 +19,7 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
  * its word 0x3C into work word 0x3C (seedWorkWordPairAndFlagsThenAdvanceWork
  * Byte2BmagicMagic13103_801F04C0, seedMotionTintAndChannelFieldsThenAdvance
  * WorkByte2BmagicMagic00800_801F05FC). */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF844
  * @behavior Entry 0 of the six-word work-byte-2 handler run at 0x801F048C
@@ -65,7 +65,7 @@ void stateSeedChannelMotion(
   work[4] = 0x60000;
   work[13] = renderPairXState[0] + work[3];
   work[14] = D_8014930C[0] + work[4];
-  source = (u32 *)record801EB4E0;
+  source = (u32 *)battleCurrentLocalWork;
   work[15] = source[15];
   ((u8 *)work)[9] = 0x10;
   work[5] = 0x100;

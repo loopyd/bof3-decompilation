@@ -17,7 +17,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * store that may alias the cell. This target's generated
  * undefined_syms_auto.txt already names the address, so no target-map row is
  * added and the field roles stay address-anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Acting battler selector of the main executable at 0x80146374, outside this
  * overlay's image: party records are indexed 0 to 2 and enemy records by
@@ -130,8 +130,8 @@ void stateSeedWorkBattle(
   u32 offset;
   u8 selector;
 
-  g_battle_work[8] = record801EB4E0[8];
-  record = record801EB4E0;
+  g_battle_work[8] = battleCurrentLocalWork[8];
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);
@@ -165,5 +165,5 @@ void stateSeedWorkBattle(
   queued = g_battle_work;
   *(u32 *)&actionSlotPointerTable[offset] = (u32)published;
   queued[0x0B]++;
-  record801EB4E0[0] |= 0x40;
+  battleCurrentLocalWork[0] |= 0x40;
 }

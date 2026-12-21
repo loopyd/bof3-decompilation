@@ -16,7 +16,7 @@ extern u8 *D_8014637C; /* @source 0x8014637C @kind unknown */
 /* Shared battle work-record pointer in main RAM, outside this overlay image and
  * bound by the target's generated undefined_syms_auto.txt. This body reads its
  * words 0x34, 0x38 and 0x3C as the origin the scaled offsets are added to. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad word 0x1F800004, the scratchpad phase cell the sampler pair
  * reads back after this body publishes it, kept address-anchored as a named
@@ -115,11 +115,11 @@ void stateInitProjectRecord(void) {
     scratchpadAngleState = kind;
     value = mathSineFixed(kind) * *scale;
     workC = g_battle_work;
-    *(u32 *)(workC + 0xC) = *(u32 *)(record801EB4E0 + 0x34) + value;
+    *(u32 *)(workC + 0xC) = *(u32 *)(battleCurrentLocalWork + 0x34) + value;
     value = mathCosineFixed(scratchpadAngleState) * *scale;
     workD = g_battle_work;
-    *(u32 *)(workD + 0x10) = *(u32 *)(record801EB4E0 + 0x38) + value;
-    *(u32 *)(workD + 0x14) = *(u32 *)(record801EB4E0 + 0x3C);
+    *(u32 *)(workD + 0x10) = *(u32 *)(battleCurrentLocalWork + 0x38) + value;
+    *(u32 *)(workD + 0x14) = *(u32 *)(battleCurrentLocalWork + 0x3C);
     workD[0x25] = 0x1D;
     g_battle_work[0x26] = 0xC0;
     scaleWork = g_battle_work;

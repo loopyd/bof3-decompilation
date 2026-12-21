@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern void stateApplyPositionOffset(void); /* @source 0x801EF430 @kind function */
 
@@ -19,8 +19,8 @@ void copyRecordTripletCall(void) {
   s32 *src;
   s32 *dst;
 
-  g_battle_work[8] = record801EB4E0[8];
-  src = (s32 *)record801EB4E0;
+  g_battle_work[8] = battleCurrentLocalWork[8];
+  src = (s32 *)battleCurrentLocalWork;
   dst = (s32 *)g_battle_work;
   dst[13] = src[13];
   dst[14] = src[14];

@@ -13,7 +13,7 @@
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * The D_<ADDRESS> name binds with no map row; this overlay's remaining
  * assembly also loads the address. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 void clearQueuedSlotState(void);
 
@@ -49,7 +49,7 @@ void stateBattleCountdownExpire(void)
 
   slots[0x11][0x09] += 1;
   if (--slots[0x11][0x0A] == 0) {
-    record801EB4E0[0x0B] -= 1;
+    battleCurrentLocalWork[0x0B] -= 1;
     clearQueuedSlotState();
   }
 }

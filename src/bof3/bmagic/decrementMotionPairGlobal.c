@@ -10,9 +10,9 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is
  * needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared helper of the main executable. This target's generated
  * undefined_funcs_auto.txt binds 0x801E5988, and the exact sibling
@@ -67,7 +67,7 @@ void decrementMotionPairGlobal(
   *(s32 *)(work + 0x40) = word40;
   *(s32 *)(work + 0x44) = word44;
   if (counter == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     clearQueuedSlotState();
   }
 }

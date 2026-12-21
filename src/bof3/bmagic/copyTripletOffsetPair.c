@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 D_801F004C[]; /* @source 0x801F004C @kind data */
 extern s16 D_801F004E[]; /* @source 0x801F004E @kind data */
@@ -27,7 +27,7 @@ void copyTripletOffsetPair(void) {
     u8 *clearA;
     u8 *step;
 
-    source = (u32 *)record801EB4E0;
+    source = (u32 *)battleCurrentLocalWork;
     work = (u32 *)g_battle_work;
     work[13] = source[13];
     work[14] = source[14];

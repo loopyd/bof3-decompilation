@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address
  * because the overlay's remaining assembly loads it, and every access here is
  * byte-addressed, so the local declaration keeps the byte view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 void stateClearWorkHead(void);
 extern void renderJitterUvTriangle(void); /* @source 0x801EF9E0 @kind function */
@@ -56,7 +56,7 @@ void stateCountdownClearRedraw(void) {
   g_battle_work[0xB]++;
   g_battle_work[9]++;
   if (--g_battle_work[0xA] == 0) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     stateClearWorkHead();
   } else {
     renderJitterUvTriangle();

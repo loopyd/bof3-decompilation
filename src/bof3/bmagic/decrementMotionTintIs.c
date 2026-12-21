@@ -2,13 +2,13 @@
 
 /* Shared battle work record pointer in main RAM, outside this overlay's image.
  * Splat binds the address through this target's generated
- * undefined_syms_auto.txt row record801EB4E0 = 0x801EB4E0, so no target-map row is
+ * undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is
  * needed. The sibling lifts of this target read the same record through this
  * pointer: decrementWorkByte9ThenSeedWorkHeaderAndAdvanceWorkByte2
  * BmagicMagic15403_801EF1EC copies its words 0x34, 0x38 and 0x3C, and the
  * shared helper lifts of the neighbouring overlays decrement its global work
  * byte 0xB exactly as this body does. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell. This target's map binds no name there,
  * so the cell is reached through its address-anchored name. The original
@@ -53,7 +53,7 @@ void decrementMotionTintIs(
   work = D_1F800044;
   *(s32 *)(work + 0x44) -= 0x1000;
   if (((s8 *)work)[0x5F] == -0x80) {
-    record801EB4E0[0xB]--;
+    battleCurrentLocalWork[0xB]--;
     clearQueuedSlotState();
   }
 }

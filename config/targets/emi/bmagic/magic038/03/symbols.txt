@@ -1,5 +1,10 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadAngleState = 0x1F800004;
 advanceFrontWorkSequence = 0x8014D978;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC10;
 setupActionSlotsBands = 0x801EEC70;
 queuePerEligibleBattler = 0x801EEE14;

@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * work object; the cell is read once, before the work pointer, because the copy
  * group needs both bases. Other bmagic lifts bind the same main-executable cell
  * with this same address-anchored spelling. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EEFF4
  * @behavior Counts down the work object's unsigned byte 0x9 (lbu /
@@ -59,7 +59,7 @@ void decrementCopyTripletReset(void) {
   u32 value;
 
   if (--g_battle_work[9] == 0) {
-    source = record801EB4E0;
+    source = battleCurrentLocalWork;
     work = g_battle_work;
     *(u32 *)(work + 0x34) = *(u32 *)(source + 0x34);
     *(u32 *)(work + 0x38) = *(u32 *)(source + 0x38);

@@ -18,7 +18,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * BmagicMagic00800_801F1400 declare the same prototype. This body calls it on
  * both arms and tests the returned byte truncated to eight bits on the second
  * one. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared helper of the main executable at 0x800AFC98, outside this overlay's
  * image: invoked here with the constant pair (2, 4) on both arms and its result

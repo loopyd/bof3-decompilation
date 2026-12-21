@@ -9,7 +9,7 @@
  * Magic09503_801F0070 test the same record byte +1 as the global work byte.
  * Every access here is byte-addressed, so the declaration keeps the byte
  * view only. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable helpers of this overlay step, called without
  * arguments here. The readiness helper 0x801E30F8 is enemyReadyOrHelper1 of
@@ -47,7 +47,7 @@ extern void refreshPositionModeScale(void); /* @source 0x800C3284 */
  * @residual none
  */
 void callHelperElseUpdate(void) {
-  if (record801EB4E0[1] == 2) {
+  if (battleCurrentLocalWork[1] == 2) {
     clearQueuedSlotState();
   } else {
     func_801E30F8();

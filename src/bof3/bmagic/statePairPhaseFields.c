@@ -5,7 +5,7 @@ extern u8 D_801F1C38[]; /* @source 0x801F1C38 @kind data */
 extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared angular sample helpers, taken as sines of the published phase. */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
@@ -49,7 +49,7 @@ void statePairPhaseFields(
   cosine = mathCosineFixed(*phase);
   words = (u32 *)stateActiveRecordPointer;
   words[6] = D_8014930C[0] + ((cosine << 6) >> 3);
-  words[7] = record801EB4E0[15];
+  words[7] = battleCurrentLocalWork[15];
   ((u16 *)words)[6] = 0x40;
   ((u8 *)words)[5] = 0x10;
   ((u8 *)stateActiveRecordPointer)[6] = 0x14;

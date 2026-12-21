@@ -2,7 +2,7 @@
 
 extern u8 *stateWorkRecordPointer; /* @source 0x801F20DC @kind data */
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC @kind function */
 extern void stateClearRecordHead(void); /* @source 0x801F0440 @kind function */
 
@@ -39,7 +39,7 @@ void stateSampleCountdownClear(void) {
   count = stateWorkRecordPointer[5] - 1;
   stateWorkRecordPointer[5] = count;
   if (count == 0) {
-    record801EB4E0[0x0B]--;
+    battleCurrentLocalWork[0x0B]--;
     stateClearRecordHead();
   }
 }

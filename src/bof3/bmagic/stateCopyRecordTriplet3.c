@@ -2,11 +2,11 @@
 
 /* Shared battle work pointer in main RAM, outside this overlay's image. Splat
  * binds the address through this target's generated undefined_syms_auto.txt
- * row record801EB4E0 = 0x801EB4E0, so no target-map row is needed. The body reads
+ * row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is needed. The body reads
  * its words 0x34, 0x38 and 0x3C, the same three-word group the exact sibling
  * copyWorkTripletSeedOffsetPairAndAdvanceWorkByte2BmagicMagic10503_801EF06C
  * copies in its own target. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic
  * overlays; this target's map binds it at 0x1F800044 as g_battle_work. The
@@ -63,7 +63,7 @@ void stateCopyRecordTriplet(void) {
   u32 *source;
   u32 *work;
 
-  source = (u32 *)record801EB4E0;
+  source = (u32 *)battleCurrentLocalWork;
   work = (u32 *)g_battle_work;
   work[13] = source[13];
   work[14] = source[14];

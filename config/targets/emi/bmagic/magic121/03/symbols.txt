@@ -1,6 +1,7 @@
 scratchpadTypeFlagsTable = 0x1F800000;
 g_battle_work = 0x1F800044;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchLocalHandlers = 0x801EEC04;
 stateActivateEffectSlot = 0x801EEC5C;
 forwardBattleRaiseIs = 0x801EEE08;

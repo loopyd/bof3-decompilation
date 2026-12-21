@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * this overlay image and bound by the generated undefined-syms map. The body
  * copies its byte 0x08 and its word triplet 0x34, 0x38 and 0x3C into the work
  * object. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool in main executable RAM whose stride the claimed slot index
  * scales to 0x78 bytes: the state byte at +0x01, the ordinal byte at +0x04 and
@@ -72,9 +72,9 @@ void stateSeedWorkSlots(void) {
   u16 *target;
   u32 count;
 
-  g_battle_work[8] = record801EB4E0[8];
+  g_battle_work[8] = battleCurrentLocalWork[8];
   work = (u32 *)g_battle_work;
-  record = (u32 *)record801EB4E0;
+  record = (u32 *)battleCurrentLocalWork;
   work[0xD] = record[0xD];
   work[0xE] = record[0xE];
   work[0xF] = record[0xF];

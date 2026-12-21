@@ -2,9 +2,9 @@
 
 /* Shared battle record pointer cell in main RAM, outside this overlay image.
  * Splat binds the address through this target generated undefined_syms_auto.txt
- * row record801EB4E0 = 0x801EB4E0, so no target-map row is needed. This body reads
+ * row battleCurrentLocalWork = 0x801EB4E0, so no target-map row is needed. This body reads
  * its words 0x34 and 0x38 and its byte 0. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays;
  * this target map binds it at 0x1F800044 as g_battle_work. The original
@@ -66,14 +66,14 @@ void copyDecrementedIsEven(void) {
   s32 coordinate;
   s16 distance;
 
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) - 1;
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) - 1;
   coordinate = *(s32 *)(work + 0x34);
   distance = sampleMapHeight(coordinate, coordinate);
   object = g_battle_work;
-  source = record801EB4E0;
+  source = battleCurrentLocalWork;
   *(u16 *)(object + 0x3E) = (u16)distance;
   if ((source[0] & 1) == 0) {
     object[2] = object[2] + 1;

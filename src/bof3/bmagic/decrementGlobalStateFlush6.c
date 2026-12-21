@@ -4,10 +4,10 @@ void clearQueuedSlotState(void);
 
 /* Shared battle record pointer published by the main executable at 0x801EB4E0,
  * outside this overlay image and already bound by this target's generated
- * undefined_syms_auto.txt row D_801EB4E0 = 0x801EB4E0, so the name needs no
+ * undefined_syms_auto.txt row battleCurrentLocalWork = 0x801EB4E0, so the name needs no
  * target-map row. The body reads it once and touches only byte 0x0B of the
  * record it names, which stays a byte view of that pointer. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF338
  * @behavior Word 5 of the nine-word stage run the payload header holds at
@@ -32,6 +32,6 @@ extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
  * @residual none
  */
 void decrementGlobalStateFlush(void) {
-  D_801EB4E0[0xB]--;
+  battleCurrentLocalWork[0xB]--;
   clearQueuedSlotState();
 }

@@ -16,7 +16,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * exact bmagic sibling
  * copyRecordArmCounters
  * reads the same cell with this spelling. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 
 /* Byte 1 and word 0x74 of the 0x78-byte-stride queued action-slot store based at
  * 0x801EC330 in main RAM, outside this overlay image. The slot allocator
@@ -86,8 +86,8 @@ void copyTripletStorePointer(
   u8 *record;
   u8 *work;
 
-  g_battle_work[8] = record801EB4E0[8];
-  record = record801EB4E0;
+  g_battle_work[8] = battleCurrentLocalWork[8];
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34);
   *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38);

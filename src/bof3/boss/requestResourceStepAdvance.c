@@ -12,7 +12,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
  * undefined_funcs_auto row this target already carries because its remaining asm
  * spans call 0x8014D6B8 too. The sibling boss and bmagic lifts declare the same
  * prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1B9C
  * @behavior Byte-2 handler entry 0 of this overlay's code-pointer run based at

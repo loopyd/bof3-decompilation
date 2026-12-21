@@ -16,18 +16,18 @@ extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 /* Shared work record pointer at 0x801EB4E0 in the main executable. Only its
  * byte 0x0B is written here, the same shared countdown byte the exact siblings
  * in the other bmagic overlays decrement. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared phase samplers in the main executable: each takes a twelve-bit turn
  * or an angle word and returns a sample in the fixed-point scale the products
  * below shift right by twelve. Unlifted, so they keep their raw names. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared main-executable helper invoked once the drift words are advanced.
  * Unlifted and unnamed, so it keeps its raw name; this caller passes no
  * arguments and reads no result. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* This overlay draw routine at 0x801EF7E8 was still an asm boundary in this
  * target when this caller was lifted and is now lifted as
@@ -90,7 +90,7 @@ void publishSampledTurnDrift(
   counter = work[0x0A] - 1;
   work[0x0A] = counter;
   if (counter == 0) {
-    record801EB4E0[0x0B] -= 1;
+    battleCurrentLocalWork[0x0B] -= 1;
     g_battle_work[0x00] = 0;
     g_battle_work[0x01] = 0;
     g_battle_work[0x02] = 0;

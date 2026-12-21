@@ -37,7 +37,7 @@ extern void func_801DD350(u8 *work);
  * oscillateWorkByte9UsingWorkByteBDirectionThenInvokeHelperAt101SetByte9To10
  * AndAdvanceWorkByte2WhenGlobalWorkByteBIsOneBmagicMagic06903_801EF1D0
  * declares the same prototype. */
-void requestResourceSelector(s32 arg0);
+void requestResourceSelector(s32 arg0); /* @source 0x8015D71C */
 
 /* @source 0x801EF300
  * @behavior Step handler of this overlay's work-byte-2 handler run: the word at

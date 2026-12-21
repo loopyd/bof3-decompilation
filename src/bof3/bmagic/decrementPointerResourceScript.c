@@ -48,7 +48,7 @@ extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind unknown */
  * 0xB advance instead of reusing the pointer it just stored, so the
  * declaration keeps the plain pointer spelling. Splat binds the address through
  * this target's generated undefined_syms_auto.txt. */
-extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8* battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Mode byte and work-pointer word of the queued action-slot store at
  * 0x801EC330, whose 0x78-byte stride these two accesses scale by. The original
@@ -149,16 +149,16 @@ void decrementPointerResourceScript(void) {
 
     if (--g_battle_work[9] == 0) {
         offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
-        record = record801EB4E0;
+        record = battleCurrentLocalWork;
         D_801EC331[offset] = 0;
-        queued = record801EB4E0;
+        queued = battleCurrentLocalWork;
         *(u32*)&actionSlotPointerTable[offset] = (u32)record;
         queued[0xB]++;
 
         offset = (u8)claimFreeActionSlot(1u, 0x55u) * 0x78;
-        record2 = record801EB4E0;
+        record2 = battleCurrentLocalWork;
         D_801EC331[offset] = 2;
-        queued2 = record801EB4E0;
+        queued2 = battleCurrentLocalWork;
         *(u32*)&actionSlotPointerTable[offset] = (u32)record2;
         queued2[0xB]++;
 

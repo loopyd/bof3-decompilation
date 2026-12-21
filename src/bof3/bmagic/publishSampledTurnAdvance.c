@@ -19,13 +19,13 @@ extern u16 scratchpadParamState; /* @source 0x1F800002 @kind data */
  * and return a sample in the fixed-point scale the products below shift right
  * by twelve, the same two helpers the exact bmagic draw siblings call as the
  * perpendicular pair of one radius. Unlifted, so they keep their raw names. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared main-executable helper invoked once the drift words are advanced.
  * Unlifted and unnamed, so it keeps its raw name; this caller passes no
  * arguments and reads no result. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* This overlay draw routine at 0x801EF7E8 was still an asm boundary in this
  * target when this caller was lifted and is now lifted as

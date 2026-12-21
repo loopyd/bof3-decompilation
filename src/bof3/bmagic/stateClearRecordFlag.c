@@ -13,7 +13,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * $v1,0xB4E0, the canonical hi/lo split of 0x801EB4E0, so it binds that
  * address; this target's generated undefined_syms_auto.txt already carries the
  * row and no target-map entry is added. */
-extern u8* record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8* battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable helper at 0x800AEF98. The overlay only passes it a
  * signed event selector and a value; its body and the meaning of 0x18 stay
@@ -52,7 +52,7 @@ extern void func_800AEF98(s32 event, s32 value); /* @source 0x800AEF98 */
  */
 void stateClearRecordFlag(void) {
   if (g_battle_work[0xB] == 0) {
-    record801EB4E0[0] &= 0xBF;
+    battleCurrentLocalWork[0] &= 0xBF;
     func_800AEF98(0x18, 0);
     g_battle_work[1]++;
   }

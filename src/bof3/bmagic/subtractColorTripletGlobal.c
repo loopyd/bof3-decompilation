@@ -14,7 +14,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * The sibling lifts read the same record's byte 0xB (0x801F04DC stores 0xFF
  * there); splat binds the address through this target's generated
  * undefined_syms_auto.txt, so no target-map row is needed. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801F08C4
  * @behavior Entry 4 (last) of the five-entry work-state table at 0x801EEC70
@@ -42,7 +42,7 @@ void subtractColorTripletGlobal(void) {
   g_battle_work[0x5E] -= 3;
   g_battle_work[0x5F] -= 3;
   if (--g_battle_work[9] == 0) {
-    record801EB4E0[0xB] = 0xFF;
+    battleCurrentLocalWork[0xB] = 0xFF;
     clearQueuedSlotState();
   }
 }

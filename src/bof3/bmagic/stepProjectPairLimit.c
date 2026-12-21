@@ -2,7 +2,7 @@
 
 extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern u8 *D_801F22BC; /* @source 0x801F22BC @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern s16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
@@ -39,10 +39,10 @@ void stepProjectPairLimit(void) {
     *angle = (u8)direction << 8;
     sample = mathSineFixed(direction << 8);
     record = D_801F22BC;
-    *(s32 *)(record + 0x10) = *(s32 *)(record801EB4E0 + 0x34) + sample * record[7];
+    *(s32 *)(record + 0x10) = *(s32 *)(battleCurrentLocalWork + 0x34) + sample * record[7];
     sample = mathCosineFixed(*angle);
     record = D_801F22BC;
-    *(s32 *)(record + 0x14) = *(s32 *)(record801EB4E0 + 0x38) + sample * record[7];
+    *(s32 *)(record + 0x14) = *(s32 *)(battleCurrentLocalWork + 0x38) + sample * record[7];
     *(s32 *)(record + 0x18) += *(s32 *)(record + 8);
     if (*(s32 *)(record + 8) > 0x7FFFFF) {
         record[2]++;

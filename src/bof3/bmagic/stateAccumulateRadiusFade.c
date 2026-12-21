@@ -14,7 +14,7 @@ extern s32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
  * image and already bound by this target's generated undefined_syms_auto.txt,
  * so no target-map row is needed. The word at 0x0B of the record it names is
  * the count the bmagic family's global-work-byte decrements walk down. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's own
  * map and read once here, so every work-record access below is an offset of one
@@ -58,7 +58,7 @@ void stateAccumulateRadiusFade(void) {
     --*(u32 *)(work + 0x18);
     tint = --work[0x0A];
     if (tint == 0) {
-      D_801EB4E0[0x0B]--;
+      battleCurrentLocalWork[0x0B]--;
       stateClearWorkHead();
     }
   }

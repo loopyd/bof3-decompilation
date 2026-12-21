@@ -21,7 +21,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * is published into the queued slot at +0x74 and its byte 0x0B is the count
  * this body increments; the cell is read twice, once for the publish (0x7B4)
  * and once before that increment (0x804), so each read keeps its own local. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Action-slot pool at 0x801EC330, whose 0x78-byte stride these accesses scale
  * by. The original reaches each field as `lui $at,%hi(ADDR)` + `addu
@@ -102,13 +102,13 @@ void queueActionSlotFill(void) {
     slot = (u8)claimFreeActionSlot(1u, 6u);
     if (slot != 0xFF) {
       offset = slot * 0x78;
-      record = record801EB4E0;
+      record = battleCurrentLocalWork;
       D_801EC331[offset] = 1;
       slotWork = g_battle_work;
       *(u32 *)&actionSlotPointerTable[offset] = (u32)record;
       *(u32 *)&slotTargetXTable[offset] = *(u32 *)(slotWork + 0x34);
       *(u32 *)&D_801EC368[offset] = *(u32 *)(slotWork + 0x38);
-      recordCount = record801EB4E0;
+      recordCount = battleCurrentLocalWork;
       *(u32 *)&D_801EC36C[offset] = *(u32 *)(slotWork + 0x3C);
       recordCount[0xB]++;
     }

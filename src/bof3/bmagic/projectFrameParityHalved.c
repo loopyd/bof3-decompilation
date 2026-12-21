@@ -15,7 +15,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * words 0x34 and 0x38 anchor the cursor pair and its byte 0xB counts the records
  * published into the pool; the word published into a claimed slot is this
  * pointer itself. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Work-slot pool based at 0x801F0710 inside this overlay image: 64 records of
  * 0x78-byte stride that resourceReserveFreeRecord at 0x801F0628 reserves and
@@ -101,12 +101,12 @@ void projectFrameParityHalved(void) {
   u8 count;
 
   if (D_80143E6C & 1u) {
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) + *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) - *(s32 *)(work + 0xC);
   } else {
-    record = record801EB4E0;
+    record = battleCurrentLocalWork;
     work = g_battle_work;
     *(s32 *)(work + 0x34) = *(s32 *)(record + 0x34) - *(s32 *)(work + 0xC);
     *(s32 *)(work + 0x38) = *(s32 *)(record + 0x38) + *(s32 *)(work + 0xC);
@@ -120,10 +120,10 @@ void projectFrameParityHalved(void) {
         continue;
       }
       offset = index * 0x78;
-      published = record801EB4E0;
+      published = battleCurrentLocalWork;
       D_801F0711[offset] = 0;
       D_801F071B[offset] = i;
-      counter = record801EB4E0;
+      counter = battleCurrentLocalWork;
       *(u32 *)&D_801F0784[offset] = (u32)published;
       counter[0xB]++;
     }

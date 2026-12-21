@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
-void submitBattleRecord(void *arg0);
+void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 void copyBattleBuffer(void); /* @source 0x800AFC54 @kind data */
 void func_800AEF98(s32 event, s32 value);
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Shared battle record pointer cell in main executable RAM at 0x801EB4E0,
  * outside this overlay's image. The sibling lifts of this same target read the
  * record through the same cell, and this target's generated
  * undefined_syms_auto.txt already binds the address, so no target-map row is
  * added here. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's own
  * map row g_battle_work. Declared as a named cell symbol, the form the same
@@ -112,7 +112,7 @@ void stateForwardSelectedBattler(
   if (g_battle_work[0xB] != 0) {
     return;
   }
-  record801EB4E0[0] &= 0xBF;
+  battleCurrentLocalWork[0] &= 0xBF;
   copyBattleBuffer();
   func_800AEF98(0x1C, 0);
   markBattlerTargetReady(D_80146384);

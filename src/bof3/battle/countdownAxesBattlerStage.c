@@ -1,6 +1,6 @@
 #include "bof3/battle/battle15_internal.h"
 
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* @source 0x800AE82C
  * @behavior Decrements work byte +0x09 modulo 256. On zero it copies the

@@ -6,7 +6,7 @@
  * lifts read the same record through this pointer
  * (subtractWorkColorTripletBy16ThenCopyRecordTripletAndAdvanceWorkByte2WhenChannelIs80
  * BmagicMagic00100_801EF5CC copies its words 0x34, 0x38 and 0x3C). */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, the same named cell the exact sibling
  * subtractWorkColorTripletBy16ThenCopyRecordTripletAndAdvanceWorkByte2WhenChannelIs80
@@ -57,7 +57,7 @@ void subtractFadeCountdownTriplet(void) {
   }
 
   if (((s8 *)D_1F800044)[0x5D] == -0x80) {
-    source = (s32 *)record801EB4E0;
+    source = (s32 *)battleCurrentLocalWork;
     target = (s32 *)D_1F800044;
     target[13] = source[13];
     target[14] = source[14];

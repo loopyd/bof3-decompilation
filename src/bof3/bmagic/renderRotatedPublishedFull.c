@@ -25,7 +25,7 @@ extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
  * and advances the cursor by the given size, which is why the body re-reads
  * g_PrimCursor at the top of every iteration. This body links a 0xC-byte
  * draw-mode packet and then one 0x20-byte packet per triangle. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared primitive seed helper. The payload holds no other reference to
  * 0x8017AAC8, and the target's generated undefined-function table carries the
@@ -37,8 +37,8 @@ extern void func_8017AAC8(void *arg0); /* @source 0x8017AAC8 */
  * fixed-point scale as the `>> 12` products below. Each triangle takes the
  * 0x801783C8 sample for its x vertices and the 0x801782FC sample for its y
  * vertices. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

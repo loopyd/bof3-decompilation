@@ -10,7 +10,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * byte, which the lifts of this target read as a non-zero ready flag. Splat
  * binds the address through this target's generated undefined_funcs_auto.txt,
  * so no target-map row is needed. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801F014C
  * @behavior Entry 21 of the overlay handler code-pointer run that starts at

@@ -30,7 +30,7 @@ void countdownGroupSelectionRefresh(void) {
   u16 group_flags;
 
   if ((BATTLE_GLOBAL_HALF_62E8 & 0x400u) != 0u
-      && (record801EB4E0->unk_05 == actingBattlerIndex
+      && (battleCurrentLocalWork->unk_05 == actingBattlerIndex
           || (battleActionModeState == 4u
               && (battleKindState == 0x97u || battleKindState == 0xe1u)))) {
     D_1F800044->unk_01++;
@@ -53,7 +53,7 @@ void countdownGroupSelectionRefresh(void) {
     ((u8*)D_1F800044)[0x0a]--;
   }
 
-  work = record801EB4E0;
+  work = battleCurrentLocalWork;
   selector = work->unk_05;
   if (selector < 3u) {
     group_flags = partyWorkRecordTable[selector].unk_80 & 0x58u;
@@ -68,8 +68,8 @@ void countdownGroupSelectionRefresh(void) {
   advanceFrontWorkSequence();
   queueUnprojectedActiveWork();
 
-  if (checkBattlerInactiveFlag4000(record801EB4E0->unk_05) != 0u
-      && (record801EB4E0->flags_00 & 0x01u) == 0u) {
+  if (checkBattlerInactiveFlag4000(battleCurrentLocalWork->unk_05) != 0u
+      && (battleCurrentLocalWork->flags_00 & 0x01u) == 0u) {
     ((u8*)D_1F800044)[1] = 0;
   }
 }

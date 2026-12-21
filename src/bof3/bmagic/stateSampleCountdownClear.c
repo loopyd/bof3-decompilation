@@ -5,7 +5,7 @@ extern u8 D_801F1C54[]; /* @source 0x801F1C54 @kind data */
 extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
 extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
-extern u32 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u32 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared angular sample helpers, taken as sines of the published phase. */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
@@ -61,7 +61,7 @@ void stateSampleCountdownClear(void) {
   *(s32 *)(stateActiveRecordPointer + 0x18) =
       D_8014930C[0] + ((cosine * *(s16 *)(stateActiveRecordPointer + 0xC)) >> 3);
   if ((stateActiveRecordPointer[5] -= 2) == 0) {
-    ((u8 *)record801EB4E0)[0xB] -= 1;
+    ((u8 *)battleCurrentLocalWork)[0xB] -= 1;
     stateClearWorkFields();
   }
 }

@@ -22,7 +22,7 @@ extern void (*workStepHandlers[])(void); /* @source 0x801EF988 @kind data */
  * stateSetGlobalCall
  * rewrites to 0xFF when the step finishes, which is the terminal value tested
  * here. */
-extern u8 *D_801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* This overlay's transform step: pushes the current matrix, installs the work
  * record's rotation and translation through SetRotMatrix/SetTransMatrix/
@@ -94,7 +94,7 @@ void callUpdateWhileRunning(
   s32 tpage;
 
   workStepHandlers[g_battle_work[1]]();
-  record = D_801EB4E0;
+  record = battleCurrentLocalWork;
   if (record[0xB] != 0xFF) {
     renderProjectAngle();
     renderSpiralBandsProfile();

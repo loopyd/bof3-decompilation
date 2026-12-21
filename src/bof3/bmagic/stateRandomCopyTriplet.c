@@ -2,12 +2,12 @@
 
 extern int rand(void);
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF2EC
  * @behavior Seed work byte 0xB with rand()'s low four bits, clear work bytes
  *           9 and 0xA through fresh scratchpad pointer-cell reads, then copy
- *           words 0x34, 0x38 and 0x3C from the record at record801EB4E0 into the
+ *           words 0x34, 0x38 and 0x3C from the record at battleCurrentLocalWork into the
  *           work object and increment its byte 2. Published in the overlay's
  *           handler table at 0x801F09A0; no arguments or return value.
  * @status exact
@@ -29,7 +29,7 @@ void stateRandomCopyTriplet(void) {
     clear9[9] = 0;
     clearA = g_battle_work;
     clearA[0xA] = 0;
-    source = (s32 *)record801EB4E0;
+    source = (s32 *)battleCurrentLocalWork;
     dest = (s32 *)g_battle_work;
     dest[13] = source[13];
     dest[14] = source[14];

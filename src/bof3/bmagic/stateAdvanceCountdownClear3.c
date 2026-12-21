@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 extern void stateClearWorkHead(void); /* @source 0x801F088C @kind function */
 
 /* @source 0x801F0368
@@ -19,7 +19,7 @@ extern void stateClearWorkHead(void); /* @source 0x801F088C @kind function */
 void stateAdvanceCountdownClear(void) {
     g_battle_work[0xA]++;
     if ((g_battle_work[9] -= 4) == 0) {
-        record801EB4E0[0xB] -= 1;
+        battleCurrentLocalWork[0xB] -= 1;
         stateClearWorkHead();
     }
 }

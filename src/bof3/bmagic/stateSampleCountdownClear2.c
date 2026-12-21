@@ -27,11 +27,11 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * lift decrementWorkByte9ByTwoIncrementWorkByteAOnFrameParityThenDecrement
  * GlobalWorkByteBAndClearWorkBytes0To4AtOneBmagicMagic09203_801EFA24 reads the
  * same record through this pointer and decrements the same byte 0xB. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` product below. */
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Record-clearing helper of this target, exact at 0x801F0454. */
 extern void stateClearRecordHead(
@@ -99,7 +99,7 @@ void stateSampleCountdownClear(
   count = ((u8 *)D_801F21F0)[5] - 1;
   ((u8 *)D_801F21F0)[5] = count;
   if (count == 0) {
-    record801EB4E0[0x0B]--;
+    battleCurrentLocalWork[0x0B]--;
     stateClearRecordHead();
   }
 }

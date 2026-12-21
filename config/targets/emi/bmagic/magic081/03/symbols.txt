@@ -1,6 +1,13 @@
 g_battle_work = 0x1F800044;
+updateBattleWorkPass = 0x800AF764;
+paletteStageSerialState = 0x80145988;
+selectActiveWorkSequence = 0x8014D6B8;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
+queuedSlotState = 0x801EC2E0;
+queuedSlotStoreTable = 0x801EC330;
+slotTargetXTable = 0x801EC364;
 runEachOccupiedStep = 0x801EEC30;
 statePoolPoseSetting = 0x801EED44;
 publishSavedPointerPrevious = 0x801EEE74;

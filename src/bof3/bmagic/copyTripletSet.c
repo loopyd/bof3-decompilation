@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F1CCC
@@ -18,7 +18,7 @@ void copyTripletSet(void) {
     s32 *source;
     s32 *work;
 
-    source = (s32 *)record801EB4E0;
+    source = (s32 *)battleCurrentLocalWork;
     work = (s32 *)g_battle_work;
     work[13] = source[13];
     work[14] = source[14];

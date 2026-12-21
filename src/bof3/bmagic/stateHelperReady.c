@@ -13,7 +13,7 @@ extern u8* volatile g_battle_work; /* @source 0x1F800044 @kind data */
  * stepWorkSequenceAndClearByte12BOnNonzero) read as a non-zero ready flag.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is needed. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801F117C
  * @behavior Entry 3 (index 3) of the six-entry pointer table at 0x801EEC94

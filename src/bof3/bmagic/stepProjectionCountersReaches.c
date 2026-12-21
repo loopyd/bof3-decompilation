@@ -10,7 +10,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * This target's generated undefined_syms_auto.txt already binds the address, so
  * the name needs no map row, and every access here is word-addressed at a fixed
  * offset, so the local declaration keeps the byte view the record starts from. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad cell that publishes the rotation phase handed to the shared
  * samplers, and the scratchpad cell that holds the third accumulator's scale.
@@ -82,16 +82,16 @@ void stepProjectionCountersReaches(void) {
   angle = &scratchpadTypeFlagsTable;
   *angle = (*(u32 *)(D_1F800044 + 0x0C) & 0x7F) << 5;
   sample = mathSineFixed(*angle);
-  *(s32 *)(D_1F800044 + 0x34) = *(s32 *)(record801EB4E0 + 0x34) + ((sample * 0x20000) >> 12);
+  *(s32 *)(D_1F800044 + 0x34) = *(s32 *)(battleCurrentLocalWork + 0x34) + ((sample * 0x20000) >> 12);
 
   sample = mathCosineFixed(*angle);
-  *(s32 *)(D_1F800044 + 0x38) = *(s32 *)(record801EB4E0 + 0x38) + ((sample * 0x20000) >> 12);
+  *(s32 *)(D_1F800044 + 0x38) = *(s32 *)(battleCurrentLocalWork + 0x38) + ((sample * 0x20000) >> 12);
 
   *(s32 *)(D_1F800044 + 0x14) += 1;
   *angle = (*(u32 *)(D_1F800044 + 0x14) & 0x3F) << 6;
   scratchpadAngleState = 0x800;
   sample = mathSineFixed(*angle);
-  *(s32 *)(D_1F800044 + 0x3C) = *(s32 *)(record801EB4E0 + 0x3C) + sample * scratchpadAngleState;
+  *(s32 *)(D_1F800044 + 0x3C) = *(s32 *)(battleCurrentLocalWork + 0x3C) + sample * scratchpadAngleState;
 
   if (((s8 *)D_1F800044)[0x5D] == -0x40) {
     D_1F800044[0] &= 0xDF;

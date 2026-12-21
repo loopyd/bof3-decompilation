@@ -11,7 +11,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * This target's generated undefined-syms map already binds the address because
  * the overlay's remaining assembly loads it, and the name is its own
  * D_<address> form, so the binding needs no map row. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared battle helper of the main executable, outside this overlay's image.
  * The call site passes no argument register and never reads $v0 afterwards, so
@@ -56,7 +56,7 @@ void stateBattleCountdownExpire(
     void) {
   g_battle_work[0x9] += 1;
   if (--g_battle_work[0xA] == 0) {
-    record801EB4E0[0xB] -= 1;
+    battleCurrentLocalWork[0xB] -= 1;
     clearQueuedSlotState();
   }
 }

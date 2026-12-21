@@ -5,7 +5,7 @@
  * loaded pointer, so the source keeps the pointer form rather than a direct
  * byte access at the constant address.
  */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind data */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind data */
 
 /* Readiness poll helper of the main executable; the sibling bmagic lifts
  * declare the same prototype and keep only the returned byte as the ready
@@ -44,7 +44,7 @@ void incrementGlobalHelperReady(
   u8 *globalWork;
 
   if (stepActiveWorkSequence()) {
-    globalWork = record801EB4E0;
+    globalWork = battleCurrentLocalWork;
     globalWork[0xB]++;
     clearQueuedSlotState();
   }

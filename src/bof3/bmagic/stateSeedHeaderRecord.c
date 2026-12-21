@@ -10,7 +10,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * carries the cursor pair at 0x34 and 0x38 and the word 0x3C this body copies
  * into the same work offsets; its role beyond that copy is not established, so
  * the name stays address-anchored. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Shared main-executable resource request helper, called here with the literal
  * zero. */
@@ -73,7 +73,7 @@ void stateSeedHeaderRecord(void) {
   u8 *decay;
   u8 *phase;
 
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   work = g_battle_work;
   *(u32 *)(work + 0x34) = *(u32 *)(record + 0x34);
   *(u32 *)(work + 0x38) = *(u32 *)(record + 0x38);

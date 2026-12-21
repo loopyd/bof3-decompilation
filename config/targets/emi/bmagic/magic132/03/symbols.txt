@@ -1,4 +1,6 @@
 g_battle_work = 0x1F800044;
+renderPairXState = 0x80149308;
+battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC18;
 stateClaimSlotTables = 0x801EEC88;
 incrementRecordCountersStep = 0x801EEDD0;

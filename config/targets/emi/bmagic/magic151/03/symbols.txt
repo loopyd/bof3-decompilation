@@ -1,7 +1,11 @@
 g_battle_work = 0x1F800044;
+partyWorkRecordTable = 0x80145E90;
 battlerFlagRecords = 0x80145FB8;
+dragonFormCode = 0x801463C9;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
+battleCurrentLocalWork = 0x801EB4E0;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchWorkStep = 0x801EEC50;
 setupEffectQueueEvent = 0x801EECB0;
 callLocalPair = 0x801EEDE0;

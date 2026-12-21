@@ -12,7 +12,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * which the remaining asm span func_801EF1C8 still references, so no target-map
  * row is needed. The exact bmagic siblings read the same record through
  * 0x801EB4E0. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* @source 0x801EF140
  * @behavior Entry 2 of this overlay's four-entry work-byte-1 handler table based
@@ -61,7 +61,7 @@ void decrementDistanceUpMatches(void) {
     work[0xA] = byteA + 2;
   }
   state = g_battle_work;
-  record = record801EB4E0;
+  record = battleCurrentLocalWork;
   if (*(s16 *)(state + 0x3E) == *(s16 *)(record + 0x3E)) {
     state[2]++;
   }

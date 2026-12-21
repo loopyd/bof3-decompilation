@@ -7,7 +7,7 @@
  * (seedWorkWordsAndCopyRecordByte27ClearByte9SetByteATo16ThenAdvanceWorkByte2
  * BmagicMagic00100_801EFBEC copies its byte 0x27). Its words 0x34, 0x38 and
  * 0x3C are the three words this handler copies out. */
-extern u8 *record801EB4E0; /* @source 0x801EB4E0 @kind unknown */
+extern u8 *battleCurrentLocalWork; /* @source 0x801EB4E0 @kind unknown */
 
 /* Scratchpad work-object pointer cell, the same named cell the exact sibling
  * seedWorkWordsAndCopyRecordByte27ClearByte9SetByteATo16ThenAdvanceWorkByte2
@@ -57,7 +57,7 @@ void subtractFadeCopyTriplet(void) {
   }
 
   if (((s8 *)D_1F800044)[0x5D] == -0x80) {
-    source = (s32 *)record801EB4E0;
+    source = (s32 *)battleCurrentLocalWork;
     target = (s32 *)D_1F800044;
     target[13] = source[13];
     target[14] = source[14];

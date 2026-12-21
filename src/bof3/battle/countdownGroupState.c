@@ -19,7 +19,7 @@ void countdownGroupState(void) {
     return;
   }
 
-  work = record801EB4E0;
+  work = battleCurrentLocalWork;
   selector = work->unk_05;
 
   if (selector < 3u) {
