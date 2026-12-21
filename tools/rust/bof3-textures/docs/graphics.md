@@ -20,11 +20,12 @@ its archive and `dependencies` to follow the texture and palette suppliers.
 A reference can lead to a different archive. Equal payloads in different
 archives have distinct IDs.
 
-Check `storage`, `decode`, `pack` and `evidence_status` independently. A
-`conditional` link needs the listed state, such as an active resident bank
-or a particular upload order. An `unresolved` link still lacks a source
-or consumer. Use `unclassified-graphics` to find records without an
-established game role. [Catalog records](catalog.md) explains the locators.
+Check `storage`, `decode`, `pack` and `evidence_status` independently.
+Read each dependency's `reason` even when its status is `verified`.
+The game can select a different resident bank or skip an upload.
+A single archive can leave references to other files unresolved.
+Use `unclassified-graphics` to find records without an established game
+role. See [Catalog records](catalog.md) for the locators.
 
 ## Field, world and terrain
 
@@ -681,8 +682,9 @@ bytes. Verification checks the expected table updates and preserves
 the gaps between entries.
 
 Reopen the result with the [edit package](reopen-edits.md). Verification
-exits 1 if byte checks fail or strict coverage remains incomplete. The
-optional observations in `coverage.runtime` describe specific past runs.
+exits 1 for this single archive. Only a complete corpus with passing byte
+checks and strict coverage can exit 0. The optional observations in
+`coverage.runtime` describe specific past runs.
 An emulator is optional. Offline images cannot establish actual load order,
 blending or playback timing.
 

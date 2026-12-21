@@ -62,8 +62,9 @@ build/tools/rust/bof3-textures/release/bof3-textures unpack out/textures/sprite-
 
 Inspect `byte_checks_passed`, `edited_reconstruction.status`, and
 `unrelated_bytes.status`. Require `true`, `verified`, and `byte-identical`
-respectively. Verification still exits 1 while full support remains incomplete;
-exit 1 alone does not establish successful byte checks. The reopened PNG must
+respectively. Verification exits 1 for this single-archive package. Check
+the fields above to distinguish its limited scope from a byte failure.
+The reopened PNG must
 contain the intended index bytes, and its palette document must retain `0x8000`.
 
 Both the inner image stream and outer bank must fit their original consumed

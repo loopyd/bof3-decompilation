@@ -96,7 +96,6 @@ ID, command, list position and all-zero rows. The matching AREA
 definition supplies the page, group and CLUT. A failed lookup keeps
 the previous group, page and palette.
 
-
 #### Field route conditions
 
 Original `BIN/ETC/GAME.EMI#0` routine `0x801BEE5C` has a route-update path at
@@ -127,8 +126,8 @@ bin/harness textures unpack out/textures/pl27a-packed \
   --package out/textures/pl27a-edit --output out/textures/pl27a-reopened
 ```
 
-Use new destinations. Verification exits `1` while broader graphics acceptance
-is incomplete; inspect its byte-check results separately. The reopened selection
+Use new destinations. Verification exits 1 for this single-file package.
+Require `byte_checks_passed` and a verified edited reconstruction. The reopened selection
 document reports the packed mirror byte. Image, palette and animation edits can
 be combined with this edit before the outer bank is encoded. Other selection
 bytes remain protected.
@@ -136,7 +135,7 @@ bytes remain protected.
 The qualified original incoming context at `SLUS_004.22@0x8014DC14` supplies
 selector `5` and entity `0x80145E90`. Its root word points to `0x8007DEE0`,
 root offset `272096` in the complete source-bound bank at `0x8003B800`.
-The selected triple is at decoded offset `310043`; its mirror byte is at
+The selected triple starts at decoded offset `310043`. Its mirror byte is at
 `310045`. This is a preinstruction root-load checkpoint. It does not establish
 retired triple reads or stores, other observed selectors, CLUT choice, uploads or
 rendered appearance.
@@ -151,18 +150,24 @@ a four-byte record through the pointer table at `0x80181c7c`. Entity word
 and byte three becomes entity byte `0x2a`. The first two record bytes form an
 ID passed to the metadata lookup at `0x8014dd3c`.
 
-For this main path, use the resulting entity byte with `sprite_bank::select`.
-The library does not evaluate the entry request or its mutable tables.
-Those tables and entity state do not establish a valid request domain,
-direction names or a physical bank binding. Preserve their context when
-qualifying a selector.
+Check entity byte `0x24` **after** the request. A high-bit request with
+bit one clear flips both low bits at `0x8014d758`. The dispatch at
+`0x8014d858` tests the resulting bit zero.
+
+- If set, pass byte `0x4b` to `sprite_bank::select` as the triple selector.
+- If clear, pass halfword `0x2c` and byte `0x4b` to `resident::select`
+  as the group and program. Field party actions use this path.
+
+Follow the executable's `party-action` links to the matching definitions
+and resident programs. The two library selectors expect the resolved
+state. Neither replays changes to the entity or the action tables.
 
 ### Definition lookup
 
 The metadata helper at `SLUS_004.22@0x8014dd3c` masks `a0` to 16 bits and
 selects the first matching definition ID. It uses `a1` for the record byte
 offset. Each write destination comes from a fresh load of the scratchpad
-pointer at `0x1f800044`; incoming `a1` does not identify that destination.
+pointer at `0x1f800044`. The incoming `a1` does not identify that destination.
 The helper also reloads the mutable definition-table pointer between fields.
 Combining the resulting page, V base, CLUT selector, depth and group into one
 draw state requires stable pointers and destination state across the lookup.
@@ -176,8 +181,13 @@ payload referenced by `0x801459f0`, the same entity's unsigned 16-bit value at
 `0x2c`, and its program byte at `0x4b`. The function validates the recognized
 resident layout before selecting a program.
 
-The group offset is relative to the resident base. Each 16-bit program
-offset is relative to its group. Repeated offsets retain the original alias.
+Each 32-bit group offset is relative to the resident base. Each 16-bit
+program offset is relative to its group. The first offset gives the table
+size in bytes. Offsets may repeat or appear out of order. Each program
+and its cells must fit before the next distinct program or the group end.
+The reader accepts up to 1 MiB, 65,536 program slots in total and 256
+slots per group. Keep any terminal offset separate from the program slots.
+
 The `bof3.resident-animation/v5` document distinguishes three cases.
 
 - `decoded` supplies a bounded sequence with the original step pairs.
@@ -193,6 +203,7 @@ unresolved programs fail selection. Other decoded slots remain usable.
 Pass the program, source bytes, even byte cursor and playback mode to
 `Program::display`. It returns the queued cell for a static symbol or
 the ordered trace through a stop or repeated cursor and step.
+
 Keep slot zero fixed. Move whole program objects between other slots
 of a group only when the step counts match. Preserve each physical
 offset's multiplicity. Changing one aliased step list changes every user.
@@ -203,3 +214,30 @@ The caller must establish the active resident base and entity together. Table
 membership does not assign an action, game direction, playback mode, image or
 palette. This lookup does not prove runtime reachability, upload residency or
 rendered appearance.
+
+## Trace playback
+
+Call `animation::Program::trace(start, mode)` with a zero-based **step
+index**. The returned frames report step, cell offset, byte cursor,
+duration in consumer updates and boundary flag. `repeat_from` identifies
+the first frame to repeat, or is `None` on a stop. Update frequency
+depends on the caller. A duration of zero lasts 256 updates.
+
+Initialization reads the requested pair directly. On later transitions,
+`ForwardLoop` and `ForwardStop` follow a duration of at least `0x80` as
+a branch once and fetch its target directly. At the end of the table the
+first mode returns to step zero and the second holds the last cell.
+See the US readers at `0x8014d910`, `0x8014d978` and `0x8014daec`.
+
+`ReverseLoop` at `0x8014da24` reads the preceding pair directly, wrapping
+at cursor zero. High durations count down normally. To switch modes
+mid-program, use `Playback::advance`. It retains the byte cursor, so the
+first reverse transition after initialization reads the same step again.
+A forward jump target can fail as a direct cell index in reverse.
+
+For a normal step outside the declared cell table, inspect
+`Program::metadata_cells()`. The reader accepts only a bounded alias to
+a zero-part cell in the table or the checked effect layout with a lookup
+at byte 190 and a zero count at byte 422. Keep the steps, offsets,
+lookup and zero count intact. The setup call at `0x8014c6fc` precedes
+the part-count test, so an empty cell can still affect draw state.

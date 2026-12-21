@@ -42,9 +42,9 @@ build/tools/rust/bof3-textures/release/bof3-textures verify out/textures/mine-pa
 
 Proceed only when `edited_reconstruction.status` is `verified`,
 `unrelated_bytes.status` is `byte-identical`, and `byte_checks_passed` is `true`.
-Exit 1 also covers failed byte checks, so inspect those fields even though full
-graphics verification remains incomplete. The output retains the original
-allocation and changes only the two bytes of this palette word.
+The package contains one AREA archive. Verification exits 1 because the
+other sources are outside its scope. Check the fields above for byte failures.
+The output retains the original allocation and changes only this palette word.
 
 To inspect or continue the edit, export the packed output with its edit package:
 

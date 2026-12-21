@@ -24,14 +24,17 @@ partition its physical bytes into image, palette, metadata or nontext spans.
 
 ## Raw uploads and shared palettes
 
-Qualified type-3 entries supply raw VRAM chunks. The original recorder at
-`SLUS_004.22@0x80162698` derives their destinations from the entry descriptor;
-the consumer at `0x80163378` submits only chunks whose complete rectangles fit.
-Skipped chunks remain preserved source bytes. The upload descriptor does not
-choose a texture depth, CLUT or game role.
+The type-3 recorder at `SLUS_004.22@0x80162698` divides the payload into
+32×32 little-endian VRAM words per chunk. Descriptor masks are `0x3F` for
+X, `0x1F` for Y and `0x3F` for row span, with 32-word coordinates. The
+consumer at `0x80163378` submits a chunk only when its whole rectangle fits
+in the 1024×512 word grid. Check `upload.skipped_chunks` before editing.
+In FIRST entry 6, only chunks 0 and 1 reach VRAM. Chunks 2 through 15 stay
+in the source grid and round trip without wrapping to the top of VRAM.
 
 Qualified type-0 palette entries declare RAM spans inside
-`0x80033800..0x80037000`. The original loader and sector-copy path at
+`0x80033800..0x80037000` with 32-byte alignment and length. The staging
+routine clears the four rows after this span. The original loader and sector-copy path at
 `SLUS_004.22@0x80162B08`, `0x801625E4` and `0x80162C14` connect entry bytes to
 their declared destinations. The staging routine at `0x8014E284` and pending
 upload consumer at `0x8014E22C` provide the conditional path to VRAM.
@@ -50,9 +53,9 @@ their payload coordinates and require an installed header.
 Each recognized root supplies image, palette, program and selection sections.
 The original selector at `SLUS_004.22@0x8014DC08` chooses image and program
 records independently and can skip the image upload. Nested image records use
-the codec dispatch at `0x8014E6D0`: mode 1 expands packed indices, mode 2 uses
-the bounded dictionary stream, and other modes submit raw words. Codec modes
-do not identify GPU texture depth. [Sprite selection](selection.md) defines
+the codec dispatch at `0x8014E6D0`. The header stores a 16-bit width in
+VRAM words, a 16-bit height and a 32-bit codec mode. The GPU texture
+depth comes from the draw command. [Sprite selection](selection.md) defines
 the caller-supplied root, selector and image-skip conditions.
 
 `stream-request`, `root-selection`, `image-stage`, `palette-stage` and
@@ -93,6 +96,44 @@ slot. `stage_palette` copies 32 words to both staging buffers for selectors
 then add facing to 24 for status mask `0x2080`, to 48 for `0x0800` and to
 28 when `0x801DB524` returns nonzero. Check each selector against the
 installed root before using it.
+
+### Image and bank compression
+
+Each root contains image, palette, program and selection sections in order.
+Image and palette tables use 32-bit relative offsets. Program tables use
+16-bit offsets. The first offset delimits each table, which may contain
+up to 256 indices. A standalone root starts at payload offset zero with
+image-table offset `0x10`. Check `root-installation` for its installation
+conditions. The palette reader at `0x80166C48` copies 32 words per selected
+record. Reaching higher color indices requires a separate source binding.
+
+Images fit within 1,024 VRAM words by 512 rows and a 1 MiB decoded bank.
+The tool preserves the header, bytes outside the consumed stream and any
+unconsumed tail. The next pointer alone cannot establish reusable capacity.
+
+- **Mode 1** uses [packed five-bit values](../src/packed.rs). The reader at
+  `0x8014E7F8` expands six values at bit positions 0, 5, 10, 16, 21 and 26 in
+  a little-endian word. The encoder preserves bits 15 and 31 and unused values.
+- **Mode 2** uses [LZSS](../src/lzss.rs). The reader at `0x8014E8FC` skips
+  a four-byte prefix and reads flags least-significant bit first. The 512-byte
+  dictionary starts at `0x1EE`. Only offsets below the starting cursor hold
+  initialized zeroes. The decoder rejects reads from unwritten entries.
+  The encoder preserves the prefix and any final-reference bytes written
+  beyond the declared image size.
+- **Other modes** submit raw words. Each PNG sample still represents one byte.
+
+The outer bank stream has a six-byte header and an `0xFF` terminator.
+The decoded size must match the header's first word and fit within 1 MiB.
+Forward copies at `0x801642F4` can overlap. A reference before the output
+start is invalid. The loader reads 1,024-byte blocks and the terminator
+must be in the final block. The encoder preserves the original consumed
+length by splitting literal runs where necessary. If the new encoding cannot
+fit exactly, packing fails. Unchanged streams keep their original bytes.
+
+For a raw three-root example, see BPLU349 entry 0. The type-0 dispatcher
+at `0x801622A8` selects `0x801625E4`, which copies sectors through
+`0x80162C14`. The package exposes `sprite.json` and the indexed planes
+directly. There is no outer stream or `decoded.bin`.
 
 ## Encounter selection
 
@@ -157,7 +198,8 @@ or START strip supplies them.
 
 Use `sprite-definition` and `resident-group` records together. Check the
 active base, page, optional V correction, palette selector and subsequent
-uploads. Unresolved programs remain visible and read-only.
+uploads. The definition lookup selects the first matching ID. Its page,
+V offset, depth and CLUT fields can change independently of the group.
 [Sprite selection](selection.md) describes the lookup.
 [Composition](composition.md) requires explicit draw context.
 
@@ -165,27 +207,29 @@ uploads. Unresolved programs remain visible and read-only.
 
 Qualified `SHOP.EMI` entry 8 and `START.EMI` entry 9 contain icon data alongside
 producer code. Their separate source identities retain the palette and three
-frame spans described by the [save-icon owner](../src/save_icon.rs). The original
-producer at each payload's `0x801EF27C` copies these bytes into an `SC` save
-header. A host-directed START call and a memory-card directory read qualify
-the frame data on disposable saves. They leave the normal save sequence
-and BIOS animation timing open. The emulator owns save operations.
+frame spans described by the [save-icon owner](../src/save_icon.rs). The header
+routine at `0x801EF27C` copies the palette and frame bytes into an `SC`
+header. SHOP states 10 and 14 reach the writer on a successful open.
+START calls the card reader and contains a separate copy of the producer.
+Editing START alone leaves the SHOP output unchanged. A host-directed
+START call and a directory read qualify the frame layout. BIOS playback
+timing requires a separate observation.
 
-The catalog tracks executable consumers separately from stored art.
-`LOGO/CAPCOM30.STR` belongs to the media workflow. The qualified US tree
-lacks the European `WARNING.EMI` name and exact 153,600-byte entry layout.
-An equivalent embedded or generated screen would need its own evidence.
-Use [graphics discovery](graphics.md) to distinguish indexed uploads, direct
-color, generated pages and framebuffer copies.
+The complete US inventory lacks the European `WARNING.EMI` name and exact
+153,600-byte entry layout. The boot path starts SLUS, calls LOGO, clears
+VRAM and loads FIRST, GAME and DEMO. Reset restarts at FIRST. For the
+movie and audio streams, follow the [sector records](catalog.md#xa-and-video-sectors).
 
-The original helper at `SLUS_004.22@0x8014D54C` copies bytes through the selected
-program pointer. That copy does not identify generated texels. Runtime-generated
-texture producers require their own source, destination and consumer chain;
-unknown producers stay unresolved. A RAM or VRAM capture alone establishes
-captured contents, not the producer, physical source, upload history or complete
-inverse edit. Constructing a draw packet also does not generate its sampled
-texture bytes.
+## Generated and copied pixels
 
-Full support remains incomplete while required source paths, dependencies,
-packing operations or runtime observations are unresolved. Preserving unknown
-bytes and successfully reconstructing an archive do not close those gaps.
+Trace a sampled rectangle to its last completed writer. A move depends
+on its source rectangle at the time of the transfer. A skipped move retains
+the previous destination. A generated page depends on the producer, its
+input parameters and the drawing path. Use the [effects guide](graphics.md#battle-and-effects)
+to find the stored parameters for a particular branch. A packet constructor
+or an isolated VRAM capture cannot establish those inputs alone.
+
+Coverage checks the source and dependency graph. Verification compares
+the intended and actual bytes and decoded views. Inspect rendered examples
+separately for color, placement and timing. Neither automated check requires
+an emulator.

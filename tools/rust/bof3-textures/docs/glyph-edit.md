@@ -44,8 +44,9 @@ build/tools/rust/bof3-textures/release/bof3-textures verify out/textures/font-pa
 
 Proceed only when `edited_reconstruction.status` is `verified`,
 `unrelated_bytes.status` is `byte-identical`, and `byte_checks_passed` is `true`.
-Exit 1 is expected while graphics acceptance is incomplete, but can also
-accompany failed byte checks.
+This run covers only FIRST. Verification exits 1 because the rest of the
+US tree is outside the package. The same status also covers byte failures.
+
 For CLUT `0x7800`, index 1 selects word 1 of FIRST entry 8. Other palette selectors
 and drawing states can change the appearance of the same edited indices.
 

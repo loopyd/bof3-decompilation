@@ -61,8 +61,8 @@ build/tools/rust/bof3-textures/release/bof3-textures verify out/textures/terrain
 
 Require `edited_reconstruction.status` to be `verified`,
 `unrelated_bytes.status` to be `byte-identical`, and `byte_checks_passed` to be
-`true`. Verification still returns exit 1 while full graphics support is
-incomplete. Exit 1 can also report failed byte checks, so inspect these fields.
+`true`. This single-archive check exits 1 because it covers AREA024 alone.
+Inspect the three fields above to rule out byte failures.
 The edit must preserve every byte outside the selected texture and palette words.
 
 Reopen the packed output with its edit package to inspect the recovered words:
@@ -101,8 +101,9 @@ east-wall-release` to see the original offsets and their dependencies.
 
 Edit a record's `word` to change its packed surface selection. The
 [surface decoder](../src/area.rs) resolves the UV corners, page alternatives
-and CLUT. Some words select a 16×16 tile directly. Others reference four
-or eight coordinate bytes. Edits must keep coordinate reads within the
+and CLUT. When `word & 0xF00 == 0`, the low byte selects a 16×16 tile.
+Otherwise, the [coordinate table](catalog.md#terrain-and-object-records)
+supplies four or eight bytes. Edits must keep coordinate reads within the
 originally selected ranges. The packer checks the resulting references
 and rejects changes to protected data or to the set of selected records.
 

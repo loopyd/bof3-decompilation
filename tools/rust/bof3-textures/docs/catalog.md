@@ -119,10 +119,10 @@ address `0x80181B1A`.
 
 Query `--category field-character --dependency party-record` for these banks,
 or add `--records` for their stored images, palettes, programs and cells.
-Record edges refer to their physical parent; the parent retains the GAME,
-EXE and default-name dependencies. Missing source captures remain unresolved.
-The field consumer establishes a conditional association. Use `battle_request`
-for BPLCHAR loads. Use `area-actor`, `encounter-formation` and
+Record edges refer to their physical parent. Follow the parent's GAME,
+EXE and default-name dependencies in the full index. A single archive can
+omit those sources. The field consumer establishes a conditional association.
+Use `battle_request` for BPLCHAR loads. Use `area-actor`, `encounter-formation` and
 `encounter-figure` for local actors, formation rows and battle templates.
 A `boss-call` records a reachable mode choice. Multiple choices can share
 one call address. `boss-mode` identifies the AREA, formation, request slot
@@ -272,12 +272,13 @@ start of the AREA surface payload. Each header halfword counts four-byte words.
 
 | Condition | Header offset | Byte offset from selected table | Coordinates |
 | --- | --- | --- | --- |
-| Bits 8 through 11 clear | None | None | Low byte selects a 16 by 16 tile |
+| Bits 8 through 11 clear | None | None | Bits 0 through 3 give the U tile and bits 4 through 7 the V tile. Multiply each by 16. |
 | Bit 11 clear, any of bits 8 through 10 set | `4 + 4 * s` | `4 * (word & 255)` | Bytes 3 and 2 give U and V. Add bytes 1 and 0 for the opposite corner. |
 | Bit 11 set | `6 + 4 * s` | `8 * (word & 2047)` | Read UV pairs at byte indices (3,2), (1,0), (7,6), (5,4). |
 
-Apply the permutations for bits 18, 16 and 17 in that order. The packet
-stores the low byte of each component. Bit 31 selects 4-bit indices when
+Bit 15 controls semi-transparency. Apply the permutations for bits 18,
+16 and 17 in that order. The packet stores the low byte of each component.
+Bit 31 selects 4-bit indices when
 set and 8-bit indices when clear. GPU types 1 and 2 use the alternate page
 encoding. The reader writes one 40-byte packet per requested copy and skips
 packet writes for a nonpositive count.
@@ -325,8 +326,8 @@ two selectors as a pair or keep them in place. Preserve both steps.
 
 An unresolved span has `decode: unresolved-program` and
 `pack: preservation-only`. Inspect its `animation-reference` reason before
-editing neighboring data. Unknown RAM references can also leave
-`shared-program-impact` unresolved. Coverage counts each shipped copy.
+editing neighboring data. An unresolved program or `shared-program-impact`
+dependency blocks strict coverage. Coverage counts each shipped copy.
 
 Qualified original US EMI types 6, 7, 8 and 10 have the physical kind
 `audio-owned-container`, with storage `vab-header`, `vab-body`,
