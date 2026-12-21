@@ -108,7 +108,12 @@ def _expanded_arguments(before, after):
     }
 
 
-def literal_operands(before: tuple[str, ...], after: tuple[str, ...]) -> set[str]:
+def literal_operands(
+    before: tuple[str, ...],
+    after: tuple[str, ...],
+    *,
+    condition_continues: bool = False,
+) -> set[str]:
     """Track literal operands around substituted expressions."""
     names = set()
     callee = direct_call_name(before)
@@ -225,9 +230,19 @@ def literal_operands(before: tuple[str, ...], after: tuple[str, ...]) -> set[str
             and before[i + 1 : i + 2] in (("]",), ("&",), ("|",), (";",), (")",))
         ):
             names.add(name)
-    # The prefix and suffix already match exactly. Attribute only the
-    # argument inside this expansion, even if the suffix also uses it.
     if end > start + 1 and expression_end(replacement, 0) == len(replacement):
+        if (
+            replacement[0] == "("
+            and (
+                (start == 2 and condition_continues)
+                or (start == 4 and before[:2] == ("if", "("))
+            )
+            and before[start - 1] == "=="
+            and before[end:] == (")", "{")
+            and before[start - 2].isidentifier()
+            and before.count(before[start - 2]) == after.count(before[start - 2]) == 1
+        ):
+            names.add(before[start - 2])
         for name in literal_arguments(" ".join(before[start:end])):
             if replacement.count(name) == 1:
                 i = replacement.index(name)

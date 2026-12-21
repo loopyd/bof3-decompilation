@@ -207,7 +207,16 @@ def _expanded_occurrences(source_lines, located, tokens, selected):
             after = c_preprocessing_tokens(fragment)
             if before == after:
                 continue
-            literal = literal_operands(before, after)
+            continued = False
+            if line > 1 and before[1:2] == ("==",):
+                previous = c_preprocessing_tokens(source_lines[line - 2])
+                continued = (
+                    previous[:2] == ("if", "(")
+                    and previous[-1:] in (("&&",), ("||",))
+                    and previous
+                    == c_preprocessing_tokens("".join(located.get(line - 1, ())))
+                )
+            literal = literal_operands(before, after, condition_continues=continued)
         unattributed.extend((line, name) for name in sorted(set(names) - literal))
     return unattributed, counts
 
