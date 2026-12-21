@@ -382,4 +382,4 @@ def test_payload_resolves_referenced_psyq_declarations(
     assert "extern void SetDrawMode(DR_MODE *p" in payload.context
     assert "s32 GetGraphType(void);" in payload.context
     assert "void appendRenderPrim(u32 ot_index, u32 primitive_size);" in payload.context
-    assert "void func_801AEBA0(s16 arg0, s16 arg1, s16 arg2" in payload.context
+    assert "void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2" in payload.context
