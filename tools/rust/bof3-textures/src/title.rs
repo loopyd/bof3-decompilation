@@ -165,6 +165,50 @@ pub struct Draw {
     pub translucent: bool,
 }
 
+pub fn start_labels(slots: [u8; 2], fading: bool, shades: [u8; 2]) -> Result<Vec<Draw>> {
+    if slots.iter().any(|&s| s > 3) {
+        return Err(invalid());
+    }
+    let has_save = slots.contains(&0);
+    let mut draws = Vec::with_capacity(4);
+    for (selector, at, width) in [
+        (0, [96, if has_save { 80 } else { 96 }], 128),
+        (1, [92, 112], 144),
+    ] {
+        if selector == 1 && !has_save {
+            break;
+        }
+        let shade = shades[usize::from(selector)];
+        let label = Draw {
+            selector,
+            tile: Tile {
+                page: 0x2e,
+                clut: Some(0x78c2),
+                uv: [0, selector * 16],
+                size: [width, 16],
+                consumer: 0x801e6e18,
+            },
+            at,
+            layer: 1,
+            shade,
+            translucent: fading,
+        };
+        if fading {
+            draws.push(Draw {
+                tile: Tile {
+                    page: 0x4e,
+                    clut: Some(0x7ac0),
+                    ..label.tile
+                },
+                shade: shade.wrapping_mul(2),
+                ..label
+            });
+        }
+        draws.push(label);
+    }
+    Ok(draws)
+}
+
 fn draw(data: &[u8], selector: u8, shade: u8, translucent: bool, scroll: i16) -> Result<Draw> {
     let at = match selector {
         11..=14 => [320 - scroll + 255 * i16::from(selector - 11), 24],
@@ -344,6 +388,113 @@ const LOGO: &str = "SCENA16 requests AREA004 at 0x801F6CF8 and 0x801F757C. 0x801
 const CARRY: &str = "After AREA004#14, neither AREA031 nor AREA002 replaces page 0x9d. A submitted selector 10 in AREA002 uses its newly staged row 494 from #11. In AREA004 it uses #12. AREA031 skips the draw.";
 const STAGE: &str = "0x8014E284 stages 32 rows after the ready poll. GAME#1 signals upload at 0x801D0CEC. Changed AREA requests stage at GAME#0 0x8019FBFC and signal at 0x8019FC0C. Apply later fades to the active words.";
 
+const START: &str = "BIN/ETC/START.EMI";
+const LABEL: &str = "GAME#1 0x801D102C installs 0x80196F78. GAME#0 requests START at 0x80197004 and stages at 0x8019702C. Both labels use START#5 at (896,0), START#6 at (32,483). A skipped load retains the incoming page and colors. No completed menu follows an interrupted load.";
+const FADE: &str = "The title opens input after DEMO staging and clears the gate before SCENA16. START keeps DEMO#7 at (0,491). 0x801E42E4 and 0x801E435C subtract with twice the shade, then add the label. 0x801E442C and 0x801E4614 omit the subtraction and draw opaque.";
+const SLOTS: &str = "0x801E7348 returns two card results. If either is zero draw NEW GAME at (96,80) and LOAD GAME at (92,112). Otherwise draw only NEW GAME at (96,96).";
+
+fn labels(resources: &mut [Resource], records: &mut [Record], title: &Pages) -> Result<()> {
+    use crate::residency::Load;
+    let sheet = entry(resources, START, 5)?;
+    let base = entry(resources, START, 6)?;
+    let code = entry(resources, START, 8)?;
+    let fade = entry(resources, DEMO, 7)?;
+    let game = entry(resources, GAME, 0)?;
+    if [sheet, base, code].iter().any(|&i| {
+        resources[i]
+            .transfer
+            .as_ref()
+            .is_none_or(|t| t.slot != 616 || t.admitted_with_flag_20)
+    }) {
+        return Err(invalid());
+    }
+    for mode in [
+        Load::Bypassed,
+        Load::AudioOnly,
+        Load::Interrupted,
+        Load::Completed,
+    ] {
+        let mut pages = title.clone();
+        for (i, r) in resources
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| r.source == START)
+        {
+            pages.install(i, r, mode)?;
+        }
+        let (image, palette) = match mode {
+            Load::Completed => {
+                pages.stage(0x78c0, 256)?;
+                pages.stage(0x7ac0, 256)?;
+                (Some(sheet), Some(base))
+            }
+            Load::Interrupted => (None, title.active(0x78c2, 16)),
+            _ => (title.page(0x2e), title.active(0x78c2, 16)),
+        };
+        if pages.page(0x2e) != image
+            || pages.page(0x4e) != image
+            || pages.active(0x78c2, 16) != palette
+            || pages.active(0x7ac0, 16) != Some(fade)
+        {
+            return Err(invalid());
+        }
+    }
+    let consumer = resources[code].id.clone();
+    let owner = resources[game].id.clone();
+    let image = resources[sheet].id.clone();
+    let colors = resources[base].id.clone();
+    let mask = resources[fade].id.clone();
+    let palettes = [
+        Dependency::verified("palette", &colors, LABEL),
+        Dependency::verified("palette", &mask, FADE),
+    ];
+    let mut seen = [false; 2];
+    for r in records.iter_mut().filter(|r| r.kind == "start-label") {
+        let Some(Binding::InterfaceSprite {
+            selector: Some(n @ 0..=1),
+            ..
+        }) = r.binding.as_deref()
+        else {
+            return Err(invalid());
+        };
+        if r.parent != image || std::mem::replace(&mut seen[usize::from(*n)], true) {
+            return Err(invalid());
+        }
+        r.evidence_status = "consumer-qualified".into();
+        r.evidence.extend([
+            "START#8@0x801E4160,0x801E6D88:two-card-label-layout".into(),
+            "START#8@0x801E6E6C,0x801E6F24:fade-and-normal-passes".into(),
+        ]);
+        let mut links = palettes.to_vec();
+        links.push(Dependency::verified("texture-source", &image, LABEL));
+        links.push(Dependency::verified("label-selection", &consumer, SLOTS));
+        Dependency::resolve(&mut r.dependencies, links, &r.id)?;
+        resources[fade].uses.push(r.id.clone());
+    }
+    if !seen.into_iter().all(|v| v) {
+        return Err(invalid());
+    }
+    let mut links = palettes.to_vec();
+    links.push(Dependency::verified("texture-page", &consumer, LABEL));
+    Dependency::resolve(&mut resources[sheet].dependencies, links, &image)?;
+    Dependency::resolve(
+        &mut resources[base].dependencies,
+        vec![
+            Dependency::verified("consumer-selection", &consumer, SLOTS),
+            Dependency::verified("palette-stage", &owner, LABEL),
+        ],
+        &colors,
+    )?;
+    resources[fade]
+        .dependencies
+        .push(Dependency::verified("consumer-selection", &consumer, FADE));
+    resources[code].dependencies.extend(palettes);
+    resources[code]
+        .dependencies
+        .push(Dependency::verified("texture-source", &image, LABEL));
+    Ok(())
+}
+
 pub(crate) fn qualify(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
     let slus = executable(resources)?;
     let code = entry(resources, GAME, 1)?;
@@ -357,6 +508,7 @@ pub(crate) fn qualify(resources: &mut [Resource], records: &mut [Record]) -> Res
     let mut pages = Pages::new(&[])?;
     install(&mut pages, resources, FIRST)?;
     install(&mut pages, resources, DEMO)?;
+    labels(resources, records, &pages)?;
     if pages.active(0x7800, 256) != Some(base)
         || (484..=491).any(|row| pages.active(row << 6, 256) != Some(colors))
     {

@@ -67,15 +67,16 @@ impl Sprite {
 
 fn labels(parent: &Resource, source: &[u8]) -> Result<Vec<Record>> {
     let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-    for (selector, width) in [(0, 128), (1, 144)] {
+    for draw in crate::title::start_labels([0; 2], false, [128; 2])? {
+        let t = draw.tile;
         Sprite {
             kind: "start-label",
-            selector: Some(selector),
-            uv: [0, 16 * selector],
-            size: [width, 16],
-            page: 0x2e,
-            clut: 0x78c2,
-            consumer: 0x801e6e18,
+            selector: Some(draw.selector),
+            uv: t.uv,
+            size: t.size.map(|n| n as u8),
+            page: t.page,
+            clut: t.clut.ok_or_else(invalid)?,
+            consumer: t.consumer,
         }
         .add(&mut b, None)?;
     }

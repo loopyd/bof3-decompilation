@@ -995,6 +995,7 @@ pub fn build_from(
         crate::actors::associate(&mut resources, &mut records)?;
         shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;
+        crate::hud::qualify(&mut resources, &mut records)?;
         crate::battle_resident::associate(&mut resources, &mut records)?;
         crate::effect_dispatch::associate(&mut resources, &mut records)?;
         crate::effect_resident::associate(&mut resources, &mut records)?;
@@ -1004,7 +1005,6 @@ pub fn build_from(
         scenes.qualify(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
         crate::font::qualify(&mut resources, &mut records)?;
-        crate::hud::qualify(&mut resources, &mut records)?;
         crate::portrait::qualify(&mut resources, &mut records)?;
         crate::facility::qualify(&mut resources, &mut records)?;
         crate::fishing::qualify(&mut resources, &mut records)?;

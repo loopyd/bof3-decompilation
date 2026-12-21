@@ -192,7 +192,7 @@ const ATLASES: &[Atlas] = &[
             bits: 4,
             first_words: &[32],
             sha256: "6c7062b7a9cee41fc118beb533e53ab24393293fd416103241ea2a8bf4041ce7",
-            selection: "The label pass at 0x801E6F2C selects retail page 0x2e and CLUT (32,483). A separate pass selects row 491 and depends on earlier uploads.",
+            selection: "The pass at 0x801E6F2C selects page 0x2e and CLUT (32,483). The optional fade pass uses page 0x4e and the DEMO colors at (0,491).",
         }],
     },
     Atlas {
@@ -239,7 +239,7 @@ const ATLASES: &[Atlas] = &[
                 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
             ],
             sha256: "37f812d1c20e62e4ab5c6750aedc05f6590ad47caef8d5adba49945007b19290",
-            selection: "The return upload stages the strike sheet at X=896 with the common row 507. These are candidate subpalettes. Individual animation choices remain unresolved.",
+            selection: "Slot 3 restores row 507. Its upload at X=896 replaces the stone sheet and leaves the strike page at X=832 untouched.",
         }],
     },
     Atlas {
@@ -256,7 +256,7 @@ const ATLASES: &[Atlas] = &[
                 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
             ],
             sha256: "37f812d1c20e62e4ab5c6750aedc05f6590ad47caef8d5adba49945007b19290",
-            selection: "The return upload stages the strike sheet at X=832 with the common row 507. These are candidate subpalettes. Individual animation choices remain unresolved.",
+            selection: "Slot 4 restores the strike sheet at X=832. The draw selects one of the first six subpalettes from the active row 507 until another stage.",
         }],
     },
     Atlas {

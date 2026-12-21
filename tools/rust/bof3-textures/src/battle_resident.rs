@@ -440,6 +440,47 @@ fn validate_selection(group: u8, selectors: &[u8], cluts: &[u16]) -> Result<()> 
     Ok(())
 }
 
+fn writer_links(
+    writers: &mut BTreeMap<String, Vec<Dependency>>,
+    group: &Record,
+    links: &[Dependency],
+    returned_palette: &str,
+) -> Result<()> {
+    for edge in links {
+        let source = edge.target.as_ref().ok_or_else(invalid)?;
+        let kind = match edge.kind.as_str() {
+            "palette" | "palette-base" => "consumer-selection",
+            "texture-source" | "prior-page" | "replacement" => "texture-page",
+            _ => continue,
+        };
+        let back = writers.entry(source.clone()).or_default();
+        back.push(Dependency::verified(kind, &group.id, &edge.reason));
+        if kind != "texture-page" {
+            continue;
+        }
+        if edge.kind == "replacement" {
+            back.push(Dependency::verified("palette",returned_palette,
+                "Slot 3 restores row 507 but replaces only the menu sheet at X=896. It ends the stone draw and supplies no strike texels at X=832."));
+            continue;
+        }
+        for bank in links
+            .iter()
+            .filter(|d| matches!(d.kind.as_str(), "palette" | "palette-base"))
+        {
+            let id = bank.target.as_ref().ok_or_else(invalid)?;
+            let why = if bank.kind == "palette-base" {
+                "Slot 4 changes the base bank only. Until a copy publishes it, use the previous active CLUT."
+            } else if edge.kind == "prior-page" {
+                "If the strike load is skipped, X=832 retains this page. A draw still uses the active row 507."
+            } else {
+                &bank.reason
+            };
+            back.push(Dependency::verified("palette", id, why));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
     let mut archives = Archives::new();
     let mut banks = BTreeMap::new();
@@ -463,6 +504,8 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
     }
     let mut groups = BTreeSet::new();
     let mut uses = BTreeMap::<String, BTreeSet<String>>::new();
+    let returned_palette = resources[entry(resources, &archives, 3, 1)?].id.clone();
+    let mut writers = BTreeMap::new();
     let mut routes = residency::Routes::default();
     for r in records.iter() {
         if !banks.contains_key(&r.parent) {
@@ -483,6 +526,7 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
                 return Err(invalid());
             }
             let links = &proofs[&r.parent].linked[usize::from(*group)];
+            writer_links(&mut writers, r, links, &returned_palette)?;
             for d in links {
                 uses.entry(d.target.clone().ok_or_else(invalid)?)
                     .or_default()
@@ -506,13 +550,16 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
     }
     routes.apply(&banks, records)?;
     for r in resources {
+        if let Some(links) = writers.remove(&r.id) {
+            Dependency::resolve(&mut r.dependencies, links, &r.id)?;
+        }
         if let Some(consumers) = uses.remove(&r.id) {
             r.uses.extend(consumers);
             r.uses.sort();
             r.uses.dedup();
         }
     }
-    if !uses.is_empty() {
+    if !uses.is_empty() || !writers.is_empty() {
         return Err(invalid());
     }
     Ok(())
