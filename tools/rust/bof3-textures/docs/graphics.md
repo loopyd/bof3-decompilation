@@ -512,6 +512,22 @@ counter and the first wipe submission uses step one. After the lettering
 appears, pass the input word to `Stage::game_over_input` to gray the
 active rows 506 and 495. The base colors stay intact.
 
+In SCENA17 entry 0, `ending-advance` changes a glyph's horizontal
+advance. Check the whole roll with `ending::roll`. A change can shift
+every later glyph on a line, including its logo. The reader visits 16
+rows before testing the top row for the stop marker. The final visible
+logo follows that marker in the pointer table. The last offscreen row
+reads bytes from the next routine. These bytes and the pointers stay
+fixed. Edit the glyph pixels in entry 2 with the 4-bit index plane and
+the corresponding palette in entry 4.
+
+The logo uses `ending-clut`, V, width and height. Changing its width
+updates the advance. FIN uses entry 1, the 8-bit index plane and palette
+entry 3. Edit its X, Y, width and height through entry 0. Packing
+synchronizes the four callers. The ENDKANJI reload replaces the two
+font pages while FIN remains available. `ending::capture` takes a
+populated display buffer for the two direct-color background sprites.
+
 Follow `title-region`, `start-label`, `game-over-region`, `attract-logo`
 and `ending-fin` dependencies to the uploads active in that scene.
 The title, menu and attract sequence can use different writers. The

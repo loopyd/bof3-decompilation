@@ -1,8 +1,5 @@
-use std::collections::{BTreeMap, BTreeSet};
-
 use crate::{
     Error, Result,
-    area::bytes,
     catalog::Resource,
     record::{Binding, Builder, CoordinateSpace, Record},
     scene::{contains, link, palette_contains, tag},
@@ -11,7 +8,7 @@ use crate::{
 pub(crate) const TITLE: &str = "4085bb55d18007389e57c8400eeb51be7026e17a10b33af1ae8a5665d5d381af";
 const ATTRACT: &str = "6312b5a09f8b70a7e49a43d148782c0bb628ea5ef6101e9a10c353eadbad943c";
 pub(crate) const OVER: &str = "e710c6385f1d0ac56278b378959b71374582f21b174c8c4e8997b785ac250af7";
-const END: &str = "6dccc9fc2ed4c4ab046258098b6ccdfbb69e78e06aa3331ce661153235ea3f2f";
+pub(crate) const END: &str = "6dccc9fc2ed4c4ab046258098b6ccdfbb69e78e06aa3331ce661153235ea3f2f";
 
 fn invalid() -> Error {
     Error::Invalid("unexpected US system screen selector or texture layout".into())
@@ -30,103 +27,15 @@ pub(crate) fn region(
     if kind == "ending-glyph" {
         tag(&mut record.categories, "font");
     }
-    record.pack = "preservation-only".into();
+    record.pack = if kind == "ending-lookahead" {
+        "fixed-offscreen-code-and-pointers-verified"
+    } else {
+        "screen-parent-operands-verified"
+    }
+    .into();
     record.evidence_status = "conditional".into();
     record.binding = Some(Box::new(binding));
     Ok(())
-}
-
-fn credit_glyphs(source: &[u8]) -> Result<BTreeMap<u8, BTreeSet<u16>>> {
-    let mut glyphs = BTreeMap::<u8, BTreeSet<u16>>::new();
-    for offset in (0x2c1c..=0x3180).step_by(4) {
-        let address = u32::from_le_bytes(bytes(source, offset, 4)?.try_into().unwrap());
-        if address == u32::MAX {
-            return Ok(glyphs);
-        }
-        if address == 0 {
-            continue;
-        }
-        let start = address.checked_sub(0x801f6c00).ok_or_else(invalid)? as usize;
-        let mut line = source
-            .get(start..0xb14)
-            .ok_or_else(invalid)?
-            .iter()
-            .copied();
-        let mut clut = 0x7b80;
-        loop {
-            let index = match line.next().ok_or_else(invalid)? {
-                0 => break,
-                b' ' | b'@' => continue,
-                b'!' => {
-                    clut = 0x7b80
-                        | u16::from(line.next().ok_or_else(invalid)?.wrapping_sub(b'0') & 63);
-                    continue;
-                }
-                b'#' => line.next().ok_or_else(invalid)?.wrapping_add(4),
-                ch @ b'A'..=b'Z' => ch - b'A',
-                ch => ch.wrapping_sub(0x47),
-            };
-            if index >= 64 {
-                return Err(invalid());
-            }
-            glyphs.entry(index).or_default().insert(clut);
-        }
-    }
-    Err(invalid())
-}
-
-fn ending(b: &mut Builder<'_>, source: &[u8]) -> Result<()> {
-    for (selector, cluts) in credit_glyphs(source)? {
-        let offset = 0x2bdc + usize::from(selector);
-        region(
-            b,
-            "ending-glyph",
-            offset,
-            1,
-            Binding::ScreenRegion {
-                selector,
-                uv: [selector << 4, selector & 0xf0],
-                size: [16, 16],
-                position: None,
-                page: 0x3f,
-                cluts: cluts.into_iter().collect(),
-                advance: Some(source[offset]),
-                consumer: 0x801f90bc,
-            },
-        )?;
-    }
-    region(
-        b,
-        "ending-logo",
-        0x91a0 - 0x6c00,
-        4,
-        Binding::ScreenRegion {
-            selector: b'@',
-            uv: [0, 64],
-            size: [88, 18],
-            position: None,
-            page: 0x3f,
-            cluts: vec![0x7b85],
-            advance: Some(88),
-            consumer: 0x801f9160,
-        },
-    )?;
-    region(
-        b,
-        "ending-fin",
-        0x9070 - 0x6c00,
-        4,
-        Binding::ScreenRegion {
-            selector: 0,
-            uv: [0, 0],
-            size: [64, 32],
-            position: None,
-            page: 0xbd,
-            cluts: vec![0x7b40],
-            advance: None,
-            consumer: 0x801f8fac,
-        },
-    )
 }
 
 pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
@@ -143,13 +52,15 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
     tag(&mut parent.categories, "system-screen");
     parent.kind = "screen-logic".into();
     parent.storage = "screen-code-and-tables".into();
-    parent.decode = "partial-screen-regions".into();
     parent.evidence.push(request.into());
     if hash == TITLE {
         crate::title::configure(parent, source)?;
     }
     if hash == OVER {
         crate::loss::configure(parent, source)?;
+    }
+    if hash == END {
+        crate::ending::configure(parent, source)?;
     }
     if hash == ATTRACT {
         parent.decode = "attract-controller-verified".into();
@@ -160,7 +71,8 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
         TITLE => crate::title::records(&mut builder, source)?,
         ATTRACT => (),
         OVER => crate::loss::records(&mut builder, source)?,
-        _ => ending(&mut builder, source)?,
+        END => crate::ending::records(&mut builder, source)?,
+        _ => return Err(invalid()),
     }
     Ok(builder.finish())
 }

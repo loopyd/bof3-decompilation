@@ -30,6 +30,7 @@ pub mod effect_packet;
 pub mod effect_resident;
 mod effects;
 pub mod encounter;
+pub mod ending;
 pub mod environment;
 pub mod error;
 pub mod facility;

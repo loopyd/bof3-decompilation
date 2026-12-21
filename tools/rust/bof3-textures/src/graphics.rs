@@ -72,6 +72,8 @@ pub enum Field {
     ScreenWidth,
     ScreenHeight,
     ScreenRow,
+    EndingAdvance,
+    EndingClut,
     FishingWidth,
     FishingHeight,
     FishingRow,
@@ -90,6 +92,7 @@ impl Field {
             | Self::ScreenWidth
             | Self::ScreenHeight
             | Self::ScreenRow
+            | Self::EndingClut
             | Self::FishingWidth
             | Self::FishingHeight
             | Self::FishingRow
@@ -240,6 +243,7 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     crate::casino::validate(resource, bytes)?;
     crate::title::validate(resource, bytes)?;
     crate::loss::validate(resource, bytes)?;
+    crate::ending::validate(resource, bytes)?;
     crate::fishing::validate(resource, bytes)?;
     let layout = &resource.graphics;
     Ok(Document {
@@ -289,6 +293,7 @@ pub fn encode(resource: &Resource, original: &[u8], document: &Document) -> Resu
         choice.write(&mut bytes, *edit)?;
     }
     crate::loss::synchronize(resource, &mut bytes)?;
+    crate::ending::synchronize(resource, &mut bytes)?;
     if resource.kind == "battle-logic" {
         for i in 0..9 {
             crate::effect_packet::badge(&bytes, i, 8)?;

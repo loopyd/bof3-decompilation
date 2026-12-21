@@ -160,6 +160,12 @@ pub enum Binding {
         index: u8,
         uv: [u8; 2],
     },
+    EndingLookahead {
+        address: u32,
+        selectors: Vec<u8>,
+        advances: Vec<u8>,
+        y: i16,
+    },
     GameOverPose {
         count: u8,
         slot: u8,
@@ -518,6 +524,7 @@ impl<'a> Builder<'a> {
             "ending-glyph" => "SCENA17#0@0x801F91F0,0x801F97DC:credit-selector-and-advance".into(),
             "ending-logo" => "SCENA17#0@0x801F9160:credit-logo".into(),
             "ending-fin" => "SCENA17#0@0x801F8FAC:closing-label".into(),
+            "ending-lookahead" => "SCENA17#0@0x801F93C8:offscreen-final-row".into(),
             "casino-card" | "casino-back" => "BIN/ETC/COMMU02.EMI#8@0x801D2CF8:card-sprite".into(),
             "casino-blank" => "COMMU02#0:unselected-sheet-border-at-96-40".into(),
             "casino-window" => "0x801D875C,0x801DAE88:alternate-window".into(),

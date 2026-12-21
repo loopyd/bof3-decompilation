@@ -228,6 +228,7 @@ pub fn interpretation_hash() -> String {
             include_str!("minigame.rs"),
             include_str!("screen.rs"),
             include_str!("loss.rs"),
+            include_str!("ending.rs"),
             include_str!("title.rs"),
             include_str!("hud.rs"),
             include_str!("portrait.rs"),
@@ -1003,6 +1004,7 @@ pub fn build_from(
         crate::casino::qualify(&mut resources, &mut records)?;
         crate::title::qualify(&mut resources, &mut records)?;
         crate::loss::qualify(&mut resources, &mut records)?;
+        crate::ending::qualify(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),
