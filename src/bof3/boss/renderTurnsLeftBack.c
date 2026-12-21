@@ -33,8 +33,8 @@ extern int sprintf(char* buffer, const char* format, ...);
  * run drawer 0x8014F800 taking two more arguments with the run pointer on the
  * stack, and the shared helper 0x801E5988. */
 extern void func_801D8270(s16 arg0, s16 arg1);
-extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
-extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3); /* @source 0x8014FF0C */
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 /* @source 0x800C3088

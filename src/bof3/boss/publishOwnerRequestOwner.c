@@ -2,7 +2,7 @@
 
 void func_800AC844(s32 arg0);
 u8  *func_800AC754(s32 arg0);
-void selectActiveWorkSequence(s32 arg0);
+void selectActiveWorkSequence(s32 arg0); /* @source 0x8014D6B8 */
 void func_800AC934(s32 arg0);
 
 /* Scratchpad work-record cursor: the record loaded through func_800AC754 is

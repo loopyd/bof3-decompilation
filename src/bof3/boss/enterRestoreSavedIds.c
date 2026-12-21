@@ -25,6 +25,7 @@ extern u8 D_80144F5D[];
  * this target carries them, so no target-map row is added. */
 extern u8 D_801FE4E4;  /* @source 0x801FE4E4 @kind unknown */
 extern u8 D_801FE4EC[]; /* @source 0x801FE4EC @kind unknown */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 
 /* @source 0x800C2680
  * @behavior Second of the three handlers this overlay's installer

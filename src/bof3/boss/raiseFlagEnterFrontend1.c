@@ -1,6 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u16 battleFlagsState;
+extern u16 battleFlagsState; /* @source 0x801462E8 */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 
 /* @source 0x800C1C3C
  * @behavior Raises bit 0x2 of the shared battle flag halfword at 0x801462E8,

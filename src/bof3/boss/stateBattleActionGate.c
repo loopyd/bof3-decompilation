@@ -3,7 +3,7 @@
 /* Shared battle mode byte the main program publishes at 0x801462EA: the battle
  * overlays of this archive family read it as the current mode, and the overlay
  * handlers test it against 0x10. */
-extern u8 battleModeState; /* @source 0x801462EA @kind unknown */
+extern u8 battleModeIndex; /* @source 0x801462EA @kind unknown */
 
 /* Shared battle flag byte four above the battle flag halfword 0x801462E8; the
  * sibling lifts of this overlay test its bits 0x1, 0x2, 0x10 and 0x20 and
@@ -47,7 +47,7 @@ void startFrontendAction(s32 action); /* @source 0x80150224 */
 void stateBattleActionGate(void) {
   u8 *flags;
 
-  if (battleModeState == 0x10u) {
+  if (battleModeIndex == 0x10u) {
     if ((battlePhaseFlagState & 0x1u) != 0 && (battlePhaseFlagState & 0x2u) == 0) {
       battleActionModeState = 0;
       D_8014864C = 2;

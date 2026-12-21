@@ -24,7 +24,7 @@ extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
  * 0x801EEEDC declare the same zero-extended byte prototype, and every one of
  * those sites tests only the returned byte, so its role stays address-anchored
  * and no map row is added here. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x800C1A84
  * @behavior Step handler of this overlay work state machine: it publishes word

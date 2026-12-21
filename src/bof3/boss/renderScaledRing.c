@@ -25,6 +25,7 @@ extern void seedTrianglePrimitive(void *primitive); /* @source 0x8017A97C */
  * right twelve to undo. */
 extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* @source 0x800C236C
  * @behavior Overlay renderer at 0x800C236C, called by shrinkScaleHandOff with

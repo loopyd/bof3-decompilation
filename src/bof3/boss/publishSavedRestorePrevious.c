@@ -21,7 +21,7 @@ extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
  * undefined_funcs_auto.txt. The AREA030 lifts declare this one-argument form
  * for the same address, and those call sites pass small selectors into it;
  * this body passes 2 and discards the result. */
-void selectActiveWorkSequence(s32 arg0);
+void selectActiveWorkSequence(s32 arg0); /* @source 0x8014D6B8 */
 
 /* @source 0x800C1A54
  * @behavior Step handler of this overlay work state machine: reads the active

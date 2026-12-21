@@ -9,3 +9,5 @@ noopStub = 0x800C1928;
 selectFlaggedContext = 0x800C1930;
 callOwnerRecordHead = 0x800C1988;
 resourceStepData = 0x800C19A8;
+battleFrontHookState = 0x801463A4;
+battleFrontendHookState = 0x801463A8;

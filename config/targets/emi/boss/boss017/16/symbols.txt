@@ -13,4 +13,7 @@ noopStub = 0x800C19FC;
 initProgressFlagBit = 0x800C1A04;
 callOwnerRecordFlag = 0x800C1A50;
 workStepPointerTable = 0x800C1A70;
+battleFrontHookState = 0x801463A4;
+battleFrontendHookState = 0x801463A8;
 advanceFrontWorkSequence = 0x8014D978;
+battleCurrentEnemyWork = 0x801EB4E8;

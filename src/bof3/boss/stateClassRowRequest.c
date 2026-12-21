@@ -14,7 +14,7 @@ extern u8 enemyClassIdTable[]; /* @source 0x801EB710 @kind unknown */
 
 /* Main-executable resource request helper: the sibling boss lifts of this family
  * declare the same prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 extern void queueUnprojectedActiveWork(void); /* @source 0x8014D4E0 */
 

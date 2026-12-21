@@ -10,7 +10,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Main-executable resource request helper at 0x8014D6B8: the sibling boss lifts
  * of this family declare the same prototype and pass a resource id. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Shared main-program helpers this boss archive family runs after the resource
  * request; both take no arguments and this payload discards any result. */

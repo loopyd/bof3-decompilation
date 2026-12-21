@@ -17,7 +17,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
  * the width belongs to this use site. This payload's regenerated
  * undefined_funcs list still carries the sampleMapHeight row, so the callee needs
  * no target map row. */
-extern s32 sampleMapHeight(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* @source 0x800C1FA8
  * @behavior Per-frame field integrator of this payload's work state machine: it

@@ -19,4 +19,7 @@ noopStub2 = 0x800C1AC0;
 initModeFlagBit = 0x800C1AC8;
 noopHandler8 = 0x800C1B14;
 tableStateDispatchRow = 0x800C1B1C;
+battleFrontHookState = 0x801463A4;
+battleFrontendHookState = 0x801463A8;
 advanceFrontWorkSequence = 0x8014D978;
+battleCurrentEnemyWork = 0x801EB4E8;

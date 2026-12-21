@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 battleActionModeState;
+extern u8 battleActionModeState; /* @source 0x80146375 */
 
 /* @source 0x800C19C4
  * @behavior Overlay handler: writes zero to the shared battle state byte at
