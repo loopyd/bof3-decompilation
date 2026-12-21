@@ -41,7 +41,7 @@ extern u8 entryHeightThresholdTable[];
  * argument register, so the incoming $a0-$a2 still travel through this call;
  * the no-argument form is kept for that reason.
  */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 8019601C */
 
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword. The

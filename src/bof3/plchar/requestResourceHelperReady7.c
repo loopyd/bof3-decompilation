@@ -11,12 +11,12 @@ extern u8* D_1F800044;
  * declare the same prototype. The original keeps only the returned byte as the
  * ready test, so the declared return type is that byte.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Shared main-executable resource request helper; the sibling world, boss and
  * bmagic lifts declare the same prototype and pass a resource id.
  */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 8014D6B8 */
 
 /* @source 0x801CFE58
  * @behavior Work-step handler of the scratch work object published at the

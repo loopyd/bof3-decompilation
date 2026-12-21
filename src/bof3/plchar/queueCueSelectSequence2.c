@@ -15,7 +15,7 @@ extern u8* D_1F800044;
  * issues in the call's own delay slot. Splat binds its address through this
  * target's generated undefined_funcs_auto.txt, and the remaining asm rows of
  * this payload reference it too. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * original passes the sequence ((work byte 8 - 1) / 2 + 0x42) truncated to a

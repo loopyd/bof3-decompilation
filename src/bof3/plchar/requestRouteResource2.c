@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * lifts of this target declare the same prototype and hand it the resource id
  * the record wants next.
  */
-extern void selectActiveWorkSequence(s32 arg0);
+extern void selectActiveWorkSequence(s32 arg0); /* @source 8014D6B8 */
 
 /* Shared main-executable resource request helper with a resource id and a
  * count. The shipped body masks its first argument with 0x80 and the AREA030

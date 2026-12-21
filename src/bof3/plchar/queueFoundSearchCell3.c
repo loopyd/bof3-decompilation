@@ -50,11 +50,11 @@ extern u8 D_80143FD2[];
  * handlers of PLP012, PLP015, PLP025 and PLP247 declare the same prototype and
  * pass cue ids of the same kind: a work halfword plus 0x100 here, 0x10B here.
  */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* Readiness poll helper of the shared main executable, outside this payload.
  * This body calls it last on every path and discards the returned byte. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* No-argument slot search of the shared EXE image, outside this payload: it
  * projects the same active work area with the undoubled offsets of

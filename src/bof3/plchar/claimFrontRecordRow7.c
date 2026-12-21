@@ -26,7 +26,7 @@ extern u8 frontEntryHandlerState[];
  * the work byte and only then compares that byte, so this overlay sees the
  * byte-wide return type.
  */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 8019601C */
 
 /* Shared update helper of the shared EXE image, outside this payload. This
  * body calls it on every entry and discards any result. */
@@ -35,7 +35,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the
  * cue id in a whole word, the call passing the work halfword 0x2C biased by
  * 0x100 without narrowing or masking it. */
-void queueFrontendCue(u32 cue_id);
+void queueFrontendCue(u32 cue_id); /* @source 8015DF18 */
 
 /* @source 0x801CE820
  * @behavior Overlay step of the front-end work object read through the

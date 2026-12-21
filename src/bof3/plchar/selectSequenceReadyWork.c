@@ -24,7 +24,7 @@ extern u8 D_80143FD2[];
  * and the battle and bmagic lifts declare the same prototype. The original
  * keeps only the returned byte as the ready test.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Work-sequence selector of the shared EXE image; the exact step at 0x801D0484
  * of this target declares the same prototype and passes the same sequence byte.
@@ -34,7 +34,7 @@ extern u32 func_8014D8D4(u8 sequence);
 /* Cue dispatcher of the shared EXE image; the exact PLP015 lift at 0x801CF91C
  * declares the same prototype and passes the same kind of cue id.
  */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* @source 0x801D04F0
  * @behavior Work byte 3 == 1 step of this overlay, the second handler of the

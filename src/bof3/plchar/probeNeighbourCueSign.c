@@ -27,7 +27,7 @@ extern u8 checkProjectedMapCodes(
  * of this payload declares the same word argument and passes the same
  * expression.
  */
-extern void queueFrontendCue(u32 arg0);
+extern void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * original passes the sequence ((work byte 8 - 1) / 2 + 0x42) truncated to a

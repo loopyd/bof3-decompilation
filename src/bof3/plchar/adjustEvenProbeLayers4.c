@@ -75,7 +75,7 @@ u32 func_8014D8D4(u8 arg0);
 /* Shared main-executable cue request helper; the bmagic and ui lifts declare the
  * same single-argument prototype and pass a cue id, and this body passes the
  * work halfword 0x2C with 0x100 set. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* @source 0x801CEC78
  * @behavior Work-step handler of the front-end work object read through the

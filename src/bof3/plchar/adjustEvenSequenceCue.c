@@ -21,7 +21,7 @@ extern u8 frontEntryHandlerState[];
 /* Shared EXE-side cue dispatcher. The original widens the record's unsigned
  * halfword at +0x2C with `lhu` and adds 0x100 with `addiu`, so the call-site
  * width is the wider u32 form rather than the u16 one. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* Shared EXE-side work-sequence selector; the original narrows the computed
  * sequence id with `srl`, leaving no `andi` before the call. */
@@ -29,7 +29,7 @@ u32 func_8014D8D4(u8 arg0);
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 8019601C */
 
 /* @source 0x801CF4CC
  * @behavior Per-frame step of the work record published at the scratchpad

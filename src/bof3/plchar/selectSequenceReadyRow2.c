@@ -23,7 +23,7 @@ extern u8 D_80143FD2[];
  * original keeps only the low byte of its answer as the ready test, and this
  * target's step handlers 0x801CF32C and 0x801D0268 declare the same prototype.
  */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * step handler 0x801CF75C of this target and 0x801D00CC of PLP016 declare the
@@ -35,7 +35,7 @@ u32 func_8014D8D4(u8 arg0);
  * handlers of PLP012, PLP015, PLP025 and PLP247 declare the same prototype and
  * pass cue ids of the same kind: a work halfword plus 0x100 here, 0x10B here.
  */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* @source 0x801CF7C8
  * @behavior Work byte 3 == 1 step of this overlay: the body address appears

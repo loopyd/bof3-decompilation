@@ -53,13 +53,13 @@ extern u8 D_80143FD2[];
  * this payload drain claim handler and preceding step declare the same
  * prototype.
  */
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* Readiness poll helper of the shared EXE image, outside this payload. This
  * body calls it last on every path and discards the returned byte, and this
  * payload preceding step declares the same prototype.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* No-argument slot search of the shared EXE image, outside this payload: it
  * projects the same active work area with the undoubled offsets of

@@ -34,7 +34,7 @@ extern u8* publishedWorkRecordState;
  * overlays that call it. This target's generated undefined_funcs_auto.txt binds
  * the address, and the remaining asm rows of this payload reference it too.
  */
-u32 stepActiveWorkSequence(void);
+u32 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Shared arrival-sequence selector of the shared main-executable image, outside
  * this payload: it takes the route index in one byte and selects that route's

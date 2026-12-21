@@ -44,7 +44,7 @@ extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  * of the next free 0x74-byte row of the front-end record table, or 0xFF when
  * every row is occupied. This body only tests the answer before claiming.
  */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 8019601C */
 
 /* Record claim of this same payload: it seeds one front-end record from the
  * caller's state byte and signed cell pair and ignores the result.
@@ -57,25 +57,25 @@ void claimRecordDistance(
  * entry 0 of stream 0x56 and copies exactly twelve bytes from the answer, then
  * terminates the copy, the same shape the commu00 lifts of this image use.
  */
-u8* getEquipRecordBase(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 80165D48 */
 
 /* Local name test of the shared EXE image, outside this payload: it takes four
  * unsigned bytes and answers an unsigned byte. This body asks about entry 0 of
  * stream 0x56 with 1 and 0 and keeps only whether the answer is nonzero.
  */
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 801650B4 */
 
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the cue
  * id in a whole word. This body passes the literal 0x106 and discards any
  * result.
  */
-void queueFrontendCue(u32 cue_id);
+void queueFrontendCue(u32 cue_id); /* @source 8015DF18 */
 
 /* Shared cue dispatcher of the shared EXE image, outside this payload: the shop
  * and battle lifts pass a whole-word cue id and this body passes the small cue
  * selectors 2 and 3.
  */
-void playMainCue(u32 arg0);
+void playMainCue(u32 arg0); /* @source 80150284 */
 
 /* Shared size/parameter helper of the etc/game payload, outside this image
  * segment: it takes one unsigned byte. The role of the argument is not

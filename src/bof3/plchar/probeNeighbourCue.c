@@ -27,7 +27,7 @@ u8 checkProjectedMapCodes(
  * this target's generated undefined_funcs_auto.txt, and the lift at 0x801CEF54 of
  * this payload declares the same word argument and passes the same expression.
  */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * original passes the sequence ((work byte 8 - 1) / 2 + 0x42) truncated to a

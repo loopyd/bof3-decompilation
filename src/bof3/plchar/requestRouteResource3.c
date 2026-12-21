@@ -12,7 +12,7 @@ extern u8* D_1F800044;
  * resource id this body takes from work byte 0x04. The sibling lifts of this
  * payload declare the same one-argument form.
  */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 8014D6B8 */
 
 /* Shared main-executable resource request helper with a resource id and a
  * count. This body reaches only the pair form (0x50, 2), which the same-address

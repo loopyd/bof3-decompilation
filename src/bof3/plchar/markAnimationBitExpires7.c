@@ -56,7 +56,7 @@ u8 claimMapCellRecord(
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it on both paths and discards the returned byte. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* @source 0x801CEA94
  * @behavior Overlay step of the front-end work object read through the

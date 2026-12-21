@@ -47,12 +47,12 @@ extern u8 D_80143FD2[];
  * prototype. This body passes the work record's unsigned halfword 0x2C plus
  * 0x100 and the literal 0x10B.
  */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* Readiness poll helper of the main executable; this target's steps declare the
  * same prototype. This body calls it last on every path and discards the answer.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* No-argument slot search of the shared EXE image, outside this payload: it walks
  * the 0x74-byte front-end rows at 0x80143FC8 and answers the signed slot of the

@@ -51,25 +51,25 @@ extern s32 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
  * the pointer to the name selected by the two arguments. This body asks for
  * entry 0 of stream 0x29 and copies exactly twelve bytes from the answer.
  */
-u8* getEquipRecordBase(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 80165D48 */
 
 /* Local name test of the shared EXE image, outside this payload: it takes four
  * unsigned bytes and answers an unsigned byte. This body asks about entry 0 of
  * stream 0x29 with 1 and 0 and keeps only whether the answer is nonzero.
  */
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 801650B4 */
 
 /* Cue dispatcher of the shared EXE image, outside this payload: it takes the cue
  * id in a whole word. This body passes the literals 0x10B and 0x106 and
  * discards any result.
  */
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* Shared cue dispatcher of the shared EXE image, outside this payload: the shop
  * and battle lifts pass a whole-word cue id and this body passes the small cue
  * selectors 2, 3 and 0xD9.
  */
-void playMainCue(u32 arg0);
+void playMainCue(u32 arg0); /* @source 80150284 */
 
 /* Shared helper of the shared EXE image, outside this payload. This body passes
  * a literal zero and discards any result, so neither the arity nor the role of

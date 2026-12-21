@@ -40,7 +40,7 @@ extern u8 entryHeightThresholdTable[];
  * payload calls it too, so that row stays current across this lift's
  * asm-to-c flip.
  */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 8019601C */
 
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword. The
@@ -49,7 +49,7 @@ u8 findFreeRecord(void);
  * this target's generated undefined_funcs_auto.txt, and the asm row of
  * func_801CF62C in this payload references it too.
  */
-extern s32 sampleMapHeight(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 8015477C */
 
 /* @source 0x801D06E8
  * @behavior Claims one free front-end record and seeds it from a caller-supplied

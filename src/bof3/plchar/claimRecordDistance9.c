@@ -37,7 +37,7 @@ extern u8 entryHeightThresholdTable[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied.
  */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 8019601C */
 
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword. The

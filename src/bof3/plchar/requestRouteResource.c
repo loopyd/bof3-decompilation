@@ -18,7 +18,7 @@ void func_8014D6DC(s32 resource, s32 count);
  * payload. The plp016 and plp026 work-byte-3 step handlers pass their record
  * byte 8 to it, and this target's generated undefined_funcs_auto.txt binds the
  * address. */
-void selectActiveWorkSequence(s32 resource);
+void selectActiveWorkSequence(s32 resource); /* @source 8014D6B8 */
 
 /* Work-sequence selector of the shared EXE image, outside this payload: it takes
  * a zero-extended byte sequence id and answers a word this body ignores. The

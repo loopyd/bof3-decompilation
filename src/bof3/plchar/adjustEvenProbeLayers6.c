@@ -70,7 +70,7 @@ u32 func_8014D8D4(u8 arg0);
 /* Cue request helper of the shared EXE image, outside this payload; this
  * target's lift of the step at 0x801CF4CC declares the same single-argument
  * prototype. This body passes the work halfword 0x2C with 0x100 set. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 8015DF18 */
 
 /* @source 0x801CE898
  * @behavior Work-step handler of the front-end work object read through the

@@ -24,12 +24,12 @@ extern u8 D_80143BB0;
  * plp01600 lifts declare the same prototype. The body keeps only the returned
  * byte as the ready test, so the declared return type is that byte.
  */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Shared main-executable resource request helper; the sibling plp01600 lift
  * declares the same prototype and passes a resource id.
  */
-void selectActiveWorkSequence(u32 flag);
+void selectActiveWorkSequence(u32 flag); /* @source 8014D6B8 */
 
 /* Shared no-argument update helper of the shared main executable, outside this
  * payload; the sibling lifts of this payload call it the same way.

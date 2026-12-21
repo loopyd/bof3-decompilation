@@ -11,12 +11,12 @@ extern u8* D_1F800044;
  * body declare the same prototype. The original keeps only the returned byte as
  * the ready test, so the declared return type is that byte.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Shared main-executable resource request helper; the sibling plchar lifts of
  * this body declare the same prototype and pass a resource id.
  */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 8014D6B8 */
 
 /* Seeded from the byte-identical lift of the same body at plp567 0x801CF130,
  * which measured exact before this seed was written. A cmp of this 0x60-byte

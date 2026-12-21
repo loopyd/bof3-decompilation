@@ -23,7 +23,7 @@ extern u8 D_80143FD2[];
  * original keeps only the low byte of its answer as the ready test, and this
  * target's step handlers 0x801CF130 and 0x801D006C declare the same prototype.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Work-sequence selector of the shared EXE image, outside this payload. The
  * exact step at 0x801CF560 of this target declares the same prototype and
@@ -34,7 +34,7 @@ extern u32 func_8014D8D4(u8 sequence);
 /* Cue dispatcher of the shared EXE image, outside this payload. It takes the
  * work halfword offset by 0x100 here and the literal 0x10B here.
  */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* @source 0x801CF5CC
  * @behavior Step of the front-end work object published at the scratchpad

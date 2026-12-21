@@ -49,12 +49,12 @@ extern u8 D_80143FD2[];
  * passes the literal cue 0x10B and discards any result; its address resolves
  * from this target's generated undefined funcs list.
  */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* Readiness poll helper of the main executable, outside this payload. This body
  * calls it once on every path, as its last statement, and discards the answer.
  */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* No-argument slot search of the shared main executable, outside this payload:
  * it answers the signed slot of the first eligible 0x74-byte front-end row of

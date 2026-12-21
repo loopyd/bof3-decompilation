@@ -27,7 +27,7 @@ extern u8 D_80143F02;
  * takes the bank base and the flag index and answers nonzero when that flag is
  * set. This body asks it for index 0x16 of the bank above.
  */
-s32 testSharedFlagBit(u32 base, s32 flag);
+s32 testSharedFlagBit(u32 base, s32 flag); /* @source 8015B5D4 */
 
 /* Mode scanner of the shared main executable, outside this payload: it takes a
  * zero-extended selector and answers one byte. This body asks for selector 0,

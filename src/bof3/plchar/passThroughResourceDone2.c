@@ -25,12 +25,12 @@ extern u8 D_80143BB0;
  * keeps only the returned byte as the ready test, so the declared return type is
  * that byte.
  */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Shared main-executable resource request helper, outside this payload; the
  * sibling plchar lifts declare the same prototype and pass a resource id.
  */
-void selectActiveWorkSequence(u32 flag);
+void selectActiveWorkSequence(u32 flag); /* @source 8014D6B8 */
 
 /* Shared no-argument update helper of the shared EXE image, outside this
  * payload; the sibling lifts of this payload call it the same way.

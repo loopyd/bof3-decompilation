@@ -1,5 +1,15 @@
+recordTable = 0x80143FC8;
+itemNameStrings = 0x801490D8;
+itemNameTerminator = 0x801490E4;
 advanceFrontWorkSequence = 0x8014D978;
+playMainCue = 0x80150284;
+queueFrontendCue = 0x8015DF18;
+addGroupedEntryQuantity = 0x801650B4;
+getEquipRecordBase = 0x80165D48;
 readMapCellCode = 0x80166CB0;
+routeOffsetXTable = 0x80181B94;
+routeOffsetYTable = 0x80181B98;
+findFreeRecord = 0x8019601C;
 findProjectedWorkSlot = 0x801BDE14;
 dispatchRouteWalk = 0x801CE404;
 pickNearerRouteSign = 0x801CE448;

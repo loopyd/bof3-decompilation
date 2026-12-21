@@ -48,12 +48,12 @@ extern u8 D_80143FD2[];
 /* Readiness poll helper of the shared EXE image, outside this payload. This body
  * calls it once on every path, as its last statement, and discards the answer.
  */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* Cue dispatcher of the shared EXE image, outside this payload. The original
  * passes the literal cue 0x10B and keeps no result.
  */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* No-argument slot search of the shared main executable, outside this payload:
  * it answers the signed slot of the first eligible 0x74-byte front-end row of

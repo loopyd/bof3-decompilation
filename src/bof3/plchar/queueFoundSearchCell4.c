@@ -47,7 +47,7 @@ extern u8 D_80143FD2[];
 /* Cue dispatcher of the shared EXE image, outside this payload. This body queues
  * the work record's unsigned halfword 0x2C plus 0x100 on expiry and the literal
  * cue 0x10B on both the seeded-row and the marked-slot path. */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* No-argument slot search of the shared EXE image, outside this payload: it walks
  * the front-end rows at 0x80143FC8 that carry the free handler selector and
@@ -79,7 +79,7 @@ u8 claimCodesItemName(
 
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it last on every path and discards the returned byte. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* @source 0x801CFADC
  * @behavior Work byte 3 == 1 step of the front-end work object read through the

@@ -56,7 +56,7 @@ extern u8 claimMapCell(s16 col, s16 row);
 /* Shared readiness helper of the shared EXE image, outside this payload. This
  * body calls it last on every path and discards the returned byte.
  */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 8014DAEC */
 
 /* @source 0x801CFA70
  * @behavior Overlay step of the front-end work object read through the

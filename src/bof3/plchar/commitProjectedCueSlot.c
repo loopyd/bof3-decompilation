@@ -78,7 +78,7 @@ extern s8 findProjectedWorkSlot(s32 x, s32 y, s32 range); /* @source 0x801BDE14 
 /* Cue queue of the shared main executable, outside this payload: it takes the
  * cue identifier the original materialises from the work halfword 0x2C plus
  * 0x100 and reads no result from $v0. */
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 8015DF18 */
 
 /* Sequence selection of the shared main executable, outside this payload: it
  * takes the one-byte sequence identifier the original materialises from the

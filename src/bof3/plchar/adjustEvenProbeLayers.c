@@ -71,7 +71,7 @@ u32 func_8014D8D4(u8 arg0);
 
 /* Shared main-executable cue request helper; the body passes the work halfword
  * 0x2C biased by 0x100 in a whole word. */
-void queueFrontendCue(u32 cue_id);
+void queueFrontendCue(u32 cue_id); /* @source 8015DF18 */
 
 /* @source 0x801CEE94
  * @behavior Work-step handler of the front-end work object read through the
