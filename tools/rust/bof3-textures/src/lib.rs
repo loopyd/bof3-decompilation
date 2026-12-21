@@ -43,6 +43,7 @@ pub mod hud;
 mod interface;
 pub mod loader;
 mod lookup;
+pub mod loss;
 pub mod lzss;
 mod masters;
 mod media;

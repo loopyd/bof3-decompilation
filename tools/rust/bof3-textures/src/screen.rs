@@ -10,7 +10,7 @@ use crate::{
 
 pub(crate) const TITLE: &str = "4085bb55d18007389e57c8400eeb51be7026e17a10b33af1ae8a5665d5d381af";
 const ATTRACT: &str = "6312b5a09f8b70a7e49a43d148782c0bb628ea5ef6101e9a10c353eadbad943c";
-const OVER: &str = "e710c6385f1d0ac56278b378959b71374582f21b174c8c4e8997b785ac250af7";
+pub(crate) const OVER: &str = "e710c6385f1d0ac56278b378959b71374582f21b174c8c4e8997b785ac250af7";
 const END: &str = "6dccc9fc2ed4c4ab046258098b6ccdfbb69e78e06aa3331ce661153235ea3f2f";
 
 fn invalid() -> Error {
@@ -33,37 +33,6 @@ pub(crate) fn region(
     record.pack = "preservation-only".into();
     record.evidence_status = "conditional".into();
     record.binding = Some(Box::new(binding));
-    Ok(())
-}
-
-fn game_over(b: &mut Builder<'_>) -> Result<()> {
-    for (selector, site, uv, size, position) in [
-        (0, 0x801ef1e4u32, [0, 96], [256, 160], [16, 60]),
-        (1, 0x801ef248, [192, 0], [32, 96], [272, 60]),
-        (2, 0x801ef2a8, [224, 0], [32, 64], [272, 156]),
-        (3, 0x801ef410, [0, 0], [168, 24], [76, 48]),
-    ] {
-        region(
-            b,
-            "game-over-region",
-            (site - 0x801eec00) as usize,
-            4,
-            Binding::ScreenRegion {
-                selector,
-                uv,
-                size,
-                position: Some(position),
-                page: 0x9d,
-                cluts: vec![0x7e80],
-                advance: None,
-                consumer: if selector == 3 {
-                    0x801ef3b4
-                } else {
-                    0x801ef180
-                },
-            },
-        )?;
-    }
     Ok(())
 }
 
@@ -179,6 +148,9 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
     if hash == TITLE {
         crate::title::configure(parent, source)?;
     }
+    if hash == OVER {
+        crate::loss::configure(parent, source)?;
+    }
     if hash == ATTRACT {
         parent.decode = "attract-controller-verified".into();
         parent.pack = "attract-routing-fixed-verified".into();
@@ -187,7 +159,7 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
     match hash {
         TITLE => crate::title::records(&mut builder, source)?,
         ATTRACT => (),
-        OVER => game_over(&mut builder)?,
+        OVER => crate::loss::records(&mut builder, source)?,
         _ => ending(&mut builder, source)?,
     }
     Ok(builder.finish())

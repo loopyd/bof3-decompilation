@@ -160,6 +160,12 @@ pub enum Binding {
         index: u8,
         uv: [u8; 2],
     },
+    GameOverPose {
+        count: u8,
+        slot: u8,
+        position: [u16; 2],
+        selectors: [u8; 4],
+    },
     ScreenRegion {
         selector: u8,
         uv: [u8; 2],
@@ -508,6 +514,7 @@ impl<'a> Builder<'a> {
             "title-region" => "GAME#1@0x801D17D8:rectangle-table".into(),
             "attract-logo" => "GAME#1@0x801D12B4:selector-10-after-AREA004".into(),
             "game-over-region" => "BATL_OVR#0@0x801EF180,0x801EF3B4:retail-sprites".into(),
+            "game-over-pose" => "BATL_OVR#0@0x801EEC7C,0x801EF60C:party-position".into(),
             "ending-glyph" => "SCENA17#0@0x801F91F0,0x801F97DC:credit-selector-and-advance".into(),
             "ending-logo" => "SCENA17#0@0x801F9160:credit-logo".into(),
             "ending-fin" => "SCENA17#0@0x801F8FAC:closing-label".into(),

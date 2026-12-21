@@ -67,6 +67,8 @@ pub enum Field {
     MenuX,
     MenuY,
     MenuSprite,
+    ScreenX,
+    ScreenY,
     ScreenWidth,
     ScreenHeight,
     ScreenRow,
@@ -83,7 +85,9 @@ impl Field {
             Self::ActorMirror => (1, 16, 4),
             Self::PortraitPalette | Self::PanelPalette => (1, 0xf0, 4),
             Self::PanelTile => (1, 31, 0),
-            Self::ScreenWidth
+            Self::ScreenX
+            | Self::ScreenY
+            | Self::ScreenWidth
             | Self::ScreenHeight
             | Self::ScreenRow
             | Self::FishingWidth
@@ -235,6 +239,7 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     crate::facility::validate(resource, bytes)?;
     crate::casino::validate(resource, bytes)?;
     crate::title::validate(resource, bytes)?;
+    crate::loss::validate(resource, bytes)?;
     crate::fishing::validate(resource, bytes)?;
     let layout = &resource.graphics;
     Ok(Document {
@@ -283,6 +288,7 @@ pub fn encode(resource: &Resource, original: &[u8], document: &Document) -> Resu
     for (choice, edit) in resource.graphics.choices.iter().zip(&document.selections) {
         choice.write(&mut bytes, *edit)?;
     }
+    crate::loss::synchronize(resource, &mut bytes)?;
     if resource.kind == "battle-logic" {
         for i in 0..9 {
             crate::effect_packet::badge(&bytes, i, 8)?;

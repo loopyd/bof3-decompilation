@@ -501,6 +501,17 @@ flag before reading the sprite. AREA004 entry 14 supplies the logo.
 AREA031 hides it. AREA002 can reuse those pixels with its own entry 11
 palette, even when both original palettes have the same colors.
 
+In BATL_OVR entry 0, edit the game-over sprites and six party positions
+in `graphics.json`. The two right-hand sprites share X and width. The
+upper pair share Y. The lettering must start at X 32 or later so the
+wipe can begin 32 pixels to its left. Packing updates the mask and its
+stop position together. Cropping can cut through the last letter.
+`loss::regions`, `loss::reveal` and `loss::pose` return the source
+rectangles, wipe geometry and party selection. Step zero is the initial
+counter and the first wipe submission uses step one. After the lettering
+appears, pass the input word to `Stage::game_over_input` to gray the
+active rows 506 and 495. The base colors stay intact.
+
 Follow `title-region`, `start-label`, `game-over-region`, `attract-logo`
 and `ending-fin` dependencies to the uploads active in that scene.
 The title, menu and attract sequence can use different writers. The

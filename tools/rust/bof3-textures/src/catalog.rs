@@ -227,6 +227,19 @@ pub fn interpretation_hash() -> String {
             include_str!("atlas.rs"),
             include_str!("minigame.rs"),
             include_str!("screen.rs"),
+            include_str!("loss.rs"),
+            include_str!("title.rs"),
+            include_str!("hud.rs"),
+            include_str!("portrait.rs"),
+            include_str!("casino.rs"),
+            include_str!("fishing.rs"),
+            include_str!("facility.rs"),
+            include_str!("font.rs"),
+            include_str!("particle.rs"),
+            include_str!("controller_texture.rs"),
+            include_str!("controller_surface.rs"),
+            include_str!("controller_copy.rs"),
+            include_str!("digest.rs"),
             include_str!("field.rs"),
             include_str!("scene.rs"),
             include_str!("object.rs"),
@@ -989,6 +1002,7 @@ pub fn build_from(
         crate::fishing::qualify(&mut resources, &mut records)?;
         crate::casino::qualify(&mut resources, &mut records)?;
         crate::title::qualify(&mut resources, &mut records)?;
+        crate::loss::qualify(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),

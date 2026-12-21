@@ -200,6 +200,21 @@ impl Stage {
         self.restore(at, at, ROW, false)
     }
 
+    pub fn game_over_input(&mut self, input: u16) {
+        if input == 0 {
+            return;
+        }
+        for row in [26, 15] {
+            for color in &mut self.active[row * ROW..(row + 1) * ROW] {
+                color.value = color.value.map(|word| {
+                    let mean = ((word & 31) + (word >> 5 & 31) + (word >> 10 & 31)) / 3;
+                    (word & 0x8000) | (mean * 0x421)
+                });
+            }
+        }
+        self.dirty = true;
+    }
+
     pub fn restore(
         &mut self,
         from: [usize; 2],

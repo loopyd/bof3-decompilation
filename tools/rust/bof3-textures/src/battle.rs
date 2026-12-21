@@ -493,8 +493,8 @@ pub(crate) fn selection_source(
         (16, _) => ("BATTLE 0x801DF3A0", "Facing plus 16 when this action runs."),
         (24, _) => ("MAGIC131 0x801EF544", "Restore with status mask 0x2080."),
         (28, _) => (
-            "MAGIC131 0x801EF5B4",
-            "Final restore override when 0x801DB524 returns nonzero.",
+            "MAGIC131 0x801EF5B4 and BATL_OVR 0x801EECD8, 0x801EED70, 0x801EEE00",
+            "Final restore override when 0x801DB524 returns nonzero or party defeat after the fade. Equal actions retain their current frame.",
         ),
         (36, _) => ("BATTLE 0x801E1D4C", "Facing plus 36 when this action runs."),
         (44, _) => ("BATTLE 0x801E182C", "Facing plus 44 when this action runs."),
