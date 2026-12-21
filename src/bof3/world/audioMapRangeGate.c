@@ -9,7 +9,7 @@ extern u8 recordGameModeTable;
 /* @source 0x80146867 @kind unknown */
 extern u8 D_80146867;
 
-u32 querySharedSelector(u32 arg0);
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
 
 /* @source 0x801F2C98
  * @behavior Overlay gate that starts the shared state entry 0xD at progress 0.

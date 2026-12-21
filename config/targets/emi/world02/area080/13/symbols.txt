@@ -1,5 +1,11 @@
+recordTable = 0x80143FC8;
 areaStepCounter = 0x8014932A;
 appendRenderPrim = 0x8014E5A0;
+sampleMapHeight = 0x8015477C;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+initFlatTrianglePacket = 0x8017A954;
+findFreeRecord = 0x8019601C;
 callWorkStepTable = 0x801F2C04;
 stateInitWorkRecord = 0x801F2C48;
 stateFadeRingBand = 0x801F2D34;

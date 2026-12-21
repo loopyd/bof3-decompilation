@@ -5,7 +5,7 @@ extern u16 D_801490A8;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F33F8
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on

@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* One 8-byte projected screen entry: func_801AFF04 writes the halfword pair at
  * +0x00/+0x02 into an entry and leaves the trailing four bytes unwritten. The
@@ -19,9 +20,9 @@ typedef struct World02Area11113ScreenPoint {
  * the passed work coordinate pair with its kind and size class. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F2DA0
  * @behavior Parts quad ring renderer of the byte-1 parts animation. It first

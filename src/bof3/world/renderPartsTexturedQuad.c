@@ -14,7 +14,7 @@ extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern s32 GetGraphType(void);
 
 /* Shared primitive linker and texture-state filler of the resident executable. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
 
 /* @source 0x801F3244

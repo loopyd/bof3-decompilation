@@ -2,8 +2,8 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 uiMode;
-extern u8 fairyProgress;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* The word handler table based at 0x801F64B8: sixteen argument-free entry
  * pointers, entries 0..3 the status/mode handlers 0x801F5A68, 0x801F5A98,
@@ -11,7 +11,7 @@ extern u8 fairyProgress;
  * through that table. */
 extern void (*statusModeHandlerTable[])(void); /* @source 0x801F64B8 @kind data */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F5B50
  * @behavior Overlay handler: stores 0xFFFF into the shared status halfword at

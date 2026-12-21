@@ -1,8 +1,12 @@
 scratchpadEdgeZState = 0x1F800018;
 scratchpadWorkPointer = 0x1F800044;
 paletteStageSerial = 0x80145988;
+publishedWorkRecordState = 0x80146250;
+workCounterRecordState = 0x80148210;
 appendRenderPrim = 0x8014E5A0;
+startFrontendAction = 0x80150224;
 setSharedFlagBit = 0x8015B580;
+testSharedFlagBit = 0x8015B5D4;
 queueFrontendCue = 0x8015DF18;
 stateClearWorkHead = 0x80196070;
 stateCountdownOriginIncrement = 0x801F2C6C;

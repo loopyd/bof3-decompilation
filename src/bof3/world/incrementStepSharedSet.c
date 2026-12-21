@@ -3,7 +3,7 @@
 /* @source 0x80144F28 @kind unknown */
 extern s32 exeFlagBank;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F56C4
  * @behavior Tests flag 7 of the main-RAM flag bank 0x80144F28 through the

@@ -1,3 +1,10 @@
+recordTable = 0x80143FC8;
+frontEntryHandlerState = 0x80143FCD;
+publishedWorkRecordState = 0x80146250;
+workRecordCursorState = 0x80146884;
+testSharedFlagBit = 0x8015B5D4;
+queueFrontendCue = 0x8015DF18;
+findFreeRecord = 0x8019601C;
 stepCueSequenceClaim = 0x801F2C40;
 callWorkStepTable = 0x801F2D68;
 stateArmWorkPhase = 0x801F2DAC;

@@ -1,3 +1,5 @@
+recordTable = 0x80143FC8;
+findFreeRecord = 0x8019601C;
 setSelectedFlag = 0x801F2C04;
 noopHandler = 0x801F2C68;
 noopHandler2 = 0x801F2C70;

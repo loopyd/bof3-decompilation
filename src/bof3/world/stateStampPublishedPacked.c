@@ -26,7 +26,7 @@ extern volatile u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 void queueCellBlock(s16 row, s16 col, u32 size);
 
 /* Shared cue dispatcher of the main executable. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3808
  * @behavior Area step that moves the cell code of the published 0x98-byte work

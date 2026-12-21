@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
-extern s8 uiMode;
-extern s8 fairyProgress;
+extern s8 uiMode; /* @source 0x801448EB */
+extern s8 fairyProgress; /* @source 0x801448EC */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3E54
  * @behavior Runs the shared front-end startup helper at 0x8015C088, then

@@ -45,7 +45,7 @@ extern u8 D_801F3A90[];
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F38B4
  * @behavior Publishes the shared work base D_80146110 as the scratchpad work

@@ -13,8 +13,8 @@ extern u16 D_80104028; /* @source 0x80104028 @kind data */
  * call-site prototypes are declared. 0x8015B580 sets one flag of the byte bank
  * it is handed and 0x8015B5A8 clears one; 0x801576FC is the map record
  * consumer that takes a record of the list walked below. */
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void func_801576FC(u32* arg0);
 
 /* @source 0x801F3460

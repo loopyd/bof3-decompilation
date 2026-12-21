@@ -34,7 +34,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 
 /* Shared overlay release helper at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F5E1C
  * @behavior Guarded one-shot front selection request. It returns at once while

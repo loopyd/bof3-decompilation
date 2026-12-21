@@ -29,7 +29,7 @@ typedef struct World02Area09513FrontEndRecord {
   u8  pad_40[0x34]; /* 0x40 - 0x73 */
 } World02Area09513FrontEndRecord;
 
-extern World02Area09513FrontEndRecord recordTable[];
+extern World02Area09513FrontEndRecord recordTable[]; /* @source 0x80143FC8 */
 
 /* Shared flag bank of the main executable. The flag helper 0x8015B580 takes the
  * bank address as its first argument and the bit index as its second, as the
@@ -62,15 +62,15 @@ extern u8* workRecordCursorState;
  * the 0xFF test and before the row chain, so the declared return stays wide and
  * the caller narrows it.
  */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Shared frontend cue dispatcher of the main executable; the cue id arrives
  * zero-extended in the first argument register.
  */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* Shared flag-bit helper of the main executable. */
-void setSharedFlagBit(void* bitmap, s32 bit_index);
+void setSharedFlagBit(void* bitmap, s32 bit_index); /* @source 0x8015B580 */
 
 /* @source 0x801F31F8
  * @behavior Overlay step handler. It asks the shared record selector

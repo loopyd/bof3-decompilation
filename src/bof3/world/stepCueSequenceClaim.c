@@ -26,7 +26,7 @@ extern u8 frontEntryHandlerState[];
  * computed ids; this body hands over an int-typed sum and the original emits no
  * truncation (`lhu` then `addiu $a0,$a0,0x100`), so the width here is the wider
  * u32 form rather than the u16 one. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 
 /* Shared EXE-side work-sequence selector; the original truncates the sequence
  * id to a byte with `andi $a0,$a0,0xFF`. */
@@ -34,7 +34,7 @@ u32 func_8014D8D4(u8 arg0);
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F2C40
  * @behavior Per-frame step of the AREA099 slot-13 work record published at the

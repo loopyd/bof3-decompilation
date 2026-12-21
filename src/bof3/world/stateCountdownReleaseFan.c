@@ -12,7 +12,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind unknown */
 extern u8 *workRecordCursorState; /* @source 0x80146884 @kind unknown */
 
 /* Shared overlay release helper at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* Overlay radial shade fan drawer at 0x801F2ED4. */
 void renderWedgesFadingBlack(s32 arg0, s32 arg1);

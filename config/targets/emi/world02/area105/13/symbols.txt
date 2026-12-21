@@ -1,4 +1,13 @@
+scratchpadVectors = 0x1F800014;
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+fairySlotIndexState = 0x801448ED;
 overlayDrawMode = 0x8014933B;
+appendRenderPrim = 0x8014E5A0;
+startFrontendAction = 0x80150224;
+releaseFrontendOverlay = 0x8015C058;
+startFrontendSession = 0x8015C088;
+queueFrontendCue = 0x8015DF18;
 stateClearWorkHead = 0x80196070;
 callWorkStepTable = 0x801F2C04;
 queueAdvanceWorkPrimary = 0x801F2C48;

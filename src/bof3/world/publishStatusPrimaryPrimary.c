@@ -16,8 +16,8 @@ extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
  * the exact sibling statePublishModeStatus
  * neighbours; 0x8015B5D4 tests one flag of the flag word it is handed and
  * returns nonzero when that flag is set. */
-void startFrontendSession(void);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void startFrontendSession(void); /* @source 0x8015C088 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F2DC4
  * @behavior Publishes the halfword indexed by the signed shared mode byte

@@ -28,7 +28,7 @@ extern const u8 D_801F5C18[]; /* @source 0x801F5C18 @kind data */
 extern World02Area11113WorkRecord selectedWorkRecordTable[]; /* @source 0x80147A58 @kind bss */
 
 /* Shared front-end startup helper, called last by the overlay's entry states. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4510
  * @behavior Area entry that turns the shared scroll pair into a packed-map

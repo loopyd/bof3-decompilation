@@ -2,7 +2,7 @@
 
 extern u8 exeFlagBank;
 
-void setSharedFlagBit(void* arg0, s32 arg1);
+void setSharedFlagBit(void* arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F5BD8
  * @behavior Overlay wrapper: sets flag 4 of the shared EXE flag block at

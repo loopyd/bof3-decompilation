@@ -11,7 +11,7 @@ extern u16 D_801F5354[]; /* @source 0x801F5354 @kind table */
  * argument spelling follows the exact siblings that call it, for example
  * setScenarioFlagBit0CScenarioScena0600_801FCF98.
  */
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 
 /* @source 0x801F2C5C
  * @behavior Selects the halfword indexed by the signed shared mode byte

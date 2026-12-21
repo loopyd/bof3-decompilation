@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * body indexes them directly with the inner vertex counter.

@@ -29,9 +29,9 @@ extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared flag helpers of the resident executable: the bit setter, the bit
  * tester and the front-end startup helper the overlay's entry states call. */
-void clearSharedFlagBit(void* arg0, u8 bit_index);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void clearSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B5A8 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* Record-slot selector and state-11 entry of this payload; this body is its
  * only in-payload caller and passes the codes 3, 7, 5 and 1. */

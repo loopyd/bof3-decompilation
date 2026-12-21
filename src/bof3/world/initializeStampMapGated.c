@@ -20,7 +20,7 @@ u8 func_8019A194(void);
  */
 extern void stateClearWorkHead(void);
 void applyMainLookupRecord(u16 entry);
-void selectActiveWorkSequence(u32 flag);
+void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801F5170
  * @behavior State handler 0 of the two-word handler table 0x801F6270, the pair

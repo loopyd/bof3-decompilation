@@ -78,15 +78,15 @@ extern u8 exeFlagBank[];
  * row is occupied. Its byte answer is why the original narrows the result with
  * one `andi 0xFF`.
  */
-extern u8 findFreeRecord(void);
+extern u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Sound-cue dispatcher of the shared main executable; it takes a cue id and
  * discards any result. */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* Flag-bank setter of the shared main executable: raises one bit of the bank it
  * is given. */
-extern void setSharedFlagBit(void* flag_bank, u8 bit_index);
+extern void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 
 /* @source 0x801F3188
  * @behavior Handler of this overlay's step table: it claims one front-end

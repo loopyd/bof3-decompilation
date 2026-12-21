@@ -11,7 +11,7 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
  * coordinate words and answers their distance as a halfword. The original adds
  * 0x100 to that answer with a plain 32-bit add and no widening or masking, so
  * this overlay sees a word return and narrows it at the assignment. */
-extern s32 sampleMapHeight(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Shared distance word this handler publishes to. It lies outside this
  * overlay's payload and is covered by the same generated map.

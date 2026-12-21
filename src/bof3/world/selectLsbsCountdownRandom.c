@@ -14,7 +14,7 @@ extern u8 D_801F3944[];
 /* Distance helper of the shared main executable: it takes a signed 16.16 word
  * pair as its two coordinates and answers their distance as a halfword. This
  * overlay stores the answer in the work record's halfword +0x3E. */
-extern s32 sampleMapHeight(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Shared world-marker queue of the main executable: the sibling handlers of
  * this payload hand it a halfword pair and a size. */

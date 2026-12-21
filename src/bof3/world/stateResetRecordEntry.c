@@ -12,13 +12,13 @@ typedef struct WorkRecordBytes {
 
 /* Pointer cell publishing the active work record; every record access below
  * re-reads it because a record store may alias the cell. */
-extern WorkRecordBytes *workRecordPointerState;
-extern WorkRecordBytes workRecordTable[];
+extern WorkRecordBytes *workRecordPointerState; /* @source 0x80148208 */
+extern WorkRecordBytes workRecordTable[]; /* @source 0x80146888 */
 extern u8 D_80146867;
-extern u8 uiMode;
-extern u8 fairySlotIndexState;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F5EBC
  * @behavior Overlay entry handler: runs the shared front-end startup helper at

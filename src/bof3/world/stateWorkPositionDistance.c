@@ -8,7 +8,7 @@
  */
 extern u8* scratchpadWorkPointer;
 
-s16 sampleMapHeight(s32 coord_x, s32 coord_y);
+s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* @source 0x801F57FC
  * @behavior Overlay step handler: hands the fixed-point position pair of the

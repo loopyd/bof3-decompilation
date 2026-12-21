@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 
 /* The local drawer narrows both arguments with `sll`/`sra 16` in its own
  * prologue and neither call site consumes a result. */

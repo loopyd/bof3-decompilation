@@ -7,7 +7,7 @@
  * spawn step at 0x801F395C publishes the record that finder returns. */
 extern u8* D_801F44A4;
 
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void renderProjectedTrail(u8* record);
 
 /* @source 0x801F3870

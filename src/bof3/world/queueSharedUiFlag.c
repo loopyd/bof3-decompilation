@@ -3,7 +3,7 @@
 extern u8 D_80143F03; /* @source 0x80143F03 @kind data */
 extern u8 D_80144EA0; /* @source 0x80144EA0 @kind unknown */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void func_801A4BC0(s16 x, s16 y, u32 size);
 
 /* @source 0x801F30D0

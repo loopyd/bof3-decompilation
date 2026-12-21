@@ -34,7 +34,7 @@ extern u8 D_801F2E58[];
 extern u8* D_1F800044;
 
 /* Shared front-end action dispatcher of the main executable. */
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F2D4C
  * @behavior Entry 3 of the overlay's work-step handler run at 0x801F2E44, the

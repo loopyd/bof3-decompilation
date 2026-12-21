@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* One cell of the three-record table this overlay draws: the cell's
  * upper-left corner x and y, then its width and height, all in 128-unit screen

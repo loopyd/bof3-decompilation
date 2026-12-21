@@ -23,7 +23,7 @@ extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 /* Overlay cell block queue of this target and shared cue dispatcher of the
  * resident executable. */
 void queueCellBlock(s32 row, s32 col, u32 size);
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3460
  * @behavior Route walk and cell draw step. It takes the signed halfword pair

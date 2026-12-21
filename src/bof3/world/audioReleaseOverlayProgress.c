@@ -10,8 +10,8 @@ extern u8 fairyProgress[]; /* @source 0x801448EC @kind data */
 /* Shared progress byte of the released front-end work. */
 extern u8 D_80146867[]; /* @source 0x80146867 @kind data */
 
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2C04
  * @behavior Steps the shared progress byte 0x801448EC through this overlay's

@@ -16,7 +16,7 @@ extern void stateClearEntryTable(void); /* @source 0x801F40A4 @kind function */
 /* Cue submission at 0x8015DF18: takes the cue id in $a0 and returns nothing. Its
  * body lies outside this payload, so the argument role comes from the exact
  * lifts of this overlay engine that queue cue ids through it. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3540
  * @behavior Overlay progress step handler, entry 0 of the twelve-word handler

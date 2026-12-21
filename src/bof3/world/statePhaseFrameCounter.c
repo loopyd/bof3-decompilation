@@ -16,7 +16,7 @@ void stateClearWorkLatches(void);
 /* Cue submission: takes the cue id in $a0 and returns nothing. Its body lies
  * outside this payload, so the argument role comes from the exact lifts of this
  * overlay engine that queue cue ids through it. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3E64
  * @behavior Overlay progress step handler, entry 0 of the four-word handler row

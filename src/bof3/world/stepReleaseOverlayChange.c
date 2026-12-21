@@ -11,8 +11,8 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Shared state-entry byte the release tail clears beside the mode byte. */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 
-void startFrontendAction(s32 action_id);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F3180
  * @behavior Steps the shared front-end mode byte 0x801448EC through this

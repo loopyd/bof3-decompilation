@@ -22,7 +22,7 @@ extern u8 walkStepYTable[]; /* @source 0x80181B01 @kind table */
 extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared fixed-point distance helper of the resident executable. */
-s32 sampleMapHeight(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* @source 0x801F3D3C
  * @behavior Route target step-vector seed. It reads the work record published

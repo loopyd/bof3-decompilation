@@ -4,12 +4,12 @@
  * setter: the original materializes it as `lui $a0,0x8014` / `addiu
  * $a0,$a0,0x4F28`. This target's generated undefined-syms map binds the
  * address. */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
 /* Shared bit-set helper of the main executable (byte bank, flag index), outside
  * this payload and reached from this body only. This target's generated
  * undefined-funcs map binds the address. */
-void setSharedFlagBit(void* arg0, s32 arg1);
+void setSharedFlagBit(void* arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F3608
  * @behavior Overlay wrapper: sets bit 0x45 of the shared main-RAM flag bank

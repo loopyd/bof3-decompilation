@@ -4,8 +4,8 @@
  * this body materializes it as `lui $a0,0x8014` / `addiu $a0,$a0,0x4F28`. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind unknown */
 
-u32 querySharedSelector(u32 arg0);
-void setSharedFlagBit(void* arg0, s32 arg1);
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
+void setSharedFlagBit(void* arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F2D28
  * @behavior Overlay step reached only from the loader table, so it has no `jal`

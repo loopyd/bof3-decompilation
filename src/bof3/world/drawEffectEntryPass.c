@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Effect entry draw pass at this target's 0x801F5580: stamps the shared
  * primitive cursor and draws one 0x2C-byte effect entry handed in $a0. */

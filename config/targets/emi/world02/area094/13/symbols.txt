@@ -1,9 +1,14 @@
 scratchpadWorkPointer = 0x1F800044;
+exeFlagBank = 0x80144F28;
 partyWorkRecordTable = 0x80145E90;
 recordGameModeTable = 0x80145E98;
 recordPosXTable = 0x80145EBE;
 recordPosYTable = 0x80145EC0;
 scenarioWindowState = 0x80146865;
+setSharedFlagBit = 0x8015B580;
+clearSharedFlagBit = 0x8015B5A8;
+testSharedFlagBit = 0x8015B5D4;
+startFrontendSession = 0x8015C088;
 seedFrontendRecord = 0x8015CB18;
 statePublishModeStatus = 0x801F2C5C;
 publishStatusRequestPrimary = 0x801F2CB4;

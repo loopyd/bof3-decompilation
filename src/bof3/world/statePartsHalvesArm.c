@@ -8,7 +8,7 @@ extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
 /* Shared cue dispatcher of the main executable. This payload only calls it, so
  * the role comes from this call site. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F2CA8
  * @behavior Entry handler 0 of the byte-1 dispatch table 0x801F4890 for the

@@ -14,9 +14,9 @@ u8* queryFreeRecord(void);
 typedef struct RecordWordBytes {
   u8 bytes[4];
 } RecordWordBytes;
-s16 sampleMapHeight(s32 arg0, s32 arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 

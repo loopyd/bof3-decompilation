@@ -33,11 +33,11 @@ extern u8 D_80149332; /* @source 0x80149332 @kind data */
 /* Shared frame-selector byte the seeding steps scale by eight. */
 extern u8 D_80181BD8; /* @source 0x80181BD8 @kind data */
 
-void activateCellPrimitives(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 void func_801A4BC0(s16 x, s16 y, u32 size);
-void queueFrontendCue(u16 arg0);
-void setSharedFlagBit(void* arg0, u8 bit_index);
-void releaseFrontendOverlay(void);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
+void setSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F3EE8

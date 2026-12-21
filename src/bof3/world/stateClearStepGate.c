@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
 /* Scratchpad work-object pointer cell. Bound as a symbol in this target's map
  * at 0x1F800044 so each read re-materializes the base: the original loads the
@@ -9,7 +9,7 @@ extern u8 exeFlagBank;
  * the cell address. */
 extern u8* workRecordSlot; /* @source 0x1F800044 @kind data */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070

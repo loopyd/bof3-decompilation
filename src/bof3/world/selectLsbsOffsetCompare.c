@@ -15,7 +15,7 @@ extern u8 D_801F395C[];
  * pair as its two coordinates and answers their distance as a halfword. This
  * overlay uses the answer both as a stored halfword and as a signed value the
  * comparison sign-extends, so the full returned word is kept. */
-extern s32 sampleMapHeight(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* @source 0x801F32A8
  * @behavior Entry 0 of the state-byte-+0x02 dispatch table at 0x801F3948 that

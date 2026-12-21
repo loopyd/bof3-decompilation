@@ -1,4 +1,12 @@
+recordTable = 0x80143FC8;
+exeFlagBank = 0x80144F28;
+scenarioState = 0x80146870;
+workRecordCursorState = 0x80146884;
+workCounterRecordState = 0x80148210;
+setSharedFlagBit = 0x8015B580;
+queueFrontendCue = 0x8015DF18;
 readMapCellCode = 0x80166CB0;
+findFreeRecord = 0x8019601C;
 callWorkStepTable = 0x801F2C04;
 resetFlagPairPosition = 0x801F2C48;
 setFlagPairOffset = 0x801F2D3C;

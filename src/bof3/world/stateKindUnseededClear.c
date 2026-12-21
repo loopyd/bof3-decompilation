@@ -15,7 +15,7 @@ extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Same-binary sound-cue dispatcher at 0x8015DF18 in executable space, reached
  * through this payload's undefined_funcs_auto row. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F2E6C
  * @behavior Reads the shared record-kind byte at 0x80145FBB (lbu). While that

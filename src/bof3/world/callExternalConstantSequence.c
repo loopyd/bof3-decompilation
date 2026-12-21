@@ -11,7 +11,7 @@ extern u32 D_8014686C; /* @source 0x8014686C @kind data */
  * selector query/set pair whose read half is 0x80166140; 0x8015B580 sets one
  * flag of the byte bank it is handed. */
 void func_80166180(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F33B0
  * @behavior Slot 11 of this overlay's handler table at 0x801F52B0, whose 12th

@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Published scratch work object: the original materialises this cell with a
  * lui 0x1F80 plus a load at displacement 0x44 and reads only its position
@@ -18,7 +19,7 @@ typedef struct QuadStripPoint {
 
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
+void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 void func_8017A9A4(void* arg0);
 
 /* @source 0x801F5050

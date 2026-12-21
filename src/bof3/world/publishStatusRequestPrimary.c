@@ -16,9 +16,9 @@ extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
  * 0x8015C088 is the front-end startup helper the exact siblings in this target
  * call, 0x8015B5D4 tests one flag of the flag word it is handed and returns
  * nonzero when that flag is set, and 0x8015B580 sets one flag of that word. */
-void startFrontendSession(void);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void startFrontendSession(void); /* @source 0x8015C088 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 
 /* @source 0x801F2CB4
  * @behavior Publishes the halfword indexed by the signed shared mode byte

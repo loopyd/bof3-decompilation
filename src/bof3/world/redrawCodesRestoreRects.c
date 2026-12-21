@@ -32,8 +32,8 @@ void queueCellBlock(s16 row, s16 col, u32 size);
 
 /* Shared flag helpers of the resident executable: the bit setter and the bit
  * tester against the main-RAM bank above. */
-void clearSharedFlagBit(void* arg0, u8 bit_index);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B5A8 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Shared UI element queue of the resident executable. */
 void func_801A4BC0(s16 x, s16 y, u32 size);

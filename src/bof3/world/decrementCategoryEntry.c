@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 
 /* @source 0x801F5BAC
  * @behavior Calls setSlotGroupValue(1, 71, 1, 0) to subtract one from the count

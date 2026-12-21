@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Handler row this pass dispatches through: the words at 0x801F5FBC are the
  * three-word handler row 0x801F4F60, 0x801F4FB8 and 0x801F4FEC, preceded by
