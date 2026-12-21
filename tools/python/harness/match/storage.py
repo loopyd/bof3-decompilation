@@ -525,6 +525,22 @@ def _handler_array_alias(root, manifest, source, unit, name, read_input, cache):
     return {"kind": "data", "address": address, "storage": storage, "label": name}
 
 
+def load_alias_context(root, manifest, read_input, *, manifests=None):
+    """Resolve collateral declarations against one owner's layout and maps."""
+    layout = parse_splat_text(
+        read_input(manifest.splat).decode(),
+        manifest.load_address,
+        origin=manifest.splat,
+    )
+    bindings = load_target_bindings(
+        root,
+        manifest,
+        manifests=manifests,
+        read_file=lambda path: read_input(path.relative_to(root).as_posix()),
+    )
+    return layout, bindings
+
+
 def local_alias_claim(
     root,
     manifest,
@@ -539,6 +555,7 @@ def local_alias_claim(
     external_width=None,
     direct_only=False,
     table_cache=None,
+    alias_context=None,
 ):
     """Classify a collateral spelling. The combined proof checks both native views."""
     from harness.domain.functions import parse_function_records
@@ -602,15 +619,10 @@ def local_alias_claim(
                 return None
             return {"kind": "prototype", "address": function}
     text = read_input(source).decode()
-    layout = parse_splat_text(
-        read_input(manifest.splat).decode(),
-        manifest.load_address,
-        origin=manifest.splat,
-    )
-    bindings = load_target_bindings(
-        root,
-        manifest,
-        read_file=lambda path: read_input(path.relative_to(root).as_posix()),
+    layout, bindings = (
+        alias_context(manifest.id.value)
+        if alias_context is not None
+        else load_alias_context(root, manifest, read_input)
     )
     address = bindings.get(name, resolve_address_symbol(name))
     if address is None:

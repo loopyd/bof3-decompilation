@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 from harness.common.stages import stage
+from harness.repository.memory import InMemoryCache
 from harness.common.paths import (
     SCRATCHPAD_HEADER_RELATIVE,
     COMPILER_FLAGS_RELATIVE,
@@ -1202,6 +1203,7 @@ def scan_rename_transaction(
                             scope[1],
                             scope[2],
                             lambda name: _observe(root, name, watch, inputs),
+                            manifests=manifests,
                         )
                         if isolated_fields:
                             by_scope[scope] = supplier_names[scope]
@@ -1932,6 +1934,7 @@ def scan_rename_transaction(
         from harness.match.members import resolve_data_peers
         from harness.match.members import local_handler_pointer
         from harness.match.storage import (
+            load_alias_context,
             local_alias_claim,
             local_caller_claims,
             collateral_spellings,
@@ -1940,6 +1943,16 @@ def scan_rename_transaction(
 
         def read_peer(path):
             return _observe(root, path, watch, inputs)
+
+        alias_contexts = InMemoryCache("naming.census.alias_contexts", maxsize=16)
+
+        def alias_context(owner):
+            return alias_contexts.get_or_load(
+                owner,
+                lambda: load_alias_context(
+                    root, manifests[owner], read_peer, manifests=manifests
+                ),
+            )
 
         table_cache = {}
         local_aliases = {}
@@ -2262,6 +2275,7 @@ def scan_rename_transaction(
                 == scope[1]
             )
 
+        alias_started = time.monotonic()
         # Pair all units using each spelling that needs native proof.
         for scope, labels in by_scope.items():
             # Anchors participate in discovery without a supplier edit.
@@ -2381,6 +2395,7 @@ def scan_rename_transaction(
                         destination,
                         read_peer,
                         functions=data_peer_functions[owner],
+                        alias_context=alias_context,
                         table_cache=table_cache,
                         require_storage=scope not in data_scopes,
                         external_width=external_widths.get(scope),
@@ -2493,6 +2508,7 @@ def scan_rename_transaction(
             local_aliases[scope] = claims
 
         watch.validate()
+        stage("census_aliases", alias_started)
         local_units = {}
         if isolated_fields:
             for source, unit in units.items():
