@@ -141,7 +141,13 @@ struct CoverageGaps<'a> {
 impl<'a> CoverageGaps<'a> {
     fn physical(&mut self, r: &'a Resource) {
         let unknown_treatment = r.treatment().is_none();
-        if r.evidence_status == "owner-qualified" {
+        let owner_qualified = r.evidence_status == "owner-qualified";
+        if (!owner_qualified && r.categories.is_empty())
+            || r.categories.iter().any(|c| c == "unclassified-graphics")
+        {
+            self.unclassified.push(&r.id);
+        }
+        if owner_qualified {
             if unknown_treatment {
                 self.unknown.push(&r.id);
             }
@@ -155,9 +161,6 @@ impl<'a> CoverageGaps<'a> {
         }
         if unknown_treatment || !r.pack.ends_with("-verified") {
             self.unsupported.push(&r.id);
-        }
-        if r.categories.is_empty() || r.categories.iter().any(|c| c == "unclassified-graphics") {
-            self.unclassified.push(&r.id);
         }
     }
 
@@ -303,6 +306,12 @@ pub fn coverage(index: &Index) -> Value {
     }
     issues.broken.sort_unstable();
     issues.broken.dedup();
+    let graph_matches = index.graph_matches();
+    let classified = inventory["qualified_original_corpus"] == true
+        && graph_matches
+        && !records.is_empty()
+        && issues.unknown.is_empty()
+        && issues.unclassified.is_empty();
     let mut categories = Vec::new();
     let mut unknown_roles = 0;
     let mut consumers = Vec::new();
@@ -312,11 +321,26 @@ pub fn coverage(index: &Index) -> Value {
         let physical = physical_roles.remove(role).unwrap_or_default();
         let logical = logical_roles.remove(role).unwrap_or_default();
         let present = !physical.is_empty() || !logical.is_empty();
-        let known = present && role != "unclassified-graphics";
-        if !known && role != "unclassified-graphics" {
-            unknown_roles += 1;
-        }
-        if known {
+        let unclassified = role == "unclassified-graphics";
+        let (disposition, evidence) = match (unclassified, present) {
+            (true, true) => ("unresolved", "These members have no qualified game role."),
+            (true, false) if classified => (
+                "empty",
+                "The qualified US catalog accounts for all graphics. No physical or logical graphics ID lacks a category.",
+            ),
+            (false, true) => (
+                "present",
+                "See the qualified member IDs and their individual evidence.",
+            ),
+            _ => {
+                unknown_roles += usize::from(!unclassified);
+                (
+                    "unknown",
+                    "No identified member in this input. Absence has not been established.",
+                )
+            }
+        };
+        if present && !unclassified {
             let mut formats = BTreeMap::new();
             for r in index
                 .resources
@@ -339,17 +363,13 @@ pub fn coverage(index: &Index) -> Value {
             }
         }
         categories.push(json!({"id":role,
-            "disposition":if role=="unclassified-graphics" {"unresolved"}else if known {"present"}else {"unknown"},
-            "evidence":if known {"See the qualified member IDs and their individual evidence."}
-                else if present {"No qualified game role."}
-                else {"No identified member in this input. Absence has not been established."},
+            "disposition":disposition,"evidence":evidence,
             "physical_resource_count":physical.len(),"logical_record_count":logical.len(),
             "physical_resources":physical,"logical_records":logical
         }));
     }
     unknown_roles += physical_roles.len() + logical_roles.len();
     let mut blockers = issues.blocks();
-    let graph_matches = index.graph_matches();
     for (reason, n) in [
         ("catalog-graph-changed", usize::from(!graph_matches)),
         (

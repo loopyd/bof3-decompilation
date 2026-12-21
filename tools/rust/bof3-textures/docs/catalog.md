@@ -498,11 +498,15 @@ Missing entries, invalid extents or overlaps invalidate the layout. The same
 three byte counts under `physical` sum the file results. They measure the
 inventory. Use `verify` to measure the reconstructed bytes.
 
-The disposition is `present` for a category with identified members, `unknown`
-for an empty category and `unresolved` for `unclassified-graphics`. An empty
-filter result cannot prove absence. For a complete input,
-`physical.regional_screen_check` reports the narrower US inventory comparison
-with the European `WARNING.EMI` layout.
+A graphics family with identified members has disposition `present`. A family
+without established membership has disposition `unknown`. An empty query
+cannot prove absence. For a complete input, `physical.regional_screen_check`
+compares the US inventory and boot path with the European `WARNING.EMI` layout.
+
+The `unclassified-graphics` category collects records whose game role
+is unresolved. It reports `unresolved` when populated. It reports `empty`
+only when the complete qualified US inventory matches the catalog and all
+graphics have a category. An empty result on a single archive stays `unknown`.
 
 Inspect `blockers` and `unresolved_dependencies` before relying on an edit.
 The `logical.dependency_count` total includes physical and logical references
