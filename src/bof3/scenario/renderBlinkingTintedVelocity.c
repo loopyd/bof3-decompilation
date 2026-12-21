@@ -30,7 +30,7 @@ extern u16 D_801D40A8; /* @source 0x801D40A8 @kind data */
 /* Primitive preparation helper of the shared main executable at 0x8017AA30: the
  * sibling lifts of the bmagic and world overlay families declare the same word
  * argument and pass the cursor taken from g_PrimCursor. */
-void prepareCursorPrimitive(void* arg0);
+void prepareCursorPrimitive(void* arg0); /* @source 0x8017AA30 */
 
 /* Primitive submit helper of the shared main executable at 0x8014E5A0: it takes
  * the OT slot and the primitive size as its two byte arguments, and the exact

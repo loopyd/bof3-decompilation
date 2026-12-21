@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 void func_801C1400(u32 arg0);
-void tearEffectById(s32 arg0);
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 void func_801C1630(void);
 
 /* @source 0x801FDE50

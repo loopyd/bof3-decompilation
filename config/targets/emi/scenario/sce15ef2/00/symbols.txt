@@ -1,4 +1,7 @@
 appendRenderPrim = 0x8014E5A0;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 stateClearWorkHead = 0x80196070;
 callDrawRecordActive = 0x801D0C04;
 armCountdownClearExtent = 0x801D0C70;

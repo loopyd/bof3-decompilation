@@ -21,7 +21,7 @@ extern u8 D_80146874;
 
 /* Front-end mode request of the main executable at 0x80150224, outside this
  * payload: the body sets nothing but $a0 for it. */
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* Shared front-end release helper at 0x8015C058, outside this payload. */
 void releaseFrontendOverlay(void);

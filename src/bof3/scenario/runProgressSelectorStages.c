@@ -1,23 +1,23 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 extern u8 D_80143F1F;
 extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
 extern u8 D_80144F5D;
 extern u8 D_80144F5E;
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 extern u32 D_80146004;
 extern u32 D_80146008;
-extern u16 progressMapHeightState;
+extern u16 progressMapHeightState; /* @source 0x8014600E */
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;
@@ -29,8 +29,8 @@ typedef struct ScenaSelectorRow {
   s32 word_38;
   u8 pad_3c[0x5c];
 } ScenaSelectorRow;
-extern ScenaSelectorRow workRecordTable[];
-extern ScenaSelectorRow* workRecordPointerState;
+extern ScenaSelectorRow workRecordTable[]; /* @source 0x80146888 @kind data */
+extern ScenaSelectorRow* workRecordPointerState; /* @source 0x80148208 */
 extern u8 D_8014832E;
 extern u16 D_801490A8;
 extern s16 D_801492D8;
@@ -45,16 +45,16 @@ extern s32 D_801FEA78; /* @source 0x801FEA78 @kind data */
 extern u8 g_ScenarioProgress;
 
 s32 findFreeRecord(void);
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
 void func_80161B24(u32 arg0, u32 arg1, u32 arg2);
-void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape);
-void setFrontLocalMode(u16 local_mode);
+void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161CD0 */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
-void dispatchSceneHandler(u32 arg0);
+void dispatchSceneHandler(u32 arg0); /* @source 0x801C1DF0 */
 void func_801C1E3C(u32 arg0);
 void func_801C601C(u32 arg0);
 void claimActivateBothTemplates(void);

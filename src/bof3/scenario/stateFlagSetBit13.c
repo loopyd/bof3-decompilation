@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 void requestFlagSubstateCountdown(void);
 
 /* @source 0x801FC578

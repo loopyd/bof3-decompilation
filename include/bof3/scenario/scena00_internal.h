@@ -372,16 +372,16 @@ extern u8 gridCellStagingTable[][4];
 u32  func_8014D8D4(u8 arg0);
 void func_801A78F8(void);
 
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
 /* Fixed-point distance between the word pair passed as world coordinates. */
-s16  sampleMapHeight(s32 arg0, s32 arg1);
+s16  sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C @kind function */
 void func_80164020(s32 arg0, s32 arg1);
-s32  testSharedFlagBit(u32 arg0, s32 arg1);
+s32  testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 @kind function */
 s32  func_8015BEA0(s32 arg0, s32 arg1);
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 @kind function */
 void func_80154698(void);
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
+void startFrontendSession(void); /* @source 0x8015C088 @kind function */
 void func_8015C100(void);
 
 /* EXE-side slot loader the route-path-3 step at 0x801F9868 arms before it
@@ -413,7 +413,7 @@ void game_queue_frontend_cue(u32 cue_id);
 void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8016C0C0(s32 arg0, s32 arg1);
 
-u8   findFreeRecord(void);
+u8   findFreeRecord(void); /* @source 0x8019601C @kind function */
 void stateClearWorkHead(void);
 
 /* @source 0x801AFF04 - shared projector: projects the three-word point passed
@@ -479,7 +479,7 @@ void func_8015B4B0(MATRIX* arg0);
  * which the emitters scale by their radius and shift right by 8 or 12.
  */
 s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 @kind function */
 
 /* @source 0x8017A97C - engine primitive stamper this overlay's quad emitters
  * call on the cursor before writing the primitive's fields (declared with the

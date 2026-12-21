@@ -2,7 +2,7 @@
 
 extern u8 scenarioWindowState;
 extern u8 D_80146867;
-extern u16 counter1;
+extern u16 counter1; /* @source 0x80149328 */
 /* Both writes to this shared counter are observable in the original. */
 extern volatile u16 D_8014932A;
 extern u8 D_80149333;

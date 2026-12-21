@@ -1,3 +1,5 @@
+armEffectGroup = 0x80166E88;
+tearEffectById = 0x801C187C;
 dispatchWorkProgress = 0x801F6C04;
 stateSeedState1 = 0x801F6C40;
 stateAdvanceProgress = 0x801F6C54;

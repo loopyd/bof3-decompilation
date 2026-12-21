@@ -16,7 +16,7 @@ extern u32 D_8014686C;
  */
 extern u16 D_801FD288;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void queueFrontendCue(u16 arg0);
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.

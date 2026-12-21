@@ -1,4 +1,5 @@
 #include "bof3/scenario/scena00_internal.h"
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
 
 void func_801AFE18(void* arg0); /* @source 0x801AFE18 */
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2); /* @source 0x801AFFD8 */

@@ -4,7 +4,7 @@ extern u8 D_80144EA2;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FC5A4
  * @behavior Guarded state request of this overlay: it is not an entry of the

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 fieldRecordFlagTable[];
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F */
 
 void func_801C16B8(void);
 

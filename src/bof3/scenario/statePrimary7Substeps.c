@@ -15,7 +15,7 @@ extern u32 D_8014930C;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 frontEntryValueTable[];
-extern u8 frontEntryStepTable[];
+extern u8 frontEntryStepTable[]; /* @source 0x80143FD4 */
 extern u8 entryOriginXTable[];
 extern u8 entryOriginYTable[];
 extern u8 entryOriginZTable[];
@@ -30,7 +30,7 @@ extern void setFrontLocalMode(u16 arg0);
 /* Shared front-end record release helper at 0x8015D404. */
 extern void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue helper at 0x80161C20. */
-extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+extern void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared front-end cue helper at 0x8015D4F8. */
 extern void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */

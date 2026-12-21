@@ -18,7 +18,7 @@ void releaseFrontendOverlay(void);
 /* Shared front-end action helper of the main executable. */
 void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue queue of the main executable. */
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
 void func_801BE1B0(u32 arg0);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front

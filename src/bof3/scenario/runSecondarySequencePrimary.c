@@ -20,7 +20,7 @@ extern u8 D_8014832E;
 extern u8 D_80149332;
 
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void releaseFrontendOverlay(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.

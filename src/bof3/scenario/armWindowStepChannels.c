@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+extern void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 */
 void mathPaletteChannels(u32 intensity);
 void copyPaletteSerial(void);
 

@@ -17,17 +17,17 @@ extern u8 D_80146914[];
 /* Scratchpad cursor cell that every overlay step reads its current work slot
  * from, and the shared main-executable copy of the same pointer. */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u8 *workRecordCursorState;
+extern u8 *workRecordCursorState; /* @source 0x80146884 */
 
 /* Shared 0x140-byte work-record array of the main executable, entered at the
  * two words holding one record's world coordinates. */
-extern u8 sharedPositionXState[];
-extern u8 sharedPositionYState[];
+extern u8 sharedPositionXState[]; /* @source 0x80145EC4 */
+extern u8 sharedPositionYState[]; /* @source 0x80145EC8 */
 
 s32 func_8015CA48(void);
 void func_801A4AA8(void);
 void applyMainLookupRecord(s32 entry);
-s32 sampleMapHeight(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 void func_801A4990(const u8 *data);
 void func_801A4914(void);
 

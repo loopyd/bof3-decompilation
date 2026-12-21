@@ -20,7 +20,7 @@ extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 D_80143FCE[];
 extern u8 frontEntryStepTable[];
-extern u8 entryPositionYTable[];
+extern u8 entryPositionYTable[]; /* @source 0x80143FD8 */
 extern u8 D_80143FF6[];
 extern u8 D_80143FF8[];
 
@@ -30,14 +30,14 @@ extern u8 D_80143F1F;
 
 /* Front-end work-record run of the shared EXE image, published by the arms
  * that hand this overlay a work record. */
-extern u8 partyWorkRecordTable[];
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 */
 
 /* Selected-entry flag byte of the shared EXE image: bit 6 marks the front-end
  * sequence the claim arm of sub-state 6 starts and the release arm ends. */
-extern u8 battleSetupPhaseState;
+extern u8 battleSetupPhaseState; /* @source 0x80145FA8 */
 
 /* Published work-record pointer cell of the shared EXE image. */
-extern u8 *publishedWorkRecordState;
+extern u8 *publishedWorkRecordState; /* @source 0x80146250 */
 
 /* Shared flag word of the shared EXE image, handed to the flag helper
  * setSharedFlagBit with the bit ids this body stores. */
@@ -53,8 +53,8 @@ extern u8 D_80146875;
 
 /* Twelve-byte name buffer of the shared EXE image and the terminator byte the
  * name-copy arm clears directly after it. */
-extern u8 itemNameStrings[];
-extern u8 itemNameTerminator;
+extern u8 itemNameStrings[]; /* @source 0x801490D8 */
+extern u8 itemNameTerminator; /* @source 0x801490E4 */
 
 /* Scratchpad byte 0 of the shared main executable: the two claim arms store the
  * index the allocator answers there and re-read it for every record store,
@@ -89,10 +89,10 @@ u32 func_80163EA0(void);
 /* Shared entry test of the shared EXE image: it takes four unsigned bytes and
  * answers an unsigned byte. Sub-state 0x13 asks about entry 4 of stream 0x24
  * and keeps only whether the answer is nonzero. */
-extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
 /* Local name helper of the shared EXE image: it answers the pointer to the name
  * selected by the two arguments. */
-extern u8 *getEquipRecordBase(s32 arg0, u8 arg1);
+extern u8 *getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
 /* Shared front-selector context seeder at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.

@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143BB0;
 extern u8 D_80143F1F;
 extern u16 D_80146258;
 extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
-extern u8 sharedFrontFlagState;
+extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
@@ -19,7 +19,7 @@ extern u8 D_80149333;
 /* Shared tick counter helper of this overlay. */
 void alternateTickCounterPhases(u8 step);
 /* Shared front-end mode request of the main executable. */
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 /* Shared front-end action dispatcher of the main executable. */
 void startFrontendAction(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
@@ -29,9 +29,9 @@ void releaseFrontendOverlay(void);
 /* Shared front-end action helper of the main executable. */
 void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue helper of the main executable. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 /* Shared front-end cue queue of the main executable. */
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared frame timer re-arm of the main executable. */
 void func_801636A0(u32 arg0, u32 arg1);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */

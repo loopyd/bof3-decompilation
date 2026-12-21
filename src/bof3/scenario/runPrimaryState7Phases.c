@@ -35,7 +35,7 @@ extern u8 stateSelectionCounter2;
 
 void startFrontendAction(s32 arg0);
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void releaseFrontendOverlay(void);
 void func_8016666C(s32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front

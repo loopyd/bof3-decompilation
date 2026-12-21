@@ -5,7 +5,7 @@ extern u8 D_80143BB0;
 extern u16 frontModeGateState;
 extern u8 D_80143F1E;
 extern u8 D_80143F1F;
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_8014832E;

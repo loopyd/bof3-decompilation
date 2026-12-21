@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80181B1A;
-extern u8 fieldRecordFlagTable[];
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F */
 extern u8 D_80146254;
 
-void tearEffectById(s32 arg0);
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 
 /* @source 0x801FE6DC
  * @behavior Clears bit 0 of the byte at fieldRecordFlagTable plus 0xA4 times the

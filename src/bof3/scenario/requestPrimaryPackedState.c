@@ -4,8 +4,8 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801FC8AC
  * @behavior Route 0x29 handler of this overlay: the route dispatcher at

@@ -7,7 +7,7 @@
 extern s16 D_80149320;
 extern s16 D_80149322;
 extern u8 D_80143D44;
-extern u8 renderCellTable[];
+extern u8 renderCellTable[]; /* @source 0x80142CC4 */
 
 /* @source 0x801F8034
  * @behavior Maps two 16.16 position words onto one render-cell index: the index

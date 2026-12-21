@@ -29,14 +29,14 @@ extern s8 D_80149008;
 /* Shared main-RAM decision halfword whose bit 1 gates sub-state 0. */
 extern u16 D_801490A4;
 
-void startFrontendAction(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_8015D104(u32 arg0, u32 arg1);
 void func_8015D228(u32 arg0);
 void func_8015D404(u32 arg0, s32 arg1);
-void queueFrontendCue(u16 arg0);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

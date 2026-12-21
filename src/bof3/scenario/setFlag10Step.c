@@ -3,7 +3,7 @@
 extern u32 D_8014686C;
 
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_801BE1B0(s32 arg0);
 
 /* @source 0x801FD3FC

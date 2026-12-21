@@ -26,7 +26,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 s32 testSharedFlagBit(u32 flags, s32 id);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 extern u8 readMapCellCode(s16 col, s16 row); /* @source 0x80166CB0 */
 
 /* @source 0x801FB648

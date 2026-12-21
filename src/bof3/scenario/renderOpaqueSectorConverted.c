@@ -13,12 +13,12 @@ void appendRenderPrim(u8 arg0, u8 arg1);
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the 0x801783C8
  * sample for the x offsets and the 0x801782FC sample for the y offsets. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared engine primitive stamper, called on the fresh cursor primitive before
  * this body writes its fields. */
-void seedTrianglePrimitive(void* arg0);
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* Projection setup helper of the shared main executable: it fills the 0x20-byte
  * scratch block handed in $a0. */

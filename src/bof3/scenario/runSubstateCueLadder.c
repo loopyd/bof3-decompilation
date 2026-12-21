@@ -11,10 +11,10 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_8014832E;
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 
 /* Shared front-end mode request of the main executable. */
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 /* Shared front-end action dispatcher of the main executable. */
 void startFrontendAction(u32 arg0);
 /* Shared scenario flag bit-set helper of the main executable. */
@@ -24,7 +24,7 @@ void releaseFrontendOverlay(void);
 /* Shared scripted motion helper of the main executable. */
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared front-end cue queue of the main executable. */
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared frame timer re-arm of the main executable. */
 void func_801636A0(u32 arg0, u32 arg1);
 /* Shared front-end predicate of the main executable. */

@@ -3,8 +3,8 @@
 
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
 
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 extern s32 sampleMapHeight(s32 x, s32 y);
 
 /* @source 0x801F9E10

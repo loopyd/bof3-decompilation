@@ -11,7 +11,7 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FCC28
  * @behavior Shared-state reset callback of this overlay's record-callback run:

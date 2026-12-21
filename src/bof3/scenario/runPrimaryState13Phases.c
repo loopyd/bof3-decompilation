@@ -31,9 +31,9 @@ extern u8 recordTable[];
 extern u8 exeFlagBank;
 
 void startFrontendAction(s32 arg0);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void releaseFrontendOverlay(void);
 void queueFrontendCue(u32 arg0);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);

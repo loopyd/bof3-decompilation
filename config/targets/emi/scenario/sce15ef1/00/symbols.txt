@@ -1,5 +1,16 @@
+recordTable = 0x80143FC8;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+sharedPositionDepthState = 0x80145ECC;
+selectActiveWorkSequence = 0x8014D6B8;
+clearRenderRect = 0x8014E564;
 appendRenderPrim = 0x8014E5A0;
 dispatchSoundCue = 0x8015DF18;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
+prepareCursorPrimitive = 0x8017AA30;
+findFreeRecord = 0x8019601C;
 stateClearWorkHead = 0x80196070;
 callBeamStepHandler = 0x801D0C04;
 stateOriginTripleArm = 0x801D0C48;

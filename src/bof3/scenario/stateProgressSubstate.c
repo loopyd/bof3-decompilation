@@ -6,7 +6,7 @@ extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146875;
 
-void queueFrontendCue(u32 cue_id);
+void queueFrontendCue(u32 cue_id); /* @source 0x8015DF18 */
 
 /* @source 0x801FCB94
  * @behavior Clears the four shared scenario progress bytes at 0x80146864

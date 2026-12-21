@@ -1,27 +1,28 @@
 #include "bof3/bof3.h"
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
 
 extern u8 scratchpadTypeFlagsTable;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 D_80143FCE[];
 extern u8 frontEntryValueTable[];
-extern u8 frontEntryStepTable[];
-extern u8 entryPositionYTable[];
+extern u8 frontEntryStepTable[]; /* @source 0x80143FD4 */
+extern u8 entryPositionYTable[]; /* @source 0x80143FD8 */
 extern u8 D_80143FF6[];
 extern u8 D_80143FF8[];
-extern u8 effectGridXCoordinates[];
-extern u8 effectGridYCoordinates[];
-extern u8 effectRowGridSamples[];
+extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC */
+extern u8 effectGridYCoordinates[]; /* @source 0x80144000 */
+extern u8 effectRowGridSamples[]; /* @source 0x80144004 */
 extern u8 entryOriginXTable[];
 extern u8 entryOriginYTable[];
 extern u8 entryOriginZTable[];
 extern u8 frontSelectionState[];
 extern u8 D_80145E9B;
-extern u16 recordPosXTable;
-extern u16 recordPosYTable;
-extern u8 workRecordField79Table;
+extern u16 recordPosXTable; /* @source 0x80145EBE */
+extern u16 recordPosYTable; /* @source 0x80145EC0 */
+extern u8 workRecordField79Table; /* @source 0x80145F09 */
 extern u32 D_8014686C;
-extern s32 scenarioBandBoundTable;
+extern s32 scenarioBandBoundTable; /* @source 0x801468BC */
 extern s32 D_801468C0;
 extern s32 D_801468C4;
 extern u8 D_80146874;

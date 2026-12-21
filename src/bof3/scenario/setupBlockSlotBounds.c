@@ -9,8 +9,8 @@ void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 s32 func_801786E8(void);
 void func_80178818(void* arg0, void* arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F90F4
  * @behavior Block setup pass for the shared 0x800E4C24 block handed in $a0. It

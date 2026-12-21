@@ -8,18 +8,18 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_80146254;
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_8014832E;
 extern s8 D_8014865C;
 extern u8 D_80148698;
 extern u8 D_80148650;
-extern u8 chargeAmountState;
+extern u8 chargeAmountState; /* @source 0x80148699 */
 extern u16 D_80143B90;
 
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 void releaseFrontendOverlay(void);
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front

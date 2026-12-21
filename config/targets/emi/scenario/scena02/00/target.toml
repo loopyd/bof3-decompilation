@@ -103,6 +103,12 @@ psyq_source = "src/bof3/support/scena02_00_psyq.c"
 headers = ["include/bof3/scenario/scena02_state.h"]
 
 [[matching.section_placements]]
+function = 0x801F71FC
+section = ".rodata"
+address = 0x801F6C04
+size = 0x34
+
+[[matching.section_placements]]
 function = 0x801F7C38
 section = ".rodata"
 address = 0x801F6C3C
@@ -214,6 +220,12 @@ function = 0x801F8538
 section = ".rodata"
 address = 0x801F6D0C
 size = 0x14
+
+[[matching.section_placements]]
+function = 0x801FB36C
+section = ".rodata"
+address = 0x801F6FF4
+size = 0x54
 
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA02.EMI#0", payload_sha256 = "e58e751dc92ba3cc9bbc788bb7d93ae1f4b036968c4bc95e4bf29945dd97a8aa", load_address = 0x801f6c00, size = 30588 }

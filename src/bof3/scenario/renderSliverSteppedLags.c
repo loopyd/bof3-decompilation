@@ -17,7 +17,7 @@ void appendRenderPrim(u8 arg0, u8 arg1);
 
 /* Segment stamper of the shared main executable, called on the fresh cursor
  * primitive before each trail pass writes its own fields. */
-void prepareCursorPrimitive(void* arg0);
+void prepareCursorPrimitive(void* arg0); /* @source 0x8017AA30 */
 
 /* Point projector of the shared main executable: it projects the three-word
  * point handed in arg0 into the screen entry handed in arg1. */

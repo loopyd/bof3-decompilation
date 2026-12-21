@@ -4,8 +4,8 @@ extern u8* D_1F800044;
 /* @source 0x80143FC8 @kind table */
 extern u8 recordTable[];
 
-s16 sampleMapHeight(s32 arg0, s32 arg1);
-u8 findFreeRecord(void);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F7554
  * @behavior Overlay step handler reached only indirectly (the overlay's

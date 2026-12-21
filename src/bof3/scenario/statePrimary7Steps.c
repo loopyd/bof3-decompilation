@@ -1,4 +1,5 @@
 #include "bof3/bof3.h"
+void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161CD0 @kind function */
 
 /* Shared scenario progress byte the arm gates compare against 1, 7, 9, 0xA,
  * 0x19 and 0, that several arms increment and none here clears.

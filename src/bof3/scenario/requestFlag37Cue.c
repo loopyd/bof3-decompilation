@@ -11,12 +11,12 @@ extern u8 D_80146875;
 /* @source 0x80146876 @kind data */
 extern u16 D_80146876;
 /* Shared main-RAM front-end flag bank, passed by address to the bit helpers. */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
-void queueFrontendCue(u16 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void startFrontendSession(void); /* @source 0x8015C088 */
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801FD208
  * @behavior Overlay handler reached only indirectly (no in-image `jal` targets

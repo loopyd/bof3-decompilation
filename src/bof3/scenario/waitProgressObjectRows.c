@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
-extern u16 frontModeGateState;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143F1F;
 extern u8 recordTable[];
-extern u8 stampGateRecordId[];
+extern u8 stampGateRecordId[]; /* @source 0x8014496D */
 extern u8 D_801449BC[];
 extern u8 D_801449BF[];
 extern u8 D_801449C0[];
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern s8 D_80146874;
@@ -26,11 +26,11 @@ void func_80161D20(u32 arg0);
 void func_80161D74(u32 arg0);
 void func_80161FDC(u32 arg0);
 s32 findFreeRecord(void);
-s16 sampleMapHeight(s32 arg0, s32 arg1);
-void setFrontLocalMode(u16 local_mode);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u8 arg0, u8 arg1);
-void dispatchSceneHandler(u32 arg0);
+void dispatchSceneHandler(u32 arg0); /* @source 0x801C1DF0 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void releaseFrontendOverlay(void);
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,

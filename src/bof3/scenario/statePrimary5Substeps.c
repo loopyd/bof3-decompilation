@@ -13,9 +13,9 @@ extern u8 D_80143BB0;
  * rows bind these names. The record stride the index scales by is 0x74. */
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
-extern u8 effectGridXCoordinates[];
-extern u8 effectGridYCoordinates[];
-extern u8 effectRowGridSamples[];
+extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC */
+extern u8 effectGridYCoordinates[]; /* @source 0x80144000 */
+extern u8 effectRowGridSamples[]; /* @source 0x80144004 */
 
 /* Front-selection id the front-end cue helpers take as their first argument. */
 extern u8 frontSelectionState;
@@ -24,7 +24,7 @@ extern u8 frontSelectionState;
  * record angle arm tests for the two rotation bits 0x2000 and 0x8000, and the
  * pressed-state word the same arm tests for bit 0x40 before it advances. */
 extern u16 D_80145AA4;
-extern u16 GAME_FRONT_PAD_STATE;
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 
 /* Shared flag word and state bytes: the flag word the bit-set helper receives,
  * the primary state byte every clearing arm resets, the sub-state byte this
@@ -45,7 +45,7 @@ extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 g_ScenarioProgress;
 
 /* Shared front-end sprite/effect id helper at 0x8015DF18. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 /* Shared overlay release helper at 0x8015C058. */
 void releaseFrontendOverlay(void);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
@@ -53,7 +53,7 @@ void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front-end action queue helper at 0x80150224. */
 void startFrontendAction(u32 arg0);
 /* Shared main-executable helper at 0x8015507C; role not established. */
-void activateCellPrimitives(u32 arg0, u32 arg1);
+void activateCellPrimitives(u32 arg0, u32 arg1); /* @source 0x8015507C */
 /* Shared front-end pair helper at 0x801636A0. */
 void func_801636A0(u32 arg0, u32 arg1);
 /* Shared main-executable helper at 0x80163EA0; the arms test its low byte. */

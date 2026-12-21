@@ -113,24 +113,24 @@ extern const u8 D_80181EBA[];
 
 void game_stop_selection_fx(u32 effect_group, s32 effect_id);
 void game_queue_frontend_cue(u32 cue_id);
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 @kind function */
 void func_80154FD8(u32 arg0);
 void func_80154698(void);
-void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-s32  testSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+s32  testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 @kind function */
+void startFrontendSession(void); /* @source 0x8015C088 @kind function */
 void func_8015C100(void);
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 @kind function */
 void func_8016C0C0(s32 arg0, s32 arg1);
 void func_80161BBC(u32 slot_id);
-u8   findFreeRecord(void);
+u8   findFreeRecord(void); /* @source 0x8019601C @kind function */
 void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void dispatchSceneHandler(u32 arg0);
 void func_801C601C(u32 arg0);
-void tearEffectById(s32 arg0);
+void tearEffectById(s32 arg0); /* @source 0x801C187C @kind function */
 
 void dispatchRouteState(void);
 void bootRouteSelection(void);

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void tearEffectById(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 */
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 /* 0x801C1ABC — party/character helper; its exact role is unresolved, so it
  * stays address-anchored like the sibling scena09 and scena14 wrappers that
  * call it. */

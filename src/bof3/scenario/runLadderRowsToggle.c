@@ -7,13 +7,13 @@ extern u8 D_80146867;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u8 scratchpadTypeFlagsTable;
-extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 */
+extern u8 recordTable[]; /* @source 0x80143FC8 */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
 extern u16 D_801492D8;
 extern u16 D_801492DA;
 
@@ -29,8 +29,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 void func_801BE1B0(u32 arg0);
 void runSceneHandler(u8 index);
 void func_801C601C(u32 arg0);
-u8 findFreeRecord(void);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+u8 findFreeRecord(void); /* @source 0x8019601C */
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 
 /* @source 0x801F8C78
  * @behavior Slot 12 of the 31-word code-pointer run at 0x801FE288 (pointer

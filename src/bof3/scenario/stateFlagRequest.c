@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
 extern u32 D_8014686C;
-extern u8 uiMode;
-extern u8 fairyProgress;
-extern u8 fairySlotIndexState;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void startFrontendSession(void);

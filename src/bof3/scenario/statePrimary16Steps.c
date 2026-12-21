@@ -39,17 +39,17 @@ extern u8 D_8014832E;
 /* @source 0x801490A4 @kind data */
 extern u16 D_801490A4;
 
-void setFrontLocalMode(u16 arg0);
-void startFrontendAction(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_8015D404(u32 arg0, s32 arg1);
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
-void dispatchSceneHandler(u32 arg0);
+void dispatchSceneHandler(u32 arg0); /* @source 0x801C1DF0 */
 void func_801C1E3C(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801C7A54(s32 arg0);

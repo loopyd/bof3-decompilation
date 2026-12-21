@@ -35,9 +35,9 @@ extern u8 D_80146875;
  * @source 0x80145ECC @kind data */
 extern s32 sharedPositionDepthState;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
 
 /* @source 0x801FC890

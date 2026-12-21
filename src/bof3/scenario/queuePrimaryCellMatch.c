@@ -31,7 +31,7 @@ extern u8 D_80146875;
 extern u8 D_80146874;
 
 /* Shared EXE-side cue dispatcher. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801FC9CC
  * @behavior Front-end pattern trigger. It returns at once unless the shared

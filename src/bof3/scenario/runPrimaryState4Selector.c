@@ -2,7 +2,7 @@
 
 /* Shared gate halfword of the main executable: sub-states 2, 4 and 7 wait for
  * it to read zero before acting. */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 /* Shared front-end mode byte of the main executable: mode 2 is busy, so
  * sub-state 3 stops until the byte leaves 2, sub-state 5 waits for it to reach
  * 2 and the closing arm returns to sub-state 5 only while it reads anything
@@ -28,11 +28,11 @@ extern u8 g_ScenarioProgress;
 /* Shared front-end selector halfword the closing arm watches for 0x33. */
 extern u16 D_801490A8;
 
-void setFrontLocalMode(u16 local_mode);
-void startFrontendAction(u32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

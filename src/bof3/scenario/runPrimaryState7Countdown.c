@@ -16,7 +16,7 @@ extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the two claim arms publish the index
  * findFreeRecord answers there and re-read it for every record store, because a
  * store through the record table may alias the slot itself. */
-extern u8 scratchpadTypeFlagsTable[];
+extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 /* Signed shared byte cell the second claim arm publishes the allocator answer
  * into, and re-reads for every record store of its own. */
 extern s8 D_80146873[];
@@ -81,7 +81,7 @@ extern u8 entryOriginZTable[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared front selector request setter at 0x8019FA28. */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -91,9 +91,9 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 /* Shared overlay release helper at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801FB268
  * @behavior Word 7 (the word stored at 0x801FCFFC) of the nine-word primary

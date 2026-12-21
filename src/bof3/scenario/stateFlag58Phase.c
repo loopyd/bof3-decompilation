@@ -11,9 +11,9 @@ extern u8 D_80146875;
 /* Shared main-RAM decision halfword whose bit 1 gates sub-state 0. */
 extern u16 D_801490A4;
 
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 

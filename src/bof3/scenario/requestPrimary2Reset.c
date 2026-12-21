@@ -7,9 +7,9 @@ extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FA600
  * @behavior Overlay per-record callback: it first polls the shared flag word

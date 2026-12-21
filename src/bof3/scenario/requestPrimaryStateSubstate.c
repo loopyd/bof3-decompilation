@@ -3,7 +3,7 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FC7D4
  * @behavior Runs the shared front-end startup helper startFrontendSession and then

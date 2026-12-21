@@ -6,10 +6,10 @@
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
                           u8 context_kind);
 
-extern u16 frontSeedState;
-extern u8  frontKindState;
-extern u32 frontContextAState;
-extern u32 frontContextBState;
+extern u16 frontSeedState; /* @source 0x801448FC */
+extern u8  frontKindState; /* @source 0x801448FF */
+extern u32 frontContextAState; /* @source 0x80144900 */
+extern u32 frontContextBState; /* @source 0x80144904 */
 extern s8  D_80146872;
 extern u8  D_8014832E;
 

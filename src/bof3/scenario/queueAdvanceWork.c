@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F7E34
  * @behavior Entry 0 of the overlay's work-object handler table at 0x801FCF88

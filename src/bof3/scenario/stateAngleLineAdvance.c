@@ -16,8 +16,8 @@ extern volatile s32 basePointYState;
 /* @source 0x80147B2C @kind data */
 extern volatile s32 D_80147B2C;
 
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void queueFrontendCue(u16 arg0);
 void renderTintedLineBetween(const void* arg0, const void* arg1, u8 arg2);
 

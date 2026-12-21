@@ -21,8 +21,8 @@ extern s32 D_800E81D8;
 extern s32 D_800E81DC;
 extern s32 D_800E81E0;
 
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 s32 func_801786E8(void);
 void func_80178818(void* arg0, void* arg1);
 

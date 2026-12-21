@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern s16 scratchpadVectors;
-extern s16 scratchpadEdgeYState;
-extern s16 scratchpadEdgeZState;
-extern u16 projectedScreenPairState;
-extern u16 workScreenY;
-extern s32 sharedPositionXState;
-extern s32 sharedPositionYState;
+extern s16 scratchpadVectors; /* @source 0x1F800014 */
+extern s16 scratchpadEdgeYState; /* @source 0x1F800016 */
+extern s16 scratchpadEdgeZState; /* @source 0x1F800018 */
+extern u16 projectedScreenPairState; /* @source 0x1F800034 */
+extern u16 workScreenY; /* @source 0x1F800036 */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 extern s16 sharedPositionDistanceState;
 
 /* @source 0x801F8640

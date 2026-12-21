@@ -15,9 +15,9 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FCAA0
  * @behavior Shared-state reset callback of this overlay's record-callback run:

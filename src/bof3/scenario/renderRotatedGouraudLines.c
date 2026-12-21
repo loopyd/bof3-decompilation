@@ -9,9 +9,9 @@
  * direction components here shift down eight. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void stampPrimitiveHeader(void* arg0);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+void stampPrimitiveHeader(void* arg0); /* @source 0x8017AA94 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 /* Shared main-RAM player position triple the projected base point is built
  * from: its three words are the anchor the two record extents are added to.
  * @source 0x80145EC4 @kind data */

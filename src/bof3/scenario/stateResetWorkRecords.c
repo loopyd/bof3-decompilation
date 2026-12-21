@@ -2,8 +2,8 @@
 
 extern u8 D_80146254;
 
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void tearEffectById(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 */
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 
 /* @source 0x801F6D04
  * @behavior Calls armEffectGroup(0, 3, 4, 0), clears the party count

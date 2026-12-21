@@ -51,9 +51,9 @@ extern u8 D_80149104[];
 
 extern void strncpy(u8* dst, const u8* src, u32 count);
 u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-u8* getEquipRecordBase(s32 arg0, u8 arg1);
+u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
 void startFrontendAction(s32 action_id);
-void playMainCue(u32 arg0);
+void playMainCue(u32 arg0); /* @source 0x80150284 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void releaseFrontendOverlay(void);
 void queueFrontendCue(u32 cue_id);

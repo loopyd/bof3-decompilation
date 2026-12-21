@@ -9,10 +9,10 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 extern u8 D_8014832E;
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
 extern u16 D_80146258;
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 extern s16 D_801492D8;
 extern u16 D_801492DA;
 extern u16 D_801492DC;
@@ -21,12 +21,12 @@ extern u32 g_ScenarioProgress;
 
 extern void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
 extern void func_80154FD8(u32 arg0);
-extern void setSharedFlagBit(u32 arg0, s32 arg1);
-extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
-extern void startFrontendSession(void);
-extern void queueFrontendCue(s32 arg0);
+extern void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern void startFrontendSession(void); /* @source 0x8015C088 */
+extern void queueFrontendCue(s32 arg0); /* @source 0x8015DF18 */
 extern void func_801BE1B0(s32 arg0);
-extern void dispatchSceneHandler(s32 arg0);
+extern void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 extern void func_801C1E3C(s32 arg0);
 extern void func_801C601C(s32 arg0);
 

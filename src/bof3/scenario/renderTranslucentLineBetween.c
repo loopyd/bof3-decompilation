@@ -8,7 +8,7 @@
  * packet at the address it is handed before the primitive is written. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void stampPrimitiveHeader(void* arg0);
+void stampPrimitiveHeader(void* arg0); /* @source 0x8017AA94 */
 
 /* @source 0x801FA19C
  * @behavior Emits one semi-transparent Gouraud line between the two work points

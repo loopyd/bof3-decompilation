@@ -19,7 +19,7 @@ void func_8016666C(s32 arg0, s32 arg1);
 /* Shared scenario flag bit-set helper */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front-end cue dispatcher */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 /* Shared overlay release helper */
 void releaseFrontendOverlay(void);
 

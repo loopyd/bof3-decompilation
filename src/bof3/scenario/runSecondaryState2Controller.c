@@ -1,4 +1,7 @@
 #include "bof3/scenario/scena16_internal.h"
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
+void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161CD0 @kind function */
 
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.

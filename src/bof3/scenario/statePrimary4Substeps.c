@@ -42,10 +42,10 @@ extern u16 D_80149338;
  * record byte workRecordField79Table indexes the byte table D_80181B28, and the three
  * consecutive words sharedPositionXState, sharedPositionYState and sharedPositionDepthState are the context the
  * same call forwards. */
-extern u8 workRecordField79Table;
-extern u32 sharedPositionXState;
-extern u32 sharedPositionYState;
-extern u32 sharedPositionDepthState;
+extern u8 workRecordField79Table; /* @source 0x80145F09 */
+extern u32 sharedPositionXState; /* @source 0x80145EC4 */
+extern u32 sharedPositionYState; /* @source 0x80145EC8 */
+extern u32 sharedPositionDepthState; /* @source 0x80145ECC */
 extern u8 D_80181B28[];
 
 /* Overlay-local front-end record selector: the id the cue arm stores and the
@@ -71,7 +71,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * claimed as one byte. */
 u8 func_8015CC00(u32 arg0, s32 arg1, u8 arg2, u32 arg3, u32 arg4, u32 arg5);
 /* Shared front-end cue helper at 0x8015507C. */
-void activateCellPrimitives(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 /* Shared front-end record release helper at 0x8014ECAC. */
 void setFrontLocalMode(u16 arg0);
 /* Shared front-end cue helper at 0x8015D4F8. */

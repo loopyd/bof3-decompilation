@@ -17,7 +17,7 @@ extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void selectRouteResource(u8 resource_id);
+void selectRouteResource(u8 resource_id); /* @source 0x8015BAC4 */
 void startFrontendSession(void);
 
 /* @source 0x801FD788

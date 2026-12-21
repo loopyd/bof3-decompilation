@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80181B16;
-extern u8 fieldRecordFlagTable[];
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F */
 
 void func_801C1400(u32 arg0);
-void tearEffectById(s32 arg0);
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 
 /* @source 0x801FD298
  * @behavior Overlay handler reached only indirectly (no in-image `jal` targets

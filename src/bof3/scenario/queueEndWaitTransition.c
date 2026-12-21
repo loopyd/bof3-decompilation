@@ -8,7 +8,7 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 /* Shared main-EXE helpers, all outside this payload and unlifted, so only the
  * call-site prototypes are declared. */
 void func_80166180(s32 arg0);
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 void func_80161D20(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);

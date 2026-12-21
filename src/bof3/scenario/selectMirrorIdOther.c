@@ -5,8 +5,8 @@ extern u8 D_80144908[];
 /* Shared live count of the 0x140-byte-stride local work records. */
 extern u8 D_80146254;
 
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void tearEffectById(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 */
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 void func_801C1630(void);
 
 /* @source 0x801FC280

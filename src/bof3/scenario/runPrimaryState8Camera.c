@@ -25,14 +25,14 @@ extern u16 D_80146876;
 /* Shared effect bank byte the sequence arms arm and clear, and the shared
  * mode-index byte sub-state 16 hands to the shared cue helper. */
 extern u8 D_8014832E;
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 /* Shared counter halfword sub-state 5 advances by 0x40 together with the
  * status byte that selects mode 2. */
 extern u16 D_8014932C;
 extern u8 D_80149333;
 /* Shared effect pair sub-state 17 writes before running the shared effect
  * chain. */
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
 /* Shared coordinate halfword the two seeding arms copy into the seeded
  * record. */
@@ -43,7 +43,7 @@ extern u32 D_80145548;
 /* Shared front-end allocator answer byte: the claim arms publish the index
  * findFreeRecord answers there and re-read it for every record store, because a
  * store through the record table may alias the slot itself. */
-extern u8 scratchpadTypeFlagsTable[];
+extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body addresses every field through its own
@@ -79,24 +79,24 @@ extern u8 entryOriginZTable[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared transition helper the 3 arm runs with its four arguments. */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared local-mode helper the countdown arm runs with mode 1. */
-void setFrontLocalMode(u16 local_mode);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 /* Shared two-word effect chain helper. */
 void func_80153DE8(void);
 /* Shared sound-cue helper. */
-void queueFrontendCue(s32 arg0);
+void queueFrontendCue(s32 arg0); /* @source 0x8015DF18 */
 /* Shared sound cue and timer helper pair. */
-void triggerFrontendSelectionCue(u8 arg0, s32 arg1, s32 arg2);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void triggerFrontendSelectionCue(u8 arg0, s32 arg1, s32 arg2); /* @source 0x80161CD0 */
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 /* Shared overlay release helper at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared overlay teardown helper the closing arm ends with. */
 void func_801A78F8(void);
 /* Overlay work-slot spawner at 0x801FC1D0: places one overlay object in the

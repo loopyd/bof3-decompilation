@@ -1,4 +1,5 @@
 #include "bof3/bof3.h"
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 @kind function */
 
 /* Shared route word of the main executable: the step id this overlay's stage
  * gates key on, read here with five `lhu` loads (one per route test).
@@ -90,7 +91,7 @@ extern u8 scratchpadTypeFlagsTable[];
  * this payload: the wait answers nonzero once the stage it is asked about has
  * been armed, and the commit clears that stage.
  */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* Remaining shared helpers of the main executable, all outside this payload:
@@ -98,7 +99,7 @@ void setSharedFlagBit(u32 arg0, s32 arg1);
  * which answers 0xFF when every row is occupied. The sound block submission
  * pair triggerFrontendSelectionCue/activateFrontendSelection is declared by include/bof3/core.h, so it
  * takes no target-local prototype here. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_8015C100(void);
 void dispatchSceneHandler(s32 arg0);
 void func_801BE1B0(s32 arg0);

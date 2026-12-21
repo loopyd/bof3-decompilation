@@ -3,8 +3,8 @@
 /* Shared angular pair of the resident maths helpers: 0x801783C8 is the cosine
  * sample and 0x801782FC the sine sample the exact siblings multiply by a radius
  * before shifting it down. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Resident libgte matrix entry points the exact siblings use to build the
  * scratch rotation matrix. */

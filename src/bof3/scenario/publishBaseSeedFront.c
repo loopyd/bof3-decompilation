@@ -36,7 +36,7 @@ extern u8 D_80144F5A;
  */
 extern u8 chainHandlerTable[];
 
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801FCD14
  * @behavior Publishes the shared work base partyWorkRecordTable as the scratchpad cursor

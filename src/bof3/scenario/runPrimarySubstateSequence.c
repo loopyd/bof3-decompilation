@@ -1,4 +1,5 @@
 #include "bof3/bof3.h"
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
 
 /* Shared scenario progress byte of the main-executable data segment, owned by
  * the shared symbol map. Substates 2, 3, 6, 7, 13, 14, 17, 19, 21, 22, 23 and
@@ -140,9 +141,9 @@ extern u8 D_80148698;
 /* @source 0x80148699 @kind unknown */
 extern u8 chargeAmountState;
 
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 void func_80153DE8(void);
-void activateCellPrimitives(s16 x, s16 y);
+void activateCellPrimitives(s16 x, s16 y); /* @source 0x8015507C */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void releaseFrontendOverlay(void);
 void func_8015D404(u32 arg0, s32 arg1);

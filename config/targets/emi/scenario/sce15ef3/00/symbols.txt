@@ -1,3 +1,10 @@
+appendRenderPrim = 0x8014E5A0;
+sampleMapHeight = 0x8015477C;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
+prepareCursorPrimitive = 0x8017AA30;
 stateClearWorkHead = 0x80196070;
 callStepHandler = 0x801D0C04;
 seedWorkPositionTimer = 0x801D0C48;

@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
 extern u8 g_ScenarioProgress;
-extern u8 frontSelectionState;
-extern u8 *workRecordPointerState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
+extern u8 *workRecordPointerState; /* @source 0x80148208 */
 extern u8 D_8014832E;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u32 D_8014686C;
 extern s8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void releaseFrontendOverlay(void);
 void func_80161D20(s32 arg0);

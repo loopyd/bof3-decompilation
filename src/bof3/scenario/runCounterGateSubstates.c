@@ -12,7 +12,7 @@ extern u8 D_80146875;
 extern u8 D_8014832E;
 
 /* Shared front-end mode request of the main executable. */
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 /* Shared scenario flag bit-set helper of the main executable. */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
@@ -22,7 +22,7 @@ s32 func_8015BDA0(s32 arg0, s32 arg1);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end helper of the etc/game overlay. */
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 /* Shared front-end effect helper of the shared GAME.EMI payload. */
 void func_801C601C(u32 arg0);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front

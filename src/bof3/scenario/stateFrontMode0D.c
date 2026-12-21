@@ -15,11 +15,11 @@ extern u8 D_80146875;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 
-void setFrontLocalMode(u16 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 void func_801636A0(u32 arg0, u32 arg1);
 s32 func_80163EA0(void);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front

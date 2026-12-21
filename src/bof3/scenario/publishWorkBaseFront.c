@@ -39,7 +39,7 @@ extern u8 D_80144F5A;
  */
 extern u8 D_801FD5C0[];
 
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801FC8A0
  * @behavior Publishes the shared work base partyWorkRecordTable as the scratchpad cursor

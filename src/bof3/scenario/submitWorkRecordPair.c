@@ -3,7 +3,7 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
-void submitBattleRecord(void *arg0);
+void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070

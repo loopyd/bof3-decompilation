@@ -3,7 +3,7 @@
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801FCC9C
  * @behavior Shared overlay tail called by four sibling handlers of this

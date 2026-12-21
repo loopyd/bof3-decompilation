@@ -18,7 +18,7 @@ extern s16 D_8014932C;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 frontEntryValueTable[];
-extern u8 frontEntryStepTable[];
+extern u8 frontEntryStepTable[]; /* @source 0x80143FD4 */
 extern u8 entryOriginXTable[];
 extern u8 entryOriginYTable[];
 extern u8 entryOriginZTable[];
@@ -26,17 +26,17 @@ extern u8 D_801FBFEC;
 extern u32 D_80146144;
 extern u32 D_80146148;
 extern u16 D_8014614E;
-extern u8 *workRecordPointerState;
+extern u8 *workRecordPointerState; /* @source 0x80148208 */
 extern u8 g_ScenarioProgress;
 
 void setFrontLocalMode(u16 arg0);
 void startFrontendAction(u32 action);
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void releaseFrontendOverlay(void);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 u8 findFreeRecord(void);
 s16 sampleMapHeight(s32 x, s32 y);
 void func_801BE1B0(u32 arg0);

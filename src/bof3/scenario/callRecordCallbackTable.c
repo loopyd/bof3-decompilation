@@ -14,7 +14,7 @@ typedef void (*ScenarioScena0200RecordCallback)(u8* record, u8* work);
  */
 extern ScenarioScena0200RecordCallback D_801FE304[];
 
-extern u8 recordCallbackState;
+extern u8 recordCallbackState; /* @source 0x80144E98 */
 
 /* @source 0x801FD084
  * @behavior Overlay-local record-callback dispatcher: it takes the record

@@ -7,12 +7,12 @@ extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_8014832E;
 extern s8 D_8014865C;
 extern u8 D_80148698;
 extern u8 D_80148650;
-extern u8 chargeAmountState;
+extern u8 chargeAmountState; /* @source 0x80148699 */
 extern u16 D_80143B90;
 extern u16 D_801490A4;
 
@@ -21,7 +21,7 @@ void startFrontendAction(u32 arg0);
 /* Shared overlay release helper of the main executable */
 void releaseFrontendOverlay(void);
 /* Shared front-end mode request of the main executable */
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 /* Shared field-record reinitializer of the etc/game overlay */
 void func_801C16B8(void);
 /* Shared front-end cue stopper of the main executable */

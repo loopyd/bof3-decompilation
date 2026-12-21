@@ -23,20 +23,20 @@ extern u8 D_80143BB0;
 extern u8 recordTable[];
 extern u8 entryStateTable[];
 extern u8 frontEntryHandlerState[];
-extern u8 effectGridXCoordinates[];
-extern u8 effectGridYCoordinates[];
-extern u8 effectRowGridSamples[];
+extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC */
+extern u8 effectGridYCoordinates[]; /* @source 0x80144000 */
+extern u8 effectRowGridSamples[]; /* @source 0x80144004 */
 
 /* Front-end work-record run of the shared EXE image, published by the claim
  * arm as the work record. */
-extern u8 partyWorkRecordTable[];
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 */
 
 /* Selected-battler class byte of the shared EXE image. This body uses it as a
  * mode gate in two arms and does not write it. */
-extern u8 workRecordField79Table;
+extern u8 workRecordField79Table; /* @source 0x80145F09 */
 
 /* Published work-record pointer cell of the shared EXE image. */
-extern u8 *publishedWorkRecordState;
+extern u8 *publishedWorkRecordState; /* @source 0x80146250 */
 
 /* Shared scenario progress byte and shared state bytes of the main executable;
  * the clearing tail zeroes all but the progress byte, which the arm zeroes
@@ -45,8 +45,8 @@ extern u8 g_ScenarioProgress;
 
 /* Twelve-byte name buffer of the shared EXE image and the terminator byte the
  * body clears directly after it. */
-extern u8 itemNameStrings[];
-extern u8 itemNameTerminator;
+extern u8 itemNameStrings[]; /* @source 0x801490D8 */
+extern u8 itemNameTerminator; /* @source 0x801490E4 */
 
 /* Scratchpad byte 0 of the shared main executable. Case 0 stores the claimed
  * work index there and re-reads it for every record store, because a store
@@ -81,7 +81,7 @@ extern void func_8016813C(s32 arg0, u8 arg1);
 
 /* Shared cue dispatcher of the shared EXE image: this body passes the cue
  * selectors 0xD9 and 3 and discards any result. */
-extern void playMainCue(u32 arg0);
+extern void playMainCue(u32 arg0); /* @source 0x80150284 */
 
 /* Shared front-end action starter of the shared EXE image: this body passes
  * the action ids 0x42 and 0 and discards any result. */
@@ -91,12 +91,12 @@ extern void startFrontendAction(u32 arg0);
  * answers an unsigned byte. Case 5 asks about entry 0 of stream 0x23 with 9
  * and 0 and keeps only whether the answer is nonzero; case 0x15 asks about
  * entry 0 of stream 0x56 with 1 and 0 and discards the answer. */
-extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
 
 /* Local name helper of the shared EXE image: it answers the pointer to the
  * name selected by the two arguments. Case 5 asks for entry 0 of stream 0x23
  * and copies exactly twelve bytes from the answer. */
-extern u8 *getEquipRecordBase(s32 arg0, u8 arg1);
+extern u8 *getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
 
 /* Shared sound-cue dispatcher of the main executable, bound by this target's
  * own map. Both case 6 and case 0x14 dispatch cue 0x106. */

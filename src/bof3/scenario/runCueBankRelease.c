@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u16 D_80146258;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
@@ -13,14 +13,14 @@ extern u8 D_8014832E;
 extern u8 D_80149332;
 
 /* Shared front-end mode setter of the main executable. */
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 /* Shared scenario flag bit-set helper of the main executable: it takes the
  * active flag word and the bit id. */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
 void releaseFrontendOverlay(void);
 /* Shared front-end cue dispatcher of the main executable. */
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared main-executable helper at 0x801A78F8; its role is not established. */
 void func_801A78F8(void);
 /* Shared main-executable helper at 0x801C16B8; its role is not established. */

@@ -1,4 +1,5 @@
 #include "bof3/scenario/scena00_internal.h"
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C @kind function */
 
 /* Resident helper this overlay calls, declared the way its siblings declare it:
  * func_801AFFD8 converts the size pair handed at arg1 for the three-word point

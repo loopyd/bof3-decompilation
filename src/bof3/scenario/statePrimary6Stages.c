@@ -37,13 +37,13 @@ void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */
 void releaseFrontendOverlay(void);
 /* Shared front-end startup helper at 0x8015C088. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 /* Shared front-end timing starter at 0x8015D300. */
 void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 /* Shared front-end scripted-motion starter at 0x8015D554. */
 void func_8015D554(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 /* Shared front-end cue helper at 0x80161C20. */
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared front-end cue stopper at 0x80161D20. */
 void func_80161D20(s32 arg0);
 /* Shared front-end cue finisher at 0x80161D74. */

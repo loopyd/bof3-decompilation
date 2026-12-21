@@ -25,20 +25,20 @@ extern u8 D_80146875;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 
-void setFrontLocalMode(u16 arg0);
-void startFrontendAction(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_8015D300(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context_b,
     u8 context_kind);
 void func_801BE1B0(u32 arg0);
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 void func_801C601C(u32 arg0);
 
 /* @source 0x801F87C4

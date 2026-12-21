@@ -8,8 +8,8 @@ extern u8 frontSelectionState;
 extern u8 D_80181EBA[];
 extern u8 D_80181EBB[];
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 
 /* @source 0x801FD960

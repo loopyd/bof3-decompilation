@@ -1,4 +1,5 @@
 #include "bof3/bof3.h"
+void triggerFrontendSelectionCue(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161CD0 @kind function */
 
 /* Shared sub-state byte of the main executable that this overlay's primary
  * state handlers switch on; this body walks it from 0 through 0xB. */

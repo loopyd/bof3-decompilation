@@ -29,19 +29,19 @@ extern u8 D_80146875;
 /* @source 0x8014832E @kind data */
 extern u8 D_8014832E;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void func_801A78F8(void);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801BE1B0(u32 arg0);
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 void func_801C1E3C(s32 arg0);
 void func_80161BBC(u32 arg0);
 s32 func_80162D00(void);
-void activateFrontendSelection(u8 arg0, s32 arg1, s32 arg2);
+void activateFrontendSelection(u8 arg0, s32 arg1, s32 arg2); /* @source 0x80161C20 */
 void func_8014B87C(u16 countdown);
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F7AC8
  * @behavior Outer-state 1 handler of this overlay: it reads the shared route

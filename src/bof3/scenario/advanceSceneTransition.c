@@ -1,6 +1,7 @@
 #include "bof3/bof3.h"
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
 
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143BB0;
 extern u8 D_80146874;
 extern u8 D_80146875;

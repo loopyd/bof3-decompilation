@@ -77,7 +77,7 @@ void releaseFrontendOverlay(void);
 void startFrontendAction(s32 action_id);
 void func_801BE1B0(u32 arg0);
 void setFrontLocalMode(u16 arg0);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_801C16B8(void);
 void yieldCallbackSlotScheduler(u16 countdown); /* @source 0x8014B87C @kind function */
 

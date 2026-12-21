@@ -3,7 +3,7 @@
 /* Shared main-RAM front-end flag bank: this body materializes it as
  * `lui $a0,0x8014` / `addiu $a0,$a0,0x4F28`, so the bank is passed by address
  * and the bit index arrives in $a1. */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 /* Front-end effect-bank byte the overlay arms with 0x1F and clears elsewhere
  * in its own state handlers. */
 extern u8 D_8014832E;
@@ -12,7 +12,7 @@ extern u8 D_8014832E;
 extern s8 D_80146872;
 
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void startFrontendSession(void);
 void func_801C16B8(void);
 void dispatchSceneHandler(u8 index);

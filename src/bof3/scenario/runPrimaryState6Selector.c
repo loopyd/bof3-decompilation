@@ -9,7 +9,7 @@ extern u8 g_ScenarioProgress;
 extern u32 D_8014686C;
 /* Shared gate halfword of the main executable: sub-states 1, 8 and 11 wait for
  * it to read zero. */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 /* Shared front-end mode byte of the main executable: mode 2 is busy, stops
  * sub-states 0, 5, 14 and 17 from acting, and sub-states 4 and 13 wait for it. */
 extern u8 D_80143BB0;
@@ -22,11 +22,11 @@ extern u16 D_80146258;
 /* Shared event halfword sub-state 28 parks at 3 so the shared event chain picks
  * it up. */
 extern u8 D_80143F03;
-extern u8 scenarioWindowState;
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared flag byte sub-state 2 raises bit 0 of and sub-state 10 clears it. */
-extern u8 sharedFrontFlagState;
+extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 /* Shared halfword countdown sub-states 1, 2, 6, 8, 9, 19, 20, 21, 23, 24, 26
  * and 27 arm and tick. */
 extern u16 D_80146876;
@@ -36,10 +36,10 @@ extern u8 D_8014832E;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 /* Shared effect pair the sequence arms arm and sub-state 28 reloads. */
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
 /* Shared mode-index byte the cue arms hand to the shared cue helper. */
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -47,12 +47,12 @@ extern u8 frontSelectionState;
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 /* Shared cue-and-mode helpers the sequence arms run. */
-void setFrontLocalMode(u16 local_mode);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 void func_80153DE8(void);
 void func_80157F98(void);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
-void queueFrontendCue(s32 arg0);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void queueFrontendCue(s32 arg0); /* @source 0x8015DF18 */
 void func_801636A0(s32 arg0, s32 arg1);
 s32 func_80163EA0(void);
 void func_801BE1B0(u32 arg0);

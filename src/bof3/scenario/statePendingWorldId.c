@@ -37,10 +37,10 @@ void runSceneHandler(u8 index);
 void dispatchSceneHandler(u8 index);
 
 /* Shared flag tester of the shared EXE image: nonzero when the bit is set. */
-s32 testSharedFlagBit(u32 flags, u32 bit);
+s32 testSharedFlagBit(u32 flags, u32 bit); /* @source 0x8015B5D4 */
 
 /* Shared front-end startup helper of the shared EXE image. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* Shared cue dispatcher of the shared EXE image. */
 void func_80154FD8(u32 cue);

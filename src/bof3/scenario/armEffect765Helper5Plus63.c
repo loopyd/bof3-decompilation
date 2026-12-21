@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 */
 void func_801C1400(u32 arg0);
-void tearEffectById(s32 arg0);
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 void func_801C1630(void);
 
 /* @source 0x801FCF88

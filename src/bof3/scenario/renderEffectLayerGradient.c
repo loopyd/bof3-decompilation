@@ -8,8 +8,8 @@ typedef struct ScenarioScena0700ScreenWord {
 
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 s32 func_801786E8(void);
 
 /* @source 0x801F9330

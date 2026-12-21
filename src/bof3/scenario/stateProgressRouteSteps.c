@@ -1,17 +1,17 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u16 D_80143F00;
 extern u8 D_80143F03;
 extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
-extern u8 recordGameModeTable;
-extern s32 sharedPositionXState;
-extern s32 sharedPositionYState;
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 extern u8 D_80145FD0;
 extern u16 D_80146258;
 extern u8 D_80146867;
@@ -20,12 +20,12 @@ extern u8 D_80146872;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
-extern u8 slotPanelFlagTable;
+extern u8 slotPanelFlagTable; /* @source 0x80146889 */
 extern u8 D_801468FF;
 extern u8 D_80146921;
 extern u8 D_80146997;
 extern u8 D_8014832E;
-extern u32 renderPairXState;
+extern u32 renderPairXState; /* @source 0x80149308 */
 extern u32 D_8014930C;
 extern s16 D_801492D8;
 extern s16 D_801492DA;
@@ -35,13 +35,13 @@ extern s32 effectSlotPairState; /* @source 0x801FEA74 @kind data */
 extern s32 D_801FEA78; /* @source 0x801FEA78 @kind data */
 extern u8 g_ScenarioProgress;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit();
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void func_80154FD8(u32 arg0);
 void func_80153DE8(void);
-void startFrontendSession(void);
-void dispatchSceneHandler(u32 arg0);
+void startFrontendSession(void); /* @source 0x8015C088 */
+void dispatchSceneHandler(u32 arg0); /* @source 0x801C1DF0 */
 void func_801BE1B0(u32 arg0);
 s32 findFreeRecord(void);
 void func_801A4BC0(u32 arg0, u32 arg1, u32 arg2);

@@ -3,7 +3,7 @@
 /* @source 0x8014686C @kind unknown */
 extern u32 D_8014686C;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801FCEC0
  * @behavior Word 3 of the overlay-local per-record callback table D_801FE42C

@@ -118,10 +118,10 @@ void dispatchSceneHandler(s32 arg0);
 void func_8019FA28(u16 arg0, u32 arg1, u32 arg2, u8 arg3);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 s32 blendPaletteChannels(u32 arg0);
 s32 func_801ACE9C(u32 arg0);
-void shutdownAudioRuntime(void);
+void shutdownAudioRuntime(void); /* @source 0x8015CEBC */
 void func_8014B954(u32 arg0);
 
 /* @source 0x801FC1D8

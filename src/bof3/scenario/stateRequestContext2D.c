@@ -15,7 +15,7 @@ extern u32 D_8014686C;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -23,7 +23,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
     u8 context_kind);
 void func_801C1E3C(s32 arg0);
 void func_801C601C(u32 arg0);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 
 /* @source 0x801F8EB0
  * @behavior Overlay primary-state handler reached only indirectly (through the

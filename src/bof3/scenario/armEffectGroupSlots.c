@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 */
 void func_801FE800(void);
 
 /* @source 0x801FE840

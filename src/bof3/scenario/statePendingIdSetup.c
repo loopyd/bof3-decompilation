@@ -29,7 +29,7 @@ extern s8 D_80146872;
 /* Party record table of the shared main image, walked here at the 164-byte
  * stride of the records at 0x80144968: this body clears bit 0 of the first byte
  * of each row, the byte at record offset 7 that spimdisasm names 0x8014496F. */
-extern u8 fieldRecordFlagTable[][0xA4];
+extern u8 fieldRecordFlagTable[][0xA4]; /* @source 0x8014496F */
 
 /* Shared party slot indexes the world 0x27 arms use to pick two record rows. */
 extern u8 D_80181B12;
@@ -37,13 +37,13 @@ extern u8 D_80181B15;
 extern u8 D_80181B16;
 
 /* Shared flag tester of the shared main image: nonzero when the bit is set. */
-s32 testSharedFlagBit(u32 flags, u32 bit);
+s32 testSharedFlagBit(u32 flags, u32 bit); /* @source 0x8015B5D4 */
 
 /* Shared flag writer of the shared main image: sets the bit. */
 void setSharedFlagBit(u32 flags, u32 bit);
 
 /* Shared front-end startup helper of the shared main image. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* Shared front-end release helper of the shared main image. */
 void releaseFrontendOverlay(void);

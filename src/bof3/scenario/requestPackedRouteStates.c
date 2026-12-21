@@ -2,15 +2,15 @@
 
 extern u16 D_80143F00;
 extern u8 D_80143F03;
-extern u8 recordGameModeTable;
-extern u8 workRecordField79Table;
-extern u8 exeFlagBank[];
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
+extern u8 workRecordField79Table; /* @source 0x80145F09 */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u32 D_8014686C;
 extern u8 g_ScenarioProgress;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void startFrontendSession(void);
 void func_801BE1B0(u32 arg0);

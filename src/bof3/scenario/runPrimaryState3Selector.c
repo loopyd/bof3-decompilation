@@ -9,7 +9,7 @@ extern u8 g_ScenarioProgress;
 extern u32 D_8014686C;
 /* Shared gate halfword of the main executable: sub-states 0, 4, 20 and 23 wait
  * for it to read zero. */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 /* Shared front-end mode byte of the main executable: mode 2 is busy and stops
  * sub-states 1 and 22 from acting, and sub-states 0 and 21 park it at 2. */
 extern u8 D_80143BB0;
@@ -19,8 +19,8 @@ extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the claim arm publishes the index
  * findFreeRecord answers there and re-reads it for every record store, because a
  * store through the record table may alias the slot itself. */
-extern u8 scratchpadTypeFlagsTable[];
-extern u8 scenarioWindowState;
+extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-state 2 arms with 0x2D, sub-states 3, 4 and 21
@@ -35,19 +35,19 @@ extern u8 D_80143F1F;
 extern s16 D_801492DA;
 /* Shared main-RAM player position pair sub-state 11 hands to the shared
  * geometry helper. */
-extern s32 sharedPositionXState;
-extern s32 sharedPositionYState;
+extern s32 sharedPositionXState; /* @source 0x80145EC4 */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 /* Shared trigger words sub-state 12 copies into the shared effect pair. */
 extern s32 D_80146004;
 extern s32 D_80146008;
 /* Shared effect pair and halfword the sequence arms arm. */
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
 extern u16 D_8014932E;
 /* Shared completion flag byte sub-state 13 waits on. */
 extern u8 D_80149332;
 /* Shared mode-index byte the two cue arms hand to the shared cue helper. */
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. This body addresses every field through its own
@@ -81,22 +81,22 @@ extern u8 entryOriginZTable[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 /* Shared cue-and-mode helpers the sequence arms run. */
-void setFrontLocalMode(u16 local_mode);
-void startFrontendAction(u32 arg0);
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
-void queueFrontendCue(s32 arg0);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
+void queueFrontendCue(s32 arg0); /* @source 0x8015DF18 */
 void func_80161D20(s32 arg0);
 void func_801636A0(s32 arg0, s32 arg1);
 s32 func_80163EA0(void);
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 void func_801BE1B0(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
 void func_801C16B8(void);

@@ -14,7 +14,7 @@ extern u8 D_80144C08;
 extern u8 D_80144C09;
 
 void applyLevelGrowth(s32 character);
-void rebuildFieldRecord(u8* record);
+void rebuildFieldRecord(u8* record); /* @source 0x80164A44 */
 void func_80165280(s32 character, s32 arg1, s32 arg2);
 void func_8016534C(s32 character, s32 arg1, s32 arg2);
 

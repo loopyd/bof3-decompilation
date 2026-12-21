@@ -45,7 +45,7 @@ extern u8 D_801FBF20[]; /* @source 0x801FBF20 @kind unknown */
  * prototype keeps positional names. */
 u8 func_8015CA48(void);
 void func_801A4D54(void *arg0);
-s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F763C
  * @behavior Work-byte-1 handler of this overlay, entry 8 (the word at

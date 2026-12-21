@@ -7,8 +7,8 @@ extern s32 D_80146954;
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and the cosine
  * of a 12-bit phase. */
-s32 mathSineFixed(s32 phase);
-s32 mathCosineFixed(s32 phase);
+s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 u8* queryFreeRecord(void);
 void stepClampHeightDecay(

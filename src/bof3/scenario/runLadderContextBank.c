@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143BB0;
 extern u8 D_80143F1F;
 extern u16 D_80146258;

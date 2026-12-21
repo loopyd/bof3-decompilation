@@ -7,8 +7,8 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void startFrontendAction(s32 arg0);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F8C1C
  * @behavior Primary state 7 handler of this overlay, reached through word 7

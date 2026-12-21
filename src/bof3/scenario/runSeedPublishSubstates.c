@@ -21,7 +21,7 @@ void releaseFrontendOverlay(void);
 /* Shared front-end action helper of the main executable. */
 void func_8015D404(u32 arg0, s32 arg1);
 /* Shared front-end cue helper of the main executable. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end effect helper of the shared GAME.EMI payload. */

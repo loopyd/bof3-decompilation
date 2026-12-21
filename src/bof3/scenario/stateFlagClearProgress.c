@@ -15,8 +15,8 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FCB1C
  * @behavior Record-callback entry 2 of this overlay's nine-word callback run:

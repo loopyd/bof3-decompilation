@@ -1,14 +1,14 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 */
 extern u8 D_80143F1F;
-extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
-extern u16 frontModeGateState;
+extern u8 recordTable[]; /* @source 0x80143FC8 */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u16 D_80146258;
 extern s16 D_801492DA;
 extern u8 D_80146866;
@@ -18,11 +18,11 @@ extern u32 D_8014686C;
 extern u8 D_8014832E;
 extern u8 g_ScenarioProgress;
 
-void setFrontLocalMode(u16 arg0);
+void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void func_8015D404(u32 arg0, s32 arg1);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
-s32 findFreeRecord(void);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
+s32 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

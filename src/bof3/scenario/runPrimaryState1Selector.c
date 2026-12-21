@@ -12,7 +12,7 @@ extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the four claim arms publish the
  * index findFreeRecord answers there and re-read it for every record store,
  * because a store through the record table may alias the slot itself. */
-extern u8 scratchpadTypeFlagsTable[];
+extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-state 5 arms with 0x20 and sub-state 6 ticks. */
@@ -26,7 +26,7 @@ extern u8 D_80143F1F;
 extern s16 D_801492DA;
 /* Shared mode-index array of the main executable sub-state 4 hands to the
  * shared flag helper. */
-extern u8 fieldRecordIndexTable[];
+extern u8 fieldRecordIndexTable[]; /* @source 0x80181B10 */
 /* Shared flag word of the main executable sub-state 4 clears.
  * @source 0x80145548 @kind data */
 extern u32 D_80145548;
@@ -64,7 +64,7 @@ extern u8 entryOriginZTable[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -73,13 +73,13 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
 /* Shared cue-and-mode helper at 0x801BE1B0. */
 void func_801BE1B0(u32 arg0);
 /* Shared scenario flag-word bit helper at 0x8015B580. */
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 /* Shared cue-and-mode helper the three progress claim arms run once the row is
  * seeded. */
-void queueFrontendCue(s32 arg0);
+void queueFrontendCue(s32 arg0); /* @source 0x8015DF18 */
 /* Shared skill/flag helper sub-state 4 runs before it clears the two flag
  * bits. */
-void checkAbilityGrant(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void checkAbilityGrant(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801651DC */
 
 /* @source 0x801F9338
  * @behavior Word 1 (the word stored at 0x801FCFE4) of the nine-word primary

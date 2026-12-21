@@ -17,9 +17,9 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void setSharedFlagBit(u32 arg0, s32 arg1);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

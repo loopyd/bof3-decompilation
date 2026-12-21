@@ -2,7 +2,7 @@
 
 extern u8 D_80146254;
 
-void tearEffectById(s32 arg0);
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 void func_801C1630(void);
 
 /* @source 0x801FE800

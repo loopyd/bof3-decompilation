@@ -24,7 +24,7 @@ extern u8 D_801FCF30[]; /* @source 0x801FCF30 @kind data */
 u8 func_8015CA48(void);
 void func_801A65A0(u8 *entry);
 void func_8014D6DC(s32 id, s32 mode);
-s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F6EB4
  * @behavior Entry 0 of the per-frame handler table at 0x801FCF24; it selects

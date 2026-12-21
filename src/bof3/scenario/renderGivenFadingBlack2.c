@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void seedTrianglePrimitive(void* arg0);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F8F90
  * @behavior Eight-iteration translucent Gouraud fan emitter. Each iteration

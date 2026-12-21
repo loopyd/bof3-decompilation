@@ -4,7 +4,7 @@ extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 D_80143FD3[];
 extern u8 D_80143FFE[];
-extern u8 headerCounterState[];
+extern u8 headerCounterState[]; /* @source 0x80144002 */
 typedef struct {
   u16 w0;
   u16 w1;

@@ -45,7 +45,7 @@ u8 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
 /* Shared main-executable grid sampler. It bounds the signed 16.16 input pair
  * by byte dimensions, then selects and scales signed cell samples. */
-s32 sampleMapHeight(s32 arg0, s32 arg1);
+s32 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 /* Shared scenario flag-word bit-set helper at 0x8015B580. */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper at 0x8015C058. */

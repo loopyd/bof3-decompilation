@@ -2,20 +2,20 @@
 
 extern u8 scratchpadTypeFlagsTable;
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 extern u8 recordTable[];
 extern u8 frontEntryHandlerState[];
 extern u8 frontEntryValueTable[];
-extern u8 frontEntryStepTable[];
+extern u8 frontEntryStepTable[]; /* @source 0x80143FD4 */
 extern u8 entryOriginXTable[];
 extern u8 entryOriginYTable[];
 extern u8 entryOriginZTable[];
 extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
-extern u8 sharedFrontFlagState;
+extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
@@ -30,7 +30,7 @@ extern u8 g_ScenarioProgress;
 u8 findFreeRecord(void);
 void startFrontendAction(s32 action_id);
 void releaseFrontendOverlay(void);
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

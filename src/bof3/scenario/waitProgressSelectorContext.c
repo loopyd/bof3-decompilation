@@ -7,9 +7,9 @@ extern u32 D_8014686C;
 extern u16 D_80146258;
 extern u8 D_80143BB0;
 extern u8 g_ScenarioProgress;
-extern u8 workRecordTable[];
+extern u8 workRecordTable[]; /* @source 0x80146888 @kind data */
 
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void releaseFrontendOverlay(void);
 void func_8016666C(s32 arg0, s32 arg1);

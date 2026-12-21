@@ -4,7 +4,7 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;   /* shared frame counter */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-void prepareCursorPrimitive(void* arg0);
+void prepareCursorPrimitive(void* arg0); /* @source 0x8017AA30 */
 void func_801AFF04(const void* arg0, void* arg1);
 
 /* @source 0x801D1C1C

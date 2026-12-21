@@ -2,7 +2,7 @@
 
 extern u8 D_80181B14;
 extern u8 D_80181B13;
-extern u8 fieldRecordFlagTable[];
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F */
 
 void func_801C1ABC(s32 arg0);
 void func_801C1630(void);

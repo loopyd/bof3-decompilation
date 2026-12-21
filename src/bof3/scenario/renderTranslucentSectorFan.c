@@ -4,9 +4,9 @@ extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern s32 D_80143E6C;
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
-void seedTrianglePrimitive(void* arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 void func_801690EC(s32 arg0, s32 arg1, s32 arg2);
 
 /* @source 0x801F9E70

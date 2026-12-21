@@ -17,9 +17,9 @@ extern u8 D_80146875;
 /* @source 0x80146864 @kind data */
 extern u8 g_ScenarioProgress;
 
-void startFrontendAction(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

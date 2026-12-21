@@ -6,10 +6,10 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void startFrontendSession(void);
-void activateCellPrimitives(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 
 /* @source 0x801FBA34
  * @behavior Overlay event handler reached only from a table word: no in-image

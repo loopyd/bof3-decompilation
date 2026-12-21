@@ -8,7 +8,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 void startFrontendSession(void);
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801FD5FC
  * @behavior Overlay record callback, entry 23 of the local callback table

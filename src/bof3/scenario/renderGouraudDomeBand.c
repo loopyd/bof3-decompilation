@@ -1,11 +1,12 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Shared EXE helpers this overlay drawing helper reaches: the sine/cosine pair
  * used for the dome offsets, the projection scratch initializer and the point
  * projector that writes a two-halfword screen pair. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 

@@ -3,14 +3,14 @@
 /* The three 16.16 panel accumulators driven by func_8019AA44 (0x8019AA44) of
  * emi/etc/game/00; that update adds the per-frame deltas below and writes the
  * integer part back to the signed halfword panel coordinates. */
-extern s32 panelAxisXState;
-extern s32 panelAxisYState;
-extern s32 panelAxisZState;
+extern s32 panelAxisXState; /* @source 0x801481E8 */
+extern s32 panelAxisYState; /* @source 0x801481EC */
+extern s32 panelAxisZState; /* @source 0x801481F0 */
 
 /* The paired per-frame deltas the same update adds to the accumulators. */
-extern s32 panelDeltaXState;
-extern s32 panelDeltaYState;
-extern s32 panelDeltaZState;
+extern s32 panelDeltaXState; /* @source 0x801481F8 */
+extern s32 panelDeltaYState; /* @source 0x801481FC */
+extern s32 panelDeltaZState; /* @source 0x80148200 */
 
 /* Signed halfword panel coordinates the accumulators are reseeded from. */
 extern s16 D_801492D8;

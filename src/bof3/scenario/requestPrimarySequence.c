@@ -3,7 +3,7 @@
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-s32 startFrontendSession(void);
+s32 startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FC690
  * @behavior Slot 7 of the overlay's nine-pointer handler table at 0x801FD00C

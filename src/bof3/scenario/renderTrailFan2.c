@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void renderGivenFadingBlack(u16* center, s32 scale, s32 phase, u8 tint);
 
 /* @source 0x801F90C8

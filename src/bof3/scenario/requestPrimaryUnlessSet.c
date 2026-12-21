@@ -33,9 +33,9 @@ extern u8 D_80146875;
  */
 extern u32 D_8014686C;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
-void activateCellPrimitives(s16 x, s16 y);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void startFrontendSession(void); /* @source 0x8015C088 */
+void activateCellPrimitives(s16 x, s16 y); /* @source 0x8015507C */
 void queueFrontendCue(u16 arg0);
 
 /* @source 0x801FCD58

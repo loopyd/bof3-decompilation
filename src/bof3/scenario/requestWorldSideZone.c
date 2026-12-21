@@ -30,7 +30,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 s32 testSharedFlagBit(u32 flags, s32 id);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161BBC(u32 selection_id);
 

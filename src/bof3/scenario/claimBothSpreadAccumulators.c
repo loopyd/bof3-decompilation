@@ -22,7 +22,7 @@ extern u8 D_801FCF5C[]; /* @source 0x801FCF5C @kind unknown */
 
 u8 func_8015CA48(void);
 void func_801A4D54(void *arg0);
-s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801F754C
  * @behavior Entry 0 of the work-byte-1 handler table at 0x801FCF50; it selects

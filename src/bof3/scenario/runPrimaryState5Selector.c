@@ -8,7 +8,7 @@ extern u8 g_ScenarioProgress;
 extern u32 D_8014686C;
 /* Shared gate halfword of the main executable: sub-states 5 and 10 wait for it
  * to read zero. */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 /* Shared front-end mode byte of the main executable: mode 2 is busy, stops
  * sub-states 1, 6, 11 and 17 from acting and sub-states 0 and 16 wait for it. */
 extern u8 D_80143BB0;
@@ -21,7 +21,7 @@ extern u16 D_80146258;
 /* Shared front-end allocator answer byte: the four claim arms publish the
  * index findFreeRecord answers there and re-read it for every record store,
  * because a store through the record table may alias the slot itself. */
-extern u8 scratchpadTypeFlagsTable[];
+extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 @kind data */
 extern u8 D_80146874;
 extern u8 D_80146875;
 /* Shared halfword countdown sub-states 2, 3, 6, 7, 8 and 9 arm and tick. */
@@ -67,22 +67,22 @@ extern u8 entryOriginZTable[];
  * answers the index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when
  * every row is occupied. Splat binds its address through this target's
  * generated undefined_funcs_auto.txt. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
     u32 context_b, u8 context_kind);
 /* Shared cue-and-mode helpers the sequence arms run. */
-void setFrontLocalMode(u16 local_mode);
-void startFrontendAction(u32 arg0);
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_8015C0B8(void);
 void func_8015C100(void);
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 void func_801BE1B0(u32 arg0);
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 void func_801C601C(s32 arg0);
 
 /* @source 0x801FA34C

@@ -3,7 +3,7 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 void renderGouraudFanTriangles(
     s16 x, s16 y, s16 radius, u8 center, u8 edge);
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F87A4
  * @behavior Entry 2 of this overlay's three-word work-byte-1 handler group at

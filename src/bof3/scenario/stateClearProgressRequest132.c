@@ -13,7 +13,7 @@ extern u8 D_80146874;
 /* @source 0x80146875 @kind data */
 extern u8 D_80146875;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FCD0C
  * @behavior Shared-state reset handler at the last word of this overlay's

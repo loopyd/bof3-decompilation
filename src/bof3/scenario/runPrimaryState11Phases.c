@@ -17,7 +17,7 @@ extern u32 D_8014686C;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void startFrontendAction(s32 action_id);
 void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);

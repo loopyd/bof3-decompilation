@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* workPointerCell; /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 extern u8 D_801FDE8C[];
 extern u8 D_801FDF7C[];
 

@@ -11,7 +11,7 @@ extern u16 D_80143F00;
  */
 extern u32 D_8014686C;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 
 /* @source 0x801FD800

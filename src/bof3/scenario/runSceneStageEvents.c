@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u32 D_8014686C;
-extern u8 sharedFrontFlagState;
+extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_8014832E;

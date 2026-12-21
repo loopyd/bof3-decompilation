@@ -98,7 +98,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
 void startFrontendAction(s32 action_id);
 void releaseFrontendOverlay(void);
 void func_801BE1B0(u32 arg0);
-void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
+void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2); /* @source 0x801647C4 */
 void claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 
 /* @source 0x801F7BA0

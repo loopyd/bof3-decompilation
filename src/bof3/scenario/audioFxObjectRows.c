@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 recordTable[]; /* @source 0x80143FC8 @kind data */
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
-extern u8 frontSelectionState;
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
+extern u8 frontSelectionState; /* @source 0x80145029 */
 extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_80146874;

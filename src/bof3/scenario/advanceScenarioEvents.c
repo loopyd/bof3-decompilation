@@ -3,7 +3,7 @@
 extern u16 D_80143F00;
 extern u8 D_80143F03;
 extern u16 D_80143F86;
-extern u8 exeFlagBank[];
+extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 extern u8 frontSelectionState;
 extern u16 D_80146258;
 extern u8 D_80146872;
@@ -17,15 +17,15 @@ extern u8 D_80181EBA[];
 extern u8 D_80181EBB[];
 extern u8 g_ScenarioProgress;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_801A4BC0(s32 arg0, s32 arg1, s32 arg2);
 void func_80154FD8(u32 arg0);
 void func_80153DE8(void);
-void dispatchSceneHandler(s32 arg0);
+void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 */
 void func_801BE1B0(s32 arg0);
 
 /* @source 0x801FA6B4

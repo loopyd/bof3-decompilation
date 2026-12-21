@@ -3,7 +3,7 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 

@@ -10,7 +10,7 @@ extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FCCBC
  * @behavior Overlay handler reached only indirectly: the three words at

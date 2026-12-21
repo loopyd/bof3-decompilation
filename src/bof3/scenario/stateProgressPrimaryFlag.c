@@ -6,7 +6,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FE0E0
  * @behavior Overlay per-record callback: it clears the shared scenario

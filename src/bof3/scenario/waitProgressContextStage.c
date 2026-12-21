@@ -1,23 +1,23 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_80143BB0;
-extern u16 frontModeGateState;
-extern s32 viewOriginXState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
+extern s32 viewOriginXState; /* @source 0x80143F7C */
 extern s32 D_80143F80;
 extern u16 D_80143F86;
 extern u8 recordTable[];
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 extern u32 D_80145548;
 extern u16 D_80146258;
-extern s32 sharedPositionXState;
-extern s32 sharedPositionYState;
+extern s32 sharedPositionXState; /* @source 0x80145EC4 */
+extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 extern u8 D_8014832E;
-extern u32 renderPairXState;
+extern u32 renderPairXState; /* @source 0x80149308 */
 extern u32 D_8014930C;
 extern u16 D_8014932E;
 extern u8 D_80149332;
@@ -26,7 +26,7 @@ extern u8 D_80181EBA[];
 extern u8 D_80181EBB[];
 extern u8 g_ScenarioProgress;
 
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void func_80154FD8(u32 arg0);
 s32 findFreeRecord(void);
 void func_801BE1B0(u32 arg0);
@@ -35,8 +35,8 @@ void releaseFrontendOverlay(void);
 void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u8 arg0, u8 arg1);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);
-void startFrontendAction(u32 arg0);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 */
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 void func_80161D20(u32 arg0);
 void func_80161D74(u32 arg0);
 void func_80161FDC(u32 arg0);

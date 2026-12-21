@@ -2,7 +2,7 @@
 
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
-void appendRenderPrim(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 */
 void func_8017AA80(void* arg0);
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);

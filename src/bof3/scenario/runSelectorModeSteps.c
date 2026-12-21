@@ -17,7 +17,7 @@ void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared overlay release helper of the main executable. */
 void releaseFrontendOverlay(void);
 /* Shared front-end cue helper of the main executable. */
-void queueFrontendCue(u32 arg0);
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 /* Shared front-end predicate of the main executable. */
 u32 func_8016663C(s32 arg0, s32 arg1);
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
@@ -105,20 +105,6 @@ void runSelectorModeSteps(void) {
     }
     break;
   }
-  case 3:
-  case 4:
-  case 13:
-    if (D_80143BB0 != 2) {
-      g_ScenarioProgress = 0x10;
-      scenarioWindowState = 1;
-      D_80146866 = 0;
-      D_80146867 = 0;
-      setSharedFlagBit(D_8014686C, 0x3A);
-      releaseFrontendOverlay();
-      D_80146875 = 0;
-      D_80146874 = 0;
-    }
-    break;
   case 5:
   case 6:
   case 7:
@@ -161,6 +147,20 @@ void runSelectorModeSteps(void) {
     }
     break;
   }
+  case 3:
+  case 4:
+  case 13:
+    if (D_80143BB0 != 2) {
+      g_ScenarioProgress = 0x10;
+      scenarioWindowState = 1;
+      D_80146866 = 0;
+      D_80146867 = 0;
+      setSharedFlagBit(D_8014686C, 0x3A);
+      releaseFrontendOverlay();
+      D_80146875 = 0;
+      D_80146874 = 0;
+    }
+    break;
   case 14:
   case 15:
   case 16:

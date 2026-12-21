@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80144EB8[];
-extern u8 scenarioWindowState;
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 g_ScenarioProgress;
 
-void startFrontendSession(void);
-s32 testSharedFlagBit(void* arg0, s32 arg1);
+void startFrontendSession(void); /* @source 0x8015C088 */
+s32 testSharedFlagBit(void* arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801FD5A0
  * @behavior Front-end flag-35 selector: it runs startFrontendSession and clears

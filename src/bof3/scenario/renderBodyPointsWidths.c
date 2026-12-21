@@ -3,8 +3,8 @@
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 
 void appendRenderPrim(u8 arg0, u8 arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801D1690
  * @behavior Draws the two translucent Gouraud quads that fill the body of the

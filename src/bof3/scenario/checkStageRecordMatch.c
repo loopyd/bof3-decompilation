@@ -28,9 +28,9 @@ extern u8 scratchpadTypeFlagsTable[];
 
 /* Shared stage wait, stage commit and front-end startup helpers of the main
  * executable, outside this payload. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void queueFrontendCue(u32 cue); /* @source 0x8015DF18 @kind function */
 
 s32 queueFrontEndPrimary(s32 arg0);

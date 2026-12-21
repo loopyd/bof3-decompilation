@@ -10,7 +10,7 @@ extern u16 D_80146258;
 
 /* Front-end mode request of the main executable, outside this payload: it
  * consumes the caller mode id and the original sets nothing but $a0 for it. */
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F9FD0
  * @behavior Single call-site handler of this overlay:

@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern u8 uiMode;
-extern u8 fairyProgress;
-extern u16 frontendCountdownState;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
+extern u16 frontendCountdownState; /* @source 0x801448EE */
 extern u8 D_80146867;
 extern u32 D_8014686C;
 extern u8 D_80146874;

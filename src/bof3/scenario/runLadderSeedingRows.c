@@ -1,12 +1,12 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
-extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 */
+extern u8 recordTable[]; /* @source 0x80143FC8 */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
 extern s16 D_801492DA;
 extern u8 scenarioWindowState;
 extern u8 D_80146866;
@@ -16,7 +16,7 @@ extern u8 D_80146875;
 extern u32 D_8014686C;
 extern u8 g_ScenarioProgress;
 
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
 void func_801BFE34(u32 arg0, u32 arg1, s32 arg2);

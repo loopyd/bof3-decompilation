@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress;
 extern u8 D_80143BB0;
-extern u16 GAME_FRONT_PAD_STATE;
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 extern u16 D_80145AB8;
 extern u8 D_8014623B;
 extern u32 D_8014686C;

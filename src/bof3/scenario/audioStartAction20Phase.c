@@ -21,10 +21,10 @@ extern u8 D_80146875;
 /* Shared main-RAM decision halfword whose bit 1 gates sub-states 0, 1 and 15. */
 extern u16 D_801490A4;
 
-void startFrontendAction(s32 arg0);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80181B1A;
-extern u8 fieldRecordFlagTable[];
+extern u8 fieldRecordFlagTable[]; /* @source 0x8014496F */
 extern u8 D_80146254;
 
-void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void tearEffectById(s32 arg0);
+void armEffectGroup(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80166E88 */
+void tearEffectById(s32 arg0); /* @source 0x801C187C */
 void func_801C1630(void);
 
 /* @source 0x801FBF18

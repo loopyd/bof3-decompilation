@@ -7,8 +7,8 @@
  * three position-word loads, so the cell is its own fixed-address symbol. */
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void func_801AFF64(void* arg0);
 void func_80179C58(s32 arg0, MATRIX* arg1);
 void func_80179DF8(s32 arg0, MATRIX* arg1);

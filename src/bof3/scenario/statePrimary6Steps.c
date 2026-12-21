@@ -156,7 +156,7 @@ u16 audioActionPresentCandidate(
     u8* candidates, s16* actions);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, u32 arg5);
 u8 findFreeRecord(void);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_801BE1B0(u32 arg0);
 void setSharedFlagBit(u32 arg0, s32 arg1);
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
@@ -171,7 +171,7 @@ void func_8015D4F8(u8 arg0, u8 arg1, s32 arg2, s32 arg3);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161BBC(u32 selection_id);
 void queueFrontendCue(u32 arg0);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 void averagePaletteChannels(void);
 
 /* @source 0x801F9834

@@ -4,7 +4,7 @@ extern u8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 
-s32 startFrontendSession(void);
+s32 startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801FC6C4
  * @behavior The shared helper startFrontendSession is declared value-returning in this

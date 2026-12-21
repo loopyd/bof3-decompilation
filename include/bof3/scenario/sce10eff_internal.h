@@ -85,14 +85,14 @@ extern void (*radialModeStepTable[])(void);
 /* @source 0x801D2744 @kind unknown */
 extern u8* orbitOriginPointerState;
 
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C @kind function */
 void stateEndRecordsQueue(void);
 void stateWorkFlagsWork(void);
 void callRenderModeHandlers(void);
 void queueFrontendCue(u16 arg0);
 void prepareCursorPrimitive(void* arg0);
 void seedTrianglePrimitive(void* arg0);
-void stampPrimitiveHeader(void* arg0);
+void stampPrimitiveHeader(void* arg0); /* @source 0x8017AA94 @kind function */
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
 u8 findFreeRecord(void);

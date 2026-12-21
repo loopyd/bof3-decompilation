@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 recordCallbackState;
+extern u8 recordCallbackState; /* @source 0x80144E98 */
 extern u32 g_ScenarioProgress;
 extern s8 D_80146872;
 

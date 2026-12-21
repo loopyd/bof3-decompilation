@@ -9,7 +9,7 @@ extern u8 scenarioWindowState;
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u32 D_8014686C;
-extern u8 sharedFrontFlagState;
+extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 extern s8 D_80146872;
 extern u8 D_80146874;
 extern u8 D_80146875;
@@ -21,7 +21,7 @@ void runSceneHandler(u8 index);
 void stateSkillAfterAbility(s32 record_index);
 /* Shared front-end helpers of the main executable. */
 void func_8014B87C(u16 countdown);
-void activateCellPrimitives(u32 arg0, u32 arg1);
+void activateCellPrimitives(u32 arg0, u32 arg1); /* @source 0x8015507C */
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void clearSharedFlagBit(u32 arg0, s32 arg1);
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
@@ -29,7 +29,7 @@ void releaseFrontendOverlay(void);
 void startFrontendSession(void);
 void func_8015D404(u32 arg0, s32 arg1);
 void func_80161BBC(u32 arg0);
-void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape);
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 s32 func_80162D00(void);
 
 /* @source 0x801F71FC
@@ -37,23 +37,23 @@ s32 func_80162D00(void);
  * callProgressChainHandler indexes with the signed chain byte D_80146872; at
  * the end it stores 2 in D_80146872 so the chain advances to the primary-state
  * dispatcher. The body is a sequence of independent event checks on the shared
- * event halfword D_80143F00. Event 0 clears D_8014832E to 0x1F when flag 0x37
+ * event halfword D_80143F00. Event 0 stores 0x1F in D_8014832E when flag 0x37
  * of D_8014686C is clear and sets flag 3 when flag 0x19 is set. Event 3, once
  * flag 0x1D is set, runs runSceneHandler(1), stateSkillAfterAbility(3) and (4)
  * and clears progress, scenarioWindowState through D_80146867, D_80146875 and sets
  * D_80146874 to 0x15 when flag 0x1F is clear; when flag 0x20 is clear it calls
  * func_80161BBC(0xF), loops func_80162D00 until non-zero while calling
  * func_8014B87C(1), and clears progress and scenarioWindowState through D_80146867.
- * Event 5 switches D_80146866 through cases 0, 2, 4, 5 and 6, toggling mode
- * bits 7, advancing by 3 and setting D_80146874 to 6, arming D_8014832E with
- * 0x1F, and on case 6 clearing progress, scenarioWindowState, D_80146867, setting
- * D_80146874 to 0x11 and flags 0x19 and 0x37 when flag 0x19 is clear. Event
+ * Event 5 switches D_80146866 through cases 0, 2, 4, 5 and 6, XORing D_80146258
+ * with mask 0x7, setting D_80146875 to 3 and D_80146874 to 6, storing 0x1F in
+ * D_8014832E, and on case 6 clearing progress, scenarioWindowState, D_80146867,
+ * setting D_80146874 to 0x11 and flags 0x19 and 0x37 when flag 0x19 is clear. Event
  * 0xB clears D_8014832E, sets progress zero and D_80146875 to 0xA and
  * D_80146874 to 0x13 when flag 0x1D is clear. Event 0xD switches D_80146866:
- * case 0, once flags 0x1A set, 0x1B clear and D_80143F03 differs from 1, runs
+ * case 0, once flags 0x1A set, 0x1B clear and D_80143F03 equals 1, runs
  * startFrontendSession, clears progress, scenarioWindowState, D_80146866, D_80146867, sets
  * D_80146875 to 5 and D_80146874 to 0x12; case 1 arms D_8014832E with 0x1F.
- * Event 0xF, once flag 0 is clear, sets flag 0 of D_8014686C, sets bit 1 of
+ * Event 0xF, once flag 0 is clear, sets flag 0 of D_8014686C, sets bit 0 (mask 0x01) of
  * sharedFrontFlagState, raises mode bits 0x80, runs startFrontendSession, clears progress,
  * scenarioWindowState through D_80146867, D_80146875, sets D_80146874 to 2 and raises
  * mode bits 0x30. Events 0x12, 0x16, 0x17, 0x1D and 0x2D clear progress,
@@ -67,11 +67,11 @@ s32 func_80162D00(void);
  * 0x1C switches D_80146866: case 0, when flag 0x15 is clear, clears progress,
  * scenarioWindowState through D_80146867, D_8014832E and D_80146875 and sets D_80146874
  * to 0x10; case 2 sets flag 0x16 of D_8014686C and calls activateCellPrimitives(0x27,
- * 0x15). Event 0x5A, when bit 1 of sharedFrontFlagState is set and flag 2 clear, sets
- * flag 2, runs func_8015D404(0, 0), calls func_80161BBC(0x4D), loops
+ * 0x15). Event 0x5A, when bit 0 (mask 0x01) of sharedFrontFlagState is set and flag 2
+ * clear, sets flag 2, runs func_8015D404(0, 0), calls func_80161BBC(0x4D), loops
  * func_80162D00 until non-zero while calling func_8014B87C(1), then queues
  * activateFrontendSelection(0x4D, 0x64, 8). Event 0x10 clears progress, scenarioWindowState
- * through D_80146867, D_80146875, D_80146874 and D_80146876 and, when bit 1 of
+ * through D_80146867, D_80146875, D_80146874 and D_80146876 and, when bit 0 (mask 0x01) of
  * sharedFrontFlagState is set and D_80143F04 reads 0x5A, clears flag 2, runs
  * func_8015D404(0, 0), calls func_80161BBC(0x11), loops func_80162D00 until
  * non-zero while calling func_8014B87C(1), then queues activateFrontendSelection(0x11,
@@ -84,6 +84,8 @@ s32 func_80162D00(void);
  * @residual none
  */
 void runStartupEventHandlers(void) {
+  u32 event;
+
   if (D_80143F00 == 0) {
     if (testSharedFlagBit(D_8014686C, 0x37) == 0) {
       D_8014832E = 0x1F;
@@ -126,13 +128,13 @@ void runStartupEventHandlers(void) {
     case 2:
       D_80146258 ^= 7;
       break;
+    case 5:
+      D_8014832E = 0x1F;
+      break;
     case 4:
       D_80146875 = 3;
       g_ScenarioProgress = 0;
       D_80146874 = 6;
-      break;
-    case 5:
-      D_8014832E = 0x1F;
       break;
     case 6:
       if (testSharedFlagBit(D_8014686C, 0x19) == 0) {
@@ -162,7 +164,7 @@ void runStartupEventHandlers(void) {
     case 0:
       if (testSharedFlagBit(D_8014686C, 0x1A) != 0 &&
           testSharedFlagBit(D_8014686C, 0x1B) == 0 &&
-          D_80143F03 != 1) {
+          D_80143F03 == 1) {
         D_8014832E = 0;
         startFrontendSession();
         g_ScenarioProgress = 0;
@@ -196,8 +198,9 @@ void runStartupEventHandlers(void) {
       D_80146258 |= 0x30;
     }
   }
-  if (D_80143F00 == 0x12 || (u32)(D_80143F00 - 0x16) < 2 ||
-      D_80143F00 == 0x1D || D_80143F00 == 0x2D) {
+  event = D_80143F00;
+  if ((u16)event == 0x12 || (u32)(event - 0x16) < 2 ||
+      (u16)event == 0x1D || (u16)event == 0x2D) {
     g_ScenarioProgress = 0;
     scenarioWindowState = 0;
     D_80146866 = 0;

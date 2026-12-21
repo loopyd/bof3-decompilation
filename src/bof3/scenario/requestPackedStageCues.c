@@ -1,17 +1,17 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u16 D_80143F00;
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 extern u32 D_8014686C;
 extern s8 D_80146874;
 extern u8 D_80146875;
 extern u16 D_80146876;
 extern u8 g_ScenarioProgress;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 extern void dispatchSoundCue(u32 cue_id);
 
 /* @source 0x801FE2A0

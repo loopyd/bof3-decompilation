@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 recordTable[];
 extern u16 D_80146258;
 extern u32 D_8014686C;
