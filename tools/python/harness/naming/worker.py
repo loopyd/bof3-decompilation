@@ -120,8 +120,41 @@ def _preprocess_worker(root, request):
 
 
 def _worker(request_path: Path) -> None:
-    from harness.decomp.metadata import _claims
     from harness.domain.manifests import load_manifest_generation
+
+    request = _json(request_path)
+    root = Path(request["root"])
+    if "inspect_assembly" in request:
+        _assembly_worker(root, request)
+        return
+    if "preprocess_sources" in request:
+        _preprocess_worker(root, request)
+        return
+    with acquire_writer(root):
+        generation = load_manifest_generation(root)
+        if "views" in request:
+            views = request["views"]
+            if not 1 <= len(views) <= 8:
+                raise ValueError("invalid preservation batch size")
+            claimed = set()
+            payload = {}
+            for view in views:
+                target = view["target"]
+                manifest = generation.manifests[target]
+                paths = set(manifest.sources + manifest.support_sources)
+                if target in payload or claimed.intersection(paths):
+                    raise ValueError("overlapping preservation batch")
+                claimed.update(paths)
+                payload[target] = _capture_view(root, view, generation)
+        else:
+            payload = _capture_view(root, request, generation)
+        if load_manifest_generation(root) != generation:
+            raise ValueError("preservation manifest or source claims changed")
+    Path(request["result"]).write_text(json.dumps(payload, indent=2) + "\n")
+
+
+def _capture_view(root, request, generation):
+    from harness.decomp.metadata import _claims
     from harness.domain.registry import resolve_target_functions
     from harness.common.io import repo_layout
     from harness.match.asm_diff import AsmDiffRequest, run_asm_diff_one
@@ -130,16 +163,8 @@ def _worker(request_path: Path) -> None:
     from harness.domain.functions import parse_function_records
     from harness.domain.tags import MATCH_TAG_RE, RESIDUAL_TAG_RE, STATUS_TAG_RE
 
-    request = _json(request_path)
     environment = dict(os.environ)
     environment.pop("_", None)
-    root = Path(request["root"])
-    if "inspect_assembly" in request:
-        _assembly_worker(root, request)
-        return
-    if "preprocess_sources" in request:
-        _preprocess_worker(root, request)
-        return
     results = []
     callsites = {}
     data_consumers = {}
@@ -150,15 +175,8 @@ def _worker(request_path: Path) -> None:
     inspection_unavailable = []
     inspected_sources = {}
     members = []
-    with (
-        acquire_writer(root),
-        closing(StatusPrograms(root)) as programs,
-        ExitStack() as stack,
-    ):
+    with closing(StatusPrograms(root)) as programs, ExitStack() as stack:
         watch = stack.enter_context(closing(PathWatch({root / CONFIGURATION_PATH})))
-        # The sandbox mounts a single read-only source view. Revalidate the
-        # full claim sample once at the end instead of once per member.
-        generation = load_manifest_generation(root)
         manifests = generation.manifests
         manifest = manifests[request["target"]]
         authored_sources = {}
@@ -534,8 +552,6 @@ def _worker(request_path: Path) -> None:
                     "payload": payload,
                 }
             )
-        if load_manifest_generation(root) != generation:
-            raise ValueError("preservation manifest or source claims changed")
         watch.validate()
         programs.validate()
         tool_inputs = {
@@ -550,35 +566,27 @@ def _worker(request_path: Path) -> None:
                 key=lambda value: json.dumps(value, sort_keys=True),
             ),
         ]
-    Path(request["result"]).write_text(
-        json.dumps(
+    return {
+        "records": results,
+        **({"callsites": callsites} if request.get("callsites") else {}),
+        "inputs": captured_inputs,
+        "required_selectors": required,
+        "companion_build_coverage": companions,
+        **(
             {
-                "records": results,
-                **({"callsites": callsites} if request.get("callsites") else {}),
-                "inputs": captured_inputs,
-                "required_selectors": required,
-                "companion_build_coverage": companions,
-                **(
-                    {
-                        "support_images": support_images,
-                        "data_bindings": data_bindings,
-                        "data_consumers": data_consumers,
-                        "retained_references": retained_references,
-                    }
-                    if request.get("prospective")
-                    else {}
-                ),
-                "tools": tool_inputs,
-                "programs": tool_programs,
-                "inspection_unavailable": inspection_unavailable,
-                "environment_sha256": _digest(
-                    json.dumps(environment, sort_keys=True).encode()
-                ),
-            },
-            indent=2,
-        )
-        + "\n"
-    )
+                "support_images": support_images,
+                "data_bindings": data_bindings,
+                "data_consumers": data_consumers,
+                "retained_references": retained_references,
+            }
+            if request.get("prospective")
+            else {}
+        ),
+        "tools": tool_inputs,
+        "programs": tool_programs,
+        "inspection_unavailable": inspection_unavailable,
+        "environment_sha256": _digest(json.dumps(environment, sort_keys=True).encode()),
+    }
 
 
 if __name__ == "__main__":

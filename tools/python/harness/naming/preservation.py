@@ -2649,7 +2649,57 @@ def preprocess_prospective_sources(root, sources, *, overrides=None):
     return result
 
 
-def verify_prospective_view(
+def verify_prospective_view(*args, **kwargs):
+    return verify_prospective_batch([prospective_view(*args, **kwargs)])[0]
+
+
+def verify_prospective_batch(views):
+    """Keep every target's guards alive through both isolated phase captures."""
+    with ExitStack() as stack:
+        preparations = [next(view) for view in views]
+        root, paths = preparations[0]
+        if any(base != root or files != paths for base, files in preparations):
+            raise ValueError("mixed preservation inputs")
+        watch = stack.enter_context(closing(PathWatch(paths)))
+        launcher, launcher_watch = _sandbox(root, stack)
+        for view in views:
+            stack.callback(view.close)
+        requests = [view.send((watch, launcher, launcher_watch)) for view in views]
+        directory = Path(
+            tempfile.mkdtemp(prefix="naming-prospective-", dir=root / OUT_ROOT)
+        )
+        for phase in ("pre", "planned-post"):
+            root, overrides, _, label, launcher = requests[0]
+            if label != phase or any(
+                base != root
+                or changes != overrides
+                or tag != phase
+                or sandbox != launcher
+                for base, changes, _, tag, sandbox in requests
+            ):
+                raise ValueError("inconsistent preservation batch phase")
+            scopes = [request[2] for request in requests]
+            if len(views) == 1:
+                captures = [
+                    _namespace(root, directory, overrides, scopes[0], phase, launcher)
+                ]
+            else:
+                results = _namespace(
+                    root, directory, overrides, {"views": scopes}, phase, launcher
+                )
+                if set(results) != {scope["target"] for scope in scopes}:
+                    raise ValueError("incomplete preservation batch")
+                captures = [results[scope["target"]] for scope in scopes]
+            requests = [
+                view.send((directory, capture))
+                for view, capture in zip(views, captures, strict=True)
+            ]
+        watch.validate()
+        launcher_watch.validate()
+        return requests
+
+
+def prospective_view(
     root,
     target,
     selectors,
@@ -2730,14 +2780,10 @@ def verify_prospective_view(
     def current(path):
         return _read(path) if path.exists() else None
 
-    with ExitStack() as stack:
-        watch = stack.enter_context(closing(PathWatch(set(files.values()))))
+    watch, launcher, launcher_watch = yield root, set(files.values())
+    try:
         if any(current(path) != before[name] for name, path in files.items()):
             raise ValueError("prospective PRE inputs changed")
-        launcher, launcher_watch = _sandbox(root, stack)
-        directory = Path(
-            tempfile.mkdtemp(prefix="naming-prospective-", dir=root / OUT_ROOT)
-        )
         scope = {
             "target": target,
             "selectors": list(selectors),
@@ -2767,7 +2813,7 @@ def verify_prospective_view(
         ]
         if header_discovery:
             scope["assembly"] = header_discovery["assembly"]["pre"][target]
-        pre = _namespace(root, directory, {}, scope, "pre", launcher)
+        directory, pre = yield root, {}, scope, "pre", launcher
         if preprocessing is not None:
             # Only this target's preprocessing inputs are supplied here.
             for name, state in preprocessing["inputs"].items():
@@ -2809,7 +2855,7 @@ def verify_prospective_view(
         ]
         if header_discovery:
             scope["assembly"] = header_discovery["assembly"]["post"][target]
-        post = _namespace(root, directory, after, scope, "planned-post", launcher)
+        directory, post = yield root, after, scope, "planned-post", launcher
         if callsites:
             phase_associations = []
             for phase, spelling in ((pre, "spelling"), (post, "new_spelling")):
@@ -3018,7 +3064,7 @@ def verify_prospective_view(
                 definitions.add((source, payload["function"], address))
             return definitions
 
-        return {
+        yield {
             "records": outcomes,
             "exact_definitions": sorted(
                 exact_definitions(pre) & exact_definitions(post)
@@ -3039,6 +3085,8 @@ def verify_prospective_view(
             "programs": pre["programs"],
             "evidence_directory": directory.relative_to(root).as_posix(),
         }
+    finally:
+        require_writer(root)
 
 
 @contextmanager

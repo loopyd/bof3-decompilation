@@ -37,6 +37,8 @@ from .preservation import (
     guard_prospective_programs,
     preprocess_prospective_sources,
     verify_prospective_view,
+    prospective_view,
+    verify_prospective_batch,
 )
 
 
@@ -665,36 +667,53 @@ def prepare_foreign_edit(
     return edit
 
 
-def _verify_views(owners, verify):
+def _verify_views(owners, verify, manifests, separate):
     """Keep each sandbox pair together and report results in target order."""
     jobs, limits = target_compile_limits(owners)
 
-    def inspect(owner):
-        try:
-            return verify(owner, limits[owner])
-        except UnresolvedCapture as error:
-            return error
+    batches = []
+    current = []
+    claimed = set()
+    for owner, count in owners.items():
+        manifest = manifests[owner]
+        paths = set(manifest.sources + manifest.support_sources)
+        if count > 3 or owner in separate:
+            batches.append([owner])
+            continue
+        if len(current) == 6 or claimed.intersection(paths):
+            batches.append(current)
+            current = []
+            claimed.clear()
+        current.append(owner)
+        claimed.update(paths)
+    if current:
+        batches.append(current)
 
-    if jobs == 1:
-        results = {owner: inspect(owner) for owner in owners}
-    else:
-        pool = ThreadPoolExecutor(max_workers=jobs)
-        try:
-            pending = {
-                owner: pool.submit(copy_context().run, inspect, owner)
-                for owner in owners
-            }
-            results = {owner: future.result() for owner, future in pending.items()}
-        finally:
-            pool.shutdown(wait=True, cancel_futures=True)
-    failures = [
-        f"{owner}: {result}"
-        for owner, result in results.items()
-        if isinstance(result, UnresolvedCapture)
-    ]
+    def inspect(batch):
+        return verify_prospective_batch(
+            [verify(owner, limits[owner]) for owner in batch]
+        )
+
+    results = {}
+    failures = []
+    pool = ThreadPoolExecutor(max_workers=jobs)
+    try:
+        pending = [pool.submit(copy_context().run, inspect, batch) for batch in batches]
+        for batch, future in zip(batches, pending, strict=True):
+            try:
+                results.update(zip(batch, future.result(), strict=True))
+            except UnresolvedCapture as error:
+                scope = (
+                    batch[0]
+                    if len(batch) == 1
+                    else f"unresolved batch [{', '.join(batch)}]"
+                )
+                failures.append(f"{scope}: {error}")
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
     if failures:
         raise UnresolvedCapture("; ".join(failures))
-    return results
+    return {owner: results[owner] for owner in owners}
 
 
 def _moved_table_reader(planned, source, claim, renames):
@@ -1657,7 +1676,7 @@ def verify_combined_edit(
                 ):
                     raise ValueError(f"unverified peer reader: {selector}")
                 peer_imports[selector] = (binding, storage["address"])
-        return verify_prospective_view(
+        return prospective_view(
             root,
             owner,
             sorted(selectors[owner]),
@@ -1695,7 +1714,14 @@ def verify_combined_edit(
     with shared_mounts(root, planned.after):
         stage_start = time.monotonic()
         verified = _verify_views(
-            {key: len(selectors[key]) for key in priority}, verify_owner
+            {key: len(selectors[key]) for key in priority},
+            verify_owner,
+            generation.manifests,
+            set(names)
+            | set(data_rows)
+            | set(callsites)
+            | set(preprocessed)
+            | {owner for owner, paths in sources.items() if paths},
         )
         if load_manifest_generation(root) != generation:
             raise ValueError("manifest generation changed during native verification")
