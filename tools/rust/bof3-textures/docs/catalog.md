@@ -337,32 +337,53 @@ edge kinds and target IDs.
 A conditional link marks a possible draw source. Inspect its conditions and
 check upload order. An unresolved CLUT without a target cannot match an ID.
 
-`query INDEX --dependency glyph-layout` finds the conditional 8x12 glyph mapping
-for `FIRST.EMI` entry 3. The edge targets the original executable. It is
-`unresolved` when that source is absent and `partial` when captured. Equal atlas
-copies retain their own consumer dependencies.
+Use `query INDEX --dependency glyph-layout` to locate the resident atlas in
+FIRST entry 3 and its replacement in ENDKANJI entry 0. The first load follows
+the boot request for slot 609. SCENA17 requests slot 608 during the ending
+and waits for completion. Skipping a load retains the previous writer. Both
+files have their own editable words. See [Edit a glyph](glyph-edit.md).
 
-The ordinary-byte branch at `SLUS_004.22@0x8014FA58` computes `d = byte - 48`,
-`q = trunc(d / 31)` and `r = d - 31*q`. It stores the low eight bits of `8*r`
-as U and `72 + 12*q + crop_top` as V. Width is 8 and height is
-`12 - crop_reduction`. Initial flag bits 4 through 7 select one of 16 crop records at
-`0x8017F580`; each record stores `crop_top` followed by `crop_reduction`.
-The low four palette flag bits select CLUT `0x7800..0x780f` in FIRST entry 8.
-These formulas require nonaliasing source and packet storage and preservation
-of the relevant saved registers across calls.
+The `reader` field determines which bytes select a cell. Each record lists
+all codes for that cell and its uncropped source offsets. The draw width
+and horizontal advance are eight pixels, even on a 12-pixel grid. In the
+table, division truncates toward zero, the remainder has the dividend's
+sign and UV coordinates use the low eight bits.
 
-Control `0x15` takes a separate two-byte glyph path. It computes
-`n = next_byte + 91`, `q = trunc(n / 21)` and `r = n - 21*q`. U is the low eight
-bits of `12*r`; V is the low eight bits of `12*q + crop_top`, without the
-ordinary path's `+72`. Both paths emit width 8 and advance X by 8 despite the
-extended path's 12-pixel UV pitch. Controls `0x05` and `0x06` change the
-low-nibble CLUT state without reloading the initial crop.
+| Reader | Byte mapping before crop | Additional controls |
+| --- | --- | --- |
+| Message, `0x8014F800` | For `d = byte - 48`, U = 8 × (d % 31), V = 72 + 12 × (d / 31) | `01` starts the next 12-pixel line. `05` saves the current flags and reads a replacement. `06` restores the saved flags. `07` inserts a name slot. |
+| Compact, `0x8014FC90` | Same U as Message, V = 120 + 8 × (d / 31) | `01` starts the next 9-pixel line. `05`, `06` and `07` select cells. |
+| Plain12, `0x8014FF0C` | Same mapping as Message | LF resets X and adds 12 to Y. |
+| Plain8, `0x80150098` | For `d = byte - 32`, U = 8 × (d % 32), V = 8 × (d / 32) | LF resets X and adds 8 to Y. |
 
-Controls `0x00`, `0x01`, `0x05`, `0x06`, `0x07`, `0x15` and `0xff` have separate
-dispatch paths. `0xff` advances X without emitting a rectangle. The edge
-describes source selection, not text decoding or complete glyph enumeration.
-Active texture-window state, GPU submission and display remain unresolved.
-Existing raw atlas and palette views control image edits.
+Both counted readers skip a cell for `ff` and consume the operand after
+`15` as one extended symbol. Message adds 91 to the operand and uses a
+21-column grid with a pitch of 12 on both axes. Compact adds 64 and uses
+32 columns with a pitch of 8. Both grids start at (0, 0). The initial high
+nibble selects a pair of bytes at `0x8017F580` or `0x8017F5A0`. Add the
+first byte to V and Y and subtract the second from the height. High compact
+selectors read through the end of the regular crop sequence into adjacent
+executable data. A zero height still produces a packet. Changing the palette
+keeps the crop until a new reader starts.
+
+`font::layout` accepts the reader, origin, flags, count, input bytes, name
+buffer and an instruction budget. Both 12-pixel readers add one to the
+initial Y. Plain readers advance X even on LF, space and a leading zero.
+Compact checks the initial byte and count before drawing. Message processes
+one instruction first, so count zero allows 256 instructions. Supply the
+lookahead byte even at a count limit. The returned `next` is the offset
+after that lookahead. Name slots start every 32 bytes at `0x801490D8`.
+A nested Message call shares the cursor, rereads the crop and has its own
+32-instruction count. Missing bytes, cycles and exhausted budgets fail.
+
+Retail readers queue page `0x2f` with a cleared texture window. Counted
+readers select one of FIRST entry 8's sixteen CLUTs at row 480. Plain
+readers use six selector bits. For selectors 16 through 63,
+`sampling::sample` reads the last VRAM writer at X = 16 × selector plus
+the color index. An absent writer is an error. Apply any staged palette
+changes before sampling. BATL_END draws its messages, numbers and item
+counts from the resident page. Its `results-window` links identify the
+battle overlay that supplies the window primitive.
 
 Each record ID contains its physical parent ID, coordinate space, kind and byte
 offset. Equal bytes at different offsets have different IDs. Repeated table

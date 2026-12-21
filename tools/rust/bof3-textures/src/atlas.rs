@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use crate::{
     Error, Result,
     area::bytes,
@@ -10,7 +8,6 @@ use crate::{
 };
 
 const PORTRAITS: &str = "94bea994666c810281b744a8a85178e1d23c33e4d647145faf80bed79a49ba6a";
-const GLYPHS: &str = "d72c7f620b52d93f75a979fb9ae9892aa91d687a4f71eac7605b00795c58493d";
 
 fn invalid() -> Error {
     Error::Invalid("unqualified US interface atlas or selection layout".into())
@@ -101,64 +98,6 @@ fn portraits(parent: &mut Resource, source: &[u8], consumer: u32) -> Result<Vec<
             consumer,
             calls: calls.clone(),
         }));
-    }
-    Ok(b.finish())
-}
-
-fn glyph_uv(kind: &str, code: u8) -> Option<[u8; 2]> {
-    let c = i16::from(code);
-    let (u, v) = match kind {
-        "glyph-8x8" if !matches!(code, 0 | 10 | 32) => (8 * ((c - 32) % 32), 8 * ((c - 32) / 32)),
-        "glyph-8x12" if !matches!(code, 0 | 1 | 5 | 6 | 7 | 0x15 | 255) => {
-            (8 * ((c - 48) % 31), 72 + 12 * ((c - 48) / 31))
-        }
-        "glyph-extended" => (12 * ((c + 91) % 21), 12 * ((c + 91) / 21)),
-        _ => return None,
-    };
-    Some([u as u8, v as u8])
-}
-
-fn glyphs(parent: &Resource, source: &[u8]) -> Result<Vec<Record>> {
-    let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-    for kind in ["glyph-8x8", "glyph-8x12", "glyph-extended"] {
-        let height = if kind == "glyph-8x8" { 8 } else { 12 };
-        let mut selectors = BTreeMap::new();
-        for code in 0..=255 {
-            if let Some(uv) = glyph_uv(kind, code) {
-                selectors.entry(uv).or_insert_with(Vec::new).push(code);
-            }
-        }
-        for (uv, codes) in selectors {
-            let word = usize::from(uv[0]) / 4;
-            let mut row_offsets = Vec::new();
-            for y in 0..height {
-                let row = usize::from(uv[1] + y);
-                let offset =
-                    2048 * ((row / 32) * 2 + word / 32) + 64 * (row % 32) + 2 * (word % 32);
-                bytes(source, offset, 4)?;
-                row_offsets.push(offset);
-            }
-            let id = b.add(
-                kind,
-                row_offsets[0],
-                4,
-                format!("{kind}/uv-{}-{}", uv[0], uv[1]),
-            )?;
-            let r = b.record_mut(&id);
-            r.categories = vec!["font".into(), "interface".into()];
-            r.evidence_status = "conditional".into();
-            r.uses
-                .extend(codes.iter().map(|c| format!("{kind}/byte-0x{c:02X}")));
-            r.evidence
-                .push("4bpp-first-row-locator:uncropped-row-offsets-in-entry-payload".into());
-            r.binding = Some(Box::new(Binding::Glyph {
-                codes,
-                uv,
-                size: [8, height],
-                page: 0x2f,
-                row_offsets,
-            }));
-        }
     }
     Ok(b.finish())
 }
@@ -336,7 +275,7 @@ fn sprites(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
             selector: None,
             uv: [204, 156],
             size: [24, 12],
-            page: 0x2f,
+            page: 0x0f,
             clut: 0x7802,
             consumer: 0x80164838,
         }
@@ -434,13 +373,10 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
             reason: "The result strings depend on the active text renderer, page and CLUT.".into(),
         });
     }
-    if parent.sha256 == GLYPHS && parent.load_argument == Some(0x1e000200) {
-        let mut records = glyphs(parent, source)?;
+    if parent.load_argument != Some(0x801d0c00) {
+        let mut records = crate::font::glyphs(parent, source)?;
         records.extend(sprites(parent, source)?);
         return Ok(records);
-    }
-    if parent.load_argument != Some(0x801d0c00) {
-        return sprites(parent, source);
     }
     if parent.sha256 == "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1" {
         return hud(parent, source);

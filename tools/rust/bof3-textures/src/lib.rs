@@ -32,6 +32,7 @@ pub mod encounter;
 pub mod environment;
 pub mod error;
 mod field;
+pub mod font;
 pub mod formats;
 pub mod generated;
 pub mod graphics;

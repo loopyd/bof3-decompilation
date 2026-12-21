@@ -176,6 +176,7 @@ pub enum Binding {
         consumer: u32,
     },
     Glyph {
+        reader: crate::font::Reader,
         codes: Vec<u8>,
         uv: [u8; 2],
         size: [u8; 2],
@@ -499,6 +500,9 @@ impl<'a> Builder<'a> {
             "casino-card" | "casino-back" => "BIN/ETC/COMMU02.EMI#8@0x801D2CF8:card-sprite".into(),
             "casino-panel" => "0x801D2EDC,0x801DAC60:casino-window-metrics".into(),
             "glyph-8x8" => "SLUS_004.22@0x8015012C:8-by-8-character".into(),
+            "glyph-plain-8x12" => "SLUS_004.22@0x8014FFB4:plain-8-by-12-character".into(),
+            "glyph-compact" => "SLUS_004.22@0x8014FE0C:clipped-8-by-8-character".into(),
+            "glyph-compact-extended" => "SLUS_004.22@0x8014FD84:compact-control-15-operand".into(),
             "hud-digit-small" => "0x801D94D4,0x801D95C8,0x801D9620:four-columns-or-sentinel".into(),
             "hud-digit-large" => "0x801D9684,0x801D9754,0x801D979C:three-columns".into(),
             "hud-label" => "0x801D9804,0x801D98CC,0x801E5E14:selectors-0-to-2".into(),

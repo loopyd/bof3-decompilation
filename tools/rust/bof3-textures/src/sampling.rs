@@ -47,8 +47,30 @@ pub fn sample(
     page: u16,
     colors: Option<u16>,
     uv: [u8; 2],
-    read: impl FnOnce(Word) -> Option<u16>,
+    mut read: impl FnMut(Word) -> Option<u16>,
 ) -> Result<Texel> {
+    if let Some(address) = colors {
+        let x = usize::from(address & 63) * 16;
+        let y = usize::from(address >> 6);
+        if x >= 256 || y < 480 {
+            let (at, bits, shift) = location(page, uv)?;
+            if bits == 16 || x + (1 << bits) > 1024 {
+                return Err(invalid());
+            }
+            let word = vram.word(at).ok_or_else(invalid)?;
+            let index = ((read(word).ok_or_else(invalid)? >> shift) & ((1 << bits) - 1)) as u8;
+            let source = vram.word([x + usize::from(index), y]).ok_or_else(invalid)?;
+            let value = read(source).ok_or_else(invalid)?;
+            return Ok(Texel {
+                word,
+                index: Some(index),
+                color: Color {
+                    source: Some(source),
+                    value: Some(value),
+                },
+            });
+        }
+    }
     let colors = colors
         .map(|address| clut(address, location(page, uv)?.1))
         .transpose()?;

@@ -575,7 +575,7 @@ fn annotate_glyph_layout(resources: &mut [Resource]) {
     };
     let executable = format!("{}:SLUS_004.22#file", sources::RELEASE);
     let captured = resources.iter().any(|resource| resource.id == executable);
-    let layout = "SLUS_004.22@0x8014FA58: ordinary-byte branch uses d=byte-48, q=trunc(d/31), r=d-31*q; U=low8(8*r), V=low8(72+12*q+crop_top). Control 0x15 instead uses n=next_byte+91, q=trunc(n/21), r=n-21*q; U=low8(12*r), V=low8(12*q+crop_top), without the ordinary path's +72. Both emit width=8, height=12-crop_reduction and advance X by 8. The 16 two-byte crop records at 0x8017F580 store crop_top then crop_reduction; initial flag bits 4..7 select the record once. Low four palette flag bits select CLUT 0x7800..0x780f; controls 0x05/0x06 change this state without reloading crop. Controls 0x00/0x01/0x05/0x06/0x07/0x15/0xff precede ordinary-byte dispatch; 0xff advances X without emitting. These formulas require nonaliasing source/packet storage and preservation of relevant saved registers across calls. Texture-window state, valid text domains, GPU submission and display remain unresolved.";
+    let layout = "0x8014F84C and 0x8014FC90 use two crop tables at 0x8017F580 and 0x8017F5A0. Plain 0x8014FF0C and 0x80150098 use different control bytes and six-bit palette selectors.";
     resources[index].dependencies.push(Dependency {
         kind: "glyph-layout".into(),
         target: Some(executable),
@@ -707,6 +707,19 @@ fn locate(resources: &[Resource], source: &str, entry: usize) -> Option<usize> {
     resources
         .iter()
         .position(|resource| resource.source == source && resource.entry == Some(entry))
+}
+
+pub(crate) fn entry(resources: &[Resource], source: &str, n: usize) -> Result<usize> {
+    locate(resources, source, n)
+        .ok_or_else(|| Error::Invalid(format!("missing interface source {source}#{n}")))
+}
+
+pub(crate) fn executable(resources: &[Resource]) -> Result<String> {
+    resources
+        .iter()
+        .find(|r| r.source == sources::RELEASE && r.entry.is_none())
+        .map(|r| r.id.clone())
+        .ok_or_else(|| Error::Invalid("missing US interface executable".into()))
 }
 
 fn bind_palette(

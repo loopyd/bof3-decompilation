@@ -949,6 +949,7 @@ pub fn build_from(
     }
     if let Some(executable) = executable {
         crate::loader::bind(&executable, &input.files, &mut resources)?;
+        crate::font::validate(&executable)?;
     }
     crate::interface::annotate(&mut resources)?;
     crate::atlas::associate(&mut resources, &mut records)?;
@@ -981,6 +982,7 @@ pub fn build_from(
         crate::scene_effect::associate(&resources, &mut records)?;
         scenes.qualify(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
+        crate::font::qualify(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),
