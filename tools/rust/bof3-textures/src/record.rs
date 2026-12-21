@@ -186,6 +186,11 @@ pub enum Binding {
         page: u16,
         row_offsets: Vec<usize>,
     },
+    MenuPiece {
+        table: u8,
+        offset: [i16; 2],
+        sprite: u8,
+    },
     MenuTile {
         selector: u8,
         tile: crate::facility::Tile,
@@ -506,6 +511,10 @@ impl<'a> Builder<'a> {
             "ending-logo" => "SCENA17#0@0x801F9160:credit-logo".into(),
             "ending-fin" => "SCENA17#0@0x801F8FAC:closing-label".into(),
             "casino-card" | "casino-back" => "BIN/ETC/COMMU02.EMI#8@0x801D2CF8:card-sprite".into(),
+            "casino-blank" => "COMMU02#0:unselected-sheet-border-at-96-40".into(),
+            "casino-window" => "0x801D875C,0x801DAE88:alternate-window".into(),
+            "casino-icon" => "0x801D8F8C,0x801DAEDC:record-portrait".into(),
+            "casino-frame" => "0x801D91DC,0x801D9A9C:GAME-sprite-lists".into(),
             "casino-panel" => "0x801D2EDC,0x801DAC60:casino-window-metrics".into(),
             "job-icon" => "COMMU01#7@0x801D3EFC:job-icon-and-palette".into(),
             "job-piece" => "COMMU01#7@0x801D4030:window-and-header".into(),

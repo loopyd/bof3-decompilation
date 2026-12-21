@@ -1,13 +1,12 @@
 use crate::{
-    Error, Result, area,
-    atlas::Sprite,
+    Result, area,
+    casino::GAMES,
     catalog::{Dependency, Resource},
-    record::{Builder, CoordinateSpace, Record},
+    record::Record,
     scene::tag,
 };
 
 pub(crate) const FAIRY: &str = "27e06df900c8809cc941f2086f0126cff1c951039ad6e63d6e3c21c6fd708f7a";
-const GAMES: &str = "c3b427f7db75b5cef294fd5f3e9adca9e1a6cb4657a440a4c6730c8be2a9070c";
 
 fn site(source: &str) -> Option<(&'static str, &'static str)> {
     Some(match source {
@@ -43,50 +42,11 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
             "0x801F1EB8,0x801F1EE4:0x801448ED-equals-3-requests-COMMU02B-otherwise-COMMU02".into(),
         );
     }
-    if parent.sha256 == GAMES {
-        parent.kind = "casino-logic".into();
-        parent.storage = "interface-code-and-tables".into();
-        parent.decode = "partial-card-and-panel-tables".into();
-        parent
-            .evidence
-            .push("0x801D2140,0x801D2CF8,0x801D2EDC:game-block-card-and-window-dispatch".into());
-        let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-        for i in 0..18u8 {
-            let offset = 0x801dac60 - 0x801d0c00 + 4 * usize::from(i);
-            let [u, v, w, h] = area::bytes(source, offset, 4)?.try_into().unwrap();
-            Sprite {
-                kind: "casino-panel",
-                selector: Some(i),
-                uv: [u, v],
-                size: [w, h],
-                page: 0x1d,
-                clut: 0x7887,
-                consumer: 0x801d2edc,
-            }
-            .add(&mut b, Some((offset, 4)))?;
-        }
-        return Ok(b.finish());
-    }
-    if parent.source == "BIN/ETC/COMMU02.EMI" && parent.entry == Some(0) {
-        if parent.sha256 != "cfc35ac81e1eb971553dfa0e92b1df520ab3bbfe9909403067b19a1f0748f4a2" {
-            return Err(Error::Invalid("unexpected US card atlas".into()));
-        }
-        let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-        for selector in (0..=9).chain([255u8]) {
-            let back = selector == 255;
-            let i = if back { 0 } else { selector };
-            Sprite {
-                kind: if back { "casino-back" } else { "casino-card" },
-                selector: Some(selector),
-                uv: [32 * (i & 7), 40 * (i >> 3)],
-                size: [32, 40],
-                page: 0x1e,
-                clut: if back { 0x7bc8 } else { 0x7bc9 },
-                consumer: 0x801d2cf8,
-            }
-            .add(&mut b, None)?;
-        }
-        return Ok(b.finish());
+    if matches!(
+        parent.source.as_str(),
+        crate::facility::CARDS | crate::facility::ALTERNATE
+    ) {
+        return crate::casino::records(parent, source);
     }
     if parent.emi_type == Some(0) {
         if parent.source.starts_with("BIN/ETC/COMMU") {

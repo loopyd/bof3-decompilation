@@ -987,6 +987,7 @@ pub fn build_from(
         crate::portrait::qualify(&mut resources, &mut records)?;
         crate::facility::qualify(&mut resources, &mut records)?;
         crate::fishing::qualify(&mut resources, &mut records)?;
+        crate::casino::qualify(&mut resources, &mut records)?;
     }
     Ok(Index {
         schema: SCHEMA.into(),

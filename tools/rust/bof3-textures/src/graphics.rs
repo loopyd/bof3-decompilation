@@ -64,6 +64,9 @@ pub enum Field {
     PanelPalette,
     PanelRow,
     PanelTile,
+    MenuX,
+    MenuY,
+    MenuSprite,
     FishingWidth,
     FishingHeight,
     FishingRow,
@@ -223,6 +226,7 @@ pub struct Document {
 pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     crate::hud::validate(resource, bytes)?;
     crate::facility::validate(resource, bytes)?;
+    crate::casino::validate(resource, bytes)?;
     crate::fishing::validate(resource, bytes)?;
     let layout = &resource.graphics;
     Ok(Document {

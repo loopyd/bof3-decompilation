@@ -467,9 +467,20 @@ The bowl shows a direct-color crop of the selected framebuffer. Later
 frames reuse that copy. Keep indexed pieces on page 0x1d below the
 copied region, starting at V 120.
 
-In the casino, the
-`casino-card`, `casino-back` and `casino-panel` records identify different
-sheet regions. Check card faces, backs and both wager panels after a deal.
+Casino modes 0 and 1 request COMMU02. Edit `casino-panel` in entry 8.
+Both use pieces 0–8 for cash and pot. Mode 0 also uses labels 9–10,
+and mode 1 uses board pieces 11–17. `casino::card` draws faces 1–9
+with CLUT 0x7bc9 or back 255 with 0x7bc8. `casino::sheet_sample`
+also exposes the patterned face at (0,0) and the blank at (96,40).
+Neither is dealt. The patterned face shares indices with the back.
+Mode 2 skips cards and wager panels.
+
+Mode 3 replaces the card sheet with COMMU02B entry 0. Edit its window,
+portrait and frame tables in entry 7. `casino::frame` returns offsets
+in pixels. In `graphics.json`, `menu-x` and `menu-y` store signed
+eight-pixel steps as raw bytes. `menu-sprite` selects a rectangle in GAME.
+The terminators stay fixed. The two logic entries contain identical
+tables, including dormant rows. Edits stay local to the selected archive.
 
 ## System screens and save icons
 
