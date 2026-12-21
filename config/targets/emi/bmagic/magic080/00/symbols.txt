@@ -1,4 +1,9 @@
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
+updateBattleWorkPass = 0x800AF764;
+battleFlagsState = 0x801462E8;
+renderPairXState = 0x80149308;
+sampleMapHeight = 0x8015477C;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkState = 0x801EEC04;
 stateChannelDistanceRandom = 0x801EEC5C;

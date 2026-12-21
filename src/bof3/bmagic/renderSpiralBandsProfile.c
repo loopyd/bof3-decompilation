@@ -41,18 +41,18 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * offset and the 0x801782FC sample for every y offset, as the exact bmagic
  * sibling drawFourPhasedTrianglesFromOriginTintedByWorkRecordLifetimeBmagicMagic10603_801EF5F4
  * does. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed helper, called on the fresh cursor primitive before
  * this body writes its colour bytes. */
-void seedTrianglePrimitive(void *arg0);
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared cell-primitive linker: it takes the record cell origin pair, the kind
  * and the packet size, links the primitive at g_PrimCursor and advances the
  * cursor by that size, which is why this body links a 0xC-byte packet once per
  * band and one 0x1C-byte packet per triangle. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

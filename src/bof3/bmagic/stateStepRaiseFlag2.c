@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 */
 
 /* Scratchpad work-object pointer cell. The original re-materialises its address
  * at each access (lui $vN,0x1F80 / lw $vN,0x44($vN)) because a store through the

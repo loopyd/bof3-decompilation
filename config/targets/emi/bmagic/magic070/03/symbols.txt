@@ -1,3 +1,15 @@
+scratchpadExtentState = 0x1F800006;
+scratchpadWidthState = 0x1F800008;
+updateBattleWorkPass = 0x800AF764;
+completeBattlerTarget = 0x800AF814;
+battleCounterRecordTable = 0x80145BD6;
+battleSourceRecordState = 0x8014638C;
+linkGridPrimitive = 0x80155A08;
+queueFrontendCue = 0x8015DF18;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+stampPrimitiveHeader = 0x8017AA94;
+submitBattleRecord = 0x80196718;
 bootDriveActiveRecords = 0x801EEC28;
 statePoolSourceActivate = 0x801EED38;
 stateCountdownSubmitEffect = 0x801EEFA4;

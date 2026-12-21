@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-u8 stepActiveWorkSequence(void);
-void requestResourceSelector(u32 arg0);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
+void requestResourceSelector(u32 arg0); /* @source 0x8015D71C */
 
 /* Shared main-executable service, bound by this target's map row. */
 u32 claimFreeActionSlot(u32 arg0, u32 arg1); /* @source 0x801E590C */

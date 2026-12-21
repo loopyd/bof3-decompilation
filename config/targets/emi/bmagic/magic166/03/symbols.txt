@@ -1,5 +1,6 @@
 scratchpadAngleState = 0x1F800004;
 g_battle_work = 0x1F800044;
+workRotationMatrix = 0x801492E8;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
 battleCurrentLocalWork = 0x801EB4E0;

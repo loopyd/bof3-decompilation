@@ -4,7 +4,7 @@
  * the eight-bit return type its own battle header gives it. This handler
  * discards the returned byte and never re-reads it, so the call is a plain
  * statement before the work-object update. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. The cell is re-materialised (lui / lw) after the helper call and again

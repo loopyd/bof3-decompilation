@@ -1,7 +1,14 @@
+scratchpadParamState = 0x1F800002;
 markBattlerTargetReady = 0x800A9820;
+updateBattleWorkPass = 0x800AF764;
 partyWorkRecordTable = 0x80145E90;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
+battleSourceRecordState = 0x8014638C;
+selectActiveWorkSequence = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
+stepActiveWorkSequence = 0x8014DAEC;
+appendRenderPrim = 0x8014E5A0;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;

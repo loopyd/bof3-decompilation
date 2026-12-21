@@ -14,7 +14,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * BmagicMagic01703_801EF694, whose tail this function reproduces word for
  * word, declares the same unsigned byte return: the caller masks the answer
  * with andi $v0,$v0,0xFF before testing it. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared battle helper of the main executable, outside this overlay's image,
  * unlifted and not semantically named anywhere in the tree, so it keeps its

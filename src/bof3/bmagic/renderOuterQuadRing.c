@@ -39,8 +39,8 @@ extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
  * samples of a 12-bit turn, which the `>> 12` products below divide out. Every
  * call here takes a phase in the same 4096-step scale, the primed vertices its
  * turn zero and each pass its step shifted left six. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

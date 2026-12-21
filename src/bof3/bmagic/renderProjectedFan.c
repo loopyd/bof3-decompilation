@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work as the other exact lifts of this overlay declare it. The

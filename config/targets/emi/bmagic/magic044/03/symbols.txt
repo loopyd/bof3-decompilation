@@ -1,7 +1,16 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadCentreXState = 0x1F80000A;
+scratchpadCentreYState = 0x1F80000C;
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
 updateBattleWorkPass = 0x800AF764;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
 battleSourceRecordState = 0x8014638C;
+appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 claimFreeActionSlot = 0x801E590C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;

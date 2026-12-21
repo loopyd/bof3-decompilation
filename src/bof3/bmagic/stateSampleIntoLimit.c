@@ -16,7 +16,7 @@ extern u8 *D_801F17B0; /* @source 0x801F17B0 @kind data */
  * direct assignment to a fixed-cell symbol. */
 extern u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* @source 0x801EF678
  * @behavior Step handler holding word 7 of this overlay's entry stage table:

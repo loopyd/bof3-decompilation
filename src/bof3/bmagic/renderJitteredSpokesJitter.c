@@ -20,12 +20,12 @@ extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 /* Shared phase samplers of the main executable, bound by this target's
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
  * fixed-point sample in the scale the `>> 12` products below divide by. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed helper called on the fresh cursor primitive before
  * this body writes its fields. */
-void stampPrimitiveHeader(void *arg0);
+void stampPrimitiveHeader(void *arg0); /* @source 0x8017AA94 */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);

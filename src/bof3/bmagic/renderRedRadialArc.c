@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive of every step before this body writes its fields. No symbol in the

@@ -19,7 +19,7 @@ extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
  * overlay image and bound by this target's generated undefined_funcs_auto.txt.
  * The bmagic lifts declare the same zero-extended byte prototype; this body
  * calls it for its effect only and discards the returned byte. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EEE50
  * @behavior Republishes the shared battle record's saved work-object pointer

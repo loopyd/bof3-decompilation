@@ -8,14 +8,14 @@
  * same one-argument shape. That header belongs to another target, so the
  * prototype stays source-local and the link binds the address through the
  * generated undefined_funcs_auto.txt row. */
-void submitBattleRecord(void* arg0);
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared battle-byte helper at 0x800AF814, invoked with the zero-extended
  * shared battle byte at 0x80146384 (the original emits lbu $a0,%lo(D_80146384)
  * immediately before the jal, so the argument is one byte wide). No include/
  * header declares it and its role is not proven, so the name stays
  * address-anchored. */
-extern void completeBattlerTarget(u8 arg0);
+extern void completeBattlerTarget(u8 arg0); /* @source 0x800AF814 */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays;
  * this target's map binds it at 0x1F800044. The original re-materialises the

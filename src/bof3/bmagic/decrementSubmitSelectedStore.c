@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern void submitBattleRecord(void *arg0);
-extern s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void submitBattleRecord(void *arg0); /* @source 0x80196718 */
+extern s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */

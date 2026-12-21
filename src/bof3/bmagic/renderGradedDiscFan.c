@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's
  * map as g_battle_work. The original reads it before the loop for the opening
@@ -33,12 +34,12 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * turn in the fixed-point scale the >> 12 products below divide out. The
  * opening sample takes work byte 0x09 shifted left six; the per-pass calls take
  * the pass index shifted left eight. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive before it is marked semi-transparent. */
-void seedTrianglePrimitive(void *arg0);
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);

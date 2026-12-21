@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * as g_battle_work, the name this overlay's exact lifts
@@ -52,8 +53,8 @@ extern s16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
 /* Shared 12-bit angular helpers: mathSineFixed supplies the x term of a
  * rotated offset and mathCosineFixed the y term, both in the same fixed-point
  * scale as the `>> 12` products below. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);

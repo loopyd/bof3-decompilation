@@ -4,6 +4,7 @@ lookupParticipantCountdown = 0x800AFF98;
 paletteStageSerialState = 0x80145988;
 partyWorkRecordTable = 0x80145E90;
 workRecordGateTable = 0x80145E91;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
 battleKindState = 0x801463C0;
 renderPairXState = 0x80149308;

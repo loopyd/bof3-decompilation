@@ -43,8 +43,8 @@ extern u16 D_1F800024; /* @source 0x1F800024 @kind data */
  * body takes the 0x801782FC sample for the x halfword and the 0x801783C8
  * sample for the y halfword of both the pre-loop seed and every pass. Both the
  * pre-loop call and the per-pass calls pass the phase as their only argument. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive at g_PrimCursor with
@@ -52,7 +52,7 @@ s32 mathCosineFixed(s32 arg0);
  * the 0xC-byte packet at the work object projection words 0x34 and 0x38
  * before the fan and the 0x14-byte flat triangle after each pass, both with
  * kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared libgpu POLY_F3 setter, the four-word flat-triangle packet the `addiu
  * $a1` of the packet link sizes at 0x14. It sits between the cursor read and

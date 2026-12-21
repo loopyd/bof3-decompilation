@@ -43,7 +43,7 @@ extern volatile u16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
  * 0x34 and 0x38 before the quad and the 0x24-byte quad itself after it, both
  * with kind 0. Declared locally because the header chain has no row for it and
  * this target's generated undefined_funcs_auto.txt already binds the address. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 s32 GetGraphType(void);
 

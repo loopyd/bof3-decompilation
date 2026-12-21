@@ -26,16 +26,16 @@ extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class, and is the same helper scenario/drawLinkedRecordCursorBeam
  * uses for its 0xC-class cells. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared primitive helpers: prepareCursorPrimitive prepares the primitive the body just
  * took from g_PrimCursor (the sibling lifts call it on a fresh cursor primitive
  * right before SetSemiTrans), and mathSineFixed/mathCosineFixed return the sine
  * and cosine of a 12-bit phase in the same fixed-point scale as the >> 12
  * products below. */
-void prepareCursorPrimitive(void *arg0);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+void prepareCursorPrimitive(void *arg0); /* @source 0x8017AA30 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 s32 GetGraphType(void);
 

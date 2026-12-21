@@ -10,7 +10,7 @@ extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * bmagic lifts declare the same two-argument signed-halfword prototype and use
  * it for the work word pair at 0x34 and 0x38: stateSideClaimSlots of this family
  * publishes its result in work halfword 0x3E exactly as this entry does. */
-extern s16 sampleMapHeight(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Scratchpad work-object pointer cell. Declared as the named cell the exact
  * sibling seedWorkObjectFromBattleRecordAndAdvanceWorkByte2BmagicMagic04500

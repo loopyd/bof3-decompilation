@@ -3,7 +3,7 @@
 /* Shared main-executable update pass. The exact sibling
  * dispatchWorkByte2ThenCallUpdatePassesBmagicMagic05003_801EEF4C calls the same
  * helper for a frame whose work record is in an active state. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* The two draw variants this entry selects by the work object's byte 0x0B; each
  * one emits SetPolyFT4, GetTPage, GetClut and appendRenderPrim prims over the work
@@ -16,7 +16,7 @@ void renderTileLowerPage(
 void renderTileUpperPage(
     void);
 
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map.

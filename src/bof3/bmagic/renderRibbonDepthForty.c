@@ -73,12 +73,12 @@ long RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3,
  * kind and advances the cursor by the given size class, which is why this body
  * links one 0xC-byte packet before the rings and one 0x24-byte POLY_G4 packet
  * per quad. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine samples
  * of a 12-bit phase in the fixed-point scale the `>> 12` products below undo. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EF458
  * @behavior Ring emitter of this overlay's work-byte-2 handler group. Its only

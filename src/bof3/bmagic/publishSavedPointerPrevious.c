@@ -28,7 +28,7 @@ extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
  * here, as the bmagic siblings advanceWorkByte2WhenHelperReadyBmagicMagic00800
  * 801F117C and setWorkByte9To15AndAdvanceWorkByte2WhenHelperReadyBmagicMagic
  * 13103_801EFEF0 do, so its role stays address-anchored. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EEE74
  * @behavior Republishes the battle record's saved work-object pointer through

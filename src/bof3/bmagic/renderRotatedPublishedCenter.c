@@ -47,14 +47,14 @@ void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
  * re-reads g_PrimCursor at the top of every iteration. This body links a
  * 0xC-byte draw-mode packet and then one 0x1C-byte POLY_G3 packet per
  * triangle. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. This body takes the
  * 0x801782FC sample for both vertex x sums and the 0x801783C8 sample for both
  * vertex y sums. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

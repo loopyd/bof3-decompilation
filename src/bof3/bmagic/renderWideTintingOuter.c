@@ -6,8 +6,8 @@ extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern s16 scratchpadParamState; /* @source 0x1F800002 @kind data */
 extern s16 D_1F80001C; /* @source 0x1F80001C @kind data */
 
-s32 mathSineFixed(s32 phase);
-s32 mathCosineFixed(s32 phase);
+s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 s32 GetGraphType(void);
 
 /* @source 0x801EFC98

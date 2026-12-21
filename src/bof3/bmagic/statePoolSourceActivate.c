@@ -41,12 +41,12 @@ extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
  * (decayWorkHalfword2EThenDrawByWorkByteBAndRaiseFlag4WhenByte9ExpiresBmagic
  * Magic08000_801EECE4, dispatchWorkByte2ThenCallUpdatePassesBmagicMagic05003
  * _801EEF4C). */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Shared helper at 0x8015DF18: include/bof3/battle/battle03_internal.h declares
  * `void queueFrontendCue(u16 arg0)`, and the original passes the stage tag 0x100
  * with one `addiu $a0,$zero,0x100` in the call's delay slot. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* Reserve helper of this overlay. It walks the same 0x801F01B4 pool for the
  * first record whose flag byte has bit 0 clear, sets that bit and returns the

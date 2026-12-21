@@ -2,6 +2,7 @@ g_battle_work = 0x1F800044;
 markBattlerTargetReady = 0x800A9820;
 lookupParticipantCountdown = 0x800AFF98;
 partyWorkRecordTable = 0x80145E90;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
 stepActiveWorkSequence = 0x8014DAEC;
 requestResourceSelector = 0x8015D71C;

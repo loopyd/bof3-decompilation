@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s32 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */

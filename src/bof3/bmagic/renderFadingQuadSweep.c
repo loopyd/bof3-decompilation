@@ -31,8 +31,8 @@ extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
  * body calls the pair once for the phase cell with the pass phase shifted left
  * six, then eight more times with the phase cell itself as the argument, the
  * cosine sample feeding the y halfwords and the sine sample the z halfwords. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position this target's exact draw-group siblings give
@@ -44,7 +44,7 @@ void func_8017AB08(void *arg0);
  * advances the cursor by the given size class, which is why this body links a
  * 0xC-byte packet at the work record words 0x34 and 0x38 and then one
  * 0x28-byte quad at those same words per pass, both with kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

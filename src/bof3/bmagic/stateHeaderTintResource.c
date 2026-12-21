@@ -6,7 +6,7 @@
  * the only reference this span makes outside its own bytes and the scratchpad
  * work object, and it is still named by the remaining asm of this target, so
  * the generated undefined_funcs_auto.txt binds it. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Scratchpad work-object pointer cell. Declared as a named symbol so every
  * access is a lui plus offset load, which is the form this span encodes before

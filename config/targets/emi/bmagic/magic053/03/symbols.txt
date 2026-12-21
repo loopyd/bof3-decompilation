@@ -1,6 +1,15 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadParamState = 0x1F800002;
 scratchpadAngleState = 0x1F800004;
+scratchpadCentreXState = 0x1F80000A;
+scratchpadEdgeZState = 0x1F800018;
+scratchpadMidYState = 0x1F80001E;
+scratchpadFarXState = 0x1F80002C;
+scratchpadFarYState = 0x1F80002E;
 g_battle_work = 0x1F800044;
 selectActiveWorkSequence = 0x8014D6B8;
+stepActiveWorkSequence = 0x8014DAEC;
+appendRenderPrim = 0x8014E5A0;
 requestResourceSelector = 0x8015D71C;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;

@@ -4,7 +4,7 @@
  * at 0x80146384. It lives outside this overlay's image, so it keeps its raw
  * address name and the binding this target's generated undefined_funcs_auto.txt
  * supplies. */
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Scratchpad work-object pointer cell shared by the battle and bmagic overlays.
  * The cell is read once per access, so the original re-materializes its address

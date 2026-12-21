@@ -6,6 +6,7 @@ markBattlerTargetReady = 0x800A9820;
 updateBattleWorkPass = 0x800AF764;
 partyWorkRecordTable = 0x80145E90;
 battleFlagsState = 0x801462E8;
+linkGridPrimitive = 0x80155A08;
 requestResourceSelector = 0x8015D71C;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;

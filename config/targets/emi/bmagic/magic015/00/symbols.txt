@@ -1,9 +1,17 @@
+scratchpadTypeFlagsTable = 0x1F800000;
 markBattlerTargetReady = 0x800A9820;
 copyBattleBuffer = 0x800AFC54;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
 battleSourceRecordState = 0x8014638C;
+workRotationMatrix = 0x801492E8;
 stepActiveWorkSequence = 0x8014DAEC;
+appendRenderPrim = 0x8014E5A0;
+sampleMapHeight = 0x8015477C;
 requestResourceSelector = 0x8015D71C;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
 workHandlerTable = 0x801EEC04;

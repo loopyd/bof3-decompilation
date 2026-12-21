@@ -1,4 +1,9 @@
 g_battle_work = 0x1F800044;
+completeBattlerTarget = 0x800AF814;
+battleCounterRecordTable = 0x80145BD6;
+battleSourceRecordState = 0x8014638C;
+submitPositionEffect = 0x8019651C;
+submitBattleRecord = 0x80196718;
 dispatchWorkStep = 0x801EEC24;
 submitRecordEffectStep = 0x801EEC90;
 incrementRecordCountersStep = 0x801EED2C;

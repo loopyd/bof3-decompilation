@@ -1,7 +1,14 @@
+scratchpadVectors = 0x1F800014;
 g_battle_work = 0x1F800044;
+raiseBattlerStatusFlag = 0x800A9610;
 renderLinkCellPackets = 0x800AF0F8;
 paletteStageSerialState = 0x80145988;
+dispatchContextState = 0x801459F0;
 workRotationMatrix = 0x801492E8;
+renderPairXState = 0x80149308;
+selectActiveWorkSequence = 0x8014D6B8;
+stepActiveWorkSequence = 0x8014DAEC;
+linkGridPrimitive = 0x80155A08;
 requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;

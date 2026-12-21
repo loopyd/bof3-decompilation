@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 void clearQueuedSlotState(void);
 
 /* Shared battle byte at 0x80146384: the zero-extended battle target byte that

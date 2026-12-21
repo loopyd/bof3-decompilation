@@ -1,5 +1,12 @@
+raiseBattlerStatusFlag = 0x800A9610;
+updateBattleWorkPass = 0x800AF764;
+paletteStageSerialState = 0x80145988;
+battleSourceRecordState = 0x8014638C;
+requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
+actionSlotSelectorTable = 0x801EC33B;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchWorkStep = 0x801EEC10;
 stateInitActionSlots = 0x801EEC70;
 stateIncrementHandlerIndex = 0x801EEDB0;

@@ -1,6 +1,7 @@
 g_battle_work = 0x1F800044;
 markBattlerTargetReady = 0x800A9820;
 paletteStageSerialState = 0x80145988;
+dispatchContextState = 0x801459F0;
 recordPosXTable = 0x80145EBE;
 recordPosYTable = 0x80145EC0;
 battleFlagsState = 0x801462E8;
@@ -8,6 +9,7 @@ actingBattlerIndexState = 0x80146374;
 queueUnprojectedActiveWork = 0x8014D4E0;
 selectActiveWorkSequence = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
+queueFrontendCue = 0x8015DF18;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
 enemyPanelXTable = 0x801EB65E;

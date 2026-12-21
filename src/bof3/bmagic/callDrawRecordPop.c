@@ -21,7 +21,7 @@ extern void (*D_801F0AC4[])(void); /* @source 0x801F0AC4 @kind data */
  * step before its own active guard, with no arguments and no result. No lifted
  * body for it existed in this tree when this seed was written, so it keeps its
  * raw name and the generated undefined_funcs_auto.txt row for that address. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Pushes the GTE matrix stack and installs this overlay's work-record
  * transform: builds the record's translation and rotation and sets both GTE

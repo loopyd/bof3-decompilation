@@ -17,20 +17,20 @@ extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 /* Shared primitive seed helper at 0x8017A97C, called on the fresh cursor
  * primitive before this body writes its fields; the generated funcs map binds
  * the address. */
-void seedTrianglePrimitive(void *arg0);
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared grid-cell primitive linker at 0x80155A08: it links the primitive at
  * g_PrimCursor under the handed ordering-table pair and kind and advances the
  * cursor by the handed size, which is why each loop iteration reloads
  * g_PrimCursor. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared phase samplers at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit phase in the fixed-point scale the >> 12 products below
  * undo. This body takes the 0x801782FC sample for the vertex x sums and the
  * 0x801783C8 sample for the vertex y sums. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

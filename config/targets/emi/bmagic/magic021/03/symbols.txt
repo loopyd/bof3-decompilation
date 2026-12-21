@@ -1,5 +1,10 @@
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
+updateBattleWorkPass = 0x800AF764;
 lookupParticipantCountdown = 0x800AFF98;
+battleFlagsState = 0x801462E8;
+stepActiveWorkSequence = 0x8014DAEC;
+requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
 runEachPublishStep = 0x801EEC28;

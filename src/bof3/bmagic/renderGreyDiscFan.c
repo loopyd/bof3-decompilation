@@ -1,15 +1,16 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Shared phase samplers: both return the sine and cosine of a 12-bit phase in
  * the same fixed-point scale as the `>> 12` products below. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed helper that sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed
  * helper. */
-void seedTrianglePrimitive(void *arg0);
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);

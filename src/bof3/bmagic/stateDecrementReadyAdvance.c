@@ -18,7 +18,7 @@ extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
  * lifts of this helper already declare. This target's generated
  * undefined_funcs_auto.txt binds the address through the remaining assembly
  * spans, so no target-map row is needed. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EF674
  * @behavior Handler at entry index 4 of the ten-pointer code run

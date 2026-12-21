@@ -5,7 +5,7 @@
  * `void submitBattleRecord(void* arg0)`, and the exact sibling
  * submitRecordStoreEffectByteBClearWorkByte9ThenAdvanceWorkByte1BmagicMagic01000_801EEC80
  * calls the same address with the same one-argument shape. */
-void submitBattleRecord(void* arg0);
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte.
@@ -13,7 +13,7 @@ void submitBattleRecord(void* arg0);
  * `s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)`, and
  * the exact sibling submitRecordStoreEffectByteBClearWorkByte9ThenAdvanceWork-
  * Byte1BmagicMagic01000_801EEC80 passes the same 0/0/0/1 offsets. */
-extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* Battle record published at 0x8014638C: this body hands the loaded pointer to
  * both shared calls. Its role is not proven, so the name stays address-anchored;

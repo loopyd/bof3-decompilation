@@ -1,5 +1,6 @@
 g_battle_work = 0x1F800044;
 markBattlerTargetReady = 0x800A9820;
+battleFlagsState = 0x801462E8;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC1C;

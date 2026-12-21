@@ -44,7 +44,7 @@ extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
  * with the given kind and advances the cursor by the given size. This body
  * links a 0xC-byte draw-mode packet before the quad and a 0x28-byte packet
  * after it, both at the work object's projection words 0x34 and 0x38. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared rotator pair. Both return the sample of the 12-bit angle in the same
  * fixed-point scale as the `>> 12` products below; this body takes the

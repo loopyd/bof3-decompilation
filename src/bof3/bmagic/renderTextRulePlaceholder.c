@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
 
 /* The four runtime-filled value-string tables of the shared main executable.
  * Every row is a glyph-code string of at most twelve cells plus its terminator,

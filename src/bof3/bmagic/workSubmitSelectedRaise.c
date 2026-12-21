@@ -32,10 +32,10 @@ extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
  * raiseBattleTargetFlag20ClearBytes9AThenAdvanceWorkByte1BmagicMagic09403_801EEF1C
  * and raiseBattleTargetFlag10WhenWorkByte9SetThenAdvanceWorkByte1BmagicMagic10003_801EED9C
  * call the same address with the same two-argument shape. */
-void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 */
 
 /* Shared record-submit helper at 0x80196718: submits the record it is handed. */
-void submitBattleRecord(void *arg0);
+void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte. The exact sibling
@@ -43,7 +43,7 @@ void submitBattleRecord(void *arg0);
  * passes the same five-argument call from a frame whose stack slot carries the
  * fifth argument. This body forwards the record it just submitted and the
  * offsets -8, -8, -8 and 1, and ignores the returned byte. */
-s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 submitPositionEffect(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* @source 0x801EF1B4
  * @behavior Per-frame handler of the work record published at the scratchpad

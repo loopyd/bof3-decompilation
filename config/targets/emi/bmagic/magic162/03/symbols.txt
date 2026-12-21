@@ -1,7 +1,16 @@
 scratchpadAngleState = 0x1F800004;
+scratchpadExtentState = 0x1F800006;
+scratchpadWidthState = 0x1F800008;
 g_battle_work = 0x1F800044;
+battleCounterRecordTable = 0x80145BD6;
+battleSourceRecordState = 0x8014638C;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 seedTrianglePrimitive = 0x8017A97C;
 stampPrimitiveHeader = 0x8017AA94;
+submitPositionEffect = 0x8019651C;
+submitBattleRecord = 0x80196718;
 battleCurrentLocalWork = 0x801EB4E0;
 bootDriveActiveRecords = 0x801EEC28;
 seedLinkedEffectPool = 0x801EED38;

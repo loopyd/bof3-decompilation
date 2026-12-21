@@ -8,7 +8,7 @@ extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
 extern u16 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
 extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
 
-extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 extern void func_8017A9E0(POLY_GT4 *primitive);
 extern s32 GetGraphType(void);
 

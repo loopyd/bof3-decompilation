@@ -14,7 +14,7 @@ extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
  * Magic01703_801EF694 declares the same unsigned byte return. This call site
  * discards the answer, which is why the original issues the jal with a nop in
  * its delay slot and never tests $v0. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* @source 0x801EF5A4
  * @behavior Entry 8 of the code-pointer run at 0x801EEC04..0x801EEC47, the

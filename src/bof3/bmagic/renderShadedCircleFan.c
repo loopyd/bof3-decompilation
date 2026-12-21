@@ -24,8 +24,8 @@ extern void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
  * 0x801782FC sample for its x vertices and the 0x801783C8 sample for its y
  * vertices, and the phase steps by 0x200 per triangle, so eight triangles close
  * the 0x1000 circle. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode page argument. */
 s32 GetGraphType(void);

@@ -48,8 +48,8 @@ extern s16 D_1F800030; /* @source 0x1F800030 @kind data */
 /* Shared rotator pair at 0x801782FC and 0x801783C8: the sine and cosine
  * samples of a 12-bit turn in the fixed-point scale the `>> 12` products below
  * divide out. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query feeding the draw-mode texture-page argument. */
 s32 GetGraphType(void);
@@ -57,7 +57,7 @@ s32 GetGraphType(void);
 /* Shared primitive linker at 0x80155A08: it resolves the screen cell from the
  * given pair, links the primitive the shared cursor holds with the given
  * output list and advances the cursor by the given size. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F0648
  * @behavior Sixteen-step translucent Gouraud quad ring of the overlay work

@@ -43,7 +43,7 @@ extern u32 scratchpadCentreYState; /* @source 0x1F80000C @kind data */
  * links a 0xC-byte packet at the work object projection words 0x34 and 0x38
  * before the triangle and the 0x20-byte triangle itself after it, both with
  * kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared primitive seed helper: it sits between the cursor read and
  * SetSemiTrans, the position the exact bmagic siblings give their own seed

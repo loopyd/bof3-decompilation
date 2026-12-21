@@ -22,7 +22,7 @@ extern BmagicMagic05003StepHandler D_801EFAF0[]; /* @source 0x801EFAF0 @kind tab
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind data */
 
 /* Update passes run for a frame whose work record is in an active state. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 void renderScaledGridCells(void);
 void renderRingQuadBand(void);
 void renderPrimitivesSwappingOrder(void);

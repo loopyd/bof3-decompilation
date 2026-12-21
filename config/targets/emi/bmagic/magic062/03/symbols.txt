@@ -1,4 +1,12 @@
+scratchpadExtentState = 0x1F800006;
+scratchpadWidthState = 0x1F800008;
 g_battle_work = 0x1F800044;
+updateBattleWorkPass = 0x800AF764;
+battleCounterRecordTable = 0x80145BD6;
+appendRenderPrim = 0x8014E5A0;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC1C;
 setupEffectWork = 0x801EEC94;

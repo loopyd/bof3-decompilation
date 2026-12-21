@@ -22,7 +22,7 @@ typedef struct BmagicMagic07503CounterRecord {
   u8 unk_03[9];
 } BmagicMagic07503CounterRecord;
 
-extern BmagicMagic07503CounterRecord battleCounterRecordTable[];
+extern BmagicMagic07503CounterRecord battleCounterRecordTable[]; /* @source 0x80145BD6 */
 
 /* Shared battle global halfword at 0x801462E8 and shared battle target byte at
  * 0x80146384. Both live outside this overlay, so they keep their

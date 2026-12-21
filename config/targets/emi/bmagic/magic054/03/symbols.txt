@@ -1,6 +1,10 @@
+markBattlerTargetReady = 0x800A9820;
+sharedPositionXState = 0x80145EC4;
+battleFlagsState = 0x801462E8;
 advanceFrontWorkSequence = 0x8014D978;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
+enemyActionRecordTable = 0x801EB664;
 workStepHandlerTable = 0x801EEC04;
 callWorkHandlerTable801 = 0x801EEC14;
 dispatchWorkStep = 0x801EEC2C;

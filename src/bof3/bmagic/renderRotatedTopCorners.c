@@ -33,7 +33,7 @@ extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
  * with the given kind and advances the cursor by the given size. This body links
  * a 0xC-byte draw-mode packet at the work object projection words 0x34 and 0x38
  * before the quad and the 0x34-byte quad itself after it, both with kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the sample of
  * the 12-bit angle in the fixed-point scale this body shifts right 12 over the
@@ -41,8 +41,8 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * the 0x801782FC sample for every corner y, the same split the family sibling
  * drawTranslucentTexturedQuadAtWorkHalfwords2EAnd30ScaledByWorkByte9TintedBy
  * WorkByteATimesBytes5d5e5fBmagicMagic04403_801F06D8 uses. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed at 0x8017A9E0. It is the POLY_GT4 seeder: the object
  * this body builds is 0x34 bytes, the length the trailing linkGridPrimitive call

@@ -1,7 +1,10 @@
 scratchpadTypeFlagsTable = 0x1F800000;
 scratchpadParamState = 0x1F800002;
 scratchpadAngleState = 0x1F800004;
+scratchpadCentreYState = 0x1F80000C;
+updateBattleWorkPass = 0x800AF764;
 appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
 requestResourceSelector = 0x8015D71C;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;

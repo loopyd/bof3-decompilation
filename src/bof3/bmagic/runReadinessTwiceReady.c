@@ -4,7 +4,7 @@
  * the eight-bit return type its own battle header gives it. This step polls it
  * twice through bare statement calls and tests only the second result, so the
  * first answer is discarded. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Scratchpad work-object pointer cell, bound at 0x1F800044 by this target's
  * map. The cell is re-materialised (lui / lw) inside the taken branch, so that

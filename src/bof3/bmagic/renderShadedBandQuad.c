@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Record table of the trailing read-only block of this overlay at 0x801F0A38:
  * 0x80-byte rows, 32 four-byte records per row, the pitch this body forms as the
@@ -61,8 +62,8 @@ s32 func_8017A138(s32 arg0, s32 arg1);
  * this family shift right 12 over the published radius. This body takes the
  * 0x801782FC sample for the x displacement and the 0x801783C8 sample for the y
  * displacement of both vertex pairs. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EFA4C
  * @behavior Gouraud band emitter of this overlay's work-byte-2 handler group.

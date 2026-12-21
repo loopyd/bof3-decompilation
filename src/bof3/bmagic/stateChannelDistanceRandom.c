@@ -23,7 +23,7 @@ extern u32 D_8014930C[]; /* @source 0x8014930C @kind unknown */
  * the same two-argument, signed-halfword prototype and use it for the 0x34/0x38
  * work word pair: func_801D1034 publishes its result in work halfword 0x3E
  * exactly as this entry does. */
-extern s16 sampleMapHeight(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* @source 0x801EEC5C
  * @behavior Work byte 1 state 0 of the MAGIC080 overlay: entry 0 of the

@@ -13,7 +13,7 @@ extern u16 battleKindState; /* @source 0x801463C0 @kind unknown */
 /* Readiness poll helper of the main executable, outside this overlay's image.
  * The sibling bmagic lifts declare the same prototype; this call site issues the
  * jal and never tests the returned byte. */
-u8 stepActiveWorkSequence(void);
+u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared battle helper of the main executable, outside this overlay's image,
  * unlifted and not semantically named anywhere in the tree, so it keeps its

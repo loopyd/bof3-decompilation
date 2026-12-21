@@ -8,7 +8,7 @@
  * WorkByte1OnZeroBmagicMagic16203_801EEFA0 call the same address with the same
  * one-argument shape. That header belongs to another target, so the prototype
  * stays source-local. */
-void submitBattleRecord(void *arg0);
+void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte.

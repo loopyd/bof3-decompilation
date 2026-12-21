@@ -1,6 +1,11 @@
 g_battle_work = 0x1F800044;
+mapHeightState = 0x80104001;
 partyWorkRecordTable = 0x80145E90;
+recordGameModeTable = 0x80145E98;
+recordPosXTable = 0x80145EBE;
+recordPosYTable = 0x80145EC0;
 actingBattlerIndexState = 0x80146374;
+renderPairXState = 0x80149308;
 stepActiveWorkSequence = 0x8014DAEC;
 submitBattleRecord = 0x80196718;
 clearQueuedSlotState = 0x801E5988;

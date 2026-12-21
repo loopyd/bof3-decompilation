@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad quad parameters of this overlay at 0x1F800000. The body stores a
  * signed half-extent into 0x1F800000, an unsigned grey shade into 0x1F800002

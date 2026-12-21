@@ -1,5 +1,6 @@
 scratchpadTypeFlagsTable = 0x1F800000;
 scratchpadAngleState = 0x1F800004;
+battleFlagsState = 0x801462E8;
 advanceFrontWorkSequence = 0x8014D978;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;

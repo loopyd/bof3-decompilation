@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void raiseBattlerStatusFlag(u8 arg0, s32 arg1);
+void raiseBattlerStatusFlag(u8 arg0, s32 arg1); /* @source 0x800A9610 */
 
 /* Scratchpad work-object pointer cell, shared by this overlay's step handlers.
  * The original re-materialises its address at each access (lui $vN,0x1F80 /

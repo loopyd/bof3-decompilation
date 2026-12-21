@@ -30,13 +30,13 @@ extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
  * the returned byte is overwritten before it is read, so the readiness role
  * stays with the sibling publishSavedWorkPointerAdvancePreviousHandlerIndex
  * WhenHelperReadyBmagicMagic08103_801EEE74 and the result is discarded. */
-extern u8 stepActiveWorkSequence(void);
+extern u8 stepActiveWorkSequence(void); /* @source 0x8014DAEC */
 
 /* Shared helper of the shared EXE image at 0x800A9820, outside this overlay's
  * image and bound through this target's generated undefined_funcs_auto.txt. It
  * consumes the zero-extended shared battle byte as its only argument, as the
  * bmagic forwardBattleByteThenRaiseFlag4AndInvokeHelper family does. */
-void markBattlerTargetReady(u8 arg0);
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 
 /* Shared helper of the shared EXE image at 0x801E5988, outside this overlay's
  * image and bound through this target's generated undefined_funcs_auto.txt. It

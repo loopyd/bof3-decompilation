@@ -43,8 +43,8 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * vertex is scaled by a second pair of samples taken from the latitude phase
  * alone. The body never caches a sample: both are called again for each of the
  * nine halfwords it writes, which is why the payload repeats the pair. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive at g_PrimCursor with
@@ -52,7 +52,7 @@ s32 mathCosineFixed(s32 arg0);
  * the 0xC-byte draw-mode packet at the work object projection words 0x34 and
  * 0x38 before the bands and one 0x18-byte flat quad after each pass, both with
  * kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared libgpu POLY_F4 initialiser, the six-word flat-quad packet the `addiu
  * $a3` of the closing packet link sizes at 0x18. It sits between the cursor

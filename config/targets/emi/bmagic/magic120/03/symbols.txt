@@ -1,5 +1,13 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadVectors = 0x1F800014;
 g_battle_work = 0x1F800044;
+raiseBattlerStatusFlag = 0x800A9610;
+dispatchContextState = 0x801459F0;
+workRotationMatrix = 0x801492E8;
 advanceFrontWorkSequence = 0x8014D978;
+appendRenderPrim = 0x8014E5A0;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC10;

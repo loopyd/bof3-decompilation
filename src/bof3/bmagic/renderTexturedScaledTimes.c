@@ -45,15 +45,15 @@ extern u16 D_1F80000E; /* @source 0x1F80000E @kind data */
  * links a 0xC-byte draw-mode packet at the work object projection words 0x34
  * and 0x38 before the quad and the 0x28-byte quad itself after it, both with
  * kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the sample
  * of the 12-bit angle in the fixed-point scale the two bodies of this family
  * shift right 12 over the published radius. This body takes the 0x801783C8
  * sample for every corner x and the 0x801782FC sample for its y, the same split
  * the family sibling at 0x801EF79C uses. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query that selects the draw-mode texture page argument. */
 s32 GetGraphType(void);

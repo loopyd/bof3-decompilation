@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * as g_battle_work. The body materialises the cell before the frame is created,
@@ -43,8 +44,8 @@ void func_8017AA80(void *primitive);
  * right 12 over the published signed radius, the first for the x displacement of
  * a point and the second for its y displacement. Both take the 16-bit angle as a
  * sign-extended scalar and return the scaled step. */
-s32 mathSineFixed(s32 angle);
-s32 mathCosineFixed(s32 angle);
+s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EFF14
  * @behavior Ring emitter of the MAGIC069 work object. Its only in-image

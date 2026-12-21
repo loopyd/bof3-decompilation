@@ -35,8 +35,8 @@ extern s32 scratchpadWidthState; /* @source 0x1F800008 @kind data */
  * right 12 over the published radius. This body takes the 0x801782FC sample for
  * every corner x and the 0x801783C8 sample for its y. Neither address carries
  * an evidenced name, so both stay address-anchored. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void);

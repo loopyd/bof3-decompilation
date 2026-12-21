@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern void markBattlerTargetReady(u8 arg0);
+extern void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
 extern void clearQueuedSlotState(void); /* @source 0x801E5988 @kind data */
 
 extern u8 D_80146384; /* @source 0x80146384 @kind unknown */

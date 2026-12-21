@@ -23,8 +23,8 @@ extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
  * generated undefined_funcs_auto.txt. Both take a 12-bit phase and return a
  * fixed-point sample in the scale the `>> 12` products below divide by; the
  * bmagic fan siblings declare the same pair with the same prototypes. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);

@@ -1,3 +1,10 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+updateBattleWorkPass = 0x800AF764;
+battleKindState = 0x801463C0;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+prepareCursorPrimitive = 0x8017AA30;
 dispatchWorkStep = 0x801EEC10;
 stateInitWorkPool = 0x801EEC70;
 incrementCallAdvance = 0x801EEDF8;

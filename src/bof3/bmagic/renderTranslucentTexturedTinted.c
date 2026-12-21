@@ -32,7 +32,7 @@ extern u16 scratchpadAngleState; /* @source 0x1F800004 @kind data */
  * with the given kind and advances the cursor by the given size. This body links
  * a 0xC-byte draw-mode packet at the work object projection words 0x34 and 0x38
  * before the quad and the 0x28-byte quad itself after it, both with kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the sample of
  * the 12-bit angle in the fixed-point scale this body shifts right 12 over the
@@ -42,8 +42,8 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * WorkByteATimes10And9BmagicMagic00903_801EF3B8 and drawRotatedTexturedQuadAtWo
  * rkHalfwords2EAnd30ScaledByWorkByte9TintedByWorkByteATimes8AtTopCorners
  * BmagicMagic15903_801EF08C use. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EF604
  * @behavior Quad emitter of this overlay's work-byte-2 draw step. Its only

@@ -9,7 +9,7 @@
  * WorkByte1OnZeroBmagicMagic01000_801EEE20 call the same address with the same
  * one-argument shape. That header belongs to another target, so the prototype
  * stays source-local. */
-void submitBattleRecord(void* arg0);
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte.
@@ -18,7 +18,7 @@ void submitBattleRecord(void* arg0);
  * the exact sibling submitRecordStoreEffectByteBClearWorkByte9ThenAdvanceWork-
  * Byte1BmagicMagic01000_801EEC80 passes the same 0/0/0/1 argument quadruple and
  * stores the low return byte in the work object too. */
-extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* Battle record published at 0x8014638C: this body reads the pointer once,
  * hands it to both shared calls and keeps it in $s0 across the first one. Its

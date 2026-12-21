@@ -1,4 +1,15 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadAngleState = 0x1F800004;
+scratchpadWidthState = 0x1F800008;
+scratchpadFarXState = 0x1F80002C;
+scratchpadFarYState = 0x1F80002E;
 g_battle_work = 0x1F800044;
+battleFlagsState = 0x801462E8;
+battleSourceRecordState = 0x8014638C;
+workRotationMatrix = 0x801492E8;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
 runEachOccupiedStep = 0x801EEC14;

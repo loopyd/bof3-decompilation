@@ -6,8 +6,8 @@
  * divide out. No sample is cached: every angular halfword this body writes is
  * its own call, and the cells it scales are re-read after each call because the
  * callee may write the scratchpad. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive the cursor holds with
@@ -15,7 +15,7 @@ s32 mathCosineFixed(s32 arg0);
  * links the 0xC-byte draw-mode packet once before the bands and the 0x18-byte
  * flat quad of every step, both into output list 2 from the work object's own
  * screen pair. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared POLY_F4 initialiser, the 0x18-byte flat-quad packet the closing link
  * sizes. It sits between the cursor read and SetSemiTrans, the position this

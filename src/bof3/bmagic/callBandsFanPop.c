@@ -19,7 +19,7 @@ extern void (*D_801EFEEC[])(void); /* @source 0x801EFEEC @kind data */
 /* Shared main-executable helper at 0x800AF764, called once per step before this
  * overlay's own active guard. Outside this payload, so it keeps the raw name and
  * the generated undefined_funcs_auto.txt row for that address. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* Pushes the GTE matrix stack, projects the record position and sets both
  * matrices (PushMatrix / RotTrans / RotMatrix / MulMatrix2 / SetRotMatrix /

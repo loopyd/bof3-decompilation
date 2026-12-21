@@ -1,4 +1,6 @@
 markBattlerTargetReady = 0x800A9820;
+battleCounterRecordTable = 0x80145BD6;
+battleFlagsState = 0x801462E8;
 clearQueuedSlotState = 0x801E5988;
 bootDriveActiveRecords = 0x801EEC28;
 seedLinkedEffectPool = 0x801EED38;

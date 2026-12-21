@@ -26,10 +26,10 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind unknown */
 extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 mathSineFixed(s32 arg0);
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Rotates the halfword angle argument and returns the scaled step word. */
-extern s32 mathCosineFixed(s32 arg0);
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EF2B0
  * @behavior Work-step handler, entry 2 of the eight-entry handler table at

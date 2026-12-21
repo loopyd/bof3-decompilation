@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-void completeBattlerTarget(u8 arg0);
-void markBattlerTargetReady(u8 arg0);
-void submitBattleRecord(void *arg0);
+void completeBattlerTarget(u8 arg0); /* @source 0x800AF814 */
+void markBattlerTargetReady(u8 arg0); /* @source 0x800A9820 */
+void submitBattleRecord(void *arg0); /* @source 0x80196718 */
 void clearQueuedSlotState(void);
 
 /* Scratchpad work-object pointer cell shared with the battle overlays. This

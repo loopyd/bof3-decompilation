@@ -42,15 +42,15 @@ extern u16 D_1F800030; /* @source 0x1F800030 @kind data */
  * opening sample takes the starting phase shifted left six; every later call
  * in this body takes the phase cell read back, the cosine sample feeding the y
  * halfwords and the sine sample the z halfwords. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker: resolves the (x, y) screen cell through the shared
  * cell-size pair, links the primitive at g_PrimCursor with the given kind and
  * advances the cursor by the given size class, which is why this body links a
  * 0xC-byte packet at the work record words 0x34 and 0x38 and then one
  * 0x24-byte POLY_G4 packet at those same words per pass, both with kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

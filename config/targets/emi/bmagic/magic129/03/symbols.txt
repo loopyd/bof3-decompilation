@@ -1,6 +1,17 @@
+scratchpadParamState = 0x1F800002;
+scratchpadAngleState = 0x1F800004;
+scratchpadExtentState = 0x1F800006;
+scratchpadWidthState = 0x1F800008;
+scratchpadCentreXState = 0x1F80000A;
+scratchpadCentreYState = 0x1F80000C;
+scratchpadVectors = 0x1F800014;
 g_battle_work = 0x1F800044;
+updateBattleWorkPass = 0x800AF764;
+appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 battleCurrentLocalWork = 0x801EB4E0;
 runEachOccupiedStep = 0x801EEC10;
 stateClearPoolSpawn = 0x801EED18;

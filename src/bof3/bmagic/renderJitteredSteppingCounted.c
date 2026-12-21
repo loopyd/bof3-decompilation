@@ -46,15 +46,15 @@ extern s16 D_1F800020; /* @source 0x1F800020 @kind data */
  * call here takes a phase in the same 4096-step scale: the primed vertices
  * their turn shifted left four, each pass the quarter-turn phase shifted left
  * seven and the warped angle shifted left four again. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
 
 /* Shared helper that queues the primitive held by the shared cursor: it takes
  * the segment origin's x and y, the output list and the primitive size. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared primitive header helper: stamps the code, length and tpage words of
  * the primitive the shared cursor holds. */

@@ -8,7 +8,7 @@
  * same one-argument shape. That header belongs to another target, so the
  * prototype stays source-local and the link binds the address through the
  * generated undefined_funcs_auto.txt row for this target. */
-void submitBattleRecord(void* arg0);
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared effect helper at 0x8019651C: submits a positional effect for the
  * record it is handed and returns the submitted effect byte.
@@ -18,7 +18,7 @@ void submitBattleRecord(void* arg0);
  * and stores the low return byte, the operand form the sibling
  * decrementWorkByte9ThenSubmitRecordStoreEffectByteASetByte9To8AndAdvance
  * WorkByte1OnZeroBmagicMagic16203_801EEFA0 uses. */
-extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 submitPositionEffect(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* @source 0x8019651C */
 
 /* Battle record published at 0x8014638C: a pointer cell this body reads once
  * per shared call through one held cell address, so the original computes the

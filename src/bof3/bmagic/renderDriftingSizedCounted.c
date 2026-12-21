@@ -46,8 +46,8 @@ s32 GetGraphType(void);
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the 0x801782FC
  * sample for every x offset and the 0x801783C8 sample for every y offset. */
-s32 mathSineFixed(s32 angle);
-s32 mathCosineFixed(s32 angle);
+s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* @source 0x801EF414
  * @behavior Draw routine of the MAGIC121 work object, called once per frame

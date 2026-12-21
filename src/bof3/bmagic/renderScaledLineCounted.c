@@ -32,9 +32,9 @@ extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
  * append both the 0x0C-byte draw-mode packet and the 0x14-byte line are queued
  * through from the work record's screen word pair 0x34/0x38. */
 s32 GetGraphType(void);
-s32 mathSineFixed(s32 arg0);
-void stampPrimitiveHeader(void *arg0);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+void stampPrimitiveHeader(void *arg0); /* @source 0x8017AA94 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801EFE24
  * @behavior The argument-free translucent line step of this overlay's magic

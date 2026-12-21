@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 extern int rand(void);
 
@@ -46,8 +47,8 @@ extern volatile Magic12103Scratchpad scratchpadTypeFlagsTable; /* @source 0x1F80
  * fixed-point scale as the >> 12 products below. This body takes the
  * 0x801782FC sample for every x offset and the 0x801783C8 sample for every y
  * offset. */
-s32 mathSineFixed(s32 angle);
-s32 mathCosineFixed(s32 angle);
+s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared flat-line primitive stamper, called on the fresh cursor primitive
  * before this body writes the line ends and the colour bytes. It takes the

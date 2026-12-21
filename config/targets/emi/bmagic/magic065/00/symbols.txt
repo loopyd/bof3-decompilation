@@ -1,5 +1,7 @@
 g_battle_work = 0x1F800044;
 lookupParticipantCountdown = 0x800AFF98;
+itemNameStrings = 0x801490D8;
+copyBoundedString = 0x801501E4;
 ITEM_OBJECTS = 0x801C8964;
 WEAPON_OBJECTS = 0x801C90DC;
 ARMOR_OBJECTS = 0x801C98A4;

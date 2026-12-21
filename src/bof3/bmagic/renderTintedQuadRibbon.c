@@ -45,11 +45,11 @@ extern u16 scratchpadEdgeZState; /* @source 0x1F800018 @kind data */
  * links a primitive at g_PrimCursor with the given kind and advances the cursor
  * by the given size class, which is why this body links one 0xC-byte packet
  * before the pass loop and then one 0x24-byte POLY_G4 packet per quad. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared phase sampler: it returns the sample of a 12-bit phase in the same
  * fixed-point scale as the `>> 12` products below. */
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

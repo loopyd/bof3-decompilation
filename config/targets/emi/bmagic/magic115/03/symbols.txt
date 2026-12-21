@@ -1,7 +1,10 @@
 scratchpadTypeFlagsTable = 0x1F800000;
 g_battle_work = 0x1F800044;
+dispatchContextState = 0x801459F0;
+battleCounterRecordTable = 0x80145BD6;
 selectActiveWorkSequence = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
+stepActiveWorkSequence = 0x8014DAEC;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
 clearQueuedSlotState = 0x801E5988;

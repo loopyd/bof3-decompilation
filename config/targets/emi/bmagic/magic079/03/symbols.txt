@@ -1,6 +1,16 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadVectors = 0x1F800014;
 g_battle_work = 0x1F800044;
+battleSourceRecordState = 0x8014638C;
+appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
+requestResourceSelector = 0x8015D71C;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 clearQueuedSlotState = 0x801E5988;
 battleCurrentLocalWork = 0x801EB4E0;
+actionSlotPointerTable = 0x801EC3A4;
 dispatchWorkState = 0x801EEC04;
 stateSeedOrdinalSlots = 0x801EEC5C;
 forwardBattleIdleFlag = 0x801EED38;

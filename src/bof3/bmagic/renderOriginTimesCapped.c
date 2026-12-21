@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Scratchpad work-object pointer cell at 0x1F800044, bound by this target's map
  * row g_battle_work. The body takes it once, inside the tint expression, for
@@ -38,8 +39,8 @@ void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
  * samples of a 12-bit phase in the fixed-point scale the `>> 12` products below
  * undo. Both are called with 0 for the seed point and with the step phase
  * afterwards. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query that selects the draw-mode texture page. */
 s32 GetGraphType(void);

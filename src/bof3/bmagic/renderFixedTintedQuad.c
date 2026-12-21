@@ -36,7 +36,7 @@ extern s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
  * primitive at g_PrimCursor with the given kind and advances the cursor by the
  * given size. This body links a 0xC-byte draw-mode packet and a 0x28-byte
  * textured quad at work words 0x34 and 0x38 with kind 2. */
-extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
+extern void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Shared graphics-type query used to select the draw-mode texture page. */
 extern s32 GetGraphType(void); /* @source 0x8017B2B4 */

@@ -1,4 +1,5 @@
 g_battle_work = 0x1F800044;
+battleCounterRecordTable = 0x80145BD6;
 renderPairXState = 0x80149308;
 battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkStep = 0x801EEC18;

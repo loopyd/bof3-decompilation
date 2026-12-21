@@ -61,8 +61,8 @@ s32 func_8017A138(s32 arg0, s32 arg1);
  * of this family shift right 12 over the published radius. This body takes the
  * 0x801782FC sample for the x displacement and the 0x801783C8 sample for the y
  * displacement of both vertex pairs. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EFA34
  * @behavior Gouraud band emitter of this overlay's byte-4 draw group. Its only

@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 extern u8 *g_battle_work; /* @source 0x1F800044 @kind data */
 extern s16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
@@ -8,8 +9,8 @@ extern u16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 extern u16 scratchpadEdgeYState; /* @source 0x1F800016 @kind data */
 extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
 extern u16 scratchpadMidYState; /* @source 0x1F80001E @kind data */
-s32 mathSineFixed(s32 phase);
-s32 mathCosineFixed(s32 phase);
+s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 int rand(void);
 
 /* @source 0x801EF730

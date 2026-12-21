@@ -24,21 +24,21 @@ extern u16 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
  * this body writes its fields. The payload names 0x8017A97C only from spans
  * that are still asm rows of this target, so it keeps its raw name and the
  * generated undefined_funcs_auto.txt row for that address. */
-void seedTrianglePrimitive(void *arg0);
+void seedTrianglePrimitive(void *arg0); /* @source 0x8017A97C */
 
 /* Shared grid-cell primitive linker: it takes the record cell origin pair, the
  * kind and the packet size, links the primitive at g_PrimCursor and advances
  * the cursor by that size, which is why this body re-reads g_PrimCursor at the
  * top of every iteration. It links a 0xC-byte draw-mode packet once and then
  * one 0x1C-byte POLY_G3 packet per triangle. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared phase samplers: both return the sample of a 12-bit phase in the same
  * fixed-point scale as the >> 12 products below. This body takes the
  * 0x801782FC sample for both vertex x sums and the 0x801783C8 sample for both
  * vertex y sums. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);

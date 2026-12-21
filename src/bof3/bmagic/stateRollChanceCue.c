@@ -40,8 +40,8 @@ extern s8 tableChanceWeight[]; /* @source 0x801EF078 @kind table */
  * 0x801502D0 resolves a texture handle for the cue colour index, 0x801650B4
  * tests a two-byte cue entry, 0x8017E3D4 is the PsyQ rand generator, and
  * 0x801DE8C0 pushes one UI ring triple. */
-u32 resolveTextHandle(u32 arg0);
-s32 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u32 resolveTextHandle(u32 arg0); /* @source 0x801502D0 */
+s32 addGroupedEntryQuantity(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801650B4 */
 int rand(void);
 void func_801DE8C0(u8 arg0, u8 arg1, u32 arg2);
 

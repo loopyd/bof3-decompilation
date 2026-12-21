@@ -22,7 +22,7 @@ extern void (*D_801F07E8[])(void); /* @source 0x801F07E8 @kind data */
 /* Shared main-executable update pass at 0x800AF764. The payload calls it once
  * per active step with no arguments and no result; the generated
  * undefined_funcs_auto.txt row for that address binds it. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* This overlay's own translucent Gouraud fan draw pass at 0x801F04BC, lifted
  * exact as

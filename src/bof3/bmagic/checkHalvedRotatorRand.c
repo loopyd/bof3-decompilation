@@ -32,8 +32,8 @@ extern u8 *battleSourceRecordState; /* @source 0x8014638C @kind unknown */
  * arg0 yields the local sine and cosine result, which the emitters elsewhere
  * scale by a radius and shift right. This body scales by nothing, so it hands
  * each rotator the angle word it published in the scratchpad cell. */
-extern s32 mathSineFixed(s32 arg0);
-extern s32 mathCosineFixed(s32 arg0);
+extern s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+extern s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801EFE80
  * @behavior Overlay work-handler step, entry 1 of the three-entry code-pointer

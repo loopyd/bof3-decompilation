@@ -21,7 +21,7 @@ extern u8 itemNameStrings[];
 
 /* Bounded string copy at 0x801501E4: copies up to the byte count from the
  * source, stopping at a NUL, and terminates the destination. */
-void copyBoundedString(void* destination, u32 source, u32 count);
+void copyBoundedString(void* destination, u32 source, u32 count); /* @source 0x801501E4 */
 
 /* @source 0x801EF428
  * @behavior copies the name of the equipment object selected by the masked

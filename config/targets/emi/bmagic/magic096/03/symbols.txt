@@ -1,4 +1,10 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadParamState = 0x1F800002;
 g_battle_work = 0x1F800044;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 dispatchWorkStep = 0x801EEC24;
 stateSeedActionSlots = 0x801EEC84;
 stateCountdownRaiseTarget = 0x801EEDD8;

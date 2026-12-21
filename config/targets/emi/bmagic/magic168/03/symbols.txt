@@ -1,3 +1,4 @@
+battleCounterRecordTable = 0x80145BD6;
 bootDriveActiveRecords = 0x801EEC28;
 seedLinkedEffectPool = 0x801EED38;
 stateCountdownSubmitEffect = 0x801EEFA0;

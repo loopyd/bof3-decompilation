@@ -1,4 +1,10 @@
+scratchpadTypeFlagsTable = 0x1F800000;
+scratchpadAngleState = 0x1F800004;
 g_battle_work = 0x1F800044;
+markBattlerTargetReady = 0x800A9820;
+sharedPositionDistanceState = 0x80145ECE;
+battleFlagsState = 0x801462E8;
+workRotationMatrix = 0x801492E8;
 requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;
 dispatchWorkStep = 0x801EEC10;

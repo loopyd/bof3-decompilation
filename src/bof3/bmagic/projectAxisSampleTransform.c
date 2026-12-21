@@ -13,7 +13,7 @@ extern MATRIX workRotationMatrix; /* @source 0x801492E8 @kind unknown */
 
 /* Shared rotator sample at 0x801782FC; its unsigned sample shifted right by
  * three yields the rotation element value in the 0x1000-per-turn scale. */
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* @source 0x801EEFD4
  * @behavior Pushes the GTE matrix stack and reads the scratchpad work-object

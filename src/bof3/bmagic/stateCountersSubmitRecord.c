@@ -7,14 +7,14 @@
  * decrementWorkByteBRecordCountersAndWorkByte9ThenSubmitRecordAndAdvanceWork
  * Byte1OnZeroBmagicMagic01000_801EEE20 calls the same address with the same
  * one-argument shape. */
-void submitBattleRecord(void* arg0);
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared helper at 0x800AF814, invoked with the shared battle byte at
  * 0x80146384 that the same exact sibling reads. No include/ header declares it
  * and its role is not proven, so the name stays address-anchored and the
  * declaration keeps the single zero-extended byte argument the original
  * encodes (lbu $a0 before the jal). */
-void completeBattlerTarget(u8 arg0);
+void completeBattlerTarget(u8 arg0); /* @source 0x800AF814 */
 
 /*
  * Scratchpad work-object pointer cell shared by the battle and bmagic overlays.

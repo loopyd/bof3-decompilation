@@ -20,11 +20,11 @@ s32 GetGraphType(void);
 
 /* Shared primitive linker: links a primitive at the primitive cursor from the
  * work object's word pair 0x34/0x38 with the given kind and size class. */
-void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
+void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 
 /* Shared helper called while the work object is active, followed by this
  * overlay's own two draw passes. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 void renderTintedDiscFan(void);
 void renderTintedQuadRing(void);
 

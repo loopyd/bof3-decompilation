@@ -30,14 +30,14 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * of a 12-bit phase in the fixed-point scale the `>> 12` products divide out.
  * The run seed samples phase zero, the profile constants sample the seeded phase
  * cell, and each pass samples its own phase `i << 6` for the vertex products. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker: links the packet now at g_PrimCursor under the
  * ordering-table words 0x34 and 0x38 of the work record with the given kind and
  * length. This body links an empty 0xC-byte packet before each projection and
  * the 0x24-byte POLY_G4 packet after it, both with kind 0. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query feeding the draw-mode texture page argument. */
 s32 GetGraphType(void);

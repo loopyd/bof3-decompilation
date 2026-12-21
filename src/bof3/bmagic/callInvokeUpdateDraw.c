@@ -25,7 +25,7 @@ extern void (*D_801F07D8[])(void); /* @source 0x801F07D8 @kind data */
 /* Shared main-executable update pass at 0x800AF764. The payload calls it once
  * per active step with no arguments and no result; the generated
  * undefined_funcs_auto.txt row for that address binds it. */
-void updateBattleWorkPass(void);
+void updateBattleWorkPass(void); /* @source 0x800AF764 */
 
 /* This overlay's own draw pass at 0x801EFB04, lifted exact in
  * src/bof3/bmagic/renderPerSteppingTexels.c:

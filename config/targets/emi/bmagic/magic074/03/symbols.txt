@@ -1,4 +1,9 @@
+battleCounterRecordTable = 0x80145BD6;
+partyWorkRecordTable = 0x80145E90;
 mathSineFixed = 0x801782FC;
+submitPositionEffect = 0x8019651C;
+submitBattleRecord = 0x80196718;
+battlerWorkRecordsTable = 0x801EB2E8;
 battleCurrentLocalWork = 0x801EB4E0;
 dispatchWorkState = 0x801EEC28;
 statePerEligibleOrdinal = 0x801EED18;

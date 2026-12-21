@@ -23,18 +23,18 @@ extern SVECTOR scratchpadVectors; /* @source 0x1F800014 @kind data */
  * holds; it takes the band origin's x and y, the output list and the primitive
  * size. Its arguments are the only reason this step reads the work record's
  * word fields 0x34 and 0x38. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared graphic-type query used for the draw-mode tpage argument. */
 s32 GetGraphType(void);
 
 /* Shared radial sample helper: turns the scaled phase into the amplitude the
  * band's y halfword keeps. */
-s32 mathSineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared primitive header helper: stamps the code, length and tpage words of
  * the primitive the shared cursor holds. */
-void stampPrimitiveHeader(void *arg0);
+void stampPrimitiveHeader(void *arg0); /* @source 0x8017AA94 */
 
 /* @source 0x801EF9A4
  * @behavior The argument-free band step of this overlay's magic effect. It

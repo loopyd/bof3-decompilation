@@ -38,15 +38,15 @@ extern u16 scratchpadWidthState; /* @source 0x1F800008 @kind data */
  * draw-mode packet at the work object projection words 0x34 and 0x38 before the
  * quad and the finished 0x34-byte quad at the same words after it, both with
  * kind 2. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared rotator pair at 0x801782FC and 0x801783C8, both returning the
  * fixed-point sample of the 12-bit angle this body shifts right 12 over the
  * published radius. Unlike the family sibling whose corners take the 0x801783C8
  * sample for x, this body takes the 0x801782FC sample for every corner x and the
  * 0x801783C8 sample for every corner y. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive seed at 0x8017A9E0, sitting in the SDK library slot between
  * SetPolyG4 at 0x8017A9CC and SetSprt8 at 0x8017A9F4. The object this body

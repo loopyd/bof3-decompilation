@@ -41,15 +41,15 @@ extern u16 D_1F80001C; /* @source 0x1F80001C @kind data */
  * for its seed, one pair per band at the band phase, and the longitude walk
  * takes a pair per band vertex at the phase cell. None of the samples is
  * cached: every halfword the body writes is its own call. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared primitive linker at 0x80155A08: it resolves the (x, y) screen cell
  * through the shared cell-size pair, links the primitive the cursor holds with
  * the given output list and advances the cursor by the given size. This body
  * links the 0xC-byte draw-mode packet and the 0x18-byte flat quad of every pass
  * into output list 1, both from the projected packet origin. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared libgpu POLY_F4 initialiser, the 0x18-byte flat-quad packet the closing
  * link sizes. It sits between the cursor read and SetSemiTrans, the position

@@ -1,5 +1,8 @@
 g_battle_work = 0x1F800044;
+raiseBattlerStatusFlag = 0x800A9610;
+markBattlerTargetReady = 0x800A9820;
 updateBattleWorkPass = 0x800AF764;
+battleFlagsState = 0x801462E8;
 actingBattlerIndexState = 0x80146374;
 requestResourceSelector = 0x8015D71C;
 clearQueuedSlotState = 0x801E5988;

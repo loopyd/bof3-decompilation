@@ -1,3 +1,4 @@
+scratchpadTypeFlagsTable = 0x1F800000;
 scratchpadAngleState = 0x1F800004;
 scratchpadExtentState = 0x1F800006;
 scratchpadWidthState = 0x1F800008;
@@ -8,6 +9,11 @@ scratchpadFarYState = 0x1F80002E;
 g_battle_work = 0x1F800044;
 raiseBattlerStatusFlag = 0x800A9610;
 battleTargetCode = 0x80146384;
+workRotationMatrix = 0x801492E8;
+sampleMapHeight = 0x8015477C;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
 dispatchWorkStep = 0x801EEC10;
 stateSeedActionSlots = 0x801EEC70;
 raiseBattleTargetSet = 0x801EED9C;

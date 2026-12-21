@@ -23,7 +23,7 @@ extern u8 *queuedSlotState; /* @source 0x801EC2E0 @kind unknown */
  * request helper and keep no result, so its role stays address-anchored here.
  * Splat binds the address through this target's generated
  * undefined_funcs_auto.txt, so no target-map row is added. */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* Returns the whole 0x801EF2A8 record pool of this overlay to the free state.
  * Already lifted exact in this target as
