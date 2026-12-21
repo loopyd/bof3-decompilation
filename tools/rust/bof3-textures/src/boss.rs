@@ -308,6 +308,9 @@ impl Overlays {
             tag(&mut parent.categories, "boss");
             parent.uses.push(format!("battle/slot-{slot}/boss-{n:03}"));
         }
+        if n == 55 && parent.kind == "boss-overlay" {
+            return crate::boss_part::records(parent, bytes);
+        }
         Ok(Vec::new())
     }
 }

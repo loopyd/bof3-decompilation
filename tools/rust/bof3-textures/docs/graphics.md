@@ -204,6 +204,27 @@ values. Later battle callbacks can change the pose. Follow
 `replacement-of` for classes that reuse a live host's graphics.
 A missing host skips the copy and supplies no new sprite.
 
+### Multipart boss poses
+
+Follow the mode 55 encounter in AREA198 to `boss-part`, `part-sprite`
+and `part-anchor`. The seven children use three sprite definitions.
+BOSS055 entry 16 holds the program numbers and offsets. AREA198 holds
+the animation, texture and palette.
+
+In `graphics.json`, each `part-program` byte selects a program for one
+pose. Check the part before choosing a program. Sprite 780 contains both
+head and wing cells. At offset 18, changing 5 to 3 selects a different
+head motion. Choosing 0 there puts wings in place of the head. View
+the assembled frames after changing a shared program.
+
+`part-x` and `part-y` move one child relative to its parent. The editor
+allows up to 320 pixels left or right and 240 up or down. Store a negative
+value as 65536 plus the signed offset. For example, setting offsets 7384
+and 7386 to 65488 and 65471 moves the head 12 pixels right and 8 down at
+native scale. `boss_part::position` takes the parent coordinates and
+optional signed 16.16 scale factors. `boss_part::selection` returns
+`None` when the child retains its program.
+
 ### Battle digits, labels and dragon icons
 
 Query `hud-digit-small`, `hud-digit-large` and `hud-label` for the page,

@@ -41,6 +41,9 @@ pub enum Field {
     BadgeU,
     BadgeV,
     EncounterSprite,
+    PartProgram,
+    PartX,
+    PartY,
     RingU,
     RingV,
     HudU,
@@ -91,7 +94,9 @@ impl Field {
             Self::PortraitPalette | Self::PanelPalette => (1, 0xf0, 4),
             Self::PanelTile => (1, 31, 0),
             Self::IconPalette => (1, 0x3f, 0),
-            Self::ScreenX
+            Self::PartX
+            | Self::PartY
+            | Self::ScreenX
             | Self::ScreenY
             | Self::ScreenWidth
             | Self::ScreenHeight

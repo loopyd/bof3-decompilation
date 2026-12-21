@@ -94,6 +94,15 @@ pub enum Binding {
     ResidentGroup {
         program_offsets: Vec<usize>,
     },
+    BossPart {
+        part: u8,
+        sprite_id: u16,
+        programs: [u8; 10],
+    },
+    BossAnchor {
+        part: u8,
+        anchor: [i16; 2],
+    },
     EffectResident {
         program_offsets: Vec<usize>,
         draws: Vec<crate::effect_resident::Draw>,
@@ -590,6 +599,8 @@ impl<'a> Builder<'a> {
             "effect-glyph" => "0x801EFD54,0x801EEDBC,0x801EEF84:12px-FT4-symbol-table".into(),
             "kanji-cell" => "AREA#4@0x801D9850..0x801D9A2C:two-byte-glyph-selector".into(),
             "encounter-figure" => "BIN/BATTLE/BATTLE.EMI#15@0x800ABEB4:class-sprite-key".into(),
+            "boss-part" => "BOSS055@0x800C26D4,0x800C2708:work-state-to-part-handler".into(),
+            "boss-anchor" => "BOSS055@0x800C3284,0x800C33D8:scaled-or-native-part-origin".into(),
             "encounter-formation" => {
                 "BIN/ETC/GAME.EMI#0@0x801C6178,0x801C6A7C:weighted-selection".into()
             }

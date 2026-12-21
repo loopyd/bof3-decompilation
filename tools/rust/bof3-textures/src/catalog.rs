@@ -263,6 +263,7 @@ pub fn interpretation_hash() -> String {
             include_str!("battle_load.rs"),
             include_str!("battle_resident.rs"),
             include_str!("boss.rs"),
+            include_str!("boss_part.rs"),
             include_str!("effects.rs"),
             include_str!("effect_dispatch.rs"),
             include_str!("effect_packet.rs"),
@@ -1003,6 +1004,7 @@ pub fn build_from(
         crate::party::associate(&mut resources, &mut records, party_dispatch)?;
         crate::battle_load::associate(&mut resources, &mut records, form_table)?;
         crate::actors::associate(&mut resources, &mut records)?;
+        crate::boss_part::associate(&mut records)?;
         shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;
         crate::hud::qualify(&mut resources, &mut records)?;

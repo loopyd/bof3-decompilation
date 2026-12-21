@@ -12,6 +12,7 @@ pub mod battle;
 pub mod battle_load;
 pub mod battle_resident;
 mod boss;
+pub mod boss_part;
 pub mod casino;
 pub mod catalog;
 pub mod cell;
