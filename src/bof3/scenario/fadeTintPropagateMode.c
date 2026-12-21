@@ -35,7 +35,7 @@ void applyInvertedPartyTint(void);
  * @match 100.00
  * @residual none
  */
-void fadeScreenTintOrPropagateMode(void) {
+void fadeTintPropagateMode(void) {
   s8 fade;
   u8 index;
   s32 offset;

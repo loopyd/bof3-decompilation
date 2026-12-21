@@ -6,7 +6,7 @@ extern s32 D_80143E6C; /* @source 0x80143E6C @kind data */
 extern s32 D_801FE740; /* @source 0x801FE740 @kind data */
 
 void func_801AFE18(void* arg0);
-void func_801F9A20(void* arg0, void* arg1);
+void renderCrossedTintQuad(void* arg0, void* arg1);
 void func_801F9500(void* arg0, void* arg1);
 void func_801F97CC(void* arg0, void* arg1);
 
@@ -16,7 +16,7 @@ void func_801F97CC(void* arg0, void* arg1);
  * arithmetic half of work word 0x20 and, when the result equals work word
  * 0x14, replaces it by its negation. It then fills a 0x20-byte projection
  * scratch through func_801AFE18 and branches on bit 0 of the shared main-RAM
- * word D_80143E6C (0x80143E6C): when set it calls func_801F9A20 with the work
+ * word D_80143E6C (0x80143E6C): when set it calls renderCrossedTintQuad with the work
  * pointers 0x34 and 0x0C, adds 0x4000 to work word 0x34 or 0x38 depending on
  * bit 0 of work byte 6, calls func_801F9500 with the same two pointers and
  * subtracts 0x4000 from work word 0x34 or 0x38 on the same bit; when clear it
@@ -52,7 +52,7 @@ void advanceReflectedValueRender(void) {
   }
   func_801AFE18(scratch);
   if (D_80143E6C & 1) {
-    func_801F9A20(scratchpadWorkPointer + 0x34,
+    renderCrossedTintQuad(scratchpadWorkPointer + 0x34,
                   scratchpadWorkPointer + 0x0C);
     if (!(scratchpadWorkPointer[6] & 1)) {
       *(s32*)(scratchpadWorkPointer + 0x34) += 0x4000;

@@ -241,7 +241,7 @@ extern void func_801C601C(u32 arg0);
  * @match 100.00
  * @residual none
  */
-void runRecordSeedSelectorSequence(void) {
+void runRecordSeedSequence(void) {
   switch (D_80146875) {
   case 0:
     D_80146866 = 1;

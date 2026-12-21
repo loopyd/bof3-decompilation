@@ -5,7 +5,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 void func_8017A9A4(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 @kind function */
 
 /* @source 0x801F9A20
  * @behavior Arms a draw mode through GetTPage(0, 0, 0x3C0, 0) and links a
@@ -38,7 +38,7 @@ void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
  * @match 100.00
  * @residual none
  */
-void renderCrossedTintedQuadWithMode(u8* arg0, u8* arg1) {
+void renderCrossedTintQuad(u8* arg0, u8* arg1) {
   VECTOR point;
   u8 unused[0x20];
   POLY_F4* prim;

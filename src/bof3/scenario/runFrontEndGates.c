@@ -19,17 +19,17 @@ extern u8 D_80146875;
 /* Shared audio front-end release helper of this overlay. */
 void audioFrontEndRelease(void);
 /* Shared front-end action dispatcher of the main executable. */
-void startFrontendAction(u32 arg0);
+void startFrontendAction(u32 arg0); /* @source 0x80150224 @kind function */
 /* Shared scenario flag bit-set helper of the main executable. */
-void setSharedFlagBit(u32 arg0, s32 arg1);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
 /* Shared scenario flag bit-clear helper of the main executable. */
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 @kind function */
 /* Shared scenario flag-word tester of the main executable. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 @kind function */
 /* Shared overlay release helper of the main executable. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
 /* Shared front-end startup helper of the main executable. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 @kind function */
 /* Shared front-end mode helper of the shared GAME.EMI payload. */
 void func_801BE1B0(u32 arg0);
 /* Shared front-end effect helper of the shared GAME.EMI payload. */
@@ -81,7 +81,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * @match 100.00
  * @residual none
  */
-void runAudioFrontEndGates(void) {
+void runFrontEndGates(void) {
   switch (D_80146875) {
   case 0:
     if (g_ScenarioProgress == 3) {

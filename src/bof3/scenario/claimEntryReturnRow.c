@@ -30,7 +30,7 @@ extern u8 findFreeRecord(void);
  *           the entry state byte, with the caller's byte argument. The pointer
  *           is returned on both paths, so a full table returns the base plus
  *           0xFF scaled by the stride after leaving every row untouched. Twelve
- *           jal call sites inside func_801FC2D0 of this payload reach it, at
+ *           jal call sites inside runPrimaryStateSwitch of this payload reach it, at
  *           0x801FC46C, 0x801FC4BC, 0x801FC4FC, 0x801FC554, 0x801FC768,
  *           0x801FC7FC, 0x801FCA8C, 0x801FCAA8, 0x801FCAF0, 0x801FCB0C,
  *           0x801FCBC4 and 0x801FCBE0, passing the state codes 0, 1, 0, 2, 9, 9,

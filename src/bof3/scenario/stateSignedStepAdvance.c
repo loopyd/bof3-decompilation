@@ -33,7 +33,7 @@ extern u8 D_801FDE88[];
  * 65536. It reads only D_80143E6C and the step row, writes D_80149333 and
  * D_8014932A, takes no arguments, returns nothing, and keeps no stack frame and
  * no saved register. Two in-image jal sites reach it, 0x801FCF74 and 0x801FCF90
- * inside func_801FC2D0, each taken once the shared sub-state byte D_80146875 has
+ * inside runPrimaryStateSwitch (0x801FC2D0), each taken once the shared sub-state byte D_80146875 has
  * grown to 0x20 and then to 0x27, and no image word anywhere in the payload
  * holds the address. The 0x4C bytes are instruction-for-instruction identical
  * to the exact sibling

@@ -126,8 +126,8 @@ segments:
       flag setter setSharedFlagBit.'
   - - 6976
     - c
-    - runAudioFrontEndGates
-    - '@source: src/bof3/scenario/runAudioFrontEndGates.c'
+    - runFrontEndGates
+    - '@source: src/bof3/scenario/runFrontEndGates.c'
     - '@behavior: Primary state 8 handler; steps D_80146875 through the 12-word
       case table at 0x801F6D24 with cue calls, selector seed, flag-gated record
       checks and audio front-end release.'

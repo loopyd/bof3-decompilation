@@ -18,7 +18,7 @@ void releaseFrontendOverlay(void);
  * releaseFrontendOverlay, clears the next shared byte D_80146867, seeds the shared
  * sub-state byte D_80146875 with 8 and advances D_80146866 by one. Its
  * 0x18-byte frame only keeps $ra and $s0. The one in-image jal caller is
- * func_801F8740 (0x801F8740) at 0x801F8C5C, which polls D_80146867 for 2, 6 or
+ * runFrontEndGates (0x801F8740) at 0x801F8C5C, which polls D_80146867 for 2, 6 or
  * 0xB and ignores the result.
  * @status exact
  * @match 100.00

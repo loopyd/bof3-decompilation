@@ -90,7 +90,7 @@ support_sources = [
     "src/bof3/scenario/runBandBoundsChecks.c",
     "src/bof3/scenario/runSubstateCueLadder.c",
     "src/bof3/scenario/runModeFlagRelease.c",
-    "src/bof3/scenario/runAudioFrontEndGates.c",
+    "src/bof3/scenario/runFrontEndGates.c",
     "src/bof3/scenario/runCueModeSubstates.c",
     "src/bof3/scenario/runCounterGateSubstates.c",
     "src/bof3/scenario/runTickCounterSubstates.c",

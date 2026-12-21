@@ -1,16 +1,16 @@
 #include "bof3/bof3.h"
 
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 @kind data */
 extern u8 D_80143BB0;
 extern u8 D_80143F1D;
 extern u8 D_80143F1E;
 extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
-extern u8 entryOriginXTable[];
-extern u8 entryOriginYTable[];
-extern u8 entryOriginZTable[];
-extern u8 frontSelectionState;
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD @kind data */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 @kind data */
+extern u8 entryOriginXTable[]; /* @source 0x8014402C @kind data */
+extern u8 entryOriginYTable[]; /* @source 0x80144030 @kind data */
+extern u8 entryOriginZTable[]; /* @source 0x80144034 @kind data */
+extern u8 frontSelectionState; /* @source 0x80145029 @kind data */
 extern s32 sharedPositionXState;
 extern s32 sharedPositionYState;
 extern u16 D_80146258;
@@ -21,14 +21,14 @@ extern u16 D_80146876;
 extern u8 D_8014832E;
 extern u16 D_801490A8;
 extern s16 D_801492DA;
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C;
 extern u8 g_ScenarioProgress;
 
 u8* claimEntryReturnRow(u8 state);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
-void startFrontendAction(s32 action_id);
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 @kind function */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 @kind function */
+void startFrontendAction(s32 action_id); /* @source 0x80150224 @kind function */
 void func_801C1E3C(s32 arg0);
 void func_801BE1B0(s32 arg0);
 extern s32 sampleMapHeight(s32 x, s32 y);
@@ -38,11 +38,11 @@ void func_801C7A54(s32 arg0);
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
 extern void resolveFrontSelection(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void triggerFrontendSelectionCue(u8 arg0, s32 arg1, s32 arg2);
+void triggerFrontendSelectionCue(u8 arg0, s32 arg1, s32 arg2); /* @source 0x80161CD0 @kind function */
 void func_80161D20(u8 arg0);
 void func_80153DE8(void);
 void func_801A78F8(void);
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 0x8015DF18 @kind function */
 void seedActiveTableRecords(void);
 void stateSignedStepAdvance(void);
 
@@ -98,7 +98,7 @@ void stateSignedStepAdvance(void);
  * @match 100.00
  * @residual none
  */
-void runPrimaryStatePhaseSwitch(void) {
+void runPrimaryStateSwitch(void) {
   u8 frameReservation[16];
   u8 index;
 

@@ -81,7 +81,7 @@ u8 findFreeRecord(void);
 u8 func_801BE1B0(u32 arg0);
 s32 testSharedFlagBit(u32 arg0, s32 arg1);
 void setSharedFlagBit(u32 arg0, s32 arg1);
-void selectStageRecordAndInitState(s32 arg0);
+void selectStageRecordState(s32 arg0);
 u8 claimSignedVectorRecord(u32 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u32 arg5);
 void func_80161BBC(s32 arg0);
 void dispatchSceneHandler(s32 arg0); /* @source 0x801C1DF0 @kind function */
@@ -137,7 +137,7 @@ void stateStageGateChain(void) {
   }
   if (D_80143F00 == 0x9E) {
     if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x20) == 0) {
-      selectStageRecordAndInitState(0);
+      selectStageRecordState(0);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x21) == 0) {
       setSharedFlagBit(D_8014686C, 0x21);
@@ -145,7 +145,7 @@ void stateStageGateChain(void) {
   }
   if (D_80143F00 == 0x9F) {
     if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x22) == 0) {
-      selectStageRecordAndInitState(1);
+      selectStageRecordState(1);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x23) == 0) {
       setSharedFlagBit(D_8014686C, 0x23);
@@ -156,7 +156,7 @@ void stateStageGateChain(void) {
       setSharedFlagBit(D_8014686C, 0x24);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x25) == 0) {
-      selectStageRecordAndInitState(2);
+      selectStageRecordState(2);
     }
   }
   if (D_80143F00 == 0xA1) {
@@ -164,20 +164,20 @@ void stateStageGateChain(void) {
       setSharedFlagBit(D_8014686C, 0x26);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x27) == 0) {
-      selectStageRecordAndInitState(3);
+      selectStageRecordState(3);
     }
   }
   if (D_80143F00 == 0xA2) {
     if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x28) == 0) {
-      selectStageRecordAndInitState(4);
+      selectStageRecordState(4);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x29) == 0) {
-      selectStageRecordAndInitState(5);
+      selectStageRecordState(5);
     }
   }
   if (D_80143F00 == 0xA3) {
     if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2A) == 0) {
-      selectStageRecordAndInitState(6);
+      selectStageRecordState(6);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x2B) == 0) {
       setSharedFlagBit(D_8014686C, 0x2B);
@@ -185,7 +185,7 @@ void stateStageGateChain(void) {
   }
   if (D_80143F00 == 0xA4) {
     if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2C) == 0) {
-      selectStageRecordAndInitState(7);
+      selectStageRecordState(7);
     }
   }
   if (D_80143F00 == 0xA5) {
@@ -193,12 +193,12 @@ void stateStageGateChain(void) {
       setSharedFlagBit(D_8014686C, 0x2D);
     }
     if (D_80143F03 == 1 && testSharedFlagBit(D_8014686C, 0x2E) == 0) {
-      selectStageRecordAndInitState(8);
+      selectStageRecordState(8);
     }
   }
   if (D_80143F00 == 0xA6) {
     if (D_80143F03 == 0 && testSharedFlagBit(D_8014686C, 0x2F) == 0) {
-      selectStageRecordAndInitState(9);
+      selectStageRecordState(9);
     }
   }
   if (D_80143F00 == 0xAC) {

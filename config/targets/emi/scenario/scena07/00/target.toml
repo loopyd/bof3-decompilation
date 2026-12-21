@@ -66,7 +66,7 @@ sources = [
     "src/bof3/scenario/runSceneEventSwitch.c",
     "src/bof3/scenario/seedMatchedCueRecords.c",
     "src/bof3/scenario/queueScenePlaybackCues.c",
-    "src/bof3/scenario/runPrimaryStatePhaseSwitch.c",
+    "src/bof3/scenario/runPrimaryStateSwitch.c",
     "src/bof3/scenario/seedActiveTableRecords.c",
     "src/bof3/scenario/runSecondaryStateSequence.c",
     "src/bof3/scenario/resetFrontendStates.c",

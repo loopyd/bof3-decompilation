@@ -20,7 +20,7 @@ sources = [
     "src/bof3/scenario/runCompletionModeSeeding.c",
     "src/bof3/scenario/runCompletionStateSeeding.c",
     "src/bof3/scenario/runCue205SelectorSequence.c",
-    "src/bof3/scenario/runRecordSeedSelectorSequence.c",
+    "src/bof3/scenario/runRecordSeedSequence.c",
     "src/bof3/scenario/runShadowRampSelector.c",
     "src/bof3/scenario/runWorkPointerSelector.c",
     "src/bof3/scenario/runStageTimerSelector.c",
@@ -117,7 +117,7 @@ section = ".rodata"
 address = 0x801F6F64
 size = 0x80
 
-# runRecordSeedSelectorSequence (0x801FBB1C) carries its eleven-word switch
+# runRecordSeedSequence (0x801FBB1C) carries its eleven-word switch
 # table on D_80146875 in the leading table data at 0x801F7034 (payload offset
 # 0x434); the following four padding bytes at 0x801F7060 are not part of it.
 [[matching.section_placements]]

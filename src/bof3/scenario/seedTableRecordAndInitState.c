@@ -18,7 +18,7 @@ extern u8 D_801FE60C[]; /* @source 0x801FE60C @kind data */
 extern u8 D_801FE60E[]; /* @source 0x801FE60E @kind data */
 extern u8 D_801FE611[]; /* @source 0x801FE611 @kind data */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 @kind function */
 s32 findFreeRecord(void);
 void func_80153DE8(void);
 void func_801BE1B0(s32 arg0);
@@ -55,7 +55,7 @@ void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
  * @match 100.00
  * @residual none
  */
-void selectStageRecordAndInitState(s32 arg0) {
+void selectStageRecordState(s32 arg0) {
   u8 result;
   u32 offset;
   s32 argA;

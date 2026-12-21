@@ -420,14 +420,14 @@ segments:
     - '@behavior: Queues the scene playback cues over the shared sub-state byte.'
   - - 22224
     - c
-    - runPrimaryStatePhaseSwitch
-    - '@source: src/bof3/scenario/runPrimaryStatePhaseSwitch.c'
+    - runPrimaryStateSwitch
+    - '@source: src/bof3/scenario/runPrimaryStateSwitch.c'
     - '@behavior: Runs the primary state phase switch over the shared sub-state byte.'
   - - 25524
     - c
     - stateSignedStepAdvance
     - '@source: src/bof3/scenario/stateSignedStepAdvance.c'
-    - '@behavior: Leaf step handler of this overlay: it takes the low two bits of the shared per-frame counter D_80143E6C as an index into the four-entry signed step row at 0x801FDE88 (0x801FDE88 through 0x801FDE8B = 0, 1, 0, -1), publishes mode 2 in the shared status byte D_80149333, then adds four times that signed step to the shared halfword counter D_8014932A, wrapping modulo 65536. It reads only D_80143E6C and the step row, writes D_80149333 and D_8014932A, takes no arguments, returns nothing, and keeps no stack frame and no saved register. Two in-image jal sites reach it, 0x801FCF74 and 0x801FCF90 inside runPrimaryStatePhaseSwitch, each taken once the shared sub-state byte D_80146875 has grown to 0x20 and then to 0x27, and no image word anywhere in the payload holds the address. The 0x4C bytes are instruction-for-instruction identical to the exact sibling addSignedTableStepToHalfword8014932AScenarioScena0900_801FC590 at 0x801FC590 except for the counter read, a halfword at 0x80146876 there and the word at 0x80143E6C here, and for the step-row immediate; the scena14/00 sibling at 0x801F8800 walks the same counter and row but scales by a byte argument instead of this body''s literal four, so it supplied only the shape.'
+    - '@behavior: Leaf step handler of this overlay: it takes the low two bits of the shared per-frame counter D_80143E6C as an index into the four-entry signed step row at 0x801FDE88 (0x801FDE88 through 0x801FDE8B = 0, 1, 0, -1), publishes mode 2 in the shared status byte D_80149333, then adds four times that signed step to the shared halfword counter D_8014932A, wrapping modulo 65536. It reads only D_80143E6C and the step row, writes D_80149333 and D_8014932A, takes no arguments, returns nothing, and keeps no stack frame and no saved register. Two in-image jal sites reach it, 0x801FCF74 and 0x801FCF90 inside runPrimaryStateSwitch, each taken once the shared sub-state byte D_80146875 has grown to 0x20 and then to 0x27, and no image word anywhere in the payload holds the address. The 0x4C bytes are instruction-for-instruction identical to the exact sibling addSignedTableStepToHalfword8014932AScenarioScena0900_801FC590 at 0x801FC590 except for the counter read, a halfword at 0x80146876 there and the word at 0x80143E6C here, and for the step-row immediate; the scena14/00 sibling at 0x801F8800 walks the same counter and row but scales by a byte argument instead of this body''s literal four, so it supplied only the shape.'
   - - 25600
     - c
     - seedActiveTableRecords
@@ -477,7 +477,7 @@ segments:
     - c
     - claimEntryReturnRow
     - '@source: src/bof3/scenario/claimEntryReturnRow.c'
-    - '@behavior: Claims one free front-end record for handler selector 0x49 and hands back its row pointer: asks the shared main-executable allocator findFreeRecord for a row index, zero-extends that answer to a byte, forms the row address at 0x80143FC8 plus the index scaled by the 0x74-byte row stride before it tests anything, and unless the index is 0xFF writes row byte 0 with 1, row byte 5 with the handler selector 0x49 of the table at 0x801C7C70 and row byte 1 with the caller''s byte state code; the pointer is returned on both paths, so a full table leaves every row untouched and still answers the base plus 0xFF scaled by the stride. Twelve jal call sites inside runPrimaryStatePhaseSwitch of this payload pass 0, 1, 0, 2, 9, 9, 3, 4, 5, 8, 6 and 7 as the only argument and never test the 0xFF answer; no word of this payload holds 0x801FD610.'
+    - '@behavior: Claims one free front-end record for handler selector 0x49 and hands back its row pointer: asks the shared main-executable allocator findFreeRecord for a row index, zero-extends that answer to a byte, forms the row address at 0x80143FC8 plus the index scaled by the 0x74-byte row stride before it tests anything, and unless the index is 0xFF writes row byte 0 with 1, row byte 5 with the handler selector 0x49 of the table at 0x801C7C70 and row byte 1 with the caller''s byte state code; the pointer is returned on both paths, so a full table leaves every row untouched and still answers the base plus 0xFF scaled by the stride. Twelve jal call sites inside runPrimaryStateSwitch of this payload pass 0, 1, 0, 2, 9, 9, 3, 4, 5, 8, 6 and 7 as the only argument and never test the 0xFF answer; no word of this payload holds 0x801FD610.'
   - - 27260
     - c
     - dispatchProgressTransition
