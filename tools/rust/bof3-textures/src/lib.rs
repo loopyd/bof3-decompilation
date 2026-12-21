@@ -49,6 +49,7 @@ pub mod loss;
 pub mod lzss;
 mod masters;
 mod media;
+pub mod menu;
 mod minigame;
 pub mod object;
 pub mod package;

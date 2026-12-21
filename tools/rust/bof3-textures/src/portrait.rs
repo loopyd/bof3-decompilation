@@ -316,7 +316,7 @@ const PREVIOUS: &str = "SISYOU leaves active row 481 unchanged. Only the last ba
 const PARTY: &str = "Character +5 (stride 0xA4) through the wrapper substitutes 11 for 4 at signed 0x80146870 >= 8. Disabled or ineligible uses mode 1. Enabled party uses (flags >> 6) & 2. Save slots +5..7 bypass substitution in mode 0 and skip 0xFF.";
 const MASTER: &str = "0x801D1824 reads character +5, (flags >> 6) & 2. Selector 4 becomes 11 except when (0x80145024 & 127) is 5 or 12.";
 
-fn install(resources: &[Resource], pages: &mut Pages, source: &str) -> Result<()> {
+pub(crate) fn install(resources: &[Resource], pages: &mut Pages, source: &str) -> Result<()> {
     for (i, r) in resources
         .iter()
         .enumerate()
@@ -357,16 +357,7 @@ pub(crate) fn qualify(resources: &mut [Resource], records: &mut [Record]) -> Res
         Dependency::verified("archive-request", &slus, replaced),
     ];
     link(resources, first, initial)?;
-    let previous: Vec<usize> = resources
-        .iter()
-        .enumerate()
-        .filter(|(_, r)| {
-            r.palette_upload
-                .as_ref()
-                .is_some_and(|p| p.vram_y == 481 && p.vram_x_words == 0 && p.word_count == 256)
-        })
-        .map(|(i, _)| i)
-        .collect();
+    let previous = crate::menu::prior_rows(resources)?;
     for menu in MENUS {
         let start = menu.source == START;
         let master = menu.source == SISYOU;

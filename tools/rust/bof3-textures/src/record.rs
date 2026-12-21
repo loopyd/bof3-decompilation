@@ -227,6 +227,23 @@ pub enum Binding {
         page: u16,
         row_offsets: Vec<usize>,
     },
+    MenuRectangle {
+        table: u8,
+        selector: u8,
+        uv: [u8; 2],
+        size: [u8; 2],
+    },
+    MenuList {
+        flags: Vec<u8>,
+        calls: Vec<crate::menu::Call>,
+        pieces: Vec<crate::menu::Piece>,
+    },
+    MenuDraw {
+        site: u32,
+        selector: u8,
+        flags: u8,
+        clut: u16,
+    },
     MenuPiece {
         table: u8,
         offset: [i16; 2],
@@ -568,6 +585,9 @@ impl<'a> Builder<'a> {
             "casino-window" => "0x801D875C,0x801DAE88:alternate-window".into(),
             "casino-icon" => "0x801D8F8C,0x801DAEDC:record-portrait".into(),
             "casino-frame" => "0x801D91DC,0x801D9A9C:GAME-sprite-lists".into(),
+            "menu-rectangle" => "0x801AF270:GAME-sprite-UV-and-extents".into(),
+            "menu-list" => "0x801AF390:signed-eight-pixel-offsets-and-selector".into(),
+            "menu-draw" => "0x801AF2A0,0x801AF270:direct-sprite-selection".into(),
             "casino-panel" => "0x801D2EDC,0x801DAC60:casino-window-metrics".into(),
             "job-icon" => "COMMU01#7@0x801D3EFC:job-icon-and-palette".into(),
             "job-piece" => "COMMU01#7@0x801D4030:window-and-header".into(),

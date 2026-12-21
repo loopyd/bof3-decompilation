@@ -114,7 +114,7 @@ fn number(source: &str) -> Option<u8> {
 }
 
 fn game(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record>> {
-    if parent.sha256 != "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff" {
+    if parent.sha256 != crate::menu::GAME_SHA {
         return Err(invalid());
     }
     tag(&mut parent.categories, "boss");

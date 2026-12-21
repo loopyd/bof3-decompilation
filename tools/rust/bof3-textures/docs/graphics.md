@@ -449,6 +449,20 @@ Other menus supply the page in entry 1 and rows 481 and 482 in entries
 3 and 4. SISYOU restores only row 482. Trace the last active row 481
 before editing colors for selectors 6, 8 or 11 there.
 
+Query `menu-list` for the caller, condition, flags and pieces. In the
+calling entry's `graphics.json`, `menu-x` and `menu-y` store signed
+eight-pixel steps as bytes. For example, 255 moves a piece left or up
+by eight pixels. `menu-sprite` selects 0–61 on page 0x1e or 0–52 on
+page 0x1d. The end marker and direct calls stay fixed.
+
+To change a shared rectangle, query `menu-rectangle` in GAME entry 0.
+Review its callers before changing `panel-u`, `panel-v`, `panel-width`
+or `panel-height`. The rectangle must fit inside 256 by 256 texels.
+Use `menu::Call::selected` and `menu::list_flags` with the caller state,
+then `menu::pieces` and `menu::sprite` to read the edited tables.
+START and STATUS use `menu::status_marker` for the separate draw of
+rectangle 44 at CLUT 0x784c. SISYOU retains the previous row 481.
+
 Use `facility::manager_source` to distinguish the resident manager in
 AREA175–185 from the COMMU00 reload. Follow `facility::step` through
 the request, transfer poll and palette stage before entering a facility.
@@ -477,9 +491,7 @@ Mode 2 skips cards and wager panels.
 
 Mode 3 replaces the card sheet with COMMU02B entry 0. Edit its window,
 portrait and frame tables in entry 7. `casino::frame` returns offsets
-in pixels. In `graphics.json`, `menu-x` and `menu-y` store signed
-eight-pixel steps as raw bytes. `menu-sprite` selects a rectangle in GAME.
-The terminators stay fixed. The two logic entries contain identical
+in pixels. The two logic entries contain identical
 tables, including dormant rows. Edits stay local to the selected archive.
 
 ## System screens and save icons

@@ -240,6 +240,7 @@ pub fn interpretation_hash() -> String {
             include_str!("command_icon.rs"),
             include_str!("portrait.rs"),
             include_str!("casino.rs"),
+            include_str!("menu.rs"),
             include_str!("fishing.rs"),
             include_str!("facility.rs"),
             include_str!("font.rs"),
@@ -910,6 +911,7 @@ pub fn build_from(
                 records.extend(crate::atlas::records(&mut resource, payload)?);
                 records.extend(crate::minigame::records(&mut resource, payload)?);
                 records.extend(crate::screen::records(&mut resource, payload)?);
+                records.extend(crate::menu::records(&mut resource, payload)?);
                 if input.is_tree {
                     shared.read(&resource, payload)?;
                     scenes.read(&resource, payload);
@@ -1016,6 +1018,7 @@ pub fn build_from(
         crate::loss::qualify(&mut resources, &mut records)?;
         crate::ending::qualify(&mut resources, &mut records)?;
         crate::font::lower_pages(&mut resources, &mut records)?;
+        crate::menu::qualify(&mut resources, &mut records)?;
         crate::media::qualify_map_tables(&mut resources, &mut records)?;
         save_icon::associate(&mut resources, &mut records)?;
     }

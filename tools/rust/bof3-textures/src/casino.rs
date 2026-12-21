@@ -4,7 +4,7 @@ use crate::{
     atlas::Sprite,
     catalog::{Dependency, Resource},
     facility::{ALTERNATE, CARDS, MANAGER, Tile, bind_tile, install},
-    graphics::{Field, Layout},
+    graphics::Field,
     interface::entry,
     record::{Binding, Builder, CoordinateSpace, Record},
     scene::tag,
@@ -119,61 +119,14 @@ impl Alternate {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Piece {
-    pub offset: [i16; 2],
-    pub sprite: u8,
-}
-
-pub fn frame(data: &[u8], table: u8) -> Result<Vec<Piece>> {
+pub fn frame(data: &[u8], table: u8) -> Result<Vec<crate::menu::Piece>> {
     let &(start, n) = TABLES.get(usize::from(table)).ok_or_else(invalid)?;
-    let b = bytes(data, start, 3 * (usize::from(n) + 1))?;
-    if b[b.len() - 1] != 255 {
+    let pieces = crate::menu::pieces(data, start, 0)?;
+    if pieces.len() != usize::from(n) {
         return Err(invalid());
     }
-    b[..b.len() - 3]
-        .as_chunks::<3>()
-        .0
-        .iter()
-        .map(|row| {
-            if row[2] >= 62 {
-                return Err(invalid());
-            }
-            Ok(Piece {
-                offset: [row[0], row[1]].map(|v| i16::from(v as i8) * 8),
-                sprite: row[2],
-            })
-        })
-        .collect()
+    Ok(pieces)
 }
-
-pub fn frame_sprite(game: &[u8], sprite: u8, flags: u8) -> Result<Tile> {
-    let (offset, count, page) = if flags & 1 == 0 {
-        (0x801cce84, 62, 0x1e)
-    } else {
-        (0x801ccf7c, 53, 0x1d)
-    };
-    if sprite >= count {
-        return Err(invalid());
-    }
-    let a = bytes(game, offset - 0x80195800 + 4 * usize::from(sprite), 4)?;
-    Tile {
-        page,
-        clut: Some(if flags & 2 == 0 { 0x784b } else { 0x7888 }),
-        uv: [a[0], a[1]],
-        size: [u16::from(a[2]), u16::from(a[3])],
-        consumer: 0x801af2a0,
-    }
-    .bounded()
-}
-
-fn size_choices(layout: &mut Layout, at: usize) {
-    layout.choice(at, Field::PanelU, 0..=255);
-    layout.choice(at + 1, Field::PanelV, 0..=255);
-    layout.choice(at + 2, Field::PanelWidth, 1..=255);
-    layout.choice(at + 3, Field::PanelHeight, 1..=255);
-}
-
 pub(crate) fn validate(resource: &Resource, data: &[u8]) -> Result<()> {
     if resource.sha256 != GAMES {
         return Ok(());
@@ -233,14 +186,14 @@ fn logic(parent: &mut Resource, data: &[u8]) -> Result<Vec<Record>> {
     validate(parent, data)?;
     let fields = &mut parent.graphics;
     for i in 0..18 {
-        size_choices(fields, PANEL + 4 * i);
+        crate::menu::rectangle_fields(fields, PANEL + 4 * i);
     }
     for group in [Alternate::Window, Alternate::Icon] {
         let (_, start, count, stride, _) = group.info();
         for i in 0..usize::from(count) {
             let at = start + stride * i;
             if group == Alternate::Window {
-                size_choices(fields, at);
+                crate::menu::rectangle_fields(fields, at);
             } else {
                 fields.choice(at, Field::PanelU, 0..=216);
                 fields.choice(at + 1, Field::PanelV, 0..=208);
@@ -250,12 +203,7 @@ fn logic(parent: &mut Resource, data: &[u8]) -> Result<Vec<Record>> {
         }
     }
     for (start, count) in TABLES {
-        for i in 0..usize::from(count) {
-            let at = start + 3 * i;
-            fields.choice(at, Field::MenuX, 0..=255);
-            fields.choice(at + 1, Field::MenuY, 0..=255);
-            fields.choice(at + 2, Field::MenuSprite, 0..=61);
-        }
+        crate::menu::list_fields(fields, start, usize::from(count), 0);
     }
     let mut b = Builder::new(parent, data, CoordinateSpace::EntryPayload);
     for i in 0..18u8 {

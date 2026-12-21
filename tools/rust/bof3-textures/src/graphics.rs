@@ -244,6 +244,7 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     crate::hud::validate(resource, bytes)?;
     crate::facility::validate(resource, bytes)?;
     crate::casino::validate(resource, bytes)?;
+    crate::menu::validate(resource, bytes)?;
     crate::title::validate(resource, bytes)?;
     crate::loss::validate(resource, bytes)?;
     crate::ending::validate(resource, bytes)?;
