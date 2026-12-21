@@ -6,7 +6,7 @@
  * across the two calls instead, which costs the frame slot.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Flag bank of the shared main executable that the shared flag tester below
  * reads. This body passes its address, so it is declared as the object the
@@ -102,12 +102,12 @@ extern void queueFrontendCue(u16 cue);
  */
 void queueIsFlagNonzero(
     void) {
-  if ((FIELD_REF(s16, workRecordCursor1F800044, 0x36) == 0 &&
+  if ((FIELD_REF(s16, scratchpadWorkPointer, 0x36) == 0 &&
        testSharedFlagBit((u32)&exeFlagBank, 0xD) != 0) ||
-      (FIELD_REF(s16, workRecordCursor1F800044, 0x36) != 0 &&
+      (FIELD_REF(s16, scratchpadWorkPointer, 0x36) != 0 &&
        D_8014686B != 0)) {
     queueFrontendCue(0x20D);
-    workRecordCursor1F800044[0x09] = 0;
-    workRecordCursor1F800044[0x02] += 1;
+    scratchpadWorkPointer[0x09] = 0;
+    scratchpadWorkPointer[0x02] += 1;
   }
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_8014933A;
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Overlay screen-gradient helper; each packed five-bit channel becomes 0xF8
  * when the supplied word is -1. */
@@ -28,6 +28,6 @@ void renderScreenWhiteQueue(
   fillScreenGradient(-1);
   queueFrontendCue(0x202);
   queueFrontendCue(0x200);
-  workRecordCursor1F800044[9] = 0;
-  workRecordCursor1F800044[2]++;
+  scratchpadWorkPointer[9] = 0;
+  scratchpadWorkPointer[2]++;
 }

@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801F6278 @kind data */
-extern u8 paletteRows801F6278[];
+extern u8 paletteStepRowTable[];
 /* @source 0x801F627D @kind data */
-extern u8 paletteRows801F627D[];
+extern u8 paletteTickRowTable[];
 /* @source 0x801F6298 @kind data */
-extern u8 paletteSourceBlocks801F6298[];
+extern u8 paletteCycleBlockTable[];
 /* @source 0x80144F28 @kind unknown */
 extern s32 exeFlagBank;
 
@@ -17,7 +17,7 @@ void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
 /* @source 0x801F4FFC
  * @behavior Reads the non-volatile scratchpad work pointer cell 0x1F800044.
  *           When work byte +9 is a multiple of four, copies palette block
- *           paletteSourceBlocks801F6298[(byte +9 >> 2) % 6] to block zero of
+ *           paletteCycleBlockTable[(byte +9 >> 2) % 6] to block zero of
  *           the row selected by table 0x801F627D at signed work halfword +0x36.
  *           Copies fixed block nine to block zero of the row from table
  *           0x801F6278 at the reloaded index. When shared word 0x80144F28
@@ -44,17 +44,17 @@ void stepPaletteCadenceMismatch(
   u32 condition;
   u32 mask;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   ticks = work[9];
   if ((ticks & 3) == 0) {
-    row = paletteRows801F627D[*(s16*)(work + 0x36)];
+    row = paletteTickRowTable[*(s16*)(work + 0x36)];
     copyPaletteStageBlock(
-        row, paletteSourceBlocks801F6298[(u8)((ticks >> 2) % 6)], row, 0);
+        row, paletteCycleBlockTable[(u8)((ticks >> 2) % 6)], row, 0);
   }
-  blockCursor = workRecordCursor1F800044;
-  row = paletteRows801F6278[*(s16*)(blockCursor + 0x36)];
+  blockCursor = scratchpadWorkPointer;
+  row = paletteStepRowTable[*(s16*)(blockCursor + 0x36)];
   copyPaletteStageBlock(row, 9, row, 0);
-  flagCursor = workRecordCursor1F800044;
+  flagCursor = scratchpadWorkPointer;
   flags = exeFlagBank;
   condition = *(u16*)(flagCursor + 0x3A);
   mask = (condition >> 4) & 15;
@@ -63,12 +63,12 @@ void stepPaletteCadenceMismatch(
     flags = (u8)((flagCursor[9] >> 2) % 6);
     if (flags == 0) {
       flagCursor[9] = 0;
-      resetCursor = workRecordCursor1F800044;
+      resetCursor = scratchpadWorkPointer;
       resetCursor[10] = 0;
-      stepCursor = workRecordCursor1F800044;
+      stepCursor = scratchpadWorkPointer;
       stepCursor[2]++;
     }
   }
-  tickCursor = workRecordCursor1F800044;
+  tickCursor = scratchpadWorkPointer;
   tickCursor[9]++;
 }

@@ -6,7 +6,7 @@
  * than kept live across the call.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Front-end phase byte of the shared main executable, outside this payload;
  * Splat binds it through the shared symbol map. The world04 sibling handlers
@@ -73,14 +73,14 @@ void stateCountdownExpireCue(
   u8* work;
   u16 half;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   half = *(u16*)(work + 0x30) - 0x10;
   *(u16*)(work + 0x30) = half;
   if ((s16)half <= 0) {
     if (D_80143BB0 == 0) {
       queueFrontendCue(0x201);
     }
-    work = workRecordCursor1F800044;
+    work = scratchpadWorkPointer;
     work[2] = 1;
   }
   advanceWorkStep();

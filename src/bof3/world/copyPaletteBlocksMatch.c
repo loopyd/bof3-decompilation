@@ -1,11 +1,11 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801F6278 @kind data */
-extern u8 paletteRows801F6278[];
+extern u8 paletteStepRowTable[];
 /* @source 0x801F627D @kind data */
-extern u8 paletteRows801F627D[];
+extern u8 paletteTickRowTable[];
 /* @source 0x80144F28 @kind unknown */
 extern s32 exeFlagBank;
 
@@ -29,15 +29,15 @@ void copyPaletteBlocksMatch(void) {
   u8* work;
   u32 condition;
 
-  row = paletteRows801F6278[*(s16*)(workRecordCursor1F800044 + 0x36)];
+  row = paletteStepRowTable[*(s16*)(scratchpadWorkPointer + 0x36)];
   copyPaletteStageBlock(row, 1, row, 0);
-  row = paletteRows801F627D[*(s16*)(workRecordCursor1F800044 + 0x36)];
+  row = paletteTickRowTable[*(s16*)(scratchpadWorkPointer + 0x36)];
   copyPaletteStageBlock(row, 8, row, 0);
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   condition = *(u16*)(work + 0x3A);
   if (((exeFlagBank >> 4) & ((condition >> 4) & 15)) == (condition & 15)) {
     work[9] = 0;
-    workRecordCursor1F800044[10] = 0;
-    workRecordCursor1F800044[2]++;
+    scratchpadWorkPointer[10] = 0;
+    scratchpadWorkPointer[2]++;
   }
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u32 D_80143E6C;
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern s8 D_801F5764[]; /* @source 0x801F5764 @kind data */
 extern s8 D_801F5765[]; /* @source 0x801F5765 @kind data */
 extern s16 scratchpadEdgeZState; /* @source 0x1F800018 @kind unknown */
@@ -50,9 +50,9 @@ void renderRotatingBandsCorners(void) {
     draw_seed = band_seed;
     band_seed += 0x400;
     SPAD_REF(s16, 0x20u) = (s16)((D_80143E6C << 5) + (i << 10));
-    func_801F46C8(workRecordCursor1F800044[9] << 2, 0x1F, draw_seed, 0x18);
+    func_801F46C8(scratchpadWorkPointer[9] << 2, 0x1F, draw_seed, 0x18);
   }
-  if (workRecordCursor1F800044[9] >= 3u) {
+  if (scratchpadWorkPointer[9] >= 3u) {
     i = 0;
     vec = &scratchpadEdgeZState;
     matrix = vec - 2;
@@ -70,9 +70,9 @@ void renderRotatingBandsCorners(void) {
     }
   }
   func_801F4430();
-  tick = workRecordCursor1F800044;
+  tick = scratchpadWorkPointer;
   tick[9]++;
-  step = workRecordCursor1F800044;
+  step = scratchpadWorkPointer;
   if (step[9] >= 8u) {
     step[2]++;
     queueFrontendCue(0x200);

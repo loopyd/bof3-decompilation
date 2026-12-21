@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145FD0[]; /* @source 0x80145FD0 @kind unknown */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 extern u8 D_80144F5B; /* @source 0x80144F5B @kind unknown */
 extern s16 D_80145FFE; /* @source 0x80145FFE @kind unknown */
 extern s16 D_80146000; /* @source 0x80146000 @kind unknown */
@@ -13,7 +13,7 @@ extern u8 stateHandlerData[]; /* @source 0x801F3504 @kind data */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4); /* @source 0x8015CB18 */
 
 /* @source 0x801F2F50
  * @behavior Publishes the second shared work base D_80145FD0 as the scratchpad
@@ -56,9 +56,9 @@ void stateSeedMode3B(
     void) {
   u8 result;
 
-  workRecordCursor1F800044 = D_80145FD0;
+  scratchpadWorkPointer = D_80145FD0;
   result = seedFrontendRecord(3, 0, stateHandlerData[D_80144F5B], D_80145FFE, D_80146000);
   if (result != 0xFF) {
-    workRecordCursor1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

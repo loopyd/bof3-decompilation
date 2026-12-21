@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145FD0[]; /* @source 0x80145FD0 @kind unknown */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 extern u8 D_80144F5B; /* @source 0x80144F5B @kind unknown */
 extern s16 D_80145FFE; /* @source 0x80145FFE @kind unknown */
 extern s16 D_80146000; /* @source 0x80146000 @kind unknown */
@@ -15,7 +15,7 @@ extern u8 D_801F62EC[]; /* @source 0x801F62EC @kind table */
  * overlay seeder at 0x801FCD14 writes the same record fields directly, which
  * cross-checks this role.
  */
-u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4); /* @source 0x8015CB18 */
 
 /* @source 0x801F5E04
  * @behavior Publishes the second shared work base D_80145FD0 as the scratchpad
@@ -62,9 +62,9 @@ void seedSlot1Kind4Record(
     void) {
   u8 result;
 
-  workRecordCursor1F800044 = D_80145FD0;
+  scratchpadWorkPointer = D_80145FD0;
   result = seedFrontendRecord(4, 0, D_801F62EC[D_80144F5B], D_80145FFE, D_80146000);
   if (result != 0xFF) {
-    workRecordCursor1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

@@ -7,7 +7,7 @@ extern u32 D_80143E6C;
  * re-reads it once per access group, re-materializing its address
  * (lui $vN,0x1F80 / lw $vN,68($vN)) for each read, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Quad-band drawer, the overlay's own routine at 0x801F46C8. Its body pushes
  * the current matrix, projects the scratch translation vector at 0x1F800014
@@ -66,16 +66,16 @@ void stateVectorsFillGradient(
   SPAD_REF(s16, 0x14u) = -0x2E40;
   SPAD_REF(s16, 0x16u) = -0x3240;
   SPAD_REF(s16, 0x18u) = -0x3E0;
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   SPAD_REF(s16, 0x1Cu) = 0;
   SPAD_REF(s16, 0x1Eu) = 0;
   SPAD_REF(s16, 0x20u) = (s16)(D_80143E6C << 5);
   func_801F46C8(work[9] << 2, 0x1F, 0, 0x18);
   D_8014933A = 0;
   fillScreenGradient(0x10001805);
-  tick = workRecordCursor1F800044;
+  tick = scratchpadWorkPointer;
   tick[9]++;
-  step = workRecordCursor1F800044;
+  step = scratchpadWorkPointer;
   if (step[9] >= 8u) {
     step[2]++;
   }

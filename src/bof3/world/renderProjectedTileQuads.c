@@ -7,13 +7,6 @@
  */
 extern SVECTOR scratchpadVectors[];
 
-/* Scratchpad work-record pointer cell bound by this target's map; the first
- * argument of the original is stored in the rotation vector and scales the
- * texture word's high byte.
- * @source 0x1F800044 @kind bss
- */
-extern u8* workRecordCursor1F800044;
-
 /* Shared screen matrix composed under the freshly built transform.
  * @source 0x801492E8 @kind unknown
  */

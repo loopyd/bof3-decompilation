@@ -6,7 +6,7 @@
  * across the two calls instead, which costs the frame slot.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Flag bank of the shared main executable that the shared flag tester below
  * reads. This body passes its address, so it is declared as the object the
@@ -99,18 +99,18 @@ void stateMoveBlockFlag(
   u8* drawWork;
   u8* stateWork;
 
-  clearWork = workRecordCursor1F800044;
+  clearWork = scratchpadWorkPointer;
   clearWork[0x09] = 0;
-  gateWork = workRecordCursor1F800044;
+  gateWork = scratchpadWorkPointer;
   if (FIELD_REF(s16, gateWork, 0x36) == 0 &&
       testSharedFlagBit((u32)&exeFlagBank, 0xD) != 0) {
     renderSetDrawOrigin(0, 3);
-    stateWork = workRecordCursor1F800044;
+    stateWork = scratchpadWorkPointer;
     stateWork[0x02] = 3;
   } else {
-    drawWork = workRecordCursor1F800044;
+    drawWork = scratchpadWorkPointer;
     renderSetDrawOrigin(FIELD_REF(s16, drawWork, 0x36), 0);
-    stateWork = workRecordCursor1F800044;
+    stateWork = scratchpadWorkPointer;
     stateWork[0x02] = 1;
   }
 }

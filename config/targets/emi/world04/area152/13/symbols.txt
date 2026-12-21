@@ -1,10 +1,16 @@
-workRecordCursor1F800044 = 0x1F800044;
+scratchpadVectors = 0x1F800014;
+scratchpadWorkPointer = 0x1F800044;
 stampRowStride = 0x80104000;
+mapHeightState = 0x80104001;
 stampGateRecordId = 0x8014496D;
+workGateModeState = 0x801454F2;
+sharedFrontFlagState = 0x80146871;
 stampMapBase = 0x8014931C;
+selectActiveWorkSequence = 0x8014D6B8;
 advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
 readMapCellCode = 0x80166CB0;
 stateClearWorkHead = 0x80196070;
 stateStatusResetGate = 0x801F2C04;

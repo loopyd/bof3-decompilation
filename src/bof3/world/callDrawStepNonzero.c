@@ -4,7 +4,7 @@
  * re-materialises its address (lui $vN,0x1F80 / lw $vN,68($vN)) for each of the
  * two reads, so the cell is named here instead of reached through
  * SPAD_PTR_SLOT, whose constant address GCC folds into one shared base. */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Five-entry overlay step-handler table for work-object byte 1, entries
  * 0x801F336C through 0x801F34B8. */
@@ -30,8 +30,8 @@ extern void func_801F3500(void);
  * @residual none
  */
 void callDrawStepNonzero(void) {
-  D_801F5750[D_1F800044[1]]();
-  if (D_1F800044[1] != 0) {
+  D_801F5750[scratchpadWorkPointer[1]]();
+  if (scratchpadWorkPointer[1] != 0) {
     func_801F3500();
   }
 }

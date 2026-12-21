@@ -4,7 +4,7 @@
 /* Scratchpad work-record pointer cell, bound by this target's map. The original
  * re-materialises the cell address and reloads the published pointer once per
  * tint lookup, because the colour stores between them may alias the cell. */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Shared frame counter at 0x80143E6C: this body reads its low bit as the
  * one-unit screen jitter the two rotated end squares are seeded with. The
@@ -127,9 +127,9 @@ void renderPointsSquaresConnector(
   SetSemiTrans(line, 0);
   func_801AFF04(point0, &line->x0);
   func_801AFF04(point1, &line->x1);
-  line->r0 = tableLineColors[workRecordCursor1F800044[6]].r;
-  line->g0 = tableLineColors[workRecordCursor1F800044[6]].g;
-  line->b0 = tableLineColors[workRecordCursor1F800044[6]].b;
+  line->r0 = tableLineColors[scratchpadWorkPointer[6]].r;
+  line->g0 = tableLineColors[scratchpadWorkPointer[6]].g;
+  line->b0 = tableLineColors[scratchpadWorkPointer[6]].b;
   appendRenderPrim(3, 0x10);
 
   heading = func_8017A138(line->y1 - line->y0, line->x1 - line->x0);

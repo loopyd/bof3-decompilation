@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801F6278 @kind data */
-extern u8 paletteRows801F6278[];
+extern u8 paletteStepRowTable[];
 /* @source 0x801F627D @kind data */
-extern u8 paletteRows801F627D[];
+extern u8 paletteTickRowTable[];
 /* @source 0x801F62A0 @kind data */
-extern u8 paletteSourceBlocks801[];
+extern u8 paletteRampBlockTable[];
 
 void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
                                                u32 destinationRow, u32 destinationBlock);
@@ -42,33 +42,33 @@ void stepRampedBlocksCadence(
   u32 count;
   u8 row;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   ticks = work[9];
   if ((u8)(ticks % 5) == 0) {
-    row = paletteRows801F627D[*(s16*)(work + 0x36)];
+    row = paletteTickRowTable[*(s16*)(work + 0x36)];
     copyPaletteStageBlock(row, (u8)(ticks / 5) + 2, row,
                                                 0);
   }
-  tickCursor = workRecordCursor1F800044;
+  tickCursor = scratchpadWorkPointer;
   tickCursor[9]++;
-  blockCursor = workRecordCursor1F800044;
+  blockCursor = scratchpadWorkPointer;
   block = blockCursor[10];
   if ((block & 1) == 0) {
     count = (u8)block;
     if (count < 9) {
-      row = paletteRows801F6278[*(s16*)(blockCursor + 0x36)];
+      row = paletteStepRowTable[*(s16*)(blockCursor + 0x36)];
       copyPaletteStageBlock(
-          row, paletteSourceBlocks801[count >> 1], row, 0);
+          row, paletteRampBlockTable[count >> 1], row, 0);
     }
   }
-  phaseCursor = workRecordCursor1F800044;
+  phaseCursor = scratchpadWorkPointer;
   phaseCursor[10]++;
-  cycleCursor = workRecordCursor1F800044;
+  cycleCursor = scratchpadWorkPointer;
   if (cycleCursor[9] >= 0x1F) {
     cycleCursor[9] = 0;
-    resetCursor = workRecordCursor1F800044;
+    resetCursor = scratchpadWorkPointer;
     resetCursor[10] = 0;
-    stateCursor = workRecordCursor1F800044;
+    stateCursor = scratchpadWorkPointer;
     stateCursor[2] = 1;
   }
 }

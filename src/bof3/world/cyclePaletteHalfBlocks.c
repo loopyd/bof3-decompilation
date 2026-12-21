@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 void copyPaletteStageBlock(u32 sourceRow, u32 sourceBlock,
                                                u32 destinationRow, u32 destinationBlock);
@@ -20,12 +20,12 @@ void cyclePaletteHalfBlocks(void) {
   u8* work;
 
   copyPaletteStageBlock(
-      3, (workRecordCursor1F800044[9] >> 1) + 5, 3, 3);
+      3, (scratchpadWorkPointer[9] >> 1) + 5, 3, 3);
   copyPaletteStageBlock(
-      6, (workRecordCursor1F800044[9] >> 1) + 11, 6, 9);
-  work = workRecordCursor1F800044;
+      6, (scratchpadWorkPointer[9] >> 1) + 11, 6, 9);
+  work = scratchpadWorkPointer;
   work[9]++;
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   if (work[9] >= 6) {
     work[2]++;
   }

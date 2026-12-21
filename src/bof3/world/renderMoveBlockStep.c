@@ -6,7 +6,7 @@
  * the call and load through offset zero instead, which costs the frame slot.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Draw-move emitter in this overlay at 0x801F41F0. Its own bytes take a grid row
  * index and an 8-pixel column index, build the 0x8 by 0x78 rect
@@ -49,13 +49,13 @@ void renderMoveBlockStep(
   u8* gateWork;
   u8 step;
 
-  drawWork = workRecordCursor1F800044;
+  drawWork = scratchpadWorkPointer;
   step = (u8)((u32)drawWork[0x09] / 3);
   renderSetDrawOrigin(FIELD_REF(s16, drawWork, 0x36),
                 moveBlockColumnTable801[step]);
-  incWork = workRecordCursor1F800044;
+  incWork = scratchpadWorkPointer;
   incWork[0x09]++;
-  gateWork = workRecordCursor1F800044;
+  gateWork = scratchpadWorkPointer;
   if (gateWork[0x09] >= 4u) {
     gateWork[0x02] = 1;
   }

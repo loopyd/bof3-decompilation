@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801469EA @kind unknown */
 extern u16 ringTickAccumulator;
 /* @source 0x80196070 @kind function */
@@ -22,7 +22,7 @@ void publishSeedClearFlags(
     void) {
   u8* work;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   ringTickAccumulator = *(u16*)(work + 0x32);
   stateClearWorkHead();
 }

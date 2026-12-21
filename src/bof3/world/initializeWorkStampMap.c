@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x8014496D @kind unknown */
 extern u8 stampGateRecordId;
 /* @source 0x80146871 @kind unknown */
@@ -61,17 +61,17 @@ void initializeWorkStampMap(void) {
 
   func_8019A194();
   applyMainLookupRecord(0x205);
-  workRecordCursor1F800044[0x48] = 0;
-  FIELD_REF(u8, workRecordCursor1F800044, 0x24u) = 0;
-  FIELD_REF(u8, workRecordCursor1F800044, 0x2Au) = 0;
-  FIELD_REF(u8, workRecordCursor1F800044, 0x5Du) = 0;
-  FIELD_REF(u8, workRecordCursor1F800044, 0x5Eu) = 0;
-  FIELD_REF(u8, workRecordCursor1F800044, 0x5Fu) = 0;
+  scratchpadWorkPointer[0x48] = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x24u) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x2Au) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Du) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Eu) = 0;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x5Fu) = 0;
 
-  index = workRecordCursor1F800044[0x0B];
+  index = scratchpadWorkPointer[0x0B];
   *(u8*)(stampMapBase + stampCellCoordinates[index][1] * stampRowStride +
          stampCellCoordinates[index][0]) = 0xA0;
 
   selectActiveWorkSequence(0);
-  FIELD_REF(u8, workRecordCursor1F800044, 0x01u) = 1;
+  FIELD_REF(u8, scratchpadWorkPointer, 0x01u) = 1;
 }

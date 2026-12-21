@@ -6,7 +6,7 @@
  * of folding its address into one base register.
  * @source 0x1F800044 @kind unknown
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared main-executable lookup helper: this target's generated
  * undefined_funcs_auto row binds the address-anchored name, and the byte-equal
@@ -43,12 +43,12 @@ void applyMainLookupRecord(u16 entry);
  */
 void prepareWorkRecordLookup1(
     void) {
-  workRecordCursor1F800044[0x24] = 0x80;
+  scratchpadWorkPointer[0x24] = 0x80;
   applyMainLookupRecord(0x1D1);
-  workRecordCursor1F800044[0x29] = 5;
-  workRecordCursor1F800044[0x2A] = 0;
-  workRecordCursor1F800044[0x5D] = 0;
-  workRecordCursor1F800044[0x5E] = 0;
-  workRecordCursor1F800044[0x5F] = 0;
-  workRecordCursor1F800044[0x01] = 1;
+  scratchpadWorkPointer[0x29] = 5;
+  scratchpadWorkPointer[0x2A] = 0;
+  scratchpadWorkPointer[0x5D] = 0;
+  scratchpadWorkPointer[0x5E] = 0;
+  scratchpadWorkPointer[0x5F] = 0;
+  scratchpadWorkPointer[0x01] = 1;
 }

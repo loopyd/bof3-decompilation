@@ -8,7 +8,7 @@
  * hoist into a callee-saved register.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Pointer cell of the shared record this step arms. The original re-reads it at
  * every access site - the byte-7 store, the byte-7 read-back test, the arming
@@ -114,19 +114,19 @@ void stateScaledViewLevel(
     void) {
   u8* record;
 
-  workRecordCursor1F800044[8] = 1;
+  scratchpadWorkPointer[8] = 1;
   workCounterRecordState[7] = D_8014686B << 2;
   if (workCounterRecordState[7] != 0) {
     if (func_8015C148() != 2) {
-      armFrontendRecord(workCounterRecordState, workRecordCursor1F800044[8]);
+      armFrontendRecord(workCounterRecordState, scratchpadWorkPointer[8]);
       workCounterRecordState[0] |= 0x80;
     } else {
-      updateViewForMode(workRecordCursor1F800044[8]);
+      updateViewForMode(scratchpadWorkPointer[8]);
       D_80149330 = 0;
       workCounterRecordState[0] |= 0x40;
     }
   }
-  record = workRecordCursor1F800044;
+  record = scratchpadWorkPointer;
   *(u32*)(record + 0x14) = 0;
   *(u16*)(record + 0x3E) = 0x480;
 }

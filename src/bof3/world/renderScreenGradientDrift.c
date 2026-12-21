@@ -6,7 +6,7 @@ extern u8 D_8014933A;
  * re-reads it once per access group, re-materializing its address
  * (lui $vN,0x1F80 / lw $vN,68($vN)) for each read, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Screen-gradient fill helper, the overlay's own routine at 0x801F5428. Its
  * body splits the packed word it is handed into two five-bit-per-channel
@@ -53,14 +53,14 @@ void renderScreenGradientDrift(
 
   D_8014933A = 0;
   fillScreenGradient(0x10001805);
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   *(u16*)(work + 0x30) -= 6;
   *(u16*)(work + 0x32) =
       (*(u16*)(work + 0x32) - *(s32*)(work + 0x14) / 10000) & 0xFFD;
   func_801F4430();
-  tick = workRecordCursor1F800044;
+  tick = scratchpadWorkPointer;
   tick[9]++;
-  step = workRecordCursor1F800044;
+  step = scratchpadWorkPointer;
   if (step[9] >= 0x10u) {
     step[2]++;
   }

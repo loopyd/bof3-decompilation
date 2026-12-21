@@ -5,7 +5,7 @@
  * action byte, so each access names the cell through this map symbol.
  * @source 0x1F800044 @kind bss
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Two interleaved byte tables of this overlay's own data run at 0x801F4D78:
  * the even bytes of the pair selected by work byte +0x06 times two are the
@@ -80,7 +80,7 @@ void probeRowFoundOctants(void) {
   s32 value;
 
   for (i = 0; i < 10; i++) {
-    work = workRecordCursor1F800044;
+    work = scratchpadWorkPointer;
     FIELD_REF(s32, work, 0x34) = ((i + 0x61) << 16) | 0x8000;
     point = D_801F4D78[work[0x06] * 2] << 16;
     FIELD_REF(s32, work, 0x38) = point;
@@ -95,7 +95,7 @@ void probeRowFoundOctants(void) {
       continue;
     }
     off = (((u8)target << 2) + (u8)target) << 6;
-    value = FIELD_REF(s32, workRecordCursor1F800044, 0x38) -
+    value = FIELD_REF(s32, scratchpadWorkPointer, 0x38) -
             FIELD_REF(s32, sharedPositionYState, off);
     if (value <= 0) {
       recordGameModeTable[off] = 1;
@@ -104,7 +104,7 @@ void probeRowFoundOctants(void) {
     }
     if (workRecordGateTable[(((u8)target << 2) + (u8)target) << 6] == 1) {
       func_8015C214((u8)target,
-                    D_801F4D79[workRecordCursor1F800044[6] * 2]);
+                    D_801F4D79[scratchpadWorkPointer[6] * 2]);
     }
   }
 }

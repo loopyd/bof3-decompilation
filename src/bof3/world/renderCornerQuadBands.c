@@ -13,7 +13,7 @@ extern u8 g_ScenarioProgress;
  * re-reads it once per access group, re-materializing its address
  * (lui $vN,0x1F80 / lw $vN,68($vN)) for each read, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Overlay byte tables at 0x801F5764 and 0x801F5765: four signed off/on bytes
  * each, read with `lb` as the per-corner sign pair (-1,+1) of the scratch
@@ -108,17 +108,17 @@ void renderCornerQuadBands(
     y = D_801F5765[k];
     matrix[6] = (s16)((D_80143E6C << 5) + seed);
     matrix[1] = (s16)((((y * 3) << 16) + 0x568000) >> 9) - 0x4000;
-    func_801F46C8((workRecordCursor1F800044[9] - 8) << 2, 0x1E, seed, 0x10);
+    func_801F46C8((scratchpadWorkPointer[9] - 8) << 2, 0x1E, seed, 0x10);
   }
   func_801F4430();
-  tick = workRecordCursor1F800044;
+  tick = scratchpadWorkPointer;
   tick[9]++;
-  step = workRecordCursor1F800044;
+  step = scratchpadWorkPointer;
   if (step[9] >= 0x10u) {
     progress = &g_ScenarioProgress;
     (*progress)++;
     step[9] = 0;
-    next = workRecordCursor1F800044;
+    next = scratchpadWorkPointer;
     next[2]++;
   }
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801F62CC @kind data */
 extern u32 paletteSourceRow3Table[4];
 /* @source 0x801F62DC @kind data */
@@ -25,11 +25,11 @@ void cyclePalettePairBlocks(void) {
   u8* work;
 
   copyPaletteStageBlock(
-      3, paletteSourceRow3Table[workRecordCursor1F800044[9] & 3], 3, 3);
+      3, paletteSourceRow3Table[scratchpadWorkPointer[9] & 3], 3, 3);
   copyPaletteStageBlock(
-      7, paletteSourceRow7Table[workRecordCursor1F800044[9] & 3], 6, 9);
+      7, paletteSourceRow7Table[scratchpadWorkPointer[9] & 3], 6, 9);
   copyPaletteStageBlock(
-      7, paletteSourceRow7Table[workRecordCursor1F800044[9] & 3] + 1, 6, 10);
-  work = workRecordCursor1F800044;
+      7, paletteSourceRow7Table[scratchpadWorkPointer[9] & 3] + 1, 6, 10);
+  work = scratchpadWorkPointer;
   work[9]++;
 }

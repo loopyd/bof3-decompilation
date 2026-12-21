@@ -63,12 +63,17 @@ extern u8 D_80146875; /* @source 0x80146875 @kind data */
 /* Shared main-executable services: the flag-bit setter and clearer, the cue
  * requesters, the distance pair helper, the overlay release helper and the
  * front-end record allocator. */
+/* @source 0x8015B580 */
 void setSharedFlagBit(void* flag_bank, u8 bit_index);
+/* @source 0x8015C058 */
 void releaseFrontendOverlay(void);
 void queueFrontendCue(u16 cue);
+/* @source 0x8015477C */
 s32  sampleMapHeight(s32 arg0, s32 arg1);
 void func_80154FD8(u32 arg0);
+/* @source 0x8015507C */
 void activateCellPrimitives(s32 arg0, s32 arg1);
+/* @source 0x8019601C */
 s32  findFreeRecord(void);
 void func_801C601C(u32 arg0);
 

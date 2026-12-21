@@ -7,7 +7,7 @@ extern u8 g_ScenarioProgress;
  * it once per access, re-materializing its address (lui $vN,0x1F80 / lw
  * $vN,68($vN)) for each of the two accesses, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Palette-scale helper, the overlay's own routine at 0x801F5388: it multiplies
  * every 5-bit colour channel of all 0x100 entries of the palette window by the
@@ -54,7 +54,7 @@ void mathHalfFillWhite(
     mathPaletteChannelScale(0x40);
     D_8014933A = 0;
     fillScreenGradient(-1);
-    workRecordCursor1F800044[9] = 0;
-    workRecordCursor1F800044[2]++;
+    scratchpadWorkPointer[9] = 0;
+    scratchpadWorkPointer[2]++;
   }
 }

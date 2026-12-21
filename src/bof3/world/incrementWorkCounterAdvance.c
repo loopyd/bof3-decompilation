@@ -4,7 +4,7 @@
  * re-reads it once per access group, re-materializing its address
  * (lui $vN,0x1F80 / lw $vN,68($vN)) for each read, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Draw helper, the overlay's own routine at 0x801F4430. Its body rotates and
  * projects the work record fields +0x30/+0x32/+0x34, draws a run of four
@@ -44,14 +44,14 @@ void incrementWorkCounterAdvance(
   u8* cue;
   u8* step;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   work[9]++;
-  tick = workRecordCursor1F800044;
+  tick = scratchpadWorkPointer;
   if (tick[9] >= 0x11u) {
     tick[9] = 0;
-    cue = workRecordCursor1F800044;
+    cue = scratchpadWorkPointer;
     cue[0x0B] = 2;
-    step = workRecordCursor1F800044;
+    step = scratchpadWorkPointer;
     step[2]++;
   }
   func_801F4430();

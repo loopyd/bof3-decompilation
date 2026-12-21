@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Overlay draw helper renderJitteredWorkLine (0x801F4B80): loads work words
  * +0x34/+0x38/+0x3C, jitters two copies of them with four rand() offsets and
@@ -34,13 +34,13 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void stepCountdownQueueEffect(void) {
-  if (*(s32*)(workRecordCursor1F800044 + 0x0C) % 30 == 0) {
+  if (*(s32*)(scratchpadWorkPointer + 0x0C) % 30 == 0) {
     queueFrontendCue(0x20B);
   }
-  if (*(s32*)(workRecordCursor1F800044 + 0x0C) % 30 < 15) {
+  if (*(s32*)(scratchpadWorkPointer + 0x0C) % 30 < 15) {
     renderJitteredWorkLine();
   }
-  if (--*(s32*)(workRecordCursor1F800044 + 0x0C) == 0) {
+  if (--*(s32*)(scratchpadWorkPointer + 0x0C) == 0) {
     stateClearWorkHead();
   }
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* Shared work seed word at 0x80146954, outside this overlay. */
 /* @source 0x80146954 @kind unknown */
 extern u32 vertexXSeed;
@@ -27,12 +27,12 @@ void stateWorkAdvanceStep(void) {
   u8* work;
   u8* nextWork;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   *(u32*)(work + 0x34) = vertexXSeed;
   *(u32*)(work + 0x38) = vertexYSeed;
   *(u32*)(work + 0x3C) = vertexZSeed;
   *(u32*)(work + 0x0C) = 180;
   stateSeedRecordTable();
-  nextWork = workRecordCursor1F800044;
+  nextWork = scratchpadWorkPointer;
   nextWork[1]++;
 }

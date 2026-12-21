@@ -5,15 +5,15 @@
  * load at displacement 0x44 ahead of the frame setup and reuses that one base
  * for the three position-word loads. */
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 extern int rand(void);
 
 /* Shared phase samplers: mathCosineFixed and mathSineFixed return the angular
  * sample of the handed phase for the x and y components of the entry's corner
  * offset SVECTORs. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared GTE matrix helpers of the main executable: func_801AFF64 seeds the
  * scratch rotation matrix and the three rotation helpers post-multiply one
@@ -57,7 +57,7 @@ void seedEffectEntryRotation(u8* entry) {
   MATRIX matrix;
   s16 angle[3];
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   FIELD_REF(u32, entry, 0x00u) = FIELD_REF(u32, work, 0x34u);
   FIELD_REF(u32, entry, 0x04u) = FIELD_REF(u32, work, 0x38u);
   FIELD_REF(u32, entry, 0x08u) = FIELD_REF(u32, work, 0x3cu);

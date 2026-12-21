@@ -6,7 +6,7 @@
  * fixed-point position pair handed to the primitive linker.
  * @source 0x1F800044 @kind bss
  */
-extern u8* D_1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared primitive cursor of the main executable, the primitive the first of
  * the two quads is seeded in; the second quad is the same 0x24-byte object
@@ -31,12 +31,12 @@ extern u8 D_801F4B2E[];
 /* Shared primitive linker of the main executable at 0x80155A08: the record's
  * fixed-point position pair, the ordering kind and the primitive size class.
  */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 /* Shared rotator pair at 0x801782FC and 0x801783C8. This body takes the
  * 0x801783C8 sample for the x displacement and the 0x801782FC sample for the y
  * displacement of every spoke of both quads. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F3040
  * @behavior Overlay gouraud quad emitter of the payload. Its only in-image
@@ -109,26 +109,26 @@ void renderBeamBetweenWidths(
   prim->y2 = y0 + ((width0 * mathSineFixed(ang0)) >> 12);
   prim->x3 = x1 + ((width1 * mathCosineFixed(ang1 + 0x800)) >> 12);
   prim->y3 = y1 + ((width1 * mathSineFixed(ang1 + 0x800)) >> 12);
-  prim->r0 = shadeTripleTable[(u16)(D_1F800044[6] * 3)];
-  prim->g0 = D_801F4B2D[(u16)(D_1F800044[6] * 3)];
-  prim->b0 = D_801F4B2E[(u16)(D_1F800044[6] * 3)];
-  prim->r1 = shadeTripleTable[(u16)(D_1F800044[6] * 3)];
-  prim->g1 = D_801F4B2D[(u16)(D_1F800044[6] * 3)];
-  prim->b1 = D_801F4B2E[(u16)(D_1F800044[6] * 3)];
+  prim->r0 = shadeTripleTable[(u16)(scratchpadWorkPointer[6] * 3)];
+  prim->g0 = D_801F4B2D[(u16)(scratchpadWorkPointer[6] * 3)];
+  prim->b0 = D_801F4B2E[(u16)(scratchpadWorkPointer[6] * 3)];
+  prim->r1 = shadeTripleTable[(u16)(scratchpadWorkPointer[6] * 3)];
+  prim->g1 = D_801F4B2D[(u16)(scratchpadWorkPointer[6] * 3)];
+  prim->b1 = D_801F4B2E[(u16)(scratchpadWorkPointer[6] * 3)];
   prim->r2 = 0;
   prim->g2 = 0;
   prim->b2 = 0;
   prim->r3 = 0;
   prim->g3 = 0;
   prim->b3 = 0;
-  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0xCu),
-                FIELD_REF(s32, D_1F800044, 0x10u), 1, 0x24);
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0xCu),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x10u), 1, 0x24);
   prim++;
   *prim = prim[-1];
   prim->x2 = x0 + ((width0 * mathCosineFixed(ang0 + 0x800)) >> 12);
   prim->y2 = y0 + ((width0 * mathSineFixed(ang0 + 0x800)) >> 12);
   prim->x3 = x1 + ((width1 * mathCosineFixed(ang1)) >> 12);
   prim->y3 = y1 + ((width1 * mathSineFixed(ang1)) >> 12);
-  linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0xCu),
-                FIELD_REF(s32, D_1F800044, 0x10u), 1, 0x24);
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0xCu),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x10u), 1, 0x24);
 }

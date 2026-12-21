@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80145FD0[]; /* @source 0x80145FD0 @kind unknown */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 extern u8 D_80144F5B; /* @source 0x80144F5B @kind unknown */
 extern s16 D_80145FFE; /* @source 0x80145FFE @kind unknown */
 extern s16 D_80146000; /* @source 0x80146000 @kind unknown */
@@ -55,9 +55,9 @@ void seedSlot1Kind3Record(
     void) {
   u8 result;
 
-  workRecordCursor1F800044 = D_80145FD0;
+  scratchpadWorkPointer = D_80145FD0;
   result = seedFrontendRecord(3, 0, D_801F3430[D_80144F5B], D_80145FFE, D_80146000);
   if (result != 0xFF) {
-    workRecordCursor1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

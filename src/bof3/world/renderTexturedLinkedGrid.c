@@ -21,7 +21,7 @@ extern SVECTOR scratchpadVectors[];
 /* The scratchpad cell holding the work-record pointer every handler of this
  * overlay works through. */
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F54B8
  * @behavior Draws the overlay panel quad of the world02/area077 index 14
@@ -60,7 +60,7 @@ void renderTexturedLinkedGrid(
   long flag;
 
   prim = (POLY_FT4*)g_PrimCursor;
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   x = *(s32*)(work + 0x34) >> 9;
   y = *(s32*)(work + 0x38) >> 9;
 
@@ -72,9 +72,9 @@ void renderTexturedLinkedGrid(
   SPAD_REF(s16, 0x16u) = SPAD_REF(s16, 0x1Eu) = y - 0x4030;
   SPAD_REF(s16, 0x26u) = SPAD_REF(s16, 0x2Eu) = y - 0x3FD0;
   SPAD_REF(s16, 0x18u) = SPAD_REF(s16, 0x20u) =
-      FIELD_REF(u16, workRecordCursor1F800044, 0x3Eu) - 0x30;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu) - 0x30;
   SPAD_REF(s16, 0x28u) = SPAD_REF(s16, 0x30u) =
-      FIELD_REF(u16, workRecordCursor1F800044, 0x3Eu) + 0x30;
+      FIELD_REF(u16, scratchpadWorkPointer, 0x3Eu) + 0x30;
 
   RotTransPers4(scratchpadVectors, scratchpadVectors + 1, scratchpadVectors + 2,
                 scratchpadVectors + 3, (long*)((u8*)prim + 8),

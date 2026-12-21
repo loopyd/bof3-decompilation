@@ -6,7 +6,7 @@ extern u8 g_ScenarioProgress;
  * re-reads it once per access group, re-materializing its address
  * (lui $vN,0x1F80 / lw $vN,68($vN)) for each read, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Main-exe cue dispatcher shared with the other overlays; this target reaches it
  * through the global symbol at 0x8015DF18, which lies outside the payload. */
@@ -32,7 +32,7 @@ void queueResetAdvance(
     void) {
   if (g_ScenarioProgress == 0x32) {
     queueFrontendCue(0x208);
-    workRecordCursor1F800044[9] = 0;
-    workRecordCursor1F800044[2]++;
+    scratchpadWorkPointer[9] = 0;
+    scratchpadWorkPointer[2]++;
   }
 }

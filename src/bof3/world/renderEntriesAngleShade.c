@@ -25,7 +25,7 @@ void renderTriangleShadeBlue(
 extern void stateClearWorkHead(void); /* @source 0x80196070 @kind function */
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F3F08
  * @behavior Overlay work-byte-1 handler, entry 1 of the local handler table at
@@ -72,7 +72,7 @@ void renderEntriesAngleShade(
   do {
     renderTriangleShadeBlue(
         entry);
-    work = workRecordCursor1F800044;
+    work = scratchpadWorkPointer;
     FIELD_REF(u16, entry, 0x24u) = (u16)(FIELD_REF(u16, entry, 0x24u) + 0x10);
     if (work[9] < 4) {
       FIELD_REF(u16, entry, 0x2Au) = (u16)(FIELD_REF(u16, entry, 0x2Au) + 0x20);
@@ -85,7 +85,7 @@ void renderEntriesAngleShade(
 
   PopMatrix();
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   frame = *(s32*)(work + 0x0c) + 1;
   *(s32*)(work + 0x0c) = frame;
   if (frame >= 0xB9) {

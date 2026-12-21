@@ -15,14 +15,14 @@ extern u8 recordTable[];
  * across all three position words.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared front-end record allocator at 0x8019601C: returns the index of the
  * next free 0x74-byte record at 0x80143FC8, or 0xFF when the table is full.
  * Outside this payload and called only from it, so it keeps the generated raw
  * name.
  */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F38F0
  * @behavior Seeds one front-end record from the current work position: it
@@ -93,7 +93,7 @@ void stateFrontEndPosition(
     record = &recordTable[(u32)index * 0x74u];
     record[0] = 1;
     record[5] = 0x78;
-    work = workRecordCursor1F800044;
+    work = scratchpadWorkPointer;
     *(u32*)(record + 0x34) = *(u32*)(work + 0x34);
     *(u32*)(record + 0x38) = *(u32*)(work + 0x38);
     *(u32*)(record + 0x3C) = *(u32*)(work + 0x3C);

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x8015477C @kind unknown
  * Shared distance helper over the word pair passed as (x, z); callers publish
  * its result scaled by 0x10000.
@@ -42,11 +42,11 @@ void stateDistancePairArm(
   s16 distance;
 
   (void)unusedFrameSlot;
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   *(u32*)(work + 0x34) = 0x740000;
   *(u32*)(work + 0x38) = 0x60000;
   distance = sampleMapHeight(*(s32*)(work + 0x34), 0x60000);
-  next = workRecordCursor1F800044;
+  next = scratchpadWorkPointer;
   *(u32*)(next + 0x3C) = distance << 16;
   *(u32*)(next + 0x0C) = 300;
   next[1]++;

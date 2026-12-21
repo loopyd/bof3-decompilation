@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 extern void func_801F4430(void); /* @source 0x801F4430 */
 
@@ -22,13 +22,13 @@ void incrementQueueAdvanceDraw(
   u8* tick;
   u8* step;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   work[9]++;
-  tick = workRecordCursor1F800044;
+  tick = scratchpadWorkPointer;
   if (tick[9] >= 0x11u) {
     tick[9] = 0;
     queueFrontendCue(0x201);
-    step = workRecordCursor1F800044;
+    step = scratchpadWorkPointer;
     step[2]++;
   }
   func_801F4430();

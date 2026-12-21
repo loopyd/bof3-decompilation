@@ -5,7 +5,7 @@
  * own map row. The original loads it once ahead of the frame setup and reuses
  * that base for the three position words. */
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Resident helpers and services of the main executable, declared the way this
  * payload's diagram and line emitters declare them. */
@@ -63,7 +63,7 @@ void renderJitteredWorkLine(void) {
   LINE_F2* prim;
   s32 bias;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   bias = -0x8000;
   p1.vx = p2.vx = FIELD_REF(s32, work, 0x34u);
   p1.vy = p2.vy = FIELD_REF(s32, work, 0x38u);

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 g_ScenarioProgress;
 extern s32 rand(void);
 extern void func_801F4430(void);
@@ -30,7 +30,7 @@ void stateSweepRandomizeOffsets(void) {
   s32 roll;
   u8* progress;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   value = *(s32*)(work + 0x14);
   quotient = value / 10000;
   value += quotient * (quotient - 10);
@@ -41,25 +41,25 @@ void stateSweepRandomizeOffsets(void) {
       (*(u16*)(work + 0x32) & 0x800)) {
     work[0xB] = (*(s16*)(work + 0x32) >> 11) + 1;
   }
-  band = workRecordCursor1F800044;
+  band = scratchpadWorkPointer;
   *(u16*)(band + 0x2E) = *(u16*)(band + 0x32);
   if ((u32)(*(s32*)(band + 0x14) - 680000) <= 340000u) {
     roll = rand();
-    *(s32*)(workRecordCursor1F800044 + 0xC) = roll & 0x1000;
+    *(s32*)(scratchpadWorkPointer + 0xC) = roll & 0x1000;
     roll = rand();
-    *(s32*)(workRecordCursor1F800044 + 0x10) = roll & 0x1000;
+    *(s32*)(scratchpadWorkPointer + 0x10) = roll & 0x1000;
   }
-  if (*(s32*)(workRecordCursor1F800044 + 0x14) > 1019999) {
+  if (*(s32*)(scratchpadWorkPointer + 0x14) > 1019999) {
     roll = rand();
-    *(s32*)(workRecordCursor1F800044 + 0xC) = roll & 0x2000;
+    *(s32*)(scratchpadWorkPointer + 0xC) = roll & 0x2000;
     roll = rand();
-    *(s32*)(workRecordCursor1F800044 + 0x10) = roll & 0x2000;
+    *(s32*)(scratchpadWorkPointer + 0x10) = roll & 0x2000;
     progress = &g_ScenarioProgress;
     if (*progress == 6) {
       (*progress)++;
     }
   }
-  step = workRecordCursor1F800044;
+  step = scratchpadWorkPointer;
   if (*(s32*)(step + 0x14) > 1369999) {
     step[2]++;
   }

@@ -21,7 +21,7 @@ extern u8 sharedPositionYState[];
  * this target's map owns it.
  * @source 0x1F800044 @kind unknown
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Pair helper of this payload, still an `asm` span at 0x801F4158: it takes a
  * slot index and a signed mode byte and answers nothing.
@@ -74,7 +74,7 @@ void stateNoInsideCamera(
   s32 base;
 
   found = 0;
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   for (i = 0; i < 3; i++) {
     row = i * 0x140;
     if (partyWorkRecordTable[row] == 0) {
@@ -103,7 +103,7 @@ void stateNoInsideCamera(
     found = 1;
   }
   if (!found) {
-    cursor = workRecordCursor1F800044;
+    cursor = scratchpadWorkPointer;
     cursor[2]++;
   }
   setEntryPairMode(0, 0);

@@ -6,7 +6,7 @@
  * across the two calls instead, which costs the frame slot.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Flag bank of the shared main executable that the shared flag tester below
  * reads. This body passes its address, so it is declared as the object the
@@ -114,25 +114,25 @@ void stateIsNonzeroWrap(
   u8* nextStepWork;
   u8* rowWork;
 
-  if ((FIELD_REF(s16, workRecordCursor1F800044, 0x36) == 0 &&
+  if ((FIELD_REF(s16, scratchpadWorkPointer, 0x36) == 0 &&
        testSharedFlagBit((u32)&exeFlagBank, 0xD) == 0) ||
-      (FIELD_REF(s16, workRecordCursor1F800044, 0x36) != 0 &&
+      (FIELD_REF(s16, scratchpadWorkPointer, 0x36) != 0 &&
        D_8014686B == 0)) {
-    clearWork = workRecordCursor1F800044;
+    clearWork = scratchpadWorkPointer;
     clearWork[0x09] = 0;
-    stepWork = workRecordCursor1F800044;
+    stepWork = scratchpadWorkPointer;
     stepWork[0x02] += 1;
   }
-  incWork = workRecordCursor1F800044;
+  incWork = scratchpadWorkPointer;
   incWork[0x09] += 1;
-  gateWork = workRecordCursor1F800044;
+  gateWork = scratchpadWorkPointer;
   if (gateWork[0x09] >= 0x41u) {
     gateWork[0x09] = 0;
     if (rand() & 1) {
-      nextStepWork = workRecordCursor1F800044;
+      nextStepWork = scratchpadWorkPointer;
       nextStepWork[0x02] = 5;
     }
   }
-  rowWork = workRecordCursor1F800044;
+  rowWork = scratchpadWorkPointer;
   renderGridRowPrimitives(FIELD_REF(s16, rowWork, 0x36));
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* @source 0x801F3914 @kind function */
 extern void advanceWorkStep(void);
@@ -19,7 +19,7 @@ void stateAdvanceWorkCall3914(void) {
   u8* work;
   s32 offset;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   offset = FIELD_REF(u16, work, 0x30) + 0x10;
   FIELD_REF(u16, work, 0x30) = offset;
   if ((s16)offset >= 0x80) {

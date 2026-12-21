@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801469EA @kind unknown */
 extern u16 ringTickAccumulator;
 /* @source 0x801F3400 @kind function */
@@ -37,18 +37,18 @@ void stateTickReset(
 
   seed = &ringTickAccumulator;
   *seed += 0xF00;
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   word0c = *(s32*)(work + 0x0C) + 0xF;
   word10 = *(s32*)(work + 0x10) + 0xA;
   *(s32*)(work + 0x0C) = word0c;
   *(s32*)(work + 0x10) = word10;
   renderStripedEllipseFan(*(s16*)(work + 0x2E), *(s16*)(work + 0x30),
                           *(s16*)(work + 0x0C), (s16)word10);
-  countdown = workRecordCursor1F800044;
+  countdown = scratchpadWorkPointer;
   if (--countdown[9] == 0) {
-    countdown = workRecordCursor1F800044;
+    countdown = scratchpadWorkPointer;
     countdown[9] = 0x3C;
-    state = workRecordCursor1F800044;
+    state = scratchpadWorkPointer;
     state[1] += 1;
   }
 }

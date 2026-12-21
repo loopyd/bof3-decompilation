@@ -5,7 +5,7 @@
  * original re-materialises the cell address and reloads the published pointer
  * once per tint lookup, because the colour stores between them may alias the
  * cell. */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Three-byte tint record run at 0x801F4D5C, the head of this overlay's
  * textbin data row: the original scales the work record's byte +0x06 by three
@@ -74,9 +74,9 @@ void renderTintedGouraudFan(
     angle = phase;
     prim->x2 = centre_x + ((radius * mathCosineFixed(angle)) >> 12);
     prim->y2 = centre_y + ((radius * mathSineFixed(angle)) >> 12);
-    prim->r0 = tableLineColors[workRecordCursor1F800044[6]].r;
-    prim->g0 = tableLineColors[workRecordCursor1F800044[6]].g;
-    prim->b0 = tableLineColors[workRecordCursor1F800044[6]].b;
+    prim->r0 = tableLineColors[scratchpadWorkPointer[6]].r;
+    prim->g0 = tableLineColors[scratchpadWorkPointer[6]].g;
+    prim->b0 = tableLineColors[scratchpadWorkPointer[6]].b;
     prim->r1 = 0;
     prim->g1 = 0;
     prim->b1 = 0;

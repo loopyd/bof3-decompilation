@@ -5,7 +5,7 @@
  * original re-materialises the cell address and reloads the published pointer
  * once per tint lookup, because the colour stores between them may alias the
  * cell. */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 
 /* Three-byte tint record run at 0x801F4D5C, the head of this overlay's
  * textbin data row: the original scales the work record's byte +0x06 by three
@@ -72,12 +72,12 @@ void renderBeamBetweenWidths(
   prim->y2 = y0 + ((width0 * mathSineFixed(ang0)) >> 12);
   prim->x3 = x1 + ((width1 * mathCosineFixed(ang1 + 0x800)) >> 12);
   prim->y3 = y1 + ((width1 * mathSineFixed(ang1 + 0x800)) >> 12);
-  prim->r0 = tableLineColors[workRecordCursor1F800044[6]].r;
-  prim->g0 = tableLineColors[workRecordCursor1F800044[6]].g;
-  prim->b0 = tableLineColors[workRecordCursor1F800044[6]].b;
-  prim->r1 = tableLineColors[workRecordCursor1F800044[6]].r;
-  prim->g1 = tableLineColors[workRecordCursor1F800044[6]].g;
-  prim->b1 = tableLineColors[workRecordCursor1F800044[6]].b;
+  prim->r0 = tableLineColors[scratchpadWorkPointer[6]].r;
+  prim->g0 = tableLineColors[scratchpadWorkPointer[6]].g;
+  prim->b0 = tableLineColors[scratchpadWorkPointer[6]].b;
+  prim->r1 = tableLineColors[scratchpadWorkPointer[6]].r;
+  prim->g1 = tableLineColors[scratchpadWorkPointer[6]].g;
+  prim->b1 = tableLineColors[scratchpadWorkPointer[6]].b;
   prim->r2 = 0;
   prim->g2 = 0;
   prim->b2 = 0;

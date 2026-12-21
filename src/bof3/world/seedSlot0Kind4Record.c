@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind unknown */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind unknown */
 extern u8 D_80144F5A; /* @source 0x80144F5A @kind unknown */
 extern s16 recordPosXTable; /* @source 0x80145EBE @kind unknown */
 extern s16 recordPosYTable; /* @source 0x80145EC0 @kind unknown */
@@ -15,7 +15,7 @@ extern u8 D_801F6B30[]; /* @source 0x801F6B30 @kind table */
  * overlay seeder at 0x801FCD14 writes the same record fields directly, which
  * cross-checks this role.
  */
-u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4); /* @source 0x8015CB18 */
 
 /* @source 0x801F5B2C
  * @behavior Publishes the shared work base partyWorkRecordTable as the scratchpad work
@@ -42,9 +42,9 @@ void seedSlot0Kind4Record(
     void) {
   u8 result;
 
-  workRecordCursor1F800044 = partyWorkRecordTable;
+  scratchpadWorkPointer = partyWorkRecordTable;
   result = seedFrontendRecord(4, 0, D_801F6B30[D_80144F5A], recordPosXTable, recordPosYTable);
   if (result != 0xFF) {
-    workRecordCursor1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

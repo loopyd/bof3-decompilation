@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801454F2 @kind unknown */
 extern u8 workGateModeState;
 /* @source 0x80143BB0 @kind unknown */
@@ -47,18 +47,18 @@ void advanceWorkGateDraw(
   u8* record;
   u8* emitter;
 
-  record = workRecordCursor1F800044;
+  record = scratchpadWorkPointer;
   if (record[0x0B] == 0) {
     record[9]++;
-    record = workRecordCursor1F800044;
+    record = scratchpadWorkPointer;
     if (record[9] >= 0x5A) {
       record[0x0B]++;
     }
   }
-  if ((workGateModeState != 0 && workRecordCursor1F800044[0x0B] != 0) ||
+  if ((workGateModeState != 0 && scratchpadWorkPointer[0x0B] != 0) ||
       D_80143BB0 == 2 || (D_80146258 & 0x100u) != 0) {
-    workRecordCursor1F800044[3]++;
+    scratchpadWorkPointer[3]++;
   }
-  emitter = workRecordCursor1F800044;
+  emitter = scratchpadWorkPointer;
   renderSpriteMainRam(0x5C, FIELD_REF(s16, emitter, 0x30));
 }

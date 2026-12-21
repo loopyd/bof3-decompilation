@@ -11,7 +11,7 @@ extern u8 D_80146110[];
  * a fresh load and not a copy of the pointer published before it.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* Third shared party selector byte: the index the seeders of the third work
  * base read their mode table with.
  * @source 0x80144F5C @kind unknown
@@ -33,7 +33,7 @@ extern u8 D_801F3F00[];
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4); /* @source 0x8015CB18 */
 
 /* @source 0x801F39FC
  * @behavior Publishes the third shared work base D_80146110 as the scratchpad
@@ -72,9 +72,9 @@ void seedSlot2Kind1Record(
     void) {
   u8 result;
 
-  workRecordCursor1F800044 = D_80146110;
+  scratchpadWorkPointer = D_80146110;
   result = seedFrontendRecord(1, 0, D_801F3F00[D_80144F5C], D_8014613E, D_80146140);
   if (result != 0xFF) {
-    workRecordCursor1F800044[0xB] = result;
+    scratchpadWorkPointer[0xB] = result;
   }
 }

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Overlay-resident per-entry helper at 0x801F30D0, still modelled as an asm
  * row in this target: it copies the work object's position triple at
@@ -73,6 +73,6 @@ void stateEffectEntriesPosition(void) {
     entry += 0x2Cu;
     index += 1u;
   } while (index < 0x20u);
-  workRecordCursor1F800044[9] = 0;
-  workRecordCursor1F800044[1]++;
+  scratchpadWorkPointer[9] = 0;
+  scratchpadWorkPointer[1]++;
 }

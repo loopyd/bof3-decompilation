@@ -6,7 +6,7 @@
  * the call and load through offset zero instead, which costs the frame slot.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Two-frame draw-move column table at 0x801F4E6C: read with the work record's
  * byte +0x09 halved, so each entry covers two frames of this handler's
@@ -100,18 +100,18 @@ void renderMoveBlockAdvance(
   u8* rowWork;
   u8 step;
 
-  drawWork = workRecordCursor1F800044;
+  drawWork = scratchpadWorkPointer;
   step = (u8)((u32)drawWork[0x09] / 2);
   renderSetDrawOrigin(FIELD_REF(s16, drawWork, 0x36),
                 moveBlockAdvanceColumn[step]);
-  incWork = workRecordCursor1F800044;
+  incWork = scratchpadWorkPointer;
   incWork[0x09]++;
-  gateWork = workRecordCursor1F800044;
+  gateWork = scratchpadWorkPointer;
   if (gateWork[0x09] >= 5u) {
     gateWork[0x09] = 0;
-    nextStepWork = workRecordCursor1F800044;
+    nextStepWork = scratchpadWorkPointer;
     nextStepWork[0x02] += 1;
   }
-  rowWork = workRecordCursor1F800044;
+  rowWork = scratchpadWorkPointer;
   renderGridRowPrimitives(FIELD_REF(s16, rowWork, 0x36));
 }

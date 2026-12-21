@@ -1,6 +1,10 @@
-workRecordCursor1F800044 = 0x1F800044;
+scratchpadWorkPointer = 0x1F800044;
+partyWorkRecordTable = 0x80145E90;
 recordGameModeTable = 0x80145E98;
+recordPosXTable = 0x80145EBE;
+recordPosYTable = 0x80145EC0;
 scenarioWindowState = 0x80146865;
+seedFrontendRecord = 0x8015CB18;
 statePublishModeStatus = 0x801F2C5C;
 publishStatusRequestPrimary = 0x801F2CB4;
 publishStatusPrimaryPrimary = 0x801F2DC4;

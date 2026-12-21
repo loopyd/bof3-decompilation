@@ -6,7 +6,7 @@ extern u8 D_8014933A;
  * re-reads it once per access group, re-materializing its address
  * (lui $vN,0x1F80 / lw $vN,68($vN)) for each read, so it is named through this
  * target's map instead of the fixed-address accessor. */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Screen-gradient fill helper, the overlay's own routine at 0x801F5428. Its
  * body splits the packed word it is handed into two five-bit-per-channel
@@ -47,15 +47,15 @@ void renderScreenRampColor(
   s32 level;
   u32 color;
 
-  drawCell = workRecordCursor1F800044;
+  drawCell = scratchpadWorkPointer;
   level = drawCell[9];
   color = 0x10000000u | ((u32)(level / 5 + 6) << 10) |
           ((u32)(level / 5) << 5) | (u32)(5 - (u8)((u32)level / 24));
   D_8014933A = 0;
   fillScreenGradient((s32)color);
-  incCell = workRecordCursor1F800044;
+  incCell = scratchpadWorkPointer;
   incCell[9]++;
-  gateCell = workRecordCursor1F800044;
+  gateCell = scratchpadWorkPointer;
   if (gateCell[9] >= 0x79) {
     D_8014933A = 1;
     gateCell[2]++;

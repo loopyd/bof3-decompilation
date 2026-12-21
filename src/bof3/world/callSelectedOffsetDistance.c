@@ -17,7 +17,7 @@ extern u8* workCounterRecordState;
  * materialised as `lui` plus an offset load for every access, so the source
  * keeps the named-symbol form and re-reads the cell instead of caching it. */
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Per-entry pair of signed byte offsets, twelve entries, at the end of this
  * payload's textbin data blob. */
@@ -79,7 +79,7 @@ extern void selectActiveWorkSequence(u32 arg0);
  * cell address from the constant forced `lui` plus `ori` plus a zero-offset
  * load where the original has the map-bound cell's `lui` plus offset load, and
  * naming that cell through the target's existing 0x1F800044 row
- * (workRecordCursor1F800044) instead restored the offset-load form: 62/70 at
+ * (scratchpadWorkPointer) instead restored the offset-load form: 62/70 at
  * 280 bytes. The tail then measured 69/70 once its re-read record pointer was
  * held in a variable of its own rather than in the entry pointer, because the
  * entry pointer is forced into $a0 at the dispatcher call and one shared
@@ -116,9 +116,9 @@ void callSelectedOffsetDistance(
     value = *(u16*)(record + 0xA) - 2;
   } else {
     if (index == 4) {
-      scratch = workRecordCursor1F800044;
+      scratch = scratchpadWorkPointer;
       distance = sampleMapHeight(*(s32*)(scratch + 0x34), *(s32*)(scratch + 0x38));
-      *(u16*)(workRecordCursor1F800044 + 0x3E) = distance;
+      *(u16*)(scratchpadWorkPointer + 0x3E) = distance;
       selectActiveWorkSequence(0);
     }
     record = workCounterRecordState;

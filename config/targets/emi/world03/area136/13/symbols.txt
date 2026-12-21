@@ -1,4 +1,4 @@
-workRecordCursor1F800044 = 0x1F800044;
+scratchpadWorkPointer = 0x1F800044;
 areaState = 0x80145FD0;
 seedFrontendRecord = 0x8015CB18;
 setEntry13GateClear = 0x801F2C3C;

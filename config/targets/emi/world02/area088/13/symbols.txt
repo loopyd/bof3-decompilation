@@ -1,7 +1,10 @@
+scratchpadVectors = 0x1F800014;
 scratchpadWorkRecord = 0x1F800044;
+mapHeightState = 0x80104001;
 advanceFrontWorkSequence = 0x8014D978;
 applyMainLookupRecord = 0x8014DD3C;
 appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
 readMapCellCode = 0x80166CB0;
 stateClearWorkHead = 0x80196070;
 callStateTable58World = 0x801F2C04;

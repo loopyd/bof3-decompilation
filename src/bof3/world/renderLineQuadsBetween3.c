@@ -6,7 +6,7 @@
  * colour stores between them may alias the cell.
  * @source 0x1F800044 @kind data
  */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 
 /* Shared primitive cursor of the main executable: the draw-mode packet, the
  * flat line and the beam pair of this body are seeded in it.
@@ -32,7 +32,7 @@ extern u8 D_801F4B2E[];
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Shared services of the main executable, outside this overlay's payload. */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 extern void func_801AFE18(void* arg0);
 extern void func_8017AA80(void* arg0);
 extern void func_801AFF04(const void* arg0, void* arg1);
@@ -106,19 +106,19 @@ void renderLineQuadsBetween(
   s32 angle;
 
   SetDrawMode((DR_MODE*)g_PrimCursor, 0, 1, GetTPage(0, 1, 0x3C0, 0), 0);
-  linkGridPrimitive(FIELD_REF(s32, workRecordCursor1F800044, 0xCu),
-                FIELD_REF(s32, workRecordCursor1F800044, 0x10u), 1, 0xC);
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0xCu),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x10u), 1, 0xC);
   func_801AFE18(scratch);
   prim = (LINE_F2*)g_PrimCursor;
   func_8017AA80(prim);
   SetSemiTrans(prim, 0);
   func_801AFF04(point0, &prim->x0);
   func_801AFF04(point1, &prim->x1);
-  prim->r0 = shadeTripleTable[workRecordCursor1F800044[6] * 3];
-  prim->g0 = D_801F4B2D[workRecordCursor1F800044[6] * 3];
-  prim->b0 = D_801F4B2E[workRecordCursor1F800044[6] * 3];
-  linkGridPrimitive(FIELD_REF(s32, workRecordCursor1F800044, 0xCu),
-                FIELD_REF(s32, workRecordCursor1F800044, 0x10u), 1, 0x10);
+  prim->r0 = shadeTripleTable[scratchpadWorkPointer[6] * 3];
+  prim->g0 = D_801F4B2D[scratchpadWorkPointer[6] * 3];
+  prim->b0 = D_801F4B2E[scratchpadWorkPointer[6] * 3];
+  linkGridPrimitive(FIELD_REF(s32, scratchpadWorkPointer, 0xCu),
+                FIELD_REF(s32, scratchpadWorkPointer, 0x10u), 1, 0x10);
   angle = func_8017A138(prim->y1 - prim->y0, prim->x1 - prim->x0);
   size.x = 0x40;
   size.y = 0;

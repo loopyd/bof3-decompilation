@@ -2,7 +2,7 @@
 
 extern u8 D_8014933A; /* @source 0x8014933A @kind data */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 extern void fillScreenGradient(s32 color); /* @source 0x801F5428 */
 extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
@@ -26,7 +26,7 @@ void renderScreenGradientQueue(
   D_8014933A = 0;
   fillScreenGradient(0x10001805);
   if (g_ScenarioProgress == 0x35) {
-    work = workRecordCursor1F800044;
+    work = scratchpadWorkPointer;
     work[2]++;
     queueFrontendCue(0x201);
   }

@@ -7,8 +7,8 @@
  * which projects one three-word point into the vertex pair written through its
  * second argument. Declared with the prototypes this payload's sibling lifters
  * use. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void seedTrianglePrimitive(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 

@@ -2,7 +2,7 @@
 
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 extern u8 D_80144ED8; /* @source 0x80144ED8 @kind data */
-extern u8* workRecordCursor1F800044; /* @source 0x1F800044 @kind data */
+extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern void setSharedFlagBit(void* block, u8 index); /* @source 0x8015B580 */
 extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 extern void func_801F4430(void); /* @source 0x801F4430 */
@@ -44,10 +44,10 @@ void initializeFieldsQueueDraw(void) {
     work[0x0B] = 2;
     *(s32*)(work + 0x34) = (x >> 9) - 0x4000;
     *(s32*)(work + 0x38) = (y >> 9) - 0x4000;
-    tick = workRecordCursor1F800044;
+    tick = scratchpadWorkPointer;
     tick[9] = 0;
     queueFrontendCue(0x204);
-    step = workRecordCursor1F800044;
+    step = scratchpadWorkPointer;
     step[2]++;
     func_801F4430();
   }

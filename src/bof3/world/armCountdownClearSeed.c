@@ -4,7 +4,7 @@
  * address and reloads the pointer after the frame-byte store, so both loads
  * stay in the body. */
 /* @source 0x1F800044 @kind unknown */
-extern u8* workRecordCursor1F800044;
+extern u8* scratchpadWorkPointer;
 /* @source 0x801469E6 @kind unknown */
 extern u16 ringCenterXSeed;
 /* @source 0x801469E8 @kind unknown */
@@ -41,10 +41,10 @@ void armCountdownClearSeed(
   u8* state;
   u16 seed32;
 
-  work = workRecordCursor1F800044;
+  work = scratchpadWorkPointer;
   seed32 = ringTickAccumulator;
   work[9] = 0x14;
-  state = workRecordCursor1F800044;
+  state = scratchpadWorkPointer;
   *(u16*)(work + 0x32) = seed32;
   *(s32*)(state + 0x0C) = 0;
   *(s32*)(state + 0x10) = 0;

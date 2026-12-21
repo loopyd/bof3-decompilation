@@ -17,8 +17,8 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * companion of the rotation pair the sibling fan drawer
  * drawTranslucentGouraudFanOfThirtyTwoTrianglesAroundProjectedWorkRecordPositionAtConvertedExtentTintedByCentreAndRimBytesWorld04Area18813_801F3F30
  * calls for every ring angle. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* 0x8017A97C - packet opener: the sibling fan drawers of this family call it
  * on the primitive cursor before they fill a POLY_G3. */
