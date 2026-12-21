@@ -34,17 +34,25 @@ def _verify_assembly_inputs(root, inputs):
             raise ValueError(f"preservation assembler inspection input changed: {name}")
 
 
-def _assembler_dependencies(
-    root, seeds, source, watch, *, identifiers=None, assembly_names=None
-):
+def _assembler_operands(seeds, source):
     from harness.build.assembler_inputs import inspect_assembler_text
 
-    pending = set()
+    pending, identifiers = set(), set()
     for content in seeds:
         operands, names = inspect_assembler_text(content, source=source)
         pending.update(operands)
-        if assembly_names is not None:
-            assembly_names.update(names)
+        identifiers.update(names)
+    return pending, identifiers
+
+
+def _assembler_dependencies(root, seeds, source, watch):
+    operands, _ = _assembler_operands(seeds, source)
+    return _observe_operands(root, operands, source, watch)
+
+
+def _observe_operands(root, pending, source, watch, *, identifiers=None):
+    from harness.build.assembler_inputs import inspect_assembler_text
+
     seen, inputs = set(), {}
     total = 0
     while pending:
@@ -145,7 +153,7 @@ def _unused_declarations(unit, source_text, lexical):
 _sent_programs: set[str] = set()
 
 
-def _inspect_pool_unit(root, source, preprocess):
+def _inspect_pool_unit(root, source, preprocess, needles):
     """Send each full tool description once per spawned worker."""
     images, descriptions, expanded = _inspect_assembly_unit(
         root, source, preprocess=preprocess
@@ -158,7 +166,22 @@ def _inspect_pool_unit(root, source, preprocess):
         if identity not in _sent_programs:
             fresh[identity] = description
             _sent_programs.add(identity)
-    return images, identities, fresh, expanded
+    operands, assembly_names = _assembler_operands(images, source)
+    if expanded is not None:
+        folded = expanded.casefold()
+        if not any(needle in folded for needle in needles):
+            from harness.build.expansion import attributed_lines
+
+            attributed_lines(root, (), expanded)
+            expanded = ""
+    return (
+        [_digest(image) for image in images],
+        operands,
+        assembly_names,
+        identities,
+        fresh,
+        expanded,
+    )
 
 
 def _expanded_occurrences(source_lines, located, tokens, selected):
@@ -219,10 +242,6 @@ def _assembly_worker(root, request):
     )
 
     def mentions_selection(expanded):
-        if len(needles) <= 32:
-            folded = expanded.casefold()
-            if not any(needle in folded for needle in needles):
-                return False
         return any(map(selected, tokens.findall(expanded)))
 
     def relevant(names):
@@ -291,7 +310,9 @@ def _assembly_worker(root, request):
                         pool = start_pool(jobs)
                     next_sample = index + min(1024, 128 * jobs)
                 watch.add_paths({root / source})
-                future = pool.submit(_inspect_pool_unit, root, source, bool(tokens))
+                future = pool.submit(
+                    _inspect_pool_unit, root, source, bool(tokens), needles
+                )
                 pending.append((source, inputs, future))
                 if len(pending) == 2 * jobs:
                     yield pending.popleft()
@@ -299,7 +320,9 @@ def _assembly_worker(root, request):
 
         with ExitStack() as pools:
             for source, inputs, future in inspections(pools):
-                images, identities, fresh, expanded = future.result()
+                hashes, operands, assembly_names, identities, fresh, expanded = (
+                    future.result()
+                )
                 # Futures are consumed in submission order, including after a
                 # pool resize. A reference must follow its full description.
                 for identity, description in fresh.items():
@@ -323,17 +346,15 @@ def _assembly_worker(root, request):
                 if not programs.keys() >= set(identities):
                     raise ValueError("assembler program description missing")
                 dependency_names = set()
-                assembly_names = set()
-                dependencies = _assembler_dependencies(
+                dependencies = _observe_operands(
                     root,
-                    images,
+                    operands,
                     source,
                     watch,
                     identifiers=dependency_names if tokens else None,
-                    assembly_names=assembly_names if tokens else None,
                 )
                 units[source] = {
-                    "assembly_sha256": [_digest(image) for image in images],
+                    "assembly_sha256": hashes,
                     "inputs": dependencies,
                     "programs": identities,
                 }
