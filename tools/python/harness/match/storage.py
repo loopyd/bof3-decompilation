@@ -1639,7 +1639,14 @@ def is_external_field(manifest, address, read):
 
 
 def capture_data_binding(
-    root: Path, manifest, address: int, spelling: str, read_input, *, manifests=None
+    root: Path,
+    manifest,
+    address: int,
+    spelling: str,
+    read_input,
+    *,
+    manifests=None,
+    word=False,
 ) -> dict:
     """Require finite reviewed storage, an explicit map row, and a current binding."""
     name = map_path(root, manifest.id.value).relative_to(root).as_posix()
@@ -1664,6 +1671,10 @@ def capture_data_binding(
         manifest.load_address,
         origin=manifest.splat,
     )
+    if word:
+        from harness.match.word_views import word_view
+
+        return word_view(manifest, layout, selected[0], rows, bindings, read_input)
     boundary = layout.find_containing_boundary(address)
     if boundary is None and scratchpad_word(address):
         from harness.match.members import scratch_pointer

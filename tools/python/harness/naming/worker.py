@@ -234,6 +234,7 @@ def _capture_view(root, request, generation):
                     row["spelling"],
                     read_storage,
                     manifests=manifests,
+                    word=request.get("word_views", False),
                 )
                 storage = data_bindings[key]
                 if storage.get("kind") == "textbin":
@@ -474,6 +475,17 @@ def _capture_view(root, request, generation):
                         )
                     },
                 )
+                if request.get("word_views"):
+                    for row in request["data_rows"]:
+                        view = data_bindings[f"0x{row['address']:08X}"]
+                        expected = view["consumers"].get(source) == function.address
+                        if expected and (
+                            len(member_inputs["functions"]) != 1
+                            or imports.get(row["spelling"]) != row["address"]
+                        ):
+                            raise ValueError(f"unverified word relocation: {function}")
+                        if not expected and row["spelling"] in imports:
+                            raise ValueError(f"unexpected word relocation: {function}")
                 if imports and not payload["exact_match"]:
                     from harness.match.storage import retained_import_references
 

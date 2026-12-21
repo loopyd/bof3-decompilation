@@ -77,6 +77,7 @@ _CHECKER_INPUTS = (
     "tools/python/harness/domain/claims.py",
     "tools/python/harness/domain/sources.py",
     "tools/python/harness/match/storage.py",
+    "tools/python/harness/match/word_views.py",
     "tools/python/harness/familiars/calls.py",
     "tools/python/harness/domain/psx.py",
     "tools/python/harness/macros/facts.py",
@@ -1119,6 +1120,31 @@ def scan_rename_transaction(
         def read_field(path):
             return _observe(root, path, watch, inputs)
 
+        from harness.match.word_views import word_candidate
+
+        group_owners = {scope[0] for scope in scopes}
+        word_views = any(
+            word_candidate(
+                name,
+                address,
+                {
+                    target
+                    for target, rows in maps.items()
+                    if any(row.name == name for row in rows)
+                },
+                manifests,
+            )
+            for owner, address, name in scopes
+        )
+        if word_views and (
+            len(group_owners) != len(scopes)
+            or len({scope[1:] for scope in scopes}) != 1
+            or any((groups or {}).get(scope) != group_owners for scope in scopes)
+            or anchors
+            or coordinated
+        ):
+            raise ValueError("word views require a complete standalone group")
+        word_storage = {}
         isolated_fields = all(
             name == f"D_{address:08X}"
             and resident_scalar(manifests[target], address, read_field)
@@ -1188,7 +1214,18 @@ def scan_rename_transaction(
             for scope in scopes:
                 if scope[0] == owner:
                     span = layout.find_containing_boundary(scope[1])
-                    if (
+                    if word_views:
+                        word_storage[owner] = capture_data_binding(
+                            root,
+                            manifest,
+                            scope[1],
+                            scope[2],
+                            read_field,
+                            manifests=manifests,
+                            word=True,
+                        )
+                        data_scopes.add(scope)
+                    elif (
                         span
                         and span.kind == "bin"
                         and resident_scalar(manifest, scope[1], read_field)
@@ -1868,6 +1905,10 @@ def scan_rename_transaction(
                             )
                             continue
                     unresolved_sites[target].setdefault(owner, []).append(pc)
+        if word_views:
+            from harness.match.word_views import verify_word_owners
+
+            verify_word_owners(word_storage, maps, scopes[0][1], scopes[0][2])
         # Compiling source cannot classify an original transfer outside every
         # reviewed range. Keep diagnostic scans and read-only anchors complete.
         for scope in scopes:
@@ -1956,17 +1997,21 @@ def scan_rename_transaction(
 
         table_cache = {}
         local_aliases = {}
-        local_data = resolve_data_peers(
-            root,
-            manifests,
-            data_scopes,
-            groups or {},
-            destination_spellings,
-            external_widths,
-            units,
-            owners,
-            local_bindings,
-            read_peer,
+        local_data = (
+            {}
+            if word_views
+            else resolve_data_peers(
+                root,
+                manifests,
+                data_scopes,
+                groups or {},
+                destination_spellings,
+                external_widths,
+                units,
+                owners,
+                local_bindings,
+                read_peer,
+            )
         )
         _verify_manifest_inventory(root, inventory)
         launcher_watch.validate()
@@ -2215,7 +2260,7 @@ def scan_rename_transaction(
             owner = owners[source]
             if owner != scope[0] and scope in data_scopes and scratchpad_word(scope[1]):
                 return False
-            if isolated_fields and owner != scope[0]:
+            if (isolated_fields or word_views) and owner != scope[0]:
                 # The paired census must prove that every other unit is unchanged.
                 return False
             # Both edits must independently prove their own retained boundary,
@@ -2510,7 +2555,7 @@ def scan_rename_transaction(
         watch.validate()
         stage("census_aliases", alias_started)
         local_units = {}
-        if isolated_fields:
+        if isolated_fields or word_views:
             for source, unit in units.items():
                 local_units.setdefault(owners[source], {})[source] = unit
         return {
@@ -2529,7 +2574,9 @@ def scan_rename_transaction(
                         },
                     }
                     for source, row in (
-                        local_units.get(scope[0], {}) if isolated_fields else units
+                        local_units.get(scope[0], {})
+                        if isolated_fields or word_views
+                        else units
                     ).items()
                     if any(
                         matches(name, scope, aliases, source)
@@ -2560,6 +2607,7 @@ def scan_rename_transaction(
                 "owned_sites": original_sites[scope[1]].get(scope[0], []),
                 "local_data": local_data.get(scope, {}),
                 "isolated_fields": isolated_fields,
+                "word_views": word_views,
                 "local_aliases": local_aliases.get(scope, {}),
                 "scope": scope,
                 "spellings": sorted(aliases),
@@ -2730,6 +2778,7 @@ def prospective_view(
     header_discovery=None,
     support_sources=(),
     data_rows=(),
+    word_views=False,
     data_census=False,
     peer_imports=None,
     declaration_only=(),
@@ -2824,6 +2873,7 @@ def prospective_view(
             ):
                 raise ValueError("invalid prospective callsite scope")
             scope["callsites"] = callsites
+        scope["word_views"] = word_views
         scope["data_rows"] = [
             {"address": row["address"], "spelling": row["old"]} for row in data_rows
         ]
@@ -2866,6 +2916,7 @@ def prospective_view(
         scope["changed_support"] = sorted(
             moves.get(name, name) for name in support_sources
         )
+        scope["word_views"] = word_views
         scope["data_rows"] = [
             {"address": row["address"], "spelling": row["new"]} for row in data_rows
         ]

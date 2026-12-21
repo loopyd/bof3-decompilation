@@ -131,9 +131,15 @@ def _inventory(root):
     return tuple(paths), tuple(directories)
 
 
-def _header_binding_address(content: bytes, line: int, name: str) -> int | None:
+def _header_binding_address(
+    content: bytes, line: int, name: str, *, word=False
+) -> int | None:
     """Require a unique, tagged declaration at the attributed header line."""
     text = content.decode()
+    if word:
+        from harness.match.word_views import word_declaration
+
+        return word_declaration(text, name, line=line)
     lexical = mask_c_text(text)
     lines = lexical.splitlines()
     symbol = re.escape(name)
@@ -235,7 +241,10 @@ def unused_header_declarations(
         header, line = site
         if data:
             if any(
-                header_binding(inputs[header], line, name) != census["scope"][1]
+                header_binding(
+                    inputs[header], line, name, word=census.get("word_views", False)
+                )
+                != census["scope"][1]
                 for inputs, name in ((planned.before, old), (planned.after, new))
             ):
                 continue
@@ -774,6 +783,18 @@ def verify_data_expansion(path, pre, post, old, new):
         raise ValueError(f"data expansion changed: {path}")
 
 
+def combined_calls(views):
+    """Keep every destination even when several groups share a caller."""
+    bindings = {}
+    for view in views:
+        for owner, claims in view.get("binding_calls", {}).items():
+            for selector, claim in claims.items():
+                key = owner, selector, claim["destination"]
+                if bindings.setdefault(key, claim) != claim:
+                    raise ValueError(f"conflicting static call claims: {selector}")
+    return bindings
+
+
 def _grouped_pointer_debt(rows, names, groups):
     from .schema import ADDRESS_RE
 
@@ -983,14 +1004,18 @@ def verify_combined_edit(
     data_intents = [row for rows in data_rows.values() for row in rows]
     from harness.domain.psx import scratchpad_word
 
+    word_views = census.get("word_views", False)
     scratch = any(scratchpad_word(row["address"]) for row in data_intents)
     grouped_debt = scratch and any(
         row["old"] != f"D_{row['address']:08X}" for row in data_intents
     )
-    if scratch and (
+    if (scratch or word_views) and (
         len({row["address"] for row in data_intents}) != 1
         or len({row["new"] for row in data_intents}) != 1
-        or (grouped_debt and not _grouped_pointer_debt(data_rows, names, groups))
+        or (
+            (grouped_debt or word_views)
+            and not _grouped_pointer_debt(data_rows, names, groups)
+        )
         or edits
         or planned.moves
         or aliases
@@ -1076,7 +1101,7 @@ def verify_combined_edit(
                     manifests=facts.manifests,
                 )
                 if (
-                    grouped_debt
+                    (grouped_debt or word_views)
                     and owner not in data_rows
                     and data_intents[0]["old"] in bindings
                 ):
@@ -1165,7 +1190,7 @@ def verify_combined_edit(
                             f"unverified destination storage: {owner} {name}"
                         )
                     independent[owner, name] = address
-                if scratch or isolated_fields:
+                if scratch or isolated_fields or word_views:
                     expected = dict(bindings)
                     for row in data_rows.get(owner, ()):
                         if (
@@ -1258,7 +1283,7 @@ def verify_combined_edit(
         _stage("header_discovery", stage_start)
         if headers["inventory"] != inventory:
             raise ValueError("header discovery and foreign census inventories differ")
-        if scratch or isolated_fields:
+        if scratch or isolated_fields or word_views:
             pre, post = (headers["census"][phase] for phase in ("pre", "post"))
             if pre.keys() != post.keys():
                 raise ValueError("data consumer inventory changed")
@@ -1288,7 +1313,9 @@ def verify_combined_edit(
                         or unit["assembly_sha256"] != post[path]["assembly_sha256"]
                         or header not in headers["headers"]
                         or any(
-                            _header_binding_address(view[header], line, name)
+                            _header_binding_address(
+                                view[header], line, name, word=word_views
+                            )
                             != row["address"]
                             for view, name in (
                                 (planned.before, old),
@@ -1315,7 +1342,7 @@ def verify_combined_edit(
         for phase_name, phase in headers["phases"].items():
             for owner, coverage in phase.items():
                 if (
-                    (scratch or isolated_fields)
+                    (scratch or isolated_fields or word_views)
                     and owner not in data_rows
                     and owner not in pointer_peers
                 ):
@@ -1417,6 +1444,8 @@ def verify_combined_edit(
                 if not (direct | expanded) & spellings:
                     continue
                 owner = unit["target"]
+                if word_views and owner not in data_rows:
+                    raise ValueError(f"unreviewed word reference: {owner} {source}")
                 if (scratch or isolated_fields) and owner not in data_rows:
                     continue
                 if isolated_fields and not (direct | expanded) & local_spellings[owner]:
@@ -1520,7 +1549,10 @@ def verify_combined_edit(
                                     f"unplanned data declaration: {header}"
                                 )
                             content = inputs[header]
-                        if header_binding(content, line, binding) != address:
+                        if (
+                            header_binding(content, line, binding, word=word_views)
+                            != address
+                        ):
                             raise ValueError(
                                 f"unverified data declaration: {header}:{line}"
                             )
@@ -1722,6 +1754,7 @@ def verify_combined_edit(
             header_discovery=headers,
             support_sources=support_sources.get(owner, ()),
             data_rows=data_rows.get(owner, ()),
+            word_views=word_views,
             data_census=bool(spellings)
             or owner in pointer_owners
             or owner in prototype_owners,

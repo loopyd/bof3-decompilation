@@ -70,6 +70,7 @@ from .combined import (
 )
 from .evidence import preview_identity
 from .foreign import (
+    combined_calls,
     foreign_census_requirements,
     prepare_foreign_edit,
     unused_header_declarations,
@@ -842,15 +843,15 @@ def _local_same_spelling(
     manifest = load_manifests_for(plan)[owner]
     if plan.source is None:
         from harness.match.storage import independent_data_address, is_external_field
+        from harness.match.word_views import word_candidate
 
-        if (
-            owner in plan.group
-            and is_external_field(
-                plan.manifest, plan.address, lambda path: (root / path).read_bytes()
-            )
-            and is_external_field(
-                manifest, plan.address, lambda path: (root / path).read_bytes()
-            )
+        def read(path):
+            return (root / path).read_bytes()
+
+        if owner in plan.group and (
+            word_candidate(plan.old, plan.address, plan.group, plan.manifests)
+            or is_external_field(plan.manifest, plan.address, read)
+            and is_external_field(manifest, plan.address, read)
         ):
             return any(
                 row.name == plan.old
@@ -952,6 +953,11 @@ def _check_consumers(
     try:
         manifests = load_manifests_for(plan)
         index = census() if census is not None else _census(root, manifests)
+        from harness.match.word_views import missing_word_owners
+
+        if missing := missing_word_owners(plan, index):
+            plan.refuse("data-ownership", f"missing word owners: {sorted(missing)}")
+            return
         coordinated = independent_objects or bool(plan.group and plan.source)
 
         @cache
@@ -2540,7 +2546,13 @@ def _verify_owned_census(
                     boundary is None and is_external_field(manifest, plan.address, read)
                 ):
                     data = capture_data_binding(
-                        root, manifest, plan.address, plan.old, read
+                        root,
+                        manifest,
+                        plan.address,
+                        plan.old,
+                        read,
+                        manifests=plan.manifests,
+                        word=census.get("word_views", False),
                     )
                     retained.update(data["aliases"])
                     if data["kind"] == "scratchpad-pointer":
@@ -3459,18 +3471,6 @@ def _apply_foreign_transaction(
         return _transaction_records(root, plans, group_start), None
 
 
-def _combined_calls(views):
-    """Keep every destination even when several groups share a caller."""
-    bindings = {}
-    for view in views:
-        for owner, claims in view.get("binding_calls", {}).items():
-            for selector, claim in claims.items():
-                key = owner, selector, claim["destination"]
-                if bindings.setdefault(key, claim) != claim:
-                    raise ValueError(f"conflicting static call claims: {selector}")
-    return bindings
-
-
 def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
     """Join owned row edits and candidate foreign spans into one native proof."""
     from harness.domain.functions import parse_function_records
@@ -3650,7 +3650,7 @@ def prepare_combined_plans(root: Path, plans: list[RenamePlan], *, census):
                         f"retained import requires an unchanged caller layout: {owner}"
                     )
     shared = next(iter(census.values()))
-    bindings = _combined_calls(census.values())
+    bindings = combined_calls(census.values())
     stage_start = time.monotonic()
     proof = verify_combined_edit(
         root,
