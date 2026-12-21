@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Shared projection helpers of the main executable, declared the way the
  * exact neighbours renderSemiTransparentQuad and projectSpriteEffect declare

@@ -8,7 +8,7 @@ extern u16 D_80010004; /* @source 0x80010004 @kind unknown */
 void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 
 /* Shared main-executable text and texture submitter at 0x8014F800. */
-void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 */
 
 /* @source 0x801F40C4
  * @behavior Returns immediately unless the shared display-enable byte at

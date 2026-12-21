@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 @kind function */
 
 /* Semi-transparent sprite emitter of this target at 0x801F3A10: it selects its
  * draw mode, queues one SPRT from its own four-byte entry table and sizes it

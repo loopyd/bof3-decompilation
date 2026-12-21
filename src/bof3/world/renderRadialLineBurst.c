@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void stampPrimitiveHeader(void* arg0);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+void stampPrimitiveHeader(void* arg0); /* @source 0x8017AA94 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 void renderRadialCircleOutline(u8* point);
 
 /* @source 0x801F31C8

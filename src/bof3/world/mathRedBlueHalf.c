@@ -3,7 +3,7 @@
 /* Resident flag tester of the shared flag bank: returns nonzero when the flag
  * number passed as its second argument reads set in the bank at the address
  * passed as its first, the same shape its exact callers in this tree use. */
-s32 testSharedFlagBit(u32 bank, s32 flag);
+s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 
 /* Shared work-area reset clearWorkFlags in emi/etc/game/00: zeroes work-object
  * bytes 0x00-0x04 and so returns the overlay to work state 0. */

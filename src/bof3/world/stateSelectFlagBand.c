@@ -27,7 +27,7 @@ extern u8 scenarioFlagBankTable[]; /* @source 0x80144E88 @kind data */
 
 /* Shared flag tester of the main executable: first argument is a flag record
  * base, second is the flag id, answer nonzero when the flag reads set. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Shared marker queue of the main executable: x, y and size of one queued
  * shared UI element. */

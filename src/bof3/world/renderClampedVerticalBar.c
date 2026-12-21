@@ -2,7 +2,7 @@
 #include "gpu/prim.h"
 
 void func_8017A9A4(void* arg0);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F38A0
  * @behavior Draws one work record of the 0xE-stride record table at 0x800E4800

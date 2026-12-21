@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* One 8-byte screen-projected point of the address-taken local workspace this
  * drawer keeps on its frame: the shared projector func_801AFF04 writes the
@@ -24,8 +25,8 @@ typedef struct World01Area047ScreenPoint {
  * addresses. */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F2F60
  * @behavior Per-frame effect step for one 0x18-byte work record of this

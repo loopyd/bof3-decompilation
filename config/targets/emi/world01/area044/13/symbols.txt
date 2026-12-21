@@ -1,3 +1,15 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+exeFlagBank = 0x80144F28;
+partyWorkRecordTable = 0x80145E90;
+workDistanceState = 0x80147A96;
+basePointYState = 0x80147B28;
+clearSharedFlagBit = 0x8015B5A8;
+testSharedFlagBit = 0x8015B5D4;
+releaseFrontendOverlay = 0x8015C058;
+queueFrontendCue = 0x8015DF18;
+routeOffsetXTable = 0x80181B94;
+routeOffsetYTable = 0x80181B98;
 setupTaskFacing = 0x801F2CB0;
 queueTaskFacingMarkers = 0x801F2DF4;
 armTaskRecordVariant = 0x801F318C;

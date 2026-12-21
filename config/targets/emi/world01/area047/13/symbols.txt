@@ -1,4 +1,16 @@
+scratchpadVectors = 0x1F800014;
 scratchWorkCursor = 0x1F800044;
+recordTable = 0x80143FC8;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+sharedPositionDepthState = 0x80145ECC;
+workRotationMatrix = 0x801492E8;
+renderPairXState = 0x80149308;
+appendRenderPrim = 0x8014E5A0;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
+findFreeRecord = 0x8019601C;
 callWorkStepTable = 0x801F2C04;
 armWorkAdvanceState = 0x801F2C48;
 tickCountdownClearTable = 0x801F2C6C;

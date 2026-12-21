@@ -7,7 +7,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Base of the shared main-RAM flag bank probed by the flag tester. */
 extern u8 D_80144EA0; /* @source 0x80144EA0 @kind unknown */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Local polygon helper that emits the four texture-mapped quads of the work
  * record's position band. */

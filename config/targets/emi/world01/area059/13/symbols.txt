@@ -1,4 +1,7 @@
+sampleMapHeight = 0x8015477C;
+submitBattleRecord = 0x80196718;
 resolveFrontSelection = 0x8019FA28;
+handlerIndexState = 0x801D4286;
 stateModeGateElse2 = 0x801F2C04;
 setHandlerIndex3Gate = 0x801F2C48;
 setHandlerIndex5Gate = 0x801F2C78;

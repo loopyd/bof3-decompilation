@@ -3,15 +3,15 @@
 /* Front-end record table of the shared main-executable data segment: 0x74-byte
  * rows based at 0x80143FC8. The allocator below answers the index of the next
  * free row, or 0xFF when every row is occupied. */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 
 /* Shared front-end record allocator: it answers the index of the next free
  * 0x74-byte row at 0x80143FC8, or 0xFF when the table is full. */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Shared distance helper: it takes the 16.16 word pair (x, y) and answers
  * their distance as a word. */
-s32 sampleMapHeight(s32 x, s32 y);
+s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* @source 0x801F431C
  * @behavior Claims one front-end record and seeds it at a fixed position. The

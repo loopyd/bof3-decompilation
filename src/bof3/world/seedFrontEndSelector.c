@@ -21,7 +21,7 @@ extern u8 effectRowGridSamples[]; /* @source 0x80144004 @kind unknown */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F2E28
  * @behavior Overlay spawn step: claims one front-end record through the shared

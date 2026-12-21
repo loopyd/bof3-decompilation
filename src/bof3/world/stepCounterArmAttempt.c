@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u16 GAME_FRONT_PAD_STATE;
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 extern u16 D_801F4E04;
 extern u8 D_801F4E0C;
 

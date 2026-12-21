@@ -7,21 +7,21 @@
  * keeps its own address-derived symbol: row byte 0 is the occupancy flag at
  * 0x80143FC8, row byte 5 the handler selector at 0x80143FCD and row byte 9 the
  * anchored byte at 0x80143FD1. */
-extern u8 recordTable[];
-extern u8 frontEntryHandlerState[];
-extern u8 frontEntryValueTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
 
 /* Work-entity cursor of the shared main executable: it holds the address of the
  * selected entry of the entity table at 0x80146888. The fallback arm lowers the
  * unsigned halfword at +0x7E of that entry, whose role no reviewed record
  * establishes, so the offset stays anchored. */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 
 /* Record allocator of the shared main executable, outside this payload: it
  * answers the index of the next free 0x74-byte row of the front-end record
  * table, or 0xFF when every row is occupied. This body masks the answer to a
  * byte itself, so the byte-wide return type rides on the caller's own andi. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F2D54
  * @behavior Overlay record claim: asks the shared allocator findFreeRecord for a

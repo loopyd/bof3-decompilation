@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s8 D_801490C7;
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 extern u16 D_801490A8;
 
 /* @source 0x801F2C04

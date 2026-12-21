@@ -14,7 +14,7 @@
  * that scale. */
 
 /* @source 0x80146250 @kind unknown */
-extern u8* publishedWorkRecordState;
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
 /* @source 0x1F800044 @kind data */
 extern u8* D_1F800044;
 

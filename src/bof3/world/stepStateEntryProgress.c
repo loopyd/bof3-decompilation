@@ -14,7 +14,7 @@ extern u8 fairyProgress;
  * @source 0x80146865 @kind unknown */
 extern u8 scenarioWindowState;
 
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F2C04

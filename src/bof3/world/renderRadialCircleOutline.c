@@ -3,8 +3,8 @@
 
 extern s32 D_801F53A0; /* @source 0x801F53A0 @kind data */
 extern s32 D_801F53A4; /* @source 0x801F53A4 @kind data */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void prepareCursorPrimitive(TILE_1* arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+void prepareCursorPrimitive(TILE_1* arg0); /* @source 0x8017AA30 */
 s32 func_801786E8(s32 arg0);
 
 /* @source 0x801F3394

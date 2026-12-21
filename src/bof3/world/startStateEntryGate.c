@@ -18,8 +18,8 @@ extern u8 scenarioWindowState;
  * @source 0x80146870 @kind bss */
 extern s8 scenarioState;
 
-u32 querySharedSelector(u32 arg0);
-void startFrontendSession(void);
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2CE4
  * @behavior Overlay gate that starts the shared state entry 0xB. It rejects a

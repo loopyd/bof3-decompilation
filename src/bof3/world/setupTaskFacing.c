@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80143F03;
-extern u8 exeFlagBank[];
+extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80147ACC;
@@ -14,14 +14,14 @@ extern u16 D_80147A8C;
 extern u16 D_80147A8E;
 extern u16 D_80147A90;
 extern u16 D_80147A92;
-extern u16 workDistanceState;
+extern u16 workDistanceState; /* @source 0x80147A96 */
 extern u16 D_80147B24;
 extern u16 D_80147B26;
-extern u16 basePointYState;
+extern u16 basePointYState; /* @source 0x80147B28 */
 extern u16 D_80147B2A;
 extern u16 D_80147B2E;
 
-void clearSharedFlagBit(u32 arg0, s32 arg1);
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
 void queueTaskFacingMarkers(void);
 
 /* @source 0x801F2CB0

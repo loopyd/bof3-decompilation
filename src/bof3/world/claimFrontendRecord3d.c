@@ -2,12 +2,12 @@
 
 /* Shared free-record selector outside this payload. The body only calls it, so
  * the generated undefined_funcs_auto.txt row keeps the address-anchored name. */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Base of the shared 0x74-byte front-end record table outside this payload; the
  * body loads it as a constant address, so the generated undefined_syms_auto.txt
  * row covers it and no map row is owed. */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 
 /* @source 0x801F396C
  * @behavior Asks the shared free-record selector findFreeRecord for an index,

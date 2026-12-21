@@ -5,10 +5,10 @@ extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
 extern u16 D_801F5678[];
 extern u32 D_8014686C;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void queueFrontendCue(u16 arg0);
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F3B48
  * @behavior Overlay status setter with one activation sequence. It indexes the

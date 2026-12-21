@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s32 scenarioBandBoundTable;
+extern s32 scenarioBandBoundTable; /* @source 0x801468BC */
 
 /* @source 0x801F4424
  * @behavior Decrements the shared 32-bit work counter at 0x801468BC by 0x800

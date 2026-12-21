@@ -21,8 +21,8 @@ extern s16 sharedScrollXState[]; /* @source 0x80145EC6 @kind data */
 extern s16 sharedScrollYState;   /* @source 0x80145ECA @kind data */
 
 /* Resident front-end cue routine and the two-argument cue routine. */
-void queueFrontendCue(u16 arg0);
-void activateCellPrimitives(s32 arg0, s32 arg1);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
+void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 
 /* @source 0x801F3200
  * @behavior Stores the no-gate sentinel 0xFFFF into the shared gate-status

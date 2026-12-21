@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* D_1F800044;
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 

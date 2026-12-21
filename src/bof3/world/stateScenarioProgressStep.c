@@ -8,12 +8,12 @@ extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 extern u8 itemNameStrings[]; /* @source 0x801490D8 @kind data */
 extern u8 itemNameTerminator; /* @source 0x801490E4 @kind data */
 
-extern void queueFrontendCue(u16 cue);
-extern u8* getEquipRecordBase(s32 arg0, u8 arg1);
-extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-extern void playMainCue(u32 arg0);
-extern void setSharedFlagBit(void* flag_bank, u8 bit_index);
-extern void releaseFrontendOverlay(void);
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
+extern u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
+extern void playMainCue(u32 arg0); /* @source 0x80150284 */
+extern void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
+extern void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F2C7C
  * @behavior Three-stage handler on the shared state byte fairyProgress, which is

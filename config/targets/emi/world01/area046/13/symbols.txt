@@ -1,3 +1,10 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+scenarioWindowState = 0x80146865;
+scenarioState = 0x80146870;
+releaseFrontendOverlay = 0x8015C058;
+startFrontendSession = 0x8015C088;
+querySharedSelector = 0x80166140;
 stepStateEntryProgress = 0x801F2C04;
 startStateEntryGate = 0x801F2CE4;
 callResetSelectorInitial = 0x801F2D88;

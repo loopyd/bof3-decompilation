@@ -13,7 +13,7 @@ extern u8 D_801F4060[]; /* @source 0x801F4060 @kind table */
  * halfword +0x2E = arg3 and halfword +0x30 = arg4 before returning that index,
  * or returns 0xFF without touching the table when it is full.
  */
-u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4);
+u8 seedFrontendRecord(s32 arg0, s32 arg1, u8 arg2, s16 arg3, s16 arg4); /* @source 0x8015CB18 */
 
 /* @source 0x801F3A18
  * @behavior Publishes the second shared work base D_80145FD0 as the scratchpad

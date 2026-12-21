@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80144F5B;
-extern u8 scenarioWindowState;
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 
 /* @source 0x801F33A0
  * @behavior When the byte at 0x80144F5B reads 4, stores the constant 1 into

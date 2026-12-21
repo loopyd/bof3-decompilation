@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 typedef struct RadialFanScreenPoint {
   u16 x;
@@ -25,12 +26,12 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
 
 /* Shared rotation pair of the main executable: 12-bit angle samples in the
  * fixed-point scale the >> 12 products below divide out. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared primitive opener of the main executable: seeds the cursor primitive
  * as a POLY_G3 before this body fills its three vertices. */
-void seedTrianglePrimitive(void* arg0);
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* @source 0x801F2DB4
  * @behavior Translucent Gouraud triangle fan of this overlay: fills its

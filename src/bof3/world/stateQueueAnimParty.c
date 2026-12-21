@@ -12,9 +12,9 @@ extern u8 D_80146875;
 extern u8 g_ScenarioProgress;
 /* @source 0x80143FC8 */
 extern u8 recordTable[];
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 void func_801A4BC0(s16 x, s16 y, u32 size);
 
 /* @source 0x801F360C

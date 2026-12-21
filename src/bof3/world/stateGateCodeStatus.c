@@ -18,7 +18,7 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
 
 /* Main-exe setter: the helper group, the new value, 1 and 0. Its result is
  * discarded here. */
-extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 
 /* @source 0x801F3BCC
  * @behavior Overlay status selector driven by the shared gate byte areaMode and

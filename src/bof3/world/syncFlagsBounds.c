@@ -13,7 +13,7 @@ extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
 extern u8 D_801F5C0C[]; /* @source 0x801F5C0C @kind table */
 extern u8 D_801F5C0D[]; /* @source 0x801F5C0D @kind table */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 u32 func_8014D8D4(u8 arg0);
 extern u8 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
 void func_801C2538(void);

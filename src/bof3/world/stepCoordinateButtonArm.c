@@ -9,7 +9,7 @@ extern u16 D_801F4E14; /* @source 0x801F4E14 @kind unknown */
 
 /* Shared main-executable cue dispatcher: walks the cue id in its only
  * argument. Its body is not part of this target. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F30B0
  * @behavior Overlay pan step, entry 11 of the local state table based at

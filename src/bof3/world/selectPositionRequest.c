@@ -33,10 +33,10 @@ extern s16 sharedScrollXState[];
 /* @source 0x80145ECA @kind unknown */
 extern s16 sharedScrollYState;
 
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
-void startFrontendAction(s32 arg0);
-u8* getEquipRecordBase(s32 arg0, u8 arg1);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 
 /* @source 0x801F2C38

@@ -1,15 +1,15 @@
 #include "bof3/bof3.h"
 
-extern u8 uiMode;
-extern s8 fairyProgress;
-extern u8 exeFlagBank[];
+extern u8 uiMode; /* @source 0x801448EB */
+extern s8 fairyProgress; /* @source 0x801448EC */
+extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 extern u8 D_80146867;
 extern u8 D_80147A61;
 extern u8 D_80147AF9;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void releaseFrontendOverlay(void);
-void queueFrontendCue(u16 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 void queueTaskFacingMarkers(void);
 void armTaskRecordVariant(u8 index, u8 level);
 

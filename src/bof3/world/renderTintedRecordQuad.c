@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 void func_801AFF04(const void *arg0, void *arg1);
 void func_801AFFD8(const void *arg0, void *arg1, void *arg2);

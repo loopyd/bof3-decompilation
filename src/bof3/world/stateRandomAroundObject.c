@@ -9,8 +9,8 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared angular helpers: mathCosineFixed and mathSineFixed return the
  * 12-bit-scaled sine and cosine of a column angle handed in as $a0. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* @source 0x801F3D54
  * @behavior Seeds one 0xE-byte work record - the record kind the overlay's own

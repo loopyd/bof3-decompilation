@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 frontSelectionState;
+extern u8 frontSelectionState; /* @source 0x80145029 */
 
 void func_80161D20(s32 arg0);
 

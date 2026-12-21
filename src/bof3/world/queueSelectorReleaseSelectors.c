@@ -17,7 +17,7 @@ extern u8 uiMode; /* @source 0x801448EB @kind unknown */
 extern u8 D_8014686B; /* @source 0x8014686B @kind unknown */
 
 /* Shared overlay release helper of the resident executable at 0x8015C058. */
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* Shared cue helper of the resident executable at 0x801BE1B0; the reviewed
  * front-end dispatchers pass one small cue id in the argument word. */

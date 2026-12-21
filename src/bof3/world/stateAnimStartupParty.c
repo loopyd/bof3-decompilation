@@ -16,7 +16,7 @@ extern s8 D_80146874;
 /* @source 0x80146875 @kind unknown */
 extern u8 D_80146875;
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F451C
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record

@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern s32 routeOffsetXTable[];
-extern s32 routeOffsetYTable[];
-extern u8 partyWorkRecordTable[];
+extern s32 routeOffsetXTable[]; /* @source 0x80181B94 */
+extern s32 routeOffsetYTable[]; /* @source 0x80181B98 */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 */
 extern u8 D_80146254;
 extern u8 D_80147A61[];
 extern u8 D_80147A64[];

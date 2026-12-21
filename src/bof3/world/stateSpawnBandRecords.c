@@ -25,9 +25,9 @@ extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC @kind unknown */
 extern u8 effectGridYCoordinates[]; /* @source 0x80144000 @kind unknown */
 extern u8 effectRowGridSamples[]; /* @source 0x80144004 @kind unknown */
 
-s32 testSharedFlagBit(u32 bank, s32 flag);
-void queueFrontendCue(u16 cue);
-u8 findFreeRecord(void);
+s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
+u8 findFreeRecord(void); /* @source 0x8019601C */
 extern void renderShadedBandQuads(s32 shade, s32 arg1); /* @source 0x80117E78 */
 
 /* @source 0x80117C58

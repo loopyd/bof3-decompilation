@@ -1,5 +1,6 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* Shared graphics-mode probe; the shipped PsyQ headers omit its prototype. */
 s32 GetGraphType(void);

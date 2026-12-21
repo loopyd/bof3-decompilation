@@ -1,2 +1,6 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+fairySlotIndexState = 0x801448ED;
+startFrontendSession = 0x8015C088;
 setupFrontendStateRow = 0x801F2C04;
 D_801F2C44 = 0x801F2C44;

@@ -4,10 +4,10 @@
  * every call site in this body materializes it as `lui $a0,0x8014` /
  * `addiu $a0,$a0,0x4F28`, so the bank is addressed as a fixed cell and the
  * index arrives in $a1. */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F346C
  * @behavior Overlay rendezvous step entered by the loader: sets flag 0x6E of

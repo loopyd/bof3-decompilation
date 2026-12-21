@@ -15,7 +15,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte row
  * at 0x80143FC8, or 0xFF when the table is full. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F3F00
  * @behavior Seeds one claimed front-end record from the current work position:

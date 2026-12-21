@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
-extern u16 GAME_FRONT_PAD_STATE;
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 extern u16 D_801F4E04;
 extern u8 D_801F4E00;
 extern u8 D_801F4E0C;
-extern u32 scenarioWindowState;
+extern u32 scenarioWindowState; /* @source 0x80146865 */
 
 /* @source 0x801F3578
  * @behavior Overlay step: counts this overlay's gate byte D_801F4E00 down by

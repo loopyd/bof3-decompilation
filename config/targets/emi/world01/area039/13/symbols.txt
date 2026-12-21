@@ -1,3 +1,11 @@
+recordTable = 0x80143FC8;
+frontEntryHandlerState = 0x80143FCD;
+frontEntryValueTable = 0x80143FD1;
+frontSelectionState = 0x80145029;
+scenarioWindowState = 0x80146865;
+workRecordCursorState = 0x80146884;
+activateFrontendSelection = 0x80161C20;
+findFreeRecord = 0x8019601C;
 callWorkHandlerTable = 0x801F2C04;
 stateArmWorkPhase40 = 0x801F2C48;
 stepWorkPhaseTable = 0x801F2C88;

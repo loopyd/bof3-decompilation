@@ -17,7 +17,7 @@ extern s16 sharedScrollXState[]; /* @source 0x80145EC6 @kind data */
 extern s16 sharedScrollYState;   /* @source 0x80145ECA @kind data */
 
 /* Resident two-argument front-end request routine. */
-void activateCellPrimitives(s32 arg0, s32 arg1);
+void activateCellPrimitives(s32 arg0, s32 arg1); /* @source 0x8015507C */
 
 /* @source 0x801F3194
  * @behavior Entry 13 of the area056/13 overlay step table at 0x801F3804. It

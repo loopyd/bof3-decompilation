@@ -1,4 +1,6 @@
 workCursorPointer = 0x1F800044;
+workRecordCursorState = 0x80146884;
+sampleMapHeight = 0x8015477C;
 submitGatedSlot = 0x801F2C04;
 copyPositionDistance = 0x801F2C7C;
 selectGatedStatus = 0x801F2CD8;

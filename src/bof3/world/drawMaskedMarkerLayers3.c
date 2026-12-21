@@ -17,7 +17,7 @@ extern u8 D_80145024; /* @source 0x80145024 @kind unknown */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind bss */
 extern const DrawMaskedMarkerLayerEntry D_801F53CC[]; /* @source 0x801F53CC @kind unknown */
 
-void appendRenderPrim(u8 arg0, u8 arg1);
+void appendRenderPrim(u8 arg0, u8 arg1); /* @source 0x8014E5A0 */
 void emitSemiTransparentSprite(s16 arg0, s16 arg1, u8 arg2);
 void renderAnchorQuadPanel(s16 arg0, s16 arg1);
 u8 func_801B6610(s16 arg0, s16 arg1);

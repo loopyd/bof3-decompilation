@@ -4,8 +4,8 @@
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 *workRecordCursor;     /* @source 0x801181DC @kind data */
 
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 typedef struct {
   u8 claim;
