@@ -40,6 +40,14 @@ pub(crate) fn region(
 
 pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record>> {
     let (hash, request) = match (parent.source.as_str(), parent.entry) {
+        ("BIN/ETC/DEMO.EMI", Some(7)) => {
+            if crate::digest::sha256_hex(crate::area::bytes(source, 0, 512)?)
+                != crate::title::LOGO_ROW
+            {
+                return Err(invalid());
+            }
+            return Ok(Vec::new());
+        }
         ("BIN/ETC/GAME.EMI", Some(1)) => (TITLE, "0x801D0C90:slot-607-DEMO"),
         ("BIN/SCENARIO/SCENA16.EMI", Some(0)) => (ATTRACT, "GAME#1@0x801D0EC0:slot-677-after-idle"),
         ("BIN/BATTLE/BATL_OVR.EMI", Some(0)) => (OVER, "BATTLE#3@0x801D6C54:slot-2-BATL_OVR"),

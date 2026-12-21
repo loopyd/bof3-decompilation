@@ -698,6 +698,6 @@ pub(crate) fn lower_pages(resources: &mut [Resource], records: &mut [Record]) ->
     }
     let r = &mut resources[original];
     Dependency::resolve(&mut r.dependencies, staged, &r.id)?;
-    r.findings = vec![STAGE.into(), SCROLL.into()];
+    r.findings.extend([STAGE.to_owned(), SCROLL.to_owned()]);
     Ok(())
 }

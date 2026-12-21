@@ -375,7 +375,13 @@ const ATLASES: &[Atlas] = &[
         categories: &["system-screen"],
         content: "BREATH OF FIRE logo raster",
         consumer: None,
-        palettes: &[],
+        palettes: &[PaletteBinding {
+            entry: 13,
+            bits: 8,
+            first_words: &[0],
+            sha256: crate::title::LOGO_ROW,
+            selection: crate::title::STORED,
+        }],
     },
     Atlas {
         source: "BIN/ETC/ENDKANJI.EMI",

@@ -507,6 +507,7 @@ pub(crate) fn qualify(resources: &mut [Resource], records: &mut [Record]) -> Res
     let base = entry(resources, FIRST, 8)?;
     let mut pages = Pages::new(&[])?;
     install(&mut pages, resources, FIRST)?;
+    stored_logos(resources, &pages, &slus)?;
     install(&mut pages, resources, DEMO)?;
     labels(resources, records, &pages)?;
     if pages.active(0x7800, 256) != Some(base)
@@ -641,4 +642,97 @@ pub(crate) fn qualify(resources: &mut [Resource], records: &mut [Record]) -> Res
         &script.id,
     )?;
     Dependency::resolve(&mut resources[code].dependencies, uses, &consumer)
+}
+
+pub(crate) const LOGO_ROW: &str =
+    "54a7ea6d69ff675bf1e07ba1fcd488e44ebcb50c9ad945bf1068abd43791269a";
+pub(crate) const STORED: &str = "FIRST#12 and AREA024#9 match DEMO#3. FIRST#13 row 506 matches DEMO#7 row 484. Use this pairing for a stored-image preview. The title reads DEMO at X=576 with rows 484 and 491.";
+const PRELOAD: &str = "SLUS 0x8014EAB4..0x8014EC20 loads FIRST and stages row 506. GAME#1 state zero calls 0x801D0C90. The completed DEMO#5 replaces (832,256) before selectors 4/5 or 15/16 draw. A skipped request leaves the incoming bytes without a title draw.";
+const MINE_COPY: &str = "GAME 0x8019FB84..0x8019FBFC requests 683+24 on a change. AREA024 writes no row 506. Its FT4 at 0x801F2E18 uses X=704, Y=256. The modes at 0x801F3D7C and 0x801F3F50 precede an untextured triangle and line. SCENA16 never selects AREA024. Keep the stored copy independent.";
+const MINES: &str = "BIN/WORLD00/AREA024.EMI";
+
+fn stored_logos(resources: &mut [Resource], boot: &Pages, slus: &str) -> Result<()> {
+    use crate::residency::Load;
+    let first = entry(resources, FIRST, 12)?;
+    let bank = entry(resources, FIRST, 13)?;
+    let mine = entry(resources, MINES, 9)?;
+    let game = entry(resources, GAME, 0)?;
+    let control = entry(resources, MINES, 14)?;
+    let title = entry(resources, DEMO, 3)?;
+    let labels = entry(resources, DEMO, 5)?;
+    let colors = entry(resources, DEMO, 7)?;
+    if boot.page(0x9d) != Some(first)
+        || boot.active(0x7e80, 256) != Some(bank)
+        || resources[bank].sha256 != LOGO_ROW
+    {
+        return Err(invalid());
+    }
+    let mut pages = boot.clone();
+    install(&mut pages, resources, DEMO)?;
+    if pages.page(0xb9) != Some(title)
+        || pages.page(0xd9) != Some(title)
+        || pages.page(0x9d) != Some(labels)
+        || pages.active(0x7900, 256) != Some(colors)
+        || pages.active(0x7ac0, 256) != Some(colors)
+    {
+        return Err(invalid());
+    }
+    let mut field = pages.clone();
+    install(&mut field, resources, MINES)?;
+    if field.page(0x9d) != Some(mine)
+        || field.page(0x3b) != Some(entry(resources, MINES, 7)?)
+        || field.active(0x7e80, 256) != Some(bank)
+    {
+        return Err(invalid());
+    }
+    for (before, next) in [(boot, labels), (&pages, mine)] {
+        for mode in [
+            Load::Bypassed,
+            Load::AudioOnly,
+            Load::Interrupted,
+            Load::Completed,
+        ] {
+            let mut branch = before.clone();
+            branch.install(next, &resources[next], mode)?;
+            let expected = match mode {
+                Load::Completed => Some(next),
+                Load::Interrupted => None,
+                _ => before.page(0x9d),
+            };
+            if branch.page(0x9d) != expected
+                || branch.active(0x7e80, 256) != before.active(0x7e80, 256)
+            {
+                return Err(invalid());
+            }
+        }
+    }
+    for (i, slot, request, owner, why) in [
+        (first, 609, slus.to_string(), labels, PRELOAD),
+        (mine, 707, resources[game].id.clone(), control, MINE_COPY),
+    ] {
+        if resources[i].sha256 != resources[title].sha256
+            || resources[i]
+                .transfer
+                .as_ref()
+                .is_none_or(|t| t.slot != slot)
+        {
+            return Err(invalid());
+        }
+        let links = vec![
+            Dependency::verified("archive-request", &request, why),
+            Dependency::verified("texture-page", &resources[owner].id, why),
+            Dependency::verified("palette", &resources[bank].id, STORED),
+            Dependency::verified("stored-layout", &resources[title].id, STORED),
+        ];
+        let r = &mut resources[i];
+        Dependency::resolve(&mut r.dependencies, links, &r.id)?;
+        r.findings = vec![STORED.into(), why.into()];
+        let stored = r.id.clone();
+        let palette = &mut resources[bank];
+        palette.uses.push(stored);
+        palette.uses.sort();
+        palette.uses.dedup();
+    }
+    resources[bank].findings.push(STORED.into());
+    Ok(())
 }
