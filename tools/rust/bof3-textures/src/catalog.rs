@@ -163,6 +163,8 @@ pub struct Resource {
     pub sprite_bank: Option<sprite_bank::Info>,
     pub stream_request: Option<stream_family::Request>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub stream: Option<crate::streams::Inventory>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub battle_request: Option<crate::battle::Request>,
     pub resident_animation: Option<resident::Info>,
     pub area_surface: Option<area::Info>,
@@ -267,6 +269,7 @@ pub fn interpretation_hash() -> String {
             include_str!("environment.rs"),
             include_str!("world.rs"),
             include_str!("media.rs"),
+            include_str!("streams.rs"),
             include_str!("save_icon.rs"),
             include_str!("ranges/mod.rs"),
             include_str!("ranges/api.rs"),
@@ -405,6 +408,7 @@ pub fn build_from(
                     bank: None,
                     sprite_bank: None,
                     stream_request: None,
+                    stream: None,
                     battle_request: None,
                     resident_animation: None,
                     area_surface: None,
@@ -945,6 +949,7 @@ pub fn build_from(
                 bank: None,
                 sprite_bank: None,
                 stream_request: None,
+                stream: None,
                 battle_request: None,
                 resident_animation: None,
                 area_surface: None,
@@ -953,7 +958,7 @@ pub fn build_from(
                 save_icon: None,
                 findings,
             };
-            crate::media::annotate(&mut resource);
+            crate::streams::annotate(&mut resource, &bytes)?;
             records.extend(crate::lookup::party_actions(&mut resource, &bytes)?);
             if input.is_tree && file.path == sources::RELEASE {
                 executable = Some(bytes);
@@ -963,6 +968,7 @@ pub fn build_from(
     }
     if let Some(executable) = executable {
         crate::loader::bind(&executable, &input.files, &mut resources)?;
+        crate::streams::qualify(&mut resources, &executable)?;
         crate::font::validate(&executable)?;
     }
     crate::interface::annotate(&mut resources)?;

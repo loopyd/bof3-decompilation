@@ -110,8 +110,20 @@ fn physical(index: &Index) -> Value {
             "source":"docs/specs/bof3-eu/02-disc-emi-containers.md",
             "matching_names":named,"matching_entry_lengths":frames,
             "disposition":if named==0 && frames==0 {"absent-as-described"} else {"unresolved"},
-            "scope":"Qualified US inventory only. Embedded, compressed and runtime-generated warnings require separate consumer evidence."
+            "scope":"SYSTEM.CNF starts SLUS. The initial path calls LOGO.EXE, clears VRAM, then requests FIRST, GAME and DEMO. Reset resumes at FIRST. The US loader and draw paths contain no WARNING.EMI request.",
+            "boot_evidence":["SLUS 0x8014AAC8, 0x8014AEE0, 0x8014EAB4 and 0x8014EC64","LOGO 0x801CEDFC","GAME#1 0x801D0C04 and 0x801D0CA0"]
         });
+        report["streams"] = Value::Array(
+            index
+                .resources
+                .iter()
+                .filter_map(|r| {
+                    r.stream
+                        .as_ref()
+                        .map(|s| json!({"source":r.source,"sector_size":2336,"inventory":s}))
+                })
+                .collect(),
+        );
     }
     report
 }

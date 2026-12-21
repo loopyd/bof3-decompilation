@@ -537,10 +537,11 @@ bit and use the exact word representation. A 16-bit view of an upload
 alone does not establish that the game draws it as direct color.
 Streamed video stays with the media tool.
 
-The US inventory lacks the European `WARNING.EMI` file and an EMI entry
-matching its raw 320×240 layout. The full coverage report records this in
-`physical.regional_screen_check`. Embedded, compressed or generated screens
-need their own evidence. The US mappings do not apply to other releases.
+The US boot path starts SLUS and plays CAPCOM30 through LOGO.EXE.
+After clearing VRAM it requests FIRST, GAME and DEMO. Reset returns
+to FIRST. These paths have no warning draw. The US inventory lacks
+the European `WARNING.EMI` file and any entry matching its raw 320×240
+layout. See `physical.regional_screen_check` in the coverage report.
 
 START entry 9 and SHOP entry 8 contain separate copies of the save icon
 producer. In each package, edit the three `save-frame-N.png` index planes

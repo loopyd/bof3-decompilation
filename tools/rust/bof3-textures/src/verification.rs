@@ -30,9 +30,15 @@ enum Content {
         Vec<sprite_bank::SelectionEdit>,
     ),
     DecodedBank(Vec<u8>),
+    Stream(crate::streams::Inventory),
 }
 
 fn content(resource: &Resource, bytes: &[u8]) -> Result<Option<Content>> {
+    if resource.stream.is_some() {
+        return crate::streams::Inventory::read(&resource.source, bytes)
+            .map(Content::Stream)
+            .map(Some);
+    }
     if let Some(upload) = &resource.upload {
         return Ok(Some(Content::Upload(upload.linear_words(bytes)?)));
     }
@@ -161,7 +167,7 @@ fn inverse(resource: &Resource, original: &[u8]) -> Result<Option<Vec<u8>>> {
             }))
         }
         Some(Content::DecodedBank(bytes)) => Ok(Some(bank::encode(&bytes, original)?)),
-        None => Ok(None),
+        None | Some(Content::Stream(_)) => Ok(None),
     }
 }
 

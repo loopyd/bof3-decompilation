@@ -74,6 +74,7 @@ pub mod sources;
 pub mod sprite_bank;
 pub mod sprite_definition;
 pub mod stream_family;
+pub mod streams;
 pub mod title;
 pub mod verification;
 pub mod vram;

@@ -323,6 +323,24 @@ they are not decoded graphics. Use the
 [audio catalog](../../bof3-audio/README.md) for audio interpretation and supported
 editing.
 
+### XA and video sectors
+
+Use `query INDEX --source .STR --json` or `physical.streams` in the
+coverage report. Sector numbers are zero-based within each file.
+Multiply by 2,336 to get a byte offset. Each track records its stride
+and channel. Each SLUS cue gives the packed ID, the first sector,
+the count and the drive's stop threshold. That threshold includes a
+150-sector adjustment. Use the count and stride to locate audio.
+S_XA00 channels 4 through 7 sit outside the US cue table.
+
+CAPCOM30 lists the sector numbers, declared size and fill lengths for
+each video frame. `streams::pump` returns the RGB24 display rectangles
+for a contiguous pair of frame numbers. The incoming frame supplies
+lookahead. Start and read timeouts end the sequence without a flip.
+The texture package preserves every stream byte. Use the audio owner
+for XA edits and the media harness for video inspection. Sector checks
+do not establish playback timing.
+
 Use `query INDEX --records --kind animation-program` to find program records.
 Omit `--records` to query physical resources. Both scopes support `--source`,
 `--asset`, `--category`, `--storage`, `--kind`, `--palette`, `--animation`,
