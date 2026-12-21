@@ -153,7 +153,7 @@ pub(crate) fn dispatch(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record
     }
     Ok(builder.finish())
 }
-fn scene_overlay(source: &str) -> Option<(u16, &'static str, u32)> {
+pub(crate) fn scene_overlay(source: &str) -> Option<(u16, &'static str, u32)> {
     Some(match source {
         "BIN/SCENARIO/SCE10EFF.EMI" => (656, "BIN/SCENARIO/SCENA10.EMI", 0x801f8c40),
         "BIN/SCENARIO/SCE15EF0.EMI" => (657, "BIN/SCENARIO/SCENA15.EMI", 0x801fafe0),

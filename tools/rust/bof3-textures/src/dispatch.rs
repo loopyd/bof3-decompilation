@@ -29,6 +29,7 @@ pub(crate) struct Code<'a> {
     start: u32,
     end: u32,
     tables: BTreeMap<u32, u32>,
+    boundaries: BTreeSet<u32>,
 }
 
 fn invalid(pc: u32) -> Error {
@@ -65,6 +66,7 @@ impl<'a> Code<'a> {
             end,
             bytes,
             tables,
+            boundaries: BTreeSet::new(),
         })
     }
 
@@ -78,11 +80,24 @@ impl<'a> Code<'a> {
         ))
     }
 
-    fn switch(&self, pc: u32) -> Result<BranchTable> {
+    pub(crate) fn boundary(&mut self, address: u32) {
+        self.boundaries.insert(address);
+    }
+
+    pub(crate) fn indirect(&mut self, pc: u32, table: u32) -> Result<()> {
+        if self.word(pc)? != 0x0040f809 || self.tables.insert(pc, table).is_some() {
+            return Err(invalid(pc));
+        }
+        self.word(self.word(table)?)?;
+        Ok(())
+    }
+
+    pub(crate) fn switch(&self, pc: u32) -> Result<BranchTable> {
         let base = *self.tables.get(&pc).ok_or_else(|| invalid(pc))?;
         let mut targets = Vec::new();
         let mut p = base;
-        while p == base || !self.tables.values().any(|&a| a == p) {
+        while p == base || !(self.boundaries.contains(&p) || self.tables.values().any(|&a| a == p))
+        {
             let Ok(t) = self.word(p) else {
                 break;
             };
