@@ -489,6 +489,18 @@ tables, including dormant rows. Edits stay local to the selected archive.
 "$tex" query "$index" --category save-icon --source START.EMI --records --kind save-icon-frame --json
 ```
 
+Edit title rectangles in GAME entry 1 through `graphics.json`. A crop
+must fit the 256 by 256 page. A wide crop can include nearby artwork.
+Selectors 0, 6, 17 and 18 have no US draw caller. Keep those bytes
+unchanged. `title::Title::frame` returns the sprites in submission order
+after DEMO loads. Pass the gated Start event and the fade completion
+flag. Check `step()` for the handoff to Start or the attract sequence.
+
+For `title::Attract`, apply the SCENA16 area callback and current display
+flag before reading the sprite. AREA004 entry 14 supplies the logo.
+AREA031 hides it. AREA002 can reuse those pixels with its own entry 11
+palette, even when both original palettes have the same colors.
+
 Follow `title-region`, `start-label`, `game-over-region`, `attract-logo`
 and `ending-fin` dependencies to the uploads active in that scene.
 The title, menu and attract sequence can use different writers. The

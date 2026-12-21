@@ -67,6 +67,9 @@ pub enum Field {
     MenuX,
     MenuY,
     MenuSprite,
+    ScreenWidth,
+    ScreenHeight,
+    ScreenRow,
     FishingWidth,
     FishingHeight,
     FishingRow,
@@ -80,9 +83,13 @@ impl Field {
             Self::ActorMirror => (1, 16, 4),
             Self::PortraitPalette | Self::PanelPalette => (1, 0xf0, 4),
             Self::PanelTile => (1, 31, 0),
-            Self::FishingWidth | Self::FishingHeight | Self::FishingRow | Self::FishingPage => {
-                (2, u16::MAX, 0)
-            }
+            Self::ScreenWidth
+            | Self::ScreenHeight
+            | Self::ScreenRow
+            | Self::FishingWidth
+            | Self::FishingHeight
+            | Self::FishingRow
+            | Self::FishingPage => (2, u16::MAX, 0),
             Self::MaskRed => (2, 31, 0),
             Self::MaskGreen => (2, 31 << 5, 5),
             Self::MaskBlue => (2, 31 << 10, 10),
@@ -227,6 +234,7 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
     crate::hud::validate(resource, bytes)?;
     crate::facility::validate(resource, bytes)?;
     crate::casino::validate(resource, bytes)?;
+    crate::title::validate(resource, bytes)?;
     crate::fishing::validate(resource, bytes)?;
     let layout = &resource.graphics;
     Ok(Document {

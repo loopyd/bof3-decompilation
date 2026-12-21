@@ -241,7 +241,9 @@ impl Tile {
                     .is_none_or(|end| end > 256)
             })
         {
-            return Err(invalid());
+            return Err(Error::Invalid(
+                "empty sprite or rectangle exceeds its 256 by 256 texture page".into(),
+            ));
         }
         Ok(self)
     }

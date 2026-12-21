@@ -150,7 +150,7 @@ const ATLASES: &[Atlas] = &[
             bits: 8,
             first_words: &[2816],
             sha256: "c49bd8acb337f6f46f5c737c09d85e58db59fecceefb4022067ad9baffb4a484",
-            selection: "The observed 128 by 80 sprite at (192,4) uses page 0x9d, CLUT 0x7b80 and UV (0,0). Only the first AREA004 scene was checked.",
+            selection: "The observed 128 by 80 sprite at (192,4) uses page 0x9d, CLUT 0x7b80 and UV (0,0). SCENA16 can also submit it after AREA002 replaces row 494 with entry 11.",
         }],
     },
     Atlas {
@@ -427,13 +427,13 @@ const ATLASES: &[Atlas] = &[
         sha256: "17e0b3058b76fbdd0d0527293464d3148c8b24dbbf77b41922019b7f92bb410a",
         categories: &["system-screen"],
         content: "BREATH OF FIRE logo raster",
-        consumer: Some("BIN/ETC/GAME.EMI#1@0x801D150C:records-4-5; retail-page-0xb9"),
+        consumer: Some("BIN/ETC/GAME.EMI#1@0x801D150C:records-4-5-15-16-on-pages-0xb9-0xd9"),
         palettes: &[PaletteBinding {
             entry: 7,
             bits: 8,
-            first_words: &[0],
+            first_words: &[0, 1792],
             sha256: "25389de257006aa7e940702803b621bae0bb0d6c4d46921eb80c4e8d765e1e06",
-            selection: "GAME entry 1 records 4/5 select CLUT row 484, first 256 words of DEMO entry 7, and retail page 0xb9 matches this 8-bit atlas at (576, 256). Slot 0x25f requests the physical DEMO archive. Load success, upload order, overwrites and rendering are unresolved.",
+            selection: "GAME entry 1 records 4/5 select CLUT row 484, first 256 words of DEMO entry 7, and retail page 0xb9 matches this 8-bit atlas at (576, 256). During the fade, records 15 and 16 also sample it on 0xd9 with row 491. Slot 0x25f must complete before palette staging and submission.",
         }],
     },
     Atlas {
@@ -448,7 +448,7 @@ const ATLASES: &[Atlas] = &[
             bits: 8,
             first_words: &[256],
             sha256: "25389de257006aa7e940702803b621bae0bb0d6c4d46921eb80c4e8d765e1e06",
-            selection: "GAME entry 1 records 2/3 select CLUT row 485, DEMO entry 7 byte range 512..1024, and retail page 0xbb matches this 8-bit atlas at (704, 256). Slot 0x25f requests the physical DEMO archive. Load success, upload order, overwrites and rendering are unresolved.",
+            selection: "GAME entry 1 records 2/3 select CLUT row 485, DEMO entry 7 byte range 512..1024, and retail page 0xbb matches this 8-bit atlas at (704, 256). Slot 0x25f must complete before palette staging and submission.",
         }],
     },
     Atlas {
@@ -463,7 +463,7 @@ const ATLASES: &[Atlas] = &[
             bits: 8,
             first_words: &[512],
             sha256: "25389de257006aa7e940702803b621bae0bb0d6c4d46921eb80c4e8d765e1e06",
-            selection: "GAME entry 1 records 7/8/9/19 select CLUT row 486, DEMO entry 7 byte range 1024..1536, and retail page 0xbd matches this 8-bit atlas at (832, 256). Slot 0x25f requests the physical DEMO archive. Load success, upload order, overwrites and rendering are unresolved.",
+            selection: "GAME entry 1 records 7/8/9/19 select CLUT row 486, DEMO entry 7 byte range 1024..1536, and retail page 0xbd matches this 8-bit atlas at (832, 256). Slot 0x25f must complete before palette staging and submission.",
         }],
     },
     Atlas {
@@ -480,7 +480,7 @@ const ATLASES: &[Atlas] = &[
             bits: 8,
             first_words: &[768, 1024, 1280, 1536],
             sha256: "25389de257006aa7e940702803b621bae0bb0d6c4d46921eb80c4e8d765e1e06",
-            selection: "GAME entry 1 records 11..14 select CLUT rows 487..490, DEMO entry 7 byte ranges 1536..2048, 2048..2560, 2560..3072 and 3072..3584 respectively. The four-iteration loop selects retail pages 0x85/0x87/0x89/0x8b at VRAM x=320/448/576/704, y=0, 8 bits per pixel. Each record samples UV (0,0), width 256, height 192 within its corresponding quarter of the 1024x256-pixel upload. Whole-atlas previews under each palette are derivatives, not assembled screen frames. Loading, upload order, overwrites, scrolling, fades and rendering remain unobserved.",
+            selection: "GAME entry 1 records 11..14 select CLUT rows 487..490, DEMO entry 7 byte ranges 1536..2048, 2048..2560, 2560..3072 and 3072..3584 respectively. The four-iteration loop selects retail pages 0x85/0x87/0x89/0x8b at VRAM x=320/448/576/704, y=0, 8 bits per pixel. Each record samples UV (0,0), width 256, height 192 within its corresponding quarter of the 1024x256-pixel upload. The mural scrolls two pixels per update. Each visible panel advances the shared fade. The atlas previews show each palette separately.",
         }],
     },
 ];
@@ -764,7 +764,7 @@ fn bind_palette(
     }
     push_unique(
         &mut palette.findings,
-        "listed atlas uses are conditional static associations; individual selectors, upload order and runtime palette freshness remain unresolved",
+        "The active palette depends on the consumer and the most recent completed upload. Follow its selection and stage dependencies.",
     );
     Ok(())
 }

@@ -2,13 +2,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     Error, Result,
-    area::{bytes, half},
+    area::bytes,
     catalog::Resource,
     record::{Binding, Builder, CoordinateSpace, Record},
     scene::{contains, link, palette_contains, tag},
 };
 
-const TITLE: &str = "4085bb55d18007389e57c8400eeb51be7026e17a10b33af1ae8a5665d5d381af";
+pub(crate) const TITLE: &str = "4085bb55d18007389e57c8400eeb51be7026e17a10b33af1ae8a5665d5d381af";
 const ATTRACT: &str = "6312b5a09f8b70a7e49a43d148782c0bb628ea5ef6101e9a10c353eadbad943c";
 const OVER: &str = "e710c6385f1d0ac56278b378959b71374582f21b174c8c4e8997b785ac250af7";
 const END: &str = "6dccc9fc2ed4c4ab046258098b6ccdfbb69e78e06aa3331ce661153235ea3f2f";
@@ -17,7 +17,7 @@ fn invalid() -> Error {
     Error::Invalid("unexpected US system screen selector or texture layout".into())
 }
 
-fn region(
+pub(crate) fn region(
     b: &mut Builder<'_>,
     kind: &str,
     offset: usize,
@@ -33,51 +33,6 @@ fn region(
     record.pack = "preservation-only".into();
     record.evidence_status = "conditional".into();
     record.binding = Some(Box::new(binding));
-    Ok(())
-}
-
-fn title(b: &mut Builder<'_>, source: &[u8]) -> Result<()> {
-    for (selector, page) in [
-        (1, 0x2f),
-        (2, 0xbb),
-        (3, 0xbb),
-        (4, 0xb9),
-        (5, 0xb9),
-        (7, 0xbd),
-        (8, 0xbd),
-        (9, 0xbd),
-        (10, 0x9d),
-        (11, 0x85),
-        (12, 0x87),
-        (13, 0x89),
-        (14, 0x8b),
-        (15, 0xd9),
-        (16, 0xd9),
-        (19, 0xbd),
-    ] {
-        let offset = 0x106c + usize::from(selector) * 10;
-        let u16_at = |rel| half(source, offset + rel).map(|v| v as u16);
-        region(
-            b,
-            if selector == 10 {
-                "attract-logo"
-            } else {
-                "title-region"
-            },
-            offset,
-            10,
-            Binding::ScreenRegion {
-                selector,
-                uv: [u16_at(0)? as u8, u16_at(2)? as u8],
-                size: [u16_at(4)?, u16_at(6)?],
-                position: (selector == 10).then_some([192, 4]),
-                page,
-                cluts: vec![u16_at(8)? << 6],
-                advance: None,
-                consumer: 0x801d17d8,
-            },
-        )?;
-    }
     Ok(())
 }
 
@@ -221,9 +176,16 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
     parent.storage = "screen-code-and-tables".into();
     parent.decode = "partial-screen-regions".into();
     parent.evidence.push(request.into());
+    if hash == TITLE {
+        crate::title::configure(parent, source)?;
+    }
+    if hash == ATTRACT {
+        parent.decode = "attract-controller-verified".into();
+        parent.pack = "attract-routing-fixed-verified".into();
+    }
     let mut builder = Builder::new(parent, source, CoordinateSpace::EntryPayload);
     match hash {
-        TITLE => title(&mut builder, source)?,
+        TITLE => crate::title::records(&mut builder, source)?,
         ATTRACT => (),
         OVER => game_over(&mut builder)?,
         _ => ending(&mut builder, source)?,
