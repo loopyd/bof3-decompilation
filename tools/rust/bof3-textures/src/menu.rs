@@ -659,6 +659,7 @@ fn resolve_draws(
     let mut uses = BTreeMap::<usize, Vec<String>>::new();
     for r in records.iter_mut() {
         let (flags, selectors, pc) = match r.binding.as_deref() {
+            Some(Binding::ScrollCall { site, .. }) => (&[1u8][..], Vec::new(), *site),
             Some(Binding::MenuDraw {
                 flags,
                 selector,

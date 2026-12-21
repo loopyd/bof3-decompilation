@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 const GAME: &str = "BIN/ETC/GAME.EMI";
 const FIRST: &str = "BIN/ETC/FIRST.EMI";
 const BASE: usize = 0x80195800;
-const ITEMS: [(usize, usize, u8, usize); 4] = [
+pub(crate) const ITEMS: [(usize, usize, u8, usize); 4] = [
     (0x801c8964, 18, 92, 13),
     (0x801c90dc, 24, 83, 14),
     (0x801c98a4, 22, 68, 14),

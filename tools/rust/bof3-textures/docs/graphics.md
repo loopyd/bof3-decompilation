@@ -476,6 +476,28 @@ then `menu::pieces` and `menu::sprite` to read the edited tables.
 START and STATUS use `menu::status_marker` for the separate draw of
 rectangle 44 at CLUT 0x784c. SISYOU retains the previous row 481.
 
+Query `panel-call` for a frame and follow its `texture-window` edge to
+FIRST entry 3. The source repeats the 16 by 16 texels at (0, 240).
+`panel::Call::draw` takes position, size, the input specified by the
+call's style and the saved bank (0–3). Use the original panel bytes,
+character row, argument or GAME entry 0 for that input. The equipment
+path reads the item class, item ID and character bit. Keep the
+`equipment-mask` bytes fixed because they also control gameplay.
+
+The four high style bits trim individual edge corners. The low nibble
+selects dim lighting at 1 or the translucent half of the bank at 2.
+The shop wrapper forces bank zero. Follow the call's palette or stage
+edge to the active row 481. Widths of 256 or more split the interior
+into two draws. Apply `panel::window_uv` after interpolating each
+quad's texture coordinates.
+
+For a `scroll-call`, pass the position on screen, one mark byte per
+list entry, first visible index, visible count and track height to
+`panel::scroll`. The list must contain 1–255 entries. The reader
+draws marks for nonzero bytes, then stretches an 8 by 7 patch from
+page 0x1d over the thumb. Its top rounds to the nearest pixel and
+its height rounds down.
+
 Use `facility::manager_source` to distinguish the resident manager in
 AREA175–185 from the COMMU00 reload. Follow `facility::step` through
 the request, transfer poll and palette stage before entering a facility.

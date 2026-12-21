@@ -237,6 +237,24 @@ pub enum Binding {
         request: crate::row_icon::Request,
         slot: u8,
     },
+    PanelWindow {
+        page: u16,
+        uv: [u8; 2],
+        size: [u8; 2],
+        cluts: [u16; 8],
+    },
+    PanelCall {
+        call: crate::panel::Call,
+    },
+    EquipmentMask {
+        kind_index: u8,
+        id: u8,
+        mask: u8,
+    },
+    ScrollCall {
+        site: u32,
+        texture: crate::facility::Tile,
+    },
     MenuRectangle {
         table: u8,
         selector: u8,
@@ -598,6 +616,10 @@ impl<'a> Builder<'a> {
             "menu-rectangle" => "0x801AF270:GAME-sprite-UV-and-extents".into(),
             "menu-list" => "0x801AF390:signed-eight-pixel-offsets-and-selector".into(),
             "menu-draw" => "0x801AF2A0,0x801AF270:direct-sprite-selection".into(),
+            "panel-window" => "0x801AE3F0:repeating-frame-texture".into(),
+            "panel-call" => "0x801AE3F0:frame-submission".into(),
+            "equipment-mask" => "0x80165EC0:panel-character-bit".into(),
+            "scroll-call" => "0x801AFA1C:scroll-thumb".into(),
             "row-icon" => "0x801AEA80:FIRST-row-248".into(),
             "row-icon-slot" => "0x801AEA80:equipment-item-ability-icon".into(),
             "row-icon-call" => "0x801AEA80:direct-icon".into(),
