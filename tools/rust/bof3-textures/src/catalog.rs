@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v17";
+pub const SCHEMA: &str = "bof3.textures-index/v18";
 pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -105,6 +105,25 @@ pub struct Dependency {
 }
 
 impl Dependency {
+    pub(crate) fn external_owner(&self, owner: &str) -> bool {
+        matches!(
+            (owner, self.kind.as_str(), self.target.as_deref()),
+            (
+                "text-owned-bank",
+                "text-owner",
+                Some("tools/rust/bof3-text")
+            ) | (
+                "audio-owned-stream" | "media-owned-stream",
+                "audio-owner",
+                Some("tools/rust/bof3-audio/src/xa/extraction.rs")
+            ) | (
+                "media-owned-stream",
+                "video-owner",
+                Some("tools/python/harness/media/str_media.py")
+            )
+        )
+    }
+
     pub(crate) fn resolve(existing: &mut Vec<Self>, proven: Vec<Self>, owner: &str) -> Result<()> {
         for d in existing.iter().filter(|d| d.status != "verified") {
             if !proven.iter().any(|v| {
@@ -271,6 +290,7 @@ pub struct Index {
     pub is_tree: bool,
     pub interpretation_sha256: String,
     pub inventory_sha256: String,
+    graph_sha256: String,
     pub files: Vec<SourceFile>,
     pub categories: Vec<Category>,
     pub resources: Vec<Resource>,
@@ -1119,6 +1139,7 @@ pub fn build_from(
         crate::media::qualify_map_tables(&mut resources, &mut records)?;
         save_icon::associate(&mut resources, &mut records)?;
     }
+    link_users(&mut resources, &mut records);
     Ok(Index {
         schema: SCHEMA.into(),
         release: sources::RELEASE.into(),
@@ -1126,11 +1147,55 @@ pub fn build_from(
         is_tree: input.is_tree,
         interpretation_sha256: interpretation_hash(),
         inventory_sha256: sha256_hex(&serde_json::to_vec(&input.files)?),
+        graph_sha256: graph_digest(&resources, &records)?,
         files: input.files.clone(),
         categories: categories(),
         resources,
         records,
     })
+}
+
+fn link_users(resources: &mut [Resource], records: &mut [Record]) {
+    let mut users = BTreeMap::<String, Vec<String>>::new();
+    for (id, edges) in resources
+        .iter()
+        .map(|r| (&r.id, &r.dependencies))
+        .chain(records.iter().map(|r| (&r.id, &r.dependencies)))
+    {
+        for target in edges.iter().filter_map(|e| e.target.as_ref()) {
+            if target != id {
+                users.entry(target.clone()).or_default().push(id.clone());
+            }
+        }
+    }
+    for (id, uses) in resources
+        .iter_mut()
+        .map(|r| (&r.id, &mut r.uses))
+        .chain(records.iter_mut().map(|r| (&r.id, &mut r.uses)))
+    {
+        if let Some(direct) = users.remove(id) {
+            uses.extend(direct);
+        }
+        uses.sort_unstable();
+        uses.dedup();
+    }
+}
+
+fn graph_digest(resources: &[Resource], records: &[Record]) -> Result<String> {
+    fn digest<T: Serialize>(items: &[T], data: &mut Vec<u8>) -> Result<()> {
+        data.extend_from_slice(&(items.len() as u64).to_le_bytes());
+        let mut buffer = Vec::new();
+        for chunk in items.chunks(512) {
+            buffer.clear();
+            serde_json::to_writer(&mut buffer, chunk)?;
+            data.extend_from_slice(&crate::digest::sha256(&buffer));
+        }
+        Ok(())
+    }
+    let mut data = Vec::new();
+    digest(resources, &mut data)?;
+    digest(records, &mut data)?;
+    Ok(sha256_hex(&data))
 }
 
 fn annotate_draw_sources(records: &mut [Record], slots: &BTreeMap<String, usize>) {
@@ -1389,6 +1454,14 @@ fn annotate_area_requests(resources: &mut [Resource]) -> Result<()> {
 }
 
 impl Index {
+    pub(crate) fn graph_matches(&self) -> bool {
+        self.schema == SCHEMA
+            && self.interpretation_sha256 == interpretation_hash()
+            && self.categories == categories()
+            && graph_digest(&self.resources, &self.records)
+                .is_ok_and(|hash| hash == self.graph_sha256)
+    }
+
     pub fn load(path: &Path) -> Result<Self> {
         let index: Self = serde_json::from_slice(&sources::read_bounded(
             path,

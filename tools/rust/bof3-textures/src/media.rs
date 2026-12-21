@@ -78,7 +78,9 @@ pub(crate) fn map_tables(resource: &mut Resource, data: &[u8]) -> Result<Vec<Rec
         let usage = format!("AREA{i:03}");
         let key = b.add("area-test-pair", at, 2, usage.clone())?;
         let name = b.add("area-test-label", LABELS + 10 * i, 10, usage)?;
+        b.record_mut(&name).pack.clone_from(&resource.pack);
         let pair = b.record_mut(&key);
+        pair.pack.clone_from(&resource.pack);
         pair.binding = Some(Box::new(Binding::TestArea {
             area: i as u16,
             position: [data[at], data[at + 1]],

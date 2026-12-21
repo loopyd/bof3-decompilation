@@ -1,7 +1,7 @@
 use crate::{Error, Result, catalog::Resource, object};
 use serde::{Deserialize, Serialize};
 
-const SCHEMA: &str = "bof3.graphics/v6";
+const SCHEMA: &str = "bof3.graphics/v7";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]

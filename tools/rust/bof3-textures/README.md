@@ -132,14 +132,16 @@ See [byte ranges](docs/byte-ranges.md) for coordinates, qualification and limits
 
 ## Catalog
 
-The index schema is `bof3.textures-index/v17`. A resource ID combines release,
+The index schema is `bof3.textures-index/v18`. A resource ID combines release,
 original path, and EMI slot or file locator. Equal hashes retain distinct original
 locations. Each physical resource has its byte offset, size, hash, kind, game categories,
 storage, decode and pack status, evidence, dependencies, known uses, and findings.
-The catalog retains unknown entries and non-EMI files for further disposition.
+The catalog includes non-EMI files and identifies resources owned by the text,
+audio and media tools.
 
 [Graphics source paths](docs/source-paths.md) separates stored payloads, decoded
-records, resident bases and runtime producers, including their unresolved links.
+records, resident bases and runtime producers. Use a complete US tree to
+resolve links across archives.
 
 Query supports `--category`, `--source`, `--asset`, `--storage`, `--kind`,
 `--palette`, `--animation`, `--dependency`, and `--evidence`. Source matching uses
@@ -154,15 +156,14 @@ also covers identical original copies of the `FIRST.EMI` entry 4 portrait atlas
 and the `SHISU.EMI` entry 2 atlas of windows, arrows and controls. Both the payload
 hash and upload layout must match the qualified source. Each copy keeps its
 original locator and its own dependency evidence.
-Each archive needs its own palette, consumer and loading evidence. A known
-role can coexist with unresolved regions on the same sheet. Use the
-`unclassified-graphics` filter for resources whose role remains open and the
-dependency filters for incomplete links within a known category.
+Use the `unclassified-graphics` filter to locate unresolved roles in a
+partial input. Dependency filters locate links within a known category.
 
 Atlases with qualified consumer evidence name their physical palette sources in
-`dependencies`. Content recognition alone leaves the palette unresolved. A
-`partial` palette association records original consumer coordinates and source
-ranges; it does not establish runtime loading or the selected palette at every call.
+`dependencies`. Check the caller, program selector and last completed writer
+for the draw you want. Each source's `uses` lists direct users, indirect
+references and usage descriptions. A group can list a caller even when a
+particular initial state selects only one of its programs.
 Use `--dependency glyph-layout` to find the four
 [glyph readers](docs/catalog.md) and their atlas and palette dependencies.
 FIRST entry 8 supplies the sixteen staged CLUTs. Plain strings can also
@@ -245,7 +246,7 @@ AREA024 index patch and its conditional palette source, with byte verification.
 [Edit a compressed sprite image](docs/bank-image-edit.md) covers a mode-2 index
 plane, a stored palette word, compression limits, and re-export.
 
-The manifest schema is `bof3.textures-package/v18`. The package includes qualified
+The manifest schema is `bof3.textures-package/v19`. The package includes qualified
 original snapshots, validated baseline snapshots, raw resources, its bound catalog,
 and coverage. A new original export uses the original snapshots as its baselines. A
 qualified raw upload also has `words.json` and indexed `indices-4.png` and
@@ -437,9 +438,11 @@ establish that loading or the ID lookup executed. The final entity byte at
 unresolved. Group tables are read-only, including through `animation.json`.
 
 Qualified type-0 area payloads at `0x80104000` export `surface.json` with schema
-`bof3.area-surface/v3`. A record identifies a stored word and its floor,
+`bof3.area-surface/v4`. A record identifies a stored word and its floor,
 south-wall, east-wall, feature or switch uses. Edit `word` as an unsigned
-32-bit integer. The `timings` entries control palette and VRAM copy ticks
+32-bit integer. Preserve the zero words in `east_wall_releases`, including
+any shared with a south wall. Keep active east walls nonzero.
+The `timings` entries control palette and VRAM copy ticks
 and frame sources. Each `coordinates` entry edits one shared rectangle or
 four UV pairs. Use `tints` for setup colors, fades and gradients. Use
 `decorations` for strip selectors and vertex colors. Preserve the final
@@ -464,7 +467,7 @@ graph-type branches. The full catalog checks the texture and palette
 owners across both encodings. Later writes, camera placement and geometry
 can affect which pixels reach the display.
 
-The manifest's `graphics` path points to a `bof3.graphics/v6` document.
+The manifest's `graphics` path points to a `bof3.graphics/v7` document.
 Edit the available arrays in `graphics.json` and preserve offsets, order
 and record counts. The [actor and controller guide](docs/graphics.md#edit-an-area-selection)
 explains the allowed values for field selections. For encounter sprites, boss hosts, effect programs, palette selectors,
@@ -492,25 +495,25 @@ separately from runtime observations. To re-export a packed output, use
 [Reopen packed edits](docs/reopen-edits.md) explains baseline validation and further
 edits. Treating an edited archive as an original US input is rejected.
 
-The `bof3.textures-pack-report/v2` report lists changed physical resources in
+The `bof3.textures-pack-report/v3` report lists changed physical resources in
 `files[].edited_resources`. Its `potential_impact` lists those resources and their
 known dependents across the package, including logical records and their recorded
 uses. Records whose bytes remain unchanged can appear here because they depend
 on a changed containing entry. Identities and uses are sorted, and cycles are
 visited once. Equal bytes in separate original sources retain separate identities.
 
-Each affected resource retains its dependency targets, evidence statuses and
-unresolved reasons. `impact_complete` is true only when every dependency in this
-impact set has a verified target inside the package catalog. An original package
+Each affected resource retains its dependency targets, evidence status and
+selection rules. `impact_complete` requires a verified catalog target or a
+recognized external owner for each affected dependency. An original package
 without edits has an empty impact set. A reopened package continues to report its
 baseline changes relative to the qualified original. These fields describe catalog
-relationships; `runtime` continues to report execution evidence separately. The package manifest contains
+relationships. `runtime` reports execution evidence separately. The manifest contains
 the graph before editing in `index.resources` and `index.records`, through their
 `dependencies` and `uses` fields.
 
 ## Format and evidence limits
 
-Verification uses `bof3.textures-verification/v4` and reports structure,
+Verification uses `bof3.textures-verification/v5` and reports structure,
 dependencies, decoding, unchanged reconstruction, edited reconstruction,
 unrelated bytes, and runtime evidence separately. On original inputs it exercises
 the supported word, index, palette, bank, sprite, resident-record and save-icon
@@ -559,7 +562,7 @@ required checks remain incomplete, even when the bytes match. Invalid input
 or an invalid edit package returns exit 2. Use `coverage --strict` to expose
 unresolved logical sources, dependencies and unsupported operations.
 
-Coverage schema `bof3.textures-coverage/v5` lists sorted IDs and counts under
+Coverage schema `bof3.textures-coverage/v6` lists sorted IDs and counts under
 `categories[].physical_resources` and `categories[].logical_records`. Look up
 their extents, hashes and evidence in `physical.ranges` and `logical.ranges`.
 Compare `physical.inventoried_bytes` with `physical.bytes` for the selected

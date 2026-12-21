@@ -80,7 +80,7 @@ which of the source-qualified branches a particular playthrough took.
 
 ## Select a surface
 
-The `surface` export in the manifest points to a `bof3.area-surface/v3`
+The `surface` export in the manifest points to a `bof3.area-surface/v4`
 document. Look up the `surface-word` record by its entry offset. The
 `placement` lists identify the grid cells that share the same four bytes.
 For a grid index `i`, the column is `i % width` and the row is
@@ -91,6 +91,13 @@ column to identify south and east walls. A wall can follow a floor or
 another wall in the source. A `feature` carries a separate anchor,
 condition and geometry range. Keep the placement, anchors, grid, heights
 and geometry unchanged.
+
+At `0x801543C4` the east-wall reader checks for a zero word. Zero releases
+the wall slot and skips the draw. `east_wall_releases` maps each fixed byte
+offset to the affected grid cells. A south wall in another cell can use that
+same word as texture data. Leave the shared word at zero. Conversely, an
+active east wall must keep a nonzero word. Query `--records --kind
+east-wall-release` to see the original offsets and their dependencies.
 
 Edit a record's `word` to change its packed surface selection. The
 [surface decoder](../src/area.rs) resolves the UV corners, page alternatives

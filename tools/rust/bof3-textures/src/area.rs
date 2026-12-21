@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result, digest::sha256_hex};
 
-pub const SCHEMA: &str = "bof3.area-surface/v3";
+pub const SCHEMA: &str = "bof3.area-surface/v4";
 const MAX_BYTES: usize = 1024 * 1024;
 
 pub struct Attributes<'a> {
@@ -185,6 +185,7 @@ pub struct Document {
     pub grid_offset: usize,
     pub grid_sha256: String,
     pub records: Vec<Record>,
+    pub east_wall_releases: BTreeMap<usize, Vec<u16>>,
     pub coordinates: Vec<Coordinates>,
     pub timings: Vec<crate::environment::Timing>,
     pub tints: Vec<crate::environment::Tint>,
@@ -468,6 +469,7 @@ pub fn decode(source: &[u8]) -> Result<Document> {
     }
     let records_offset = grid_offset + 4 * cells.div_ceil(2);
     let mut selected: BTreeMap<usize, Placement> = BTreeMap::new();
+    let mut east_wall_releases = BTreeMap::<usize, Vec<u16>>::new();
     let cols = usize::from(width);
     let limit = half(source, 4)? * 4;
     for (cell, pair) in grid.as_chunks::<2>().0.iter().enumerate() {
@@ -492,7 +494,12 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         }
         if h(4) < h(1) || h(6) < h(3) {
             offset += 4;
-            if bytes(source, offset, 4)? != [0; 4] {
+            if bytes(source, offset, 4)? == [0; 4] {
+                east_wall_releases
+                    .entry(offset)
+                    .or_default()
+                    .push(cell as u16);
+            } else {
                 selected
                     .entry(offset)
                     .or_default()
@@ -501,7 +508,11 @@ pub fn decode(source: &[u8]) -> Result<Document> {
             }
         }
     }
-    if selected.keys().any(|offset| offset + 4 > limit) {
+    if selected
+        .keys()
+        .chain(east_wall_releases.keys())
+        .any(|offset| offset + 4 > limit)
+    {
         return Err(invalid("selected floor or wall overlaps coordinate data"));
     }
     for init in crate::environment::initializers(source)? {
@@ -586,6 +597,7 @@ pub fn decode(source: &[u8]) -> Result<Document> {
         grid_offset,
         grid_sha256: sha256_hex(grid),
         records,
+        east_wall_releases,
         coordinates: reads
             .iter()
             .map(|span| Coordinates::decode(source, span))
@@ -821,6 +833,20 @@ fn encode_with(info: &Info, original: &[u8], document: &Document) -> Result<Vec<
         end = span.offset + span.size;
     }
     for record in &document.records {
+        if record.word == 0 && !record.placement.east_walls.is_empty() {
+            return Err(invalid(&format!(
+                "zero at {:#x} would release east walls at cells {:?}",
+                record.offset, record.placement.east_walls
+            )));
+        }
+        if record.word != 0
+            && let Some(cells) = before.east_wall_releases.get(&record.offset)
+        {
+            return Err(invalid(&format!(
+                "nonzero word at {:#x} would activate east walls at cells {cells:?}",
+                record.offset
+            )));
+        }
         let encoded = record.word.to_le_bytes();
         for (index, byte) in encoded.into_iter().enumerate() {
             let offset = record.offset + index;

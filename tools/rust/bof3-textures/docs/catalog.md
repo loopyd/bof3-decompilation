@@ -1,10 +1,22 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v17`. Its `resources` array contains
+The index schema is `bof3.textures-index/v18`. Its `resources` array contains
 original files and EMI entries. Its `records` array addresses logical views
 inside those sources. Use [Find and edit graphics](graphics.md) for category
 and dependency queries. The `binding.kind` field on a record with a binding
 identifies the interpretation of its fields.
+
+Follow `dependencies` from the consumer to the source. Multiple edges to one
+target can encode different conditions. Check each `reason` for the selected
+branch, including paths that retain a previous value or skip the draw.
+The source's sorted `uses` includes the distinct IDs that reference it, except
+self-references. It also retains indirect uses and descriptions. A use through
+a group applies to the group as a whole. The caller's selectors determine
+which programs run. Each record's `parent` separately identifies its container.
+
+The only external targets are the text owner of a text bank, the audio owner
+of an XA or mixed stream and the video owner of a mixed stream. The catalog
+checks each owner against the resource kind and the owner's path.
 
 ## Disc transfers
 
@@ -448,7 +460,8 @@ writer. START entry 9 links to its read path. The header describes frame
 order. BIOS playback timing is outside the catalog.
 
 The `area-test` category covers the fixed IDs and map-test metadata in
-MTEST and RTEST. Each `area-test-pair` links to the ten original bytes
+MTEST and RTEST. Both the pair and label retain their original bytes under
+`fixed-map-test-metadata-verified`. Each `area-test-pair` links to the ten original bytes
 in its `area-test-label` and to the matching AREA dimensions. A label can
 occupy all ten bytes. AREA186 stores (10, 10) with width 10. Preserve
 that pair exactly. The US request paths have no display use for these
@@ -462,7 +475,7 @@ their retained-index fingerprints. See the [ranges commands](../README.md#qualif
 
 ## Coverage
 
-`bof3.textures-coverage/v5` separates physical files and entries from logical
+`bof3.textures-coverage/v6` separates physical files and entries from logical
 views. Each category lists sorted unique IDs in `physical_resources` and
 `logical_records` with corresponding counts. Look up an ID in
 `physical.ranges` or `logical.ranges` for the source extent, hash and evidence.
@@ -492,6 +505,12 @@ filter result cannot prove absence. For a complete input,
 with the European `WARNING.EMI` layout.
 
 Inspect `blockers` and `unresolved_dependencies` before relying on an edit.
+The `logical.dependency_count` total includes physical and logical references
+and counts each distinct branch. `logical.graph_matches_catalog` checks the
+schema, interpretation, categories and digest of the qualified resources and
+records. Changing a selector or dropping a branch can invalidate the graph
+even if another branch still references the same target. Opening a saved index
+or package also rebuilds the catalog from the original sources or snapshots.
 Strict coverage requires the qualified corpus, classified graphics, resolved
 dependencies and supported decoding and packing. A binding known only from a
 capture remains unresolved. Optional `runtime.observations` identify the

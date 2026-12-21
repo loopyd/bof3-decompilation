@@ -193,7 +193,9 @@ pub fn coverage(index: &Index) -> Value {
     let mut counts = BTreeMap::<&str, usize>::new();
     let mut records = Vec::with_capacity(index.records.len());
     let mut identities = BTreeSet::new();
+    let mut parents = BTreeMap::new();
     for r in &index.resources {
+        parents.insert(r.id.as_str(), r);
         if !identities.insert(r.id.as_str()) {
             issues.broken.push(&r.id);
         }
@@ -203,7 +205,10 @@ pub fn coverage(index: &Index) -> Value {
         }
     }
     for r in &index.records {
-        if !identities.contains(r.parent.as_str()) || !identities.insert(r.id.as_str()) {
+        let parent = parents.get(r.parent.as_str());
+        if !identities.insert(r.id.as_str())
+            || !parent.is_some_and(|p| p.source == r.source && p.entry == r.entry)
+        {
             issues.broken.push(&r.id);
         }
         if r.categories.is_empty() || r.categories.iter().any(|c| c == "unclassified-graphics") {
@@ -212,7 +217,12 @@ pub fn coverage(index: &Index) -> Value {
         if !r.decode.ends_with("-verified") {
             issues.incomplete.push(&r.id);
         }
-        if r.pack != "parent-package-controls-edits" && !r.pack.ends_with("-verified") {
+        let supported = if r.pack == "parent-package-controls-edits" {
+            parent.is_some_and(|p| p.treatment() == Some(catalog::Treatment::Editable))
+        } else {
+            r.pack.ends_with("-verified")
+        };
+        if !supported {
             issues.unsupported.push(&r.id);
         }
         for name in &r.categories {
@@ -228,16 +238,30 @@ pub fn coverage(index: &Index) -> Value {
     }
     let mut missing = BTreeMap::new();
     let mut unresolved = 0;
-    for (id, storage, status, dependencies) in index
+    let mut dependency_count = 0;
+    for (id, kind, storage, status, dependencies, uses) in index
         .resources
         .iter()
-        .map(|r| (&r.id, &r.storage, &r.evidence_status, &r.dependencies))
-        .chain(
-            index
-                .records
-                .iter()
-                .map(|r| (&r.id, &r.storage, &r.evidence_status, &r.dependencies)),
-        )
+        .map(|r| {
+            (
+                &r.id,
+                &r.kind,
+                &r.storage,
+                &r.evidence_status,
+                &r.dependencies,
+                &r.uses,
+            )
+        })
+        .chain(index.records.iter().map(|r| {
+            (
+                &r.id,
+                &r.kind,
+                &r.storage,
+                &r.evidence_status,
+                &r.dependencies,
+                &r.uses,
+            )
+        }))
     {
         if dependencies
             .iter()
@@ -248,14 +272,21 @@ pub fn coverage(index: &Index) -> Value {
         {
             issues.capture.push(id);
         }
+        if uses
+            .iter()
+            .any(|u| u.starts_with(sources::RELEASE) && !identities.contains(u.as_str()))
+        {
+            issues.broken.push(id);
+        }
+        dependency_count += dependencies.len();
         for edge in dependencies {
             let target = edge.target.as_deref();
             let absent =
-                target.is_some_and(|t| t.starts_with(sources::RELEASE) && !identities.contains(t));
+                !(target.is_some_and(|t| identities.contains(t)) || edge.external_owner(kind));
             if absent {
                 issues.broken.push(id);
             }
-            if absent || edge.status != "verified" {
+            if absent || edge.status != "verified" || edge.reason.is_empty() {
                 unresolved += 1;
                 let key = (
                     edge.kind.as_str(),
@@ -318,7 +349,9 @@ pub fn coverage(index: &Index) -> Value {
     }
     unknown_roles += physical_roles.len() + logical_roles.len();
     let mut blockers = issues.blocks();
+    let graph_matches = index.graph_matches();
     for (reason, n) in [
+        ("catalog-graph-changed", usize::from(!graph_matches)),
         (
             "incomplete-original-corpus",
             usize::from(inventory["qualified_original_corpus"] != true),
@@ -333,10 +366,11 @@ pub fn coverage(index: &Index) -> Value {
     }
     let logical_complete = blockers.is_empty();
     let mut result = json!({
-        "schema":"bof3.textures-coverage/v5","release":index.release,"interpretation_sha256":index.interpretation_sha256,
+        "schema":"bof3.textures-coverage/v6","release":index.release,"interpretation_sha256":index.interpretation_sha256,
         "full_support":blockers.is_empty(),
         "blockers":blockers.into_iter().map(|(reason,count)|json!({"reason":reason,"count":count})).collect::<Vec<_>>(),
         "logical":{"complete":logical_complete,"records":records.len(),
+            "graph_matches_catalog":graph_matches,"dependency_count":dependency_count,
             "record_kinds":counts.into_iter().map(|(kind,records)|json!({"kind":kind,"records":records})).collect::<Vec<_>>(),
             "record_byte_accounting":"Logical ranges may overlap. Only the physical file inventory counts source bytes.",
             "audio_owned_containers":index.resources.iter().filter(|r|r.kind=="audio-owned-container").count(),

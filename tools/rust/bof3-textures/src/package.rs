@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
+use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use emi_ex_v2::image::ArchiveImage;
@@ -20,7 +22,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v18";
+pub const SCHEMA: &str = "bof3.textures-package/v19";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -69,6 +71,44 @@ pub struct Manifest {
     pub snapshots: Vec<Snapshot>,
     pub baselines: Vec<Snapshot>,
     pub exports: Vec<Export>,
+}
+
+impl Manifest {
+    pub(crate) fn map_files<T: Send>(
+        &self,
+        work: impl Fn(&sources::SourceFile, &Snapshot) -> Result<T> + Sync,
+    ) -> Result<Vec<T>> {
+        let files = &self.index.files;
+        let width = thread::available_parallelism()
+            .map_or(1, usize::from)
+            .min(8);
+        if width == 1 || files.len() <= 1 {
+            return files
+                .iter()
+                .zip(&self.snapshots)
+                .map(|(f, s)| work(f, s))
+                .collect();
+        }
+        let mut results = Vec::with_capacity(files.len());
+        for (batch, snapshots) in files.chunks(width).zip(self.snapshots.chunks(width)) {
+            thread::scope(|scope| -> Result<()> {
+                let mut workers = Vec::with_capacity(batch.len());
+                for (file, snapshot) in batch.iter().zip(snapshots) {
+                    workers
+                        .push(thread::Builder::new().spawn_scoped(scope, || work(file, snapshot))?);
+                }
+                for worker in workers {
+                    results.push(
+                        worker
+                            .join()
+                            .map_err(|_| Error::Invalid("archive worker failed".into()))??,
+                    );
+                }
+                Ok(())
+            })?;
+        }
+        Ok(results)
+    }
 }
 
 fn snapshots(index: &Index) -> Vec<Snapshot> {
@@ -156,13 +196,13 @@ fn exports(index: &Index) -> Result<Vec<Export>> {
                 palette_binding: if resource.save_icon.is_some() {
                     "embedded 16-word palette copied to save header +0x60; PNG colors retain original words, edited words are imported separately"
                 } else if resource.palette_upload.is_some() {
-                    "palette-word source; draw CLUT selection and texture uses are unresolved"
+                    "Stored CLUT words. Consult dependencies and uses for staging, selection and later writers."
                 } else if crate::battle::whelp(resource) {
                     "Whelp root 2 palette 0 uses display-palette.json for CLUT 0x7BC0. The captured palette remains read-only."
                 } else if resource.sprite_bank.is_some() {
                     "edit stored palette words in sprite.json. Captured display palettes in the catalog are read-only"
                 } else {
-                    "unresolved; PNG palettes are diagnostic grayscale, not game CLUTs"
+                    "Indexed PNGs use diagnostic grayscale. Consult the selected draw state for the game CLUT."
                 }
                 .into(),
             })
@@ -270,10 +310,18 @@ fn import_bank(
         )));
     }
     retain_image_allocations(&original_document, &mut document)?;
-    if let Some(member) = &export.display_palette {
+    if let Some(view) = &export.display_palette {
         let display: crate::battle::DisplayPalette =
-            serde_json::from_slice(&read_member(root, member, 4096)?)?;
-        display.merge(&baseline_document, &mut document)?;
+            serde_json::from_slice(&read_member(root, view, 4096)?)?;
+        display
+            .merge(&baseline_document, &mut document)
+            .map_err(|error| match error {
+                Error::Conflict(location) => Error::Conflict(format!(
+                    "{}: {member} and {view} disagree on {location}",
+                    resource.id
+                )),
+                other => other,
+            })?;
     }
     let mut planes = Vec::with_capacity(export.bank_images.len());
     for view in &export.bank_images {
@@ -352,14 +400,11 @@ pub fn unpack(input: &Input, destination: &Path) -> Result<Manifest> {
         exports: exports(&index)?,
         index,
     };
-    let mut written = BTreeSet::new();
-    for (source, snapshot) in input.files.iter().zip(&manifest.snapshots) {
+    manifest.map_files(|source, snapshot| {
         let bytes = sources::verify_source(&input.source_path(source), source)?;
-        if written.insert(&snapshot.member) {
-            stage.write(&snapshot.member, &bytes)?;
-        }
-        export_source(&stage, &manifest, source, &bytes)?;
-    }
+        stage.snapshot(snapshot, &bytes)?;
+        export_source(&stage, &manifest, source, &bytes)
+    })?;
     publish_package(stage, &manifest)?;
     Ok(manifest)
 }
@@ -511,9 +556,7 @@ pub fn unpack_output(root: &Path, package_root: &Path, destination: &Path) -> Re
     {
         return Err(Error::Invalid("package/output overlap is refused".into()));
     }
-    let mut baselines = Vec::with_capacity(manifest.index.files.len());
-    let mut written = BTreeSet::new();
-    for (source, snapshot) in manifest.index.files.iter().zip(&manifest.snapshots) {
+    let baselines = manifest.map_files(|source, snapshot| {
         let reconstructed = reconstruct(&package_root, &manifest, source, snapshot)?;
         let actual = read_member(&root, &source.path, sources::MAX_FILE_BYTES)?;
         if actual != reconstructed.output {
@@ -528,17 +571,11 @@ pub fn unpack_output(root: &Path, package_root: &Path, destination: &Path) -> Re
             member: format!("snapshots/{hash}.bin"),
             sha256: hash,
         };
-        for (member, bytes) in [
-            (&snapshot.member, reconstructed.original.as_slice()),
-            (&baseline.member, actual.as_slice()),
-        ] {
-            if written.insert(member.clone()) {
-                stage.write(member, bytes)?;
-            }
-        }
+        stage.snapshot(snapshot, &reconstructed.original)?;
+        stage.snapshot(&baseline, &actual)?;
         export_source(&stage, &manifest, source, &actual)?;
-        baselines.push(baseline);
-    }
+        Ok(baseline)
+    })?;
     manifest.baselines = baselines;
     publish_package(stage, &manifest)?;
     Ok(manifest)
@@ -809,16 +846,15 @@ pub fn pack(root: &Path, destination: &Path) -> Result<PackReport> {
     let root = fs::canonicalize(root)?;
     let manifest = load(&root)?;
     let stage = Stage::new(destination, &root)?;
-    let mut reports = Vec::new();
-    for (source, snapshot) in manifest.index.files.iter().zip(&manifest.snapshots) {
+    let reports = manifest.map_files(|source, snapshot| {
         let reconstructed = reconstruct(&root, &manifest, source, snapshot)?;
         stage.write(&source.path, &reconstructed.output)?;
-        reports.push(reconstructed.report);
-    }
+        Ok(reconstructed.report)
+    })?;
     let edited = reports.iter().any(|file| !file.edited_resources.is_empty());
     let (potential_impact, impact_complete) = edit_impact(&manifest.index, &reports)?;
     let report = PackReport {
-        schema: "bof3.textures-pack-report/v2".into(),
+        schema: "bof3.textures-pack-report/v3".into(),
         complete: true,
         files: reports,
         potential_impact,
@@ -1039,6 +1075,7 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
                     resource.dependencies.as_slice(),
                     resource.uses.as_slice(),
                     None,
+                    resource.kind.as_str(),
                 ),
             )
         })
@@ -1049,20 +1086,14 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
                     record.dependencies.as_slice(),
                     record.uses.as_slice(),
                     Some(record.parent.as_str()),
+                    record.kind.as_str(),
                 ),
             )
         }))
         .collect();
-    let mut dependents: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-    for (&resource, (dependencies, _, parent)) in &nodes {
-        if let Some(parent) = parent {
-            dependents.entry(parent).or_default().insert(resource);
-        }
-        for edge in *dependencies {
-            if let Some(target) = edge.target.as_deref() {
-                dependents.entry(target).or_default().insert(resource);
-            }
-        }
+    let mut children: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for record in &index.records {
+        children.entry(&record.parent).or_default().push(&record.id);
     }
     let mut affected: BTreeSet<_> = files
         .iter()
@@ -1070,22 +1101,25 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
         .collect();
     let mut pending: Vec<_> = affected.iter().copied().collect();
     while let Some(resource) = pending.pop() {
-        if let Some(users) = dependents.get(resource) {
-            for &user in users {
-                if affected.insert(user) {
-                    pending.push(user);
-                }
+        let Some((_, uses, _, _)) = nodes.get(resource) else {
+            return Err(Error::Invalid(format!(
+                "edited resource {resource} is missing from the catalog"
+            )));
+        };
+        for user in uses
+            .iter()
+            .map(String::as_str)
+            .chain(children.get(resource).into_iter().flatten().copied())
+        {
+            if nodes.contains_key(user) && affected.insert(user) {
+                pending.push(user);
             }
         }
     }
     let mut complete = true;
     let mut impact = Vec::with_capacity(affected.len());
     for resource in affected {
-        let (dependencies, uses, parent) = nodes.get(resource).ok_or_else(|| {
-            Error::Invalid(format!(
-                "edited resource {resource} is missing from the catalog"
-            ))
-        })?;
+        let (dependencies, uses, parent, kind) = nodes[resource];
         let mut dependencies = dependencies.to_vec();
         if let Some(parent) = parent {
             dependencies.push(Dependency {
@@ -1100,14 +1134,11 @@ fn edit_impact(index: &Index, files: &[PackedFile]) -> Result<(Vec<ResourceImpac
                 && edge
                     .target
                     .as_deref()
-                    .is_some_and(|target| nodes.contains_key(target))
+                    .is_some_and(|target| nodes.contains_key(target) || edge.external_owner(kind))
         });
-        let mut uses = uses.to_vec();
-        uses.sort();
-        uses.dedup();
         impact.push(ResourceImpact {
             resource: resource.into(),
-            uses,
+            uses: uses.to_vec(),
             dependencies,
         });
     }
@@ -1552,6 +1583,7 @@ fn safe_relative(member: &str) -> Result<&Path> {
 struct Stage {
     temporary: PathBuf,
     destination: PathBuf,
+    snapshots: Mutex<BTreeSet<String>>,
 }
 
 impl Stage {
@@ -1587,7 +1619,20 @@ impl Stage {
         Ok(Self {
             temporary,
             destination,
+            snapshots: Mutex::default(),
         })
+    }
+
+    fn snapshot(&self, snapshot: &Snapshot, bytes: &[u8]) -> Result<()> {
+        if self
+            .snapshots
+            .lock()
+            .map_err(|_| Error::Invalid("snapshot export failed".into()))?
+            .insert(snapshot.member.clone())
+        {
+            self.write(&snapshot.member, bytes)?;
+        }
+        Ok(())
     }
 
     fn write(&self, member: &str, bytes: &[u8]) -> Result<()> {

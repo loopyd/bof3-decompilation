@@ -694,7 +694,7 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
     let complete =
         byte_checks_passed && dependencies_resolved && !partial && coverage["full_support"] == true;
     let mut report = json!({
-        "schema": "bof3.textures-verification/v4", "release": index.release,
+        "schema": "bof3.textures-verification/v5", "release": index.release,
         "inventory_sha256": index.inventory_sha256, "interpretation_sha256": index.interpretation_sha256,
         "scope": scope, "complete": complete, "byte_checks_passed": byte_checks_passed, "byte_comparison":byte_comparison,
         "structure": {"status": if files.iter().all(|file| file.structure == "verified") { "verified" } else { "failed" }},
@@ -737,17 +737,16 @@ pub fn output(root: &Path, package_root: &Path) -> Result<Value> {
     }
     let package_root = fs::canonicalize(package_root)?;
     let manifest = package::load(&package_root)?;
-    let mut files = Vec::new();
-    for (source, snapshot) in manifest.index.files.iter().zip(&manifest.snapshots) {
+    let files = manifest.map_files(|source, snapshot| {
         let reconstructed = package::reconstruct(&package_root, &manifest, source, snapshot)?;
         let actual = package::read_member(&root, &source.path, sources::MAX_FILE_BYTES);
-        files.push(check_file(
+        check_file(
             &manifest.index,
             source,
             &reconstructed.original,
             &reconstructed.output,
             Some(actual),
-        )?);
-    }
+        )
+    })?;
     Ok(report(&manifest.index, files, "bound-package-output"))
 }

@@ -424,6 +424,9 @@ pub enum Binding {
     AreaSwitch {
         operation: area::Switch,
     },
+    EastWallRelease {
+        cells: Vec<u16>,
+    },
     Surface {
         placement: area::Placement,
         uv: [[u8; 2]; 4],
@@ -701,6 +704,10 @@ impl<'a> Builder<'a> {
             "resident-group" => "SLUS_004.22@0x8014D878:relative-program-table".into(),
             "sprite-cell" => "SLUS_004.22@0x8014C6F8:five-byte-cell-parts".into(),
             "surface-word" => "SLUS_004.22@0x80154294:nonzero-cell-packed-word".into(),
+            "east-wall-release" => {
+                "SLUS_004.22@0x801543BC,0x801543C4,0x80154404,0x8015440C:zero-releases-wall-slot"
+                    .into()
+            }
             "sprite-definition" => "SLUS_004.22@0x8014DD3C:counted-draw-state-record".into(),
             "surface-coordinate" | "surface-coordinate-pair" => {
                 "SLUS_004.22@0x80155560:selected-coordinate-read".into()
@@ -1284,6 +1291,31 @@ pub(crate) fn area_records(
                 "Shared coordinate span in surface.json".into(),
             );
         }
+    }
+    for (&offset, cells) in &document.east_wall_releases {
+        let id = builder.add(
+            "east-wall-release",
+            offset,
+            4,
+            "zero skips east-wall draw".into(),
+        )?;
+        let surface = builder.id("surface-word", offset);
+        let owner = if let Some(shared) = builder.records.get_mut(&surface) {
+            shared.pack = "fixed-east-wall-release-verified".into();
+            shared
+                .evidence
+                .push("SLUS_004.22@0x80154390,0x801543C4:shared-draw-and-east-wall-release".into());
+            &surface
+        } else {
+            &parent.id
+        };
+        let release = builder.record_mut(&id);
+        release.binding = Some(Box::new(Binding::EastWallRelease {
+            cells: cells.clone(),
+        }));
+        release.pack = "fixed-east-wall-release-verified".into();
+        release.dependencies.push(Dependency::verified("east-wall-release",owner,
+            "After the floor and any south wall, a zero word calls 0x80154664 and clears +0x46. No east-wall packet reads the texture or CLUT. Preserve the zero even when another cell draws from this word."));
     }
     crate::environment::controls(&mut builder, source)?;
     crate::decoration::records(&mut builder, source, document)?;

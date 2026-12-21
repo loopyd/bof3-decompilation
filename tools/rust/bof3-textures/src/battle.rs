@@ -360,8 +360,9 @@ impl DisplayPalette {
                 (word & 0x7fff) | (original[i] & 0x8000)
             };
             if next[i] != original[i] && next[i] != desired {
-                return Err(Error::Invalid(format!(
-                    "conflicting stored and displayed palette edits at word {i}"
+                return Err(Error::Conflict(format!(
+                    "root 2 palette 0 at decoded offset {:#x}, word {i}",
+                    self.offset
                 )));
             }
             next[i] = desired;
