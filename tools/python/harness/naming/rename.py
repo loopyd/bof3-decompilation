@@ -525,6 +525,10 @@ def _collect_owned_raw_alias(plan: RenamePlan, root: Path, manifest) -> None:
     """Include owned direct calls/declarations only for a reviewed local body."""
     if plan.address is None:
         return
+    from harness.domain.psx import scratchpad_word
+    from harness.match.members import scratch_pointer_declaration
+
+    pointer = f"D_{plan.address:08X}" if scratchpad_word(plan.address) else None
     alias = f"func_{plan.address:08X}"
     if alias in {plan.old, plan.new}:
         return
@@ -535,7 +539,19 @@ def _collect_owned_raw_alias(plan: RenamePlan, root: Path, manifest) -> None:
     for path in sorted(set(candidates)):
         if path.suffix not in {".c", ".h"}:
             continue
-        text = mask_c_text(path.read_text(encoding="utf-8"))
+        content = path.read_text(encoding="utf-8")
+        if (
+            pointer
+            and pointer not in {plan.old, plan.new}
+            and path.suffix == ".c"
+            and pointer in content
+            and scratch_pointer_declaration(content, pointer) == plan.address
+        ):
+            plan.refuse(
+                "raw-alias",
+                f"unreviewed scratchpad alias {pointer}: {path.relative_to(root)}",
+            )
+        text = mask_c_text(content)
         if _boundary(alias).search(text):
             references[path] = text
     if not references:

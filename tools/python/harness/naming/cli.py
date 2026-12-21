@@ -228,7 +228,8 @@ def run_operation(args: ActionInput) -> int:
                 args.root, rows, jobs=args.jobs, reviewed=reviewed, timings=args.timings
             )
             result["preview"] = preview
-        attach_pre_capture(args, result)
+        if result["passed"]:
+            attach_pre_capture(args, result)
         if args.timings and not args.apply:
             result["timings"] = stage_timings()
         if args.json or args.timings:
