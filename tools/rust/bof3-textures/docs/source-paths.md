@@ -87,9 +87,24 @@ The catalog also recognizes the qualified shared BATTLE/BOSS metadata at
 original path at `emi/battle/battle/03@0x801E6C84` conditionally sets this base
 around a selected callback, then writes constant `0x800D3800` after return.
 The group-zero callback at `0x801E6724` uses the hit sheet and row 507.
-Group one uses a resident interface strip. Group two can use the dragon
-sheet. The callback writes a fixed base on return. A stored group does not
-prove that a particular action selected it.
+Group one draws status symbols from rows 240–255 of the last FIRST or
+START strip. The mask at `0x801E8FA8` selects bits 3, 4 and 6. Group two
+uses the dragon menu sheet after slot 0 has completed. Slot 3 replaces
+that sheet on exit. A skipped transfer leaves the previous bytes in place.
+
+The BATTLE action code maps a command through `0x800B6510` or a grouped
+key through the four pointers at `0x800B6AB0`. Both paths select an
+eight-byte row at `0x800B65F8`. A slot of `0xFFFF` skips the archive
+request. The handler may still require the matching boss overlay.
+`0x801E590C` returns 255 if all 48 slots are occupied. Mode 2 calls
+the selected pointer at `0x800ADFBC` when bit `0x800` admits the action.
+
+Check the `effect-resident` binding for a program's request sites and
+draw parameters. MAGIC003, MAGIC020, MAGIC052 and MAGIC138 also use the
+shared battle bank. MAGIC131 uses the form bank at `0x8003B800`. In
+program 1 the part at byte 16453 samples four words at X=340 on rows
+232–239. Those rows survive the form upload. The last completed FIRST
+or START strip supplies them.
 
 Use `sprite-definition` and `resident-group` records together. Check the
 active base, page, optional V correction, palette selector and subsequent

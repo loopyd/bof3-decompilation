@@ -459,10 +459,18 @@ pub fn decode(source: &[u8]) -> Result<Document> {
             programs,
         });
     }
+    let cells: Vec<_> = cells.into_values().collect();
+    if groups
+        .iter()
+        .flat_map(|g| &g.programs)
+        .any(|p| matches!(p, Program::MenuSymbol { .. }))
+    {
+        crate::battle_resident::validate_cells(&cells)?;
+    }
     Ok(Document {
         schema: SCHEMA.into(),
         groups,
-        cells: cells.into_values().collect(),
+        cells,
     })
 }
 

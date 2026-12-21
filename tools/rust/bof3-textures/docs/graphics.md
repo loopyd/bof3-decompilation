@@ -184,12 +184,28 @@ rectangle in BATL_DRA entry 2 and its 16-word subpalette in entry 3.
 For example, selector 0 uses rectangle 2 at `(80,0)` and words 32..47.
 Check the other selectors that use the same rectangle before editing.
 
-Use `effect-dispatch` to trace a command to the requested overlay.
+Use `effect-dispatch` to trace a command or grouped key to its handler.
+An empty slot means the action uses resident code. Inspect the disposition
+for the required boss or battle state. A row with both key lists empty
+is stored outside the command mappings.
+
+In MAGIC038 entry 3, change an `effect-program` value in `graphics.json`
+to select one of the ten musical symbols in entry 4. Keep all sixteen
+indices in order. For example, change the first value from 0 to 9 to
+replace the first clef. Check the other uses of program 9 before changing
+its cell. Page 29 uses entry 5 and the first sixteen colors of entry 6.
+The object starts with mirroring off.
+
+For KAIZAR, edit the selected form's palette in entry 2. Every fourth
+active update copies nine words to indices 33 through 41 and sets STP.
+The ten source blocks start at index 33 and end at 122. Check the whole
+cycle. A change to one block can disappear on the next update.
+
 An `effect-primitive` describes a GPU construction site. Check its source,
 page, CLUT and draw conditions. For MAGIC120, edit the selected upload
 and [palette](palette-edit.md), then compare before, during and after
 the cast. The handler sets STP on words 1–15 and 33–47 in row 506.
-It copies words 17–31 directly and skips words 0, 16 and 32.
+It copies words 17–31 directly and clears words 0, 16 and 32.
 
 `procedural-effect` includes untextured
 draws. These have no local texture to replace. A missing local image alone

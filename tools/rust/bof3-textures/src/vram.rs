@@ -133,9 +133,11 @@ impl Vram {
     }
 }
 
+#[derive(Clone)]
 pub(crate) struct Pages {
     tiles: [Option<usize>; 512],
     slots: [Option<usize>; 512],
+    active: [Option<usize>; 512],
 }
 
 impl Pages {
@@ -143,28 +145,43 @@ impl Pages {
         let mut pages = Self {
             tiles: [None; 512],
             slots: [None; 512],
+            active: [None; 512],
         };
         for (index, r) in resources.iter().enumerate() {
-            if let Some(upload) = &r.upload {
-                for chunk in 0..upload.chunks {
-                    if upload.skipped_chunks.binary_search(&chunk).is_ok() {
-                        continue;
-                    }
-                    let (x, y) = upload.position(chunk);
-                    rect([x, y], [32, 32])?;
-                    pages.tiles[y / 32 * 32 + x / 32] = Some(index);
-                }
-            }
-            if let Some(palette) = &r.palette_upload {
-                let first = (palette.vram_y - 480) * 16 + palette.vram_x_words / 16;
-                pages
-                    .slots
-                    .get_mut(first..first + palette.word_count / 16)
-                    .ok_or_else(invalid)?
-                    .fill(Some(index));
-            }
+            pages.install(index, r, Load::Completed)?;
         }
         Ok(pages)
+    }
+
+    pub(crate) fn install(&mut self, index: usize, r: &Resource, mode: Load) -> Result<()> {
+        if !mode.writes(r) {
+            return Ok(());
+        }
+        let owner = (mode != Load::Interrupted).then_some(index);
+        if let Some(upload) = &r.upload {
+            for chunk in 0..upload.chunks {
+                if upload.skipped_chunks.binary_search(&chunk).is_ok() {
+                    continue;
+                }
+                let (x, y) = upload.position(chunk);
+                rect([x, y], [32, 32])?;
+                self.tiles[y / 32 * 32 + x / 32] = owner;
+            }
+        }
+        if let Some(palette) = &r.palette_upload {
+            let first = (palette.vram_y - 480) * 16 + palette.vram_x_words / 16;
+            self.slots
+                .get_mut(first..first + palette.word_count / 16)
+                .ok_or_else(invalid)?
+                .fill(owner);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn stage(&mut self, clut: u16, count: usize) -> Result<()> {
+        let span = Self::span(clut, count).ok_or_else(invalid)?;
+        self.active[span.clone()].copy_from_slice(&self.slots[span]);
+        Ok(())
     }
 
     pub(crate) fn rectangle(&self, at: [usize; 2], extent: [usize; 2]) -> Option<usize> {
@@ -197,16 +214,27 @@ impl Pages {
         Some(first)
     }
 
-    pub(crate) fn palette(&self, clut: u16, count: usize) -> Option<usize> {
+    fn span(clut: u16, count: usize) -> Option<std::ops::Range<usize>> {
         let x = usize::from(clut & 63);
         let row = usize::from(clut >> 6).checked_sub(480)?;
-        if x >= 16 || count == 0 || x * 16 + count > 256 {
+        if row >= 32 || x >= 16 || count == 0 || count > 256 - x * 16 {
             return None;
         }
         let i = row * 16 + x;
-        let slots = self.slots.get(i..i + count.div_ceil(16))?;
+        Some(i..i + count.div_ceil(16))
+    }
+
+    fn bank(slots: &[Option<usize>]) -> Option<usize> {
         let first = slots[0]?;
         slots.iter().all(|&s| s == Some(first)).then_some(first)
+    }
+
+    pub(crate) fn palette(&self, clut: u16, count: usize) -> Option<usize> {
+        Self::bank(&self.slots[Self::span(clut, count)?])
+    }
+
+    pub(crate) fn active(&self, clut: u16, count: usize) -> Option<usize> {
+        Self::bank(&self.active[Self::span(clut, count)?])
     }
 }
 

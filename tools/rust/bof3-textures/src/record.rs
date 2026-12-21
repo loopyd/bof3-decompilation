@@ -81,6 +81,10 @@ pub enum Binding {
     ResidentGroup {
         program_offsets: Vec<usize>,
     },
+    EffectResident {
+        program_offsets: Vec<usize>,
+        draws: Vec<crate::effect_resident::Draw>,
+    },
     SpriteLookup {
         call: u32,
         sprite_id: u16,
@@ -99,6 +103,8 @@ pub enum Binding {
     },
     BattleResident {
         group: u8,
+        program_offsets: Vec<usize>,
+        selectors: Vec<u8>,
         page: u8,
         v_base: u8,
         bits: u8,
@@ -203,6 +209,7 @@ pub enum Binding {
         slot: Option<u16>,
         handler: u32,
         commands: Vec<u8>,
+        grouped: Vec<u16>,
         disposition: String,
     },
     SaveHeader {

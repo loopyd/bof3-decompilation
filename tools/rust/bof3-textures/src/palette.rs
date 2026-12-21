@@ -171,8 +171,34 @@ impl Stage {
     }
 
     pub fn restore_row(&mut self, row: u8) -> Result<()> {
-        let start = position([0, 480 + usize::from(row)], ROW)?;
-        self.active[start..start + ROW].copy_from_slice(&self.base[start..start + ROW]);
+        let at = [0, 480 + usize::from(row)];
+        self.restore(at, at, ROW, false)
+    }
+
+    pub fn restore(
+        &mut self,
+        from: [usize; 2],
+        to: [usize; 2],
+        count: usize,
+        force_stp: bool,
+    ) -> Result<()> {
+        let start = position(from, count)?;
+        let dest = position(to, count)?;
+        self.active[dest..dest + count].copy_from_slice(&self.base[start..start + count]);
+        if force_stp {
+            for color in &mut self.active[dest..dest + count] {
+                color.value = color.value.map(|v| v | 0x8000);
+            }
+        }
+        self.dirty = true;
+        Ok(())
+    }
+
+    pub(crate) fn clear(&mut self, at: [usize; 2]) -> Result<()> {
+        self.active[position(at, 1)?] = Color {
+            source: None,
+            value: Some(0),
+        };
         self.dirty = true;
         Ok(())
     }

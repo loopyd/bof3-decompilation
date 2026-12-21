@@ -18,14 +18,14 @@ const SPELL_SLOTS: [u8; 141] = [
 ];
 const BATTLE_CODE: &str = "77d963c56e3ba6b1619323e3007c25d70300e855ac9f4b088ddce2604f92e140";
 
-fn spell(path: &str) -> Option<u8> {
+pub(crate) fn spell(path: &str) -> Option<u8> {
     path.strip_prefix("BIN/BMAGIC/MAGIC")?
         .strip_suffix(".EMI")?
         .parse()
         .ok()
 }
 
-fn request(path: &str) -> Option<u16> {
+pub(crate) fn request(path: &str) -> Option<u16> {
     match path {
         "BIN/BMAGIC/KAIZAR_D.EMI" => Some(290),
         "BIN/BMAGIC/KAIZAR_F.EMI" => Some(291),
@@ -84,7 +84,7 @@ pub(crate) fn bank(r: &mut Resource) {
         "BIN/BMAGIC/MAGIC{number:03}.EMI@0x{address:08X}:0x800C3800-resident-base"
     ));
     if spell(&r.source) != Some(number) {
-        r.findings.push("Identical animation payload in the cited overlay. Execution in this overlay is unresolved.".into());
+        r.findings.push("The cited overlay has identical animation data. This archive installs the bank without selecting it in its local code.".into());
     }
 }
 
@@ -92,7 +92,8 @@ pub(crate) fn dispatch(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record
     if parent.sha256 != BATTLE_CODE || parent.load_argument != Some(0x8009_6800) {
         return Ok(Vec::new());
     }
-    const START: usize = 0x800b_65f8 - 0x8009_6800;
+    use crate::effect_dispatch::{ROWS, Table};
+    let table = Table::decode(bytes)?;
     parent.kind = "battle-logic".into();
     parent.storage = "battle-code-and-tables".into();
     parent.decode = "effect-dispatch-verified".into();
@@ -101,22 +102,14 @@ pub(crate) fn dispatch(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record
         .push("0x800ADFF4:effect-handler-pointer".into());
     tag(&mut parent.categories, "textured-effect");
     let mut builder = Builder::new(parent, bytes, CoordinateSpace::EntryPayload);
-    for (index, row) in bytes[START..START + 151 * 8]
-        .as_chunks::<8>()
-        .0
-        .iter()
-        .enumerate()
-    {
-        let slot = u16::from_le_bytes([row[0], row[1]]);
-        let handler = u32::from_le_bytes(row[4..].try_into().unwrap());
-        let commands = bytes[START - 232..START]
-            .iter()
-            .enumerate()
-            .filter_map(|(i, &v)| (usize::from(v) == index).then_some(i as u8))
-            .collect();
+    for index in 0..151u8 {
+        let request = table.request(index)?;
+        let slot = request.slot.unwrap_or(0xffff);
+        let handler = request.handler;
+        let (commands, grouped) = table.inputs(index);
         let id = builder.add(
             "effect-dispatch",
-            START + index * 8,
+            ROWS + usize::from(index) * 8,
             8,
             format!("selector-{index}"),
         )?;
@@ -148,9 +141,10 @@ pub(crate) fn dispatch(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record
             _ => return Err(Error::Invalid("unexpected US effect slot".into())),
         };
         r.binding = Some(Box::new(Binding::Effect {
-            selector: index as u8,
+            selector: index,
             handler,
             commands,
+            grouped,
             slot: (slot != 0xffff).then_some(slot),
             disposition,
         }));
@@ -710,7 +704,7 @@ pub(crate) fn annotate(resources: &mut [Resource], records: &mut [Record]) {
                 r.kind = "effect-overlay".into();
                 r.storage = "mips-effect-handler".into();
                 r.decode = "entry-address-verified".into();
-                r.findings = vec!["Executable effects can also reference resident graphics and generate primitives. Code is read-only.".into()];
+                r.findings = vec!["Only the documented graphics fields can change. Preserve control instructions and handler pointers.".into()];
             } else if r.upload.is_none() && r.palette_upload.is_none() && !is_bank(r) {
                 continue;
             }

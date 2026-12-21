@@ -1,7 +1,7 @@
 use crate::{Error, Result, catalog::Resource, object};
 use serde::{Deserialize, Serialize};
 
-const SCHEMA: &str = "bof3.graphics/v3";
+const SCHEMA: &str = "bof3.graphics/v4";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -15,6 +15,7 @@ pub enum Field {
     LookupProgram,
     LookupMirror,
     AttachmentProgram,
+    EffectProgram,
     RingU,
     RingV,
 }

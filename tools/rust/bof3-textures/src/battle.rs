@@ -469,7 +469,7 @@ pub(crate) fn selections(decoded: &[u8], request: &Request) -> Result<Vec<Select
 }
 
 fn resident_bindings(resources: &mut [Resource], records: &mut [Record]) {
-    const BANK: &str = "2cd03f3e11d86c2de1fdcc3b3c996eece1c02c45957f71a94362ac95e8959934";
+    use crate::battle_resident::BANK;
     let mut owners = BTreeMap::new();
     for r in resources.iter_mut() {
         if r.sha256 == BANK {
@@ -540,16 +540,25 @@ fn resident_bindings(resources: &mut [Resource], records: &mut [Record]) {
         if r.kind != "resident-group" {
             continue;
         }
+        let Some(Binding::ResidentGroup { program_offsets }) = r.binding.as_deref_mut() else {
+            continue;
+        };
+        let program_offsets = std::mem::take(program_offsets);
         r.binding = Some(Box::new(Binding::BattleResident {
             group,
+            program_offsets,
+            selectors: match group {
+                0 => (0..9).collect(),
+                1 => vec![3, 4, 5],
+                _ => (0..20).collect(),
+            },
             page,
             v_base,
             bits,
             cluts,
             consumers,
         }));
-        r.dependencies
-            .retain(|d| !matches!(d.kind.as_str(), "palette" | "resident-base"));
+        r.dependencies.retain(|d| d.kind != "palette");
         let mut connect = |kind: &str, source: &str, entry: usize, reason: &str| {
             let id = owners.get(&(source.to_owned(), entry)).cloned();
             if let Some(id) = &id {

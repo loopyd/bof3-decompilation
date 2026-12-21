@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v13";
+pub const SCHEMA: &str = "bof3.textures-index/v14";
 pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -213,8 +213,11 @@ pub fn interpretation_hash() -> String {
             include_str!("lookup.rs"),
             include_str!("encounter.rs"),
             include_str!("battle.rs"),
+            include_str!("battle_resident.rs"),
             include_str!("boss.rs"),
             include_str!("effects.rs"),
+            include_str!("effect_dispatch.rs"),
+            include_str!("effect_resident.rs"),
             include_str!("coverage.rs"),
             include_str!("runtime.rs"),
             include_str!("environment.rs"),
@@ -564,17 +567,26 @@ pub fn build_from(
                     });
                     resource.palette_upload = Some(palette);
                 }
+                if resource.sha256 == crate::battle_resident::COMMON {
+                    crate::battle_resident::check_tables(payload)?;
+                }
                 let battle_resident_consumer = if entry.file_type == 0
                     && entry.ram_ptr == 0x800f_0800
-                    && resource.sha256
-                        == "2cd03f3e11d86c2de1fdcc3b3c996eece1c02c45957f71a94362ac95e8959934"
+                    && resource.sha256 == crate::battle_resident::BANK
                 {
-                    image.entries().iter().enumerate().find_map(|(slot, candidate)| {
-                        (candidate.file_type == 0 && candidate.ram_ptr == 0x801d_0c00
-                            && candidate.size == 118224
-                            && image.entry(slot).is_ok_and(|bytes| sha256_hex(bytes) == "f25ef137618bc024a6aec98c2c4d9a571c6f23884762fb4567406e6552b383c1"))
+                    image
+                        .entries()
+                        .iter()
+                        .enumerate()
+                        .find_map(|(slot, candidate)| {
+                            (candidate.file_type == 0
+                                && candidate.ram_ptr == 0x801d_0c00
+                                && candidate.size == 118224
+                                && image.entry(slot).is_ok_and(|bytes| {
+                                    sha256_hex(bytes) == crate::battle_resident::COMMON
+                                }))
                             .then(|| format!("{}:{}#entry-{slot:03}", sources::RELEASE, file.path))
-                    })
+                        })
                 } else {
                     None
                 };
@@ -829,6 +841,8 @@ pub fn build_from(
                 crate::media::text(&mut resource);
                 crate::media::map_tables(&mut resource);
                 records.extend(crate::effects::dispatch(&mut resource, payload)?);
+                crate::effect_resident::inspect(&mut resource, payload)?;
+                crate::effect_dispatch::check_boss(&resource, payload)?;
                 records.extend(crate::effects::primitives(&mut resource, payload)?);
                 records.extend(crate::boss::tables(&mut resource, payload)?);
                 crate::party::read(&mut resource, payload, &mut party_dispatch)?;
@@ -917,6 +931,9 @@ pub fn build_from(
         crate::actors::associate(&mut resources, &mut records)?;
         shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;
+        crate::battle_resident::associate(&mut resources, &mut records)?;
+        crate::effect_dispatch::associate(&mut resources, &mut records)?;
+        crate::effect_resident::associate(&mut resources, &mut records)?;
         crate::scene::qualify_surfaces(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
     }

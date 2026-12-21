@@ -20,7 +20,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v14";
+pub const SCHEMA: &str = "bof3.textures-package/v15";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -665,6 +665,7 @@ fn validate_resource_edit(resource: &Resource, original: &[u8], edited: &[u8]) -
         save_icon::encode(original, info, &save_icon::decode(edited, info)?)?
     } else if let Some(info) = &resource.resident_animation {
         info.check_reads(original, edited)?;
+        crate::effect_resident::validate(resource, edited)?;
         resident::encode(original, &resident::decode(edited)?)?
     } else if let Some(info) = &resource.area_surface {
         info.encode(original, &info.decode(edited)?)?
@@ -1298,6 +1299,7 @@ pub(crate) fn reconstruct(
         }
         if let Some(info) = &resource.resident_animation {
             info.check_reads(original_raw, &bytes)?;
+            crate::effect_resident::validate(resource, &bytes)?;
         }
         if resource.resident_animation.is_some()
             && resident::encode(raw, &resident::decode(&bytes)?)? != bytes

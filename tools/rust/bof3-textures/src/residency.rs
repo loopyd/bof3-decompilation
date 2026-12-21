@@ -356,3 +356,109 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
     }
     Ok(())
 }
+
+pub(crate) fn link_sources(existing: &mut Vec<Dependency>, links: &[Dependency]) -> Result<()> {
+    for old in existing.iter().filter(|d| {
+        d.status != "verified"
+            && matches!(
+                d.kind.as_str(),
+                "consumer-selection" | "palette" | "texture-source"
+            )
+    }) {
+        if !links.iter().any(|d| {
+            (d.kind == old.kind || old.kind == "palette" && d.kind == "palette-base")
+                && (old.target.is_none() || old.target == d.target)
+        }) {
+            return Err(Error::Invalid(format!(
+                "missing resident {} branch {:?}",
+                old.kind, old.target
+            )));
+        }
+    }
+    existing.retain(|d| {
+        d.status == "verified"
+            || !matches!(
+                d.kind.as_str(),
+                "consumer-selection" | "palette" | "texture-source"
+            )
+    });
+    existing.extend_from_slice(links);
+    existing.sort_by(|a, b| (&a.kind, &a.target, &a.reason).cmp(&(&b.kind, &b.target, &b.reason)));
+    existing.dedup();
+    Ok(())
+}
+
+#[derive(Default)]
+pub(crate) struct Routes {
+    members: BTreeMap<String, Vec<Dependency>>,
+}
+
+impl Routes {
+    pub(crate) fn register(
+        &mut self,
+        group: &Record,
+        offsets: &[usize],
+        sources: &[Dependency],
+        mut route: impl FnMut(u8) -> Result<Vec<Dependency>>,
+    ) -> Result<()> {
+        self.members.insert(group.id.clone(), sources.to_vec());
+        for (j, offset) in offsets.iter().enumerate() {
+            let id = format!(
+                "{}/entry-payload/animation-program@{offset:08x}",
+                group.parent
+            );
+            if !group.dependencies.iter().any(|d| {
+                d.kind == "animation" && d.target.as_ref() == Some(&id) && d.status == "verified"
+            }) {
+                return Err(Error::Invalid(format!("missing resident program {id}")));
+            }
+            let selector =
+                u8::try_from(j).map_err(|_| Error::Invalid("resident selector overflow".into()))?;
+            self.members.entry(id).or_default().extend(route(selector)?);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn apply<T>(
+        mut self,
+        banks: &BTreeMap<String, T>,
+        records: &mut [Record],
+    ) -> Result<()> {
+        for r in records
+            .iter()
+            .filter(|r| r.kind == "animation-program" && banks.contains_key(&r.parent))
+        {
+            let Some(links) = self.members.get(&r.id).cloned() else {
+                return Err(Error::Invalid(format!("orphan program {}", r.id)));
+            };
+            for edge in r.dependencies.iter().filter(|d| d.kind == "cell") {
+                let id = edge
+                    .target
+                    .as_ref()
+                    .filter(|_| edge.status == "verified")
+                    .ok_or_else(|| Error::Invalid(format!("missing cell on {}", r.id)))?;
+                self.members
+                    .entry(id.clone())
+                    .or_default()
+                    .extend_from_slice(&links);
+            }
+        }
+        for r in records.iter_mut().filter(|r| banks.contains_key(&r.parent)) {
+            let Some(links) = self.members.remove(&r.id) else {
+                if r.size == 1
+                    && r.dependencies
+                        .iter()
+                        .any(|d| d.kind == "metadata-lookup" && d.status == "verified")
+                {
+                    continue;
+                }
+                return Err(Error::Invalid(format!("orphan resident record {}", r.id)));
+            };
+            link_sources(&mut r.dependencies, &links)?;
+        }
+        if let Some((id, _)) = self.members.first_key_value() {
+            return Err(Error::Invalid(format!("missing resident record {id}")));
+        }
+        Ok(())
+    }
+}
