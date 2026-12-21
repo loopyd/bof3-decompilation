@@ -418,6 +418,7 @@ its panorama. Changing a fixed draw's palette leaves those selections intact.
 ```sh
 "$tex" query "$index" --category font --source FIRST.EMI --records --kind glyph-8x12 --json
 "$tex" query "$index" --category interface --source FIRST.EMI --records --kind hand-cursor --json
+"$tex" query "$index" --category interface --records --kind row-icon-slot --json
 "$tex" query "$index" --category portrait --source BATE.EMI --records --kind portrait-selection --json
 "$tex" query "$index" --category minigame --source COMMU02.EMI --records --kind casino-card --json
 ```
@@ -448,6 +449,18 @@ entry 3 supplies a new page and uses FIRST palette entries 9 and 10.
 Other menus supply the page in entry 1 and rows 481 and 482 in entries
 3 and 4. SISYOU restores only row 482. Trace the last active row 481
 before editing colors for selectors 6, 8 or 11 there.
+
+For an equipment, item or ability row, follow `row-icon-slot` to the
+calling archive and entry. Change `row-icon` in its `graphics.json` to
+0–22. A local slot edit leaves the other tables alone. To replace the
+shared pixels instead, edit the eight-by-eight cell in FIRST entry 3.
+Selectors 1, 3 and 15 use CLUT 0x780e. The others use 0x780c.
+
+`row_icon::Request::draw` takes GAME entry 0, the caller payload and
+the table's first byte offset. Items use the low four bits of their
+gameplay class. Abilities use the first set bit of the low nine bits,
+or slot zero when all nine are clear. `row-icon-input` identifies those
+fixed attributes. Equipment slots run from 0 through 5.
 
 Query `menu-list` for the caller, condition, flags and pieces. In the
 calling entry's `graphics.json`, `menu-x` and `menu-y` store signed

@@ -69,6 +69,7 @@ pub enum Field {
     MenuX,
     MenuY,
     MenuSprite,
+    RowIcon,
     ScreenX,
     ScreenY,
     ScreenWidth,

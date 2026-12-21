@@ -64,6 +64,7 @@ pub mod ranges;
 pub mod record;
 pub mod residency;
 pub mod resident;
+pub mod row_icon;
 mod runtime;
 pub mod sampling;
 pub mod save_icon;
