@@ -213,8 +213,8 @@ fn physical(index: &Index) -> PhysicalCoverage {
     let mut valid = true;
     let mut entries = 0;
     let mut files = Vec::new();
-    let mut payload_total = 0;
-    let mut framing_total = 0;
+    let mut payload_total = 0_u64;
+    let mut framing_total = 0_u64;
     for file in &index.files {
         let mut parts = sources.remove(file.path.as_str()).unwrap_or_default();
         let mut cursor = 0;
@@ -225,11 +225,12 @@ fn physical(index: &Index) -> PhysicalCoverage {
         let mut payload_bytes = 0;
         let mut framing_bytes = 0;
         for (slot, r) in parts.iter().enumerate() {
-            let end = r.offset.saturating_add(r.size);
+            let end = r.offset.checked_add(r.size);
             layout_ok &= r.entry == file.emi_entries.map(|_| slot)
                 && r.size > 0
                 && cursor <= r.offset
-                && end <= file.size;
+                && end.is_some_and(|value| value <= file.size);
+            let end = end.unwrap_or(u64::MAX);
             payload_bytes += end.min(file.size).saturating_sub(cursor.max(r.offset));
             if cursor < r.offset {
                 framing_bytes += r.offset - cursor;
@@ -274,8 +275,8 @@ fn physical(index: &Index) -> PhysicalCoverage {
         }
         let inventoried = payload_bytes + framing_bytes;
         valid &= layout_ok && inventoried == file.size;
-        payload_total += payload_bytes;
-        framing_total += framing_bytes;
+        payload_total = payload_total.saturating_add(payload_bytes);
+        framing_total = framing_total.saturating_add(framing_bytes);
         files.push(FileCoverage {
             source: file.clone(),
             payloads: ranges,
@@ -300,13 +301,18 @@ fn physical(index: &Index) -> PhysicalCoverage {
     });
     let identity = serde_json::to_vec(&index.files)
         .is_ok_and(|bytes| sha256_hex(&bytes) == index.inventory_sha256);
-    let complete = valid && sources.is_empty() && identity && qualified;
+    let bytes = index
+        .files
+        .iter()
+        .map(|f| f.size)
+        .try_fold(0, u64::checked_add);
+    let complete = valid && bytes.is_some() && sources.is_empty() && identity && qualified;
     let mut report = PhysicalCoverage {
-        bytes: index.files.iter().map(|f| f.size).sum(),
+        bytes: bytes.unwrap_or(u64::MAX),
         emi_entries: entries,
         files: index.files.len(),
         framing_bytes: framing_total,
-        inventoried_bytes: payload_total + framing_total,
+        inventoried_bytes: payload_total.saturating_add(framing_total),
         inventory_matches_qualification: complete,
         inventory_sha256: index.inventory_sha256.clone(),
         payload_bytes: payload_total,
@@ -408,6 +414,8 @@ impl<'a> CoverageGaps<'a> {
     }
 }
 
+/// Summarize an index. Use a freshly built or loaded index for authoritative totals.
+/// Counters saturate on malformed input and overflow prevents full support.
 pub fn coverage(index: &Index) -> Coverage {
     let inventory = physical(index);
     let mut issues = CoverageGaps::default();
@@ -607,7 +615,6 @@ pub fn coverage(index: &Index) -> Coverage {
             blockers.push((reason, n));
         }
     }
-    let full_support = blockers.is_empty();
     let own = |ids: Vec<&str>| ids.into_iter().map(str::to_owned).collect::<Vec<_>>();
     let resources = &index.resources;
     let residents = resources
@@ -616,6 +623,32 @@ pub fn coverage(index: &Index) -> Coverage {
     let audio = resources
         .iter()
         .filter(|r| r.kind == "audio-owned-container");
+    let audio_bytes = audio.clone().map(|r| r.size).try_fold(0, u64::checked_add);
+    let decoded = residents
+        .clone()
+        .map(|i| i.decoded_programs)
+        .try_fold(0, usize::checked_add);
+    let symbols = residents
+        .clone()
+        .map(|i| i.menu_symbols)
+        .try_fold(0, usize::checked_add);
+    let unresolved_programs = residents
+        .clone()
+        .map(|i| i.unresolved_programs)
+        .try_fold(0, usize::checked_add);
+    let overflows = [
+        audio_bytes.is_none(),
+        decoded.is_none(),
+        symbols.is_none(),
+        unresolved_programs.is_none(),
+    ]
+    .into_iter()
+    .filter(|overflow| *overflow)
+    .count();
+    if overflows != 0 {
+        blockers.push(("logical-counter-overflow", overflows));
+    }
+    let full_support = blockers.is_empty();
     Coverage {
         schema: "bof3.textures-coverage/v6",
         release: index.release.clone(),
@@ -639,8 +672,8 @@ pub fn coverage(index: &Index) -> Coverage {
                 })
                 .collect(),
             record_byte_accounting: "Logical ranges may overlap. Only the physical file inventory counts source bytes.",
-            audio_owned_containers: audio.clone().count(),
-            audio_owned_container_bytes: audio.map(|r| r.size).sum(),
+            audio_owned_containers: audio.count(),
+            audio_owned_container_bytes: audio_bytes.unwrap_or(u64::MAX),
             raw_uploads: resources.iter().filter(|r| r.upload.is_some()).count(),
             palette_banks: resources
                 .iter()
@@ -648,14 +681,14 @@ pub fn coverage(index: &Index) -> Coverage {
                 .count(),
             decoded_compressed_banks: resources.iter().filter(|r| r.bank.is_some()).count(),
             sprite_banks: resources.iter().filter(|r| r.sprite_bank.is_some()).count(),
-            resident_animation_banks: residents.clone().count(),
+            resident_animation_banks: residents.count(),
             area_surface_sources: resources
                 .iter()
                 .filter(|r| r.area_surface.is_some())
                 .count(),
-            decoded_resident_programs: residents.clone().map(|i| i.decoded_programs).sum(),
-            resident_menu_symbols: residents.clone().map(|i| i.menu_symbols).sum(),
-            unresolved_resident_programs: residents.map(|i| i.unresolved_programs).sum(),
+            decoded_resident_programs: decoded.unwrap_or(usize::MAX),
+            resident_menu_symbols: symbols.unwrap_or(usize::MAX),
+            unresolved_resident_programs: unresolved_programs.unwrap_or(usize::MAX),
             save_icon_sources: resources.iter().filter(|r| r.save_icon.is_some()).count(),
             unknown_sources: own(issues.unknown),
             capture_only: own(issues.capture),

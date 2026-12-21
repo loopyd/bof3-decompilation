@@ -39,7 +39,9 @@ impl Outcome {
     fn new(status: Status, detail: &str) -> Self {
         let mut message = [0; 1024];
         let len = detail.floor_char_boundary(message.len() - 1);
-        message[..len].copy_from_slice(&detail.as_bytes()[..len]);
+        for (dest, byte) in message[..len].iter_mut().zip(detail.bytes()) {
+            *dest = if byte == 0 { b'?' } else { byte };
+        }
         Self {
             status,
             message_size: detail.len(),

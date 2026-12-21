@@ -330,10 +330,13 @@ impl Sequence {
         if plays != self.plays() {
             return Err(invalid("APNG loop count changed"));
         }
-        let steps = self
-            .program
-            .retime(&self.trace, ticks, &inputs.bank().0.id)?;
-        let changes = self.changes(inputs, frames)?;
+        let timing = self.program.retime(&self.trace, ticks, &inputs.bank().0.id);
+        let (steps, changes) = match (timing, self.changes(inputs, frames)) {
+            (Err(Error::Conflict(delays)), Err(Error::Conflict(samples))) => {
+                return Err(Error::Conflict(format!("{delays}, {samples}")));
+            }
+            (steps, changes) => (steps?, changes?),
+        };
         let edits = self.encode(inputs, context, &steps, &changes)?;
         let reopened = match inputs {
             Inputs::Sprite { resource, .. } => Inputs::Sprite {

@@ -130,6 +130,9 @@ impl Record {
         let offset = physical
             .filter(|&n| n >= parent.offset)
             .ok_or_else(|| Error::Invalid(format!("{} has an invalid physical offset", self.id)))?;
+        parent.offset.checked_add(parent.size).ok_or_else(|| {
+            Error::Invalid(format!("{} has an overflowing parent extent", self.id))
+        })?;
         let size = usize::try_from(parent.size)
             .map_err(|_| Error::Invalid("oversized resource".into()))?;
         Extent::file(offset - parent.offset, extent.length).checked(size)?;

@@ -9,6 +9,7 @@ description = "Command-line interface to BOF3 textures"
 [[bin]]
 name = "bof3-textures"
 path = "src/main.rs"
+doc = false
 
 [dependencies]
 bof3-textures = { path = "../bof3-textures" }
