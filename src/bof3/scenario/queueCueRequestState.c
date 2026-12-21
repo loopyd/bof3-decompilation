@@ -92,7 +92,7 @@ extern void releaseFrontendOverlay(void);
  * @match 100.00
  * @residual none
  */
-void queueCue1ARequestPrimaryState(void) {
+void queueCueRequestState(void) {
   u8 *substate = &D_80146875;
 
   switch (*substate) {

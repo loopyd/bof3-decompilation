@@ -127,8 +127,8 @@ segments:
     - stateMarkRecordsAdvance
   - - 6472
     - c
-    - rampScreenTintAndParty
-    - '@source: src/bof3/scenario/rampScreenTintAndParty.c'
+    - rampTintAndParty
+    - '@source: src/bof3/scenario/rampTintAndParty.c'
     - '@behavior: Per-frame work-state handler 14 of the overlay 27-entry handler table at 0x801FE57C: while the signed work byte at offset 0x5D is below 0x7C it advances the three tint bytes at offsets 0x5D, 0x5E and 0x5F by four each; once that signed byte reaches 0x7C it increments the shared scenario progress byte g_ScenarioProgress at 0x80146864 and writes 2 into the work state byte at offset 1. It then draws the screen tint tile through renderScreenTintTile and applies the inverted party tint through applyInvertedPartyTint. It takes no arguments, returns nothing and its 0x20-byte frame only keeps $ra across the two helper calls.'
   - - 6640
     - c
@@ -149,8 +149,8 @@ segments:
     - stateMarkRecordsAdvance2
   - - 7284
     - c
-    - rampScreenTintMarkRecords
-    - '@source: src/bof3/scenario/rampScreenTintMarkRecords.c'
+    - rampTintMarkRecords
+    - '@source: src/bof3/scenario/rampTintMarkRecords.c'
     - '@behavior: Per-frame work-state handler 18 of the overlay 27-entry handler table at 0x801FE57C: while the unsigned work byte at offset 0x5D is below 0xF8 it advances the three tint bytes at offsets 0x5D, 0x5E and 0x5F by eight each; once that byte reaches 0xF8 it saturates the three bytes to 0xFF, increments the shared sub-state byte D_80146875 at 0x80146875 and writes 2 into the work state byte at offset 1. It then draws the screen tint tile through renderScreenTintTile and marks the selected work records through markSelectedWorkRecords. It takes no arguments, returns nothing and its 0x18-byte frame only keeps $ra across the two helper calls.'
   - - 7472
     - c
@@ -171,8 +171,8 @@ segments:
     - '@behavior: Per-frame work-state handler 21 of the overlay 27-entry handler table at 0x801FE57C: it adds the work object words at 0x18, 0x1C and 0x20 into its words at 0x0C, 0x10 and 0x14, calls the shared projection scratch initializer func_801AFE18 on a 0x20-byte stack buffer, and passes the work pointers at 0x34 and 0x0C to func_801F9020. It then decrements the unsigned work countdown byte at offset 9 and, when that byte reaches zero, increments the unsigned work state byte at offset 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra across the calls plus the 0x20-byte projection scratch.'
   - - 8312
     - c
-    - renderTripleStoreNegatedStep
-    - '@source: src/bof3/scenario/renderTripleStoreNegatedStep.c'
+    - storeNegatedTripleStep
+    - '@source: src/bof3/scenario/storeNegatedTripleStep.c'
     - '@behavior: Per-frame work-state handler 22 of the overlay 27-entry handler table at 0x801FE57C: it fills a 0x20-byte projection scratch through func_801AFE18, calls func_801F9020 and then func_801F92F0 with the work pointers at 0x34 and 0x0C, stores the negated work words at 0x0C, 0x10 and 0x14 into the payload data words D_801FE738, D_801FE73C and D_801FE740, arms the work countdown byte at offset 9 with 0x80 and increments the work state byte at offset 1. It takes no arguments, returns nothing and its 0x38-byte frame keeps $ra across the calls plus the 0x20-byte scratch.'
   - - 8496
     - c

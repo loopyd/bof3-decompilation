@@ -33,7 +33,7 @@ void applyInvertedPartyTint(void);
  * @match 100.00
  * @residual none
  */
-void rampScreenTintAndParty(void) {
+void rampTintAndParty(void) {
   u8* progress;
 
   if ((s8)scratchpadWorkPointer[0x5D] < 0x7C) {

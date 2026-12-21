@@ -20,7 +20,7 @@ void markSelectedWorkRecords(void);
  * Evidence: the handler address is word 18 (0x801FE5C4) of the overlay work
  * state handler table at 0x801FE57C, and the exact in-family sibling
  * fadeScreenTintOut (0x801F7920) advances the same shared sub-state byte and
- * work state before rendering, while the sibling rampScreenTintAndParty
+ * work state before rendering, while the sibling rampTintAndParty
  * (0x801F8548) advances g_ScenarioProgress in the same threshold arm; this
  * span adds eight and saturates at 0xFF before calling the two marking
  * helpers.
@@ -33,7 +33,7 @@ void markSelectedWorkRecords(void);
  * @match 100.00
  * @residual none
  */
-void rampScreenTintMarkRecords(void) {
+void rampTintMarkRecords(void) {
   u8* state;
 
   if (scratchpadWorkPointer[0x5D] < 0xF8) {

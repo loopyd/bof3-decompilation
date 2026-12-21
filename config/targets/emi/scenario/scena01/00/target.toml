@@ -13,8 +13,8 @@ sources = [
     "src/bof3/scenario/audioLatchPhaseRelease.c",
     "src/bof3/scenario/audioStartAction34.c",
     "src/bof3/scenario/audioStartAction18Phase.c",
-    "src/bof3/scenario/queueCue1ARequestPrimaryState.c",
-    "src/bof3/scenario/runPhaseGateModeSequence.c",
+    "src/bof3/scenario/queueCueRequestState.c",
+    "src/bof3/scenario/runPhaseGateSequence.c",
     "src/bof3/scenario/runCue11SelectorContext.c",
     "src/bof3/scenario/runCue103SelectorContext.c",
     "src/bof3/scenario/runCompletionModeSeeding.c",
@@ -74,7 +74,7 @@ support_sources = [
 ]
 psyq_source = "src/bof3/support/scena01_00_psyq.c"
 
-# runPhaseGateModeSequence (0x801FC6B4) carries its six-word switch table on
+# runPhaseGateSequence (0x801FC6B4) carries its six-word switch table on
 # D_80146875 in the leading table data at 0x801F70DC (payload offset 0x4DC).
 [[matching.section_placements]]
 function = 0x801FC6B4

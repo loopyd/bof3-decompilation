@@ -34,7 +34,7 @@ void func_801F92F0(void* arg0, void* arg1);
  * @match 100.00
  * @residual none
  */
-void renderTripleStoreNegatedStep(void) {
+void storeNegatedTripleStep(void) {
   u8 scratch[0x20];
   u8* work;
 

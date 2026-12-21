@@ -29,7 +29,7 @@ void func_801F97CC(void* arg0, void* arg1);
  * Evidence: the handler address is word 23 (0x801FE5D8) of the overlay work
  * state handler table at 0x801FE57C; the scratch buffer and pointer pair match
  * the exact sibling advanceWorkTripleRender (0x801F8BC4), the D_801FE740
- * data cell is the one renderTripleStoreNegatedStep (0x801F8C78) seeded, and
+ * data cell is the one storeNegatedTripleStep (0x801F8C78) seeded, and
  * the shared progress and flag cells are main-executable symbols outside this
  * payload.
  * Levers: the data lever is ineligible because the span opens on its own
