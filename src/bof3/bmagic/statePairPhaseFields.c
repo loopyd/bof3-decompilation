@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 extern u8 D_801F1C38[]; /* @source 0x801F1C38 @kind data */
 extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
@@ -41,17 +41,17 @@ void statePairPhaseFields(
   s16 *phase;
   u32 *words;
 
-  speed = D_801F1C38[workRecord801F24E0[7]];
+  speed = D_801F1C38[stateActiveRecordPointer[7]];
   phase = &scratchpadExtentState;
   *phase = speed << 7;
   sine = mathSineFixed(speed << 7);
-  *(s32 *)(workRecord801F24E0 + 0x14) = primaryMotionBase[0] + ((sine << 6) >> 3);
+  *(s32 *)(stateActiveRecordPointer + 0x14) = primaryMotionBase[0] + ((sine << 6) >> 3);
   cosine = mathCosineFixed(*phase);
-  words = (u32 *)workRecord801F24E0;
+  words = (u32 *)stateActiveRecordPointer;
   words[6] = D_8014930C[0] + ((cosine << 6) >> 3);
   words[7] = record801EB4E0[15];
   ((u16 *)words)[6] = 0x40;
   ((u8 *)words)[5] = 0x10;
-  ((u8 *)workRecord801F24E0)[6] = 0x14;
-  ((u8 *)workRecord801F24E0)[2]++;
+  ((u8 *)stateActiveRecordPointer)[6] = 0x14;
+  ((u8 *)stateActiveRecordPointer)[2]++;
 }

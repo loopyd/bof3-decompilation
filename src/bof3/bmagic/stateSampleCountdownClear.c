@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 extern u8 D_801F1C54[]; /* @source 0x801F1C54 @kind data */
 extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
@@ -12,7 +12,7 @@ extern s32 mathSineFixed(s32 phase); /* @source 0x801782FC */
 extern s32 mathCosineFixed(s32 phase); /* @source 0x801783C8 */
 
 /* Clears the active work record's bytes 0 through 4. */
-extern void stateClearWorkFields(void);
+extern void stateClearWorkFields(void); /* @source 0x801F1AC4 */
 
 /* @source 0x801F1748
  * @behavior Reads the record pointer cell at 0x801F24E0 and adds 0x10 to the
@@ -50,17 +50,17 @@ void stateSampleCountdownClear(void) {
   s32 cosine;
   s16 *phase;
 
-  *(u16 *)(workRecord801F24E0 + 0xC) += 0x10;
-  speed = D_801F1C54[workRecord801F24E0[7]];
+  *(u16 *)(stateActiveRecordPointer + 0xC) += 0x10;
+  speed = D_801F1C54[stateActiveRecordPointer[7]];
   phase = &scratchpadExtentState;
   *phase = speed << 6;
   sine = mathSineFixed(speed << 6);
-  *(s32 *)(workRecord801F24E0 + 0x14) =
-      primaryMotionBase[0] + ((sine * *(s16 *)(workRecord801F24E0 + 0xC)) >> 3);
+  *(s32 *)(stateActiveRecordPointer + 0x14) =
+      primaryMotionBase[0] + ((sine * *(s16 *)(stateActiveRecordPointer + 0xC)) >> 3);
   cosine = mathCosineFixed(*phase);
-  *(s32 *)(workRecord801F24E0 + 0x18) =
-      D_8014930C[0] + ((cosine * *(s16 *)(workRecord801F24E0 + 0xC)) >> 3);
-  if ((workRecord801F24E0[5] -= 2) == 0) {
+  *(s32 *)(stateActiveRecordPointer + 0x18) =
+      D_8014930C[0] + ((cosine * *(s16 *)(stateActiveRecordPointer + 0xC)) >> 3);
+  if ((stateActiveRecordPointer[5] -= 2) == 0) {
     ((u8 *)record801EB4E0)[0xB] -= 1;
     stateClearWorkFields();
   }

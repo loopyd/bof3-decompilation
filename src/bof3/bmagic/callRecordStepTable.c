@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 extern void (*recordStepHandlerTable[])(void); /* @source 0x801F1C30 @kind data */
 
 /* @source 0x801F10F4
@@ -12,5 +12,5 @@ extern void (*recordStepHandlerTable[])(void); /* @source 0x801F1C30 @kind data 
  * @residual none
  */
 void callRecordStepTable(void) {
-  recordStepHandlerTable[workRecord801F24E0[1]]();
+  recordStepHandlerTable[stateActiveRecordPointer[1]]();
 }

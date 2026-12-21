@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 extern u8 D_801F1C38[]; /* @source 0x801F1C38 @kind data */
 extern s16 scratchpadExtentState; /* @source 0x1F800006 @kind data */
 extern u32 primaryMotionBase[]; /* @source 0x80149308 @kind unknown */
@@ -41,18 +41,18 @@ void stateAccumulateScaledSample(
   s32 cosine;
   s16 *phase;
 
-  workRecord801F24E0[6] += 2;
-  *(u16 *)(workRecord801F24E0 + 0xC) += 0x20;
-  speed = D_801F1C38[workRecord801F24E0[7]];
+  stateActiveRecordPointer[6] += 2;
+  *(u16 *)(stateActiveRecordPointer + 0xC) += 0x20;
+  speed = D_801F1C38[stateActiveRecordPointer[7]];
   phase = &scratchpadExtentState;
   *phase = speed << 7;
   sine = mathSineFixed(speed << 7);
-  *(s32 *)(workRecord801F24E0 + 0x14) =
-      primaryMotionBase[0] + ((sine * *(s16 *)(workRecord801F24E0 + 0xC)) >> 3);
+  *(s32 *)(stateActiveRecordPointer + 0x14) =
+      primaryMotionBase[0] + ((sine * *(s16 *)(stateActiveRecordPointer + 0xC)) >> 3);
   cosine = mathCosineFixed(*phase);
-  *(s32 *)(workRecord801F24E0 + 0x18) =
-      D_8014930C[0] + ((cosine * *(s16 *)(workRecord801F24E0 + 0xC)) >> 3);
-  if (*(s16 *)(workRecord801F24E0 + 0xC) == 0x200) {
-    workRecord801F24E0[2] += 1;
+  *(s32 *)(stateActiveRecordPointer + 0x18) =
+      D_8014930C[0] + ((cosine * *(s16 *)(stateActiveRecordPointer + 0xC)) >> 3);
+  if (*(s16 *)(stateActiveRecordPointer + 0xC) == 0x200) {
+    stateActiveRecordPointer[2] += 1;
   }
 }

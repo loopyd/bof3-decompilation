@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 
 /* @source 0x801F1AC4
  * @behavior Clears record bytes 0 through 4, reloading the pointer cell at
@@ -10,9 +10,9 @@ extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
  * @residual none
  */
 void stateClearWorkFields(void) {
-  workRecord801F24E0[0] = 0;
-  workRecord801F24E0[1] = 0;
-  workRecord801F24E0[2] = 0;
-  workRecord801F24E0[3] = 0;
-  workRecord801F24E0[4] = 0;
+  stateActiveRecordPointer[0] = 0;
+  stateActiveRecordPointer[1] = 0;
+  stateActiveRecordPointer[2] = 0;
+  stateActiveRecordPointer[3] = 0;
+  stateActiveRecordPointer[4] = 0;
 }

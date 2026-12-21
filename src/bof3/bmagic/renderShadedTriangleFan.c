@@ -1,11 +1,13 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
+extern void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
+
 /* Work-record pointer cell at 0x801F24E0, the overlay's selected 0x2C-byte
  * bmagic work record. This body takes one pointer load per prelude group and
  * none inside the triangle walk, which reads the published scratchpad cells
  * instead. */
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 
 /* Scratchpad screen-pair cell at 0x1F80000C. The original takes this address
  * into a register instead of the literal address form the two surrounding
@@ -87,17 +89,17 @@ void renderShadedTriangleFan(
   s32 phase;
   s32 next;
 
-  *(u16 *)0x1F800000 = (rand() & 3) + workRecord801F24E0[6];
-  if (workRecord801F24E0[1] != 0) {
-    shade = ((rand() & 3) + 4) * workRecord801F24E0[5];
+  *(u16 *)0x1F800000 = (rand() & 3) + stateActiveRecordPointer[6];
+  if (stateActiveRecordPointer[1] != 0) {
+    shade = ((rand() & 3) + 4) * stateActiveRecordPointer[5];
   } else {
-    shade = workRecord801F24E0[5] * 14;
+    shade = stateActiveRecordPointer[5] * 14;
   }
 
   i = 0;
   cells = &scratchpadCentreYState;
-  cells[0] = *(u16 *)(workRecord801F24E0 + 0x20);
-  *(u16 *)0x1F80000E = *(u16 *)(workRecord801F24E0 + 0x22);
+  cells[0] = *(u16 *)(stateActiveRecordPointer + 0x20);
+  *(u16 *)0x1F80000E = *(u16 *)(stateActiveRecordPointer + 0x22);
   rim = 1;
   cell = cells;
 

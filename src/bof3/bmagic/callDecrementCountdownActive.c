@@ -1,17 +1,17 @@
 #include "bof3/bof3.h"
 
-extern u8 *workRecord801F24E0; /* @source 0x801F24E0 @kind data */
+extern u8 *stateActiveRecordPointer; /* @source 0x801F24E0 @kind data */
 
 /* Three-entry overlay handler table for work-record byte 2. */
 extern void (*countStepHandlerTable[])(void); /* @source 0x801F1C94 @kind data */
 
 /* Projects the work record's position and stores the screen pair. */
-extern void projectStoreScreenPair(void);
+extern void projectStoreScreenPair(void); /* @source 0x801F1B14 */
 
 /* Draws the eight-step effect of the active work record. */
 extern void
     renderShadedTriangleFan(
-        void);
+        void); /* @source 0x801F1844 */
 
 /* @source 0x801F14A0
  * @behavior Reads the record pointer cell at 0x801F24E0 and uses the record
@@ -34,9 +34,9 @@ void callDecrementCountdownActive(void) {
     u8 *countdown_record;
     s16 countdown;
 
-    step_record = workRecord801F24E0;
+    step_record = stateActiveRecordPointer;
     countStepHandlerTable[step_record[2]]();
-    countdown_record = workRecord801F24E0;
+    countdown_record = stateActiveRecordPointer;
     countdown = *(s16 *)(countdown_record + 0x26);
     if (countdown != 0) {
         *(s16 *)(countdown_record + 0x26) = countdown - 1;
