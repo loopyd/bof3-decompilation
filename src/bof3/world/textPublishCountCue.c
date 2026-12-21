@@ -1,4 +1,5 @@
 #include "bof3/world/area00813_internal.h"
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 
 /* @source 0x801F43C8
  * @behavior formats the masked shared world byte through the local `%d` format

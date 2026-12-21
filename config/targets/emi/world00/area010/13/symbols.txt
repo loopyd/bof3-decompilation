@@ -1,3 +1,5 @@
+recordTable = 0x80143FC8;
+findFreeRecord = 0x8019601C;
 stateProgress64Gate = 0x801F2C04;
 stateProgressC8Gate = 0x801F2C44;
 publishModeStatusTable362 = 0x801F2C84;

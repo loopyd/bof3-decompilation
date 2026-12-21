@@ -1,6 +1,7 @@
 #include "bof3/world/area01613_internal.h"
 
 #include <stdlib.h>
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F4768
  * @behavior On the first active frame it advances the scratch byte at offset

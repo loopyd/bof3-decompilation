@@ -1,4 +1,6 @@
 #include "bof3/world/area01613_internal.h"
+u8 findFreeRecord(void); /* @source 0x8019601C */
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.

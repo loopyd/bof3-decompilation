@@ -1,4 +1,5 @@
 #include "bof3/world/area03213_internal.h"
+void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801F363C
  * @behavior Stores 0xFFFF at the shared flag areaStatusCode; when the gate byte

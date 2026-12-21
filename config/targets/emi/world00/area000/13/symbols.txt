@@ -1,4 +1,6 @@
+workRecordCursorState = 0x80146884;
 workCounterRecordState = 0x80148210;
+selectRouteResource = 0x8015BAC4;
 armFrontendRecord = 0x801ABBA8;
 copyScratchRequestResource = 0x801F2C8C;
 armWorkScratchSet = 0x801F2CD8;

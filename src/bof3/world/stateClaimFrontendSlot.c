@@ -1,4 +1,5 @@
 #include "bof3/world/area00813_internal.h"
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F4424
  * @behavior claims the front-end record slot selected by findFreeRecord,

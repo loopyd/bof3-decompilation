@@ -1,4 +1,5 @@
 #include "bof3/world/area01613_internal.h"
+void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801F30EC
  * @behavior refreshes the scratch byte at offset `0x07` from offset `0x0B`, then

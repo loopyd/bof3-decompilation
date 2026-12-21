@@ -12,7 +12,7 @@ extern u16 D_801F501C[][2];
 extern u8 D_801F502C[][2];
 
 extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data */
-extern void selectActiveWorkSequence(u32 resource);
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 extern void func_8014D290(void);
 
 /* @source 0x801F422C

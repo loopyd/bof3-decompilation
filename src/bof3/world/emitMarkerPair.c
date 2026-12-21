@@ -1,4 +1,5 @@
 #include "bof3/world/area02713_internal.h"
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @behavior advances the local scratch state when the loader poll succeeds, then
  * emits the two fixed world markers through `emitMarkerQuad`.

@@ -21,7 +21,7 @@ extern u8* workRecordCursorState;
  * it takes the work record's byte 8 as its resource id. Only a prototype is
  * declared here; the generated undefined_funcs_auto.txt row binds the address.
  */
-extern void selectRouteResource(u8 resource_id);
+extern void selectRouteResource(u8 resource_id); /* @source 0x8015BAC4 */
 
 /* @source 0x801F2C8C
  * @behavior Overlay handler: reads the byte at +0x79 of the current work-entity

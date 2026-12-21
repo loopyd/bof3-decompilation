@@ -5,6 +5,7 @@ flaggedTextOffsetState = 0x800100A4;
 selector1TextOffset = 0x800100C0;
 selector2TextOffset = 0x800100DE;
 indexTextOffsetState = 0x800100E0;
+clutPaletteTable = 0x80033A08;
 callCompanionHandler = 0x800F500C;
 frontModeGate = 0x80143C40;
 entryTableHeadFlags = recordTable;

@@ -9,4 +9,5 @@ frontEntryModeState = 0x800F7244;
 handlerIndex = 0x800F724C;
 handlerPhase = 0x800F724D;
 frontModeGate = 0x80143C40;
+setFrontLocalMode = 0x8014ECAC;
 renderFilledInsetPanel = 0x801D9534;

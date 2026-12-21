@@ -1,4 +1,5 @@
 #include "bof3/world/area02713_internal.h"
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @behavior polls the shared loader on 0x80144E98 with request 0x17: when the
  * poll succeeds it sets the local scratch byte at offset 2 to 3 and runs

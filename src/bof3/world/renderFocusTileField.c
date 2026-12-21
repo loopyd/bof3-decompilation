@@ -26,10 +26,10 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 
 /* Shared main-executable helpers of the tile field. */
 s32 GetGraphType(void);
-void prepareCursorPrimitive(TILE_1* arg0);
+void prepareCursorPrimitive(TILE_1* arg0); /* @source 0x8017AA30 */
 s32 mathSineFixed(s32 arg0);
 s32 mathCosineFixed(s32 arg0);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F31B0
  * @behavior Overlay tile-field emitter gated by bit 2 of the shared effect byte

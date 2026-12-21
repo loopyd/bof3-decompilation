@@ -1,4 +1,5 @@
 #include "bof3/world/area02713_internal.h"
+void stampPrimitiveHeader(void* arg0); /* @source 0x8017AA94 */
 
 /* @behavior emits a 31-segment Gouraud line strip across the projected trail,
  * fading the leading endpoint from bright red toward black.

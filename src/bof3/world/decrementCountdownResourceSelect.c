@@ -2,7 +2,7 @@
 
 #include <rand.h>
 
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801F2E1C
  * @behavior mode-3 handler of the scratchpad mode dispatch table

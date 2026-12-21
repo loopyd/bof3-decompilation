@@ -24,12 +24,12 @@ extern u8 D_8014832E; /* @source 0x8014832E @kind data */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 
 /* Shared main-executable helpers of the release sequence. */
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void startFrontendAction(s32 action_id);
-void setFrontLocalMode(u16 local_mode);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F38DC
  * @behavior Four-state front-end startup sequence of this overlay keyed by the

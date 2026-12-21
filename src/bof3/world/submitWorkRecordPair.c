@@ -1,4 +1,5 @@
 #include "bof3/world/area03213_internal.h"
+void submitBattleRecord(void* arg0); /* @source 0x80196718 */
 
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.

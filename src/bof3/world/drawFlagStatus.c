@@ -1,4 +1,6 @@
 #include "bof3/world/area00813_internal.h"
+void drawEncodedTextAt(s32 x, s32 y, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 */
+void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3); /* @source 0x8014FF0C */
 
 /* @behavior draws one local frame, formats the single-byte world value into the
  * shared UI text buffer, then queues the matching local label.

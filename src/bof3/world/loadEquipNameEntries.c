@@ -1,4 +1,8 @@
 #include "bof3/world/area01613_internal.h"
+u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 

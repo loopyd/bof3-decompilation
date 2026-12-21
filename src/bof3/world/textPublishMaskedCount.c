@@ -1,4 +1,5 @@
 #include "bof3/world/area00813_internal.h"
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F437C
  * @behavior formats the masked shared world byte through the local `%d` format

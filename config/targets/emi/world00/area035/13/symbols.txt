@@ -1,3 +1,4 @@
+workRecordCursorState = 0x80146884;
 requestProgress1Scene = 0x801F2C04;
 requestProgress2Scene = 0x801F2C74;
 requestProgress3Scene = 0x801F2CE4;

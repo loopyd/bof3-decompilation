@@ -1,3 +1,6 @@
+publishedWorkRecordState = 0x80146250;
+workCounterRecordState = 0x80148210;
+armFrontendRecord = 0x801ABBA8;
 selectStatusByMode = 0x801F2C04;
 clearMapSquare = 0x801F2C54;
 advanceCounterUnlessMode = 0x801F2CAC;

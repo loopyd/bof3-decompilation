@@ -1,4 +1,5 @@
 #include "bof3/world/area03005_internal.h"
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 
 /* @behavior Enters the AREA030/05 local frontend mode 1 (companion helper
  * 0x8014ECAC), clears the entry-flag byte at 0x800F723C, sets the mode byte at

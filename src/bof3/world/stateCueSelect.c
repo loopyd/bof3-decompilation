@@ -1,7 +1,7 @@
 #include "bof3/world/area00813_internal.h"
 
 extern void selectActiveWorkSequence(u32 flag);
-extern void queueFrontendCue(u16 cue);
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3010
  * @behavior clears scratch byte 9, selects area mode 9 when the shared

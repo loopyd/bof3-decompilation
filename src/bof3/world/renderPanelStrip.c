@@ -1,4 +1,5 @@
 #include "bof3/world/area00813_internal.h"
+void fillFlatRectangle(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4); /* @source 0x801AEBA0 */
 
 /* @behavior draws the local textured frame as four translucent FT4 border
  * strips (left edge, top/bottom span, right-inner span, right edge) around a

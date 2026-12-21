@@ -1,4 +1,5 @@
 #include "bof3/world/area03213_internal.h"
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F3A78
  * @behavior Copies the work record published at the scratchpad cursor

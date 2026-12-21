@@ -17,8 +17,9 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 /* Shared main-executable helpers of the record drawer. */
 s32 GetGraphType(void);
 void func_8017A9E0(POLY_GT4* arg0);
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F2D44
  * @behavior Record drawer called by stateVectorRunsFocus when the shared focus

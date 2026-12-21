@@ -28,10 +28,10 @@ extern s32 func_8016628C(s32 table, s32 code, s32 mode);
 extern void func_8016666C(s32 arg0, s32 arg1);
 
 /* Shared setter taking the helper group, the selected code, 1 and 0. */
-extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern u8 setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 
 /* Shared scenario flag bit-set helper taking the flag word and bit number. */
-extern void setSharedFlagBit(u32 arg0, s32 arg1);
+extern void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
 
 extern int sprintf(char* buffer, const char* format, ...);
 
