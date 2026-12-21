@@ -818,6 +818,97 @@ fn surfaces(resources: &mut [Resource], records: &mut [Record], bytes: &[u8]) ->
     Ok(())
 }
 
+fn surface_writers(
+    archive: &mut [Resource],
+    grid: usize,
+    image: usize,
+    palette: usize,
+) -> Result<()> {
+    use crate::{residency::Load, vram::Pages};
+    let source = &archive[grid];
+    let info = source
+        .area_surface
+        .as_ref()
+        .ok_or_else(|| invalid("missing surface grid"))?;
+    let request = info
+        .request
+        .as_ref()
+        .ok_or_else(|| invalid("missing area request"))?;
+    let sheets = &archive[image];
+    let bank = &archive[palette];
+    let rows = bank
+        .palette_upload
+        .as_ref()
+        .ok_or_else(|| invalid("missing surface palette"))?
+        .word_count
+        / 256;
+    if info.selected_records == 0
+        || rows == 0
+        || [source, sheets, bank].iter().any(|r| {
+            r.transfer
+                .as_ref()
+                .is_none_or(|t| t.slot != request.slot || t.admitted_with_flag_20)
+        })
+    {
+        return Err(invalid("terrain entry outside its normal AREA request"));
+    }
+    let mut pages = Pages::new(&[])?;
+    for mode in [
+        Load::Completed,
+        Load::Bypassed,
+        Load::AudioOnly,
+        Load::Interrupted,
+    ] {
+        for (i, r) in archive.iter().enumerate() {
+            pages.install(i, r, mode)?;
+        }
+        let known = mode != Load::Interrupted;
+        if pages.rectangle([320, 256], [512, 256]) != known.then_some(image) {
+            return Err(invalid("terrain upload ownership"));
+        }
+        for row in 0..rows {
+            let clut = ((483 + row) << 6) as u16;
+            if mode == Load::Completed {
+                pages.stage(clut, 256)?;
+            }
+            if pages.palette(clut, 256) != known.then_some(palette)
+                || pages.active(clut, 256) != Some(palette)
+            {
+                return Err(invalid("terrain stage ownership"));
+            }
+        }
+    }
+    let map = source.id.clone();
+    let color = bank.id.clone();
+    let stage = "Use the last completed stage. Frame controls, day or battle fades and palette refresh can replace individual colors before the next draw.";
+    let page = "Use the last complete sheet at (320,256). Resolve each floor, wall, feature or replacement word with its coordinates and active 0x82 transfers.";
+    let previous = "A bypass keeps both incoming owners. Flag 0x20 skips the terrain and color entries. An interrupted write invalidates its destination and never publishes a new palette stage.";
+    for (i, links) in [
+        (
+            image,
+            vec![
+                Dependency::verified("texture-page", &map, page),
+                Dependency::verified("palette", &color, stage),
+            ],
+        ),
+        (
+            palette,
+            vec![Dependency::verified("consumer-selection", &map, stage)],
+        ),
+    ] {
+        let r = &mut archive[i];
+        r.evidence.extend([
+            "GAME#0@0x8019FB80,0x8019FBFC:area-request-and-stage".into(),
+            "SLUS_004.22@0x80155560,0x801557B4,0x8017B2B4:terrain-page-and-palette".into(),
+        ]);
+        r.uses.push(map.clone());
+        let mut links = links;
+        links.push(Dependency::verified("retained-terrain", &map, previous));
+        Dependency::resolve(&mut r.dependencies, links, &r.id)?;
+    }
+    Ok(())
+}
+
 pub(crate) fn qualify_surfaces(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
     let mut regions = BTreeMap::new();
     let mut scripts = BTreeMap::new();
@@ -832,26 +923,31 @@ pub(crate) fn qualify_surfaces(resources: &mut [Resource], records: &mut [Record
             continue;
         };
         let area = archive[metadata].area_surface.as_ref().unwrap();
-        let Some(rows) = area.request.as_ref().and_then(|r| r.staged_rows.as_deref()) else {
-            continue;
-        };
+        let rows = area
+            .request
+            .as_ref()
+            .and_then(|r| r.staged_rows.as_deref())
+            .ok_or_else(|| invalid("missing AREA stage"))?;
         let owner = |kind: &str| {
             archive[metadata]
                 .dependencies
                 .iter()
                 .find(|d| d.kind == kind)
                 .and_then(|d| d.target.as_ref())
-                .and_then(|id| archive.iter().find(|r| r.id == *id))
+                .and_then(|id| archive.iter().position(|r| r.id == *id))
                 .ok_or_else(|| invalid("missing terrain owner"))
         };
-        let texture = owner("surface-texels")?;
-        let colors = owner("surface-palette")?;
+        let image = owner("surface-texels")?;
+        let palette = owner("surface-palette")?;
+        let texture = &archive[image];
+        let colors = &archive[palette];
         let bank = colors
             .palette_upload
             .as_ref()
             .ok_or_else(|| invalid("terrain palette unavailable"))?;
         if bank.vram_x_words!=0 || bank.vram_y!=483
-            || !(0..bank.word_count/256).all(|i|matches!(rows[3+i],area::PaletteRow::Entry{entry,offset} if Some(entry)==colors.entry && offset==i*512))
+            || !bank.word_count.is_multiple_of(256)
+            || !(0..bank.word_count/256).all(|i|matches!(rows.get(3+i),Some(area::PaletteRow::Entry{entry,offset}) if Some(*entry)==colors.entry && *offset==i*512))
             || !texture.transfer.as_ref().is_some_and(|t|matches!(t.destination,crate::loader::Destination::Vram{skipped:0,..}))
         {
             return Err(invalid("incomplete normal terrain transfer"));
@@ -902,6 +998,7 @@ pub(crate) fn qualify_surfaces(resources: &mut [Resource], records: &mut [Record
                 edge.reason="Allocate nonzero floor indices and height-selected walls. Feature commands use visible ring cells. Switches may replace a grid word and update an allocated packet independently.".into();
             }
         }
+        surface_writers(archive, metadata, image, palette)?;
     }
     for r in records {
         let scroll = matches!(

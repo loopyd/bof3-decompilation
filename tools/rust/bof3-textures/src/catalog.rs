@@ -419,7 +419,7 @@ pub fn build_from(
                     sprite_definitions: None,
                     graphics: Default::default(),
                     save_icon: None,
-                    findings: vec!["logical records and consumers have not been enumerated".into()],
+                    findings: Vec::new(),
                 };
                 if let Some(storage) = match entry.file_type {
                     6 => Some("vab-header"),
