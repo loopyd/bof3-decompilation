@@ -33,7 +33,7 @@ u8 func_80196CF0(u8* owner, u8* source_table);
 /* Resource-request helper of the shared main executable at 0x8014D6B8: it
  * starts the asset id it is given, which is 9 here.
  */
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F3C8C
  * @behavior State handler of this overlay, reached through the word 0x801F6610,

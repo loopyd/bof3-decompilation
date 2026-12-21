@@ -5,6 +5,7 @@
  * two bytes +1 and -1. The original reloads the byte for each of the two
  * coordinate halves in each pass and leaves the sign extension to its own
  * shift pair, which a volatile view keeps. */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 /* @source 0x801F3F84 @kind data */
 extern volatile u8 D_801F3F84[];
 
@@ -16,7 +17,7 @@ extern u8* scratchpadWorkPointer;
 /* Scratchpad y component cell of the first of the four 8-byte vectors that
  * start at 0x1F800014 and are handed to RotTransPers4. */
 /* @source 0x1F800016 @kind data */
-extern s16 scratchpadEdgeYState;
+extern s16 scratchpadEdgeYState; /* @source 0x1F800016 */
 
 /* Texture-state filler of the main executable: completes the packet at the
  * given pointer with the packed texture page/colour word in its first
@@ -27,7 +28,7 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
 /* Resident distance helper of the main executable: takes a fixed-point
  * coordinate pair and returns the signed distance as a halfword. */
 /* @source 0x8015477C @kind unknown */
-extern s16 sampleMapHeight(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* @source 0x801F3070
  * @behavior Overlay draw routine of this area's byte-2 state handlers

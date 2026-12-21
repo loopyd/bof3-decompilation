@@ -65,14 +65,14 @@ extern u16 D_80145AA4;  /* @source 0x80145AA4 @kind data */
 extern u8 D_801F64B8[]; /* @source 0x801F64B8 @kind data */
 
 /* Shared services of the main executable, outside this payload. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 void func_801BE1B0(u32 arg0);
-void setSharedFlagBit(void* flag_bank, s32 bit_index);
-void clearSharedFlagBit(void* flag_bank, s32 bit_index);
+void setSharedFlagBit(void* flag_bank, s32 bit_index); /* @source 0x8015B580 */
+void clearSharedFlagBit(void* flag_bank, s32 bit_index); /* @source 0x8015B5A8 */
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-void releaseFrontendOverlay(void);
-void startFrontendAction(s32 action_id);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801F4B58
  * @behavior Steps the shared front-end progress byte fairyProgress through this

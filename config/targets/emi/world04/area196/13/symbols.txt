@@ -1,5 +1,11 @@
+scratchpadVectors = 0x1F800014;
+projectedScreenPairState = 0x1F800034;
+workRecordField79Table = 0x80145F09;
 overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
+startFrontendAction = 0x80150224;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
 stateClearWorkHead = 0x80196070;
 dispatchStateStep = 0x801F2C04;

@@ -17,7 +17,7 @@ extern u32 D_80145044; /* @source 0x80145044 @kind data */
 
 /* Shared front-end cue dispatcher at 0x8015DF18; the cue id arrives
  * zero-extended, as the other area175 lifts in this target declare it. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* Shared front selector request at 0x8019FA28: it copies the seed and the two
  * context words into the shared front-selection cells, resolves the pending

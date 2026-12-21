@@ -12,8 +12,8 @@ extern int rand(void);
  * fixed-point scale as the `>> 12` products the drawing passes of this payload
  * form, and this body takes the 0x801783C8 sample for x and the 0x801782FC
  * sample for y. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Shared GTE matrix helpers of the main executable: 0x801AFF64 seeds the
  * scratch rotation matrix and the three rotation helpers post-multiply one axis

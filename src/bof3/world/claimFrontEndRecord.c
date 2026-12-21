@@ -6,7 +6,7 @@
  * row pointer and the two byte stores through it.
  * @source 0x80143FC8 @kind table
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 
 /* Record allocator of the shared EXE image, outside this payload: it answers
  * the index of a free 0x74-byte row of the front-end record table, or 0xFF when
@@ -14,7 +14,7 @@ extern u8 recordTable[];
  * 0xFF test and before the row chain, so this overlay sees the return as a
  * whole word.
  */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F4B24
  * @behavior Overlay record seed: asks the shared free-record selector

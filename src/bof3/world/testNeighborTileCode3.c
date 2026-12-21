@@ -6,22 +6,22 @@
  */
 extern u8 D_80143F03;
 /* @source 0x80144F28 @kind data */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 /* Front-end state entry and progress byte of the shared main executable.
  * @source 0x801448EB @kind data
  */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 /* @source 0x801448EC @kind data */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 /* Scratchpad byte counting matching neighbour probes.
  * @source 0x1F800000 @kind data
  */
-extern u8 scratchpadTypeFlagsTable[];
+extern u8 scratchpadTypeFlagsTable[]; /* @source 0x1F800000 */
 
 /* Shared flag tester of the main executable. */
 extern s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 /* Shared front-end startup helper of the main executable. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 /* Map code probe of the shared main executable. */
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 

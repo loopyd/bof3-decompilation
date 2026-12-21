@@ -39,7 +39,7 @@ extern u8 D_801F4A81[];
  * sign-extends with the `sll`/`sra` pair before negating it.
  * @source 0x8015477C
  */
-extern s16 sampleMapHeight(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Render helper of this payload, still an `asm` span at 0x801F31BC at the time
  * of this lift: the handlers of the state-byte-2 runs of this payload end in

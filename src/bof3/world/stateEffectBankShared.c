@@ -1,13 +1,13 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80144F28 @kind unknown */
-extern s32 exeFlagBank;
-extern u8 uiMode;
-extern u8 fairyProgress;
+extern s32 exeFlagBank; /* @source 0x80144F28 */
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
 extern u8 D_8014832E;
 extern u8 D_80143F1D;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F31C0
  * @behavior Probes flag 0x8A of the main-RAM flag bank 0x80144F28 through the

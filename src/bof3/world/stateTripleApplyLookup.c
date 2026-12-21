@@ -25,7 +25,7 @@ typedef struct Area198RecordPosition {
   u8  unk_40[0x8C];
 } Area198RecordPosition;
 ASSERT_SIZE(Area198RecordPosition, 0x98);
-extern Area198RecordPosition scenarioBandBoundTable[];
+extern Area198RecordPosition scenarioBandBoundTable[]; /* @source 0x801468BC */
 
 /* Per-record step-entry table of this overlay's own image, 8 bytes per entry,
  * selected by work byte +0x06: an unsigned halfword at +0x00 that this body
@@ -56,7 +56,7 @@ extern void applyMainLookupRecord(u16 entry); /* @source 0x8014DD3C @kind data *
  * and answers nothing, so the byte at +0x02 of the step-entry table is that id.
  * @source 0x8014D6B8
  */
-extern void selectActiveWorkSequence(u32 resource);
+extern void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* Entry 1 of this overlay's two-entry state-byte dispatch pair based at
  * 0x801F43EC; this body arms work byte +0x01 and then calls it, so it is the

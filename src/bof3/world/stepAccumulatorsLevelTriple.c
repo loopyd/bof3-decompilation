@@ -22,14 +22,14 @@ extern s8 D_801F43B0[];
  * every store, so both fields keep their address-derived symbols.
  * @source 0x80143FC8 @kind table
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* @source 0x80143FCD @kind unknown */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 
 /* Pointer cell of the shared record whose halfword 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* Shared state byte of the main executable's scenario area, the byte after the
  * scenario progress word g_ScenarioProgress at 0x80146864 that the scenario
@@ -37,13 +37,13 @@ extern u16* workCounterRecordState;
  * flag and clears it, so the byte stays address-anchored.
  * @source 0x80146865 @kind unknown
  */
-extern u8 scenarioWindowState;
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 
 /* Front-end record allocator of the shared main executable, outside this
  * payload: it answers the index of the next free 0x74-byte row of the table at
  * 0x80143FC8, or 0xFF when every row is occupied. This body compares that answer
  * without storing it, so the overlay sees the byte-wide return type. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F3388
  * @behavior Per-frame step of the work record published through the scratchpad

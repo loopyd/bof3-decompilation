@@ -2,7 +2,7 @@
 
 extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F30DC
  * @behavior Runs the shared front-end startup helper 0x8015C088, then clears

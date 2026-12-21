@@ -1,3 +1,9 @@
+uiMode = 0x801448EB;
+recordGameModeTable = 0x80145E98;
+scenarioState = 0x80146870;
+renderPairXState = 0x80149308;
+requestResourceSelector = 0x8015D71C;
+queueFrontendCue = 0x8015DF18;
 setupModuleQueueCue = 0x801F32D8;
 invokeHelperArg = 0x801F3328;
 copySharedXWork = 0x801F3348;

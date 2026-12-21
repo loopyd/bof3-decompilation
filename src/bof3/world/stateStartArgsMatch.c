@@ -3,7 +3,7 @@
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F315C
  * @behavior Overlay entry that starts shared state entry 0x39 at progress 0x0A

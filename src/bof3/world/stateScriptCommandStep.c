@@ -11,7 +11,7 @@ extern u16 D_80143F00;
  * per-state byte-script pointers this handler reads.
  * @source 0x8017F974 @kind table
  */
-extern void* selectedRecordPointerTable[];
+extern void* selectedRecordPointerTable[]; /* @source 0x8017F974 */
 
 /* Pointer cell of the shared front record in the main executable. This handler
  * reads its byte +3 as the index of the per-state script pointer and its
@@ -20,7 +20,7 @@ extern void* selectedRecordPointerTable[];
  * materialises the cell again.
  * @source 0x80148210 @kind data
  */
-extern u8* workCounterRecordState;
+extern u8* workCounterRecordState; /* @source 0x80148210 */
 
 /* Scratchpad pointer cell holding the work record this overlay publishes. The
  * handler reads its halfword 0x58 as the unit count it lowers by two and writes

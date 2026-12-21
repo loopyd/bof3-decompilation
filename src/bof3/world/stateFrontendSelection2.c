@@ -22,11 +22,11 @@ extern u32 D_80145044; /* @source 0x80145044 @kind data */
  * undefined_funcs_auto.txt of this target binds their raw addresses, so no
  * target map row is added.
  * @source 0x8015C088 @kind function */
-extern void startFrontendSession(void);
+extern void startFrontendSession(void); /* @source 0x8015C088 */
 /* @source 0x80150224 @kind function */
-extern void startFrontendAction(s32 action_id);
+extern void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 /* @source 0x8015B5A8 @kind function */
-extern void clearSharedFlagBit(void* flag_bank, u8 bit_index);
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 /* @source 0x8019FA28 @kind function */
 extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                            u8 context_kind);

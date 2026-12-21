@@ -7,12 +7,12 @@
  * offset. Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* Row byte 0x05, the handler selector of this record family; this body seeds
  * the selector 0xA6 three times.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* Row byte 0x06, seeded with 1, 0 and 2 in the three claims. Its role is not
  * established in this payload, so it stays described by offset and value.
  * @source 0x80143FCE @kind unknown
@@ -22,24 +22,24 @@ extern u8 D_80143FCE[];
  * against the 0x98-byte record table at 0x80146888.
  * @source 0x80143FCF @kind unknown
  */
-extern u8 entryLimitTable[];
+extern u8 entryLimitTable[]; /* @source 0x80143FCF */
 
 /* Work-record pointer cell of the shared main executable: 0x80146884 publishes
  * the pointer to the current one of the 0x98-byte records at 0x80146888.
  * @source 0x80146884 @kind data
  */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 /* Shared work-record table of the shared main executable, 0x98 bytes per
  * record. This body uses the base only, as the anchor of the byte difference
  * the pointer cell above is measured against.
  * @source 0x80146888 @kind data
  */
-extern u8 workRecordTable[];
+extern u8 workRecordTable[]; /* @source 0x80146888 */
 
 /* Front-end record allocator of the shared main executable: answers the index
  * of the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every
  * row is occupied. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F319C
  * @behavior Handler entry 5 of the thirteen-word code-pointer run at

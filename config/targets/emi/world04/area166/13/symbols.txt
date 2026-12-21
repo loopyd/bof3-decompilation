@@ -1,3 +1,13 @@
+scratchpadVectors = 0x1F800014;
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+fairySlotIndexState = 0x801448ED;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+workRecordPointerState = 0x80148208;
+appendRenderPrim = 0x8014E5A0;
+sampleMapHeight = 0x8015477C;
+startFrontendSession = 0x8015C088;
 stateStepDispatch = 0x801F2C04;
 stateRouteNextCell = 0x801F2C48;
 stateAdvanceOnscreenStep = 0x801F2DB8;

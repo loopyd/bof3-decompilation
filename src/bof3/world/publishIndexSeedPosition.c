@@ -5,15 +5,15 @@
  * addressed as its own absolute symbol rather than through one struct base.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* @source 0x80143FCD @kind unknown */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* @source 0x80143FFC @kind unknown */
-extern u8 effectGridXCoordinates[];
+extern u8 effectGridXCoordinates[]; /* @source 0x80143FFC */
 /* @source 0x80144000 @kind unknown */
-extern u8 effectGridYCoordinates[];
+extern u8 effectGridYCoordinates[]; /* @source 0x80144000 */
 /* @source 0x80144004 @kind unknown */
-extern u8 effectRowGridSamples[];
+extern u8 effectRowGridSamples[]; /* @source 0x80144004 */
 /* Scratchpad work-object pointer cell; the original re-materialises its
  * address for every access, so it keeps the symbol form.
  * @source 0x1F800044 @kind data
@@ -23,11 +23,11 @@ extern u8* scratchpadWorkPointer;
  * reads and writes back the halfword at its +0x0A offset through one base.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* Front-end record allocator: returns the index of the next free 0x74-byte
  * record at 0x80143FC8, or 0xFF when the table is full. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F3854
  * @behavior Publishes the front-end record index returned by the shared

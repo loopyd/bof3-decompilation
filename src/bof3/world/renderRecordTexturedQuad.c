@@ -5,7 +5,7 @@
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown
  */
-extern SVECTOR scratchpadVectors[];
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 */
 
 /* Graph-type selector of the main executable: the draw-mode depth is 0x225
  * for graph types 1 and 2 and 0x95 otherwise. */
@@ -17,6 +17,7 @@ s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* Shared primitive texture-state filler of the main executable. */
 void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x80155560 */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F30D4
  * @behavior Overlay record draw routine called by the step handlers of this

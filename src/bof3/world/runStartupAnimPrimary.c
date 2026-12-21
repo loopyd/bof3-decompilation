@@ -4,7 +4,7 @@ extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 extern u8 D_80146874;    /* @source 0x80146874 @kind unknown */
 extern u8 D_80146875;    /* @source 0x80146875 @kind unknown */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3130
  * @behavior Runs the shared front-end startup helper 0x8015C088, then clears

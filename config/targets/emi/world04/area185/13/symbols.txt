@@ -1,7 +1,9 @@
 scratchpadVectors = 0x1F800014;
 focusTileOrigin = 0x1F800034;
 scratchpadWorkPointer = 0x1F800044;
+renderPairXState = 0x80149308;
 linkGridPrimitive = 0x80155A08;
+requestResourceSelector = 0x8015D71C;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
 prepareCursorPrimitive = 0x8017AA30;

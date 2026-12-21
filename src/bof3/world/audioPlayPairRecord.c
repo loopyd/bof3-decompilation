@@ -12,7 +12,7 @@ extern u8* scratchpadWorkPointer;
  * body passes it the first byte of the two-byte pair record the step selected,
  * which is the asset id it starts.
  */
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F4A5C
  * @behavior Resident step player of this overlay, called by the three

@@ -11,24 +11,24 @@ extern u8 D_80143F03;
  * as 0x63D bytes past this byte, as the sibling overlay step does from its mode
  * byte.
  * @source 0x801448EB @kind data */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, the
  * step index this overlay's own step handler switches on.
  * @source 0x801448EC @kind data */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* Leading mode byte of the main-RAM game-mode record table 0x80145E98[], read
  * here with `lbu` and compared against 7 and 3.
  * @source 0x80145E98 @kind data */
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 
 /* Shared main-RAM flag bank of the main executable, used only as the base
  * argument of the shared flag tester and setter. Splat binds the address
  * through this target's generated undefined-syms map, so no target-map row is
  * needed.
  * @source 0x80144F28 @kind data */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
 /* Shared world-flags halfword, bound at 0x80146258 by the shared map. The two
  * bits cleared through the 0xEFEF mask here are the ones the sibling routines
@@ -36,9 +36,9 @@ extern u8 exeFlagBank;
  * @source 0x80146258 @kind unknown */
 extern u16 D_80146258;
 
-void startFrontendSession(void);
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
-s32 testSharedFlagBit(u32 bank, s32 flag);
+void startFrontendSession(void); /* @source 0x8015C088 */
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
+s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 
 /* @source 0x801F53A4
  * @behavior Overlay request that starts the shared state entry 0x25 from one

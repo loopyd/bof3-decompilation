@@ -3,7 +3,7 @@
 extern s8 scenarioState;  /* @source 0x80146870 @kind data */
 extern u32 D_8014686C; /* @source 0x8014686C @kind data */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void submitFlaggedTableEntries(void);
 
 /* @source 0x801F3964

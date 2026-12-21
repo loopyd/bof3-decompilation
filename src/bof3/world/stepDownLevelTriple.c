@@ -10,7 +10,7 @@ extern u8* scratchpadWorkPointer;
  * this step consumes.
  * @source 0x80146884 @kind unknown
  */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 
 /* @source 0x801F3FFC
  * @behavior Per-frame step of the scratch work record published through the

@@ -9,7 +9,7 @@ extern u8* D_1F800044;
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* @source 0x801F3320
  * @behavior Per-frame fall step of the scratch work record published through

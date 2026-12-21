@@ -14,7 +14,7 @@ extern u8* scratchpadWorkPointer;
  * lowered by 2 in the other final arm.
  * @source 0x80148210 @kind data
  */
-extern u8* workCounterRecordState;
+extern u8* workCounterRecordState; /* @source 0x80148210 */
 
 /* Four-byte table inside this payload's textbin row stateHandlerData, indexed by
  * bits 2-3 of the front record's byte 0x02 to supply the resource id passed to

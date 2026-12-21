@@ -8,7 +8,7 @@
  * offsets, the animation-flag byte and the countdown halfword.
  * @source 0x80146884 @kind data
  */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 
 /* Byte +0x79 of the first 0x140-stride local work record of the shared run at
  * 0x80145E90: the record's party byte. The scenario and bmagic lifts outside
@@ -16,7 +16,7 @@ extern u8* workRecordCursorState;
  * area048 lift tests it the same way, so it stays a plain byte here.
  * @source 0x80145F09 @kind data
  */
-extern u8 workRecordField79Table;
+extern u8 workRecordField79Table; /* @source 0x80145F09 */
 
 /* Records 0x80144968 + n * 0xA4 of the shared 0xA4-byte-stride record table,
  * seen from the status byte +0x0E of record 5: 0x80144968 + 5 * 0xA4 + 0x0E is
@@ -37,16 +37,16 @@ extern u8 D_80144CAA[];
  * pair by storing the two bytes, which is what this body does.
  * @source 0x801448EB @kind data
  */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 /* @source 0x801448EC @kind data */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* Shared main-RAM flag helper (flag bank, numbered flag). The world01 area026,
  * world03 area119 and etc/sisyou/00 lifts pass a bank base and a flag number,
  * and this body passes the flag bank 0x80144F28 with flag 0x73.
  * @source 0x8015B580
  */
-extern void setSharedFlagBit(void* arg0, u8 bit_index);
+extern void setSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B580 */
 
 /* Shared UI marker queue (x, y, size) that the neighbouring world04 area188
  * lifts call with literal cell coordinates and sizes.
@@ -58,7 +58,7 @@ extern void func_801A4BC0(s16 x, s16 y, u32 size);
  * neighbouring scenario handlers before they arm a front-end state entry.
  * @source 0x8015C088
  */
-extern void startFrontendSession(void);
+extern void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3558
  * @behavior Overlay handler named only by data: the payload word at 0x801F413C

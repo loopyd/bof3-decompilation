@@ -4,7 +4,7 @@
  * this body materializes it as `lui $a0,0x8014` / `addiu $a0,$a0,0x4F28`. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind unknown */
 
-void setSharedFlagBit(void* arg0, s32 arg1);
+void setSharedFlagBit(void* arg0, s32 arg1); /* @source 0x8015B580 */
 
 /* @source 0x801F56E0
  * @behavior Overlay flag raiser of the byte-2 state machine. It materializes the

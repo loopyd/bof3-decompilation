@@ -2,7 +2,7 @@
 
 extern u8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 selectionGatePairState[2];
+extern u8 selectionGatePairState[2]; /* @source 0x801F2944 */
 
 /* @source 0x801F3D94
  * @behavior Publishes the shared gate byte D_801490C7 into slot 0 of the

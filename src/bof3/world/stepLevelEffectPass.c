@@ -6,6 +6,7 @@ void claimFreePositionLevel(void);
 void renderScratchWedgeFan(u8* position, s16 extent, s32 flags);
 void renderEffectEntriesAdvance(void);
 void stepActiveActiveRecords(void);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
 
 /* @source 0x801F31D0
  * @behavior Entry 3 of the work state byte 1 handler run at 0x801F5090. It

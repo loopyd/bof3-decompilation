@@ -4,7 +4,7 @@
  * corner pair and returns the corner's distance as a signed halfword, which is
  * what the original truncates before the halving below. */
 /* @source 0x8015477C */
-extern s16 sampleMapHeight(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Texture-state filler and primitive-append helper of the main executable. */
 /* @source 0x80155560 */
@@ -14,12 +14,12 @@ extern void func_80155560(u32 arg0, void* arg1, s32 arg2);
  * the shared cursor with the given kind and advances the cursor by the given
  * size, which is why the body re-reads g_PrimCursor after every append. */
 /* @source 0x80155A08 */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR scratchpadVectors[];
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 */
 /* Scratchpad work-record pointer cell this overlay publishes and every record
  * handler of the target reads. */
 /* @source 0x1F800044 @kind bss */

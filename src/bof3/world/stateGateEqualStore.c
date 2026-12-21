@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern s8 fairyProgress;
+extern s8 fairyProgress; /* @source 0x801448EC */
 
 /* @source 0x801F392C
  * @behavior Loads the shared gate byte D_801490C7 and, while it equals 1,

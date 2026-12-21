@@ -14,11 +14,11 @@ extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
  * reports whether the flag whose index is the second argument is set in the
  * bank the first argument points at. The sibling world targets declare the
  * same prototype. */
-s32 testSharedFlagBit(u32 bank, s32 flag);
+s32 testSharedFlagBit(u32 bank, s32 flag); /* @source 0x8015B5D4 */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Both passes use the variant to select fixed or distance-based depths. */
 void renderPassTexturedDepth(s32 variant);

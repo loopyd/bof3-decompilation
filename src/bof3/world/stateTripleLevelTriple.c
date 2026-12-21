@@ -11,20 +11,20 @@ extern u8* scratchpadWorkPointer;
  * counter record this step advances.
  * @source 0x80146884 @kind unknown
  */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 /* Base of the 12-byte counter records selected by the work record's byte 0x93:
  * bytes 0x0, 0x1 and 0x2 are the three counters, and the original reaches the
  * second and third through their own generated symbols at 0x80145BD7 and
  * 0x80145BD8.
  * @source 0x80145BD6 @kind table
  */
-extern u8 battleCounterRecordTable[];
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 */
 extern u8 D_80145BD7[];
 extern u8 D_80145BD8[];
 /* Pointer cell of the shared record whose halfword 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* @source 0x801F4B0C
  * @behavior Per-frame step of the scratch work record published through the

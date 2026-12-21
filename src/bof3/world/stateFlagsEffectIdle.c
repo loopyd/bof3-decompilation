@@ -2,7 +2,7 @@
 
 /* Shared front-end effect-busy halfword at 0x80143C40 (bound as effectBusy by
  * emi/etc/game/00); the front-end transition wait loop reads the same word. */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 
 /* Shared sub-state byte at 0x80146875, bound by the shared map. The store
  * re-materialises $at for its own lui/sb pair. */

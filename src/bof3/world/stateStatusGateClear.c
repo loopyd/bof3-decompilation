@@ -2,10 +2,10 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 uiMode;
-extern u8 fairyProgress;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4950
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on

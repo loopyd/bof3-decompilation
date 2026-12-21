@@ -9,7 +9,7 @@ extern u8* D_1F800044;
 /* Pointer cell of the shared record whose halfword at 0x0A this arm consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* @source 0x801F31E4
  * @behavior Arming entry of the four-word work-byte-4 handler table at

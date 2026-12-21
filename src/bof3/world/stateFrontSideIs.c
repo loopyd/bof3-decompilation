@@ -6,11 +6,11 @@
 /* @source 0x80143F03 @kind data */
 extern u8 D_80143F03;
 /* @source 0x80144F28 @kind data */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
 /* Shared flag-bit clear of the main executable. */
 /* @source 0x8015B5A8 @kind function */
-extern void clearSharedFlagBit(void* flag_bank, u8 bit_index);
+extern void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F3524
  * @behavior Clears bit 0x74 of the shared main-RAM flag bank at 0x80144F28

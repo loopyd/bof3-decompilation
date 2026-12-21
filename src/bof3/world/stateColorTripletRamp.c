@@ -13,7 +13,7 @@ extern u8* D_1F800044;
 extern u8 D_80143BB0;
 
 /* Shared main-program front-end action helper at 0x80150224. */
-void startFrontendAction(s32 action_id);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 void renderFullscreenColorTile(void);
 

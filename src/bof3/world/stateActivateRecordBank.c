@@ -11,7 +11,7 @@ extern u8 D_80144F56; /* @source 0x80144F56 @kind unknown */
  * six-record runs of 0x11-byte records that follow it. */
 extern u8 *D_801F3A08[]; /* @source 0x801F3A08 @kind table */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 s32 func_8015CA48(void);
 void func_801A4D54(void *arg0);
 

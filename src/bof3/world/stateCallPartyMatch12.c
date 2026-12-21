@@ -5,7 +5,7 @@
 extern u8 D_80146254;
 /* @source 0x80145F09 @kind unknown — party byte (+0x79) of the 0x140-byte-stride
  * local work records based at 0x80145E90. */
-extern u8 workRecordField79Table[];
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 */
 /* @source 0x80143BB0 @kind unknown — shared front-end phase byte. */
 extern u8 D_80143BB0;
 
@@ -21,7 +21,7 @@ extern u8 D_801F4A44[];
  */
 extern s16 D_801F4A48[];
 
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F3B68
  * @behavior Overlay party-scan action starter of the 0x0A to 0x0D action group:

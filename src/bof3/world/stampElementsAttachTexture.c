@@ -2,7 +2,7 @@
 
 /* Shared flag tester of the main executable, the same probe the sibling
  * handlers of this target call with a flag-bank base and a flag number. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Shared UI element queue of the main executable. The constant-only callers of
  * this target declare it with signed halfword arguments; the coordinates here

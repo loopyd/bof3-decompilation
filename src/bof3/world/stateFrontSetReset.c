@@ -7,7 +7,7 @@ extern u8 sharedFrontFlagState;  /* @source 0x80146871 @kind unknown */
 extern u8 D_80146880;  /* @source 0x80146880 @kind unknown */
 extern u8 D_80146881;  /* @source 0x80146881 @kind unknown */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 /* Shared work-state reset helper of the shared etc/game payload, outside this
  * payload: it clears the scratchpad work-area flag bytes.
  * @source 0x80196070

@@ -10,11 +10,11 @@ extern u32 D_80143E6C;
  * 0x74-byte row offset.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* @source 0x80143FC9 @kind unknown */
-extern u8 entryStateTable[];
+extern u8 entryStateTable[]; /* @source 0x80143FC9 */
 /* @source 0x80143FCD @kind unknown */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* @source 0x80143FCE @kind unknown */
 extern u8 D_80143FCE[];
 /* @source 0x80143FD0 @kind unknown */
@@ -24,7 +24,7 @@ extern u8 D_80143FD0[];
  * re-loaded for every row, so the pair is declared here as one word array.
  * @source 0x80145EC4 @kind unknown
  */
-extern s32 sharedPositionXState[];
+extern s32 sharedPositionXState[]; /* @source 0x80145EC4 */
 
 /* @source 0x80196070 */
 extern void stateClearWorkHead(void);
@@ -32,9 +32,9 @@ extern void stateClearWorkHead(void);
  * reads a full-word return here; a byte return type compiles the mask away.
  * @source 0x8019601C
  */
-extern s32 findFreeRecord(void);
+extern s32 findFreeRecord(void); /* @source 0x8019601C */
 /* @source 0x8015477C */
-extern s16 sampleMapHeight(s32 coord_x, s32 coord_y);
+extern s16 sampleMapHeight(s32 coord_x, s32 coord_y); /* @source 0x8015477C */
 
 /* @source 0x801F407C
  * @behavior Gated spawner for rows of the shared 0x74-byte table based at

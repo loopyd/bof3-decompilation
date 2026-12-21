@@ -3,17 +3,17 @@
 /* Leading byte of the main-RAM game-mode record, which the original reads with
  * a single `lbu` at the record base; no other field of the record is used.
  * @source 0x80145E98 @kind unknown */
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 /* Signed leading byte of the shared scenario state record that
  * emi/etc/game/00 declares as scenarioState. The original takes it with `lb`
  * and tests it against 8, so the cell keeps that signed byte width.
  * @source 0x80146870 @kind bss */
-extern s8 scenarioState;
+extern s8 scenarioState; /* @source 0x80146870 */
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
  * uiModeHandlerTable handler table with this byte, and the world overlays publish
  * their next state entry here. The original stores it with one `sb`.
  * @source 0x801448EB @kind unknown */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 
 /* @source 0x801F3378
  * @behavior Selects the shared area state entry 0x801448EB from the signed

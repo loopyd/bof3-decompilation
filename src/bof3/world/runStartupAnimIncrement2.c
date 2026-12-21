@@ -2,7 +2,7 @@
 
 extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2E44
  * @behavior Entry 6 of the target handler table at 0x801F37AC: runs the shared

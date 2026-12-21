@@ -16,7 +16,7 @@ extern void* func_801559AC(s32 arg0, s32 arg1);
  * the shared cursor with the given kind and advances the cursor by the given
  * size. */
 /* @source 0x80155A08 */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* The two layer push cursors, one byte per layer, holding the record slot each
  * layer writes its next sample into. */
@@ -27,7 +27,7 @@ extern u8 trailLayerPushCursors[];
  * is the layer clock and the halfword at 6 its phase source. Only the words this
  * body reads are typed. */
 /* @source 0x801468BC @kind data */
-extern u8 scenarioBandBoundTable[];
+extern u8 scenarioBandBoundTable[]; /* @source 0x801468BC */
 
 /* The 0x20-byte-stride sample slots of the trail buffer, three bytes per layer
  * at +0, +1 and +2: the sample column, the sample row and the flip flag. */

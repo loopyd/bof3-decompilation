@@ -2,15 +2,15 @@
 
 /* Leading byte of the main-RAM game-mode record, read here with a single `lbu`.
  * @source 0x80145E98 @kind unknown */
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 /* Signed leading byte of the shared scenario-state record, taken with `lb` and
  * tested against 8.
  * @source 0x80146870 @kind unknown */
-extern s8 scenarioState;
+extern s8 scenarioState; /* @source 0x80146870 */
 /* Shared state-entry selector that the front-end dispatcher indexes its handler
  * table with and that the world overlays publish their next entry into.
  * @source 0x801448EB @kind unknown */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 
 /* @source 0x801F3378
  * @behavior Overlay request gate that selects the shared area state byte

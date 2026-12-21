@@ -3,7 +3,7 @@
 /* @source 0x801490C7 @kind unknown */
 extern s8 D_801490C7;
 /* @source 0x801448EC @kind unknown */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 /* @source 0x801490A8 @kind unknown */
 extern u16 D_801490A8;
 

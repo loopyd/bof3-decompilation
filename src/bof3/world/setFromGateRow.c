@@ -9,7 +9,7 @@ extern u8 *workRecordPointerState; /* @source 0x80148208 @kind unknown */
 extern u8 D_801F3940[]; /* @source 0x801F3940 @kind table */
 extern u8 D_801F3941[]; /* @source 0x801F3941 @kind table */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3674
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on

@@ -6,13 +6,14 @@
  * record's halfword 0x30 by one of them per pass, so the two quads it emits
  * are mirrored about the record's x column. Interior words of the pointer
  * run declared whole at 0x801F3A90. */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 /* @source 0x801F3AAC @kind data */
 extern u8 D_801F3AAC[];
 
 /* The scratchpad vector deck the four corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014. */
 /* @source 0x1F800014 @kind unknown */
-extern SVECTOR scratchpadVectors[];
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 */
 
 /* Graph-type selector of the main executable; the draw mode depth of this
  * overlay's two-pass quad is 0x225 for graph types 1 and 2 and 0x95

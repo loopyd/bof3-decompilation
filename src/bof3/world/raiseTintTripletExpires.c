@@ -3,7 +3,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 void renderFullscreenTintTile(void);
 
 /* @source 0x801F3264

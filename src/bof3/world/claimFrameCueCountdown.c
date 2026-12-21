@@ -28,7 +28,7 @@ void renderBeamBetweenPoints(void* arg0, void* arg1, u8 channels);
 
 /* Shared EXE-side cue dispatcher; the constant argument seeds a caller's
  * channel refresh, so the call-site width is the narrow constant form. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F37CC
  * @behavior Overlay step handler, entry 7 of the state-byte-1 handler table at

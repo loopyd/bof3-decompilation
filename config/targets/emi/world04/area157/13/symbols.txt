@@ -1,4 +1,9 @@
+scratchpadEdgeZState = 0x1F800018;
 scratchpadWorkRecord = 0x1F800044;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+linkGridPrimitive = 0x80155A08;
+queueFrontendCue = 0x8015DF18;
 dispatchStateRun1 = 0x801F2C04;
 stateSeedPoseInside = 0x801F2C48;
 statePlayCameraInside = 0x801F2DEC;

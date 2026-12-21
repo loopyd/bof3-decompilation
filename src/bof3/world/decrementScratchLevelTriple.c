@@ -9,7 +9,7 @@ extern u8* scratchpadWorkPointer;
 /* Pointer cell of the shared record whose halfword at 0x0A this step consumes.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* @source 0x801F4C68
  * @behavior Per-frame step of the scratch work record published through the

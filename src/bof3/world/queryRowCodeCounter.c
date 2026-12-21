@@ -9,7 +9,7 @@ extern u8 D_80144982[]; /* @source 0x80144982 @kind data */
 extern u8 D_80144F56;   /* @source 0x80144F56 @kind unknown */
 extern u32 D_8014686C;  /* @source 0x8014686C @kind data */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 u32 queryRowLevelEntry(u32 arg0, u32 arg1,
                                                                    u32 arg2, u32 arg3);
 

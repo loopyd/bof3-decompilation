@@ -24,7 +24,7 @@ void stampElementsAttachTexture(void);
 /* Shared frontend cue dispatcher of the main executable, outside this
  * overlay's payload; the cue id arrives zero-extended, as the sibling
  * declarations record. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F4ABC
  * @behavior Overlay step handler in two parts. It first remaps the shared

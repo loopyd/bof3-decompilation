@@ -28,7 +28,7 @@ void setupEffectPositionSeeds(u16 start, u16 end, s32* from, s32* to); /* @sourc
 
 /* 0x8015DF18 - main-executable cue request. The reviewed lifts of that function
  * in this repository pass it one cue number as its only argument. */
-void queueFrontendCue(u32 cue);
+void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F2C48
  * @behavior Overlay init handler of this payload: entry 0 of the state-byte-1

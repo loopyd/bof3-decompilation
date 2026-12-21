@@ -3,7 +3,7 @@
 /* Per-route offset run the work record's projected row is built from. The
  * original scales the route index by eight bytes, so each route owns two words
  * and this target reads the first of the pair. */
-extern s32 routeOffsetYTable[];
+extern s32 routeOffsetYTable[]; /* @source 0x80181B98 */
 
 /* Byte table inside this payload's trailing data run, addressed at the very
  * end of the image. It is indexed by the shared companion byte 0x801448ED and
@@ -14,18 +14,18 @@ extern u8 D_801F6898[];
 /* Shared companion byte of the state-entry tuple 0x801448EB. Other paths in
  * the world family reuse the same cell as a record row index, which is why the
  * gate below reads it as this step's table index and not as a state id. */
-extern u8 fairySlotIndexState;
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
 /* Pointer cell of the shared record this step arms and then counts down. The
  * record's byte 7 and halfword 0x0A are the only cells the body reaches, so the
  * byte view is the one declared; the neighbouring world lifts declare the same
  * cell as u16* for the halfword alone. */
-extern u8* workCounterRecordState;
+extern u8* workCounterRecordState; /* @source 0x80148210 */
 
 /* Shared main-executable helper that arms the record for the level byte passed
  * as its second argument. It lives outside this overlay's image, so only a
  * prototype is declared here. */
-extern void armFrontendRecord(u8* record, u8 level);
+extern void armFrontendRecord(u8* record, u8 level); /* @source 0x801ABBA8 */
 
 /* @source 0x801F4840
  * @behavior Overlay step handler. It builds the work record's projected row by

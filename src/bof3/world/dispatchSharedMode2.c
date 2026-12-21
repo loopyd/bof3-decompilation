@@ -29,8 +29,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                    u8 context_kind);
 void func_801C601C(u32 arg0);
 void queueFrontendCue(u16 arg0);
-void setSharedFlagBit(void* arg0, u8 bit_index);
-void releaseFrontendOverlay(void);
+void setSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B580 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F4A0C
  * @behavior Steps the shared front-end mode byte 0x801448EC through this

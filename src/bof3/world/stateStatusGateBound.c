@@ -5,11 +5,11 @@ extern s8 D_801490C7;
 /* @source 0x801490A8 @kind data */
 extern u16 D_801490A8;
 /* @source 0x801448ED @kind data */
-extern u8 fairySlotIndexState;
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 /* @source 0x80144F50 @kind data */
-extern u32 partyMoney;
+extern u32 partyMoney; /* @source 0x80144F50 */
 /* @source 0x80148208 @kind data */
-extern u8 *workRecordPointerState;
+extern u8 *workRecordPointerState; /* @source 0x80148208 */
 
 /* @source 0x801F3AC8
  * @behavior Reads the shared gate byte D_801490C7. When it is zero, stores

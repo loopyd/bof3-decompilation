@@ -13,9 +13,10 @@ typedef struct ScratchScreenPoint {
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
-void seedTrianglePrimitive(void* arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F36C0
  * @behavior Overlay semi-transparent Gouraud wedge fan: arms the draw mode for

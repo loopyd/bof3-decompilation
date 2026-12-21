@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 
 /* @source 0x801F3348
  * @behavior Loads the shared X channel renderPairXState and, while it is at most

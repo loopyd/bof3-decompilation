@@ -27,6 +27,7 @@ extern u8 D_801F4AC4[][2]; /* @source 0x801F4AC4 @kind data */
 
 /* Shared primitive texture-state filler of the main executable. */
 extern void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x80155560 */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F39BC
  * @behavior Draws three layered textured quads from the work record published

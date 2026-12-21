@@ -12,7 +12,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u8 uiMode; /* @source 0x801448EB @kind data */
 
 void func_801BE1B0(u32 arg0);
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

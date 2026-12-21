@@ -4,6 +4,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 
 s32 GetGraphType(void);
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F3438
  * @behavior Draws the full-screen tint tile of this overlay. Selects the

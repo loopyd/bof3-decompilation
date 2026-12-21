@@ -1,4 +1,11 @@
 uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+fairySlotIndexState = 0x801448ED;
+workRecordPointerState = 0x80148208;
+startFrontendAction = 0x80150224;
+clearSharedFlagBit = 0x8015B5A8;
+releaseFrontendOverlay = 0x8015C058;
+startFrontendSession = 0x8015C088;
 setFromGateRow = 0x801F2C04;
 stateStatusResetGate = 0x801F2C5C;
 stateSetGlobalValue = 0x801F2C90;

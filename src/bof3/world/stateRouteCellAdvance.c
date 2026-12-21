@@ -21,7 +21,7 @@ extern u8 D_801F58AD[]; /* @source 0x801F58AD @kind data */
 /* Fixed-point vector-length helper of the main executable: returns a signed
  * halfword distance for the packed coordinate pair. */
 /* @source 0x8015477C */
-extern s16 sampleMapHeight(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Overlay draw routine of this target at 0x801F40F0. */
 void renderAxisSplitScaled(void);

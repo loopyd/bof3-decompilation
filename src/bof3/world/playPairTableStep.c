@@ -11,7 +11,7 @@ extern u16 D_80143F00;
  * per-state byte-script pointers this handler walks.
  * @source 0x8017F974 @kind table
  */
-extern void* selectedRecordPointerTable[];
+extern void* selectedRecordPointerTable[]; /* @source 0x8017F974 */
 
 /* Pointer cell of the shared front record in the main executable. This handler
  * reads its byte +3 as the index of the per-state script pointer and its
@@ -20,7 +20,7 @@ extern void* selectedRecordPointerTable[];
  * materialises the cell again.
  * @source 0x80148210 @kind data
  */
-extern u8* workCounterRecordState;
+extern u8* workCounterRecordState; /* @source 0x80148210 */
 
 /* Three-entry table of pointers at the end of this payload, one per pair table.
  * Every pointed-to table holds eight two-byte records, the shape the resident
@@ -34,7 +34,7 @@ extern u8* D_801F6748[];
  * offset.
  * @source 0x80145E98 @kind unknown
  */
-extern u8 recordGameModeTable[];
+extern u8 recordGameModeTable[]; /* @source 0x80145E98 */
 
 /* Resident overlay helper of this payload: indexes the record table it is given
  * by twice its second argument, requests the first byte of that record through

@@ -4,6 +4,7 @@
 /* Graphics-type query of the shared main executable, called twice by this
  * body. This target's generated undefined-funcs map binds the address, so no
  * map row is added. */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 /* @source 0x8017B2B4 */
 extern s32 GetGraphType(void);
 

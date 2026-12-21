@@ -2,6 +2,7 @@
 #include "gpu/prim.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F2DF4
  * @behavior Overlay semi-transparent full-screen tile: requests the texture page

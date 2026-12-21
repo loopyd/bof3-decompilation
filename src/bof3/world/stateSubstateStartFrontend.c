@@ -21,26 +21,26 @@ extern s8 D_801490C7;
  * an entry/progress pair by storing the two bytes, as this body does.
  * @source 0x801448EB @kind data
  */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 
 /* Progress byte of that front-end entry.
  * @source 0x801448EC @kind data
  */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* Companion byte stored beside that entry and progress pair. Other paths reuse
  * it as a commu record row, so its role stays the family's stored-companion
  * byte rather than a proven one.
  * @source 0x801448ED @kind data
  */
-extern u8 fairySlotIndexState;
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
 /* Shared front-end startup helper of the main executable, outside this
  * overlay's payload. The neighbouring handler of this target runs it before it
  * arms a front-end entry.
  * @source 0x8015C088
  */
-extern void startFrontendSession(void);
+extern void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F34F8
  * @behavior Overlay handler named only by data: the payload word at 0x801F4138

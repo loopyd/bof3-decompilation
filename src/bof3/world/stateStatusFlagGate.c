@@ -2,20 +2,20 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 exeFlagBank[];
-extern u8 uiMode;
-extern u8 fairyProgress;
+extern u8 exeFlagBank[]; /* @source 0x80144F28 */
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* Shared bit helper of the main executable: writes the bit its second argument
  * selects in the flag bank its first argument addresses. This target's own
  * exact lifts of the neighbouring handlers reach the same helper.
  */
-void setSharedFlagBit(void* bitmap, s32 bit_index);
+void setSharedFlagBit(void* bitmap, s32 bit_index); /* @source 0x8015B580 */
 
 /* Shared front-end startup helper of the main executable, also reached from the
  * neighbouring handlers of this target.
  */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4920
  * @behavior Stores 0xFFFF into the shared status halfword at 0x801490A8 on

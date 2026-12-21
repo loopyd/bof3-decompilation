@@ -20,7 +20,7 @@ extern u8 D_80144EF8;
  * passes the flag-bank word and the bit index and a non-zero answer reports the
  * flag as set; this target's generated undefined_funcs_auto.txt binds the
  * address, so the raw `func_` name stays and no map row is owed. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Overlay-local routine at 0x801F3768, still an `asm` row of this target. The
  * sibling handler 0x801F36F0 passes `0x80 - 8 * byte9` in its first argument

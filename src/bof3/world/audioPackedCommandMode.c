@@ -9,18 +9,18 @@ extern u8 D_80143F03;
  * uiModeHandlerTable handler table with this byte, and the world overlays publish
  * their next state entry here. The original stores it with one `sb`.
  * @source 0x801448EB @kind unknown */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 /* Progress byte of the shared state-entry tuple 0x801448EB..0x801448ED, stored
  * with one `sb`.
  * @source 0x801448EC @kind unknown */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 /* Leading byte of the main-RAM game-mode record table 0x80145E98[], read here
  * with `lbu`. etc/game/00 declares the same table as GameModeRecord[] and
  * func_801C090C publishes this leading mode byte.
  * @source 0x80145E98 @kind data */
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4CC4
  * @behavior Overlay request that starts the shared state entry 0x23. It

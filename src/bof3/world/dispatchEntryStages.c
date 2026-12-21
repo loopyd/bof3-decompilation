@@ -5,17 +5,17 @@
  * plain byte store.
  * @source 0x801448EC @kind data
  */
-extern s8 fairyProgress;
+extern s8 fairyProgress; /* @source 0x801448EC */
 
 /* Shared front-end entry byte cleared beside the progress byte. */
 /* @source 0x801448EB @kind data */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 
 /* Shared phase byte and halfword the entry arms wait on. */
 /* @source 0x80143BB0 @kind data */
 extern u8 D_80143BB0;
 /* @source 0x80143C40 @kind data */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 
 /* Shared front-side byte that gates the first arm. */
 /* @source 0x80143F03 @kind data */
@@ -23,20 +23,20 @@ extern u8 D_80143F03;
 
 /* Shared flag byte that gates the mode-0xB arm. */
 /* @source 0x80145FBB @kind data */
-extern u8 workRecordKindTable;
+extern u8 workRecordKindTable; /* @source 0x80145FBB */
 
 /* Shared main-RAM flag bank the mode-3 arm clears bit 0x74 of. */
 /* @source 0x80144F28 @kind data */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
 /* Shared front-end helpers of the main executable, outside this payload; this
  * target's generated undefined_funcs_auto.txt binds their addresses. */
-void setFrontLocalMode(u16 local_mode);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 void queueFrontendCue(u16 arg0);
 void func_801C16B8(void);
-void startFrontendAction(s32 action_id);
-void releaseFrontendOverlay(void);
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 void func_801BE1B0(u32 arg0);
 
 /* @source 0x801F3B4C

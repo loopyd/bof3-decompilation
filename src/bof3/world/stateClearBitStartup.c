@@ -3,9 +3,9 @@
 extern void* workRecordCursorState; /* @source 0x80146884 @kind data */
 /* @source 0x80145F09 @kind unknown - party byte (+0x79) of the 0x140-byte
  * stride local work records based at 0x80145E90, so this reads record 0. */
-extern u8 workRecordField79Table;
+extern u8 workRecordField79Table; /* @source 0x80145F09 */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2E38
  * @behavior Clears bit 0 of the byte at offset 0x74 of the work record

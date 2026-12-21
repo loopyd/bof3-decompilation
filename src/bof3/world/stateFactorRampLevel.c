@@ -11,12 +11,12 @@ extern u8* scratchpadWorkPointer;
  * record this step ramps down.
  * @source 0x80146250 @kind unknown
  */
-extern u8* publishedWorkRecordState;
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
 /* Pointer cell of the shared record whose halfword 0x0A this step consumes and
  * whose byte 0x01 it seeds when the scratch work record is released.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 /* Base of the 12-byte records selected by the shared record byte 0x13D: the
  * record is based at 0x80145BD4 and the three bytes this step ramps down are its
  * +0x2, +0x3 and +0x4 fields, which the battle lifts write as an effect factor
@@ -26,16 +26,16 @@ extern u16* workCounterRecordState;
  * rows.
  * @source 0x80145BD6 @kind table
  */
-extern u8 battleCounterRecordTable[];
+extern u8 battleCounterRecordTable[]; /* @source 0x80145BD6 */
 /* Word published from the scratch work record's 0x3C field; func_801FB204
  * commits the same cell and hands its high halfword to func_80154FD8.
  * @source 0x80143F84 @kind data
  */
-extern u32 viewScaleCommitState;
+extern u32 viewScaleCommitState; /* @source 0x80143F84 */
 
 void func_801B0DFC(void);
 s32 func_80154F28(s32 x, s32 y);
-void selectActiveWorkSequence(u32 arg0);
+void selectActiveWorkSequence(u32 arg0); /* @source 0x8014D6B8 */
 void func_80154FD8(u32 arg0);
 
 /* @source 0x801F44C4

@@ -9,8 +9,8 @@ extern u8 fairyProgress;  /* @source 0x801448EC @kind data */
 extern u8 D_80146874;  /* @source 0x80146874 @kind data */
 extern u8 D_80146875;  /* @source 0x80146875 @kind data */
 
-u32 querySharedSelector(u32 arg0);
-void startFrontendSession(void);
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F41F4
  * @behavior Overlay region gate over one coordinate pair. It reads the shared

@@ -10,7 +10,7 @@ extern u8* scratchpadWorkPointer;
  * consumes two units of.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 /* Front-end record table of the shared main executable: 0x74-byte rows based at
  * 0x80143FC8. The original re-materialises the `%hi` half of each field's own
  * symbol and adds the scaled row offset in place, so this body declares every
@@ -18,12 +18,12 @@ extern u16* workCounterRecordState;
  * object. Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* Row byte 0x05, the handler selector of this record family; this body seeds
  * 0xA3.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* Row byte 0x06, seeded with 1. Its role is not established in this payload, so
  * it stays described by offset and value.
  * @source 0x80143FCE @kind unknown
@@ -33,7 +33,7 @@ extern u8 D_80143FCE[];
  * payload.
  * @source 0x80143FCF @kind unknown
  */
-extern u8 entryLimitTable[];
+extern u8 entryLimitTable[]; /* @source 0x80143FCF */
 /* Row byte 0x0B, seeded with 1 here; the sibling lifts of this table store the
  * current work record's slot in the same byte.
  * @source 0x80143FD3 @kind unknown
@@ -49,7 +49,7 @@ extern u8 D_80144014[];
 /* Front-end record allocator of the shared main executable: answers the index of
  * the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every row
  * is occupied. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F4D90
  * @behavior Claims one free front-end record through the shared allocator

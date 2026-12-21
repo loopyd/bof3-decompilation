@@ -27,6 +27,7 @@ extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
  * The target map already binds it, and the symbol spelling keeps each access a
  * load of the cell instead of a constant base held across the calls. */
 extern u8 *scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F33D8
  * @behavior Full-screen overlay tint emitter. Selects the draw-mode texture

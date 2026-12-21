@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
  * declared at halfword width.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* Helper of the shared main executable at 0x8014E4BC. The bytes prove only that
  * this body passes it the work record the scratchpad cell supplies; its role is

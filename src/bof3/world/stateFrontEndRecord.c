@@ -11,7 +11,7 @@ extern u8* scratchpadWorkPointer;
  * struct base.
  * @source 0x80143FC9 @kind unknown
  */
-extern u8 entryStateTable[];
+extern u8 entryStateTable[]; /* @source 0x80143FC9 */
 /* @source 0x80144025 @kind unknown */
 extern u8 D_80144025[];
 /* @source 0x80144026 @kind unknown */

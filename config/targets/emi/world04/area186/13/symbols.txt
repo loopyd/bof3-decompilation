@@ -1,3 +1,6 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+frontendCountdownState = 0x801448EE;
 stateFrontendOffsetSequence = 0x801F2C04;
 initFrontendModeState = 0x801F2E58;
 requestFlag88Step = 0x801F2F24;

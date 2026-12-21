@@ -2,8 +2,8 @@
 #include "gpu/prim.h"
 
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F3AB0
  * @behavior Draws one shaded radial ring band around the passed centre pair

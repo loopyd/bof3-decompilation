@@ -1,3 +1,6 @@
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+queueFrontendCue = 0x8015DF18;
 dispatchWorkState = 0x801F2C04;
 stateRouteNextCell = 0x801F2C48;
 stateAdvanceOnscreenStep = 0x801F2DB8;

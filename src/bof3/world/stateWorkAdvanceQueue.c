@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F3570
  * @behavior Clears the byte at offset 0x09 of the scratchpad work object

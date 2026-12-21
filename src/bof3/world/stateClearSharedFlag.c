@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
-void clearSharedFlagBit(void* flag_bank, u8 bit_index);
+void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 
 /* @source 0x801F4324
  * @behavior Clears bit 0x4E of the shared main-RAM flag bank at 0x80144F28

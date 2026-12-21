@@ -1,6 +1,11 @@
 scratchpadWorkPointer = 0x1F800044;
+scenarioBandBoundTable = 0x801468BC;
 overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
+linkGridPrimitive = 0x80155A08;
+mathSineFixed = 0x801782FC;
+mathCosineFixed = 0x801783C8;
+seedTrianglePrimitive = 0x8017A97C;
 callOverlayLayerTrail = 0x801F2C04;
 stateGateFieldUpdate = 0x801F2C50;
 decrementBackgroundVerticalScrolled = 0x801F2C7C;

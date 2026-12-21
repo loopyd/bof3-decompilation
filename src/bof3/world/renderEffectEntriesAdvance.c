@@ -13,6 +13,7 @@ void renderTranslucentGouraudTriangle(
 /* Shared projection setup at 0x801AFE18: fills the 0x20-byte projection scratch
  * handed in $a0. Bound by the generated undefined_funcs_auto.txt row. */
 void func_801AFE18(void* arg0);
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
 
 /* @source 0x801F3FAC
  * @behavior Overlay effect draw pass, run by the state byte 1 handler entry 4

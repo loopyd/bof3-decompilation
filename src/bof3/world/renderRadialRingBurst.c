@@ -9,8 +9,8 @@ extern u8* scratchpadWorkPointer;
 extern s32 GetGraphType(void);
 
 void appendRenderPrim(u32 ot_index, u32 primitive_size);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 extern void renderRadialSixtyBlack(s32 x, s32 y, s32 radius, s32 shade);
 void renderRadialRingBand(s32 x, s32 y, s32 radius, s32 shade);

@@ -31,7 +31,7 @@ typedef struct Area17213WorkRecord {
 extern Area17213FrontEndRecord recordTable[]; /* @source 0x80143FC8 @kind table */
 extern Area17213WorkRecord* workRecordCursorState;      /* @source 0x80146884 @kind unknown */
 extern Area17213WorkRecord workRecordTable[];     /* @source 0x80146888 @kind bss */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F49DC
  * @behavior Asks the shared free-record selector findFreeRecord for an index,

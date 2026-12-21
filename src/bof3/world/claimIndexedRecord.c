@@ -7,19 +7,19 @@
  * Only the written fields are declared.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* Row byte 0x05, the handler selector of this record family; the same byte is
  * the dispatch index of src/bof3/ui/func_8019A0E4.c and the sibling seeds at
  * src/bof3/world/seedFrontEndRecordHandler37AtFixedPositionQueueCue202RaiseFlagBank20To22ByPendingWorldElseBumpCountdown7EWorld02Area09613_801F3188.c
  * write other selector values here. This body seeds 0x92.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* Row byte 0x29, seeded with 6. Its role is not established in this payload,
  * so it stays described by offset and value.
  * @source 0x80143FF1 @kind unknown
  */
-extern u8 entryTagTable[];
+extern u8 entryTagTable[]; /* @source 0x80143FF1 */
 /* Row halfword 0x2E, seeded with 0. The handler 0x37 seeder of world02 area096
  * copies this halfword from the work record at the same offset instead.
  * @source 0x80143FF6 @kind unknown
@@ -40,19 +40,19 @@ extern u8 D_80143FD3[];
  * the pointer to the current one of the 0x98-byte records at 0x80146888.
  * @source 0x80146884 @kind data
  */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 /* Shared work-record table of the shared main executable, 0x98 bytes per
  * record. This body uses the base only, as the anchor of the byte difference
  * the pointer cell above is measured against.
  * @source 0x80146888 @kind data
  */
-extern u8 workRecordTable[];
+extern u8 workRecordTable[]; /* @source 0x80146888 */
 
 /* Front-end record allocator of the shared main executable: answers the index
  * of the next free 0x74-byte row of the table at 0x80143FC8, or 0xFF when every
  * row is occupied. Its byte answer is why the original narrows the result with
  * one `andi 0xFF`. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F4050
  * @behavior Claims one free front-end record through the shared allocator

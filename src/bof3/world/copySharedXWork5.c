@@ -4,7 +4,7 @@
  * original takes it with a single `lw` and compares it with `slt`, so the cell
  * keeps its 32-bit signed width.
  * @source 0x80149308 @kind unknown */
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 
 /* @source 0x801F3348
  * @behavior Loads the shared X channel renderPairXState and, while it is at most

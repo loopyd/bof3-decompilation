@@ -17,13 +17,13 @@ extern u8 D_80143BB0;
 /* Base of the 0x140-byte-stride live work-record array this overlay walks.
  * @source 0x80145E90 @kind table
  */
-extern u8 partyWorkRecordTable[];
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 */
 
 /* Current work-record pointer published to the rest of the overlay, and the
  * live record count byte the loop compares against.
  * @source 0x80146250 @kind data
  */
-extern u8* publishedWorkRecordState;
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
 /* @source 0x80146254 @kind unknown */
 extern u8 D_80146254;
 

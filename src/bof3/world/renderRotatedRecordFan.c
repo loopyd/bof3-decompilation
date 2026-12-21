@@ -2,12 +2,12 @@
 
 extern u32 D_80143E6C;
 extern u8* g_PrimCursor;
-void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size);
+void linkGridPrimitive(s32 x, s32 y, s32 kind, s32 size); /* @source 0x80155A08 */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-void seedTrianglePrimitive(void* arg0);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* @source 0x801F2FEC
  * @behavior Rotated fan emitter of one work record. It installs the 4-bit

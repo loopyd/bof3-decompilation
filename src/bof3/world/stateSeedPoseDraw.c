@@ -28,14 +28,14 @@ extern u8 D_801F3F7D[];
  * this overlay's payload; the generated undefined-syms map binds them.
  * @source 0x80145EC4 @kind data
  */
-extern s32 sharedPositionXState;
+extern s32 sharedPositionXState; /* @source 0x80145EC4 */
 /* @source 0x80145EC8 @kind data */
-extern s32 sharedPositionYState;
+extern s32 sharedPositionYState; /* @source 0x80145EC8 */
 
 /* Resident distance helper of the main executable: takes the two coordinate
  * words of a work record and returns their signed distance as a halfword. */
 /* @source 0x8015477C @kind unknown */
-extern s16 sampleMapHeight(s32 x, s32 y);
+extern s16 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* Overlay draw routine at 0x801F3070, lifted in this target. */
 void renderRouteQuads(s32 arg0);

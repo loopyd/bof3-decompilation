@@ -6,17 +6,17 @@
 /* @source 0x80143F03 @kind data */
 extern u8 D_80143F03;
 /* @source 0x80144F28 @kind data */
-extern u8 exeFlagBank[];
+extern u8 exeFlagBank[]; /* @source 0x80144F28 */
 /* @source 0x801448EB @kind data */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 /* @source 0x801448EC @kind data */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* Shared flag tester and UI refresh of the main executable. */
 /* @source 0x8015B5D4 @kind function */
-extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 /* @source 0x8015C088 @kind function */
-extern void startFrontendSession(void);
+extern void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3A28
  * @behavior Requires the shared front-side byte D_80143F03 to read 1 and flag

@@ -8,7 +8,7 @@ extern u8 fairySlotIndexState; /* @source 0x801448ED @kind unknown */
  * this span run it immediately before clearing the shared state bytes, and its
  * own row is still `asm`, so its role is reported structurally here.
  * @source 0x8015C058 @kind function */
-extern void releaseFrontendOverlay(void);
+extern void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F2CA4
  * @behavior Calls the shared front-end release helper at 0x8015C058 and then

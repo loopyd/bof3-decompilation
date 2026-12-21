@@ -4,12 +4,12 @@
 /* Shared phase samplers reached through this target's generated
  * undefined_funcs_auto.txt rows; both return a 12-bit fixed-point sample of one
  * full turn. */
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 /* Cursor stamping helper the whole draw family calls before SetSemiTrans, bound
  * by this target's generated undefined_funcs_auto.txt row. */
-void seedTrianglePrimitive(void* arg0);
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* @source 0x801F3EA0
  * @behavior Overlay radial fade fan: stamps the primitive cursor g_PrimCursor

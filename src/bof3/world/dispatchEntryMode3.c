@@ -32,14 +32,14 @@ extern u32 D_80145044; /* @source 0x80145044 @kind data */
 extern u8 D_8014504A;  /* @source 0x8014504A @kind data */
 extern u16 D_8014625A; /* @source 0x8014625A @kind data */
 
-void startFrontendAction(s32 action_id);
-void setFrontLocalMode(u16 local_mode);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 void func_80161D20(s32 arg0);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
-void clearSharedFlagBit(void* flag_bank, u8 bit_index);
-void releaseFrontendOverlay(void);
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
+void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

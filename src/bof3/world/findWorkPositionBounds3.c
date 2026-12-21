@@ -5,11 +5,11 @@
  * offset so both words keep their own symbol base.
  * @source 0x80145EC4 @kind unknown
  */
-extern u8 sharedPositionXState[];
+extern u8 sharedPositionXState[]; /* @source 0x80145EC4 */
 /* Word +0x38 of the same work records: the second word of the position pair.
  * @source 0x80145EC8 @kind unknown
  */
-extern u8 sharedPositionYState[];
+extern u8 sharedPositionYState[]; /* @source 0x80145EC8 */
 
 /* Five-byte bounds records of the table at 0x801F4188. Byte +0 and byte +2
  * bound the +0x34 word, byte +1 and byte +3 bound the +0x38 word, and byte +4

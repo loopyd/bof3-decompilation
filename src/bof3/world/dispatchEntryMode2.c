@@ -18,10 +18,10 @@ extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 /* Shared main-RAM flag bank the mode-10 arm sets bit 0x69 of. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
-u32 querySharedSelector(u32 arg0);
-void startFrontendAction(s32 action_id);
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 void func_8015B5F4(void* flag_bank, u8 bit_index);
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */

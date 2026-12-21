@@ -6,7 +6,7 @@ extern u8* workCounterRecordState; /* @source 0x80148210 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 extern s16 D_801F5388[]; /* @source 0x801F5388 @kind table */
 
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F439C
  * @behavior Overlay handler reached only from the code-pointer word at

@@ -5,7 +5,7 @@ extern u16 D_801490A8; /* @source 0x801490A8 @kind unknown */
 extern u8 D_80146874; /* @source 0x80146874 @kind unknown */
 extern u8 D_80146875; /* @source 0x80146875 @kind unknown */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2F40
  * @behavior Entry 1 of the handler pointer run the payload holds at 0x801F4168

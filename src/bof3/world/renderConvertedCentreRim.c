@@ -17,13 +17,13 @@ void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
  * companion of the rotation pair the sibling fan drawer
  * drawTranslucentSectorFanOfThirtyTwoGouraudTrianglesAroundProjectedCenterAtConvertedExtentScenarioSce15ef000_801D1A20
  * of overlay sce15ef1 also calls for every ring angle. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* 0x8017A97C - packet opener: the sibling fan drawer of the same family calls
  * it on the primitive cursor before it fills a POLY_G3, and the resident
  * SetPolyG4 sits four entries later at 0x8017A9CC. */
-void seedTrianglePrimitive(void* arg0);
+void seedTrianglePrimitive(void* arg0); /* @source 0x8017A97C */
 
 /* One 8-byte screen entry of this body's projection scratch: the projector and
  * the size-pair converter write the halfword pair at +0x00/+0x02 and this body

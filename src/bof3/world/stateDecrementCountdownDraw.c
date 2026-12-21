@@ -10,7 +10,7 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's payload. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Local drawing routine of this overlay (still an `asm` span of this target).
  * It reads the work record's halfword at +0x30 as a sprite screen offset. */

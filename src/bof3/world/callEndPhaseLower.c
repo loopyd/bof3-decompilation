@@ -14,7 +14,7 @@ extern u8 D_80143BB0;
  * declared at halfword width.
  * @source 0x80148210 @kind unknown
  */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* Scratchpad work-object pointer cell, outside this payload. The original
  * materialises the cell inside the guarded arm, so the record pointer is loaded

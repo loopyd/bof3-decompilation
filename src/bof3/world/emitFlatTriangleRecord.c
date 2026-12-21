@@ -4,8 +4,8 @@
 /* Shared engines this per-record drawer reaches: the grid-cell primitive
  * linker, the libgpu POLY_F3 setter verified in the shipped executable, and
  * the projector from a three-word point to a screen halfword pair. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void initFlatTrianglePacket(void* arg0);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
+void initFlatTrianglePacket(void* arg0); /* @source 0x8017A954 */
 void func_801AFF04(const void* arg0, void* arg1);
 
 /* The overlay-local four-halfword jitter table the record frame byte selects:

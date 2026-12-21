@@ -21,7 +21,7 @@ extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 extern u8 D_801F5990[]; /* @source 0x801F5990 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay payload. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Overlay banner draw routine of this target, defined by the exact lift at
  * 0x801F31DC. */

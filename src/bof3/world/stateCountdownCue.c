@@ -13,7 +13,7 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's payload. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F3864
  * @behavior Byte-2 state handler 4 of the local handler table based at

@@ -5,7 +5,7 @@
  * width and the comparison keeps `slt`. The generated
  * undefined_syms_auto.txt row of this target already binds the address.
  * @source 0x80149308 @kind unknown */
-extern s32 renderPairXState;
+extern s32 renderPairXState; /* @source 0x80149308 */
 
 /* @source 0x801F3348
  * @behavior Loads the shared X channel renderPairXState and, while it is at most

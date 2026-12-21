@@ -2,7 +2,7 @@
 
 extern s8 D_801490C7;
 extern u16 D_801490A8;
-extern u8 *workRecordPointerState;
+extern u8 *workRecordPointerState; /* @source 0x80148208 */
 
 /* @source 0x801F38E8
  * @behavior Loads the shared gate byte D_801490C7 and, while it equals 1,
