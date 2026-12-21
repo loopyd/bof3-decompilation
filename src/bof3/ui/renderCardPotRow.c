@@ -24,7 +24,7 @@ extern u8 clutBank; /* @source 0x80144952 @kind data */
  * resident executable header. */
 extern u8 rightAlignedDecimalFormat[]; /* @source 0x801D0C04 @kind data */
 extern u8 stepCounterFormatStrings[]; /* @source 0x801D0C08 @kind data */
-extern u8 callStageHandlers[]; /* @source 0x801D0C10 @kind data */
+extern u8 potCountFormat[]; /* @source 0x801D0C10 @kind data */
 extern u8 D_801D0C18[]; /* @source 0x801D0C18 @kind data */
 
 /* Shared text buffer of the commu overlays. */
@@ -74,7 +74,7 @@ void renderCardPotRow(s16 x, s16 y, u8 kind) {
     break;
   case 3:
     if (D_801DB07C < 100) {
-      sprintf((char *)D_80145AD4, (char *)callStageHandlers, D_801DB07C);
+      sprintf((char *)D_80145AD4, (char *)potCountFormat, D_801DB07C);
       drawTextBufferAt((s16)(x + 0x36), (s16)(y + 0x18), 0, D_80145AD4);
     } else {
       sprintf((char *)D_80145AD4, (char *)rightAlignedDecimalFormat,

@@ -67,7 +67,7 @@ extern void computeKindSlotOrigin(s16 *outX, s16 *outY, s32 kind, s32 ordinal);
 extern void renderMarkerTriangle(s32 x, s16 y, u8 selected);
 extern s16 computeListTop(void);
 extern void drawEntryListPanel(s16 x, s16 y, u8 mode);
-extern void drawCursorMarker(u16 x, u16 y, s32 mode);
+extern void drawCursorMarker(u16 x, u16 y, s32 mode); /* @source 0x801647C4 @kind function */
 
 /* @source 0x801D1778
  * @behavior Input and redraw step of the commu01/07 commu request flow, entry

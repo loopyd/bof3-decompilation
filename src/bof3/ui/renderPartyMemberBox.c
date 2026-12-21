@@ -26,7 +26,7 @@ extern const char textUiStrings[];
 /* @source 0x801D0C08 @kind data */
 extern const char stepCounterFormatStrings[];
 /* @source 0x801D0C10 @kind data */
-extern const char callStageHandlers[];
+extern const char hpMpLimitFormat[];
 
 /* Sprite-record stream of this payload's trailing data blob, submitted at the
  * panel origin with the flag byte 0.
@@ -202,7 +202,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag) {
   } else {
     align = 7;
   }
-  sprintf((char*)D_80145AD4, callStageHandlers, record->hpLimit);
+  sprintf((char*)D_80145AD4, hpMpLimitFormat, record->hpLimit);
   drawGlyphString((s16)(x + 0x16), (s16)(y + 0x1F), align, D_80145AD4);
 
   align = flag ? 7 : 0;
@@ -222,7 +222,7 @@ void renderPartyMemberBox(u16 x, u16 y, u8 index, u8 flag) {
   drawGlyphString(textX, textY, align, D_80145AD4);
 
   align = flag ? 7 : 0;
-  sprintf((char*)D_80145AD4, callStageHandlers, record->mpLimit);
+  sprintf((char*)D_80145AD4, hpMpLimitFormat, record->mpLimit);
   drawGlyphString(textX, textY, align, D_80145AD4);
 
   drawSpriteRecordTable((s16)x, (s16)y, D_801D97A4, 0);

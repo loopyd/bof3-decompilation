@@ -51,7 +51,7 @@ extern void renderMarkerTriangle(s32 x, s16 y, u8 selected);
 extern s16 computeListTop(void);
 extern void drawEntryListPanel(s16 x, s16 y, u8 mode);
 extern s16 drawKindGridPanel(s16 x, s16 y, u8 kind, u8 mode);
-extern void drawCursorMarker(u16 x, u16 y, s32 mode);
+extern void drawCursorMarker(u16 x, u16 y, s32 mode); /* @source 0x801647C4 @kind function */
 extern void saveRequestSelect(void);
 
 /* @source 0x801D1E48

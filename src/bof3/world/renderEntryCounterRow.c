@@ -3,7 +3,7 @@
 /* @source 0x801D7B64
  * @behavior draws the AREA030 entry-panel counter row at its fixed coordinates: selects
  * draw mode 0/1 and stamps sprite 0x12 at (0xF0, 0x42), submits the
- * two-character rodata label callStageHandlers at (0x11C, 0x45) through the shared
+ * two-character rodata label entryCounterLabel at (0x11C, 0x45) through the shared
  * text drawer drawTextBufferAt, then formats the signed halfword at offset 0x3E
  * of the work counterWork published at the scratchpad cursor 0x1F800044 plus
  * one through the "%2d" format into the shared 0x80145AD4 buffer, rewrites a
@@ -19,7 +19,7 @@ void renderEntryCounterRow(void) {
 
   submitTpageDrawMode(0, 1);
   appendIndexedSprite(0x12, 1, 0xF0, 0x42);
-  drawTextBufferAt(0x11C, 0x45, 0, callStageHandlers);
+  drawTextBufferAt(0x11C, 0x45, 0, entryCounterLabel);
 
   textBuffer = D_80145AD4;
   counterWork = scratchpadWorkPointer;

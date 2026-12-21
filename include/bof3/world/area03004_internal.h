@@ -353,7 +353,7 @@ extern const char stepCounterFormatStrings[]; /* @source 0x801D0C08 @kind rodata
 /* Two-character rodata label "23" (bytes 0x32 0x33 0x00 0x00) that the AREA030
  * entry-panel counter row renderEntryCounterRow submits as the text-pointer argument of
  * the shared text drawer drawTextBufferAt. */
-extern const char callStageHandlers[]; /* @source 0x801D0C10 @kind rodata */
+extern const char entryCounterLabel[]; /* @source 0x801D0C10 @kind rodata */
 /* NUL-terminated "*%2d" format for lure slot counts of two or more. */
 extern const char D_801D0C14[]; /* @source 0x801D0C14 @kind rodata */
 /* Twelve-byte rodata run "GearDataRule" that the AREA030 status-cell row

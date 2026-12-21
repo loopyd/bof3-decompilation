@@ -67,7 +67,7 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
   textX = (s16)(x + 0x16);
   textY = (s16)(y + 0x1F);
   drawGlyphString(textX, textY, align, D_80145AD4);
-  sprintf((char*)D_80145AD4, callStageHandlers, record->unk_1C);
+  sprintf((char*)D_80145AD4, masterListLimitFormat, record->unk_1C);
   drawGlyphString(textX, textY, 0, D_80145AD4);
 
   align = ((record->unk_1E >> 2) >= record->unk_16) ? 4 : 0;
@@ -77,7 +77,7 @@ void renderMasterListRow(u16 x, u16 y, u8 entry, u8 icon) {
   sprintf((char*)D_80145AD4, stepCounterFormatStrings, record->unk_16);
   textY = (s16)(y + 0x27);
   drawGlyphString(textX, textY, align, D_80145AD4);
-  sprintf((char*)D_80145AD4, callStageHandlers, record->unk_1E);
+  sprintf((char*)D_80145AD4, masterListLimitFormat, record->unk_1E);
   drawGlyphString(textX, textY, 0, D_80145AD4);
 
   drawSpriteRecordTable(x, y, masterRowPanelTable, 0);

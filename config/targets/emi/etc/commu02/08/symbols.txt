@@ -1,6 +1,12 @@
+clutBank = 0x80144952;
 appendRenderPrim = 0x8014E5A0;
+drawEncodedTextAt = 0x8014F800;
+drawTextBufferAt = 0x8014FF0C;
+drawFramedTexturedPanel = 0x801AE3F0;
 fillFlatRectangle = 0x801AEBA0;
 rightAlignedDecimalFormat = 0x801D0C04;
+stepCounterFormatStrings = 0x801D0C08;
+potCountFormat = 0x801D0C10;
 renderWideMarkerTriangle = 0x801D269C;
 pickValueThroughBound = 0x801D2750;
 renderCardRowOffsets = 0x801D2794;

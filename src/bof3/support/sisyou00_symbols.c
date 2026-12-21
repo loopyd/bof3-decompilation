@@ -25,7 +25,7 @@ WEAK_SYMBOL_AT(masterIndex, 0x801448ed);
 /* EMI-local data. */
 WEAK_SYMBOL_AT(statDecimalFormat, 0x801d0c04);
 WEAK_SYMBOL_AT(stepCounterFormatStrings, 0x801d0c08);
-WEAK_SYMBOL_AT(callStageHandlers, 0x801d0c10);
+WEAK_SYMBOL_AT(masterListLimitFormat, 0x801d0c10);
 WEAK_SYMBOL_AT(masterRowPanelTable, 0x801d3f58);
 WEAK_SYMBOL_AT(summaryPanelFillTable, 0x801d3fe8);
 WEAK_SYMBOL_AT(summaryCellSpriteTable, 0x801d4014);
