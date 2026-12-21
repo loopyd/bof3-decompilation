@@ -100,8 +100,8 @@ active east wall must keep a nonzero word. Query `--records --kind
 east-wall-release` to see the original offsets and their dependencies.
 
 Edit a record's `word` to change its packed surface selection. The
-[surface decoder](../src/area.rs) resolves the UV corners, page alternatives
-and CLUT. When `word & 0xF00 == 0`, the low byte selects a 16×16 tile.
+[surface decoder](../crates/bof3-textures/src/readers/exploration/area.rs)
+resolves the UV corners, page alternatives and CLUT. When `word & 0xF00 == 0`, the low byte selects a 16×16 tile.
 Otherwise, the [coordinate table](catalog.md#terrain-and-object-records)
 supplies four or eight bytes. Edits must keep coordinate reads within the
 originally selected ranges. The packer checks the resulting references
@@ -184,8 +184,7 @@ In `placements`, set `direction` to 0 through 7. Each `position_q16`
 component is a whole or half cell from 0 through 255.5 multiplied by
 65,536. A `selector` indexes the local `meshes` array. The selected count
 must fit the placement's original packet budget. A guarded placement
-may skip allocation. `object::Placement::entity_address` returns `None`
-when the dynamic list has no free slot.
+may skip allocation. A full dynamic list leaves no free entity slot.
 
 In `meshes`, keep `count` positive and no larger than the original.
 `first_quad` is a RAM address. Choose a 40-byte step from an original
@@ -197,10 +196,10 @@ list in the same AREA and keep the entire range in that list. Set
 
 Keep each `markers` selector fixed. Set `uv` and positive `size` in pixels
 within the resident 128 by 256 strip. The two page encodings select the
-same strip at (768, 256) with row 494 as the staged CLUT. Use
-`world::Panel::layers` with the script bytes, `graphics.marker_table`,
-visibility byte and origin to inspect the control or caption sprites in
-emission order. A visibility byte with no bits in `0x1b` hides the panel.
+same strip at (768, 256) with row 494 as the staged CLUT. To trace
+control and caption sprites in emission order, check the script bytes,
+`graphics.marker_table`, the visibility byte and the origin. A visibility
+byte with no bits in `0x1b` hides the panel.
 
 The two control rows use the first matching input assignment. The
 six-button remapper selects a mask in the first six rows. The second
@@ -210,7 +209,7 @@ indices 31 or 32. These reads, the spare metrics and the pointers
 stay byte-identical.
 
 AREA189 has sixteen signed RGB triplets in `fade_table`. At phases
-912 through 959, `environment::area189_fade` uses one triplet per
-three steps for palette rows 484 and 485. The other transition at
+912 through 959, the fade uses one triplet every three steps for palette
+rows 484 and 485. The other transition at
 432 through 479 uses a formula. Between transitions, retain the
 staged colors. Reset the phase at 960.

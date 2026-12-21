@@ -55,9 +55,24 @@ or code or establish runtime rendering.
 ## Graphics owner
 
 Graphics parsers, source profiles, byte-role proofs and their limits belong to
-[`bof3-textures`](../../bof3-textures/docs/byte-ranges.md). Text coverage consumes
-its checked ranges. Graphics data does not become a text codec or editable text
-allocation through this classification.
+[`bof3_textures::ranges`](../../bof3-textures/docs/byte-ranges.md). Text coverage
+checks the linked classifier's qualification and source digest, then verifies
+each EMI descriptor and payload digest. Executable offsets start at the first
+file byte. EMI offsets start at the first byte of the named payload. Each
+range needs evidence and must be nonempty, in bounds and disjoint from the
+others in its source. Text editing excludes these bytes.
+
+After [building the texture CLI](../../bof3-textures/README.md#build), external
+tools can inspect the same classification from the repository root.
+An unqualified input returns `"source": null` in the `bof3.texture-ranges/v1`
+report.
+
+```sh
+tool=build/tools/rust/bof3-textures/release/bof3-textures
+"$tool" ranges --identity --json
+"$tool" ranges out/extracted/SLUS_004.22 --json
+"$tool" ranges --stdin --json < out/extracted/SLUS_004.22
+```
 
 ## Save-icon source coverage
 

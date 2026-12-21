@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+pub use bof3_textures::ranges::Entry;
 use serde::{Deserialize, Serialize};
 
 /// EMI container geometry (see `docs/specs/formats/emi.md`).
@@ -40,17 +41,6 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 pub fn invalid<T>(message: impl Into<String>) -> Result<T> {
     Err(Error::Invalid(message.into()))
-}
-
-/// One TOC entry of an EMI archive.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-pub struct Entry {
-    pub index: usize,
-    pub offset: usize,
-    pub size: u32,
-    pub ram_ptr: u32,
-    pub transfer_mode: u16,
-    pub check_word: u32,
 }
 
 /// One dialogue row: a slot inside a bank.

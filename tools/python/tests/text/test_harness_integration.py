@@ -12,7 +12,6 @@ argument vector, and it can return the tool's text only by passing both streams 
 
 from __future__ import annotations
 
-import os
 import subprocess
 from pathlib import Path
 
@@ -53,11 +52,6 @@ def _direct(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         [str(BINARY), *args],
         cwd=ROOT,
-        env={
-            **os.environ,
-            "PSX_BOF3_TEXTURES": os.environ.get("PSX_BOF3_TEXTURES")
-            or str(ROOT / "build/tools/rust/bof3-textures/release/bof3-textures"),
-        },
         capture_output=True,
         text=True,
     )

@@ -1,0 +1,22 @@
+[package]
+name = "bof3-textures-capi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Caller-owned C interface for BOF3 textures"
+
+[lib]
+name = "bof3textures"
+crate-type = ["staticlib"]
+
+[dependencies]
+bof3-textures = { path = "../bof3-textures" }
+serde_json.workspace = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"

@@ -651,9 +651,8 @@ real thresholds rather than a re-implementation of them.
 Lists the payloads the inventory identifies, one row per identified subfile, with the family, the
 magic, the record that names it and the structural check that confirmed it. This is what
 `bin/harness text windows` reads registry-eligible records to register
-`known_payload` windows. `filters.rs` composes admission using inventory checks
-and live graphics recognition from the texture owner. See
-[owner setup](getting-started.md#prerequisites) for direct binary invocations.
+`known_payload` windows. `filters.rs` combines inventory checks with
+[graphics ranges](formats.md#graphics-owner) from the linked texture library.
 
 ## `map [--root DIR] [--out PATH] [--windows PATH] [--no-windows]`
 

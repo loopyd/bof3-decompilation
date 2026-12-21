@@ -1,15 +1,19 @@
-[package]
-name = "bof3-textures"
+[workspace]
+members = [
+    "crates/bof3-textures",
+    "crates/bof3-textures-cli",
+    "crates/bof3-textures-capi",
+]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT"
-description = "BOF3 graphics catalog, interchange, and verification"
 
-[dependencies]
-emi-ex-v2 = { path = "../emi-ex" }
-clap = { version = "=4.6.7", features = ["derive"] }
-serde = { version = "=1.0.229", features = ["derive"] }
+[workspace.dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "=1.0.151"
 
 [profile.release]
@@ -17,8 +21,9 @@ strip = true
 lto = true
 codegen-units = 1
 
-[lints.rust]
+[workspace.lints.rust]
 unsafe_code = "forbid"
+unnameable_types = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = "warn"

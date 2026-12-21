@@ -6,43 +6,67 @@ PlayStation release of Breath of Fire III (`SLUS_004.22`). Start with
 screens, menus and save icons. Follow the dependencies to see which other
 consumers share a texture, palette or animation.
 
-The tool keeps each file and archive entry at its original size. Work in a
-self-contained package and publish to a new destination. Use a full disc
-extraction to follow dependencies across archives and check strict coverage.
-A single EMI or the US executable is enough for a local edit. Its verification
-report covers only that input.
+Choose a workflow for the edit.
+
+- Use an [image and companion](docs/targets.md) for a single texture or
+  [animation](docs/animation.md). Keep the companion private. It contains
+  each complete original file needed to repack the image.
+- Use a [directory package](#edit-packages) to edit several resources,
+  change a palette or adjust a game record. Start with a single EMI or
+  the US executable for a local edit. Use a full disc extraction for
+  cross-archive queries and strict coverage.
+
+Both workflows preserve file and entry sizes. An unchanged export rebuilds
+every original byte. Publish edits to a new destination.
 
 ## Build
 
-Use Rust 1.98.1 with edition 2024. The crate declares Rust 1.98 as its minimum.
-The lockfile uses dependencies already approved in this repository. Build from
-the repository root with the installed toolchain and cached dependencies.
+The workspace uses Rust 2024 and requires Rust 1.98 or later. The commands
+below use the pinned 1.98.1 toolchain and the locked dependencies in your
+Cargo cache. Run them at the repository root or the root of the extracted
+source package.
 
 ```sh
-cargo +1.98.1 build --offline --locked --release --manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures
+cargo +1.98.1 build --workspace --offline --locked --release \
+	--manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures
 build/tools/rust/bof3-textures/release/bof3-textures --help
 ```
 
-PNG interchange requires installed FFmpeg with the `png` codec and both `pal8`
-and `rgba` pixel formats. Publication requires GNU coreutils `mv` with `--no-copy` and
-`--no-clobber`. Commands do not install these tools.
+Cargo writes all three products to `build/tools/rust/bof3-textures/release/`.
+To build one package, replace `--workspace` with `-p PACKAGE`.
+
+| Package | Product | Usage |
+| --- | --- | --- |
+| `bof3-textures` | `libbof3_textures.rlib` | Import `bof3_textures` in a [Rust client](docs/targets.md). |
+| `bof3-textures-capi` | `libbof3textures.a` | Link [C or C++ on Linux x86-64](crates/bof3-textures-capi/README.md) with the matching [bof3textures.h](crates/bof3-textures-capi/include/bof3textures.h). |
+| `bof3-textures-cli` | `bof3-textures` | Run the commands below. |
+
+For Cargo clients, point the `bof3-textures` dependency at
+[`crates/bof3-textures`](crates/bof3-textures/Cargo.toml). Use `targets` for
+buffer operations, `catalog` for queries, `ranges` for stored byte roles,
+`interchange` for directory packages and `verification` for reports.
+`codecs` exposes index and color conversions. The game-specific readers
+are private. Only the CLI depends on `clap`.
+
+The Rust and C buffer workflows process PNG and APNG in memory. Publishing
+a directory requires GNU `mv` with `--no-copy` and `--no-clobber`. Creating
+a source ZIP requires `zip` and `unzip`.
 
 ## Repository commands
 
-The repository exposes the component as `bin/harness textures`. Each operation
-builds the Rust executable offline with its installed pinned toolchain, then
-forwards arguments and the exit status. Use the following commands to discover
-operations and check setup.
+In the checkout, `bin/harness` builds the workspace offline and forwards
+texture arguments to the CLI. Setup builds all products. Doctor checks the
+products, source freshness, header, toolchain and ZIP tools without building
+or installing anything.
 
 ```sh
-bin/harness textures --help
-bin/harness setup --component textures
-bin/harness doctor --component textures
+printf '%s\n' '[{"setup":{"component":"textures"}}]' | bin/harness
+printf '%s\n' '[{"doctor":{"component":"textures"}}]' | bin/harness
+printf '%s\n' '[{"textures categories":{"arguments":["--json"]}}]' | bin/harness
 ```
 
-Setup builds this component from cached dependencies. Doctor checks the existing
-binary, source freshness, toolchain, and external tools without building or
-installing them. The standalone executable also supports every operation below.
+Read each response's `exit_code` and `stderr`. Texture commands return
+their JSON report in `stdout`. The standalone CLI works without the harness.
 
 ## Source package
 
@@ -53,13 +77,12 @@ mkdir -p out/textures
 build/tools/rust/bof3-textures/release/bof3-textures package out/textures/bof3-textures-source.zip
 ```
 
-The output must be new. The archive includes both local Rust crates, lockfiles,
-the MIT license, release qualification metadata, build instructions and the
-texture guides. Links to the audio and text manuals and the GPU interpolation
-probes require the full checkout. The ZIP excludes game media, exported images
-and build outputs. It uses the source tree where the executable was built.
-Use `--source-root REPOSITORY_ROOT` to select another checkout containing
-the two crates, documentation and qualification manifest.
+Choose a new path. The ZIP contains the texture workspace, the EMI crate,
+lockfiles, the MIT license, US qualification data, guides, header, examples
+and interface tests. Links to the audio and text manuals and GPU probes
+require the full checkout. The ZIP excludes game media, image pairs and
+build outputs. By default, `package` reads the checkout used to build the
+CLI. Use `--source-root REPOSITORY_ROOT` to select another checkout.
 
 Extract the archive, then use the build command above from its `bof3-textures`
 directory. The build requires the declared Rust toolchain and the locked Cargo
@@ -114,19 +137,71 @@ identical bytes. The [reopen guide](docs/reopen-edits.md) continues this example
 "$tex" unpack "$root/BIN/BATTLE/BATL_DRA.EMI" --source BIN/BATTLE/BATL_DRA.EMI --output out/textures/dragon-upload
 ```
 
-Commands return JSON on standard output for reports and queries. Errors go
+The CLI writes JSON reports and query results to standard output and errors
 to standard error. Exit 0 means the requested operation succeeded. Exit 1
 means strict coverage or verification is incomplete. Exit 2 indicates invalid
 input or an operation failure. A single-file verification returns 1 even if
 all selected bytes match. Inspect `byte_checks_passed` and the individual
 properties before using a local result.
 
+## Edit one image
+
+For a PNG, select a classified target by ID or by logical path and exact
+file extent. Use `--context` to select among images, depths or palettes.
+This example selects image 0 and palette 0 of root 0 in BPLD012 entry 7.
+Choose a new file for the context and new directories for both outputs.
+
+```sh
+printf '%s\n' '{"root":0,"image":0,"palette":0}' > out/textures/sprite-context.json
+"$tex" unpack "$root/BIN/BPLCHAR/BPLD012.EMI" \
+	--target 'SLUS_004.22:BIN/BPLCHAR/BPLD012.EMI#entry-007' \
+	--image png --context out/textures/sprite-context.json --output out/textures/sprite
+```
+
+Edit `texture.png` and keep its `.bof3tex` companion unchanged. During
+`pack`, `--image` takes the edited file path. The tool checks all bytes of
+each reconstructed archive before publishing. The report covers the
+selected target and its required files.
+
+```sh
+"$tex" pack out/textures/sprite/texture.bof3tex \
+	--image out/textures/sprite/texture.png --output out/textures/sprite-packed --json
+```
+
+For [compressed party images](docs/targets.md#use-the-party-palettes),
+supply the physical party order when an index can read another actor's
+palette. The companion preserves bytes outside the selected sprite parts.
+
+For an APNG, the context also selects a program and its draw state. The
+following harness commands use the [three-frame example](docs/animation.md)
+with a disc extracted at `out/extracted`. Run the second command after the
+first succeeds.
+
+```sh
+printf '%s\n' '[{"textures unpack":{"arguments":[
+	"out/extracted/BIN/BPLCHAR/BPLD012.EMI",
+	"--target","SLUS_004.22:BIN/BPLCHAR/BPLD012.EMI#entry-007",
+	"--image","apng",
+	"--context","tools/rust/bof3-textures/docs/animation-context.json",
+	"--output","out/textures/harness-animation"
+]}}]' | bin/harness
+
+printf '%s\n' '[{"textures pack":{"arguments":[
+	"out/textures/harness-animation/texture.bof3tex",
+	"--image","out/textures/harness-animation/texture.apng",
+	"--output","out/textures/harness-packed","--json"
+]}}]' | bin/harness
+```
+
+See [target selection and repacking](docs/targets.md) for location arguments,
+context fields, supported edits and the Rust example.
+
 ## Qualified byte ranges
 
 ```sh
-bin/harness textures ranges FILE --json
-bin/harness textures ranges --stdin --json
-bin/harness textures ranges --identity --json
+"$tex" ranges "$root/BIN/ETC/GAME.EMI" --json
+"$tex" ranges --stdin --json < "$root/SLUS_004.22"
+"$tex" ranges --identity --json
 ```
 
 `bof3.texture-ranges/v1` reports reviewed graphics fields in original EMI
@@ -159,7 +234,16 @@ does not imply that a particular save or scene selects it.
 See [Catalog records](docs/catalog.md) for bindings and
 [Graphics source paths](docs/source-paths.md) for the load order and codecs.
 Query checks the inventory, source content, interpretation and graph against
-the originals. Regenerate stale indexes and packages with the current build.
+the originals. The interpretation includes the US manifest, EMI reader,
+classification rules, codecs and reconstruction logic. CLI formatting
+changes alone leave it intact.
+
+Keep your original files and the build that created each
+edit. Before upgrading, use that build to pack and verify pending edits.
+If the current build reports a stale interpretation, rebuild the index and
+export a fresh package or image pair from the original files. Reapply your
+edits to the new views and verify the result. Never copy an interpretation
+hash into an older manifest or companion.
 
 ## Edit packages
 
@@ -377,6 +461,8 @@ media workflow. Its XA audio and the three `BIN` XA streams belong to the
 audio tool. See [XA and video sectors](docs/catalog.md#xa-and-video-sectors)
 for the sector checks and ownership boundaries.
 
-Input files are bounded at 128 MiB, indexed images at 1,048,576 pixels, and each
-codec process at 20 seconds. Invalid extents, malformed images, changed snapshots,
-escaped package paths, missing members, and existing destinations cause failure.
+Each original file and each companion can contain up to 128 MiB. A still
+image or an animation canvas can contain up to 1,048,576 pixels. See the
+[animation limits](docs/animation.md#representable-changes) for frame and
+total pixel limits. The tool rejects malformed images, changed snapshots,
+invalid extents, escaped paths, missing members and existing destinations.

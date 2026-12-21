@@ -1,61 +1,13 @@
 //! Consume source-bound graphics roles from the texture component.
 
-use std::io::Write;
-use std::path::PathBuf;
-use std::process::{Command, Stdio};
-
-use serde::{Deserialize, Serialize};
+use bof3_textures::ranges::{self, Identity, NontextRange, Source};
 
 use crate::digest::sha256_hex;
 use crate::models::{Entry, Error, Result};
 
-#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(deny_unknown_fields)]
-struct Identity {
-    schema: String,
-    interpretation_sha256: String,
-    qualification_sha256: String,
-}
-
 #[derive(Clone, Debug)]
 pub struct Owner {
-    binary: PathBuf,
-    identity: Identity,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Response {
-    schema: String,
-    interpretation_sha256: String,
-    qualification_sha256: String,
-    source: Option<Source>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Source {
-    sha256: String,
-    size: usize,
-    executable_ranges: Vec<Range>,
-    entries: Vec<Payload>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Payload {
-    entry: Entry,
-    sha256: String,
-    whole_vram_tiles: bool,
-    ranges: Vec<Range>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Range {
-    pub offset: usize,
-    pub length: usize,
-    pub evidence: String,
+    identity: &'static Identity,
 }
 
 pub struct ArchiveContext {
@@ -69,23 +21,7 @@ fn invalid(message: impl Into<String>) -> Error {
 
 impl Owner {
     pub fn load() -> Result<Self> {
-        let binary = std::env::var_os("PSX_BOF3_TEXTURES")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from("bof3-textures"));
-        let output = Command::new(&binary)
-            .args(["ranges", "--identity", "--json"])
-            .output()
-            .map_err(|error| {
-                invalid(format!(
-                    "{}: {error}; run through bin/harness text or set PSX_BOF3_TEXTURES",
-                    binary.display()
-                ))
-            })?;
-        if !output.status.success() {
-            return Err(invalid(String::from_utf8_lossy(&output.stderr)));
-        }
-        let identity: Identity =
-            serde_json::from_slice(&output.stdout).map_err(|error| invalid(error.to_string()))?;
+        let identity = ranges::identity();
         if identity.schema != "bof3.texture-ranges/v1"
             || identity.qualification_sha256 != sha256_hex(crate::original::DISC.as_bytes())
             || identity.interpretation_sha256.len() != 64
@@ -98,43 +34,23 @@ impl Owner {
                 "unsupported range protocol or source qualification",
             ));
         }
-        Ok(Self { binary, identity })
+        Ok(Self { identity })
     }
 
     pub fn fingerprint(&self) -> Result<String> {
-        serde_json::to_vec(&self.identity)
+        serde_json::to_vec(self.identity)
             .map(|bytes| sha256_hex(&bytes))
             .map_err(|error| invalid(error.to_string()))
     }
 
     fn classify(&self, bytes: &[u8], digest: &str, original_us: bool) -> Result<Source> {
-        let mut child = Command::new(&self.binary)
-            .args(["ranges", "--stdin", "--json"])
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()?;
-        let written = child.stdin.take().unwrap().write_all(bytes);
-        if let Err(error) = written {
-            let _ = child.kill();
-            child.wait()?;
-            return Err(error.into());
-        }
-        let output = child.wait_with_output()?;
-        if !output.status.success() {
-            return Err(invalid(String::from_utf8_lossy(&output.stderr)));
-        }
-        let response: Response =
-            serde_json::from_slice(&output.stdout).map_err(|error| invalid(error.to_string()))?;
-        if response.schema != self.identity.schema
-            || response.interpretation_sha256 != self.identity.interpretation_sha256
-            || response.qualification_sha256 != self.identity.qualification_sha256
-        {
+        let report = ranges::classify(bytes).map_err(|error| invalid(error.to_string()))?;
+        if report.identity != self.identity {
             return Err(invalid(
                 "range interpretation changed during the text operation",
             ));
         }
-        let source = response
+        let source = report
             .source
             .ok_or_else(|| invalid("original source was not qualified"))?;
         if source.size != bytes.len() || source.sha256 != digest {
@@ -155,9 +71,7 @@ impl Owner {
                 validate_ranges(&supplied.ranges, payload.len())?;
             }
         } else if !source.entries.is_empty() {
-            return Err(invalid(
-                "executable range response contains archive entries",
-            ));
+            return Err(invalid("executable ranges contain archive entries"));
         }
         Ok(source)
     }
@@ -182,26 +96,25 @@ impl ArchiveContext {
     pub fn whole_vram_tiles(&self, entry: Entry) -> bool {
         self.source
             .as_ref()
-            .and_then(|source| source.entries.get(entry.index))
-            .is_some_and(|payload| payload.entry == entry && payload.whole_vram_tiles)
+            .and_then(|source| source.payload(entry))
+            .is_some_and(|payload| payload.whole_vram_tiles)
     }
 
-    pub fn payload_ranges(&self, entry: Entry) -> &[Range] {
+    pub fn payload_ranges(&self, entry: Entry) -> &[NontextRange] {
         self.source
             .as_ref()
-            .and_then(|source| source.entries.get(entry.index))
-            .filter(|payload| payload.entry == entry)
+            .and_then(|source| source.payload(entry))
             .map_or(&[], |payload| &payload.ranges)
     }
 
-    pub fn executable_ranges(&self) -> &[Range] {
+    pub fn executable_ranges(&self) -> &[NontextRange] {
         self.source
             .as_ref()
             .map_or(&[], |source| &source.executable_ranges)
     }
 }
 
-fn validate_ranges(ranges: &[Range], size: usize) -> Result<()> {
+fn validate_ranges(ranges: &[NontextRange], size: usize) -> Result<()> {
     let mut spans = Vec::with_capacity(ranges.len());
     for range in ranges {
         let end = range
@@ -213,7 +126,7 @@ fn validate_ranges(ranges: &[Range], size: usize) -> Result<()> {
     }
     spans.sort_unstable();
     if spans.windows(2).any(|pair| pair[0].1 > pair[1].0) {
-        return Err(invalid("range response contains overlapping fields"));
+        return Err(invalid("range report contains overlapping fields"));
     }
     Ok(())
 }

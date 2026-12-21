@@ -2,11 +2,10 @@
 
 ## Prerequisites
 
-- Rust and Cargo. The crate targets **edition 2024** with `rust-version = "1.85"`,
-  and is validated with `cargo 1.98.1` (managed by mise: `mise up rust`).
-- The [texture tool](../../bof3-textures/README.md#build) and its installed
-  Rust toolchain for graphics range queries. The harness builds it automatically.
-- Rust dependencies are pinned in `Cargo.toml` and `Cargo.lock`.
+- Rust 1.98 or newer and Cargo. The crate uses edition 2024.
+- The local [texture library](../../bof3-textures/README.md#build) and
+  [EMI crate](../../emi-ex/README.md) from this checkout. Cargo builds both
+  with the dependencies pinned in the text tool's `Cargo.lock`.
 - An extracted US BOF3 corpus under `out/extracted/BIN/` for corpus search,
   or one US EMI archive for the individual archive commands.
 
@@ -18,15 +17,11 @@ Publish it with the same per-crate target directory the other Rust tools use:
 
 ```sh
 CARGO_TARGET_DIR=build/tools/rust/bof3-text \
-  cargo build --release --manifest-path tools/rust/bof3-text/Cargo.toml
+  cargo build --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml
 ```
 
 A plain `cargo build --release` inside the crate directory only refreshes
 `tools/rust/bof3-text/target/`, which the harness does not read.
-
-For direct text binary invocations, build the graphics owner with
-`bin/harness textures build`, then set `PSX_BOF3_TEXTURES` to the printed path
-or put `bof3-textures` on `PATH`.
 
 ## Run
 
@@ -56,17 +51,15 @@ bin/harness text validate OUT.json
 bin/harness text pack --original ARCHIVE.EMI --text OUT.json -o OUT.EMI
 ```
 
-`bin/harness text` is a thin Python dispatcher (`harness.commands.text`) that execs the
-binary, mirroring `bin/harness emi archive`. If the binary is missing it **builds it once with
-cargo** before running, so a fresh checkout works without a prior `just setup`; you can also run
-the binary directly. Documents are always JSON — there is no second codec.
+`bin/harness text` builds the text binary when it is missing or its sources,
+linked libraries or original-disc manifest have changed. You can also run the
+published binary directly. Documents use JSON.
 
 ## Environment overrides
 
 | Variable | Effect |
 | --- | --- |
 | `PSX_BOF3_TEXT` | Absolute path to a different `bof3-text` binary; the harness uses it instead of the published one |
-| `PSX_BOF3_TEXTURES` | Path to the graphics owner; without an override, the harness builds and supplies the repository tool |
 | `RUST_LOG` | Overrides the level implied by `-v` flags (`env_logger` filter syntax) |
 | `NO_COLOR` | Disables colour, like `--no-color` |
 

@@ -22,10 +22,14 @@ Unrecognized inputs return `source: null` and supply no classifications.
 `whole_vram_tiles` identifies an entirely qualified upload payload. Partial
 prefixes do not qualify for whole-payload filtering. The text scanner checks
 current archive identity and does not create permanent VRAM registry windows.
-The text harness builds and selects this component. Direct text invocations
-require `bof3-textures` on `PATH` or `PSX_BOF3_TEXTURES` set to its executable.
-Owner failures, changed interpretations and mismatched descriptors fail before
-text filtering. `--no-payloads` keeps its comparison-only empty-filter behavior.
+The Rust text tool links `bof3_textures::ranges` and calls `classify` with
+the original bytes. It needs no texture executable. Other clients can use
+the same typed report or the `ranges` JSON command shown above. The range
+identity covers the qualification manifest, range rules and EMI reader.
+Rebuild the text index if that identity changes. Changes to CLI presentation
+alone leave it intact. Owner errors, stale identities and mismatched entry
+descriptors stop text filtering. `--no-payloads` keeps its comparison-only
+empty filter.
 
 The ordinary texture index reports logical resources and records. Those records
 can contain opaque bytes; their geometry alone does not qualify physical fields.

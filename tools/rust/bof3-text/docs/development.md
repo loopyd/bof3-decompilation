@@ -17,7 +17,7 @@
 | `monsters.rs` | Encounter-template monster name fields and eight-byte writes |
 | `inline.rs` | Pinned overlay labels, default names and bounded decimal formats, with per-row renderer evidence |
 | `digest.rs` | Shared SHA-256 content identities |
-| `textures.rs` | Graphics-owner protocol client, source validation and range lookup |
+| `textures.rs` | Source validation and lookup of typed graphics ranges |
 | `extract.rs` | EMI TOC discovery, bank parsing, document construction, fingerprint |
 | `pack.rs` | Edit planning, span-preserving rebuild, payload replacement |
 | `query.rs` | Index records, row queries, command accounting |
@@ -26,11 +26,12 @@
 Dependency direction: `cli` → {`extract`, `pack`, `query`, `syntax`, `logging`};
 `pack` → `syntax`; `syntax` → `command`; shared types live in `models`.
 `filters` composes text admission from graphics facts supplied by `textures`.
-Graphics parsing and source profiles live in `bof3-textures`.
+Graphics parsing and source profiles live in the linked `bof3_textures` crate.
+The text package keeps its own lockfile outside the texture workspace.
 
 ## Toolchain
 
-The crate uses edition 2024 and requires Rust 1.85 or newer. Build with the
+The crate uses edition 2024 and requires Rust 1.98 or newer. Build with the
 versions selected by `Cargo.toml` and `Cargo.lock`:
 
 ```sh
@@ -90,10 +91,8 @@ cargo fmt --manifest-path tools/rust/bof3-text/Cargo.toml -- --check
 cargo build --release --manifest-path tools/rust/bof3-text/Cargo.toml
 
 # the crate's unit tests (nothing else runs them)
-bin/harness textures build
-PSX_BOF3_TEXTURES="$PWD/build/tools/rust/bof3-textures/release/bof3-textures" \
-  cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml \
-    --target-dir build/tools/rust/bof3-text
+cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml \
+  --target-dir build/tools/rust/bof3-text
 
 # corpus gates: every text subfile round-trips, and the index describes the archives
 bin/harness text prepare              # bootstrap missing artifacts after disc extraction

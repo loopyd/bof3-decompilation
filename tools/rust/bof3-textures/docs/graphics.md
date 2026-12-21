@@ -27,6 +27,13 @@ A single archive can leave references to other files unresolved.
 Use `unclassified-graphics` to find records without an established game
 role. See [Catalog records](catalog.md) for the locators.
 
+For a single classified texture, use the [PNG workflow](targets.md). For a
+program with known draw bindings, use the [APNG workflow](animation.md).
+Edit palette words, selectors and layout fields in a
+[directory package](#pack-and-check-an-edit).
+The draw conditions below describe the US game. The library exposes the
+classified records and keeps the game-specific readers private.
+
 ## Field, world and terrain
 
 ```sh
@@ -111,8 +118,8 @@ resident page and later overlay. A marker can change as the player moves.
 For water and other animated surfaces, inspect `environment-control` for
 timed copies and `area-controller` for code-driven scrolling. The
 [terrain guide](terrain-edit.md) covers transfer sources, ticks, tints
-and shared coordinates. Supply the timer, flags, camera and buffer state
-to replay a particular draw with the Rust `environment` module.
+and shared coordinates. To identify a particular draw, check the timer,
+flags, camera and buffer state together.
 
 For a terrain draw in a local controller, follow each `surface_reads` site
 to its `words` and look them up in `surfaces`. A missing constructor means
@@ -178,7 +185,9 @@ For `frame`, set `"palette_stage": "battle-stp"` in the sprite context to
 apply this projection. Supply Whelp root 2, palette 0, palette origin
 `[0,495]` and an active slot-zero entity with root pointer `0x8007A80C`,
 selector 120, mode 2 and byte `+0x24` mask 4 clear. Omit the field to
-sample stored colors.
+sample stored colors. For a transformation, use the [battle palette conditions](animation.md#check-a-transformation-after-the-battle-palette-copy)
+for the acting slot and installed root. Use [party order](animation.md#use-party-colors-in-an-animation)
+for the three initial field palettes.
 
 For an enemy, follow each position in the formation's `templates` to
 `encounter-figure`. A null `normal_rolls` excludes the row from the weighted
@@ -254,9 +263,9 @@ the assembled frames after changing a shared program.
 allows up to 320 pixels left or right and 240 up or down. Store a negative
 value as 65536 plus the signed offset. For example, setting offsets 7384
 and 7386 to 65488 and 65471 moves the head 12 pixels right and 8 down at
-native scale. `boss_part::position` takes the parent coordinates and
-optional signed 16.16 scale factors. `boss_part::selection` returns
-`None` when the child retains its program.
+native scale. The final position depends on the parent coordinates and
+any signed 16.16 scale factors. A child can retain its current program
+without a new selection.
 
 ### Battle digits, labels and dragon icons
 
@@ -275,10 +284,10 @@ should appear.
 | `hud-advance` | Change the horizontal step on screen, including the step for a space. |
 | `hud-label` | Select a label for queued state 1 or 2. The original order is 2 (Guts!), 1 (Max!), 0 (Miss!). The instruction for state 3 always passes zero. |
 
-`hud::Strip::draw` formats small and large values with minimum widths
+The game formats small and large values with minimum widths
 of four and three. Small value `0xffff` uses the format byte `0x3a`,
 which selects the question mark. Large value `0xffff` displays 65535.
-`hud::Slot::draw` takes the slot after its phase handler. Scratch flag
+The draw reads the slot after its phase handler. Scratch flag
 bit zero enables the draw. For state zero, phases below three roll
 digits and later phases show the stored value. States 1 through 3
 select labels and all other states skip the pass.
@@ -303,7 +312,7 @@ In the battle logic entry, change a `dragon-icon` selection in
 byte 132456 from 2 to 7 moves form 0 to (40, 24) and selects words
 112..127. Form 9 still uses index 2. `dragon-width` and `dragon-height`
 crop all list icons in this code copy. They preserve the 40 × 24 grid.
-`hud::list` reads a three-row window of a six-row history or twelve-row
+The list shows a three-row window of a six-row history or twelve-row
 saved list. The stone menu uses its own page and confirmation state.
 
 ### Battle effects
@@ -350,20 +359,18 @@ and holds through tick 27. The draw stops on tick 28. Follow the
 
 ### Inspect generated effects
 
-Use `generated::transformation` with the decoded Rei bank, its resource,
-the MAGIC064 code bytes and a `CastingActor`. The returned 192 by 256
-word image starts at VRAM (832,256). It assumes all four copies were
-submitted in their ordinary drawing state. Supply the allocated tint
-selectors when status bit 0x80 takes effect. The mask colors stay fixed
-under this tint. `generated::layers` returns the source rectangles, blend
-pages and intensities in submission order for even phases 0 through 128.
-Edit the bank or the generator inputs to change this page.
+Rei's transformation combines the decoded bank and MAGIC064 code with
+the casting actor's state. The result occupies 192 by 256 VRAM words
+starting at (832,256) when the game submits all four copies in their
+ordinary drawing state. For status bit 0x80, check the allocated tint
+selectors. The mask colors stay fixed under this tint. For even phases
+0 through 128, trace the source rectangles, blend pages and intensities
+in submission order. Edit the bank or generator inputs to change the page.
 
-For MAGIC109, call `generated::ScreenEffect::frame` with the code, tick
-and current buffer. Supply the initial direction of rotation from work
-byte 0x0B. A skipped or finished effect returns `None`. Apply each
-accepted `copy` to the same `Vram`, with intervening writes in GPU order.
-Use `Warp::quads` with the full US executable for the signed ring positions,
+MAGIC109 depends on the code, tick and current buffer. Work byte 0x0B
+gives the initial rotation direction. A skipped or finished effect submits
+no copy. Track the accepted copies and intervening VRAM writes in GPU
+order. The US executable supplies the tables for signed ring positions,
 UVs and intensities. Tick zero only seeds the page. At some radii a vertex
 can address one word past the current copy. Keep that word's earlier
 writer. The bottom of the source square can also extend past row 239
@@ -379,22 +386,22 @@ Edit entry 0 in `graphics.json`. Each setting takes a value from 0 to 255.
 | SCENA08 | `fan-light` | Inner edges of the expanding or contracting fan |
 | SCENA15 | `ghost-light` | Upper pair during the pulse. The two fades keep their own levels. |
 
-Use `scene_effect::Ripple::start` with entry 0 or 6 and the 64 low bytes
-from the random calls in order. Entry 10 takes an empty slice. Call `step`
-once per draw update with the overlay, full US executable, projected center,
-buffer, next random byte and signal at 0x80146864. States 2 and 8 wait
-for signal 11. Apply returned copies in order before the quads. Keep VRAM
-between steps. The halves at (832,256) and (832,384) are 64 words wide.
-The left strip's U=64 endpoint reads outside the copy.
+For the ripple, entries 0 and 6 use the low bytes of 64 random calls in
+order. Entry 10 skips this initialization. Each draw update depends on the
+overlay, US executable, projected center, buffer, next random byte and
+signal at `0x80146864`. States 2 and 8 wait for signal 11. Trace the copies
+in order before the quads and retain VRAM between steps. The halves at
+(832,256) and (832,384) are 64 words wide. The left strip's U=64 endpoint
+reads outside the copy.
 
-For SCENA15 use `scene_effect::Ghost::new` with area 173 or 174 and the
-allocated actor index. Supply a 192 by 256 word image starting at (832,256).
-Call `clear` for the accepted setup tile and `actor` for each accepted
-actor draw in queue order. Frame origins are relative to the anchor.
-Preserve prior contents when a submission is skipped. Pass the projected
-center to `quad`. Pulse takes the phase byte before the increment.
-Both fades take a zero-based tick from 0 to 55. The direct-color page is
-0x13D. Edit the linked sprite, palette or lighting to change these draws.
+For SCENA15, check area 173 or 174 and the allocated actor index. A 192 by
+256 word image starts at (832,256). Trace the setup tile clear and each
+accepted actor draw in queue order. Frame origins are relative to the
+anchor. A skipped submission preserves prior contents. Quad placement
+depends on the projected center. The pulse uses the phase byte before
+the increment. Both fades take a zero-based tick from 0 to 55. The
+direct-color page is 0x13D. Edit the linked sprite, palette or lighting
+to change these draws.
 
 ### Indexed scenario draws
 
@@ -408,13 +415,12 @@ Edit `graphics.json` in entry 0 of the scenario, or entry 13 of AREA049.
 | SCENA15 | `scene-u` | Select U 0 or 24 separately for AREA173 and AREA174. |
 | SCENA15 | `scene-light` | Set the common intensity from 0 to 255. |
 
-Pass the overlay, constructor site, area, frame counter and absolute
-projected height to `scene_packet::indexed` after checking the controller
-state. A skipped area or frame returns `None`. Apply `quad.sampling()?.uv`
-to each interpolated coordinate. The SCENA00 strip and SCENA12 panel
-repeat a 16 by 16 tile starting at V 240. Use `sampling::sample_bank`
-with `quad.colors()?` for the selected bank, including the 32-color
-palette on the SCENA15 eight-bit page.
+Check the controller state, overlay, constructor site, area, frame counter
+and absolute projected height. A skipped area or frame draws nothing.
+Apply the texture window after interpolating each coordinate. The SCENA00
+strip and SCENA12 panel repeat a 16 by 16 tile starting at V 240. Check
+the selected palette size. SCENA15 uses a 32-color palette on its
+eight-bit page.
 
 ### AREA174 particles
 
@@ -422,22 +428,19 @@ In SCE15EF1 entry 0, set `particle-cursor` to an even byte offset from
 0 to 36 for party member 4 or `particle-pose` to direction 0 through 7
 for member 2. The resident actors use their current cells and palettes.
 
-Keep a `particle::Capture` and a 192 by 256 page at (832,256) across
-updates. Call `allocate` when the controller tries to acquire a clone.
-It returns the wait in ticks. On success, submit the current resident
-frame or the result of `Effect::party_frame` with the decoded PL247 bank.
-Call `draw` only for accepted submissions, in draw order. A reused slot
-can supply a different frame. Apply intervening writes before `readback`.
-Pass one projected center per scan half. `Burst::new` takes the resulting
-pixels and a function that supplies the random values in call order.
-Each update returns the visible one-pixel tiles. Edit the source pose,
-artwork or palette to change their colors.
+Trace the 192 by 256 page at (832,256) across updates. Clone allocation
+can introduce a wait. On success the game submits the current resident
+frame or a frame from the decoded PL247 bank. A reused slot can supply
+a different frame. Keep accepted submissions in draw order and account
+for intervening writes before readback. Check the projected center of
+each scan half. The burst depends on those pixels and the random values
+in call order. Edit the source pose, artwork or palette to change the
+visible one-pixel tiles.
 
-Use `sampling::sample` to look up a texel in the supplied VRAM and
-palette state. It reports the source word and, for indexed pages, the
-index and staged color. A missing writer fails the lookup. These helpers
-describe inputs to GPU packets. A final blended screen image also depends
-on the other packets and the framebuffer at submission time.
+Identify the VRAM writer of each texture word. For indexed pages, follow
+the index to the staged palette color. A missing writer leaves the source
+unresolved. A final blended image also depends on the other packets and
+the framebuffer at submission time.
 
 `procedural-effect` includes untextured
 draws. These have no local texture to replace. A missing local image alone
@@ -462,8 +465,8 @@ Use the listed choices in the initializer's `graphics.json`.
 | `controller-clut` | A fixed draw reads a packed CLUT. The choice list reflects the available palette slots and color depth. |
 | `effect-palette-x` | AREA075 reads the palette's X position in words, in steps of 16. |
 
-Use `controller_copy` to replay transfers and `controller_texture::direct` to
-select the page, CLUT and texture window by draw address and choice. AREA189
+Trace transfers in order. The draw address and selected alternative
+determine the page, CLUT and texture window. AREA189
 uses a loop index for the two sky layers. AREA199 reads eight table rows for
 its panorama. Changing a fixed draw's palette leaves those selections intact.
 
@@ -491,13 +494,13 @@ nibble of the palette byte. Selectors 0 and 9 initially share a rectangle.
 Moving one selection leaves the other in place. Editing that rectangle's
 pixels affects both.
 
-Use `portrait::draw` with the archive path, logic payload and caller state.
+Check the portrait archive, logic payload and caller state together.
 Party and comparison readers switch 4 to 11 at signed scenario values
 of 8 or more. SISYOU uses the low seven bits of the master state and
 keeps 4 only for 5 and 12. Save slots read the selector directly and
-skip 255. Selectors beyond the table return an error.
+skip 255. Selectors beyond the table have no qualified rectangle.
 
-Install the completed archive in order, then call `portrait::stage`.
+Check the last completed transfer to each page and palette row.
 FIRST entry 12 covers entry 4 before the bootstrap completes. START
 entry 3 supplies a new page and uses FIRST palette entries 9 and 10.
 Other menus supply the page in entry 1 and rows 481 and 482 in entries
@@ -510,8 +513,8 @@ calling archive and entry. Change `row-icon` in its `graphics.json` to
 shared pixels instead, edit the eight-by-eight cell in FIRST entry 3.
 Selectors 1, 3 and 15 use CLUT 0x780e. The others use 0x780c.
 
-`row_icon::Request::draw` takes GAME entry 0, the caller payload and
-the table's first byte offset. Items use the low four bits of their
+Match GAME entry 0 to the caller payload and the table's first byte
+offset. Items use the low four bits of their
 gameplay class. Abilities use the first set bit of the low nine bits,
 or slot zero when all nine are clear. `row-icon-input` identifies those
 fixed attributes. Equipment slots run from 0 through 5.
@@ -525,15 +528,14 @@ page 0x1d. The end marker and direct calls stay fixed.
 To change a shared rectangle, query `menu-rectangle` in GAME entry 0.
 Review its callers before changing `panel-u`, `panel-v`, `panel-width`
 or `panel-height`. The rectangle must fit inside 256 by 256 texels.
-Use `menu::Call::selected` and `menu::list_flags` with the caller state,
-then `menu::pieces` and `menu::sprite` to read the edited tables.
-START and STATUS use `menu::status_marker` for the separate draw of
-rectangle 44 at CLUT 0x784c. SISYOU retains the previous row 481.
+Check the caller state and list flags to identify the active pieces and
+sprites. START and STATUS draw rectangle 44 separately at CLUT 0x784c.
+SISYOU retains the previous row 481.
 
 Query `panel-call` for a frame and follow its `texture-window` edge to
 FIRST entry 3. The source repeats the 16 by 16 texels at (0, 240).
-`panel::Call::draw` takes position, size, the input specified by the
-call's style and the saved bank (0–3). Use the original panel bytes,
+Check position, size, the input specified by the call's style and the
+saved bank (0–3). Use the original panel bytes,
 character row, argument or GAME entry 0 for that input. The equipment
 path reads the item class, item ID and character bit. Keep the
 `equipment-mask` bytes fixed because they also control gameplay.
@@ -542,19 +544,19 @@ The four high style bits trim individual edge corners. The low nibble
 selects dim lighting at 1 or the translucent half of the bank at 2.
 The shop wrapper forces bank zero. Follow the call's palette or stage
 edge to the active row 481. Widths of 256 or more split the interior
-into two draws. Apply `panel::window_uv` after interpolating each
+into two draws. Apply the texture window after interpolating each
 quad's texture coordinates.
 
-For a `scroll-call`, pass the position on screen, one mark byte per
-list entry, first visible index, visible count and track height to
-`panel::scroll`. The list must contain 1–255 entries. The reader
+For a `scroll-call`, inspect the position on screen, one mark byte per
+list entry, first visible index, visible count and track height.
+The list must contain 1–255 entries. The reader
 draws marks for nonzero bytes, then stretches an 8 by 7 patch from
 page 0x1d over the thumb. Its top rounds to the nearest pixel and
 its height rounds down.
 
-Use `facility::manager_source` to distinguish the resident manager in
-AREA175–185 from the COMMU00 reload. Follow `facility::step` through
-the request, transfer poll and palette stage before entering a facility.
+Identify the resident manager in AREA175–185 or the COMMU00 reload.
+Before entering a facility, follow the request, transfer poll and
+palette stage.
 A wait, a return to mode 6 or a skipped transfer leaves the old pages
 in place. Music and labels keep the incoming page at (896,256). Edit
 job icons, window pieces, the music meter or queue pieces through
@@ -563,25 +565,24 @@ selector across four columns.
 
 In AREA030, AREA089 and AREA129, edit fishing sprites, cursor phases and
 strips in entry 4. Entry 5 selects the scrolling backdrop palette.
-`fishing::catch` uses sprite 2 as stored only for catch 255. Identified
-fish supply their own coordinates and colors. For sprite 13, apply
-`fishing::bowl_copy` to VRAM when the layer 5 move runs on entry.
+Only catch 255 uses sprite 2 as stored. Identified fish supply their own
+coordinates and colors. For sprite 13, check the layer 5 VRAM copy on entry.
 The bowl shows a direct-color crop of the selected framebuffer. Later
 frames reuse that copy. Keep indexed pieces on page 0x1d below the
 copied region, starting at V 120.
 
 Casino modes 0 and 1 request COMMU02. Edit `casino-panel` in entry 8.
 Both use pieces 0–8 for cash and pot. Mode 0 also uses labels 9–10,
-and mode 1 uses board pieces 11–17. `casino::card` draws faces 1–9
-with CLUT 0x7bc9 or back 255 with 0x7bc8. `casino::sheet_sample`
-also exposes the patterned face at (0,0) and the blank at (96,40).
+and mode 1 uses board pieces 11–17. Faces 1–9 use CLUT 0x7bc9 and back
+255 uses 0x7bc8. The sheet also contains the patterned face at (0,0)
+and the blank at (96,40).
 Neither is dealt. The patterned face shares indices with the back.
 Mode 2 skips cards and wager panels.
 
 Mode 3 replaces the card sheet with COMMU02B entry 0. Edit its window,
-portrait and frame tables in entry 7. `casino::frame` returns offsets
-in pixels. The two logic entries contain identical
-tables, including dormant rows. Edits stay local to the selected archive.
+portrait and frame tables in entry 7. Frame offsets use pixels.
+The two logic entries contain identical tables, including dormant rows.
+Edits stay local to the selected archive.
 
 ## System screens and save icons
 
@@ -593,12 +594,12 @@ tables, including dormant rows. Edits stay local to the selected archive.
 Edit title rectangles in GAME entry 1 through `graphics.json`. A crop
 must fit the 256 by 256 page. A wide crop can include nearby artwork.
 Selectors 0, 6, 17 and 18 have no US draw caller. Keep those bytes
-unchanged. `title::Title::frame` returns the sprites in submission order
-after DEMO loads. Pass the gated Start event and the fade completion
-flag. Check `step()` for the handoff to Start or the attract sequence.
+unchanged. Trace the sprites in submission order after DEMO loads. The
+gated Start event and the fade completion flag determine the handoff
+to Start or the attract sequence.
 
-For `title::Attract`, apply the SCENA16 area callback and current display
-flag before reading the sprite. AREA004 entry 14 supplies the logo.
+For the attract sequence, check the SCENA16 area callback and current
+display flag before reading the sprite. AREA004 entry 14 supplies the logo.
 AREA031 hides it. AREA002 can reuse those pixels with its own entry 11
 palette, even when both original palettes have the same colors.
 
@@ -607,14 +608,13 @@ in `graphics.json`. The two right-hand sprites share X and width. The
 upper pair share Y. The lettering must start at X 32 or later so the
 wipe can begin 32 pixels to its left. Packing updates the mask and its
 stop position together. Cropping can cut through the last letter.
-`loss::regions`, `loss::reveal` and `loss::pose` return the source
-rectangles, wipe geometry and party selection. Step zero is the initial
-counter and the first wipe submission uses step one. After the lettering
-appears, pass the input word to `Stage::game_over_input` to gray the
-active rows 506 and 495. The base colors stay intact.
+Check the source rectangles, wipe geometry and party selection together.
+The counter starts at zero and the first wipe submission uses step one.
+After the lettering appears, the game-over input can gray the active
+rows 506 and 495. The base colors stay intact.
 
 In SCENA17 entry 0, `ending-advance` changes a glyph's horizontal
-advance. Check the whole roll with `ending::roll`. A change can shift
+advance. Check the whole credit roll. A change can shift
 every later glyph on a line, including its logo. The reader visits 16
 rows before testing the top row for the stop marker. The final visible
 logo follows that marker in the pointer table. The last offscreen row
@@ -626,8 +626,8 @@ The logo uses `ending-clut`, V, width and height. Changing its width
 updates the advance. FIN uses entry 1, the 8-bit index plane and palette
 entry 3. Edit its X, Y, width and height through entry 0. Packing
 synchronizes the four callers. The ENDKANJI reload replaces the two
-font pages while FIN remains available. `ending::capture` takes a
-populated display buffer for the two direct-color background sprites.
+font pages while FIN remains available. The two direct-color background
+sprites read from a populated display buffer.
 
 Follow `title-region`, `start-label`, `game-over-region`, `attract-logo`
 and `ending-fin` dependencies to the uploads active in that scene.

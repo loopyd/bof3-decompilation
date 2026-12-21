@@ -36,7 +36,7 @@ check: venv
     @{{ root }}/bin/harness text windows
     @{{ root }}/bin/harness text build-index
     @just check-textures
-    @PSX_BOF3_TEXTURES={{ root }}/build/tools/rust/bof3-textures/release/bof3-textures cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
+    @cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
     @{{ root }}/bin/harness text build-index --check
     @{{ root }}/bin/harness text verify
     @{{ root }}/bin/harness text search --verify-entries
@@ -56,9 +56,11 @@ check-source: venv
 
 # Check the texture component with its installed pinned toolchain.
 check-textures: venv
-    @rustup run 1.98.1 cargo fmt --manifest-path tools/rust/bof3-textures/Cargo.toml -- --check
-    @rustup run 1.98.1 cargo clippy --offline --locked --release --all-targets --manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures -- -D warnings
+    @rustup run 1.98.1 cargo fmt --all --manifest-path tools/rust/bof3-textures/Cargo.toml -- --check
+    @rustup run 1.98.1 cargo clippy --offline --locked --release --workspace --all-targets --manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures -- -D warnings
+    @rustup run 1.98.1 cargo test --offline --locked --release --workspace --manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures
     @{{ root }}/bin/harness textures categories --json
+    @sh tools/rust/bof3-textures/crates/bof3-textures-capi/tests/check.sh build/tools/rust/bof3-textures/release
 
 # Full gate: every pytest unit plus the shared scoped gate.
 check-all: check

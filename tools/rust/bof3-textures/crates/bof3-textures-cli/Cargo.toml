@@ -1,0 +1,20 @@
+[package]
+name = "bof3-textures-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Command-line interface to BOF3 textures"
+
+[[bin]]
+name = "bof3-textures"
+path = "src/main.rs"
+
+[dependencies]
+bof3-textures = { path = "../bof3-textures" }
+clap = { version = "=4.6.7", features = ["derive"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

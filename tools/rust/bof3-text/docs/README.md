@@ -13,9 +13,9 @@ Use `coverage` for full extracted-tree accounting, `extract-corpus` for verified
 bank, inline string, supported record name and executable ASCII exports, and `analyze` for original
 allocations, references and command operands.
 
-Graphics ranges come from [`bof3-textures`](../../bof3-textures/docs/byte-ranges.md).
-The harness builds and supplies that tool. Direct binary invocations require
-`bof3-textures` on `PATH` or `PSX_BOF3_TEXTURES` set to its executable.
+The text binary links [`bof3_textures::ranges`](../../bof3-textures/docs/byte-ranges.md)
+for graphics classification. Both the harness and the standalone binary can
+scan original archives without the texture executable.
 
 Three classes are modelled: `dialogue` and `battle` are located structurally, and `heuristic`
 marks a raw-text instance found by scanning — a lead, not verified text. Original archives are

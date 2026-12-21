@@ -2,43 +2,34 @@
 
 ## Sprite roots
 
-The `sprite_bank::select` library function follows the original US helper at
-`SLUS_004.22@0x8014dc08`. Supply decoded bank bytes, a root ordinal, the helper's
-selector byte and the image-skip condition from the same consumer observation
-or qualified conditional static path. Static qualification does not establish
-execution.
-The function decodes a supported three-root bank or standalone root before
-resolving the selected slot. A standalone payload has root ordinal zero and
-keeps every offset in its original payload coordinates. It does not include a
-synthetic root table. Its RAM destination does not prove which active entity
-selects it.
+To interpret an `animation-selection` record, identify the root ordinal,
+selector byte and image-skip condition at the same call to the US helper
+at `SLUS_004.22@0x8014dc08`. A static path can qualify those conditions
+without proving execution. A three-root bank uses decoded offsets.
+A standalone payload has root ordinal zero, keeps its original payload
+offsets and has no synthetic root table. The RAM address alone cannot
+identify the active entity.
 
 The main call at `SLUS_004.22@0x8014d868` uses entity byte `0x4b` when entity
 byte `0x24` has bit zero set. The call at `SLUS_004.22@0x8014d564` instead passes
-its incoming `a0` low byte. The other main branch uses a resident table and is
-outside this function.
+its incoming `a0` low byte. The other main branch uses a [resident
+table](#resident-banks).
 
 The helper reads three bytes at `selection_offset + 3 * selector`. Byte zero
 selects an image. Byte one selects an animation program. Byte two is copied to
 entity byte `0x2a` and controls mirroring. It is not a palette selector.
 
-Pass `skip_image=true` when entity byte zero has bit one set. That path returns
-`image=None` and retains the raw `image_index` without dereferencing it. Program
-selection still occurs. Without the skip condition, an image index outside its
-offset table causes an error. A missing root, an out-of-bounds triple or a
-program index outside its table also causes an error.
+When bit one of entity byte zero is set, the game skips the image read
+and still selects the program. The raw image index then supplies no
+evidence of an upload. For an image-enabled selection, the index must fit
+the root's image table. Both paths need a valid root, a complete triple
+and a program index within its table.
 
-The result preserves the selected program header address and bounded program
-metadata. The original initializer later advances the entity's program pointer
-past its two-byte header. This lookup does not initialize or advance playback.
-
-The caller must qualify the valid selector for the root. Bytes that fit the
-root extent can still be padding or another unrecognized tail record. This
-function does not infer a table count, enumerate valid selectors, make tail
-bytes editable or bind a physical source to an active runtime entity. It does
-not choose a palette, submit image uploads, establish residency or render a
-frame. Conditional image selection cannot be treated as an unconditional bank
-or image dependency.
+The program address identifies a two-byte header. Initialization advances
+the entity's program pointer past that header. A valid table offset alone
+cannot prove a valid selector. The root can include padding or unrecognized
+tail bytes. Use the caller conditions below. A selection alone establishes
+neither the palette nor an active image upload, residency or rendering.
 
 ### Edit a selection
 
@@ -55,8 +46,7 @@ preserve the original value. SLUS at `0x8014C720` tests for zero, so the
 stored value 2 also enables mirroring. Changed aliases must agree on all
 three bytes. Unchanged aliases leave the edit intact.
 
-The library function `sprite_bank::encode_selections` checks explicit
-`SelectionEdit` rows. With `skip_image=true`, preserve the image byte.
+If `skip_image` is true, preserve the image byte.
 Field banks also contain rows outside the known callers. These rows stay
 fixed in packages. Battle banks expose the complete table for each root.
 
@@ -154,13 +144,13 @@ Check entity byte `0x24` **after** the request. A high-bit request with
 bit one clear flips both low bits at `0x8014d758`. The dispatch at
 `0x8014d858` tests the resulting bit zero.
 
-- If set, pass byte `0x4b` to `sprite_bank::select` as the triple selector.
-- If clear, pass halfword `0x2c` and byte `0x4b` to `resident::select`
-  as the group and program. Field party actions use this path.
+- If set, byte `0x4b` selects the sprite triple.
+- If clear, halfword `0x2c` and byte `0x4b` select the resident group
+  and program. Field party actions use this path.
 
 Follow the executable's `party-action` links to the matching definitions
-and resident programs. The two library selectors expect the resolved
-state. Neither replays changes to the entity or the action tables.
+and resident programs. Check the resolved state after the entity and
+action-table updates.
 
 ### Definition lookup
 
@@ -175,11 +165,9 @@ A successful lookup does not establish later resident-program selection.
 
 ## Resident banks
 
-The `resident::select(source, group_index, program_index)` library function
-follows the resident branch at `SLUS_004.22@0x8014d878`. Supply the resident
-payload referenced by `0x801459f0`, the same entity's unsigned 16-bit value at
-`0x2c`, and its program byte at `0x4b`. The function validates the recognized
-resident layout before selecting a program.
+The resident branch at `SLUS_004.22@0x8014d878` uses the payload
+referenced by `0x801459f0`. It reads the unsigned 16-bit group at entity
+offset `0x2c` and the program byte at `0x4b`.
 
 Each 32-bit group offset is relative to the resident base. Each 16-bit
 program offset is relative to its group. The first offset gives the table
@@ -197,12 +185,10 @@ The `bof3.resident-animation/v5` document distinguishes three cases.
   which would address a cell beyond the table. Edit the cell or swap the two symbols.
 - `unresolved` retains the reason and the entire read-only program span.
 
-`resident::select` returns a `Program` for the first two cases. Calling
-`sequence()` on a static symbol returns an error. Missing selectors and
-unresolved programs fail selection. Other decoded slots remain usable.
-Pass the program, source bytes, even byte cursor and playback mode to
-`Program::display`. It returns the queued cell for a static symbol or
-the ordered trace through a stop or repeated cursor and step.
+For [APNG export](animation.md), select a decoded program. A static
+menu symbol supplies a queued cell without a playable sequence.
+An unresolved program or missing selector cannot supply a trace.
+Other decoded slots remain usable.
 
 Keep slot zero fixed. Move whole program objects between other slots
 of a group only when the step counts match. Preserve each physical
@@ -217,27 +203,27 @@ rendered appearance.
 
 ## Trace playback
 
-Call `animation::Program::trace(start, mode)` with a zero-based **step
-index**. The returned frames report step, cell offset, byte cursor,
-duration in consumer updates and boundary flag. `repeat_from` identifies
-the first frame to repeat, or is `None` on a stop. Update frequency
-depends on the caller. A duration of zero lasts 256 updates.
+Set `start_step` in the [animation context](animation.md#select-another-program)
+to a zero-based step index. The companion records each frame's step,
+cell offset, byte cursor, duration in consumer updates and boundary flag.
+`repeat_from` identifies the first frame to repeat or is `null` on a stop.
+Update frequency depends on the caller. A duration of zero lasts 256 updates.
 
 Initialization reads the requested pair directly. On later transitions,
-`ForwardLoop` and `ForwardStop` follow a duration of at least `0x80` as
+`forward-loop` and `forward-stop` follow a duration of at least `0x80` as
 a branch once and fetch its target directly. At the end of the table the
 first mode returns to step zero and the second holds the last cell.
 See the US readers at `0x8014d910`, `0x8014d978` and `0x8014daec`.
 
-`ReverseLoop` at `0x8014da24` reads the preceding pair directly, wrapping
-at cursor zero. High durations count down normally. To switch modes
-mid-program, use `Playback::advance`. It retains the byte cursor, so the
-first reverse transition after initialization reads the same step again.
-A forward jump target can fail as a direct cell index in reverse.
+The `reverse-loop` consumer at `0x8014da24` reads the preceding pair directly
+and wraps at cursor zero. High durations count down normally. The byte
+cursor survives mode changes, so the first reverse transition after
+initialization reads the same step again. A forward jump target can fail
+as a direct cell index in reverse. An APNG trace uses one fixed mode.
 
-For a normal step outside the declared cell table, inspect
-`Program::metadata_cells()`. The reader accepts only a bounded alias to
-a zero-part cell in the table or the checked effect layout with a lookup
+A normal step can refer to metadata outside the declared cell table.
+The reader accepts only a bounded alias to a zero-part cell in the table
+or the checked effect layout with a lookup
 at byte 190 and a zero count at byte 422. Keep the steps, offsets,
 lookup and zero count intact. The setup call at `0x8014c6fc` precedes
 the part-count test, so an empty cell can still affect draw state.

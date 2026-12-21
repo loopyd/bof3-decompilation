@@ -47,21 +47,21 @@ twelve offsets and the four after the control bytes are relative to the
 overlay. Null means the slot has no local target. The object table can
 start at the directory itself when its length is zero.
 
-`embedded::Directory::read` checks the original AREA layout. Its first
-offset selects the initializer. The `command-lengths` dependency points
+The first offset of the embedded AREA directory selects the initializer.
+The `command-lengths` dependency points
 to GAME entry 0, where the high nibble of each ordinary command selects
 its byte length. Codes 0xf0 and above have their own control flow.
 Preserve these tables when editing actor and object selections.
 
 ## Resident programs
 
-`residency::Ram` tracks completed transfers by address. `owner` returns a
-single source only when its last write covers the whole requested range.
+Trace completed RAM transfers by address. A single source owns a requested
+range only when its last write covers that whole range.
 The initial program pointer is `0x800D3800` and the AREA definition pointer
 is `0x800E3804`. Each overlay's `callbacks` records the install, indirect
-call and reset instructions. Call `enter` for an installed callback and
-`leave` when it executes its reset. Returns select `0x800D3800`, even after
-a nested switch. A skipped callback leaves the current pointer intact.
+call and reset instructions. An installed callback can switch the program
+pointer. Its reset selects `0x800D3800`, even after a nested switch.
+A skipped callback leaves the current pointer intact.
 
 Entity byte `+0x24` bit 0 selects the stream path when set. Otherwise
 `0x8014D878` reads the active resident bank, halfword group `+0x2C` and
@@ -253,14 +253,13 @@ consumer at `0x80155560`. In the full catalog, `texture-source` and
 on one archive leave those dependencies conditional because the request
 and staging code reside in other files.
 
-`palette::Stage` tracks the base colors, active copy and dirty flag.
-`environment::setup` applies setup writes and palette refresh in table
-order. `apply_transfers` handles exact palette ticks, texture moves and
-the space consumed by camera-visible gradient packets. A packet must
-leave at least one free byte. `flush` supplies the staged colors for
-the next dirty upload. For a bypassed load keep the preceding contents.
+The palette stage holds base colors, an active copy and a dirty flag.
+Setup applies writes and palette refreshes in table order. Trace the
+exact palette ticks, texture moves and space consumed by camera-visible
+gradient packets. A packet must leave at least one free byte. A dirty
+upload takes the staged colors. A bypassed load keeps the preceding contents.
 
-`battle_fade` applies a signed change to nonzero channels in rows 3
+The battle fade applies a signed change to nonzero channels in rows 3
 through 14 and then refreshes palette copies if the gate is open.
 Channels stay in 1 through 31. Zero channels and STP survive. The AREA148
 toggle darkens rows 10 through 12 when set and restores rows 10 and 11
@@ -362,9 +361,9 @@ the count and the drive's stop threshold. That threshold includes a
 S_XA00 channels 4 through 7 sit outside the US cue table.
 
 CAPCOM30 lists the sector numbers, declared size and fill lengths for
-each video frame. `streams::pump` returns the RGB24 display rectangles
-for a contiguous pair of frame numbers. The incoming frame supplies
-lookahead. Start and read timeouts end the sequence without a flip.
+each video frame. RGB24 display rectangles depend on two consecutive
+frame numbers. The incoming frame supplies lookahead. Start and read
+timeouts end the sequence without a flip.
 The texture package preserves every stream byte. Use the audio owner
 for XA edits and the media harness for video inspection. Sector checks
 do not establish playback timing.
@@ -412,21 +411,21 @@ selectors read through the end of the regular crop sequence into adjacent
 executable data. A zero height still produces a packet. Changing the palette
 keeps the crop until a new reader starts.
 
-`font::layout` accepts the reader, origin, flags, count, input bytes, name
-buffer and an instruction budget. Both 12-pixel readers add one to the
-initial Y. Plain readers advance X even on LF, space and a leading zero.
-Compact checks the initial byte and count before drawing. Message processes
-one instruction first, so count zero allows 256 instructions. Supply the
-lookahead byte even at a count limit. The returned `next` is the offset
-after that lookahead. Name slots start every 32 bytes at `0x801490D8`.
-A nested Message call shares the cursor, rereads the crop and has its own
-32-instruction count. Missing bytes, cycles and exhausted budgets fail.
+To trace glyph placement, check the reader, origin, flags, count, input
+bytes and name buffer. Both 12-pixel readers add one to the initial Y.
+Plain readers advance X even on LF, space and a leading zero. Compact
+checks the initial byte and count before drawing. Message processes one
+instruction first, so count zero allows 256 instructions. The reader
+consumes a lookahead byte even at a count limit. Name slots start every
+32 bytes at `0x801490D8`. A nested Message call shares the cursor, rereads
+the crop and has its own 32-instruction count. Bound the instruction count
+and reject any trace that encounters missing bytes or a cycle.
 
 Retail readers queue page `0x2f` with a cleared texture window. Counted
 readers select one of FIRST entry 8's sixteen CLUTs at row 480. Plain
 readers use six selector bits. For selectors 16 through 63,
-`sampling::sample` reads the last VRAM writer at X = 16 × selector plus
-the color index. An absent writer is an error. Apply any staged palette
+identify the last VRAM writer at X = 16 × selector plus the color index.
+Without a known writer, the source color remains unresolved. Apply any staged palette
 changes before sampling. BATL_END draws its messages, numbers and item
 counts from the resident page. Its `results-window` links identify the
 battle overlay that supplies the window primitive.

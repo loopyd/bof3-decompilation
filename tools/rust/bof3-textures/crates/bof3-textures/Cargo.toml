@@ -1,0 +1,16 @@
+[package]
+name = "bof3-textures"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "BOF3 graphics catalog, interchange, and verification"
+
+[dependencies]
+emi-ex-v2 = { path = "../../../emi-ex" }
+png = "=0.18.1"
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -2,6 +2,7 @@
 
 use std::sync::OnceLock;
 
+use bof3_textures::ranges::NontextRange;
 use serde::Deserialize;
 
 use crate::digest::sha256_hex;
@@ -52,12 +53,6 @@ pub struct XaSource {
     expected_packet_headers: usize,
 }
 
-pub struct NontextRange<'a> {
-    pub offset: usize,
-    pub length: usize,
-    pub evidence: &'a str,
-}
-
 const SPRITE_CONSUMER_INSTRUCTION_EVIDENCE: &str = "Original US sprite consumer instructions; complete bodies with conditional original direct-call or finite handler-cell entries, full raw-word and structural control-flow review, and all control-transfer delay words including returns. The five-case switch at 0x8014CE78 uses the separately qualified table at 0x80149998. Exact original whole executable or archive/raw-payload identities and load addresses gate classification. tools/rust/bof3-text/docs/formats.md lists the body boundaries and entry routes. Ordinary callee returns, valid nonaliasing memory, intact frames and stable code/tables remain conditions. Referenced data, external callees and neighbors are excluded. No matching ELF, observed invocation, all-path feasibility, general selector bounds, transitive effects, resource safety, display or safe-edit claim.";
 const BATTLE_CALLEE_INSTRUCTION_EVIDENCE: &str = "Original US shared battle instructions; 33 complete bodies with original direct-call entries from already qualified instructions, full raw-word and structural control-flow review, and all 602 control-transfer delay words including returns. The bounded switches at 0x800A805C and 0x800B3AE8 use separately qualified numeric tables. Exact original archive/raw-payload identities and load address gate classification. tools/rust/bof3-text/docs/formats.md records boundaries and entry sites. Call continuations assume ordinary returns, valid nonaliasing memory, intact frames and stable code/tables. Referenced data and external callees retain prior status. No ELF match, observed invocation, all-path feasibility, transitive effects, resource safety, display or safe-edit claim.";
 const BATTLE_CALLEE_TABLE_EVIDENCE: &str = "Original US shared battle numeric jump tables at 0x80096974..0x80096994 and 0x80096A5C..0x80096A74. Complete original bodies 0x800A805C and 0x800B3AE8 apply unsigned bounds of eight and six before scaled table loads and register jumps. Every original target lies inside its consumer body. Exact original archive/raw-payload identities and load address gate classification. Neighboring bytes retain prior status. Stable tables and valid nonaliasing memory remain conditions. No observed invocation, general selector bound, resource-safety or safe-edit claim.";
@@ -84,10 +79,7 @@ const US_FOLLOWUP_INSTRUCTION_EVIDENCE: &str = "Original US further direct-call 
 const GAME_SLOT_TABLE_EVIDENCE: &str = "Original US GAME five-case slot jump table at 0x80195804..0x80195818; five original little-endian target words. Complete original body 0x80196784..0x801968BC masks its selector to eight bits and tests unsigned < 5 at 0x801967C8 before scaled load 0x801967EC and JR 0x801967F4. Original guard, table, branch/load/jump delay words and all internal targets reconcile. Exact original archive/raw-payload identities and load address gate classification. Stable code/table and valid nonaliasing memory remain conditions. No actual dispatch, general selector bound, referenced-storage, resource-safety or safe-edit claim.";
 
 /// Reviewed numeric fields and instruction bodies in exact original executables.
-pub fn executable_nontext_ranges<'a>(
-    data: &[u8],
-    textures: &'a [crate::textures::Range],
-) -> Vec<NontextRange<'a>> {
+pub fn executable_nontext_ranges(data: &[u8], textures: &[NontextRange]) -> Vec<NontextRange> {
     if data.len() == 122_880
         && sha256_hex(data) == "21b3f791e450ff308a874e3691d0c0c88df428464f9ad08ea2c7a680a6c0dd2c"
     {
@@ -1576,11 +1568,7 @@ pub fn executable_nontext_ranges<'a>(
             evidence: US_BYTE_PAIR_TABLE_EVIDENCE,
         },
     ]);
-    ranges.extend(textures.iter().map(|range| NontextRange {
-        offset: range.offset,
-        length: range.length,
-        evidence: &range.evidence,
-    }));
+    ranges.extend_from_slice(textures);
     ranges
 }
 
@@ -1608,7 +1596,7 @@ const CAPCOM_RETURN_FRONTIERS: [usize; 221] = [
 // This identifies stored format only; later decoder invocations remain unverified.
 const CAPCOM_COPIED_PREFIX_BYTES: usize = 2708;
 
-fn capcom_coded_prefix(sector: &[u8], start: usize) -> Result<Option<NontextRange<'static>>> {
+fn capcom_coded_prefix(sector: &[u8], start: usize) -> Result<Option<NontextRange>> {
     let index = usize::from(u16::from_le_bytes([sector[12], sector[13]]));
     let count = usize::from(u16::from_le_bytes([sector[14], sector[15]]));
     let frame = u32::from_le_bytes([sector[16], sector[17], sector[18], sector[19]]) as usize;
@@ -1643,7 +1631,7 @@ fn capcom_coded_prefix(sector: &[u8], start: usize) -> Result<Option<NontextRang
 
 impl XaSource {
     /// Identify reviewed metadata and payloads; original use remains separate.
-    pub fn nontext_ranges(&self, data: &[u8]) -> Result<Vec<NontextRange<'static>>> {
+    pub fn nontext_ranges(&self, data: &[u8]) -> Result<Vec<NontextRange>> {
         if data.len() != self.file.size || sha256_hex(data) != self.file.sha256 {
             return Err(Error::Invalid(
                 "XA classification requires the exact original source".into(),
@@ -1786,33 +1774,29 @@ impl XaSource {
 }
 
 // Exact resident descriptors and payloads from the original AREA cohort.
-pub fn payload_nontext_ranges<'a>(
+pub fn payload_nontext_ranges(
     entry: Entry,
     data: &[u8],
     original_us: bool,
-    textures: &'a [crate::textures::Range],
-) -> Option<Vec<NontextRange<'a>>> {
+    textures: &[NontextRange],
+) -> Option<Vec<NontextRange>> {
     if !original_us {
         return None;
     }
-    let mut ranges: Vec<NontextRange<'a>> =
+    let mut ranges: Vec<NontextRange> =
         reviewed_payload_nontext_ranges(entry, data).unwrap_or_default();
-    ranges.extend(textures.iter().map(|range| NontextRange {
-        offset: range.offset,
-        length: range.length,
-        evidence: &range.evidence,
-    }));
+    ranges.extend_from_slice(textures);
     if let Some(instructions) = matched_payload_instruction_ranges(entry, data, &ranges) {
         ranges.extend(instructions);
     }
     (!ranges.is_empty()).then_some(ranges)
 }
 
-fn uncovered_nontext_ranges<'a>(
+fn uncovered_nontext_ranges(
     size: usize,
-    ranges: Vec<NontextRange<'a>>,
-    previous: &[NontextRange<'_>],
-) -> Option<Vec<NontextRange<'a>>> {
+    ranges: Vec<NontextRange>,
+    previous: &[NontextRange],
+) -> Option<Vec<NontextRange>> {
     let mut covered = vec![false; size];
     for range in previous {
         covered
@@ -1846,8 +1830,8 @@ fn uncovered_nontext_ranges<'a>(
 fn matched_payload_instruction_ranges(
     entry: Entry,
     data: &[u8],
-    previous: &[NontextRange<'_>],
-) -> Option<Vec<NontextRange<'static>>> {
+    previous: &[NontextRange],
+) -> Option<Vec<NontextRange>> {
     if entry.transfer_mode != 0 || usize::try_from(entry.size).ok() != Some(data.len()) {
         return None;
     }
@@ -2001,10 +1985,7 @@ fn matched_payload_instruction_ranges(
     uncovered_nontext_ranges(data.len(), ranges, previous)
 }
 
-fn reviewed_payload_nontext_ranges(
-    entry: Entry,
-    data: &[u8],
-) -> Option<Vec<NontextRange<'static>>> {
+fn reviewed_payload_nontext_ranges(entry: Entry, data: &[u8]) -> Option<Vec<NontextRange>> {
     if entry.transfer_mode == 0
         && usize::try_from(entry.size).ok() == Some(data.len())
         && matches!(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
 import subprocess
 import tomllib
@@ -11,6 +12,37 @@ from pathlib import Path
 from harness.common.io import RepoLayout
 from harness.common.logging import emit_error, emit_text
 from harness.common.paths import ORIGINAL_DISC_JSON_RELATIVE, OUT_ROOT, SOURCE_ROOT
+
+
+def _crate_inputs(root: Path) -> list[Path]:
+    return [root / "Cargo.toml", *(root / SOURCE_ROOT).rglob("*.rs")]
+
+
+def _current(product: Path, inputs: list[Path]) -> bool:
+    if not product.is_file():
+        return False
+    built = product.stat().st_mtime_ns
+    depfile = product.with_suffix(".d")
+    checked = built
+    compiled = set(inputs)
+    if depfile.is_file():
+        checked = max(built, depfile.stat().st_mtime_ns)
+        try:
+            target, *sources = shlex.split(depfile.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        if target != f"{product}:" or not sources:
+            return False
+        compiled = {Path(os.path.normpath(path)) for path in sources}
+        if not compiled.issubset(inputs):
+            return False
+    for path in inputs:
+        if path.suffix == ".rs" and path not in compiled:
+            continue
+        timestamp = checked if path.suffix in {".toml", ".lock"} else built
+        if not path.is_file() or path.stat().st_mtime_ns > timestamp:
+            return False
+    return True
 
 
 class MediaBuilder:
@@ -40,33 +72,38 @@ class MediaBuilder:
             ]
         )
 
+    def _texture_library_inputs(self) -> list[Path]:
+        workspace = self.layout.bof3_textures_src
+        return [
+            self.layout.root / ORIGINAL_DISC_JSON_RELATIVE,
+            workspace / "Cargo.toml",
+            workspace / "rust-toolchain.toml",
+            *_crate_inputs(workspace / "crates" / "bof3-textures"),
+            *_crate_inputs(self.layout.emi_ex_src),
+        ]
+
     def text(self) -> str | None:
         override = os.environ.get("PSX_BOF3_TEXT")
         if override:
             return override
         source, binary = self.layout.bof3_text_src, self.layout.bof3_text_bin
-        if binary.is_file():
-            built = binary.stat().st_mtime_ns
-            inputs = [
-                source / "Cargo.toml",
-                source / "Cargo.lock",
-                self.layout.root / ORIGINAL_DISC_JSON_RELATIVE,
-            ]
-            inputs.extend((source / SOURCE_ROOT).rglob("*.rs"))
-            inputs.extend((source / "data").rglob("*.json"))
-            if all(
-                path.is_file() and path.stat().st_mtime_ns <= built for path in inputs
-            ):
-                return str(binary)
+        inputs = [
+            source / "Cargo.lock",
+            *_crate_inputs(source),
+            *(source / "data").rglob("*.json"),
+            *self._texture_library_inputs(),
+        ]
+        if _current(binary, inputs):
+            return str(binary)
         if shutil.which("cargo") is None:
-            emit_error(
-                "cargo: command not found; install a Rust toolchain, or run `just setup`"
-            )
+            emit_error("Building bof3-text requires Cargo and Rust 1.98 or later.")
             return None
         result = self._cargo([], source, binary.parent.parent, offline=False)
         if result.returncode or not binary.is_file():
             emit_error(
-                "bof3-text build failed: run `just setup`, or `cargo build --release --manifest-path tools/rust/bof3-text/Cargo.toml`, then retry"
+                "bof3-text build failed. Retry with `cargo build --locked --release "
+                "--manifest-path tools/rust/bof3-text/Cargo.toml "
+                "--target-dir build/tools/rust/bof3-text`."
             )
             if result.stderr.strip():
                 emit_error(result.stderr.strip()[-800:])
@@ -121,6 +158,39 @@ class MediaBuilder:
         config = self.layout.bof3_textures_src / "rust-toolchain.toml"
         return tomllib.loads(config.read_text(encoding="utf-8"))["toolchain"]["channel"]
 
+    def _check_texture_products(self) -> None:
+        workspace = self.layout.bof3_textures_src
+        binary = self.layout.bof3_textures_bin
+        capi = workspace / "crates" / "bof3-textures-capi"
+        header = capi / "include" / "bof3textures.h"
+        common = [workspace / "Cargo.lock", *self._texture_library_inputs()]
+        products = {
+            binary.parent / "libbof3_textures.rlib": common,
+            binary.parent / "libbof3textures.a": [
+                *common,
+                *_crate_inputs(capi),
+                header,
+            ],
+            binary: [
+                *common,
+                *_crate_inputs(workspace / "crates" / "bof3-textures-cli"),
+            ],
+        }
+        issues = []
+        if not header.is_file():
+            issues.append(f"missing header {header.relative_to(self.layout.root)}")
+        for product, inputs in products.items():
+            if not product.is_file():
+                issues.append(f"missing {product.name}")
+            elif not _current(product, inputs):
+                issues.append(f"stale {product.name}")
+        if issues:
+            raise RuntimeError(
+                "texture build: "
+                + ", ".join(issues)
+                + "; run bin/harness textures build"
+            )
+
     def textures(self) -> Path:
         rustup = shutil.which("rustup")
         if rustup is None:
@@ -134,34 +204,17 @@ class MediaBuilder:
             binary.parent.parent,
             offline=True,
         )
-        if result.returncode or not binary.is_file():
+        if result.returncode:
             raise RuntimeError("textures build failed: " + result.stderr.strip())
+        self._check_texture_products()
         return binary
 
     def diagnose_textures(self) -> str:
         layout = self.layout
         binary = layout.bof3_textures_bin
-        if not binary.is_file():
-            raise RuntimeError(
-                "missing texture executable; run bin/harness textures build"
-            )
-        built = binary.stat().st_mtime_ns
-        inputs = [layout.root / ORIGINAL_DISC_JSON_RELATIVE]
-        for root in (layout.bof3_textures_src, layout.emi_ex_src):
-            inputs.extend((root / SOURCE_ROOT).rglob("*.rs"))
-            inputs.extend(
-                root / name
-                for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml")
-                if (root / name).is_file()
-            )
-        if any(path.stat().st_mtime_ns > built for path in inputs):
-            raise RuntimeError(
-                "texture sources are newer than the executable; run bin/harness textures build"
-            )
+        self._check_texture_products()
         missing = [
-            name
-            for name in ("rustup", "ffmpeg", "zip", "unzip")
-            if shutil.which(name) is None
+            name for name in ("rustup", "zip", "unzip") if shutil.which(name) is None
         ]
         if missing:
             raise RuntimeError("missing texture prerequisites: " + ", ".join(missing))
@@ -175,4 +228,7 @@ class MediaBuilder:
                 raise RuntimeError(
                     result.stderr.strip() or "texture prerequisite check failed"
                 )
-        return f"{binary.relative_to(layout.root)}, Rust {channel}, ffmpeg, zip, unzip"
+        return (
+            f"{binary.relative_to(layout.root)}, libbof3_textures.rlib, "
+            f"libbof3textures.a, bof3textures.h, Rust {channel}, zip, unzip"
+        )
