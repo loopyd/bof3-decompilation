@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotState(void);
+void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Scratchpad work-object pointer cell. This body reads the cell once, so the
  * single access stays one plain pointer load and the target map binds the

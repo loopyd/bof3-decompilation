@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void clearQueuedSlotState(void);
+void clearQueuedSlotState(void); /* @source 0x801E5988 */
 
 /* Scratchpad work-object pointer cell. This body reads the cell twice, once for
  * the byte-9 update and once for the byte-0x5D update, so it stays the named
