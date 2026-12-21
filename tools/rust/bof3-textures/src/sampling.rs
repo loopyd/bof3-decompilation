@@ -49,6 +49,20 @@ pub fn sample(
     uv: [u8; 2],
     read: impl FnOnce(Word) -> Option<u16>,
 ) -> Result<Texel> {
+    let colors = colors
+        .map(|address| clut(address, location(page, uv)?.1))
+        .transpose()?;
+    sample_bank(vram, palette, page, colors, uv, read)
+}
+
+pub fn sample_bank(
+    vram: &Vram,
+    palette: &Stage,
+    page: u16,
+    colors: Option<Clut>,
+    uv: [u8; 2],
+    read: impl FnOnce(Word) -> Option<u16>,
+) -> Result<Texel> {
     let (at, bits, shift) = location(page, uv)?;
     let word = vram.word(at).ok_or_else(invalid)?;
     let value = read(word).ok_or_else(invalid)?;
@@ -65,8 +79,12 @@ pub fn sample(
             },
         });
     }
-    let clut = clut(colors.ok_or_else(invalid)?, bits)?;
+    let clut = colors.ok_or_else(invalid)?;
+    clut.address()?;
     let index = ((value >> shift) & ((1u16 << bits) - 1)) as u8;
+    if clut.length > 1 << bits || usize::from(index) >= clut.length {
+        return Err(invalid());
+    }
     let [x, y] = clut.origin;
     let color = palette.word([x + usize::from(index), y])?;
     if color.value.is_none() {

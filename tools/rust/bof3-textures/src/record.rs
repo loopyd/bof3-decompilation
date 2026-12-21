@@ -54,7 +54,7 @@ pub enum PrimitiveSource {
     FieldPage {
         page: u16,
         clut: u16,
-        uv_bounds: Option<[[u8; 2]; 2]>,
+        uv_bounds: [[u8; 2]; 2],
     },
     Unresolved,
 }

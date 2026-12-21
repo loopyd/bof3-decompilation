@@ -243,6 +243,7 @@ pub fn interpretation_hash() -> String {
             include_str!("effect_packet.rs"),
             include_str!("generated.rs"),
             include_str!("scene_effect.rs"),
+            include_str!("scene_packet.rs"),
             include_str!("scenario.rs"),
             include_str!("effect_links.rs"),
             include_str!("sampling.rs"),

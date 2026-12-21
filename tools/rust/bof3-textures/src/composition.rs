@@ -229,8 +229,7 @@ impl SampleState {
             return Err(invalid("invalid retail texture page"));
         }
         let bits = 4u8 << (page >> 7);
-        let u = self.window(u, 0);
-        let v = self.window(v, 5);
+        let [u, v] = self.uv([u, v]);
         let column = usize::from(page & 15) * 64 + usize::from(u / (16 / bits));
         let row = usize::from((page >> 4) & 1) * 256 + usize::from(v);
         Ok(Texel {
@@ -238,6 +237,10 @@ impl SampleState {
             bits,
             shift: (u % (16 / bits)) * bits,
         })
+    }
+
+    pub fn uv(self, [u, v]: [u8; 2]) -> [u8; 2] {
+        [self.window(u, 0), self.window(v, 5)]
     }
 
     fn window(self, coordinate: u8, shift: u32) -> u8 {

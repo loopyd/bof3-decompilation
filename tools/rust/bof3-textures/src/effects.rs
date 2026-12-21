@@ -274,7 +274,7 @@ fn primitive_source(
         None if matches!(site, 0x801170f8 | 0x80117fac) => PrimitiveSource::FieldPage {
             page: 0x3b,
             clut: 0x78c5,
-            uv_bounds: (site == 0x80117fac).then_some([[224, 48], [255, 79]]),
+            uv_bounds: [[224, 48], [255, 79]],
         },
         Some(3 | 60 | 68 | 80 | 87 | 112) => {
             let lower = matches!(number, Some(87)) || matches!(site, 0x801efd54 | 0x801eedbc);
@@ -349,6 +349,7 @@ pub(crate) fn primitives(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Reco
         }
         (Some(0x801eec00), _) if number.is_some() => 0x801eec00,
         (Some(0x801d0c00), Some((slot, loader, site))) => {
+            crate::particle::inspect(parent, bytes)?;
             parent.kind = "field-effect-overlay".into();
             parent.storage = "mips-effect-handler".into();
             parent.decode = "partial-primitive-calls".into();
@@ -360,6 +361,9 @@ pub(crate) fn primitives(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Reco
         }
         _ => return Ok(Vec::new()),
     };
+    if matches!(base, 0x801f6c00 | 0x80117000) {
+        crate::scene_packet::inspect(parent, bytes)?;
+    }
     let mut builder = Builder::new(parent, bytes, CoordinateSpace::EntryPayload);
     for (i, word) in bytes.as_chunks::<4>().0.iter().enumerate() {
         let instruction = u32::from_le_bytes(*word);

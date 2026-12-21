@@ -27,6 +27,12 @@ pub enum Field {
     StripLight,
     FanLight,
     GhostLight,
+    SceneClut,
+    SceneU,
+    SceneLight,
+    PanelLight,
+    ParticleCursor,
+    ParticlePose,
     BadgeU,
     BadgeV,
     EncounterSprite,
@@ -37,7 +43,7 @@ pub enum Field {
 impl Field {
     fn encoding(self) -> (usize, u16, u32) {
         match self {
-            Self::ActorProgram | Self::ActorDirection => (1, 15, 0),
+            Self::ActorProgram | Self::ActorDirection | Self::SceneClut => (1, 15, 0),
             Self::ActorMirror => (1, 16, 4),
             Self::MaskRed => (2, 31, 0),
             Self::MaskGreen => (2, 31 << 5, 5),

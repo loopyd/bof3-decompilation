@@ -113,6 +113,29 @@ impl Routes {
         let index = u32::from(slot - 661);
         let directory = game.word(CALLBACKS + 4 * index)?;
         code.boundary(directory);
+        let setup = game.word(0x801cd4c0 + 4 * index)?;
+        let restore = game.word(0x801cd510 + 4 * index)?;
+        code.boundary(setup);
+        if restore != 0 {
+            code.boundary(restore);
+        }
+        let mut address = setup;
+        let mut group = setup;
+        let mut role = "party setup";
+        while let Ok(pc) = code.word(address) {
+            if code.word(pc).is_err() {
+                break;
+            }
+            if address == restore {
+                group = address;
+                role = "party restore";
+            }
+            self.visit(code, pc, format!("{role} {}", (address - group) / 4))?;
+            address += 4;
+        }
+        if address == setup || (restore != 0 && (restore <= setup || group != restore)) {
+            return Err(invalid(slot));
+        }
         for (j, role) in [
             "stage",
             "actor event",
@@ -315,7 +338,7 @@ impl Overlays {
                     .find(|r| r.source == name && r.entry == Some(entry))
                     .ok_or_else(|| invalid(name))?;
                 links.push(Dependency::verified("party-request",&asset.id,
-                    "Event 1 calls 0x80166E88 with identifiers 0,3,4 and mode 0. Reuse the resident selection or complete PLP034 then PL034. Event 0 and event 2 return without a request."));
+                    "Party setup 0 calls 0x80166E88 with identifiers 0,3,4 and mode 0. Reuse the resident selection or complete PLP034 then PL034. The actor callback and restore path do not request this bank."));
             }
         }
         if slot == 680 {
@@ -475,6 +498,7 @@ impl Overlays {
         let game = self.program(610)?.code()?;
         for pc in [
             0x8019a15c, 0x8019f9b8, 0x801a7858, 0x801a78d4, 0x801a7954, 0x801a79e4, 0x801a7a84,
+            0x801c1e24, 0x801c1e70,
         ] {
             if game.word(pc)? != 0x0040f809 {
                 return Err(invalid(pc));
@@ -536,6 +560,14 @@ impl Overlays {
             if let Some(v) = controllers.remove(&slot) {
                 links.extend(v)
             }
+            if let Some(draws) = draws.get(&overlay.id) {
+                if slot == 658 {
+                    crate::particle::bind(records, draws, &overlay.source)?;
+                }
+                for &n in draws {
+                    crate::scene_packet::bind(resources, &mut records[n], &overlay.source)?;
+                }
+            }
             let r = &mut resources[index];
             crate::scene::tag(&mut r.categories, "field-control");
             if matches!(slot, 679 | 680) {
@@ -590,6 +622,12 @@ impl Overlays {
                     ),
                 ));
                 if matches!(source, PrimitiveSource::Untextured) {
+                    if slot == 658 && matches!(*site, 0x801d2a54 | 0x801d35a8) {
+                        record.dependencies.push(Dependency::verified("primitive-constructor",&exe,"SLUS 0x8017AA30 emits an untextured TILE_1. Color comes from the linked GPU readback. Edit the input pose or source graphics. The tile has no independent inverse."));
+                        record.pack = "particle-inputs-verified".into();
+                        record.evidence_status = "consumer-qualified".into();
+                        continue;
+                    }
                     record.dependencies.push(Dependency::verified("primitive-constructor",&exe,&format!("SLUS {constructor:#010x} creates untextured opcode {opcode:#04x}. The geometry and colors come from code. No texel or CLUT inverse.")));
                     record.pack = "fixed-primitive-verified".into();
                     record.evidence_status = "consumer-qualified".into();

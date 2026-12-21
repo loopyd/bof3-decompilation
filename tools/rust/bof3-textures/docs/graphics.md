@@ -292,6 +292,43 @@ center to `quad`. Pulse takes the phase byte before the increment.
 Both fades take a zero-based tick from 0 to 55. The direct-color page is
 0x13D. Edit the linked sprite, palette or lighting to change these draws.
 
+### Indexed scenario draws
+
+Edit `graphics.json` in entry 0 of the scenario, or entry 13 of AREA049.
+
+| Source | Field | Effect |
+| --- | --- | --- |
+| SCENA00, SCENA04, SCENA08, SCENA10 and AREA049 | `effect-palette-x` | Select a 16-color bank on row 483. Use multiples of 16 from 0 to 240. |
+| AREA049 | `scene-clut` | Select bank 0 through 15 on the same row for the second flash. |
+| SCENA12 | `panel-light` | Change the intensity of all four parts together from 0 to 255. |
+| SCENA15 | `scene-u` | Select U 0 or 24 separately for AREA173 and AREA174. |
+| SCENA15 | `scene-light` | Set the common intensity from 0 to 255. |
+
+Pass the overlay, constructor site, area, frame counter and absolute
+projected height to `scene_packet::indexed` after checking the controller
+state. A skipped area or frame returns `None`. Apply `quad.sampling()?.uv`
+to each interpolated coordinate. The SCENA00 strip and SCENA12 panel
+repeat a 16 by 16 tile starting at V 240. Use `sampling::sample_bank`
+with `quad.colors()?` for the selected bank, including the 32-color
+palette on the SCENA15 eight-bit page.
+
+### AREA174 particles
+
+In SCE15EF1 entry 0, set `particle-cursor` to an even byte offset from
+0 to 36 for party member 4 or `particle-pose` to direction 0 through 7
+for member 2. The resident actors use their current cells and palettes.
+
+Keep a `particle::Capture` and a 192 by 256 page at (832,256) across
+updates. Call `allocate` when the controller tries to acquire a clone.
+It returns the wait in ticks. On success, submit the current resident
+frame or the result of `Effect::party_frame` with the decoded PL247 bank.
+Call `draw` only for accepted submissions, in draw order. A reused slot
+can supply a different frame. Apply intervening writes before `readback`.
+Pass one projected center per scan half. `Burst::new` takes the resulting
+pixels and a function that supplies the random values in call order.
+Each update returns the visible one-pixel tiles. Edit the source pose,
+artwork or palette to change their colors.
+
 Use `sampling::sample` to look up a texel in the supplied VRAM and
 palette state. It reports the source word and, for indexed pages, the
 index and staged color. A missing writer fails the lookup. These helpers
