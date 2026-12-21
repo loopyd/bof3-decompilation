@@ -265,6 +265,33 @@ can address one word past the current copy. Keep that word's earlier
 writer. The bottom of the source square can also extend past row 239
 of a buffer. Clipping the copy to the visible screen loses those words.
 
+### Scenario lighting and direct color
+
+Edit entry 0 in `graphics.json`. Each setting takes a value from 0 to 255.
+
+| Scenario | Setting | Affected vertices |
+| --- | --- | --- |
+| SCENA08 | `strip-light` | Inner edges of the wavy strips |
+| SCENA08 | `fan-light` | Inner edges of the expanding or contracting fan |
+| SCENA15 | `ghost-light` | Upper pair during the pulse. The two fades keep their own levels. |
+
+Use `scene_effect::Ripple::start` with entry 0 or 6 and the 64 low bytes
+from the random calls in order. Entry 10 takes an empty slice. Call `step`
+once per draw update with the overlay, full US executable, projected center,
+buffer, next random byte and signal at 0x80146864. States 2 and 8 wait
+for signal 11. Apply returned copies in order before the quads. Keep VRAM
+between steps. The halves at (832,256) and (832,384) are 64 words wide.
+The left strip's U=64 endpoint reads outside the copy.
+
+For SCENA15 use `scene_effect::Ghost::new` with area 173 or 174 and the
+allocated actor index. Supply a 192 by 256 word image starting at (832,256).
+Call `clear` for the accepted setup tile and `actor` for each accepted
+actor draw in queue order. Frame origins are relative to the anchor.
+Preserve prior contents when a submission is skipped. Pass the projected
+center to `quad`. Pulse takes the phase byte before the increment.
+Both fades take a zero-based tick from 0 to 55. The direct-color page is
+0x13D. Edit the linked sprite, palette or lighting to change these draws.
+
 Use `sampling::sample` to look up a texel in the supplied VRAM and
 palette state. It reports the source word and, for indexed pages, the
 index and staged color. A missing writer fails the lookup. These helpers

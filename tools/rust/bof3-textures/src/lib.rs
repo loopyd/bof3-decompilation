@@ -54,6 +54,7 @@ mod runtime;
 pub mod sampling;
 pub mod save_icon;
 mod scene;
+pub mod scene_effect;
 mod screen;
 pub mod sources;
 pub mod sprite_bank;

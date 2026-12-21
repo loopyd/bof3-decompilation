@@ -197,6 +197,7 @@ fn scenario(parent: &mut Resource, bytes: &[u8]) -> Result<u8> {
         ),
     ]);
     parent.findings = vec!["Entry point and direct graphics calls do not establish script reachability, indirect calls or current area residency.".into()];
+    crate::scene_effect::inspect(parent, bytes, number)?;
     Ok(number)
 }
 

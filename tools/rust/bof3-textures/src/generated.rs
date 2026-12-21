@@ -151,7 +151,7 @@ fn boundary(source: &[u8], program: &sprite_bank::Program) -> Result<usize> {
     Err(invalid())
 }
 
-fn paint(page: &mut WordImage, frame: SourceFrame) {
+pub(crate) fn paint(page: &mut WordImage, frame: SourceFrame) {
     for (y, row) in frame.image.words.chunks(frame.image.width).enumerate() {
         let dy = i32::from(frame.origin_y) + y as i32;
         if !(0..page.height as i32).contains(&dy) {
@@ -350,11 +350,21 @@ pub struct WarpVertex {
     pub intensity: u8,
 }
 
-fn sine(table: &[u8], phase: i32) -> i32 {
+pub(crate) fn sine(table: &[u8], phase: i32) -> i32 {
     let i = phase.rem_euclid(4096);
     let at = 2 * (1024 - (i % 2048 - 1024).abs()) as usize;
     let value = i32::from(i16::from_le_bytes([table[at], table[at + 1]]));
     if i < 2048 { value } else { -value }
+}
+
+pub(crate) fn sine_table(slus: &[u8]) -> Result<&[u8]> {
+    const TABLE: usize = 0x800 + 0x80185ac4 - 0x80096800;
+    let table = bytes(slus, TABLE, 2 * 1025)?;
+    if word(slus, 0x18)? != 0x80096800 || (0..=8).any(|i| sine(table, i * 128) != wave(i as usize))
+    {
+        return Err(invalid());
+    }
+    Ok(table)
 }
 
 impl Warp {
@@ -362,13 +372,7 @@ impl Warp {
         if self.radius == 2 {
             return Ok(Vec::new());
         }
-        const TABLE: usize = 0x800 + 0x80185ac4 - 0x80096800;
-        let table = bytes(slus, TABLE, 2 * 1025)?;
-        if word(slus, 0x18)? != 0x80096800
-            || (0..=8).any(|i| sine(table, i * 128) != wave(i as usize))
-        {
-            return Err(invalid());
-        }
+        let table = sine_table(slus)?;
         let make = |j: i32, k: i32| {
             let count = 8 - j;
             let angle = k * 256 + self.twist * count * (count + 1) / 2;

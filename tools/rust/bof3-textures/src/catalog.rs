@@ -242,6 +242,7 @@ pub fn interpretation_hash() -> String {
             include_str!("effect_dispatch.rs"),
             include_str!("effect_packet.rs"),
             include_str!("generated.rs"),
+            include_str!("scene_effect.rs"),
             include_str!("effect_links.rs"),
             include_str!("sampling.rs"),
             include_str!("effect_resident.rs"),
@@ -973,6 +974,7 @@ pub fn build_from(
         crate::effect_resident::associate(&mut resources, &mut records)?;
         crate::scene::qualify_surfaces(&mut resources, &mut records)?;
         crate::effect_links::associate(&mut resources, &mut records)?;
+        crate::scene_effect::associate(&resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
     }
     Ok(Index {
