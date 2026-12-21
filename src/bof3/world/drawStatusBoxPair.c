@@ -23,12 +23,12 @@
  * register and reloads the byte through it for each call, which keeps the
  * parameter `y` in a stack slot for its later row uses. */
 void drawStatusBoxPair(s16 x, s16 y) {
-  u8* clutBank;
+  u8* clutBankPointer;
   s32 i;
 
-  clutBank = &clutBank;
-  drawFramedTexturedPanel((u16)x, (u16)(y + 2), 0x8A, 0x3A, 0x80, *clutBank);
-  drawFramedTexturedPanel((u16)x, (u16)(y + 0x42), 0x8A, 0x5C, 0x80, *clutBank);
+  clutBankPointer = &clutBank;
+  drawFramedTexturedPanel((u16)x, (u16)(y + 2), 0x8A, 0x3A, 0x80, *clutBankPointer);
+  drawFramedTexturedPanel((u16)x, (u16)(y + 0x42), 0x8A, 0x5C, 0x80, *clutBankPointer);
   submitTpageDrawMode(9, 1);
 
   appendIndexedSprite(0x25, 1, x, y);

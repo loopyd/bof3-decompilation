@@ -122,7 +122,7 @@ void drawEncodedTextAt(s32 arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4);
 /* SLUS 8x8 glyph-string drawer at 0x80150098: signed screen coordinates,
  * the low six CLUT bits and a read-only string. Handles newline and space
  * bytes; callers perform formatting. */
-void drawGlyphString(s16 x, s16 y, u16 clut, const u8* input);
+void drawGlyphString(s16 x, s16 y, u16 clut, const u8* input); /* @source 0x80150098 */
 /* Per-index byte and word pair consumed by the encoded-text draw at 0x8014F800.
  * byte_00 is the message-run token limit, word_04 the run cursor the AREA030 panel
  * message step 0x801D3A54 repoints to, byte_08 the attribute compared against the
@@ -550,7 +550,7 @@ s32  advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * pass (group 3, entry ID, 1, 0) and discard the result or test its low byte.
  * Preserve this scoped four-argument byte-result view; live group ownership
  * and initialization are not established. */
-u8   setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8   setSlotGroupValue(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x801665A0 */
 /* Target-local pad-mask gate at 0x801DDF7C: its `and` of GAME_FRONT_PAD_STATE with the
  * caller's argument selects the gate path and it returns nonzero on the taken
  * path (a local-mode-2 request plus scratch bytes 2/3). Only the argument matters to
@@ -577,7 +577,7 @@ void func_8014D6DC(s32 arg0, s32 arg1);
  * it with no arguments between the channel-pair commit and the entry-table
  * clear, and the scenario state sequences reset the overlay through it too. */
 void func_80153DE8(void);
-void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3);
+void drawTextBufferAt(s16 arg0, s16 arg1, s32 arg2, const void* arg3); /* @source 0x8014FF0C */
 int  func_8017E3F4(char* buffer, char* fmt, ...);
 void renderStatusMarkerFrame(s16 originX, s16 originY);
 void renderFixedCellSprite(s16 arg0, s16 arg1, u8 arg2);
@@ -652,13 +652,13 @@ extern void requestAudioGainIncrease(u32 arg0, u32 arg1, s32 arg2, s32 arg3); /*
 void func_8015D404(u32 arg0, s32 arg1);
 /* Same-binary sound-cue dispatcher at 0x8015DF18 (executable space): the
  * AREA030 panel step calls it with the fixed cue 0x102. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 /* Main-exe pad direction decoder (executable space): the AREA030 work-byte-4
  * step at 0x801DCDB8 submits the shared pad state GAME_FRONT_PAD_STATE masked by 0x5000
  * and tests the returned bits 0x5000, the same call shape the shop00 and
  * sisyou00 call sites declare as s32 decodePadDirection(u32). Body not lifted in
  * this target. */
-s32 decodePadDirection(u32 arg0);
+s32 decodePadDirection(u32 arg0); /* @source 0x8014E640 */
 /* GAME00 shaded-panel rectangle helper at 0x801AE3F0:
  * the AREA030 cell drawer submits its 0x28 by 0x10 panel rectangle at the
  * two-pixel inset corner of the requested origin, with the shared CLUT-bank
@@ -690,10 +690,10 @@ void func_80199440(void);
  * 0x801E0BF0, 0x801E0BF8, 0x801E0C00, 0x801E0C08) and runFrameServices
  * (jals at 0x801E0C48, 0x801E0C50, 0x801E0C58, 0x801E0C60, 0x801E0C68). The
  * game00 view declares them void(void). Bodies not lifted in this target. */
-void updateWorldSceneFrame(void);
+void updateWorldSceneFrame(void); /* @source 0x801527E4 */
 void func_801BDAB8(void);
 void publishActiveWorkRecord(void);
-void finishFrameServices(void);
+void finishFrameServices(void); /* @source 0x8014BA54 */
 /* Target-local 0x1E-record dispatcher at 0x801DE4AC: publishes every active
  * shared work record at the scratchpad cursor 0x1F800044 and dispatches its
  * handler byte through the overlay handler table stateDeriveScriptFlag. */
@@ -752,7 +752,7 @@ u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801
 /* Same-binary panel position submitter at 0x801647C4 (executable space): the
  * AREA030 flagged handler passes the panel id 0x1C and the masked flag byte
  * scaled by 16 plus 0x58 as an unsigned halfword pair, and discards the result. */
-void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2);
+void drawCursorMarker(u16 arg0, u16 arg1, s32 arg2); /* @source 0x801647C4 */
 /* Shared equipment icon helper at 0x800F7094. AREA030 passes signed screen
  * coordinates, the equipment-index byte, 3 and a selection flag of 0 or 1.
  * The callee body and payload owner are not established here. */
@@ -762,8 +762,10 @@ void func_800F7094(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4);
  * limit use their low bytes. Returns one byte past its final input cursor;
  * AREA030 discards the result. */
 const u8* drawStyledTextRun(s32 x, s32 y, s32 attributes, u32 limit,
-                       const u8* input);
+                       const u8* input); /* @source 0x8014FC90 */
 void saveUpdateTextAdvance(void);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
+void activateFrontendSelection(u8 selection_id, s32 cue_level, s32 cue_shape); /* @source 0x80161C20 */
 void stateCursorsNonzeroIndices(void);
 void stateRequestedSelectedModes(s32 state);
 void stateMarkerPadFlags(void);

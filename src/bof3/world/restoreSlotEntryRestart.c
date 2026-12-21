@@ -18,7 +18,7 @@ void restoreSlotEntryRestart(void) {
   u8* scale_work;
   u8* route_work;
 
-  if (advanceFrontWorkSequence()) {
+  if ((u8)advanceFrontWorkSequence()) {
     scale_work = scratchpadWorkPointer;
     D_801E3200 = 0;
     applyMainLookupRecord(areaScaleRecordTable[scale_work[6]].entry_10);

@@ -154,7 +154,7 @@ void stateMotionStepMode(void) {
   }
 
   if (work[4] == 3) {
-    if (advanceFrontWorkSequence() != 0) {
+    if ((u8)advanceFrontWorkSequence() != 0) {
       soundWork = scratchpadWorkPointer;
       applyMainLookupRecord(areaScaleRecordTable[soundWork[6]].entry_10);
 

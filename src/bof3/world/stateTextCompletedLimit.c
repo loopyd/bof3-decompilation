@@ -35,7 +35,7 @@ void stateTextCompletedLimit(void) {
   do {
     s32 character;
     s32 characterCode;
-    u8 textAdvanceState;
+    u8 textAdvanceStateValue;
     s32 slotAction;
 
     character = textSlot->text[slotCount[0]];
@@ -46,8 +46,8 @@ void stateTextCompletedLimit(void) {
         slotTimer[0] = slotTimer[0] - 1;
       } while (0);
     }
-    textAdvanceState = textAdvanceState;
-    if (textAdvanceState == one) {
+    textAdvanceStateValue = textAdvanceState;
+    if (textAdvanceStateValue == one) {
       if (slotCount[0] == 0) {
         slotAction = 1;
       } else if (slotTimer[0] < 4) {
@@ -59,7 +59,7 @@ void stateTextCompletedLimit(void) {
       } else {
         slotAction = 2;
       }
-    } else if ((textAdvanceState == 0) && (slotTimer[0] == 0)) {
+    } else if ((textAdvanceStateValue == 0) && (slotTimer[0] == 0)) {
       if (characterCode == 0) {
         slotAction = 1;
       } else {
