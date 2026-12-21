@@ -105,7 +105,7 @@ fn invalid() -> Error {
     Error::Invalid("unqualified US encounter dispatch".into())
 }
 
-fn number(source: &str) -> Option<u8> {
+pub(crate) fn number(source: &str) -> Option<u8> {
     source
         .strip_prefix("BIN/BOSS/BOSS")?
         .strip_suffix(".EMI")?
@@ -295,8 +295,8 @@ impl Overlays {
             if self.0.insert(n, bytes.to_vec()).is_some() {
                 return Err(invalid());
             }
-            parent.decode = "mode-and-figure-handlers-verified".into();
-            parent.pack = "linked-host-graphics-verified".into();
+            parent.decode = "boss-handlers-and-pose-tables-verified".into();
+            parent.pack = "in-place-boss-graphics-verified".into();
             parent.evidence_status = "consumer-qualified".into();
             parent
                 .evidence
@@ -394,6 +394,9 @@ fn ordinary(resources: &mut [Resource], r: &mut Record) -> Result<()> {
                 .ok_or_else(invalid)?;
             if target.transfer.as_ref().is_none_or(|t| t.slot != slot) {
                 return Err(invalid());
+            }
+            if dependency == "figure-dispatch" {
+                crate::enemy_pose::ordinary(r, &target.id);
             }
             target.uses.push(r.id.clone());
             r.dependencies.push(Dependency::verified(
@@ -668,6 +671,16 @@ fn scripted(
         };
         let target = &mut resources[m.overlay];
         let result = handler(bank, selected)?;
+        if area == m.area {
+            crate::enemy_pose::scripted(
+                &mut r.dependencies,
+                &target.id,
+                m.archive,
+                selected,
+                slot,
+                mode,
+            )?;
+        }
         reverse.entry(m.id.clone()).or_default().push(r.id.clone());
         target.uses.push(r.id.clone());
         r.dependencies.push(Dependency::verified(

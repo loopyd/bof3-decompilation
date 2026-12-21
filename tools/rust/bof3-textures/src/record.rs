@@ -103,6 +103,13 @@ pub enum Binding {
         part: u8,
         anchor: [i16; 2],
     },
+    EnemyPose {
+        archive: u8,
+        row: u8,
+        writers: Vec<u32>,
+        table: Vec<u8>,
+        program_limit: u8,
+    },
     EffectResident {
         program_offsets: Vec<usize>,
         draws: Vec<crate::effect_resident::Draw>,
@@ -599,6 +606,7 @@ impl<'a> Builder<'a> {
             "effect-glyph" => "0x801EFD54,0x801EEDBC,0x801EEF84:12px-FT4-symbol-table".into(),
             "kanji-cell" => "AREA#4@0x801D9850..0x801D9A2C:two-byte-glyph-selector".into(),
             "encounter-figure" => "BIN/BATTLE/BATTLE.EMI#15@0x800ABEB4:class-sprite-key".into(),
+            "enemy-pose" => "BATTLE#3@0x801E2314:stateDeriveScriptFlag".into(),
             "boss-part" => "BOSS055@0x800C26D4,0x800C2708:work-state-to-part-handler".into(),
             "boss-anchor" => "BOSS055@0x800C3284,0x800C33D8:scaled-or-native-part-origin".into(),
             "encounter-formation" => {

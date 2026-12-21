@@ -204,6 +204,38 @@ values. Later battle callbacks can change the pose. Follow
 `replacement-of` for classes that reuse a live host's graphics.
 A missing host skips the copy and supplies no new sprite.
 
+### Enemy pose scripts
+
+Follow `pose-script` from an encounter to its `enemy-pose` tables.
+Each table lists its writers and original bytes. Follow `pose-source`
+to find the sprite definitions or party selections used by the table.
+An inactive copy has no editable fields. For example, the common
+enemy script is active in both BATTLE files. The boss archives use
+their own scripts.
+
+Two `graphics.json` fields share each editable byte. Select by **both
+offset and field**. `enemy-program` holds the low seven bits and
+`enemy-mirror` holds the high bit as 0 or 1. Changing the mirror alone
+keeps the program and cursor. The usual action offsets are 0, 2, 4, 6
+and 8. BOSS055 also uses 10. MAGIC001 can read the overlapping pairs
+at 10, 11 and 12 in BOSS002.
+
+| Facing | Byte selected | Mirror flag |
+| --- | --- | --- |
+| 0 | Action offset | Stored bit |
+| 1 | Action offset | Inverted bit |
+| 2 | Next byte | Stored bit |
+| 3 | Next byte | Inverted bit |
+| Other | None | Unchanged |
+
+For example, in BOSS001 entry 13, set `enemy-mirror` at byte 2428
+to 1 to reverse the first two facings of Gary's initial pose. Leave
+`enemy-program` at 25. In BOSS013 mode 16, the party switch can use
+selector 17 from root 1 of PL012, PL015 or PL016. Edit that selector
+in entry 3's `selections.json` to change one bank. Editing the script
+in BOSS013 affects every matching bank. The script writes the final
+mirror even when the program stays the same.
+
 ### Multipart boss poses
 
 Follow the mode 55 encounter in AREA198 to `boss-part`, `part-sprite`

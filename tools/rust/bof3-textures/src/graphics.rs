@@ -41,6 +41,8 @@ pub enum Field {
     BadgeU,
     BadgeV,
     EncounterSprite,
+    EnemyProgram,
+    EnemyMirror,
     PartProgram,
     PartX,
     PartY,
@@ -91,6 +93,8 @@ impl Field {
         match self {
             Self::ActorProgram | Self::ActorDirection | Self::SceneClut => (1, 15, 0),
             Self::ActorMirror => (1, 16, 4),
+            Self::EnemyProgram => (1, 127, 0),
+            Self::EnemyMirror => (1, 128, 7),
             Self::PortraitPalette | Self::PanelPalette => (1, 0xf0, 4),
             Self::PanelTile => (1, 31, 0),
             Self::IconPalette => (1, 0x3f, 0),

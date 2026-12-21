@@ -264,6 +264,7 @@ pub fn interpretation_hash() -> String {
             include_str!("battle_resident.rs"),
             include_str!("boss.rs"),
             include_str!("boss_part.rs"),
+            include_str!("enemy_pose.rs"),
             include_str!("effects.rs"),
             include_str!("effect_dispatch.rs"),
             include_str!("effect_packet.rs"),
@@ -910,6 +911,7 @@ pub fn build_from(
                 crate::effect_dispatch::check_boss(&resource, payload)?;
                 records.extend(crate::effects::primitives(&mut resource, payload)?);
                 records.extend(bosses.tables(&mut resource, payload)?);
+                records.extend(crate::enemy_pose::records(&mut resource, payload)?);
                 crate::party::read(&mut resource, payload, &mut party_dispatch)?;
                 records.extend(crate::lookup::records(&mut resource, payload)?);
                 records.extend(crate::atlas::records(&mut resource, payload)?);
@@ -1005,6 +1007,7 @@ pub fn build_from(
         crate::battle_load::associate(&mut resources, &mut records, form_table)?;
         crate::actors::associate(&mut resources, &mut records)?;
         crate::boss_part::associate(&mut records)?;
+        crate::enemy_pose::associate(&mut resources, &mut records)?;
         shared.qualify(&mut resources, &mut records)?;
         crate::vram::associate(&mut resources)?;
         crate::hud::qualify(&mut resources, &mut records)?;

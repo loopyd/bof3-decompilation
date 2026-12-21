@@ -123,6 +123,9 @@ pub(crate) fn selector_domain(
             "Direction plus eight. An unchanged selector keeps the previous state.",
             Motion::Walking,
         ),
+        17 if id == 1 => {
+            return ("boss-party".into(),"BOSS013@0x800C1FC8,0x800C22EC:script-0x800C25FC".into(),"Mode 16 calls GAME 0x801C1254 for party ID 1. The script at offset 4 selects 17 on either facing pair.".into(),vec![]);
+        }
         64 | 65 if matches!(id, 0..=8) => {
             let original = if matches!(id, 2 | 3 | 8) { 65 } else { 64 };
             let (name, rule) = if id == 0 {

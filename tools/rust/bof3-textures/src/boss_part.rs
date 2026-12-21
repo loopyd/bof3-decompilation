@@ -181,8 +181,6 @@ fn verify(data: &[u8]) -> Result<()> {
 
 pub(crate) fn records(parent: &mut Resource, data: &[u8]) -> Result<Vec<Record>> {
     verify(data)?;
-    parent.decode = "boss-parts-and-handlers-verified".into();
-    parent.pack = "in-place-boss-part-fields-verified".into();
     for (i, p) in PARTS.iter().enumerate() {
         for j in 0..10 {
             parent

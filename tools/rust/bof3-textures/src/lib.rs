@@ -34,6 +34,7 @@ mod effects;
 pub mod embedded;
 pub mod encounter;
 pub mod ending;
+pub mod enemy_pose;
 pub mod environment;
 pub mod error;
 pub mod facility;
