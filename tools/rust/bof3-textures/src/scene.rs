@@ -432,6 +432,9 @@ pub(crate) fn annotate(
     ]);
     parent.findings = vec!["Traverse both flag branches and each switch case. A failed guard skips its block. Actor allocation stops at slot 30. A full controller list returns 255 without creating an entity.".into()];
     crate::masters::configure(request.index, parent, source)?;
+    crate::controller_copy::inspect(request.index, parent, source)?;
+    crate::controller_texture::inspect(request.index, source, resources, script)?;
+    let parent = &mut resources[script];
     if request.index == 189 {
         if crate::digest::sha256_hex(area::bytes(source, 0xe64, 0x1f0)?)
             != "0d995c8640e29a9cfc1e75267eebca5571aecd3d9a595f69382a88e7f3a7081a"

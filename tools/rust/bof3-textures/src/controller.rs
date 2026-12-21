@@ -298,10 +298,37 @@ pub(crate) fn add(
     if matches!(area, 30 | 89 | 129) {
         tag(&mut record.categories, "minigame");
     }
+    if let Some(calls) = &calls
+        && calls.external.iter().any(|c| c.target == 0x8017abdc)
+    {
+        record
+            .dependencies
+            .push(crate::controller_copy::bind(resources, area, calls)?);
+    }
     if matches!(selector, 0 | 14 | 22 | 88 | 92) {
         tag(&mut record.categories, "world-map");
     }
     let mut surfaces = Vec::new();
+    if let Some(calls) = &calls
+        && address >= 0x801f2c00
+    {
+        let index = owner(resources, address).ok_or_else(invalid)?;
+        let code = image.entry(index)?;
+        let count = crate::controller_texture::bind(area, code, calls, resources, record)?;
+        let textured = calls
+            .external
+            .iter()
+            .filter(|c| {
+                matches!(
+                    crate::effects::opcode(c.target),
+                    Some(0x24 | 0x2c | 0x34 | 0x3c | 0x64 | 0x74 | 0x7c)
+                )
+            })
+            .count();
+        if count > 0 && count == textured {
+            record.dependencies.push(Dependency::verified("controller-sampling",&resources[index].id,"The recorded direct draws have page, palette and window bindings. Their guards and state table select submission."));
+        }
+    }
     let mut step_q16 = None;
     if selector == 24 && matches!(argument, 2 | 3) {
         surfaces = scroll(record, image, resources, area, address, argument)?;
@@ -464,6 +491,7 @@ impl Shared {
     }
 
     pub fn qualify(self, resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
+        crate::controller_copy::link_chain(records)?;
         let mut owners = BTreeMap::new();
         for (i, r) in resources.iter().enumerate() {
             if r.emi_type == Some(0)
@@ -598,7 +626,18 @@ impl Shared {
                 tag(&mut r.categories, "area-terrain");
             }
             if reaches(0x8017abdc) {
-                r.dependencies.push(Dependency{kind:"page-writer".into(),target:None,status:"unresolved".into(),reason:"The controller submits a VRAM copy. Check both rectangles and the intervening writes before sampling.".into()});
+                let target = r
+                    .dependencies
+                    .iter()
+                    .find(|d| d.kind == "page-writer" && d.status == "verified")
+                    .and_then(|d| d.target.as_ref())
+                    .ok_or_else(invalid)?;
+                let texture = resources
+                    .iter_mut()
+                    .find(|v| v.id == *target)
+                    .ok_or_else(invalid)?;
+                tag(&mut texture.categories, "animated-environment");
+                texture.uses.push(r.id.clone());
             }
             if packets
                 .iter()
@@ -606,6 +645,10 @@ impl Shared {
                 && !matches!(selector, 48 | 88 | 92)
                 && !(selector == 24 && matches!(argument, 2 | 3))
                 && !matches!((area, selector, argument), (143, 24, 69))
+                && !r
+                    .dependencies
+                    .iter()
+                    .any(|d| d.kind == "controller-sampling" && d.status == "verified")
             {
                 r.dependencies.push(Dependency{kind:"controller-sampling".into(),target:None,status:"unresolved".into(),reason:"The reachable textured primitives require their source words, page and palette at submission.".into()});
             }

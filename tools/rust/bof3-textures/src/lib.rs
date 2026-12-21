@@ -16,6 +16,8 @@ pub mod catalog;
 pub mod cell;
 pub mod composition;
 mod controller;
+pub mod controller_copy;
+pub mod controller_texture;
 mod coverage;
 pub mod decoration;
 pub mod digest;

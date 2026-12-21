@@ -340,6 +340,29 @@ draws. These have no local texture to replace. A missing local image alone
 cannot tell you whether an effect is procedural. It may reuse a resident
 page, generate texels or copy the framebuffer.
 
+### Map copies and palette choices
+
+Inspect the controller's `page-writer`, `texture-source` and `palette` links
+before changing a moving surface. Apply the AREA upload, the admitted terrain
+transfers and the controller copies in order. A skipped move leaves the previous
+words in VRAM. Edit the source pixels in the owning texture. A copied rectangle
+has no independent pixels to pack.
+
+Use the listed choices in the initializer's `graphics.json`.
+
+| Field | What the engine reads |
+| --- | --- |
+| `strip-frame` | AREA042 and AREA048 select an eight-word column in a timed sequence. |
+| `copy-frame` | AREA103 reads one little-endian pair of X and Y offsets for both destination slots. The split scroll reads a separate rectangle at (368,416) after the linked terrain transfer. |
+| `band-y` | AREA173 selects the source row every sixth tick. The lower-band path first copies the lower band to the upper one. The upper-band path skips this step. |
+| `controller-clut` | A fixed draw reads a packed CLUT. The choice list reflects the available palette slots and color depth. |
+| `effect-palette-x` | AREA075 reads the palette's X position in words, in steps of 16. |
+
+Use `controller_copy` to replay transfers and `controller_texture::direct` to
+select the page, CLUT and texture window by draw address and choice. AREA189
+uses a loop index for the two sky layers. AREA199 reads eight table rows for
+its panorama. Changing a fixed draw's palette leaves those selections intact.
+
 ## Fonts, interface, portraits and minigames
 
 ```sh

@@ -33,6 +33,10 @@ pub enum Field {
     PanelLight,
     ParticleCursor,
     ParticlePose,
+    StripFrame,
+    CopyFrame,
+    ControllerClut,
+    BandY,
     BadgeU,
     BadgeV,
     EncounterSprite,
@@ -48,7 +52,9 @@ impl Field {
             Self::MaskRed => (2, 31, 0),
             Self::MaskGreen => (2, 31 << 5, 5),
             Self::MaskBlue => (2, 31 << 10, 10),
-            Self::SpriteLookup | Self::EncounterSprite => (2, u16::MAX, 0),
+            Self::SpriteLookup | Self::EncounterSprite | Self::CopyFrame | Self::ControllerClut => {
+                (2, u16::MAX, 0)
+            }
             _ => (1, 255, 0),
         }
     }
