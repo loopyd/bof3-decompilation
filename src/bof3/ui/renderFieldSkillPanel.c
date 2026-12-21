@@ -16,6 +16,11 @@ typedef struct ShopFieldSkillTask {
   u8 unk_0D;    /* +0x0D stream selector byte, stepped down by 0x10 */
 } ShopFieldSkillTask;
 
+typedef struct ShopFieldSkillRow {
+  u8 skills[10];
+  u8 unk_0A[0x9A];
+} ShopFieldSkillRow;
+
 /* The four 0xC-byte sprite-record streams of this overlay's trailing data blob,
  * each submitted at the panel origin with flag 1: bits 0x02 and 0x01 of task
  * byte +0x0D select the first and second pairs.
@@ -91,13 +96,13 @@ void renderFieldSkillPanel(PanelTask* task) {
   u8* entry;
   u8 shade;
   u32 len;
+  s32 xOffset;
 
   view = (ShopFieldSkillTask*)task;
   base = &clutBank;
   drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x92, 0xA0, 0,
                 base[0]);
-  base = base + 0x90;
-  rows = base + view->unk_0A * 164;
+  rows = (u8*)((ShopFieldSkillRow*)(&clutBank + 0x90) + view->unk_0A);
   rowY = view->y;
   i = 0;
   do {
@@ -116,8 +121,8 @@ void renderFieldSkillPanel(PanelTask* task) {
       }
     }
     i++;
-    rows++;
     rowY += 0xD;
+    rows++;
   } while ((u8)i < 0xA);
 
   record = characterRecordTable + view->unk_0A * 164;
@@ -125,8 +130,9 @@ void renderFieldSkillPanel(PanelTask* task) {
   if ((u8)len >= 6) {
     len = 5;
   }
-  drawEncodedTextAt((s16)(view->x - ((u8)len * 6 - 0x48)), (s16)(view->y + 7), 0,
-                5, (u32)record);
+  xOffset = (s32)((u8)len * 6) - 0x48;
+  drawEncodedTextAt((s16)(view->x - xOffset), (s16)(view->y + 7), 0, 5,
+                (u32)record);
 
   drawSpriteRecordTable((s16)view->x, (s16)view->y,
                 (view->unk_0D & 2) ? D_801E5C90 : D_801E5C78, 1);
