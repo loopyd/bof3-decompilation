@@ -140,17 +140,20 @@ struct CoverageGaps<'a> {
 
 impl<'a> CoverageGaps<'a> {
     fn physical(&mut self, r: &'a Resource) {
+        let unknown_treatment = r.treatment().is_none();
         if r.evidence_status == "owner-qualified" {
+            if unknown_treatment {
+                self.unknown.push(&r.id);
+            }
             return;
         }
         if r.kind.starts_with("unresolved-") || r.storage == "opaque" {
             self.unknown.push(&r.id);
         }
-        if r.decode.starts_with("partial-") || r.decode == "unresolved" || r.decode == "unsupported"
-        {
+        if !r.decode.ends_with("-verified") {
             self.incomplete.push(&r.id);
         }
-        if !r.pack.ends_with("-verified") {
+        if unknown_treatment || !r.pack.ends_with("-verified") {
             self.unsupported.push(&r.id);
         }
         if r.categories.is_empty() || r.categories.iter().any(|c| c == "unclassified-graphics") {

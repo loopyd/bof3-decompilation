@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use crate::{
     Error, Result, area, bank, bank_image,
-    catalog::{self, Index, Resource},
+    catalog::{self, Index, Resource, Treatment},
     digest::sha256_hex,
     field, formats, package, resident, save_icon,
     sources::{self, Input, SourceFile},
@@ -30,15 +30,9 @@ enum Content {
         Vec<sprite_bank::SelectionEdit>,
     ),
     DecodedBank(Vec<u8>),
-    Stream(crate::streams::Inventory),
 }
 
 fn content(resource: &Resource, bytes: &[u8]) -> Result<Option<Content>> {
-    if resource.stream.is_some() {
-        return crate::streams::Inventory::read(&resource.source, bytes)
-            .map(Content::Stream)
-            .map(Some);
-    }
     if let Some(upload) = &resource.upload {
         return Ok(Some(Content::Upload(upload.linear_words(bytes)?)));
     }
@@ -59,10 +53,15 @@ fn content(resource: &Resource, bytes: &[u8]) -> Result<Option<Content>> {
             resource, bytes,
         )?)));
     }
-    if resource.sprite_definitions.is_some() {
-        return Ok(Some(Content::Definitions(sprite_definition::decode(
-            bytes,
-        )?)));
+    if let Some(info) = &resource.sprite_definitions {
+        let document = sprite_definition::decode(bytes)?;
+        if document.qualified_info(bytes)? != *info {
+            return Err(Error::Codec(format!(
+                "{} sprite table allocation differs",
+                resource.id
+            )));
+        }
+        return Ok(Some(Content::Definitions(document)));
     }
     if resource.sprite_bank.is_some() {
         let decoded = sprite_bytes(resource, bytes)?;
@@ -167,7 +166,7 @@ fn inverse(resource: &Resource, original: &[u8]) -> Result<Option<Vec<u8>>> {
             }))
         }
         Some(Content::DecodedBank(bytes)) => Ok(Some(bank::encode(&bytes, original)?)),
-        None | Some(Content::Stream(_)) => Ok(None),
+        None => Ok(None),
     }
 }
 
@@ -181,6 +180,21 @@ struct ResourceResult {
     unchanged_inverse: &'static str,
     editable_views: &'static str,
     failures: Vec<String>,
+}
+
+impl ResourceResult {
+    fn complete(&self) -> bool {
+        self.failures.is_empty()
+            && matches!(
+                (self.decode, self.unchanged_inverse, self.editable_views),
+                ("verified", "byte-identical", "match")
+                    | (
+                        "verified" | "delegated",
+                        "preserved-byte-identical",
+                        "fixed-byte-identical"
+                    )
+            )
+    }
 }
 
 #[derive(Default, Serialize)]
@@ -318,6 +332,39 @@ fn payload<'a>(
     .ok_or_else(|| Error::Invalid("output resource exceeds its file".into()))
 }
 
+fn check_retained(
+    resource: &Resource,
+    treatment: Treatment,
+    expected: &[u8],
+    actual: &[u8],
+    result: &ResourceResult,
+) -> Result<()> {
+    if result.original_sha256 != resource.sha256
+        || result.intended_sha256 != resource.sha256
+        || expected != actual
+        || actual.len() as u64 != resource.size
+    {
+        return Err(Error::Invalid(format!(
+            "{} fixed source bytes differ",
+            resource.id
+        )));
+    }
+    if treatment == Treatment::Stream {
+        let mut sectors = resource
+            .stream
+            .clone()
+            .ok_or_else(|| Error::Invalid("missing stream inventory".into()))?;
+        sectors.cues.clear();
+        if crate::streams::Inventory::read(&resource.source, actual)? != sectors {
+            return Err(Error::Invalid(format!(
+                "{} sector inventory differs",
+                resource.id
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn compare_views(
     resource: &Resource,
     result: &mut ResourceResult,
@@ -327,6 +374,26 @@ fn compare_views(
     match observed {
         Some(Ok(bytes)) => {
             result.output_sha256 = Some(sha256_hex(bytes));
+            if let Some(treatment @ (Treatment::Fixed | Treatment::Delegated | Treatment::Stream)) =
+                resource.treatment()
+            {
+                match check_retained(resource, treatment, expected, bytes, result) {
+                    Ok(()) => {
+                        result.decode = if treatment == Treatment::Delegated {
+                            "delegated"
+                        } else {
+                            "verified"
+                        };
+                        result.editable_views = "fixed-byte-identical";
+                    }
+                    Err(err) => {
+                        result.decode = "failed";
+                        result.editable_views = "failed";
+                        result.failures.push(err.to_string());
+                    }
+                }
+                return;
+            }
             match (content(resource, expected), content(resource, bytes)) {
                 (Ok(Some(expected)), Ok(Some(observed))) => {
                     result.decode = if resource
@@ -335,8 +402,6 @@ fn compare_views(
                         .is_some_and(|info| info.unresolved_programs != 0)
                     {
                         "partial-unresolved-programs"
-                    } else if resource.sprite_definitions.is_some() {
-                        "partial-sprite-definitions"
                     } else {
                         "verified"
                     };
@@ -350,9 +415,6 @@ fn compare_views(
                             .failures
                             .push("decoded editable views differ from intent".into());
                     }
-                }
-                (Ok(None), Ok(None)) if resource.evidence_status == "owner-qualified" => {
-                    result.decode = "delegated";
                 }
                 (Ok(None), Ok(None)) => {}
                 (Err(error), _) | (_, Err(error)) => {
@@ -433,26 +495,41 @@ fn check_file(
             editable_views: "unsupported",
             failures: Vec::new(),
         };
-        match inverse(resource, before) {
-            Ok(Some(bytes)) => {
-                result.unchanged_inverse = if bytes == before {
-                    "byte-identical"
-                } else {
-                    "failed"
-                };
-                if bytes != before {
-                    result
-                        .failures
-                        .push("unchanged resource inverse differs".into());
+        if result.original_sha256 != resource.sha256 || before.len() as u64 != resource.size {
+            result
+                .failures
+                .push("original payload differs from the qualified index".into());
+            result.unchanged_inverse = "failed";
+        } else {
+            match inverse(resource, before) {
+                Ok(Some(bytes)) => {
+                    result.unchanged_inverse = if bytes == before {
+                        "byte-identical"
+                    } else {
+                        "failed"
+                    };
+                    if bytes != before {
+                        result
+                            .failures
+                            .push("unchanged resource inverse differs".into());
+                    }
+                    if let Some(slot) = resource.entry {
+                        inverse_payloads.push((slot, bytes));
+                    }
                 }
-                if let Some(slot) = resource.entry {
-                    inverse_payloads.push((slot, bytes));
+                Ok(None)
+                    if matches!(
+                        resource.treatment(),
+                        Some(Treatment::Fixed | Treatment::Delegated | Treatment::Stream)
+                    ) =>
+                {
+                    result.unchanged_inverse = "preserved-byte-identical";
                 }
-            }
-            Ok(None) => {}
-            Err(error) => {
-                result.unchanged_inverse = "failed";
-                result.failures.push(error.to_string());
+                Ok(None) => {}
+                Err(error) => {
+                    result.unchanged_inverse = "failed";
+                    result.failures.push(error.to_string());
+                }
             }
         }
         resources.push(result);
@@ -613,7 +690,7 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
     let partial = files
         .iter()
         .flat_map(|f| &f.resources)
-        .any(|r| r.decode != "verified" && !r.decode.starts_with("delegated"));
+        .any(|r| !r.complete());
     let complete =
         byte_checks_passed && dependencies_resolved && !partial && coverage["full_support"] == true;
     let mut report = json!({
@@ -627,9 +704,10 @@ fn report(index: &Index, files: Vec<FileResult>, scope: &str) -> Value {
             "verified_resources": files.iter().flat_map(|file| &file.resources).filter(|resource| resource.decode == "verified").count(),
             "partial_resources": files.iter().flat_map(|file| &file.resources).filter(|resource|resource.decode.starts_with("partial-")).count(),
             "delegated_resources": files.iter().flat_map(|file| &file.resources).filter(|resource|resource.decode=="delegated").count(),
+            "preserved_resources": files.iter().flat_map(|file| &file.resources).filter(|r|r.editable_views=="fixed-byte-identical").count(),
             "unsupported_resources": files.iter().flat_map(|file| &file.resources).filter(|resource| resource.decode == "unsupported").count()},
         "unchanged_reconstruction": {"status": if files.iter().all(|file| file.unchanged_reconstruction == "byte-identical") { "byte-identical" } else { "failed" },
-            "scope": "complete original files after supported unchanged inverses; unknown bytes preserved"},
+            "scope": "Rebuilt editable views and checked fixed bytes against their original source identities."},
         "edited_reconstruction": {"status": if !any_edit { "unobserved" } else if files.iter().all(|file| file.edited_reconstruction != "failed") { "verified" } else { "failed" },
             "scope": "intended edited source views decoded independently from actual output"},
         "unrelated_bytes": {"status": if files.iter().all(|file| file.unrelated_bytes == "byte-identical") { "byte-identical" } else { "failed" },

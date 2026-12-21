@@ -179,6 +179,89 @@ pub struct Resource {
     pub findings: Vec<String>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Treatment {
+    Editable,
+    Fixed,
+    Delegated,
+    Stream,
+}
+
+impl Resource {
+    pub(crate) fn treatment(&self) -> Option<Treatment> {
+        let role = (self.kind.as_str(), self.decode.as_str(), self.pack.as_str());
+        if self.evidence_status == "owner-qualified" {
+            return match role {
+                ("audio-owned-container", "delegated-to-audio", "preservation-only")
+                | ("text-owned-bank", "delegated-to-text", "preservation-only") => {
+                    Some(Treatment::Delegated)
+                }
+                ("disc-boot-record", "disc-metadata", "fixed-boot-record-verified") => {
+                    Some(Treatment::Fixed)
+                }
+                (
+                    "audio-owned-stream",
+                    "xa-sectors-verified",
+                    "owner-stream-preservation-verified",
+                )
+                | (
+                    "media-owned-stream",
+                    "mdec-and-xa-sectors-verified",
+                    "owner-stream-preservation-verified",
+                ) if self.stream.is_some() => Some(Treatment::Stream),
+                _ => None,
+            };
+        }
+        if self.upload.is_some()
+            || self.palette_upload.is_some()
+            || self.save_icon.is_some()
+            || self.resident_animation.is_some()
+            || self.area_surface.is_some()
+            || !self.graphics.is_empty()
+            || self.sprite_definitions.is_some()
+            || self.sprite_bank.is_some()
+            || self.bank.is_some()
+        {
+            return Some(Treatment::Editable);
+        }
+        match role {
+            (
+                "area-attributes",
+                "gameplay-cell-attributes-verified",
+                "fixed-gameplay-data-verified",
+            )
+            | ("effect-overlay", "effect-handler-verified", "linked-effect-inputs-verified")
+            | (
+                "encounter-table",
+                "formation-and-sprite-keys-verified",
+                "fixed-empty-encounter-verified" | "linked-appearance-verified",
+            )
+            | ("battle-bank-prefix", "zero-fill-verified", "fixed-bank-clear-verified")
+            | (
+                "village-logic",
+                "village-facility-requests-verified",
+                "fixed-facility-dispatch-verified",
+            )
+            | (
+                "scenario-logic" | "field-effect-overlay",
+                "scenario-dispatch-verified",
+                "fixed-dispatch-verified",
+            )
+            | ("area-initializer", "actor-requests-verified", "fixed-operations-verified")
+            | ("area-test-table", "area-table-verified", "fixed-map-test-metadata-verified")
+            | ("minigame-logic", "facility-menu-verified", "fixed-label-dispatch-verified")
+            | ("overlay-id", "id-word-verified", "fixed-map-test-metadata-verified")
+            | ("screen-logic", "attract-controller-verified", "attract-routing-fixed-verified")
+            | (
+                "executable",
+                "mdec-display-controller-verified",
+                "fixed-video-code-and-tables-verified",
+            ) => Some(Treatment::Fixed),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Index {
@@ -496,7 +579,7 @@ pub fn build_from(
                                 });
                             }
                             resource.findings = vec!["only CLUT selector, page, V-base and depth bytes are editable; IDs, groups, opaque bytes and allocation remain immutable".into()];
-                            resource.sprite_definitions = Some(document.info(payload)?);
+                            resource.sprite_definitions = Some(document.qualified_info(payload)?);
                             records
                                 .extend(record::definition_records(&resource, payload, &document)?);
                             definition_groups.insert(

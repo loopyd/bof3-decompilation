@@ -406,14 +406,15 @@ unresolved spans, even when all original bytes reconstruct.
 Qualified type-0 sprite-definition tables at `0x800E3800` export
 `definitions.json` with schema `bof3.sprite-definitions/v1`. The first header
 byte counts eight-byte records beginning at payload offset 4. Each record retains
-its little-endian `id`, `clut_selector`, opaque byte, `page`, `v_base`,
+its little-endian `id`, `clut_selector`, reserved byte, `page`, `v_base`,
 `indexed_8bit` byte and `group`. The original lookup at `0x8014DD3C` selects the
 first matching ID. These are draw-state records, not texture or palette data.
 
 Edit only `clut_selector`, `page`, `v_base` and `indexed_8bit`, each from 0 to 255.
 Keep IDs, groups, offsets, record order, count and schema unchanged. The depth
 field retains its raw byte; nonzero selects the consumer's 8-bit branch. Packing
-preserves the other header bytes, record byte 3 and all trailing bytes.
+preserves the three zero header bytes and zero record byte 3. A qualified
+US table ends immediately after the last counted record.
 The table's `raw.bin` is read-only. Query physical tables with
 `--kind sprite-definition-table`, or add `--records --kind sprite-definition`
 for individual records. `sprite_definitions` reports record and tail-byte counts.
@@ -514,7 +515,13 @@ dependencies, decoding, unchanged reconstruction, edited reconstruction,
 unrelated bytes, and runtime evidence separately. On original inputs it exercises
 the supported word, index, palette, bank, sprite, resident-record and save-icon
 inverses, then compares complete reconstructed files with the originals.
-Unknown resources remain preserved bytes with unsupported inverse status.
+For fixed control data, boot metadata and delegated resources, verification
+checks the original payload hash, allocation and every output byte.
+`unchanged_inverse` reads `preserved-byte-identical` for this path.
+`editable_views` reads `fixed-byte-identical` only after the output matches.
+The verifier also reparses the sector layout of each STR stream. The
+`preserved_resources` count includes delegated text and audio, which retain
+their existing owners. Unknown or unsupported resources prevent completion.
 
 To check packed outputs independently, retain the edit package and run:
 

@@ -38,6 +38,19 @@ fn invalid(reason: &str) -> Error {
 }
 
 impl Document {
+    pub(crate) fn qualified_info(&self, source: &[u8]) -> Result<Info> {
+        let info = self.info(source)?;
+        if info.tail_bytes != 0
+            || source.get(1..4) != Some(&[0, 0, 0])
+            || self.definitions.iter().any(|record| record.opaque != 0)
+        {
+            return Err(invalid(
+                "expected exactly the counted US records and zero reserved bytes",
+            ));
+        }
+        Ok(info)
+    }
+
     /// Match the original first-ID lookup, without assigning an active entity.
     pub fn select(&self, id: u16) -> Option<&Definition> {
         self.definitions.iter().find(|record| record.id == id)
