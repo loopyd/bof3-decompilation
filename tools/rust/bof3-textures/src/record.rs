@@ -167,6 +167,18 @@ pub enum Binding {
         position_q16: [u32; 2],
         guards: Vec<usize>,
     },
+    EffectGlyph {
+        site: u32,
+        selector: u8,
+        uv: [u8; 2],
+        page: u16,
+    },
+    Kanji {
+        escape: u8,
+        code: u8,
+        uv: [u8; 2],
+        uv_end: [u8; 2],
+    },
     EffectPrimitive {
         site: u32,
         constructor: u32,
@@ -520,6 +532,8 @@ impl<'a> Builder<'a> {
                 "SLUS_004.22@0x8017A954..0x8017AB28:GPU-packet-constructors".into()
             }
             "effect-badge" => "0x800AEA2C,0x800AEBC8:paired-FT4".into(),
+            "effect-glyph" => "0x801EFD54,0x801EEDBC,0x801EEF84:12px-FT4-symbol-table".into(),
+            "kanji-cell" => "AREA#4@0x801D9850..0x801D9A2C:two-byte-glyph-selector".into(),
             "encounter-figure" => "BIN/BATTLE/BATTLE.EMI#15@0x800ABEB4:class-sprite-key".into(),
             "encounter-formation" => {
                 "BIN/ETC/GAME.EMI#0@0x801C6178,0x801C6A7C:weighted-selection".into()

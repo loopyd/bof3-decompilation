@@ -400,6 +400,9 @@ pub(crate) fn primitives(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Reco
             source,
         }));
     }
+    if let Some(n) = number {
+        crate::effect_packet::glyphs(&mut builder, bytes, n)?;
+    }
     Ok(builder.finish())
 }
 

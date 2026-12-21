@@ -1015,6 +1015,7 @@ pub fn build_from(
         crate::title::qualify(&mut resources, &mut records)?;
         crate::loss::qualify(&mut resources, &mut records)?;
         crate::ending::qualify(&mut resources, &mut records)?;
+        crate::font::lower_pages(&mut resources, &mut records)?;
         crate::media::qualify_map_tables(&mut resources, &mut records)?;
         save_icon::associate(&mut resources, &mut records)?;
     }

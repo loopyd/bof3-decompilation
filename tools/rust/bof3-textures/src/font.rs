@@ -250,6 +250,9 @@ pub fn layout(
 }
 
 pub(crate) fn glyphs(parent: &Resource, source: &[u8]) -> Result<Vec<Record>> {
+    if parent.sha256 == KANJI && parent.load_argument == Some(0x1e080200) {
+        return kanji(parent, source);
+    }
     if parent.sha256 != GLYPHS || parent.load_argument != Some(0x1e000200) {
         return Ok(Vec::new());
     }
@@ -466,5 +469,235 @@ pub(crate) fn qualify(resources: &mut [Resource], records: &mut [Record]) -> Res
     r.decode = "results-renderer-verified".into();
     r.pack = "resident-inputs-verified".into();
     r.evidence_status = "source-qualified".into();
+    Ok(())
+}
+
+const KANJI: &str = "08425dbe70f9f7fac389b81efce7d70592581cf6aaf0b54337747368a91919cc";
+pub(crate) const RETURN: &str = "0x801D3EB8..0x801D3F38 requests slot 4 for mode 4 or 5 and a non-FFFF dispatch slot. Completion replaces (960,256). Other modes, missing slots and bypass retain the previous writer. 0x801D3FD4 stages row 506, leaving row 480.";
+const KANJI_UV: &str = "Fishing 0x801D9880 and 0x801D9914 add 0 or 256. Divide by 21, multiply both coordinates by 12 and store the low bytes. The first word locates the nominal cell. Width, alignment and byte wrapping affect the submitted corners.";
+const CREDITS: &str = "SCENA17#2 occupies (960,256) for the roll. Slot 608 restores both font pages without a palette write. The restore itself submits no glyphs.";
+const SCROLL: &str = "MAGIC087 0x801EF840..0x801EF8F8 selects U 0..8, V (8*strip + 2*phase) & 31 through V+8. 0x801EEFBC..0x801EF01C replaces row 506 words 0..15 from row 480 before drawing, with STP on 1..15.";
+
+fn kanji(parent: &Resource, source: &[u8]) -> Result<Vec<Record>> {
+    let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
+    for escape in [0x12, 0x13] {
+        for code in 0..=255 {
+            let t = crate::fishing::label(0, &[escape, code], 12)?;
+            let [u, v] = t.uv;
+            let word = usize::from(u) / 4;
+            let y = usize::from(v);
+            let pos = 2048 * (y / 32 * 2 + word / 32) + 64 * (y % 32) + 2 * (word % 32);
+            let id = b.add(
+                "kanji-cell",
+                pos,
+                2,
+                format!("escape-{escape:02x}/byte-{code:02x}"),
+            )?;
+            let r = b.record_mut(&id);
+            r.categories = vec!["font".into()];
+            r.binding = Some(Box::new(Binding::Kanji {
+                escape,
+                code,
+                uv: t.uv,
+                uv_end: [u.wrapping_add(12), v.wrapping_add(12)],
+            }));
+            r.evidence
+                .push("4bpp-first-word-locator:nominal-12px-cell".into());
+        }
+    }
+    Ok(b.finish())
+}
+
+fn check_lower(
+    resources: &[Resource],
+    first: usize,
+    returned: usize,
+    restore: usize,
+    colors: usize,
+    credits: usize,
+) -> Result<()> {
+    use crate::{facility::install, residency::Load, vram::Pages};
+    let mut boot = Pages::new(&[])?;
+    install(&mut boot, resources, FIRST)?;
+    if boot.page(0x3f) != Some(first) {
+        return Err(invalid());
+    }
+    let mut roll = boot.clone();
+    install(&mut roll, resources, &resources[credits].source)?;
+    if roll.page(0x3f) != Some(credits) {
+        return Err(invalid());
+    }
+    for (before, i) in [(&boot, returned), (&roll, restore)] {
+        for mode in [
+            Load::Bypassed,
+            Load::AudioOnly,
+            Load::Interrupted,
+            Load::Completed,
+        ] {
+            let mut pages = before.clone();
+            pages.install(i, &resources[i], mode)?;
+            let owner = match mode {
+                Load::Completed => Some(i),
+                Load::Interrupted => None,
+                _ => before.page(0x3f),
+            };
+            if pages.page(0x3f) != owner || pages.active(0x7800, 256) != Some(colors) {
+                return Err(invalid());
+            }
+            if i == returned && mode != Load::Interrupted {
+                for source in [
+                    "BIN/WORLD00/AREA030.EMI",
+                    "BIN/WORLD02/AREA089.EMI",
+                    "BIN/WORLD03/AREA129.EMI",
+                ] {
+                    let mut fishing = pages.clone();
+                    install(&mut fishing, resources, source)?;
+                    if fishing.page(0x3f) != owner || fishing.active(0x7800, 256) != Some(colors) {
+                        return Err(invalid());
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn lower_pages(resources: &mut [Resource], records: &mut [Record]) -> Result<()> {
+    use crate::interface::{entry, executable};
+    let slus = executable(resources)?;
+    let first = entry(resources, FIRST, 5)?;
+    let colors = entry(resources, FIRST, 8)?;
+    let original = entry(resources, FIRST, 13)?;
+    let returned = entry(resources, "BIN/BATTLE/BATL_RET.EMI", 6)?;
+    let restore = entry(resources, "BIN/ETC/ENDKANJI.EMI", 1)?;
+    let credits = entry(resources, "BIN/SCENARIO/SCENA17.EMI", 2)?;
+    let ending = entry(resources, "BIN/SCENARIO/SCENA17.EMI", 0)?;
+    check_lower(resources, first, returned, restore, colors, credits)?;
+    let palette = resources[colors].id.clone();
+    let key = |i: usize| resources[i].id.clone();
+    let mut links = vec![Dependency::verified(
+        "palette",
+        &palette,
+        crate::fishing::TEXT,
+    )];
+    let mut staged = vec![
+        Dependency::verified("archive-request", &slus, BOOT),
+        Dependency::verified("palette-stage", &slus, STAGE),
+    ];
+    let mut counts = [0; 3];
+    let mut effects = 0;
+    let mut handlers = 0;
+    for r in records {
+        match r.binding.as_deref() {
+            Some(Binding::Kanji { .. }) => {
+                let i = [first, returned, restore]
+                    .iter()
+                    .position(|&i| resources[i].id == r.parent)
+                    .ok_or_else(invalid)?;
+                counts[i] += 1;
+                r.dependencies.push(Dependency::verified(
+                    "glyph-layout",
+                    &r.parent,
+                    if i == 2 { CREDITS } else { KANJI_UV },
+                ));
+                r.dependencies
+                    .push(Dependency::verified("palette", &palette, PALETTE));
+            }
+            Some(Binding::EffectPrimitive {
+                source:
+                    crate::record::PrimitiveSource::Resident {
+                        position: [960, 256],
+                        bits: 4,
+                        palette_row,
+                    },
+                site,
+                ..
+            }) => {
+                let has = |kind: &str, idx: usize| {
+                    r.dependencies.iter().any(|d| {
+                        d.kind == kind
+                            && d.status == "verified"
+                            && d.target.as_ref() == Some(&resources[idx].id)
+                    })
+                };
+                if !has("texture-source", first)
+                    || !has("texture-source", returned)
+                    || !has("palette", colors)
+                {
+                    return Err(invalid());
+                }
+                let why = match (*site, *palette_row) {
+                    (0x801ef69c, 506) if has("palette", original) => {
+                        staged.push(Dependency::verified("consumer-selection", &r.id, SCROLL));
+                        links.push(Dependency::verified("palette", &key(original), SCROLL));
+                        SCROLL
+                    }
+                    (0x801efd54 | 0x801eedbc, 480) => {
+                        "Indexed symbol quads use CLUT 0x7800 and 12-pixel corners. See the overlay's glyph table and dispatch conditions."
+                    }
+                    _ => return Err(invalid()),
+                };
+                links.push(Dependency::verified("texture-page", &r.id, why));
+                effects += 1;
+            }
+            Some(Binding::AreaController { selector: 15, .. })
+                if r.dependencies.iter().any(|d| {
+                    d.kind == "texture-source" && d.target.as_ref() == Some(&resources[first].id)
+                }) =>
+            {
+                links.push(Dependency::verified(
+                    "texture-page",
+                    &r.id,
+                    crate::fishing::TEXT,
+                ));
+                handlers += 1;
+            }
+            _ => {}
+        }
+    }
+    let mut battle = links.clone();
+    for r in resources
+        .iter()
+        .filter(|r| r.sha256 == crate::battle_resident::COMMON)
+    {
+        battle.push(Dependency::verified("archive-request", &r.id, RETURN));
+    }
+    if counts != [512; 3]
+        || effects != 4
+        || handlers != 3
+        || staged.len() != 3
+        || battle.len() != links.len() + 42
+    {
+        return Err(invalid());
+    }
+    links.push(Dependency::verified("archive-request", &slus, BOOT));
+    let end = vec![
+        Dependency::verified("archive-request", &key(ending), RESTORE),
+        Dependency::verified("texture-page", &key(credits), CREDITS),
+        Dependency::verified("palette", &palette, CREDITS),
+    ];
+    for (i, slot, edges, reason) in [
+        (first, 609, links, BOOT),
+        (returned, 4, battle, RETURN),
+        (restore, 608, end, CREDITS),
+    ] {
+        let r = &mut resources[i];
+        if r.sha256 != KANJI || r.transfer.as_ref().is_none_or(|t| t.slot != slot) {
+            return Err(invalid());
+        }
+        Dependency::resolve(&mut r.dependencies, edges, &r.id)?;
+        r.findings = vec![reason.into(), KANJI_UV.into()];
+        r.uses.extend(
+            r.dependencies
+                .iter()
+                .filter(|d| d.kind == "texture-page")
+                .filter_map(|d| d.target.clone()),
+        );
+        r.uses.sort();
+        r.uses.dedup();
+    }
+    let r = &mut resources[original];
+    Dependency::resolve(&mut r.dependencies, staged, &r.id)?;
+    r.findings = vec![STAGE.into(), SCROLL.into()];
     Ok(())
 }

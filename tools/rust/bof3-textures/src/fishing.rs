@@ -337,7 +337,7 @@ const STRIP: &str = "0x801D799C uses one of five 10-byte rows, stretching V by t
 const CURSOR_RULE: &str = "0x801D1840 selects page 0x99. (0x80143E6C >> 3) & 3 selects U at 0x801E1D0C. The 8 by 8 marker at 0x801D18F8 uses (184,72).";
 const FISH: &str = "0x801E0F4C uses row 2 as stored for 0xFF. For a fish, U = 64*(id & 3), V = 40*(id >> 2), CLUT = 0x7AC0 + id. Page 0x1c.";
 const WINDOW: &str = "0x800F5EF4 selects page 0x95 and window ((frame*2)&96,128,32,32). 0x800F5F10 draws two adjacent 160 by 240 quads, then 0x800F602C restores an unrestricted window.";
-const TEXT: &str = "0x801D9774 uses FIRST page 0x2f for normal and escape 0x15, 0x3f for 0x12/0x13, row 480 plus color & 15. Width bit 7 aligns the right edge.";
+pub(crate) const TEXT: &str = "0x801D9774 uses upper page 0x2f for normal and escape 0x15, lower page 0x3f for 0x12/0x13, row 480 plus color & 15. Width bit 7 aligns the right edge.";
 const PANEL: &str = "GAME#0 0x801AE3F0 draws frames with row 481 and the page 0x0f window. #4 and #5 submit window pieces on 0x1d and 0x1e with row 482.";
 const CONTROL: &str = "GAME#0 0x801C7C70 contains the seven fishing handlers. The selected controller can submit only the recorded calls after the AREA has loaded. Failed guards draw nothing.";
 
@@ -404,6 +404,12 @@ fn controller(resources: &[Resource], r: &mut Record, main: usize, aux: usize) -
             ));
         }
         if bit == 32 {
+            let returned = entry(resources, "BIN/BATTLE/BATL_RET.EMI", 6)?;
+            links.push(Dependency::verified(
+                "texture-source",
+                &resources[returned].id,
+                crate::font::RETURN,
+            ));
             for i in [3, 5, 8] {
                 let j = entry(resources, FIRST, i)?;
                 links.push(Dependency::verified(
