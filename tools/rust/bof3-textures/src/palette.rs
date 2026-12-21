@@ -271,6 +271,10 @@ impl Stage {
         self.dirty = true;
     }
 
+    pub fn request_upload(&mut self) {
+        self.dirty = true;
+    }
+
     pub fn flush(&mut self) -> Option<&[Color]> {
         std::mem::take(&mut self.dirty).then_some(&self.active)
     }

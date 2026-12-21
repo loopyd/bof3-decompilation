@@ -168,27 +168,22 @@ Use `--dependency glyph-layout` to find the four
 FIRST entry 8 supplies the sixteen staged CLUTs. Plain strings can also
 select colors in VRAM beyond that row's staged portion. Inspect the last
 writer before editing a glyph that appears after ENDKANJI loads.
-The `SHISU.EMI` portrait mapping names both physical palette banks. Twelve bounded
-selection records describe 40x48 rectangles and their palette columns on rows
-481 and 482. They do not prove the complete valid selection domain or cover the
-atlas's other interface regions.
-The palette's `uses` field lists the associated original atlas IDs. Other palette,
-page, resident-base, and upload-order dependencies remain visible and unresolved.
+The [portrait controls](docs/graphics.md) cover BATE, SHISU, SHOP, STATUS,
+SISYOU and START. Each overlay has twelve editable 40 × 48 rectangles
+and selects palette columns on rows 481 and 482. Inspect `wrapped_calls`
+for party substitutions and `calls` for direct readers. The palette's
+`uses` list includes the associated selection IDs.
 
 Use `--dependency archive-request` or `--dependency palette-stage` to find
-qualified palette loading paths. These edges cover `FIRST.EMI` entries 8, 9, 10
-and 13, plus `BATE.EMI` and `SHISU.EMI` entries 3 and 4. `archive-request` names
-the original requester in the EXE or GAME entry 0; `palette-stage` names the EXE
-copy routine. An edge is unresolved if its consumer source is outside the input
-and partial when that source is captured.
+qualified palette loading paths. Follow `archive-request` to the original
+requester and `palette-stage` to the active copy. Use the full source tree
+to resolve consumers outside a single archive.
 
 The FIRST bootstrap copies 32 rows of 256 words from `0x80033800` to
 `0x80037800`, after clearing source rows 28 through 31. Its four qualified
-palette entries occupy rows 0, 1, 2 and 26. The BATE and SHISU initializers copy
-rows 1 and 2 separately after their ready branches. These paths establish static
-address mappings, not exclusive RAM producers or subsequent GPU execution.
-Other initialization calls, overwrites, active palette selection and runtime
-residency remain unresolved.
+palette entries occupy rows 0, 1, 2 and 26. BATE, SHISU, SHOP and STATUS
+copy rows 1 and 2 separately once ready. SISYOU restores row 2 and keeps
+the incoming active colors on row 1. START stages the block again.
 
 Qualified bank destinations in the `PL`, `BPLD` and `BPLU` source families have a
 `stream_request` record. It identifies the original EXE request family, index,

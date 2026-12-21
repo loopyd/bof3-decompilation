@@ -427,10 +427,27 @@ glyphs, compact glyphs and extended symbols can refer to overlapping words.
 Check the HUD digits and labels, windows, cursors and other consumers of
 the same atlas. The text tool owns character codes and text layout.
 
-For a portrait, read the selector's UV rectangle, page, CLUT and caller.
-Look for earlier and later writers of the same rectangle. For example,
-START can replace a portrait uploaded by FIRST. Match the last active
-writer before applying a palette edit.
+For a portrait, select entry 8 in START or entry 0 in BATE, SHISU,
+SHOP, STATUS or SISYOU. In `graphics.json`, each group of four selections
+describes one of twelve 40 × 48 rectangles on page `0x1e`. Set
+`portrait-u` to 0–216, `portrait-v` to 0–208, `portrait-palette` to
+0–15 and `portrait-row` to 1 or 2. The encoder preserves the low
+nibble of the palette byte. Selectors 0 and 9 initially share a rectangle.
+Moving one selection leaves the other in place. Editing that rectangle's
+pixels affects both.
+
+Use `portrait::draw` with the archive path, logic payload and caller state.
+Party and comparison readers switch 4 to 11 at signed scenario values
+of 8 or more. SISYOU uses the low seven bits of the master state and
+keeps 4 only for 5 and 12. Save slots read the selector directly and
+skip 255. Selectors beyond the table return an error.
+
+Install the completed archive in order, then call `portrait::stage`.
+FIRST entry 12 covers entry 4 before the bootstrap completes. START
+entry 3 supplies a new page and uses FIRST palette entries 9 and 10.
+Other menus supply the page in entry 1 and rows 481 and 482 in entries
+3 and 4. SISYOU restores only row 482. Trace the last active row 481
+before editing colors for selectors 6, 8 or 11 there.
 
 Minigame queries include area graphics and separately requested facilities.
 Check the facility and mode as well as the map. In the casino, the

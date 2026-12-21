@@ -1,105 +1,12 @@
 use crate::{
     Error, Result,
-    area::bytes,
     catalog::Resource,
-    digest::sha256_hex,
     record::{Binding, Builder, CoordinateSpace, Record},
     scene::{contains, link, palette_contains, tag},
 };
 
-const PORTRAITS: &str = "94bea994666c810281b744a8a85178e1d23c33e4d647145faf80bed79a49ba6a";
-
 fn invalid() -> Error {
     Error::Invalid("unqualified US interface atlas or selection layout".into())
-}
-
-fn table(source: &[u8], consumer: usize, master: bool) -> Result<usize> {
-    let (address_register, location) = if master {
-        if sha256_hex(bytes(source, consumer, 0x180)?)
-            != "99f1e775b3114eccd426c37d645e95823b9dc7e8c07eb26d53eb23100e8aadf8"
-        {
-            return Err(invalid());
-        }
-        (0x801d0000, consumer + 0x68)
-    } else {
-        let mut code = bytes(source, consumer, 0x14c)?.to_vec();
-        let base = u32::from(u16::from_le_bytes([code[0x24], code[0x25]])) << 16;
-        for i in [0x24, 0x28, 0xa4, 0xc0] {
-            code[i..i + 4].fill(0);
-        }
-        if sha256_hex(&code) != "f1f0809a53b93205273b42b833844854d626252d46805321bb8461bd401cbe1e" {
-            return Err(invalid());
-        }
-        (base, consumer + 0x28)
-    };
-    let lo = i16::from_le_bytes([source[location], source[location + 1]]);
-    let addr = address_register.wrapping_add_signed(i32::from(lo));
-    let offset = addr.checked_sub(0x801d0c00).ok_or_else(invalid)? as usize;
-    if sha256_hex(bytes(source, offset, 48)?) != PORTRAITS {
-        return Err(invalid());
-    }
-    Ok(offset)
-}
-
-fn portraits(parent: &mut Resource, source: &[u8], consumer: u32) -> Result<Vec<Record>> {
-    let master = parent.source == "BIN/ETC/SISYOU.EMI";
-    let offset = table(source, (consumer - 0x801d0c00) as usize, master)?;
-    let jal = (0x0c000000 | ((consumer >> 2) & 0x03ffffff)).to_le_bytes();
-    let calls: Vec<_> = source
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .enumerate()
-        .filter_map(|(i, v)| (*v == jal).then_some(0x801d0c00 + 4 * i as u32))
-        .collect();
-    if calls.is_empty() {
-        return Err(invalid());
-    }
-    for role in ["portrait", "interface"] {
-        tag(&mut parent.categories, role);
-    }
-    parent.kind = "interface-logic".into();
-    parent.storage = "interface-code-and-tables".into();
-    parent.decode = "partial-portrait-selection".into();
-    parent.evidence.push(format!(
-        "0x{consumer:08X}:forty-by-forty-eight-portrait-rectangle"
-    ));
-    let mut b = Builder::new(parent, source, CoordinateSpace::EntryPayload);
-    for selector in 0u8..12 {
-        let pos = offset + 4 * usize::from(selector);
-        let [u, v, x, y] = source[pos..pos + 4].try_into().unwrap();
-        let clut = ((480 + u16::from(y)) << 6) | u16::from(x >> 4);
-        let id = b.add(
-            "portrait-selection",
-            pos,
-            4,
-            format!("0x{consumer:08X}/portrait-{selector}"),
-        )?;
-        let r = b.record_mut(&id);
-        r.pack = "preservation-only".into();
-        r.evidence_status = "conditional".into();
-        r.categories = vec!["interface".into(), "portrait".into()];
-        if master && matches!(selector, 4 | 11) {
-            r.evidence.push(
-                "0x801D23BC:selector-4-changes-to-11-unless-0x80145024-low-seven-bits-are-5-or-12"
-                    .into(),
-            );
-        }
-        if selector == 0 && calls.contains(&0x801e63e0) {
-            r.evidence
-                .push("0x801E63DC,0x801E63E0:constant-selector-zero".into());
-        }
-        r.binding = Some(Box::new(Binding::Portrait {
-            selector,
-            uv: [u, v],
-            size: [40, 48],
-            page: 0x1e,
-            clut,
-            consumer,
-            calls: calls.clone(),
-        }));
-    }
-    Ok(b.finish())
 }
 
 pub(crate) struct Sprite {
@@ -288,17 +195,8 @@ pub(crate) fn records(parent: &mut Resource, source: &[u8]) -> Result<Vec<Record
         records.extend(sprites(parent, source)?);
         return Ok(records);
     }
-    let consumer = match parent.source.as_str() {
-        "BIN/ETC/BATE.EMI" => 0x801d3518,
-        "BIN/ETC/SHISU.EMI" => 0x801d44c0,
-        "BIN/ETC/SHOP.EMI" => 0x801d8fc0,
-        "BIN/ETC/SISYOU.EMI" => 0x801d23a0,
-        "BIN/ETC/START.EMI" | "BIN/ETC/STATUS.EMI" => 0x801dc4b8,
-        _ => return Ok(Vec::new()),
-    };
-    portraits(parent, source, consumer)
+    crate::portrait::records(parent, source)
 }
-
 fn target(
     record: &mut Record,
     resource: Option<&mut Resource>,
@@ -341,15 +239,21 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
                 } else {
                     source
                 };
-                let palette = resources
+                let mut palette = resources
                     .iter_mut()
                     .find(|a| a.source == palette_source && palette_contains(a, clut));
+                if source == "BIN/ETC/SISYOU.EMI"
+                    && clut >> 6 == 481
+                    && let Some(base) = palette.take()
+                {
+                    tag(&mut base.categories, "portrait");
+                }
                 target(
                     r,
                     palette,
                     "portrait",
                     "palette",
-                    "Physical 16-word subpalette if the selected row remains resident. START relies on earlier FIRST rows.",
+                    "START uses FIRST rows. SISYOU stages row 482 and inherits active row 481.",
                 );
                 target(
                     r,
@@ -362,7 +266,7 @@ pub(crate) fn associate(resources: &mut [Resource], records: &mut [Record]) -> R
                     r,
                     "portrait-state",
                     None,
-                    "Stored rectangles and call sites do not bound the live selector or the last VRAM writer.".into(),
+                    "Resolving the selector and last writer requires the archive requester and staging code.".into(),
                 );
             }
             Some(Binding::HudStrip { .. }) => {

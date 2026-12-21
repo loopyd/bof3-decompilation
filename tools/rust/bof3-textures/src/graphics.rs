@@ -53,6 +53,10 @@ pub enum Field {
     DragonIcon,
     DragonWidth,
     DragonHeight,
+    PortraitU,
+    PortraitV,
+    PortraitPalette,
+    PortraitRow,
 }
 
 impl Field {
@@ -60,6 +64,7 @@ impl Field {
         match self {
             Self::ActorProgram | Self::ActorDirection | Self::SceneClut => (1, 15, 0),
             Self::ActorMirror => (1, 16, 4),
+            Self::PortraitPalette => (1, 0xf0, 4),
             Self::MaskRed => (2, 31, 0),
             Self::MaskGreen => (2, 31 << 5, 5),
             Self::MaskBlue => (2, 31 << 10, 10),

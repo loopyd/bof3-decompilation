@@ -194,6 +194,7 @@ pub enum Binding {
         clut: u16,
         consumer: u32,
         calls: Vec<u32>,
+        wrapped_calls: Vec<u32>,
     },
     BossMode {
         mode: u8,

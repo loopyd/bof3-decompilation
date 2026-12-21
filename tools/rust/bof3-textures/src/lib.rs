@@ -51,6 +51,7 @@ pub mod palette;
 pub mod particle;
 pub mod party;
 pub mod png;
+pub mod portrait;
 pub mod preview;
 pub mod ranges;
 pub mod record;
