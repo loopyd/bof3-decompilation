@@ -73,6 +73,34 @@ regardless of the party row. For forms 3, 11 and 13, `MAGIC151` entry 3
 uses this rule at `0x801EF44C`. It still reads the party row to install
 the root at `0x801EF860`, then stages the palette at `0x801EF8A4`.
 
+## Encounter selection
+
+`encounter::Table::decode` reads eight nine-byte rows followed by eight
+0x88-byte classes. GAME at `0x801C6A7C` takes the low four random bits plus
+one and selects the first cumulative weight that covers the roll. If no
+row qualifies, it returns row zero. Empty tables put 255 in all eight
+positions there. AREA134 and AREA137 have stored rows beyond roll 16.
+
+`Table::ordinary` consumes one more random value per nonempty position
+and returns candidates in position order. GAME tests their locations and
+clearance before BATTLE compacts the survivors at `0x800ABC30`. A signed
+byte at `0x80146870` below eight requests BATTLE. Other values request
+BATTLE2. The enemy sprite still uses its AREA definition.
+
+`Table::scripted` takes the mode's explicit row and the 30 field entities
+in memory order. BATTLE at `0x800AC754` matches handler 7 and position,
+even when the activity byte is zero. A nonempty position reserves a
+destination even on a miss. A hit copies 0x74 bytes before setting bit
+0x40 on the host. `HostCopy::initial_entity` applies the resets and
+facing change up to the class load. Supply the facing byte installed at
+`0x801462EC`. The draw loop at `0x801E2170` skips inactive copies.
+
+The scenario state and call site identify the mode. SCENA05 tests two
+flags and SCENA15 uses the last byte of a ten-byte row. GAME maps the
+mode to its formation and disc request. BATTLE calls the mode initializer
+from `0x800B5108` and then uses the class dispatch table at `0x801EB298`
+for active actors. The same overlay can serve different fights.
+
 ## Resident programs and draw-state tables
 
 The original initializer at `SLUS_004.22@0x8014EBB8` sets the resident base to

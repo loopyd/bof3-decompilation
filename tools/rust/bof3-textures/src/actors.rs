@@ -515,7 +515,7 @@ impl Local {
     }
 
     fn bind(&self, r: &mut Record) {
-        if !self.owns(&r.parent) {
+        if !self.owns(&r.parent) && r.kind != "encounter-figure" {
             return;
         }
         let shadow = matches!(
@@ -527,6 +527,7 @@ impl Local {
         );
         let requested = match r.binding.as_deref() {
             Some(Binding::AreaActor { sprite_id, .. }) => Some(*sprite_id),
+            Some(Binding::Encounter { sprite_id, .. }) => *sprite_id,
             Some(Binding::AreaController {
                 selector: 23,
                 argument,
@@ -568,7 +569,11 @@ impl Local {
                         .and_then(|id| self.definitions.get(&id))
                         .is_some_and(|id| Some(id.as_str()) == target) =>
                 {
-                    "Requires a free slot, a passing guard and a matching first ID at 0x800E3804. A bypass leaves the slot unchanged."
+                    if r.kind == "encounter-figure" {
+                        "The first matching definition at 0x800E3804 supplies the ordinary battler or the copied host before later state changes."
+                    } else {
+                        "Requires a free slot, a passing guard and a matching first ID at 0x800E3804. A bypass leaves the slot unchanged."
+                    }
                 }
                 "animation" if target.is_some_and(|s| self.programs.contains(s)) => {
                     "Within the selected resident group, SLUS 0x8014D8A0 reads the relative halfword at twice the program selector."

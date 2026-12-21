@@ -22,7 +22,7 @@ pub mod dispatch;
 pub mod effect_dispatch;
 pub mod effect_resident;
 mod effects;
-mod encounter;
+pub mod encounter;
 pub mod environment;
 pub mod error;
 mod field;

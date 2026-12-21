@@ -568,6 +568,7 @@ pub(crate) fn annotate(
         resources,
         &cast,
         &mut result,
+        source,
     )?;
     result.extend(encounters);
     propagate(resources, records, &result)?;

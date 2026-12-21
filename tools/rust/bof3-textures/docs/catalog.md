@@ -1,6 +1,6 @@
 # Catalog records
 
-The index schema is `bof3.textures-index/v14`. Its `resources` array contains
+The index schema is `bof3.textures-index/v15`. Its `resources` array contains
 original files and EMI entries. Its `records` array addresses logical views
 inside those sources. Use [Find and edit graphics](graphics.md) for category
 and dependency queries. The `binding.kind` field on a record with a binding
@@ -97,6 +97,9 @@ EXE and default-name dependencies. Missing source captures remain unresolved.
 The field consumer establishes a conditional association. Use `battle_request`
 for BPLCHAR loads. Use `area-actor`, `encounter-formation` and
 `encounter-figure` for local actors, formation rows and battle templates.
+A `boss-call` records a reachable mode choice. Multiple choices can share
+one call address. `boss-mode` identifies the AREA, formation, request slot
+and overlay setup routine. See [encounter selection](source-paths.md#encounter-selection).
 
 Each `sprite-definition-table` resource has `sprite_definitions` metadata with
 `definitions` and `tail_bytes` counts. Its storage is

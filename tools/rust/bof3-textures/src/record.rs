@@ -181,6 +181,10 @@ pub enum Binding {
     },
     BossMode {
         mode: u8,
+        area: u16,
+        flags: u8,
+        facing: u8,
+        setup: u32,
         formation: u8,
         request_index: u8,
         slot: u16,
@@ -190,6 +194,9 @@ pub enum Binding {
         mode: u8,
         address: u32,
         selector: Option<u8>,
+        state: u8,
+        routine: u32,
+        condition: String,
     },
     AreaController {
         area: u16,

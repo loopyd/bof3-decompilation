@@ -1,7 +1,7 @@
 use crate::{Error, Result, catalog::Resource, object};
 use serde::{Deserialize, Serialize};
 
-const SCHEMA: &str = "bof3.graphics/v4";
+const SCHEMA: &str = "bof3.graphics/v5";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -16,6 +16,7 @@ pub enum Field {
     LookupMirror,
     AttachmentProgram,
     EffectProgram,
+    EncounterSprite,
     RingU,
     RingV,
 }
@@ -25,7 +26,7 @@ impl Field {
         match self {
             Self::ActorProgram | Self::ActorDirection => (1, 15, 0),
             Self::ActorMirror => (1, 16, 4),
-            Self::SpriteLookup => (2, u16::MAX, 0),
+            Self::SpriteLookup | Self::EncounterSprite => (2, u16::MAX, 0),
             _ => (1, 255, 0),
         }
     }

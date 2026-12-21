@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v14";
+pub const SCHEMA: &str = "bof3.textures-index/v15";
 pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -298,6 +298,7 @@ pub fn build_from(
     let mut definition_groups = BTreeMap::new();
     let mut resident_groups = BTreeMap::new();
     let mut party_dispatch = None;
+    let mut bosses = crate::boss::Overlays::default();
     let mut shared = crate::controller::Shared::default();
     let mut executable = None;
     let qualification = sources::qualification()?;
@@ -844,7 +845,7 @@ pub fn build_from(
                 crate::effect_resident::inspect(&mut resource, payload)?;
                 crate::effect_dispatch::check_boss(&resource, payload)?;
                 records.extend(crate::effects::primitives(&mut resource, payload)?);
-                records.extend(crate::boss::tables(&mut resource, payload)?);
+                records.extend(bosses.tables(&mut resource, payload)?);
                 crate::party::read(&mut resource, payload, &mut party_dispatch)?;
                 records.extend(crate::lookup::records(&mut resource, payload)?);
                 records.extend(crate::atlas::records(&mut resource, payload)?);
@@ -916,7 +917,7 @@ pub fn build_from(
     stream_family::annotate(&mut resources, &mut records);
     crate::battle::annotate(&mut resources, &mut records);
     crate::effects::annotate(&mut resources, &mut records);
-    crate::boss::associate(&mut resources, &mut records)?;
+    bosses.associate(&mut resources, &mut records, input.is_tree)?;
     annotate_area_requests(&mut resources)?;
     annotate_definition_groups(
         &mut resources,

@@ -161,13 +161,30 @@ apply this projection. Supply Whelp root 2, palette 0, palette origin
 selector 120, mode 2 and byte `+0x24` mask 4 clear. Omit the field to
 sample stored colors.
 
-For an enemy, follow a formation's `templates` to `encounter-figure`.
-In AREA003 row zero, rolls 1 and 2 can select template 3 in several
-positions. Each position has its own threshold. A null `normal_rolls`
-means the ordinary weighted roll cannot choose that row. For scripted
-battles, follow `boss-call` to `boss-mode` and check both the overlay
-request and the host area. A multipart figure can reuse the host's
-resident graphics across the transition.
+For an enemy, follow each position in the formation's `templates` to
+`encounter-figure`. A null `normal_rolls` excludes the row from the weighted
+roll. An ordinary row still has a separate roll and placement check for
+each occupied position.
+
+To change an enemy's appearance, edit an `encounter-sprite` selection in the
+AREA encounter table's `graphics.json`. Use a value from the same offset in
+`graphics.choices`. The replacement must use the same resident group, page,
+V base, color depth, lookup attributes and special battle flags. The
+palette can change. For example, changing AREA003 entry 10 at offset 366
+from 50 to 212 affects both uses of template 2 in row 7 and every other
+row using that template. Weights, positions, statistics and dispatch
+numbers stay fixed. To change the shared image, edit its linked texture
+or animation instead.
+
+For a scripted fight, follow `boss-call` to `boss-mode`, then
+`scripted-formation`, `encounter-template` and `host-actor`. Check
+`candidate-mode` for excluded routes. Edit the host's listed program,
+direction or mirror field to change its initial appearance. AREA024 mode
+1 uses positions 6 and 7. In entry 14, offsets 6250 and 6262 control
+the first host's program and mirror bit. The field actor also uses these
+values. Later battle callbacks can change the pose. Follow
+`replacement-of` for classes that reuse a live host's graphics.
+A missing host skips the copy and supplies no new sprite.
 
 In the battle resident bank at `0x800f0800`, group 0 supplies strike
 animations, group 1 supplies symbols and group 2 supplies dragon menu
