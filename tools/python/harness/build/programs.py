@@ -190,20 +190,29 @@ class ProgramSnapshot:
         self._initialize(root, describe_inputs(invocation), expected, pin_lookups)
 
     @classmethod
-    def from_inputs(cls, root: Path, inputs: dict) -> ProgramSnapshot:
+    def from_inputs(
+        cls, root: Path, inputs: dict, *, watch: PathWatch | None = None
+    ) -> ProgramSnapshot:
         """Observe a recipe inspected inside the compiler's actual bootstrap."""
         if not isinstance(inputs, dict) or set(inputs) != {"requests", "runtime_seeds"}:
             raise ValueError("compiler program input fields differ")
         snapshot = cls.__new__(cls)
-        snapshot._initialize(root, copy.deepcopy(inputs), None)
+        snapshot._initialize(root, copy.deepcopy(inputs), None, watch=watch)
         return snapshot
 
     def _initialize(
-        self, root: Path, inputs: dict, expected: dict | None, pin_lookups: bool = False
+        self,
+        root: Path,
+        inputs: dict,
+        expected: dict | None,
+        pin_lookups: bool = False,
+        *,
+        watch: PathWatch | None = None,
     ) -> None:
         self.root = root
         self._inputs = inputs
         self._watch: PathWatch | None = None
+        self._owns_watch = watch is None
         self._batch: LookupBatch | None = None
         self._stack = ExitStack()
         self._failed = False
@@ -246,7 +255,11 @@ class ProgramSnapshot:
             self._working_directories = {
                 Path(request["cwd"]) for request in self._description["requests"]
             }
-            self._watch = PathWatch(set(self._paths))
+            if watch is None:
+                self._watch = PathWatch(set(self._paths))
+            else:
+                watch.add_paths(set(self._paths))
+                self._watch = watch
             # A short compiler dispatch can retain its parent directories.
             # Long-lived snapshots release their descriptors between checks.
             if pin_lookups:
@@ -371,7 +384,7 @@ class ProgramSnapshot:
         try:
             self._stack.close()
         finally:
-            if self._watch is not None:
+            if self._owns_watch and self._watch is not None:
                 self._watch.close()
 
 

@@ -152,8 +152,8 @@ def _worker(request_path: Path) -> None:
     members = []
     with (
         acquire_writer(root),
-        ExitStack() as stack,
         closing(StatusPrograms(root)) as programs,
+        ExitStack() as stack,
     ):
         watch = stack.enter_context(closing(PathWatch({root / CONFIGURATION_PATH})))
         # The sandbox mounts a single read-only source view. Revalidate the
@@ -247,14 +247,18 @@ def _worker(request_path: Path) -> None:
                 source = _path(root, name)
                 images, inspection_programs, _ = _inspect_assembly_unit(root, name)
                 stack.enter_context(
-                    guard_prospective_programs(root, inspection_programs)
+                    guard_prospective_programs(
+                        root, inspection_programs, watch=programs.watch
+                    )
                 )
                 _merge_inputs(
                     captured_inputs, _assembler_dependencies(root, images, name, watch)
                 )
                 output = root / "out/prospective-support" / Path(name).with_suffix(".o")
                 program, arguments = compile_support(root, source, output)
-                stack.enter_context(guard_prospective_programs(root, [program]))
+                stack.enter_context(
+                    guard_prospective_programs(root, [program], watch=programs.watch)
+                )
                 for description in (*inspection_programs, program):
                     if description not in support_programs:
                         support_programs.append(description)

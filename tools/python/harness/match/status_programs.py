@@ -183,7 +183,7 @@ class StatusPrograms:
     def _capture(self, inputs: dict) -> dict:
         key = digest(inputs)
         if key not in self.snapshots:
-            snapshot = ProgramSnapshot.from_inputs(self.root, inputs)
+            snapshot = ProgramSnapshot.from_inputs(self.root, inputs, watch=self.watch)
             try:
                 description = snapshot.describe()
                 _supported(description)

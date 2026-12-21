@@ -3037,7 +3037,7 @@ def verify_prospective_view(
 
 
 @contextmanager
-def guard_prospective_programs(root, descriptions):
+def guard_prospective_programs(root, descriptions, *, watch=None):
     """Retain every recorded program lookup across the caller's freshness checks."""
     from harness.build.programs import ProgramSnapshot
 
@@ -3057,7 +3057,7 @@ def guard_prospective_programs(root, descriptions):
             key = json.dumps(inputs, sort_keys=True)
             if key not in snapshots:
                 current = stack.enter_context(
-                    closing(ProgramSnapshot.from_inputs(root, inputs))
+                    closing(ProgramSnapshot.from_inputs(root, inputs, watch=watch))
                 )
                 facts = program_facts([current.describe()], root, mapped_owners=True)
                 snapshots[key] = current, inputs, facts
