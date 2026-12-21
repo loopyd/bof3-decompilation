@@ -71,6 +71,36 @@ def literal_arguments(invocation: str) -> set[str]:
     return set()
 
 
+def _cast_arguments(invocation, replacement):
+    """Match a complete parenthesized pointer cast preserved as one operand."""
+    start = 2
+    depth = 0
+    for i, token in enumerate(invocation[2:], 2):
+        if token in {"(", "[", "{"}:
+            depth += 1
+        elif token in {")", "]", "}"} and depth:
+            depth -= 1
+            continue
+        if depth or token not in {",", ")"}:
+            continue
+        cast = invocation[start:i]
+        start = i + 1
+        if len(cast) != 7:
+            continue
+        name = cast[5]
+        if (
+            cast[:2] == ("(", "(")
+            and cast[2].isidentifier()
+            and cast[3:5] == ("*", ")")
+            and name.isidentifier()
+            and cast[6] == ")"
+            and invocation.count(name) == replacement.count(name) == 1
+        ):
+            pos = replacement.index(name)
+            if pos >= 6 and replacement[pos - 6 : pos + 3] == ("(", *cast, ")"):
+                yield name
+
+
 def _expanded_arguments(before, after):
     """Pair disjoint invocations with balanced expressions in the same context."""
     from collections import Counter
@@ -93,6 +123,7 @@ def _expanded_arguments(before, after):
         if not end or not stop:
             return set()
         replacement = after[j:stop]
+        matched.update(_cast_arguments(before[i:end], replacement))
         for name in literal_arguments(" ".join(before[i:end])):
             if replacement.count(name) == 1:
                 k = replacement.index(name)

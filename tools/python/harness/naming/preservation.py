@@ -468,6 +468,7 @@ def _discover_header_views(
     launcher,
     *,
     census_spellings=(),
+    census_addresses=(),
     previous=None,
 ):
     """Discover the complete affected union in two explicit isolated views."""
@@ -557,6 +558,7 @@ def _discover_header_views(
                 inputs,
                 previous=previous,
                 census_spellings=census_spellings,
+                census_addresses=census_addresses,
             )
             if census_spellings:
                 owners = {
@@ -1120,30 +1122,19 @@ def scan_rename_transaction(
         def read_field(path):
             return _observe(root, path, watch, inputs)
 
-        from harness.match.word_views import word_candidate
+        from harness.match.word_views import verify_word_group, word_candidate
 
-        group_owners = {scope[0] for scope in scopes}
+        mapped_owners = {name: set() for name in requested}
+        for target, rows in maps.items():
+            for row in rows:
+                if row.name in requested:
+                    mapped_owners[row.name].add(target)
         word_views = any(
-            word_candidate(
-                name,
-                address,
-                {
-                    target
-                    for target, rows in maps.items()
-                    if any(row.name == name for row in rows)
-                },
-                manifests,
-            )
-            for owner, address, name in scopes
+            word_candidate(name, address, mapped_owners[name], manifests)
+            for _, address, name in scopes
         )
-        if word_views and (
-            len(group_owners) != len(scopes)
-            or len({scope[1:] for scope in scopes}) != 1
-            or any((groups or {}).get(scope) != group_owners for scope in scopes)
-            or anchors
-            or coordinated
-        ):
-            raise ValueError("word views require a complete standalone group")
+        if word_views:
+            verify_word_group(scopes, groups or {}, anchors, coordinated)
         word_storage = {}
         isolated_fields = all(
             name == f"D_{address:08X}"
@@ -1908,7 +1899,7 @@ def scan_rename_transaction(
         if word_views:
             from harness.match.word_views import verify_word_owners
 
-            verify_word_owners(word_storage, maps, scopes[0][1], scopes[0][2])
+            verify_word_owners(word_storage, maps, scopes)
         # Compiling source cannot classify an original transfer outside every
         # reviewed range. Keep diagnostic scans and read-only anchors complete.
         for scope in scopes:
@@ -2418,6 +2409,8 @@ def scan_rename_transaction(
                 continue
             for source, unit in units.items():
                 owner = owners[source]
+                if word_views and owner != supplier:
+                    continue
                 for name in candidates.intersection(
                     chain(unit["mentions"], unit["expanded_mentions"])
                 ):
@@ -2631,7 +2624,7 @@ def scan_rename_transaction(
 
 
 def discover_prospective_headers(
-    root, before, after, *, data_spellings=(), inspection=None
+    root, before, after, *, data_spellings=(), data_addresses=(), inspection=None
 ):
     """Find complete header-dependent targets against checkout PRE and combined POST."""
     require_writer(root)
@@ -2673,6 +2666,7 @@ def discover_prospective_headers(
                 directory,
                 launcher,
                 census_spellings=tuple(sorted(set(data_spellings))),
+                census_addresses=tuple(sorted(set(data_addresses))),
                 previous=inspection,
             )
         )

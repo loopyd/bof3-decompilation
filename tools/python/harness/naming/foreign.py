@@ -795,13 +795,25 @@ def combined_calls(views):
     return bindings
 
 
-def _grouped_pointer_debt(rows, names, groups):
+def _grouped_pointer_debt(rows, names, groups, *, word_views=False):
     from .schema import ADDRESS_RE
 
     if len(rows) < 2 or any(len(entries) != 1 for entries in rows.values()):
         return False
-    first = next(iter(rows.values()))[0]
+    first = next(
+        (
+            entries[0]
+            for entries in rows.values()
+            if not entries[0]["old"].startswith("D_")
+        ),
+        None,
+    )
+    if first is None:
+        return False
     old, new = first["old"], first["new"]
+    accepted = [first]
+    if word_views:
+        accepted.append({**first, "old": f"D_{first['address']:08X}"})
     suffix = ADDRESS_RE.search(old)
     return (
         suffix is not None
@@ -810,8 +822,8 @@ def _grouped_pointer_debt(rows, names, groups):
         and suffix.end() == len(old)
         and all(
             groups.get(owner) == rows.keys()
-            and entries[0] == first
-            and names.get(owner) == [(old, new)]
+            and entries[0] in accepted
+            and names.get(owner) == [(entries[0]["old"], new)]
             for owner, entries in rows.items()
         )
     )
@@ -1014,7 +1026,9 @@ def verify_combined_edit(
         or len({row["new"] for row in data_intents}) != 1
         or (
             (grouped_debt or word_views)
-            and not _grouped_pointer_debt(data_rows, names, groups)
+            and not _grouped_pointer_debt(
+                data_rows, names, groups, word_views=word_views
+            )
         )
         or edits
         or planned.moves
@@ -1103,9 +1117,9 @@ def verify_combined_edit(
                 if (
                     (grouped_debt or word_views)
                     and owner not in data_rows
-                    and data_intents[0]["old"] in bindings
+                    and any(row["old"] in bindings for row in data_intents)
                 ):
-                    raise ValueError(f"unreviewed scratchpad pointer owner: {owner}")
+                    raise ValueError(f"unreviewed pointer owner: {owner}")
                 planned_bindings = load_target_bindings(
                     root,
                     post_manifests[owner],
@@ -1278,6 +1292,7 @@ def verify_combined_edit(
             planned.before,
             planned.after,
             data_spellings=spellings | prototype_names,
+            data_addresses=addresses if word_views else (),
             inspection=census["inspection"],
         )
         _stage("header_discovery", stage_start)
@@ -1441,6 +1456,13 @@ def verify_combined_edit(
                     | set(unit["dependency_mentions"])
                 )
                 expanded = set(unit["expanded_mentions"])
+                if word_views:
+                    from harness.domain.symbols import resolve_address_symbol
+
+                    for label in (direct | expanded) - spellings:
+                        raw = "D_" + label[4:] if label.startswith("DAT_") else label
+                        if resolve_address_symbol(raw) in addresses:
+                            raise ValueError(f"unreviewed word alias: {source} {label}")
                 if not (direct | expanded) & spellings:
                     continue
                 owner = unit["target"]

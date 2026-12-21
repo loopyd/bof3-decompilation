@@ -34,11 +34,27 @@ def missing_word_owners(plan, index):
     return (owners | mapped) - plan.group
 
 
-def verify_word_owners(storage, maps, address, spelling):
+def verify_word_group(scopes, groups, anchors, coordinated):
+    owners = {scope[0] for scope in scopes}
+    address = scopes[0][1]
+    names = {scope[2] for scope in scopes} - {f"D_{address:08X}"}
+    if (
+        len(owners) != len(scopes)
+        or len(names) != 1
+        or any(scope[1] != address or groups.get(scope) != owners for scope in scopes)
+        or anchors
+        or coordinated
+    ):
+        raise ValueError("word views require a complete standalone group")
+
+
+def verify_word_owners(storage, maps, scopes):
+    address = scopes[0][1]
+    spellings = {scope[2] for scope in scopes}
     owners = {
         owner
         for owner, rows in maps.items()
-        if any(row.name == spelling for row in rows)
+        if any(row.name in spellings or row.address == address for row in rows)
     }
     if owners != storage.keys():
         raise ValueError(
@@ -122,7 +138,7 @@ def word_view(manifest, layout, row, rows, bindings, read):
         if re.search(rf"\bextern\b[^;]*\b{re.escape(name)}\b[^;]*;", lexical):
             if word_declaration(text, name) != address:
                 raise ValueError(f"unverified word declaration: {path}")
-            declarations[path] = re.sub(rf"\b{re.escape(name)}\b", "@", lexical)
+            declarations[path] = re.sub(rf"\b{re.escape(name)}\b", "@", text)
         if path in manifest.headers:
             continue
         for record in parse_function_records(text, validate_progress=False):
