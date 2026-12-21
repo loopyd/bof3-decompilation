@@ -20,7 +20,7 @@ use crate::{
     sprite_bank, sprite_definition,
 };
 
-pub const SCHEMA: &str = "bof3.textures-package/v17";
+pub const SCHEMA: &str = "bof3.textures-package/v18";
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]

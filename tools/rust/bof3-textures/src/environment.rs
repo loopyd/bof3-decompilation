@@ -859,7 +859,7 @@ pub struct WallQuad {
     pub vertices: [[i16; 3]; 4],
 }
 
-fn wave(phase: usize) -> i32 {
+pub(crate) fn wave(phase: usize) -> i32 {
     let quarter = [0, 799, 1567, 2276, 2896, 3406, 3784, 4017, 4096];
     let v = quarter[if phase & 8 == 0 {
         phase & 7

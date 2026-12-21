@@ -123,31 +123,10 @@ pub fn sprite_frame(
         .roots
         .get(context.root)
         .ok_or_else(|| invalid("missing root"))?;
-    let image = root
-        .images
-        .get(context.image)
-        .ok_or_else(|| invalid("missing image"))?;
     let palette = root
         .palettes
         .get(context.palette)
         .ok_or_else(|| invalid("missing palette"))?;
-    let cell = root
-        .cells
-        .iter()
-        .find(|cell| cell.offset == context.cell_offset)
-        .ok_or_else(|| invalid("cell offset is not a declared cell in this root"))?;
-    let decoded = bank_image::decode(source, image.offset, image.end)?;
-    let texture = WordImage {
-        width: usize::from(image.width_words),
-        height: usize::from(image.height),
-        words: decoded
-            .bytes
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|bytes| u16::from_le_bytes(*bytes))
-            .collect(),
-    };
     let words = match context.palette_stage {
         None => palette.words,
         Some(PaletteStage::BattleStp) => {
@@ -170,6 +149,37 @@ pub fn sprite_frame(
             }
             crate::battle::DisplayPalette::project(&document)?.words
         }
+    };
+    sprite_cell(source, root, context, words)
+}
+
+pub(crate) fn sprite_cell(
+    source: &[u8],
+    root: &sprite_bank::Root,
+    context: &SpriteFrameContext,
+    words: [u16; 32],
+) -> Result<SourceFrame> {
+    let invalid = |reason: &str| Error::Invalid(format!("source-frame context: {reason}"));
+    let image = root
+        .images
+        .get(context.image)
+        .ok_or_else(|| invalid("missing image"))?;
+    let cell = root
+        .cells
+        .iter()
+        .find(|cell| cell.offset == context.cell_offset)
+        .ok_or_else(|| invalid("cell offset is not a declared cell in this root"))?;
+    let decoded = bank_image::decode(source, image.offset, image.end)?;
+    let texture = WordImage {
+        width: usize::from(image.width_words),
+        height: usize::from(image.height),
+        words: decoded
+            .bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|bytes| u16::from_le_bytes(*bytes))
+            .collect(),
     };
     let palette = WordImage {
         width: words.len(),

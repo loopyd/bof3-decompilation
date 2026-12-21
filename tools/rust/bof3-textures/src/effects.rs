@@ -101,7 +101,9 @@ pub(crate) fn dispatch(parent: &mut Resource, bytes: &[u8]) -> Result<Vec<Record
         .evidence
         .push("0x800ADFF4:effect-handler-pointer".into());
     tag(&mut parent.categories, "textured-effect");
+    crate::effect_packet::badges(parent, bytes)?;
     let mut builder = Builder::new(parent, bytes, CoordinateSpace::EntryPayload);
+    crate::effect_packet::badge_records(&mut builder, bytes)?;
     for index in 0..151u8 {
         let request = table.request(index)?;
         let slot = request.slot.unwrap_or(0xffff);
@@ -274,7 +276,7 @@ fn primitive_source(
             uv_bounds: (site == 0x80117fac).then_some([[224, 48], [255, 79]]),
         },
         Some(3 | 60 | 68 | 80 | 87 | 112) => {
-            let lower = matches!(number, Some(80 | 87 | 112)) || site == 0x801efd54;
+            let lower = matches!(number, Some(87)) || matches!(site, 0x801efd54 | 0x801eedbc);
             PrimitiveSource::Resident {
                 position: [960, if lower { 256 } else { 0 }],
                 bits: 4,
@@ -438,7 +440,7 @@ fn page_links(
                     record
                         .evidence
                         .push("MAGIC120#3@0x801EEDD4,0x801EEE08,0x801EEE38:palette-staging".into());
-                    "MAGIC120 sets STP on words 1..15 and 33..47 while staging row 506. It copies 17..31 unchanged. These loops skip the first word of each subpalette."
+                    "MAGIC120 sets STP on words 1..15 and 33..47 while staging row 506. It copies 17..31 unchanged and clears words 0, 16 and 32."
                 }
                 _ => {
                     "The upload covers the selected palette start. A variable X selector requires live state."
@@ -637,7 +639,8 @@ fn bind_primitives(resources: &mut [Resource], records: &mut [Record]) {
                     r,
                     "generated-texture",
                     None,
-                    "Needs live writes between the clear and the sprite draw.".into(),
+                    "Requires the active Rei bank, generator inputs and offscreen draw order."
+                        .into(),
                 );
             }
             PrimitiveSource::FramebufferCopy { .. } => {

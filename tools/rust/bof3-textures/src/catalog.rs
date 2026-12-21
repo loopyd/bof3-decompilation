@@ -17,7 +17,7 @@ use crate::{
     sprite_bank, sprite_definition, stream_family,
 };
 
-pub const SCHEMA: &str = "bof3.textures-index/v16";
+pub const SCHEMA: &str = "bof3.textures-index/v17";
 pub const MAX_INDEX_BYTES: u64 = 768 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -101,6 +101,28 @@ pub struct Dependency {
 }
 
 impl Dependency {
+    pub(crate) fn resolve(existing: &mut Vec<Self>, proven: Vec<Self>, owner: &str) -> Result<()> {
+        for d in existing.iter().filter(|d| d.status != "verified") {
+            if !proven.iter().any(|v| {
+                v.status == "verified"
+                    && v.target.is_some()
+                    && d.kind == v.kind
+                    && (d.target.is_none() || d.target == v.target)
+            }) {
+                return Err(Error::Invalid(format!(
+                    "{owner} lacks a verified {} branch for {:?}",
+                    d.kind, d.target
+                )));
+            }
+        }
+        existing.retain(|d| d.status == "verified");
+        existing.extend(proven);
+        existing
+            .sort_by(|a, b| (&a.kind, &a.target, &a.reason).cmp(&(&b.kind, &b.target, &b.reason)));
+        existing.dedup();
+        Ok(())
+    }
+
     pub(crate) fn verified(kind: &str, id: &str, reason: &str) -> Self {
         Self {
             kind: kind.into(),
@@ -218,6 +240,10 @@ pub fn interpretation_hash() -> String {
             include_str!("boss.rs"),
             include_str!("effects.rs"),
             include_str!("effect_dispatch.rs"),
+            include_str!("effect_packet.rs"),
+            include_str!("generated.rs"),
+            include_str!("effect_links.rs"),
+            include_str!("sampling.rs"),
             include_str!("effect_resident.rs"),
             include_str!("coverage.rs"),
             include_str!("runtime.rs"),
@@ -848,6 +874,10 @@ pub fn build_from(
                     form_table = Some(crate::battle_load::Forms::read(payload)?);
                 }
                 crate::effect_resident::inspect(&mut resource, payload)?;
+                crate::effect_packet::inspect(&mut resource, payload)?;
+                if resource.sha256 == crate::battle_resident::COMMON {
+                    crate::effect_packet::check_dispatch(payload)?;
+                }
                 crate::effect_dispatch::check_boss(&resource, payload)?;
                 records.extend(crate::effects::primitives(&mut resource, payload)?);
                 records.extend(bosses.tables(&mut resource, payload)?);
@@ -942,6 +972,7 @@ pub fn build_from(
         crate::effect_dispatch::associate(&mut resources, &mut records)?;
         crate::effect_resident::associate(&mut resources, &mut records)?;
         crate::scene::qualify_surfaces(&mut resources, &mut records)?;
+        crate::effect_links::associate(&mut resources, &mut records)?;
         crate::world::qualify(&mut resources)?;
     }
     Ok(Index {

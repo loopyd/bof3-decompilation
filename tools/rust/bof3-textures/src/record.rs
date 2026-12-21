@@ -145,6 +145,10 @@ pub enum Binding {
         opcode: u8,
         source: PrimitiveSource,
     },
+    EffectBadge {
+        index: u8,
+        uv: [u8; 2],
+    },
     ScreenRegion {
         selector: u8,
         uv: [u8; 2],
@@ -459,6 +463,7 @@ impl<'a> Builder<'a> {
             "effect-primitive" => {
                 "SLUS_004.22@0x8017A954..0x8017AB28:GPU-packet-constructors".into()
             }
+            "effect-badge" => "0x800AEA2C,0x800AEBC8:paired-FT4".into(),
             "encounter-figure" => "BIN/BATTLE/BATTLE.EMI#15@0x800ABEB4:class-sprite-key".into(),
             "encounter-formation" => {
                 "BIN/ETC/GAME.EMI#0@0x801C6178,0x801C6A7C:weighted-selection".into()

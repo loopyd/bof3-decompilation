@@ -1,7 +1,7 @@
 use crate::{Error, Result, catalog::Resource, object};
 use serde::{Deserialize, Serialize};
 
-const SCHEMA: &str = "bof3.graphics/v5";
+const SCHEMA: &str = "bof3.graphics/v6";
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -16,6 +16,16 @@ pub enum Field {
     LookupMirror,
     AttachmentProgram,
     EffectProgram,
+    EffectPaletteX,
+    MaskRed,
+    MaskGreen,
+    MaskBlue,
+    TileU,
+    TileV,
+    CopyX,
+    CopyY,
+    BadgeU,
+    BadgeV,
     EncounterSprite,
     RingU,
     RingV,
@@ -26,6 +36,9 @@ impl Field {
         match self {
             Self::ActorProgram | Self::ActorDirection => (1, 15, 0),
             Self::ActorMirror => (1, 16, 4),
+            Self::MaskRed => (2, 31, 0),
+            Self::MaskGreen => (2, 31 << 5, 5),
+            Self::MaskBlue => (2, 31 << 10, 10),
             Self::SpriteLookup | Self::EncounterSprite => (2, u16::MAX, 0),
             _ => (1, 255, 0),
         }
@@ -208,6 +221,11 @@ pub fn encode(resource: &Resource, original: &[u8], document: &Document) -> Resu
     }
     for (choice, edit) in resource.graphics.choices.iter().zip(&document.selections) {
         choice.write(&mut bytes, *edit)?;
+    }
+    if resource.kind == "battle-logic" {
+        for i in 0..9 {
+            crate::effect_packet::badge(&bytes, i, 8)?;
+        }
     }
     crate::party::write_actions(
         &resource.graphics.party_lists,

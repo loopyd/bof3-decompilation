@@ -135,7 +135,7 @@ replacement root. In `BPLD27A`, the former selectors belong to root 1
 For Rei, `MAGIC064` requests facing plus 56 on his ordinary root. Four
 temporary entities use facing plus 56, 56, 60 and 60 with palette selectors
 123, 125, 124 and 125. Slots 123 and 124 take root palettes zero and one.
-Slot 125 holds a generated white mask. After the transfer Rei uses the
+Slot 125 holds a generated mask, white in the original. After the transfer Rei uses the
 facing itself on the transformed root. The side and root ordinal determine
 which of the four replacement banks loads.
 
@@ -226,6 +226,50 @@ page, CLUT and draw conditions. For MAGIC120, edit the selected upload
 and [palette](palette-edit.md), then compare before, during and after
 the cast. The handler sets STP on words 1–15 and 33–47 in row 506.
 It copies words 17–31 directly and clears words 0, 16 and 32.
+
+Use the following fields in `graphics.json`. Keep each selection at its
+original offset. The selection value replaces the input to the draw.
+
+| Source | Field | Allowed values and shared uses |
+| --- | --- | --- |
+| MAGIC003 entry 3 | `effect-palette-x` | Choose 16, 32, 80 or 96 independently for the four wheel outcomes. |
+| MAGIC223 entry 3 | `effect-palette-x` | Command 224 accepts 0 or 16 across all four phases. Command 223 always uses 0. |
+| BATTLE entry 15 | `badge-u`, `badge-v` | U 0 or 64 accepts V 0, 8, 16 or 24. U 128 requires V 0. Check every linked spell and archive copy. |
+| MAGIC064 entry 3 | `mask-red`, `mask-green`, `mask-blue` | Set each channel from 0 to 31. Both masks share this color. The packer preserves the high bit and the transparent first entry. |
+| MAGIC064 entry 3 | `tile-u`, `tile-v` | U 0 or 88 and V 0 or 80 select the top left of an 80 by 72 tile. |
+| MAGIC109 entry 3 | `copy-x`, `copy-y` | Each of the four directions accepts X 92 or 228 and Y 92 or 168. The initial 4 by 4 copy keeps its original actor position. |
+
+The battle code draws each status badge as two adjacent pieces. Their
+combined width is 48 pixels. After the delay, the height grows from 1 to 8
+and holds through tick 27. The draw stops on tick 28. Follow the
+`effect-badge` record to its callers, upload and CLUT.
+
+### Inspect generated effects
+
+Use `generated::transformation` with the decoded Rei bank, its resource,
+the MAGIC064 code bytes and a `CastingActor`. The returned 192 by 256
+word image starts at VRAM (832,256). It assumes all four copies were
+submitted in their ordinary drawing state. Supply the allocated tint
+selectors when status bit 0x80 takes effect. The mask colors stay fixed
+under this tint. `generated::layers` returns the source rectangles, blend
+pages and intensities in submission order for even phases 0 through 128.
+Edit the bank or the generator inputs to change this page.
+
+For MAGIC109, call `generated::ScreenEffect::frame` with the code, tick
+and current buffer. Supply the initial direction of rotation from work
+byte 0x0B. A skipped or finished effect returns `None`. Apply each
+accepted `copy` to the same `Vram`, with intervening writes in GPU order.
+Use `Warp::quads` with the full US executable for the signed ring positions,
+UVs and intensities. Tick zero only seeds the page. At some radii a vertex
+can address one word past the current copy. Keep that word's earlier
+writer. The bottom of the source square can also extend past row 239
+of a buffer. Clipping the copy to the visible screen loses those words.
+
+Use `sampling::sample` to look up a texel in the supplied VRAM and
+palette state. It reports the source word and, for indexed pages, the
+index and staged color. A missing writer fails the lookup. These helpers
+describe inputs to GPU packets. A final blended screen image also depends
+on the other packets and the framebuffer at submission time.
 
 `procedural-effect` includes untextured
 draws. These have no local texture to replace. A missing local image alone

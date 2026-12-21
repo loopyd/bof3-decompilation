@@ -132,7 +132,7 @@ See [byte ranges](docs/byte-ranges.md) for coordinates, qualification and limits
 
 ## Catalog
 
-The index schema is `bof3.textures-index/v16`. A resource ID combines release,
+The index schema is `bof3.textures-index/v17`. A resource ID combines release,
 original path, and EMI slot or file locator. Equal hashes retain distinct original
 locations. Each physical resource has its byte offset, size, hash, kind, game categories,
 storage, decode and pack status, evidence, dependencies, known uses, and findings.
@@ -250,7 +250,7 @@ AREA024 index patch and its conditional palette source, with byte verification.
 [Edit a compressed sprite image](docs/bank-image-edit.md) covers a mode-2 index
 plane, a stored palette word, compression limits, and re-export.
 
-The manifest schema is `bof3.textures-package/v17`. The package includes qualified
+The manifest schema is `bof3.textures-package/v18`. The package includes qualified
 original snapshots, validated baseline snapshots, raw resources, its bound catalog,
 and coverage. A new original export uses the original snapshots as its baselines. A
 qualified raw upload also has `words.json` and indexed `indices-4.png` and
@@ -468,10 +468,11 @@ graph-type branches. The full catalog checks the texture and palette
 owners across both encodings. Later writes, camera placement and geometry
 can affect which pixels reach the display.
 
-The manifest's `graphics` path points to a `bof3.graphics/v5` document.
+The manifest's `graphics` path points to a `bof3.graphics/v6` document.
 Edit the available arrays in `graphics.json` and preserve offsets, order
 and record counts. The [actor and controller guide](docs/graphics.md#edit-an-area-selection)
-explains the allowed values for field selections. For `encounter-sprite`, boss host edits and `effect-program`,
+explains the allowed values for field selections. For encounter sprites, boss hosts, effect programs, palette selectors,
+generated textures and status badges,
 follow the [battle and effects guide](docs/graphics.md#battle-and-effects).
 AREA entries can hold object placements, mesh lists,
 shared quads, world markers and the AREA189 fade table. Geometry may live
