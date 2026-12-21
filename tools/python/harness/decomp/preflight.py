@@ -386,7 +386,7 @@ def _build_preflight(
 
 
 def _request_for_source(
-    root: Path, source: Path, address: int, manifest: TargetManifest
+    root: Path, source: Path, address: int, manifest: TargetManifest, *, bindings=None
 ) -> AsmDiffRequest:
     return AsmDiffRequest(
         source_path=source,
@@ -394,6 +394,7 @@ def _request_for_source(
         binary_path=root / manifest.binary,
         load_address=manifest.load_address,
         output_root=root / OUT_ROOT / "matching",
+        canonical_bindings=bindings,
         section_placements=manifest.section_placements.get(address, ()),
         manifests={manifest.id.value: manifest},
         diagnostics=True,

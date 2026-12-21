@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Callable
+from functools import cache
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -13,6 +15,7 @@ from harness.domain.functions import collect_lift_metadata
 from harness.domain.ids import parse_function_id
 from harness.domain.layout import SplatBoundary, parse_splat_layout
 from harness.domain.manifests import TargetManifest
+from harness.domain.symbols import load_target_bindings
 from harness.domain.tags import SOURCE_TAG_RE, parse_behavior_tag, parse_progress_tags
 from harness.common.io import repo_layout
 from harness.match._asm_resolve import object_path_for_source
@@ -197,7 +200,12 @@ def _compare_units(
     manifest: TargetManifest,
     records: list[dict],
     boundaries: dict[int, SplatBoundary],
+    manifests: dict[str, TargetManifest] | None,
 ) -> None:
+    @cache
+    def bindings() -> dict[str, int]:
+        return load_target_bindings(root, manifest, manifests=manifests)
+
     units = defaultdict(list)
     for record in records:
         units[record["source"]].append(record)
@@ -205,14 +213,18 @@ def _compare_units(
     _precompile(root, manifest, ordinary, boundaries)
     for source, unit in units.items():
         if len(unit) == 1:
-            _compare(root, manifest, unit[0], boundaries)
+            _compare(root, manifest, unit[0], boundaries, bindings)
             continue
         try:
             if any(row["findings"] or row["address"] is None for row in unit):
                 raise ValueError("group contains invalid member metadata")
             requests = [
                 _request_for_source(
-                    root, root / source, int(row["address"], 16), manifest
+                    root,
+                    root / source,
+                    int(row["address"], 16),
+                    manifest,
+                    bindings=bindings(),
                 )
                 for row in unit
             ]
@@ -230,7 +242,12 @@ def _compare_units(
             continue
         for record in unit:
             _compare(
-                root, manifest, record, boundaries, results[int(record["address"], 16)]
+                root,
+                manifest,
+                record,
+                boundaries,
+                bindings,
+                results[int(record["address"], 16)],
             )
 
 
@@ -239,6 +256,7 @@ def _compare(
     manifest: TargetManifest,
     record: dict,
     boundaries: dict[int, SplatBoundary],
+    bindings: Callable[[], dict[str, int]],
     result: dict | None = None,
 ) -> None:
     if record["findings"] or record["address"] is None:
@@ -265,7 +283,7 @@ def _compare(
     try:
         if result is None:
             request = _request_for_source(
-                root, root / record["source"], address, manifest
+                root, root / record["source"], address, manifest, bindings=bindings()
             )
             result = run_asm_diff_one(request, layout=repo_layout(root))
     except ProcessCleanupError:
@@ -382,7 +400,7 @@ def report(
             if len(boundaries) != len(layout.boundaries):
                 raise ValueError("reviewed layout has duplicate boundary addresses")
             before = target_fingerprint(root, manifest)
-            _compare_units(root, manifest, records, boundaries)
+            _compare_units(root, manifest, records, boundaries, manifests)
             changed = target_fingerprint(root, manifest) != before
             for record in records:
                 if changed:
