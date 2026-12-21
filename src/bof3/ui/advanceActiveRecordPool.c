@@ -20,7 +20,6 @@
 void advanceActiveRecordPool(u8 row_index) {
   u8* base;
   s32 limit;
-  s32 scaled;
   u32 counter;
   s32 count;
   s32 step;
@@ -28,9 +27,9 @@ void advanceActiveRecordPool(u8 row_index) {
 
   base = (u8*)&weightedTickCounter;
   limit = *(s8*)base;
-  scaled = row_index * 4;
-  if (scaled < limit) {
-    counter = *(u32*)(base - 0x596);
+  if (row_index * 4 < limit) {
+    base -= 0x596;
+    counter = *(u32*)base;
     if (counter - recordRemoveSnapshot >= 21) {
       recordRemoveSnapshot = counter - 20;
     }
@@ -38,7 +37,7 @@ void advanceActiveRecordPool(u8 row_index) {
       return;
     }
     count = (counter - recordAddSnapshot) / 10;
-    step = ((limit - scaled) >> 2) + 1;
+    step = ((limit - row_index * 4) >> 2) + 1;
     if (step < count) {
       count = step;
     }
