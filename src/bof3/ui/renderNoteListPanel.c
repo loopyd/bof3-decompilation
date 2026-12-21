@@ -86,13 +86,13 @@ extern int sprintf(char* buffer, const char* format, ...);
  *           zero entry emits nothing; every other entry is one ability kind:
  *           the icon func_801660DC returns and the 20-byte ability object
  *           abilityRecordTable[kind] reach func_801AF930 at (x+7, y+0x1A or y+0x18).
- *           The row the +0x0A byte plus the walk index selects is emitted
- *           twice - a shadow emission with shade 7 and flag 1 at 0x1A below the
- *           row origin, then its own emission at 0x18 with shade 2 when it
- *           matches the +0x0C byte plus the window offset - while a row that
- *           matches only the +0x0B byte plus the window offset takes just the
- *           shadow emission and a row matching neither is emitted once at 0x1A
- *           with shade 0 and flag 0; the window offset is zero when the high
+ *           A row whose +0x0A byte plus the walk index matches either the
+ *           +0x0B or the +0x0C byte plus the window offset is emitted twice - a
+ *           shadow emission with shade 7 and flag 1 at 0x1A below the row
+ *           origin, then its own emission at 0x18 with flag 0 and shade 2 when
+ *           the match is the +0x0C byte plus the offset or 0 otherwise - while
+ *           a row matching neither is emitted once at 0x1A with shade 0 and
+ *           flag 0; the window offset is zero when the high
  *           nibble of the +0x0D byte is 0xF and the visible row count
  *           otherwise. The 0x99 by 0x14 strip at (x+3, y+3) and the 0x99 by 8
  *           strip at (x+3, y+0x92) follow with the +0x09 byte as shade and the
@@ -119,26 +119,27 @@ extern int sprintf(char* buffer, const char* format, ...);
 void renderNoteListPanel(PanelTask* task) {
   ShopNoteListTask* view;
   u8* base;
+  u8* tableBase;
   u8* rows;
   u8 row;
   u8 rowCount;
   u16 rowY;
-  u32 offset;
+  u8 offset;
   u8 i;
   u32 icon;
   u8* entry;
   u8 sel;
   u8 shade;
   u32 len;
+  s32 xOffset;
 
   view = (ShopNoteListTask*)task;
-  base = &clutBank;
+  tableBase = &clutBank;
   drawFramedTexturedPanel((u16)(view->x + 3), (u16)(view->y + 3), 0x99, 0x9A, 0,
-                base[0]);
+                tableBase[0]);
   offset = (u8)func_801AFD10(&view->unk_0A, &row, &rowCount,
                              (u16*)&view->unk_0D);
-  base = base + 0xB1A;
-  rows = base + offset;
+  rows = &clutBank + 0xB1A + offset;
   rowY = view->y + (s8)row;
   i = 0;
   while ((u8)i < rowCount + 9) {
@@ -158,8 +159,8 @@ void renderNoteListPanel(PanelTask* task) {
                       entry, entry[0xE], 0);
       }
     }
-    i++;
     rows++;
+    i++;
     rowY += 0xD;
   }
 
@@ -170,7 +171,8 @@ void renderNoteListPanel(PanelTask* task) {
                 view->unk_09, base[0]);
 
   len = (u8)func_801AF20C(D_801E5D1C);
-  drawEncodedTextAt((s16)(view->x - (len * 4 - 0x4E)), (s16)(view->y + 7), 0, 0x10,
+  xOffset = (s32)(len * 4) - 0x4E;
+  drawEncodedTextAt((s16)(view->x - xOffset), (s16)(view->y + 7), 0, 0x10,
                 (u32)D_801E5D1C);
   sprintf((char*)D_80145AD4, D_801D0E7C, (u8)func_801664A0(0, 0xFF, 0), 0x80);
   drawGlyphString((s16)(view->x + 0x55), (s16)(view->y + 0x92), 0, D_80145AD4);
@@ -190,25 +192,25 @@ void renderNoteListPanel(PanelTask* task) {
     i++;
   } while (i < 0xF);
 
-  i = 0;
   func_801AF2A0((s16)(view->x + 0x90), (s16)(view->y + 0x18), 0x16, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(view->x + 0x90), (s16)(view->y + (i + 5) * 8), 0x17,
                   1);
     i++;
   } while (i < 0xC);
 
-  i = 0;
   func_801AF2A0((s16)(view->x + 0x90), (s16)(view->y + 0x88), 0x18, 1);
   func_801AF2A0((s16)view->x, (s16)(view->y + 0x90), 0x19, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(view->x + (i + 1) * 8), (s16)(view->y + 0x90), 0x1A,
                   1);
     i++;
   } while (i < 9);
 
-  i = 0;
   func_801AF2A0((s16)(view->x + 0x50), (s16)(view->y + 0x90), 0x1B, 1);
+  i = 0;
   do {
     func_801AF2A0((s16)(view->x + (i + 0xB) * 8), (s16)(view->y + 0x90), 0x1C,
                   1);
