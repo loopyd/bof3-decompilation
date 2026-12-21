@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 extern u8 D_80143BB0;
 extern u16 D_80146258;
 /* Work record published through the scratchpad pointer cell at 0x1F800044. The

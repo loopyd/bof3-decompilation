@@ -1,3 +1,13 @@
+scratchpadVectors = 0x1F800014;
+scratchpadEdgeYState = 0x1F800016;
+scratchpadEdgeZState = 0x1F800018;
+scratchpadMidYState = 0x1F80001E;
+scratchpadBandYState = 0x1F800026;
+scratchpadFarXState = 0x1F80002C;
+scratchpadFarYState = 0x1F80002E;
+sharedPositionXState = 0x80145EC4;
+sharedPositionYState = 0x80145EC8;
+linkGridPrimitive = 0x80155A08;
 callDrawStepTable = 0x801F2C04;
 stateTablesStampInside = 0x801F2C48;
 advanceOrientedProximityCue = 0x801F2DF4;

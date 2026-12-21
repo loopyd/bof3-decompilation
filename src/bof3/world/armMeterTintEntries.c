@@ -23,11 +23,11 @@ typedef struct Area12114FrontEndRecord {
   u8 pad_0B[0x69]; /* 0x0B - 0x73 */
 } Area12114FrontEndRecord;
 /* @source 0x80143FC8 @kind table */
-extern Area12114FrontEndRecord recordTable[];
+extern Area12114FrontEndRecord recordTable[]; /* @source 0x80143FC8 */
 
 void releaseBoundObject(u8* arg0);
 u32 querySharedSelector(u32 arg0);
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 void publishMeterPosition(
     void);
 

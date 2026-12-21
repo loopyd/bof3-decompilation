@@ -40,8 +40,8 @@ void renderProjectedDotTile(
 /* 0x801783C8 and 0x801782FC - the main executable's angle pair. Both take the
  * record angle halfword and return the 0x10000-scaled offset the states scale
  * and add to the emitter origin. */
-s32 mathCosineFixed(u16 angle);
-s32 mathSineFixed(u16 angle);
+s32 mathCosineFixed(u16 angle); /* @source 0x801783C8 */
+s32 mathSineFixed(u16 angle); /* @source 0x801782FC */
 
 /* @source 0x801F36B0
  * @behavior Per-frame sweep of the 0x100 entries of the 0x1C-byte-stride effect

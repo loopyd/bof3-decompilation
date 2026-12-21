@@ -40,7 +40,7 @@ extern volatile u8 D_801F503C[];
 extern volatile u32 D_801F5080[];
 
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F37B8
  * @behavior Overlay draw routine of the payload, called from three of its

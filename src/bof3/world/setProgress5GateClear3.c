@@ -2,9 +2,9 @@
 
 extern s8 areaMode; /* @source 0x801490C7 @kind unknown */
 extern u16 areaStatusCode; /* @source 0x801490A8 @kind unknown */
-extern u8 uiMode;
-extern u8 fairyProgress;
-extern u8 fairySlotIndexState;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
 /* @source 0x801F3BCC
  * @behavior Overlay state setter: stores 0xFFFF into the shared status halfword

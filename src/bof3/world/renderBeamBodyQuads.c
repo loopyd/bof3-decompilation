@@ -6,8 +6,8 @@
  * divide out. The first of the pair feeds the vertex x offset and the second
  * the vertex y offset, the assignment the exact sibling renderBeamRotatedBody
  * of this overlay and the beam quad emitter of world04 area168 keep. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* @source 0x801F3618
  * @behavior Overlay beam body drawer: it emits the two translucent gouraud

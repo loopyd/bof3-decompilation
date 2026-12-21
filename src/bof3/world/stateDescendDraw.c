@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x801454F2 @kind unknown */
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 
 void drawMaskedMarkerLayers(s16 arg0, s16 arg1);
 

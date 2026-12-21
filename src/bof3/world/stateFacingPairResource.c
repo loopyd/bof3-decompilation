@@ -34,7 +34,7 @@ extern u16 D_801F54E4[][2];
 extern u8 D_801F54F4[][2];
 
 void applyMainLookupRecord(u16 entry);
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 void func_8014D290(void);
 
 /* @source 0x801F4264

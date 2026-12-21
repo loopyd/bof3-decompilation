@@ -15,7 +15,7 @@ s32 stateStatesRenderActive(void);
 
 /* Same-binary cue dispatcher at 0x8015DF18, which the generated
  * undefined_funcs_auto file of this target binds for comparison. */
-extern void queueFrontendCue(u32 cue);
+extern void queueFrontendCue(u32 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F2D40
  * @behavior Step 2 of the run this overlay dispatches through the handler

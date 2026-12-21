@@ -34,9 +34,9 @@ extern u8* publishedWorkRecordState;
  * bases stay their own symbol.
  * @source 0x80181B94 @kind table
  */
-extern s32 routeOffsetXTable[];
+extern s32 routeOffsetXTable[]; /* @source 0x80181B94 */
 /* @source 0x80181B98 @kind table */
-extern s32 routeOffsetYTable[];
+extern s32 routeOffsetYTable[]; /* @source 0x80181B98 */
 
 /* Slot view of the shared work-record array: the byte at 0x80146890 is field
  * 0x08 of the 0x98-byte work record, the route byte the facing tables are
@@ -52,7 +52,7 @@ typedef struct Area12114SlotView {
 } Area12114SlotView;
 
 /* @source 0x80146890 @kind data */
-extern Area12114SlotView workRecordRouteTable[];
+extern Area12114SlotView workRecordRouteTable[]; /* @source 0x80146890 */
 
 s32 slotRotatingUntilHolds(
     s32 x, s32 y, u8 slot);

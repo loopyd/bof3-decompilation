@@ -5,7 +5,7 @@ void stateClearRecordClaims(void);
 /* Cue submission of the main executable, outside this overlay's payload: takes
  * the cue id in $a0 and returns nothing. This target's generated
  * undefined_funcs_auto.txt binds the address. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Shared published work-pointer cell: the original re-materialises the cell
  * address and reloads the pointer for each of the two access groups below. The

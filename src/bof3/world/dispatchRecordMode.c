@@ -18,7 +18,7 @@ extern u8 D_801F4D94[];
 /* Shared front-end helpers of the main executable, outside this payload; this
  * target's generated undefined_funcs_auto.txt binds their addresses, so the raw
  * names stay and no map row is owed. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_801C16B8(void);
 
 /* In-payload run emitter of this target at 0x801F4300. */

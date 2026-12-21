@@ -1,6 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
+
 /* A projected screen pair of the shared 4-byte cells this overlay fills through
  * func_801AFF04. The original copies each pair as a 4-byte word block with
  * lwl/lwr and swl/swr, the form this compiler emits for a 4-byte aggregate of

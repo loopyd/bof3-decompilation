@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801468BC @kind unknown */
-extern s32 scenarioBandBoundTable[];
+extern s32 scenarioBandBoundTable[]; /* @source 0x801468BC */
 /* @source 0x801468C0 @kind unknown */
 extern s32 D_801468C0[];
 

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 /* @source 0x80145AA8 @kind unknown */
-extern u16 GAME_FRONT_PAD_STATE;
+extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 /* @source 0x80145AB8 @kind unknown */
 extern u16 D_80145AB8;
 /* @source 0x80146258 @kind unknown */
@@ -11,7 +11,7 @@ extern u8 D_80143BB0;
 
 /* Sound-cue dispatcher of the main executable, outside this overlay's
  * payload. */
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F5578
  * @behavior Returns one when the halfwords at 0x80145AA8 and 0x80145AB8 share

@@ -3,7 +3,7 @@
 /* @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
 /* @source 0x80146871 @kind unknown */
-extern u8 sharedFrontFlagState;
+extern u8 sharedFrontFlagState; /* @source 0x80146871 */
 /* @source 0x80145E9A @kind unknown */
 extern u8 D_80145E9A;
 /* @source 0x80145E9B @kind unknown */

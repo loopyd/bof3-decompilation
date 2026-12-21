@@ -15,7 +15,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
 
 /* Sound-cue dispatcher of the main executable, outside this overlay payload. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* Overlay draw routine of this payload at 0x801F31AC, lifted at
  * src/bof3/world/renderTexturedCellQuads.c. Its one argument is a signed byte

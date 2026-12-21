@@ -3,7 +3,7 @@
 /* @source 0x1F800044 @kind unknown */
 extern u8* scratchpadWorkRecord;
 /* @source 0x801454F2 @kind unknown */
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x80146258 @kind unknown */

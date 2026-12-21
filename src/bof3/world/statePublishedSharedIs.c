@@ -7,7 +7,7 @@ extern u16* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 /* Shared main-exe byte-result query. Every reviewed call site masks the result
  * with `andi v0,v0,0xFF` before testing it, so the return is declared word-wide
  * and the caller applies the byte extension. */
-u32 querySharedSelector(u32 arg0);
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
 
 /* @source 0x801F4304
  * @behavior Overlay handler: queries the shared byte-result selector

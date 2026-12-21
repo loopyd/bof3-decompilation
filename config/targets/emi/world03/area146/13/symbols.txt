@@ -1,4 +1,10 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+fairySlotIndexState = 0x801448ED;
+publishedWorkRecordState = 0x80146250;
+sampleMapHeight = 0x8015477C;
 startFrontendSession = 0x8015C088;
+submitBattleRecord = 0x80196718;
 resolveFrontSelection = 0x8019FA28;
 requestFrontSelectorContext = 0x801F2C04;
 stateClearWorkSubmit = 0x801F2C34;

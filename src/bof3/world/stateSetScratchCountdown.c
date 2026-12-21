@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 workRecordTable[];
+extern u8 workRecordTable[]; /* @source 0x80146888 */
 
 /* @source 0x801F31FC
  * @behavior Saves the work pointer at scratchpad cell 0x1F800044 and publishes

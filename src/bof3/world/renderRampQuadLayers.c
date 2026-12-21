@@ -3,6 +3,8 @@
 
 #include <stdlib.h>
 
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
+
 /* Scratchpad vector deck at 0x1F800014: the four quad corners the inner loop
  * builds and the per-layer center projection. The four vx halfwords are
  * written through this symbol base while the vy and vz lanes are stored

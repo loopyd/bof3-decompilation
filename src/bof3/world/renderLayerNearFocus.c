@@ -24,7 +24,7 @@ extern u32 D_80143E6C;
 
 /* Shared map row byte at 0x80104001, the vertical bound the entry clamp tests.
  * @source 0x80104001 @kind unknown */
-extern u8 mapHeightState;
+extern u8 mapHeightState; /* @source 0x80104001 */
 
 /* Shared overlay-focus halfwords at 0x8014930A/0x8014930E, the point the work
  * record halfwords 0x36/0x3A are compared against.
@@ -37,7 +37,7 @@ extern s16 D_8014930E;
  * original keeps their base in a saved register and writes the halfword lanes
  * through fixed addresses.
  * @source 0x1F800014 @kind data */
-extern SVECTOR scratchpadVectors[];
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 */
 
 /* Local helper at 0x80155560: stamps the texture window of the primitive from
  * its command word and layer index. */

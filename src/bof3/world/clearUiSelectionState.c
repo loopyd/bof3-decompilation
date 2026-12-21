@@ -1,10 +1,10 @@
 #include "bof3/bof3.h"
 
 extern u8 uiMode;
-extern u8 fairyProgress;
-extern u8 fairySlotIndexState;
+extern u8 fairyProgress; /* @source 0x801448EC */
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
-void releaseFrontendOverlay(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 /* @source 0x801F2F1C
  * @behavior Calls the shared overlay release helper at 0x8015C058 and then

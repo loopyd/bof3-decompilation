@@ -5,7 +5,7 @@ extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 /* Shared main-executable resource request helper; the sibling world, boss and
  * plchar lifts declared the same prototype and passed a resource id.
  */
-extern void selectActiveWorkSequence(u32 flag);
+extern void selectActiveWorkSequence(u32 flag); /* @source 0x8014D6B8 */
 
 /* @source 0x801F3A24
  * @behavior Entry 0 of this overlay's handler pointer run at 0x801F4A30, whose

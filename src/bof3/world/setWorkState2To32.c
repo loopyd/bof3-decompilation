@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 
 void drawMarkerSpriteLayers(
     s16 arg0, s16 arg1);

@@ -11,7 +11,7 @@ extern u8 *D_1F800044;
  * and whose byte 0x01 it seeds when the scratch work record is released.
  * @source 0x80148210 @kind unknown
  */
-extern u16 *workCounterRecordState;
+extern u16 *workCounterRecordState; /* @source 0x80148210 */
 
 /* Shared resident mover at 0x801B0DFC: it advances the work record by the step
  * word this step leaves in the argument register and consumes no result. */
@@ -21,7 +21,7 @@ void func_801B0DFC(void);
 s32 func_80154F28(s32 x, s32 y);
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F3F18
  * @behavior Overlay per-frame step of the scratch work record published through

@@ -6,7 +6,7 @@ void func_801AFE18(void* arg0);
 
 /* 0x8015477C — shared helper over the word pair passed as (x, y); this overlay
  * publishes its result as a 0x10000-scaled record word. */
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* 0x801F2FC4 — this overlay's per-record emitter: it builds one translucent
  * sprite quad from the intensity byte at +0x03, the angle halfword at +0x04 and

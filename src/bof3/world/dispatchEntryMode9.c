@@ -15,17 +15,17 @@ extern u16 D_8014625A; /* @source 0x8014625A @kind data */
 extern u8 D_8014832E; /* @source 0x8014832E @kind data */
 extern u8 g_ScenarioProgress; /* @source 0x80146864 @kind data */
 
-void startFrontendAction(s32 action_id);
-void clearSharedFlagBit(void* flag_bank, u8 bit_index);
-void releaseFrontendOverlay(void);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void func_801C16B8(void);
 void func_801636A0(u32 arg0, u32 arg1);
 u32 func_80163EA0(void);
 void func_80161B24(u8 selection_id, s32 cue_level, s32 cue_shape);
-void setFrontLocalMode(u16 local_mode);
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC */
 
 /* @source 0x801F2D0C
  * @behavior Steps the shared front-end entry byte fairyProgress through this

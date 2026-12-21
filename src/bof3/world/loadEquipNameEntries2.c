@@ -2,11 +2,11 @@
 
 /* Shared mode byte of the front-end sequence: read as a signed byte by the
  * switch and reloaded as an unsigned byte for the increment. */
-extern u8 fairyProgress[];
+extern u8 fairyProgress[]; /* @source 0x801448EC */
 
 /* Shared scroll pair probed through readMapCellCode. */
-extern s16 sharedScrollXState[];
-extern s16 sharedScrollYState;
+extern s16 sharedScrollXState[]; /* @source 0x80145EC6 */
+extern s16 sharedScrollYState; /* @source 0x80145ECA */
 
 /* Shared key halfword compared against the first halfword of each stride-0x20
  * record in the table at 0x801F5338. */
@@ -15,7 +15,7 @@ extern u16 D_80143F10;
 /* Stride-0x20 record table of this target's trailing data blob and the signed
  * column byte selecting one halfword of the matched record. */
 extern u16 D_801F5338[];
-extern s8 scenarioState;
+extern s8 scenarioState; /* @source 0x80146870 */
 
 /* Five code bytes selecting the entry-name records; 0xFF terminates early. */
 extern u8 D_801F5419[];
@@ -23,22 +23,22 @@ extern u8 D_801F5419[];
 extern u8 D_801F5420[];
 
 /* Shared flag byte per code selecting the copy arm over the fill arm. */
-extern u8 entryAvailabilityTable[];
+extern u8 entryAvailabilityTable[]; /* @source 0x80144FE4 */
 
 /* Shared name-record buffer and per-record terminator byte. */
-extern u8 itemNameStrings[];
-extern u8 itemNameTerminator[];
+extern u8 itemNameStrings[]; /* @source 0x801490D8 */
+extern u8 itemNameTerminator[]; /* @source 0x801490E4 */
 
 /* Shared phase byte and companion state bytes. */
 extern u8 D_80143BB0;
-extern u8 uiMode;
-extern u8 fairySlotIndexState;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairySlotIndexState; /* @source 0x801448ED */
 
 extern s32 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
-void startFrontendAction(s32 arg0);
-u8* getEquipRecordBase(s32 arg0, u8 arg1);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
 
 /* @source 0x801F2C38
  * @behavior Steers the overlay through the shared mode byte 0x801448EC. While

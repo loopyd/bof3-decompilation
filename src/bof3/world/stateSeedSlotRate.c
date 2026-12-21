@@ -13,13 +13,13 @@ extern u8 publishedSlotIndexState; /* @source 0x1F800001 @kind data */
  * same unsigned 0x286BCA1B multiply and three-bit shift.
  * @source 0x80146884 @kind data
  */
-extern u8* workRecordCursorState;
+extern u8* workRecordCursorState; /* @source 0x80146884 */
 
 /* Base of the shared 0x98-byte work-record table the slot index is derived
  * against.
  * @source 0x80147A58 @kind table
  */
-extern u8 selectedWorkRecordTable[];
+extern u8 selectedWorkRecordTable[]; /* @source 0x80147A58 */
 
 /* Sixteen-byte slot entry table based at 0x80147CB9: the selected row holds
  * the cleared byte at +0, the signed step byte at +1 and the frame budget
@@ -34,7 +34,7 @@ extern u8 D_80147CB9[][16];
  * handler sets.
  * @source 0x80148210 @kind data
  */
-extern u8* workCounterRecordState;
+extern u8* workCounterRecordState; /* @source 0x80148210 */
 
 /* @source 0x801F3CE4
  * @behavior Second entry of the overlay code-pointer run at 0x801F5C20, which

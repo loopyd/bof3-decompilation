@@ -6,12 +6,12 @@
  * out. The first sample feeds the vertex y offset and the second the vertex x
  * offset, which is the same assignment the exact sibling renderTintedDiscRing
  * keeps for its ring of wedges. */
-s32 mathSineFixed(s32 angle);
-s32 mathCosineFixed(s32 angle);
+s32 mathSineFixed(s32 angle); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 angle); /* @source 0x801783C8 */
 
 /* Shared three-vertex primitive seed helper at 0x8017A97C, called on the fresh
  * cursor primitive of every wedge before the semi-transparency arm. */
-void seedTrianglePrimitive(void* primitive);
+void seedTrianglePrimitive(void* primitive); /* @source 0x8017A97C */
 
 /* @source 0x801F34C8
  * @behavior Emits the eight translucent gouraud wedges of one rotated end cap

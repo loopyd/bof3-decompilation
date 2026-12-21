@@ -16,8 +16,8 @@ void stateIndexedScaledFrame(
     void);
 void stateIndexedFlagDraw(
     void);
-s16 sampleMapHeight(s32 arg0, s32 arg1);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* @source 0x801F4150
  * @behavior Byte-2 state handler that the last byte-2 dispatch table of this

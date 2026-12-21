@@ -16,14 +16,14 @@ extern u8 D_8014832E;
 /* Shared rotation matrix at 0x801492E8 that orients the projected quad.
  * @source 0x801492E8 @kind unknown
  */
-extern MATRIX workRotationMatrix;
+extern MATRIX workRotationMatrix; /* @source 0x801492E8 */
 
 /* The four scratchpad vectors at 0x1F800014 that RotTransPers4 projects. The
  * original keeps their base in a saved register for the four vector arguments
  * and writes the halfword lanes through absolute addresses.
  * @source 0x1F800014 @kind data
  */
-extern SVECTOR scratchpadVectors[];
+extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 */
 
 /* Shared graph-type probe of the main executable. */
 /* @source 0x8017B2B4 */
@@ -33,7 +33,7 @@ extern s32 GetGraphType(void);
  * shared cell-size pair, links the primitive at g_PrimCursor with the given
  * kind and advances the cursor by the given size. */
 /* @source 0x80155A08 */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F60F4
  * @behavior Byte-1 state handler 4 of the byte-1 handler table 0x801F68A4 for

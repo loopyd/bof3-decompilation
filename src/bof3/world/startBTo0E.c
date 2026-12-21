@@ -9,7 +9,7 @@ extern u8 D_80146254;
  * keeps its own absolute symbol instead of a record view.
  * @source 0x80145F09 @kind unknown
  */
-extern u8 workRecordField79Table[];
+extern u8 workRecordField79Table[]; /* @source 0x80145F09 */
 /* Shared front-end phase byte.
  * @source 0x80143BB0 @kind unknown
  */
@@ -29,7 +29,7 @@ extern s16 alternatePartyActionTable[];
 /* Shared front-end action starter of the main executable, outside this payload:
  * it starts the action whose id it is given. Prototype form and argument type
  * follow the exact sibling that reaches it from the same family. */
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F41C4
  * @behavior Overlay party-scan action starter of the 0x0B to 0x0E action group:

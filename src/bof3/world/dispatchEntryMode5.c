@@ -18,9 +18,9 @@ extern u16 D_80143F10; /* @source 0x80143F10 @kind data */
 /* Local four-entry halfword action table at 0x801F67BC. */
 extern u16 D_801F67BC[]; /* @source 0x801F67BC @kind table */
 
-void startFrontendAction(s32 action_id);
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2E1C
  * @behavior Steps the shared front-end mode byte 0x801448EC through this

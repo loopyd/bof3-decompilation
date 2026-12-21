@@ -2,7 +2,7 @@
 
 /* Shared flag tester of the main executable, the same probe the neighbouring
  * handlers of this overlay call. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* The overlay record draw routine this step finishes with, called with mode 1.
  * It is a later code span of this same overlay. */

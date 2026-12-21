@@ -6,7 +6,7 @@
  * Its own bytes walk the thirty-two 0xC-byte entries of the table at
  * 0x80145BDC and release every entry whose first word equals the argument, so
  * the work record is handed over unmodified and no value comes back. */
-void submitBattleRecord(u8* work);
+void submitBattleRecord(u8* work); /* @source 0x80196718 */
 
 /* Scratchpad work-record pointer cell. Spelled as the named fixed address rather
  * than through the constant-address accessor, because the original re-emits

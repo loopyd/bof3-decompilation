@@ -18,9 +18,9 @@ extern u8 D_8014504A; /* @source 0x8014504A @kind data */
 /* Shared main-executable helpers outside this payload; the generated
  * undefined_funcs_auto.txt of this target binds their raw addresses, so no
  * target map row is added. */
-void startFrontendSession(void);
-void startFrontendAction(s32 action_id);
-void clearSharedFlagBit(void* flag_bank, u8 bit_index);
+void startFrontendSession(void); /* @source 0x8015C088 */
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
+void clearSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
                    u8 context_kind);
 

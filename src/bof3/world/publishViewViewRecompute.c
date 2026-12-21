@@ -41,7 +41,7 @@ extern u8 D_80143FC3; /* @source 0x80143FC3 @kind data */
  * 0x8014930C, and commits the per-frame view delta at 0x80143F5C. It lives in
  * the main executable payload and only its address is established, so it keeps
  * its address-qualified name. */
-extern void updateViewForMode(u8 mode);
+extern void updateViewForMode(u8 mode); /* @source 0x801C5DFC */
 
 /* @source 0x801F3C78
  * @behavior Overlay handler of this payload. Only its address is established as

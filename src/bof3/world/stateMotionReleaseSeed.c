@@ -12,12 +12,12 @@ extern u8* D_1F800044;
  * 0x0A this handler consumes two units of. Declared as the paired handler
  * declares it so the halfword field keeps its word stride; the two byte fields
  * are reached through a byte pointer. */
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* Pointer cell of the shared 0x140-byte work-record table at 0x80145E90; the
  * distance the two are divided by is the record index of that table. */
-extern u8* publishedWorkRecordState;
-extern u8 partyWorkRecordTable[];
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 */
 
 /* Shared resident distance routine: takes the coordinate pair and returns its
  * distance, which the callers narrow to a signed halfword. */
@@ -25,7 +25,7 @@ s32 func_80154F28(s32 x, s32 y);
 
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F3E10
  * @behavior Handler 0 of the two-entry overlay handler table at 0x801F5C94,

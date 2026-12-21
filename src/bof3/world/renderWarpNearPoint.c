@@ -33,15 +33,15 @@ extern s16 scratchpadVectors; /* @source 0x1F800014 @kind data */
 
 /* Shared grid-cell primitive linker: takes the cell origin pair, the kind and
  * the size class. This body links kind-1, 0xC-class cells. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Shared primitive helpers: prepareCursorPrimitive prepares the primitive just taken
  * from g_PrimCursor, and mathSineFixed/mathCosineFixed return the sine and
  * cosine of a 12-bit phase in the same fixed-point scale the >> 6 products
  * below reduce. */
-void prepareCursorPrimitive(void* arg0);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
+void prepareCursorPrimitive(void* arg0); /* @source 0x8017AA30 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
 
 s32 GetGraphType(void);
 

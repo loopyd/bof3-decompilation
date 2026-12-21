@@ -30,7 +30,7 @@ extern s16 D_801F6154[];
 /* Shared front-end action starter of the main executable, outside this payload:
  * it starts the action whose id it is given. Prototype form and argument type
  * follow the exact sibling that reaches it from the same family. */
-void startFrontendAction(s32 arg0);
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* @source 0x801F3AE4
  * @behavior Overlay party-scan action starter of the 0x0F to 0x12 action group:

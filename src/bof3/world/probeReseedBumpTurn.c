@@ -19,7 +19,7 @@ extern u8 D_80143F1E;
 /* @source 0x80143F22 @kind unknown */
 extern u16 D_80143F22;
 /* @source 0x80145AB4 @kind unknown */
-extern u16 markerLayerMaskTable;
+extern u16 markerLayerMaskTable; /* @source 0x80145AB4 */
 /* @source 0x80145AB6 @kind unknown */
 extern u16 D_80145AB6;
 /* @source 0x80146250 @kind unknown */
@@ -29,7 +29,7 @@ extern u16 D_80146258;
 /* @source 0x8014625A @kind unknown */
 extern u16 D_8014625A;
 /* @source 0x8014625C @kind unknown */
-extern u16 frontendRouteSelectorState;
+extern u16 frontendRouteSelectorState; /* @source 0x8014625C */
 
 extern u8 readMapCellCode(s16 arg0, s16 arg1); /* @source 0x80166CB0 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front

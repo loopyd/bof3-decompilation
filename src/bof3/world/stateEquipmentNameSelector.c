@@ -51,26 +51,26 @@ extern u8 fairySlotIndexState;
 /* Local name helper of the shared EXE image, outside this payload: it answers a
  * pointer to the name selected by its two whole-argument word and byte.
  */
-extern u8* getEquipRecordBase(s32 arg0, u8 arg1);
+extern u8* getEquipRecordBase(s32 arg0, u8 arg1); /* @source 0x80165D48 */
 
 /* Shared cue gate of the shared EXE image, outside this payload: four unsigned
  * bytes in, an unsigned byte answer this body discards.
  */
-extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+extern u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
 
 /* Shared action starter of the shared EXE image, outside this payload. */
-extern void startFrontendAction(s32 arg0);
+extern void startFrontendAction(s32 arg0); /* @source 0x80150224 */
 
 /* Shared sound cue dispatcher of the shared EXE image, outside this payload. */
-extern void queueFrontendCue(u16 arg0);
+extern void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* Shared flag setter of the shared EXE image, outside this payload: it takes
  * the flag bank and the bit index to set.
  */
-extern void setSharedFlagBit(void* arg0, u8 bit_index);
+extern void setSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B580 */
 
 /* Shared release helper of the shared EXE image, outside this payload. */
-extern void releaseFrontendOverlay(void);
+extern void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 
 extern char* strncpy(char* dest, const char* src, int count);
 

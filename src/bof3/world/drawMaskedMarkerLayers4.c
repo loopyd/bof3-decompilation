@@ -14,11 +14,11 @@ typedef struct DrawMaskedMarkerLayerEntry {
 
 /* Shared mask word tested against the six-entry first and second layer scans.
  * @source 0x80145AB4 @kind data */
-extern u16 markerLayerMaskTable;
+extern u16 markerLayerMaskTable; /* @source 0x80145AB4 */
 
 /* Shared mask word tested against the eight-entry third layer scan.
  * @source 0x80145AC0 @kind data */
-extern u16 panelGateMaskState;
+extern u16 panelGateMaskState; /* @source 0x80145AC0 */
 
 /* Shared halfword whose bit 0x4000 selects the fourth layer.
  * @source 0x80146258 @kind data */

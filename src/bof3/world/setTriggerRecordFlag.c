@@ -23,7 +23,7 @@ extern u8 D_801F45E7[]; /* @source 0x801F45E7 @kind data */
  * overlay's payload; Splat binds them through this target's generated
  * undefined-funcs map, so no target-map row is needed. */
 void func_8015B5F4(u32 arg0, s32 arg1);
-void queueFrontendCue(u16 cue);
+void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* @source 0x801F4364
  * @behavior Matches the two zero-extended word arguments and the shared

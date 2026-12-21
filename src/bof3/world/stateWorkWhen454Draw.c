@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 workGateModeState;
+extern u8 workGateModeState; /* @source 0x801454F2 */
 
 /* Draws the work halfword as a signed 16-bit screen coordinate. */
 void renderMarkerLayersAppend(

@@ -51,7 +51,7 @@ s32 renderExtentReturnNext(
 
 /* Shared cue request of the main executable: it takes the cue id in the low
  * half. */
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* @source 0x801F4EDC
  * @behavior Third stage of the chained front-end effect, reached from the

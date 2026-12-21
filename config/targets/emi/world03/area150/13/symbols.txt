@@ -1,3 +1,12 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+sharedFrontFlagState = 0x80146871;
+setFrontLocalMode = 0x8014ECAC;
+startFrontendAction = 0x80150224;
+clearSharedFlagBit = 0x8015B5A8;
+testSharedFlagBit = 0x8015B5D4;
+releaseFrontendOverlay = 0x8015C058;
+startFrontendSession = 0x8015C088;
 requestRemainingCountCue = 0x801F2C38;
 publishModeStatusTable3808 = 0x801F2CB0;
 stateGateStatusSelect = 0x801F2CDC;

@@ -8,7 +8,7 @@
  * one primitive at the passed coordinate pair with its kind and size class. */
 void func_801AFF04(const void* arg0, void* arg1);
 void func_801AFFD8(const void* arg0, void* arg1, void* arg2);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* One 8-byte projected screen entry: func_801AFF04 and func_801AFFD8 write the
  * halfword pair at +0x00/+0x02 and the trailing four bytes stay unwritten. The

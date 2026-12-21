@@ -6,7 +6,7 @@ extern int rand(void);
  * signed 16.16 word pair as (x, y) and returns the pair's distance as a signed
  * halfword. The per-record sweep of this target publishes the same result in
  * the angle halfword of the record at 0x800E4800 it draws. */
-extern s16 sampleMapHeight(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* The weight table this entry walks to pick its record: eight byte weights that
  * sum to 0x40, the range of the rand() draw taken below, so the walk always
@@ -38,12 +38,12 @@ typedef struct Area12513WorkRecord {
   u8 unk_40[0x58];
 } Area12513WorkRecord;
 
-extern Area12513WorkRecord workRecordTable[];
+extern Area12513WorkRecord workRecordTable[]; /* @source 0x80146888 */
 
 /* Shared halfwords of the main executable: the cell this entry reads and the
  * cell it writes that value minus 5 into. Neither address is inside this
  * overlay's own image, so both stay bound by address. */
-extern u16 battlerFlagRecords[];
+extern u16 battlerFlagRecords[]; /* @source 0x80145FB8 */
 extern u16 D_80143F22;
 
 /* @source 0x801F3504

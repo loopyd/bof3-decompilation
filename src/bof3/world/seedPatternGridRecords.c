@@ -37,8 +37,8 @@ extern u16 D_801F4FD4;
 
 /* Shared work-block words of the main executable at 0x801469EC/0x801469F0/
  * 0x801469F4, the three-word point the body projects into the grid origin. */
-extern s32 workPointXState;
-extern s32 workPointYState;
+extern s32 workPointXState; /* @source 0x801469EC */
+extern s32 workPointYState; /* @source 0x801469F0 */
 extern s32 D_801469F4;
 
 /* Scratchpad work-record pointer cell; the body advances its published

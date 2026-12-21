@@ -3,7 +3,7 @@
 extern s8 D_801490C7;
 extern u16 D_801490A8;
 extern u8 D_801D4285;
-extern u32 partyMoney;
+extern u32 partyMoney; /* @source 0x80144F50 */
 
 /* @source 0x801F2C04
  * @behavior Loads the shared gate byte D_801490C7 with a signed byte read

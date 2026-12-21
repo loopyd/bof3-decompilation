@@ -7,7 +7,7 @@ extern u32 sharedPositionXState;
 /* @source 0x80145EC8 @kind unknown */
 extern u32 sharedPositionYState;
 /* @source 0x80145ECE @kind unknown */
-extern u16 sharedPositionDistanceState;
+extern u16 sharedPositionDistanceState; /* @source 0x80145ECE */
 
 void updateMeterRecord(void);
 void renderShadedMeterDepleting(void);

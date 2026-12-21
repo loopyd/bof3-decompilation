@@ -7,9 +7,9 @@ extern u16 projectedScreenPairState[]; /* @source 0x1F800034 @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 GetGraphType(void);
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void func_8017AA80(void* arg0);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F48E0
  * @behavior Overlay record flat-line emitter called at the end of this

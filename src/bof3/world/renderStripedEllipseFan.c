@@ -9,24 +9,24 @@ extern u32 D_80143E6C;
 /* Two fixed-point cell coordinates of the resident main executable, bound by
  * the target generated undefined-symbol rows and passed unchanged as the two
  * coordinate arguments of the grid-cell primitive linker. */
-extern s32 workPointXState;
-extern s32 workPointYState;
+extern s32 workPointXState; /* @source 0x801469EC */
+extern s32 workPointYState; /* @source 0x801469F0 */
 
 /* Shared angular helpers of the resident main executable: the cosine sample at
  * 0x801783C8 and the sine sample at 0x801782FC of a 12-bit phase, in the same
  * fixed-point scale as the >> 12 products below. */
-s32 mathCosineFixed(s32 arg0);
-s32 mathSineFixed(s32 arg0);
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
 
 /* Shared libgpu POLY_F3 setter at 0x8017A954: it writes the four-word packet
  * header and the flat-triangle primitive code before the body fills the
  * vertex and colour fields. */
-void initFlatTrianglePacket(void* arg0);
+void initFlatTrianglePacket(void* arg0); /* @source 0x8017A954 */
 
 /* Shared grid-cell primitive linker at 0x80155A08: it links the primitive at
  * g_PrimCursor into the cell list for the two passed coordinate words and kind
  * and advances the cursor by the passed size class. */
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F3400
  * @behavior Overlay ring drawing routine called by the exact step handlers

@@ -9,9 +9,9 @@
  * packed coordinate pair with its kind and size class. */
 void func_801AFE18(void* arg0);
 void func_801AFF04(const void* arg0, void* arg1);
-s32 mathSineFixed(s32 arg0);
-s32 mathCosineFixed(s32 arg0);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 mathSineFixed(s32 arg0); /* @source 0x801782FC */
+s32 mathCosineFixed(s32 arg0); /* @source 0x801783C8 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* Scratchpad work-object pointer cell: the original re-materialises the cell
  * address and reloads the published pointer once per access group, so the body

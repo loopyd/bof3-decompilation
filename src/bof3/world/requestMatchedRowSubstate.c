@@ -25,27 +25,27 @@ extern u8 D_80144EF0;
 /* Leading byte of the main-RAM game-mode record, read with one `lbu` at the
  * record base as the category the matched row's third column must agree with.
  * @source 0x80145E98 @kind unknown */
-extern u8 recordGameModeTable;
+extern u8 recordGameModeTable; /* @source 0x80145E98 */
 
 /* Shared state-entry selector: dispatchIndexedStateHandler indexes the
  * uiModeHandlerTable handler table with this byte, and the world overlays publish their
  * next state entry here.
  * @source 0x801448EB @kind unknown */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 
 /* Shared sub-state byte published together with the state entry: the same pair
  * the scenario overlays write as primary state and sub-state.
  * @source 0x801448EC @kind unknown */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 
 /* Shared two-stage flag wait of the main executable: it reports whether the
  * flag of the bank it is given is set, taking the bank base and the flag id.
  * Prototype and argument types follow the exact sibling that reaches it from
  * the same family. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Shared front-end startup helper; takes no arguments and answers nothing. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F4504
  * @behavior Overlay entry gate of the primary state 0x14 family. Both byte

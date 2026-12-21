@@ -7,7 +7,7 @@ extern u8 D_801F4D7E[];
 
 /* Shared resident resource request at 0x8014D6B8: takes the resource id and
  * consumes no result. */
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F30F0
  * @behavior Snapshots the work-record byte 0x0B into byte 0x07, then acts on

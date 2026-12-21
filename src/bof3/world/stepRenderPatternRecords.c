@@ -40,8 +40,8 @@ typedef struct Area12013PatternRecord {
 /* Shared primitive helpers of the main executable: prepareCursorPrimitive stamps the
  * fixed 0x0C-byte one-pixel tile packet at the passed cursor and
  * appendRenderPrim links the packet at the cursor with the given kind and size. */
-extern void prepareCursorPrimitive(TILE_1* arg0);
-extern void appendRenderPrim(u32 kind, u32 size);
+extern void prepareCursorPrimitive(TILE_1* arg0); /* @source 0x8017AA30 */
+extern void appendRenderPrim(u32 kind, u32 size); /* @source 0x8014E5A0 */
 
 /* Resident reset helper of the main executable, called with no arguments and
  * no result read. This target's map binds the name at 0x80196070. */

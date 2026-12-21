@@ -24,7 +24,7 @@ extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 fairyProgress; /* @source 0x801448EC @kind data */
 
 /* Shared front-end startup helper; takes no arguments and answers nothing. */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F41A0
  * @behavior Matches the two zero-extended word arguments and the low nibble of

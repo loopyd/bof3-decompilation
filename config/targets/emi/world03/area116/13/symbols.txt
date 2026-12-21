@@ -1,4 +1,11 @@
+uiMode = 0x801448EB;
+fairySlotIndexState = 0x801448ED;
+partyMoney = 0x80144F50;
+sampleMapHeight = 0x8015477C;
+startFrontendSession = 0x8015C088;
+submitBattleRecord = 0x80196718;
 resolveFrontSelection = 0x8019FA28;
+handlerIndexState = 0x801D4286;
 stateGateMoneyMoney = 0x801F2C04;
 setHandlerIndex3Gate = 0x801F2C6C;
 setHandlerIndex5Gate = 0x801F2C9C;

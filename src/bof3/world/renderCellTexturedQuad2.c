@@ -16,9 +16,9 @@ extern u8* D_1F800044;
  */
 extern u8* g_PrimCursor;
 
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F3884
  * @behavior Overlay record draw helper called with an animation frame index

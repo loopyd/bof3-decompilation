@@ -6,7 +6,7 @@ extern u8 D_801F59EC;
 extern u8 tableColourRamp[]; /* @source 0x801F511C @kind data */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
-void appendRenderPrim(u32 ot_index, u32 primitive_size);
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* @source 0x801F2EA0
  * @behavior Entry 1 of the second byte-1 dispatch table of this overlay

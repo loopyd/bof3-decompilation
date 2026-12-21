@@ -1,6 +1,8 @@
 #include "bof3/bof3.h"
 #include "gpu/prim.h"
 
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 @kind function */
+
 /* Scratchpad vector deck the four quad corners are built in and handed to
  * RotTransPers4, at the four 8-byte vectors starting at 0x1F800014.
  * @source 0x1F800014 @kind unknown

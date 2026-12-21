@@ -21,7 +21,7 @@ void func_80155560(u32 command, void* primitive, s32 mode); /* @source 0x8015556
 /* Shared primitive linker of the main executable: links the packet at the
  * record position pair 0x34/0x38 with the given kind and advances by the
  * given size. */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* @source 0x801F3F84
  * @behavior Overlay record draw routine called by the byte-2 state handlers of

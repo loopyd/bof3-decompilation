@@ -13,10 +13,10 @@ typedef struct World03Area15113LayerEntry {
 } World03Area15113LayerEntry;
 
 /* Shared mask word tested against the six-entry first and second layer scans. */
-extern u16 markerLayerMaskTable;
+extern u16 markerLayerMaskTable; /* @source 0x80145AB4 */
 
 /* Shared mask word tested against the eight-entry third layer scan. */
-extern u16 panelGateMaskState;
+extern u16 panelGateMaskState; /* @source 0x80145AC0 */
 
 /* Shared halfword whose bit 0x4000 selects the fourth layer. */
 extern u16 D_80146258;

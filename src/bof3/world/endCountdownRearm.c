@@ -6,11 +6,11 @@ extern u8 D_80146110[];
 /* Word at +0x34 of that base, the limit this handler tests. */
 extern s32 D_80146144;
 /* Published work pointer beside the scratchpad work cursor. */
-extern u8* publishedWorkRecordState;
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
 /* Scratchpad work-pointer cell; the original re-reads it for the mode-1 store
  * after restoring it, so the cell keeps its volatile form. */
 extern u8* volatile D_1F800044;
-extern u8 scenarioWindowState;
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146866;
 extern u8 D_80146867;
 extern u8 D_80146875;

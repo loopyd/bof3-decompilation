@@ -32,7 +32,7 @@ extern u8 D_801F442E[];
 extern u32 D_80143E6C; /* @source 0x80143E6C @kind data */
 
 /* Shared services of the main executable, outside this overlay's payload. */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 extern void func_801AFE18(void* arg0);
 extern void func_8017AA80(void* arg0);
 extern void func_801AFF04(const void* arg0, void* arg1);

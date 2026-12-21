@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u16 D_80146258;
-extern u16 frontendRouteSelectorState;
-extern u16 padGateMaskState;
+extern u16 frontendRouteSelectorState; /* @source 0x8014625C */
+extern u16 padGateMaskState; /* @source 0x80145ABA */
 extern u8 D_80143BB0;
 
 /* @source 0x801F55EC

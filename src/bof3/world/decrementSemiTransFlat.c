@@ -6,8 +6,8 @@ extern SVECTOR scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 void func_8017A9A4(void* arg0);
 s32 GetGraphType(void);
 void renderCellTexturedQuad(s32 arg0, s32 arg1);

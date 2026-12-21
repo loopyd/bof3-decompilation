@@ -45,7 +45,7 @@ typedef struct Area12013ScreenPoint {
  * resolves the passed position word pair through the shared cell-size pair,
  * links the packet at the primitive cursor with the passed kind and advances the
  * cursor by the passed size. */
-extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 
 /* 0x801AFF04 - shared projector of the main executable: it projects the
  * three-word point it is given into the x/y halfword pair of the passed screen
@@ -57,7 +57,7 @@ extern void func_801AFF04(const void* arg0, void* arg1);
  * at the passed cursor. The SDK map carries no row for it, so it keeps its
  * address-anchored name, and the lifted sibling overlays declare the same
  * single cursor argument. */
-extern void prepareCursorPrimitive(TILE_1* arg0);
+extern void prepareCursorPrimitive(TILE_1* arg0); /* @source 0x8017AA30 */
 
 /* @source 0x801F3468
  * @behavior Per-record emitter of the effect sweep at 0x801F36B0, which calls it

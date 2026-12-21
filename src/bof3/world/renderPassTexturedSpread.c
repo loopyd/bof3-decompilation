@@ -36,7 +36,7 @@ extern s32 GetGraphType(void);
  * corner pair and returns the corner's distance as a signed halfword, which is
  * what the body truncates before halving it into the two leading depths. */
 /* @source 0x8015477C */
-extern s16 sampleMapHeight(s32 arg0, s32 arg1);
+extern s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Texture-state filler of the main executable: it writes the packed texture
  * page, texture window and colour lookup word into the packet at the cursor

@@ -44,7 +44,7 @@ extern s32 renderPairXState;
 extern s32 D_80147A8C;
 
 /* Resident front-end cue dispatcher; this step queues cue 1. */
-void queueFrontendCue(u16 cue_id);
+void queueFrontendCue(u16 cue_id); /* @source 0x8015DF18 */
 
 /* Local step helper at 0x801F3140. The four handlers of the 0x801F4580 run call
  * it with -4, -3, -2 and -1, so step 2 passes -2. */

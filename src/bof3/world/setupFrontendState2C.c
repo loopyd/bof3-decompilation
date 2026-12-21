@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
-extern s8 uiMode;
-extern s8 fairyProgress;
-extern s8 fairySlotIndexState;
+extern s8 uiMode; /* @source 0x801448EB */
+extern s8 fairyProgress; /* @source 0x801448EC */
+extern s8 fairySlotIndexState; /* @source 0x801448ED */
 
 void startFrontendSession(void);
 

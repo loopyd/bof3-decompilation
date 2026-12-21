@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-void queueFrontendCue(u16 arg0);
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
 
 /* Shared published work-pointer cell. Declared plain, not volatile: the one
  * reload this body shows follows the published store to the record byte at +9,

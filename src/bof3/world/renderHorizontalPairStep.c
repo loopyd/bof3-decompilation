@@ -8,15 +8,15 @@ extern u8* D_1F800044;
 
 /* Shared distance query of the main executable: it answers the 16.16 distance
  * between the two point words this overlay hands it. */
-extern s32 sampleMapHeight(s32 arg0, s32 arg1);
+extern s32 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 
 /* Shared main-RAM flag bank, outside this overlay's payload. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
 
 /* Shared flag tester and sound-cue dispatcher of the main executable, both
  * outside this overlay's payload; Splat binds them by their raw names. */
-extern s32 testSharedFlagBit(u32 arg0, s32 arg1);
-extern void queueFrontendCue(u16 cue);
+extern s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+extern void queueFrontendCue(u16 cue); /* @source 0x8015DF18 */
 
 /* Probe-run seeding of this payload, left an `asm` span of this target. */
 void probeAxisFoundOctant(u8 axis);

@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 workRecordTable[];
+extern u8 workRecordTable[]; /* @source 0x80146888 */
 
 /* @source 0x801F30E4
  * @behavior Overlay work-record handoff: saves the work-record pointer

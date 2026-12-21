@@ -44,8 +44,8 @@ extern u8 exeFlagBank;
 extern u32 D_80143E6C;
 
 /* Shared services of the main executable, outside this payload. */
-u32 testSharedFlagBit(void* flag_bank, u8 bit_index);
-void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u32 testSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5D4 */
+void linkGridPrimitive(s32 arg0, s32 arg1, s32 arg2, s32 arg3); /* @source 0x80155A08 */
 void func_801AFE18();
 void func_8017AA80(void* primitive);
 void func_801AFF04(const void* arg0, void* arg1);

@@ -55,13 +55,13 @@ extern u8 D_801F4A74[];
 
 /* Shared front-end helpers of the main executable, all outside this payload
  * and bound through this target's generated undefined function map. */
-void releaseFrontendOverlay(void);
-void startFrontendSession(void);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void startFrontendSession(void); /* @source 0x8015C088 */
 void func_801BE1B0(u32 arg0);
-void setSharedFlagBit(void *flag_bank, u8 bit_index);
-void clearSharedFlagBit(void *flag_bank, u8 bit_index);
+void setSharedFlagBit(void *flag_bank, u8 bit_index); /* @source 0x8015B580 */
+void clearSharedFlagBit(void *flag_bank, u8 bit_index); /* @source 0x8015B5A8 */
 void func_801B3CCC(s32 arg0);
-void startFrontendAction(s32 action_id);
+void startFrontendAction(s32 action_id); /* @source 0x80150224 */
 
 /* @source 0x801F40C0
  * @behavior Overlay entry-mode dispatcher: switches on the signed shared mode

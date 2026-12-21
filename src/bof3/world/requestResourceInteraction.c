@@ -23,7 +23,7 @@ extern Area12114WorkRecord* scratchpadWorkRecord;
 extern u8  seedResourceTable[];
 extern u16 D_80143F10;
 
-void selectActiveWorkSequence(u32 resource);
+void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
 /* @source 0x801F3104
  * @behavior Mode-1 handler of the work-record mode table at 0x801F67C4, which

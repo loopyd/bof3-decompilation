@@ -1,3 +1,14 @@
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+fairySlotIndexState = 0x801448ED;
+exeFlagBank = 0x80144F28;
+statusSelectorState = 0x801454EC;
+startFrontendAction = 0x80150224;
+setSharedFlagBit = 0x8015B580;
+testSharedFlagBit = 0x8015B5D4;
+startFrontendSession = 0x8015C088;
+addGroupedEntryQuantity = 0x801650B4;
+querySharedSelector = 0x80166140;
 initStateSelectorTriple = 0x801F2C68;
 initializeEntrySelector = 0x801F2CA8;
 advanceModeSequenceCue = 0x801F2CF0;

@@ -6,11 +6,11 @@
  * and the countdown halfword 0x801448EE the arms of this script step.
  * @source 0x801448EC @kind data
  */
-extern u8 fairyProgress;
+extern u8 fairyProgress; /* @source 0x801448EC */
 /* @source 0x801448EB @kind data */
-extern u8 uiMode;
+extern u8 uiMode; /* @source 0x801448EB */
 /* @source 0x801448EE @kind data */
-extern u16 frontendCountdownState;
+extern u16 frontendCountdownState; /* @source 0x801448EE */
 
 /* Shared scenario byte 0x80146867 the pairing arms carry and the arms of this
  * body compare against 0x40 and clear; the same byte the scenario overlays
@@ -27,17 +27,17 @@ extern u8 D_80146867;
  * lui plus the row offset, which is why each column keeps its own symbol.
  * @source 0x80143FC8 @kind table
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* @source 0x80143FCD @kind table */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* @source 0x80143FD1 @kind table */
-extern u8 frontEntryValueTable[];
+extern u8 frontEntryValueTable[]; /* @source 0x80143FD1 */
 /* @source 0x8014402C @kind table */
-extern u8 entryOriginXTable[];
+extern u8 entryOriginXTable[]; /* @source 0x8014402C */
 /* @source 0x80144030 @kind table */
-extern u8 entryOriginYTable[];
+extern u8 entryOriginYTable[]; /* @source 0x80144030 */
 /* @source 0x80144034 @kind table */
-extern u8 entryOriginZTable[];
+extern u8 entryOriginZTable[]; /* @source 0x80144034 */
 
 /* Shared signed halfword the paired arms copy into the 0x80144030 row word.
  * @source 0x801492DA @kind data
@@ -48,11 +48,11 @@ extern s16 D_801492DA;
  * 0x80145E90 that the effect arms seed.
  * @source 0x80145E91 @kind data
  */
-extern u8 workRecordGateTable;
+extern u8 workRecordGateTable; /* @source 0x80145E91 */
 /* @source 0x80145E92 @kind data */
-extern u8 workRecordTypeTable;
+extern u8 workRecordTypeTable; /* @source 0x80145E92 */
 /* @source 0x80145E93 @kind data */
-extern u8 frontendRequestSelectorState;
+extern u8 frontendRequestSelectorState; /* @source 0x80145E93 */
 
 /* Shared gate byte tested by the effect arms before they run.
  * @source 0x80149332 @kind data
@@ -63,31 +63,31 @@ extern u8 D_80149332;
  * with fixed 16.16 points.
  * @source 0x80149308 @kind data
  */
-extern u32 renderPairXState;
+extern u32 renderPairXState; /* @source 0x80149308 */
 /* @source 0x8014930C @kind data */
 extern u32 D_8014930C;
 /* @source 0x80145EC4 @kind data */
-extern u32 sharedPositionXState;
+extern u32 sharedPositionXState; /* @source 0x80145EC4 */
 /* @source 0x80145EC8 @kind data */
-extern u32 sharedPositionYState;
+extern u32 sharedPositionYState; /* @source 0x80145EC8 */
 
 /* Shared gate halfword tested by two effect arms.
  * @source 0x80143C40 @kind data
  */
-extern u16 frontModeGateState;
+extern u16 frontModeGateState; /* @source 0x80143C40 */
 
 /* Shared main-RAM flag bank of the main executable, used only as the base
  * argument of the shared flag helpers below.
  * @source 0x80144F28 @kind data
  */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 
 /* Scratchpad byte the two row-claim arms publish the claimed slot into. The
  * original materialises the absolute address with one lui plus addiu of the
  * symbol's low half, so the cell keeps its own symbol here.
  * @source 0x1F800000 @kind data
  */
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 */
 
 /* Shared front-end and flag services of the main executable: the release
  * helper 0x8015C058, the flag setter 0x8015B580, the flag clearer 0x8015B5A8,
@@ -95,13 +95,14 @@ extern u8 scratchpadTypeFlagsTable;
  * trigger 0x801C601C, the work-record claim 0x8019601C and the front
  * selector request 0x8019FA28 that this target's exact lifts bind by name.
  */
-void releaseFrontendOverlay(void);
-void setSharedFlagBit(u32 arg0, s32 arg1);
-void clearSharedFlagBit(u32 arg0, s32 arg1);
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void queueFrontendCue(u16 arg0);
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
+void setSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B580 */
+void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void queueFrontendCue(u16 arg0); /* @source 0x8015DF18 */
+void setFrontLocalMode(u16 local_mode); /* @source 0x8014ECAC @kind function */
 void func_801C601C(u32 arg0);
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
                                   u32 context_b, u8 context_kind);
 

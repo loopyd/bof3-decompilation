@@ -5,7 +5,7 @@
  * materialises the pointer. */
 extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
 
-extern s32 sampleMapHeight(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* @source 0x801F38E0
  * @behavior State handler 0 of the local work-byte-1 dispatch table based at

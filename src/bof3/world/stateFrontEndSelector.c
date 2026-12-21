@@ -15,7 +15,7 @@ extern s8 fairySlotIndexState;
 /* Shared front-end startup helper of the shared EXE image, outside this
  * payload: it takes no arguments and its answer, if any, is not used here.
  */
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F3C9C
  * @behavior Overlay step handler the loader reaches from outside this payload:

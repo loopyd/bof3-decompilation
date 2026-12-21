@@ -46,11 +46,11 @@ typedef struct FrontEndRecordBlock {
 
 /* Shared front-end record allocator: it answers the unsigned byte index of a
  * free 0x74-byte row at 0x80143FC8, or 0xFF when every row is occupied. */
-extern u8 findFreeRecord(void);
+extern u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* Shared main-executable seed helper: the body passes the fixed
  * 0x340/0x100/0x80/0x100 tuple and ignores the answer. */
-extern void clearRenderRect(s16 x, s16 y, s16 w, s16 h);
+extern void clearRenderRect(s16 x, s16 y, s16 w, s16 h); /* @source 0x8014E564 */
 
 /* Shared no-argument service of the main executable, called once between the
  * publish and the reset helper with no result read. */

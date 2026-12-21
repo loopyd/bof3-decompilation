@@ -2,11 +2,11 @@
 
 /* Shared published work-pointer cell: retain each original handoff and reload. */
 extern u8* volatile D_1F800044; /* @source 0x1F800044 @kind data */
-extern u8 workRecordTable[];
-extern s32 scenarioBandBoundTable;
-extern s32 sharedPositionXState;
-extern u8 partyWorkRecordTable[];
-extern u8* publishedWorkRecordState;
+extern u8 workRecordTable[]; /* @source 0x80146888 */
+extern s32 scenarioBandBoundTable; /* @source 0x801468BC */
+extern s32 sharedPositionXState; /* @source 0x80145EC4 */
+extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 */
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
 
 /* @source 0x801F2EBC
  * @behavior Saves the scratchpad work pointer, publishes the work record at

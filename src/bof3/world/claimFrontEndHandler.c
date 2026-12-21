@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u8 recordTable[];
-s32 findFreeRecord(void);
+extern u8 recordTable[]; /* @source 0x80143FC8 */
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F2DC0
  * @behavior Asks the shared free-record selector findFreeRecord for an index,

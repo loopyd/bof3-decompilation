@@ -8,12 +8,12 @@ extern u8 D_80144ED0;
 /* Resident map base pointer cell of the main executable: the byte-oriented base
  * the world overlays stamp map cells into. Also outside this payload and bound by
  * the generated undefined-syms map. */
-extern u32 stampMapBase;
+extern u32 stampMapBase; /* @source 0x8014931C */
 
 /* Reader of shared flag bank 0x80144ED0: returns nonzero when the flag number
  * passed in the second argument is set. A main-executable routine, bound here by
  * its generated undefined-funcs row. */
-extern s32 testSharedFlagBit(u32 bank, s32 index);
+extern s32 testSharedFlagBit(u32 bank, s32 index); /* @source 0x8015B5D4 */
 
 /* The overlay record draw routine this step finishes with. A later code span of
  * this same overlay. */

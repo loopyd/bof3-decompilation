@@ -30,10 +30,10 @@ typedef struct World03Area14413WorkRecord {
   u8 bytes[0x98];
 } World03Area14413WorkRecord;
 
-extern World03Area14413FrontEndRecord recordTable[];
+extern World03Area14413FrontEndRecord recordTable[]; /* @source 0x80143FC8 */
 /* @source 0x80146884 @kind unknown */
 extern World03Area14413WorkRecord* workRecordCursorState;
-extern World03Area14413WorkRecord workRecordTable[];
+extern World03Area14413WorkRecord workRecordTable[]; /* @source 0x80146888 */
 /* Record published through the global pointer cell at 0x80148210. The original
  * reads and writes its halfword 0x0A through one loaded address, so the cell is
  * declared at halfword width here. */
@@ -45,7 +45,7 @@ extern u16* workCounterRecordState;
  * every row is occupied. The original masks the answer to a byte before the
  * 0xFF test and before the row chain.
  */
-s32 findFreeRecord(void);
+s32 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F3BAC
  * @behavior Overlay handler reached from the handler table word at 0x801F490C,

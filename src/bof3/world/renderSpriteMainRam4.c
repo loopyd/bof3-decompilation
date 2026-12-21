@@ -5,7 +5,7 @@ extern u8 D_8014832E;
 
 /* Target-local semi-transparent sprite emitter at 0x801F39DC. */
 void emitSemiTransSprite(s16 arg0, s16 arg1, u8 arg2);
-void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4);
+void drawEncodedTextAt(s16 arg0, s16 arg1, s32 arg2, u32 arg3, u32 arg4); /* @source 0x8014F800 */
 
 /* @source 0x801F40C8
  * @behavior Draws the two-entry sprite frame unless the shared display-enable

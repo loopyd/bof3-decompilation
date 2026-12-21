@@ -1,6 +1,6 @@
 #include "bof3/bof3.h"
 
-extern u8 scenarioWindowState;
+extern u8 scenarioWindowState; /* @source 0x80146865 */
 extern u8 D_80146866;
 
 /* @source 0x801F3C98

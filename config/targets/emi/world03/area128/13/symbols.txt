@@ -1,9 +1,16 @@
 scratchpadVectors = 0x1F800014;
+uiMode = 0x801448EB;
+fairyProgress = 0x801448EC;
+publishedWorkRecordState = 0x80146250;
 workRecordPointerState = 0x80148208;
+workCounterRecordState = 0x80148210;
 areaStatusCode = 0x801490A8;
 areaMode = 0x801490C7;
 overlayDrawMode = 0x8014933B;
 appendRenderPrim = 0x8014E5A0;
+setSharedFlagBit = 0x8015B580;
+releaseFrontendOverlay = 0x8015C058;
+startFrontendSession = 0x8015C088;
 mathSineFixed = 0x801782FC;
 mathCosineFixed = 0x801783C8;
 resolveFrontSelection = 0x8019FA28;

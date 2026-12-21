@@ -38,7 +38,7 @@ extern u16 D_80146258;
 /* @source 0x8014625A @kind unknown */
 extern u16 D_8014625A;
 /* @source 0x8014625C @kind unknown */
-extern u16 frontendRouteSelectorState;
+extern u16 frontendRouteSelectorState; /* @source 0x8014625C */
 
 /* Slot flag view of the shared record table at 0x80144974: each record is 0xA4
  * bytes and the only field this function reads is the halfword at offset 0,
@@ -51,7 +51,7 @@ typedef struct Area12114SlotFlagView {
 } Area12114SlotFlagView;
 
 /* @source 0x80144974 @kind table */
-extern Area12114SlotFlagView inputRecordFlagTable[];
+extern Area12114SlotFlagView inputRecordFlagTable[]; /* @source 0x80144974 */
 
 s32 workTowardResolvedSlot(
     void);

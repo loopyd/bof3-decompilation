@@ -6,9 +6,9 @@ extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind bss */
 extern u8* g_PrimCursor; /* @source 0x8014598C @kind unknown */
 
 s32 GetGraphType(void);
-s16 sampleMapHeight(s32 arg0, s32 arg1);
+s16 sampleMapHeight(s32 arg0, s32 arg1); /* @source 0x8015477C */
 void func_80155560(u32 arg0, void* arg1, s32 arg2);
-void appendRenderPrim(u32 ot_index, u32 primitive_size);
+void appendRenderPrim(u32 ot_index, u32 primitive_size); /* @source 0x8014E5A0 */
 
 /* @source 0x801F381C
  * @behavior Overlay record draw routine called by this target's byte-1 state

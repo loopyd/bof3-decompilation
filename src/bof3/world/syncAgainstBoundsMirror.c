@@ -56,7 +56,7 @@ extern u8 D_801F5998[];
 extern u8 D_801F5999[];
 
 /* Shared flag tester of the main executable. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 
 /* Work-sequence selector of the shared main executable; it takes the work byte
  * the handler published as its kind and its result is unused here. */

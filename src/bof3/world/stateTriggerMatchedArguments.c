@@ -20,7 +20,7 @@ extern u8 D_801F59E2[];
 extern u8 D_801F59E3[];
 
 /* Shared flag services of the main executable: tester and setter. */
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
 void func_8015B5F4(u32 arg0, s32 arg1);
 
 /* Main-executable routine this overlay calls once, with 0xF, before the cue. */

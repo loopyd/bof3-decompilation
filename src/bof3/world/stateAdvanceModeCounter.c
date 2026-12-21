@@ -14,7 +14,7 @@
  * written from its own bytes. */
 
 /* @source 0x80146250 @kind unknown */
-extern u8* publishedWorkRecordState;
+extern u8* publishedWorkRecordState; /* @source 0x80146250 */
 /* @source 0x80148210 @kind unknown */
 extern u16* workCounterRecordState;
 

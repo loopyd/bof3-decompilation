@@ -6,7 +6,7 @@ extern s8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 /* Shared front-end startup helper of the main executable, also reached from the
  * neighbouring handlers of this target.
  */
-s32 startFrontendSession(void);
+s32 startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2E68
  * @behavior Runs the shared front-end startup helper at 0x8015C088, then writes

@@ -6,33 +6,33 @@
  * absolute symbol instead of one record view.
  * @source 0x80143FC8 @kind unknown
  */
-extern u8 recordTable[];
+extern u8 recordTable[]; /* @source 0x80143FC8 */
 /* Row byte +5, the front-end entry table handler selector this body sets to
  * 0x3F.
  * @source 0x80143FCD @kind unknown
  */
-extern u8 frontEntryHandlerState[];
+extern u8 frontEntryHandlerState[]; /* @source 0x80143FCD */
 /* Row word +0x0C, the first coordinate of the leading point.
  * @source 0x80143FD4 @kind unknown
  */
-extern u8 frontEntryStepTable[];
+extern u8 frontEntryStepTable[]; /* @source 0x80143FD4 */
 /* Row word +0x10, the second coordinate of the leading point.
  * @source 0x80143FD8 @kind unknown
  */
-extern u8 entryPositionYTable[];
+extern u8 entryPositionYTable[]; /* @source 0x80143FD8 */
 /* Row word +0x14, the depth word of the leading point; this body writes the
  * fixed 0x500000.
  * @source 0x80143FDC @kind unknown
  */
-extern u8 entryDepthTable[];
+extern u8 entryDepthTable[]; /* @source 0x80143FDC */
 /* Row word +0x18, the first coordinate of the trailing point.
  * @source 0x80143FE0 @kind unknown
  */
-extern u8 entryEndpointXTable[];
+extern u8 entryEndpointXTable[]; /* @source 0x80143FE0 */
 /* Row word +0x1C, the second coordinate of the trailing point.
  * @source 0x80143FE4 @kind unknown
  */
-extern u8 entryEndpointYTable[];
+extern u8 entryEndpointYTable[]; /* @source 0x80143FE4 */
 /* Row word +0x20, the depth word of the trailing point; this body writes the
  * fixed 0x500000.
  * @source 0x80143FE8 @kind unknown
@@ -43,12 +43,12 @@ extern u8 D_80143FE8[];
  * seeder of this family stores it there and later row addresses re-read it.
  * @source 0x1F800000 @kind unknown
  */
-extern u8 scratchpadTypeFlagsTable;
+extern u8 scratchpadTypeFlagsTable; /* @source 0x1F800000 */
 
 /* Front-end record allocator of the shared main executable: it answers the
  * index of the next free 0x74-byte row at 0x80143FC8, or 0xFF when every row is
  * occupied. */
-u8 findFreeRecord(void);
+u8 findFreeRecord(void); /* @source 0x8019601C */
 
 /* @source 0x801F5190
  * @behavior Claims the next free 0x74-byte front-end record row of the shared

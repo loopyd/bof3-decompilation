@@ -57,10 +57,10 @@ extern u8 entryOriginYTable[];
 extern u8 entryOriginZTable[];
 
 /* Shared services of the main executable, outside this payload. */
-void setSharedFlagBit(void* flag_bank, u8 bit_index);
+void setSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B580 */
 void func_8015B5F4(void* flag_bank, u8 bit_index);
-u32 testSharedFlagBit(void* flag_bank, u8 bit_index);
-void releaseFrontendOverlay(void);
+u32 testSharedFlagBit(void* flag_bank, u8 bit_index); /* @source 0x8015B5D4 */
+void releaseFrontendOverlay(void); /* @source 0x8015C058 */
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
  * @source 0x8019FA28 @kind function */
@@ -68,8 +68,8 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
                    u8 context_kind);
 void func_801BE1B0(u32 arg0);
 void func_801C601C(u32 arg0);
-s32 findFreeRecord(void);
-void queueFrontendCue(u32 arg0);
+s32 findFreeRecord(void); /* @source 0x8019601C */
+void queueFrontendCue(u32 arg0); /* @source 0x8015DF18 */
 void func_8015822C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* @source 0x801F3C24

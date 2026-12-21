@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern s16 D_8014932C;
-extern u16* workCounterRecordState;
+extern u16* workCounterRecordState; /* @source 0x80148210 */
 
 /* @source 0x801F2C80
  * @behavior Overlay setter and step: stores the signed halfword -0x424

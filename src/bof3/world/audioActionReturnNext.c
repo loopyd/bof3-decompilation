@@ -1,17 +1,17 @@
 #include "bof3/bof3.h"
 
 /* @source 0x801454EC @kind unknown */
-extern u8 statusSelectorState;
+extern u8 statusSelectorState; /* @source 0x801454EC */
 /* @source 0x80144F28 @kind unknown */
-extern u8 exeFlagBank;
+extern u8 exeFlagBank; /* @source 0x80144F28 */
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 
-s32 testSharedFlagBit(u32 arg0, s32 arg1);
-void setSharedFlagBit(void* arg0, u8 bit_index);
-u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-void startFrontendAction(s32 arg0);
-u32 querySharedSelector(u32 arg0);
+s32 testSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5D4 */
+void setSharedFlagBit(void* arg0, u8 bit_index); /* @source 0x8015B580 */
+u8 addGroupedEntryQuantity(u8 arg0, u8 arg1, u8 arg2, u8 arg3); /* @source 0x801650B4 */
+void startFrontendAction(s32 arg0); /* @source 0x80150224 */
+u32 querySharedSelector(u32 arg0); /* @source 0x80166140 */
 void func_80166180(s32 arg0);
 
 /* @source 0x801F2E48

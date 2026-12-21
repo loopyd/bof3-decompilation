@@ -19,7 +19,7 @@ extern s32 routeOffsetYTable[];
 /* Distance helper of the shared EXE image, outside this payload: it answers the
  * distance of the supplied 16.16 point pair. The front-end lifts at 0x801CF050,
  * 0x801CEF14 and 0x801CF62C declare the same prototype. */
-extern s32 sampleMapHeight(s32 x, s32 y);
+extern s32 sampleMapHeight(s32 x, s32 y); /* @source 0x8015477C */
 
 /* @source 0x801F4544
  * @behavior Position step of this overlay, called by the plain `jal` at

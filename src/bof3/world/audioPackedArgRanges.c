@@ -1,9 +1,9 @@
 #include "bof3/bof3.h"
 
-extern u8 uiMode;
-extern u8 fairyProgress;
+extern u8 uiMode; /* @source 0x801448EB */
+extern u8 fairyProgress; /* @source 0x801448EC */
 
-void startFrontendSession(void);
+void startFrontendSession(void); /* @source 0x8015C088 */
 
 /* @source 0x801F2F58
  * @behavior Overlay entry that starts shared state entry 0x3A at progress 0x0A
