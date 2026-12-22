@@ -117,8 +117,30 @@ def _split_top_level(text: str, delimiter: str) -> list[str]:
     return rows
 
 
+def _supported_tag_parameters(suffix: str, tags: dict[str, str]) -> bool:
+    params = re.fullmatch(r"(?:\)\s*)?\(([^()]*)\)", suffix.strip())
+    if not params:
+        return False
+    for parameter in params[1].split(","):
+        if not re.search(r"\b(?:struct|union|enum)\b", parameter):
+            continue
+        match = re.fullmatch(
+            r"\s*(?:(?:const|volatile)\s+)*(struct|union)\s+([A-Za-z_]\w*)"
+            r"\s*\*\s*([A-Za-z_]\w*)?\s*",
+            parameter,
+        )
+        if not match or match[3] in _C_KEYWORDS or tags.get(match[2]) != match[1]:
+            return False
+    return True
+
+
 def _parse_declarators(
-    tail: str, kind: str, *, base: str = "", tag: str | None = None
+    tail: str,
+    kind: str,
+    *,
+    base: str = "",
+    tag: str | None = None,
+    tags: dict[str, str] | None = None,
 ) -> tuple[tuple[model.CDeclarator, ...], str | None]:
     declarators = []
     diagnostic = None
@@ -169,7 +191,11 @@ def _parse_declarators(
             r"(?:\[[^][{};]*\]\s*)*\)\s*(?:\([^{};]*\)|(?:\[[^]]*\]\s*)+)", suffix
         ):
             local_diagnostic = "unsupported pointer declarator suffix"
-        if re.search(r"\b(?:struct|union|enum)\b", suffix):
+        if re.search(r"\b(?:struct|union|enum)\b", suffix) and not (
+            tags
+            and relationship == "function"
+            and _supported_tag_parameters(suffix, tags)
+        ):
             local_diagnostic = "unsupported prototype tag scope"
         if any(token in expression for token in ("__attribute__", "__declspec", "{")):
             local_diagnostic = "unsupported declaration extension or nested scope"
@@ -246,7 +272,9 @@ def _field_records(body: str, kind: str) -> tuple[tuple[model.CField, ...], str 
     return tuple(fields), diagnostic
 
 
-def _parse_statement(statement: str) -> model.CDeclaration:
+def _parse_statement(
+    statement: str, tags: dict[str, str] | None = None
+) -> model.CDeclaration:
     body = statement.rstrip("; ")
     aggregate = _AGGREGATE.match(body)
     tag = aggregate.group(2) if aggregate else None
@@ -282,7 +310,7 @@ def _parse_statement(statement: str) -> model.CDeclaration:
         )
     else:
         tail = re.sub(r"^(typedef|extern)\s+", "", body)
-        declarators, problem = _parse_declarators(tail, storage)
+        declarators, problem = _parse_declarators(tail, storage, tags=tags)
     diagnostic = diagnostic or problem
     if re.search(r"\b(?:__attribute__|__declspec|_Alignas|__packed)\b", statement):
         diagnostic = "unsupported declaration attribute or alignment"
@@ -311,11 +339,27 @@ def _parse_statement(statement: str) -> model.CDeclaration:
     )
 
 
+class DeclarationScope:
+    def __init__(self) -> None:
+        self._tags: dict[str, str] = {}
+
+    def parse(self, statement: str) -> model.CDeclaration:
+        record = _parse_statement(statement, self._tags)
+        if (
+            record.tag_name
+            and not record.diagnostic
+            and (record.complete or not record.declarators)
+        ):
+            self._tags[record.tag_name] = record.kind
+        return record
+
+
 def declaration_records(text: str) -> tuple[model.CDeclaration, ...]:
     """Parse selected header text, without evaluating conditional visibility."""
 
+    scope = DeclarationScope()
     records = tuple(
-        _parse_statement(statement) for statement in declaration_statements(text)
+        scope.parse(statement) for statement in declaration_statements(text)
     )
     if re.search(r"(?m)^\s*#\s*pragma\s+pack\b", _mask_lexemes(text)):
         records = tuple(
@@ -355,6 +399,9 @@ def scalar_declaration_context(text: str) -> str:
     )
 
 
+_TAG_REFERENCE = re.compile(r"\b(?:struct|union|enum)\s+([A-Za-z_]\w*)")
+
+
 def collect_declaration_references(
     text: str, scope: str = ""
 ) -> set[model.DeclarationKey]:
@@ -362,15 +409,38 @@ def collect_declaration_references(
     # numeric literal the identifier scan reports ``x0c`` as a missing type.
     masked = re.sub(r"0[xX][0-9A-Fa-f]+\b|\b\d+\b", " ", _mask_lexemes(text))
     references = set()
-    for match in re.finditer(r"\b(?:struct|union|enum)\s+([A-Za-z_]\w*)", masked):
+    for match in _TAG_REFERENCE.finditer(masked):
         references.add(model.DeclarationKey(scope, "tag", match.group(1)))
-    ordinary = re.sub(r"\b(?:struct|union|enum)\s+[A-Za-z_]\w*", "", masked)
+    ordinary = _TAG_REFERENCE.sub("", masked)
     references.update(
         model.DeclarationKey(scope, "ordinary", name)
         for name in _IDENTIFIER.findall(ordinary)
         if name not in _C_KEYWORDS
     )
     return references
+
+
+def _without_parameter_names(expression: str) -> str:
+    parameters = re.search(r"\(([^()]*)\)$", expression)
+    if not parameters:
+        return expression
+    types = []
+    for parameter in parameters[1].split(","):
+        name = re.search(r"\b([A-Za-z_]\w*)$", parameter)
+        if name and name[1] not in _C_KEYWORDS:
+            prefix = parameter[: name.start()]
+            if set(_IDENTIFIER.findall(prefix)) - {
+                "const",
+                "volatile",
+                "restrict",
+                "register",
+                "struct",
+                "union",
+                "enum",
+            }:
+                parameter = prefix.rstrip()
+        types.append(parameter)
+    return expression[: parameters.start()] + "(" + ",".join(types) + ")"
 
 
 def _dependencies(
@@ -390,7 +460,10 @@ def _dependencies(
                 )
             ]
     else:
-        expressions = [occurrence.type_expression]
+        expression = occurrence.type_expression
+        if occurrence.relationship == "function":
+            expression = _without_parameter_names(expression)
+        expressions = [expression]
     for expression in expressions:
         for key in collect_declaration_references(expression, occurrence.key.scope):
             required = "*" not in expression
@@ -527,6 +600,8 @@ def _opaque_type_declarations(statements: list[str], base: str = "") -> list[str
         """The leading type name of one return or parameter fragment."""
 
         for piece in text.replace("*", " * ").split():
+            if piece in {"struct", "union", "enum"}:
+                return ""
             if piece == "*" or piece in _DECLARATION_KEYWORDS:
                 continue
             if _IDENTIFIER.fullmatch(piece):
@@ -547,13 +622,13 @@ def _opaque_type_declarations(statements: list[str], base: str = "") -> list[str
             continue
         if not stripped.startswith("extern"):
             continue
-        declarators = {
-            name for record in declaration_records(stripped) for name in record.names
-        }
-        head = stripped[len("extern") :].split(";", 1)[0]
-        for name in _IDENTIFIER.findall(head):
-            if name not in declarators:
-                want(name)
+        for record in declaration_records(stripped):
+            for declarator in record.declarators:
+                expression = declarator.type_expression
+                if declarator.relationship == "function":
+                    expression = _without_parameter_names(expression)
+                for name in _IDENTIFIER.findall(_TAG_REFERENCE.sub("", expression)):
+                    want(name)
     return [f"typedef struct {name} {name};" for name in missing]
 
 

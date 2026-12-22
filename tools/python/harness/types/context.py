@@ -8,7 +8,8 @@ from pathlib import Path
 from harness.analysis.index import connect
 from harness.repository.type_store import read_metadata_schema
 from harness.domain.c_context import (
-    declaration_records,
+    DeclarationScope,
+    declaration_statements,
     render_declaration_context,
     scalar_declaration_context,
 )
@@ -66,14 +67,16 @@ def type_context_from_connection(repository, target: str, source: str) -> str:
 
     rows = repository.type_occurrence_rows(target)
     records_by_origin = {}
+    scopes = {}
     for canonical, diagnostic, origin, ordinal in rows:
-        records = declaration_records(canonical)
+        statements = declaration_statements(canonical)
         group = records_by_origin.setdefault(origin, [])
-        if len(records) != 1 or ordinal != len(group):
+        if len(statements) != 1 or ordinal != len(group):
             raise ValueError(f"invalid type occurrence sequence: {origin}:{ordinal}")
-        group.append(
-            replace(records[0], diagnostic=diagnostic or records[0].diagnostic)
-        )
+        if origin not in scopes:
+            scopes[origin] = DeclarationScope()
+        record = scopes[origin].parse(statements[0])
+        group.append(replace(record, diagnostic=diagnostic or record.diagnostic))
     if not records_by_origin:
         raise ValueError(
             f"reverse index has no type declarations for {target}; run just index"
