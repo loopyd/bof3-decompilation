@@ -223,8 +223,15 @@ segments:
     - '@source: src/bof3/ui/dispatchSubstate4.c'
     - '@behavior: dispatches the current front-end sub-state through the fourth local state-handler table.'
   - - 11496
-    - asm
-    - func_801984E8
+    - c
+    - initFishingOverlay
+    - '@source: src/bof3/ui/initFishingOverlay.c'
+    - '@behavior: Increments fishingEntryCounterState, initializes AREA030 fishing column counts, sets front local mode 1, updates the world scene and finishes frame services, submits a RECT through SetDrawMove and appendRenderPrim, updates the AREA030 overlay frame, clears D_80143F22/D_80143BB0 and bit 0x40 of D_8014625A, and advances the front sub-state word.'
+  - - 11720
+    - c
+    - finishFishingTransition
+    - '@source: src/bof3/ui/finishFishingTransition.c'
+    - '@behavior: Sets emiLoaderState and D_8014625A bit 0x40, starts family 0 stream slot D_80145024 & 0x7F and polls loader readiness while running AREA030 runFishingFrameServices and yielding, starts/stops selection FX around mode 0 and effectBusy draining, resolves the saved selection context, and sets D_80143B90=1 / D_80143B92=0.'
   - - 12100
     - c
     - dispatchEquipmentPhase

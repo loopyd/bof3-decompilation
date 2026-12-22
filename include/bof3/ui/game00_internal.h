@@ -1020,6 +1020,9 @@ void dispatchShopUiState(void);
  * Game00 slot 600 readiness at 0x801977EC and 0x80198470; no arguments and
  * the result is ignored. */
 void seedTaskLabelBands(void); /* @source 0x801F03D0 @kind function */
+void initializeSelectedColumnCounts(void); /* @source 0x801DE1C0 @kind function */
+void stateOverlayFrameUpdate(void); /* @source 0x801E0BD0 @kind function */
+void runFishingFrameServices(void); /* @source 0x801E0C40 @kind function */
 void func_801D1740(void);
 
 /* @behavior seeds the shared callback/frame dispatch prologue before the entry-0

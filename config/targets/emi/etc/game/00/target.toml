@@ -43,6 +43,8 @@ sources = [
     "src/bof3/ui/loadStatusStream.c",
     "src/bof3/ui/drainEffectBusy.c",
     "src/bof3/ui/finishShopTransition.c",
+    "src/bof3/ui/initFishingOverlay.c",
+    "src/bof3/ui/finishFishingTransition.c",
     "src/bof3/ui/dispatchSubstate4.c",
     "src/bof3/ui/dispatchEquipmentPhase.c",
     "src/bof3/ui/loadBateStream.c",
@@ -325,6 +327,35 @@ target_address = 0x801F03D0
 [[companion_overlays.static_calls]]
 caller_address = 0x80198470
 target_address = 0x801F03D0
+
+[[companion_overlays]]
+target = "emi/world00/area030/04"
+disc_id = "BIN/WORLD00/AREA030.EMI#4"
+payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2"
+load_address = 0x801D0C00
+size = 75285
+evidence = "Static conditional load-order evidence: func_8019FAA0 loads slot context_seed+683 (area 30 -> slot 713 -> LBA 0x1d9a7 BIN/WORLD00/AREA030.EMI) when context_seed != D_80143F00 and D_80143BB0 == 5, waits isEmiLoaderReady, reads selected table entry +0x32 = 0x08 into D_80143F02, and applySelectionContext advances D_80143B90=8 to dispatchSubstate4; direct Game00 JALs at 0x80198504, 0x80198578, 0x80198614 and 0x80198694 target this payload; no runtime residency claim."
+
+[companion_overlays.abi]
+target_address = 0x801E0C40
+prototype = "void runFishingFrameServices(void)"
+evidence = "Reviewed AREA030/04 void(void) helper at 0x801E0C40..0x801E0C80 (frame 0x18, no incoming a0-a3 reads, no return value; source src/bof3/world/runFishingFrameServices.c, header include/bof3/world/area03004_internal.h:709); the three direct companion targets are all void(void) ABI-equivalent."
+
+[[companion_overlays.static_calls]]
+caller_address = 0x80198504
+target_address = 0x801DE1C0
+
+[[companion_overlays.static_calls]]
+caller_address = 0x80198578
+target_address = 0x801E0BD0
+
+[[companion_overlays.static_calls]]
+caller_address = 0x80198614
+target_address = 0x801E0C40
+
+[[companion_overlays.static_calls]]
+caller_address = 0x80198694
+target_address = 0x801E0C40
 
 
 [[game_residency]]
