@@ -141,11 +141,13 @@ s32 dispatchScenarioEvent(s32 arg0, s32 arg1) {
     if (D_80143F03 == 1 &&
         testSharedFlagBit(D_8014686C, 0x34) != 0 &&
         testSharedFlagBit(D_8014686C, 0x35) == 0 &&
-        arg0 > 0x4FFFF && arg0 <= 0x90000 && arg1 > 0xF0000) {
-      startFrontendSession();
-      D_80146875 = 6;
-      D_80146874 = 8;
-      return 1;
+        arg0 > 0x4FFFF) {
+      if (arg0 <= 0x90000 && arg1 > 0xF0000) {
+        startFrontendSession();
+        D_80146875 = 6;
+        D_80146874 = 8;
+        return 1;
+      }
     }
     if (testSharedFlagBit(D_8014686C, 7) != 0 &&
         testSharedFlagBit(D_8014686C, 0x34) == 0 &&
@@ -205,7 +207,8 @@ s32 dispatchScenarioEvent(s32 arg0, s32 arg1) {
             (u32)(arg1 - 0x500000) <= 0x40000) {
           u8 *sub = &scenarioWindowState;
 
-          if (*sub == 0) {
+          switch (*sub) {
+          case 0:
             startFrontendSession();
             g_ScenarioProgress = 0;
             *sub = 0;
@@ -214,7 +217,7 @@ s32 dispatchScenarioEvent(s32 arg0, s32 arg1) {
             D_80146875 = 0;
             D_80146874 = 0x18;
             return 1;
-          } else if (*sub == 1) {
+          case 1:
             startFrontendSession();
             g_ScenarioProgress = 1;
             *sub = 0;
@@ -231,7 +234,8 @@ s32 dispatchScenarioEvent(s32 arg0, s32 arg1) {
             (u32)(arg1 - 0x500000) <= 0x40000) {
           u8 *sub = &scenarioWindowState;
 
-          if (*sub == 0) {
+          switch (*sub) {
+          case 0:
             startFrontendSession();
             g_ScenarioProgress = 0;
             *sub = 0;
@@ -241,7 +245,7 @@ s32 dispatchScenarioEvent(s32 arg0, s32 arg1) {
             D_80146874 = 0x18;
             func_801BE1B0(0xD);
             return 1;
-          } else if (*sub == 1) {
+          case 1:
             startFrontendSession();
             g_ScenarioProgress = 1;
             *sub = 0;
