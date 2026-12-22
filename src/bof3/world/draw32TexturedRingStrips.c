@@ -12,7 +12,7 @@ extern s16 D_1F800038; /* @source 0x1F800038 @kind unknown */
 extern u16 scratchpadVectors[]; /* @source 0x1F800014 @kind unknown */
 extern u16 scratchpadEdgeYState[]; /* @source 0x1F800016 @kind unknown */
 extern u16 scratchpadEdgeZState[]; /* @source 0x1F800018 @kind unknown */
-extern u8 *D_1F800044; /* @source 0x1F800044 @kind unknown */
+extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind data */
 
 /* @source 0x801F3584
  * @behavior Draws 32 textured quadrilateral strips between two rings with the
@@ -96,8 +96,8 @@ void draw32TexturedRingStrips(s32 inner, s32 outer,
     quad->u3 = D_801F4320[pair] + ((mathSineFixed(offset) * outer) >> 16);
     quad->v3 = D_801F4321[pair] + ((mathCosineFixed(offset) * outer) >> 16);
     step = i;
-    linkGridPrimitive(FIELD_REF(s32, D_1F800044, 0x34u),
-                 FIELD_REF(s32, D_1F800044, 0x38u), 0, 0x28);
+    linkGridPrimitive(FIELD_REF(s32, scratchpadWorkRecord, 0x34u),
+                 FIELD_REF(s32, scratchpadWorkRecord, 0x38u), 0, 0x28);
     i = 0;
   } while (step < 0x20);
 }
