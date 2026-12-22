@@ -5,6 +5,8 @@ pub(crate) const SOURCES: Workspace = Workspace {
     external: &["tools/rust/bof3-disk/README.md"],
     audit_dirs: &[],
     required: &[
+        "crates/bof3-geometry/Cargo.toml",
+        "crates/bof3-geometry/src/lib.rs",
         "crates/bof3-textures-capi/README.md",
         "crates/bof3-textures-capi/examples/roundtrip.c",
         "crates/bof3-textures-capi/examples/roundtrip.cpp",

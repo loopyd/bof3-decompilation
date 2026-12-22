@@ -21,7 +21,7 @@ from harness.common.paths import (
 
 
 DEFAULT_PSYQ_VERSION = "4.7"
-MEDIA_COMPONENTS = ("text", "audio", "textures")
+MEDIA_COMPONENTS = ("text", "audio", "textures", "objects")
 
 
 @dataclass(frozen=True)

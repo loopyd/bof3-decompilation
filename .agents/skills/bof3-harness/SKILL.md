@@ -50,6 +50,7 @@ printf '%s\n' '[{"skill generate":{"check":true}},{"build prelude":{"json":true}
 | `macros` | macro facts, templates and consumer checks | [macros](references/macros.md#macros) |
 | `media` | disc and STR media operations | [disc](references/media.md#disc), [str](references/media.md#str) |
 | `naming` | function and symbol identity naming | [naming](references/naming.md#naming) |
+| `objects` | object catalog, reconstruction and verification | [build](references/objects.md#build), [index](references/objects.md#index), [query](references/objects.md#query), [export](references/objects.md#export), [import](references/objects.md#import), [verify](references/objects.md#verify), [package](references/objects.md#package) |
 | `pages` | progress page export and publishing | [pages](references/pages.md#pages) |
 | `plans` | persistent repository planning | [plans](references/plans.md#plans) |
 | `psyq` | PsyQ signature scanning and import | [scan](references/psyq.md#scan), [calls](references/psyq.md#calls), [proposal](references/psyq.md#proposal), [import](references/psyq.md#import) |

@@ -1,4 +1,5 @@
-use crate::{Error, Result, catalog::Resource, readers::exploration::object};
+use crate::{Error, Result, catalog::Resource};
+use bof3_geometry as object;
 use serde::{Deserialize, Serialize};
 
 const SCHEMA: &str = "bof3.graphics/v7";
@@ -279,13 +280,13 @@ pub fn decode(resource: &Resource, bytes: &[u8]) -> Result<Document> {
             .placements
             .iter()
             .map(|&p| object::Placement::read(bytes, p))
-            .collect::<Result<_>>()?,
+            .collect::<std::result::Result<_, _>>()?,
         meshes: layout
             .meshes
             .iter()
             .map(|&p| object::Mesh::read(bytes, p))
-            .collect::<Result<_>>()?,
-        quads: object::quads(resource, bytes)?,
+            .collect::<std::result::Result<_, _>>()?,
+        quads: object::quads(&layout.quads, bytes)?,
         markers: crate::readers::exploration::world::decode(bytes, layout.marker_table)?,
         fade_table: layout
             .fade_table
@@ -323,7 +324,20 @@ pub fn encode(resource: &Resource, original: &[u8], document: &Document) -> Resu
     if let Some(c) = &resource.graphics.party_controller {
         c.write(&mut bytes, &document.party_calls)?;
     }
-    object::write(resource, original, document, &mut bytes)?;
+    object::write(
+        object::Layout {
+            meshes: &resource.graphics.meshes,
+            placements: &resource.graphics.placements,
+            quads: &resource.graphics.quads,
+        },
+        original,
+        object::Edits {
+            meshes: &document.meshes,
+            placements: &document.placements,
+            quads: &document.quads,
+        },
+        &mut bytes,
+    )?;
     crate::readers::exploration::world::write(
         &mut bytes,
         resource.graphics.marker_table,

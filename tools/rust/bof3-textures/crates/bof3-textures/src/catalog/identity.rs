@@ -10,6 +10,7 @@ pub fn interpretation_hash() -> String {
                 SCHEMA,
                 sources::QUALIFICATION,
                 include_str!("mod.rs"),
+                include_str!("../../../bof3-geometry/src/lib.rs"),
                 include_str!("model.rs"),
                 include_str!("record.rs"),
                 include_str!("identity.rs"),

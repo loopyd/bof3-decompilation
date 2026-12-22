@@ -1,5 +1,6 @@
 [workspace]
 members = [
+    "crates/bof3-geometry",
     "crates/bof3-textures",
     "crates/bof3-textures-cli",
     "crates/bof3-textures-capi",

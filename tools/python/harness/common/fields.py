@@ -39,6 +39,7 @@ def parser_for(domain: str, action_name: str | None, action):
         "harness.commands.audio",
         "harness.commands.text",
         "harness.commands.textures",
+        "harness.commands.objects",
     }:
         return None
     if action.module == "harness.commands.lift":

@@ -132,13 +132,17 @@ class MediaBuilder:
                     workspace / "driver/audio",
                 }
             )
-        if workspace.name == "bof3-text":
+        if workspace.name in {"bof3-text", "bof3-textures", "bof3-objects"}:
+            geometry = self.layout.media("textures").source / "crates/bof3-geometry"
+            manifests.add(geometry / "Cargo.toml")
+            common.add(geometry / "src/lib.rs")
+        if workspace.name in {"bof3-text", "bof3-objects"}:
             textures = self.layout.media("textures").source
             classifier = textures / "crates/bof3-textures"
             manifests.update({textures / "Cargo.toml", classifier / "Cargo.toml"})
-            common.update(
-                {classifier / "src/lib.rs", workspace / "data/payload-inventory.json"}
-            )
+            common.add(classifier / "src/lib.rs")
+            if workspace.name == "bof3-text":
+                common.add(workspace / "data/payload-inventory.json")
             binary.add(textures / "crates/bof3-textures-cli/src/source_package.rs")
         products = {
             paths.library: (common, manifests),

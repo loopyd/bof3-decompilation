@@ -1,0 +1,13 @@
+[package]
+name = "bof3-geometry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "BOF3 AREA placement, mesh and quad records"
+
+[dependencies]
+serde.workspace = true
+
+[lints]
+workspace = true

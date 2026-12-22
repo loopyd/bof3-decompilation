@@ -399,6 +399,47 @@ DOMAINS: Mapping[str, Domain] = {
             ),
         },
     ),
+    "objects": Domain(
+        "inspect, edit and verify qualified BOF3 object records",
+        task_delegation="object catalog, reconstruction and verification",
+        actions={
+            "build": Action(
+                "build the objects component",
+                "harness.commands.objects",
+                entry="build_main",
+            ),
+            "index": Action(
+                "index entries and supported AREA geometry",
+                "harness.commands.objects",
+                kind="passthrough",
+            ),
+            "query": Action(
+                "select an entry or mesh",
+                "harness.commands.objects",
+                kind="passthrough",
+            ),
+            "export": Action(
+                "export an editable object package",
+                "harness.commands.objects",
+                kind="passthrough",
+            ),
+            "import": Action(
+                "rebuild archives from field edits",
+                "harness.commands.objects",
+                kind="passthrough",
+            ),
+            "verify": Action(
+                "compare candidate archives with requested edits",
+                "harness.commands.objects",
+                kind="passthrough",
+            ),
+            "package": Action(
+                "export Rust sources and native headers",
+                "harness.commands.objects",
+                kind="passthrough",
+            ),
+        },
+    ),
     "textures": Domain(
         "index, query, verify, unpack, and pack BOF3 graphics",
         task_delegation="texture build, packaging, extraction and verification",

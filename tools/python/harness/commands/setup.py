@@ -218,7 +218,7 @@ def _psyq(state: SetupState) -> str:
 @register_check("local tools", TASKS)
 def _tools(state: SetupState) -> str:
     _build_local_tools(state.layout)
-    return "bof3-disk, emi-ex, bof3-text, bof3-audio, bof3-textures"
+    return "bof3-disk, emi-ex, bof3-text, bof3-audio, bof3-textures, bof3-objects"
 
 
 @register_check("compile commands", TASKS)

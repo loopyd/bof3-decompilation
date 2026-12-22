@@ -1,0 +1,16 @@
+[package]
+name = "bof3-objects"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "BOF3 object catalog, interchange, and verification"
+
+[dependencies]
+bof3-geometry = { path = "../../../bof3-textures/crates/bof3-geometry" }
+bof3-textures = { path = "../../../bof3-textures/crates/bof3-textures" }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

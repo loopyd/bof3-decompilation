@@ -77,3 +77,9 @@ impl From<emi_ex_v2::Error> for Error {
         Self::Archive(error)
     }
 }
+
+impl From<bof3_geometry::Error> for Error {
+    fn from(error: bof3_geometry::Error) -> Self {
+        Self::Invalid(error.to_string())
+    }
+}

@@ -7,7 +7,7 @@ inspect setup health.
 Owner: `harness.commands.doctor` entry `main` kind `passthrough`.
 
 Fields:
-- `component` (str, choices=all,psyqo,rz-psxdec,decomp-permuter,text,audio,textures, default='all')
+- `component` (str, choices=all,psyqo,rz-psxdec,decomp-permuter,text,audio,textures,objects, default='all')
 
 Request:
 

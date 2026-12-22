@@ -170,6 +170,29 @@ fn annotate_sprite(resource: &mut Resource, document: &sprite_bank::Document, st
     }
 }
 
+pub fn area_object_records(source: sources::Source<'_>) -> Result<Vec<Record>> {
+    let file = source.qualify()?;
+    if area::source_request(source.name).is_none() {
+        return Ok(Vec::new());
+    }
+    let input = Input {
+        path: PathBuf::new(),
+        is_tree: false,
+        files: vec![file],
+    };
+    let index = build_from(&input, |_| Ok(source.bytes.to_vec()))?;
+    Ok(index
+        .records
+        .into_iter()
+        .filter(|r| {
+            matches!(
+                r.kind.as_str(),
+                "object-quad" | "object-mesh" | "object-placement"
+            )
+        })
+        .collect())
+}
+
 pub fn build(input: &Input) -> Result<Index> {
     build_from(input, |file| {
         crate::targets::files::verify_source(&input.source_path(file), file)

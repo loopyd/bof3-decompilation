@@ -704,3 +704,12 @@ pub struct Record {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) binding: Option<Box<Binding>>,
 }
+
+impl Record {
+    pub fn area_mesh_selector(&self) -> Option<u8> {
+        match self.binding.as_deref()? {
+            Binding::ObjectMesh { selector, .. } => Some(*selector),
+            _ => None,
+        }
+    }
+}

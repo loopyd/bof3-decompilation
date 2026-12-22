@@ -11,4 +11,5 @@ mod digest;
 mod error;
 mod readers;
 
+pub use digest::sha256_hex;
 pub use error::{Error, Result};
