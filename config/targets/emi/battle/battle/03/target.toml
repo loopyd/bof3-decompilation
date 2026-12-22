@@ -358,6 +358,8 @@ sources = [
     "src/bof3/battle/renderShadowedBattlerHp.c",
     "src/bof3/battle/resolveDamagePendingEffects.c",
     "src/bof3/battle/resolveDamageSubmit.c",
+    "src/bof3/battle/runBattleEntryFrame.c",
+    "src/bof3/battle/dispatchBattleModeHandler.c",
 ]
 support_sources = [
     "src/bof3/support/battle_battle_03_symbols.c",

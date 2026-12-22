@@ -21,6 +21,24 @@ segments:
 - - 0
   - bin
   - header
+- name: header_prefix_code
+  type: code
+  start: 1044
+  vram: 2149388308
+  align: 4
+  subalign: 4
+  subsegments:
+  - - 1044
+    - c
+    - runBattleEntryFrame
+    - '@source: src/bof3/battle/runBattleEntryFrame.c'
+  - - 1324
+    - c
+    - dispatchBattleModeHandler
+    - '@source: src/bof3/battle/dispatchBattleModeHandler.c'
+  - - 1496
+    - bin
+    - header_retained_000005d8
 - name: header_code_801d3844
   type: code
   start: 11332
