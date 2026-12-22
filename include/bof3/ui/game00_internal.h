@@ -987,7 +987,7 @@ extern GameEntry0StateHandler D_801C7B98[];
 /* @source 0x801C7BA4 @kind unknown */
 extern GameEntry0StateHandler D_801C7BA4[];
 /* @source 0x801C7BB0 @kind unknown */
-extern GameEntry0StateHandler D_801C7BB0[];
+extern GameEntry0StateHandler frontWorldTransitionTable[];
 
 /* @source 0x80143FC8 @kind bss */
 extern RecordSlot recordTable[20];
@@ -1176,7 +1176,7 @@ void dispatchSubstate3(void);
 void dispatchSubstate4(void);
 void dispatchSubstate5(void);
 void dispatchSubstate6(void);
-void dispatchSubstate7(void);
+void dispatchWorldTransition(void);
 void func_80199230(void);
 void adjustPairedValuesMask(void);
 void stepWorldPositionTarget(void);

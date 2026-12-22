@@ -69,7 +69,7 @@ f+ data.D_801C7B7C 0xc @ 0x801c7b7c
 f+ data.D_801C7B88 0x10 @ 0x801c7b88
 f+ data.D_801C7B98 0xc @ 0x801c7b98
 f+ data.D_801C7BA4 0xc @ 0x801c7ba4
-f+ data.D_801C7BB0 0xc @ 0x801c7bb0
+f+ data.frontWorldTransitionTable 0xc @ 0x801c7bb0
 CC "3-entry cb table dispatched by func_80196F78" @ 0x801c7b08
 CC "12-entry cb table dispatched by func_80197068" @ 0x801c7b14
 CC "3-entry cb table dispatched by func_801975E4" @ 0x801c7b44
@@ -78,7 +78,7 @@ CC "3-entry cb table dispatched by func_80198234" @ 0x801c7b7c
 CC "4-entry cb table dispatched by func_801984AC" @ 0x801c7b88
 CC "3-entry cb table dispatched by func_80198744" @ 0x801c7b98
 CC "3-entry cb table dispatched by func_80198904" @ 0x801c7ba4
-CC "3-entry cb table dispatched by func_80198AC4" @ 0x801c7bb0
+CC "3-entry cb table dispatched by dispatchWorldTransition" @ 0x801c7bb0
 
 # Nested callback family dispatched through work record state bytes.
 f+ data.D_801C7BEC 0x14 @ 0x801c7bec

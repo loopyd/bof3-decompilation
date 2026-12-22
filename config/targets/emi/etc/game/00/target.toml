@@ -40,7 +40,7 @@ sources = [
     "src/bof3/ui/dispatchSubstate4.c",
     "src/bof3/ui/dispatchSubstate5.c",
     "src/bof3/ui/dispatchSubstate6.c",
-    "src/bof3/ui/dispatchSubstate7.c",
+    "src/bof3/ui/dispatchWorldTransition.c",
     "src/bof3/ui/beginFrontWorldTransition.c",
     "src/bof3/ui/adjustWorldPairedValues.c",
     "src/bof3/ui/advanceFrontWorldTarget.c",

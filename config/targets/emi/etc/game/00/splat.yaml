@@ -227,9 +227,9 @@ segments:
     - func_80198940
   - - 12996
     - c
-    - dispatchSubstate7
-    - '@source: src/bof3/ui/dispatchSubstate7.c'
-    - '@behavior: dispatches the current front-end sub-state through the seventh local state-handler table.'
+    - dispatchWorldTransition
+    - '@source: src/bof3/ui/dispatchWorldTransition.c'
+    - '@behavior: dispatches the current front-end sub-state through the front world-transition handler table frontWorldTransitionTable at 0x801C7BB0, indexed by the u16 sub-state word at 0x80143B92.'
   - - 13056
     - c
     - beginFrontWorldTransition
