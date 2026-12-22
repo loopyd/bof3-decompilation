@@ -95,9 +95,21 @@ segments:
     - c
     - accumulateKindWeightTotals
     - '@source: src/bof3/ui/accumulateKindWeightTotals.c'
-- - 6096
-  - bin
-  - header_data_tail
+- name: seed_task_label_bands
+  type: code
+  start: 6096
+  vram: 0x801F03D0
+  align: 4
+  subalign: 4
+  subsegments:
+  - - 6096
+    - c
+    - seedTaskLabelBands
+    - '@source: src/bof3/ui/seedTaskLabelBands.c'
+    - '@behavior: Clears taskLabelBandTable and fills three rows with three unique random task-label values per row, using the effective u8 slotChanceTable bounds at entries 4..6 and excluding values 159 and 160.'
+  - - 6452
+    - bin
+    - header_data_tail
 - name: main
   type: code
   start: 7384

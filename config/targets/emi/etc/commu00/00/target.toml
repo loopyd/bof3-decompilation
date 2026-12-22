@@ -29,6 +29,7 @@ sources = [
     "src/bof3/ui/activateTaskStatusCA.c",
     "src/bof3/ui/activateTaskBandLabel.c",
     "src/bof3/ui/accumulateKindWeightTotals.c",
+    "src/bof3/ui/seedTaskLabelBands.c",
     "src/bof3/ui/activateTaskStatusC004.c",
     "src/bof3/ui/activateTaskStatusCB.c",
     "src/bof3/ui/activateTaskStatusC009.c",

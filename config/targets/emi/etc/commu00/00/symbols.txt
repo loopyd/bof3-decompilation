@@ -71,6 +71,7 @@ decrementRandomizedPositionTint = 0x801F00D4;
 removeRandomActiveRecord = 0x801F01F4;
 countActiveRecords = 0x801F02E4;
 accumulateKindWeightTotals = 0x801F0320;
+seedTaskLabelBands = 0x801F03D0;
 populateFairyVillage = 0x801F0534;
 activateTaskSlot = 0x801F0718;
 activateVariantTaskSlot = 0x801F08D8;
