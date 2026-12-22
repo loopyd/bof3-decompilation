@@ -155,7 +155,7 @@ WEAK_SYMBOL_AT(frontAltCallbackTable, 0x801c7b08);
 WEAK_SYMBOL_AT(selectionCallbackTable, 0x801c7b14);
 WEAK_SYMBOL_AT(D_801C7B44, 0x801c7b44);
 WEAK_SYMBOL_AT(frontRouteWorkflowTable, 0x801c7b54);
-WEAK_SYMBOL_AT(D_801C7B7C, 0x801c7b7c);
+WEAK_SYMBOL_AT(shopPhaseTable, 0x801c7b7c);
 WEAK_SYMBOL_AT(D_801C7B88, 0x801c7b88);
 WEAK_SYMBOL_AT(equipmentPhaseTable, 0x801c7b98);
 WEAK_SYMBOL_AT(systemMenuPhaseTable, 0x801c7ba4);

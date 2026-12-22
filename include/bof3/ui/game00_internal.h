@@ -979,7 +979,7 @@ extern GameEntry0StateHandler D_801C7B44[];
 /* @source 0x801C7B54 @kind unknown */
 extern GameEntry0StateHandler frontRouteWorkflowTable[];
 /* @source 0x801C7B7C @kind unknown */
-extern GameEntry0StateHandler D_801C7B7C[];
+extern GameEntry0StateHandler shopPhaseTable[];
 /* @source 0x801C7B88 @kind unknown */
 extern GameEntry0StateHandler D_801C7B88[];
 /* @source 0x801C7B98 @kind unknown */
@@ -1176,7 +1176,7 @@ void finalizeFrontRouteUpdates(void);
 void dispatchWorldUpdate(void);
 void updateWorld(void);
 void updateWorldPosition(void);
-void dispatchSubstate3(void);
+void dispatchShopPhase(void);
 void dispatchSubstate4(void);
 void dispatchEquipmentPhase(void);
 void dispatchSystemMenuPhase(void);

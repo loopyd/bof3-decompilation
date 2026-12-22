@@ -199,9 +199,9 @@ segments:
     - '@behavior: updates the world-front position and enters main state 2 when it reaches coordinates (-682, 512).'
   - - 10804
     - c
-    - dispatchSubstate3
-    - '@source: src/bof3/ui/dispatchSubstate3.c'
-    - '@behavior: dispatches the current front-end sub-state through the third local state-handler table.'
+    - dispatchShopPhase
+    - '@source: src/bof3/ui/dispatchShopPhase.c'
+    - '@behavior: dispatches the current front-end shop phase through the shop phase table shopPhaseTable at 0x801C7B7C, indexed by the u16 sub-state word at 0x80143B92.'
   - - 10864
     - c
     - loadShopStream
