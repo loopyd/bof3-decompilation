@@ -15,7 +15,7 @@ from typing import Any
 
 from harness.types.context import type_context
 
-from ..domain.c_context import public_declaration_context
+from ..domain.c_context import declaration_records, public_declaration_context
 from ..domain.ids import FunctionId
 from ..domain.layout import parse_splat_layout
 from ..domain.manifests import TargetManifest
@@ -106,6 +106,27 @@ def _source_command(arguments: list[str]) -> list[str]:
     return command
 
 
+def _split_source_prototypes(source: str) -> tuple[str, str]:
+    """Keep leading callee prototypes in the same dependency closure as headers."""
+    boundary = 0
+    while (end := source.find(";", boundary)) != -1:
+        statement = source[boundary : end + 1]
+        if "{" in statement or "=" in statement:
+            break
+        records = declaration_records(statement)
+        if len(records) != 1 or records[0].diagnostic or not records[0].declarators:
+            break
+        if any(
+            item.kind != "prototype"
+            or item.relationship != "function"
+            or re.match(r"^[^(]*\(\s*\*", item.type_expression)
+            for item in records[0].declarators
+        ):
+            break
+        boundary = end + 1
+    return source[:boundary], source[boundary:]
+
+
 def _preprocess_source(
     layout: RepoLayout, source: Path, arguments: list[str]
 ) -> tuple[str, str]:
@@ -130,7 +151,8 @@ def _preprocess_source(
     def without_directives(rows: list[str]) -> str:
         return "\n".join(line for line in rows if not line.startswith("#")) + "\n"
 
-    return "\n".join(lines[:marker]) + "\n", without_directives(lines[marker + 1 :])
+    prototypes, body = _split_source_prototypes(without_directives(lines[marker + 1 :]))
+    return "\n".join([*lines[:marker], prototypes]) + "\n", body
 
 
 def _target_assembly(
