@@ -20,17 +20,17 @@ void bootMainLoop(void) {
   for (;;) {
     VSync(2);
     rand();
-    PutDispEnv((DISPENV*)D_80143E68);
-    PutDrawEnv((DRAWENV*)(D_80143E68 + 0x14));
+    PutDispEnv((DISPENV*)activeBootBufferState);
+    PutDrawEnv((DRAWENV*)(activeBootBufferState + 0x14));
     uploadPendingVramImage();
     flushPendingBankImages();
-    DrawOTag((u_long*)(D_80143E68 + 0x8c));
+    DrawOTag((u_long*)(activeBootBufferState + 0x8c));
     pollPadPressedEdges();
     pollSpuVoiceKeys();
 
     D_80143D44 ^= 1;
-    work = D_80143D48 + D_80143D44 * 0x90;
-    D_80143E68 = work;
+    work = bootWorkBufferTable + D_80143D44 * 0x90;
+    activeBootBufferState = work;
     ClearOTagR((u_long*)(work + 0x70), 8);
     rebuildBootRenderTables();
 

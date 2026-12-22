@@ -17,9 +17,9 @@ extern u8  fadeChannelState[];
 /* @source 0x80143E05 @kind unknown */
 extern u8  fadeAuxChannelState[];
 /* @source 0x80143D48 @kind unknown */
-extern u8  D_80143D48[];
+extern u8  bootWorkBufferTable[];
 /* @source 0x80143E68 @kind unknown */
-extern u8* D_80143E68;
+extern u8* activeBootBufferState;
 /* @source 0x80143E6C @kind unknown */
 extern s32 D_80143E6C;
 /* @source 0x80143EF8 @kind unknown */

@@ -58,15 +58,15 @@ void displayBootExceptionDump(void) {
     i = 0;
     x2 = 0x3c << 16;
 
-    PutDispEnv((DISPENV*)D_80143E68);
-    PutDrawEnv((DRAWENV*)(D_80143E68 + 0x14));
+    PutDispEnv((DISPENV*)activeBootBufferState);
+    PutDrawEnv((DRAWENV*)(activeBootBufferState + 0x14));
     label_table = exceptionLabelTable;
-    DrawOTag((u_long*)(D_80143E68 + 0x8c));
+    DrawOTag((u_long*)(activeBootBufferState + 0x8c));
 
     D_80143D44 = D_80143D44 ^ 1;
-    D_80143E68 = &D_80143D48[D_80143D44 * 0x90];
+    activeBootBufferState = &bootWorkBufferTable[D_80143D44 * 0x90];
 
-    ClearOTagR((u_long*)(D_80143E68 + 0x70), 8);
+    ClearOTagR((u_long*)(activeBootBufferState + 0x70), 8);
     rebuildBootRenderTables();
 
     for (; i < 0x12; i++) {

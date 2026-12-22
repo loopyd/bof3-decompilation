@@ -21,7 +21,7 @@ void linkRenderOtPackets(void) {
   packet = bootPacketHeadTable;
   work_offset = 0x70;
   do {
-    AddPrims(D_80143E68 + work_offset,
+    AddPrims(activeBootBufferState + work_offset,
              (void*)(((u32)D_80143D44 << 5) + (u32)packet), *ordering_table);
     ordering_table++;
     index++;

@@ -12,12 +12,12 @@ void initBootRuntime(void) {
 
   initBootDiscEvents();
   initBootDisplayEnvs();
-  work = D_80143D48;
+  work = bootWorkBufferTable;
   clearBootOtEntry(work);
   clearBootOtEntry(work + 0x90);
   initCallbackSlots();
   D_80143D44 = 0;
-  D_80143E68 = work;
+  activeBootBufferState = work;
   clearRenderRect(0, 0, 0x400, 0x200);
   DrawSync(0);
   SetDispMask(1);
