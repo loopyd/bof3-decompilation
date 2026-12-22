@@ -40,6 +40,8 @@ sources = [
     "src/bof3/ui/dispatchFrontRouteWorkflow.c",
     "src/bof3/ui/dispatchShopPhase.c",
     "src/bof3/ui/loadShopStream.c",
+    "src/bof3/ui/loadStatusStream.c",
+    "src/bof3/ui/drainEffectBusy.c",
     "src/bof3/ui/finishShopTransition.c",
     "src/bof3/ui/dispatchSubstate4.c",
     "src/bof3/ui/dispatchEquipmentPhase.c",

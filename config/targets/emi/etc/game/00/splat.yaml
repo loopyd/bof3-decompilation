@@ -135,8 +135,13 @@ segments:
     - '@source: src/bof3/ui/dispatchSubstate1.c'
     - '@behavior: dispatches the current front-end sub-state through the first local state-handler table.'
   - - 7712
+    - c
+    - loadStatusStream
+    - '@source: src/bof3/ui/loadStatusStream.c'
+    - '@behavior: Starts the STATUS.EMI stream slot 617, waits for EMI readiness with callback yields, copies palette banks 1 and 2, publishes palette and status phase bytes, drains effect busy, conditionally runs the cue selection path when frontCueLevelState is 110, and advances D_80143B92.'
+  - - 7916
     - asm
-    - func_80197620
+    - func_801976EC
   - - 8660
     - c
     - enterState2OnInput
@@ -276,8 +281,10 @@ segments:
     - '@source: src/bof3/ui/waitTransition.c'
     - '@behavior: waits for the shared frontend transition to finish, ticking the GAME.EMI#0 update path unless an idle transition may be retriggered.'
   - - 13368
-    - asm
-    - func_80198C38
+    - c
+    - drainEffectBusy
+    - '@source: src/bof3/ui/drainEffectBusy.c'
+    - '@behavior: Waits for the shared effect-busy gate to clear, yielding callback slots and dispatching front frames between checks.'
   - - 13484
     - c
     - tickFrontendClockCountdowns
