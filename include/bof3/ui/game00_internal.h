@@ -892,7 +892,7 @@ extern s16                 D_801492DA;
 /* @source 0x801492DC @kind unknown */
 extern s16                 D_801492DC;
 /* @source 0x8014932E @kind unknown */
-extern s16                 D_8014932E;
+extern s16                 viewScaleState;
 /* @source 0x80146329 @kind unknown */
 extern u8                  D_80146329;
 /* @source 0x801462E3 @kind unknown */
@@ -908,11 +908,11 @@ extern u8                  D_80146325;
 /* @source 0x80149318 @kind unknown */
 extern u32                 viewStepState;
 /* @source 0x80149330 @kind unknown */
-extern s16                 D_80149330;
+extern s16                 viewDeltaState;
 /* @source 0x80149333 @kind unknown */
 extern u8                  D_80149333;
 /* @source 0x8014933E @kind unknown */
-extern u8                  D_8014933E;
+extern u8                  orderTableIndexState;
 /* @source 0x80146888 @kind unknown */
 extern struct GameWorkArea workRecordTable[];
 /* @source 0x8014933F @kind unknown */
@@ -1240,8 +1240,8 @@ void selectFlaggedRowValue(s32 x, s32 y, u32 selector);
 /* @behavior Walks 30 game-work records of size 0x98 and publishes each record through
  * the scratch work pointer. For records with flag byte 0 bit 0 set and byte
  * 6 other than 9, sets byte 0x29 to 4 when byte 0x24 bit 0x10 is set,
- * otherwise to D_8014933E. Records with byte 6 equal to 9 skip dispatch when
- * D_8014933E is 4. Other active records call updateMeterRecord when the
+ * otherwise to orderTableIndexState. Records with byte 6 equal to 9 skip dispatch when
+ * orderTableIndexState is 4. Other active records call updateMeterRecord when the
  * published record byte 6 is 10, otherwise func_8014D290.
  * @source 0x801A0514
  */

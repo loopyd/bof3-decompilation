@@ -25,7 +25,7 @@ void updateSelectedWorkPosition(void) {
     }
   }
   if ((D_80146325 & 2) == 0) {
-    D_8014932E = 0x20;
+    viewScaleState = 0x20;
     dist = *(u32*)((u8*)&sharedPositionXState + i * 0x140);
     dx = renderPairXState - dist;
     renderPairXState = dist;
@@ -45,9 +45,9 @@ void updateSelectedWorkPosition(void) {
     sample = sampleMapHeight(renderPairXState, D_8014930C);
     dist >>= 13;
     if ((u8)dist == 0) {
-      D_80149330 = 0;
+      viewDeltaState = 0;
     } else {
-      D_80149330 = (s16)(sample - viewStepState) / (u8)dist;
+      viewDeltaState = (s16)(sample - viewStepState) / (u8)dist;
     }
   }
 }

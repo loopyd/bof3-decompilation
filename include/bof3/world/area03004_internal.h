@@ -37,7 +37,7 @@ extern s32 D_80143E6C;    /* shared frame counter */
 extern u16 frontPhaseIndexState;    /* @source 0x80143B92 @kind unknown */
 extern u8  D_8014832E;    /* @source 0x8014832E @kind unknown */
 extern u8  D_80149332;    /* @source 0x80149332 @kind unknown */
-extern u16 D_8014932E;    /* @source 0x8014932E @kind unknown */
+extern u16 viewScaleState;    /* @source 0x8014932E @kind unknown */
 /* Shared fixed-point channel pair committed together by the AREA030 dispatch
  * step 0x801DC74C and by the scenario setup steps: the shipped executable reads
  * the pair as the origin it subtracts from the work record's +0x34/+0x38 words

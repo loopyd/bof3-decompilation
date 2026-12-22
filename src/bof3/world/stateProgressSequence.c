@@ -50,7 +50,7 @@ extern s32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
  * early arms. */
 extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C; /* @source 0x8014930C @kind data */
-extern u16 D_8014932E; /* @source 0x8014932E @kind data */
+extern u16 viewScaleState; /* @source 0x8014932E @kind data */
 extern s16 D_801492DA; /* @source 0x801492DA @kind data */
 extern u8 D_80181BD6;  /* @source 0x80181BD6 @kind data */
 extern u8 D_80181BD7;  /* @source 0x80181BD7 @kind data */
@@ -257,7 +257,7 @@ void stateProgressSequence(void) {
       if (frontendCountdownState == 1) {
         renderPairXState = 0x1A0000;
         D_8014930C = 0x910000;
-        D_8014932E = (u16)(D_80181BD6 << 3);
+        viewScaleState = (u16)(D_80181BD6 << 3);
         record_index = findFreeRecord();
         scratch = &scratchpadTypeFlagsTable;
         *scratch = record_index;
@@ -308,7 +308,7 @@ void stateProgressSequence(void) {
       if (--*counter != 0) {
         break;
       }
-      D_8014932E = (u16)(D_80181BD7 << 3);
+      viewScaleState = (u16)(D_80181BD7 << 3);
       renderPairXState = sharedPositionXState;
       D_8014930C = sharedPositionYState;
       record_index = findFreeRecord();

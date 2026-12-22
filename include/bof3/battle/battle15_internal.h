@@ -450,7 +450,7 @@ extern u8 selectionRowLimitState; /* @source 0x801485DD @kind unknown */
 extern volatile u8 selectionPanelModeState; /* @source 0x801485DE @kind unknown */
 extern volatile u8   panelTransitionModeState; /* @source 0x801485DF @kind unknown */
 extern volatile u16  panelModeCodeState; /* @source 0x801485E0 @kind unknown */
-extern volatile u16  D_8014932E; /* @source 0x8014932E @kind unknown */
+extern volatile u16  viewScaleState; /* @source 0x8014932E @kind unknown */
 extern volatile u16  panelOriginYState; /* @source 0x801485E2 @kind unknown */
 extern s16 gridRowOffsetState; /* @source 0x801485C8 @kind unknown */
 extern s16 gridColumnOffsetState; /* @source 0x801485CA @kind unknown */

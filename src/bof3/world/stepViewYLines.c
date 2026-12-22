@@ -5,9 +5,9 @@ extern void func_8017AA80(void* arg0); /* @source 0x8017AA80 @kind function */
 /* @behavior While the area gate byte D_80149332 is clear it drives the shared
  * view pair: when the shared pad word D_80145AA4 holds bit 0x10 or the shared
  * view y word D_8014930C already equals 0x150000, and the shared mode byte is
- * clear, it arms the view scale halfword D_8014932E with 0x40, snaps D_8014930C
+ * clear, it arms the view scale halfword viewScaleState with 0x40, snaps D_8014930C
  * to 0x3C0000 and stores 1 into byte 3 of the scratch work record published at
- * the scratchpad cursor 0x1F800044; otherwise it arms D_8014932E with 0x20 and
+ * the scratchpad cursor 0x1F800044; otherwise it arms viewScaleState with 0x20 and
  * steps D_8014930C down by 0x8000. Then, only on the frames whose shared frame
  * counter D_80143E6C holds bit 2, it emits five 0x10-byte grey (0x80) projected
  * line primitives at ordering-table slot 2: each step takes g_PrimCursor,
@@ -37,12 +37,12 @@ void stepViewYLines(void) {
 
   if (D_80149332 == 0) {
     if (((D_80145AA4 & 0x10) != 0 || D_8014930C == 0x150000) && selectionMode == 0) {
-      D_8014932E = 0x40;
+      viewScaleState = 0x40;
       D_8014930C = 0x3C0000;
       scratchpadWorkPointer[3] = 1;
     } else {
       viewY = &D_8014930C;
-      D_8014932E = 0x20;
+      viewScaleState = 0x20;
       *viewY -= 0x8000;
     }
   }

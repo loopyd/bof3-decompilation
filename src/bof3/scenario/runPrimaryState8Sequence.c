@@ -61,7 +61,7 @@ extern u8 overlayDrawMode;
 
 /* Shared effect halfword at 0x8014932E: sub-state 0x26 arms it to 0x20.
  * @source 0x8014932E @kind unknown */
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 
 /* Shared effect gate byte at 0x80149332: sub-state 0x27 leaves the state while
  * it is non-zero.
@@ -213,7 +213,7 @@ extern void func_801C7A54(s32 arg0);
  * taken into a local pointer, runs func_801BFE34(0xD8000, 0x348000, 0x35) and
  * func_801C7A54(0x35) and advances to 0x25. Sub-state 0x26 copies the
  * sharedPositionXState and sharedPositionYState words into renderPairXState and D_8014930C, arms the
- * halfword D_8014932E (0x8014932E) to 0x20 and advances to 0x27. Sub-state 0x27
+ * halfword viewScaleState (0x8014932E) to 0x20 and advances to 0x27. Sub-state 0x27
  * leaves the state while the byte D_80149332 (0x80149332) is non-zero, runs
  * func_801BE1B0(4) and advances to 0x28. Sub-state 0x28, once the progress byte
  * reads 1, sets scenario flag bit 0x17 of the flag word through setSharedFlagBit,
@@ -420,7 +420,7 @@ void runPrimaryState8Sequence(void) {
     u32 pair0 = sharedPositionXState;
     u32 pair1 = sharedPositionYState;
 
-    D_8014932E = 0x20u;
+    viewScaleState = 0x20u;
     D_80146875 = 0x27u;
     renderPairXState = pair0;
     D_8014930C = pair1;

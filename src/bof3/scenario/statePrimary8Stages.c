@@ -23,7 +23,7 @@ extern s16 D_801492DA;
 extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C;
 extern u16 D_8014932C;
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 extern u8 D_80149332;
 extern u8 D_80149333;
 extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
@@ -73,7 +73,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * 21, the word at +0x0C. Sub-state 1 also runs func_801C601C(0), stores 2 in
  * D_80149333 and lowers the halfword D_8014932C by 0x500; sub-state 3 also
  * stores 0x220000 in renderPairXState, 0x230000 in D_8014930C and 4 in the halfword
- * D_8014932E; sub-state 14 also dispatches cue 0x200, runs func_801C601C(1),
+ * viewScaleState; sub-state 14 also dispatches cue 0x200, runs func_801C601C(1),
  * stores 2 in D_80149333, lowers D_8014932C by 0x780, and after its first claim
  * requests the screen position activateCellPrimitives(0x53, 0x1B) and claims a second
  * record, then stores 0x23 in overlayDrawMode. Sub-states 6, 14, 18, 20 and 21
@@ -142,7 +142,7 @@ void statePrimary8Stages(void) {
 
       renderPairXState = 0x220000u;
       D_8014930C = 0x230000u;
-      D_8014932E = 4u;
+      viewScaleState = 4u;
 
       object_index = findFreeRecord();
       scratch = &scratchpadTypeFlagsTable;

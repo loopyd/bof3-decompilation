@@ -10,7 +10,7 @@ void stateGateClear(void)
 {
     if (D_80146329 == 0) {
         D_801462E0 = 5;
-        D_8014932E = 0;
+        viewScaleState = 0;
         D_801462E1 = 3;
         battleDispatchStep = 0;
         D_801462E3 = 0;

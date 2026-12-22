@@ -11,7 +11,7 @@ void stateSharedValuesGate(void) {
     u8* work;
 
     if (D_80149332 == 0) {
-        D_8014932E = 0x40;
+        viewScaleState = 0x40;
         D_8014930C = 0x3C0000;
         work = (u8*)WORLD00_AREA030_SCRATCH_PTR;
         work[3]++;

@@ -48,7 +48,7 @@ void publishClampedScrollIntegrate(void) {
     serial[0x0Au] = 0u;
     if (D_80149332 == 0u) {
       serial = (u8*)scratchpadWorkPointer;
-      D_8014932E = 0;
+      viewScaleState = 0;
       *(volatile s32*)(serial + 0x10u) = 0;
       serial[1u] = (u8)(serial[1u] + 1u);
     }
@@ -73,7 +73,7 @@ void publishClampedScrollIntegrate(void) {
     *(volatile s32*)(step + 0x38u) = *(s32*)(step + 0x38u) - 0x4000;
     *(volatile s32*)(step + 0x3Cu) = *(s32*)(step + 0x3Cu) + *(s32*)(step + 0x14u);
     if (*(s32*)(step + 0x38u) == 0x3C0000) {
-      D_8014932E = 0x40;
+      viewScaleState = 0x40;
     }
     advanceFrontWorkSequence();
   }

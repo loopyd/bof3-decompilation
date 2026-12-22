@@ -52,7 +52,7 @@ typedef union {
 /* Ordering table the emitted primitives are appended to.
  * @source 0x8014933E @kind data
  */
-extern u8 D_8014933E;
+extern u8 orderTableIndexState;
 
 /* Tests the record against the view passed in and answers zero when the caller
  * should skip the record; its roles stay structural.
@@ -82,7 +82,7 @@ extern s16 sampleNegatedMirroredAxes(
  * record's first colour word, shifted onto the 0x225 base by seven for graph
  * type 1 or 2 and onto the 0x95 base by five otherwise. It sets the draw mode
  * on the primitive cursor with dithering on and no texture window, appends the
- * twelve-byte draw-mode packet to ordering table entry D_8014933E, and starts
+ * twelve-byte draw-mode packet to ordering table entry orderTableIndexState, and starts
  * a Gouraud quad at the cursor. Each of the four packed corners adds its
  * signed column and row offsets doubled to the scaled coordinates, samples the
  * height grid at that pair and adds the corner word, keeping the low halfword
@@ -133,7 +133,7 @@ void renderCornerSampledHeights(
       page = (((u8 *)&rec->word[i])[0x13] & 3) << 5 | 0x95;
     }
     SetDrawMode((DR_MODE *)g_PrimCursor, 0, 1, page, 0);
-    GpuAppendPrim(D_8014933E, 0xC);
+    GpuAppendPrim(orderTableIndexState, 0xC);
     prim = (POLY_G4 *)g_PrimCursor;
     SetPolyG4(prim);
     for (j = 0; j < 4; j++, i++) {
@@ -164,7 +164,7 @@ void renderCornerSampledHeights(
     prim->g3 = ((GridColor *)&rec->word[i])->word >> 8;
     prim->b3 = ((GridColor *)&rec->word[i])->word;
     i++;
-    GpuAppendPrim(D_8014933E, 0x24);
+    GpuAppendPrim(orderTableIndexState, 0x24);
   }
   if (GetGraphType() == 1 || GetGraphType() == 2) {
     page = 0x225;
@@ -172,5 +172,5 @@ void renderCornerSampledHeights(
     page = 0x95;
   }
   SetDrawMode((DR_MODE *)g_PrimCursor, 0, 0, page, 0);
-  GpuAppendPrim(D_8014933E, 0xC);
+  GpuAppendPrim(orderTableIndexState, 0xC);
 }

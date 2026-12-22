@@ -64,7 +64,7 @@ extern u8 D_80143F1F;
 /* Shared status bytes the 0x17 arm seeds before it stages the effect rows.
  * @source 0x8014933E @kind data
  */
-extern u8 D_8014933E;
+extern u8 orderTableIndexState;
 /* @source 0x8014933F @kind data
  */
 extern u8 D_8014933F;
@@ -445,7 +445,7 @@ void statePrimary7Steps(void) {
     if (D_80143BB0 != 0) {
       return;
     }
-    D_8014933E = 4;
+    orderTableIndexState = 4;
     D_8014933F = 0;
     D_80149333 = 2;
     func_801BE1B0(0x0A);

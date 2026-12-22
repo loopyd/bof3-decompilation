@@ -18,7 +18,7 @@ extern u8* workCounterRecordState; /* @source 0x80148210 @kind unknown */
 
 /* Shared facing halfword, cleared together with the work record's facing word
  * at +0x14, the same pair the reset step at 0x801F564C clears. */
-extern u16 D_80149330; /* @source 0x80149330 @kind data */
+extern u16 viewDeltaState; /* @source 0x80149330 @kind data */
 
 /* Shared helper taking the published record's route byte. The owning main
  * executable target still carries this range as raw assembly, so the address
@@ -114,7 +114,7 @@ route_done:
     workCounterRecordState[7] = steps + 1;
     updateViewForMode(SPAD_PTR_TABLE(u8)[0x11][8]);
     workCounterRecordState[0] |= 0x40;
-    D_80149330 = 0;
+    viewDeltaState = 0;
     record = SPAD_PTR_TABLE(u8)[0x11];
     *(u32*)(record + 0x14) = 0;
     *(u16*)(record + 0x3E) = -0x500;

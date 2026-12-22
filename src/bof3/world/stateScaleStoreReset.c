@@ -28,7 +28,7 @@ extern u8* workCounterRecordState;
  * width.
  * @source 0x80149330 @kind data
  */
-extern u16 D_80149330;
+extern u16 viewDeltaState;
 
 /* Shared packet-submission Y word of the main executable. The exact lift
  * 0x8019BFD4 copies the base work record's word +0x38 (0x80145EC8) into it, and
@@ -100,7 +100,7 @@ void stateScaleStoreReset(
   updateViewForMode(7);
   work = D_1F800044;
   record = workCounterRecordState;
-  D_80149330 = 0;
+  viewDeltaState = 0;
   *(u32*)(work + 0x14) = 0;
   record[0] |= 0x40;
   tail = D_1F800044;

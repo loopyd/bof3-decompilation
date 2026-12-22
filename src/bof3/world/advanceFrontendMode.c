@@ -31,7 +31,7 @@ extern u8 D_80143FC0;  /* @source 0x80143FC0 @kind data */
  * page bytes 0x80181BD7/0x80181BD8. */
 extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
-extern s16 D_8014932E; /* @source 0x8014932E @kind data */
+extern s16 viewScaleState; /* @source 0x8014932E @kind data */
 extern s32 D_80147B24; /* @source 0x80147B24 @kind data */
 extern s32 basePointYState; /* @source 0x80147B28 @kind data */
 extern s32 sharedPositionXState; /* @source 0x80145EC4 @kind data */
@@ -151,7 +151,7 @@ void advanceFrontendMode(void) {
         page = D_80181BD7 << 3;
         renderPairXState = w0;
         D_8014930C = w1;
-        D_8014932E = page;
+        viewScaleState = page;
         fairyProgress = adv;
       }
     }
@@ -182,7 +182,7 @@ void advanceFrontendMode(void) {
           mode = &fairyProgress;
           renderPairXState = sharedPositionXState;
           D_8014930C = sharedPositionYState;
-          D_8014932E = D_80181BD8 << 3;
+          viewScaleState = D_80181BD8 << 3;
           (*mode)++;
         }
       }

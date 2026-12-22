@@ -2,7 +2,7 @@
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u8 D_80146254; /* @source 0x80146254 @kind data */
-extern u8 D_8014933E; /* @source 0x8014933E @kind data */
+extern u8 orderTableIndexState; /* @source 0x8014933E @kind data */
 extern u8 partyRecordStateTable[]; /* @source 0x80145EB9 @kind data */
 
 void stateClearWorkHead(void);
@@ -14,7 +14,7 @@ void applyInvertedPartyTint(void);
  * table at 0x801FE57C: when the signed work byte at offset 0x5D is nonzero it
  * decrements the three tint bytes at offsets 0x5D, 0x5E and 0x5F by two and
  * then draws the screen tint tile and applies the inverted party tint. When
- * that byte is zero it copies the shared mode byte D_8014933E (0x8014933E)
+ * that byte is zero it copies the shared mode byte orderTableIndexState (0x8014933E)
  * into byte zero of each of D_80146254 (0x80146254) stride-0x140 records at
  * partyRecordStateTable (0x80145EB9) and then calls the shared work-state reset helper
  * stateClearWorkHead (0x80196070). It takes no arguments, returns nothing and
@@ -49,7 +49,7 @@ void fadeTintPropagateMode(void) {
     index = 0;
     while (index < D_80146254) {
       offset = index * 0x140;
-      partyRecordStateTable[offset] = D_8014933E;
+      partyRecordStateTable[offset] = orderTableIndexState;
       index++;
     }
     stateClearWorkHead();

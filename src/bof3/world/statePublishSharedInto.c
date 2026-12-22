@@ -11,7 +11,7 @@ extern u8* publishedWorkRecordState;
  * is not established, so it stays address-anchored.
  * @source 0x8014933E @kind unknown
  */
-extern u8 D_8014933E;
+extern u8 orderTableIndexState;
 
 /* @source 0x801F2C68
  * @behavior Entry 2 of the three-entry handler run at 0x801F3AB0, which the
@@ -35,5 +35,5 @@ void statePublishSharedInto(void) {
 
   record = publishedWorkRecordState;
   record[0x12C] &= 0xFE;
-  SPAD_PTR_SLOT(u8, 0x44u)[0x29] = D_8014933E;
+  SPAD_PTR_SLOT(u8, 0x44u)[0x29] = orderTableIndexState;
 }

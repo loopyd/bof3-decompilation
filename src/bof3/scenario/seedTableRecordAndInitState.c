@@ -10,7 +10,7 @@ extern u8 D_80146874; /* @source 0x80146874 @kind data */
 extern u8 D_80146875; /* @source 0x80146875 @kind data */
 extern s32 renderPairXState; /* @source 0x80149308 @kind data */
 extern s32 D_8014930C; /* @source 0x8014930C @kind data */
-extern u8 D_8014933E; /* @source 0x8014933E @kind data */
+extern u8 orderTableIndexState; /* @source 0x8014933E @kind data */
 extern u8 D_801FE748; /* @source 0x801FE748 @kind data */
 extern u8 D_801FE608[]; /* @source 0x801FE608 @kind data */
 extern u8 D_801FE60A[]; /* @source 0x801FE60A @kind data */
@@ -35,7 +35,7 @@ void func_801BFE34(s32 arg0, s32 arg1, s32 arg2);
  * and 6 shifted left eight into renderPairXState, D_8014930C and the two arguments
  * of func_801BFE34, clearing bit 4 of D_8014625A and passing the record's
  * byte at offset 9 as the third argument. It calls func_80153DE8, zeroes
- * pendingRequestActiveState, calls func_801BE1B0(0), sets D_8014933E to 4, D_80146874 to 2
+ * pendingRequestActiveState, calls func_801BE1B0(0), sets orderTableIndexState to 4, D_80146874 to 2
  * and clears D_80146875. It takes one selector argument, returns nothing and
  * its 0x20-byte frame keeps $ra and $s0-$s1 across the calls.
  *
@@ -80,7 +80,7 @@ void selectStageRecordState(s32 arg0) {
   argB = *(s16*)(D_801FE60E + offset) << 8;
   D_8014625A &= 0xFFEF;
   func_801BFE34(argA, argB, D_801FE611[offset]);
-  D_8014933E = 4;
+  orderTableIndexState = 4;
   D_80146874 = 2;
   D_80146875 = 0;
 }

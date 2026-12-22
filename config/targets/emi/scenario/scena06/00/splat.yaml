@@ -179,7 +179,7 @@ segments:
       13 to 19 and 23 to 29. State 0 queues front-end action 0x0D, latches
       D_80143BB0 to 2 and arms state 1; state 1 unless that byte reads 2 runs
       func_801BE1B0 mode 0 and arms state 2; state 2 at progress 1 stores
-      0x350000 in renderPairXState, 0x20 in D_8014932E, arms state 3 and copies
+      0x350000 in renderPairXState, 0x20 in viewScaleState, arms state 3 and copies
       sharedPositionYState into D_8014930C; state 3 arms progress 2 and state 4 while
       D_80149332 reads zero; state 4 at progress 0x0A runs setFrontLocalMode mode
       0x0D and arms state 5; state 5 while frontModeGateState reads zero clears
@@ -258,7 +258,7 @@ segments:
       bit 0x10 and mode 0x10 to setSharedFlagBit, runs releaseFrontendOverlay, clears
       scenarioWindowState to D_80146867 and enters the shared tail; state 0x14 runs
       func_801BE1B0 mode 6, func_801C601C mode 1 and advances to state 0x15;
-      state 0x15, at progress 4, stores 0x20 in D_8014932E, advances to state
+      state 0x15, at progress 4, stores 0x20 in viewScaleState, advances to state
       0x16 and copies sharedPositionXState and sharedPositionYState into renderPairXState and D_8014930C;
       state 0x16, while D_80149332 reads zero, raises progress to 5 and advances
       to state 0x17; state 0x17, at progress 7, runs func_8016666C with (1000,

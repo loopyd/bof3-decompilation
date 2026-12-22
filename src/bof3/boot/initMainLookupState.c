@@ -34,7 +34,7 @@ extern u32 tableMainLookupRecords; /* @source 0x801459F4 @kind data */
 extern u16 markerLayerMaskTable[]; /* @source 0x80145AB4 @kind data */
 extern u16 D_80146258; /* @source 0x80146258 @kind unknown */
 extern u16 D_8014625A; /* @source 0x8014625A @kind unknown */
-extern u8  D_8014933E; /* @source 0x8014933E @kind unknown */
+extern u8  orderTableIndexState; /* @source 0x8014933E @kind unknown */
 extern u8  D_8014EC64; /* @source 0x8014EC64 @kind unknown */
 extern u16 D_8017F56C[]; /* @source 0x8017F56C @kind data */
 
@@ -95,7 +95,7 @@ void initMainLookupState(void) {
   func_8014E3F4();
   func_8014E528();
   D_8014832E = 0x1F;
-  D_8014933E = 6;
+  orderTableIndexState = 6;
   dispatchContextState = 0x800D3800;
   tableMainLookupRecords = 0x800E3804;
   D_80143E07 = 0;

@@ -71,7 +71,7 @@ void initializeModePanelStep(void) {
   }
 
   entryWork = AREA030_SCRATCH;
-  D_8014932E = 0u;
+  viewScaleState = 0u;
   index = entryWork[6];
   *(volatile u32*)(entryWork + 0x0Cu) = 0u;
   value = panelModePairTable[index].first;

@@ -19,7 +19,7 @@ extern volatile u8  D_80146325;
 extern volatile u8  D_80146880;
 extern volatile u8  D_80146881;
 extern volatile u8  D_8014832E;
-extern volatile u8  D_8014933E;
+extern volatile u8  orderTableIndexState;
 
 /* Shared front selector/context setter at 0x8019FA28: seeds a front
  * selector context with a selection seed, two context words and a kind.
@@ -43,7 +43,7 @@ void resetSelectionState(void) {
   u8  context_kind;
 
   D_8014832E = 0x1fu;
-  D_8014933E = 6u;
+  orderTableIndexState = 6u;
 
   func_801C1400(0u);
   selection_seed = frontSeedState;

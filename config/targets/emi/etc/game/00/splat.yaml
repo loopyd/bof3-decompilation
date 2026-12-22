@@ -186,7 +186,7 @@ segments:
     - c
     - finishFrontRouteTransition
     - '@source: src/bof3/ui/finishFrontRouteTransition.c'
-    - '@behavior: Checks readiness per invocation (D_80149332 == 0 and isEmiLoaderReady), then sets D_8014933E=6, calls func_801C1400(0) and resetPartyWorkRecords, clears D_80143F22, applies view height state when D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40, battleStateMaskState mask 0x08 or frontSelection 0xff blocks it, copies 1376 bytes from routeCopyDestState back to routeCopySourceState before the three selection-row calls (setGuardedRowFlags, applySelectionRowParams, requestAudioGainIncrease), clears D_80146325/battleModeState, calls func_801B3CCC(0) and updateActiveRecordCounts; all paths run advanceWorkRecordsSequence/updateWorkRecords/runFrameFinalizationServices, and completed paths set frontMainState=2, frontPhaseIndexState=0 and D_80143BB0=0.'
+    - '@behavior: Checks readiness per invocation (D_80149332 == 0 and isEmiLoaderReady), then sets orderTableIndexState=6, calls func_801C1400(0) and resetPartyWorkRecords, clears D_80143F22, applies view height state when D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40, battleStateMaskState mask 0x08 or frontSelection 0xff blocks it, copies 1376 bytes from routeCopyDestState back to routeCopySourceState before the three selection-row calls (setGuardedRowFlags, applySelectionRowParams, requestAudioGainIncrease), clears D_80146325/battleModeState, calls func_801B3CCC(0) and updateActiveRecordCounts; all paths run advanceWorkRecordsSequence/updateWorkRecords/runFrameFinalizationServices, and completed paths set frontMainState=2, frontPhaseIndexState=0 and D_80143BB0=0.'
   - - 10608
     - c
     - dispatchWorldUpdate
@@ -608,7 +608,7 @@ segments:
     - c
     - setupWorkControlFields
     - '@source: src/bof3/ui/setupWorkControlFields.c'
-    - '@behavior: Copies two shared values into working state, initializes control fields, and negates the signed value at D_80149330.'
+    - '@behavior: Copies two shared values into working state, initializes control fields, and negates the signed value at viewDeltaState.'
   - - 26664
     - asm
     - func_8019C028
@@ -886,7 +886,7 @@ segments:
     - c
     - stateActiveGameRecords
     - '@source: src/bof3/ui/stateActiveGameRecords.c'
-    - '@behavior: Walks 30 game-work records of size 0x98 and publishes each record through the scratch work pointer. For records with flag byte 0 bit 0 set and byte 6 other than 9, sets byte 0x29 to 4 when byte 0x24 bit 0x10 is set, otherwise to D_8014933E. Records with byte 6 equal to 9 skip dispatch when D_8014933E is 4. Other active records call updateMeterRecord when the published record byte 6 is 10, otherwise func_8014D290.'
+    - '@behavior: Walks 30 game-work records of size 0x98 and publishes each record through the scratch work pointer. For records with flag byte 0 bit 0 set and byte 6 other than 9, sets byte 0x29 to 4 when byte 0x24 bit 0x10 is set, otherwise to orderTableIndexState. Records with byte 6 equal to 9 skip dispatch when orderTableIndexState is 4. Other active records call updateMeterRecord when the published record byte 6 is 10, otherwise func_8014D290.'
   - - 44572
     - asm
     - callActiveGameKind
@@ -1880,7 +1880,7 @@ segments:
     - c
     - updateSelectedWorkPosition
     - '@source: src/bof3/ui/updateSelectedWorkPosition.c'
-    - '@behavior: Copies the coordinate pairs into the per-record slots, selects the record whose byte 0x79 matches D_80144F5A[0] and publishes the scaled position delta through sampleMapHeight into D_80149330.'
+    - '@behavior: Copies the coordinate pairs into the per-record slots, selects the record whose byte 0x79 matches D_80144F5A[0] and publishes the scaled position delta through sampleMapHeight into viewDeltaState.'
   - - 172740
     - c
     - advanceWorkRecordsSequence

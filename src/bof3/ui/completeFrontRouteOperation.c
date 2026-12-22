@@ -15,7 +15,7 @@ void completeFrontRouteOperation(void) {
   updateWorkRecords();
   runFrameFinalizationServices();
   if (func_80162D00() && local_ready) {
-    D_8014932E = 0;
+    viewScaleState = 0;
     D_80146329 = 0;
     D_801462E0 = 0;
     D_801462E1 = 0;

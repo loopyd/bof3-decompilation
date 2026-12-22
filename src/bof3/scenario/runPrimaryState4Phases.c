@@ -25,7 +25,7 @@ extern u32 renderPairXState;
 /* @source 0x8014930C @kind unknown */
 extern u32 D_8014930C;
 /* @source 0x8014932E @kind unknown */
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 /* @source 0x80149332 @kind unknown */
 extern u8 D_80149332;
 /* @source 0x80145EC8 @kind unknown */
@@ -53,7 +53,7 @@ void func_801BE1B0(u32 arg0);
  *           latches D_80143BB0 to 2 and arms secondary state 1. State 1,
  *           unless D_80143BB0 already reads 2, runs func_801BE1B0 mode 0 and
  *           arms state 2. State 2, at progress 1, stores 0x350000 in
- *           renderPairXState, 0x20 in D_8014932E, arms state 3 and copies
+ *           renderPairXState, 0x20 in viewScaleState, arms state 3 and copies
  *           sharedPositionYState into D_8014930C. State 3 arms progress 2 and state 4
  *           while D_80149332 reads zero. State 4, at progress 0x0A, runs
  *           setFrontLocalMode mode 0x0D and arms state 5. State 5, while
@@ -102,7 +102,7 @@ void runPrimaryState4Phases(void) {
       }
 
       renderPairXState = 0x350000u;
-      D_8014932E = 0x20u;
+      viewScaleState = 0x20u;
       D_80146875 = 3u;
       D_8014930C = sharedPositionYState;
       return;

@@ -31,7 +31,7 @@ extern u8 D_8014686B;
  * +0x14, the same pair the reset step at 0x801F564C clears.
  * @source 0x80149330 @kind data
  */
-extern u16 D_80149330;
+extern u16 viewDeltaState;
 
 /* Shared main-executable status helper: its callers compare the returned word
  * against the small constants 1 and 2, so it is a small status code.
@@ -132,7 +132,7 @@ void stateScaledViewFacing(
       workCounterRecordState[0] |= 0x80;
     } else {
       updateViewForMode(scratchpadWorkPointer[8]);
-      D_80149330 = 0;
+      viewDeltaState = 0;
       workCounterRecordState[0] |= 0x40;
     }
   }

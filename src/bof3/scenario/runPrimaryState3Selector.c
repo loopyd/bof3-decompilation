@@ -43,7 +43,7 @@ extern s32 D_80146008;
 /* Shared effect pair and halfword the sequence arms arm. */
 extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 /* Shared completion flag byte sub-state 13 waits on. */
 extern u8 D_80149332;
 /* Shared mode-index byte the two cue arms hand to the shared cue helper. */
@@ -144,7 +144,7 @@ void func_801C7A54(s32 arg0);
  * startFrontendSession and func_801BE1B0(5) and advances to 0xB. Sub-state 11 waits for
  * progress 0x0F, hands the shared position pair sharedPositionXState/sharedPositionYState and 0x10
  * to func_801BFE34, runs func_801C7A54(0x10) and advances to 0xC. Sub-state 12
- * returns while progress is below 0x14; at 0x14 it arms D_8014932E with 0x20,
+ * returns while progress is below 0x14; at 0x14 it arms viewScaleState with 0x20,
  * advances to 0xD and copies D_80146004 and D_80146008 into renderPairXState and
  * D_8014930C, otherwise it selects local mode 0 and parks the sub-state at
  * 0x14. Sub-state 13, while D_80149332 reads zero, stores 0x15 in the progress
@@ -154,7 +154,7 @@ void func_801C7A54(s32 arg0);
  * queues activateFrontendSelection(frontSelectionState, 0x64, 8), advances the progress byte and
  * the sub-state byte to 0x10. Sub-state 16 waits for progress 0x1F, stores
  * 0x58 in it and advances to 0x1A. Sub-state 20, once the gate halfword clears,
- * stores 0x5E0000 and 0x80000 in renderPairXState and D_8014930C, arms D_8014932E
+ * stores 0x5E0000 and 0x80000 in renderPairXState and D_8014930C, arms viewScaleState
  * with 0x20, arms the countdown with 0x78, clears the effect bank byte and
  * advances to 0x15. Sub-state 21 ticks the countdown and once it reads zero
  * requests action 0x32 through startFrontendAction, parks the mode byte at 2 and
@@ -308,7 +308,7 @@ void runPrimaryState3Selector(void) {
       break;
     }
     if (g_ScenarioProgress == 0x14u) {
-      D_8014932E = 0x20;
+      viewScaleState = 0x20;
       D_80146875 = 0xD;
       renderPairXState = D_80146004;
       D_8014930C = D_80146008;
@@ -362,7 +362,7 @@ void runPrimaryState3Selector(void) {
     }
     renderPairXState = 0x5E0000;
     D_8014930C = 0x80000;
-    D_8014932E = 0x20;
+    viewScaleState = 0x20;
     frontStepCountdownState = 0x78;
     D_8014832E = 0;
     D_80146875 = 0x15;

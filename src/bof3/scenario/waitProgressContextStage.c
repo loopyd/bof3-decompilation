@@ -19,7 +19,7 @@ extern u16 frontStepCountdownState;
 extern u8 D_8014832E;
 extern u32 renderPairXState; /* @source 0x80149308 */
 extern u32 D_8014930C;
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 extern u8 D_80149332;
 extern u8 D_80181BD8;
 extern u8 D_80181EBA[];
@@ -52,7 +52,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * driving the shared sub-state byte D_80146875 through its nineteen-value switch
  * at 0x801F6C3C. Sub-state 0 clears progress, runs func_801BE1B0(6), copies the
  * sharedPositionXState/sharedPositionYState pair into renderPairXState/D_8014930C and the D_80181BD8 byte
- * shifted left three into D_8014932E, then advances to 1. Sub-state 1, at zero
+ * shifted left three into viewScaleState, then advances to 1. Sub-state 1, at zero
  * D_80149332, copies the pair into viewOriginXState/D_80143F80, stores the
  * sampleMapHeight answer into D_80143F86 and feeds its signed form to
  * func_80154FD8, raises progress to 1 and advances to 2. Sub-state 2, at
@@ -103,7 +103,7 @@ void waitProgressContextStage(void) {
       func_801BE1B0(6);
       renderPairXState = sharedPositionXState;
       D_8014930C = sharedPositionYState;
-      D_8014932E = D_80181BD8 << 3;
+      viewScaleState = D_80181BD8 << 3;
       D_80146875 = 1;
       break;
 

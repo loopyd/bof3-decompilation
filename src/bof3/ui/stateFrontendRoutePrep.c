@@ -42,14 +42,14 @@ void stateFrontendRoutePrep(void) {
       do {
         value = D_801CD954;
         base = viewStepState;
-        D_8014932E = 64;
+        viewScaleState = 64;
         coord_y = &renderCellYState;
         value -= base;
         value = (s32)value >> 2;
         value = (s32)value >> 2;
         step_y <<= 12;
         step_y <<= 12;
-        D_80149330 = value;
+        viewDeltaState = value;
       } while (0);
       {
         u16 current_y;
@@ -69,7 +69,7 @@ void stateFrontendRoutePrep(void) {
       entry_serial = &frontPhaseIndexState;
       serial_value = *entry_serial;
     } while (0);
-    D_8014933E = 4;
+    orderTableIndexState = 4;
     D_80149333 = 2;
     {
       u8 route;

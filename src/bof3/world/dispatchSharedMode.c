@@ -24,8 +24,8 @@ extern u32 sharedPositionYState; /* @source 0x80145EC8 @kind data */
 /* Shared fade/scroll words the two seeding steps publish. */
 extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C; /* @source 0x8014930C @kind data */
-extern u16 D_8014932E; /* @source 0x8014932E @kind data */
-extern u16 D_80149330; /* @source 0x80149330 @kind data */
+extern u16 viewScaleState; /* @source 0x8014932E @kind data */
+extern u16 viewDeltaState; /* @source 0x80149330 @kind data */
 
 /* Shared readiness byte the last step gates on. */
 extern u8 D_80149332; /* @source 0x80149332 @kind data */
@@ -118,9 +118,9 @@ void dispatchSharedMode(void) {
     }
     renderPairXState = 0x118000;
     D_8014930C = 0xAF0000;
-    D_80149330 = 0;
+    viewDeltaState = 0;
     fairyProgress = 0x16;
-    D_8014932E = D_80181BD8 << 3;
+    viewScaleState = D_80181BD8 << 3;
     break;
   case 22:
     if (D_80149332 != 0) {
@@ -145,11 +145,11 @@ void dispatchSharedMode(void) {
         break;
       }
     }
-    D_80149330 = 0;
+    viewDeltaState = 0;
     fairyProgress = 0x18;
     renderPairXState = sharedPositionXState;
     D_8014930C = sharedPositionYState;
-    D_8014932E = D_80181BD8 << 3;
+    viewScaleState = D_80181BD8 << 3;
     break;
   case 24:
     if (D_80149332 != 0) {

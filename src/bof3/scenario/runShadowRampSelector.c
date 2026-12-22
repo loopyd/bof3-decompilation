@@ -10,7 +10,7 @@ extern u16 D_8014932C;
  * the constant 0x20 in it.
  * @source 0x8014932E @kind data
  */
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 
 /* Shared work-shadow selector byte of the main executable: arms 11 and 13
  * publish the value 2 in it.
@@ -217,7 +217,7 @@ extern s32 findFreeRecord(void);
  * Sub-state 10 opens window 1 through func_801BE1B0 and runs func_801C601C
  * with 5 before advancing to 0xB. Sub-state 11 returns unless g_ScenarioProgress
  * reads 1; it then stores 0x210000 in the shared work-shadow word renderPairXState
- * (0x80149308), stores 0x20 in the halfword D_8014932E (0x8014932E), copies the
+ * (0x80149308), stores 0x20 in the halfword viewScaleState (0x8014932E), copies the
  * shared word sharedPositionYState (0x80145EC8) into D_8014930C (0x8014930C) and advances
  * to 0xC. Sub-state 12 returns while D_80149332 reads nonzero, otherwise stores
  * 2 in g_ScenarioProgress and advances to 0xD. Sub-state 13 returns unless
@@ -335,7 +335,7 @@ void runShadowRampSelector(void) {
       break;
     }
     renderPairXState = 0x210000;
-    D_8014932E = 0x20;
+    viewScaleState = 0x20;
     D_80146875 = 0xC;
     D_8014930C = sharedPositionYState;
     break;
@@ -351,7 +351,7 @@ void runShadowRampSelector(void) {
       break;
     }
     renderPairXState = 0x160000;
-    D_8014932E = 0x20;
+    viewScaleState = 0x20;
     D_8014930C = sharedPositionYState;
     scratchpadTypeFlagsTable[0] = findFreeRecord();
     if (scratchpadTypeFlagsTable[0] != 0xFF) {

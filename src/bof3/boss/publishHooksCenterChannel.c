@@ -47,7 +47,7 @@ extern s32 workPositionYState; /* @source 0x80143F28 @kind unknown */
  * them. */
 extern s32 renderPairXState; /* @source 0x80149308 @kind unknown */
 extern s32 D_8014930C; /* @source 0x8014930C @kind unknown */
-extern u16 D_8014932E; /* @source 0x8014932E @kind unknown */
+extern u16 viewScaleState; /* @source 0x8014932E @kind unknown */
 
 /* Shared hook slots. 0x801463A4 and 0x801463A8 are the battle hooks the battle
  * step loads and calls: the battle overlay header include/bof3/battle/
@@ -108,7 +108,7 @@ void publishHooksCenterChannel(
   work = scratchpadWorkPointer;
   renderPairXState = workPositionXState + (*(s32 *)(work + 0x34) - workPositionXState) / 2;
   D_8014930C = workPositionYState + (*(s32 *)(work + 0x38) - workPositionYState) / 2;
-  D_8014932E = 0x20;
+  viewScaleState = 0x20;
 }
 
 /* Statement-order probes measured before the first passing comparison, kept here

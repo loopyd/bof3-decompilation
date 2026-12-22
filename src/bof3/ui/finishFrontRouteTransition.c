@@ -13,7 +13,7 @@ extern void setGuardedRowFlags(s32 arg0, s32 arg1); /* @source 0x8016BB6C @kind 
 
 /* @source 0x80197F48
  * @behavior Checks readiness per invocation (D_80149332 == 0 and
- * isEmiLoaderReady), then records D_8014933E=6, runs func_801C1400(0) and
+ * isEmiLoaderReady), then records orderTableIndexState=6, runs func_801C1400(0) and
  * resetPartyWorkRecords, clears D_80143F22, applies view height state when
  * D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40,
  * battleStateMaskState mask 0x08 or frontSelection==0xff blocks it, copies
@@ -35,7 +35,7 @@ void finishFrontRouteTransition(void) {
 
   completed = 0;
   if (D_80149332 == 0 && isEmiLoaderReady() != 0) {
-    D_8014933E = 6;
+    orderTableIndexState = 6;
     func_801C1400(0);
     resetPartyWorkRecords();
     flag_state = &D_80146325;

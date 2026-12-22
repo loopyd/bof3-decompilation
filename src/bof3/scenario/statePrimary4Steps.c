@@ -56,7 +56,7 @@ extern s16 D_801492DA;
 /* Shared halfword the 0x12 arm halves once, as a signed 16-bit value.
  * @source 0x8014932E @kind data
  */
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 
 /* Shared front-end step byte the arms that start a step publish 0, 0x1F.
  * @source 0x8014832E @kind data
@@ -156,7 +156,7 @@ void stepViewReferenceDistances(
  *           reaches it directly while the phase reads 2 and otherwise after
  *           handing action 0x13, x -0x4BA, step 0x360 and 0x78 to the move
  *           helper, on whose nonzero low byte it seeds the tick halfword
- *           frontStepCountdownState with 0x50, advances to 0x13 and halves D_8014932E as a
+ *           frontStepCountdownState with 0x50, advances to 0x13 and halves viewScaleState as a
  *           signed 16-bit value, and 0x13 reaches it after ticking frontStepCountdownState
  *           down and, at zero, setting front-end mode 0 and advancing to 0x14.
  *           The 0x14 arm waits on the gate, publishes 0 in D_8014832E, starts
@@ -312,7 +312,7 @@ void statePrimary4Steps(void) {
       if (claimSignedVectorRecord(0x13, -0x4BA, D_801492DA, 0x360, 0x78, 0) != 0) {
         frontStepCountdownState = 0x50;
         D_80146875 = 0x13;
-        D_8014932E = (s16)D_8014932E / 2;
+        viewScaleState = (s16)viewScaleState / 2;
       }
     }
     stepViewReferenceDistances();

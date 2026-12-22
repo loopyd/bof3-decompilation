@@ -50,10 +50,10 @@ extern s16 D_80149326;
 /* Halfwords of the shared render-cell state this body clears on entry.
  * @source 0x8014932E @kind data
  */
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 
 /* @source 0x80149330 @kind data */
-extern u16 D_80149330;
+extern u16 viewDeltaState;
 
 /* Shared mode byte the map handlers publish.
  * @source 0x80149333 @kind data
@@ -221,8 +221,8 @@ void initializeViewBuildReverse(void) {
     func_80152E94();
     D_80149338 += 0x200;
   }
-  D_8014932E = 0;
-  D_80149330 = 0;
+  viewScaleState = 0;
+  viewDeltaState = 0;
   D_80149340 = 0;
   D_80149333 = 3;
   for (i = 0; i < 0x38; i++) {

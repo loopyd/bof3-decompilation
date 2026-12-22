@@ -15,7 +15,7 @@ void applyOffsetStepBack(void)
     if (D_80149332 == 0) {
         x = &renderCellXState;
         y = &renderCellYState;
-        D_8014932E = 0x80;
+        viewScaleState = 0x80;
         index = D_801462EC * 2;
         *x -= D_800B44C0[index];
         *y -= D_800B44C0[index + 1];

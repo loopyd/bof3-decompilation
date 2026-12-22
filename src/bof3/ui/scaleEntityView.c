@@ -12,7 +12,7 @@
  * Live audit is instruction- and byte-exact: 52/52 instructions, 208 bytes
  * (the frozen queue row's 51-instruction count was one short; the reviewed
  * Splat boundary is 0xD0 bytes = 52 instructions).
- * The scale update is written in place (`D_8014932E = D_8014932E *
+ * The scale update is written in place (`viewScaleState = viewScaleState *
  * workHandlerFactorTable[index];`) with no `scale` temporary: the scheduler then lifts the
  * in-place multiply's load/mult above that store and gives the field value
  * `$v0`, matching the original. A named `scale` local instead keeps the
@@ -27,16 +27,16 @@ void scaleEntityView(void) {
 
   mode = g_game_work->route_index_08;
   if (mode == 2 || mode == 6) {
-    D_8014932E = 4;
+    viewScaleState = 4;
   } else {
-    D_8014932E = 8;
+    viewScaleState = 8;
   }
 
   index = publishedWorkRecordState[0x11C];
   work = g_game_work;
   facing_ptr = &work->unk_14;
-  D_8014932E = D_8014932E * workHandlerFactorTable[index];
+  viewScaleState = viewScaleState * workHandlerFactorTable[index];
   renderPairXState = work->coord_x_34 + work->field_0C * work->pad_09[0];
   D_8014930C = work->coord_y_38 + work->field_10 * work->pad_09[0];
-  D_80149330 = *facing_ptr;
+  viewDeltaState = *facing_ptr;
 }

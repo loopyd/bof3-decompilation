@@ -21,7 +21,7 @@ extern u8 D_8014832E;
 extern u8 D_80148660;
 extern u32 renderPairXState; /* @source 0x80149308 */
 extern u32 D_8014930C;
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 extern u8 D_80149332;
 extern u8 D_80181B14;
 extern u8 D_80181B17;
@@ -63,7 +63,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * Sub-state 0 runs func_801BE1B0(0), func_80166F3C(7, 8, 4) and advances to 1;
  * sub-state 1, at progress 1, loads both the renderPairXState/D_8014930C and
  * viewOriginXState/D_80143F80 vector pairs with 0x170000 and 0xF0000, advances to 2 and
- * arms D_8014932E with D_80181BD9 shifted left three; sub-state 2, when
+ * arms viewScaleState with D_80181BD9 shifted left three; sub-state 2, when
  * func_80162D00() is nonzero and D_80149332 is zero, claims an object index
  * through findFreeRecord, publishes it at scratchpad 0x1F800000 and seeds that
  * row of the 0x74-byte table at recordTable (+0 = 1, +5 = 0x5F, +1 = 8), then
@@ -136,7 +136,7 @@ void runProgressPartyStages(void) {
       D_8014930C = 0xf0000;
       D_80143F80 = 0xf0000;
       D_80146875 = 2;
-      D_8014932E = D_80181BD9 << 3;
+      viewScaleState = D_80181BD9 << 3;
       break;
 
     case 2: {

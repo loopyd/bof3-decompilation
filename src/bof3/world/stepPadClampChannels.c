@@ -14,7 +14,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * reaches the signed halfword entryHeightThresholdTable and both the selected entry byte 0x11
  * and the frame-counter nibble of D_80143E6C pass their random gate, it clears
  * the entry record words 0x0C/0x10/0x14, lifts D_8014930C to effectGridYCoordinates when
- * that word trails it, stores 0x10 in D_8014932E, sets scratch record byte 2
+ * that word trails it, stores 0x10 in viewScaleState, sets scratch record byte 2
  * to 5 and clears byte 3; a failed random gate instead republishes the map
  * height sampled at the record coordinates into record halfword 0x3E. It then
  * runs the hold-marker step
@@ -29,7 +29,7 @@ extern s32 advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  * word 8/4, and no direction at all with request 4/3 split the same way -
  * passing that request to func_8014D8D4. Finally it plays the selection cue
  * audioCueChangedValue, publishes record word 0x38
- * into D_8014930C, derives D_8014932E from record word 0x10 (>> 8, or 0x10
+ * into D_8014930C, derives viewScaleState from record word 0x10 (>> 8, or 0x10
  * when clear), clamps D_8014930C into 0x150000..0x3C0000, stops record word
  * 0x0C at the 0x80000/0x11FFFF x walls and runs advanceFrontWorkSequence while record
  * word 0x10 stays positive.
@@ -85,7 +85,7 @@ void stepPadClampChannels(void) {
         if ((s32)*motionChannel < effectGridYCoordinates) {
           *motionChannel = effectGridYCoordinates;
         }
-        D_8014932E = 0x10;
+        viewScaleState = 0x10;
         scratchpadWorkPointer[2] = 5;
         scratchpadWorkPointer[3] = 0;
         return;
@@ -141,9 +141,9 @@ void stepPadClampChannels(void) {
   audioCueChangedValue();
   D_8014930C = *(s32*)(row + 0x38);
   if (*(s32*)(row + 0x10) != 0) {
-    D_8014932E = *(s32*)(row + 0x10) >> 8;
+    viewScaleState = *(s32*)(row + 0x10) >> 8;
   } else {
-    D_8014932E = 0x10;
+    viewScaleState = 0x10;
   }
   clampChannel = &D_8014930C;
   value = *clampChannel;

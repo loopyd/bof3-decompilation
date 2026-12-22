@@ -1,8 +1,8 @@
 #include "bof3/bof3.h"
 
 extern u8* publishedWorkRecordState;
-extern u16 D_8014932E;
-extern u16 D_80149330;
+extern u16 viewScaleState;
+extern u16 viewDeltaState;
 
 /* @source 0x801F564C
  * @behavior Overlay state reset: stores 3 into the mode byte at offset 0x11C of
@@ -19,8 +19,8 @@ void stateMode3Work(void) {
 
   publishedWorkRecordState[0x11C] = 3;
   record = SPAD_PTR_SLOT(u32, 0x44);
-  D_8014932E = 0;
-  D_80149330 = 0;
+  viewScaleState = 0;
+  viewDeltaState = 0;
   record[3] = 0;
   record[4] = 0;
   record[5] = 0;

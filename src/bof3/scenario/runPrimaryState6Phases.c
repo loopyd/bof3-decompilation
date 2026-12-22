@@ -25,7 +25,7 @@ extern u8 D_8014832E;
 /* @source 0x8014932C @kind unknown */
 extern u16 D_8014932C;
 /* @source 0x8014932E @kind unknown */
-extern u16 D_8014932E;
+extern u16 viewScaleState;
 /* @source 0x80149332 @kind unknown */
 extern u8 D_80149332;
 /* @source 0x80149333 @kind unknown */
@@ -113,7 +113,7 @@ u8 findFreeRecord(void);
  *           releaseFrontendOverlay, clears scenarioWindowState to D_80146867 and enters the
  *           clearing tail. State 0x14 runs func_801BE1B0 with mode 6,
  *           func_801C601C with mode 1 and advances to state 0x15. State 0x15, at
- *           progress 4, stores 0x20 in D_8014932E, advances to state 0x16 and
+ *           progress 4, stores 0x20 in viewScaleState, advances to state 0x16 and
  *           copies sharedPositionXState and sharedPositionYState into renderPairXState and D_8014930C.
  *           State 0x16, while D_80149332 reads zero, raises progress to 5 and
  *           advances to state 0x17. State 0x17, at progress 7, runs
@@ -289,7 +289,7 @@ void runPrimaryState6Phases(void) {
         return;
       }
 
-      D_8014932E = 0x20u;
+      viewScaleState = 0x20u;
       D_80146875 = 0x16u;
       renderPairXState = sharedPositionXState;
       D_8014930C = sharedPositionYState;

@@ -3,15 +3,15 @@
 #define ENTITY_MAX       30
 #define ENTITY_SLOT_SIZE 0x98
 
-extern u8   D_8014933E;
+extern u8   orderTableIndexState;
 extern void func_8014D290(struct GameWorkArea* arg0);
 extern void updateMeterRecord(struct GameWorkArea* arg0); /* @source 0x8015A944 */
 
 /* @behavior Walks 30 game-work records of size 0x98 and publishes each record through
  * the scratch work pointer. For records with flag byte 0 bit 0 set and byte
  * 6 other than 9, sets byte 0x29 to 4 when byte 0x24 bit 0x10 is set,
- * otherwise to D_8014933E. Records with byte 6 equal to 9 skip dispatch when
- * D_8014933E is 4. Other active records call updateMeterRecord when the
+ * otherwise to orderTableIndexState. Records with byte 6 equal to 9 skip dispatch when
+ * orderTableIndexState is 4. Other active records call updateMeterRecord when the
  * published record byte 6 is 10, otherwise func_8014D290.
  * @source 0x801A0514
  * @status exact
@@ -39,13 +39,13 @@ void stateActiveGameRecords(void) {
         if (temp_a0_28->pad_1C[8] & 0x10) {
           temp_a0_28->unk_29 = 4;
         } else {
-          temp_a0_28->unk_29 = D_8014933E;
+          temp_a0_28->unk_29 = orderTableIndexState;
         }
 
         goto block_7;
       }
 
-      if (D_8014933E != 4) {
+      if (orderTableIndexState != 4) {
       block_7: {
         struct GameWorkArea* scratch;
         s32                  kind;

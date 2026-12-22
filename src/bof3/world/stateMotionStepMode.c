@@ -468,7 +468,7 @@ void stateMotionStepMode(void) {
   boundedAngleWork[0x0A] = selectedAngle;
 
   if (D_80149332 == 0) {
-    D_8014932E = 0;
+    viewScaleState = 0;
   }
 
   outwardConditionWork = scratchpadWorkPointer;
@@ -490,7 +490,7 @@ void stateMotionStepMode(void) {
     outwardPositionWork = scratchpadWorkPointer;
     publishedOutwardPosition = FIELD_REF(s32, outwardPositionWork, 0x38);
     if (publishedOutwardPosition > 0x150000) {
-      D_8014932E = 0x10;
+      viewScaleState = 0x10;
       outwardPositionOutput = &D_8014930C;
       *outwardPositionOutput = (u32)publishedOutwardPosition;
       if (publishedOutwardPosition > 0x3C0000) {
@@ -581,7 +581,7 @@ void stateMotionStepMode(void) {
           indicatorValue = 0x10;
           maximumInwardPosition = 0x3C0000;
         } while (0);
-        D_8014932E = indicatorValue;
+        viewScaleState = indicatorValue;
         *inwardPositionOutput = (u32)publishedInwardPosition;
         if (publishedInwardPosition > maximumInwardPosition) {
           *inwardPositionOutput = (u32)maximumInwardPosition;

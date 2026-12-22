@@ -3,7 +3,7 @@
 /* @behavior Walks the D_80146254 work records and advances each record's
  * tint/palette transition: at step 0 it steps the tint ramp by 8 through
  * offsetTintChannels, finds the record's palette index in D_80144F5D, clears
- * bit 0 of the record byte at 0x12C, stores D_8014933E at 0x29, loads the
+ * bit 0 of the record byte at 0x12C, stores orderTableIndexState at 0x29, loads the
  * per-slot coordinate pair D_80143F2C/D_80143F30 into the work area and
  * publishes the projected position at 0x3E while moving to step 1; at step 1
  * it raises the tint ramp by 8 through raiseWorkTintChannels, copies the
@@ -45,7 +45,7 @@ u8 advanceWorkRecordStages(void) {
           }
         }
         publishedWorkRecordState[0x12C] &= 0xFE;
-        g_game_work->unk_29 = D_8014933E;
+        g_game_work->unk_29 = orderTableIndexState;
         g_game_work->coord_x_34 = D_80143F2C[slot * 2];
         g_game_work->coord_y_38 = D_80143F30[slot * 2];
         g_game_work->counter_3E = (u16)func_80154F28(g_game_work->coord_x_34,
