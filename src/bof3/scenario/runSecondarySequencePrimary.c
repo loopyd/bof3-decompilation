@@ -17,7 +17,7 @@ extern u16 frontModeGateState;
 /* @source 0x8014832E @kind unknown */
 extern u8 D_8014832E;
 /* @source 0x80149332 @kind unknown */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 void setSharedFlagBit(u32 arg0, s32 arg1);
 void clearSharedFlagBit(u32 arg0, s32 arg1); /* @source 0x8015B5A8 */
@@ -52,7 +52,7 @@ void func_801C601C(u32 arg0);
  *           was already 0, runs setFrontLocalMode with mode 5, writes 0x1F into
  *           D_8014832E and arms secondary state 7; state 7, while the shared
  *           halfword frontModeGateState reads 0, raises the progress byte to 1 and arms
- *           secondary state 0x0A; state 0x0A, at progress 2 with D_80149332
+ *           secondary state 0x0A; state 0x0A, at progress 2 with viewGateState
  *           clear, hands the flag word and mode 0x3E to clearSharedFlagBit, hands it
  *           mode 3 to setSharedFlagBit, runs the release helper releaseFrontendOverlay and
  *           clears the progress byte and both state bytes. States 5, 6, 8 and 9
@@ -146,7 +146,7 @@ void runSecondarySequencePrimary(
       if (*progress != 2u) {
         break;
       }
-      if (D_80149332 != 0) {
+      if (viewGateState != 0) {
         break;
       }
 

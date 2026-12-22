@@ -2,7 +2,7 @@
 
 /* Shared gate byte at 0x80149332. Other overlays test this byte before
  * advancing the front-end work state. */
-extern u8 D_80149332; /* @source 0x80149332 @kind unknown */
+extern u8 viewGateState; /* @source 0x80149332 @kind unknown */
 
 /* Scratchpad work-record pointer cell. Each access group re-materialises the
  * cell through its fixed address, as the original reads the record again
@@ -39,7 +39,7 @@ void initializeShadowRowDraw(void) {
   u16 *row;
   s32 i;
 
-  if (D_80149332 == 0) {
+  if (viewGateState == 0) {
     *(u32 *)(scratchpadWorkPointer + 0x34) = 0x1F8000;
     *(u32 *)(scratchpadWorkPointer + 0x70) = 0;
     *(u32 *)(scratchpadWorkPointer + 0x38) = 0x1A0000;

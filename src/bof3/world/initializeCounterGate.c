@@ -11,7 +11,7 @@ void initializeCounterGate(void)
 {
     u8* counter;
 
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
         counter = &frontendStepState;
         *counter = *counter + 1;
         scratchpadWorkPointer[2] = 1;

@@ -10,7 +10,7 @@ extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
 extern u8 D_8014832E;
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared front-end mode setter of the main executable. */
 void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
@@ -39,7 +39,7 @@ void func_801C601C(u32 arg0);
  *   returns without touching the shared state. Slot 0 arms the effect bank
  *   D_8014832E (0x8014832E) with 0x1F, queues the front-end cue
  *   activateFrontendSelection(0xF, 0x64, 8), runs func_801C601C with 0 and advances the
- *   sub-state byte to 1. Slot 1, once the shared byte D_80149332 (0x80149332)
+ *   sub-state byte to 1. Slot 1, once the shared byte viewGateState (0x80149332)
  *   reads zero and the progress byte g_ScenarioProgress (0x80146864) reads 3,
  *   runs func_801C16B8, flips mode bit 0x8 of the shared halfword mode word
  *   D_80146258 (0x80146258) with lhu/xori/sh, sets flag bit 0x1F of the shared
@@ -100,7 +100,7 @@ void runCueBankRelease(void) {
     D_80146875 = 1;
     break;
   case 1:
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
       u8* progress = &g_ScenarioProgress;
 
       if (*progress == 3) {

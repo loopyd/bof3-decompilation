@@ -341,7 +341,7 @@ segments:
       D_80146875 through the eight-slot jump table at 0x801F6FD4: slot 0 arms
       the effect bank D_8014832E with 0x1F, queues the front-end cue
       activateFrontendSelection(0xF, 0x64, 8), runs func_801C601C with 0 and advances the
-      sub-state byte to 1; slot 1, once D_80149332 reads zero and the progress
+      sub-state byte to 1; slot 1, once viewGateState reads zero and the progress
       byte reads 3, runs func_801C16B8, flips mode bit 0x8 of D_80146258, sets
       flag bit 0x1F of D_8014686C through setSharedFlagBit, clears the progress
       byte and scenarioWindowState and D_80146867, raises mode bit 0x80, releases the

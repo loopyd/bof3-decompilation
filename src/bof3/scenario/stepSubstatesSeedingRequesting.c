@@ -64,7 +64,7 @@ extern u8 D_80146875;
 /* Shared gate byte of the main executable: sub-states 0x0D, 0x11, 0x14, 0x1E
  * and 0x2D hold on while it reads non-zero.
  * @source 0x80149332 @kind unknown */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared halfword of the main executable copied into the record word at offset
  * 0x64 by sub-state 0x2C.
@@ -214,20 +214,20 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * 0x80143FC8 with the active byte 1, the arm byte 0x13 and their own image,
  * height and sub-state words; sub-state 0x0C also publishes the index in
  * D_80146867, which sub-state 0x0D reads before it waits for the shared gate
- * byte D_80149332 to read 0 and stores 7 in the progress byte. Sub-state 0x0E
+ * byte viewGateState to read 0 and stores 7 in the progress byte. Sub-state 0x0E
  * walks the first three entries of the shared list byte run D_80144F5A four
  * times and runs the shared action trigger startFrontendAction (0x80150224) with the
  * ids 5, 4, 3 and 2 for the entries that read 2, 8, 5 and 4, then arms
  * D_80143BB0 with 2; sub-state 0x0F waits for that byte to read 0 and steps the
  * progress byte to 0x0A. Sub-state 0x10 steps to 0x11 and sets mode bit 0x08;
- * sub-state 0x11 waits for progress 0x0E and, while D_80149332 stays clear,
+ * sub-state 0x11 waits for progress 0x0E and, while viewGateState stays clear,
  * queries three slots and fills them with the arm bytes 0x82, 0x83 and 0x84
  * before it steps to 0x12. Sub-state 0x12 waits for the window byte scenarioWindowState
  * to leave 0xFF and switches on the shared halfword D_80145AA4: values 0x2000,
  * 0x3000 and 0x6000 run func_801BE1B0 with 7 and the overlay reset helper
  * func_801C601C (0x801C601C) with selector 3, and every other value clears
  * D_80146866 unless it already reads 0x80, then steps to 0x12 or 0x13.
- * Sub-states 0x14, 0x1E, 0x2B and 0x2D gate on D_80149332, progress 2, the
+ * Sub-states 0x14, 0x1E, 0x2B and 0x2D gate on viewGateState, progress 2, the
  * shared gate halfword frontModeGateState and the byte D_80143BB0, and run
  * func_801BE1B0 with 4 and 3, func_801C601C with selectors 4 and 2, set
  * front-end mode 0xD through setFrontLocalMode (0x8014ECAC), set scenario bit 0x2D
@@ -334,7 +334,7 @@ void stepSubstatesSeedingRequesting(void) {
     if (recordTable[D_80146867].unk_00 != 0) {
       break;
     }
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     g_ScenarioProgress = 7;
@@ -384,7 +384,7 @@ void stepSubstatesSeedingRequesting(void) {
     if (g_ScenarioProgress != 0xE) {
       break;
     }
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     scratchpadTypeFlagsTable[0] = findFreeRecord();
@@ -410,7 +410,7 @@ void stepSubstatesSeedingRequesting(void) {
     }
     if (D_80145AA4 == 0x3000 || D_80145AA4 == 0x6000 ||
         D_80145AA4 == 0x2000) {
-      if (D_80149332 != 0) {
+      if (viewGateState != 0) {
         break;
       }
       func_801BE1B0(7);
@@ -426,7 +426,7 @@ void stepSubstatesSeedingRequesting(void) {
     D_80146875 = 0x13;
     break;
   case 20:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     func_801BE1B0(4);
@@ -449,7 +449,7 @@ void stepSubstatesSeedingRequesting(void) {
     func_801C7A54(0x26);
     break;
   case 30:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     func_801BE1B0(3);

@@ -7,7 +7,7 @@ extern u8 D_80146866;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared overlay reset helper at 0x801C601C: each arm that steps from one
  * window to the next runs it with the window selector the original encodes. */
@@ -53,7 +53,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * the progress byte and the shared byte D_80146866, advances the sub-state byte
  * to 3 and requests front selector context seed 0x31 with the two 16.16 context
  * words 0x540000 and 0x640000 and kind 0x86 through resolveFrontSelection. Sub-state 3,
- * while the shared byte D_80149332 (0x80149332) reads 0, stores 1 in the
+ * while the shared byte viewGateState (0x80149332) reads 0, stores 1 in the
  * progress byte and advances the sub-state byte to 5. Sub-state 5, on progress
  * byte 0x11, runs the shared front-end scripted-motion starter
  * func_8015D554(0, 0, 4, 0x1E) and the shared controller-step helper
@@ -115,7 +115,7 @@ void runPrimaryState2Sequence(void) {
     break;
   }
   case 3:
-    if (D_80149332 != 0u) {
+    if (viewGateState != 0u) {
       break;
     }
     g_ScenarioProgress = 1u;

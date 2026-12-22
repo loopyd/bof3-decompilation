@@ -93,7 +93,7 @@ segments:
       once the value it read was 0, runs setFrontLocalMode mode 5, writes 0x1F into
       D_8014832E and arms secondary state 7; state 7, while frontModeGateState reads 0,
       arms progress 1 and secondary state 0x0A; state 0x0A, at progress 2 with
-      D_80149332 clear, hands the flag word to clearSharedFlagBit mode 0x3E, releases
+      viewGateState clear, hands the flag word to clearSharedFlagBit mode 0x3E, releases
       the overlay with mode 3, runs releaseFrontendOverlay and clears the progress byte
       and both state bytes. States 5, 6, 8 and 9 have no body. The eleven-entry
       case table sits in the overlay rodata slot at 0x801F6C3C.'
@@ -181,7 +181,7 @@ segments:
       func_801BE1B0 mode 0 and arms state 2; state 2 at progress 1 stores
       0x350000 in renderPairXState, 0x20 in viewScaleState, arms state 3 and copies
       sharedPositionYState into D_8014930C; state 3 arms progress 2 and state 4 while
-      D_80149332 reads zero; state 4 at progress 0x0A runs setFrontLocalMode mode
+      viewGateState reads zero; state 4 at progress 0x0A runs setFrontLocalMode mode
       0x0D and arms state 5; state 5 while frontModeGateState reads zero clears
       D_8014832E, queues action 0x1A, latches D_80143BB0 to 2 and arms state
       6; state 6 unless that byte reads 2 raises D_80146866 to 1, arms state
@@ -260,7 +260,7 @@ segments:
       func_801BE1B0 mode 6, func_801C601C mode 1 and advances to state 0x15;
       state 0x15, at progress 4, stores 0x20 in viewScaleState, advances to state
       0x16 and copies sharedPositionXState and sharedPositionYState into renderPairXState and D_8014930C;
-      state 0x16, while D_80149332 reads zero, raises progress to 5 and advances
+      state 0x16, while viewGateState reads zero, raises progress to 5 and advances
       to state 0x17; state 0x17, at progress 7, runs func_8016666C with (1000,
       0), raises progress to 8 and advances to state 0x18; state 0x18, at
       progress 9, hands flag bit 0x14 and mode 0x14 to setSharedFlagBit, runs

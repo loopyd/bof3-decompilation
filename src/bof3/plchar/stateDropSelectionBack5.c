@@ -14,17 +14,17 @@ extern u8* D_1F800044;
 extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
 extern u8 entryStateTable[];
-/* Shared gate byte D_80149332: other overlays test it for zero before advancing
+/* Shared gate byte viewGateState: other overlays test it for zero before advancing
  * a work record, but its role is not established, so it stays address-anchored.
  * @source 0x80149332 @kind unknown
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* @source 0x801CF38C
  * @behavior Takes the work record published at the scratchpad pointer cell
  * 0x1F800044, reads its byte 6 as the index of the shared 0x74-byte front-end
  * record table at 0x80143FC8, and drops that selection when the selected row's
- * byte 0 is zero or its byte 1 is 1, provided the shared gate byte D_80149332
+ * byte 0 is zero or its byte 1 is 1, provided the shared gate byte viewGateState
  * reads zero: it stores 0 in work byte 6 and then, re-reading the pointer cell,
  * steps the work record's dispatch byte 3 back by two. Row bytes 0 and 2..5 and
  * the gate byte's role in this overlay are not established. The original keeps
@@ -50,7 +50,7 @@ void stateDropSelectionBack(
 
   record = D_1F800044;
   index = (u32)record[6] * 0x74u;
-  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && D_80149332 == 0) {
+  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && viewGateState == 0) {
     record[6] = 0;
     work = D_1F800044;
     work[3] = work[3] - 2;

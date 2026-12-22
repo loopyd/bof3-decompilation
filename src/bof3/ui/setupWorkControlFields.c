@@ -17,7 +17,7 @@ void setupWorkControlFields(void) {
   value_1 = sharedPositionYState;
   signed_value = viewDeltaState;
   viewScaleState = 0x40;
-  D_80149332 = 1;
+  viewGateState = 1;
   renderPairXState = value_0;
   D_8014930C = value_1;
   viewDeltaState = -signed_value;

@@ -10,7 +10,7 @@
 void initializeStepGate(void) {
     u8 nextWorkState;
 
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
         return;
     }
     nextWorkState = 1;

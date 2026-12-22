@@ -28,7 +28,7 @@ extern u8 D_80149333;
 /* Shared mode byte at 0x80149332, read with lbu: the closing sub-state 34 arm
  * continues only while it reads zero.
  * @source 0x80149332 @kind unknown */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared fixed-point halfword at 0x8014932C, read with lhu: the sub-state 14
  * arm lowers it by 0x5C per frame and then clears it.
@@ -199,7 +199,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * sub-state 32 does the same on progress byte 5 with the sub-state 0x21, the
  * context words 0xE0000 and 0x148000 and kind 0x81. Sub-state 33 runs
  * func_801C601C(0) and advances to 0x22. Sub-state 34, once the progress byte
- * reads 0x11 and the shared mode byte D_80149332 (0x80149332, read with lbu)
+ * reads 0x11 and the shared mode byte viewGateState (0x80149332, read with lbu)
  * reads zero, sets bit 0xB of D_8014686C, runs releaseFrontendOverlay, clears scenarioWindowState,
  * D_80146866, D_80146867, the sub-state byte and the primary state byte
  * D_80146874, and flips bit 3 of D_80146258. The release tail itself runs
@@ -386,7 +386,7 @@ void runPrimaryState4Sequence(void) {
     if (g_ScenarioProgress != 0x11u) {
       break;
     }
-    if (D_80149332 != 0u) {
+    if (viewGateState != 0u) {
       break;
     }
     setSharedFlagBit(D_8014686C, 0xB);

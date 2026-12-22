@@ -10,7 +10,7 @@ extern u16 D_80146258;
 extern u32 D_8014686C;
 extern u8 D_8014832E;
 extern u16 D_8014932A;
-extern u8 D_80149332;
+extern u8 viewGateState;
 extern u8 D_80149333;
 
 /* GAME.EMI entry 0 helper at 0x801BE1B0. */
@@ -73,7 +73,7 @@ void func_801C601C(s32 arg0);
  *           advances to 0xA and queues context (0x83, 0x200000, 0x2F0000,
  *           0x85). Sub-state 10 runs func_801C601C with 0, dispatches cue 0x498
  *           through func_80154FD8, stores 2 in D_80149333 and advances to 0xB.
- *           Sub-state 11, while the shared byte D_80149332 (0x80149332) is
+ *           Sub-state 11, while the shared byte viewGateState (0x80149332) is
  *           zero, stores 1 in the progress byte and 0xC in the sub-state byte,
  *           and either way falls into the sub-state 12 body, which once the
  *           progress byte reads 2 runs setFrontLocalMode with 0xD and advances to
@@ -198,7 +198,7 @@ void statePrimary1Stages(void) {
     D_80146875 = 0xBu;
     break;
   case 11:
-    if (D_80149332 == 0u) {
+    if (viewGateState == 0u) {
       g_ScenarioProgress = 1u;
       D_80146875 = 0xCu;
     }

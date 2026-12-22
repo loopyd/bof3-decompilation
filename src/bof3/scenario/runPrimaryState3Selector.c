@@ -45,7 +45,7 @@ extern s32 renderPairXState; /* @source 0x80149308 */
 extern s32 D_8014930C;
 extern u16 viewScaleState;
 /* Shared completion flag byte sub-state 13 waits on. */
-extern u8 D_80149332;
+extern u8 viewGateState;
 /* Shared mode-index byte the two cue arms hand to the shared cue helper. */
 extern u8 frontSelectionState; /* @source 0x80145029 */
 
@@ -147,7 +147,7 @@ void func_801C7A54(s32 arg0);
  * returns while progress is below 0x14; at 0x14 it arms viewScaleState with 0x20,
  * advances to 0xD and copies D_80146004 and D_80146008 into renderPairXState and
  * D_8014930C, otherwise it selects local mode 0 and parks the sub-state at
- * 0x14. Sub-state 13, while D_80149332 reads zero, stores 0x15 in the progress
+ * 0x14. Sub-state 13, while viewGateState reads zero, stores 0x15 in the progress
  * byte and advances to 0xE. Sub-state 14 waits for progress 0x1D, runs
  * func_80161D20(frontSelectionState) and func_801636A0(3, 1) and advances to 0xF.
  * Sub-state 15, once the predicate func_80163EA0 answers a nonzero low byte,
@@ -318,7 +318,7 @@ void runPrimaryState3Selector(void) {
     }
     break;
   case 13:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     g_ScenarioProgress = 0x15;

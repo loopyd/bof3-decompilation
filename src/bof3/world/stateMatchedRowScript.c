@@ -57,7 +57,7 @@ extern u8 frontendRequestSelectorState; /* @source 0x80145E93 */
 /* Shared gate byte tested by the effect arms before they run.
  * @source 0x80149332 @kind data
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared word pair the arms copy from 0x80145EC4/0x80145EC8 and overwrite
  * with fixed 16.16 points.
@@ -132,7 +132,7 @@ u8 stepSpanDelegateWalk(u32 arg0);
  *   any other answer takes that same 0x205 and 0x14 tail. State 20 claims a
  *   row the same way as state 10 with the word values -0x2AA and 0x200, copies
  *   0x80145EC4/0x80145EC8 into 0x80149308/0x8014930C and stores 0x15. State
- *   21 clears D_80146867 and stores 0x16 while D_80149332 reads zero. State
+ *   21 clears D_80146867 and stores 0x16 while viewGateState reads zero. State
  *   22 clears flag 0x2C, releases the front-end and clears the state tuple.
  *   State 25 seeds 2/3/0 into workRecordGateTable..frontendRequestSelectorState, 0x17 into the countdown
  *   and 0x1A into the sub-state. State 26 decrements the countdown while it is
@@ -144,7 +144,7 @@ u8 stepSpanDelegateWalk(u32 arg0);
  *   State 31, while the gate halfword frontModeGateState reads zero, requests mode 9,
  *   claims a row the same way as state 10 with the single 0x3E value in
  *   frontEntryHandlerState, and advances to 0x20. State 32 reloads the countdown to 0x1E
- *   and stores 0x21 while D_80149332 reads zero. State 33 decrements the
+ *   and stores 0x21 while viewGateState reads zero. State 33 decrements the
  *   countdown at zero by stepping it only while nonzero and stores 0x22.
  *   State 34 sets flag 0x2D and requests the selector context (seed 0x91,
  *   words 0xA0000 and 0x630000, kind 0x80) before storing 0x23. State 35
@@ -252,7 +252,7 @@ void stateMatchedRowScript(
     }
     break;
   case 19:
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
       D_80146867 = 0;
       fairyProgress = 0x16;
     }
@@ -311,7 +311,7 @@ void stateMatchedRowScript(
     }
     break;
   case 30:
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
       frontendCountdownState = 0x1E;
       fairyProgress = 0x21;
     }

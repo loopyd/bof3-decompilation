@@ -67,7 +67,7 @@ extern u8 D_80143F1F;
 extern u8 orderTableIndexState;
 /* @source 0x8014933F @kind data
  */
-extern u8 D_8014933F;
+extern u8 frontRouteParityState;
 /* @source 0x80149333 @kind data
  */
 extern u8 D_80149333;
@@ -446,7 +446,7 @@ void statePrimary7Steps(void) {
       return;
     }
     orderTableIndexState = 4;
-    D_8014933F = 0;
+    frontRouteParityState = 0;
     D_80149333 = 2;
     func_801BE1B0(0x0A);
     func_801BFE34(0x258000, 0x278000, 0x22);

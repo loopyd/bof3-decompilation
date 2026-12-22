@@ -52,7 +52,7 @@ extern u8 D_8014832E;
  * sub-state 13 returns while it reads nonzero.
  * @source 0x80149332 @kind data
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared record flag byte of the main executable: sub-state 27 requires 4.
  * @source 0x80143F03 @kind data
@@ -230,7 +230,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * g_ScenarioProgress reads 0x32, advancing to 0xE. Sub-state 12 returns unless
  * g_ScenarioProgress reads 0x21; it then opens window 3 through func_801BE1B0,
  * runs func_801C601C (0x801C601C) with 1 and advances to 0xD. Sub-state 13
- * returns while the shared work-shadow selector byte D_80149332 (0x80149332)
+ * returns while the shared work-shadow selector byte viewGateState (0x80149332)
  * reads nonzero and unless g_ScenarioProgress reads 0x22; it then advances to
  * 0xF. Sub-state 14 returns unless g_ScenarioProgress reads 0x35; it then
  * advances to 0x11. Both lanes write the four coordinate rows (4, 7), (4, 8),
@@ -408,7 +408,7 @@ void runModeBitSelector(void) {
     D_80146875 = 0xD;
     break;
   case 13:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     if (g_ScenarioProgress != 0x22) {

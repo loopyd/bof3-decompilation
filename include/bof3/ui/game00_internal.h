@@ -748,7 +748,7 @@ extern u8          D_80148652;
 /* @source 0x8014865C @kind unknown */
 extern s8          D_8014865C;
 /* @source 0x80149332 @kind unknown */
-extern u8          D_80149332;
+extern u8          viewGateState;
 /* @source 0x80145EC0 @kind unknown */
 extern u8          recordPosYTable;
 typedef struct GameModeRecord {
@@ -916,7 +916,7 @@ extern u8                  orderTableIndexState;
 /* @source 0x80146888 @kind unknown */
 extern struct GameWorkArea workRecordTable[];
 /* @source 0x8014933F @kind unknown */
-extern u8                  D_8014933F;
+extern u8                  frontRouteParityState;
 /* @source 0x801CD954 @kind unknown */
 extern u32                 D_801CD954;
 /* @behavior two signed one-byte coordinate steps per route index: the first

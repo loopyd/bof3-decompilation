@@ -152,7 +152,7 @@ extern u8 D_80146875;
  * return while it reads nonzero.
  * @source 0x80149332 @kind data
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Scratchpad byte at the base of the shared scratchpad: the record arms store
  * the claimed record index here and reload it before each field store.
@@ -326,7 +326,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * battleSetupPhaseState and of resourceInstalledFlagState (0x801460E8), opens window 5 through
  * func_801BE1B0 and advances to 0x12. Sub-state 25 opens window 6 through
  * func_801BE1B0, runs func_801C601C with 2 and advances to 0x1A. Sub-state 26
- * returns unless g_ScenarioProgress reads 0xF and D_80149332 (0x80149332) reads
+ * returns unless g_ScenarioProgress reads 0xF and viewGateState (0x80149332) reads
  * 0; it then toggles mode bit 0x10 of D_80146258 (0x80146258), sets flag bit 7
  * of D_8014686C through setSharedFlagBit, runs releaseFrontendOverlay and clears scenarioWindowState,
  * D_80146866, D_80146867, D_80146875, frontStepCountdownState and D_80146874.
@@ -539,7 +539,7 @@ void runWorkPointerSelector(void) {
     if (g_ScenarioProgress != 0xF) {
       break;
     }
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     D_80146258 ^= 0x10;

@@ -66,7 +66,7 @@ extern u16 viewScaleState;
 /* Shared effect gate byte at 0x80149332: sub-state 0x27 leaves the state while
  * it is non-zero.
  * @source 0x80149332 @kind unknown */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared camera word pair at 0x80149308 and 0x8014930C: sub-state 0x26 copies
  * the sharedPositionXState/sharedPositionYState pair into it.
@@ -214,7 +214,7 @@ extern void func_801C7A54(s32 arg0);
  * func_801C7A54(0x35) and advances to 0x25. Sub-state 0x26 copies the
  * sharedPositionXState and sharedPositionYState words into renderPairXState and D_8014930C, arms the
  * halfword viewScaleState (0x8014932E) to 0x20 and advances to 0x27. Sub-state 0x27
- * leaves the state while the byte D_80149332 (0x80149332) is non-zero, runs
+ * leaves the state while the byte viewGateState (0x80149332) is non-zero, runs
  * func_801BE1B0(4) and advances to 0x28. Sub-state 0x28, once the progress byte
  * reads 1, sets scenario flag bit 0x17 of the flag word through setSharedFlagBit,
  * toggles bit 0x08 of the mode halfword and falls into the closing tail, which
@@ -427,7 +427,7 @@ void runPrimaryState8Sequence(void) {
     return;
   }
   case 0x27:
-    if (D_80149332 != 0u) {
+    if (viewGateState != 0u) {
       return;
     }
     func_801BE1B0(4u);

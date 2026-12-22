@@ -24,7 +24,7 @@ extern u32 renderPairXState; /* @source 0x80149308 @kind data */
 extern u32 D_8014930C;
 extern u16 D_8014932C;
 extern u16 viewScaleState;
-extern u8 D_80149332;
+extern u8 viewGateState;
 extern u8 D_80149333;
 extern u8 overlayDrawMode; /* @source 0x8014933B @kind unknown */
 
@@ -80,7 +80,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * republish the index they claimed into D_80146867, sub-state 14 after its
  * first claim, while sub-states 1, 3 and 8 advance with only their sub-state
  * byte.
- * Sub-state 4 waits for the byte D_80149332 to leave zero, then stores 1 in the
+ * Sub-state 4 waits for the byte viewGateState to leave zero, then stores 1 in the
  * progress byte g_ScenarioProgress and advances to 6. Sub-states 7, 15, 19, 21
  * and 22 test the byte +0 of the row D_80146867 selects before advancing.
  * The remaining arms gate on the shared progress byte g_ScenarioProgress: 6 on
@@ -162,7 +162,7 @@ void statePrimary8Stages(void) {
     }
 
     case 4:
-      if (D_80149332 != 0u) {
+      if (viewGateState != 0u) {
         break;
       }
       g_ScenarioProgress = 1u;

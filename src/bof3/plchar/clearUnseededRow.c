@@ -15,11 +15,11 @@ extern u8* D_1F800044;
 extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
 extern u8 entryStateTable[];
-/* Shared gate byte D_80149332: other overlays test it for zero before advancing
+/* Shared gate byte viewGateState: other overlays test it for zero before advancing
  * a work record, but its role is not established, so it stays address-anchored.
  * @source 0x80149332 @kind unknown
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 /* Pointer cell of the shared main-executable record whose state byte 0x12B this
  * step clears. Other overlays publish their work record through the same cell
  * and its role here is not established, so it stays address-anchored.
@@ -42,7 +42,7 @@ extern void advanceFrontWorkSequence(void); /* @source 0x8014D978 */
  *           shared 0x74-byte front-end record table at 0x80143FC8. It enters
  *           its body when the selected row byte 0 reads 0 (the record is still
  *           free) or its row byte 1 reads 1, provided the shared gate byte
- *           D_80149332 reads zero; the body then clears the state byte at 0x12B
+ *           viewGateState reads zero; the body then clears the state byte at 0x12B
  *           of the record published at 0x80146250. Both paths run the shared
  *           no-argument update helper advanceFrontWorkSequence. The roles of row byte 1,
  *           of the gate byte and of the 0x12B state byte in this overlay are
@@ -71,7 +71,7 @@ void clearUnseededRow(
 
   work = D_1F800044;
   index = (u32)work[0x0B] * 0x74u;
-  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && D_80149332 == 0) {
+  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && viewGateState == 0) {
     publishedWorkRecordState[0x12B] = 0;
   }
   advanceFrontWorkSequence();

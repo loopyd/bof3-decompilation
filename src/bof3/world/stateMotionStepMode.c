@@ -467,7 +467,7 @@ void stateMotionStepMode(void) {
   }
   boundedAngleWork[0x0A] = selectedAngle;
 
-  if (D_80149332 == 0) {
+  if (viewGateState == 0) {
     viewScaleState = 0;
   }
 

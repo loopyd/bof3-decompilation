@@ -16,7 +16,7 @@ extern u8 D_80149333;
  * returns while it reads nonzero.
  * @source 0x80149332 @kind data
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared front-end phase byte of the main executable: the gated arms return
  * while it reads 2 and the action arms latch it to 2.
@@ -210,7 +210,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a,
  * stores 2 in g_ScenarioProgress, advances to 0x13 and raises mode bit 0x08 of
  * the shared halfword D_80146258 (0x80146258). Sub-state 19 returns unless
  * g_ScenarioProgress reads 0x19 and the shared work-shadow selector byte
- * D_80149332 (0x80149332) reads 0; it then toggles mode bit 0x08 of D_80146258,
+ * viewGateState (0x80149332) reads 0; it then toggles mode bit 0x08 of D_80146258,
  * sets flag bit 0x1C of D_8014686C through setSharedFlagBit, toggles bits 0x08 and
  * 0x60 of D_80146258, runs releaseFrontendOverlay, clears scenarioWindowState, D_80146866 and
  * D_80146867 and releases the sub-state byte with the primary state byte.
@@ -330,7 +330,7 @@ void runRecordCueSelector(void) {
     if (g_ScenarioProgress != 0x19) {
       break;
     }
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     D_80146258 ^= 8;

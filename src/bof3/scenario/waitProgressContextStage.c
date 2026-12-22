@@ -20,7 +20,7 @@ extern u8 D_8014832E;
 extern u32 renderPairXState; /* @source 0x80149308 */
 extern u32 D_8014930C;
 extern u16 viewScaleState;
-extern u8 D_80149332;
+extern u8 viewGateState;
 extern u8 D_80181BD8;
 extern u8 D_80181EBA[];
 extern u8 D_80181EBB[];
@@ -53,7 +53,7 @@ extern void dispatchSoundCue(u32 cue_id);
  * at 0x801F6C3C. Sub-state 0 clears progress, runs func_801BE1B0(6), copies the
  * sharedPositionXState/sharedPositionYState pair into renderPairXState/D_8014930C and the D_80181BD8 byte
  * shifted left three into viewScaleState, then advances to 1. Sub-state 1, at zero
- * D_80149332, copies the pair into viewOriginXState/D_80143F80, stores the
+ * viewGateState, copies the pair into viewOriginXState/D_80143F80, stores the
  * sampleMapHeight answer into D_80143F86 and feeds its signed form to
  * func_80154FD8, raises progress to 1 and advances to 2. Sub-state 2, at
  * progress 5, claims an object index, publishes it at scratchpad 0x1F800000 and
@@ -108,7 +108,7 @@ void waitProgressContextStage(void) {
       break;
 
     case 1:
-      if (D_80149332 != 0u) {
+      if (viewGateState != 0u) {
         break;
       }
 

@@ -57,7 +57,7 @@ extern u32 D_8014930C;
 /* Shared gate byte the 0x10 arm tests before it raises the status bit.
  * @source 0x80149332 @kind data
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared state byte the 0x32 arm sets to 1.
  * @source 0x8014933B @kind data
@@ -125,7 +125,7 @@ void queueMarkerRun(u8* record, u8 mode);
  *           0x0F into fairyProgress. State 0x0F decrements the countdown and, at
  *           zero, stores 0x10 into fairyProgress and copies the shared words
  *           0x80145EC4 and 0x80145EC8 into 0x80149308 and 0x8014930C. State 0x10,
- *           while the gate byte D_80149332 reads zero, stores 0x14 into
+ *           while the gate byte viewGateState reads zero, stores 0x14 into
  *           fairyProgress and raises bit 0x80 of the status halfword 0x801490A4.
  *           State 0x14 runs the release helper 0x8015C058, clears uiMode and
  *           fairyProgress and clears bits 0 to 2 of the mode halfword. State 0x1E
@@ -251,7 +251,7 @@ void stateProgressScript(
     }
     break;
   case 16:
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
       u16* status = &D_801490A4;
 
       fairyProgress = 0x14;

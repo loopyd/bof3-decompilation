@@ -12,7 +12,7 @@ extern void requestAudioGainIncrease(u32 arg0, u32 arg1, s32 arg2, s32 arg3); /*
 extern void setGuardedRowFlags(s32 arg0, s32 arg1); /* @source 0x8016BB6C @kind function */
 
 /* @source 0x80197F48
- * @behavior Checks readiness per invocation (D_80149332 == 0 and
+ * @behavior Checks readiness per invocation (viewGateState == 0 and
  * isEmiLoaderReady), then records orderTableIndexState=6, runs func_801C1400(0) and
  * resetPartyWorkRecords, clears D_80143F22, applies view height state when
  * D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40,
@@ -34,7 +34,7 @@ void finishFrontRouteTransition(void) {
   u32 i;
 
   completed = 0;
-  if (D_80149332 == 0 && isEmiLoaderReady() != 0) {
+  if (viewGateState == 0 && isEmiLoaderReady() != 0) {
     orderTableIndexState = 6;
     func_801C1400(0);
     resetPartyWorkRecords();

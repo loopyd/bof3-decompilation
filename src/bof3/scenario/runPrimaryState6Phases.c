@@ -27,7 +27,7 @@ extern u16 D_8014932C;
 /* @source 0x8014932E @kind unknown */
 extern u16 viewScaleState;
 /* @source 0x80149332 @kind unknown */
-extern u8 D_80149332;
+extern u8 viewGateState;
 /* @source 0x80149333 @kind unknown */
 extern u8 D_80149333;
 /* @source 0x80149308 @kind unknown */
@@ -115,7 +115,7 @@ u8 findFreeRecord(void);
  *           func_801C601C with mode 1 and advances to state 0x15. State 0x15, at
  *           progress 4, stores 0x20 in viewScaleState, advances to state 0x16 and
  *           copies sharedPositionXState and sharedPositionYState into renderPairXState and D_8014930C.
- *           State 0x16, while D_80149332 reads zero, raises progress to 5 and
+ *           State 0x16, while viewGateState reads zero, raises progress to 5 and
  *           advances to state 0x17. State 0x17, at progress 7, runs
  *           func_8016666C with (1000, 0), raises progress to 8 and advances to
  *           state 0x18. State 0x18, at
@@ -296,7 +296,7 @@ void runPrimaryState6Phases(void) {
       return;
 
     case 22:
-      if (D_80149332 != 0u) {
+      if (viewGateState != 0u) {
         return;
       }
 

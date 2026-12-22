@@ -21,7 +21,7 @@ extern u8  uiMode; /* @source 0x801448EB @kind data */
 
 /* Shared progress, gate and effect bytes the arms test and arm. */
 extern u8 D_80146867;  /* @source 0x80146867 @kind data */
-extern u8 D_80149332;  /* @source 0x80149332 @kind data */
+extern u8 viewGateState;  /* @source 0x80149332 @kind data */
 extern u8 D_80147B67;  /* @source 0x80147B67 @kind data */
 extern u8 D_80143FC0;  /* @source 0x80143FC0 @kind data */
 
@@ -157,7 +157,7 @@ void advanceFrontendMode(void) {
     }
     break;
   case 1:
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
       u8* mode;
 
       func_801C601C((u8)(D_80147B67 - 1));
@@ -189,7 +189,7 @@ void advanceFrontendMode(void) {
     }
     break;
   case 3:
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
       func_80154FD8((s16)sampleMapHeight(renderPairXState, D_8014930C));
       fairyProgress = 0;
       uiMode = 0;

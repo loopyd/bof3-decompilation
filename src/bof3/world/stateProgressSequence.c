@@ -14,7 +14,7 @@ extern u16 frontendCountdownState; /* @source 0x801448EE @kind data */
 /* Shared main-RAM bytes the wait arms compare and the release arms read. */
 extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind data */
-extern u8 D_80149332; /* @source 0x80149332 @kind data */
+extern u8 viewGateState; /* @source 0x80149332 @kind data */
 
 /* Shared main-RAM flag bank, outside this overlay payload. */
 extern u8 exeFlagBank; /* @source 0x80144F28 @kind data */
@@ -100,14 +100,14 @@ void startFrontendAction(s32 action_id); /* @source 0x80150224 */
  *           +0x6C and byte 0x70 at +9 after publishing the word 0x1A0000,
  *           0x910000 and the scaled byte D_80181BD6, then advances to 0x2A;
  *           when frontendCountdownState reads 0xFF it advances to 0x2D instead. Progress 42
- *           waits for D_80149332 to clear, arms frontendCountdownState with 0x1E and
+ *           waits for viewGateState to clear, arms frontendCountdownState with 0x1E and
  *           advances to 0x2B. Progress 43 ticks frontendCountdownState and, at zero, re-arms
  *           it with 0x1E and advances to 0x2C. Progress 44 ticks the same
  *           countdown and, at zero, publishes D_80181BD7 scaled, sharedPositionXState and
  *           sharedPositionYState into 0x8014932E, 0x80149308 and 0x8014930C, claims and
  *           seeds a row with handler 0x13, words -0x2AA, D_801492DA and 0x200
  *           and byte 0x38 at +9, and advances to 0x2D. Progress 45 and 55 wait
- *           for D_80149332 or D_80143BB0 to clear or leave 2, release through
+ *           for viewGateState or D_80143BB0 to clear or leave 2, release through
  *           releaseFrontendOverlay and clear the state pair. Progress 50 requests area
  *           action 0xA through startFrontendAction, latches D_80143BB0 to 2 and
  *           advances to 0x33. Progress 52 releases through releaseFrontendOverlay, runs
@@ -279,7 +279,7 @@ void stateProgressSequence(void) {
     }
     break;
   case 42:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     frontendCountdownState = 0x1E;
@@ -327,7 +327,7 @@ void stateProgressSequence(void) {
     }
     break;
   case 45:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     releaseFrontendOverlay();

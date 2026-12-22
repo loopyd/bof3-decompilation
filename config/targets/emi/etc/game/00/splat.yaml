@@ -186,7 +186,7 @@ segments:
     - c
     - finishFrontRouteTransition
     - '@source: src/bof3/ui/finishFrontRouteTransition.c'
-    - '@behavior: Checks readiness per invocation (D_80149332 == 0 and isEmiLoaderReady), then sets orderTableIndexState=6, calls func_801C1400(0) and resetPartyWorkRecords, clears D_80143F22, applies view height state when D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40, battleStateMaskState mask 0x08 or frontSelection 0xff blocks it, copies 1376 bytes from routeCopyDestState back to routeCopySourceState before the three selection-row calls (setGuardedRowFlags, applySelectionRowParams, requestAudioGainIncrease), clears D_80146325/battleModeState, calls func_801B3CCC(0) and updateActiveRecordCounts; all paths run advanceWorkRecordsSequence/updateWorkRecords/runFrameFinalizationServices, and completed paths set frontMainState=2, frontPhaseIndexState=0 and D_80143BB0=0.'
+    - '@behavior: Checks readiness per invocation (viewGateState == 0 and isEmiLoaderReady), then sets orderTableIndexState=6, calls func_801C1400(0) and resetPartyWorkRecords, clears D_80143F22, applies view height state when D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40, battleStateMaskState mask 0x08 or frontSelection 0xff blocks it, copies 1376 bytes from routeCopyDestState back to routeCopySourceState before the three selection-row calls (setGuardedRowFlags, applySelectionRowParams, requestAudioGainIncrease), clears D_80146325/battleModeState, calls func_801B3CCC(0) and updateActiveRecordCounts; all paths run advanceWorkRecordsSequence/updateWorkRecords/runFrameFinalizationServices, and completed paths set frontMainState=2, frontPhaseIndexState=0 and D_80143BB0=0.'
   - - 10608
     - c
     - dispatchWorldUpdate

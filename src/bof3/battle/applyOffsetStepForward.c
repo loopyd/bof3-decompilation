@@ -12,7 +12,7 @@ void applyOffsetStepForward(void)
     s16 *x;
     s16 *y;
 
-    if (D_80149332 == 0) {
+    if (viewGateState == 0) {
         x = &renderCellXState;
         y = &renderCellYState;
         viewScaleState = 0x40;

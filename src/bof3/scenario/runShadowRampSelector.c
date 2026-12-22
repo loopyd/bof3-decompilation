@@ -22,7 +22,7 @@ extern u8 D_80149333;
  * return while it reads nonzero.
  * @source 0x80149332 @kind data
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared work-shadow word of the main executable: arms 11 and 13 store the
  * constants 0x210000 and 0x160000 in it.
@@ -208,7 +208,7 @@ extern s32 findFreeRecord(void);
  * value row through drawCursorMarker (0x801647C4) with (0xD2, 0x3C, 0), returns
  * while the shared pad-state halfword GAME_FRONT_PAD_STATE (0x80145AA8) reads 0, and on a
  * nonzero read stores 0x29 in g_ScenarioProgress and advances to 4. Sub-state 4
- * returns unless g_ScenarioProgress reads 0x2A and D_80149332 (0x80149332)
+ * returns unless g_ScenarioProgress reads 0x2A and viewGateState (0x80149332)
  * reads 0, then sets flag bit 2 of the shared flag word D_8014686C (0x8014686C)
  * through setSharedFlagBit (0x8015B580), runs releaseFrontendOverlay (0x8015C058) and
  * releases the sub-state byte, clearing it together with the primary state byte
@@ -219,7 +219,7 @@ extern s32 findFreeRecord(void);
  * reads 1; it then stores 0x210000 in the shared work-shadow word renderPairXState
  * (0x80149308), stores 0x20 in the halfword viewScaleState (0x8014932E), copies the
  * shared word sharedPositionYState (0x80145EC8) into D_8014930C (0x8014930C) and advances
- * to 0xC. Sub-state 12 returns while D_80149332 reads nonzero, otherwise stores
+ * to 0xC. Sub-state 12 returns while viewGateState reads nonzero, otherwise stores
  * 2 in g_ScenarioProgress and advances to 0xD. Sub-state 13 returns unless
  * g_ScenarioProgress reads 3; it then repeats the 0x160000 / 0x20 / sharedPositionYState
  * publish of sub-state 11, claims a front-end record through findFreeRecord
@@ -230,7 +230,7 @@ extern s32 findFreeRecord(void);
  * (0x8014402C), the signed halfword D_801492DA (0x801492DA) at entryOriginYTable
  * (0x80144030), the word 0x26E at entryOriginZTable (0x80144034) and byte 0x14 at
  * frontEntryValueTable (0x80143FD1), then advances to 0xE. Sub-state 14 returns while
- * D_80149332 reads nonzero, otherwise stores 4 in g_ScenarioProgress and advances
+ * viewGateState reads nonzero, otherwise stores 4 in g_ScenarioProgress and advances
  * to 0x11.
  *
  * Sub-state 17 returns unless g_ScenarioProgress reads 0xA; it then queues the
@@ -317,7 +317,7 @@ void runShadowRampSelector(void) {
     if (g_ScenarioProgress != 0x2A) {
       break;
     }
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     setSharedFlagBit(D_8014686C, 2);
@@ -340,7 +340,7 @@ void runShadowRampSelector(void) {
     D_8014930C = sharedPositionYState;
     break;
   case 12:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     g_ScenarioProgress = 2;
@@ -365,7 +365,7 @@ void runShadowRampSelector(void) {
     }
     break;
   case 14:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     g_ScenarioProgress = 4;

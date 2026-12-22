@@ -28,7 +28,7 @@ extern u16 viewScaleState; /* @source 0x8014932E @kind data */
 extern u16 viewDeltaState; /* @source 0x80149330 @kind data */
 
 /* Shared readiness byte the last step gates on. */
-extern u8 D_80149332; /* @source 0x80149332 @kind data */
+extern u8 viewGateState; /* @source 0x80149332 @kind data */
 
 /* Shared frame-selector byte the seeding steps scale by eight. */
 extern u8 D_80181BD8; /* @source 0x80181BD8 @kind data */
@@ -123,7 +123,7 @@ void dispatchSharedMode(void) {
     viewScaleState = D_80181BD8 << 3;
     break;
   case 22:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     activateCellPrimitives(0x11, 0xAD);
@@ -152,7 +152,7 @@ void dispatchSharedMode(void) {
     viewScaleState = D_80181BD8 << 3;
     break;
   case 24:
-    if (D_80149332 != 0) {
+    if (viewGateState != 0) {
       break;
     }
     frontendCountdownState = 1;

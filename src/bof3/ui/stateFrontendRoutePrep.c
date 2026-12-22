@@ -77,7 +77,7 @@ void stateFrontendRoutePrep(void) {
       do {
         route = D_801462EC;
         serial_value += 1;
-        D_8014933F = route & 1;
+        frontRouteParityState = route & 1;
       } while (0);
       *entry_serial = serial_value;
     }

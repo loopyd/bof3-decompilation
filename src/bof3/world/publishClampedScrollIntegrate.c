@@ -46,7 +46,7 @@ void publishClampedScrollIntegrate(void) {
     *(volatile s32*)(flags + 0x14u) = 0;
     *(volatile s32*)(flags + 0x20u) = 0;
     serial[0x0Au] = 0u;
-    if (D_80149332 == 0u) {
+    if (viewGateState == 0u) {
       serial = (u8*)scratchpadWorkPointer;
       viewScaleState = 0;
       *(volatile s32*)(serial + 0x10u) = 0;

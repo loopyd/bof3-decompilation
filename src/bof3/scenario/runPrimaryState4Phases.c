@@ -27,7 +27,7 @@ extern u32 D_8014930C;
 /* @source 0x8014932E @kind unknown */
 extern u16 viewScaleState;
 /* @source 0x80149332 @kind unknown */
-extern u8 D_80149332;
+extern u8 viewGateState;
 /* @source 0x80145EC8 @kind unknown */
 extern u32 sharedPositionYState;
 
@@ -55,7 +55,7 @@ void func_801BE1B0(u32 arg0);
  *           arms state 2. State 2, at progress 1, stores 0x350000 in
  *           renderPairXState, 0x20 in viewScaleState, arms state 3 and copies
  *           sharedPositionYState into D_8014930C. State 3 arms progress 2 and state 4
- *           while D_80149332 reads zero. State 4, at progress 0x0A, runs
+ *           while viewGateState reads zero. State 4, at progress 0x0A, runs
  *           setFrontLocalMode mode 0x0D and arms state 5. State 5, while
  *           frontModeGateState reads zero, clears D_8014832E, queues action 0x1A,
  *           latches D_80143BB0 to 2 and arms state 6. State 6, unless
@@ -108,7 +108,7 @@ void runPrimaryState4Phases(void) {
       return;
 
     case 3:
-      if (D_80149332 != 0u) {
+      if (viewGateState != 0u) {
         return;
       }
 

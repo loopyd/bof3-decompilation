@@ -14,11 +14,11 @@ extern u8* D_1F800044;
 extern u8 recordTable[];
 /* @source 0x80143FC9 @kind unknown */
 extern u8 entryStateTable[];
-/* Shared gate byte D_80149332: other overlays test it for zero before advancing
+/* Shared gate byte viewGateState: other overlays test it for zero before advancing
  * a work record, but its role is not established, so it stays address-anchored.
  * @source 0x80149332 @kind unknown
  */
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Seeded from the lift of the same body at plp034 0x801CF8AC, which measured
  * exact before this seed was written. The clone dry-run compared this 148-byte
@@ -55,7 +55,7 @@ void stateDropSelectionBack(
 
   record = D_1F800044;
   index = (u32)record[6] * 0x74u;
-  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && D_80149332 == 0) {
+  if ((recordTable[index] == 0 || entryStateTable[index] == 1) && viewGateState == 0) {
     record[6] = 0;
     work = D_1F800044;
     work[3] = work[3] - 2;

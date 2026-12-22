@@ -10,7 +10,7 @@ extern u8 D_80146867;
 extern u32 D_8014686C;
 extern u8 D_80146874;
 extern u8 D_80146875;
-extern u8 D_80149332;
+extern u8 viewGateState;
 
 /* Shared front-end action dispatcher of the main executable. */
 void startFrontendAction(u32 arg0);
@@ -42,7 +42,7 @@ void seedChainRecord(u8 step);
  * through the single epilogue. Sub-state 0 queues queueFrontendCue(0x20B) and
  * advances to 1. Sub-state 1 increments the counter D_80146867 and, when it
  * reads 0x4B before the increment, runs func_801C601C(2), func_801BE1B0(0xF)
- * and advances to 2. Sub-state 2, on progress 0x27 and a clear D_80149332,
+ * and advances to 2. Sub-state 2, on progress 0x27 and a clear viewGateState,
  * clears scenarioWindowState, D_80146866 and D_80146867, releases the overlay and
  * returns D_80146875 and D_80146874 to zero. Sub-state 5 sets progress 0x37,
  * runs func_801BE1B0 with mode 0x1A/0x10/0x19 when D_80144F5A reads 3/0/4 and
@@ -92,7 +92,7 @@ void runSeedPublishSubstates(void) {
   }
   case 2:
     if (g_ScenarioProgress == 0x27) {
-      if (D_80149332 == 0) {
+      if (viewGateState == 0) {
         scenarioWindowState = 0;
         D_80146866 = 0;
         D_80146867 = 0;
