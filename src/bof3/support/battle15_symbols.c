@@ -243,7 +243,7 @@ WEAK_SYMBOL_AT(localPanelEntryTable, 0x801ED9B0);
 WEAK_SYMBOL_AT(sentinelModifierTable, 0x800B494C);
 WEAK_SYMBOL_AT(noneModifierTable, 0x800B495C);
 WEAK_SYMBOL_AT(renderCellTable, 0x80142CC4);
-WEAK_SYMBOL_AT(renderCellRefX, 0x80149320);
+WEAK_SYMBOL_AT(cellRefXState, 0x80149320);
 WEAK_SYMBOL_AT(partyLearnedLevelTable, 0x80145F1A);
 WEAK_SYMBOL_AT(partySpillThresholdTable, 0x80145F1C);
 WEAK_SYMBOL_AT(partyMaxHealthTable, 0x80145F22);

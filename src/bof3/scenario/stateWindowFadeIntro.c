@@ -198,7 +198,7 @@ void stateWindowFadeIntro(void) {
     word0 = &D_8014930C;
     word1 = &D_80147A90;
     word2 = &D_80143F80;
-    D_80149322 = (u16)(D_80149322 - 0x1eu);
+    cellRefYState = (u16)(cellRefYState - 0x1eu);
     *word0 += -0x1e0000;
     *word1 += -0x1e0000;
     *word2 += -0x1e0000;

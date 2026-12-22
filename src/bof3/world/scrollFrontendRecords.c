@@ -21,7 +21,7 @@ extern s32 D_8014930C;
  * halfword read-modify-write.
  * @source 0x80149320 @kind data
  */
-extern u16 D_80149320;
+extern u16 cellRefXState;
 
 /* Shared view-origin word the scroll request steps beside the mirror pair.
  * @source 0x80143F7C @kind data
@@ -141,7 +141,7 @@ void scrollFrontendRecords(void) {
 
     D_80149310 = 0x77FFu;
     *origin += -0x140000;
-    D_80149320 = (u16)(D_80149320 - 0x14);
+    cellRefXState = (u16)(cellRefXState - 0x14);
     *view += -0x140000;
     distance = sampleMapHeight(renderPairXState, D_8014930C);
     D_80143F86 = (u16)distance;

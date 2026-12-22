@@ -4,16 +4,16 @@
 /* Shared main-RAM cells this overlay reaches: the signed reference pair the two
  * 16.16 positions are measured against, the frame-buffer index byte, the
  * render-cell table entry run and the primitive cursor. */
-extern s16 D_80149320;
-extern s16 D_80149322;
+extern s16 cellRefXState;
+extern s16 cellRefYState;
 extern u8 framePageIndexState;
 extern u8 renderCellTable[]; /* @source 0x80142CC4 */
 
 /* @source 0x801F8034
  * @behavior Maps two 16.16 position words onto one render-cell index: the index
  * is the high half of the first position minus the signed reference halfword at
- * D_80149320, plus the high half of the second position minus the reference
- * halfword at D_80149322, plus one per nonzero fractional half of either
+ * cellRefXState, plus the high half of the second position minus the reference
+ * halfword at cellRefYState, plus one per nonzero fractional half of either
  * position, plus the signed byte argument and one more when the second
  * position carries a fractional half. An index of 0x38 or more leaves the body
  * untouched, and so does a primitive arena that has no room for the requested
@@ -51,8 +51,8 @@ void stateCellCursorMapped(
   s32 *cell;
   u8 *primitive;
 
-  sum = ((s32)pos0 >> 16) - D_80149320;
-  dy = ((s32)pos1 >> 16) - D_80149322;
+  sum = ((s32)pos0 >> 16) - cellRefXState;
+  dy = ((s32)pos1 >> 16) - cellRefYState;
   if (pos0 & 0xFFFF) {
     dy++;
   }

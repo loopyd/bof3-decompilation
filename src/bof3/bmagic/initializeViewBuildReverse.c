@@ -34,10 +34,10 @@ extern s32 viewStepState;
  * spelling.
  * @source 0x80149320 @kind data
  */
-extern s16 D_80149320;
+extern s16 cellRefXState;
 
 /* @source 0x80149322 @kind data */
-extern s16 D_80149322;
+extern s16 cellRefYState;
 
 /* Halfwords this body writes with the cell cursor of the finished map.
  * @source 0x80149324 @kind data
@@ -209,8 +209,8 @@ void initializeViewBuildReverse(void) {
   D_8014933D = 0;
   D_80149310 = 0x7FFF - (x >> 8);
   renderScrollYState = 0x8000 - (y >> 8);
-  D_80149320 = (x >> 16) - 0x18;
-  D_80149322 = (y >> 16) + 3;
+  cellRefXState = (x >> 16) - 0x18;
+  cellRefYState = (y >> 16) + 3;
   D_80149338 = D_8010401E != 0 ? D_8010401E : -viewStepState * 2;
   D_80149336 = 0;
   while (D_80149338 >= 0x200) {

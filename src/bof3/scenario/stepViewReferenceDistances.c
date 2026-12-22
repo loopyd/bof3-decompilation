@@ -22,10 +22,10 @@ extern u32 D_80149310;
 
 /* Shared reference halfword of the render-cell mapping: the cell coordinate the
  * mapped-position helper subtracts from the high half of a 16.16 position, with
- * its partner D_80149322.
+ * its partner cellRefYState.
  * @source 0x80149320 @kind data
  */
-extern u16 D_80149320;
+extern u16 cellRefXState;
 
 /* First coordinate of the shared view-origin pair of the main executable.
  * @source 0x80143F7C @kind data
@@ -86,7 +86,7 @@ extern void func_80154698(void);
  *           whole step: it adds 0x140000, that is 20.0 in 16.16, to the shared
  *           view-origin mirror word renderPairXState and to the view-origin word
  *           viewOriginXState, adds 0x14, that is 20 cells, to the render-cell
- *           reference halfword D_80149320, and stores the s16 distance
+ *           reference halfword cellRefXState, and stores the s16 distance
  *           sampleMapHeight answers for the moved renderPairXState/D_8014930C pair into
  *           the view halfword D_80143F86. It hands that same distance, widened,
  *           to the shared view helper func_80154FD8, runs func_80154698, and
@@ -133,7 +133,7 @@ void stepViewReferenceDistances(
 
     D_80149310 = 0x63ffu;
     *origin += 0x140000;
-    D_80149320 = (u16)(D_80149320 + 0x14);
+    cellRefXState = (u16)(cellRefXState + 0x14);
     *view += 0x140000;
     distance = sampleMapHeight(renderPairXState, D_8014930C);
     D_80143F86 = (u16)distance;

@@ -15,7 +15,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * D_801492DC at +0x64/+0x68/+0x6C) unless that byte is 0xFF, then advances the
  * state byte to 1; state 1 advances to state 2 when D_80146866 reads 0x35 and
  * otherwise, while renderScrollYState still reads 0x4400, arms 0x6200 in renderScrollYState,
- * subtracts 0x1E from D_80149322 and rebases D_8014930C, D_80147A90 and
+ * subtracts 0x1E from cellRefYState and rebases D_8014930C, D_80147A90 and
  * D_80143F80 by -0x1E0000 before running func_80154698; state 2 stores 0x37 in
  * D_80146866 and advances the state byte to 3; state 3, when D_80146866 reads
  * 0x38, queues frontend cue activateFrontendSelection(2, 0x64, 0x20), seeds the front
@@ -78,7 +78,7 @@ void stateSecondaryStageChain(void) {
         s32* word_c = &D_80143F80;
 
         renderScrollYState = 0x6200u;
-        D_80149322 = (u16)(D_80149322 - 0x1eu);
+        cellRefYState = (u16)(cellRefYState - 0x1eu);
         *word_a += -0x1e0000;
         *word_b += -0x1e0000;
         *word_c += -0x1e0000;

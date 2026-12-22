@@ -21,7 +21,7 @@ extern u8 D_80146867; /* @source 0x80146867 @kind data */
 extern u32 renderScrollYState; /* @source 0x80149314 @kind unknown */
 
 /* Shared halfword shifted by 0x1E together with the three rebased words. */
-extern u16 D_80149322; /* @source 0x80149322 @kind unknown */
+extern u16 cellRefYState; /* @source 0x80149322 @kind unknown */
 
 /* The three shared words rebased by 0x1E0000 in the guard arms; each access
  * needs its own pointer local so the compiler keeps the base in a register and
@@ -41,7 +41,7 @@ extern void func_8019FA28(u16 selection_seed, u32 context_a, u32 context_b,
  *           state-entry progress byte fairyProgress, read once as a signed byte
  *           through an address local kept in $s0 for the state store. State 0,
  *           when the shared word renderScrollYState reads 0x4400, stores 0x6200 into
- *           it, subtracts 0x1E from the halfword D_80149322 and rebases the
+ *           it, subtracts 0x1E from the halfword cellRefYState and rebases the
  *           shared words D_8014930C, D_80147A90 and D_80143F80 by -0x1E0000
  *           through one pointer local each before calling func_80154698; state
  *           0 then counts the halfword frontendCountdownState down and, at zero, stores
@@ -76,7 +76,7 @@ void stateFrontendOffsetSequence(void) {
       word0 = &D_8014930C;
       word1 = &D_80147A90;
       word2 = &D_80143F80;
-      D_80149322 = (u16)(D_80149322 - 0x1Eu);
+      cellRefYState = (u16)(cellRefYState - 0x1Eu);
       *word0 += -0x1E0000;
       *word1 += -0x1E0000;
       *word2 += -0x1E0000;
@@ -107,7 +107,7 @@ void stateFrontendOffsetSequence(void) {
       word0 = &D_8014930C;
       word1 = &D_80147A90;
       word2 = &D_80143F80;
-      D_80149322 = (u16)(D_80149322 + 0x1Eu);
+      cellRefYState = (u16)(cellRefYState + 0x1Eu);
       *word0 += 0x1E0000;
       *word1 += 0x1E0000;
       *word2 += 0x1E0000;

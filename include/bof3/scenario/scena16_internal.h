@@ -62,7 +62,7 @@ extern s32          D_8014930C;
  * view also declared by scena00; no asynchronous writer is evidenced. */
 extern u32          renderScrollYState;
 /* @source 0x80149322 @kind unknown */
-extern u16          D_80149322;
+extern u16          cellRefYState;
 /* @source 0x80147A90 @kind unknown */
 extern s32          D_80147A90;
 /* @source 0x80143F1D @kind unknown. The plain cue-byte view agrees with

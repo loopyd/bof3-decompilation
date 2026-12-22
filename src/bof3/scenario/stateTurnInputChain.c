@@ -10,7 +10,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  * @source 0x801FB924
  * @behavior Runs the SCENA00 turn/state controller selected by the state byte
  * D_80146875 while the shared mode byte D_80146866 is below 0x14 and the held
- * key word renderScrollYState still reads 0x5000, rebasing D_80149322, D_8014930C,
+ * key word renderScrollYState still reads 0x5000, rebasing cellRefYState, D_8014930C,
  * D_80147A90, basePointYState and D_80143F80 and running func_80154698. State 0
  * decrements the countdown frontStepCountdownState and, at zero, sets D_80146866 = 0x10,
  * arms D_8014832E = 0x1F, runs setFrontLocalMode(1), queues frontend cue 0x203,
@@ -68,7 +68,7 @@ void stateTurnInputChain(void)
         s32 *word_c = &D_80143F80;
 
         renderScrollYState = 0x3000;
-        D_80149322 += 0x20;
+        cellRefYState += 0x20;
         *word_a += 0x200000;
         *word_b += 0x200000;
         basePointYState += 0x200000;

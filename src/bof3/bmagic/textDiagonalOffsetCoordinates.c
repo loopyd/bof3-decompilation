@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern s16 D_80149320; /* @source 0x80149320 @kind data */
-extern s16 D_80149322; /* @source 0x80149322 @kind data */
+extern s16 cellRefXState; /* @source 0x80149320 @kind data */
+extern s16 cellRefYState; /* @source 0x80149322 @kind data */
 extern u8 mapHeightState; /* @source 0x80104001 @kind data */
 extern u16 D_80104002; /* @source 0x80104002 @kind data */
 
@@ -16,8 +16,8 @@ void textDiagonalOffsetCoordinates(s32 diagonal, s32 offset, u8 *out) {
   s32 y;
   u8 *map;
 
-  x = D_80149320 + (diagonal + 1) / 2 + offset;
-  y = D_80149322 + diagonal / 2 - offset;
+  x = cellRefXState + (diagonal + 1) / 2 + offset;
+  y = cellRefYState + diagonal / 2 - offset;
   if (x > 0) {
     map = PSX_PTR(u8, 0x80104000);
     if (x < map[0] - 1 && y > 0 && y < mapHeightState - 1 &&

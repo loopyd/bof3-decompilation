@@ -537,7 +537,6 @@ panelCursorYState = 0x8014862A;
 menuRaisedFlagState = 0x8014862E;
 battlePanelRoot = 0x80148648;
 shopWorkBlockState = 0x80148656;
-renderCellRefX = 0x80149320;
 selectActiveWorkSequence = 0x8014D6B8;
 stepActiveWorkSequence = 0x8014DAEC;
 appendRenderPrim = 0x8014E5A0;

@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
-extern u16 D_80149320; /* @source 0x80149320 @kind data */
-extern u16 D_80149322; /* @source 0x80149322 @kind data */
+extern u16 cellRefXState; /* @source 0x80149320 @kind data */
+extern u16 cellRefYState; /* @source 0x80149322 @kind data */
 extern s16 D_80149324; /* @source 0x80149324 @kind data */
 extern s16 D_80149326; /* @source 0x80149326 @kind data */
 extern u16 D_80141880[56][28]; /* @source 0x80141880 @kind table */
@@ -43,8 +43,8 @@ s32 readCellNodeFlag(s32 pos0, s32 pos1) {
   u32 entry;
   u32 state;
 
-  originX = D_80149320;
-  originY = D_80149322;
+  originX = cellRefXState;
+  originY = cellRefYState;
   dx = (s16)(pos0 - originX);
   dy = (s16)(pos1 - originY);
   row = dx + dy;
