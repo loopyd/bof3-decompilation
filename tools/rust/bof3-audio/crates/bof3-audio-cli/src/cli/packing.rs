@@ -14,6 +14,7 @@ Audio packing:
 Music packing:
   pack --mode music --input FOLDER --output NEW_DIR [--pitch-context CONTEXT_JSON] [--json]
   Music uses initialized US pitch. If extraction used --pitch-context, supply the same file.
+  A standalone SoundFont folder contains bank.sf2 and soundfont.xml.
   Song folders/music roots support fixed-layout MIDI, SF2 PCM/loops and invertible tone gain/pan.
   Topology, tuning, envelope, timing/channel and inconsistent shared edits fail explicitly.
 ";
@@ -83,9 +84,10 @@ pub fn run(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
     match report {
         PackReport::Music(report) => {
             println!(
-                "Published {} EMI archives from {} songs to {}",
+                "Published {} EMI archives from {} songs and {} standalone SoundFonts to {}",
                 report.archives.len(),
                 report.songs.len(),
+                report.soundfonts.len(),
                 report.output
             );
             for archive in &report.archives {

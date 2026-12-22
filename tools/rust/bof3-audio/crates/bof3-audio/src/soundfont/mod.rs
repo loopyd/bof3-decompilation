@@ -14,6 +14,8 @@ use crate::Result;
 use std::collections::BTreeSet;
 use std::ops::Range;
 
+const PORTABLE_SAMPLE_FRAMES: usize = 48;
+
 #[derive(Clone, Debug)]
 pub struct Sample {
     pub name: String,
@@ -195,7 +197,7 @@ impl Bank {
             if total_points > i32::MAX as usize / 2 {
                 return Err("SF2: PCM storage exceeds supported signed 32-bit chunk size".into());
             }
-            if !(400..=50000).contains(&sample.rate) || sample.pcm.len() < 48 {
+            if !(400..=50000).contains(&sample.rate) || sample.pcm.len() < PORTABLE_SAMPLE_FRAMES {
                 diagnostics.push(format!(
                     "{prefix}: sample rate or length outside portable SF2 recommendations"
                 ));

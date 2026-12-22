@@ -51,11 +51,13 @@ needs to remain accessible.
 | Operation | Editable members | Constraints |
 | --- | --- | --- |
 | `export_banks` with `BankOptions` | Mono PCM16 WAV samples and their forward loops | Keep reference rate, channel count and sample allocation. Edits must fit whole PSX blocks. |
+| `export_soundfont` with `SoundFontOptions` | One `bank.sf2` with its `soundfont.xml` companion | Set `allow_approximations` and select a bank by `id` if several match. No song sequence is required. The `BOF3 DMA end` sample is read-only. |
 | `export_music` with `MusicOptions` | Independent MIDI files and paired SoundFonts | Set a positive loop count and explicitly accept translation approximations. Repeated visits and users of a shared sample must agree. Preserve the original program and event structure except for supported edits. |
 | `export_xa` with `XaOptions` | WAV for a stream, a cue or overlapping views | Preserve file, channel, coding, history and sector placement. All views of a sector must encode the same bytes. Shorter input requires explicit zero padding. Longer input fails. |
 
 Use `Member::input` to borrow the complete edited set, then call
-`interchange::repack` with `RepackOptions`. Select `music` for a song export.
+`interchange::repack` with `RepackOptions`. Set `music` to `true` for
+song and standalone SoundFont exports.
 Music uses the [initialized US driver](../README.md#music-pitch) by default.
 If you supplied a frozen pitch override on export, supply it again on repack.
 [SoundFont edits](../README.md#editing-soundfonts) use that same context

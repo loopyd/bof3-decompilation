@@ -204,7 +204,7 @@ fn corpus_stopped_note_approximation_checks_every_bank_with_initialized_pitch() 
     )
     .unwrap();
     let mut catalog = Catalog::read(Some(&root), &[]).unwrap();
-    loader::resolve(
+    let mapping = loader::resolve(
         &mut catalog,
         &crate::machine::reference::mapping::read(&exe).unwrap(),
     )
@@ -218,7 +218,6 @@ fn corpus_stopped_note_approximation_checks_every_bank_with_initialized_pitch() 
         provenance: "explicit dry corpus inspection".into(),
     });
     let mut accepted = 0;
-    let mut outside_body = 0;
     let mut stopped_keys = 0;
     let mut stopped_banks = BTreeSet::new();
     for asset in &catalog.assets {
@@ -280,31 +279,24 @@ fn corpus_stopped_note_approximation_checks_every_bank_with_initialized_pitch() 
                 );
             }
         }
-        let result = binding::bind(
-            binding::Identity {
-                source: asset.source.clone(),
-                header_entry: asset.entry.unwrap(),
-                body_entry,
-                game_bank_id: u32::from(asset.game_bank_id.unwrap()),
-            },
-            header,
-            body,
-            &contexts,
-            &options,
-        );
+        let identity = binding::Identity {
+            source: asset.source.clone(),
+            header_entry: asset.entry.unwrap(),
+            body_entry,
+            game_bank_id: u32::from(asset.game_bank_id.unwrap()),
+        };
         if asset.id == "BIN/BPLCHAR/DRG04_00.EMI#entry=0" {
-            let error = result
+            let error = binding::bind(identity.clone(), header, body, &contexts, &options)
                 .err()
-                .expect("sample 3 starts past the two declared allocations");
+                .expect("isolated VH/VB lacks the transfer padding");
             assert!(
                 error
                     .to_string()
                     .contains("program 2 tone 0: invalid sample reference 3"),
                 "{error}"
             );
-            outside_body += 1;
-            continue;
         }
+        let result = binding::bind_archive(identity, &image, &mapping.layouts, &contexts, &options);
         let bound = result.unwrap_or_else(|error| panic!("{}: {error}", asset.id));
         let count = bound
             .report
@@ -323,8 +315,8 @@ fn corpus_stopped_note_approximation_checks_every_bank_with_initialized_pitch() 
         assert_eq!(packed.body, body, "{}", asset.id);
         accepted += 1;
     }
-    assert_eq!((accepted, outside_body), (1019, 1));
-    assert_eq!((stopped_keys, stopped_banks.len()), (3219, 177));
+    assert_eq!(accepted, 1020);
+    assert_eq!((stopped_keys, stopped_banks.len()), (3224, 178));
 }
 
 fn source_archive() -> emi_ex_v2::image::ArchiveImage {

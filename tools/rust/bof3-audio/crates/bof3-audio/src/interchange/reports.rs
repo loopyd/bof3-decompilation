@@ -3,7 +3,7 @@ pub use crate::{
     archive::packing::ArchiveReport,
     bank::{extraction::Selection as SelectedBank, packing::Report as SampleReport},
     music::{
-        packing::{Report as MusicPack, SongReport as SongEdit},
+        packing::{AssetReport as SongEdit, Report as MusicPack},
         song::{SequenceReport, SongReport},
     },
     packing::{BankReport, Report as BankPack},

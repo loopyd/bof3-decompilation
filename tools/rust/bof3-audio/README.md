@@ -108,11 +108,9 @@ attribute reads and an in-bank physical sample reference. Zero references do
 not key on; out-of-bank references remain unresolved. A reference can select
 a silent tone. Roles do not establish active layout, loaded state, arbitration,
 audibility or independent PCM. Shared payloads do not transfer roles.
-Unreferenced samples remain unresolved. For example, program 2 in the US
-`BIN/BPLCHAR/DRG04_00.EMI` bank references sample 3. Its body contains
-only two samples. Bank export and repack preserve both allocations and
-the original reference. SoundFont conversion cannot supply that third
-sample from this bank.
+Unreferenced samples remain unresolved. The [SoundFont exporter](#editing-soundfonts)
+can reproduce a tone that reads the end of an SPU transfer even when the
+bank has no corresponding sample allocation.
 
 Use `index` or `query --mode audio --type vocals` to select
 observed vocal cues. Currently this selects only cue `0x2000` from the complete
@@ -360,6 +358,27 @@ packing. A malformed or mismatched context fails. Neither mode establishes
 how often a state occurs during gameplay or hardware PCM fidelity.
 
 ### Editing SoundFonts
+
+To edit a single bank without a song sequence, export it with `--kind bank`.
+If the input contains several banks, select one with `--id`. Keep
+`soundfont.xml` beside `bank.sf2` when you edit and repack the SoundFont.
+
+```sh
+bin/harness audio extract --mode music --kind bank --allow-approximations \
+  --archive out/extracted/BIN/BPLCHAR/DRG04_00.EMI --output out/dragon-bank
+bin/harness audio pack --mode music --input out/dragon-bank --output out/dragon-rebuilt
+```
+
+In the US `DRG04_00.EMI` bank, program 2, tone 0 selects the address
+immediately after the two allocated samples. The final DMA transfer places
+32 bytes of padding there. With layout 1, PCSX-Redux decodes the first
+block at SPU address `0x5EE10` as 28 PCM frames and stops. Cue `0x0305`
+selected voice 18 in PCSX-Redux. Console behavior remains unverified.
+
+The SoundFont labels this read-only sample `BOF3 DMA end`. It appends 20
+silent frames to reach 48 frames. You can edit the two allocated samples.
+Packing preserves the original transfer padding, selector 3, and program
+layout. Export rejects unrecognized padding and other unresolved references.
 
 Packing a key-range change and a tuning change together uses the same pitch
 context as export. Each key must map exactly to a representable VAB tuning

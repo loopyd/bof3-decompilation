@@ -1,12 +1,30 @@
 //! Bind VAB identities, decoded samples and explicit rendering contexts to SF2.
 //! Gain/pan contexts are required inputs, never guessed from unverified fields.
 
+mod transfer;
+
 use crate::{
-    Result, bank::Bank, bank::Program, bank::Tone, codec::adpcm, codec::adpcm::Termination,
-    digest::sha256_hex, soundfont, soundfont::Instrument, soundfont::LoopMode, soundfont::Preset,
-    soundfont::Sample, soundfont::Zone, soundfont::envelope::Fit, soundfont::gain,
-    voice::tuning::KeyTuning, voice::tuning::Reference,
+    Result,
+    bank::Bank,
+    bank::Program,
+    bank::Tone,
+    catalog::model::Layout,
+    codec::adpcm,
+    codec::adpcm::Termination,
+    digest::sha256_hex,
+    sample::reference::{Resolution, resolve_us_pcm},
+    soundfont,
+    soundfont::Instrument,
+    soundfont::LoopMode,
+    soundfont::Preset,
+    soundfont::Sample,
+    soundfont::Zone,
+    soundfont::envelope::Fit,
+    soundfont::gain,
+    voice::tuning::KeyTuning,
+    voice::tuning::Reference,
 };
+use emi_ex_v2::image::ArchiveImage;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -150,10 +168,17 @@ pub struct SampleBinding {
 }
 
 #[derive(Clone, Debug, Serialize)]
+#[serde(untagged)]
+pub enum SampleSource {
+    Allocation(Resolution),
+    DmaEnd(transfer::DmaEnd),
+}
+
+#[derive(Clone, Debug, Serialize)]
 pub struct ToneBinding {
     pub source_program: u8,
     pub source_tone: Tone,
-    pub sample_resolution: crate::sample::reference::Resolution,
+    pub sample_resolution: SampleSource,
     pub sf2_instrument: usize,
     /// Original decoded PCM remains in the SF2 even for a silent playback zone.
     pub source_sf2_sample: usize,
@@ -199,19 +224,59 @@ pub struct Report {
     pub limitations: Vec<&'static str>,
 }
 
+impl Report {
+    pub(super) fn has_dma_end(&self) -> bool {
+        self.tones
+            .iter()
+            .any(|tone| matches!(tone.sample_resolution, SampleSource::DmaEnd(_)))
+    }
+}
+
 pub struct Bound {
     #[cfg(test)]
     pub soundfont: soundfont::Bank,
     pub bytes: Vec<u8>,
     pub report: Report,
+    pub playback_approximations: Vec<String>,
 }
 
+pub(crate) fn bind_archive(
+    identity: Identity,
+    image: &ArchiveImage,
+    layouts: &[Layout],
+    contexts: &[ToneContext],
+    options: &Options,
+) -> Result<Bound> {
+    let header = image.entry(identity.header_entry)?;
+    let body = image.entry(identity.body_entry)?;
+    bind_bank(
+        identity,
+        header,
+        body,
+        contexts,
+        options,
+        Some(transfer::Media { image, layouts }),
+    )
+}
+
+#[cfg(test)]
 pub fn bind(
     identity: Identity,
     header: &[u8],
     body: &[u8],
     contexts: &[ToneContext],
     options: &Options,
+) -> Result<Bound> {
+    bind_bank(identity, header, body, contexts, options, None)
+}
+
+fn bind_bank(
+    identity: Identity,
+    header: &[u8],
+    body: &[u8],
+    contexts: &[ToneContext],
+    options: &Options,
+    media: Option<transfer::Media<'_>>,
 ) -> Result<Bound> {
     if options
         .reverb
@@ -257,6 +322,7 @@ pub fn bind(
             .into());
         }
     }
+    let mut playback_approximations = Vec::new();
     let mut report = Report {
         schema: "bof3.audio.bank-sf2/v1",
         identity,
@@ -382,24 +448,34 @@ pub fn bind(
             } else {
                 0
             };
-            let sample_resolution = crate::sample::reference::resolve_us_pcm(
+            let (sample_resolution, source_sample_index) = match resolve_us_pcm(
                 tone.sample_reference,
                 metadata.declared_samples,
-            )
-            .map_err(|error| format!("{prefix}: {error}"))?;
-            let sample = report
-                .samples
-                .iter()
-                .find(|s| s.sample_id == sample_resolution.sample_id)
-                .ok_or_else(|| {
-                    format!(
-                        "{prefix}: invalid sample reference {}",
-                        tone.sample_reference
-                    )
-                })?;
-            let source_sample_index = sample
-                .sf2_sample
-                .ok_or_else(|| format!("{prefix}: referenced sample has an empty allocation"))?;
+            ) {
+                Ok(resolution) => {
+                    let index = report
+                        .samples
+                        .iter()
+                        .find(|sample| sample.sample_id == resolution.sample_id)
+                        .and_then(|sample| sample.sf2_sample)
+                        .ok_or_else(|| {
+                            format!("{prefix}: referenced sample has an empty allocation")
+                        })?;
+                    (SampleSource::Allocation(resolution), index)
+                }
+                Err(error) => {
+                    let Some(media) = &media else {
+                        return Err(format!("{prefix}: {error}").into());
+                    };
+                    let (end, sample) = media
+                        .decode_end(&report.identity, program.program, tone, options.sample_rate)
+                        .map_err(|cause| format!("{prefix}: {error}: {cause}"))?;
+                    let index = font.samples.len();
+                    font.samples.push(sample);
+                    playback_approximations.push(format!("{prefix}: read-only DMA end at SPU {:#x} uses {} decoded PCSX-Redux frames followed by {} silent frames for SoundFont playback", end.spu_address, end.pcm_frames, end.sf2_frames - end.pcm_frames));
+                    (SampleSource::DmaEnd(end), index)
+                }
+            };
             let silent = context.gain.is_silent();
             let sample_index = if silent {
                 crate::soundfont::envelope::snapshot::silence(
@@ -416,7 +492,8 @@ pub fn bind(
             template.attenuation_cb = context.gain.attenuation_cb;
             template.reverb_send = reverb_send;
             template.envelope = context.envelope.parameters.envelope();
-            template.loop_mode = if silent || sample.loop_range.is_some() {
+            template.loop_mode = if silent || font.samples[source_sample_index].loop_range.is_some()
+            {
                 LoopMode::Continuous
             } else {
                 LoopMode::None
@@ -439,7 +516,7 @@ pub fn bind(
                 zones.push(zone);
             }
             if !stopped_keys.is_empty() {
-                report.diagnostics.push(format!("{prefix}: stopped-pitch keys {stopped_keys:?} use the published model's key-on silence approximation. Native-reference priming and its minimum nonzero step can produce sound at zero pitch. Later pitch changes can activate the PSX source while this SF2 approximation stays silent; original PCM is retained."));
+                playback_approximations.push(format!("{prefix}: stopped-pitch keys {stopped_keys:?} use the published model's key-on silence approximation. Native-reference priming and its minimum nonzero step can produce sound at zero pitch. Later pitch changes can activate the PSX source while this SF2 approximation stays silent; original PCM is retained."));
             }
             let instrument = font.instruments.len();
             report.tones.push(ToneBinding {
@@ -507,15 +584,19 @@ pub fn bind(
         report.empty_program_sample = Some(addition.sample);
         report.empty_program_instrument = Some(addition.instrument);
         report.empty_programs.extend(addition.programs);
-        report.diagnostics.push("Zero-tone VAB programs use explicit silent presets; original note-on allocates no voice, while SF2 consumers may allocate a short silent voice. Populate a preset by assigning existing VAB tone instruments to both its melodic and percussion aliases.".into());
+        playback_approximations.push("Zero-tone VAB programs use explicit silent presets; original note-on allocates no voice, while SF2 consumers may allocate a short silent voice. Populate a preset by assigning existing VAB tone instruments to both its melodic and percussion aliases.".into());
     }
     let encoded = font.encode()?;
+    report
+        .diagnostics
+        .extend_from_slice(&playback_approximations);
     report.diagnostics.extend(encoded.diagnostics);
     Ok(Bound {
         #[cfg(test)]
         soundfont: font,
         bytes: encoded.bytes,
         report,
+        playback_approximations,
     })
 }
 

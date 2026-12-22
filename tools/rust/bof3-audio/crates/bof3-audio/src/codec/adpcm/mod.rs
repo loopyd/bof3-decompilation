@@ -86,6 +86,15 @@ impl NativeHistory {
     /// overflow fail before changing state; native overflow is not qualified.
     pub fn decode_block(&mut self, block: &[u8; BLOCK_BYTES]) -> Result<[i32; BLOCK_FRAMES]> {
         let (filter, shift) = validate_block(block)?;
+        self.reconstruct(block, filter, shift)
+    }
+
+    fn reconstruct(
+        &mut self,
+        block: &[u8; BLOCK_BYTES],
+        filter: usize,
+        shift: u8,
+    ) -> Result<[i32; BLOCK_FRAMES]> {
         let (first, second) = FILTERS[filter];
         let mut pcm = [0; BLOCK_FRAMES];
         let mut previous = self.previous;
@@ -107,6 +116,18 @@ impl NativeHistory {
         self.previous_previous = older;
         Ok(pcm)
     }
+}
+
+pub(crate) fn redux_dma_end(block: &[u8; BLOCK_BYTES]) -> Result<Vec<i16>> {
+    if block != &[0x5f; BLOCK_BYTES] {
+        return Err("unverified SPU DMA end block".into());
+    }
+    let predictor = usize::from(block[0] >> 4).min(FILTERS.len() - 1);
+    NativeHistory::default()
+        .reconstruct(block, predictor, block[0] & 15)?
+        .into_iter()
+        .map(|sample| i16::try_from(sample).map_err(Into::into))
+        .collect()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

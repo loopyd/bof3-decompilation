@@ -64,6 +64,10 @@ pub struct Sample {
     pub encoded_bytes: usize,
 }
 
+pub(crate) fn sample_table_offset(programs: u16) -> usize {
+    0x820 + usize::from(programs) * 512
+}
+
 impl Bank {
     pub(crate) fn parse(bytes: &[u8]) -> Result<Self> {
         if bytes.len() < 0x820 || bytes[..4] != *b"pBAV" {
@@ -83,7 +87,7 @@ impl Bank {
         if declared_programs > 128 || declared_tones > 2048 || declared_samples > 255 {
             return Err("VAB: declared program/tone/sample counts exceed format limits".into());
         }
-        let table = 0x820 + usize::from(declared_programs) * 512;
+        let table = sample_table_offset(declared_programs);
         if bytes.len() < table + 512 {
             return Err("VAB: truncated tone blocks or sample-size table".into());
         }

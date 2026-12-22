@@ -10,7 +10,10 @@ use serde::Serialize;
 
 pub use crate::{
     bank::extraction::{Options as BankOptions, Report as BankExport},
-    music::extraction::{Options as MusicOptions, Report as MusicExport},
+    music::{
+        bank::{Options as SoundFontOptions, Report as SoundFontExport},
+        extraction::{Options as MusicOptions, Report as MusicExport},
+    },
     xa::{
         Arithmetic,
         extraction::{Kind as XaKind, Options as XaOptions, Report as XaExport},
@@ -25,6 +28,15 @@ pub fn export_banks(
 ) -> AudioResult<Delivery<BankExport>> {
     let mut files = Outputs::default();
     let report = crate::bank::extraction::banks(sources, options, &mut files)?;
+    files.finish(report)
+}
+
+pub fn export_soundfont(
+    sources: &[SourceInput<'_>],
+    options: &SoundFontOptions<'_>,
+) -> AudioResult<Delivery<SoundFontExport>> {
+    let mut files = Outputs::default();
+    let report = crate::music::bank::export(sources, options, &mut files)?;
     files.finish(report)
 }
 
@@ -84,7 +96,7 @@ pub fn repack(
                 "pack: XA padding applies only to XA extraction roots",
             ));
         }
-        PackReport::Music(crate::music::packing::songs(
+        PackReport::Music(crate::music::packing::pack(
             &mut inputs,
             options.pitch_context,
             &mut files,

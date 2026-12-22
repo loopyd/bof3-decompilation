@@ -31,6 +31,57 @@ pub(crate) struct Selection {
     pub sequence: Option<usize>,
 }
 
+pub(super) fn soundfont(
+    prepared: &super::bank::Prepared,
+    image: &ArchiveImage,
+    mapping: &crate::catalog::Report,
+) -> Result<String> {
+    let report = &prepared.report;
+    rustysynth::SoundFont::new(&mut Cursor::new(&prepared.soundfont))?;
+    let mut document = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soundfont schema=\"bof3.soundfont/v1\" id=\"{}\" source=\"{}\">\n",
+        xml::attribute(&report.bank)?,
+        xml::attribute(&prepared.binding.identity.source)?,
+    );
+    runtime(&mut document, mapping, report.pitch_context.as_ref())?;
+    document.push_str("<export approximations=\"explicitly_allowed\" sample_rate=\"44100\" gain_model=\"rustysynth_1_3_6\" envelope_model=\"published\" reverb_send=\"0\" empty_programs=\"silent\"/>\n");
+    write_bank(
+        &mut document,
+        &report.bank,
+        &prepared.binding,
+        &report.soundfont_sha256,
+    )?;
+    preserve(&mut document, image, &report.source_sha256, "soundfont")?;
+    Ok(document)
+}
+
+fn runtime(
+    document: &mut String,
+    mapping: &crate::catalog::Report,
+    context: Option<&crate::voice::tuning::RuntimeContext>,
+) -> Result<()> {
+    writeln!(
+        document,
+        "<runtime profile=\"{}\" executable_sha256=\"{}\" complete_playback=\"unverified\"/>",
+        mapping.profile.id, mapping.profile.exe_sha256
+    )?;
+    if let Some(context) = context {
+        write_json(document, "pitch_context", context)?;
+    }
+    Ok(())
+}
+
+fn preserve(document: &mut String, image: &ArchiveImage, hash: &str, root: &str) -> Result<()> {
+    writeln!(
+        document,
+        "<preservation encoding=\"hex\" scope=\"entire_source_archive\" bytes=\"{}\" sha256=\"{hash}\">{}</preservation>\n</{root}>",
+        image.bytes().len(),
+        xml::hex(image.bytes())
+    )?;
+    manifest::parse(document, Default::default())?;
+    Ok(())
+}
+
 pub(crate) fn prepare_selection(
     catalog: &Catalog,
     song: &Asset,
@@ -58,14 +109,7 @@ pub(crate) fn prepare_selection(
         xml::attribute(&song.source)?,
         xml::attribute(bank_id)?
     );
-    writeln!(
-        document,
-        "<runtime profile=\"{}\" executable_sha256=\"{}\" complete_playback=\"unverified\"/>",
-        mapping.profile.id, mapping.profile.exe_sha256
-    )?;
-    if let Some(context) = report.pitch_context.as_ref() {
-        write_json(&mut document, "pitch_context", context)?;
-    }
+    runtime(&mut document, mapping, report.pitch_context.as_ref())?;
     let selection_attribute = selection
         .sequence
         .map(|index| format!(" sequence_index=\"{index}\""))
@@ -113,13 +157,7 @@ pub(crate) fn prepare_selection(
     }
     document.push_str("</sequences>\n");
     write_json(&mut document, "limitations", &limitations())?;
-    writeln!(
-        document,
-        "<preservation encoding=\"hex\" scope=\"entire_source_archive\" bytes=\"{}\" sha256=\"{hash}\">{}</preservation>\n</song>",
-        image.bytes().len(),
-        xml::hex(image.bytes())
-    )?;
-    manifest::parse(&document, Default::default())?;
+    preserve(&mut document, image, hash, "song")?;
     Ok(Prepared {
         document,
         files,
@@ -160,12 +198,20 @@ fn write_bank(xml: &mut String, id: &str, report: &binding::Report, hash: &str) 
             .iter()
             .filter(|t| t.source_program == program.source_program)
         {
+            let source = match &tone.sample_resolution {
+                binding::SampleSource::Allocation(sample) => {
+                    format!("sample_id=\"{}\"", sample.sample_id)
+                }
+                binding::SampleSource::DmaEnd(end) => format!(
+                    "source=\"dma_end\" spu_address=\"{}\" pcm_frames=\"{}\" sf2_frames=\"{}\" sample_editable=\"false\"",
+                    end.spu_address, end.pcm_frames, end.sf2_frames
+                ),
+            };
             writeln!(
                 xml,
-                "<tone index=\"{}\" raw_sample_reference=\"{}\" sample_id=\"{}\" instrument=\"{}\" source_sf2_sample=\"{}\" playback_sf2_sample=\"{}\" silent=\"{}\" zones=\"{}\"/>",
+                "<tone index=\"{}\" raw_sample_reference=\"{}\" {source} instrument=\"{}\" source_sf2_sample=\"{}\" playback_sf2_sample=\"{}\" silent=\"{}\" zones=\"{}\"/>",
                 tone.source_tone.index,
                 tone.source_tone.sample_reference,
-                tone.sample_resolution.sample_id,
                 tone.sf2_instrument,
                 tone.source_sf2_sample,
                 tone.sf2_sample,

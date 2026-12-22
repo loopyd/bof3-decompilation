@@ -8,19 +8,23 @@ use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 pub(crate) fn documents(inputs: &mut Inputs<'_>) -> Result<Vec<(String, Option<Element>)>> {
-    if inputs.contains("music.xml") && inputs.contains("song.xml") {
-        return Err("music pack: both music.xml and song.xml exist; input is ambiguous".into());
+    if ["music.xml", "song.xml", "soundfont.xml"]
+        .iter()
+        .filter(|name| inputs.contains(name))
+        .count()
+        > 1
+    {
+        return Err("music pack: multiple music manifests, input is ambiguous".into());
+    }
+    if inputs.contains("soundfont.xml") {
+        check_summary(inputs, super::bank::SCHEMA)?;
+        return Ok(vec![(String::from("soundfont.xml"), None)]);
     }
     if !inputs.contains("music.xml") {
         return Ok(vec![(String::from("song.xml"), None)]);
     }
     let node = inputs.xml("music.xml")?;
-    if inputs.contains("extract.json") {
-        let summary: Value = serde_json::from_slice(inputs.take("extract.json")?)?;
-        if summary.get("schema").and_then(Value::as_str) != Some("bof3.music-extract-report/v1") {
-            return Err("music pack: invalid extract.json schema".into());
-        }
-    }
+    check_summary(inputs, "bof3.music-extract-report/v1")?;
     if node.name != "music" {
         return Err("music pack: expected <music> root".into());
     }
@@ -42,6 +46,16 @@ pub(crate) fn documents(inputs: &mut Inputs<'_>) -> Result<Vec<(String, Option<E
     Ok(documents)
 }
 
+fn check_summary(inputs: &mut Inputs<'_>, schema: &str) -> Result<()> {
+    if inputs.contains("extract.json") {
+        let summary: Value = serde_json::from_slice(inputs.take("extract.json")?)?;
+        if summary.get("schema").and_then(Value::as_str) != Some(schema) {
+            return Err("music pack: invalid extract.json schema".into());
+        }
+    }
+    Ok(())
+}
+
 /// Paths are editable references. Preservation and descriptive limitation prose
 /// are handled separately; every executable mapping and source field must agree.
 pub(crate) fn validate(actual: &Element, expected: &Element, path: &str) -> Result<()> {
@@ -61,7 +75,10 @@ pub(crate) fn validate(actual: &Element, expected: &Element, path: &str) -> Resu
         return Ok(());
     }
     let mut attributes = expected.attributes.clone();
-    if matches!(path, "song/bank/soundfont" | "song/sequences/sequence") {
+    if matches!(
+        path,
+        "song/bank/soundfont" | "soundfont/bank/soundfont" | "song/sequences/sequence"
+    ) {
         attributes.insert("path".into(), actual.attribute("path")?.into());
     }
     actual.scalars(&attributes, &[], &[])?;

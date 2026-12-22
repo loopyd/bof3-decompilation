@@ -1,7 +1,10 @@
 use bof3_audio::{
     AudioError, AudioErrorKind, AudioResult,
     catalog::{Asset, Catalog, Kind, Mode, Selector, Source, SourceInput},
-    interchange::{self, BankOptions, Member, MusicOptions, RepackOptions, XaOptions, XaPadding},
+    interchange::{
+        self, BankOptions, Member, MusicOptions, RepackOptions, SoundFontOptions, XaOptions,
+        XaPadding,
+    },
     render::{self, EffectsOptions, Encoding, PcArchiveOptions, PcOptions, PsxOptions, Selection},
     verification,
 };
@@ -71,6 +74,10 @@ struct Selected<'a> {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 enum Export {
     Bank(BankOptions),
+    Soundfont {
+        id: Option<String>,
+        allow_approximations: bool,
+    },
     Music {
         id: Option<String>,
         loops: u32,
@@ -195,6 +202,17 @@ impl<'a> Request<'a> {
 
     pub fn export(&self) -> AudioResult<Delivery> {
         match self.parse()? {
+            Export::Soundfont {
+                id,
+                allow_approximations,
+            } => {
+                let options = SoundFontOptions {
+                    id,
+                    allow_approximations,
+                    pitch_context: self.pitch_context,
+                };
+                Delivery::members(interchange::export_soundfont(&self.sources, &options)?)
+            }
             Export::Music {
                 id,
                 loops,

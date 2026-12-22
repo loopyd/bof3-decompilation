@@ -3,7 +3,8 @@
 use super::{string, value};
 use crate::{Result, inputs, publication};
 use bof3_audio::interchange::{
-    self, Arithmetic, BankOptions, InitialHistory, MusicOptions, XaKind, XaOptions,
+    self, Arithmetic, BankOptions, InitialHistory, MusicOptions, SoundFontOptions, XaKind,
+    XaOptions,
 };
 use std::{ffi::OsString, path::PathBuf};
 
@@ -20,6 +21,9 @@ pub const HELP: &str = "\n extract --mode audio --kind bank (--disc-root DIR | -
  xa_views exports both kinds and requires continuous history.\n\
  XA history is zero per asset or carried from preceding sectors of the selected coded stream.\n\
  XA uses its encoded rate. Game seek/reset history is unverified; known truncated STRs fail.\n\
+ SoundFont: --mode music --kind bank --allow-approximations\n\
+   (--disc-root DIR | --archive FILE...) --output NEW_DIR [--id BANK_ID] [--pitch-context CONTEXT_JSON]\n\
+ Writes bank.sf2 and soundfont.xml for one bank, including banks without a song.\n\
  Music: --mode music [--kind song] --allow-approximations\n\
    (--disc-root DIR | --archive FILE...) --output NEW_DIR [--id SONG_ID_OR_QUALIFIED_SEQUENCE_ID] [--loops N]\n\
    [--pitch-context CONTEXT_JSON] overrides initialized US pitch. Use the same file for packing.\n\
@@ -103,19 +107,48 @@ pub fn run(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
         return Err("extract: --pitch-context requires --mode music".into());
     }
     if mode.as_deref() == Some("music") {
-        if kind.as_deref().is_some_and(|k| k != "song")
+        if kind
+            .as_deref()
+            .is_some_and(|k| !matches!(k, "song" | "bank"))
             || rate.is_some()
             || arithmetic.is_some()
             || history.is_some()
         {
             return Err(
-                "music extract accepts --kind song; bank/XA rate/arithmetic flags do not apply"
-                    .into(),
+                "music extract accepts --kind song or bank without rate or XA options".into(),
             );
+        }
+        let standalone = kind.as_deref() == Some("bank");
+        if standalone && loops.is_some() {
+            return Err("music extract: --loops applies only to songs".into());
         }
         let output = output.ok_or("music extract requires --output")?;
         let pitch_context = pitch_context.as_deref().map(inputs::read).transpose()?;
         let media = inputs::media(disc_root.as_deref(), &archives)?;
+        if standalone {
+            let mut delivery = interchange::export_soundfont(
+                &inputs::sources(&media),
+                &SoundFontOptions {
+                    pitch_context: pitch_context.as_deref(),
+                    id,
+                    allow_approximations: approximations,
+                },
+            )?;
+            delivery.report.output = output.display().to_string();
+            let report = publication::publish(&output, delivery, Some("extract.json"))?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else {
+                println!(
+                    "Wrote {} to {}/bank.sf2 and soundfont.xml",
+                    report.bank, report.output
+                );
+                for approximation in report.playback_approximations {
+                    println!("{approximation}");
+                }
+            }
+            return Ok(0);
+        }
         let mut delivery = interchange::export_music(
             &inputs::sources(&media),
             &MusicOptions {

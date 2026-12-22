@@ -97,8 +97,8 @@ typedef struct {
  * above. JSON and output names have no terminator. Zero unused fields.
  *
  * Use {"schema":"bof3.audio-request/v1","options":{...}}. Supply all named
- * inputs on every call. Use {NULL, 0} for initialized US pitch. Music export,
- * music repack and PC archive playback accept an optional frozen pitch JSON
+ * inputs on every call. Use {NULL, 0} for initialized US pitch. Music and
+ * SoundFont export, music repack and PC archive playback accept a pitch JSON
  * override. Use the same override when repacking. See docs/c-abi.md for
  * selectors, option fields, report schemas and complete examples.
  *
@@ -128,7 +128,7 @@ bof3audio_result bof3audio_v1_catalog(
 bof3audio_result bof3audio_v1_select(
     bof3audio_input input, bof3audio_output *output, bof3audio_buffer *error_json);
 
-/* Select bank, music or xa. Returns editable members and an extract report. */
+/* Select bank, soundfont, music or xa. Returns editable members and an extract report. */
 bof3audio_result bof3audio_v1_export(
     bof3audio_input input, bof3audio_output *output, bof3audio_buffer *error_json);
 

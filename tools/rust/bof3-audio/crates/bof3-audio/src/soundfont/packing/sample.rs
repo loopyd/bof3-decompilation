@@ -100,6 +100,9 @@ fn allocations(
     if added == 0 {
         return Ok(output);
     }
+    if binding.has_dma_end() {
+        return Err("SF2 allocation: new samples would replace the read-only DMA end".into());
+    }
     if binding.body_sha256 != sha256_hex(body) {
         return Err("SF2 allocation: body differs from regenerated binding".into());
     }
@@ -117,7 +120,7 @@ fn allocations(
     if insertion > body.len() {
         return Err("SF2 allocation: source allocations exceed body".into());
     }
-    let table = 0x820 + usize::from(bank.declared_programs) * 512;
+    let table = crate::bank::sample_table_offset(bank.declared_programs);
     let modes = modes(edited)?;
     let mut next = baseline.pcm24_pool().len();
     for (index, sample) in edited
@@ -302,7 +305,7 @@ fn apply_allocations(
         .samples
         .last()
         .map_or(bank.body_prefix_bytes, |s| s.body_offset + s.encoded_bytes);
-    let table = 0x820 + usize::from(bank.declared_programs) * 512;
+    let table = crate::bank::sample_table_offset(bank.declared_programs);
     for sample in &allocations.reports {
         let at = table + usize::from(sample.sample_id) * 2;
         header[at..at + 2].copy_from_slice(&u16::try_from(sample.encoded_bytes / 8)?.to_le_bytes());
@@ -376,6 +379,9 @@ pub fn pack_bank(
     let existing = fixed.as_ref().unwrap_or(edited);
     let populated_programs =
         crate::soundfont::packing::program::derive(binding, baseline, edited, &independent)?;
+    if !populated_programs.is_empty() && binding.has_dma_end() {
+        return Err("SF2 edit: program layout must stay fixed for the read-only DMA end".into());
+    }
     let mut tones = crate::soundfont::packing::tone::pack(binding, header, baseline, existing)?;
     let pitch =
         crate::soundfont::packing::pitch::pack(binding, header, baseline, existing, reference)?;
@@ -663,7 +669,8 @@ fn pack_inner(
         .any(|((&a, &b), &can_edit)| !can_edit && a != b)
     {
         return Err(
-            "SF2 edit: generated silence, guard or unowned PCM edits are unsupported".into(),
+            "SF2 edit: generated silence, DMA end, guard or unowned PCM edits are unsupported"
+                .into(),
         );
     }
     for (index, (a, b)) in baseline.samples.iter().zip(&edited.samples).enumerate() {

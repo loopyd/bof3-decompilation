@@ -3,24 +3,17 @@ use crate::{
     catalog::model::{Asset, AssetData, Catalog, Report},
     digest::sha256_hex,
     interchange::midi::Midi,
-    machine::spu::voice::envelope::{Model, Registers},
     sequence::{
         Sequence,
         midi::{self, Purpose},
         timeline::{Limits, Timeline},
     },
-    soundfont::{
-        bank::{self as binding, Gain, ToneContext},
-        envelope, gain,
-    },
+    soundfont::{bank as binding, envelope},
     voice::tuning::Reference,
 };
 use emi_ex_v2::image::ArchiveImage;
 use serde::Serialize;
-use std::{
-    collections::{BTreeMap, btree_map::Entry},
-    io::Cursor,
-};
+use std::{collections::BTreeMap, io::Cursor};
 
 pub(crate) const LIMITATIONS: &[&str] = &[
     "explicit inspection approximations: note-on tuning executes the original US routine, but complete game scheduling and PC/PSX audio equivalence are not verified",
@@ -97,113 +90,28 @@ pub(crate) fn prepare<'a>(
         .iter()
         .find(|a| a.id == *bank_id)
         .ok_or("music extract: mapped bank missing")?;
-    let AssetData::Bank {
-        metadata: bank,
-        content: Some(content),
-        ..
-    } = &bank_asset.data
-    else {
-        return Err(format!("{bank_id}: verified bank body required").into());
-    };
-    let source = catalog
-        .sources
-        .iter()
-        .find(|s| s.source == song.source)
-        .ok_or("music extract: source absent")?;
-    let hash = sha256_hex(image.bytes());
-    if source.sha256.as_deref() != Some(&hash) {
-        return Err(format!("{}: source changed after inventory", song.source).into());
+    if bank_asset.source != song.source {
+        return Err("music extract: mapped bank and song belong to different sources".into());
     }
-    let header_entry = bank_asset
-        .entry
-        .ok_or("music extract: bank header entry absent")?;
-    let body_entry = source
-        .entries
-        .iter()
-        .find(|e| e.id == content.body_entry)
-        .ok_or("music extract: bank body entry absent")?
-        .entry;
-    let mut contexts = Vec::new();
-    for program in &bank.programs {
-        for tone in &program.tones {
-            let pair = (tone.adsr1, tone.adsr2);
-            let fit = match envelopes.entry(pair) {
-                Entry::Occupied(entry) => entry.into_mut(),
-                Entry::Vacant(entry) => entry.insert(envelope::fit(
-                    Registers {
-                        adsr1: pair.0,
-                        adsr2: pair.1,
-                    },
-                    Model::Published,
-                    &envelope::Probe::default(),
-                )?),
-            };
-            contexts.push(ToneContext::from_reference(
-                reference,
-                program.program,
-                tone,
-                44100,
-                Gain::from_bank(bank, program, tone, gain::Model::RustySynth136)?,
-                fit.clone(),
-            )?);
-        }
-    }
-    let slot = mapping
-        .associations
-        .iter()
-        .find(|link| link.bank == *bank_id)
-        .ok_or("music extract: local bank slot unresolved")?
-        .load_slot;
-    let options = binding::Options {
-        sf2_bank: 0,
-        percussion_alias: true,
-        sample_rate: 44100,
-        allow_predictor_loop_approximation: true,
-        allow_stopped_pitch_approximation: true,
-        reverb: Some(binding::ReverbApproximation {
-            send_tenths_percent: 0,
-            provenance:
-                "Explicit dry inspection approximation; game reverb preset/depth are not recovered"
-                    .into(),
-        }),
-    };
-    let bound = binding::bind(
-        binding::Identity {
-            source: song.source.clone(),
-            header_entry,
-            body_entry,
-            game_bank_id: slot,
-        },
-        image.entry(header_entry)?,
-        image.entry(body_entry)?,
-        &contexts,
-        &options,
-    )
-    .map_err(|error| format!("{} bank {bank_id}: {error}", song.id))?;
+    let prepared = super::bank::prepare(catalog, bank_asset, image, mapping, reference, envelopes)?;
     let entry = song.entry.ok_or("music extract: song entry absent")?;
     let folder = format!("songs/{}/song-{entry}", sha256_hex(song.source.as_bytes()));
     let report = SongReport {
-        pitch_context: reference.runtime_context().cloned(),
+        pitch_context: prepared.report.pitch_context,
         id: song.id.clone(),
         path: format!("{folder}/song.xml"),
-        bank: bank_id.clone(),
-        source_sha256: hash,
-        soundfont_sha256: sha256_hex(&bound.bytes),
+        bank: prepared.report.bank,
+        source_sha256: prepared.report.source_sha256,
+        soundfont_sha256: prepared.report.soundfont_sha256,
         sequences: Vec::new(),
-        playback_approximations: bound
-            .report
-            .diagnostics
-            .iter()
-            .filter(|s| s.contains("stopped-pitch keys") || s.starts_with("Zero-tone VAB programs"))
-            .cloned()
-            .collect(),
+        playback_approximations: prepared.report.playback_approximations,
     };
     Ok(Song {
         entry,
         sequences: &sequences.sequences,
-        soundfont: bound.bytes,
+        soundfont: prepared.soundfont,
         report,
-        binding: bound.report,
+        binding: prepared.binding,
     })
 }
 

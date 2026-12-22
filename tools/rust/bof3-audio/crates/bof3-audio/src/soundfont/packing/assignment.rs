@@ -77,6 +77,9 @@ pub(crate) fn pack(
         {
             continue;
         }
+        let binding::SampleSource::Allocation(source) = &tone.sample_resolution else {
+            return Err(format!("{prefix}: the DMA end selector is read-only").into());
+        };
         if !tone.stopped_keys.is_empty() {
             return Err(format!(
                 "{prefix}: sample reassignment for stopped-pitch tones is unsupported"
@@ -131,7 +134,7 @@ pub(crate) fn pack(
             original.sample_reference,
             bank.declared_samples,
         )?;
-        if old.sample_id != tone.sample_resolution.sample_id {
+        if old.sample_id != source.sample_id {
             return Err(
                 format!("{prefix}: source reference differs from regenerated binding").into(),
             );

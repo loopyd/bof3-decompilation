@@ -44,6 +44,7 @@ The table shows the `options` object only. Use stable IDs from the catalog when 
 | `catalog` | `{}` | Named EMI and STR sources. `bof3.audio-catalog/v1` lists assets, sources and mappings. |
 | `select` | `{"asset":{"mode":"audio","kind":"xa_cue","id":"8192"}}` or `{"music_cue":1}` | Same sources. `bof3.audio-selection/v1` contains one `source` and one `asset`. |
 | `export` | `{"bank":{"reference_rate":44100}}` | EMI banks. `bof3.audio-extract-report/v2` records the WAV reference rate and selection. |
+| `export` | `{"soundfont":{"id":"0","allow_approximations":true}}` | One EMI bank. `bof3.soundfont-extract-report/v1` identifies the bank and its playback approximations. Repack the complete set with `{"mode":"music"}`. |
 | `export` | `{"music":{"loops":2,"allow_approximations":true}}` | Music EMI. `bof3.music-extract-report/v1` describes MIDI and SoundFont conversion. |
 | `export` | `{"xa":{"kind":"cue","id":"8192","arithmetic":"split_floor","history":"continuous_selected_stream"}}` | STR payloads. `bof3.xa-extract-report/v1` records the XA arithmetic and initial state. |
 | `repack` | `{"mode":"audio"}` or `{"mode":"music"}` | Complete named export. Returns rebuilt sources and `pack.json` with `bof3.audio-pack-report/v1`, `bof3.music-pack-report/v1` or `bof3.xa-pack-report/v1`. |

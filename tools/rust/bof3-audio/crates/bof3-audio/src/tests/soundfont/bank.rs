@@ -126,9 +126,12 @@ fn zero_sample_reference_retains_raw_identity_and_uses_sample_two_pcm() {
     assert_eq!(alias.bytes, baseline.bytes);
     let tone = &alias.report.tones[0];
     assert_eq!(tone.source_tone.sample_reference, 0);
-    assert_eq!(tone.sample_resolution.encoded_reference, 0);
-    assert_eq!(tone.sample_resolution.selected_byte, 0);
-    assert_eq!(tone.sample_resolution.sample_id, 2);
+    let binding::SampleSource::Allocation(resolution) = &tone.sample_resolution else {
+        panic!("zero must address allocation two");
+    };
+    assert_eq!(resolution.encoded_reference, 0);
+    assert_eq!(resolution.selected_byte, 0);
+    assert_eq!(resolution.sample_id, 2);
     assert_eq!(
         tone.source_sf2_sample,
         alias.report.samples[1].sf2_sample.unwrap()
@@ -441,10 +444,13 @@ fn corpus_binding_checks_initialized_pitch_and_rejects_zero_steps_without_opt_in
                         tone.zone_count,
                         usize::from(tone.source_tone.key_max - tone.source_tone.key_min) + 1
                     );
-                    let source =
-                        &bound.report.samples[usize::from(tone.sample_resolution.sample_id) - 1];
+                    let binding::SampleSource::Allocation(resolution) = &tone.sample_resolution
+                    else {
+                        panic!("an isolated VH/VB pair can only resolve allocated samples");
+                    };
+                    let source = &bound.report.samples[usize::from(resolution.sample_id) - 1];
                     assert_eq!(source.sf2_sample, Some(tone.source_sf2_sample));
-                    zero_aliases += usize::from(tone.sample_resolution.selected_byte == 0);
+                    zero_aliases += usize::from(resolution.selected_byte == 0);
                     if tone.silent {
                         assert_eq!(Some(tone.sf2_sample), bound.report.silence_sample);
                         assert!(tone.context.gain.fit.as_ref().unwrap().parameters.is_none());
