@@ -6,7 +6,7 @@ extern void func_8014E528(void); /* @source 0x8014E528 */
 extern void func_80158E50(void); /* @source 0x80158E50 */
 extern void func_8015CD00(void); /* @source 0x8015CD00 */
 extern void func_8015CE70(void); /* @source 0x8015CE70 */
-extern void resetLayoutBank(u32 layout_bank); /* @source 0x80161808 */
+extern void resetLayoutBank(u32 layout_bank); /* @source 0x80161808 @kind function */
 extern void SsUtSetReverbDepth(short depth, short mode);
 extern void SsSetRVol(short rvol, short cdvol);
 extern void installCallbackSlot(int slot_index, GameCallbackEntry callback);
@@ -24,9 +24,9 @@ extern u8  D_801448D8[]; /* @source 0x801448D8 @kind data */
 extern u8  D_80144950; /* @source 0x80144950 @kind unknown */
 extern u8  D_80144951; /* @source 0x80144951 @kind unknown */
 extern u8  clutBank; /* @source 0x80144952 @kind unknown */
-extern u8  spriteGridIndexState; /* @source 0x80144953 @kind unknown */
+extern u8  spriteGridIndexState; /* @source 0x80144953 @kind data */
 extern u8  D_80144954; /* @source 0x80144954 @kind unknown */
-extern u8  commandStripGateState; /* @source 0x80144955 @kind unknown */
+extern u8  commandStripGateState; /* @source 0x80144955 @kind data */
 extern u8  D_80144956; /* @source 0x80144956 @kind unknown */
 extern u8  paletteStageSerial; /* @source 0x80145988 @kind unknown */
 extern u32 dispatchContextState; /* @source 0x801459F0 @kind data */

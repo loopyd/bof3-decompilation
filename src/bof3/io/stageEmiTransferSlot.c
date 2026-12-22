@@ -1,7 +1,7 @@
 #include "bof3/core/slus_internal.h"
 
 extern u32*             D_80146848;
-extern u8               emiLoaderState;
+extern u8               emiLoaderState; /* @source 0x80146854 @kind data */
 extern EmiTransferSlot* D_80146844;
 extern u32              D_80146678[];
 /* @source 0x80146450 @kind bss */
