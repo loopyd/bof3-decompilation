@@ -13,7 +13,7 @@ extern u8 phaseTimer; /* @source 0x80148654 @kind data */
  * @behavior Starts the STATUS.EMI stream slot 617, waits for EMI readiness
  * with callback yields, copies palette banks 1 and 2, publishes palette and
  * status phase bytes, drains effect busy, conditionally runs the cue
- * selection path when frontCueLevelState is 110, and advances D_80143B92.
+ * selection path when frontCueLevelState is 110, and advances frontPhaseIndexState.
  * @status exact
  * @match 100.00
  * @residual none
@@ -42,6 +42,6 @@ void loadStatusStream(void) {
       startSelectionFx(group, row, 20, 16);
     }
   }
-  substate = &D_80143B92;
+  substate = &frontPhaseIndexState;
   *substate = *substate + 1;
 }

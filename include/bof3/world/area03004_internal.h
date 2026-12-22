@@ -34,7 +34,7 @@ extern u8  D_801C9E7C[];  /* @source 0x801C9E7C @kind table */
  * against them by the area030 mode handlers. */
 extern u16 frontModeGate;    /* @source 0x80143C40 @kind unknown */
 extern s32 D_80143E6C;    /* shared frame counter */
-extern u16 D_80143B92;    /* @source 0x80143B92 @kind unknown */
+extern u16 frontPhaseIndexState;    /* @source 0x80143B92 @kind unknown */
 extern u8  D_8014832E;    /* @source 0x8014832E @kind unknown */
 extern u8  D_80149332;    /* @source 0x80149332 @kind unknown */
 extern u16 D_8014932E;    /* @source 0x8014932E @kind unknown */

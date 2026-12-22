@@ -11,7 +11,7 @@ void updateWorldPosition(void) {
   stepWorldPositionTarget();
   if (D_801492D8 == -682 && D_801492DC == 512) {
     D_80143BB0 = 0;
-    D_80143B90 = 2;
-    D_80143B92 = 0;
+    frontMainState = 2;
+    frontPhaseIndexState = 0;
   }
 }

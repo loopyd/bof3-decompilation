@@ -8,7 +8,7 @@
  * @residual none
  */
 void drawPrompt(void) {
-  if (*(u8*)&D_80143BB0 == 5u && *(u16*)&D_80143B90 == 2u &&
+  if (*(u8*)&D_80143BB0 == 5u && *(u16*)&frontMainState == 2u &&
       GAME_FRONT_EFFECT_BUSY == 0u) {
     GAME_FRONT_POPUP_STATE_LOW = 0u;
   }

@@ -18,7 +18,7 @@ void stateClearSharedGate(void) {
     PSX_REF(u8, 0x800F724Eu) = 0u;
     PSX_REF(u8, 0x800F724Fu) = 0u;
     D_8014832E = 0u;
-    D_80143B92 = 3u;
+    frontPhaseIndexState = 3u;
     work[3] = (u8)(work[3] + 1u);
   }
 }

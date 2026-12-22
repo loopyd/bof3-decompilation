@@ -9,7 +9,7 @@ extern s32 isEmiLoaderReady(void); /* @source 0x80162D00 @kind function */
  * @behavior Sets front local mode 2, drains effectBusy through frame finalization
  * and scheduler yields, yields twice more, starts stream slot 613, waits for the
  * EMI loader to report ready, copies palette banks 1 and 2, sets paletteStageSerial
- * to 1 and advances D_80143B92.
+ * to 1 and advances frontPhaseIndexState.
  * @status exact
  * @match 100.00
  * @residual none
@@ -30,7 +30,7 @@ void loadSystemMenuStream(void) {
   }
   copyPaletteBank(1);
   copyPaletteBank(2);
-  substate = &D_80143B92;
+  substate = &frontPhaseIndexState;
   paletteStageSerial = 1;
   *substate = *substate + 1;
 }

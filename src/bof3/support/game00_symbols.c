@@ -42,7 +42,7 @@ WEAK_SYMBOL_AT(mainStateHandlerTable, 0x801cd570);
 WEAK_SYMBOL_AT(spriteRectTable, 0x801cce84);
 WEAK_SYMBOL_AT(spriteRectTableAlt, 0x801ccf7c);
 
-WEAK_SYMBOL_AT(D_80143B90, 0x80143b90);
+WEAK_SYMBOL_AT(frontMainState, 0x80143b90);
 WEAK_SYMBOL_AT(effectBusy, 0x80143c40);
 WEAK_SYMBOL_AT(pendingRequestActiveState, 0x80146260);
 WEAK_SYMBOL_AT(pendingRequestKindState, 0x80146261);

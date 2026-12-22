@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchFishingPhase(void) {
-  fishingPhaseTable[D_80143B92]();
+  fishingPhaseTable[frontPhaseIndexState]();
 }

@@ -197,7 +197,7 @@ segments:
       D_80146867 and release on progress 1; sub-states 3 and 8 do the same after
       clearing the progress byte while the area-mode byte D_80143BB0 reads zero;
       sub-states 2 and 7, unless that byte already reads 2, seed the front-end
-      cells D_8014865C, D_80148698, D_80143B90, D_80148650 and chargeAmountState on
+      cells D_8014865C, D_80148698, frontMainState, D_80148650 and chargeAmountState on
       progress 0xC8 and release on progress 0xC9. Sub-state 0x14 clears
       D_8014832E, runs func_801C16B8, advances and starts the scripted motion
       func_8015D554(0, 0, 4, 0x1E); sub-state 0x15 queues effect group 1 through

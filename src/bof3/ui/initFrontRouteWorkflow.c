@@ -13,6 +13,6 @@ void initFrontRouteWorkflow(void) {
   initializeWorkRouteSteps();
   updateWorkRecords();
   runFrameFinalizationServices();
-  state = &D_80143B92;
+  state = &frontPhaseIndexState;
   (*state)++;
 }

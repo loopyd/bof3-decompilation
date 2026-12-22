@@ -21,7 +21,7 @@ extern u16 frontRouteSlotTable[]; /* @source 0x801CD86C @kind data */
  * sets emiLoaderState bit 0x40; clears loader effect bytes, selects stream
  * slot 6/7 from scenarioState.scenario_id (<8) or the battle-mode route tables,
  * calls initStreamSlot and func_80158E50, clears the battle control bytes and
- * advances D_80143B92.
+ * advances frontPhaseIndexState.
  * @status exact
  * @match 100.00
  * @residual none
@@ -57,7 +57,7 @@ void advanceFrontRouteTransition(void) {
   }
   initStreamSlot(slot);
   func_80158E50();
-  substate = &D_80143B92;
+  substate = &frontPhaseIndexState;
   D_80146329 = 0;
   battleFlagsState = 0;
   D_801462E0 = 0;

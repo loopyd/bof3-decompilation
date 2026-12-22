@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 extern u8 D_80143BB0;
 extern u16 selectionContextSeedState;
 
@@ -37,7 +37,7 @@ void stateResetWorkMismatch(
   u8* record;
 
   stateSeedWorkDefaults();
-  if (D_80143B90 != 1) {
+  if (frontMainState != 1) {
     record = scratchpadWorkPointer;
     if (record[0x0B] != record[0x07] || D_80143BB0 == 5 ||
         (record[0x0B] == 1 && FIELD_REF(u32, record, 0x18) != selectionContextSeedState)) {

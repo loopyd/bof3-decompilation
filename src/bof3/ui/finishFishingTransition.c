@@ -12,7 +12,7 @@ extern u32 savedContextYState; /* @source 0x80143F0C @kind data */
  * 0 stream slot D_80145024 & 0x7F and polls loader readiness while running
  * AREA030 runFishingFrameServices and yielding, starts/stops selection FX
  * around mode 0 and effectBusy draining, resolves the saved selection context,
- * and sets D_80143B90=1 / D_80143B92=0.
+ * and sets frontMainState=1 / frontPhaseIndexState=0.
  * @status exact
  * @match 100.00
  * @residual none
@@ -40,6 +40,6 @@ void finishFishingTransition(void) {
     stopSelectionFx(D_80181EBA[frontSelection * 4],
                     D_80181EBB[frontSelection * 4]);
   }
-  D_80143B90 = 1;
-  D_80143B92 = 0;
+  frontMainState = 1;
+  frontPhaseIndexState = 0;
 }

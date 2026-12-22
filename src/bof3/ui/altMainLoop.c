@@ -11,15 +11,15 @@
 void altMainLoop(void) {
   const GameEntry0StateHandler* callbacks;
 
-  D_80143B90 = 0u;
-  D_80143B92 = 0u;
+  frontMainState = 0u;
+  frontPhaseIndexState = 0u;
   seedFrameDispatchState();
   func_80158E50();
 
   while (1) {
     callbacks = GAME_ALT_FRONT_CALLBACK_TABLE;
     yieldCallbackSlotScheduler(1u);
-    callbacks[D_80143B90]();
+    callbacks[frontMainState]();
     func_80158C80();
   }
 }

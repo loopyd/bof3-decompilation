@@ -12,7 +12,7 @@ extern void initFamilyStreamSlot(u32 slot_id, u32 mode); /* @source 0x8016728C *
  * @match 100.00
  * @residual none
  * Note: the four multi-access objects (D_80146325, D_8014930A, D_8014930E,
- * D_80143B92) are reached through address-materialising locals because the
+ * frontPhaseIndexState) are reached through address-materialising locals because the
  * original materialises their addresses with lui/addiu and then uses
  * zero-displacement load/store pairs, which plain extern scalar access does not
  * emit. */
@@ -66,7 +66,7 @@ void stateFrontendRoutePrep(void) {
       }
     }
     do {
-      entry_serial = &D_80143B92;
+      entry_serial = &frontPhaseIndexState;
       serial_value = *entry_serial;
     } while (0);
     D_8014933E = 4;

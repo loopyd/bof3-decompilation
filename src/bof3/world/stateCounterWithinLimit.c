@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8 D_80143BB0;
-extern u16 D_80143B90;
+extern u16 frontMainState;
 extern u8 D_8014623B;
 extern u16 GAME_FRONT_PAD_STATE; /* @source 0x80145AA8 */
 extern u16 D_80145AB8;
@@ -40,8 +40,8 @@ void stateCounterWithinLimit(void) {
   u32 phase;
   u8* work;
 
-  if (D_80143BB0 == 2 || D_80143B90 == 4 || D_8014623B == 2 ||
-      D_80143BB0 == 1 || D_80143B90 == 3 ||
+  if (D_80143BB0 == 2 || frontMainState == 4 || D_8014623B == 2 ||
+      D_80143BB0 == 1 || frontMainState == 3 ||
       (GAME_FRONT_PAD_STATE & D_80145AB8) != 0) {
     return;
   }

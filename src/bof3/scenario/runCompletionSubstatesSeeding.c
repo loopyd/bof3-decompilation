@@ -14,7 +14,7 @@ extern s8 D_8014865C;
 extern u8 D_80148698;
 extern u8 D_80148650;
 extern u8 chargeAmountState; /* @source 0x80148699 */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 
 void setFrontLocalMode(u16 arg0); /* @source 0x8014ECAC */
 void releaseFrontendOverlay(void);
@@ -51,7 +51,7 @@ void func_801C16B8(void);
  *   clear the progress byte and then that same byte triple; and sub-states 2
  *   and 7, unless the area-mode byte already reads 2, continue on progress
  *   0xC8 - seeding the front-end cells D_8014865C with -2, D_80148698 with 1,
- *   the shared halfword D_80143B90 (0x80143B90) with 7 and D_80148650 and
+ *   the shared halfword frontMainState (0x80143B90) with 7 and D_80148650 and
  *   chargeAmountState with zero before advancing to sub-state 3 - and on progress
  *   0xC9 clear the progress byte, scenarioWindowState and D_80146866 and release.
  *   Sub-state 0x14, while the shared halfword frontModeGateState (0x80143C40) reads
@@ -189,7 +189,7 @@ void runCompletionSubstatesSeeding(void) {
     if (*progress == 0xC8) {
       D_8014865C = -2;
       D_80148698 = 1;
-      D_80143B90 = 7;
+      frontMainState = 7;
       D_80148650 = 0;
       chargeAmountState = 0;
       D_80146875 = 3;
@@ -213,7 +213,7 @@ void runCompletionSubstatesSeeding(void) {
     if (*progress == 0xC8) {
       D_8014865C = -2;
       D_80148698 = 1;
-      D_80143B90 = 7;
+      frontMainState = 7;
       D_80148650 = 0;
       chargeAmountState = 0;
       D_80146875 = 3;

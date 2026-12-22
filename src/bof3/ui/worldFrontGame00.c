@@ -21,11 +21,11 @@ void updateStateMachine(void) {
     case 1:
       setFrontLocalMode(2);
       waitTransition(0);
-      D_80143B90 = 3;
-      D_80143B92 = 0;
+      frontMainState = 3;
+      frontPhaseIndexState = 0;
       break;
     case 2:
-      D_80143B90 = 4;
+      frontMainState = 4;
       break;
     case 3:
       D_801462E0 = 0;
@@ -35,12 +35,12 @@ void updateStateMachine(void) {
       D_80145FDB = 0;
       D_8014611B = 0;
       counter = &D_8014502C;
-      D_80143B90 = 5;
-      D_80143B92 = 0;
+      frontMainState = 5;
+      frontPhaseIndexState = 0;
       (*counter)++;
       break;
     case 4:
-      D_80143B90 = 6;
+      frontMainState = 6;
       break;
     case 5: {
       u8 selection;
@@ -59,7 +59,7 @@ void updateStateMachine(void) {
       if (selection != 0xff && D_80143F1F != selection) {
         stopSelectionFx(D_80181EBA[selection * 4], D_80181EBB[selection * 4]);
       }
-      D_80143B90 = 1;
+      frontMainState = 1;
       break;
     }
     case 6:
@@ -67,19 +67,19 @@ void updateStateMachine(void) {
       D_8014865C = -1;
       D_80148651 = 0;
       D_80148652 = 0;
-      D_80143B90 = 7;
-      D_80143B92 = 0;
+      frontMainState = 7;
+      frontPhaseIndexState = 0;
       break;
     case 7:
-      D_80143B90 = 9;
-      D_80143B92 = 0;
+      frontMainState = 9;
+      frontPhaseIndexState = 0;
       D_80148650 = 0;
       D_80148651 = 0;
       D_80148652 = 0;
       break;
     case 8:
-      D_80143B90 = 10;
-      D_80143B92 = 0;
+      frontMainState = 10;
+      frontPhaseIndexState = 0;
       D_80148650 = 0;
       D_80148651 = 0;
       D_80148652 = 0;
@@ -90,7 +90,7 @@ void updateStateMachine(void) {
       D_8014626E = 0;
       D_8014626F = 0;
       D_80146270 = 0;
-      D_80143B90 = 11;
+      frontMainState = 11;
       break;
   }
 }
@@ -103,7 +103,7 @@ void updateStateMachine(void) {
  * @residual none
  */
 void dispatchWorldUpdate(void) {
-  if (D_80143B92 == 0) {
+  if (frontPhaseIndexState == 0) {
     adjustPairedValuesMask();
   } else {
     updateWorldPosition();

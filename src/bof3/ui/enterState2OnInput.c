@@ -11,7 +11,7 @@ void enterState2OnInput(void) {
   if ((D_801490A4 & 2u) != 0u) {
     D_80146256 = 0x10u;
     D_80143BB0 = 0u;
-    D_80143B90 = 2u;
+    frontMainState = 2u;
   }
 
   func_80199230();

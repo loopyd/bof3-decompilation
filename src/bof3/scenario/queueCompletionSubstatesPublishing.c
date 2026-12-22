@@ -13,7 +13,7 @@ extern s8 D_8014865C;
 extern u8 D_80148698;
 extern u8 D_80148650;
 extern u8 chargeAmountState; /* @source 0x80148699 */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 extern u16 D_801490A4;
 
 /* Shared front-end mode request of the main executable */
@@ -68,7 +68,7 @@ extern void resolveFrontSelection(u16 selection_seed, u32 context_a, u32 context
  *   D_80146866 with 2 and the sub-state byte with 0x18 before seeding the front
  *   selector context resolveFrontSelection(0x1B, 0x490000, 0xA0000, 0x99); 0x18, once
  *   the mode byte leaves 2 and the decision bit is set, either publishes the
- *   front-end record (D_8014865C = -2, D_80148698 = 1, D_80143B90 = 7,
+ *   front-end record (D_8014865C = -2, D_80148698 = 1, frontMainState = 7,
  *   D_80148650 = 0, chargeAmountState = 0) and advances to 0x19 at progress 0x5C, or
  *   at progress 0x5D clears the progress byte and returns to primary state 0;
  *   0x19 returns the overlay to primary state 0 once the mode byte reads 0.
@@ -173,7 +173,7 @@ void queueCompletionSubstatesPublishing(void) {
     if (g_ScenarioProgress == 0x5C) {
       D_8014865C = -2;
       D_80148698 = 1;
-      D_80143B90 = 7;
+      frontMainState = 7;
       D_80148650 = 0;
       chargeAmountState = 0;
       D_80146875 = 0x19;
@@ -207,7 +207,7 @@ void queueCompletionSubstatesPublishing(void) {
     if (*progress == 0x5C) {
       D_8014865C = -2;
       D_80148698 = 1;
-      D_80143B90 = 7;
+      frontMainState = 7;
       D_80148650 = 0;
       chargeAmountState = 0;
       D_80146875 = 0x19;

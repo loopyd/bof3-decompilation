@@ -12,7 +12,7 @@ extern u8 D_80143BB0;
  * against 4.
  * @source 0x80143B90 @kind unknown
  */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 
 /* Shared scenario flag word the main-executable flag tester testSharedFlagBit
  * indexes for flag numbers.
@@ -54,7 +54,7 @@ extern void stateClearWorkHead(void);
  * sub-state 0x19, raises bit 8 in the mode halfword D_80146258 and then calls
  * the shared work-area reset stateClearWorkHead, but only when three tests all allow
  * it: the front-end mode byte D_80143BB0 differs from 2, the front-end cue
- * halfword D_80143B90 differs from 4, and the main-executable flag tester
+ * halfword frontMainState differs from 4, and the main-executable flag tester
  * testSharedFlagBit reports flag 0x2E clear in the flag word D_8014686C. The three
  * tests are one short-circuited conjunction, each compiling to a branch on the
  * single shared exit label .L801F73BC, and the flag number 0x2E is materialised
@@ -68,7 +68,7 @@ extern void stateClearWorkHead(void);
  * @residual none
  */
 void requestFlagUnless(void) {
-  if (D_80143BB0 != 2 && D_80143B90 != 4 && testSharedFlagBit(D_8014686C, 0x2E) == 0) {
+  if (D_80143BB0 != 2 && frontMainState != 4 && testSharedFlagBit(D_8014686C, 0x2E) == 0) {
     D_80146875 = 0x19;
     D_80146874 = 5;
     D_80146258 |= 0x100;

@@ -21,7 +21,7 @@ void advanceEntrySerial(void) {
 
   stageSharedPaletteBank();
 
-  ent = (u16*)&D_80143B90;
+  ent = (u16*)&frontMainState;
   ev = paletteStageSerial;
   pv = ev;
   ev = *ent;

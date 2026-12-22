@@ -6,7 +6,7 @@
  * cell other scenes write single small values through.
  * @source 0x80143B90 @kind data
  */
-extern u32 D_80143B90;
+extern u32 frontMainState;
 
 /* Quad drawer of this target at 0x801F3F5C, lifted after this handler, so only
  * its prototype is declared here. Its head adds the third argument to the work
@@ -35,7 +35,7 @@ void renderPassTexturedSpread(
  */
 void stateMatchAdvanceSpread(
     void) {
-  if (D_80143B90 == 0x00050005u) {
+  if (frontMainState == 0x00050005u) {
     SPAD_PTR_SLOT(u8, 0x44)[2]++;
   }
   renderPassTexturedSpread(

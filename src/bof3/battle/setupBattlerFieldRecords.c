@@ -9,7 +9,7 @@ void clearBattleRecordPrefix(void); /* @source 0x800ACF80 @kind data */
  * `lui $at,%hi(X)` + `addu at,at,index*0xA4` + `%lo(X)(at)`. */
 extern u8  fieldRecordFlagTable[]; /* @source 0x8014496F @kind data */
 extern u8  D_80144982[]; /* @source 0x80144982 @kind data */
-extern u16 D_80143B92;   /* @source 0x80143B92 @kind unknown */
+extern u16 frontPhaseIndexState;   /* @source 0x80143B92 @kind unknown */
 extern u8  D_801462E3;   /* @source 0x801462E3 @kind unknown */
 extern u8  D_801462E4;   /* @source 0x801462E4 @kind unknown */
 
@@ -25,7 +25,7 @@ extern u8  D_801462E4;   /* @source 0x801462E4 @kind unknown */
  *   copies the templates into the local work records (copyLocalTemplates),
  *   clears the pending bytes 0x80146329 and 0x801462E0..0x801462E4, and
  *   advances the shared sub-state word 0x80143B92 -- the same six clears that
- *   precede the D_80143B92 advance in emi/etc/game/00 completeFrontRouteOperation.
+ *   precede the frontPhaseIndexState advance in emi/etc/game/00 completeFrontRouteOperation.
  * @status partial
  * @match 95.92
  * @residual 94/98 instructions at 392 versus 388 bytes. The final record-address
@@ -72,7 +72,7 @@ void setupBattlerFieldRecords(void) {
     } while (index < localBattlerCount);
   }
   copyLocalTemplates();
-  substate = &D_80143B92;
+  substate = &frontPhaseIndexState;
   state = *substate;
   D_80146329 = 0;
   D_801462E0 = 0;

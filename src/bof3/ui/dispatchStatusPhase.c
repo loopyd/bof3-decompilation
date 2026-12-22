@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchStatusPhase(void) {
-  statusPhaseTable[D_80143B92]();
+  statusPhaseTable[frontPhaseIndexState]();
 }

@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchWorldTransition(void) {
-  frontWorldTransitionTable[D_80143B92]();
+  frontWorldTransitionTable[frontPhaseIndexState]();
 }

@@ -513,7 +513,7 @@ extern GameEntry0StateHandler alternateModePublishTable[];
 
 /* @behavior entry-0 main state machine index */
 /* @source 0x80143B90 @kind unknown */
-extern volatile u16 D_80143B90;
+extern volatile u16 frontMainState;
 /* @source 0x8014932C @kind unknown */
 extern volatile u16 D_8014932C;
 /* @source 0x80143C40 @kind bss */
@@ -526,7 +526,7 @@ extern volatile u8  mainHandlerIndexState;
 extern u8           substateFlagState;
 /* @behavior entry-0 sub-state within current state */
 /* @source 0x80143B92 @kind unknown */
-extern u16 D_80143B92;
+extern u16 frontPhaseIndexState;
 /* @behavior sub-state/flag byte selecting the direction the world y at
  * 0x801492DC is stepped toward its 512 target in stepWorldPositionTarget
  * (zero = downward, nonzero = upward). */

@@ -5,7 +5,7 @@ extern void runWorldTransitionServices(void); /* @source 0x80199308 @kind functi
 
 /* @source 0x80198B00
  * @behavior Calls dispatchWorkRecordHandler followed by runWorldTransitionServices, then stores 2 in
- * D_80143B90 only while D_80143BB0 reads 0.
+ * frontMainState only while D_80143BB0 reads 0.
  * @status exact
  * @match 100.00
  * @residual none
@@ -14,6 +14,6 @@ void beginFrontWorldTransition(void) {
   dispatchWorkRecordHandler();
   runWorldTransitionServices();
   if (D_80143BB0 == 0) {
-    D_80143B90 = 2;
+    frontMainState = 2;
   }
 }

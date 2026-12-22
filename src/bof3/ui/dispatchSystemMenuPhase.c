@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchSystemMenuPhase(void) {
-  systemMenuPhaseTable[D_80143B92]();
+  systemMenuPhaseTable[frontPhaseIndexState]();
 }

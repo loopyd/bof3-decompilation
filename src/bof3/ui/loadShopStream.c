@@ -7,13 +7,13 @@ extern s32 isEmiLoaderReady(void); /* @source 0x80162D00 @kind function */
 
 /* @source 0x80198270
  * @behavior When signed byte D_8014865C selects a workRecordTable record whose
- * word at offset 0x18 equals 9, sets D_80143B90 to 2, clears D_80143B92 and D_80143BB0,
+ * word at offset 0x18 equals 9, sets frontMainState to 2, clears frontPhaseIndexState and D_80143BB0,
  * conditionally applies the route resource selected from record byte 0x79,
  * updates the record anim byte, clears world flag 0x100 of D_80146258 and runs
  * front work services; otherwise starts stream slot 0x266, waits for the EMI
  * loader ready state while finalizing frames and yielding, copies palette banks
  * 1 and 2, sets paletteStageSerial to 1, runs front work services and advances
- * D_80143B92.
+ * frontPhaseIndexState.
  * @status exact
  * @match 100.00
  * @residual none
@@ -28,8 +28,8 @@ void loadShopStream(void) {
     work = &workRecordTable[index];
     g_game_work = work;
     if (work->unk_18 == 9) {
-      D_80143B90 = 2;
-      D_80143B92 = 0;
+      frontMainState = 2;
+      frontPhaseIndexState = 0;
       D_80143BB0 = 0;
       if ((work->unk_07 & 8) == 0) {
         work->route_index_08 = work->pad_76[3];
@@ -51,6 +51,6 @@ void loadShopStream(void) {
   copyPaletteBank(2);
   paletteStageSerial = 1;
   runFrontWorkServices();
-  substate = &D_80143B92;
+  substate = &frontPhaseIndexState;
   *substate = *substate + 1;
 }

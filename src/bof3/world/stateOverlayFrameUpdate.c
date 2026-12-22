@@ -7,7 +7,7 @@
  * (runFishingFrameServices is that same five-call chain on its own). The
  * GAME.EMI entry-0 front-end substate-4 handler func_801984E8 invokes it once per
  * frame (direct jal at 0x80198578) after installing the overlay draw-move
- * primitive and before it advances the D_80143B92 sub-state counter.
+ * primitive and before it advances the frontPhaseIndexState sub-state counter.
  * @source 0x801E0BD0
  * @status exact
  * @match 100.00

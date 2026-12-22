@@ -92,7 +92,7 @@ extern u8 stampRowStride;
  * stampRowStride; the same pair is evidenced by `emi/etc/game/00`). */
 extern u8 mapHeightState;
 /* @source 0x80143B90 @kind unknown */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 /* @source 0x80143BB0 @kind unknown */
 extern u8 D_80143BB0;
 /* @source 0x80143E6C @kind unknown */

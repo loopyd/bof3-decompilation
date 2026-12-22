@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchFrontRouteWorkflow(void) {
-  frontRouteWorkflowTable[D_80143B92]();
+  frontRouteWorkflowTable[frontPhaseIndexState]();
 }

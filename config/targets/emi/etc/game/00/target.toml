@@ -334,7 +334,7 @@ disc_id = "BIN/WORLD00/AREA030.EMI#4"
 payload_sha256 = "d869b1540648c3fb98fe64cb9ec62a95b4f8082a111cfd15331a102b0d7a7dd2"
 load_address = 0x801D0C00
 size = 75285
-evidence = "Static conditional load-order evidence: func_8019FAA0 loads slot context_seed+683 (area 30 -> slot 713 -> LBA 0x1d9a7 BIN/WORLD00/AREA030.EMI) when context_seed != D_80143F00 and D_80143BB0 == 5, waits isEmiLoaderReady, reads selected table entry +0x32 = 0x08 into D_80143F02, and applySelectionContext advances D_80143B90=8 to dispatchFishingPhase; direct Game00 JALs at 0x80198504, 0x80198578, 0x80198614 and 0x80198694 target this payload; no runtime residency claim."
+evidence = "Static conditional load-order evidence: func_8019FAA0 loads slot context_seed+683 (area 30 -> slot 713 -> LBA 0x1d9a7 BIN/WORLD00/AREA030.EMI) when context_seed != D_80143F00 and D_80143BB0 == 5, waits isEmiLoaderReady, reads selected table entry +0x32 = 0x08 into D_80143F02, and applySelectionContext advances frontMainState=8 to dispatchFishingPhase; direct Game00 JALs at 0x80198504, 0x80198578, 0x80198614 and 0x80198694 target this payload; no runtime residency claim."
 
 [companion_overlays.abi]
 target_address = 0x801E0C40

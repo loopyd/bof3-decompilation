@@ -19,7 +19,7 @@ extern u8 D_80143BB0;
  * cell against 4.
  * @source 0x80143B90 @kind unknown
  */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 
 /* @source 0x801F759C
  * @behavior Overlay per-frame work handler, and the pointer word at 0x801FD180,
@@ -35,7 +35,7 @@ extern u16 D_80143B90;
  * shared text buffer D_80145AD4, and draws that buffer at (0x95, 0x22) with colour 0 through drawTextBufferAt, so
  * this call paints the overlay's three-digit counter readout. It then reads the
  * front-end mode byte D_80143BB0 and the front-end cue selector halfword
- * D_80143B90 out of the main executable and calls stateClearWorkHead, the shared
+ * frontMainState out of the main executable and calls stateClearWorkHead, the shared
  * work-area reset that clears the scratchpad game work-area header, only when
  * the mode byte differs from 2 and the cue halfword differs from 4: the two
  * tests are one short-circuited conjunction, each compiling to beq on the same
@@ -52,7 +52,7 @@ extern u16 D_80143B90;
  */
 void renderCounterFrame(void) {
   renderFramedDigitCounter();
-  if (D_80143BB0 != 2 && D_80143B90 != 4) {
+  if (D_80143BB0 != 2 && frontMainState != 4) {
     stateClearWorkHead();
   }
 }

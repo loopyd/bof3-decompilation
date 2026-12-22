@@ -68,7 +68,7 @@ extern volatile u8 D_80146874;
 /* @source 0x8014832E @kind unknown */
 extern volatile u8 D_8014832E;
 /* @source 0x80143B90 @kind unknown */
-extern volatile u16 D_80143B90;
+extern volatile u16 frontMainState;
 /* @source 0x80143BB0 @kind unknown */
 extern volatile u8  D_80143BB0;
 #define D_80143BB0 g_GameState

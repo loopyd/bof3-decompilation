@@ -138,7 +138,7 @@ segments:
     - c
     - loadStatusStream
     - '@source: src/bof3/ui/loadStatusStream.c'
-    - '@behavior: Starts the STATUS.EMI stream slot 617, waits for EMI readiness with callback yields, copies palette banks 1 and 2, publishes palette and status phase bytes, drains effect busy, conditionally runs the cue selection path when frontCueLevelState is 110, and advances D_80143B92.'
+    - '@behavior: Starts the STATUS.EMI stream slot 617, waits for EMI readiness with callback yields, copies palette banks 1 and 2, publishes palette and status phase bytes, drains effect busy, conditionally runs the cue selection path when frontCueLevelState is 110, and advances frontPhaseIndexState.'
   - - 7916
     - asm
     - func_801976EC
@@ -171,7 +171,7 @@ segments:
     - c
     - advanceFrontRouteTransition
     - '@source: src/bof3/ui/advanceFrontRouteTransition.c'
-    - '@behavior: Runs func_801C1400(1), initializePartyWorkRecords, updateWorkRecords and runFrameFinalizationServices; when D_80146325 bit 0x40 is clear, stages the selected front row through prepareRowPairState, a 1376-byte route copy and stopSelectionFx unless frontSelection is 0xff, then sets emiLoaderState bit 0x40; clears loader effect bytes, selects stream slot 6/7 from scenarioState.scenario_id (<8) or the battle-mode route tables, calls initStreamSlot and func_80158E50, clears the battle control bytes and advances D_80143B92.'
+    - '@behavior: Runs func_801C1400(1), initializePartyWorkRecords, updateWorkRecords and runFrameFinalizationServices; when D_80146325 bit 0x40 is clear, stages the selected front row through prepareRowPairState, a 1376-byte route copy and stopSelectionFx unless frontSelection is 0xff, then sets emiLoaderState bit 0x40; clears loader effect bytes, selects stream slot 6/7 from scenarioState.scenario_id (<8) or the battle-mode route tables, calls initStreamSlot and func_80158E50, clears the battle control bytes and advances frontPhaseIndexState.'
   - - 9812
     - c
     - completeFrontRouteOperation
@@ -186,7 +186,7 @@ segments:
     - c
     - finishFrontRouteTransition
     - '@source: src/bof3/ui/finishFrontRouteTransition.c'
-    - '@behavior: Checks readiness per invocation (D_80149332 == 0 and isEmiLoaderReady), then sets D_8014933E=6, calls func_801C1400(0) and resetPartyWorkRecords, clears D_80143F22, applies view height state when D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40, battleStateMaskState mask 0x08 or frontSelection 0xff blocks it, copies 1376 bytes from routeCopyDestState back to routeCopySourceState before the three selection-row calls (setGuardedRowFlags, applySelectionRowParams, requestAudioGainIncrease), clears D_80146325/battleModeState, calls func_801B3CCC(0) and updateActiveRecordCounts; all paths run advanceWorkRecordsSequence/updateWorkRecords/runFrameFinalizationServices, and completed paths set D_80143B90=2, D_80143B92=0 and D_80143BB0=0.'
+    - '@behavior: Checks readiness per invocation (D_80149332 == 0 and isEmiLoaderReady), then sets D_8014933E=6, calls func_801C1400(0) and resetPartyWorkRecords, clears D_80143F22, applies view height state when D_80146325 mask 0x02 is clear, then unless D_80146325 mask 0x40, battleStateMaskState mask 0x08 or frontSelection 0xff blocks it, copies 1376 bytes from routeCopyDestState back to routeCopySourceState before the three selection-row calls (setGuardedRowFlags, applySelectionRowParams, requestAudioGainIncrease), clears D_80146325/battleModeState, calls func_801B3CCC(0) and updateActiveRecordCounts; all paths run advanceWorkRecordsSequence/updateWorkRecords/runFrameFinalizationServices, and completed paths set frontMainState=2, frontPhaseIndexState=0 and D_80143BB0=0.'
   - - 10608
     - c
     - dispatchWorldUpdate
@@ -211,12 +211,12 @@ segments:
     - c
     - loadShopStream
     - '@source: src/bof3/ui/loadShopStream.c'
-    - '@behavior: Routes a signed D_8014865C work-record selection or loads the shop stream slot 0x266 with palette copies and D_80143B92 advance.'
+    - '@behavior: Routes a signed D_8014865C work-record selection or loads the shop stream slot 0x266 with palette copies and frontPhaseIndexState advance.'
   - - 11224
     - c
     - finishShopTransition
     - '@source: src/bof3/ui/finishShopTransition.c'
-    - '@behavior: Sets emiLoaderState to 0x20, starts family-0 stream slot D_80145024 & 0x7F and polls loader readiness while finalizing frames and yielding; when D_80143F02 bit 0x10 is set, starts stream slot 600, polls readiness again and calls seedTaskLabelBands; then sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
+    - '@behavior: Sets emiLoaderState to 0x20, starts family-0 stream slot D_80145024 & 0x7F and polls loader readiness while finalizing frames and yielding; when D_80143F02 bit 0x10 is set, starts stream slot 600, polls readiness again and calls seedTaskLabelBands; then sets frontMainState=2, clears frontPhaseIndexState/D_80143BB0 and runs front work services.'
   - - 11436
     - c
     - dispatchFishingPhase
@@ -231,7 +231,7 @@ segments:
     - c
     - finishFishingTransition
     - '@source: src/bof3/ui/finishFishingTransition.c'
-    - '@behavior: Sets emiLoaderState and D_8014625A bit 0x40, starts family 0 stream slot D_80145024 & 0x7F and polls loader readiness while running AREA030 runFishingFrameServices and yielding, starts/stops selection FX around mode 0 and effectBusy draining, resolves the saved selection context, and sets D_80143B90=1 / D_80143B92=0.'
+    - '@behavior: Sets emiLoaderState and D_8014625A bit 0x40, starts family 0 stream slot D_80145024 & 0x7F and polls loader readiness while running AREA030 runFishingFrameServices and yielding, starts/stops selection FX around mode 0 and effectBusy draining, resolves the saved selection context, and sets frontMainState=1 / frontPhaseIndexState=0.'
   - - 12100
     - c
     - dispatchEquipmentPhase
@@ -241,12 +241,12 @@ segments:
     - c
     - loadBateStream
     - '@source: src/bof3/ui/loadBateStream.c'
-    - '@behavior: Sets front local mode 2, drains effectBusy through frame finalization and scheduler yields, yields twice more, starts stream slot 599, waits for the EMI loader ready state, copies palette banks 1 and 2, sets paletteStageSerial to 1 and advances D_80143B92.'
+    - '@behavior: Sets front local mode 2, drains effectBusy through frame finalization and scheduler yields, yields twice more, starts stream slot 599, waits for the EMI loader ready state, copies palette banks 1 and 2, sets paletteStageSerial to 1 and advances frontPhaseIndexState.'
   - - 12348
     - c
     - finishBateTransition
     - '@source: src/bof3/ui/finishBateTransition.c'
-    - '@behavior: Yields twice, sets the shared EMI loader state byte to 0x20, starts family-0 stream slot D_80145024 & 0x7F, waits for loader ready, sets front local mode 3, drains effectBusy, sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
+    - '@behavior: Yields twice, sets the shared EMI loader state byte to 0x20, starts family-0 stream slot D_80145024 & 0x7F, waits for loader ready, sets front local mode 3, drains effectBusy, sets frontMainState=2, clears frontPhaseIndexState/D_80143BB0 and runs front work services.'
   - - 12548
     - c
     - dispatchSystemMenuPhase
@@ -256,12 +256,12 @@ segments:
     - c
     - loadSystemMenuStream
     - '@source: src/bof3/ui/loadSystemMenuStream.c'
-    - '@behavior: Sets front local mode 2, drains effectBusy through frame finalization and scheduler yields, yields twice more, starts stream slot 613, waits for the EMI loader ready state, copies palette banks 1 and 2, sets paletteStageSerial to 1 and advances D_80143B92.'
+    - '@behavior: Sets front local mode 2, drains effectBusy through frame finalization and scheduler yields, yields twice more, starts stream slot 613, waits for the EMI loader ready state, copies palette banks 1 and 2, sets paletteStageSerial to 1 and advances frontPhaseIndexState.'
   - - 12796
     - c
     - finishSystemMenuTransition
     - '@source: src/bof3/ui/finishSystemMenuTransition.c'
-    - '@behavior: Yields twice, sets the shared EMI loader state byte to 0x20, starts family-0 stream slot D_80145024 & 0x7F, waits for loader ready, sets front local mode 3, drains effectBusy, sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
+    - '@behavior: Yields twice, sets the shared EMI loader state byte to 0x20, starts family-0 stream slot D_80145024 & 0x7F, waits for loader ready, sets front local mode 3, drains effectBusy, sets frontMainState=2, clears frontPhaseIndexState/D_80143BB0 and runs front work services.'
   - - 12996
     - c
     - dispatchWorldTransition
@@ -271,7 +271,7 @@ segments:
     - c
     - beginFrontWorldTransition
     - '@source: src/bof3/ui/beginFrontWorldTransition.c'
-    - '@behavior: Calls dispatchWorkRecordHandler followed by runWorldTransitionServices, then stores 2 in D_80143B90 only while D_80143BB0 reads 0.'
+    - '@behavior: Calls dispatchWorkRecordHandler followed by runWorldTransitionServices, then stores 2 in frontMainState only while D_80143BB0 reads 0.'
   - - 13124
     - c
     - adjustWorldPairedValues
@@ -281,7 +281,7 @@ segments:
     - c
     - advanceFrontWorldTarget
     - '@source: src/bof3/ui/advanceFrontWorldTarget.c'
-    - '@behavior: Calls stepWorldPositionTarget followed by runWorldTransitionServices, then clears D_80143B92 when D_801492D8 equals -682 and D_801492DC equals 512.'
+    - '@behavior: Calls stepWorldPositionTarget followed by runWorldTransitionServices, then clears frontPhaseIndexState when D_801492D8 equals -682 and D_801492DC equals 512.'
   - - 13252
     - c
     - waitTransition
@@ -301,7 +301,7 @@ segments:
     - c
     - adjustPairedValuesMask
     - '@source: src/bof3/ui/adjustPairedValuesMask.c'
-    - '@behavior: snapshots the pad state word at D_80145AA4 and gates it with the mask at padGateMaskState: with no shared bit it publishes the world-facing direction byte at worldYStepDirection from the signed front-end world y at D_801492DC (0 above 512, 1 below 512, untouched at 512) and advances the front-end sub-state word at D_80143B92, otherwise it steps the signed world x at D_801492D8 by -22 toward -681 (bit 0x4000) or by +22 toward -455 (bit 0x1000) and the signed world y at D_801492DC by +22 toward 853 (bit 0x2000) or by -22 toward 171 (bit 0x8000), mirroring each accepted delta into the u16 companion at worldMirrorXState (x) / worldMirrorYState (y).'
+    - '@behavior: snapshots the pad state word at D_80145AA4 and gates it with the mask at padGateMaskState: with no shared bit it publishes the world-facing direction byte at worldYStepDirection from the signed front-end world y at D_801492DC (0 above 512, 1 below 512, untouched at 512) and advances the front-end sub-state word at frontPhaseIndexState, otherwise it steps the signed world x at D_801492D8 by -22 toward -681 (bit 0x4000) or by +22 toward -455 (bit 0x1000) and the signed world y at D_801492DC by +22 toward 853 (bit 0x2000) or by -22 toward 171 (bit 0x8000), mirroring each accepted delta into the u16 companion at worldMirrorXState (x) / worldMirrorYState (y).'
   - - 14544
     - c
     - stepWorldPositionTarget

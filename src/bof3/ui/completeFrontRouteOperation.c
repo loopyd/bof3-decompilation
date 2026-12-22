@@ -23,7 +23,7 @@ void completeFrontRouteOperation(void) {
     D_801462E3 = 0;
     D_801462E4 = 0;
     localBattlerCount = findModeFreeSlot(1);
-    state = &D_80143B92;
+    state = &frontPhaseIndexState;
     (*state)++;
   }
 }

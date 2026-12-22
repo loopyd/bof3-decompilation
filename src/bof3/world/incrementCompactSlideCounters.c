@@ -4,7 +4,7 @@
  * 0x1F800044 and redraws the AREA030 panel at the origin 0x6C - 0x50 * that
  * slideCount through renderCompactPanel; once the slideCount reaches 5 it
  * restarts it at zero and, while the record byte 6 is clear, advances the
- * shared halfword counter D_80143B92, otherwise advances the shared step byte
+ * shared halfword counter frontPhaseIndexState, otherwise advances the shared step byte
  * frontendStepState and clears the record dispatch byte 3; then the dim tile is
  * appended through appendDimTile, and while that restarted slideCount is
  * nonzero the inset panel rectangle 0x12 - 8 * slideCount and the encoded-text
@@ -29,7 +29,7 @@ void incrementCompactSlideCounters(void) {
         slideWork[9] = 0;
         slideWork = scratchpadWorkPointer;
         if (slideWork[6] == 0) {
-            halfwordCounter = &D_80143B92;
+            halfwordCounter = &frontPhaseIndexState;
             *halfwordCounter = *halfwordCounter + 1;
         } else {
             byteCounter = &frontendStepState;

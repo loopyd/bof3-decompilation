@@ -9,8 +9,8 @@ extern void initStreamSlot(u32 slot_id); /* @source 0x80161FDC @kind function */
  * @behavior Sets emiLoaderState to 0x20, starts family-0 stream slot
  * D_80145024 & 0x7F and polls isEmiLoaderReady while finalizing frames and
  * yielding; when D_80143F02 bit 0x10 is set, starts stream slot 600, polls
- * loader readiness again and calls seedTaskLabelBands; then sets D_80143B90 to
- * 2, clears D_80143B92 and D_80143BB0, and runs front work services.
+ * loader readiness again and calls seedTaskLabelBands; then sets frontMainState to
+ * 2, clears frontPhaseIndexState and D_80143BB0, and runs front work services.
  * @status exact
  * @match 100.00
  * @residual none
@@ -30,8 +30,8 @@ void finishShopTransition(void) {
     }
     seedTaskLabelBands();
   }
-  D_80143B90 = 2;
-  D_80143B92 = 0;
+  frontMainState = 2;
+  frontPhaseIndexState = 0;
   D_80143BB0 = 0;
   runFrontWorkServices();
 }

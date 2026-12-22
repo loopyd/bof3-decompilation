@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchShopPhase(void) {
-  shopPhaseTable[D_80143B92]();
+  shopPhaseTable[frontPhaseIndexState]();
 }

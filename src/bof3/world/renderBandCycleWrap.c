@@ -13,7 +13,7 @@ extern u8* scratchpadWorkPointer;
  * leading halfword, so the word load belongs to this target's own use.
  * @source 0x80143B90 @kind data
  */
-extern u32 D_80143B90;
+extern u32 frontMainState;
 
 /* Status halfword whose 0x4000 bit arms the step advance below. The halfword
  * access follows the original's lhu; the other bits it carries stay described
@@ -53,7 +53,7 @@ void renderBandCycleWrap(
   u8* stepCursor;
   u32 ticks;
 
-  if (D_80143B90 == 0x00050005u && (D_801EB7CA & 0x4000) != 0) {
+  if (frontMainState == 0x00050005u && (D_801EB7CA & 0x4000) != 0) {
     work = scratchpadWorkPointer;
     work[2]++;
   }

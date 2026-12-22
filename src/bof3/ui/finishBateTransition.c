@@ -8,7 +8,7 @@ extern s32 isEmiLoaderReady(void); /* @source 0x80162D00 @kind function */
  * @behavior Yields twice, sets the shared EMI loader state byte to 0x20, starts
  * family-0 stream slot D_80145024 & 0x7F, waits for the loader ready state while
  * yielding, sets front local mode 3, drains effectBusy through frame
- * finalization/yields, sets D_80143B90 to 2, clears D_80143B92 and D_80143BB0,
+ * finalization/yields, sets frontMainState to 2, clears frontPhaseIndexState and D_80143BB0,
  * and runs front work services.
  * @status exact
  * @match 100.00
@@ -27,8 +27,8 @@ void finishBateTransition(void) {
     runFrameFinalizationServices();
     yieldCallbackSlotScheduler(1);
   }
-  D_80143B90 = 2;
-  D_80143B92 = 0;
+  frontMainState = 2;
+  frontPhaseIndexState = 0;
   D_80143BB0 = 0;
   runFrontWorkServices();
 }

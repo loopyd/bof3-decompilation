@@ -18,7 +18,7 @@ void rearmWorkRamp(void) {
   World00Area016Scratch* scratch;
 
   stateSeedWorkDefaults();
-  if (D_80143B90 != 1) {
+  if (frontMainState != 1) {
     scratch = scratchpadWorkPointer;
     if (scratch->unk_0b != scratch->unk_04[3] || D_80143BB0 == 5 ||
         (scratch->unk_0b == 1 && scratch->unk_18 != selectionContextSeedState)) {

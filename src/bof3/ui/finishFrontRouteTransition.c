@@ -22,7 +22,7 @@ extern void setGuardedRowFlags(s32 arg0, s32 arg1); /* @source 0x8016BB6C @kind 
  * then clears D_80146325/battleModeState, calls func_801B3CCC(0) and
  * updateActiveRecordCounts; all paths run advanceWorkRecordsSequence,
  * updateWorkRecords and runFrameFinalizationServices, and completed paths set
- * D_80143B90=2, D_80143B92=0 and D_80143BB0=0.
+ * frontMainState=2, frontPhaseIndexState=0 and D_80143BB0=0.
  * @status exact
  * @match 100.00
  * @residual none
@@ -67,8 +67,8 @@ void finishFrontRouteTransition(void) {
   updateWorkRecords();
   runFrameFinalizationServices();
   if (completed != 0) {
-    D_80143B90 = 2;
-    D_80143B92 = 0;
+    frontMainState = 2;
+    frontPhaseIndexState = 0;
     D_80143BB0 = 0;
   }
 }

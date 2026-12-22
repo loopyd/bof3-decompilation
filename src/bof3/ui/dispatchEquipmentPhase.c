@@ -9,5 +9,5 @@
  * @residual none
  */
 void dispatchEquipmentPhase(void) {
-  equipmentPhaseTable[D_80143B92]();
+  equipmentPhaseTable[frontPhaseIndexState]();
 }

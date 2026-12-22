@@ -15,7 +15,7 @@ void advanceFrontRouteStage(void) {
   updateWorkRecords();
   runFrameFinalizationServices();
   if (func_80162D00() && local_ready && D_80149332 == 0) {
-    state = &D_80143B92;
+    state = &frontPhaseIndexState;
     (*state)++;
   }
 }

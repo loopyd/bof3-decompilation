@@ -6,10 +6,10 @@
  * this file binds the two halves as halfwords of its own.
  * @source 0x80143B90 @kind data
  */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 
 /* @source 0x80143B92 @kind data */
-extern u16 D_80143B92;
+extern u16 frontPhaseIndexState;
 
 /* AREA120 scales this byte to set the width of the quad.
  * @source 0x80146308 @kind data
@@ -62,8 +62,8 @@ void redirectMaskedSceneQuad(
     void) {
   u8* work;
 
-  if (D_80143B90 == 5) {
-    if (D_80143B92 != 5) {
+  if (frontMainState == 5) {
+    if (frontPhaseIndexState != 5) {
       SPAD_PTR_SLOT(u8, 0x44)[2]--;
     }
   }

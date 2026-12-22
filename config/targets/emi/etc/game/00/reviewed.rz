@@ -6,9 +6,9 @@
 # State-machine data — frontend world-selection globals (func_801971E8, func_80197378).
 f+ data.D_80143BB0 1 @ 0x80143bb0
 CC "state machine index (0..9)" @ 0x80143bb0
-f+ data.D_80143B90 2 @ 0x80143b90
+f+ data.frontMainState 2 @ 0x80143b90
 CC "target state" @ 0x80143b90
-f+ data.D_80143B92 2 @ 0x80143b92
+f+ data.frontPhaseIndexState 2 @ 0x80143b92
 CC "state substep" @ 0x80143b92
 f+ data.D_8014625A 2 @ 0x8014625a
 CC "world flags (bitmask)" @ 0x8014625a

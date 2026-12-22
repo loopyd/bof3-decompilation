@@ -1,6 +1,6 @@
 #include "bof3/ui/game00_internal.h"
 
-extern volatile u16 D_80143B90;
+extern volatile u16 frontMainState;
 extern volatile u16 D_80143F00;
 extern volatile u8  D_80143F1F;
 /* @source 0x80143F49 @kind unknown */
@@ -68,5 +68,5 @@ void resetSelectionState(void) {
   }
 
   frontSelection = 0xffu;
-  D_80143B90 = 1u;
+  frontMainState = 1u;
 }

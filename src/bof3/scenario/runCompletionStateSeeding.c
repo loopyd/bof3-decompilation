@@ -11,7 +11,7 @@ extern u8 D_80143BB0;
  * it.
  * @source 0x80143B90 @kind data
  */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 
 /* Shared header gate halfword of the main executable: the substates that start
  * the scripted motion run only while it reads 0.
@@ -152,7 +152,7 @@ extern void func_801C16B8(void);
  * Sub-state 2 returns while D_80143BB0 (0x80143BB0) reads 2; otherwise it
  * reads g_ScenarioProgress: at 0xC8 it stores -2 in the shared signed byte
  * D_8014865C (0x8014865C), stores 1 in D_80148698 (0x80148698), stores 7 in
- * the shared halfword D_80143B90 (0x80143B90), clears D_80148650 (0x80148650)
+ * the shared halfword frontMainState (0x80143B90), clears D_80148650 (0x80148650)
  * and chargeAmountState (0x80148699) and advances the sub-state byte to 3; at 0xC9 it
  * clears the progress byte, scenarioWindowState and D_80146866 and joins the release
  * tail that runs releaseFrontendOverlay and clears D_80146875 and D_80146874.
@@ -280,7 +280,7 @@ void runCompletionStateSeeding(void) {
     if (*progress == 0xC8) {
       D_8014865C = -2;
       D_80148698 = 1;
-      D_80143B90 = 7;
+      frontMainState = 7;
       D_80148650 = 0;
       chargeAmountState = 0;
       D_80146875 = 3;

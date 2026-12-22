@@ -5,7 +5,7 @@
  * padGateMaskState: while the two share no bit it publishes the world-facing
  * direction byte at worldYStepDirection from the signed front-end world y at
  * D_801492DC (0 when y is above 512, 1 when y is below 512, untouched at
- * exactly 512) and advances the front-end sub-state word at D_80143B92 by one;
+ * exactly 512) and advances the front-end sub-state word at frontPhaseIndexState by one;
  * otherwise it steps the signed world x at D_801492D8 down by 22 while it stays
  * at or above -681 (gate bit 0x4000) or up by 22 while it stays below -455
  * (bit 0x1000), and the signed world y at D_801492DC up by 22 while it stays
@@ -31,7 +31,7 @@ void adjustPairedValuesMask(void) {
     } else if (v < 512) {
       worldYStepDirection = 1;
     }
-    counter = &D_80143B92;
+    counter = &frontPhaseIndexState;
     *counter = *counter + 1;
     return;
   }

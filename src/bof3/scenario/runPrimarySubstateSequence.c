@@ -121,7 +121,7 @@ extern u16 frontModeGateState;
  * against 2.
  * @source 0x80143B90 @kind unknown
  */
-extern u16 D_80143B90;
+extern u16 frontMainState;
 
 /* Shared record flag bytes written by substates 18, 20 and 28.
  * @source 0x80143F1E @kind unknown
@@ -231,9 +231,9 @@ void func_801C16B8(void);
  *           func_80162D00 and, when either answers non-zero, increment the
  *           progress byte and hand over to substate 27, which has no arm.
  *           Substate 28 waits for D_80143BB0 to differ from 2 and then writes
- *           the front-end cells D_8014865C = -2, D_80148698 = 1 and D_80143B90 =
+ *           the front-end cells D_8014865C = -2, D_80148698 = 1 and frontMainState =
  *           7 and clears D_80148650 and chargeAmountState. Substate 29 waits for
- *           D_80143B90 to read 2 and shares the closing arm of substate 30, which
+ *           frontMainState to read 2 and shares the closing arm of substate 30, which
  *           requests the cue activateFrontendSelection(frontSelectionState, 0x64, 8), clears the
  *           progress byte, releases the front selector with releaseFrontendOverlay and
  *           resets both D_80146874 and D_80146875 to 0. The body takes no
@@ -651,14 +651,14 @@ void runPrimarySubstateSequence(void) {
 
       D_8014865C = -2;
       D_80148698 = 1u;
-      D_80143B90 = 7u;
+      frontMainState = 7u;
       D_80148650 = 0;
       chargeAmountState = 0;
       D_80146875 = 0x1du;
       break;
 
     case 29:
-      if (D_80143B90 != 2u) {
+      if (frontMainState != 2u) {
         break;
       }
 

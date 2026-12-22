@@ -34,5 +34,5 @@ void initFishingOverlay(void) {
   D_80143F22 = 0;
   D_80143BB0 = 0;
   D_8014625A &= ~0x40;
-  D_80143B92++;
+  frontPhaseIndexState++;
 }

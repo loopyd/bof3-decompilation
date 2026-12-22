@@ -28,7 +28,7 @@ void applySelectionContext(void) {
   func_8019FAA0(context_seed, context_a, context_b, context_kind);
 
   if (D_80143F02 & 8u) {
-    D_80143B90 = 8u;
+    frontMainState = 8u;
     return;
   }
 
@@ -58,6 +58,6 @@ void applySelectionContext(void) {
 
   final_world_flags = D_8014625A;
   D_80143BB0 = 0u;
-  D_80143B90 = 2u;
+  frontMainState = 2u;
   D_8014625A = final_world_flags & 0xffbfu;
 }
