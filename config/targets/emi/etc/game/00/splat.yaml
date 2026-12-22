@@ -231,8 +231,20 @@ segments:
     - '@source: src/bof3/ui/dispatchSubstate7.c'
     - '@behavior: dispatches the current front-end sub-state through the seventh local state-handler table.'
   - - 13056
-    - asm
-    - func_80198B00
+    - c
+    - beginFrontWorldTransition
+    - '@source: src/bof3/ui/beginFrontWorldTransition.c'
+    - '@behavior: Calls dispatchWorkRecordHandler followed by runWorldTransitionServices, then stores 2 in D_80143B90 only while D_80143BB0 reads 0.'
+  - - 13124
+    - c
+    - adjustWorldPairedValues
+    - '@source: src/bof3/ui/adjustWorldPairedValues.c'
+    - '@behavior: Calls adjustPairedValuesMask followed by runWorldTransitionServices.'
+  - - 13164
+    - c
+    - advanceFrontWorldTarget
+    - '@source: src/bof3/ui/advanceFrontWorldTarget.c'
+    - '@behavior: Calls stepWorldPositionTarget followed by runWorldTransitionServices, then clears D_80143B92 when D_801492D8 equals -682 and D_801492DC equals 512.'
   - - 13252
     - c
     - waitTransition
@@ -271,7 +283,7 @@ segments:
     - '@behavior: Runs the ordered frame-finalization service sequence.'
   - - 15112
     - asm
-    - func_80199308
+    - runWorldTransitionServices
   - - 15208
     - c
     - dispatchFrontFrame
