@@ -78,8 +78,9 @@ extern volatile u8           GAME_FRONT_POPUP_STATE_LOW;
 extern volatile u32          GAME_FRONT_POPUP_STATE;
 /* @source 0x8014598C @kind unknown */
 extern volatile u32          g_PrimCursor;
-/* @source 0x80143C2A @kind unknown */
-extern volatile u16          D_80143C2A;
+/* @source 0x80143C2A @kind unknown — Game01 halfword view at offset 0x6A
+ * of callback slot 1 (pad_48 + 0x22). */
+extern volatile u16          promptPulseCounterState;
 /* @source 0x801D1C4C @kind table — GAME_FRONT_STATE-dispatched handler
  * pointers, one per frontend state (payload 0x104c holds eight 0x801D****
  * entries). */

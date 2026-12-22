@@ -36,8 +36,8 @@ void drawPromptPanels(u8 selected, u8 alpha) {
   if ((GAME_FRONT_POPUP_STATE & GAME_FRONT_POPUP_PENDING_MASK) ==
       GAME_FRONT_POPUP_PENDING_OPEN) {
     primitive = drawGlyph(48, 184, 7, 2, 0);
-    pulse_counter = D_80143C2A + 1u;
-    D_80143C2A = pulse_counter;
+    pulse_counter = promptPulseCounterState + 1u;
+    promptPulseCounterState = pulse_counter;
     pulse = (pulse_counter & 0x20u) == 0u
                 ? ((pulse_counter & 0x1fu) << 2)
                 : -128 - ((pulse_counter & 0x1fu) << 2);
@@ -45,6 +45,6 @@ void drawPromptPanels(u8 selected, u8 alpha) {
     primitive[5] = pulse;
     primitive[6] = pulse;
   } else {
-    D_80143C2A = 0u;
+    promptPulseCounterState = 0u;
   }
 }
