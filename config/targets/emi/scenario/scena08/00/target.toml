@@ -182,6 +182,14 @@ section = ".rodata"
 address = 0x801F6DB4
 size = 0x194
 
+# The nine-value sub-state switch of the handler at 0x801FBCA4 dispatches
+# through the nine-word table at 0x801F6CBC in the leading table data.
+[[matching.section_placements]]
+function = 0x801FBCA4
+section = ".rodata"
+address = 0x801F6CBC
+size = 0x24
+
 [[game_residency]]
 caller = { disc_id = "BIN/SCENARIO/SCENA08.EMI#0", payload_sha256 = "2bd99408dffb9b0dc137160eb6b0adeafd64988e1a9fc3ea24843ad587e87466", load_address = 0x801f6c00, size = 32384 }
 supplier = { disc_id = "BIN/ETC/GAME.EMI#0", payload_sha256 = "1663ff2e78134fe15f3cae6fb4074acf14b68b79cfa02be0c7651eaf6a1728ff", load_address = 0x80195800, size = 229720 }

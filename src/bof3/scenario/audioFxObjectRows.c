@@ -58,16 +58,18 @@ void func_801C7A54(s32 arg0);
  * to 4 and raises the progress byte. Sub-state 4 returns while that published row flag
  * bit is set; otherwise it claims a slot, publishes it at D_801FEA6C and,
  * unless it reads 0xFF, seeds that row (+0 = 1, +5 = 0x13, word -0x2AA at
- * +0x64, word 0x200 at +0x6C, word 0 at +0x68 and byte 0x5A at +9), then runs
- * func_801BFE34(0x430000, 0x380000, 0x21), raises the progress byte,
+ * +0x64, word 0x200 at +0x6C, word 0 at +0x68 and byte 0x5A at +9); it then
+ * raises the progress byte before calling func_801BFE34(0x430000, 0x380000,
+ * 0x21) (the original progress store occupies the call delay slot), runs
  * func_801BE1B0(1) and advances to 5. Sub-state 5 raises the progress byte and
  * advances to 6 while that published row flag bit is clear. Sub-state 6, at
- * progress byte 5, runs func_801C7A54(0x21) and advances to 7. Sub-state 7 does
- * nothing. Sub-state 8 clears the progress byte, releases the shared selector
- * through releaseFrontendOverlay, sets scenario flag bit 3 through
- * setSharedFlagBit(D_8014686C, 8), returns the overlay to handler 0 by clearing
- * D_80146874 and the sub-state byte and clears flag bit 3 of the shared mode
- * halfword D_80146258. It takes no arguments, returns nothing, and its
+ * progress byte 5, runs func_801C7A54(0x21) and advances to 7. Sub-state 7
+ * returns. Sub-state 8 performs the release and reset: it clears the progress
+ * byte, releases the shared selector through releaseFrontendOverlay, sets
+ * scenario flag bit 3 through setSharedFlagBit(D_8014686C, 8), returns the
+ * overlay to handler 0 by clearing D_80146874 and the sub-state byte, and
+ * clears flag bit 3 of the shared mode halfword D_80146258. It takes no
+ * arguments, returns nothing, and its
  * 0x18-byte frame keeps $ra plus the $s0 that holds the 0xFF the two index tests
  * of sub-state 3 compare against.
  * Shape notes from the original bytes: sub-states 2 to 4 reproduce the object
@@ -79,24 +81,10 @@ void func_801C7A54(s32 arg0);
  * exact sibling at 0x801FC21C. The original ends sub-states 3 and 5 in one body
  * that psyq gcc merged: both write the sub-state byte from a constant register
  * and then raise the progress byte through one materialised address, so the
- * shared block is reached with that constant in $a0. The measured body keeps
- * that merge, and its extra words come from the frame recorded below.
- * @status partial
- * @match 89.14
- * @residual Saved-register pair exchanged: the measured body keeps the address
- * of the 0x74-byte table base recordTable in $s0 across the two claim calls of
- * sub-state 3, so its 0x30-byte frame saves $ra, $s0 and $s1 and the 0xFF the
- * two index tests compare against moves to $s1, while the original materialises
- * that base inline in $v1 at the sub-state 3 store group and keeps 0xFF in $s0
- * inside a 0x18-byte frame. The same live base also turns the first row store of
- * the second sub-state 3 seed into a register-based `sb $v1,0($v0)` where the
- * original keeps `lui $at,%hi` / `addu $at,$at,$v0` / `sb %lo($at)`. Logic,
- * sub-state dispatch, statement order, literals and bindings all match; the
- * other differing words are the four prologue/epilogue slots of that frame and
- * the intra-function branch targets shifted by the instructions it adds. The
- * switch-table words also stay different until the reviewed .rodata placement
- * for 0x801F6CBC is restored, which the comparator only accepts once the body
- * lays out like the original.
+ * shared block is reached with that constant in $a0.
+ * @status exact
+ * @match 100.00
+ * @residual none
  */
 void audioFxObjectRows(
     void) {
@@ -157,28 +145,33 @@ void audioFxObjectRows(
     case 3: {
       u8* progress;
       u8 object_index;
+      u32 row;
       u32 offset;
       s32 shared_half;
 
-      if ((recordTable[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
+      row = (u32)D_801FEA6C * 0x74u;
+      if ((recordTable[row] & 1u) != 0u) {
         break;
       }
 
       object_index = findFreeRecord();
       scratchpadTypeFlagsTable = object_index;
       if (object_index != 0xffu) {
-        u8* row;
+        u8* row_ptr;
 
-        row = recordTable + (u32)object_index * 0x74u;
-        row[0] = 1;
-        row[5] = 0x5f;
-        row[1] = 0;
+        row_ptr = &recordTable[(u32)object_index * 0x74u];
+        row_ptr[0] = 1;
+        row_ptr[5] = 0x5f;
+        row_ptr[1] = 0;
       }
 
       object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
-        recordTable[(u32)object_index * 0x74u] = 1u;
+        u32 row2;
+
+        row2 = (u32)object_index * 0x74u;
+        recordTable[row2] = 1u;
         frontEntryHandlerState[(u32)D_801FEA6C * 0x74u] = 0x13u;
         offset = (u32)D_801FEA6C * 0x74u;
         *(s32*)(entryOriginXTable + offset) = (s32)(s16)D_801492D8;
@@ -197,16 +190,19 @@ void audioFxObjectRows(
     case 4: {
       u8* progress;
       u8 object_index;
+      u32 row;
       u32 offset;
 
-      if ((recordTable[(u32)D_801FEA6C * 0x74u] & 1u) != 0u) {
+      row = (u32)D_801FEA6C * 0x74u;
+      if ((recordTable[row] & 1u) != 0u) {
         break;
       }
 
       object_index = findFreeRecord();
       D_801FEA6C = object_index;
       if (object_index != 0xffu) {
-        recordTable[(u32)object_index * 0x74u] = 1u;
+        row = (u32)object_index * 0x74u;
+        recordTable[row] = 1u;
         frontEntryHandlerState[(u32)D_801FEA6C * 0x74u] = 0x13u;
         offset = (u32)D_801FEA6C * 0x74u;
         *(s32*)(entryOriginXTable + offset) = -0x2aa;
