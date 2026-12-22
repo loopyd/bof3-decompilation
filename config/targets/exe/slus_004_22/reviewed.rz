@@ -37,9 +37,9 @@ f data.D_80143D48 4 @ 0x80143d48
 CC "work buffer base[2]" @ 0x80143d48
 f data.D_80145AA4 2 @ 0x80145aa4
 CC "gfx state flags" @ 0x80145aa4
-f data.D_80143F44 1 @ 0x80143f44
+f data.resetHoldCounterState 1 @ 0x80143f44
 CC "EMI-service guarded frame counter" @ 0x80143f44
-f data.D_80143EF8 4 @ 0x80143ef8
+f data.bootLoopVsyncState 4 @ 0x80143ef8
 CC "last VSync return value" @ 0x80143ef8
 f data.D_80143E6C 4 @ 0x80143e6c
 CC "absolute frame counter" @ 0x80143e6c

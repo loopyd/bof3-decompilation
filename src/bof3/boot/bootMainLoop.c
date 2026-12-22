@@ -35,23 +35,23 @@ void bootMainLoop(void) {
     rebuildBootRenderTables();
 
     if ((D_80145AA4 & 0x900) == 0x900) {
-      if (D_80143F44 == 60) {
+      if (resetHoldCounterState == 60) {
         if (isEmiLoaderReady() != 0) {
-          D_80143F44 = 0;
+          resetHoldCounterState = 0;
           shutdownAudioRuntime();
           dispatchCallbackSlots();
           installCallbackSlot(0, initMainLookupState);
         }
       } else {
-        D_80143F44++;
+        resetHoldCounterState++;
       }
     } else {
-      D_80143F44 = 0;
+      resetHoldCounterState = 0;
     }
 
     tickCallbackSlotScheduler();
     tickXaServiceMode();
-    D_80143EF8 = VSync(1);
+    bootLoopVsyncState = VSync(1);
     DrawSync(0);
     linkRenderOtPackets();
     D_80143E6C++;

@@ -7,5 +7,5 @@
  * @residual none
  */
 void captureBootVsync(void) {
-  D_80143EFC = VSync(1);
+  bootCallbackVsyncState = VSync(1);
 }

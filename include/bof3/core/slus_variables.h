@@ -23,11 +23,11 @@ extern u8* D_80143E68;
 /* @source 0x80143E6C @kind unknown */
 extern s32 D_80143E6C;
 /* @source 0x80143EF8 @kind unknown */
-extern s32 D_80143EF8;
+extern s32 bootLoopVsyncState;
 /* @source 0x80143EFC @kind unknown */
-extern s32 D_80143EFC;
+extern s32 bootCallbackVsyncState;
 /* @source 0x80143F44 @kind unknown */
-extern u8  D_80143F44;
+extern u8  resetHoldCounterState;
 
 /* Shared SLUS data referenced by reviewed core functions. */
 /* @source 0x80145AA4 @kind unknown */
