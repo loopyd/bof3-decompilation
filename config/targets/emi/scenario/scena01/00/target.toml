@@ -108,6 +108,15 @@ section = ".rodata"
 address = 0x801F70F4
 size = 0x64
 
+# runCompletionStateSeeding (0x801FCEC0) carries its twenty-five-word switch
+# table on D_80146875 in the leading table data at 0x801F715C (payload offset
+# 0x55C); the preceding four padding bytes at 0x801F7158 are not part of it.
+[[matching.section_placements]]
+function = 0x801FCEC0
+section = ".rodata"
+address = 0x801F715C
+size = 0x64
+
 # runCue205SelectorSequence (0x801FB218) carries its thirty-two-word switch
 # table on D_80146875 in the leading table data at 0x801F6F64 (payload offset
 # 0x364).

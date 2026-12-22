@@ -201,9 +201,9 @@ extern void func_801C16B8(void);
  * sibling runCompletionModeSeeding (0x801FC898) and adjusted from this span's
  * own bytes, including its separate sub-state 5 pointer pair and its shared
  * scripted-motion and selector-context tails.
- * @status partial
- * @match 88.48
- * @residual 215/243 instructions (964 vs 972 bytes); first mismatch is the jump-table address because the .rodata placement is held out for this shape probe; the sole body difference is the sub-state 0xD branch layout, where the shared D_80146254 check compiles as bne to the shared check block with the 2 arm inline instead of the original beq to the 2 arm with the check block falling through to the epilogue jump. */
+ * @status exact
+ * @match 100.00
+ * @residual none */
 void runCompletionStateSeeding(void) {
   switch (D_80146875) {
   case 0: {
@@ -243,20 +243,22 @@ void runCompletionStateSeeding(void) {
       D_80146875 = 0x17;
     }
     break;
-  case 0x17: {
-    if (D_80146254 == 2) {
+  case 0x17:
+    switch (D_80146254) {
+    case 2:
       D_80146866 = 8;
       D_80146875 = 0x18;
       resolveFrontSelection(0xA, 0x500000, 0x50000, 0x88);
       activateFrontendSelection(7, 0x64, 8);
-    } else if (D_80146254 == 3) {
+      break;
+    case 3:
       D_80146866 = 8;
       D_80146875 = 0x18;
       resolveFrontSelection(0xA, 0x510000, 0x80000, 0x89);
       activateFrontendSelection(7, 0x64, 8);
+      break;
     }
     break;
-  }
   case 0x18:
     if (g_ScenarioProgress != 1) {
       break;
@@ -345,16 +347,19 @@ void runCompletionStateSeeding(void) {
     }
     break;
   case 0xD:
-    if (D_80146254 == 2) {
+    switch (D_80146254) {
+    case 2:
       D_80146866 = 8;
       D_80146875 = 0x18;
       resolveFrontSelection(0xA, 0x500000, 0x50000, 0x88);
       activateFrontendSelection(7, 0x64, 8);
-    } else if (D_80146254 == 3) {
+      break;
+    case 3:
       D_80146866 = 8;
       D_80146875 = 0x18;
       resolveFrontSelection(0xA, 0x510000, 0x80000, 0x89);
       activateFrontendSelection(7, 0x64, 8);
+      break;
     }
     break;
   }
