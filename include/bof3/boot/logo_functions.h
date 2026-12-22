@@ -13,7 +13,6 @@ void rampCdMixDown(void);
 s32  bootPumpStreamFrame(void);
 void bootShutdownStream(void);
 void playCapcomStream(void);
-void func_801CEEF4(void);
 void flipStreamBuffer(void);
 
 /* Uncatalogued functions inside the LOGO.EXE image called by the stream

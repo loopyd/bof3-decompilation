@@ -9,14 +9,14 @@ extern u_long capcomStrLba;
  * CAPCOM30.STR stream, polls for skip or completion, then shuts the video
  * branch down. This support-file lift is proposed to share the identity of
  * playCapcomStream at 0x801CEDFC by body match, not a proven exactness: the
- * bodies agree through the stream probe, it spells the pad-stop call with the
- * canonical SDK name PadStop() and adds the slot-table return type, but the
- * normalized binary carries padding at that address so native comparison cannot
- * confirm it. Its LOGO.EXE calls are not native SLUS code.
+ * bodies agree through the stream probe and both call PadStop via distinct
+ * image-local addresses (LOGO 0x801CEEF4 vs SLUS 0x801746E0); original LOGO
+ * startup jumps to playCapcomStream. This lift adds the slot-table return type;
+ * its LOGO.EXE calls are not native SLUS code; SLUS is a support-only proposal over padding with unverified result and ABI and no native confirmation.
  * @source 0x801CEDFC
  * @status partial
  * @match unavailable
- * @residual proposed identity by body match with the sibling playCapcomStream lift; native size inference is unavailable at 0x801CEDFC because the normalized binary carries padding there, so the claim records a proposal rather than proven exactness; the PadStop() versus func_801CEEF4() call difference remains unresolved raw-name debt.
+ * @residual proposed identity by body match with the sibling playCapcomStream lift; native size inference is unavailable at 0x801CEDFC because the normalized binary carries padding there, so the claim records a proposal rather than proven exactness; both call PadStop via distinct image-local addresses (LOGO 0x801CEEF4 versus SLUS 0x801746E0), the original LOGO startup jumps to playCapcomStream, and this support-only proposal over padding keeps unverified result and ABI.
  */
 const SlotTableEntry* slot_table_logo_str(void) {
   volatile u8 scratch[0x18];

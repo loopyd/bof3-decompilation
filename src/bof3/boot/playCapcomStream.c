@@ -27,6 +27,6 @@ void playCapcomStream(void) {
   } while (stream_finished == 0);
   bootShutdownStream();
   StopCallback();
-  func_801CEEF4();
+  PadStop();
   SetDispMask(0);
 }
