@@ -1182,13 +1182,16 @@ void adjustPairedValuesMask(void);
 void stepWorldPositionTarget(void);
 void runFrontWorkServices(void);
 void initializeWorkRouteSteps(void);
+void initializePartyWorkRecords(void); /* @source 0x801BF448 @kind function */
 s32  stateRoutesInitializeTint(void);
 void updateWorkRecords(void);
 void applyRemapRequest(u8 arg0);
 u8   advanceWorkRecordStages(void);
 void updateSelectedWorkPosition(void);
 void advanceWorkRecordsSequence(void);
+void resetPartyWorkRecords(void); /* @source 0x801BFB34 @kind function */
 u8   checkWorkRecordReadiness(void);
+void updateActiveRecordCounts(void); /* @source 0x801C2018 @kind function */
 u8   findModeFreeSlot(u8 mode);
 void updateWorkRouteIndex(u8 arg_a, u8 arg_b, u8 arg_c);
 /* @behavior tests the 16.16 x/y position handed in by stateProjectWorkOffset against

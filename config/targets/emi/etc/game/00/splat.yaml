@@ -1842,7 +1842,7 @@ segments:
     - '@behavior: Walks the D_80146254 work records, advancing the tint and palette transition stages through offsetTintChannels, raiseWorkTintChannels and the palette row copy, and reports 1 only when every record reached step 2.'
   - - 171080
     - asm
-    - func_801BF448
+    - initializePartyWorkRecords
   - - 171432
     - asm
     - func_801BF5A8
@@ -1863,7 +1863,7 @@ segments:
     - '@behavior: Publishes every active work record at publishedWorkRecordState and the scratch work pointer and runs advanceFrontWorkSequence for each.'
   - - 172852
     - asm
-    - func_801BFB34
+    - resetPartyWorkRecords
   - - 173620
     - asm
     - func_801BFE34
@@ -1953,7 +1953,7 @@ segments:
     - '@behavior: for each of the eight stride-8 front-end record slots whose kind byte at localSlotKindTable equals arg0 and whose flags byte at localSlotFlagsTable is nonzero, counts the active records at D_801455C8/fairyRecordKindTable owned by that slot (owning slot byte == slot + 1) and, when no record claims the slot, increments that slot counter word at D_801457AC.'
   - - 182296
     - asm
-    - func_801C2018
+    - updateActiveRecordCounts
   - - 183000
     - asm
     - func_801C22D8
