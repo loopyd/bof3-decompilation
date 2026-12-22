@@ -31,7 +31,7 @@ void selectCellWorkSequence(void) {
     u32 seed;
     u32 flag;
 
-    seed = D_80143F10;
+    seed = selectionContextSeedState;
     offset = 0;
   search_seed:
     if (FIELD_REF(const u16, seedResourceTable, offset) == seed) {

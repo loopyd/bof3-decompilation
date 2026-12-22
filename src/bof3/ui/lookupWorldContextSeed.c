@@ -3,7 +3,7 @@
 /*
  * @behavior Looks up the pending world id D_80143F00 in the ten packed 16-bit
  * id pairs at 0x801CD224 (key at +0, mapped id at +2, 4-byte stride) and, on the
- * first hit, stores that pair's mapped id into the context seed D_80143F10; an
+ * first hit, stores that pair's mapped id into the context seed selectionContextSeedState; an
  * id that matches no pair leaves the context seed unchanged.
  * @source 0x801B6418
  * @status exact
@@ -24,7 +24,7 @@ void lookupWorldContextSeed(void)
     world_id = D_80143F00;
     for (i = 0; i < 10; i++) {
         if (world_id == worldContextSeedTable[i].world_id) {
-            D_80143F10 = worldContextSeedTable[i].context_seed;
+            selectionContextSeedState = worldContextSeedTable[i].context_seed;
             break;
         }
     }

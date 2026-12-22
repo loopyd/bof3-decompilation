@@ -21,7 +21,7 @@ typedef struct Area12114WorkRecord {
 extern Area12114WorkRecord* scratchpadWorkRecord;
 
 extern u8  seedResourceTable[];
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 
 void selectActiveWorkSequence(u32 resource); /* @source 0x8014D6B8 */
 
@@ -58,7 +58,7 @@ void requestResourceInteraction(void) {
   work->unk_07 = work->state;
 
   if (scratchpadWorkRecord->state == 1) {
-    value = D_80143F10;
+    value = selectionContextSeedState;
     offset = 0;
   search:
     if (FIELD_REF(u16, seedResourceTable, offset) == value) {

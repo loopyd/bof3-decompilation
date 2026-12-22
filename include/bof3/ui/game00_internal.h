@@ -584,16 +584,16 @@ extern u16 GAME_FRONT_PAD_STATE;
 extern u16 panelGateMaskState;
 /* @behavior context selection seed passed to entry-0 ctx init */
 /* @source 0x80143F10 @kind unknown */
-extern volatile u16 D_80143F10;
+extern volatile u16 selectionContextSeedState;
 /* @behavior context bundle word A — world/route identifier */
 /* @source 0x80143F14 @kind unknown */
-extern volatile u32 D_80143F14;
+extern volatile u32 selectionContextXState;
 /* @behavior context bundle word B — secondary selector data */
 /* @source 0x80143F18 @kind unknown */
-extern volatile u32 D_80143F18;
+extern volatile u32 selectionContextYState;
 /* @behavior context kind byte — dispatch type discriminator */
 /* @source 0x80143F1C @kind unknown */
-extern volatile u8 D_80143F1C;
+extern volatile u8 selectionContextKindState;
 /* @behavior pending request kind — selects next front operation */
 /* @source 0x80143F1D @kind unknown */
 extern volatile u8 D_80143F1D;
@@ -1222,7 +1222,7 @@ void publishFrontendRequest(u8 kind, u32 context_a, u32 context_b);
 void waitTransition(u32 arg0);
 void func_801A0048(s16 a, s16 b);
 /* @behavior searches the eleven u16 context seeds of acceptedContextSeedTable for the current
- * context seed D_80143F10, storing pending request kind 0xB on a hit and 1
+ * context seed selectionContextSeedState, storing pending request kind 0xB on a hit and 1
  * after the search is exhausted.
  * @source 0x801A02E8
  */

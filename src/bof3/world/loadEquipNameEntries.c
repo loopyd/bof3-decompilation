@@ -49,7 +49,7 @@ void loadEquipNameEntries(void) {
     if (code == 0xA1) {
       for (index = 0; index < 9; index++) {
         offset = index * 32;
-        if (D_80143F10 == *(u16*)((u8*)cameraDrawSteps + offset)) {
+        if (selectionContextSeedState == *(u16*)((u8*)cameraDrawSteps + offset)) {
           break;
         }
       }

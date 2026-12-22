@@ -3,7 +3,7 @@
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
 extern u16 D_80143B90;
 extern u8 D_80143BB0;
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 
 /* Local seed at 0x801F3404: writes 0xA0 and 0x50 to the work halfwords. */
 void stateSeedWorkDefaults(void);
@@ -40,7 +40,7 @@ void stateResetWorkMismatch(
   if (D_80143B90 != 1) {
     record = scratchpadWorkPointer;
     if (record[0x0B] != record[0x07] || D_80143BB0 == 5 ||
-        (record[0x0B] == 1 && FIELD_REF(u32, record, 0x18) != D_80143F10)) {
+        (record[0x0B] == 1 && FIELD_REF(u32, record, 0x18) != selectionContextSeedState)) {
       scratchpadWorkPointer[0x48] = 2;
       scratchpadWorkPointer[0x09] = 8;
       scratchpadWorkPointer[0x01] = 4;

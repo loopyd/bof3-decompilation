@@ -98,7 +98,7 @@ extern u8 D_80143BB0;
 /* @source 0x80143E6C @kind unknown */
 extern u32 D_80143E6C;
 /* @source 0x80143F10 @kind unknown */
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 /* @source 0x80143FC8 @kind bss */
 extern World00Area016Record recordTable[];
 /* @source 0x801448EB @kind unknown */

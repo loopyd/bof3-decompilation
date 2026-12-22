@@ -9,7 +9,7 @@ extern u8* scratchpadWorkRecord; /* @source 0x1F800044 @kind unknown */
 
 /* Shared main-executable context seed this overlay's resource table is keyed
  * by; its generated auto-symbol row covers the address. */
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 
 /* Local resource table at 0x801F5900: four-byte rows of a 16-bit key followed
  * by the row's resource id, so the companion byte sits at 0x801F5902. Both
@@ -65,7 +65,7 @@ void snapshotResourceKeyArm(
   work[0x07] = work[0x0B];
 
   if (scratchpadWorkRecord[0x0B] == 1) {
-    value = D_80143F10;
+    value = selectionContextSeedState;
     offset = 0;
   search:
     row = offset;

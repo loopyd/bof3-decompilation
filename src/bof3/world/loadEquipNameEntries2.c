@@ -10,7 +10,7 @@ extern s16 sharedScrollYState; /* @source 0x80145ECA */
 
 /* Shared key halfword compared against the first halfword of each stride-0x20
  * record in the table at 0x801F5338. */
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 
 /* Stride-0x20 record table of this target's trailing data blob and the signed
  * column byte selecting one halfword of the matched record. */
@@ -95,7 +95,7 @@ void loadEquipNameEntries(void) {
     if (code == 0xA1) {
       for (index = 0; index < 7; index++) {
         offset = index * 32;
-        if (D_80143F10 == *(u16*)((u8*)D_801F5338 + offset)) {
+        if (selectionContextSeedState == *(u16*)((u8*)D_801F5338 + offset)) {
           break;
         }
       }

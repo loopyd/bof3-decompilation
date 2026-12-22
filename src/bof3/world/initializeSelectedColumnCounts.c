@@ -1,11 +1,11 @@
 #include "bof3/world/area03004_internal.h"
 
-extern u8 D_80143F1C; /* @source 0x80143F1C @kind unknown */
+extern u8 selectionContextKindState; /* @source 0x80143F1C @kind unknown */
 extern u8 workCountsSelectorColumn[]; /* @source 0x801E2DF4 @kind table */
 
 /*
  * @source 0x801DE1C0
- * @behavior Walks 23 count-table columns selected by D_80143F1C,
+ * @behavior Walks 23 count-table columns selected by selectionContextKindState,
  * initializes consecutive work records, seeds their halfword 0x90
  * amounts from rand(), derives halfwords 0x8C/0x8E, optionally
  * increments the seeded amount, and clears work bytes 1-4 and 0x5C.
@@ -41,7 +41,7 @@ void initializeSelectedColumnCounts(void) {
   recordIndex = 0;
   for (; column < 0x17; column++) {
     amountWork = workCountsSelectorColumn;
-    pendingAmount = D_80143F1C;
+    pendingAmount = selectionContextKindState;
     amountLimit = pendingAmount << 1;
     amountLimit += pendingAmount;
     amountLimit <<= 3;

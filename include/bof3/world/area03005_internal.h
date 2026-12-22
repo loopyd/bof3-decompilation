@@ -27,7 +27,7 @@ void enterFrontendModePhase(void); /* @source 0x800F50B4 */
 void restartPhaseOnGate(void); /* @source 0x800F510C */
 
 /* Companion record scan called by enterFrontendModePhase (jal at 0x800F50D8): walks the
- * 10-byte record at D_801E3134 + 10 * D_80143F1C and returns the first index
+ * 10-byte record at D_801E3134 + 10 * selectionContextKindState and returns the first index
  * holding 0xFF, or 10 when the record is full. Boundary is still unreviewed
  * Splat assembly; the u8 result follows the callee's `andi $v0, $a1, 0xFF`. */
 u8 func_800F66D4(void); /* @source 0x800F66D4 */

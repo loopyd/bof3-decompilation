@@ -13,7 +13,7 @@ extern u8 uiMode; /* @source 0x801448EB @kind data */
 extern u8 fairySlotIndexState; /* @source 0x801448ED @kind data */
 
 /* Shared context seed compared with the local action table. */
-extern u16 D_80143F10; /* @source 0x80143F10 @kind data */
+extern u16 selectionContextSeedState; /* @source 0x80143F10 @kind data */
 
 /* Local four-entry halfword action table at 0x801F67BC. */
 extern u16 D_801F67BC[]; /* @source 0x801F67BC @kind table */
@@ -45,7 +45,7 @@ void dispatchEntryMode(void) {
   case 0:
     startFrontendSession();
     for (index = 0; index < 4; index++) {
-      if (D_80143F10 == D_801F67BC[index]) {
+      if (selectionContextSeedState == D_801F67BC[index]) {
         break;
       }
     }

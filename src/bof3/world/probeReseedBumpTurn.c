@@ -5,13 +5,13 @@ extern u8* scratchpadWorkRecord;
 /* @source 0x80143F02 @kind unknown */
 extern u8 D_80143F02;
 /* @source 0x80143F10 @kind unknown */
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 /* @source 0x80143F14 @kind unknown */
-extern u32 D_80143F14;
+extern u32 selectionContextXState;
 /* @source 0x80143F18 @kind unknown */
-extern u32 D_80143F18;
+extern u32 selectionContextYState;
 /* @source 0x80143F1C @kind unknown */
-extern u8 D_80143F1C;
+extern u8 selectionContextKindState;
 /* @source 0x80143F1D @kind unknown */
 extern u8 D_80143F1D;
 /* @source 0x80143F1E @kind unknown */
@@ -75,7 +75,7 @@ void probeReseedBumpTurn(
   if (D_80143F02 & 1u) {
     if ((u8)readMapCellCode(*(s16*)(scratchpadWorkRecord + 0x36),
                           *(s16*)(scratchpadWorkRecord + 0x3A)) == 0xAF) {
-      resolveFrontSelection(D_80143F10, D_80143F14, D_80143F18, D_80143F1C);
+      resolveFrontSelection(selectionContextSeedState, selectionContextXState, selectionContextYState, selectionContextKindState);
       D_80143F1E = 0;
       D_80143F1D = 0xC;
       return;

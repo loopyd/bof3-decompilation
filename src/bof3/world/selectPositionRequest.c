@@ -3,7 +3,7 @@
 /* @source 0x801448EC @kind unknown */
 extern u8 fairyProgress[];
 /* @source 0x80143F10 @kind unknown */
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 /* @source 0x80146870 @kind unknown */
 extern s8 scenarioState;
 /* @source 0x801F51BC @kind unknown */
@@ -84,7 +84,7 @@ void selectPositionRequest(void) {
     if (code == 0xA1) {
       for (index = 0; index < 0xB; index++) {
         offset = index * 32;
-        if (D_80143F10 == *(u16*)((u8*)D_801F51BC + offset)) {
+        if (selectionContextSeedState == *(u16*)((u8*)D_801F51BC + offset)) {
           break;
         }
       }

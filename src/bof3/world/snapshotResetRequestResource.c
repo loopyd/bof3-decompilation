@@ -1,7 +1,7 @@
 #include "bof3/bof3.h"
 
 extern u8* scratchpadWorkPointer; /* @source 0x1F800044 @kind data */
-extern u16 D_80143F10;
+extern u16 selectionContextSeedState;
 extern u16 D_801F4D7C[];
 extern u8 D_801F4D7E[];
 
@@ -48,7 +48,7 @@ void snapshotResetRequestResource(
   record = scratchpadWorkPointer;
   record[0x07] = record[0x0B];
   if (scratchpadWorkPointer[0x0B] == 1) {
-    seed = D_80143F10;
+    seed = selectionContextSeedState;
     offset = 0;
   search:
     if (seed == FIELD_REF(u16, D_801F4D7C, offset)) {

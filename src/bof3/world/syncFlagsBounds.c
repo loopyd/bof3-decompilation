@@ -3,7 +3,7 @@
 extern u8* D_1F800044; /* @source 0x1F800044 @kind data */
 extern u8 D_80143BB0; /* @source 0x80143BB0 @kind unknown */
 extern u16 D_80143F00; /* @source 0x80143F00 @kind unknown */
-extern u16 D_80143F10; /* @source 0x80143F10 @kind unknown */
+extern u16 selectionContextSeedState; /* @source 0x80143F10 @kind unknown */
 extern u8 D_80144ED0[]; /* @source 0x80144ED0 @kind unknown */
 extern u8 partyWorkRecordTable[]; /* @source 0x80145E90 @kind table */
 extern u8* publishedWorkRecordState; /* @source 0x80146250 @kind data */
@@ -24,7 +24,7 @@ u8 queryPositionBounds(u8 index);
 
 /* @source 0x801F2DCC
  * @behavior Per-frame work-record sync for this area. When D_80143BB0 holds 5
- *           and the context seeds D_80143F00 and D_80143F10 differ, it only
+ *           and the context seeds D_80143F00 and selectionContextSeedState differ, it only
  *           runs the target-local flag transition
  *           transitionSharedFlags, which clears
  *           bit 2 and sets bit 3 of the shared flag bank 0x80144F28, and
@@ -72,7 +72,7 @@ void syncFlagsBounds(void) {
   u8 bounds;
   u8 kind;
 
-  if (D_80143BB0 == 5 && D_80143F00 != D_80143F10) {
+  if (D_80143BB0 == 5 && D_80143F00 != selectionContextSeedState) {
     transitionSharedFlags();
     return;
   }

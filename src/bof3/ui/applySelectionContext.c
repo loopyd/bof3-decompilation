@@ -19,11 +19,11 @@ void applySelectionContext(void) {
   u8  request_kind;
   s32 pending_world;
 
-  context_seed = D_80143F10;
-  context_a = D_80143F14;
+  context_seed = selectionContextSeedState;
+  context_a = selectionContextXState;
   world_flags = D_8014625A;
-  context_b = D_80143F18;
-  context_kind = D_80143F1C;
+  context_b = selectionContextYState;
+  context_kind = selectionContextKindState;
   D_8014625A = world_flags & 0xfff7u;
   func_8019FAA0(context_seed, context_a, context_b, context_kind);
 

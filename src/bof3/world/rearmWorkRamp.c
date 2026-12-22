@@ -21,7 +21,7 @@ void rearmWorkRamp(void) {
   if (D_80143B90 != 1) {
     scratch = scratchpadWorkPointer;
     if (scratch->unk_0b != scratch->unk_04[3] || D_80143BB0 == 5 ||
-        (scratch->unk_0b == 1 && scratch->unk_18 != D_80143F10)) {
+        (scratch->unk_0b == 1 && scratch->unk_18 != selectionContextSeedState)) {
       scratchpadWorkPointer->unk_48 = 2;
       scratchpadWorkPointer->unk_04[5] = 8;
       scratchpadWorkPointer->mode = 4;

@@ -845,7 +845,7 @@ segments:
     - c
     - resolveFrontSelection
     - '@source: src/bof3/ui/resolveFrontSelection.c'
-    - '@behavior: copies the active front selection/context into the shared cells D_80143F10 (seed), D_80143F14/D_80143F18 (the two 16.16 context words) and D_80143F1C (kind), refreshes the pending request kind for that seed through refreshPendingRequestKind, resolves the request through selectFlaggedRowValue with the context words taken as whole units and the stored seed, then sets the front-end phase byte D_80143BB0 to 5.'
+    - '@behavior: copies the active front selection/context into the shared cells selectionContextSeedState (seed), selectionContextXState/selectionContextYState (the two 16.16 context words) and selectionContextKindState (kind), refreshes the pending request kind for that seed through refreshPendingRequestKind, resolves the request through selectFlaggedRowValue with the context words taken as whole units and the stored seed, then sets the front-end phase byte D_80143BB0 to 5.'
   - - 41632
     - asm
     - func_8019FAA0
@@ -861,7 +861,7 @@ segments:
     - c
     - refreshPendingRequestKind
     - '@source: src/bof3/ui/refreshPendingRequestKind.c'
-    - '@behavior: searches the eleven u16 context-seed entries of acceptedContextSeedTable for the current context seed D_80143F10 and stores the pending request kind in D_80143F1D: 11 (0xB) on a hit, otherwise 1 after the table is exhausted.'
+    - '@behavior: searches the eleven u16 context-seed entries of acceptedContextSeedTable for the current context seed selectionContextSeedState and stores the pending request kind in D_80143F1D: 11 (0xB) on a hit, otherwise 1 after the table is exhausted.'
   - - 43848
     - c
     - queryWorldBoxKind
@@ -1485,7 +1485,7 @@ segments:
     - c
     - lookupWorldContextSeed
     - '@source: src/bof3/ui/lookupWorldContextSeed.c'
-    - '@behavior: Searches the ten packed 16-bit id pairs at 0x801CD224 (key at +0, mapped id at +2, 4-byte stride) for the pair whose key equals the pending world id D_80143F00 and, on the first hit, stores the paired mapped id into the context seed D_80143F10.'
+    - '@behavior: Searches the ten packed 16-bit id pairs at 0x801CD224 (key at +0, mapped id at +2, 4-byte stride) for the pair whose key equals the pending world id D_80143F00 and, on the first hit, stores the paired mapped id into the context seed selectionContextSeedState.'
   - - 134256
     - asm
     - func_801B6470

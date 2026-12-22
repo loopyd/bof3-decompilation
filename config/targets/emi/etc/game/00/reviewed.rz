@@ -22,13 +22,13 @@ f+ data.D_80143F02 1 @ 0x80143f02
 CC "request flags" @ 0x80143f02
 f+ data.D_80143F1D 1 @ 0x80143f1d
 CC "request kind" @ 0x80143f1d
-f+ data.D_80143F10 2 @ 0x80143f10
+f+ data.selectionContextSeedState 2 @ 0x80143f10
 CC "context seed" @ 0x80143f10
-f+ data.D_80143F14 4 @ 0x80143f14
+f+ data.selectionContextXState 4 @ 0x80143f14
 CC "context a" @ 0x80143f14
-f+ data.D_80143F18 4 @ 0x80143f18
+f+ data.selectionContextYState 4 @ 0x80143f18
 CC "context b" @ 0x80143f18
-f+ data.D_80143F1C 1 @ 0x80143f1c
+f+ data.selectionContextKindState 1 @ 0x80143f1c
 CC "context kind" @ 0x80143f1c
 f+ data.D_80143F00 2 @ 0x80143f00
 CC "pending world ID" @ 0x80143f00
