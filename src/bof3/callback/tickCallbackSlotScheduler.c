@@ -2,7 +2,7 @@
 
 /* @source 0x80143D40 @kind bss */
 extern GameCallbackSlot* volatile gameCallbackSlotCursor;
-extern GameCallbackSlot           D_80143B40[4];
+extern GameCallbackSlot           gameCallbackSlotTable[4];
 
 /* @behavior walks the EXE callback slot table, opens ready threads, decrements
  * yield timers, and switches into any thread whose slot reached dispatch state.
@@ -19,7 +19,7 @@ void tickCallbackSlotScheduler(void) {
   s32               state;
   u16               idle;
 
-  gameCallbackSlotCursor = D_80143B40;
+  gameCallbackSlotCursor = gameCallbackSlotTable;
   idle = GAME_CALLBACK_SLOT_STATE_IDLE;
 
   do {
@@ -55,5 +55,5 @@ void tickCallbackSlotScheduler(void) {
 
     next_slot = gameCallbackSlotCursor + 1;
     gameCallbackSlotCursor = next_slot;
-  } while (next_slot < D_80143B40 + 4);
+  } while (next_slot < gameCallbackSlotTable + 4);
 }

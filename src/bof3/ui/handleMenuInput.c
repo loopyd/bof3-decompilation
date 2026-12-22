@@ -9,7 +9,7 @@
  * @residual none
  */
 void handleMenuInput(void) {
-  if (D_80143B40 == 0u) {
+  if (gameCallbackSlotTable == 0u) {
     GAME_FRONT_STATE = 0u;
     return;
   }
@@ -26,7 +26,7 @@ void handleMenuInput(void) {
     setFrontLocalMode(4);
 
     sel = GAME_FRONT_SELECTION;
-    bank = *(u16*)&D_80143F20;
+    bank = *(u16*)&frontCueLevelState;
     triggerFrontendSelectionCue(sel, bank, 8);
     GAME_FRONT_STATE = GAME_FRONT_STATE + 1u;
   }

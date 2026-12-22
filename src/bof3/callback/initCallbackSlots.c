@@ -1,6 +1,6 @@
 #include "bof3/core/slus_internal.h"
 
-extern volatile GameCallbackSlot D_80143B40[4];
+extern volatile GameCallbackSlot gameCallbackSlotTable[4];
 
 /* @behavior clears each of the four EXE callback slots and gives it a private
  * thread context 0xC0 bytes above the base word read at fixed address 0x110, a
@@ -21,12 +21,12 @@ void initCallbackSlots(void) {
   context_anchor = (u32*)0x100;
 
   for (i = 0; i < 4; i++) {
-    D_80143B40[i].state = GAME_CALLBACK_SLOT_STATE_EMPTY;
+    gameCallbackSlotTable[i].state = GAME_CALLBACK_SLOT_STATE_EMPTY;
     context_base = context_anchor[4];
     context_offset = i * 0xC0 + 0xC0;
-    D_80143B40[i].unk_0c = context_base + context_offset;
-    context = D_80143B40[i].unk_0c;
-    D_80143B40[i].open_arg = (i + 1) * 0x200 + 0x801FF400;
+    gameCallbackSlotTable[i].unk_0c = context_base + context_offset;
+    context = gameCallbackSlotTable[i].unk_0c;
+    gameCallbackSlotTable[i].open_arg = (i + 1) * 0x200 + 0x801FF400;
     *(u32*)(context + 0x94) = 0x40000404;
   }
 }

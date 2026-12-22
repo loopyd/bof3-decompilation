@@ -11,7 +11,7 @@ void preDispatchGate(void) {
   /* The original keeps &GAME_FRONT_INPUT_GATE in s0 and reaches the nearby
    * front-state fields as negative byte offsets off that single base, not as
    * standalone globals:
-   *   D_80143B40       (0x80143B40) = lhu -0xF3(s0)
+   *   gameCallbackSlotTable       (0x80143B40) = lhu -0xF3(s0)
    *   GAME_FRONT_STATE (0x80143C10) = lhu/sh -0x23(s0)
    *   GAME_FRONT_TIMER (0x80143C20) = sh -0x13(s0)
    * EFFECT_BUSY, PAD_STATE and GAME_FRONT_POPUP_STATE each use a separate

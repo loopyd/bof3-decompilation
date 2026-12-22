@@ -2,7 +2,7 @@
 
 /* @source 0x80143D40 @kind bss */
 extern volatile GameCallbackSlot* gameCallbackSlotCursor;
-extern GameCallbackSlot           D_80143B40;
+extern GameCallbackSlot           gameCallbackSlotTable;
 
 extern void closeCallbackSlot(int slot_index);
 
@@ -19,8 +19,8 @@ void dispatchCallbackSlots(void) {
   s32                        slot_index;
 
   slot_index = 0;
-  gameCallbackSlotCursor = &D_80143B40;
-  slot_end = &D_80143B40 + 4;
+  gameCallbackSlotCursor = &gameCallbackSlotTable;
+  slot_end = &gameCallbackSlotTable + 4;
 
   do {
     if (gameCallbackSlotCursor->state != GAME_CALLBACK_SLOT_STATE_EMPTY) {

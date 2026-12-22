@@ -2,7 +2,7 @@
 
 
 extern GameCallbackEntry D_80143B44;
-extern u16               D_80143B40;
+extern u16               gameCallbackSlotTable;
 
 /* @behavior stores one callback entrypoint in the requested slot and marks it ready
  * for thread open state `2`.
@@ -15,6 +15,6 @@ void installCallbackSlot(int slot_index, GameCallbackEntry callback) {
   int slot_offset = slot_index << 7;
 
   *(volatile GameCallbackEntry*)((u8*)&D_80143B44 + slot_offset) = callback;
-  *(volatile u16*)((u8*)&D_80143B40 + slot_offset) =
+  *(volatile u16*)((u8*)&gameCallbackSlotTable + slot_offset) =
       GAME_CALLBACK_SLOT_STATE_OPEN;
 }

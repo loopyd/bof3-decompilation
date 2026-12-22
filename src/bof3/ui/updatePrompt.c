@@ -8,7 +8,7 @@
  * @residual none
  */
 void updatePrompt(void) {
-  if (D_80143B40 == 0u) {
+  if (gameCallbackSlotTable == 0u) {
     D_80145024 = 0xffu;
     GAME_FRONT_STATE = 0u;
   } else {

@@ -50,9 +50,9 @@ extern u8           GAME_FRONT_SELECTION;
 /* @source 0x80145988 @kind unknown */
 extern u8           GAME_FRONT_PALETTE_STAGE_SERIAL;
 /* @source 0x80143B40 @kind unknown */
-extern volatile u16 D_80143B40;
+extern volatile u16 gameCallbackSlotTable;
 /* @source 0x80143F20 @kind unknown */
-extern volatile u16 D_80143F20;
+extern volatile u16 frontCueLevelState;
 /* @source 0x80144FC0 @kind unknown */
 extern volatile u8  D_80144FC0;
 /* @source 0x80144FC1 @kind unknown */
