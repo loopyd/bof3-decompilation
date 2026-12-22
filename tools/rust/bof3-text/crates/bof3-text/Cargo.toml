@@ -1,0 +1,17 @@
+[package]
+name = "bof3-text"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Source-bound BOF3 text analysis, search, editing and verification"
+
+[dependencies]
+bof3-textures = { path = "../../../bof3-textures/crates/bof3-textures" }
+serde.workspace = true
+serde_json.workspace = true
+unicode-script = "0.5.8"
+whatlang = "0.18.0"
+
+[lints]
+workspace = true

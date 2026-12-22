@@ -1,0 +1,23 @@
+[package]
+name = "bof3-text-capi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Caller-owned C interface for BOF3 text"
+
+[lib]
+name = "bof3text"
+crate-type = ["staticlib"]
+
+[dependencies]
+bof3-text.workspace = true
+serde_json.workspace = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unnameable_types = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"

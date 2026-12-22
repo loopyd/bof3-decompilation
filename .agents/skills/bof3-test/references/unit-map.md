@@ -7,11 +7,11 @@ Counts describe this inventory, not pytest case totals.
 Contents: [analysis](#analysis-8---harnessanalysis),
 [application](#application-1---common-file-and-index-safety),
 [build](#build-8---harnessbuild), [cleanup](#cleanup-3---harnesscleanup),
-[commands](#commands-11---harnesscommands),
+[commands](#commands-16---harnesscommands),
 [decomp](#decomp-2---harnessdecomp), [domain](#domain-10---harnessdomain),
 [emi](#emi-2---harnessemi), [macros](#macros-3---harnessmacros),
 [naming](#naming-2---harnessnaming), [perf](#perf-2---cross-cutting-performance-budgets),
-[skills](#skills-5---skillagent-contracts--workflow-moderation),
+[skills](#skills-6---skillagent-contracts--workflow-moderation),
 [text](#text-1---text-harness-integration),
 [toolchain](#toolchain-9---harnesstoolchain--mediaaudio),
 [types](#types-2---harnesstypes), [fixtures](#shared-fixtures-keep-at-toolspythontests).
@@ -59,14 +59,20 @@ Run: `just check-unit cleanup`
 Deletion tests use temporary repositories. Public dry runs must preserve files,
 Git state and worktree registrations without creating import caches or locks.
 
-## commands (11) - harness.commands
+## commands (16) - harness.commands
 
 Run: `just check-unit commands`
 
+- `commands/test_agent_persistence_tightening.py`
+- `commands/test_command_framework.py`
 - `commands/test_context_output.py`
 - `commands/test_doctor.py`
 - `commands/test_harness_dry.py`
+- `commands/test_json_pipe.py`
+- `commands/test_logging_flags.py`
 - `commands/test_managed_process.py`
+- `commands/test_migrated_commands.py`
+- `commands/test_pages_assets.py`
 - `commands/test_plans.py`
 - `commands/test_runtime.py`
 - `commands/test_scratchpad.py`
@@ -125,11 +131,12 @@ Run: `just check-unit perf`
 - `perf/test_p1_perf_budgets.py`
 - `perf/test_p2_performance.py`
 
-## skills (5) - skill/agent contracts + workflow moderation
+## skills (6) - skill/agent contracts + workflow moderation
 
 Run: `just check-unit skills`
 
 - `skills/test_bof3_cleanup_agent.py`
+- `skills/test_bof3_harness_skill.py`
 - `skills/test_github_moderation_workflow.py`
 - `skills/test_naming_header_context.py`
 - `skills/test_naming_lane_context.py`
@@ -166,5 +173,4 @@ Run: `just check-unit types`
 
 `native_result_fixture.py`, `fixtures/`
 
-Total: 67 test files across 15 units. Inventory from
-`tools/python/tests/*/test_*.py`; count files, not collected cases.
+Check current unit membership against `tools/python/tests/*/test_*.py`. Count test files separately from collected cases.

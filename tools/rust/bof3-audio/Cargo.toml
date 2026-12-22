@@ -1,18 +1,20 @@
-[package]
-name = "bof3-audio"
-version = "0.1.0"
-edition = "2021"
-rust-version = "1.88"
-license = "MIT"
-description = "BOF3 audio preservation, interchange, and runtime tools"
+[workspace]
+members = [
+    "crates/bof3-audio",
+    "crates/bof3-audio-cli",
+    "crates/bof3-audio-capi",
+]
+resolver = "3"
 
-[dependencies]
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+
+[workspace.dependencies]
 emi-ex-v2 = { path = "../emi-ex" }
-oxideav-core = "=0.1.36"
 oxideav-mp3 = "=0.1.3"
-oxideav-vorbis = "=0.0.12"
-roxmltree = "=0.21.1"
-rustysynth = "=1.3.6"
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.150"
 
@@ -20,3 +22,10 @@ serde_json = "=1.0.150"
 strip = true
 lto = true
 codegen-units = 1
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unnameable_types = "deny"
+
+[workspace.lints.clippy]
+all = "warn"

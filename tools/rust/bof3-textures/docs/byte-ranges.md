@@ -35,6 +35,80 @@ The ordinary texture index reports logical resources and records. Those records
 can contain opaque bytes; their geometry alone does not qualify physical fields.
 The rules below retain their original source, consumer and acceptance limits.
 
+## Complete sprite bank storage
+
+The storage check runs after the individual field and copy checks below. It
+keeps their citations and adds only uncovered stored bytes. The original US
+archive digest binds the entry order, transfer mode, destination and payload.
+The storage check establishes the format of records even when the game never
+selects them. It gives no assurance about display, rasterized text or safe edits.
+
+SLUS `0x8014DC08` resolves the selected root's four relative section offsets.
+The reader checks every section up to the next root or the payload end. A
+three-root bank starts with three increasing offsets headed by 12. A raw
+replacement starts with a single root whose image section begins at 16.
+
+* Image offsets bound the records read by `0x8014E6D0`. Raw words must fill
+  their records. For mode 1, `0x8014E7F8` consumes a word per six output
+  bytes or fraction thereof. An exact multiple of six leaves one spare word.
+  Its lower half repeats one five-bit value three times and its upper half
+  is zero. For mode 2, the skipped length word must match twice the product
+  of width and height. The `0x8014E8FC` stream must end at the record boundary
+  or leave only `FF` and up to two zeros to reach the next word boundary.
+* The palette directory must lead to contiguous 32-halfword records through
+  the program table. SLUS `0x80166C48` copies a palette of this size.
+* Program offsets, duration pairs and relative cell tables follow the readers
+  at `0x8014D878`, `0x8014D928` and `0x8014DBB4`. Each cell has a count
+  followed by five bytes per part at `0x8014C6F8`. Only the last cell in a
+  program can leave zero fill to a halfword or word boundary.
+* Each three-byte selector has an image index, a program index and the byte
+  copied to work `+0x2A`. Both indices must fit their tables. The third byte
+  can be 0, 1 or 2. Large padded tables end with `FF` after 168, 192 or
+  252 bytes, followed by zero fill to the root end.
+
+For transfer mode 1, the storage check also requires the skipped `FFFF` at
+offset 4. The original decoder starts at offset 6. The checked token walk
+tracks each literal through forward copies, including overlapping references.
+A physical literal qualifies only when every decoded use lies in the checked
+sections. A malformed bank keeps only its independently qualified ranges.
+
+The raw battle transfer at entry 3 clears `0x8003B800..0x8003F800` when
+flag `0x20` is clear. SLUS `0x80162B08` reads the descriptor, `0x801625E4`
+and `0x80162C14` copy eight sectors, and `0x80162474` advances the entry.
+The check requires eight all-zero sectors and the exact mode sequence
+`6,8,7,0,6,8,7,1,6,8,7`. Entry 7 must decode at the same address with
+enough output to overwrite the cleared region.
+
+### Resident animation banks
+
+Raw effect banks at `0x800C3800` or `0x8003B800` use a single relative
+group table. When the final program offset is a sentinel it must equal
+the payload end. Each preceding offset must lead to a decoded program.
+The original MAGIC004 entry 3 callback at `0x801EFB60` publishes the first
+base to `0x801459F0`. MAGIC131 entry 3 publishes the second at `0x801EF6C8`.
+These are conditional examples of base selection. Other callbacks and
+specific animation choices require separate evidence.
+
+The [battle resident bank](#battle-resident-animation-field-coverage) at
+`0x800F0800` has three groups at offsets 12, 1792 and 2736. The storage
+check covers the strike, status and menu programs, including the two static
+confirmations. Their first pairs select one cell each. Neither unused
+second pair establishes a valid playback step. The menu code at `0x800AD7E8`
+and `0x800AD8E0` selects the confirmations.
+
+### Party controllers
+
+The first word in a PLP controller is 33 plus the party hint. SLUS
+`0x8016728C` selects family 3 and slot 637 plus that hint. GAME entry 0
+loads the dispatchers from `0x801CD1D8` and `0x801CD164`. Calls at
+`0x801B2C80`, `0x801BD510` and `0x801B36B8` lead to the two three-role
+tables. The controller reader checks the dispatcher instructions, table
+locations and state pointers against the hint. The original instruction
+walk includes local branches, calls and delay slots from `0x801CE404` to
+the first pointer table. PLP056 and PLP567 retain the text tool's existing
+instruction citations. The graphics owner supplies their identifier and
+pointer ranges.
+
 ## Raw sprite-bank coverage
 
 For original US `BPLU349.EMI` entry 0, coverage recognizes the image headers,
@@ -657,10 +731,11 @@ consumption and a decoded byte count equal to the checkword. If a condition
 fails, this rule classifies no bytes. These checks bound the classifier; they do
 not establish bounds enforced by the original decoder or validate destination RAM.
 
-Only the four-byte checkword, token controls, reference displacement operands,
-optional length extensions and final `FF` terminator become known nontext.
-Literal data and skipped prefix bytes `[4,6)` remain unresolved except for the
-source-bound model fields below. References may
+This rule qualifies the four-byte checkword, token controls, reference displacement
+operands, optional length extensions and final `FF` terminator. The
+[complete storage check](#complete-sprite-bank-storage) and source-bound model
+profiles qualify literals separately. Only the complete storage check qualifies
+the skipped prefix bytes `[4,6)`. References may
 overlap earlier output. Neither those references nor their literal dependencies
 establish the roles of decoded bytes, the absence of rasterized text or runtime
 behavior. Other transfer modes retain their existing classification.
@@ -1952,8 +2027,10 @@ It shares mode, size, check-word and geometry checks with the payload filter.
 The filter requires every source row to fit before excluding a whole payload.
 Original producer `0x80162698..0x80162790` constructs each chunk's coordinates; consumer
 `0x80163378..0x80163418` calls `LoadImage` only inside the 1024-by-512-word VRAM
-bounds. Coverage stops at the last complete row inside those bounds and leaves
-the clipped tail unresolved. Uploads that wrap the consumer's six-bit Y coordinate
-remain unresolved. The ranges establish conditional word submission. Completed
+bounds. In FIRST entry 6, the first two sectors reach Y=480. The remaining
+fourteen sectors occupy tile rows 16 through 22 and fail the Y test at
+`0x801633E8`. Coverage checks that all 28672 skipped bytes are zero and
+records them as fill. The whole-payload filter remains false. Uploads that
+wrap the consumer's six-bit Y coordinate remain unresolved. Completed
 loading, hardware transfer, CLUT selection, display and safe edits need separate
 qualification.

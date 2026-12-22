@@ -211,8 +211,8 @@ pub(crate) fn text(resource: &mut Resource) {
     resource.evidence_status = "owner-qualified".into();
     resource.decode = "delegated-to-text".into();
     resource.evidence.extend([
-        "tools/rust/bof3-text/src/models.rs:TextClass-load-argument".into(),
-        "tools/rust/bof3-text/src/extract.rs:bank-extraction".into(),
+        "tools/rust/bof3-text/crates/bof3-text/src/models.rs:TextClass-load-argument".into(),
+        "tools/rust/bof3-text/crates/bof3-text/src/readers/extract.rs:bank-extraction".into(),
     ]);
     resource.findings.clear();
     resource.dependencies.push(Dependency {

@@ -31,36 +31,45 @@ build:
 # Run shared gates per lift or batch. Harness units use `check-all` or `check-unit`.
 check: venv
     @PYTHONPATH={{ pythonpath }} {{ python }} -m ruff check tools/python
-    # Build the text CLI and refresh its registry and index before text tests.
-    @cargo build --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
-    @{{ root }}/bin/harness text windows
-    @{{ root }}/bin/harness text build-index
+    @just check-text
+    @just check-audio
     @just check-textures
-    @cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
-    @{{ root }}/bin/harness text build-index --check
-    @{{ root }}/bin/harness text verify
-    @{{ root }}/bin/harness text search --verify-entries
-    # Check public hit ranges against original corpus bytes.
-    @PYTHONPATH={{ pythonpath }} {{ python }} -m pytest -q -p no:cacheprovider tools/python/tests/text
     @{{ root }}/bin/harness source symbols check
     @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.validate_sources
 
-# Skips the Rust text build, the text corpus round-trips and the texture
-# toolchain; `check` stays the delivery gate. For one target,
-# `bin/harness source symbols check TARGET` takes seconds, not minutes.
 # Early gate for lifts, names, maps and layouts.
 check-source: venv
     @PYTHONPATH={{ pythonpath }} {{ python }} -m ruff check tools/python
     @{{ root }}/bin/harness source symbols check
     @PYTHONPATH={{ pythonpath }} {{ python }} -m harness.commands.validate_sources
 
-# Check the texture component with its installed pinned toolchain.
+[private]
+check-media component: venv
+    @rustup run 1.98.1 cargo fmt --all --manifest-path tools/rust/bof3-{{ component }}/Cargo.toml -- --check
+    @rustup run 1.98.1 cargo clippy --offline --locked --release --workspace --all-targets --all-features --manifest-path tools/rust/bof3-{{ component }}/Cargo.toml --target-dir build/tools/rust/bof3-{{ component }} -- -D warnings
+    @rustup run 1.98.1 cargo test --offline --locked --release --workspace --all-features --manifest-path tools/rust/bof3-{{ component }}/Cargo.toml --target-dir build/tools/rust/bof3-{{ component }}
+    @rustup run 1.98.1 cargo doc --offline --locked --release --workspace --no-deps --manifest-path tools/rust/bof3-{{ component }}/Cargo.toml --target-dir build/tools/rust/bof3-{{ component }}
+    @sh tools/rust/bof3-{{ component }}/crates/bof3-{{ component }}-capi/tests/check.sh build/tools/rust/bof3-{{ component }}/release
+
+check-text: venv
+    @printf '%s\n' '[{"text build":{}}]' | {{ root }}/bin/harness
+    @printf '%s\n' '[{"text windows":{}}]' | env -u PSX_BOF3_TEXT {{ root }}/bin/harness
+    @printf '%s\n' '[{"text build-index":{}}]' | env -u PSX_BOF3_TEXT {{ root }}/bin/harness
+    @just check-media text
+    @printf '%s\n' '[{"text build-index":{"arguments":["--check"]}}]' | env -u PSX_BOF3_TEXT {{ root }}/bin/harness
+    @printf '%s\n' '[{"text verify":{}}]' | env -u PSX_BOF3_TEXT {{ root }}/bin/harness
+    @printf '%s\n' '[{"text search":{"arguments":["--verify-entries"]}}]' | env -u PSX_BOF3_TEXT {{ root }}/bin/harness
+    @env -u PSX_BOF3_TEXT PYTHONPATH={{ pythonpath }} {{ python }} -m pytest -q -p no:cacheprovider tools/python/tests/text
+
+check-audio: venv
+    @printf '%s\n' '[{"audio build":{}}]' | {{ root }}/bin/harness
+    @just check-media audio
+    @printf '%s\n' '[{"doctor":{"component":"audio"}}]' | {{ root }}/bin/harness
+
 check-textures: venv
-    @rustup run 1.98.1 cargo fmt --all --manifest-path tools/rust/bof3-textures/Cargo.toml -- --check
-    @rustup run 1.98.1 cargo clippy --offline --locked --release --workspace --all-targets --manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures -- -D warnings
-    @rustup run 1.98.1 cargo test --offline --locked --release --workspace --manifest-path tools/rust/bof3-textures/Cargo.toml --target-dir build/tools/rust/bof3-textures
-    @{{ root }}/bin/harness textures categories --json
-    @sh tools/rust/bof3-textures/crates/bof3-textures-capi/tests/check.sh build/tools/rust/bof3-textures/release
+    @printf '%s\n' '[{"textures build":{}}]' | {{ root }}/bin/harness
+    @just check-media textures
+    @printf '%s\n' '[{"textures categories":{"arguments":["--json"]}}]' | {{ root }}/bin/harness
 
 # Full gate: every pytest unit plus the shared scoped gate.
 check-all: check

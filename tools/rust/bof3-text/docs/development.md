@@ -1,117 +1,54 @@
 # Development
 
-## Module layout
+## Workspace
 
-| Module | Owns |
+The [text workspace](../Cargo.toml) keeps a lockfile separate from the linked
+texture workspace. Build from the repository root with Rust 1.98.1, edition 2024,
+and the dependencies pinned in `Cargo.lock`.
+
+| Package | Responsibilities |
 | --- | --- |
-| `main.rs` | Entry point: passes argv to `cli::main` |
-| `cli.rs` | clap argument model, dispatch, output writing, document loading |
-| `logging.rs` | Logger setup, verbosity mapping, colour policy, style helpers |
-| `command.rs` | Serializer/deserializer for the editable grammar |
-| `syntax.rs` | Document model, the JSON codec and the linter |
-| `coverage.rs` | Complete extracted-tree accounting and unresolved ranges |
-| `corpus.rs` | Verified bank, record name and executable corpus export with per-source results |
-| `analysis.rs` | Original byte extents, commands, operands and shared rows |
-| `executable.rs` | Pinned US diagnostic ASCII allocations, references and bounded hexadecimal formats |
-| `records.rs` | Pinned US equipment and ability name fields and literal-only fixed-width writes |
-| `monsters.rs` | Encounter-template monster name fields and eight-byte writes |
-| `inline.rs` | Pinned overlay labels, default names and bounded decimal formats, with per-row renderer evidence |
-| `digest.rs` | Shared SHA-256 content identities |
-| `textures.rs` | Source validation and lookup of typed graphics ranges |
-| `extract.rs` | EMI TOC discovery, bank parsing, document construction, fingerprint |
-| `pack.rs` | Edit planning, span-preserving rebuild, payload replacement |
-| `query.rs` | Index records, row queries, command accounting |
-| `models.rs` | Dialogue/bank/terminator models, the generic `Command` model and per-command `CommandClass` implementations, the character table |
+| [bof3-text](../crates/bof3-text) | In-memory source selection, analysis, discovery, search, editing and verification |
+| [bof3-text-cli](../crates/bof3-text-cli) | Arguments, logging, filesystem input, retained artifacts and staged publication |
 
-Dependency direction: `cli` → {`extract`, `pack`, `query`, `syntax`, `logging`};
-`pack` → `syntax`; `syntax` → `command`; shared types live in `models`.
-`filters` composes text admission from graphics facts supplied by `textures`.
-Graphics parsing and source profiles live in the linked `bof3_textures` crate.
-The text package keeps its own lockfile outside the texture workspace.
+The [Rust API](rust-api.md) describes the public operations and includes a
+standalone example. Binary integration tests live with the CLI. The library
+owns the codec, editor and filter ownership tests.
 
-## Toolchain
+## Implementation boundaries
 
-The crate uses edition 2024 and requires Rust 1.98 or newer. Build with the
-versions selected by `Cargo.toml` and `Cargo.lock`:
-
-```sh
-CARGO_TARGET_DIR=build/tools/rust/bof3-text \
-  cargo build --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml
-```
-
-Building with a newer compiler must not require source or dependency changes.
-
-## Invariants
-
-Changes to the format code must preserve these; each is exercised by the
-verification commands below.
-
-1. **Byte-exactness.** An unedited extract → pack round trip reproduces the
-   archive byte-for-byte. This holds because the offset tables are
-   re-emitted verbatim and only row spans are rewritten.
-2. **Fixed allocation.** The payload size never changes, so no relocation logic is
-   needed. An edit that does not fit its row's span is refused.
-3. **No silent edits.** A row with no extent cannot receive text; slots sharing one
-   extent must be edited identically; an edit that does not fit its extent — including
-   a choice row's option list — is refused rather than truncated.
-4. **No guessing.** Bytes outside the known character/command tables become
-   `{byte(0xNN)}`. A command byte whose operands are cut off by the terminator is
-   a raw byte, not a truncated command. `0x00` is refused as an operand.
-5. **Fail closed.** Unsupported input produces an error naming the bank, row or
-   offset; nothing is approximated or dropped.
-6. **Create-new outputs.** The destination is opened with `create_new`, so the
-   source archive cannot be reached through another spelling, symlink or hard link.
-7. **Source binding.** Version 3 documents require the entire archive SHA-256,
-   original row fingerprint and an explicit source entry. Packing verifies the
-   archive path, digest, entry, load address and class before writing.
-   Executable ASCII documents use their own schema and bind the full source
-   digest, canonical path, pinned layout and unchanged pointer references.
-
-## Extending the format
-
-- **A new command token.** Add a `command_class!` entry in `models.rs` and a row in
-  `COMMAND_CLASSES`. `command.rs` and the linter pick it up automatically. Add it
-  to the format documentation and to the US-consumer dispatch evidence before
-  relying on its meaning; an unverified token must stay `{byte(0xNN)}`.
-- **A new text class.** Add the variant and the load argument in `models.rs`
-  (`TextClass`, `TextClass::from_load_argument`, `name`, `load_address`, `parse`);
-  discovery and selection pick it up. That enum is the single owner of class
-  identity.
-- **A new bank shape.** Bank parsing lives in `extract::parse_section` and
-  `bank_bounds`; a two-bank subfile keeps its 8-byte header in `Section::prefix` and
-  packing re-emits it. Every byte after an offset table must belong to a row extent, and
-  a header that does not validate must be refused rather than absorbed — that is how the
-  seven coincidental `0x800E3800` markers are rejected.
+- `catalog.rs` resolves source and layout selections. Private readers under
+  `readers/` decode banked, inline, record, monster and executable allocations.
+- `codecs.rs`, `command.rs` and `models.rs` implement the command and literal
+  grammar. A complete command can have a zero operand. A truncated command
+  or an unmapped byte must retain a reversible byte spelling.
+- `interchange/` checks the exported schema, source identity and immutable
+  references before `pack.rs` plans writes. Change only allocated spans. Leave
+  headers, pointer tables, gaps and unrelated bytes intact. Shared slots must
+  agree. An unedited document must reproduce the complete original.
+- `qualification/` owns US source evidence, texture exclusions, windows and
+  admission policies. The texture library supplies classified graphics ranges.
+  Update the interpretation fingerprint when reading rules change. Parser
+  records cite [the bank reader](../crates/bof3-text/src/readers/extract.rs).
+- `search/` and `textindex.rs` match visible phrases and check original bytes.
+  Preserve row boundaries, command operands and exact offsets when extending
+  the supported codecs.
+- CLI `inputs.rs` and `storage.rs` own source loading and index refresh.
+  `publication.rs` stages outputs beside their destinations, checks their
+  contents and refuses existing edit destinations. `corpus.rs` publishes a
+  complete checked directory only when every member succeeds.
 
 ## Validation
 
 ```sh
-# formatting and build, warning-free
-cargo fmt --manifest-path tools/rust/bof3-text/Cargo.toml -- --check
-cargo build --release --manifest-path tools/rust/bof3-text/Cargo.toml
-
-# the crate's unit tests (nothing else runs them)
-cargo test --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml \
-  --target-dir build/tools/rust/bof3-text
-
-# corpus gates: every text subfile round-trips, and the index describes the archives
-bin/harness text prepare              # bootstrap missing artifacts after disc extraction
-bin/harness text build-index --root out/extracted  # includes executable text
-bin/harness text verify               # require every selected entry to round-trip
-bin/harness text search --root out/extracted --verify-entries  # verify all selected rows
-
-# the whole gate
-just check
+rustup run 1.98.1 cargo fmt --manifest-path tools/rust/bof3-text/Cargo.toml --all -- --check
+rustup run 1.98.1 cargo clippy --workspace --all-targets --offline --locked \
+  --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text -- -D warnings
+rustup run 1.98.1 cargo test --workspace --release --offline --locked \
+  --manifest-path tools/rust/bof3-text/Cargo.toml --target-dir build/tools/rust/bof3-text
 ```
 
-`just check` includes the corpus gates. Corpus commands report their own coverage
-and failures; successful unit checks do not replace them.
-The [dialogue specification](../../../../docs/specs/formats/dialogue-text.md)
+The corpus tests require extracted US media and prepared artifacts.
+Use the [setup guide](getting-started.md) before running them. The
+[dialogue specification](../../../../docs/specs/formats/dialogue-text.md)
 records the verified format and remaining limits.
-
-## Conventions
-
-- New dependencies require specific user authorization.
-- Errors are `models::Error` variants. `Invalid` is a usage/data error; `Unsupported`
-  means the data is outside the verified model. Both print as `error: …` and exit 1.
-- Public items carry a doc comment; command output goes to stdout and logs to stderr.

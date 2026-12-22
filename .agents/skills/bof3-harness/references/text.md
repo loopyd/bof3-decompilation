@@ -2,6 +2,35 @@
 
 Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocation-contract).
 
+## build
+
+build the text workspace.
+
+Owner: `harness.commands.text` entry `build_main` kind `label`.
+
+Fields:
+
+Request:
+
+```json
+[{"text build":{}}]
+```
+
+## package
+
+export Rust sources and build instructions.
+
+Owner: `harness.commands.text` entry `main` kind `passthrough`.
+
+Fields:
+- `arguments` (list[str], forwarded CLI arguments)
+
+Request:
+
+```json
+[{"text package":{"arguments":["out/text/bof3-text-source.zip"]}}]
+```
+
 ## coverage
 
 account for complete extracted inputs and unresolved text coverage.
@@ -89,7 +118,7 @@ Fields:
 Request:
 
 ```json
-[{"text extract":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","-o","out/text/AREA000.json"]}}]
+[{"text extract":{"arguments":["out/extracted/BIN/WORLD00/AREA000.EMI","--entry","11","-o","out/text/AREA000.json"]}}]
 ```
 
 ## validate
@@ -269,7 +298,7 @@ Fields:
 Request:
 
 ```json
-[{"text pack":{"arguments":["--original","out/extracted/BIN/WORLD00/AREA000.EMI","--text","out/text/AREA000.json","-o","out/text/AREA000.EMI"]}}]
+[{"text pack":{"arguments":["--original","out/extracted/BIN/WORLD00/AREA000.EMI","--text","out/text/AREA000.json","--entry","11","-o","out/text/AREA000.EMI"]}}]
 ```
 
 ## query

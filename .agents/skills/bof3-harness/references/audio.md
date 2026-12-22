@@ -4,12 +4,12 @@ Shared `ActionInput` / `ActionOutput` contract: [SKILL.md](../SKILL.md#invocatio
 
 ## build
 
-Cargo build; optionally run a Rust audio operation.
+build the audio workspace and optionally run an audio operation.
 
 Owner: `harness.commands.audio` entry `build_main` kind `label`.
 
 Fields:
-- `arguments` (list[str])
+- `arguments` (list[str], default=[])
 
 Request:
 
@@ -17,19 +17,48 @@ Request:
 [{"audio build":{}}]
 ```
 
-## package
+## export-driver
 
-package Rust sources, local crates, lockfiles and licenses.
+build the standalone audio driver for development.
 
-Owner: `harness.commands.audio` entry `package_main` kind `label`.
+Owner: `harness.commands.audio` entry `driver_main` kind `label`.
 
 Fields:
-- `output` (Path)
 
 Request:
 
 ```json
-[{"audio package":{"output":"out/audio-source.zip"}}]
+[{"audio export-driver":{}}]
+```
+
+## package
+
+run Rust audio package.
+
+Owner: `harness.commands.audio` entry `main` kind `passthrough`.
+
+Fields:
+- `arguments` (list[str], forwarded CLI arguments)
+
+Request:
+
+```json
+[{"audio package":{"arguments":["out/audio/bof3-audio-source.zip"]}}]
+```
+
+## doctor
+
+run Rust audio doctor.
+
+Owner: `harness.commands.audio` entry `main` kind `passthrough`.
+
+Fields:
+- `arguments` (list[str], forwarded CLI arguments)
+
+Request:
+
+```json
+[{"audio doctor":{"arguments":["--json"]}}]
 ```
 
 ## index
@@ -44,7 +73,7 @@ Fields:
 Request:
 
 ```json
-[{"audio index":{"arguments":["--mode","music","--disc-root","out/extracted","--json"]}}]
+[{"audio index":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"]}}]
 ```
 
 ## query
@@ -59,7 +88,7 @@ Fields:
 Request:
 
 ```json
-[{"audio query":{"arguments":["--mode","music","--disc-root","out/extracted","--cue","0","--driver","out/audio/driver","--json"]}}]
+[{"audio query":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--cue","0","--json"]}}]
 ```
 
 ## map
@@ -74,7 +103,7 @@ Fields:
 Request:
 
 ```json
-[{"audio map":{"arguments":["--mode","music","--disc-root","out/extracted","--driver","out/audio/driver","--json"]}}]
+[{"audio map":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"]}}]
 ```
 
 ## extract
@@ -89,7 +118,7 @@ Fields:
 Request:
 
 ```json
-[{"audio extract":{"arguments":["--mode","audio","--kind","bank","--disc-root","out/extracted","--driver","out/audio/driver","--output","out/audio-banks","--json"]}}]
+[{"audio extract":{"arguments":["--mode","audio","--kind","bank","--archive","out/extracted/BIN/BGM/BGM000.EMI","--output","out/audio-banks","--json"]}}]
 ```
 
 ## render
@@ -104,7 +133,7 @@ Fields:
 Request:
 
 ```json
-[{"audio render":{"arguments":["--mode","music","--engine","psx","--archive","out/extracted/BIN/BGM/BGM000.EMI","--driver","out/audio/driver","--sequence","0","--loops","2","--tail","2","--output","out/music-render","--json"]}}]
+[{"audio render":{"arguments":["--mode","music","--engine","psx","--archive","out/extracted/BIN/BGM/BGM000.EMI","--sequence","0","--duration","1","--tail","1","--output","out/music-render","--json"]}}]
 ```
 
 ## pack
@@ -134,7 +163,7 @@ Fields:
 Request:
 
 ```json
-[{"audio compile":{"arguments":["--mode","music","--disc-root","out/extracted","--output","out/music-player","--json"]}}]
+[{"audio compile":{"arguments":["--mode","music","--archive","out/extracted/BIN/BGM/BGM000.EMI","--sequence","0","--executable","out/extracted/SLUS_004.22","--output","out/music-player","--json"]}}]
 ```
 
 ## verify
@@ -149,5 +178,5 @@ Fields:
 Request:
 
 ```json
-[{"audio verify":{"arguments":["--mode","audio","--disc-root","out/extracted","--json"]}}]
+[{"audio verify":{"arguments":["--mode","audio","--archive","out/extracted/BIN/BGM/BGM000.EMI","--json"]}}]
 ```

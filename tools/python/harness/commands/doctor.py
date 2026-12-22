@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import tempfile
 import tomllib
@@ -21,8 +20,9 @@ from harness.common.logging import emit_text
 
 from ..build.compiler import load_object_compilers
 from ..domain.manifests import load_target_manifests
-from ..common.io import repo_layout
+from ..common.io import MEDIA_COMPONENTS, repo_layout
 from ..toolchain import managed_lifecycle
+from ..toolchain.media import MediaBuilder
 from ..toolchain.bios import BiosToolchain
 from ..toolchain.disc import DiscToolchain
 from ..toolchain.psyq import PsyqToolchain
@@ -130,7 +130,6 @@ def _verify_wrappers(root: Path, source: Path) -> str:
         (root / "bin" / "harness", "analysis", "spimdisasm", "--version"),
         (layout.harness_disk_bin, "--help"),
         (layout.emi_ex_bin, "--help"),
-        (layout.bof3_text_bin, "--help"),
     )
     failures: list[str] = []
     for command in commands:
@@ -151,32 +150,14 @@ def _verify_wrappers(root: Path, source: Path) -> str:
     return f"{len(commands)} commands"
 
 
-@register_check("textures", TASKS)
-def _textures(root: Path) -> str:
-    from harness.toolchain.media import MediaBuilder
+def _media_check(component: str) -> Check[Path]:
+    def diagnose(root: Path) -> str:
+        return MediaBuilder(repo_layout(root)).diagnose(component)
 
-    return MediaBuilder(repo_layout(root)).diagnose_textures()
+    return Check(component, diagnose)
 
 
-@register_check("audio", TASKS)
-def _audio(root: Path) -> str:
-    output = root / "out/audio"
-    binary = output / "release/bof3-audio"
-    result = subprocess.run(
-        [str(binary), "doctor", "--driver", str(output / "driver"), "--json"],
-        cwd=root,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode:
-        raise RuntimeError(
-            result.stderr.strip() or "owned audio artifact validation failed"
-        )
-    report = json.loads(result.stdout)
-    if report.get("schema") != "bof3.audio-doctor/v1":
-        raise ValueError("unexpected owned audio doctor report")
-    return f"owned mapping and pitch ready; image SHA256={report['driver']['image_sha256']}"
+TASKS.extend(_media_check(component) for component in MEDIA_COMPONENTS)
 
 
 def _managed_component(root: Path, component: str) -> str:
@@ -188,10 +169,8 @@ def _managed_component(root: Path, component: str) -> str:
 def run(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     tasks = (
-        [Check("audio", _audio)]
-        if args.component == "audio"
-        else [Check("textures", _textures)]
-        if args.component == "textures"
+        [_media_check(args.component)]
+        if args.component in MEDIA_COMPONENTS
         else TASKS
         if args.component == "all"
         else [
@@ -220,7 +199,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_root_argument(parser)
     parser.add_argument(
         "--component",
-        choices=("all", "psyqo", "rz-psxdec", "decomp-permuter", "textures", "audio"),
+        choices=("all", "psyqo", "rz-psxdec", "decomp-permuter", *MEDIA_COMPONENTS),
         default="all",
     )
     parser.set_defaults(handler=run)

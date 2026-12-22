@@ -1,9 +1,10 @@
 mod arguments;
 mod image;
+#[path = "../../../../media_package.rs"]
+mod media_package;
 mod source_package;
 
 use std::io::{self, Read, Write};
-use std::path::PathBuf;
 use std::process::ExitCode;
 
 use bof3_textures::{
@@ -55,10 +56,10 @@ fn run(cli: Cli) -> Result<bool> {
             output,
             source_root,
         } => {
-            let default_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../..");
-            let files = source_package::source_package(
-                source_root.as_deref().unwrap_or(&default_root),
+            let files = media_package::package(
+                source_root.as_deref(),
                 &output,
+                &[source_package::SOURCES],
             )?;
             print_json(&serde_json::json!({"output": output, "source_files": files}))?;
         }

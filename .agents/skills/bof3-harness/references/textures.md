@@ -88,7 +88,7 @@ Fields:
 Request:
 
 ```json
-[{"textures unpack":{"arguments":["out/extracted/BIN/BATTLE/BATL_DRA.EMI","--output","out/textures/dragon-upload"]}}]
+[{"textures unpack":{"arguments":["out/extracted/BIN/BPLCHAR/BPLD012.EMI","--output","out/textures/sprite-bank"]}}]
 ```
 
 ## pack
@@ -103,7 +103,7 @@ Fields:
 Request:
 
 ```json
-[{"textures pack":{"arguments":["out/textures/dragon-upload","--output","out/textures/packed","--json"]}}]
+[{"textures pack":{"arguments":["out/textures/sprite-bank","--output","out/textures/packed","--json"]}}]
 ```
 
 ## frame
@@ -118,7 +118,7 @@ Fields:
 Request:
 
 ```json
-[{"textures frame":{"arguments":["out/textures/dragon-upload","--asset","RESOURCE_ID","--context","out/textures/context.json","--output","out/textures/frame"]}}]
+[{"textures frame":{"arguments":["out/textures/sprite-bank","--asset","SLUS_004.22:BIN/BPLCHAR/BPLD012.EMI#entry-007","--context","out/textures/context.json","--output","out/textures/frame"]}}]
 ```
 
 ## verify

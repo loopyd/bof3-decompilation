@@ -2,19 +2,40 @@
 
 from __future__ import annotations
 
-from harness.common.paths import SOURCE_ROOT, repository_root, OUT_ROOT, INCLUDE_ROOT
-
 import hashlib
 import json
 import os
 import subprocess
 import tempfile
-from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 from typing import Any
 
+from harness.common.models import HarnessRecord, dataclass
+from harness.common.paths import (
+    INCLUDE_ROOT,
+    OUT_ROOT,
+    SOURCE_ROOT,
+    TOOLS_RUST_ROOT,
+    repository_root,
+)
+
 
 DEFAULT_PSYQ_VERSION = "4.7"
+MEDIA_COMPONENTS = ("text", "audio", "textures")
+
+
+@dataclass(frozen=True)
+class MediaPaths(HarnessRecord):
+    source: Path
+    target: Path
+    binary: Path
+    library: Path
+    archive: Path
+    header: Path
+
+    @property
+    def products(self) -> tuple[Path, ...]:
+        return self.binary, self.library, self.archive, self.header
 
 
 def file_sha256(path: Path) -> str:
@@ -51,14 +72,26 @@ class RepoLayout(HarnessRecord):
     gcc272_psx_root: Path
     gcc_variants_root: Path
     psyq_root: Path
-    # Appended after the original fields so existing positional construction keeps
-    # its field order.
-    bof3_text_src: Path = Path()
-    bof3_text_bin: Path = Path()
-    bof3_textures_src: Path = Path()
-    bof3_textures_bin: Path = Path()
-    bof3_audio_src: Path = Path()
-    bof3_audio_bin: Path = Path()
+
+    def media(self, component: str) -> MediaPaths:
+        if component not in MEDIA_COMPONENTS:
+            raise ValueError(f"unknown media component: {component}")
+        tool = f"bof3-{component}"
+        source = self.root / TOOLS_RUST_ROOT / tool
+        target = self.build_dir / TOOLS_RUST_ROOT / tool
+        release = target / "release"
+        return MediaPaths(
+            source=source,
+            target=target,
+            binary=release / tool,
+            library=release / f"libbof3_{component}.rlib",
+            archive=release / f"libbof3{component}.a",
+            header=source
+            / "crates"
+            / f"{tool}-capi"
+            / "include"
+            / f"bof3{component}.h",
+        )
 
     @property
     def psyq_include_dir(self) -> Path:
@@ -118,22 +151,6 @@ def repo_layout(
         gcc272_psx_root=toolchains / "gcc-2.7.2-psx",
         gcc_variants_root=toolchains / "gcc-variants",
         psyq_root=toolchains / "psyq" / psyq,
-        bof3_textures_src=resolved / "tools" / "rust" / "bof3-textures",
-        bof3_textures_bin=build
-        / "tools"
-        / "rust"
-        / "bof3-textures"
-        / "release"
-        / "bof3-textures",
-        bof3_text_src=resolved / "tools" / "rust" / "bof3-text",
-        bof3_text_bin=build / "tools" / "rust" / "bof3-text" / "release" / "bof3-text",
-        bof3_audio_src=resolved / "tools" / "rust" / "bof3-audio",
-        bof3_audio_bin=build
-        / "tools"
-        / "rust"
-        / "bof3-audio"
-        / "release"
-        / "bof3-audio",
     )
 
 

@@ -33,17 +33,16 @@ def parser_for(domain: str, action_name: str | None, action):
         return importlib.import_module("harness.context.cli").build_parser()
     if action.entry == "build_main":
         return module.build_command_parser()
-    if action.entry == "package_main":
-        return module.package_parser()
+    if action.entry == "driver_main":
+        return module.driver_parser()
     if action.kind == "fixed" or action.module in {
         "harness.commands.audio",
+        "harness.commands.text",
         "harness.commands.textures",
     }:
         return None
     if action.module == "harness.commands.lift":
         return module.build_parser(action_name)
-    if action.module == "harness.commands.text":
-        return None
     if action.module in {"harness.emi.archive", "harness.media.disc"}:
         return None
     if hasattr(module, "build_parser") and action.entry == "main":
@@ -295,12 +294,15 @@ def _field_argv(parser: argparse.ArgumentParser, fields: dict) -> list[str]:
         )
         if isinstance(value, list) and not (repeated or multiple):
             raise ValueError(f"{key} requires a single value")
+        if action.nargs == argparse.REMAINDER and (
+            not isinstance(value, list)
+            or not all(isinstance(item, str) for item in value)
+        ):
+            raise ValueError(f"{key} requires a list of string arguments")
         values = [
             _scalar(item, key)
             for item in (value if isinstance(value, list) else [value])
         ]
-        if action.nargs == argparse.REMAINDER and not isinstance(value, list):
-            raise ValueError(f"{key} requires a list of arguments")
         if isinstance(action.nargs, int) and len(values) != action.nargs:
             raise ValueError(f"{key} requires {action.nargs} values")
         if action.option_strings:

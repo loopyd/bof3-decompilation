@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 use emi_ex_v2::image::ArchiveImage;
 use serde::Serialize;
 
-use super::{Entry, NontextRange, payload_ranges, sha256_hex, vram_tile_prefix_bytes};
+use super::{Entry, NontextRange, banks, payload_ranges, sha256_hex, vram_tile_prefix_bytes};
 use crate::{Error, Result, targets::sources};
 
 const SCHEMA: &str = "bof3.texture-ranges/v1";
@@ -60,6 +60,18 @@ pub fn identity() -> &'static Identity {
                 include_str!("../targets/sources.rs"),
                 include_str!("api.rs"),
                 include_str!("mod.rs"),
+                include_str!("banks.rs"),
+                include_str!("../codecs/bank_image.rs"),
+                include_str!("../codecs/lzss.rs"),
+                include_str!("../codecs/packed.rs"),
+                include_str!("../interchange/animation.rs"),
+                include_str!("../readers/combat/battle_resident.rs"),
+                include_str!("../readers/combat/cell.rs"),
+                include_str!("../readers/combat/resident.rs"),
+                include_str!("../readers/combat/sprite_bank.rs"),
+                include_str!("../readers/combat/stream_family.rs"),
+                include_str!("../readers/exploration/area.rs"),
+                include_str!("../readers/exploration/party.rs"),
                 include_str!("resident.rs"),
                 include_str!("compressed.rs"),
                 include_str!("sprite.rs"),
@@ -127,6 +139,19 @@ pub fn classify<'a>(bytes: impl Into<Cow<'a, [u8]>>) -> Result<Report> {
                 whole_vram_tiles: vram_tile_prefix_bytes(entry, data) == Some(data.len()),
                 ranges: payload_ranges(entry, data),
             });
+        }
+        if source
+            .entries
+            .iter()
+            .map(|p| p.entry.transfer_mode)
+            .eq([6, 8, 7, 0, 6, 8, 7, 1, 6, 8, 7])
+            && let Some(range) = banks::battle_clear(
+                source.entries[3].entry,
+                image.entry(3)?,
+                source.entries[7].entry,
+            )
+        {
+            source.entries[3].ranges.push(range);
         }
     }
     Ok(Report {

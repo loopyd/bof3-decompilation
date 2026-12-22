@@ -35,6 +35,22 @@ use crate::{
     },
 };
 
+/// Check a US STR against its original sectors, interleave, frame headers,
+/// padding, executable disc boundaries and (for XA) cue table.
+///
+/// # Errors
+/// Returns an error if either input is unqualified or any boundary disagrees.
+pub fn verify_stream(stream: crate::targets::Source<'_>, executable: &[u8]) -> Result<()> {
+    stream.qualify()?;
+    sources::Source {
+        name: sources::RELEASE,
+        bytes: executable,
+    }
+    .qualify()?;
+    crate::readers::display::streams::Inventory::read(stream.name, stream.bytes)?
+        .bind(stream.name, executable)
+}
+
 #[derive(PartialEq, Eq)]
 enum Content {
     Upload(Vec<u16>),

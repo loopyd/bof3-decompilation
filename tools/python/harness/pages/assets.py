@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-from harness.common.paths import ORIGINAL_DISC_JSON_RELATIVE
-
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from harness.toolchain.media import MediaBuilder
-from harness.domain.psx import binary_offset_for
 from harness.common.io import repo_layout
 from harness.common.logging import emit_text
+from harness.common.paths import ORIGINAL_DISC_JSON_RELATIVE
+from harness.domain.psx import binary_offset_for
 from harness.pages.binary_map import Span
+from harness.toolchain.media import MediaBuilder
 
 TEXTURE_KINDS = {
     "sprite-bank",
@@ -35,16 +34,12 @@ class AssetCatalogs:
 
     def __init__(self, root: Path, media_root: Path):
         self.root = root
-        self.media_root = media_root
+        self.media_root = media_root.resolve()
         layout = repo_layout(root)
         builder = MediaBuilder(layout)
-        self.text = builder.text()
-        self.audio = builder.audio()
-        self.textures = builder.textures()
-        if not self.text or not self.audio:
-            raise ValueError(
-                "pages requires current BOF3 text, audio and texture tools"
-            )
+        self.text = builder.executable("text")
+        self.audio = builder.executable("audio")
+        self.textures = builder.executable("textures")
         self.sources = {}
         self.originals = {
             row["path"]: row
@@ -53,7 +48,7 @@ class AssetCatalogs:
             ]
         }
 
-    def query(self, tool, *arguments, json_output=True, allow_no_text=False):
+    def query(self, tool, *arguments, json_output=True):
         process = subprocess.run(
             [str(tool), *map(str, arguments)],
             cwd=self.root,
@@ -62,12 +57,6 @@ class AssetCatalogs:
             check=False,
         )
         if process.returncode:
-            if (
-                allow_no_text
-                and process.stderr.strip()
-                == "error: archive has no supported verified text layout"
-            ):
-                return {"entries": []}
             raise ValueError(
                 f"pages asset query failed ({Path(tool).name}): {process.stderr.strip()}"
             )
@@ -117,14 +106,44 @@ class AssetCatalogs:
         if expected.get("sha256") != digest or expected.get("size") != len(data):
             raise ValueError(f"source differs from original US inventory: {disc_path}")
         emit_text(f"pages: classifying {disc_path}", flush=True)
-        resources, records = [], []
-        if expected["emi_entries"] is not None:
-            resources, records = self.texture_source(path, disc_path, len(data), digest)
+        count = expected["emi_entries"]
+        if count is None:
+            entries = {None: (0, len(data))}
+            ranges = []
+        else:
+            entries, ranges = self._texture_ranges(path, disc_path, data, digest, count)
+            ranges.extend(self._audio_ranges(path, data, digest, entries))
+        ranges.extend(self._text_ranges(path, digest, entries))
+        for entry, span in ranges:
+            offset, size = entries[entry]
+            start = offset if entry is not None else binary_offset_for(data)
+            if not start <= span.start < span.end <= offset + size:
+                raise ValueError(
+                    f"asset range escapes original entry: {disc_path}#{entry}: {span}"
+                )
+        return data, digest, entries, ranges
+
+    def _texture_ranges(
+        self, path: Path, disc_path: str, data: bytes, digest: str, count: int
+    ):
+        resources, records = self.texture_source(path, disc_path, len(data), digest)
         ranges = []
-        entries = {} if resources else {None: (0, len(data))}
+        entries = {}
+        hashes = {}
         for row in resources:
             entry = row["entry"]
-            entries[entry] = (row["offset"], row["size"])
+            start, size = row["offset"], row["size"]
+            if (
+                entry in entries
+                or entry not in range(count)
+                or row["source"] != disc_path
+                or not 0 <= start <= start + size <= len(data)
+                or row["sha256"]
+                != hashlib.sha256(data[start : start + size]).hexdigest()
+            ):
+                raise ValueError(f"texture entry identity differs: {disc_path}#{entry}")
+            entries[entry] = (start, size)
+            hashes[entry] = row["sha256"]
             category = (
                 "texture"
                 if row["kind"] in TEXTURE_KINDS
@@ -144,11 +163,23 @@ class AssetCatalogs:
                         ),
                     )
                 )
+        if len(entries) != count:
+            raise ValueError(f"incomplete texture entry table: {disc_path}")
         for row in records:
             if row["coordinate_space"] != "entry-payload":
                 continue
             entry = row["entry"]
-            base = entries[entry][0]
+            if (
+                entry not in entries
+                or row["source"] != disc_path
+                or row["coordinate_source_sha256"] != hashes[entry]
+            ):
+                raise ValueError(
+                    f"texture record identity differs: {disc_path}#{entry}"
+                )
+            base, size = entries[entry]
+            if not 0 <= row["offset"] <= row["offset"] + row["size"] <= size:
+                raise ValueError(f"texture record escapes entry: {disc_path}#{entry}")
             category = (
                 "texture"
                 if row["kind"] in {"bank-image", "palette-record", "save-icon-frame"}
@@ -169,15 +200,26 @@ class AssetCatalogs:
                         ),
                     )
                 )
-        text_index = self.query(self.text, "index", path, "--json", allow_no_text=True)
-        text_query = (
-            self.query(self.text, "query", path, "--json")
-            if text_index["entries"]
-            else {"results": []}
-        )
-        for row in text_index["entries"]:
-            if row["status"] != "ok":
-                raise ValueError(f"text layout failed: {disc_path}: {row['status']}")
+        return entries, ranges
+
+    def _text_ranges(self, path: Path, digest: str, entries: dict):
+        text_index = self.query(self.text, "index", path, "--json")
+        if text_index.get("archive_sha256") != digest or text_index.get(
+            "archive"
+        ) != str(path):
+            raise ValueError(f"text archive identity differs: {path.name}")
+        layouts = text_index["entries"]
+        if layouts == [] and text_index.get("status") == "no-verified-layout":
+            return []
+        if not layouts or text_index.get("status") is not None:
+            raise ValueError(f"unexpected text layout status: {path.name}")
+        ranges = []
+        for row in layouts:
+            if row["status"] != "ok" or entries.get(row["entry"]) != (
+                row["offset"],
+                row["size"],
+            ):
+                raise ValueError(f"text layout differs: {path.name}: {row['status']}")
             if row["class"] in {"dialogue", "battle"}:
                 ranges.append(
                     (
@@ -191,24 +233,30 @@ class AssetCatalogs:
                     )
                 )
         banks = {
-            f"{path}#{row['entry']}@{row['ram_ptr']}": row
-            for row in text_index["entries"]
+            f"{path}#{row['entry']}@0x{int(row['ram_ptr'], 16):08X}": row
+            for row in layouts
             if row["class"] in {"dialogue", "battle"}
         }
+        text_query = self.query(self.text, "query", path, "--json")
         for report in text_query["results"]:
             literal = report.get("schema") == "bof3.literal-query/v1"
             bank = banks.get(report.get("source"))
-            if not literal and bank is None:
-                continue
-            if literal and report["source_sha256"] != digest:
-                raise ValueError(f"text source identity differs: {disc_path}")
+            entry = report.get("entry")
+            if literal:
+                if (
+                    report["source_sha256"] != digest
+                    or report.get("source") != str(path)
+                    or not any(layout["entry"] == entry for layout in layouts)
+                    or report.get("entry_offset", entries[entry][0])
+                    != entries[entry][0]
+                ):
+                    raise ValueError(f"text source identity differs: {path.name}")
+            elif bank is None:
+                raise ValueError(f"text query has no matching bank: {path.name}")
             for row in report["matches"]:
                 start, length = row["string_offset"], row["string_length"]
-                if bank and not (
-                    bank["offset"] <= start
-                    and start + length <= bank["offset"] + bank["size"]
-                ):
-                    raise ValueError(f"text row escapes verified bank: {disc_path}")
+                if literal and row["file_offset"] != start:
+                    raise ValueError(f"text row file offset differs: {path.name}")
                 if length:
                     detail = (
                         f"text query: {report['source_schema']} at 0x{start:X}"
@@ -217,7 +265,7 @@ class AssetCatalogs:
                     )
                     ranges.append(
                         (
-                            report.get("entry") if literal else bank["entry"],
+                            entry if literal else bank["entry"],
                             Span(
                                 start,
                                 start + length,
@@ -228,51 +276,72 @@ class AssetCatalogs:
                             ),
                         )
                     )
-        if path.suffix.upper() == ".EMI":
-            audio = self.query(
-                self.audio, "index", "--mode", "audio", "--archive", path, "--json"
+        return ranges
+
+    def _audio_ranges(self, path: Path, data: bytes, digest: str, entries: dict):
+        args = ("--mode", "audio", "--archive", path)
+        audio = self.query(self.audio, "index", *args, "--json")
+        if len(audio["sources"]) != 1 or audio.get("schema") != "bof3.audio-catalog/v1":
+            raise ValueError(f"invalid audio catalog: {path.name}")
+        source = audio["sources"][0]
+        mapping = audio.get("runtime_mapping")
+        if (
+            source["sha256"] != digest
+            or source["bytes"] != len(data)
+            or source["source"] != str(path.resolve())
+            or not mapping
+            or mapping["schema"] != "bof3.audio-mapping/v1"
+        ):
+            raise ValueError(f"audio source identity differs: {path.name}")
+        ids = {}
+        for row in source["entries"]:
+            entry = row["entry"]
+            if (
+                entries.get(entry) != (row["offset"], row["bytes"])
+                or row["id"] != f"{source['source']}#entry={entry}"
+                or row["id"] in ids
+            ):
+                raise ValueError(f"audio entry differs: {path.name}#{entry}")
+            ids[row["id"]] = entry
+        if len(ids) != len(entries):
+            raise ValueError(f"incomplete audio entry table: {path.name}")
+        known = {}
+        for asset in audio["assets"]:
+            if asset["source"] != source["source"] or asset["entry"] not in entries:
+                raise ValueError(f"audio asset identity differs: {path.name}")
+            if asset["kind"] != "bank":
+                continue
+            selected = self.query(
+                self.audio, "query", *args, "--id", asset["id"], "--json"
             )
-            if len(audio["sources"]) != 1 or audio["sources"][0]["sha256"] != digest:
-                raise ValueError(f"audio source identity differs: {disc_path}")
-            audio_entries = {
-                row["entry"]: row for row in audio["sources"][0]["entries"]
-            }
-            seen = set()
-            for asset in audio["assets"]:
-                if asset["entry"] in seen:
-                    continue
-                seen.add(asset["entry"])
-                selected = self.query(
-                    self.audio,
-                    "query",
-                    "--mode",
-                    "audio",
-                    "--archive",
-                    path,
-                    "--id",
-                    asset["id"],
-                    "--json",
-                )["asset"]
-                entry = selected["entry"]
-                if entry is not None:
-                    row = audio_entries[entry]
-                    ranges.append(
-                        (
-                            entry,
-                            Span(
-                                row["offset"],
-                                row["offset"] + row["bytes"],
-                                "audio",
-                                f"audio query: {selected['kind']}",
-                            ),
-                        )
-                    )
-        for entry, span in ranges:
-            if not 0 <= span.start < span.end <= len(data):
-                raise ValueError(
-                    f"asset range escapes original source: {disc_path}#{entry}: {span}"
+            if (
+                selected["asset"] != asset
+                or ids.get(asset["id"]) != asset["entry"]
+                or selected.get("runtime_mapping") != mapping
+            ):
+                raise ValueError(f"audio query identity differs: {path.name}")
+            known[asset["id"]] = "bank"
+        for association in mapping["associations"]:
+            if association["bank"] not in known:
+                raise ValueError(f"unqualified audio bank: {path.name}")
+            for field, kind in (
+                ("body_entries", "body"),
+                ("auxiliary_entries", "auxiliary"),
+                ("songs", "song"),
+            ):
+                for identity in association[field]:
+                    if identity not in ids:
+                        raise ValueError(f"unqualified audio {kind}: {path.name}")
+                    known[identity] = kind
+        ranges = []
+        for identity, kind in known.items():
+            entry = ids[identity]
+            start, size = entries[entry]
+            if size:
+                ranges.append(
+                    (entry, Span(start, start + size, "audio", f"audio query: {kind}"))
                 )
-        return data, digest, entries, ranges
+        return ranges
 
     def target(self, manifest, binary: bytes):
         disc_path, separator, slot = manifest.disc_id.partition("#")

@@ -267,7 +267,7 @@ pub(crate) fn build_from(
                     resource.decode = "delegated-to-audio".into();
                     resource.evidence_status = "owner-qualified".into();
                     resource.evidence.push(
-                        "tools/rust/bof3-audio/src/catalog/mod.rs:original-us-container-ownership"
+                        "tools/rust/bof3-audio/crates/bof3-audio/src/catalog/mod.rs:original-us-container-ownership"
                             .into(),
                     );
                     if entry.file_type == 8 {

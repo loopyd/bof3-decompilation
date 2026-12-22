@@ -1,26 +1,42 @@
 # Owned audio guest driver
 
-This target builds authored little-endian MIPS I assembly and its linker layout.
-It needs GNU Make, `sha256sum` and the approved `mipsel-none-elf` GNU binutils.
-The full repository defaults to its existing `toolchains/psyqo/bin/` tools.
-An extracted source package uses the same target with an explicit tool prefix:
+Cargo builds the authored little-endian MIPS I assembly and linker layout
+with GNU Make, `sha256sum` and the approved `mipsel-none-elf` GNU binutils.
+The repository defaults to `toolchains/psyqo/bin/`. For a source package,
+set `CROSS_COMPILE` to an absolute prefix or to `mipsel-none-elf-` if the
+tools are on `PATH`. These commands build the CLI and inspect its embedded
+guest from the repository or source package root.
+
+```sh
+export CROSS_COMPILE=/path/to/bin/mipsel-none-elf-
+rustup run 1.98.1 cargo build --release --locked --offline \
+  --manifest-path tools/rust/bof3-audio/Cargo.toml \
+  --target-dir build/tools/rust/bof3-audio -p bof3-audio-cli
+build/tools/rust/bof3-audio/release/bof3-audio doctor --json
+```
+
+The library [build script](../crates/bof3-audio/build.rs) invokes
+`bof3-audio-driver` in the package's private Cargo output directory.
+It tracks the assembly, linker layout, Makefile and selected tool binaries.
+You can set `AS`, `LD`, `OBJCOPY` and `NM` independently.
+A missing tool or invalid artifact fails the build. Building uses no game
+executable, BIOS, disc image or extraction cache. The CLI, Rust library and
+C library embed the guest and require no driver files or build tools at runtime.
+
+For development, export the same artifacts independently with GNU Make.
 
 ```sh
 make -C tools/rust/bof3-audio/driver bof3-audio-driver \
-  CROSS_COMPILE=/path/to/bin/mipsel-none-elf-
+  CROSS_COMPILE="$CROSS_COMPILE" OUT="$PWD/out/audio/driver"
+sha256sum out/audio/driver/kernel.bin out/audio/driver/kernel.sym \
+  out/audio/driver/kernel.json
 ```
 
-If those tools are already on `PATH`, use `CROSS_COMPILE=mipsel-none-elf-`.
-Command-line `AS`, `LD`, `OBJCOPY` and `NM` values override the corresponding
-tools individually. Building does not install tools or read a game executable,
-BIOS, disc image or extraction cache.
-
-Outputs default to `out/audio/driver/` beneath the repository or package root.
-`OUT` can select another directory; keep it relative to the driver directory
-when its containing path has spaces. The target produces `kernel.elf`,
-`kernel.map`, `kernel.bin`, `kernel.sym` and `kernel.json`. The runtime needs the
-last three files together. The `bof3.audio-driver/v1` manifest declares
-`mips1-le-o32` and hashes the exact binary and defined-nm symbol bytes.
+`OUT` defaults to `out/audio/driver/` under the repository or package root.
+The target also writes `kernel.elf` and `kernel.map`. The
+`bof3.audio-driver/v1` manifest declares `mips1-le-o32` and hashes the binary
+and symbol bytes. Compare the three digests above with `driver.image_sha256`,
+`driver.symbols_sha256` and `driver.manifest_sha256` in the doctor report.
 
 The low image, mutable state and stacks occupy the reserved
 `0x80020000..0x80050000` arena. The initializer copies the packed 628-byte
@@ -28,8 +44,10 @@ scheduler to `0x8016C548..0x8016C7BC`; reserve that execution range separately.
 The linker checks both allocations. Source comments retain original US function
 ranges, data identities and provenance hashes.
 
-The Rust [`machine::driver::Image`](../src/machine/driver.rs) validates artifact
-hashes, required symbols and allocation bounds, then starts the CPU at reset
+The [artifact parser](../crates/bof3-audio/src/machine/driver/artifact.rs)
+validates the schema, ABI, hashes, required symbols, entry point and allocation
+bounds at build time and when loading the embedded image. The private
+[guest runtime](../crates/bof3-audio/src/machine/driver.rs) starts the CPU at reset
 with zeroed RAM and explicit event, exception, timer, DMA and SPU service bindings.
 `Image::reset_rom` constructs the immutable 512 KiB owned ROM used by this path.
 Its position-independent reset block begins at `0xBFC00000`; the linked image
@@ -264,7 +282,8 @@ gain ramp, Pause and callback teardown. Bounded native comparisons cover cold
 music, SFX and XA preparation and combined playback with the same command/media
 ports and cooperative actor context. Arbitrary original-game frame workloads,
 unknown caller state and hardware fidelity remain unverified. All seven host
-operations use owned driver data; reference EXE and BIOS execution is a separate
-development path.
+operations use owned driver data. Only development probes and tests execute
+reference EXE and BIOS images. See the [audio guide](../README.md) for the
+reference feature and player compilation commands.
 The authored sources use the project [MIT license](../LICENSE); dependency
 notices remain in [`THIRD_PARTY_LICENSES.txt`](../THIRD_PARTY_LICENSES.txt).

@@ -1,25 +1,36 @@
 # Text operations
 
-Use [bof3-harness](../../bof3-harness/SKILL.md) and the selected mode's `--help` for current flags.
-The harness refreshes its Rust binary when sources change. `PSX_BOF3_TEXT` selects
-an alternate binary; record an override when it affects verification.
+Use [bof3-harness](../../bof3-harness/SKILL.md) and its
+[text registry](../../bof3-harness/references/text.md). Keep CLI arguments in order.
+
+- [Establish coverage](#establish-coverage)
+- [Extract and analyze](#extract-and-analyze)
+- [Modify safely](#modify-safely)
+
+Run [text build](../../bof3-harness/references/text.md#build) for owned products
+under `build/tools/rust/bof3-text/release`. Use `doctor` with `component` set to
+`text` for read-only diagnosis. `PSX_BOF3_TEXT` selects an explicit alternate
+for direct text dispatch. Record overrides. Use owned products for acceptance
+and Pages. [text package](../../bof3-harness/references/text.md#package) takes
+a new ZIP path and includes required texture and EMI sources.
 
 ## Establish coverage
 
-Run [$bof3-harness `text prepare`](../../bof3-harness/references/text.md#prepare) after disc extraction to prepare search artifacts.
-Then run [$bof3-harness `text coverage`](../../bof3-harness/references/text.md#coverage). Keep its JSON
-and exit status together. The report accounts for every file and EMI payload,
-pins content hashes, distinguishes verified derivatives, and retains unresolved
-ranges. Strict failure is expected while full coverage remains open. The source
-root includes the executable and non-EMI files, not only `BIN`. Completion requires
-source, encoding and reference evidence, safe packing and byte preservation.
-Rendering observations are optional and do not close unresolved source ranges.
-The original US track-2 PCM WAV export has a pinned whole-file nontext identity;
-changed or arbitrary WAV files stay unresolved.
+Run [text prepare](../../bof3-harness/references/text.md#prepare) after disc
+extraction. Run [text coverage](../../bof3-harness/references/text.md#coverage)
+on the full root with `--strict`. Retain JSON and exit status together.
+Inspect `disc_membership`, `verification`, `blockers` and unresolved ranges.
+Require every original identity and EMI descriptor, disjoint physical extents,
+current policy, proven consumers, encoding, references and safe writes.
+Confirm unchanged documents reproduce whole inputs and each layout passes
+edit and overflow checks. Missing checks block completion. Rendering remains
+optional and cannot resolve source gaps.
 
-US bank support does not establish EU or JP encoding. An unrecognized build or
-unknown consumer requires investigation before semantic claims or supported writes.
-A missing heuristic hit does not prove that a range contains no text.
+Count matching EMI exports, project XML, `license_data.dat` and track-2 WAV
+only as derivatives. Investigate all unqualified extras, including altered
+WAV files. A scanner miss proves nothing about text ownership. Keep EU and
+JP qualification separate. Require original reader evidence before promoting
+any source or enabling writes.
 
 ## Extract and analyze
 
@@ -34,9 +45,9 @@ For a single source, use `index`, `extract`, `analyze` and `query`. `index` list
 supported banks and literal layouts, including executable ASCII. Its `rows` count
 covers strings or names for literal layouts; bank-only counts are null. Use
 `--entry` for an EMI entry and `--class` for a bank class. Executables refuse EMI
-selectors. For example:
+selectors. The registry documents [analysis](../../bof3-harness/references/text.md#analyze)
+and [export](../../bof3-harness/references/text.md#extract).
 
-Use [$bof3-harness `text analyze`](../../bof3-harness/references/text.md#analyze), [$bof3-harness `text extract`](../../bof3-harness/references/text.md#extract).
 `analyze` emits diagnostic `bof3.text-analysis/v1` reports. Literal allocations
 include encoded size, spare capacity, required terminator bytes and the original
 allocation bytes. Use `extract` for documents accepted by `pack`.
@@ -60,7 +71,7 @@ bank document. Keep each archive's source identity separate. Follow the
 The active bank, selection limit and edited rendering remain unverified.
 
 For the main US executable, use `extract out/extracted/SLUS_004.22 -o out/exe-text.json`.
-Its `bof3.executable-text/v18` document uses ASCII. Re-extract older documents.
+Its `bof3.executable-text/v19` document uses ASCII. Re-extract older documents.
 Edit only each string's `text`. Retain its consumers, output, codec,
 `format_directives`, allocation and typed reference sites. The exception format permits one `%X` or `%x` conversion with
 optional width 1..8 and zero padding, within four bytes. The three-ID format
@@ -81,7 +92,7 @@ have empty `calls` arrays where intervening calls leave pointer use unproven.
 It supports kernel, CD, GPU and MDEC diagnostics. Discover allocations with `analyze`;
 retain exact directives and refuse percent characters in direct printf literals.
 CD labels and image-operation names passed as `%s` data allow literal percent
-bytes. Other LOGO text and runtime console execution remain unverified. Corpus export discovers
+bytes. Runtime console execution remains unverified. Corpus export discovers
 executables by header and keeps their relative paths, adding `.json`.
 BIOS formats permit literal edits within capacity but require every original
 `format_directives` token unchanged and in order. Other rows retain that array
@@ -95,10 +106,12 @@ percent characters remain literal. Preserve their helper reference calls.
 Matrix-stack guard messages use `ascii-printf-literal` and refuse percent characters.
 SPU wait labels are `%s` data; the VSync timeout message uses BIOS puts.
 Interrupt formats retain exact `%04x` conversions.
-Two LOGO MDEC formats use `ascii-bios-printf-tab-format` and allow ASCII tabs;
-other executable codecs refuse them. MDEC sync names pass as `%s` data through
-helper `0x801D7414`. Other executable ranges remain unresolved. A rendering claim
+The `ascii-bios-printf-tab-format` rows in both executables allow ASCII tabs.
+Other executable codecs refuse them. MDEC sync names pass as `%s` data through
+helper `0x801D7414`. Keep [executable diagnostics](../../../../tools/rust/bof3-text/docs/executables.md)
+separate from paths, numeric tables and overlay slots. A rendering claim
 requires an observation of that output path.
+
 See the tool's [format contract](../../../../tools/rust/bof3-text/docs/formats.md#executable-ascii).
 
 `extract out/extracted/BIN/ETC/GAME.EMI --layout record-names -o out/equipment-names.json` exports
@@ -109,22 +122,23 @@ new output, with `--entry all` or `--entry 0` and no class or latch selector.
 The tool preserves stats and other record bytes. These fields do not use
 dialogue command markup. Other name families require separate evidence.
 
-The same GAME entry exposes five category labels with `--entry 0 --layout inline`.
+The same GAME entry exposes five category labels and six decimal formats
+with `--entry 0 --layout inline`. Preserve argument widths and formatted
+bounds reported by `analyze`.
 Retain each `game-literal` allocation, its NUL byte and pointer reference. An
 omitted layout selector is ambiguous and fails before writing. Discovery, analysis
 and corpus export include both layouts. To edit both, pack one layout and extract
 the other document from that output before packing it against the new source.
 Edited category rendering and natural selector bounds remain unverified.
 
-US START entry 8 and STATUS entry 0 each expose ten counted labels, eight default
-names, 68 ordinary keyboard cells, four name-entry menu labels, fifteen stat
-labels, one numeric format, five item-category labels, four skill-category labels,
-three equipment-category labels, fifteen fixed-width settings fields, six
-configuration captions, nine sort captions, fifteen command captions and five
-panel captions through
-`bof3.inline-text/v58`.
-Select that entry without class or latch selectors.
-Settings fields retain their recorded glyph limits, count bytes and positions.
+US START entry 8 and STATUS entry 0 each expose 220 allocations through
+`bof3.inline-text/v59`. Select the entry without class or latch selectors.
+Use [menu storage](../../../../tools/rust/bof3-text/docs/menus.md) to identify
+fields by address or offset. Settings keep their positions and glyph limits.
+The six `game-prefixed-literal` controls count up to six following glyphs.
+The match starts after the count. The ten formation labels count up to
+seven glyphs in a trailing byte. Let `pack` regenerate both kinds of count.
+
 Configuration, sort and command captions use `game-literal`. Reserve one NUL
 byte within their exact capacities. Preserve alignment and the following tables.
 Sort and command captions also retain pointer references. These captions have
@@ -132,7 +146,8 @@ source proof; edited rendering and visual fit remain unverified.
 All fifteen edited Config fields render in a controlled fixture and through
 ordinary menus after a fresh BIOS boot with STATUS-only edits and an unchanged
 game-created save. Observed ordinary reader and draw calls return; individual
-call pixels, other draw paths, general bounds and Manual/Auto remain unverified.
+call pixels, other draw paths and general bounds remain unverified. Manual
+and Auto have stored rows, but their group count is zero.
 Packed START media verifies the four edited menu labels and the first ordinary
 keyboard cell edited from `A` to `Z` during new-game name entry. Selection renders
 `Z` in the entered name. START confirmation copies the normalized five-byte name
@@ -159,7 +174,9 @@ See the [record groups](../../../../tools/rust/bof3-text/docs/formats.md#default
 before choosing a duplicate label.
 
 COMMU02 entry 8 and COMMU02B entry 7 each expose fifteen menu labels, one ASCII
-separator, eight ASCII formats and 68 keyboard cells through the inline schema.
+separator, eight ASCII formats, 68 keyboard cells, two one-glyph currency
+markers and seven five-byte names. For `game-fixed-glyphs` names, keep
+raw escapes within the recorded glyph set and omit embedded NULs.
 Five labels have fixed byte limits; the other labels, separator and formats reserve
 one NUL byte. Edit only `text` using each row's codec. Single-argument decimal formats
 retain one signed word and an eleven-byte
@@ -170,7 +187,7 @@ bytes stay unchanged. Each `game-keyboard-character` cell requires exactly one
 letter, digit, space or one of `! ? - , .` from the active US keyboard alphabet.
 Empty cells, control cells and the other pages stay protected. Use a separate
 document and output for each archive. Controlled runtime checks cover the English
-keyboard's control labels and one edited cell. Other COMMU02 text, formats and
+keyboard's control labels and one edited cell. Other COMMU02 renderings and
 pages remain unverified.
 
 COMMU00 entry 0 and AREA175 through AREA185 entry 14 each expose sixty
@@ -191,11 +208,14 @@ publication and observed numeric output remain unverified.
 
 For embedded overlay text, use `analyze` to find the supported `inline_entries`
 and select that code entry explicitly with `extract --entry N`. The document
-uses `bof3.inline-text/v58`. MAGIC003 entry 3 exposes three `uppercase-glyphs`
+uses `bof3.inline-text/v59`. MAGIC003 entry 3 exposes four `uppercase-glyphs`
 rows. Write A-Z, `!` and spaces literally; `{byte(0xNN)}` stores one raw glyph
 byte. Spaces encode as `0xFF`. End each caption with `{nul}` for the reserved
 `0x00`; `{nul}` alone is empty. Preserve the recorded byte and nonblank-glyph
-limits, centering and tails.
+limits, centering and tails. MISS has a stored row without a direct selector.
+For MAGIC060 entry 0, keep the four uppercase ASCII captions, two single
+game glyphs and twelve-byte field distinct. The unused GET stays protected.
+See [effect dispatch](../../../../tools/rust/bof3-text/docs/scenario.md#battle-dispatch-and-captions).
 Use `analyze` for glyph indices and UVs; token names are excluded from text search.
 The shared battle layout includes six five-byte fields for Data, Pick, Best, DATA,
 BEST and Eqip, plus a four-byte Use field. Keep their row tails intact. Re-extract older
@@ -224,15 +244,15 @@ The five item-category labels use `game-literal` with capacities of five, seven,
 six, seven and six bytes including NUL. Preserve their pointer references and
 nine alignment bytes.
 
-COMMU03 entry 6 exposes three ASCII audio-menu labels and three game-glyph fields.
-The `ascii-literal` labels allow fifteen, five and seven bytes including NUL,
-with printable ASCII and `0x20` spaces. Retain their overlay-local renderer
-`0x801D1714` and pointer references. The `game-literal` fields allow three, one
-and one encoded glyphs plus NUL, use renderer `0x8014FC90` and retain empty
-pointer-reference arrays. Packing preserves the four alignment bytes after the
-single-glyph fields. Controlled checks verify the three edited ASCII labels.
-Edited game-glyph rendering, natural producers, other labels and audio output
-remain unverified.
+COMMU03 entry 6 exposes six printable ASCII labels and three game-glyph
+fields. For `ascii-literal` retain NUL, `0x20` spaces, renderer `0x801D1714`
+and all six pointers. Only the middle three label edits have observed
+display evidence. The `game-literal` fields allow three, one and one
+encoded glyphs plus NUL. They use `0x8014FC90` with no pointer array.
+Preserve alignment. Edited game-glyph rendering, menu activation and audio
+output remain unverified.
+
+
 `ascii-decimal-format` rows retain exactly one `%3d` and allow only surrounding
 printable ASCII within capacity. Other percent sequences are refused.
 AREA008 entry 13 also exposes three bounded decimal formats. Preserve their
@@ -263,7 +283,9 @@ whole-roll bounds, visual fit and edited rendering remain unverified.
 SCENA10 entry 0 exposes `%02d` and `*%2d` with five-byte allocations including
 NUL. Preserve their unsigned-word and unsigned-byte field codecs, output bounds
 of five and four bytes before NUL, and per-row renderers. The first draw retains
-a two-character limit. The adjacent `%s` field and padding remain protected.
+a two-character limit. Keep exactly `%s` plus NUL at `0x801F6C04`, with a
+28-byte formatted bound. The parts prompt at `0x801FE874` takes exactly
+twelve glyph bytes. Preserve padding.
 Natural selection and edited rendering remain unverified.
 
 SCENA12 entry 0 exposes `%03d` with an unsigned-byte output bound of three.
@@ -301,16 +323,18 @@ next field. The line-broke field keeps its count of 23 and following NUL while
 allowing edits only to its 22 literal bytes. Valid table-row and initialized-work
 conditions, addresses and rendering limits are in the same format reference.
 
-SHISU entry 0 exposes fifteen command labels through `game-literal`. SHOP entry 0
-exposes twenty-two command labels, four sort captions and three stat captions.
-Its `Ink` caption permits three body bytes and NUL in a four-byte field.
-Retain NUL and inspect each field's encoded limit with `analyze`. Stat records
-permit three body bytes and preserve two trailing padding bytes. Commands require
-SHISU group 0..4 or SHOP group 0..8; their callers do not enforce those bounds.
-Retain valid task, record and returning-helper conditions. Eight SHISU labels
-and SHOP's `Bttn` remain unsupported. Shorter or empty edits zero-fill the field.
-Preserve pointers, alignment and selection records. Natural entry, producer
-bounds, visual fit and edited rendering remain unverified.
+BATE, SHISU and SHOP entry 0 each store 23 command labels. Select a row
+by address and pointer. A command number can differ from its document
+index. Preserve NUL, alignment, selection records and all pointers,
+including Bttn where the group table skips it. See the
+[minigame readers](../../../../tools/rust/bof3-text/docs/minigames.md)
+for dispatch and task-state requirements.
+
+For [SHOP's memory-card title](../../../../tools/rust/bof3-text/docs/shop.md#memory-card-title),
+keep the 64-byte body, seven `%s` tokens and following NUL. Each digit
+argument takes exactly one two-byte Shift JIS digit and NUL. Use `analyze`
+to distinguish the title from menu, quantity and price fields.
+
 
 BATE and SHISU entry 0 each expose `%3d` through `ascii-u16-decimal-format`.
 Retain one decimal argument, at most three encoded bytes plus NUL, and at most
@@ -398,6 +422,9 @@ price suffix; Sell quantity previews verify the edited price and total suffixes.
 Other quantity paths, larger quantities, purchase effects and sale effects remain
 unverified.
 Corpus export includes these documents alongside bank documents.
+Use [battle menu offsets](../../../../tools/rust/bof3-text/docs/battle-menu.md)
+to distinguish local labels, input glyphs and numeric fields from the
+resident category tables. Each copy keeps its own archive identity.
 Battle rows 1 and 3 accept `{glyph(0xNN)}`, with a nonzero operand and at most
 five encoded bytes plus NUL. Preserve each record's other seven bytes.
 BATTLE rows 4 and 5, `Defend` and `Charge`, use `game-literal`

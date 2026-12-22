@@ -1,6 +1,7 @@
 //! Source-bound graphics byte roles; opaque bytes remain unclassified.
 
 mod api;
+mod banks;
 mod compressed;
 mod copies;
 mod resident;
@@ -813,11 +814,26 @@ fn reviewed_texture_ranges(entry: Entry, data: &[u8]) -> Option<Vec<NontextRange
         && length > 0
         && length < data.len()
     {
-        return Some(vec![NontextRange {
+        let mut ranges = vec![NontextRange {
             offset: 0,
             length,
-            evidence: "original US partial mode-3 VRAM submission prefix; exact whole-archive identity, TOC size/mode/checkword and complete nonwrapping tile rows; original SLUS 0x80162698..0x80162790 constructs ring-state-3 coordinates and 0x80163378..0x80163418 conditionally submits each in-bounds 0x800-byte chunk as 32-by-32 words through LoadImage; only the complete prefix inside 1024-by-512-word VRAM qualifies; clipped tail excluded; no completed loading, hardware transfer, CLUT, display or safe-edit claim",
-        }]);
+            evidence: "US mode-3 VRAM submission prefix. SLUS 0x80162698..0x80162790 constructs ring-state-3 coordinates and 0x80163378..0x80163418 conditionally submits each in-bounds 0x800-byte chunk as 32-by-32 words through LoadImage. Only complete rows inside 1024-by-512-word VRAM qualify as submissions.",
+        }];
+        if entry.index == 6
+            && entry.offset == 0x2a000
+            && entry.ram_ptr == 0x080f_0201
+            && entry.size == 0x8000
+            && entry.check_word == 0x2222_4400
+            && length == 0x1000
+            && data[length..].iter().all(|&byte| byte == 0)
+        {
+            ranges.push(NontextRange {
+                offset: length,
+                length: data.len() - length,
+                evidence: "US FIRST entry 6. Fourteen all-zero mode-3 sectors after the Y=480 row. SLUS 0x80162698 advances Y every two sectors. Tile rows 16..22 fail the Y < 501 test at 0x801633E8 and branch past LoadImage. Stored zero fill only.",
+            });
+        }
+        return Some(ranges);
     }
     if entry.transfer_mode == 0
         && entry.ram_ptr >= 0x8003_3800
@@ -1029,5 +1045,11 @@ fn payload_ranges(entry: Entry, data: &[u8]) -> Vec<NontextRange> {
     if let Some(copies) = stored_raw_sprite_record_copy_ranges(entry, data, &ranges) {
         ranges.extend(copies);
     }
+    if let Some(storage) = banks::raw_ranges(entry, data, &ranges) {
+        ranges.extend(storage);
+    }
     ranges
 }
+
+#[cfg(test)]
+mod tests;

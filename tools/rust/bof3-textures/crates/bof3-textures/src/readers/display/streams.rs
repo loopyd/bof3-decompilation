@@ -305,6 +305,18 @@ impl Inventory {
         Ok(inv)
     }
 
+    pub(crate) fn bind(&mut self, path: &str, slus: &[u8]) -> Result<()> {
+        let lba = |slot: usize| word(slus, 0x80182444 - 0x80096000 + 4 * slot);
+        let i = usize::from(self.slot);
+        if self.lba != lba(i)? || self.lba + self.sectors as u32 > lba(i + 1)? {
+            return Err(invalid());
+        }
+        if let Some(id) = XA.iter().position(|&s| s == path) {
+            self.select(slus, id)?;
+        }
+        Ok(())
+    }
+
     fn select(&mut self, slus: &[u8], id: usize) -> Result<()> {
         let base = 0x80096000;
         let slot = word(slus, 0x80183230 - base + 4 * id)?;
@@ -483,14 +495,16 @@ pub(crate) fn annotate(r: &mut Resource, data: &[u8]) -> Result<()> {
     r.pack = "owner-stream-preservation-verified".into();
     r.evidence_status = "owner-qualified".into();
     r.evidence.extend([
-        "tools/rust/bof3-audio/src/xa/reference.rs:complete-original-disc-extent".into(),
-        "tools/rust/bof3-audio/src/archive/mod.rs:XaImage-sector-inventory".into(),
+        "tools/rust/bof3-audio/crates/bof3-audio/src/xa/reference.rs:complete-original-disc-extent"
+            .into(),
+        "tools/rust/bof3-audio/crates/bof3-audio/src/archive/mod.rs:XaImage-sector-inventory"
+            .into(),
         format!(
             "bin/harness media str inspect {} --json:qualified-original-sector-and-frame-inventory",
             r.source
         ),
     ]);
-    r.dependencies.push(Dependency::verified("audio-owner","tools/rust/bof3-audio/src/xa/extraction.rs",
+    r.dependencies.push(Dependency::verified("audio-owner","tools/rust/bof3-audio/crates/bof3-audio/src/xa/extraction.rs",
         "The audio owner handles XA sound groups. The texture package retains all original sectors, including every unused slot."));
     if video {
         r.categories = vec!["system-screen".into()];
@@ -553,12 +567,8 @@ pub(crate) fn qualify(resources: &mut [Resource], slus: &[u8]) -> Result<()> {
     }
     for r in resources.iter_mut() {
         if let Some(inv) = &mut r.stream {
-            let i = usize::from(inv.slot);
-            if inv.lba != lba(i)? || inv.lba + inv.sectors as u32 > lba(i + 1)? {
-                return Err(invalid());
-            }
-            if let Some(id) = XA.iter().position(|&s| s == r.source) {
-                inv.select(slus, id)?;
+            inv.bind(&r.source, slus)?;
+            if !inv.cues.is_empty() {
                 links.push(Dependency::verified("xa-input", &r.id, SELECT));
                 r.dependencies.push(Dependency::verified(
                     "stream-byte-disposition",

@@ -1,72 +1,84 @@
-# BOF3 audio Rust tools
+# BOF3 audio
 
-This source package preserves repository paths. It includes `bof3-audio`, its
-local `emi-ex-v2` dependency, lockfiles, the audio project’s mise toolchain pin,
-tests, authored guest driver inputs and license notices.
-No game executable, disc sectors, BIOS image or extracted media is included.
-The authored tooling and driver use the MIT terms in `LICENSE`; third-party
-terms are retained in `THIRD_PARTY_LICENSES.txt` beside this file.
+Use the safe [Rust library](docs/interchange.md) to catalog, export, edit and
+rebuild banks, songs and XA streams. The [playback API](docs/playback.md)
+renders offline or supplies PCM blocks at an exact frame position.
+The [C ABI](docs/c-abi.md) exposes these operations to C and C++.
+The `bof3-audio` command handles files and standalone packages.
 
-All audio-crate tests, test helpers and reference models are Rust. Python tests
-belong only in the repository harness for command integration and packaging;
-the source packager rejects Python files inside the crates. Explicitly ignored
-Rust conformance tests may use installed independent consumers such as FFmpeg,
-Xiph tools, or mpg123. These consumers are test oracles, never production codecs.
+## Build
 
-The local `mise.toml` pins Rust 1.98.1 independently of other projects and global
-settings. The crate’s minimum supported Rust version remains 1.88. With mise
-installed, run these commands from the repository or extracted package root:
+Run from the repository or extracted source root. Install Rust 1.98.1
+(edition 2024, minimum Rust 1.98), GNU Make, `sha256sum` and the
+[MIPS binutils required by the driver](driver/README.md).
+The checkout uses `toolchains/psyqo/bin/` by default. Outside the checkout
+set `CROSS_COMPILE` to the absolute prefix ending in `mipsel-none-elf-`,
+or to `mipsel-none-elf-` when the tools are on `PATH`.
+An offline build requires the crates in `Cargo.lock` in the Cargo cache.
 
 ```sh
-mise trust tools/rust/bof3-audio/mise.toml
-mise -C tools/rust/bof3-audio install rust
-mise -C tools/rust/bof3-audio exec -- cargo build --locked --release
-mise -C tools/rust/bof3-audio exec -- cargo test --locked
-tools/rust/bof3-audio/target/release/bof3-audio --help
+rustup run 1.98.1 cargo build --workspace --release --locked --offline \
+  --manifest-path tools/rust/bof3-audio/Cargo.toml \
+  --target-dir build/tools/rust/bof3-audio
+build/tools/rust/bof3-audio/release/bof3-audio doctor --json
+sh tools/rust/bof3-audio/crates/bof3-audio-capi/tests/check.sh build/tools/rust/bof3-audio/release
 ```
 
-Cargo obtains the exact registry versions in the lockfile. With those crates
-already cached, add `--offline` to build/test. Registry dependencies are not
-vendored. Media-dependent tests are explicitly ignored unless their documented
-environment variables are supplied. The package does not include the Python
-harness; invoke Cargo through the scoped mise configuration and the binary directly
-after extraction. Run the trust and install steps before using the harness; it
-does not trust project files automatically. Mise’s
-[Rust integration](https://mise.jdx.dev/lang/rust.html) owns toolchain selection.
+Cargo builds the guest from source in each target directory and verifies its
+image, symbols and manifest before embedding it. The resulting host products
+are `libbof3_audio.rlib`, `libbof3audio.a` and `bof3-audio`. Use the matching
+[header](crates/bof3-audio-capi/include/bof3audio.h) with the static archive.
+The last command builds the C11 and C++17 examples on Linux x86-64.
 
-Build the guest driver with GNU Make, `sha256sum` and the existing approved MIPS
-GNU binutils. The [driver instructions](driver/README.md) give the portable
-build command and artifact contract. No tool binaries are bundled.
+For development, select `-p bof3-audio --features reference` for internal
+reference examples and `-p bof3-audio-capi` for the `quality` example.
+The conformance tests that use game media or independent consumers such
+as FFmpeg require the inputs named by each ignored test.
 
-In the full repository, `bin/harness audio build` builds the host and guest
-driver, then prints the host binary path. The driver artifacts are written to
-`out/audio/driver/`. `bin/harness audio index|query|map|extract|render|pack|compile|verify ...`
-builds both and forwards arguments to Rust. `audio build OPERATION ...` remains available.
-`audio package [OUT]` writes a deterministic source ZIP, defaulting to
-`out/bof3-audio-source.zip`; publication failures preserve an existing ZIP.
+## Source package
 
-`bin/harness setup --component audio` builds the Rust host and owned guest driver.
-`bin/harness doctor --component audio` validates the existing host and driver
-artifacts without building or requiring BIOS. Production operations are `index`,
-`query`, `map`, `extract`, `render`, `pack` and `verify`. Their driver option is
-`--driver DIRECTORY`. The separate `compile` development command retains its
-original executable input.
+Install `zip` and `unzip`. Choose a new output name in an existing directory.
+
+```sh
+build/tools/rust/bof3-audio/release/bof3-audio package bof3-audio-source.zip --source-root .
+```
+
+The ZIP preserves the repository layout. It includes the three Rust packages,
+the local EMI crate, qualification data, lockfiles, tests, authored guest and
+player sources, and license notices. Supply your own media. See
+[LICENSE](LICENSE) and [third-party licenses](THIRD_PARTY_LICENSES.txt).
+
+## Commands
+
+In the full repository, `bin/harness audio build` builds the workspace.
+`bin/harness setup --component audio` checks the prerequisites and builds,
+and `bin/harness doctor --component audio` checks existing products without
+rebuilding. The harness forwards `audio package OUTPUT` and the media commands
+to the Rust CLI. Replace `bin/harness audio` in the examples with
+`build/tools/rust/bof3-audio/release/bof3-audio` in a standalone build.
 
 ```sh
 bin/harness audio index --mode music --disc-root out/extracted --json
-bin/harness audio verify --mode audio --archive /path/to/archive.EMI --json
+bin/harness audio verify --mode audio --archive out/extracted/BIN/BGM/BGM000.EMI --json
 bin/harness audio render --help
 ```
 
-`map` requires `--driver DIRECTORY`. The same option adds US loader, music cue
-and XA cue mapping to `index` and `query`. Use
-`query --mode music --cue NUMBER --driver DIRECTORY` for music cues `0`–`164`.
-These commands use the built owned driver and supplied media. They reject
-`--executable` and `--bios`. Reported original addresses and EXE offsets identify
-source provenance; they do not require opening that executable.
+The embedded guest supplies US loader, music and XA mappings to `index`,
+`query` and `map` automatically. Use `query --mode music --cue NUMBER` for
+music cues 0 through 164. These commands reject external executables and
+BIOS files. The separate development command `compile` uses the original
+US executable to build a player. Follow the [driver guide](driver/README.md)
+for an explicit export of the guest files.
+
+## Catalog and interchange
+
+Original US identities require the expected complete size and SHA-256.
+A structurally valid edited bank keeps its physical load slot. Its game ID,
+song IDs and dispatch roles remain unresolved. Renamed originals can resolve
+by content. Use a qualified source ID if the same bytes match multiple inputs.
 
 For bank and sample references used by the original local effects dispatcher, use
-`index --mode audio --type sfx --driver out/audio/driver` with your media selection.
+`index --mode audio --type sfx` with your media selection.
 Add `--kind bank` or `--kind sample` to select one asset kind. `query` accepts
 the same filter and a qualified `--id` from the index. Numeric IDs fail when
 several selected assets match.
@@ -87,7 +99,7 @@ a silent tone. Roles do not establish active layout, loaded state, arbitration,
 audibility or independent PCM. Shared payloads do not transfer roles.
 Unreferenced samples remain unresolved.
 
-Use `index` or `query --mode audio --type vocals --driver out/audio/driver` to select
+Use `index` or `query --mode audio --type vocals` to select
 observed vocal cues. Currently this selects only cue `0x2000` from the complete
 original US `BIN/SCE_XA/VOICE.STR`. Its whole-file SHA-256 is
 `f4f9d8ce9a2849501e8cd44dfcfee85aad4bc92cd9ff5113acde43c9362c65cc`.
@@ -134,7 +146,7 @@ with zero targets to the original capacity and reports input and padding loss
 separately per channel. Longer input fails. Sector count, cue placement, history
 boundaries and overlapping-sector agreement still apply.
 
-Use `extract --kind xa_views --xa-history continuous --driver DIRECTORY`
+Use `extract --kind xa_views --xa-history continuous`
 to retain streams and verified cues in one XA root. Without `--id`, it exports
 both kinds; a qualified ID selects one view. Packing accepts both kinds in that
 root and publishes one STR only when overlapping views request identical sector
@@ -179,7 +191,6 @@ using explicit reference clocks. In the full repository:
 ```sh
 bin/harness audio render --mode music --engine psx \
   --archive out/extracted/BIN/BGM/BGM000.EMI \
-  --driver out/audio/driver \
   --sequence 0 --loops 2 --tail 2 --output out/music-render --json
 ```
 
@@ -217,11 +228,8 @@ Hardware RAM-control modes remain unverified.
 Reports identify the execution context; they do not themselves establish PCM
 agreement. Bounded native comparisons cover the declared cold and combined
 contexts described below. Hardware timing remains unverified.
-The PSX branch requires `--driver DIRECTORY`, rejects `--executable`, and no
-longer accepts `--bios`. Original-reference execution remains in development
-examples and the explicit `machine::reference` owner. In an extracted source
-package, build the host and driver as described above, then invoke the host
-binary directly with the same render arguments and supplied media.
+The PSX renderer runs the embedded driver. It rejects `--executable` and
+`--bios`. Original-reference execution belongs to the development examples.
 The renderer automatically selects the first game layout (0, 1, then 2) whose
 header, sequence and SPU bank capacities fit the archive. Selection uses archive
 sizes and bank slot, never filenames or cue IDs. `--layout 0|1|2` overrides this
@@ -239,7 +247,7 @@ SFX rendering accepts an explicit SDK note or one local game cue in a fresh bank
 
 ```sh
 bin/harness audio render --mode sfx --engine psx \
-  --archive out/extracted/BIN/BATTLE/COMN_SE.EMI --driver out/audio/driver \
+  --archive out/extracted/BIN/BATTLE/COMN_SE.EMI \
   --header-entry 0 --body-entry 2 --history cold --duration 0.25 --tail 0.2 \
   --voice 7 --program 0 --tone 0 --key 24 --fine 0 --left 100 --right 100 \
   --output out/sfx-render --json
@@ -266,7 +274,7 @@ XA cues use the separate cold renderer, without an original executable or BIOS:
 ```sh
 bin/harness audio render --mode xa --engine psx \
   --track /path/to/data.bin --toc /path/to/disc-toc.json \
-  --driver out/audio/driver --cue 0x2000 --history cold \
+  --cue 0x2000 --history cold \
   --output out/xa-render --json
 ```
 
@@ -318,7 +326,7 @@ cancellation. Guest idle does not establish an unspecified hardware audible
 endpoint or equivalence for surrounding game-frame workloads.
 
 PC rendering accepts the same archive/sequence with `--engine pc`,
-`--driver DIRECTORY` and `--allow-approximations`, without BIOS or layout. It shares
+and `--allow-approximations`, without BIOS or layout. It shares
 music extraction's MIDI/SF2 translation, defaults to two infinite-loop traversals,
 retains the intro once and preserves finite loop counts. `--duration` instead
 expands enough loops for the requested body. PC MIDI/SoundFont input remains
@@ -333,7 +341,7 @@ Music extraction, PC rendering from an archive and music packing accept
 gap and its source hashes. Production validates the document and imports only
 that gap; it does not load a full RAM image.
 
-The development [`context` example](examples/context.rs) converts a supported US
+The development [`context` example](crates/bof3-audio/examples/context.rs) converts a supported US
 executable and validated 2 MiB RAM image into this JSON. It checks the original
 pitch routine and both tables before writing the context. Reports and song XML
 retain the whole RAM, gap, routine and table hashes. Packing requires the matching
@@ -432,6 +440,11 @@ command surface.
 Use [PCSX-Redux Agentic](https://github.com/loopyd/pcsx-redux-agentic) for SPU/CD
 implementation comparisons and runtime captures. Agreement with the fork alone
 does not establish hardware fidelity.
+
+## Development internals
+
+The following notes describe the private execution model used by reference
+tests. Applications use the [playback API](docs/playback.md).
 
 ### Development reference PCM
 

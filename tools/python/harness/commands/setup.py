@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from harness.common.paths import OUT_ROOT
-
 import argparse
 import subprocess
 import tempfile
 import tomllib
-from harness.common.models import HarnessRecord, dataclass
 from pathlib import Path
 
 from harness.common.cli import (
@@ -20,12 +17,14 @@ from harness.common.cli import (
 )
 
 from harness.common.logging import emit_text
+from harness.common.models import HarnessRecord, dataclass
+from harness.common.paths import OUT_ROOT
 
 from ..domain.manifests import load_target_manifests
 from ..build.database import CompilationDatabase
 from ..build.images import TargetImages
 from ..emi.operations import ArchiveTransfer
-from ..common.io import RepoLayout, repo_layout
+from ..common.io import MEDIA_COMPONENTS, RepoLayout, repo_layout
 from ..toolchain import managed_lifecycle
 from ..toolchain.media import MediaBuilder
 from ..toolchain.bios import BiosToolchain
@@ -69,7 +68,6 @@ def _build_local_tools(layout: RepoLayout) -> None:
     for source, target in (
         (layout.harness_disk_src, layout.harness_disk_bin.parent.parent),
         (layout.emi_ex_src, layout.emi_ex_bin.parent.parent),
-        (layout.bof3_text_src, layout.bof3_text_bin.parent.parent),
     ):
         _run(
             [
@@ -86,10 +84,8 @@ def _build_local_tools(layout: RepoLayout) -> None:
             quiet=True,
         )
     media = MediaBuilder(layout)
-    if media.audio() is None:
-        raise RuntimeError("owned audio host and guest driver build failed")
-
-    media.textures()
+    for component in MEDIA_COMPONENTS:
+        media.build(component)
 
 
 def _extract_and_materialize(root: Path, cue: Path, *, force: bool) -> None:
@@ -163,14 +159,9 @@ def verify_setup(root: Path) -> None:
         raise FileNotFoundError(
             "missing PsyQ 4.7 members: " + ", ".join(missing_members)
         )
-    _run(
-        cwd=root,
-        quiet=True,
-    )
-    _run(
-        cwd=root,
-        quiet=True,
-    )
+    media = MediaBuilder(layout)
+    for component in MEDIA_COMPONENTS:
+        media.diagnose(component)
 
 
 @register_check("submodules", TASKS)
@@ -267,15 +258,9 @@ def _managed_component(state: SetupState) -> str:
     )
 
 
-def _textures(state: SetupState) -> str:
-    return str(MediaBuilder(state.layout).textures())
-
-
-def _audio(state: SetupState) -> str:
-    binary = MediaBuilder(state.layout).audio()
-    if binary is None:
-        raise RuntimeError("owned audio host and guest driver build failed")
-    return str(binary)
+def _media(state: SetupState) -> str:
+    paths = MediaBuilder(state.layout).build(state.args.component)
+    return ", ".join(map(str, paths.products))
 
 
 def run(args: argparse.Namespace) -> int:
@@ -283,10 +268,8 @@ def run(args: argparse.Namespace) -> int:
     state = SetupState(root=root, layout=repo_layout(root), args=args)
     selection = {"bios": _bios, "pcsx-redux": _pcsx}
     tasks = (
-        [Check("audio", _audio)]
-        if args.component == "audio"
-        else [Check("textures", _textures)]
-        if args.component == "textures"
+        [Check(args.component, _media)]
+        if args.component in MEDIA_COMPONENTS
         else TASKS
         if args.component == "all"
         else [Check(args.component, _managed_component)]
@@ -325,8 +308,7 @@ def build_parser() -> argparse.ArgumentParser:
             "psyqo",
             "rz-psxdec",
             "decomp-permuter",
-            "textures",
-            "audio",
+            *MEDIA_COMPONENTS,
         ),
         default="all",
         help="prepare everything or one toolchain component",

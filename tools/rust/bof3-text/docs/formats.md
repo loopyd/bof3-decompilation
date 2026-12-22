@@ -9,11 +9,32 @@ The editable schemas below belong to extraction, validation and packing.
 `analyze` emits diagnostic `bof3.text-analysis/v1` reports; see the
 [analysis command](commands.md#analyze-input) for their capacity and byte fields.
 
+## How to read the evidence
+
+The US inventory distinguishes editable text, protected storage and
+unresolved bytes. Each physical range has one owner. A conditional call,
+reference or execution trace below establishes only its stated scope.
+The [executable maps](executables.md), [status and community readers](menus.md),
+[SHOP and save formats](shop.md), [field records](field.md) and
+[scenario and effect tables](scenario.md) account for neighboring storage.
+Use [coverage](commands.md#coverage---root-dir---strict) for the complete
+partition. Unobserved paths, display and other language releases are
+separate questions.
+
 ## Locating the subfile
 
 The dialogue subfile is the EMI entry whose TOC `load_argument` is `0x80010000`.
 Each supported dialogue archive contains one; `index` reports its payload offset and whether
 it parses.
+
+The US loader at `0x80162500` walks `MATH_TBL` descriptors. The header
+tail through byte 2047 is `0x2E` fill. After each declared payload,
+the next 2048-byte boundary follows `0x5F` fill. The copy at
+`0x80162C14` can read through its last partial word. Preserve all fill,
+including those bytes. A different size, position or fill value fails
+validation. The bare boot file `SYSTEM.CNF` contains the SLUS path,
+TCB and event counts, and stack address. The exact CRLF-delimited boot
+directives are system configuration.
 
 ## VAB audio payloads
 
@@ -28,7 +49,12 @@ exactly and be nonempty.
 The original US loader selects the header at `0x80162790` and transfers the body
 through `0x80162898`, `0x80163418` and `0x80174354` to SPU DMA. The SDK loop at
 `0x80173ED0..0x80173F28` uses the active sample count. Matching another entry's
-size alone does not identify audio. These checks do not classify container gaps.
+size alone cannot establish a match. The header and body must use the
+same slot. A mode-8 table supplies up to 31 four-byte effect records.
+The copy at `0x801629F0` and dispatch at `0x8015DF18` use the paired
+bank, program flags and SPU voice number. The [slot reader](../crates/bof3-text/src/qualification/audio.rs)
+checks the active program and voice bounds. Mode 10 uses the sequencer
+path at `0x80162A6C` and requires a valid event chain.
 
 ## CDDA audio export
 
@@ -87,7 +113,9 @@ Coverage includes the complete producer body at `0x801EF27C..0x801EF96C`,
 including its return delay slot. The original SHOP call at `0x801D6A08` supplies
 mode `0x13` in its delay slot. The
 [palette and frame fields](../../bof3-textures/docs/byte-ranges.md#save-icon-source-coverage)
-belong to the texture owner; surrounding code and gaps remain unresolved.
+belong to the texture owner. See the [save overlay](scenario.md) and
+[title formatter](shop.md#memory-card-title) for the surrounding code,
+data and fixed-width substitutions.
 
 The path requires successful original loading, stable source and code, a bounded
 valid title, an ordinary returning helper, an intact frame and nonaliased work.
@@ -97,7 +125,9 @@ archive, BIOS animation, displayed pixels or safe editing.
 ## Area surface reader instruction coverage
 
 The [surface fields](../../bof3-textures/docs/byte-ranges.md#area-surface-field-coverage)
-belong to the texture owner.
+belong to the texture owner. [Field storage](field.md) describes the remaining
+surface and grid fields, animation and encounter records, external meshes,
+AREA049 callbacks and fishing companion.
 
 The [exact original SLUS identity](#slus-instruction-coverage) qualifies
 the complete 144-byte leaf at `0x8014E3F4..0x8014E484`, file offsets
@@ -257,8 +287,9 @@ The same exact START and STATUS pins qualify these numeric stored fields:
 | Glyph limit and signed horizontal offset | `[114980+8*i,114982+8*i)`, `i=0..14` | 30 |
 
 The two reviewed unsigned guards bound their six-cell jump tables. Only the
-observed phase-1 and phase-2 entry links qualify the two handler cells; other
-phase cells remain unresolved. Settings groups 0 through 5 read start indices
+observed phase-1 and phase-2 entry links establish actual calls. The
+[menu table checks](menus.md#protected-storage) bind the other handler
+cells to aligned local targets. Settings groups 0 through 5 read start indices
 `0,3,7,11,13,15` and counts `3,4,4,2,2,0`. The sixth group skips record loads.
 The reader uses each selected record's first byte as the glyph limit and
 sign-extends its second byte before horizontal centering. Retained original
@@ -266,10 +297,11 @@ draw arguments agree with all fifteen count/position pairs.
 
 Stable code, maps and records, valid memory and frames, nonaliasing writes and
 ordinary returns remain conditions. These records classify numeric storage.
-The unconsumed pairs `[115122,115124)` and `[115130,115132)` remain unresolved;
-their role is unproven. Record text and tails, Manual/Auto headers, neighboring
-cells, general bounds, retired loads, glyph reads, additional rendering and
-safe editing remain outside this proof.
+The pairs `[115122,115124)` and `[115130,115132)` occupy the tails of
+the two eight-byte arrays. Both remain protected. The [menu records](menus.md)
+describe the stored Manual and Auto rows and their disabled group. This
+call evidence leaves general bounds and additional rendering unverified.
+
 
 ## Menu description instruction coverage
 
@@ -358,7 +390,9 @@ The GAME pass preserves earlier physical ranges and their evidence. Use
 Fresh native compilation and relocation reproduce all complete sized ELF
 function symbols. Compiler assembly separates instructions from initialized
 data. Headers, initialized sections, retained functions and gaps remain outside
-these ranges. SISYOU's literal allocations retain their text classification.
+these ranges. The separate [BATE, SHISU and SISYOU review](minigames.md)
+covers all 46 SISYOU routines in payload bytes `[24,13144)` and the numeric
+tables around its nine inline fields.
 These profiles record stored instruction roles. Check current source matches with
 `bin/harness lift status TARGET`. Execution, callee semantics, resource safety,
 rendering and safe editing need separate evidence.
@@ -679,11 +713,10 @@ Two entries qualify sparse instruction intervals. The original JAL at
 to `0x80178858`, which calls the complete helper at `0x80178874`. The helper
 preserves `A3`, allowing the caller to restore its saved return address.
 Only `[0x80178804,0x80178818)` and `[0x80178858,0x80178874)` qualify for
-this entry. The 64 bytes between them remain unresolved.
+this entry. The 64 intervening bytes belong to the resident code map.
 
 The JAL at `0x8015B3C4` enters `0x80178A18`. Its unconditional branches skip
-three SRA words at `0x80178A6C`, `0x80178A94` and `0x80178ABC`. They remain
-unresolved. The reached intervals are `[0x80178A18,0x80178A6C)`,
+three SRA words at `0x80178A6C`, `0x80178A94` and `0x80178ABC`. The reached intervals are `[0x80178A18,0x80178A6C)`,
 `[0x80178A70,0x80178A94)`, `[0x80178A98,0x80178ABC)` and
 `[0x80178AC0,0x80178B78)`. Every reached branch and return includes its delay
 word. Neighboring alignment bytes retain their prior status.
@@ -766,15 +799,14 @@ these traps cannot occur is asserted. Normal return paths restore the frame.
 
 The three-word helper at `0x8017EE2C` returns the old stack pointer in `V0`
 and assigns `A0` to `SP` in its return delay at `0x8017EE34`. It deliberately
-changes the stack pointer. Its trailing NOP at `0x8017EE38` remains unresolved;
-new-stack validity and caller stack-pointer preservation are not established.
+changes the stack pointer. Its trailing NOP at `0x8017EE38` lies outside this return path.
+New-stack validity and caller stack-pointer preservation remain unverified.
 
 The original JAL at `0x8016E73C` also qualifies a sparse entry at `0x80171B20`.
 Only `[0x80171B20,0x80171B5C)` and `[0x80171B60,0x80171C1C)` qualify.
 The LBU at `0x80171B48` produces `0..255`; ANDI at `0x80171B4C` produces
 `0..65535`. Their sum at `0x80171B50` is therefore `0..65790`, so BGEZ at
-`0x80171B54` always takes after its delay. The skipped ADDIU at `0x80171B5C`
-remains unresolved. All 62 reached words and six control delays reconcile.
+`0x80171B54` always takes after its delay. The ADDIU at `0x80171B5C` is a skipped instruction. All 62 reached words and six control delays reconcile.
 
 The helper at `0x8014FC00` sets flags and primitive arguments; it does not read
 text bytes or establish an encoding. Its referenced pointer and callee effects
@@ -853,8 +885,8 @@ saved registers restore before JR at `0x8014FB78` and its NOP delay.
 
 Earlier unsigned-byte comparisons establish that the value tested at
 `0x8014F8FC` is below two and unequal to one. It is zero, so that BEQZ always
-takes. The skipped jump and NOP at `[0x8014F904,0x8014F90C)` remain unresolved.
-No reviewed edge enters that eight-byte hole.
+takes. No reviewed edge enters the skipped jump and NOP at
+`[0x8014F904,0x8014F90C)`.
 
 The reader preserves the incoming `A2` stream pointer in `S1` and advances it.
 FF skips emission and advances the 16-bit coordinate at `0x80145ACA` by eight.
@@ -1964,7 +1996,7 @@ table bounds. Referenced globals, tables, buffers and the callee remain excluded
 No observed invocation, unique runtime supplier or safe-editing claim follows.
 
 The equipment selector body has five bounded internal switch targets. Its
-separate 20-byte address table remains unclassified. Four indirect call sites
+separate 20-byte address table belongs to the executable data map. Four indirect call sites
 in three bodies retain unqualified targets and selectors. These checks establish
 stored instructions, without observed execution, valid arguments, callee
 behavior, loader or playback correctness, or resource safety.
@@ -2138,7 +2170,7 @@ The bodies at `0x8017E16C..0x8017E1F4` and `0x8017F3E4..0x8017F44C` save and
 restore incoming return addresses through absolute words `0x8018B2CC` and
 `0x8018B2EC`. Their original SP is unchanged. Conditional return identity assumes
 that calls and dynamic stores preserve each word, with no aliasing write or
-reentrant execution. The words themselves remain unclassified. These are
+reentrant execution. The words are mutable return-address storage. These are
 stored-instruction facts, without matching callee ELF, observed entry, valid
 arguments, callee behavior or resource-safety acceptance.
 
@@ -2638,14 +2670,15 @@ The 32-byte `CdFlush` wrapper at file offsets `[9700,9732)`, runtime
 `[0x801CFDE4,0x801CFE04)`, matches the complete SDK executable section in
 `libcd.a` member `s_008.o` after one call relocation to `CD_flush` at
 `0x801D141C`. The original caller and call/return boundaries qualify the wrapper;
-its callee remains unresolved.
+the callee belongs to the separate LOGO code map.
 
 The 52-byte `CdComstr` body at file offsets `[9756,9808)`, runtime
 `[0x801CFE1C,0x801CFE50)`, matches `libcd.a` member `s_010.o` after all five
 relocations. Both branches join at its return and delay slot. This extent
 excludes twelve trailing SDK section-padding bytes; the SDK symbol has no
 function type or size. No direct caller is identified in LOGO. The referenced
-table, fallback string and preceding `CdSetDebug` gap remain unresolved.
+table, fallback string and preceding code have separate entries in the
+LOGO storage map.
 
 The same exact identity qualifies the 32-byte `CdMix` wrapper at file offsets
 `[10908,10940)`, runtime `[0x801D029C,0x801D02BC)`. Its complete SDK executable
@@ -2701,14 +2734,14 @@ reconcile with the original bytes, including both return paths.
 | Runtime interval | Whole-file interval | Numeric fields |
 | --- | --- | --- |
 | `[0x801DA424,0x801DAC24)` | `[0xCC24,0xD424)` | Two tables of 256 pairs of u16 counts |
-| `[0x801DAC24,0x801DAD24)` | `[0xD424,0xD524)` | First u32 of each eight-byte record only |
+| `[0x801DAC24,0x801DAD24)` | `[0xD424,0xD524)` | 32 eight-byte zero records. Only the first u32 is read on this path. |
 | `[0x801DAD24,0x801EAC24)` | `[0xD524,0x1D424)` | Both u32 words of each eight-byte record |
 | `[0x801EAC24,0x801EB424)` | `[0x1D424,0x1DC24)` | 512 u32 records |
 
 DC loads at `0x801D765C` and `0x801D7660` read both counts after an eight-bit
 index extraction. Primary load `0x801D7754` uses a thirteen-bit index. Its zero
 test at `0x801D775C` skips the second-word load for records 0 through 31, so their
-128 second-word bytes remain unresolved. Every later first word is nonzero and
+128 second-word bytes are checked zero fields. Every later first word is nonzero and
 selects that load at `0x801D77A4`. Secondary load `0x801D7794` uses a nine-bit
 index. Subsequent shifts and halfword operations establish numeric values.
 
@@ -2741,12 +2774,21 @@ Coverage identifies these zero bytes as nontext under the same exact-source
 qualification. Their original purpose and consumption remain unverified; this
 rule does not establish padding or reusable allocation.
 
-Coverage also identifies empty Form 1 user payloads in these pinned sources.
-They require matching subheader copies, no audio, video or data submode bits,
-zero coding information and an entirely zero 2048-byte user payload. Only
-`[2336*s+8, 2336*s+2056)` becomes known nontext. Nonzero Form 1 payloads stay
-unresolved. Empty payloads do not establish padding, unused allocation or their
-original purpose and consumer.
+The stream validator checks every physical interleave slot against the
+original channel sequence. `S_XA00.STR` uses eight channels. `MAGIC00.STR`
+uses sixteen. `VOICE.STR` uses the first five of sixteen. Active slots store
+file 1, their own channel and mode `0x64` through the single final `0xE4`
+sector for each channel. Unused slots store file 1, channel zero, coding
+zero and mode zero or a final `0x80`. They have neither audio, video nor
+data flags. Each 2048-byte user field is stored fill. VOICE fill is zero.
+The other two files preserve nonzero mastering bytes in those fields.
+
+The executable disc positions, selector pointers and packed cue boundaries
+must agree with that layout. Each channel boundary lands on its last audio
+sector. No selected interval includes a fill slot. The four unselected
+channels of `S_XA00.STR` still contain encoded sound. A fill classification
+grants no overwrite capacity or guarantee about physical transfers.
+
 
 The XA initializer at `0x801636A0` clears EMI progress byte `0x80146494`
 before calling the cue selector. The EMI READY callback at `0x80162230`
@@ -2781,9 +2823,11 @@ Successful state progression reaches `CdControl` commands `0x16` and `0x1B`.
 Each first issues Setloc command `0x02` with that position.
 
 S_XA00 file-relative sector 463 is therefore disc LBA 66261, BCD `14 45 36`,
-with user payload at file offsets `[1081576,1083624)`. This position binding
-does not establish an available SHOP session, successful CD commands, sector
-acquisition, callback transfer or the payload's stored meaning.
+with user payload at file offsets `[1081576,1083624)`. Slot seven ends at sector 455. Sector 463 is its next interleave
+position and the first Form 1 fill sector. The channel-zero cue plays across
+that disc position. The position alone cannot establish CD command success,
+a callback copy or an available SHOP session.
+
 
 Coverage separately identifies the complete SDK read callback instruction body
 at `[0x80177D08,0x80177F1C)`, executable file offsets `[0xE1D08,0xE1F1C)`.
@@ -2798,14 +2842,14 @@ This instruction classification assumes pointer continuity, ordinary helper
 returns, valid nonaliasing memory, intact frames and stable code. The completion
 callback loaded from `0x80185A94`, referenced data and neighboring bytes retain
 their prior status. Matching ELF output, actual invocation, callback lifetime,
-feasible paths, transfer safety, XA payload roles, display and safe editing remain
+feasible paths, transfer safety, display and safe editing remain
 unverified.
 
 The same exact-source qualification identifies duplicated subheaders at `[0,8)`
 within each sector. Form 1 correction fields at `[2056,2336)` contain EDC and
 ECC P/Q, verified against the [disk sector owner](../../bof3-disk/src/replace/sector.rs).
 Form 2 fields at `[2332,2336)` are stored zero and represent absent EDC, as defined
-by the [audio EDC owner](../../bof3-audio/src/codec/edc.rs). They are not matching
+by the [audio EDC owner](../../bof3-audio/crates/bof3-audio/src/codec/edc.rs). They are not matching
 checksums. Coverage identifies these metadata fields as nontext without adding
 an editable layout.
 
@@ -2821,36 +2865,27 @@ reads at `0x801D2AF8`, `0x801D2E04` and `0x801D2E08` consume the two u16
 words; `0x801D2E10` compares the index with count minus one. Paired-header
 reads at `0x801CEA58` and `0x801CEAF4` consume the complete u32 frame ID.
 The other packets in each frame carry exact copies of that ID. Existing
-index, count and frame checks remain required. Header bytes `[20,40)` within
-each sector stay unresolved; their values do not establish coded length.
+index, count and frame checks remain required. The remaining bytes of each repeated header
+give the coded byte count at offset 20, 320 by 240 dimensions at 24,
+the eight-byte VLC header copy at 28 and the first sector index at 36.
 
-Coverage identifies coded prefixes in CAPCOM frames 1 through 221 using retained
-fresh-input return-zero frontiers from original LOGO consumer `0x801D7578`.
-At return, `a0` points to the next unread halfword. The decoder initially fetches
-eight header bytes and four coded-cache bytes, then refills the cache one
-halfword at a time. Its shifts and refill paths leave at most 32 unread cached
-bits. Each prefix therefore excludes the final four fetched bytes. This static
-cache bound does not independently establish the retained per-frame returns.
+Concatenate each frame's 2016-byte packet bodies starting at sector offset
+40. The declared size includes the VLC header, version 2 compressed data,
+the ten-bit `0x1FF` end code and 1 to 32 zero bits up to the next 32-bit
+boundary. Read bits from the most significant bit of each little-endian
+halfword. The packet stream through body four fills remaining bytes with
+`0xFF`. An optional fifth body consists entirely of zeros.
 
-The original packet index, count and frame ID bind each prefix to ordered
-2016-byte bodies at sector offset 40. Coverage admits 1,608,544 bytes from the
-retained frontiers. For frames 222 through 231, it identifies 2708 bytes per
-frame as exact packet-bound copies of the qualified frame 221 prefix. Their
-first 2712 assembled bytes match, including the four excluded lookahead bytes.
-Later acquisition and decoder entry or return remain unverified for these copies.
+LOGO `0x801D7578` reads the header, fills a 32-bit bit cache and advances
+`a0` by two on each refill. Its version 2 exit at `0x801D7708` tests the
+ten high bits. On a successful fresh-input return, the end code starts
+at bit `8 * (a0 - input - 4) + v1`. Prefetch can read a halfword of fill
+or leave a final alignment halfword unread. The end-code and alignment
+checks establish the stored extent for all 231 frames, including the
+copies after the last display frame. Calling the decoder on an assembled
+frame does not establish natural playback or display. Other releases and
+altered media remain outside this qualification.
 
-Across both evidence bases, 402,552 video-body bytes remain unresolved, including
-excluded lookahead and tails. All 20,220 packet-header bytes at sector offsets
-`[20,40)` remain unresolved. These bounds establish neither each frame's logical
-end nor whole-movie playback.
-
-Static format identification does not establish original sector selection,
-arrival, playback, command completion, predictor history or hardware handling
-of parameter copies.
-Form 1 user payloads outside the reviewed empty payloads, packet marker/type
-and numeric fields, and reviewed coded prefixes remain unresolved.
-Exact playback endpoints and packed-ID caller bounds remain unverified. Changed
-sources, other builds and arbitrary files that resemble XA remain unresolved.
 
 ## Executable ASCII
 
@@ -2865,7 +2900,7 @@ The consumer at `0x8014B3C4` passes these pointers to renderer `0x80150098`.
 The renderer reads bytes until NUL, advances on ASCII space and handles newline
 `0x0A`. These bytes use ASCII rather than the dialogue character table.
 
-The JSON schema is `bof3.executable-text/v18`. Re-extract older documents before
+The JSON schema is `bof3.executable-text/v19`. Re-extract older documents before
 editing. It contains `source`, mandatory `source_sha256`, `build`, `load_address`,
 `consumers` and `strings`.
 Each string retains its `address`, whole-file `file_offset`, original `capacity`
@@ -2903,8 +2938,9 @@ the twelve references to the shared `?` field, and the original `CdlBackword`
 spelling. The stored tables contain 32 and eight pointer words; coverage
 classifies those 160 bytes as known nontext. The getters expose only 28 and
 seven entries. Raw diagnostic indexes prevent a closed `%s`
-argument domain or formatted size bound. The separate `none` getter fallback
-remains unsupported because no downstream byte consumer is qualified.
+argument domain or formatted size bound. The five-byte `none` fallback at `0x801CE0C0` belongs to
+the command and interrupt getters at `0x801CFE1C` and `0x801CFE50`.
+The returned address establishes the allocation. Printing it is unobserved.
 
 LOGO GPU callback rows record word `0x801DA1BC`, initially `0x801D791C`; its runtime
 value remains unverified. ResetGraph address and GPU timeout diagnostics call the
@@ -2990,8 +3026,8 @@ The shared `?` allocation at `0x8014A1F8` accepts one literal ASCII character
 plus NUL. Its twelve immutable pointer words include command indices 15, 18,
 23..26 and 28..31, interrupt index 6 and adjacent word `0x80185840`. The checked
 lookups retain their bounds; separate printf readers bypass those bounds. This
-row records both immediate lookup consumers. The separate `none` return string
-has no proven downstream output consumer and remains unsupported.
+row records both immediate lookup consumers. The five-byte `none` fallback at `0x8014A19C` is shared
+by `0x801755D8` and `0x8017560C`. Its downstream display is unobserved.
 
 Separate readers pass command names as `%s` arguments to BIOS printf at
 `0x80175E94`, `0x801762F8`, `0x80176580`, `0x801769F0` and `0x801770E8`.
@@ -3080,7 +3116,7 @@ intermediate game buffer; their runtime output remains unobserved.
 Build recognition hashes all bytes outside the supported allocations against
 the pinned US layout. This permits re-extraction of supported edits while
 refusing changes to code, pointers, headers or unrelated data. Each document
-additionally binds the complete current source SHA-256 and canonical path.
+additionally binds the complete current source SHA-256 and exact logical source name.
 Source tracing establishes this layout. Other executable consumers remain
 coverage requirements; rendering observations are optional.
 
@@ -3114,7 +3150,7 @@ needs no terminator inside the record. Overflow and unknown characters fail.
 
 Build recognition pins every archive byte outside these name fields and the five
 supported category allocations. Extract names with `--layout record-names`.
-Packing a name document changes only name fields and also checks the complete current source SHA-256, canonical source path and all
+Packing a name document changes only name fields and also checks the complete current source SHA-256, exact logical source name and all
 record identities. Stats, flags, prices, offsets and other entries remain
 unchanged. Other record families require their own consumer evidence. Rendering
 observations are optional.
@@ -3130,9 +3166,11 @@ the mutable array at `0x80144968`. SISYOU entry 0 routine `0x801D39CC` copies fi
 name bytes and appends NUL. Its draw call at `0x801D1848` passes a record pointer
 and a five-byte limit to executable renderer `0x8014F800`.
 
-Extract the selected entry as `bof3.inline-text/v58`. Its first eighteen strings include
-the ten counted labels at `0x801D0C7C`, with stride 20, followed by these eight
-names at indices 10 through 17. The label consumer calls `0x8014FC90` at
+Extract the selected entry as `bof3.inline-text/v59`. Use the
+[menu layouts](menus.md) for the control labels, number formats, status
+glyphs and additional pointers in both copies. The ten counted labels
+at `0x801D0C7C` have stride 20. The default names start at `0x801EB514`.
+The label consumer calls `0x8014FC90` at
 `0x801DCF50`, using the same count convention as the BATE, SHISU and SHOP tables.
 The formation builder at `0x801DAC1C` selects counted rows by active party size.
 The duplicate labels belong to separate groups:
@@ -3159,10 +3197,10 @@ eight rows of twelve cells and calls `0x8014F800` with a one-byte limit at
 `0x801E6680`. Selection at `0x801E4AD8` reads the same cell and copies ordinary
 characters into the five-byte name buffer at `0x801ED100`.
 
-The next 68 strings expose ordinary cells through `game-keyboard-character`.
+The 68 ordinary cells are editable through `game-keyboard-character`.
 Each accepts exactly one letter, digit, space or one of `! ? - , .`. Zero cells,
-command bytes one through four and the other two pages stay protected. Strings
-86 through 89 are `OK`, `Del`, `Next` and `Back` at `0x801ED190`, `0x801ED194`,
+command bytes one through four and the other two pages stay protected.
+The four commands are `OK`, `Del`, `Next` and `Back` at `0x801ED190`, `0x801ED194`,
 `0x801ED198` and `0x801ED1A0`. Their allocations are three, four, five and five
 bytes, including NUL. The pointer table at `0x801ED1B8` supplies them to the
 `0x8014FC90` call at `0x801E692C`. Alignment bytes and pointer words stay fixed.
@@ -3173,7 +3211,7 @@ the normalized five-byte name to the main character record at `0x80144968`.
 Other cells, pages, STATUS rendering, other contexts and memory-card persistence
 remain unverified.
 
-The next fifteen strings expose four stat-label groups through `game-literal`.
+Fifteen strings expose four stat-label groups through `game-literal`.
 The groups start at `0x801EC940`, `0x801EC99C`, `0x801ECB0C` and `0x801ECB2C`.
 The first three contain `Pwr`, `Def`, `Int` and `Agl`; the last contains `Pwr`,
 `Def` and `Agl`. The first group uses four-byte records and the others use
@@ -3242,14 +3280,13 @@ its text pointer stored at `SP + 0x10`, verifying the selected JAL and delay
 store. Row reads and completed rendering for those invocations, general selector
 bounds and the unique START or STATUS supplier remain unverified.
 
-The separate equipment-category table at `0x801ECCD0` exposes WEAPON, ARMOR
-and OPTION at `0x801ECCB0`, `0x801ECCB8` and `0x801ECCC0`, with capacities
-seven, six and seven bytes including NUL. The reader at `0x801E0A70` assigns
-category values 1, 2 or 3 from the panel's byte at offset 9, then draws through
-`0x8014F800` at `0x801E0E2C`. These local assignments do not establish general
-transitive callee behavior. ITEM and VITAL in this table
-stay protected because their selected consumers are unresolved. Keep all nine
-alignment bytes and twenty pointer bytes protected. Controlled Equipment
+The equipment-category table at `0x801ECCD0` covers ITEM, WEAPON,
+ARMOR, OPTION and VITAL at eight-byte intervals starting at `0x801ECCA8`.
+Their capacities are five, seven, six, seven and six bytes including NUL.
+The reader at `0x801E0A70` assigns categories 1, 2 or 3 from the panel
+byte at offset 9, then draws through `0x8014F800` at `0x801E0E2C`.
+Slots 0 and 4 are stored table entries. This assignment path skips them.
+Keep alignment bytes and all twenty pointer bytes protected. Controlled Equipment
 rendering verifies first-glyph edits in WEAPON, ARMOR and OPTION at observed
 selectors 0, 1 and 4, with categories 1, 2 and 3 and callback state zero. These
 captures follow menu inputs from the controlled availability fixture.
@@ -3273,10 +3310,9 @@ capacity. The two draw paths at `0x801E2CDC` and `0x801E2D18` pass that count to
 The literal codec maps encoded byte `0x3E` in Med. to a period.
 
 The caller at `0x801E26A8` supplies six local selectors. The first five groups
-contain 3, 4, 4, 2 and 2 records; the sixth has count zero. Manual and Auto remain
-protected because this path skips their group. Preserve all thirty count/position
-bytes, fifty trailing bytes, sixteen Manual/Auto bytes and sixteen group-map
-bytes. Controlled Config rendering of all fifteen edited fields is verified with
+contain 3, 4, 4, 2 and 2 records; the sixth has count zero. Its Manual and Auto rows have six and four
+editable glyph bytes. Preserve all 34 count and position bytes, unused
+character positions and the sixteen group-map bytes. Controlled Config rendering of all fifteen edited fields is verified with
 a menu availability fixture. All fifteen STATUS-only glyph edits also appear in
 Config after booting from BIOS, loading an unchanged game-created save and
 opening Config through the main menu. Differences from the matching control screen
@@ -3338,11 +3374,12 @@ and Low AP. The five item-sort captions have a separate fresh menu-to-Sort route
 through initializer `0x801D177C` and publisher `0x801D3884`. Its group 0..3 bound
 requires the task-pool reset when byte `0x80148660` differs from 1. That bound
 does not cover the reset-bypass route or other menu modes. Preserve pointer and
-group tables, alignment, task priority and overlay residency. NormalAbil and
-CombatAbil remain unsupported. Natural activation, edited rendering and visual
+group tables, alignment, task priority and overlay residency. NormalAbil at `0x801ED51C` and CombatAbil at `0x801ED528` occupy the last
+two eleven-byte slots, including NUL. Their pointers at `0x801ED558` and
+`0x801ED55C` lie beyond the active group selections. Natural activation, edited rendering and visual
 fit remain unverified.
 
-Fifteen command captions use `game-literal` and renderer `0x8014F800`.
+All 23 command captions use `game-literal` and renderer `0x8014F800`.
 Capacities include NUL. Preserve alignment and the pointer, group and dispatch
 tables.
 
@@ -3354,15 +3391,23 @@ tables.
 | Eqip | `0x801EC9E8` | 5 | `0x801ECA8C` |
 | Opti | `0x801EC9F0` | 5 | `0x801ECA90` |
 | Abil | `0x801EC9F8` | 5 | `0x801ECA94` |
+| Buy | `0x801ECA00` | 4 | `0x801ECA98` |
+| Sell | `0x801ECA04` | 5 | `0x801ECA9C` |
+| Chng | `0x801ECA0C` | 5 | `0x801ECAA0` |
+| Read | `0x801ECA14` | 5 | `0x801ECAA4` |
 | Vtal | `0x801ECA1C` | 5 | `0x801ECAA8` |
 | Quit | `0x801ECA24` | 5 | `0x801ECAAC` |
 | Form | `0x801ECA2C` | 5 | `0x801ECAB0` |
+| Bttn | `0x801ECA34` | 5 | `0x801ECAB4` |
 | Init | `0x801ECA3C` | 5 | `0x801ECAB8` |
 | Note | `0x801ECA44` | 5 | `0x801ECABC` |
 | Fast | `0x801ECA4C` | 5 | `0x801ECAC0` |
 | Pool | `0x801ECA54` | 5 | `0x801ECAC4` |
 | Ally | `0x801ECA5C` | 5 | `0x801ECAC8` |
 | Gene | `0x801ECA64` | 5 | `0x801ECACC` |
+| Knd | `0x801ECA6C` | 4 | `0x801ECAD0` |
+| Look | `0x801ECA74` | 5 | `0x801ECAD4` |
+| End | `0x801ECA7C` | 4 | `0x801ECAD8` |
 
 Fresh main-menu choices 0, 2 and 1 reach publishers `0x801D4884`, `0x801D667C`
 and `0x801D9110`. Each initializes task `0x801484E0` with type 6, dispatch 13,
@@ -3380,11 +3425,11 @@ Natural activation, edited rendering and visual fit remain unverified.
 The layout also exposes `Pois`, `Conf`, `EQUIP`, `EXP` and `NEXT` through
 `game-literal`, with the panel-caption bounds below.
 
-Retain all 168 allocations and edit only `text`. Re-extract older inline
+Retain all 220 allocations and edit only `text`. Re-extract older inline
 documents before editing or packing.
 
 Recognition pins the selected payload outside its supported allocations.
-Packing binds the complete archive SHA-256 and canonical path and checks every
+Packing binds the complete archive SHA-256 and exact logical source name and checks every
 allocation. Stats, the other twelve bytes in each label record and all other
 archive bytes remain unchanged. The copies remain separate sources. Changing
 START does not update STATUS or an existing save's live names. Save propagation
@@ -3410,7 +3455,7 @@ Retain all eight records, including empty names, and edit only `text`.
 Names use literal game characters without dialogue commands. Full eight-byte
 names need no internal NUL; shorter names are NUL-padded.
 
-Packing checks the complete source digest, canonical path, entry offset and
+Packing checks the complete source digest, exact logical source name, entry offset and
 layout before writing. Encounter data, stats and all other bytes stay unchanged.
 Different archives remain separate sources. Controlled runtime checks verify
 the `Gary` label from `AREA024.EMI` entry 11 edited to `Zary` in the first battle.
@@ -3430,6 +3475,14 @@ protected. Recognition permits edits in both the category and name allocations;
 each document's packer changes only its own fields. Natural selector bounds and
 edited category rendering remain unverified.
 
+The same GAME layout holds six numeric fields. The eight-byte
+`%3d/%3d` at `0x80195858` takes two bytes as arguments. The three-byte
+formats at `0x80195860` and `0x80195F0C` take one byte each. The five-byte
+field at `0x80195F90` and four-byte field at `0x80195F98` also take one
+byte and allow at most four and three formatted bytes. The three-byte
+`%d` at `0x80195FBC` takes an unsigned halfword. All capacities include
+NUL. See [GAME's readers and field counters](scenario.md).
+
 US `COMMU03.EMI` entry 6 loads at `0x801D0C00`. Its `PLAY      EXIT`, `MONO`
 and `STEREO` labels at `0x801D0C1C`, `0x801D0C2C` and `0x801D0C34` use
 `ascii-literal`, with capacities of fifteen, five and seven bytes including NUL.
@@ -3444,18 +3497,24 @@ and `0x801D14D8` pass the first field to `0x8014FC90` with a three-glyph limit.
 Calls at `0x801D14B8` and `0x801D1500` pass the other fields with one-glyph
 limits. The renderer stops at NUL or its count. These fields have direct address
 references and retain empty pointer-reference arrays. The two alignment bytes
-after each single-glyph field, pointer words and other labels remain protected.
+after each single-glyph field and the pointer words stay fixed.
+The [community menu table](menus.md#community-menus) also includes
+TITLE, EXIT and the three-part transport label.
 Controlled runtime observations verify the three edited ASCII labels. The display
 selects `STEREO` when byte `0x80144951` is zero and `MONO` when it is nonzero.
 Edited game-glyph rendering, natural menu and configuration producers, audio
 output and the other labels' consumers remain unverified.
 
-The supported US battle code payload loaded at `0x80096800` contains two
-five-entry pointer tables at `0x800B6E88` and `0x800B6EC4`. Draw calls at
-`0x800B28C8` and `0x800B2F70` pass their selected strings to renderer
-`0x8014F800`. These item and ability category labels use literal game characters
-and NUL termination. The layout occurs in BATTLE entry 15 and matching payloads
-in other archives; use `analyze` to discover the actual entry.
+The `US battle categories` layout loads at `0x80096800` in BATTLE entry 15.
+Use `analyze` to find matching entries in other archives. Three pointer tables
+supply five `game-literal` labels each to `0x8014F800`. Capacities include NUL.
+Edit each copy independently.
+
+| Pointer table | Draw call | Labels in pointer order | Capacities in bytes |
+| --- | --- | --- | --- |
+| `0x800B6E88` | `0x800B28C8` | ITEM, WEAPON, ARMOR, OPTION, VITAL | 5, 7, 6, 7, 6 |
+| `0x800B6EC4` | `0x800B2F70` | HEAL, ASSIST, ATTACK, SKILL, DRAGON | 5, 7, 7, 6, 7 |
+| `0x800B6F28` | `0x800B3EA4` | ITEM, WEAPON, ARMOR, OPTION, VITAL | 5, 7, 6, 7, 6 |
 
 The same layout includes `AP%2d` at `0x80096A2C`, with six bytes including NUL.
 Its `ascii-u8-labeled-decimal-format` codec requires one decimal argument and
@@ -3464,8 +3523,32 @@ widths from 1 to 4 and zero padding must fit both limits. Original consumers
 `0x800B0F9C` and `0x800B1728` mask the argument to a byte, format into
 `0x80145AD4`, then pass that buffer to ASCII renderer `0x80150098`.
 Edits preserve the original six-byte maximum output footprint and the two
-alignment bytes at `[0x80096A32,0x80096A34)`. The ten category fields retain
-their indices. Natural selection, visual fit and edited rendering remain unverified.
+alignment bytes at `[0x80096A32,0x80096A34)`. Natural selection, visual fit and
+edited rendering remain unverified.
+
+Four more formats in this layout pass decimal arguments to `0x8017E3F4`.
+The capacity includes NUL. The output limit excludes NUL. Keep each argument
+in order and within both limits.
+
+| Address | Original | Capacity | Output limit | Codec | Formatter calls |
+| --- | --- | ---: | ---: | --- | --- |
+| `0x80096A04` | `%2d` | 4 | 3 | `ascii-u8-decimal-format` | `0x800B0604` |
+| `0x80096A28` | `%d` | 3 | 6 | `ascii-i16-plus-one-decimal-format` | `0x800B1140` |
+| `0x80096A4C` | `%3d/%3d` | 8 | 7 | `ascii-u8-decimal-pair-format` | `0x800B2904`, `0x800B3EC4` |
+| `0x80096A54` | `%3d` | 4 | 5 | `ascii-u16-decimal-format` | `0x800B34A4`, `0x800B34DC`, `0x800B3508`, `0x800B3534`, `0x800B3670` |
+
+The first field takes a byte and permits `%d` or widths 1–3. The second
+fits only `%d`. Its caller adds a byte index and one to a signed halfword.
+Both draw through `0x8014FF0C`. The pair takes two byte values and allows
+widths 1–4 with optional zero padding if both limits hold. The final format
+takes a halfword and permits `%d` or widths 1–4. Both draw through
+`0x80150098`.
+
+The separate `AP` at `0x800B6D1C` accepts two printable ASCII bytes and NUL.
+Call `0x800B05E8` passes it directly to `0x8014FF0C`. Four `game-literal`
+stat labels start at `0x800B6ED8` with stride six. Each permits three encoded
+bytes and NUL. Preserve the last two bytes of each record. The draw at
+`0x800B3468` uses `0x8014F800`.
 
 Seven more battle labels use `game-literal`. Six have five bytes each, including NUL.
 `Data`, `Pick` and `Best` begin at `0x800B6D30`, `0x800B6D36` and `0x800B6D3C`.
@@ -3476,18 +3559,18 @@ Calls from `0x800B0F9C` and `0x800B1728` supply selectors zero and one to
 `0x800B6F40` and `Use` at `0x800B6F3C` pass directly through consumer
 `0x800B4220`. `Use` has four bytes including NUL. Each draw uses
 a sixteen-glyph limit. Shorter and empty edits zero-fill the field. Row tails,
-alignment and nonzero neighboring bytes remain protected. The first eleven
-fields retain their indices. Natural selection and edited appearance remain
-unverified.
+alignment and nonzero neighboring bytes remain protected. Natural selection
+and edited appearance remain unverified.
 
-Original US `BIN/BMAGIC/MAGIC003.EMI` entry 3 exposes three complete captions
-through `uppercase-glyphs`. READY keeps index zero; the other rows follow it.
+Original US `BIN/BMAGIC/MAGIC003.EMI` entry 3 exposes four captions
+through `uppercase-glyphs`. READY keeps index zero.
 
 | Caption | Address | Bytes including NUL | Maximum nonblank glyphs |
 | --- | --- | ---: | ---: |
 | `READY{nul}` | `0x801F0AAD` | 6 | 5 |
 | ` HIT COMBO!!{nul}` | `0x801F0AA0` | 13 | 10 |
 | `GO!!{nul}` | `0x801F0ABA` | 5 | 4 |
+| `MISS{nul}` | `0x801F0AC7` | 5 | 4 |
 
 Write uppercase A-Z and `!` literally. The exclamation mark encodes as `0x40`;
 ordinary spaces encode as `0xFF`. End each caption with `{nul}` for its reserved
@@ -3505,13 +3588,13 @@ FIRST entry 3 atlas and entry 8 palette are conditional suppliers. Residency,
 upload order and graphics state remain unverified.
 
 Edits may be shorter; `{nul}` alone produces an empty caption. The byte limits and nonblank limits preserve
-maximum advances of 60, 132 and 48 pixels for the rows above. Capacity alone
+maximum advances of 60, 132, 48 and 48 pixels for the rows above. Capacity alone
 would allow too many quads in the second row. `analyze` reports
 `max_nonblank_glyphs` and each raw glyph's byte offset, code, atlas index and UV.
 Literal search skips glyph tokens and cannot match their names or hex operands;
 unknown glyphs separate readable runs. `query --commands` reports
 `exclamation-mark`, fallback `byte` and terminator `nul` usage. The terminator
-occupies the reserved byte and has no atlas cell. Centering bytes stay 5, 9 and 4
+occupies the reserved byte and has no atlas cell. Centering bytes stay 5, 9, 4 and 4
 respectively, so shorter edits keep the original centering. Following record
 bytes, code and tables remain protected.
 Natural activation and edited glyph appearance remain unverified.
@@ -3532,7 +3615,11 @@ It uses the same uppercase codec and keeps the preceding three fields' indices.
 Consumers `0x801EF174` and `0x801EF2DC` pass its fixed address to local reader
 `0x801EF590`. That reader accepts an initially empty string and otherwise stops
 at NUL or twelve cells. The three-letter edit limit preserves the original
-footprint. The following nonzero word at `0x801F0B70` remains protected.
+footprint. Three more fields use this twelve-cell reader. The currency glyph at
+`0x801F0B70` and question mark at `0x801F0B88` each use one game byte
+plus NUL. The field at `0x801F0B8C` takes exactly twelve game bytes
+without a terminator. [The effect tables](scenario.md#battle-dispatch-and-captions)
+distinguish the unselected MISS row from the unused GET bytes.
 
 US `BATE.EMI` entry 0 loads at `0x801D0C00`. Its pointer tables at `0x801D8E4C`,
 `0x801D8E80` and `0x801D8EB8` contain five, four and five supported category
@@ -3558,13 +3645,47 @@ These `game-literal` fields also retain their original string length plus NUL,
 with capacities of five to seven bytes. Slot padding, pointers and code remain
 protected.
 
-SHISU also exposes fifteen command labels selected by the five original group
-records at `0x801D9CE8`. Their `game-literal` allocations include NUL and permit
-three or four encoded body bytes. Retain the group index range 0..4; the local
-reader does not enforce it. Consumer `0x801D5C7C` selects pointer words from
-`0x801D9C8C`, queries width through GAME `0x801AF20C`, and draws through
-`0x8014F800` with count sixteen. The width reader stops at NUL, and these
-fields produce counts 0..4. The other eight table labels remain unsupported.
+BATE and SHISU each expose 23 command labels in pointer order. Re-extract
+inline documents before editing. Use the address and pointer reference to
+identify a label. A document's `index` can differ from the command number.
+
+| Entry 0 | First label | Pointer table | Group records | Reader | Draw call |
+| --- | --- | --- | --- | --- | --- |
+| BATE | `0x801D8BBC` | `0x801D8C68` | `0x801D8CC4` | `0x801D4CD4` | `0x801D4E98` |
+| SHISU | `0x801D9BE0` | `0x801D9C8C` | `0x801D9CE8` | `0x801D5C7C` | `0x801D5E40` |
+
+The `game-literal` labels at zero-based pointer indices 0, 6, 20 and 22
+(`Use`, `Buy`, `Knd` and `End`) permit three encoded bytes plus NUL. The
+other labels permit four plus NUL. Each reader measures the selected string
+through GAME `0x801AF20C` and draws through `0x8014F800` with count sixteen.
+Keep the group index within 0–8. Each five-byte group gives a count followed
+by up to four indices. The original groups select every label except `Bttn`
+at index 13. Its pointer addresses an editable label. Keep the pointer itself
+unchanged. SHISU calls its reader at `0x801D31B4`. No BATE caller is known.
+
+BATE's training fields have the following capacities, including NUL. The
+output limits for ASCII fields exclude NUL.
+
+| Address | Original or role | Capacity | Codec | Edit limit |
+| --- | --- | ---: | --- | --- |
+| `0x801D0C04` | Two spaces and `%3d` | 6 | `ascii-training-score-format` | Five printable ASCII bytes, one decimal argument, seven formatted bytes |
+| `0x801D0C0C` | One space and `---` | 5 | `ascii-dash-glyph-literal` | One to four spaces or dashes |
+| `0x801D0C14` | `---` | 4 | `ascii-dash-glyph-literal` | One to three spaces or dashes |
+| `0x801D86F0` | `Whelp` | 6 | `game-literal` | Five encoded bytes |
+| `0x801D86F8` | `Beyd` | 5 | `game-literal` | Four encoded bytes |
+| `0x801D8728`, `0x801D8730`, `0x801D8738`, `0x801D873C` | Training rows in pointer order | 5, 5, 4, 6 | `game-raw-glyphs` | 4, 4, 3, 5 encoded bytes |
+
+The score accepts `%d` or width 1–3 with optional zero padding. Calls at
+`0x801D1844` and `0x801D18B8` pass unsigned halfwords. The name copies
+transfer five bytes each. The full-length `Whelp` copy stops before NUL.
+The four training rows use pointer words starting at `0x801D8744`. Alongside
+literal characters, each accepts one-byte `{byte(0xNN)}` tokens for `12`,
+`20`, `27`, `A0` or `B3` in hexadecimal. Their visual meanings remain
+unverified.
+
+SHISU's title at `0x801D979C` accepts five `game-literal` bytes plus NUL.
+The width and draw calls at `0x801D3504` and `0x801D3534` use that address.
+Preserve the two alignment bytes that follow.
 
 SHOP also exposes `SORT`, `LOOK`, `High AP` and `Low AP` with capacities of
 five, five, eight and seven bytes including NUL. Game spaces encode as `0xFF`.
@@ -3573,9 +3694,9 @@ The consumer selects the header and three rows through pointer table
 `0x801E5EFC` and count/index bytes `03 01 02 03` at `0x801E5F0C`.
 Each path calls `0x8014F800` with count `0xFF`; NUL bounds each field.
 
-SHOP also exposes twenty-two command labels selected by nine five-byte records
-at `0x801E59C0`. Each field permits three or four body bytes plus NUL.
-Code 13, `Bttn`, remains unsupported. Caller `0x801E29C8` loads group and
+SHOP stores 23 command labels. The nine five-byte records at `0x801E59C0`
+select 22. Code 13, `Bttn`, retains a pointer but has no group selector.
+Each field permits three or four body bytes plus NUL. Caller `0x801E29C8` loads group and
 selection from panel-task bytes +0xA and +0xB, then calls `0x801DA77C`.
 The reader selects pointer words from `0x801E5964`, queries the same GAME
 width reader, and draws through `0x8014F800` with count sixteen. Retain group
@@ -3795,7 +3916,7 @@ and zero-fills unused character bytes. It preserves the remaining 12 bytes of
 each record. Glyph commands are refused. Caller selector bounds, other text
 and observed rendering remain unverified.
 
-`bof3.inline-text/v58` retains `source`, `source_sha256`, `layout`, `entry`,
+`bof3.inline-text/v59` retains `source`, `source_sha256`, `layout`, `entry`,
 `entry_offset`, `load_address`, `consumers` and `strings`. Each string
 has `index`, `address`, whole-file `file_offset`, `payload_offset`, `capacity`,
 `renderers`, `codec`, pointer-word `references` and editable `text`. Retain all
@@ -3808,7 +3929,9 @@ for the trailing count. Both accept at most `capacity - 1` encoded bytes.
 `game-fixed-literal` rows accept all `capacity` bytes without a reserved
 terminator. Shorter text leaves zero-filled unused character bytes. These three
 literal codecs use the game's character encoding. Counted rows store the encoded
-length in the allocation's last byte.
+length in the allocation's last byte. The `game-prefixed-literal`
+[control labels](menus.md#control-labels-and-button-symbols) store it
+in the first byte. Exact literals require the full number of glyph bytes.
 `ascii-decimal-format` rows use printable ASCII and must retain exactly one
 `%3d`; all other percent sequences are refused. `game-glyphs` rows also accept
 `{glyph(0xNN)}`, encoded as `0x15` followed by one nonzero byte. Glyph names and
@@ -3816,8 +3939,9 @@ displayed meanings are unverified. Other commands and pointer changes are refuse
 Re-extract older inline documents before editing or packing.
 
 The `US COMMU02 menu labels` layout covers entry 8 of `BIN/ETC/COMMU02.EMI`
-and entry 7 of `COMMU02B.EMI`, loaded at `0x801D0C00`. It exposes eleven
-literal allocations through the inline schema:
+and entry 7 of `COMMU02B.EMI`, loaded at `0x801D0C00`. These eleven
+literal fields accompany the [two one-glyph currency markers and seven
+fixed name rows](menus.md#community-menus).
 
 | Address | Original game text | Codec | Capacity in bytes | Pointer word |
 | --- | --- | --- | --- | --- |
@@ -3839,8 +3963,8 @@ Consumer `0x801D2CD0` draws the indexed HIGH/LOW/SET fields through `0x8014F800`
 with limits four, three and three. Calls `0x801D320C` and `0x801D3334` draw Cash
 and Pot with limits four and three. Calls `0x801D9868` and `0x801D98CC` pass
 the five menu pointers and the separate marker to `0x8014FC90`, with limits
-sixteen and one. Packing preserves pointers, alignment bytes, adjacent currency
-glyphs and all other payload bytes.
+sixteen and one. Packing preserves the pointer and alignment bytes. The
+two currency glyphs occupy separate editable fields.
 
 The same layout also exposes eight ASCII formats. Capacities include NUL and
 exclude alignment padding:
@@ -4057,8 +4181,8 @@ preserve that original behavior. Exact byte widths do not establish equal
 pixel widths or glyph draw counts. Natural selection, whole-roll traversal,
 GPU resource safety and edited rendering remain unverified.
 
-The `US SCENA10 numeric text` layout covers entry 0 of original US
-`BIN/SCENARIO/SCENA10.EMI`, loaded at `0x801F6C00`. Both allocations include NUL:
+The `US SCENA10 numeric text and parts prompt` layout covers entry 0 of original US
+`BIN/SCENARIO/SCENA10.EMI`, loaded at `0x801F6C00`. Both numeric fields include NUL.
 
 | Address | Original format | Capacity | Codec | Maximum formatted bytes before NUL | Renderer |
 | --- | --- | --- | --- | --- | --- |
@@ -4074,9 +4198,12 @@ buffer to `0x80150098` at `0x801F7BE8`.
 
 Each format retains one decimal argument with optional width 1..4 and zero
 padding. Printable ASCII literals must fit both the five-byte allocation and
-the formatted bound. Preserve the unsupported `%s` field at `0x801F6C04`,
-three alignment bytes at `0x801F6C0D..0x801F6C10` and the nonzero bytes after
-`0x801F6C15`. Code addressing retains empty pointer-reference lists. Natural
+the formatted bound. The parts prompt at `0x801FE874` uses exactly twelve glyph
+bytes. The `%s` at `0x801F6C04` takes three bytes including NUL. It
+remains the single string substitution for the reader at `0x801F7DDC`,
+with a 28-byte formatted bound. The codec rejects a different directive.
+Preserve the three alignment bytes at `0x801F6C0D..0x801F6C10` and the
+nonzero bytes after `0x801F6C15`. Code addressing retains empty pointer-reference lists. Natural
 selection and edited rendering remain unverified.
 
 The `US SCENA12 counter text` layout covers entry 0 of original US
@@ -4270,15 +4397,26 @@ the remaining field bytes. Other labels, dynamic record names and runtime
 rendering remain unverified.
 
 Recognition pins the complete selected payload outside these allocations.
-Packing additionally binds the complete archive hash, canonical source path,
+Packing additionally binds the complete archive hash, exact logical source name,
 entry and entry offset. It preserves all other payloads. Each archive replica
 remains a separate source. Other embedded strings and different code layouts
 remain coverage requirements. Rendering observations are optional.
 
-The `US battle messages` layout supports ten thirteen-byte literal records
-in BATTLE entry 3, loaded at `0x801D0C00`. The table starts at `0x801EB000` with
-stride thirteen. Supported table rows are 0, 2 and 4 through 11; each
-accepts up to twelve literal bytes followed by NUL. The copy consumer at
+The `US battle messages` layout covers 23 allocations in BATTLE entry 3
+and matching BATTLE and BOSS payloads at `0x801D0C00`. Use the local entry
+index for each archive. See the [battle menu image](battle-menu.md) for the
+selection paths and protected tables.
+
+Seven command labels occupy eight bytes each from `0x801EAEB0` through
+`0x801EAEE7`. The original order is `Atk`, `Abl`, `Use`, `Exa`, `Def`, `Chg`,
+`Esc`. Each accepts up to seven `game-literal` bytes and NUL. Consumer
+`0x801D8450` multiplies the selector by eight. Call `0x801D8654` passes the
+selected address and a count of eight to `0x8014F800`. The empty pointer
+lists reflect this address calculation. Edited labels have no display check.
+
+The twelve message records start at `0x801EB000` with stride thirteen.
+Table rows 0, 2 and 4 through 11 each accept up to twelve literal bytes
+followed by NUL. The copy consumer at
 `0x801DE94C` uses that stride and copies at most twelve bytes through
 `0x801501E4`, which appends NUL. Rows 0, 2, 6, 7, 8, 9, 10 and 11 retain
 renderer `0x8014F800`. Event enqueue at `0x801DE560` stores message pointers;
@@ -4305,21 +4443,24 @@ bytes is refused. A zero glyph operand is refused because it would terminate
 that copy. Publisher `0x801DE60C` stores the resulting pointer for the draw
 consumer. The original append is ` {glyph(0x1B)}{glyph(0x1C)}`.
 
-These records use the same schema and source-binding rules. Their `references` are
-empty because their consumers use indexed records or code references rather
-than a pointer table. Recognition pins those instructions outside the editable
-fields. Document `index` identifies the supported allocation, not its original
-table row.
+Message rows have empty `references` because the code computes each address.
+Recognition checks those instructions outside the editable fields. Use the
+address to identify a table row. For example, row 3 starts at `0x801EB027`
+and has document `index` 14.
 
-The same BATTLE layout exposes three ASCII allocations for its digit-sprite
-renderers. Identical payload copies in other US archives use local entry indices.
-Capacities include NUL and exclude alignment bytes:
+The same BATTLE layout exposes four ASCII fields. Capacities include NUL
+and exclude alignment bytes.
 
 | Address | Original text | Capacity | Codec | Renderer |
 | --- | --- | --- | --- | --- |
+| `0x801D0C6C` | `/` | 2 | `ascii-format-literal` | `0x80150098` |
 | `0x801D0C70` | `:` | 2 | `ascii-digit-glyph-literal` | `0x801D94D4` |
 | `0x801D0C74` | `%4d` | 4 | `ascii-u16-decimal-format` | `0x801D94D4` |
 | `0x801D0C78` | `%3d` | 4 | `ascii-u16-decimal-format` | `0x801D9684` |
+
+The slash field requires exactly one printable ASCII character other than
+`%`. Call `0x801D90F8` formats it without arguments. Call `0x801D911C` draws
+it between two numeric fields. Preserve both alignment bytes after NUL.
 
 Calls `0x801D9524`, `0x801D9544` and `0x801D96CC` format into `0x80145AD4`
 through `0x8017E3F4`. The first receives no arguments and is selected when the
@@ -4327,7 +4468,7 @@ low sixteen bits of the value equal `0xFFFF`. The other calls mask their argumen
 to sixteen bits. Each decimal format retains one ordered `%d` conversion, with
 optional width 1..4, within three encoded and five formatted bytes.
 
-Both renderers skip ASCII spaces and subtract `0x30` from every other byte to
+The two digit renderers skip ASCII spaces and subtract `0x30` from every other byte to
 select a sprite. The fallback therefore accepts exactly one space, digit or `:`.
 The original `:` selects glyph index ten.
 Other ASCII and percent sequences are refused. The numeric formats cannot add
@@ -4346,19 +4487,19 @@ three literal bytes followed by NUL. Calls at `0x801D1500`, `0x801D1574`,
 `0x801D15DC` and `0x801D1638` pass these strings directly to `0x8014F800`.
 Their `references` are empty because the pinned code supplies the addresses.
 It also supports `Pois` at `0x801D4048` and `Conf` at `0x801D4050`.
-These five-byte allocations accept four literal bytes and NUL; the three
-alignment bytes after each remain protected. The selected status pointer reaches
-the call at `0x801D1920`, which uses renderer `0x8014FC90`. Each row records all its proven
-renderers. The document's `consumers` lists the calls for the whole layout.
-The same layout includes ASCII numeric formats `%3d`, `%3d/   ` and `   /%3d`
-at `0x801D0C04`, `0x801D0C08` and `0x801D0C10`, with four-, eight- and
-eight-byte allocations including NUL. Nine calls pass these formats and one
-zero-extended numeric value to `sprintf` at `0x8017E3F4`; the resulting ASCII
-buffer is drawn by `0x80150098`. Keep the `%3d` conversion and edit only the
-surrounding printable ASCII within capacity. This preserves the number and type
-of arguments and the original maximum formatted length. The conversion is part
-of the format text, not a dialogue command. Split fields draw at matching
-coordinates, so keep their separators in the same formatted character column.
+These five-byte allocations accept up to four literal bytes and NUL. Preserve
+the three alignment bytes after each. Call `0x801D1920` passes the selected
+pointer to renderer `0x8014FC90`. Each row records its verified renderers.
+The document's `consumers` lists the calls for the whole layout.
+
+SISYOU's three `ascii-decimal-format` fields require exactly one `%3d` and
+refuse any other percent sequence. At `0x801D0C04`, the four-byte allocation
+holds only `%3d` and NUL. At `0x801D0C08` and `0x801D0C10`, the eight-byte
+allocations hold `%3d/   ` and `   /%3d`, including NUL. Each allows up to
+four printable ASCII bytes around the conversion. Nine calls pass a format
+and one zero-extended value to `sprintf` at `0x8017E3F4`. Renderer
+`0x80150098` draws the split fields at matching coordinates. Keep their
+separators in the same formatted character column.
 Controlled runtime checks cover the four stat labels, the `%3d` stat path and both
 split formats. Separate single-bit character-status fixtures cover `Pois` and
 `Conf`. Natural illness acquisition, combined-status behavior and other

@@ -1,8 +1,8 @@
 # bof3-text
 
-Owner-local documentation for the BOF3 text tool
-(`tools/rust/bof3-text`, binary `bof3-text`, harness entry point
-`bin/harness text`).
+The [Rust library](rust-api.md) edits caller-owned buffers in memory.
+The `bof3-text-cli` package provides the `bof3-text` executable used by
+`bin/harness text`.
 
 It indexes, scans, extracts, validates, queries, searches and repacks the text subfiles of a
 BOF3 EMI archive as editable JSON text objects, each carrying the `source` and text class it
@@ -25,6 +25,7 @@ never modified.
 
 | Document | Covers |
 | --- | --- |
+| [rust-api.md](rust-api.md) | Typed selection, command-aware search, JSON schemas and in-memory editing |
 | [getting-started.md](getting-started.md) | Build, publish, run, harness integration, environment overrides |
 | [commands.md](commands.md) | Every mode, flag, output shape and exit status |
 | [formats.md](formats.md) | Dialogue subfile layout, terminators, character and command tables, the JSON codec and the `source` property |
@@ -61,7 +62,8 @@ bin/harness text pack --original out/extracted/BIN/WORLD00/AREA000.EMI \
 Corpus search uses `out/extracted/BIN` and refreshes its retained index when
 archive bytes, ownership windows, payload inventory, vocabulary, filter settings
 or the texture owner's interpretation change. Each hit names its archive, entry
-and containing string's byte range; `--match-offset` selects the matching phrase's range. See
+and containing string’s byte range. Use `--match-offset` for the phrase’s range
+and `literal_spans` for its physical bytes without commands. See
 [commands.md](commands.md) for filters and [getting-started.md](getting-started.md)
 for the Rust build and required local inputs.
 
@@ -78,8 +80,7 @@ bin/harness text pack --original out/extracted/BIN/WORLD00/AREA000.EMI \
 
 - All **244** verified text subfiles parse, extract and repack **byte-identically** when
   unedited: `dialogue` (200 US area subfiles) and `battle` (44 two-bank battle/system
-  subfiles). `bin/harness text verify` asserts this across the corpus in about half a second,
-  and `just check` runs it.
+  subfiles). `bin/harness text verify` asserts this across the corpus and `just check` runs it.
 - **Every filter and every threshold lives in `filters.rs`.** The contracts are declared in
   `models.rs`: a `PreFilter` answers which byte ranges may be latched at all, and a `PostFilter`
   decides whether a produced candidate is worth reporting. The classified-window barrier and the
@@ -93,7 +94,7 @@ bin/harness text pack --original out/extracted/BIN/WORLD00/AREA000.EMI \
   pre-filter, and the removals are tallied per family.
 - **A reported result carries a word.** After command tokens are stripped, a candidate must contain a
   word of at least three letters; candidates that decode but carry no word are dropped and counted.
-- **A hit is anchored on its containing string, not on its match.** `query`, `search` and the
+- **The default anchor is the containing string.** `query`, `search` and the
   raw-text query report the start of the containing row or run (the string object) by default, and
   `--match-offset` reports the match start instead; `--json` carries both anchors, each an offset in
   the archive file.
@@ -107,7 +108,7 @@ bin/harness text pack --original out/extracted/BIN/WORLD00/AREA000.EMI \
   found, while `--grep end` cannot match a `{end}` terminator and `--grep 0x81` cannot match an
   operand. Token syntax is therefore deliberately not searchable.
 - The **corpus index** is deterministic (two runs over unchanged inputs are byte-identical) and
-  carries both a cheap stat manifest and a content digest. Freshness is decided by the **content
+  carries source names, sizes and a content digest. Freshness is decided by the **content
   digest**, and a stale or missing index is **regenerated before it is used** — never answered from,
   and never left for the caller to rebuild (`search` reports `"regenerated": true`).
   `build-index --check` is the mode that refuses when a caller wants detection without a write, and
@@ -117,9 +118,9 @@ bin/harness text pack --original out/extracted/BIN/WORLD00/AREA000.EMI \
   outside `dialogue`/`battle` parse as a text-bank section, versus 200/200 and 44/44 for those
   two. This rejects that bank shape; executable strings and other raw layouts still
   require consumer investigation.
-- Outputs are create-new: an existing destination is refused, and the source archive can never
-  be reached through a different spelling, symlink or hard link. The destination's directory is
-  created when missing.
+- Extract and pack publish to new destinations only. They refuse existing files,
+  symlinked output directories and aliases of the source. Cache refresh can replace
+  a regular artifact with one link of the same schema family.
 - An edit must fit its row's extent — which also holds a choice row's option list; overflow, a
   row with no extent, and shared extents edited differently are refused rather than guessed.
 - Raw-text instances round-trip byte-identically and edit in place, but only at the same byte

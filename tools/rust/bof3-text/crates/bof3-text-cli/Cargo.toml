@@ -1,0 +1,24 @@
+[package]
+name = "bof3-text-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "BOF3 area dialogue text block index, extract, validate, query and repack tool"
+
+[[bin]]
+name = "bof3-text"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+bof3-text.workspace = true
+clap = { version = "4.6.7", features = ["derive"] }
+env_logger = "0.11.11"
+log = "0.4.34"
+owo-colors = "4.4.0"
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

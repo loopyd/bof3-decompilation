@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Rust 1.98 or newer and Cargo. The crate uses edition 2024.
+- Rust 1.98.1 and Cargo. The workspace uses edition 2024.
 - The local [texture library](../../bof3-textures/README.md#build) and
   [EMI crate](../../emi-ex/README.md) from this checkout. Cargo builds both
   with the dependencies pinned in the text tool's `Cargo.lock`.
@@ -13,15 +13,16 @@
 
 The harness looks for the binary at
 `build/tools/rust/bof3-text/release/bof3-text`, matching `repo_layout().bof3_text_bin`.
-Publish it with the same per-crate target directory the other Rust tools use:
+Build the CLI with the pinned toolchain and cached dependencies.
 
 ```sh
-CARGO_TARGET_DIR=build/tools/rust/bof3-text \
-  cargo build --locked --release --manifest-path tools/rust/bof3-text/Cargo.toml
+rustup run 1.98.1 cargo build --offline --locked --release \
+  --manifest-path tools/rust/bof3-text/Cargo.toml --package bof3-text-cli \
+  --target-dir build/tools/rust/bof3-text
 ```
 
-A plain `cargo build --release` inside the crate directory only refreshes
-`tools/rust/bof3-text/target/`, which the harness does not read.
+For an in-memory client, use the [Rust API](rust-api.md) and its example.
+The library and CLI share the text workspace lockfile.
 
 ## Run
 

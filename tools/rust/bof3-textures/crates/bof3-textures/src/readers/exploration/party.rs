@@ -103,7 +103,7 @@ fn handlers(
     Ok(Handlers { dispatcher, states })
 }
 
-fn controller(source: &[u8], hint: u8) -> Result<Controller> {
+pub(crate) fn controller(source: &[u8], hint: u8) -> Result<Controller> {
     let ids = SELECTORS[usize::from(hint)];
     let lengths = ids.map(|id| match id {
         0 | 5 | 7 => [3, 3],

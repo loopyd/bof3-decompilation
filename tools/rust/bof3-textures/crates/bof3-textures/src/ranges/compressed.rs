@@ -5,7 +5,7 @@ use super::sprite::{
     bpl_flag_sprite_fields, bpl_selected_sprite_fields, bpl_selected_sprite_profile,
     sprite_selector_fields,
 };
-use super::{Entry, NontextRange, sha256_hex};
+use super::{Entry, NontextRange, banks, sha256_hex};
 
 pub(super) const BRT_IMAGE_EVIDENCE: &str = "Original US BRTD/U247/457/467/478 entry-7 image and palette-zero fields. Exact archive, slot 513..520, physical LBA, entry geometry, mode, destination, checkword and payload identities. Conditional GAME family-1/2 publisher roots are copied from actor 0 to saved record 0 by original BATTLE entry-15 0x800A7C14, entered through JAL 0x800A69D4. Original 0x801E12DC queues mode 0/selector 12 and publishes the actor pointer; 0x801E5824/0x801E5AF4/0x801E7818 dispatch request 0x801E7948 and post-load 0x801E7BA0. Stable plain hint 7/13/14/15, flag 0x8000, saved active/status bits, finite byte-8 selectors, count one, actor index zero, valid nonaliased work and stats, unskipped successful loading, retained saved root/byte24 and ordinary noninterfering helpers are conditions. The post-load full-record copy restores the root and preserves request byte 8; JALs 0x801E8414/0x801E8438 reach SLUS image selection and palette index zero. Complete checked decompression requires every literal alias in the reviewed image-directory/header/encoding or palette relative-word/32-halfword union. Root-array words, unselected images, program/cell/selection fields, opaque prefixes and tails excluded. No natural state production, actual invocation, residency, upload, display, rasterized-text absence or safe-edit claim.";
 
@@ -10662,7 +10662,11 @@ pub(super) fn compression_metadata_ranges(
     ];
     let check_word = entry.check_word;
     let header = data.get(..6)?;
-    if check_word == 0 || u32::from_le_bytes(header[..4].try_into().unwrap()) != check_word {
+    if check_word == 0
+        || check_word > 1024 * 1024
+        || header[..4] != check_word.to_le_bytes()
+        || usize::try_from(entry.size).ok()? != data.len()
+    {
         return None;
     }
     let expected = usize::try_from(check_word).ok()?;
@@ -10674,7 +10678,11 @@ pub(super) fn compression_metadata_ranges(
     }];
     let selected_profile = bpl_selected_sprite_profile(entry, data);
     let brt_profile = brt_decoded_nontext_fields(entry, data);
-    let track_literals = selected_profile.is_some()
+    let sprite_bank = entry.ram_ptr == 0x8003_b800
+        && matches!(entry.index, 0 | 3 | 7)
+        && header[4..] == [255, 255];
+    let track_literals = sprite_bank
+        || selected_profile.is_some()
         || brt_profile.is_some()
         || !literal_fields.is_empty()
         || !additional_fields.is_empty()
@@ -10850,7 +10858,20 @@ pub(super) fn compression_metadata_ranges(
             evidence,
         });
     }
-    for (copy_fields, copy_evidence) in copy_profiles {
+    let storage = if sprite_bank {
+        banks::sprite_storage(&decoded_bytes, 3)
+    } else {
+        None
+    };
+    let complete = storage.as_deref().map(|sections| {
+        ranges.push(NontextRange {
+            offset: 4,
+            length: 2,
+            evidence: "US type-1 sprite bank. The original decoder at SLUS 0x8016403C starts at byte 6, skipping the verified FFFF header field after the size word.",
+        });
+        (sections, banks::COMPRESSED)
+    });
+    for (copy_fields, copy_evidence) in copy_profiles.into_iter().chain(complete) {
         if copy_fields.is_empty() {
             continue;
         }

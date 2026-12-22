@@ -157,14 +157,14 @@ DOMAINS: Mapping[str, Domain] = {
         task_delegation="audio toolchain build and operation dispatch",
         actions={
             "build": Action(
-                "Cargo build; optionally run a Rust audio operation",
+                "build the audio workspace and optionally run an audio operation",
                 "harness.commands.audio",
                 entry="build_main",
             ),
-            "package": Action(
-                "package Rust sources, local crates, lockfiles and licenses",
+            "export-driver": Action(
+                "build the standalone audio driver for development",
                 "harness.commands.audio",
-                entry="package_main",
+                entry="driver_main",
             ),
             **{
                 name: Action(
@@ -173,6 +173,8 @@ DOMAINS: Mapping[str, Domain] = {
                     kind="passthrough",
                 )
                 for name in (
+                    "package",
+                    "doctor",
                     "index",
                     "query",
                     "map",
@@ -460,8 +462,18 @@ DOMAINS: Mapping[str, Domain] = {
     ),
     "text": Domain(
         "text extraction, analysis, safe edits, corpus search and source coverage",
-        task_delegation="text corpus extraction, indexing, query and validation",
+        task_delegation="text builds, packaging, corpus extraction, indexing, query and validation",
         actions={
+            "build": Action(
+                "build the text workspace",
+                "harness.commands.text",
+                entry="build_main",
+            ),
+            "package": Action(
+                "export Rust sources and build instructions",
+                "harness.commands.text",
+                kind="passthrough",
+            ),
             "coverage": Action(
                 "account for complete extracted inputs and unresolved text coverage",
                 "harness.commands.text",

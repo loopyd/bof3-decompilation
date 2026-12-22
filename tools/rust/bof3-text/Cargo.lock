@@ -86,18 +86,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
-name = "bof3-text-v1"
+name = "bof3-text"
 version = "0.3.0"
 dependencies = [
  "bof3-textures",
+ "serde",
+ "serde_json",
+ "unicode-script",
+ "whatlang",
+]
+
+[[package]]
+name = "bof3-text-capi"
+version = "0.3.0"
+dependencies = [
+ "bof3-text",
+ "serde_json",
+]
+
+[[package]]
+name = "bof3-text-cli"
+version = "0.3.0"
+dependencies = [
+ "bof3-text",
  "clap",
  "env_logger",
  "log",
  "owo-colors",
  "serde",
  "serde_json",
- "unicode-script",
- "whatlang",
 ]
 
 [[package]]

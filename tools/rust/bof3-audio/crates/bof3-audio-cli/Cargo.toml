@@ -1,0 +1,24 @@
+[package]
+name = "bof3-audio-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "BOF3 audio command line and development player compiler"
+
+[[bin]]
+name = "bof3-audio"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+bof3-audio = { path = "../bof3-audio", features = ["player"] }
+emi-ex-v2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+bof3-audio = { path = "../bof3-audio", features = ["reference"] }
+
+[lints]
+workspace = true

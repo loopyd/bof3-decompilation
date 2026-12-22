@@ -1,28 +1,29 @@
-"""The text harness is integration only: registration, forwarding, examples and exit codes.
-
-Behaviour — the readability rule, the payload inventory, the registry, the scan pipeline — is asserted in
-the crate's own suite (`cargo test`, including its corpus-backed integration tests). What is checked here is
-the harness itself, for **every** action it offers: that it is registered, that it carries an example, that
-its flags reach the tool, and that the tool's exit code and output come back unchanged.
-
-The unknown-flag case is used as the uniform probe because it exercises all four properties at once: the
-tool refuses with its own clap error, so the harness can return the tool's status only by forwarding the
-argument vector, and it can return the tool's text only by passing both streams through untouched.
-"""
+"""Verify the text registry, generated examples and native command forwarding."""
 
 from __future__ import annotations
 
-import subprocess
+import json
+import os
 from pathlib import Path
+import subprocess
 
 import pytest
 
+from harness import cli
+from harness.common.fields import example_json, parser_for
+from harness.common.io import repo_layout
+from harness.registry import DOMAINS
+
 ROOT = Path(__file__).resolve().parents[4]
 HARNESS = ROOT / "bin" / "harness"
-BINARY = ROOT / "build" / "tools" / "rust" / "bof3-text" / "release" / "bof3-text"
+BINARY = repo_layout(ROOT).media("text").binary
 
-#: Every action the text domain offers. Each one forwards to exactly one crate mode of the same name.
 ACTIONS = (
+    "analyze",
+    "coverage",
+    "extract-corpus",
+    "package",
+    "prepare",
     "build-index",
     "extract",
     "index",
@@ -41,9 +42,22 @@ ACTIONS = (
 )
 
 
-def _run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [str(HARNESS), "text", *args], cwd=ROOT, capture_output=True, text=True
+def _run(action: str, *args: str) -> subprocess.CompletedProcess:
+    request = [{f"text {action}": {"arguments": list(args)}}]
+    result = subprocess.run(
+        [str(HARNESS)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        input=json.dumps(request),
+        env={k: v for k, v in os.environ.items() if k != "PSX_BOF3_TEXT"},
+    )
+    (response,) = json.loads(result.stdout)
+    assert not result.stderr and response["result"] is None
+    assert result.returncode == response["exit_code"]
+    assert response["status"] == ("error" if result.returncode else "ok")
+    return subprocess.CompletedProcess(
+        result.args, result.returncode, response["stdout"], response["stderr"]
     )
 
 
@@ -59,17 +73,18 @@ def _direct(*args: str) -> subprocess.CompletedProcess:
 
 @pytest.mark.parametrize("action", ACTIONS)
 def test_the_action_is_registered(action: str) -> None:
-    listed = _run("--help")
-    assert listed.returncode == 0, listed.stderr
-    assert action in listed.stdout, f"the harness does not list `text {action}`"
+    domain = DOMAINS["text"]
+    assert set(domain.actions) == {"build", *ACTIONS}
+    assert action in cli.domain_help("text", domain)
+    parser = parser_for("text", action, domain.actions[action])
+    (request,) = json.loads(example_json(f"text {action}", parser))
+    assert isinstance(request[f"text {action}"]["arguments"], list)
 
 
 @pytest.mark.parametrize("action", ACTIONS)
 def test_the_action_forwards_its_flags_and_returns_the_tools_status_verbatim(
     action: str,
 ) -> None:
-    # The refusal must be the tool's own: same status, same bytes on both streams. A harness that
-    # swallowed the flag, or translated the status, or added a line of its own, fails here.
     forwarded = _run(action, "--definitely-not-a-flag")
     direct = _direct(action, "--definitely-not-a-flag")
     assert direct.returncode == 2, (
@@ -90,8 +105,6 @@ def test_the_action_forwards_its_flags_and_returns_the_tools_status_verbatim(
 
 
 def test_a_successful_action_returns_the_tools_bytes() -> None:
-    # A real invocation, not just a refusal: the archive scan and the readability diagnostic must return
-    # exactly what the tool printed for the same argv.
     archive = "out/extracted/BIN/WORLD00/AREA000.EMI"
     for args in (
         ("scan", archive, "--json"),

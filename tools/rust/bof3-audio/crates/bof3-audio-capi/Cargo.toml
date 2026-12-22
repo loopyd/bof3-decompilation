@@ -1,0 +1,27 @@
+[package]
+name = "bof3-audio-capi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Caller-owned C interface for BOF3 audio"
+
+[lib]
+name = "bof3audio"
+crate-type = ["staticlib"]
+
+[dependencies]
+bof3-audio = { path = "../bof3-audio" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+bof3-audio = { path = "../bof3-audio", features = ["reference"] }
+oxideav-mp3.workspace = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"

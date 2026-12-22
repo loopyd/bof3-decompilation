@@ -27,7 +27,7 @@ impl Dependency {
             ) | (
                 "audio-owned-stream" | "media-owned-stream",
                 "audio-owner",
-                Some("tools/rust/bof3-audio/src/xa/extraction.rs")
+                Some("tools/rust/bof3-audio/crates/bof3-audio/src/xa/extraction.rs")
             ) | (
                 "media-owned-stream",
                 "video-owner",
