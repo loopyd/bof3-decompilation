@@ -25,7 +25,7 @@ extern u8  D_801462E4;   /* @source 0x801462E4 @kind unknown */
  *   copies the templates into the local work records (copyLocalTemplates),
  *   clears the pending bytes 0x80146329 and 0x801462E0..0x801462E4, and
  *   advances the shared sub-state word 0x80143B92 -- the same six clears that
- *   precede the D_80143B92 advance in emi/etc/game/00 bank2CompleteOperation.
+ *   precede the D_80143B92 advance in emi/etc/game/00 completeFrontRouteOperation.
  * @status partial
  * @match 95.92
  * @residual 94/98 instructions at 392 versus 388 bytes. The final record-address

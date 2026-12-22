@@ -977,7 +977,7 @@ extern const GameEntry0StateHandler selectionCallbackTable[];
 /* @source 0x801C7B44 @kind unknown */
 extern GameEntry0StateHandler D_801C7B44[];
 /* @source 0x801C7B54 @kind unknown */
-extern GameEntry0StateHandler D_801C7B54[];
+extern GameEntry0StateHandler frontRouteWorkflowTable[];
 /* @source 0x801C7B7C @kind unknown */
 extern GameEntry0StateHandler D_801C7B7C[];
 /* @source 0x801C7B88 @kind unknown */
@@ -1163,12 +1163,12 @@ void applySelectionContext(void);
 void updateStateMachine(void);
 void dispatchSubstate1(void);
 void enterState2OnInput(void);
-void dispatchSubstate2(void);
-void bank2Init(void);
+void dispatchFrontRouteWorkflow(void);
+void initFrontRouteWorkflow(void);
 void stateFrontendRoutePrep(void);
-void bank2AdvanceWhenReady(void);
-void bank2CompleteOperation(void);
-void bank2FinalUpdates(void);
+void advanceFrontRouteStage(void);
+void completeFrontRouteOperation(void);
+void finalizeFrontRouteUpdates(void);
 void dispatchWorldUpdate(void);
 void updateWorld(void);
 void updateWorldPosition(void);

@@ -144,14 +144,14 @@ segments:
     - '@behavior: advances the front-end into state 2 when the shared input/status flag is set, then runs the common state update.'
   - - 8740
     - c
-    - dispatchSubstate2
-    - '@source: src/bof3/ui/dispatchSubstate2.c'
-    - '@behavior: dispatches the current front-end sub-state through the second local state-handler table.'
+    - dispatchFrontRouteWorkflow
+    - '@source: src/bof3/ui/dispatchFrontRouteWorkflow.c'
+    - '@behavior: dispatches the current front-end sub-state through the front route workflow table frontRouteWorkflowTable at 0x801C7B54, indexed by the u16 sub-state word at 0x80143B92.'
   - - 8800
     - c
-    - bank2Init
-    - '@source: src/bof3/ui/bank2Init.c'
-    - '@behavior: initializes the second frontend callback bank, ticks its shared update paths, and advances to the next sub-state.'
+    - initFrontRouteWorkflow
+    - '@source: src/bof3/ui/initFrontRouteWorkflow.c'
+    - '@behavior: initializes the front-route workflow, ticks its shared update paths, and advances to the next sub-state.'
   - - 8868
     - c
     - stateFrontendRoutePrep
@@ -159,9 +159,9 @@ segments:
     - '@behavior: waits for the selected frontend route, configures its scenario coordinates and stream mode, then advances the New Game/load preparation chain.'
   - - 9244
     - c
-    - bank2AdvanceWhenReady
-    - '@source: src/bof3/ui/bank2AdvanceWhenReady.c'
-    - '@behavior: advances the second frontend callback bank after its resource, update, and local gate are all ready.'
+    - advanceFrontRouteStage
+    - '@source: src/bof3/ui/advanceFrontRouteStage.c'
+    - '@behavior: advances the front-route workflow after its resource, update, and readiness gates are satisfied.'
   - - 9364
     - c
     - advanceFrontRouteTransition
@@ -169,14 +169,14 @@ segments:
     - '@behavior: Runs func_801C1400(1), initializePartyWorkRecords, updateWorkRecords and runFrameFinalizationServices; when D_80146325 bit 0x40 is clear, stages the selected front row through prepareRowPairState, a 1376-byte route copy and stopSelectionFx unless frontSelection is 0xff, then sets emiLoaderState bit 0x40; clears loader effect bytes, selects stream slot 6/7 from scenarioState.scenario_id (<8) or the battle-mode route tables, calls initStreamSlot and func_80158E50, clears the battle control bytes and advances D_80143B92.'
   - - 9812
     - c
-    - bank2CompleteOperation
-    - '@source: src/bof3/ui/bank2CompleteOperation.c'
-    - '@behavior: waits for the active frontend operation and EMI stream, clears the next-operation state, records its reset result, and advances.'
+    - completeFrontRouteOperation
+    - '@source: src/bof3/ui/completeFrontRouteOperation.c'
+    - '@behavior: waits for the active frontend operation and EMI loader, clears the next-operation state, records its reset result, and advances.'
   - - 9980
     - c
-    - bank2FinalUpdates
-    - '@source: src/bof3/ui/bank2FinalUpdates.c'
-    - '@behavior: runs the second frontend bank''s paired local updates, ticks the shared paths, and advances to its final sub-state.'
+    - finalizeFrontRouteUpdates
+    - '@source: src/bof3/ui/finalizeFrontRouteUpdates.c'
+    - '@behavior: runs the front-route workflow''s paired local updates, ticks the shared paths, and advances to its final sub-state.'
   - - 10056
     - c
     - finishFrontRouteTransition

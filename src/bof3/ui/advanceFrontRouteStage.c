@@ -1,13 +1,13 @@
 #include "bof3/ui/game00_internal.h"
 
-/* @behavior advances the second frontend callback bank after its resource,
- * update, and local gate are all ready.
+/* @behavior advances the front-route workflow after its resource, update, and
+ * readiness gates are satisfied.
  * @source 0x80197C1C
  * @status exact
  * @match 100.00
  * @residual none
  */
-void bank2AdvanceWhenReady(void) {
+void advanceFrontRouteStage(void) {
   u8   local_ready;
   u16* state;
 

@@ -1,13 +1,13 @@
 #include "bof3/ui/game00_internal.h"
 
-/* @behavior waits for the active frontend operation and EMI stream, clears
- * the next-operation state, records its reset result, and advances.
+/* @behavior waits for the active frontend operation and EMI loader, clears the
+ * next-operation state, records its reset result, and advances.
  * @source 0x80197E54
  * @status exact
  * @match 100.00
  * @residual none
  */
-void bank2CompleteOperation(void) {
+void completeFrontRouteOperation(void) {
   u8   local_ready;
   u16* state;
 
