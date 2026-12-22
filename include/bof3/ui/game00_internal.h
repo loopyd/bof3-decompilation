@@ -1016,6 +1016,10 @@ void func_801D0D9C(void);
 /* Original SHOP entry 0, reached after the Game00 loader/state path.
  * The call at 0x801993D8 supplies no arguments and ignores the result. */
 void dispatchShopUiState(void);
+/* Original COMMU00 task-label band seeding entry, reached conditionally after
+ * Game00 slot 600 readiness at 0x801977EC and 0x80198470; no arguments and
+ * the result is ignored. */
+void seedTaskLabelBands(void); /* @source 0x801F03D0 @kind function */
 void func_801D1740(void);
 
 /* @behavior seeds the shared callback/frame dispatch prologue before the entry-0

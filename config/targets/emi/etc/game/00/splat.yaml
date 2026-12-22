@@ -208,8 +208,10 @@ segments:
     - '@source: src/bof3/ui/loadShopStream.c'
     - '@behavior: Routes a signed D_8014865C work-record selection or loads the shop stream slot 0x266 with palette copies and D_80143B92 advance.'
   - - 11224
-    - asm
-    - func_801983D8
+    - c
+    - finishShopTransition
+    - '@source: src/bof3/ui/finishShopTransition.c'
+    - '@behavior: Sets emiLoaderState to 0x20, starts family-0 stream slot D_80145024 & 0x7F and polls loader readiness while finalizing frames and yielding; when D_80143F02 bit 0x10 is set, starts stream slot 600, polls readiness again and calls seedTaskLabelBands; then sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
   - - 11436
     - c
     - dispatchSubstate4
