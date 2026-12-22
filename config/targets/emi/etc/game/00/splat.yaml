@@ -131,9 +131,9 @@ segments:
     - '@behavior: advances the world-front state machine, coordinating selection transitions, front effects, and shared scenario updates.'
   - - 7652
     - c
-    - dispatchSubstate1
-    - '@source: src/bof3/ui/dispatchSubstate1.c'
-    - '@behavior: dispatches the current front-end sub-state through the first local state-handler table.'
+    - dispatchStatusPhase
+    - '@source: src/bof3/ui/dispatchStatusPhase.c'
+    - '@behavior: dispatches the current front-end status phase through the status phase table statusPhaseTable at 0x801C7B44, indexed by the u16 sub-state word at 0x80143B92.'
   - - 7712
     - c
     - loadStatusStream
@@ -219,9 +219,9 @@ segments:
     - '@behavior: Sets emiLoaderState to 0x20, starts family-0 stream slot D_80145024 & 0x7F and polls loader readiness while finalizing frames and yielding; when D_80143F02 bit 0x10 is set, starts stream slot 600, polls readiness again and calls seedTaskLabelBands; then sets D_80143B90=2, clears D_80143B92/D_80143BB0 and runs front work services.'
   - - 11436
     - c
-    - dispatchSubstate4
-    - '@source: src/bof3/ui/dispatchSubstate4.c'
-    - '@behavior: dispatches the current front-end sub-state through the fourth local state-handler table.'
+    - dispatchFishingPhase
+    - '@source: src/bof3/ui/dispatchFishingPhase.c'
+    - '@behavior: dispatches the current front-end fishing phase through the fishing phase table fishingPhaseTable at 0x801C7B88, indexed by the u16 sub-state word at 0x80143B92.'
   - - 11496
     - c
     - initFishingOverlay

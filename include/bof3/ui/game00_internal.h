@@ -975,13 +975,13 @@ extern const GameEntry0StateHandler frontAltCallbackTable[];
 /* @source 0x801C7B14 @kind unknown */
 extern const GameEntry0StateHandler selectionCallbackTable[];
 /* @source 0x801C7B44 @kind unknown */
-extern GameEntry0StateHandler D_801C7B44[];
+extern GameEntry0StateHandler statusPhaseTable[];
 /* @source 0x801C7B54 @kind unknown */
 extern GameEntry0StateHandler frontRouteWorkflowTable[];
 /* @source 0x801C7B7C @kind unknown */
 extern GameEntry0StateHandler shopPhaseTable[];
 /* @source 0x801C7B88 @kind unknown */
-extern GameEntry0StateHandler D_801C7B88[];
+extern GameEntry0StateHandler fishingPhaseTable[];
 /* @source 0x801C7B98 @kind unknown */
 extern GameEntry0StateHandler equipmentPhaseTable[];
 /* @source 0x801C7BA4 @kind unknown */
@@ -1168,7 +1168,7 @@ void selectionMainLoop(void);
 void resetSelectionState(void);
 void applySelectionContext(void);
 void updateStateMachine(void);
-void dispatchSubstate1(void);
+void dispatchStatusPhase(void);
 void enterState2OnInput(void);
 void dispatchFrontRouteWorkflow(void);
 void initFrontRouteWorkflow(void);
@@ -1180,7 +1180,7 @@ void dispatchWorldUpdate(void);
 void updateWorld(void);
 void updateWorldPosition(void);
 void dispatchShopPhase(void);
-void dispatchSubstate4(void);
+void dispatchFishingPhase(void);
 void dispatchEquipmentPhase(void);
 void dispatchSystemMenuPhase(void);
 void dispatchWorldTransition(void);

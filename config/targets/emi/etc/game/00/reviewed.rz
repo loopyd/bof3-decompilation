@@ -63,19 +63,19 @@ f+ data.D_80146270 1 @ 0x80146270
 # Reviewed callback and storage tables.
 f+ data.frontAltCallbackTable 0xc @ 0x801c7b08
 f+ data.selectionCallbackTable 0x30 @ 0x801c7b14
-f+ data.D_801C7B44 0xc @ 0x801c7b44
+f+ data.statusPhaseTable 0xc @ 0x801c7b44
 f+ data.frontRouteWorkflowTable 0x20 @ 0x801c7b54
 f+ data.shopPhaseTable 0xc @ 0x801c7b7c
-f+ data.D_801C7B88 0x10 @ 0x801c7b88
+f+ data.fishingPhaseTable 0x10 @ 0x801c7b88
 f+ data.equipmentPhaseTable 0xc @ 0x801c7b98
 f+ data.systemMenuPhaseTable 0xc @ 0x801c7ba4
 f+ data.frontWorldTransitionTable 0xc @ 0x801c7bb0
 CC "3-entry cb table dispatched by func_80196F78" @ 0x801c7b08
 CC "12-entry cb table dispatched by func_80197068" @ 0x801c7b14
-CC "3-entry cb table dispatched by func_801975E4" @ 0x801c7b44
+CC "3-entry cb table dispatched by dispatchStatusPhase" @ 0x801c7b44
 CC "8-entry cb table dispatched by dispatchFrontRouteWorkflow" @ 0x801c7b54
 CC "3-entry cb table dispatched by dispatchShopPhase" @ 0x801c7b7c
-CC "4-entry cb table dispatched by func_801984AC" @ 0x801c7b88
+CC "4-entry cb table dispatched by dispatchFishingPhase" @ 0x801c7b88
 CC "3-entry cb table dispatched by dispatchEquipmentPhase" @ 0x801c7b98
 CC "3-entry cb table dispatched by dispatchSystemMenuPhase" @ 0x801c7ba4
 CC "3-entry cb table dispatched by dispatchWorldTransition" @ 0x801c7bb0
