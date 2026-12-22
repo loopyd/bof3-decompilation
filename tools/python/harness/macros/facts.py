@@ -14,6 +14,7 @@ from harness.domain.policy import assembly_restrictions
 
 _DIRECTIVE = re.compile(r"^\s*#\s*([A-Za-z_]\w*)")
 _NAME = re.compile(r"[A-Za-z_]\w*")
+_STATEMENT_BLOCK = re.compile(r"(?:do\b\s*)?\{")
 _GENERATED = re.compile(
     r"(?:generated\s+by|auto[- ]?generated|do\s+not\s+edit|@generated)", re.IGNORECASE
 )
@@ -109,9 +110,11 @@ def _classification(parameters, body_mask, restrictions) -> str:
         return "forbidden_matching_aid"
     if "inline_assembly" in restrictions:
         return "matching_helper"
-    if parameters is not None and "{" in body_mask:
-        # A macro whose body declares a function is a template wherever it lives;
-        # an extension-based rule misses templates that live in a header.
+    if (
+        parameters is not None
+        and "{" in body_mask
+        and not _STATEMENT_BLOCK.match(body_mask)
+    ):
         return "body_emitting_template"
     return "object_like" if parameters is None else "function_like"
 

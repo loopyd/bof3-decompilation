@@ -14,7 +14,7 @@ from ..repository.reverse_index import (
 )
 from ..repository.validation import validate_index
 
-SCHEMA_VERSION = "bof3.reverse-index/v19"
+SCHEMA_VERSION = "bof3.reverse-index/v20"
 
 
 def index_path(root: Path) -> Path:
