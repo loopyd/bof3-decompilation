@@ -45,13 +45,13 @@ void renderPaletteWorkRecords(void) {
   for (entry_index = 0; entry_index < 0x20; entry_index++) {
     entry = &D_80145BD4[entry_index];
     if ((entry->flags & 1) != 0) {
-      divisor = D_801C7AC8[entry->table_index];
+      divisor = paletteRecordDivisorTable[entry->table_index];
       quotient = entry->field_01 / divisor;
       source_index = entry->field_01 % divisor;
       remainder = entry->step / divisor;
       destination_index = entry->step % divisor;
-      scale = D_801C7AD0[entry->table_index];
-      count = D_801C7AC0[entry->table_index] << 4;
+      scale = paletteRecordScaleTable[entry->table_index];
+      count = paletteRecordCountTable[entry->table_index] << 4;
       source_index = (u8)(scale * source_index);
       destination_index = (u8)(scale * destination_index);
       source = &g_PaletteDst[quotient * 256u];

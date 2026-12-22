@@ -36,7 +36,7 @@ void stateFrontendRoutePrep(void) {
     if ((*flags & 1) == 0) {
       do {
         coord_x = &D_8014930A;
-        *coord_x += D_801C7B74[D_801462EC * 2];
+        *coord_x += frontRouteHorizontalTable[D_801462EC * 2];
       } while (0);
       step_y = (u8)frontRouteVerticalTable[D_801462EC * 2];
       do {

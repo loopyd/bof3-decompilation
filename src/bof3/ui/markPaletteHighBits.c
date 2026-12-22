@@ -24,16 +24,16 @@ void markPaletteHighBits(void) {
   work = SPAD_PTR_SLOT(u8, 0x44u);
   table_index = work[0x28];
   value = work[0x27];
-  divisor = D_801C7AE0[table_index];
+  divisor = paletteRangeDivisorTable[table_index];
   quotient = value / divisor;
   remainder = value % divisor;
-  stride = D_801C7AE8[table_index];
+  stride = paletteRangeStrideTable[table_index];
   row = stride * remainder;
   start = quotient;
   if ((work[0x24] & 4u) != 0u) {
     start += 0x10u;
   }
-  count = D_801C7AD8[table_index] << 4;
+  count = paletteRangeCountTable[table_index] << 4;
   loop_work = work;
   color_index = 1u;
   if (color_index < count) {
@@ -41,7 +41,7 @@ void markPaletteHighBits(void) {
     do {
       colors[row + color_index] |= 0x8000u;
       color_index++;
-    } while (color_index < (D_801C7AD8[loop_work[0x28]] << 4));
+    } while (color_index < (paletteRangeCountTable[loop_work[0x28]] << 4));
   }
   paletteStageSerial = 1u;
 }

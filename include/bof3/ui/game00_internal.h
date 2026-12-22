@@ -920,10 +920,10 @@ extern u8                  D_8014933F;
 /* @source 0x801CD954 @kind unknown */
 extern u32                 D_801CD954;
 /* @behavior two signed one-byte coordinate steps per route index: the first
- * step of route index n lives in D_801C7B74 at byte n * 2 and the second in
+ * step of route index n lives in frontRouteHorizontalTable at byte n * 2 and the second in
  * frontRouteVerticalTable at the same byte offset, so the pair is one stride-two record. */
 /* @source 0x801C7B74 @kind table */
-extern const s8            D_801C7B74[];
+extern const s8            frontRouteHorizontalTable[];
 /* @source 0x801C7B75 @kind table */
 extern const s8            frontRouteVerticalTable[];
 /* @source 0x80146864 @kind unknown */
@@ -956,24 +956,24 @@ extern u8               scratchpadTypeFlagsTable[];
 /* @source 0x80145D94 @kind unknown */
 extern GamePaletteSlot  D_80145D94[];
 /* @source 0x801C7AC0 @kind unknown */
-extern const u8         D_801C7AC0[];
+extern const u8         paletteRecordCountTable[];
 /* @source 0x801C7AC8 @kind unknown */
-extern const u8         D_801C7AC8[];
+extern const u8         paletteRecordDivisorTable[];
 /* @source 0x801C7AD0 @kind unknown */
-extern const u8         D_801C7AD0[];
+extern const u8         paletteRecordScaleTable[];
 /* @source 0x801C7AD8 @kind unknown */
-extern const u8         D_801C7AD8[];
+extern const u8         paletteRangeCountTable[];
 /* @source 0x801C7AE0 @kind unknown */
-extern const u8         D_801C7AE0[];
+extern const u8         paletteRangeDivisorTable[];
 /* @source 0x801C7AE8 @kind unknown */
-extern const u8         D_801C7AE8[];
+extern const u8         paletteRangeStrideTable[];
 
 /* @source 0x801CD568 @kind table */
 extern GameEntry0StateHandler scenarioSubstateHandlerTable[];
 /* @source 0x801C7B08 @kind unknown */
-extern const GameEntry0StateHandler D_801C7B08[];
+extern const GameEntry0StateHandler frontAltCallbackTable[];
 /* @source 0x801C7B14 @kind unknown */
-extern const GameEntry0StateHandler D_801C7B14[];
+extern const GameEntry0StateHandler selectionCallbackTable[];
 /* @source 0x801C7B44 @kind unknown */
 extern GameEntry0StateHandler D_801C7B44[];
 /* @source 0x801C7B54 @kind unknown */
@@ -1272,8 +1272,8 @@ void retreatPanelField6Neg20(void);
 
 /* ---- RAM globals (D_ names match original game data patterns) ---- */
 
-#define GAME_ALT_FRONT_CALLBACK_TABLE D_801C7B08
-#define GAME_SELECTION_CALLBACK_TABLE D_801C7B14
+#define GAME_ALT_FRONT_CALLBACK_TABLE frontAltCallbackTable
+#define GAME_SELECTION_CALLBACK_TABLE selectionCallbackTable
 
 
 typedef void (*GameWorkAreaHandler)(struct GameWorkArea*);
